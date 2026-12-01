@@ -47,7 +47,112 @@ permissions:
   actions: read
 
 jobs:
+  # Reconstruction complète découpée (1.12, « ok » de Louis du 30.11) : le build complet en une seule tâche approchait la
+  # limite de 345 min (essai du 30.11 : 314 min). Les fiches sont faites par 2 tâches parallèles (OF_PART, manifeste à
+  # part), la tâche principale fait tout le reste (OF_FICHES_EXTERNES=1). Le build incrémental ne change pas.
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      complet: ${{ steps.p.outputs.complet }}
+    steps:
+      - id: p
+        run: |
+          if [ "${{ inputs.worker_seul }}" = "true" ]; then echo "complet=false" >> $GITHUB_OUTPUT
+          elif [ "${{ inputs.complet }}" = "true" ] || { [ "$(date -u +%u)" = "7" ] && [ "$(date -u +%d)" -le 7 ]; }; then echo "complet=true" >> $GITHUB_OUTPUT
+          else echo "complet=false" >> $GITHUB_OUTPUT; fi
+
+  fiches:
+    needs: plan
+    if: ${{ needs.plan.outputs.complet == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 345
+    strategy:
+      fail-fast: false
+      matrix:
+        i: [0, 1]
+    env:
+      OF_PART: "${{ matrix.i }}/2"
+      OF_MANIFEST: "_state/manifest-fb-${{ matrix.i }}.json.gz"
+      R2_ACCOUNT_ID: ff81216e3bb191aa13a379e2f9244ab1
+      R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      OF_ENV: production
+      OF_VAGUE: '0'
+      OF_VAGUE_P: '1'
+      OF_PERSONNES: '1'
+      OF_OUVERTURE: '2026-11-10'
+      OF_FICHES: worker
+      OF_MARCHES: ${{ vars.OF_MARCHES_COUPE == '1' && '0' || '1' }}
+      OF_R2_SUPPRESSION_MASSIVE: ${{ inputs.nettoyage && '1' || '0' }}
+      OF_JOURNAL_PUBLIC: "1"
+      OF_R2_A_BLANC: ${{ inputs.a_blanc && '1' || '0' }}
+    steps:
+      # Place disque : la base nationale (3,5 Go), les fichiers chiffrés et les paquets temporaires (fiches et
+      # personnes, plusieurs Go) dépassent l'espace libre par défaut. On retire des outils inutiles ici.
+      - name: Libérer de l'espace disque
+        run: |
+          df -h /
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost || true
+          df -h /
+      # Mémoire : la machine GitHub a 7 Go de mémoire vive. L'index national des personnes (environ 1,1 million de
+      # personnes) monte autour de 6 Go : on ajoute 10 Go de mémoire d'échange sur le disque temporaire (/mnt)
+      # pour que le calcul ralentisse au lieu d'être arrêté.
+      - name: Mémoire d'échange
+        run: |
+          sudo swapoff -a || true
+          sudo rm -f /mnt/swapfile
+          sudo fallocate -l 10G /mnt/swapfile
+          sudo chmod 600 /mnt/swapfile
+          sudo mkswap /mnt/swapfile
+          sudo swapon /mnt/swapfile
+          free -h
+      - uses: actions/checkout@v4
+        with:
+          repository: macrostests/openfirm
+          token: ${{ secrets.OPENFIRM_CODE }}
+          ref: ${{ inputs.branche || 'main' }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Dépendances
+        run: pip install jinja2 markdown pyyaml cryptography boto3
+
+      - name: Données chiffrées (cache)
+        uses: actions/cache@v4
+        with:
+          path: data/national/enc
+          key: enc-${{ github.run_id }}
+          restore-keys: enc-
+
+      # Lecture des personnes déjà faite les jours précédents (of/reseau.py, CacheMandats) : environ 25 min de moins.
+      - name: Cache des mandats
+        uses: actions/cache@v4
+        with:
+          path: data/mandats-cache.sqlite
+          key: mandats-${{ github.run_id }}
+          restore-keys: mandats-
+
+      - name: Import des données
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OPENFIRM_DATA_KEY: ${{ secrets.OPENFIRM_DATA_KEY }}
+        run: |
+          mkdir -p keys
+          umask 077
+          printf '%s\n' "$OPENFIRM_DATA_KEY" > keys/openfirm-data.pem
+          python tools/importer.py
+          rm -f keys/openfirm-data.pem
+
+      - name: Fiches de ce morceau
+        run: |
+          cache=data/mandats-cache.sqlite
+          if [ "$OF_R2_A_BLANC" = "1" ]; then cp -f "$cache" /tmp/mandats-blanc.sqlite 2>/dev/null || true; cache=/tmp/mandats-blanc.sqlite; fi
+          OF_OUTPUT=r2 OF_CACHE_MANDATS=$cache python build.py
+
   site:
+    needs: plan
     runs-on: ubuntu-latest
     timeout-minutes: 345
     env:
@@ -71,6 +176,7 @@ jobs:
       OF_REFAIRE_CANTONS: ${{ inputs.refaire_cantons || '' }}
       OF_JOURNAL_PUBLIC: "1"
       OF_R2_A_BLANC: ${{ inputs.a_blanc && '1' || '0' }}
+      OF_FICHES_EXTERNES: ${{ needs.plan.outputs.complet == 'true' && '1' || '0' }}
     steps:
       # Place disque : la base nationale (3,5 Go), les fichiers chiffrés et les paquets temporaires (fiches et
       # personnes, plusieurs Go) dépassent l'espace libre par défaut. On retire des outils inutiles ici.
@@ -154,8 +260,8 @@ jobs:
         run: |
           # Build complet : à la demande, ou le premier dimanche du mois (environ 4 h de calcul ; le reste du temps,
           # le build incrémental suffit et les minutes GitHub du dépôt privé restent sous les 2 000 par mois).
-          if [ "${{ inputs.complet }}" = "true" ] || { [ "$(date -u +%u)" = "7" ] && [ "$(date -u +%d)" -le 7 ]; }; then
-            echo "Build complet"
+          if [ "${{ needs.plan.outputs.complet }}" = "true" ]; then
+            echo "Build complet (fiches faites par les tâches « fiches »)"
           else
             export OF_SINCE=$(date -u -d '-7 days' +%F)
             echo "Build incrémental depuis $OF_SINCE"
