@@ -15,27 +15,30 @@ except urllib.error.HTTPError as e:
     try: err = json.loads(b); print("jeton : REFUSÉ", e.code, err.get("error"), "|", err.get("error_description"))
     except Exception: print("jeton : REFUSÉ", e.code)
     raise SystemExit(0)
-ts = datetime.datetime.now(datetime.timezone.utc).replace(microsecond=0).isoformat()
-body = f"""<ApiRequest xmlns="urn:ige:schema:xsd:datadeliverycore-1.0.0" xmlns:tm="urn:ige:schema:xsd:datadeliverytrademark-1.0.0" uuid="{uuid.uuid4()}" timestamp="{ts}">
-<Action type="TrademarkSearch"><tm:TrademarkSearchRequest xmlns="urn:ige:schema:xsd:datadeliverycommon-1.0.0">
-<Representation details="Maximal" /><Page size="40"/><Query><Any>galaxus</Any></Query>
-<Sort><LastUpdateSort>Descending</LastUpdateSort></Sort></tm:TrademarkSearchRequest></Action></ApiRequest>""".encode()
-req = urllib.request.Request("https://www.swissreg.ch/public/api/v1", data=body, headers={
-    "Authorization": "Bearer " + tok, "Accept": "application/xml", "Content-Type": "application/xml"})
-try:
-    r = urllib.request.urlopen(req, timeout=60); t = r.read().decode("utf-8", "replace")
-    print("API : OK", r.status, len(t))
-    import xml.etree.ElementTree as ET
-    root = ET.fromstring(t.encode())
-    L = lambda e: e.tag.split('}')[-1]
-    for tm in root.iter():
-        if L(tm) != "Trademark": continue
-        d = {}
-        for e in tm.iter():
-            k = L(e); v = (e.text or "").strip()
-            if not v: continue
-            if k in ("ClassNumber","PersonFullName","AddressLineText","FileName"): d.setdefault(k, []).append(v)
-            elif k not in d: d[k] = v
-        print(json.dumps({k: d.get(k) for k in ("RegistrationOfficeCode","RegistrationNumber","ApplicationNumberText","ApplicationDate","RegistrationDate","ExpiryDate","MarkCurrentStatusCode","MarkFeatureCategory","MarkSignificantVerbalElementText","ClassNumber","PersonFullName","AddressLineText","FileName")}, ensure_ascii=False))
-except urllib.error.HTTPError as e:
-    print("API : ERREUR", e.code, re.sub(r"\s+", " ", e.read().decode("utf-8", "replace"))[:600])
+import xml.etree.ElementTree as ET
+L = lambda e: e.tag.split('}')[-1]
+def appel(inner):
+    ts = datetime.datetime.now(datetime.timezone.utc).replace(microsecond=0).isoformat()
+    body = (f'<ApiRequest xmlns="urn:ige:schema:xsd:datadeliverycore-1.0.0" xmlns:tm="urn:ige:schema:xsd:datadeliverytrademark-1.0.0" uuid="{uuid.uuid4()}" timestamp="{ts}">' + inner + '</ApiRequest>').encode()
+    req = urllib.request.Request("https://www.swissreg.ch/public/api/v1", data=body, headers={
+        "Authorization": "Bearer " + tok, "Accept": "application/xml", "Content-Type": "application/xml"})
+    r = urllib.request.urlopen(req, timeout=120); b = r.read()
+    print("HTTP", r.status, "octets", len(b), "poids", r.headers.get("Ratelimit-Weight"), "restant", r.headers.get("Ratelimit-Remaining"), r.headers.get("RateLimit"))
+    return ET.fromstring(b), b
+for rep in ("Default", "Maximal"):
+    root, b = appel(f'<Action type="TrademarkSearch"><tm:TrademarkSearchRequest xmlns="urn:ige:schema:xsd:datadeliverycommon-1.0.0"><Representation details="{rep}"/><Page size="64"/><Query><LastUpdate/></Query><Sort><LastUpdateSort>Ascending</LastUpdateSort></Sort></tm:TrademarkSearchRequest></Action>')
+    meta = {L(e): e.text for e in root.iter() if L(e) in ("TotalItemCount","ItemCountOffset","ItemCount")}
+    print(rep, meta, "par marque", len(b)//max(1,int(meta.get("ItemCount") or 1)))
+    tm = next(e for e in root.iter() if L(e) == "Trademark")
+    def chemins(e, p=""):
+        for c in e:
+            q = p + "/" + L(c)
+            if (c.text or "").strip() and len(list(c)) == 0: print("  ", q, "=", (c.text or "").strip()[:70])
+            chemins(c, q)
+    if rep == "Default": chemins(tm)
+    conts = [e for e in root.iter() if L(e) == "Continuation"]
+    print("continuations", [c.get("name") for c in conts])
+# page 2 via continuation
+if conts:
+    root2, b2 = appel("".join(ET.tostring(c, encoding="unicode") for c in conts if c.get("name") == "NextPage"))
+    print("page 2", {L(e): e.text for e in root2.iter() if L(e) in ("TotalItemCount","ItemCountOffset","ItemCount")})
