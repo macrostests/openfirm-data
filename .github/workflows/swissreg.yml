@@ -28,7 +28,7 @@ jobs:
         env:
           SWISSREG_USER: ${{ secrets.SWISSREG_USER }}
           SWISSREG_PASSWORD: ${{ secrets.SWISSREG_PASSWORD }}
-        run: python3 swissreg.py --etat etat-swissreg.json
+        run: python3 swissreg.py --etat etat-swissreg.json --budget-mio 5
       - name: Publier
         if: always()
         env: { GH_TOKEN: "${{ github.token }}" }
