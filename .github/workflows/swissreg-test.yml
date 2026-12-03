@@ -1,0 +1,16 @@
+name: Test connexion Swissreg (lecture seule)
+on:
+  push:
+    branches: [swissreg-test]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/swissreg_test.py
+        env:
+          SWISSREG_USER: ${{ secrets.SWISSREG_USER }}
+          SWISSREG_PASSWORD: ${{ secrets.SWISSREG_PASSWORD }}
