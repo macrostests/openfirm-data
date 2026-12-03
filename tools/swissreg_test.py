@@ -16,11 +16,14 @@ except urllib.error.HTTPError as e:
     except Exception: print("jeton : REFUSÉ", e.code)
     raise SystemExit(0)
 ts = datetime.datetime.now(datetime.timezone.utc).replace(microsecond=0).isoformat()
-body = f'<ApiRequest xmlns="urn:ige:schema:xsd:datadeliverycore-1.0.0" uuid="{uuid.uuid4()}" timestamp="{ts}"></ApiRequest>'.encode()
+body = f"""<ApiRequest xmlns="urn:ige:schema:xsd:datadeliverycore-1.0.0" xmlns:tm="urn:ige:schema:xsd:datadeliverytrademark-1.0.0" uuid="{uuid.uuid4()}" timestamp="{ts}">
+<Action type="TrademarkSearch"><tm:TrademarkSearchRequest xmlns="urn:ige:schema:xsd:datadeliverycommon-1.0.0">
+<Representation details="Maximal" /><Page size="2"/><Query><Any>digitec</Any></Query>
+<Sort><LastUpdateSort>Descending</LastUpdateSort></Sort></tm:TrademarkSearchRequest></Action></ApiRequest>""".encode()
 req = urllib.request.Request("https://www.swissreg.ch/public/api/v1", data=body, headers={
     "Authorization": "Bearer " + tok, "Accept": "application/xml", "Content-Type": "application/xml"})
 try:
     r = urllib.request.urlopen(req, timeout=60); t = r.read().decode("utf-8", "replace")
-    print("API : OK", r.status, "balises :", sorted(set(re.findall(r"<([A-Za-z:]+)[ >]", t)))[:30])
+    print("API : OK", r.status, len(t)); print(t[:9000])
 except urllib.error.HTTPError as e:
-    print("API : ERREUR", e.code, re.sub(r"\s+", " ", e.read().decode("utf-8", "replace"))[:300])
+    print("API : ERREUR", e.code, re.sub(r"\s+", " ", e.read().decode("utf-8", "replace"))[:600])
