@@ -18,7 +18,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
-      - run: pip install requests cryptography
+      - run: pip install requests lxml cryptography
       - name: État précédent
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
