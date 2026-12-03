@@ -2,8 +2,8 @@ name: Marques Swissreg (collecte)
 # Parcours par date de mise à jour ; reprend là où le passage précédent s'est arrêté (état dans la release).
 # Quota IPI : 2 Gio de réponses par 24 h -> budget de 1 700 Mio par passage, un passage par jour.
 on:
-  push:
-    branches: [swissreg-collecte]
+  schedule:
+    - cron: "47 12 * * *"   # chaque jour 12 h 47 UTC (≥ 24 h entre deux passages : quota IPI de 2 Gio / 24 h)
   workflow_dispatch:
 permissions:
   contents: write
