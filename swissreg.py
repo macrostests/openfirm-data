@@ -16,12 +16,14 @@ import sys
 import time
 import uuid
 import xml.etree.ElementTree as ET
+from zoneinfo import ZoneInfo
 
 import requests
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from collect import run  # noqa: E402  (chiffrement + gzip identiques à la FOSC)
 
+ZURICH = ZoneInfo("Europe/Zurich")
 IDP = "https://idp.ipi.ch/auth/realms/egov/protocol/openid-connect/token"
 API = "https://www.swissreg.ch/public/api/v1"
 UA = {"User-Agent": "OpenFirm-collecte/1.0 (contact@openfirm.ch)"}
@@ -102,8 +104,9 @@ def iso(v):
 
 
 def reprise(v):
-    """Point de reprise : un jour avant la dernière version lue (doublons dédoublonnés plus tard)."""
-    return (iso(v) - dt.timedelta(days=1)).astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S") if v else None
+    """Point de reprise : la dernière version lue, incluse (les doublons sont dédoublonnés à l'import).
+    Pas de marge : des centaines de milliers de marques partagent la même journée (migration de 2021)."""
+    return iso(v).astimezone(ZURICH).isoformat(timespec="milliseconds") if v else None
 
 
 def requete_initiale(depuis, taille):
