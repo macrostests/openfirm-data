@@ -54,9 +54,10 @@ class Jeton:
 
     def get(self):
         age = time.time() - self.t
-        if self.acces and age < self.vie - 60:
+        # Rafraîchir avant l'expiration du jeton de rafraîchissement (360 s), sinon nouveau jeton complet.
+        if self.acces and age < min(self.vie - 60, (self.vie_refresh or self.vie) - 60):
             return self.acces
-        if self.refresh and age < self.vie_refresh - 20:
+        if self.refresh and age < self.vie_refresh - 10:
             try:
                 self._prendre({"grant_type": "refresh_token", "refresh_token": self.refresh})
                 return self.acces
@@ -77,24 +78,35 @@ def appel(inner, tries=5):
             'xmlns:tm="urn:ige:schema:xsd:datadeliverytrademark-1.0.0" uuid="%s" timestamp="%s">%s</ApiRequest>'
             % (uuid.uuid4(), ts, inner)).encode()
     for i in range(tries):
-        r = S.post(API, data=body, timeout=180, headers={
-            "Authorization": "Bearer " + JETON.get(), "Accept": "application/xml", "Content-Type": "application/xml"})
+        try:
+            r = S.post(API, data=body, timeout=180, headers={
+                "Authorization": "Bearer " + JETON.get(), "Accept": "application/xml", "Content-Type": "application/xml"})
+        except requests.RequestException as e:
+            STATS["erreurs"] += 1
+            print("connexion :", type(e).__name__, "essai", i + 1, file=sys.stderr, flush=True)
+            JETON.acces = None
+            time.sleep(30 * (i + 1))
+            continue
         STATS["requetes"] += 1
         if r.status_code == 200:
             STATS["octets"] += int(r.headers.get("Ratelimit-Weight") or len(r.content))
             return ET.fromstring(r.content)
         STATS["erreurs"] += 1
         attente = int(r.headers.get("Retry-After") or 0)
-        print("HTTP", r.status_code, "attente", attente, file=sys.stderr, flush=True)
+        print("HTTP", r.status_code, "attente", attente, "essai", i + 1, file=sys.stderr, flush=True)
         if r.status_code == 429 or attente > 900:
             raise QuotaAtteint()
-        if r.status_code == 401:
-            JETON.acces = None
-        time.sleep(max(attente, 10 * (i + 1)))
-    raise RuntimeError("API Swissreg : échecs répétés")
+        if r.status_code in (401, 403):
+            JETON.acces = JETON.refresh = None
+        time.sleep(max(attente, 30 * (i + 1)))
+    raise Interruption()
 
 
 class QuotaAtteint(Exception):
+    pass
+
+
+class Interruption(Exception):
     pass
 
 
@@ -157,7 +169,7 @@ def marque(tm):
     }
 
 
-def parcourir(depuis, budget, duree, taille, lot, sortie, pub, prefixe):
+def parcourir(depuis, budget, duree, taille, lot, sortie, pub, prefixe, sauver=None):
     """Lit les marques mises à jour depuis `depuis` jusqu'au budget (octets) ou à la durée (s)."""
     t0, total, derniere, n_lot, fichiers = time.time(), None, depuis, 0, []
     tampon = []
@@ -170,6 +182,8 @@ def parcourir(depuis, budget, duree, taille, lot, sortie, pub, prefixe):
         data = list(tampon)
         fichiers.append(run("%s-%03d" % (prefixe, n_lot), lambda w: [w(x) for x in data], sortie, pub))
         tampon.clear()
+        if sauver:  # l'état suit les fichiers écrits : une coupure ne perd rien
+            sauver(derniere, [os.path.basename(f) for f in fichiers])
 
     inner, fin = requete_initiale(depuis, taille), "budget"
     try:
@@ -203,6 +217,8 @@ def parcourir(depuis, budget, duree, taille, lot, sortie, pub, prefixe):
             inner = "".join(ET.tostring(c, encoding="unicode") for c in conts)
     except QuotaAtteint:
         fin = "quota"
+    except Interruption:
+        fin = "erreurs"
     vider()
     return {"fin": fin, "depuis": depuis, "derniere_version": derniere, "total_annonce": total,
             "fichiers": [os.path.basename(f) for f in fichiers], "stats": dict(STATS),
@@ -215,14 +231,18 @@ def main():
     ap.add_argument("--budget-mio", type=float, default=1700.0, help="octets de réponse par passage (quota IPI : 2 Gio / 24 h)")
     ap.add_argument("--duree-min", type=float, default=320.0)
     ap.add_argument("--taille", type=int, default=128)
-    ap.add_argument("--lot", type=int, default=100000)
+    ap.add_argument("--lot", type=int, default=20000)
     ap.add_argument("--out", default="out")
     ap.add_argument("--pub", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "cle_publique.pem"))
     a = ap.parse_args()
     etat = json.load(open(a.etat)) if os.path.exists(a.etat) else {}
     depuis = reprise(etat.get("derniere_version"))
     prefixe = "swissreg-" + dt.datetime.now(dt.timezone.utc).strftime("%Y%m%d-%H%M")
-    r = parcourir(depuis, int(a.budget_mio * 1024 * 1024), a.duree_min * 60, a.taille, a.lot, a.out, a.pub, prefixe)
+    def sauver(derniere, fichiers):
+        e = dict(etat, derniere_version=derniere or etat.get("derniere_version"), fin="en cours", fichiers=fichiers,
+                 le=dt.datetime.now(dt.timezone.utc).isoformat())
+        json.dump(e, open(a.etat, "w"), ensure_ascii=False, indent=1)
+    r = parcourir(depuis, int(a.budget_mio * 1024 * 1024), a.duree_min * 60, a.taille, a.lot, a.out, a.pub, prefixe, sauver)
     r["passages"] = etat.get("passages", 0) + 1
     r["complet_une_fois"] = etat.get("complet_une_fois", False) or r["fin"] == "complet"
     if r["derniere_version"] is None:
