@@ -1,0 +1,37 @@
+name: Marques Swissreg (collecte)
+# Parcours par date de mise à jour ; reprend là où le passage précédent s'est arrêté (état dans la release).
+# Quota IPI : 2 Gio de réponses par 24 h -> budget de 1 700 Mio par passage, un passage par jour.
+on:
+  push:
+    branches: [swissreg-collecte]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: swissreg
+  cancel-in-progress: false
+jobs:
+  collecte:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install requests cryptography
+      - name: État précédent
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          gh release view swissreg >/dev/null 2>&1 || gh release create swissreg --title swissreg --notes "Marques du registre suisse (IPI, Swissreg), fichiers chiffrés." || true
+          gh release download swissreg -p etat-swissreg.json --clobber || echo "pas d'état : parcours depuis le début"
+      - name: Collecte
+        env:
+          SWISSREG_USER: ${{ secrets.SWISSREG_USER }}
+          SWISSREG_PASSWORD: ${{ secrets.SWISSREG_PASSWORD }}
+        run: python3 swissreg.py --etat etat-swissreg.json
+      - name: Publier
+        if: always()
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          ls out/ 2>/dev/null && gh release upload swissreg out/* --clobber || true
+          test -f etat-swissreg.json && gh release upload swissreg etat-swissreg.json --clobber || true
