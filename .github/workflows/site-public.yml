@@ -85,6 +85,7 @@ jobs:
       OF_MARCHES: ${{ vars.OF_MARCHES_COUPE == '1' && '0' || '1' }}
       OF_R2_SUPPRESSION_MASSIVE: ${{ inputs.nettoyage && '1' || '0' }}
       OF_JOURNAL_PUBLIC: "1"
+      OF_ANCIENS_1883: '1'  # personnes d'avant 2018 encore en poste (archives FOSC 1883-2018), accord de Louis 5.12
       OF_R2_A_BLANC: ${{ inputs.a_blanc && '1' || '0' }}
     steps:
       # Place disque : la base nationale (3,5 Go), les fichiers chiffrés et les paquets temporaires (fiches et
@@ -175,6 +176,7 @@ jobs:
       OF_R2_SUPPRESSION_MASSIVE: ${{ inputs.nettoyage && '1' || '0' }}
       OF_REFAIRE_CANTONS: ${{ inputs.refaire_cantons || '' }}
       OF_JOURNAL_PUBLIC: "1"
+      OF_ANCIENS_1883: '1'  # personnes d'avant 2018 encore en poste (archives FOSC 1883-2018), accord de Louis 5.12
       OF_R2_A_BLANC: ${{ inputs.a_blanc && '1' || '0' }}
       OF_FICHES_EXTERNES: ${{ needs.plan.outputs.complet == 'true' && '1' || '0' }}
     steps:
