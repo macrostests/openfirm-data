@@ -1,0 +1,52 @@
+name: Icônes des sites officiels
+# Lancement à la main (test : max = 300, sans envoi) ; envoi vers R2 (ic/<chiffres IDE>.webp + ic/index.json) seulement
+# si envoi = true. Les pages ne les montrent qu'après la mise en ligne du gabarit (ok main).
+on:
+  workflow_dispatch:
+    inputs:
+      max: {description: "Nombre de sites (0 = tous)", default: "300"}
+      envoi: {description: "Envoyer vers R2", type: boolean, default: false}
+      branche: {description: "Branche du site", default: "icones"}
+  push:
+    branches: [icones]
+permissions:
+  contents: read
+jobs:
+  icones:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: macrostests/openfirm
+          token: ${{ secrets.OPENFIRM_CODE }}
+          ref: ${{ inputs.branche || 'icones' }}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -q requests pillow boto3
+      - run: python tools/icones_nuit.py --max ${{ inputs.max || '300' }} --fils 8
+      - name: Envoi vers R2
+        if: ${{ inputs.envoi }}
+        env:
+          R2_ACCOUNT_ID: ff81216e3bb191aa13a379e2f9244ab1
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: |
+          python - <<'PY'
+          import os, boto3, concurrent.futures as cf
+          s3 = boto3.client("s3", endpoint_url="https://%s.r2.cloudflarestorage.com" % os.environ["R2_ACCOUNT_ID"],
+                            aws_access_key_id=os.environ["R2_ACCESS_KEY_ID"], aws_secret_access_key=os.environ["R2_SECRET_ACCESS_KEY"],
+                            region_name="auto")
+          fs = sorted(os.listdir("data/_icones"))
+          def up(f):
+              ct = "image/webp" if f.endswith(".webp") else "application/json"
+              s3.upload_file(os.path.join("data/_icones", f), "openfirm-site", "ic/" + f,
+                             ExtraArgs={"ContentType": ct, "CacheControl": "public, max-age=604800"})
+          with cf.ThreadPoolExecutor(16) as ex: list(ex.map(up, fs))
+          print(len(fs), "fichiers envoyés")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: icones-apercu
+          path: data/_icones/index.json
+          retention-days: 7
