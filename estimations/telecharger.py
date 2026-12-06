@@ -6,7 +6,7 @@ import csv, io, json, os, sys, time, requests
 S = requests.Session(); S.headers["User-Agent"] = "OpenFirm/1.0 (https://openfirm.ch ; estimations, donnees publiques)"
 OUT = "estimations/"
 # 1) STATENT (tables 101 : canton × division ; 107 et 109 : classes de taille), dernière année seulement
-for T in ("px-x-0602010000_101", "px-x-0602010000_107", "px-x-0602010000_109"):
+for T in ("px-x-0602010000_106",):
     U = "https://www.pxweb.bfs.admin.ch/api/v1/fr/%s/%s.px" % (T, T)
     r = S.get(U, timeout=60)
     print(T, "méta", r.status_code)
