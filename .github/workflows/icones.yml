@@ -1,5 +1,5 @@
 name: Icônes des sites officiels
-# Lancement à la main (test : max = 300, sans envoi) ; envoi vers R2 (ic/<chiffres IDE>.webp + ic/index.json) seulement
+# Envoi sur la branche icones = passage complet avec envoi (décision de Louis, 6.12 : « 5.1 go »). À la main : envoi (ic/<chiffres IDE>.webp + ic/index.json) seulement
 # si envoi = true. Les pages ne les montrent qu'après la mise en ligne du gabarit (ok main).
 on:
   workflow_dispatch:
@@ -24,9 +24,9 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
       - run: pip install -q requests pillow boto3
-      - run: python tools/icones_nuit.py --max ${{ inputs.max || '300' }} --fils 8
+      - run: python tools/icones_nuit.py --max ${{ inputs.max || '0' }} --fils 8
       - name: Envoi vers R2
-        if: ${{ inputs.envoi }}
+        if: ${{ inputs.envoi || github.event_name == 'push' }}
         env:
           R2_ACCOUNT_ID: ff81216e3bb191aa13a379e2f9244ab1
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
