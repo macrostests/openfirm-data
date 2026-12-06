@@ -1,5 +1,5 @@
 name: Vignettes des marques (images déposées)
-# Chaque jour à 13 h 17 UTC, loin de la collecte Swissreg et de la publication de nuit. Budget 900 Mio d'images lues
+# Chaque jour à 13 h 17 UTC, loin de la collecte Swissreg et de la publication de nuit. Budget 700 Mio d'images lues
 # (limite IPI : 2 Gio par 24 h, collecte comprise). Pour couper : variable OF_MARQUES_COUPE = 1.
 on:
   schedule:
@@ -24,7 +24,7 @@ jobs:
           R2_ACCOUNT_ID: ff81216e3bb191aa13a379e2f9244ab1
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
-        run: python vignettes_marques.py --budget-mio 900
+        run: python vignettes_marques.py --budget-mio 700
       - name: Table D1 (img = 1)
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
