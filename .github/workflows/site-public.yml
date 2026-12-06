@@ -257,6 +257,16 @@ jobs:
           rm -f keys/openfirm-data.pem
           echo "OF_MARCHES=1" >> "$GITHUB_ENV"
 
+      # Icônes des sites officiels (workflow icones.yml) : l'index dit quelles fiches ont une tuile /ic/<chiffres>.webp.
+      - name: Icônes (index)
+        if: ${{ !inputs.worker_seul }}
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ff81216e3bb191aa13a379e2f9244ab1
+        run: |
+          mkdir -p data/_icones
+          npx --yes wrangler@4 r2 object get openfirm-site/ic/index.json --file data/_icones/index.json --remote || echo "pas d'index d'icônes"
+
       # Marques Swissreg (IPI) reliées aux sociétés : préparation du chargement D1 (table mq). Pour couper : variable de dépôt
       # OF_MARQUES_COUPE = 1. Seules les lignes nouvelles, changées ou disparues partent ; état gardé dans R2 après succès.
       - name: Marques (préparation)
