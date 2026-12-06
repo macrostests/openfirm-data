@@ -2,7 +2,7 @@ name: Estimations – données publiques (OFS STATENT, Wikidata)
 on:
   push:
     branches: [estimations]
-    paths: [estimations/telecharger.py, .github/workflows/estimations-donnees.yml]
+    paths: [estimations/*.py, .github/workflows/estimations-donnees.yml]
 permissions:
   contents: write
 jobs:
@@ -13,7 +13,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
-      - run: pip install -q requests && python estimations/telecharger.py
+      - run: pip install -q requests && python estimations/telecharger.py && python estimations/chercher_tables.py
       - run: |
           git config user.name "openfirm-bot" && git config user.email "bot@openfirm.ch"
-          git add estimations/*.json estimations/*.csv && git commit -m "Estimations : STATENT et Wikidata téléchargés" && git push
+          git add estimations/*.json estimations/*.csv && git commit -m "Estimations : STATENT et Wikidata téléchargés" && git push || true
