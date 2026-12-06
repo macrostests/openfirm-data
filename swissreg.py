@@ -92,7 +92,7 @@ def appel(inner, tries=5):
             STATS["octets"] += int(r.headers.get("Ratelimit-Weight") or len(r.content))
             return ET.fromstring(r.content)
         STATS["erreurs"] += 1
-        attente = int(r.headers.get("Retry-After") or 0)
+        attente = delai_retry(r.headers.get("Retry-After"))
         print("HTTP", r.status_code, "attente", attente, "essai", i + 1, file=sys.stderr, flush=True)
         if r.status_code == 429 or attente > 900:
             raise QuotaAtteint()
@@ -101,6 +101,23 @@ def appel(inner, tries=5):
         time.sleep(max(attente, 30 * (i + 1)))
     raise Interruption()
 
+
+
+def delai_retry(v):
+    """Retry-After en secondes : nombre (« 120 ») ou date HTTP (« Sat, 5 Dec 2026 21:15:09 GMT », vu le 5.12)."""
+    if not v:
+        return 0
+    try:
+        return max(0, int(v))
+    except ValueError:
+        pass
+    try:
+        from email.utils import parsedate_to_datetime
+        import datetime as _dt
+        d = parsedate_to_datetime(v)
+        return max(0, int((d - _dt.datetime.now(_dt.timezone.utc)).total_seconds()))
+    except (TypeError, ValueError, IndexError):
+        return 60
 
 class QuotaAtteint(Exception):
     pass
