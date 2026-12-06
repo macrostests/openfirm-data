@@ -1,0 +1,33 @@
+name: Vignettes des marques (images déposées)
+# Chaque jour à 13 h 17 UTC, loin de la collecte Swissreg et de la publication de nuit. Budget 900 Mio d'images lues
+# (limite IPI : 2 Gio par 24 h, collecte comprise). Pour couper : variable OF_MARQUES_COUPE = 1.
+on:
+  schedule:
+    - cron: "17 13 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: {group: swissreg, cancel-in-progress: false}
+jobs:
+  vignettes:
+    if: ${{ vars.OF_MARQUES_COUPE != '1' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -q requests lxml pillow boto3 cryptography
+      - env:
+          SWISSREG_USER: ${{ secrets.SWISSREG_USER }}
+          SWISSREG_PASSWORD: ${{ secrets.SWISSREG_PASSWORD }}
+          R2_ACCOUNT_ID: ff81216e3bb191aa13a379e2f9244ab1
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: python vignettes_marques.py --budget-mio 900
+      - name: Table D1 (img = 1)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ff81216e3bb191aa13a379e2f9244ab1
+        run: |
+          if [ -s vignettes.sql ]; then npx --yes wrangler@4 d1 execute openfirm-recherche --remote --file vignettes.sql --yes; fi
