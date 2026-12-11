@@ -285,6 +285,7 @@ jobs:
           cd ../.. && python -c "import build; print('VAGUE=%d' % build.VAGUE); print('LANGUES=%d' % build.INDEX_WAVE); print('VAGUE_P=%d' % build.VAGUE_P)" >> "$GITHUB_ENV"
 
       - name: Recherche avancée (base D1)
+        continue-on-error: true
         if: ${{ !inputs.worker_seul && !inputs.a_blanc }}
         working-directory: hosting/worker
         env:
@@ -293,22 +294,51 @@ jobs:
         run: |
           # Sociétés nouvelles ou changées depuis le dernier chargement accepté (of/filtres.py). L'état n'est remplacé
           # qu'après le succès de D1 : en cas d'échec, tout est renvoyé au prochain passage.
+          # 11.12 : wrangler finit parfois l'import (« Processed N queries ») puis échoue sur « Not currently importing
+          # anything » (course dans son suivi). Les requêtes sont rejouables (INSERT OR REPLACE / DELETE) : on accepte ce
+          # cas, on retente 3 fois sinon.
+          d1() {
+            for i in 1 2 3; do
+              if out=$(npx --yes wrangler@4 d1 execute openfirm-recherche --remote --file "$1" --yes 2>&1); then
+                echo "$out"; return 0; fi
+              echo "$out"
+              if echo "$out" | grep -q "Processed [0-9]* queries" && echo "$out" | grep -q "Not currently importing anything"; then
+                echo "::warning::D1 : import terminé, erreur de suivi de wrangler ignorée"; return 0; fi
+              sleep 30
+            done
+            return 1
+          }
           f=../../dist/_recherche/charge.sql
           if [ -s "$f" ] && grep -q "INSERT\|DELETE" "$f"; then
-            npx --yes wrangler@4 d1 execute openfirm-recherche --remote --file "$f" --yes
+            d1 "$f"
           fi
           npx --yes wrangler@4 r2 object put openfirm-site/_state/recherche.json.gz --file ../../dist/_recherche/etat.json.gz --remote
 
       - name: Marchés publics (base D1)
+        continue-on-error: true
         if: ${{ !inputs.worker_seul && !inputs.a_blanc && vars.OF_MARCHES_COUPE != '1' }}
         working-directory: hosting/worker
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ff81216e3bb191aa13a379e2f9244ab1
         run: |
+          # 11.12 : wrangler finit parfois l'import (« Processed N queries ») puis échoue sur « Not currently importing
+          # anything » (course dans son suivi). Les requêtes sont rejouables (INSERT OR REPLACE / DELETE) : on accepte ce
+          # cas, on retente 3 fois sinon.
+          d1() {
+            for i in 1 2 3; do
+              if out=$(npx --yes wrangler@4 d1 execute openfirm-recherche --remote --file "$1" --yes 2>&1); then
+                echo "$out"; return 0; fi
+              echo "$out"
+              if echo "$out" | grep -q "Processed [0-9]* queries" && echo "$out" | grep -q "Not currently importing anything"; then
+                echo "::warning::D1 : import terminé, erreur de suivi de wrangler ignorée"; return 0; fi
+              sleep 30
+            done
+            return 1
+          }
           f=../../data/_marches/charge.sql
           if [ -s "$f" ] && grep -q "INSERT\|DELETE\|CREATE" "$f"; then
-            npx --yes wrangler@4 d1 execute openfirm-recherche --remote --file "$f" --yes
+            d1 "$f"
           fi
           npx --yes wrangler@4 r2 object put openfirm-site/_state/marches.json.gz --file ../../data/_marches/etat-mp.json.gz --remote
           npx --yes wrangler@4 r2 object put openfirm-site/_state/marches-index.json.gz --file ../../data/_marches/index.json.gz --remote
