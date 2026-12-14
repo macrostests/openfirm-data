@@ -1,0 +1,52 @@
+name: Nuit (secours si le minuteur du Worker n'a rien lancé)
+# 14.12.2026 (Louis : « vérifie que toutes les mises à jour tournent et corrige-toi ») : la nuit du 13 au 14.12, le
+# minuteur du Worker n'a lancé ni la collecte, ni simap, ni la publication (jeton GH_DISPATCH expiré, sans doute).
+# Ce filet passe après les heures normales et ne lance QUE ce qui n'a pas démarré. Si le Worker a fait son travail,
+# il ne fait rien. Heures UTC (les tâches programmées de GitHub peuvent avoir du retard : c'est un filet, pas l'horaire).
+on:
+  schedule:
+    - cron: "50 1 * * *"   # après quotidien (00:20) et site-public (01:05)
+    - cron: "40 3 * * *"   # deuxième passage (publication si la collecte de secours a fini entre-temps)
+    - cron: "55 6 * * *"   # après simap-matin (06:30 en hiver, 05:30 en été)
+  workflow_dispatch:
+permissions:
+  actions: write
+  contents: read
+concurrency:
+  group: nuit-secours
+  cancel-in-progress: false
+jobs:
+  secours:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Lancer ce qui manque
+        env:
+          GH_TOKEN: ${{ github.token }}
+          R: ${{ github.repository }}
+        run: |
+          set -u
+          jour=$(date -u +%F)
+          veille=$(date -u -d yesterday +%F)
+          heure=$(date -u +%H)
+          # Nombre de lancements d'un workflow depuis une heure UTC donnée aujourd'hui (tous événements).
+          n_depuis() { gh api "repos/$R/actions/workflows/$1/runs?per_page=20&created=>=${jour}T$2:00Z" -q '.total_count'; }
+          # Le dernier lancement d'aujourd'hui est-il terminé avec succès ?
+          fini_ok() { gh api "repos/$R/actions/workflows/$1/runs?per_page=1&created=>=${jour}T00:00:00Z" -q '.workflow_runs[0] | (.status == "completed" and .conclusion == "success")'; }
+          en_cours() { gh api "repos/$R/actions/workflows/$1/runs?per_page=5" -q '[.workflow_runs[] | select(.status != "completed")] | length'; }
+          lancer() { echo "→ lancement de $1 $2"; gh api -X POST "repos/$R/actions/workflows/$1/dispatches" -f ref=main $2; }
+
+          if [ "$heure" -lt 6 ]; then
+            # 1. Collecte FOSC de la veille
+            if [ "$(n_depuis quotidien.yml 00:00)" = "0" ]; then lancer quotidien.yml "-f inputs[jour]=$veille"; q_lance=1; else q_lance=0; echo "quotidien : déjà lancé aujourd'hui"; fi
+            # 2. Marchés publics (collecte de la veille)
+            if [ "$(n_depuis simap.yml 00:00)" = "0" ]; then lancer simap.yml ""; else echo "simap : déjà lancé aujourd'hui"; fi
+            # 3. Publication : seulement si rien n'a démarré depuis 00:30, rien en cours, et la collecte du jour a fini.
+            if [ "$(n_depuis site-public.yml 00:30)" != "0" ]; then echo "site-public : déjà lancé aujourd'hui"
+            elif [ "$(en_cours site-public.yml)" != "0" ]; then echo "site-public : une publication tourne encore"
+            elif [ "$q_lance" = "1" ] || [ "$(fini_ok quotidien.yml)" != "true" ]; then echo "site-public : la collecte n'a pas encore fini, prochain passage"
+            else lancer site-public.yml ""; fi
+          else
+            # 4. Marchés publics du matin (publications du jour)
+            if [ "$(n_depuis simap-matin.yml 04:00)" = "0" ]; then lancer simap-matin.yml ""; else echo "simap-matin : déjà lancé ce matin"; fi
+          fi
