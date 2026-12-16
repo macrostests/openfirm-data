@@ -1,6 +1,8 @@
 name: Marques (relecture IA)
 # Déclenché par un envoi sur la branche marques-ia. Relit les liens marque ↔ société avec l'API Anthropic (lots).
 # Dépôt public : le journal n'écrit que des comptes ; les verdicts partent dans un artefact gardé 3 jours.
+permissions:
+  contents: write
 on:
   push:
     branches: [marques-ia]
@@ -11,6 +13,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 340
     steps:
+      - uses: actions/checkout@v4
+        with:
+          path: data-repo
       - uses: actions/checkout@v4
         with:
           repository: macrostests/openfirm
@@ -40,6 +45,30 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: python tools/marques_ia.py $ETAPE
+      - name: Dépôt chiffré des verdicts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python - <<'PY'
+          import os, struct
+          from cryptography.hazmat.primitives import hashes, serialization
+          from cryptography.hazmat.primitives.asymmetric import padding
+          from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+          k = serialization.load_pem_public_key(open("data-repo/ia/cle_claude_pub.pem", "rb").read())
+          for f in ("verdicts.jsonl", "controle_ia.jsonl"):
+              p = "data/_marques/" + f
+              if not os.path.exists(p):
+                  continue
+              key, nonce = AESGCM.generate_key(256), os.urandom(12)
+              ek = k.encrypt(key, padding.OAEP(mgf=padding.MGF1(hashes.SHA256()), algorithm=hashes.SHA256(), label=None))
+              open(p + ".enc", "wb").write(b"OFE1" + struct.pack(">H", len(ek)) + ek + nonce + AESGCM(key).encrypt(nonce, open(p, "rb").read(), None))
+          PY
+          git init -q r && cd r
+          git config user.name "openfirm-bot" && git config user.email "bot@openfirm.ch"
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git"
+          git fetch -q origin resultats-ia && git checkout -q -b resultats-ia FETCH_HEAD
+          mkdir -p marques/${{ github.run_id }} && cp ../data/_marques/*.enc marques/${{ github.run_id }}/
+          git add -A && git commit -qm "verdicts marques chiffrés" && git push -q origin resultats-ia
       - name: Nettoyage
         if: always()
         run: rm -f keys/openfirm-data.pem
