@@ -7,7 +7,7 @@ on:
   push:
     branches: [marques-ia]
 env:
-  ETAPE: "--relire --limite 300"
+  ETAPE: "--relire --limite 1000 --controle 100"
 jobs:
   ia:
     runs-on: ubuntu-latest
