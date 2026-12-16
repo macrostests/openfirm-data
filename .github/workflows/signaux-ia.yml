@@ -1,0 +1,61 @@
+name: Signaux anti-fraude (mesure, chiffrée)
+# Déclenché par un envoi sur la branche signaux-ia. Sortie agrégée chiffrée, déposée dans la branche resultats-ia.
+on:
+  push:
+    branches: [signaux-ia]
+permissions:
+  contents: write
+jobs:
+  signaux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: data-repo
+      - name: Mémoire d'échange
+        run: |
+          sudo swapoff -a || true
+          sudo rm -f /mnt/swapfile
+          sudo fallocate -l 10G /mnt/swapfile
+          sudo chmod 600 /mnt/swapfile
+          sudo mkswap /mnt/swapfile
+          sudo swapon /mnt/swapfile
+      - uses: actions/checkout@v4
+        with:
+          repository: macrostests/openfirm
+          token: ${{ secrets.OPENFIRM_CODE }}
+          ref: signaux-fraude
+          path: site
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install jinja2 markdown pyyaml cryptography boto3
+      - name: Données chiffrées (cache de la publication)
+        uses: actions/cache/restore@v4
+        with:
+          path: site/data/national/enc
+          key: enc-${{ github.run_id }}
+          restore-keys: enc-
+      - name: Import et mesure
+        working-directory: site
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OPENFIRM_DATA_KEY: ${{ secrets.OPENFIRM_DATA_KEY }}
+        run: |
+          mkdir -p keys
+          umask 077
+          printf '%s\n' "$OPENFIRM_DATA_KEY" > keys/openfirm-data.pem
+          python tools/importer.py > /dev/null || (sleep 60 && python tools/importer.py > /dev/null)
+          rm -f keys/openfirm-data.pem
+          python tools/signaux_fraude.py data/national/openfirm.sqlite ../data-repo/ia/cle_claude_pub.pem
+      - name: Dépôt du résultat chiffré
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git init -q r && cd r
+          git config user.name "openfirm-bot" && git config user.email "bot@openfirm.ch"
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git"
+          git fetch -q origin resultats-ia && git checkout -q -b resultats-ia FETCH_HEAD
+          mkdir -p signaux/${{ github.run_id }} && cp ../site/signaux.json.enc signaux/${{ github.run_id }}/
+          git add -A && git commit -qm "signaux chiffrés" && git push -q origin resultats-ia
