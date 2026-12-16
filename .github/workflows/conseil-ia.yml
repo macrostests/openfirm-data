@@ -1,0 +1,31 @@
+name: Conseil IA (chiffré)
+# Déclenché par un envoi sur la branche conseil-ia. Entrée et sortie chiffrées ; journal sans contenu (dépôt public).
+on:
+  push:
+    branches: [conseil-ia]
+jobs:
+  conseil:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install cryptography
+      - name: Conseil
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OPENFIRM_DATA_KEY: ${{ secrets.OPENFIRM_DATA_KEY }}
+        run: |
+          mkdir -p keys
+          umask 077
+          printf '%s\n' "$OPENFIRM_DATA_KEY" > keys/openfirm-data.pem
+          python conseil/conseil_ia.py
+          rm -f keys/openfirm-data.pem
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: conseil
+          path: conseil.json.enc
+          retention-days: 5
