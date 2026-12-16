@@ -73,7 +73,7 @@ def http(url, data=None):
 
 
 def params(systeme, texte, recherches):
-    p = {"model": MODELE, "max_tokens": 16000, "system": systeme, "messages": [{"role": "user", "content": texte}]}
+    p = {"model": MODELE, "max_tokens": int(os.environ.get("MAXTOK", "32000")), "system": systeme, "messages": [{"role": "user", "content": texte}]}
     if recherches:
         p["tools"] = [{"type": "web_search_20250305", "name": "web_search", "max_uses": recherches}]
     return p
@@ -128,7 +128,12 @@ def main():
     ici = os.path.dirname(os.path.abspath(__file__))
     contexte = dechiffrer(open(os.path.join(ici, "contexte.md.enc"), "rb").read(), "keys/openfirm-data.pem").decode()
     systeme = COMMUN + "\n\n" + contexte
-    avis = lot({k: params(systeme, q, 15) for k, q in MEMBRES.items()})
+    faire = [k for k in os.environ.get("AVIS", ",".join(MEMBRES)).split(",") if k]
+    avis = lot({k: params(systeme, MEMBRES[k], 15) for k in faire})
+    prec = os.path.join(ici, "avis_prec.json.enc")
+    if os.path.exists(prec):
+        for k, v in json.loads(dechiffrer(open(prec, "rb").read(), "keys/openfirm-data.pem")).items():
+            avis.setdefault(k, v)
     recueil = "\n\n".join("=== Avis « %s » ===\n%s\nSources : %s" % (k, v["texte"], ", ".join(v["sources"])) for k, v in avis.items())
     synth = lot({"synthese": params(systeme, SYNTHESE + "\n\n" + recueil, 5)})
     res = {"avis": avis, "synthese": synth.get("synthese")}

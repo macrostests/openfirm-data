@@ -21,7 +21,7 @@ jobs:
           mkdir -p keys
           umask 077
           printf '%s\n' "$OPENFIRM_DATA_KEY" > keys/openfirm-data.pem
-          python conseil/conseil_ia.py
+          AVIS=fraude,clients MAXTOK=32000 python conseil/conseil_ia.py
           rm -f keys/openfirm-data.pem
       - uses: actions/upload-artifact@v4
         if: always()
