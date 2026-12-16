@@ -20,6 +20,12 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install jinja2 markdown pyyaml cryptography boto3
+      - name: Données chiffrées (cache de la publication)
+        uses: actions/cache/restore@v4
+        with:
+          path: data/national/enc
+          key: enc-${{ github.run_id }}
+          restore-keys: enc-
       - name: Import des données
         env:
           GH_TOKEN: ${{ github.token }}
@@ -28,7 +34,7 @@ jobs:
           mkdir -p keys
           umask 077
           printf '%s\n' "$OPENFIRM_DATA_KEY" > keys/openfirm-data.pem
-          python tools/importer.py > /dev/null
+          python tools/importer.py > /dev/null || (sleep 60 && python tools/importer.py > /dev/null)
       - name: Relecture
         env:
           GH_TOKEN: ${{ github.token }}
