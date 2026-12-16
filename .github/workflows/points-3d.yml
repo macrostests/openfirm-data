@@ -1,0 +1,46 @@
+name: Essai 3D (points par commune)
+on:
+  push:
+    branches: [points-3d]
+permissions:
+  contents: write
+jobs:
+  points:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: macrostests/openfirm
+          token: ${{ secrets.OPENFIRM_CODE }}
+          ref: design-sensation
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install jinja2 markdown pyyaml cryptography boto3
+      - name: Données chiffrées (cache de la publication)
+        uses: actions/cache/restore@v4
+        with:
+          path: data/national/enc
+          key: enc-${{ github.run_id }}
+          restore-keys: enc-
+      - name: Import et points
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OPENFIRM_DATA_KEY: ${{ secrets.OPENFIRM_DATA_KEY }}
+        run: |
+          mkdir -p keys
+          umask 077
+          printf '%s\n' "$OPENFIRM_DATA_KEY" > keys/openfirm-data.pem
+          python tools/importer.py > /dev/null || (sleep 60 && python tools/importer.py > /dev/null)
+          rm -f keys/openfirm-data.pem
+          python tools/points_3d_essai.py data/national/openfirm.sqlite points.json
+      - name: Dépôt
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git init -q r && cd r
+          git config user.name "openfirm-bot" && git config user.email "bot@openfirm.ch"
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git"
+          git fetch -q origin resultats-ia && git checkout -q -b resultats-ia FETCH_HEAD
+          mkdir -p points && cp ../points.json points/
+          git add -A && git commit -qm "points 3D (données publiques)" && git push -q origin resultats-ia
