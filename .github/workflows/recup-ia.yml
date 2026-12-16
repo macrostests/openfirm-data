@@ -1,0 +1,25 @@
+name: Récupération des résultats IA (chiffrés)
+# Copie les artefacts chiffrés d'exécutions données vers la branche resultats-ia (téléchargement direct impossible).
+on:
+  push:
+    branches: [recup-ia]
+permissions:
+  contents: write
+  actions: read
+env:
+  RUNS: "49767959975"
+jobs:
+  recup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Copie
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git init -q r && cd r
+          git config user.name "openfirm-bot" && git config user.email "bot@openfirm.ch"
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git"
+          (git fetch -q origin resultats-ia && git checkout -q -b resultats-ia FETCH_HEAD) || git checkout -q --orphan resultats-ia
+          for r in $RUNS; do mkdir -p "$r" && gh run download "$r" -R "${{ github.repository }}" -D "$r" || true; done
+          find . -name '*.jsonl' -o -name '*.json' | grep -v '\.enc$' | grep -v '^./.git' | xargs -r rm -f
+          git add -A && git commit -qm "résultats chiffrés" && git push -q origin resultats-ia
