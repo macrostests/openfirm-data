@@ -1,0 +1,47 @@
+name: Marques (relecture IA)
+# Déclenché par un envoi sur la branche marques-ia. Relit les liens marque ↔ société avec l'API Anthropic (lots).
+# Dépôt public : le journal n'écrit que des comptes ; les verdicts partent dans un artefact gardé 3 jours.
+on:
+  push:
+    branches: [marques-ia]
+env:
+  ETAPE: "--relire --limite 300"
+jobs:
+  ia:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: macrostests/openfirm
+          token: ${{ secrets.OPENFIRM_CODE }}
+          ref: marques-v2
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install jinja2 markdown pyyaml cryptography boto3
+      - name: Import des données
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OPENFIRM_DATA_KEY: ${{ secrets.OPENFIRM_DATA_KEY }}
+        run: |
+          mkdir -p keys
+          umask 077
+          printf '%s\n' "$OPENFIRM_DATA_KEY" > keys/openfirm-data.pem
+          python tools/importer.py > /dev/null
+      - name: Relecture
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: python tools/marques_ia.py $ETAPE
+      - name: Nettoyage
+        if: always()
+        run: rm -f keys/openfirm-data.pem
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: marques-ia
+          path: |
+            data/_marques/verdicts.jsonl
+            data/_marques/controle_ia.jsonl
+          retention-days: 3
