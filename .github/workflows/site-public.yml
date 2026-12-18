@@ -257,6 +257,40 @@ jobs:
           rm -f keys/openfirm-data.pem
           echo "OF_MARCHES=1" >> "$GITHUB_ENV"
 
+      # Marques Swissreg (18.12, branche marques-ligne du site) : rattachement relu (liens refusés dans data/marques_exclus.json),
+      # lignes nouvelles ou changées pour la table D1 « mq ». Ne tourne que si le code du site contient tools/marques_nuit.py.
+      # L'affichage sur les fiches est commandé à part, par la variable de dépôt OF_MARQUES (Worker, plus bas).
+      # Le journal ne contient que des comptes (dépôt public).
+      - name: Marques (préparation)
+        id: marques
+        continue-on-error: true
+        if: ${{ !inputs.worker_seul && vars.OF_MARQUES_COUPE != '1' && hashFiles('tools/marques_nuit.py') != '' }}
+        env:
+          OPENFIRM_DATA_KEY: ${{ secrets.OPENFIRM_DATA_KEY }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ff81216e3bb191aa13a379e2f9244ab1
+          GH_TOKEN: ${{ github.token }}
+          SWISSREG_USER: ${{ secrets.SWISSREG_USER }}
+          SWISSREG_PASSWORD: ${{ secrets.SWISSREG_PASSWORD }}
+        run: |
+          mkdir -p keys data/_marques && umask 077 && printf '%s\n' "$OPENFIRM_DATA_KEY" > keys/openfirm-data.pem
+          npx --yes wrangler@4 r2 object get openfirm-site/_state/marques.json.gz --file data/_marques/etat-ancien.json.gz --remote || true
+          npx --yes wrangler@4 r2 object get openfirm-site/_state/marques-vignettes.json --file data/_marques/vignettes.json --remote || true
+          if [ -f tools/marques_vignettes.py ]; then
+            # Rattachement, puis vignettes des images déposées (jeton IPI ; 45 min au plus par nuit), puis lignes D1
+            # recalculées pour signaler les vignettes envoyées le soir même.
+            python tools/marques_nuit.py
+            pip install --quiet pillow requests
+            python tools/marques_vignettes.py || echo "::warning::vignettes de marques : échec, les marques partent sans images"
+            if [ "$OF_R2_A_BLANC" != "1" ] && [ -s data/_marques/vignettes.json ]; then
+              npx --yes wrangler@4 r2 object put openfirm-site/_state/marques-vignettes.json --file data/_marques/vignettes.json --remote || true
+            fi
+            python tools/marques_d1_seul.py
+          else
+            python tools/marques_nuit.py --d1
+          fi
+          rm -f keys/openfirm-data.pem
+
       - name: Build et envoi vers R2
         if: ${{ !inputs.worker_seul }}
         run: |
@@ -343,6 +377,32 @@ jobs:
           npx --yes wrangler@4 r2 object put openfirm-site/_state/marches.json.gz --file ../../data/_marches/etat-mp.json.gz --remote
           npx --yes wrangler@4 r2 object put openfirm-site/_state/marches-index.json.gz --file ../../data/_marches/index.json.gz --remote
 
+      - name: Marques (base D1)
+        continue-on-error: true
+        if: ${{ !inputs.worker_seul && !inputs.a_blanc && steps.marques.outcome == 'success' }}
+        working-directory: hosting/worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ff81216e3bb191aa13a379e2f9244ab1
+        run: |
+          # Même chargement que les marchés : requêtes rejouables, 3 essais, état gardé dans R2 seulement après succès.
+          d1() {
+            for i in 1 2 3; do
+              if out=$(npx --yes wrangler@4 d1 execute openfirm-recherche --remote --file "$1" --yes 2>&1); then
+                echo "$out" | tail -5; return 0; fi
+              echo "$out" | tail -20
+              if echo "$out" | grep -q "Processed [0-9]* queries" && echo "$out" | grep -q "Not currently importing anything"; then
+                echo "::warning::D1 : import terminé, erreur de suivi de wrangler ignorée"; return 0; fi
+              sleep 30
+            done
+            return 1
+          }
+          f=../../data/_marques/charge.sql
+          if [ -s "$f" ] && grep -q "INSERT\|DELETE\|CREATE" "$f"; then
+            d1 "$f"
+          fi
+          npx --yes wrangler@4 r2 object put openfirm-site/_state/marques.json.gz --file ../../data/_marques/etat-mq.json.gz --remote
+
       - name: Déploiement du Worker
         if: ${{ !inputs.a_blanc }}
         working-directory: hosting/worker
@@ -354,7 +414,8 @@ jobs:
           [ "$OF_ENV" = "production" ] && preview=0
           npx --yes wrangler@4 deploy --var "CSP:${{ steps.csp.outputs.csp }}" --var "PREVIEW:$preview" \
             --var "VAGUE:$VAGUE" --var "LANGUES:$LANGUES" --var "VAGUE_P:$VAGUE_P" \
-            --var "MARCHES:${{ vars.OF_MARCHES_COUPE == '1' && '0' || '1' }}" --var "MARCHES_INDEX:${{ vars.OF_MARCHES_INDEXER == '1' && '1' || '0' }}"
+            --var "MARCHES:${{ vars.OF_MARCHES_COUPE == '1' && '0' || '1' }}" --var "MARCHES_INDEX:${{ vars.OF_MARCHES_INDEXER == '1' && '1' || '0' }}" \
+            --var "MARQUES:${{ vars.OF_MARQUES == '1' && '1' || '0' }}"
 
       - name: IndexNow (Bing)
         if: ${{ env.OF_ENV == 'production' && !inputs.worker_seul && !inputs.a_blanc }}
