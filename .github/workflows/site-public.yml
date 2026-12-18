@@ -270,10 +270,25 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ff81216e3bb191aa13a379e2f9244ab1
           GH_TOKEN: ${{ github.token }}
+          SWISSREG_USER: ${{ secrets.SWISSREG_USER }}
+          SWISSREG_PASSWORD: ${{ secrets.SWISSREG_PASSWORD }}
         run: |
           mkdir -p keys data/_marques && umask 077 && printf '%s\n' "$OPENFIRM_DATA_KEY" > keys/openfirm-data.pem
           npx --yes wrangler@4 r2 object get openfirm-site/_state/marques.json.gz --file data/_marques/etat-ancien.json.gz --remote || true
-          python tools/marques_nuit.py --d1
+          npx --yes wrangler@4 r2 object get openfirm-site/_state/marques-vignettes.json --file data/_marques/vignettes.json --remote || true
+          if [ -f tools/marques_vignettes.py ]; then
+            # Rattachement, puis vignettes des images déposées (jeton IPI ; 45 min au plus par nuit), puis lignes D1
+            # recalculées pour signaler les vignettes envoyées le soir même.
+            python tools/marques_nuit.py
+            pip install --quiet pillow requests
+            python tools/marques_vignettes.py || echo "::warning::vignettes de marques : échec, les marques partent sans images"
+            if [ "$OF_R2_A_BLANC" != "1" ] && [ -s data/_marques/vignettes.json ]; then
+              npx --yes wrangler@4 r2 object put openfirm-site/_state/marques-vignettes.json --file data/_marques/vignettes.json --remote || true
+            fi
+            python tools/marques_d1_seul.py
+          else
+            python tools/marques_nuit.py --d1
+          fi
           rm -f keys/openfirm-data.pem
 
       - name: Build et envoi vers R2
