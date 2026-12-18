@@ -259,7 +259,7 @@ jobs:
 
       # Marques Swissreg (18.12, branche marques-ligne du site) : rattachement relu (liens refusés dans data/marques_exclus.json),
       # lignes nouvelles ou changées pour la table D1 « mq ». Ne tourne que si le code du site contient tools/marques_nuit.py.
-      # L'affichage sur les fiches est commandé à part, par la variable de dépôt OF_MARQUES (Worker, plus bas).
+      # Affichage sur les fiches allumé (« ok main » de Louis, 18.12) ; pour l'éteindre : variable de dépôt OF_MARQUES=0.
       # Le journal ne contient que des comptes (dépôt public).
       - name: Marques (préparation)
         id: marques
@@ -415,7 +415,7 @@ jobs:
           npx --yes wrangler@4 deploy --var "CSP:${{ steps.csp.outputs.csp }}" --var "PREVIEW:$preview" \
             --var "VAGUE:$VAGUE" --var "LANGUES:$LANGUES" --var "VAGUE_P:$VAGUE_P" \
             --var "MARCHES:${{ vars.OF_MARCHES_COUPE == '1' && '0' || '1' }}" --var "MARCHES_INDEX:${{ vars.OF_MARCHES_INDEXER == '1' && '1' || '0' }}" \
-            --var "MARQUES:${{ vars.OF_MARQUES == '1' && '1' || '0' }}"
+            --var "MARQUES:${{ vars.OF_MARQUES == '0' && '0' || '1' }}"
 
       - name: IndexNow (Bing)
         if: ${{ env.OF_ENV == 'production' && !inputs.worker_seul && !inputs.a_blanc }}
