@@ -1,0 +1,63 @@
+name: Essai vignettes de marques
+# 18.12 : les images déposées des marques sont-elles téléchargeables, avec ou sans le jeton Swissreg ?
+# Dépôt public : le journal n'écrit que l'hôte, des codes HTTP, des types et des tailles.
+on:
+  push:
+    branches: [essai-vignettes]
+permissions:
+  contents: read
+jobs:
+  essai:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: macrostests/openfirm
+          token: ${{ secrets.OPENFIRM_CODE }}
+          ref: marques-ligne
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install cryptography requests pillow
+      - name: Essai
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OPENFIRM_DATA_KEY: ${{ secrets.OPENFIRM_DATA_KEY }}
+          SWISSREG_USER: ${{ secrets.SWISSREG_USER }}
+          SWISSREG_PASSWORD: ${{ secrets.SWISSREG_PASSWORD }}
+        run: |
+          mkdir -p keys && umask 077 && printf '%s\n' "$OPENFIRM_DATA_KEY" > keys/openfirm-data.pem
+          python - <<'PY'
+          import sys, os, io, requests
+          sys.path.insert(0, "tools"); sys.path.insert(0, ".")
+          import marques_nuit as MN
+          from urllib.parse import urlparse
+          fichiers = MN.telecharger("data/swissreg")
+          print("fichiers", len(fichiers))
+          urls = []
+          for m in MN.lire_chiffres(fichiers[-1:]):
+              for u in (m.get("images") or []):
+                  if u.startswith("https://"): urls.append(u)
+              if len(urls) >= 6: break
+          print("images trouvées", len(urls), "hôtes", sorted({urlparse(u).netloc for u in urls}))
+          r = requests.post("https://idp.ipi.ch/auth/realms/egov/protocol/openid-connect/token",
+                            data={"grant_type": "password", "client_id": "datadelivery-api-client",
+                                  "username": os.environ["SWISSREG_USER"], "password": os.environ["SWISSREG_PASSWORD"]}, timeout=60)
+          jeton = r.json().get("access_token") if r.status_code == 200 else None
+          print("jeton", r.status_code)
+          from PIL import Image
+          for u in urls:
+              for nom, h in (("sans", {}), ("avec", {"Authorization": "Bearer " + jeton} if jeton else None)):
+                  if h is None: continue
+                  try:
+                      x = requests.get(u, headers=dict(h, **{"User-Agent": "OpenFirm-collecte/1.0 (contact@openfirm.ch)"}), timeout=60)
+                      taille = None
+                      try:
+                          im = Image.open(io.BytesIO(x.content)); taille = im.size
+                      except Exception: pass
+                      print(nom, x.status_code, x.headers.get("content-type"), len(x.content), "octets", "image" if taille else "pas une image", taille)
+                  except Exception as e:
+                      print(nom, "erreur", type(e).__name__)
+          PY
+          rm -f keys/openfirm-data.pem
