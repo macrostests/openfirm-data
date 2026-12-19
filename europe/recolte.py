@@ -501,8 +501,16 @@ def slovenie():
         tete.decode("utf-8"); enc = "utf-8-sig" if enc == "cp1250" else enc
     except UnicodeDecodeError:
         pass
-    d = lire_csv(z, enc=enc); d.columns = [str(c).strip().lower() for c in d.columns]; explorer("si", d)
-    raise RuntimeError("sonde seulement (colonnes affichées)")
+    d = lire_csv(z, sep=",", enc=enc); d.columns = [str(c).strip().lower() for c in d.columns]; explorer("si", d)
+    forme = col(d, "pravnoorganizacijska oblika").fillna("")
+    print(f"[si] formes : {forme.str[:50].value_counts().head(25).to_dict()}", flush=True)
+    perso = forme.str.contains("podjetnik|fizična oseba|kmet", case=False, regex=True)
+    out = pd.DataFrame({"pays": "si", "numero": col(d, "matična številka"), "nom": col(d, "popolno ime").where(~perso, None),
+                        "forme_brute": forme, "statut": "actif", "date_debut": None, "date_fin": None,
+                        "code_postal": col(d, "poštna št"), "ville": col(d, "pošta", "naselje"), "activite_brute": None,
+                        "source": "AJPES, Poslovni register Slovenije (podatki.gov.si)", "licence": "CC BY 4.0"})
+    out["id"] = "si:" + out["numero"].astype(str); os.remove(z)
+    ecrire("si", out, {"personnes_sans_nom": int(perso.sum()), "note": "liste des entités inscrites (actives) seulement"})
 
 
 def moldavie():
