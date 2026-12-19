@@ -5,7 +5,7 @@ Sortie : sortie/<cc>/entreprises.parquet + sortie/<cc>/stats.json. Le journal (d
 Modèle commun : id (pays:numéro), pays, numero, nom, forme_brute, statut (actif|radie|autre), date_debut, date_fin,
 code_postal, ville, activite_brute, source, licence.
 """
-import gzip, io, json, os, re, sys, time, zipfile, urllib.request
+import gzip, io, json, os, re, sys, time, zipfile, urllib.request, urllib.parse
 import pandas as pd
 
 SORTIE = os.environ.get("OF_EU_SORTIE", "sortie")
@@ -380,8 +380,52 @@ def slovaquie():
     raise RuntimeError("sonde seulement : lecture à écrire d'après la liste")
 
 
+# ---------------------------------------------------------------- sondes CKAN (portails nationaux) : liste des ressources + colonnes
+def ckan_sonde(cc, base, pkg=None, q=None, telecharge=True):
+    if pkg:
+        paquets = [json.loads(get(f"{base}/api/3/action/package_show?id={pkg}"))["result"]]
+    else:
+        paquets = json.loads(get(f"{base}/api/3/action/package_search?q={urllib.parse.quote(q)}&rows=8"))["result"]["results"]
+    meilleur = None
+    for pk in paquets:
+        print(f"[{cc}] paquet {pk.get('name')} | {pk.get('title','')[:90]} | modifié {pk.get('metadata_modified','')[:10]} | licence {pk.get('license_id')}", flush=True)
+        for r in pk.get("resources", []):
+            print(f"[{cc}]    {(r.get('format') or '?'):6} {(r.get('name') or '')[:70]} | {r.get('url')} | {r.get('size')}", flush=True)
+            if (r.get("format") or "").lower() in ("csv", "zip", "xlsx", "xls") and meilleur is None:
+                meilleur = r
+    if telecharge and meilleur:
+        z = f"/tmp/{cc}.bin"; t = telecharger(meilleur["url"], z)
+        print(f"[{cc}] téléchargé {t//1_000_000} Mo : {meilleur['url']}", flush=True)
+        try:
+            if (meilleur.get("format") or "").lower().startswith("xls"):
+                d = pd.read_excel(z, dtype=str)
+            else:
+                d = lire_csv(z)
+            d.columns = [str(c).strip().lower() for c in d.columns]; explorer(cc, d)
+        except Exception as e:
+            print(f"[{cc}] lecture : {type(e).__name__} {str(e)[:200]}", flush=True)
+    raise RuntimeError("sonde seulement")
+
+
+def roumanie():
+    ckan_sonde("ro", "https://data.gov.ro", q="firme ONRC registrul comertului")
+
+
+def slovenie():
+    ckan_sonde("si", "https://podatki.gov.si", pkg="poslovni-register-slovenije")
+
+
+def moldavie():
+    ckan_sonde("md", "https://data.gov.md", q="registrul de stat al unitatilor de drept")
+
+
+def ukraine():
+    ckan_sonde("ua", "https://data.gov.ua", pkg="1c7f3815-3259-45e0-bdf1-64dca07ddc10", telecharge=False)
+
+
 PAYS = {"gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
-        "ee": estonie, "lv": lettonie, "lt": lituanie, "fi": finlande, "cz": tchequie, "monde": gleif, "se": suede, "sk": slovaquie}
+        "ee": estonie, "lv": lettonie, "lt": lituanie, "fi": finlande, "cz": tchequie, "monde": gleif, "se": suede, "sk": slovaquie,
+        "ro": roumanie, "si": slovenie, "md": moldavie, "ua": ukraine}
 
 if __name__ == "__main__":
     choix = (sys.argv[1] if len(sys.argv) > 1 else "gb,no,ie,fr").split(",")

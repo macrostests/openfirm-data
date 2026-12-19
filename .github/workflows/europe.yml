@@ -33,7 +33,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
-      - run: pip install -q pandas pyarrow boto3
+      - run: pip install -q pandas pyarrow boto3 openpyxl xlrd
       - name: Récolte
         run: python europe/recolte.py ${{ matrix.pays }}
       - name: Envoi vers R2 (_state/europe/)
