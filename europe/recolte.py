@@ -371,7 +371,11 @@ def suede():
                 if dec.eof:
                     break
         print(f"[se] décompressé en flux : {os.path.getsize(z2)//1_000_000} Mo", flush=True)
-        d = pd.read_csv(z2, sep=";", dtype=str, quotechar='"', escapechar="\\", on_bad_lines="skip", low_memory=False)
+        import csv
+        d = pd.read_csv(z2, sep=";", dtype=str, quoting=csv.QUOTE_NONE, on_bad_lines="skip", low_memory=False, encoding_errors="replace")
+        d.columns = [c.strip('"') for c in d.columns]
+        for c in d.columns:
+            d[c] = d[c].str.strip('"')
         os.remove(z2)
         return _suede_suite(d, z)
     with zipfile.ZipFile(z) as zf:
@@ -504,7 +508,7 @@ def slovenie():
     d = lire_csv(z, sep=",", enc=enc); d.columns = [str(c).strip().lower() for c in d.columns]; explorer("si", d)
     forme = col(d, "pravnoorganizacijska oblika").fillna("")
     print(f"[si] formes : {forme.str[:50].value_counts().head(25).to_dict()}", flush=True)
-    perso = forme.str.contains("podjetnik|fizična oseba|kmet", case=False, regex=True)
+    perso = forme.str.contains("podjetnik|fizična oseba|kmet|samostojni|sobodajal|odvetnik|notar|zasebn", case=False, regex=True)
     out = pd.DataFrame({"pays": "si", "numero": col(d, "matična številka"), "nom": col(d, "popolno ime").where(~perso, None),
                         "forme_brute": forme, "statut": "actif", "date_debut": None, "date_fin": None,
                         "code_postal": col(d, "poštna št"), "ville": col(d, "pošta", "naselje"), "activite_brute": None,
