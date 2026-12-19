@@ -299,11 +299,11 @@ def tchequie():
     d = lire_csv(z, sep=","); d.columns = [c.strip().lower() for c in d.columns]; explorer("cz", d)
     forme = col(d, "forma").fillna("")
     personne = forme.str.startswith("1")   # 1xx : personnes physiques (entrepreneurs individuels) -> pas de nom
-    fin = col(d, "datzan").fillna("").str.strip()
+    fin = col(d, "ddatzan", "datzan").fillna("").str.strip()
     out = pd.DataFrame({"pays": "cz", "numero": col(d, "ico"), "nom": col(d, "firma").where(~personne, None),
                         "forme_brute": forme, "statut": fin.eq("").map({True: "actif", False: "radie"}),
-                        "date_debut": col(d, "datvzn", "ddatvzn"), "date_fin": col(d, "datzan"),
-                        "code_postal": col(d, "psc"), "ville": col(d, "textadr").where(~personne, None).str.split(",").str[-1].str.strip(),
+                        "date_debut": col(d, "ddatvzn", "datvzn"), "date_fin": col(d, "ddatzan", "datzan"),
+                        "code_postal": col(d, "psc"), "ville": col(d, "obec_text"),
                         "activite_brute": col(d, "nace"), "source": "Český statistický úřad (Registr ekonomických subjektů)",
                         "licence": "CC BY 4.0"})
     out["id"] = "cz:" + out["numero"].astype(str); os.remove(z)
@@ -355,9 +355,21 @@ def gleif():
 def suede():
     z = "/tmp/se.zip"
     telecharger("https://vardefulla-datamangder.bolagsverket.se/bolagsverket/bolagsverket_bulkfil.zip", z)
+    if not zipfile.is_zipfile(z):
+        tete = open(z, "rb").read(300)
+        print(f"[se] pas un zip ({os.path.getsize(z)} octets), début : {tete[:300]!r}", flush=True)
+        if tete[:2] in (b"\x1f\x8b",):
+            raise RuntimeError("gzip")
+        z2 = z
+        d = pd.read_csv(z2, sep=";", dtype=str, quotechar='"', escapechar="\\", on_bad_lines="skip", low_memory=False)
+        return _suede_suite(d, z)
     with zipfile.ZipFile(z) as zf:
         nom = max(zf.namelist(), key=lambda n: zf.getinfo(n).file_size)
         d = pd.read_csv(zf.open(nom), sep=";", dtype=str, quotechar='"', escapechar="\\", on_bad_lines="skip", low_memory=False)
+    return _suede_suite(d, z)
+
+
+def _suede_suite(d, z):
     d.columns = [c.strip().lower() for c in d.columns]; explorer("se", d)
     fin = col(d, "avregistreringsdatum").fillna("").str.strip()
     num = col(d, "organisationsidentitet").fillna("").str.split("$").str[0]
@@ -375,7 +387,9 @@ def slovaquie():
     x = get(base).decode("utf-8", "replace")
     cles = re.findall(r"<Key>([^<]+)</Key>", x); tailles = re.findall(r"<Size>(\d+)</Size>", x)
     print(f"[sk] {len(cles)} fichiers dans le seau", flush=True)
-    for k, t in list(zip(cles, tailles))[:80]:
+    autres = [(k, t) for k, t in zip(cles, tailles) if not k.startswith("batch-daily/")]
+    print(f"[sk] hors quotidiens : {len(autres)} ; marqueur suite : {re.findall(r'<NextMarker>([^<]+)', x)[:1]} {re.findall(r'<IsTruncated>([^<]+)', x)[:1]}", flush=True)
+    for k, t in autres[:80]:
         print(f"[sk]   {k}  {int(t)//1_000_000} Mo", flush=True)
     raise RuntimeError("sonde seulement : lecture à écrire d'après la liste")
 
@@ -412,7 +426,17 @@ def roumanie():
 
 
 def slovenie():
-    ckan_sonde("si", "https://podatki.gov.si", pkg="poslovni-register-slovenije")
+    z = "/tmp/si.csv"
+    telecharger("https://podatki.gov.si/dataset/9ee1a9aa-c224-4995-b2ad-3760d7af0748/resource/beb70929-3d0d-41c6-9af2-25d525d906d3/download/opsiprs.csv", z)
+    tete = open(z, "rb").read(400)
+    print(f"[si] début brut : {tete[:160]!r}", flush=True)
+    enc = "utf-16" if tete[:2] in (b"\xff\xfe", b"\xfe\xff") else ("utf-8-sig" if tete[:3] == b"\xef\xbb\xbf" else "cp1250")
+    try:
+        tete.decode("utf-8"); enc = "utf-8-sig" if enc == "cp1250" else enc
+    except UnicodeDecodeError:
+        pass
+    d = lire_csv(z, enc=enc); d.columns = [str(c).strip().lower() for c in d.columns]; explorer("si", d)
+    raise RuntimeError("sonde seulement (colonnes affichées)")
 
 
 def moldavie():
