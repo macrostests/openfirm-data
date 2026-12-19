@@ -108,6 +108,10 @@ def irlande():
     else:
         d = pd.read_csv(z, dtype=str, encoding_errors="replace")
     cols = {c.lower().strip(): c for c in d.columns}
+    print("[ie] colonnes :", list(cols), flush=True)
+    for k in cols:
+        if "status" in k or "type" in k:
+            print(f"[ie] valeurs de {k} :", d[cols[k]].fillna("").str.lower().value_counts().head(12).to_dict(), flush=True)
     def col(*noms):
         for n in noms:
             for k, v in cols.items():
