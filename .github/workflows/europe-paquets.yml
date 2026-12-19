@@ -2,6 +2,9 @@ name: Europe (paquets de fiches pour le Worker)
 # 20.12.2026 : prépare les fiches des pays récoltés au format des fiches suisses, sous _state/europe/paquets/ (non servi
 # tant que l'interrupteur EUROPE du Worker est éteint). Journal : comptes seulement.
 on:
+  push:
+    branches: [europe]
+    paths: ["europe/paquets_a_faire.txt"]
   workflow_dispatch:
     inputs:
       pays:
@@ -22,4 +25,6 @@ jobs:
           R2_ACCOUNT_ID: ff81216e3bb191aa13a379e2f9244ab1
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
-        run: python europe/paquets.py "${{ github.event.inputs.pays }}"
+        run: |
+          L="${{ github.event.inputs.pays }}"; [ -z "$L" ] && L=$(tr -d ' \n' < europe/paquets_a_faire.txt)
+          python europe/paquets.py "$L"
