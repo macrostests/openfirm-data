@@ -371,11 +371,20 @@ def suede():
                 if dec.eof:
                     break
         print(f"[se] décompressé en flux : {os.path.getsize(z2)//1_000_000} Mo", flush=True)
-        import csv
-        d = pd.read_csv(z2, sep=";", dtype=str, quoting=csv.QUOTE_NONE, on_bad_lines="skip", low_memory=False, encoding_errors="replace")
-        d.columns = [c.strip('"') for c in d.columns]
-        for c in d.columns:
-            d[c] = d[c].str.strip('"')
+        # Lignes : les 9 premiers champs sont courts ; la description d'activité peut contenir des retours à la ligne.
+        # On découpe chaque ligne sur les 9 premiers « ; » et on ne garde que les lignes qui commencent par un numéro.
+        tete_cols, lignes, sautees = None, [], 0
+        debut = re.compile(r'^"?\d{6,}')
+        with open(z2, encoding="utf-8", errors="replace") as f:
+            for ligne in f:
+                if tete_cols is None:
+                    tete_cols = [c.strip().strip('"') for c in ligne.rstrip("\n").split(";")]
+                    continue
+                if not debut.match(ligne):
+                    sautees += 1; continue
+                lignes.append([x.strip().strip('"') for x in ligne.rstrip("\n").split(";", 9)[:9]])
+        d = pd.DataFrame(lignes, columns=tete_cols[:9])
+        print(f"[se] lignes gardées {len(d)}, lignes de suite ignorées {sautees}", flush=True)
         os.remove(z2)
         return _suede_suite(d, z)
     with zipfile.ZipFile(z) as zf:
@@ -388,12 +397,13 @@ def _suede_suite(d, z):
     d.columns = [c.strip().lower() for c in d.columns]; explorer("se", d)
     fin = col(d, "avregistreringsdatum").fillna("").str.strip()
     num = col(d, "organisationsidentitet").fillna("").str.split("$").str[0]
-    out = pd.DataFrame({"pays": "se", "numero": num, "nom": col(d, "organisationsnamn").fillna("").str.split("$").str[0],
+    perso = col(d, "organisationsform").fillna("").str.startswith("E-")   # enskild firma = personne
+    out = pd.DataFrame({"pays": "se", "numero": num, "nom": col(d, "organisationsnamn").fillna("").str.split("$").str[0].where(~perso, None),
                         "forme_brute": col(d, "organisationsform"), "statut": fin.eq("").map({True: "actif", False: "radie"}),
                         "date_debut": col(d, "registreringsdatum"), "date_fin": col(d, "avregistreringsdatum"),
                         "code_postal": None, "ville": None, "activite_brute": None,
                         "source": "Bolagsverket (värdefulla datamängder, bulkfil)", "licence": "CC BY 4.0 (présumée, à confirmer)"})
-    out["id"] = "se:" + out["numero"].astype(str); os.remove(z); ecrire("se", out)
+    out["id"] = "se:" + out["numero"].astype(str); os.remove(z); ecrire("se", out, {"personnes_sans_nom": int(perso.sum())})
 
 
 # ---------------------------------------------------------------- Slovaquie (RPO, export JSON du ministère de l'Intérieur) : sonde
