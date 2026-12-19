@@ -259,7 +259,7 @@ jobs:
 
       # Marques Swissreg (18.12, branche marques-ligne du site) : rattachement relu (liens refusés dans data/marques_exclus.json),
       # lignes nouvelles ou changées pour la table D1 « mq ». Ne tourne que si le code du site contient tools/marques_nuit.py.
-      # Affichage sur les fiches allumé (« ok main » de Louis, 18.12) ; pour l'éteindre : variable de dépôt OF_MARQUES=0.
+      # Affichage sur les fiches allumé (« ok main » de Louis, 18.12) ; pour l'éteindre : variable de dépôt OF_MARQUES_STOP=1 (OF_MARQUES n'est plus lu : elle valait 0, 19.12).
       # Le journal ne contient que des comptes (dépôt public).
       - name: Marques (préparation)
         id: marques
@@ -274,8 +274,8 @@ jobs:
           SWISSREG_PASSWORD: ${{ secrets.SWISSREG_PASSWORD }}
         run: |
           mkdir -p keys data/_marques && umask 077 && printf '%s\n' "$OPENFIRM_DATA_KEY" > keys/openfirm-data.pem
-          npx --yes wrangler@4 r2 object get openfirm-site/_state/marques.json.gz --file data/_marques/etat-ancien.json.gz --remote || true
-          npx --yes wrangler@4 r2 object get openfirm-site/_state/marques-vignettes.json --file data/_marques/vignettes.json --remote || true
+          npx --yes wrangler@4 r2 object get openfirm-site/_state/marques.json.gz --file data/_marques/etat-ancien.json.gz --remote || rm -f data/_marques/etat-ancien.json.gz
+          npx --yes wrangler@4 r2 object get openfirm-site/_state/marques-vignettes.json --file data/_marques/vignettes.json --remote || rm -f data/_marques/vignettes.json
           if [ -f tools/marques_vignettes.py ]; then
             # Rattachement, puis vignettes des images déposées (jeton IPI ; 45 min au plus par nuit), puis lignes D1
             # recalculées pour signaler les vignettes envoyées le soir même.
@@ -415,7 +415,7 @@ jobs:
           npx --yes wrangler@4 deploy --var "CSP:${{ steps.csp.outputs.csp }}" --var "PREVIEW:$preview" \
             --var "VAGUE:$VAGUE" --var "LANGUES:$LANGUES" --var "VAGUE_P:$VAGUE_P" \
             --var "MARCHES:${{ vars.OF_MARCHES_COUPE == '1' && '0' || '1' }}" --var "MARCHES_INDEX:${{ vars.OF_MARCHES_INDEXER == '1' && '1' || '0' }}" \
-            --var "MARQUES:${{ vars.OF_MARQUES == '0' && '0' || '1' }}"
+            --var "MARQUES:${{ vars.OF_MARQUES_STOP == '1' && '0' || '1' }}"
 
       - name: IndexNow (Bing)
         if: ${{ env.OF_ENV == 'production' && !inputs.worker_seul && !inputs.a_blanc }}
