@@ -9,16 +9,26 @@ on:
     inputs:
       pays:
         description: "Pays (codes séparés par des virgules)"
-        default: "gb,no,ie,fr"
+        default: ""
 concurrency: { group: europe, cancel-in-progress: false }
 jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs: { liste: "${{ steps.p.outputs.liste }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: |
+          L="${{ github.event.inputs.pays }}"; [ -z "$L" ] && L=$(tr -d ' \n' < europe/a_faire.txt)
+          echo "liste=$(python3 -c "import json,sys;print(json.dumps([x for x in sys.argv[1].split(',') if x]))" "$L")" >> "$GITHUB_OUTPUT"
   recolte:
+    needs: plan
     runs-on: ubuntu-latest
     timeout-minutes: 300
     strategy:
       fail-fast: false
       matrix:
-        pays: [gb, no, ie, fr]
+        pays: ${{ fromJSON(needs.plan.outputs.liste) }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

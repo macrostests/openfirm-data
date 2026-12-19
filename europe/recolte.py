@@ -151,8 +151,191 @@ def france():
     os.remove(z)
     ecrire("fr", out, {"entreprises_individuelles_sans_nom": int(personne.sum())})
 
+# ---------------------------------------------------------------- outils communs pour les nouveaux pays (20.12.2026)
+STATUT_MOTS = ("status", "statut", "staatus", "stat_", "closed", "terminated", "stare", "state", "forma", "form", "type")
 
-PAYS = {"gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france}
+
+def explorer(cc, d):
+    """Journal public : noms de colonnes et catégories des colonnes de statut ou de forme (jamais de nom ni d'adresse)."""
+    print(f"[{cc}] {len(d)} lignes ; colonnes : {list(d.columns)}", flush=True)
+    for c in d.columns:
+        if any(m in c.lower() for m in STATUT_MOTS):
+            vc = d[c].fillna("(vide)").astype(str).str[:40].value_counts()
+            if len(vc) <= 60:
+                print(f"[{cc}] {c} : {vc.head(25).to_dict()}", flush=True)
+
+
+def lire_csv(chemin, sep=None, enc="utf-8"):
+    if zipfile.is_zipfile(chemin):
+        with zipfile.ZipFile(chemin) as zf:
+            nom = max((n for n in zf.namelist() if n.lower().endswith((".csv", ".txt"))), key=lambda n: zf.getinfo(n).file_size)
+            return pd.read_csv(zf.open(nom), sep=sep, dtype=str, encoding=enc, encoding_errors="replace",
+                               engine="python" if sep is None else "c", on_bad_lines="skip")
+    return pd.read_csv(chemin, sep=sep, dtype=str, encoding=enc, encoding_errors="replace",
+                       engine="python" if sep is None else "c", on_bad_lines="skip")
+
+
+def col(d, *noms):
+    low = {c.lower().strip(): c for c in d.columns}
+    for n in noms:
+        if n.lower() in low:
+            return d[low[n.lower()]]
+    return pd.Series([None] * len(d), index=d.index)
+
+
+# ---------------------------------------------------------------- Estonie (e-äriregister, avaandmed, CC BY 4.0)
+def estonie():
+    z = "/tmp/ee.zip"
+    telecharger("https://avaandmed.ariregister.rik.ee/sites/default/files/avaandmed/ettevotja_rekvisiidid__lihtandmed.csv.zip", z)
+    d = lire_csv(z, sep=";"); d.columns = [c.strip().lower() for c in d.columns]; explorer("ee", d)
+    st = col(d, "ettevotja_staatus").fillna("").str.strip().str.upper()
+    out = pd.DataFrame({"pays": "ee", "numero": col(d, "ariregistri_kood"), "nom": col(d, "nimi"),
+                        "forme_brute": col(d, "ettevotja_oiguslik_vorm"),
+                        "statut": st.map({"R": "actif", "K": "radie"}).fillna("autre"),
+                        "date_debut": col(d, "ettevotja_esmakande_kpv"), "date_fin": None,
+                        "code_postal": col(d, "indeks_ettevotja_aadressis"), "ville": col(d, "asukoht_ettevotja_aadressis", "asukoha_ehak_tekstina"),
+                        "activite_brute": None, "source": "Registrite ja Infosüsteemide Keskus (e-äriregister, avaandmed)",
+                        "licence": "CC BY 4.0"})
+    out["id"] = "ee:" + out["numero"].astype(str); os.remove(z); ecrire("ee", out)
+
+
+# ---------------------------------------------------------------- Lettonie (Uzņēmumu reģistrs, data.gov.lv, CC0)
+def lettonie():
+    z = "/tmp/lv.csv"
+    telecharger("https://data.gov.lv/dati/dataset/4de9697f-850b-45ec-8bba-61fa09ce932f/resource/25e80bf3-f107-4ab4-89ef-251b5b9374e9/download/register.csv", z)
+    d = lire_csv(z, sep=";"); d.columns = [c.strip().lower() for c in d.columns]; explorer("lv", d)
+    fin = col(d, "terminated").fillna("").str.strip()
+    out = pd.DataFrame({"pays": "lv", "numero": col(d, "regcode"), "nom": col(d, "name"),
+                        "forme_brute": col(d, "type_text", "type"), "statut": fin.eq("").map({True: "actif", False: "radie"}),
+                        "date_debut": col(d, "registered"), "date_fin": col(d, "terminated"),
+                        "code_postal": col(d, "index"), "ville": col(d, "city", "region"), "activite_brute": None,
+                        "source": "Uzņēmumu reģistrs (data.gov.lv)", "licence": "CC0 1.0"})
+    out["id"] = "lv:" + out["numero"].astype(str); os.remove(z); ecrire("lv", out)
+
+
+# ---------------------------------------------------------------- Lituanie (Registrų centras, JAR, données ouvertes)
+def lituanie():
+    parts = []
+    for byla, defaut in (("JAR_IREGISTRUOTI.csv", "actif"), ("JAR_ISREGISTRUOTI.csv", "radie")):
+        z = f"/tmp/lt_{defaut}.csv"
+        try:
+            telecharger(f"https://www.registrucentras.lt/aduomenys/?byla={byla}", z)
+        except Exception as e:
+            print(f"[lt] {byla} : {type(e).__name__} {str(e)[:120]}", flush=True); continue
+        d = lire_csv(z, sep="|"); d.columns = [c.strip().lower() for c in d.columns]; explorer("lt", d)
+        parts.append(pd.DataFrame({"pays": "lt", "numero": col(d, "ja_kodas"), "nom": col(d, "ja_pavadinimas"),
+                                   "forme_brute": col(d, "form_pavadinimas", "form_kodas"), "statut": defaut,
+                                   "date_debut": col(d, "ja_reg_data"), "date_fin": col(d, "isreg_data", "ja_isreg_data"),
+                                   "code_postal": None, "ville": None, "activite_brute": col(d, "stat_pavadinimas"),
+                                   "source": "Registrų centras (Juridinių asmenų registras, atvirieji duomenys)",
+                                   "licence": "CC BY 4.0"}))
+        os.remove(z)
+    if not parts:
+        raise RuntimeError("aucun fichier JAR lisible")
+    out = pd.concat(parts, ignore_index=True); out["id"] = "lt:" + out["numero"].astype(str); ecrire("lt", out)
+
+
+# ---------------------------------------------------------------- Finlande (PRH / YTJ, avoindata API v3, CC BY 4.0)
+def finlande():
+    z = "/tmp/fi.zip"
+    telecharger("https://avoindata.prh.fi/opendata-ytj-api/v3/all_companies", z)
+    if zipfile.is_zipfile(z):
+        with zipfile.ZipFile(z) as zf:
+            nom = max(zf.namelist(), key=lambda n: zf.getinfo(n).file_size)
+            brut = json.load(zf.open(nom))
+    else:
+        brut = json.load(open(z))
+    lignes = brut if isinstance(brut, list) else brut.get("companies", [])
+    print(f"[fi] {len(lignes)} entrées ; clés : {sorted(lignes[0].keys()) if lignes else []}", flush=True)
+    def nom_actuel(e):
+        ns = [n for n in (e.get("names") or []) if not n.get("endDate")] or (e.get("names") or [])
+        ns = sorted(ns, key=lambda n: str(n.get("type", "")))
+        return ns[0].get("name") if ns else None
+    def adresse(e):
+        for a in e.get("addresses") or []:
+            po = (a.get("postOffices") or [{}])[0]
+            return a.get("postCode"), po.get("city")
+        return None, None
+    rows = []
+    stat = {}
+    for e in lignes:
+        bid = (e.get("businessId") or {}).get("value")
+        sts = str(e.get("status", "")); trs = str(e.get("tradeRegisterStatus", ""))
+        stat[(sts, trs)] = stat.get((sts, trs), 0) + 1
+        cp, ville = adresse(e)
+        forme = ((e.get("companyForms") or [{}])[0].get("descriptions") or [{}])
+        forme = next((x.get("description") for x in forme if str(x.get("languageCode")) == "3"), None) or \
+            ((e.get("companyForms") or [{}])[0].get("type"))
+        rows.append({"pays": "fi", "numero": bid, "nom": nom_actuel(e), "forme_brute": forme,
+                     "statut": "radie" if e.get("endDate") else ("actif" if sts == "2" else "autre"),
+                     "date_debut": e.get("registrationDate"), "date_fin": e.get("endDate"), "code_postal": cp, "ville": ville,
+                     "activite_brute": (e.get("mainBusinessLine") or {}).get("type"),
+                     "source": "Patentti- ja rekisterihallitus (YTJ, avoindata)", "licence": "CC BY 4.0"})
+    print(f"[fi] statuts (status, tradeRegisterStatus) : {dict(sorted(stat.items(), key=lambda x: -x[1])[:15])}", flush=True)
+    out = pd.DataFrame(rows); out["id"] = "fi:" + out["numero"].astype(str); os.remove(z); ecrire("fi", out)
+
+
+# ---------------------------------------------------------------- Tchéquie (ČSÚ, registre RES, CC BY 4.0)
+def tchequie():
+    z = "/tmp/cz.csv"
+    telecharger("https://opendata.czso.cz/data/od_org03/res_data.csv", z)
+    d = lire_csv(z, sep=","); d.columns = [c.strip().lower() for c in d.columns]; explorer("cz", d)
+    forme = col(d, "forma").fillna("")
+    personne = forme.str.startswith("1")   # 1xx : personnes physiques (entrepreneurs individuels) -> pas de nom
+    fin = col(d, "datzan").fillna("").str.strip()
+    out = pd.DataFrame({"pays": "cz", "numero": col(d, "ico"), "nom": col(d, "firma").where(~personne, None),
+                        "forme_brute": forme, "statut": fin.eq("").map({True: "actif", False: "radie"}),
+                        "date_debut": col(d, "datvzn", "ddatvzn"), "date_fin": col(d, "datzan"),
+                        "code_postal": col(d, "psc"), "ville": col(d, "textadr").where(~personne, None).str.split(",").str[-1].str.strip(),
+                        "activite_brute": col(d, "nace"), "source": "Český statistický úřad (Registr ekonomických subjektů)",
+                        "licence": "CC BY 4.0"})
+    out["id"] = "cz:" + out["numero"].astype(str); os.remove(z)
+    ecrire("cz", out, {"personnes_sans_nom": int(personne.sum())})
+
+
+# ---------------------------------------------------------------- Monde : GLEIF (identifiants LEI, CC0) + liens mère-fille
+def gleif():
+    base = "https://goldencopy.gleif.org/api/v2/golden-copies/publishes"
+    z = "/tmp/lei.zip"; telecharger(f"{base}/lei2/latest.csv", z)
+    garder = ["LEI", "Entity.LegalName", "Entity.LegalAddress.Country", "Entity.LegalAddress.City", "Entity.LegalAddress.PostalCode",
+              "Entity.LegalJurisdiction", "Entity.LegalForm.EntityLegalFormCode", "Entity.EntityStatus", "Entity.EntityCategory",
+              "Entity.RegistrationAuthority.RegistrationAuthorityID", "Entity.RegistrationAuthority.RegistrationAuthorityEntityID",
+              "Registration.InitialRegistrationDate", "Registration.RegistrationStatus"]
+    with zipfile.ZipFile(z) as zf:
+        nom = max(zf.namelist(), key=lambda n: zf.getinfo(n).file_size)
+        d = pd.read_csv(zf.open(nom), dtype=str, usecols=lambda c: c in garder, low_memory=False)
+    os.remove(z)
+    os.makedirs(f"{SORTIE}/monde", exist_ok=True)
+    d.to_parquet(f"{SORTIE}/monde/lei.parquet", index=False, compression="zstd")
+    pays = d["Entity.LegalAddress.Country"].value_counts()
+    actifs = d[d["Entity.EntityStatus"] == "ACTIVE"]["Entity.LegalAddress.Country"].value_counts()
+    ch = d[d["Entity.LegalAddress.Country"] == "CH"]
+    st = {"pays": "monde", "total": int(len(d)), "actives": int((d["Entity.EntityStatus"] == "ACTIVE").sum()),
+          "pays_couverts": int(pays.size), "par_pays_actives": {k: int(v) for k, v in actifs.items()},
+          "suisse_avec_numero_registre": int(ch["Entity.RegistrationAuthority.RegistrationAuthorityEntityID"].notna().sum()),
+          "lu_le": time.strftime("%Y-%m-%d"), "source": "GLEIF Golden Copy (LEI niveau 1)", "licence": "CC0 1.0"}
+    # niveau 2 : qui détient qui (mère directe et mère ultime)
+    try:
+        z = "/tmp/rr.zip"; telecharger(f"{base}/rr/latest.csv", z)
+        with zipfile.ZipFile(z) as zf:
+            nom = max(zf.namelist(), key=lambda n: zf.getinfo(n).file_size)
+            r = pd.read_csv(zf.open(nom), dtype=str, low_memory=False,
+                            usecols=lambda c: c in ("Relationship.StartNode.NodeID", "Relationship.EndNode.NodeID",
+                                                    "Relationship.RelationshipType", "Relationship.RelationshipStatus"))
+        os.remove(z)
+        r.to_parquet(f"{SORTIE}/monde/liens_lei.parquet", index=False, compression="zstd")
+        st["liens"] = int(len(r)); st["liens_par_type"] = {k: int(v) for k, v in r["Relationship.RelationshipType"].value_counts().items()}
+        lei_ch = set(ch["LEI"])
+        st["liens_touchant_la_suisse"] = int((r["Relationship.StartNode.NodeID"].isin(lei_ch) | r["Relationship.EndNode.NodeID"].isin(lei_ch)).sum())
+    except Exception as e:
+        st["liens_erreur"] = f"{type(e).__name__}: {str(e)[:150]}"
+    json.dump(st, open(f"{SORTIE}/monde/stats.json", "w"), ensure_ascii=False, indent=1)
+    print(json.dumps({k: v for k, v in st.items() if k != "par_pays_actives"}, ensure_ascii=False), flush=True)
+    print("[monde] 25 premiers pays (actives) :", dict(list(st["par_pays_actives"].items())[:25]), flush=True)
+
+
+PAYS = {"gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
+        "ee": estonie, "lv": lettonie, "lt": lituanie, "fi": finlande, "cz": tchequie, "monde": gleif}
 
 if __name__ == "__main__":
     choix = (sys.argv[1] if len(sys.argv) > 1 else "gb,no,ie,fr").split(",")
