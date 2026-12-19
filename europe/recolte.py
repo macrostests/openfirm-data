@@ -358,10 +358,21 @@ def suede():
     if not zipfile.is_zipfile(z):
         tete = open(z, "rb").read(300)
         print(f"[se] pas un zip ({os.path.getsize(z)} octets), début : {tete[:300]!r}", flush=True)
-        if tete[:2] in (b"\x1f\x8b",):
-            raise RuntimeError("gzip")
-        z2 = z
+        import struct, zlib
+        z2 = "/tmp/se.txt"
+        with open(z, "rb") as f, open(z2, "wb") as o:
+            h = f.read(30); n, m = struct.unpack("<HH", h[26:30]); f.read(n + m)
+            dec = zlib.decompressobj(-15)
+            while True:
+                b = f.read(1 << 22)
+                if not b:
+                    break
+                o.write(dec.decompress(b))
+                if dec.eof:
+                    break
+        print(f"[se] décompressé en flux : {os.path.getsize(z2)//1_000_000} Mo", flush=True)
         d = pd.read_csv(z2, sep=";", dtype=str, quotechar='"', escapechar="\\", on_bad_lines="skip", low_memory=False)
+        os.remove(z2)
         return _suede_suite(d, z)
     with zipfile.ZipFile(z) as zf:
         nom = max(zf.namelist(), key=lambda n: zf.getinfo(n).file_size)
@@ -389,9 +400,64 @@ def slovaquie():
     print(f"[sk] {len(cles)} fichiers dans le seau", flush=True)
     autres = [(k, t) for k, t in zip(cles, tailles) if not k.startswith("batch-daily/")]
     print(f"[sk] hors quotidiens : {len(autres)} ; marqueur suite : {re.findall(r'<NextMarker>([^<]+)', x)[:1]} {re.findall(r'<IsTruncated>([^<]+)', x)[:1]}", flush=True)
-    for k, t in autres[:80]:
-        print(f"[sk]   {k}  {int(t)//1_000_000} Mo", flush=True)
-    raise RuntimeError("sonde seulement : lecture à écrire d'après la liste")
+    inits = sorted(k for k, t in autres if k.startswith("batch-init/init_") and k.endswith(".json.gz"))
+    dernier = max(k.split("_")[1] for k in inits)
+    parts = [k for k in inits if k.split("_")[1] == dernier]
+    print(f"[sk] export complet du {dernier} : {len(parts)} morceaux", flush=True)
+
+    def v(x):   # valeur actuelle d'une liste historisée [{value, validFrom, validTo}]
+        if isinstance(x, list):
+            cur = [e for e in x if isinstance(e, dict) and not e.get("validTo")] or x
+            x = cur[-1] if cur else None
+        if isinstance(x, dict):
+            x = x.get("value", x)
+            if isinstance(x, dict):
+                return x.get("value") or x.get("code")
+        return x
+    def code(x):
+        if isinstance(x, list):
+            cur = [e for e in x if isinstance(e, dict) and not e.get("validTo")] or x
+            x = cur[-1] if cur else None
+        if isinstance(x, dict):
+            x = x.get("value", x)
+            if isinstance(x, dict):
+                return x.get("code")
+        return None
+    rows, montre = [], False
+    for k in parts:
+        z = "/tmp/sk.json.gz"; telecharger(base + k, z)
+        brut = gzip.open(z, "rb").read(); os.remove(z)
+        try:
+            data = json.loads(brut)
+        except ValueError:
+            data = [json.loads(l) for l in brut.splitlines() if l.strip()]
+        if isinstance(data, dict):
+            data = next((val for val in data.values() if isinstance(val, list)), [])
+        if not montre and data:
+            e = data[0]; montre = True
+            print(f"[sk] clés d'une entité : {sorted(e.keys())}", flush=True)
+            for cle in ("legalForms", "identifiers", "addresses", "fullNames", "establishment", "termination", "statisticalCodes"):
+                if cle in e:
+                    x = e[cle]; x0 = x[0] if isinstance(x, list) and x else x
+                    print(f"[sk]   {cle} : type {type(x).__name__}, clés {sorted(x0.keys()) if isinstance(x0, dict) else type(x0).__name__}", flush=True)
+        for e in data:
+            forme = code(e.get("legalForms")); forme_txt = v(e.get("legalForms"))
+            perso = str(forme or "").startswith("1")
+            adr = e.get("addresses") or []
+            adr = ([a for a in adr if isinstance(a, dict) and not a.get("validTo")] or adr or [{}])[-1]
+            mun = adr.get("municipality") if isinstance(adr, dict) else None
+            cp = adr.get("postalCodes") if isinstance(adr, dict) else None
+            rows.append({"pays": "sk", "numero": v(e.get("identifiers")), "nom": None if perso else v(e.get("fullNames")),
+                         "forme_brute": forme_txt or forme, "statut": "radie" if e.get("termination") else "actif",
+                         "date_debut": e.get("establishment"), "date_fin": e.get("termination"),
+                         "code_postal": (cp[0] if isinstance(cp, list) and cp else cp),
+                         "ville": (mun.get("value") if isinstance(mun, dict) else mun),
+                         "activite_brute": None, "source": "Ministerstvo vnútra SR (RPO, export complet)", "licence": "CC BY 4.0 (à confirmer)",
+                         "_perso": perso})
+        print(f"[sk] {k} : {len(rows)} entités cumulées", flush=True)
+    out = pd.DataFrame(rows); perso = int(out.pop("_perso").sum())
+    out["id"] = "sk:" + out["numero"].astype(str)
+    ecrire("sk", out, {"personnes_sans_nom": perso, "export": dernier})
 
 
 # ---------------------------------------------------------------- sondes CKAN (portails nationaux) : liste des ressources + colonnes
