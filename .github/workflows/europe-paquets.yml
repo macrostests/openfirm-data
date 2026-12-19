@@ -1,0 +1,25 @@
+name: Europe (paquets de fiches pour le Worker)
+# 20.12.2026 : prépare les fiches des pays récoltés au format des fiches suisses, sous _state/europe/paquets/ (non servi
+# tant que l'interrupteur EUROPE du Worker est éteint). Journal : comptes seulement.
+on:
+  workflow_dispatch:
+    inputs:
+      pays:
+        description: "Pays (codes séparés par des virgules)"
+        default: "ee,lv,fi,ie,no,si,cz"
+concurrency: { group: europe-paquets, cancel-in-progress: false }
+jobs:
+  paquets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -q pandas pyarrow boto3
+      - name: Paquets
+        env:
+          R2_ACCOUNT_ID: ff81216e3bb191aa13a379e2f9244ab1
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: python europe/paquets.py "${{ github.event.inputs.pays }}"
