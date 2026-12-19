@@ -107,25 +107,18 @@ def irlande():
             d = pd.read_csv(zf.open(nom), dtype=str, encoding_errors="replace")
     else:
         d = pd.read_csv(z, dtype=str, encoding_errors="replace")
-    cols = {c.lower().strip(): c for c in d.columns}
-    print("[ie] colonnes :", list(cols), flush=True)
-    for k in cols:
-        if "status" in k or "type" in k:
-            print(f"[ie] valeurs de {k} :", d[cols[k]].fillna("").str.lower().value_counts().head(12).to_dict(), flush=True)
-    def col(*noms):
-        for n in noms:
-            for k, v in cols.items():
-                if n in k:
-                    return d[v]
-        return pd.Series([None] * len(d))
-    st = col("company_status", "status").fillna("").str.lower()
-    out = pd.DataFrame({"pays": "ie", "numero": col("company_num", "number"), "nom": col("company_name", "name"),
-                        "forme_brute": col("company_type", "type"),
-                        "statut": st.map(lambda s: "actif" if "normal" in s or "active" in s else ("radie" if "dissolved" in s or "struck" in s else "autre")),
-                        "date_debut": col("company_reg_date", "reg_date"), "date_fin": col("dissolved_date", "comp_dissolved"),
-                        "code_postal": col("eircode"), "ville": col("address_3", "address_line_3", "county"),
-                        "activite_brute": col("nace"), "source": "Companies Registration Office (data.gov.ie)",
-                        "licence": "CC BY 4.0"})
+    d.columns = [c.lower().strip() for c in d.columns]
+    st = d["company_status"].fillna("").str.lower().str.strip()
+    def statut(x):
+        if x == "normal":
+            return "actif"
+        if x.startswith(("dissolved", "struck off", "ceased", "deleted", "de-registered")):
+            return "radie"
+        return "autre"   # radiation annoncée, liquidation…
+    out = pd.DataFrame({"pays": "ie", "numero": d["company_num"], "nom": d["company_name"], "forme_brute": d["company_type"],
+                        "statut": st.map(statut), "date_debut": d["company_reg_date"], "date_fin": d["comp_dissolved_date"],
+                        "code_postal": d["eircode"], "ville": d["company_address_3"], "activite_brute": d["nace_v2_code"],
+                        "source": "Companies Registration Office (data.gov.ie)", "licence": "CC BY 4.0"})
     out["id"] = "ie:" + out["numero"].astype(str)
     os.remove(z)
     ecrire("ie", out, {"colonnes_source": len(d.columns)})
