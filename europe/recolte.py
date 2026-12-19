@@ -189,14 +189,16 @@ def estonie():
     telecharger("https://avaandmed.ariregister.rik.ee/sites/default/files/avaandmed/ettevotja_rekvisiidid__lihtandmed.csv.zip", z)
     d = lire_csv(z, sep=";"); d.columns = [c.strip().lower() for c in d.columns]; explorer("ee", d)
     st = col(d, "ettevotja_staatus").fillna("").str.strip().str.upper()
-    out = pd.DataFrame({"pays": "ee", "numero": col(d, "ariregistri_kood"), "nom": col(d, "nimi"),
+    personne = col(d, "ettevotja_oiguslik_vorm").fillna("").str.contains("Füüsilisest isikust", case=False)
+    out = pd.DataFrame({"pays": "ee", "numero": col(d, "ariregistri_kood"), "nom": col(d, "nimi").where(~personne, None),
                         "forme_brute": col(d, "ettevotja_oiguslik_vorm"),
                         "statut": st.map({"R": "actif", "K": "radie"}).fillna("autre"),
                         "date_debut": col(d, "ettevotja_esmakande_kpv"), "date_fin": None,
                         "code_postal": col(d, "indeks_ettevotja_aadressis"), "ville": col(d, "asukoht_ettevotja_aadressis", "asukoha_ehak_tekstina"),
                         "activite_brute": None, "source": "Registrite ja Infosüsteemide Keskus (e-äriregister, avaandmed)",
                         "licence": "CC BY 4.0"})
-    out["id"] = "ee:" + out["numero"].astype(str); os.remove(z); ecrire("ee", out)
+    out["id"] = "ee:" + out["numero"].astype(str); os.remove(z)
+    ecrire("ee", out, {"personnes_sans_nom": int(personne.sum()), "note": "fichier = entités inscrites seulement (radiées absentes)"})
 
 
 # ---------------------------------------------------------------- Lettonie (Uzņēmumu reģistrs, data.gov.lv, CC0)
@@ -205,12 +207,13 @@ def lettonie():
     telecharger("https://data.gov.lv/dati/dataset/4de9697f-850b-45ec-8bba-61fa09ce932f/resource/25e80bf3-f107-4ab4-89ef-251b5b9374e9/download/register.csv", z)
     d = lire_csv(z, sep=";"); d.columns = [c.strip().lower() for c in d.columns]; explorer("lv", d)
     fin = col(d, "terminated").fillna("").str.strip()
-    out = pd.DataFrame({"pays": "lv", "numero": col(d, "regcode"), "nom": col(d, "name"),
+    personne = col(d, "type").fillna("").isin(["IK", "IND"])   # commerçants et entreprises individuels : nom de personne
+    out = pd.DataFrame({"pays": "lv", "numero": col(d, "regcode"), "nom": col(d, "name").where(~personne, None),
                         "forme_brute": col(d, "type_text", "type"), "statut": fin.eq("").map({True: "actif", False: "radie"}),
                         "date_debut": col(d, "registered"), "date_fin": col(d, "terminated"),
                         "code_postal": col(d, "index"), "ville": col(d, "city", "region"), "activite_brute": None,
                         "source": "Uzņēmumu reģistrs (data.gov.lv)", "licence": "CC0 1.0"})
-    out["id"] = "lv:" + out["numero"].astype(str); os.remove(z); ecrire("lv", out)
+    out["id"] = "lv:" + out["numero"].astype(str); os.remove(z); ecrire("lv", out, {"personnes_sans_nom": int(personne.sum())})
 
 
 # ---------------------------------------------------------------- Lituanie (Registrų centras, JAR, données ouvertes)
@@ -219,9 +222,20 @@ def lituanie():
     for byla, defaut in (("JAR_IREGISTRUOTI.csv", "actif"), ("JAR_ISREGISTRUOTI.csv", "radie")):
         z = f"/tmp/lt_{defaut}.csv"
         try:
-            telecharger(f"https://www.registrucentras.lt/aduomenys/?byla={byla}", z)
+            req = urllib.request.Request(f"https://www.registrucentras.lt/aduomenys/?byla={byla}", headers={
+                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36",
+                "Accept": "text/csv,*/*", "Referer": "https://www.registrucentras.lt/p/1094"})
+            with urllib.request.urlopen(req, timeout=1800) as r, open(z, "wb") as f:
+                f.write(r.read())
         except Exception as e:
-            print(f"[lt] {byla} : {type(e).__name__} {str(e)[:120]}", flush=True); continue
+            print(f"[lt] {byla} : {type(e).__name__} {str(e)[:120]}", flush=True)
+            if defaut != "actif":
+                continue
+            try:   # portail national de données ouvertes (Spinta)
+                telecharger("https://get.data.gov.lt/datasets/gov/rc/jar/iregistruoti/JuridinisAsmuo/:format/csv", z)
+                print("[lt] secours get.data.gov.lt ok", flush=True)
+            except Exception as e2:
+                print(f"[lt] secours : {type(e2).__name__} {str(e2)[:120]}", flush=True); continue
         d = lire_csv(z, sep="|"); d.columns = [c.strip().lower() for c in d.columns]; explorer("lt", d)
         parts.append(pd.DataFrame({"pays": "lt", "numero": col(d, "ja_kodas"), "nom": col(d, "ja_pavadinimas"),
                                    "forme_brute": col(d, "form_pavadinimas", "form_kodas"), "statut": defaut,
@@ -266,11 +280,14 @@ def finlande():
         forme = ((e.get("companyForms") or [{}])[0].get("descriptions") or [{}])
         forme = next((x.get("description") for x in forme if str(x.get("languageCode")) == "3"), None) or \
             ((e.get("companyForms") or [{}])[0].get("type"))
-        rows.append({"pays": "fi", "numero": bid, "nom": nom_actuel(e), "forme_brute": forme,
+        perso = "elinkeinonharjoittaja" in str(forme).lower() or str(forme).lower() in ("sole trader", "26")
+        rows.append({"pays": "fi", "numero": bid, "nom": None if perso else nom_actuel(e), "forme_brute": forme,
                      "statut": "radie" if e.get("endDate") else ("actif" if sts == "2" else "autre"),
                      "date_debut": e.get("registrationDate"), "date_fin": e.get("endDate"), "code_postal": cp, "ville": ville,
                      "activite_brute": (e.get("mainBusinessLine") or {}).get("type"),
                      "source": "Patentti- ja rekisterihallitus (YTJ, avoindata)", "licence": "CC BY 4.0"})
+    fs = pd.Series([r["forme_brute"] for r in rows]).fillna("(vide)").astype(str).str[:40].value_counts()
+    print(f"[fi] formes : {fs.head(20).to_dict()}", flush=True)
     print(f"[fi] statuts (status, tradeRegisterStatus) : {dict(sorted(stat.items(), key=lambda x: -x[1])[:15])}", flush=True)
     out = pd.DataFrame(rows); out["id"] = "fi:" + out["numero"].astype(str); os.remove(z); ecrire("fi", out)
 
