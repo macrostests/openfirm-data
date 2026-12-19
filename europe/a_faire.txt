@@ -1,1 +1,1 @@
-ee,lv,lt,fi,se,sk
+ee,lv,lt,fi,se,sk,ro,si,md,ua
