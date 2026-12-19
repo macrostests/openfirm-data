@@ -334,8 +334,37 @@ def gleif():
     print("[monde] 25 premiers pays (actives) :", dict(list(st["par_pays_actives"].items())[:25]), flush=True)
 
 
+# ---------------------------------------------------------------- Suède (Bolagsverket, données de grande valeur, fichier hebdomadaire)
+def suede():
+    z = "/tmp/se.zip"
+    telecharger("https://vardefulla-datamangder.bolagsverket.se/bolagsverket/bolagsverket_bulkfil.zip", z)
+    with zipfile.ZipFile(z) as zf:
+        nom = max(zf.namelist(), key=lambda n: zf.getinfo(n).file_size)
+        d = pd.read_csv(zf.open(nom), sep=";", dtype=str, quotechar='"', escapechar="\\", on_bad_lines="skip", low_memory=False)
+    d.columns = [c.strip().lower() for c in d.columns]; explorer("se", d)
+    fin = col(d, "avregistreringsdatum").fillna("").str.strip()
+    num = col(d, "organisationsidentitet").fillna("").str.split("$").str[0]
+    out = pd.DataFrame({"pays": "se", "numero": num, "nom": col(d, "organisationsnamn").fillna("").str.split("$").str[0],
+                        "forme_brute": col(d, "organisationsform"), "statut": fin.eq("").map({True: "actif", False: "radie"}),
+                        "date_debut": col(d, "registreringsdatum"), "date_fin": col(d, "avregistreringsdatum"),
+                        "code_postal": None, "ville": None, "activite_brute": None,
+                        "source": "Bolagsverket (värdefulla datamängder, bulkfil)", "licence": "CC BY 4.0 (présumée, à confirmer)"})
+    out["id"] = "se:" + out["numero"].astype(str); os.remove(z); ecrire("se", out)
+
+
+# ---------------------------------------------------------------- Slovaquie (RPO, export JSON du ministère de l'Intérieur) : sonde
+def slovaquie():
+    base = "https://frkqbrydxwdp.compat.objectstorage.eu-frankfurt-1.oraclecloud.com/susr-rpo/"
+    x = get(base).decode("utf-8", "replace")
+    cles = re.findall(r"<Key>([^<]+)</Key>", x); tailles = re.findall(r"<Size>(\d+)</Size>", x)
+    print(f"[sk] {len(cles)} fichiers dans le seau", flush=True)
+    for k, t in list(zip(cles, tailles))[:80]:
+        print(f"[sk]   {k}  {int(t)//1_000_000} Mo", flush=True)
+    raise RuntimeError("sonde seulement : lecture à écrire d'après la liste")
+
+
 PAYS = {"gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
-        "ee": estonie, "lv": lettonie, "lt": lituanie, "fi": finlande, "cz": tchequie, "monde": gleif}
+        "ee": estonie, "lv": lettonie, "lt": lituanie, "fi": finlande, "cz": tchequie, "monde": gleif, "se": suede, "sk": slovaquie}
 
 if __name__ == "__main__":
     choix = (sys.argv[1] if len(sys.argv) > 1 else "gb,no,ie,fr").split(",")

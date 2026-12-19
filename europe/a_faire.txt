@@ -1,1 +1,1 @@
-ee,lv,lt,fi,cz,monde
+se,sk
