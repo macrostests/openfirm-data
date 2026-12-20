@@ -237,5 +237,19 @@
    0.0,
    3.082
   ]
+ },
+ {
+  "nom": "w14_fin_li",
+  "type": "s_fin",
+  "d": 6.333,
+  "t_tag": 1.39,
+  "t_logo": 0.06,
+  "tag": "Nothing stays scattered.",
+  "rouge": true,
+  "glitch": [
+   0.0,
+   3.082
+  ],
+  "mention": "OFFICIAL PUBLIC REGISTERS ONLY"
  }
 ]
