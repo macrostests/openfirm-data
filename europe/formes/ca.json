@@ -2,7 +2,7 @@
 {
 "forme": "inactive-or-dissolved-cbca",
 "libelle": "inactive-or-dissolved-cbca",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": null,
 "total": 845964,
 "actives": 0
@@ -10,7 +10,7 @@
 {
 "forme": "active-cbca",
 "libelle": "active-cbca",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": null,
 "total": 646462,
 "actives": 646462
