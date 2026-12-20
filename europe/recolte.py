@@ -848,7 +848,12 @@ def generique(cc, d, source, licence, num=(), nom=(), forme=(), statut=(), debut
 
 
 def socrata(cc, domaine, ident, **k):
-    z = f"/tmp/{cc}.csv"; telecharger(f"https://{domaine}/api/views/{ident}/rows.csv?accessType=DOWNLOAD", z)
+    z = f"/tmp/{cc}.csv"
+    try:   # nouvelle adresse Socrata (l'ancienne répond 410)
+        telecharger(f"https://{domaine}/api/v3/views/{ident}/export.csv?accessType=DOWNLOAD", z)
+    except Exception as e:
+        print(f"[{cc}] export v3 : {type(e).__name__} {str(e)[:80]} ; essai /resource", flush=True)
+        telecharger(f"https://{domaine}/resource/{ident}.csv?$limit=50000000", z)
     d = pd.read_csv(z, dtype=str, low_memory=False, on_bad_lines="skip"); os.remove(z)
     generique(cc, d, **k)
 
@@ -930,8 +935,21 @@ def israel():
                 best = r
     if not best:
         raise RuntimeError("ressource CSV introuvable")
-    z = "/tmp/il.csv"; telecharger(best["url"], z)
-    d = lire_csv(z, sep=",", enc="utf-8"); os.remove(z)
+    z = "/tmp/il.csv"
+    try:
+        req = urllib.request.Request(best["url"], headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131 Safari/537.36"})
+        with urllib.request.urlopen(req, timeout=1800) as r, open(z, "wb") as f:
+            f.write(r.read())
+        d = lire_csv(z, sep=",", enc="utf-8"); os.remove(z)
+    except Exception as e:
+        print(f"[il] fichier : {type(e).__name__} {str(e)[:80]} ; essai API datastore", flush=True)
+        rid = best["url"].split("/resource/")[1].split("/")[0]; lignes, off = [], 0
+        while True:
+            j = json.loads(get(f"https://data.gov.il/api/3/action/datastore_search?resource_id={rid}&limit=32000&offset={off}"))["result"]
+            lignes += j["records"]; off += 32000
+            if off >= j.get("total", 0) or not j["records"]:
+                break
+        d = pd.DataFrame(lignes).astype(str)
     generique("il", d, source="Rasham HaChavarot, registre des sociétés (data.gov.il)", licence="données ouvertes data.gov.il",
               num=("מספר חברה",), nom=("שם חברה",), forme=("סוג תאגיד",), statut=("סטטוס חברה", "סטטוס"),
               debut=("תאריך התאגדות",), cp=("מיקוד",), ville=("שם עיר", "עיר"),
@@ -957,10 +975,15 @@ def chili():
         except Exception as e:
             print(f"[cl] lecture {u[-60:]} : {type(e).__name__}", flush=True)
         os.remove(z)
-    d = pd.concat(parts, ignore_index=True)
+    d = pd.concat(parts, ignore_index=True); d.columns = [str(c).strip().lower().lstrip("\ufeff") for c in d.columns]
+    print(f"[cl] actes : {d['tipo de actuacion'].fillna('(vide)').str[:30].value_counts().head(10).to_dict()}", flush=True)
+    dissoutes = set(d.loc[d["tipo de actuacion"].fillna("").str.upper().str.contains("DISOLUC"), "rut"])
+    d = d.sort_values("fecha de registro (ultima firma)").drop_duplicates("rut", keep="first")
+    d["fin"] = d["rut"].map(lambda r: "dissoute" if r in dissoutes else "")
     generique("cl", d, source="Registro de Empresas y Sociedades (datos.gob.cl)", licence="données ouvertes datos.gob.cl",
-              num=("rut",), nom=("razon social", "razón social"), forme=("tipo actuacion", "tipo", "codigo sociedad"),
-              debut=("fecha de registro", "fecha"), ville=("comuna tributaria", "comuna"))
+              num=("rut",), nom=("razon social", "razón social"), forme=("codigo de sociedad",), fin=("fin",),
+              debut=("fecha de registro", "fecha"), ville=("comuna tributaria", "comuna"),
+              extra={"note": "sociétés créées par le registre électronique (loi 20.659, depuis 2013) : pas tout le Chili"})
 
 
 PAYS = {"gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,

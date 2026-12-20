@@ -1,1 +1,1 @@
-us-ny,us-co,us-or,us-ct,us-ia,pe,ar,il,cl
+us-ny,us-co,us-or,us-ct,cl,il
