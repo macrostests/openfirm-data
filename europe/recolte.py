@@ -1156,14 +1156,39 @@ def paraguay():
 
 # Mexique : INEGI, DENUE (établissements ; pas un registre juridique)
 def mexique():
-    z = "/tmp/mx.zip"; telecharger("https://www.inegi.org.mx/contenidos/masiva/denue/denue_00_csv.zip", z)
-    with zipfile.ZipFile(z) as zf:
-        csvs = [n for n in zf.namelist() if n.lower().endswith(".csv") and "diccionario" not in n.lower()]
-        print(f"[mx] fichiers : {csvs[:6]}", flush=True)
-        d = pd.concat([pd.read_csv(zf.open(n), dtype=str, encoding="latin-1", on_bad_lines="skip", low_memory=False) for n in csvs], ignore_index=True)
-    os.remove(z)
+    # 20.12 : l'ancien fichier national unique n'existe plus. Le DENUE se publie en fichiers par secteur.
+    # 1) on lit les liens .zip de la page de téléchargement ; 2) sinon, on essaie les noms connus par secteur.
+    liens = []
+    for page in ("https://www.inegi.org.mx/app/descarga/?ti=6", "https://www.inegi.org.mx/app/descarga/?ag=00&ti=6",
+                 "https://www.inegi.org.mx/app/mapa/denue/default.aspx"):
+        try:
+            x = get(page, timeout=120).decode("utf-8", "replace")
+            liens += re.findall(r'(?:https?://www\.inegi\.org\.mx)?/contenidos/masiva/denue/[^"\' <>]+?csv\.zip', x)
+        except Exception as e:
+            print(f"[mx] page {page} : {type(e).__name__} {str(e)[:60]}", flush=True)
+    liens = sorted(set(("https://www.inegi.org.mx" + l) if l.startswith("/") else l for l in liens))
+    print(f"[mx] {len(liens)} liens trouvés : {liens[:8]}", flush=True)
+    if not liens:
+        SECT = ["11", "21", "22", "23", "31-33", "43", "46111", "46112-46311", "46321-46531", "46591-46911", "48-49", "51", "52",
+                "53", "54", "55", "56", "61", "62", "71", "72_1", "72_2", "81_1", "81_2", "93"]
+        liens = [f"https://www.inegi.org.mx/contenidos/masiva/denue/denue_00_{s}_csv.zip" for s in SECT]
+    parts = []
+    for u in liens:
+        z = "/tmp/mx.zip"
+        try:
+            telecharger(u, z)
+            with zipfile.ZipFile(z) as zf:
+                for n in zf.namelist():
+                    if n.lower().endswith(".csv") and "diccionario" not in n.lower():
+                        parts.append(pd.read_csv(zf.open(n), dtype=str, encoding="latin-1", on_bad_lines="skip", low_memory=False))
+            os.remove(z); print(f"[mx] ok {u.rsplit('/', 1)[-1]}", flush=True)
+        except Exception as e:
+            print(f"[mx] {u.rsplit('/', 1)[-1]} : {type(e).__name__} {str(e)[:60]}", flush=True)
+    if not parts:
+        raise RuntimeError("aucun fichier DENUE")
+    d = pd.concat(parts, ignore_index=True)
     generique("mx", d, source="INEGI, Directorio Estadístico Nacional de Unidades Económicas (DENUE)", licence="Términos de libre uso INEGI",
-              num=("id",), nom=("raz_social", "nom_estab"), forme=("per_ocu",), debut=("fecha_alta",), cp=("cod_postal",),
+              num=("id",), nom=("raz_social", "nom_estab"), forme=("__sans_forme__",), debut=("fecha_alta",), cp=("cod_postal",),
               ville=("municipio",), act=("codigo_act",),
               extra={"note": "établissements (unités économiques), pas un registre des sociétés"})
 
