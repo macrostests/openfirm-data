@@ -135,5 +135,35 @@
   "freq": "mensuel",
   "jour": 13,
   "registre": "財政資訊中心 (mensuel)"
+ },
+ "co": {
+  "freq": "mensuel",
+  "jour": 14,
+  "registre": "Confecámaras RUES, datos.gov.co (fréquence non vérifiée, contrôle mensuel)"
+ },
+ "mx": {
+  "freq": "mensuel",
+  "jour": 16,
+  "registre": "INEGI DENUE, fichiers par secteur (édition 2026/05 ; contrôle mensuel)"
+ },
+ "md": {
+  "freq": "mensuel",
+  "jour": 17,
+  "registre": "ASP, registre d'État XLSX (fréquence non vérifiée, contrôle mensuel)"
+ },
+ "cy": {
+  "freq": "mensuel",
+  "jour": 18,
+  "registre": "Registrar of Companies, data.gov.cy (fréquence non vérifiée, contrôle mensuel)"
+ },
+ "mt": {
+  "freq": "mensuel",
+  "jour": 19,
+  "registre": "Malta Business Registry, données ouvertes (fréquence non vérifiée, contrôle mensuel)"
+ },
+ "us-ia": {
+  "freq": "mensuel",
+  "jour": 20,
+  "registre": "Iowa Data Hub, Active Business Entities (fréquence non vérifiée, contrôle mensuel)"
  }
 }
