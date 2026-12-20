@@ -671,11 +671,59 @@ def australie_sonde():
     ckan_sonde("au", "https://data.gov.au/data", pkg="abn-bulk-extract", telecharge=False)
 
 
+# ---------------------------------------------------------------- Australie (ABR, ABN Bulk Extract, CC BY 3.0 AU) : XML en flux
+def australie():
+    import xml.etree.ElementTree as ET
+    import pyarrow as pa, pyarrow.parquet as pq
+    base = "https://data.gov.au/data/dataset/5bd7fcab-e315-42cb-8daf-50b7efc2027e/resource/"
+    parts = ["0ae4d427-6fa8-4d40-8e76-c6909b5a071b/download/public_split_1_10.zip",
+             "635fcb95-7864-4509-9fa7-a62a6e32b62d/download/public_split_11_20.zip"]
+    os.makedirs(f"{SORTIE}/au", exist_ok=True)
+    schema = pa.schema([(c, pa.string()) for c in COLS])
+    w = pq.ParquetWriter(f"{SORTIE}/au/entreprises.parquet", schema, compression="zstd")
+    tot = act = perso = 0; types = {}
+    for part in parts:
+        z = "/tmp/au.zip"; telecharger(base + part, z)
+        with zipfile.ZipFile(z) as zf:
+            for nom in sorted(n for n in zf.namelist() if n.lower().endswith(".xml")):
+                lot = []
+                for ev, el in ET.iterparse(zf.open(nom), events=("end",)):
+                    if el.tag != "ABR":
+                        continue
+                    abn = el.find("ABN"); et = el.findtext("EntityType/EntityTypeInd") or ""
+                    txt = el.findtext("EntityType/EntityTypeText") or et
+                    est_perso = et == "IND"
+                    nomr = None if est_perso else (el.findtext("MainEntity/NonIndividualName/NonIndividualNameText") or
+                                                   el.findtext("LegalEntity/NonIndividualName/NonIndividualNameText"))
+                    adr = el.find("MainEntity/BusinessAddress/AddressDetails") or el.find("LegalEntity/BusinessAddress/AddressDetails")
+                    st = (abn.get("status") if abn is not None else "") or ""
+                    lot.append({"id": "au:" + (abn.text if abn is not None else ""), "pays": "au", "numero": abn.text if abn is not None else None,
+                                "nom": nomr, "forme_brute": txt, "statut": "actif" if st == "ACT" else ("radie" if st == "CAN" else "autre"),
+                                "date_debut": abn.get("ABNStatusFromDate") if abn is not None else None, "date_fin": None,
+                                "code_postal": adr.findtext("Postcode") if adr is not None else None,
+                                "ville": adr.findtext("State") if adr is not None else None, "activite_brute": None,
+                                "source": "Australian Business Register (ABN Bulk Extract, data.gov.au)", "licence": "CC BY 3.0 AU"})
+                    tot += 1; act += st == "ACT"; perso += est_perso; types[txt[:40]] = types.get(txt[:40], 0) + 1
+                    el.clear()
+                    if len(lot) >= 200000:
+                        w.write_table(pa.Table.from_pylist(lot, schema=schema)); lot = []
+                if lot:
+                    w.write_table(pa.Table.from_pylist(lot, schema=schema))
+                print(f"[au] {nom} : {tot} entrées cumulées", flush=True)
+        os.remove(z)
+    w.close()
+    st = {"pays": "au", "total": tot, "actives": act, "radiees": None, "personnes_sans_nom": perso, "lu_le": time.strftime("%Y-%m-%d"),
+          "note": "ville = État (adresse publique limitée à l'État et au code postal)"}
+    json.dump(st, open(f"{SORTIE}/au/stats.json", "w"), ensure_ascii=False, indent=1)
+    print(f"[au] types : {dict(sorted(types.items(), key=lambda x: -x[1])[:12])}", flush=True)
+    print(json.dumps(st, ensure_ascii=False), flush=True)
+
+
 PAYS = {"gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
         "ee": estonie, "lv": lettonie, "lt": lituanie, "fi": finlande, "cz": tchequie, "monde": gleif, "se": suede, "sk": slovaquie,
         "ro": roumanie, "si": slovenie, "md": moldavie, "ua": ukraine,
         "sg": singapour, "ca": canada, "lts": lituanie_sonde,
-        "brs": bresil_sonde, "aus": australie_sonde}
+        "brs": bresil_sonde, "aus": australie_sonde, "au": australie}
 
 if __name__ == "__main__":
     choix = (sys.argv[1] if len(sys.argv) > 1 else "gb,no,ie,fr").split(",")
