@@ -719,11 +719,70 @@ def australie():
     print(json.dumps(st, ensure_ascii=False), flush=True)
 
 
+# ---------------------------------------------------------------- Brésil (Receita Federal, CNPJ, dados abertos) : DuckDB, fichier par fichier
+def bresil():
+    import base64, subprocess, duckdb
+    base = "https://arquivos.receitafederal.gov.br/public.php/webdav/"
+    auth = {"Authorization": "Basic " + base64.b64encode(b"YggdBLfdninEJX9:").decode()}   # jeton public du partage officiel
+    def dl(url, chemin):
+        req = urllib.request.Request(url, headers={**UA, **auth})
+        with urllib.request.urlopen(req, timeout=3600) as r, open(chemin, "wb") as f:
+            while True:
+                b = r.read(1 << 22)
+                if not b:
+                    break
+                f.write(b)
+    mois = None
+    for m in ("2026-12", "2026-11", "2026-10"):
+        try:
+            urllib.request.urlopen(urllib.request.Request(base + m + "/Municipios.zip", headers={**UA, **auth}, method="HEAD"), timeout=60)
+            mois = m; break
+        except Exception as e:
+            print(f"[br] {m} : {type(e).__name__} {str(e)[:80]}", flush=True)
+    if not mois:
+        raise RuntimeError("aucun mois trouvé")
+    print(f"[br] mois : {mois}", flush=True)
+    os.makedirs("/tmp/br", exist_ok=True)
+    con = duckdb.connect("/tmp/br/br.duckdb"); con.execute("SET memory_limit='10GB'; SET threads=4")
+    def csv_utf8(nom):
+        z = f"/tmp/br/{nom}"; dl(base + mois + "/" + nom, z)
+        sortie = z.replace(".zip", ".csv")
+        subprocess.run(f"unzip -p '{z}' | iconv -f CP1252 -t UTF-8 -c > '{sortie}'", shell=True, check=True); os.remove(z)
+        return sortie
+    c = csv_utf8("Municipios.zip")
+    con.execute(f"CREATE TABLE mun AS SELECT * FROM read_csv('{c}', delim=';', header=false, quote='\"', all_varchar=true, columns={{'code':'VARCHAR','nom':'VARCHAR'}})"); os.remove(c)
+    con.execute("CREATE TABLE emp (cnpj VARCHAR, nom VARCHAR, nat VARCHAR)")
+    con.execute("CREATE TABLE est (cnpj VARCHAR, sit VARCHAR, dsit VARCHAR, debut VARCHAR, cep VARCHAR, uf VARCHAR, mun VARCHAR, cnae VARCHAR)")
+    for i in range(10):
+        c = csv_utf8(f"Empresas{i}.zip")
+        con.execute(f"INSERT INTO emp SELECT column0, column1, column2 FROM read_csv('{c}', delim=';', header=false, quote='\"', all_varchar=true, ignore_errors=true)")
+        os.remove(c)
+        c = csv_utf8(f"Estabelecimentos{i}.zip")
+        con.execute(f"INSERT INTO est SELECT column00, column05, column06, column10, column18, column19, column20, column11 FROM read_csv('{c}', delim=';', header=false, quote='\"', all_varchar=true, ignore_errors=true) WHERE column03 = '1'")
+        os.remove(c)
+        print(f"[br] lot {i} : {con.execute('SELECT count(*) FROM emp').fetchone()[0]} sociétés, {con.execute('SELECT count(*) FROM est').fetchone()[0]} sièges", flush=True)
+    print(f"[br] natures : {con.execute('SELECT nat, count(*) n FROM emp GROUP BY 1 ORDER BY 2 DESC LIMIT 12').fetchall()}", flush=True)
+    os.makedirs(f"{SORTIE}/br", exist_ok=True)
+    # 2135 Empresário individual, 4xxx personnes physiques : pas de nom (le nom contient souvent le CPF)
+    con.execute(f"""COPY (SELECT 'br:' || e.cnpj AS id, 'br' AS pays, e.cnpj AS numero,
+        CASE WHEN e.nat = '2135' OR e.nat LIKE '4%' THEN NULL ELSE e.nom END AS nom, e.nat AS forme_brute,
+        CASE s.sit WHEN '02' THEN 'actif' WHEN '2' THEN 'actif' WHEN '08' THEN 'radie' WHEN '8' THEN 'radie' ELSE 'autre' END AS statut,
+        s.debut AS date_debut, CASE WHEN s.sit IN ('08','8') THEN s.dsit END AS date_fin, s.cep AS code_postal, m.nom AS ville,
+        s.cnae AS activite_brute, 'Receita Federal do Brasil (dados abertos CNPJ, {mois})' AS source, 'ODbL (dados.gov.br)' AS licence
+        FROM emp e LEFT JOIN est s USING (cnpj) LEFT JOIN mun m ON m.code = s.mun)
+        TO '{SORTIE}/br/entreprises.parquet' (FORMAT parquet, COMPRESSION zstd)""")
+    r = con.execute(f"SELECT count(*), sum(statut='actif')::BIGINT, sum(statut='radie')::BIGINT, sum(nom IS NULL)::BIGINT FROM '{SORTIE}/br/entreprises.parquet'").fetchone()
+    st = {"pays": "br", "total": int(r[0]), "actives": int(r[1]), "radiees": int(r[2]), "personnes_sans_nom": int(r[3]), "mois": mois,
+          "lu_le": time.strftime("%Y-%m-%d")}
+    json.dump(st, open(f"{SORTIE}/br/stats.json", "w"), ensure_ascii=False, indent=1)
+    print(json.dumps(st, ensure_ascii=False), flush=True)
+
+
 PAYS = {"gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
         "ee": estonie, "lv": lettonie, "lt": lituanie, "fi": finlande, "cz": tchequie, "monde": gleif, "se": suede, "sk": slovaquie,
         "ro": roumanie, "si": slovenie, "md": moldavie, "ua": ukraine,
         "sg": singapour, "ca": canada, "lts": lituanie_sonde,
-        "brs": bresil_sonde, "aus": australie_sonde, "au": australie}
+        "brs": bresil_sonde, "aus": australie_sonde, "au": australie, "br": bresil}
 
 if __name__ == "__main__":
     choix = (sys.argv[1] if len(sys.argv) > 1 else "gb,no,ie,fr").split(",")
