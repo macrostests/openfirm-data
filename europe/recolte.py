@@ -655,10 +655,27 @@ def lituanie_sonde():
     raise RuntimeError("sonde seulement")
 
 
+# ---------------------------------------------------------------- sondes monde : Brésil (Receita Federal, CNPJ) et Australie (ABN)
+def bresil_sonde():
+    base = "https://arquivos.receitafederal.gov.br/dados/cnpj/dados_abertos_cnpj/"
+    x = get(base).decode("utf-8", "replace")
+    mois = sorted(set(re.findall(r'href="(\d{4}-\d{2})/?"', x)))
+    print(f"[br] mois disponibles : {mois[-4:]}", flush=True)
+    y = get(base + mois[-1] + "/").decode("utf-8", "replace")
+    for nom, taille in re.findall(r'href="([^"]+\.zip)".*?(\d+(?:\.\d+)?[KMG])', y, re.S)[:40]:
+        print(f"[br]   {nom} {taille}", flush=True)
+    raise RuntimeError("sonde seulement")
+
+
+def australie_sonde():
+    ckan_sonde("au", "https://data.gov.au/data", pkg="abn-bulk-extract", telecharge=False)
+
+
 PAYS = {"gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
         "ee": estonie, "lv": lettonie, "lt": lituanie, "fi": finlande, "cz": tchequie, "monde": gleif, "se": suede, "sk": slovaquie,
         "ro": roumanie, "si": slovenie, "md": moldavie, "ua": ukraine,
-        "sg": singapour, "ca": canada, "lts": lituanie_sonde}
+        "sg": singapour, "ca": canada, "lts": lituanie_sonde,
+        "brs": bresil_sonde, "aus": australie_sonde}
 
 if __name__ == "__main__":
     choix = (sys.argv[1] if len(sys.argv) > 1 else "gb,no,ie,fr").split(",")
