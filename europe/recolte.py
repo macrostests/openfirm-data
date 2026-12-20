@@ -842,6 +842,9 @@ def bresil():
 def trouve(d, *groupes):
     """Première colonne dont le nom contient tous les mots d'un des groupes (« entity name », « name »…)."""
     cs = list(d.columns)
+    for g in groupes:   # nom exact d'abord
+        if g.lower() in cs:
+            return g.lower()
     for g in groupes:
         mots = g.lower().split()
         for c in cs:
@@ -1177,7 +1180,7 @@ def colombie():   # RUES (Confecámaras), datos.gov.co, CC BY-SA 4.0
 
 def us_ia():   # Iowa Data Hub (CC BY 4.0)
     z = "/tmp/ia.csv"; telecharger("https://idh-be.iowa.gov/api/v1/datasets/554/rows.csv", z)
-    d = pd.read_csv(z, dtype=str, low_memory=False, on_bad_lines="skip"); os.remove(z)
+    d = pd.read_csv(z, dtype=str, low_memory=False, on_bad_lines="skip", encoding="latin-1"); os.remove(z)
     generique("us-ia", d, source="Iowa Secretary of State (Active Business Entities, Iowa Data Hub)", licence="CC BY 4.0",
               num=("corp number", "number", "corp_number"), nom=("legal name", "name"), forme=("corporation type", "type"),
               debut=("effective date", "date"), cp=("zip",), ville=("city",))
@@ -1200,8 +1203,8 @@ def malte():   # Malta Business Registry, données ouvertes
     z = "/tmp/mt.csv"; telecharger("https://openapi.baros.mbr.mt/api/v1/companies/download/companies_opendata.csv", z)
     d = lire_csv(z, sep=None, enc="utf-8"); os.remove(z)
     generique("mt", d, source="Malta Business Registry (données ouvertes)", licence="données ouvertes portal.data.gov.mt",
-              num=("registration number", "company number", "number"), nom=("company name", "name"), forme=("company type", "type"),
-              statut=("status",), debut=("registration date", "date"), ville=("locality", "town"),
+              num=("registration_number", "registration number", "company number"), nom=("name", "company name"), forme=("type", "company type"),
+              statut=("status",), debut=("registration_date", "registration date"), ville=("locality", "town"),
               actif=lambda x: "actif" if x.strip().lower() in ("live", "active", "registered") else ("radie" if x.strip() else "autre"))
 
 
@@ -1216,21 +1219,22 @@ def moldavie2():   # Agenția Servicii Publice, registre d'État des personnes m
     tete = next(i for i in range(len(brut)) if brut.iloc[i].notna().sum() >= 4)
     d = pd.read_excel(z, dtype=str, header=tete); os.remove(z)
     generique("md", d, source="Agenția Servicii Publice (Registrul de stat al persoanelor juridice)", licence="données ouvertes ASP",
-              num=("idno", "cod fiscal"), nom=("denumire",), forme=("forma org", "forma"), statut=("statut", "lichidat"),
-              debut=("data înreg", "data inreg", "data"), ville=("adresa", "adres"),
-              actif=lambda x: "radie" if ("radiat" in x.lower() or "lichidat" in x.lower()) else "actif")
+              num=("idno", "cod fiscal"), nom=("denumirea completă", "denumire"), forme=("forma org./jurid.", "forma"),
+              debut=("data înregistrării", "data inreg"), fin=("data lichidării",), ville=("adresa", "adres"),
+              perso=lambda d: d["forma org./jurid."].fillna("").str.contains("individual"))
 
 
 def chypre():   # Registrar of Companies (data.gov.cy) : lien CSV pris dans les métadonnées DCAT
     meta = json.loads(get("https://data.gov.cy/el/dataset/1026/dcat-ap-2.0/json"))
     urls = sorted(set(re.findall(r'https?://[^"\s]+\.csv', json.dumps(meta))))
     print(f"[cy] fichiers CSV : {urls[:10]}", flush=True)
-    u = next((x for x in urls if "organi" in x.lower()), urls[0] if urls else None)
+    u = next((x for x in urls if "/organisations_" in x.lower()), urls[0] if urls else None)
     z = "/tmp/cy.csv"; telecharger(u, z)
     d = lire_csv(z, sep=None, enc="utf-8"); os.remove(z)
     generique("cy", d, source="Department of Registrar of Companies (data.gov.cy)", licence="données ouvertes data.gov.cy",
               num=("registration_no", "registration no", "reg no"), nom=("organisation_name", "name"), forme=("organisation_type", "type"),
               statut=("organisation_status", "status"), debut=("registration_date", "date"),
+              perso=lambda d: pd.Series([False] * len(d), index=d.index),
               actif=lambda x: "actif" if x.strip().lower() in ("εγγεγραμμένη", "registered", "active", "ενεργή") else ("radie" if x.strip() else "autre"))
 
 
