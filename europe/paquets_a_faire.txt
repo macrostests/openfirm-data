@@ -1,1 +1,1 @@
-co,mt,mx,us-ia,ec
+md,cy
