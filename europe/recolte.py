@@ -1184,7 +1184,9 @@ def mexique():
             with zipfile.ZipFile(z) as zf:
                 for n in zf.namelist():
                     if n.lower().endswith(".csv") and "diccionario" not in n.lower():
-                        parts.append(pd.read_csv(zf.open(n), dtype=str, encoding="latin-1", on_bad_lines="skip", low_memory=False))
+                        x = pd.read_csv(zf.open(n), dtype=str, encoding="latin-1", on_bad_lines="skip", low_memory=False)
+                        x.columns = [str(c).replace("\ufeff", "").replace("ï»¿", "").strip().lower() for c in x.columns]
+                        parts.append(x)
             os.remove(z); print(f"[mx] ok {u.rsplit('/', 1)[-1]}", flush=True)
         except Exception as e:
             print(f"[mx] {u.rsplit('/', 1)[-1]} : {type(e).__name__} {str(e)[:60]}", flush=True)
@@ -1193,7 +1195,6 @@ def mexique():
     d = pd.concat(parts, ignore_index=True)
     # 20.12 : la raison sociale est vide pour beaucoup d'établissements (personnes physiques) : on prend alors le nom
     # de l'établissement (enseigne), jamais vide.
-    d.columns = [str(c).strip().lower() for c in d.columns]
     print(f"[mx] colonnes : {list(d.columns)[:8]}", flush=True)
     crs, cne = trouve(d, "raz social", "razon social"), trouve(d, "nom estab", "nombre")
     rs = d[crs].fillna("").astype(str).str.strip() if crs else pd.Series([""] * len(d), index=d.index)
