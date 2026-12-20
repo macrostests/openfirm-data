@@ -1,0 +1,48 @@
+name: Europe (Pologne, KRS)
+# 20.12.2026 : registre polonais KRS par l API ouverte, numéro par numéro, à rythme modéré.
+on:
+  push:
+    branches: [europe]
+    paths: ["europe/krs_a_faire.txt"]
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs: { liste: "${{ steps.p.outputs.liste }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: echo "liste=$(python3 -c "import json;print(json.dumps([l.strip() for l in open('europe/krs_a_faire.txt') if l.strip()]))")" >> "$GITHUB_OUTPUT"
+  krs:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        tache: ${{ fromJSON(needs.plan.outputs.liste) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -q pandas pyarrow boto3
+      - name: KRS
+        env:
+          R2_ACCOUNT_ID: ff81216e3bb191aa13a379e2f9244ab1
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: python europe/krs.py ${{ matrix.tache }}
+      - name: Envoi vers R2
+        env:
+          R2_ACCOUNT_ID: ff81216e3bb191aa13a379e2f9244ab1
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: |
+          python - <<'PY'
+          import os, glob, boto3
+          s3 = boto3.client("s3", endpoint_url=f"https://{os.environ['R2_ACCOUNT_ID']}.r2.cloudflarestorage.com",
+                            aws_access_key_id=os.environ["R2_ACCESS_KEY_ID"], aws_secret_access_key=os.environ["R2_SECRET_ACCESS_KEY"], region_name="auto")
+          for f in glob.glob("sortie/*/*"):
+              s3.upload_file(f, "openfirm-site", "_state/europe/" + f[len("sortie/"):])
+          print("fichiers envoyés :", len(glob.glob("sortie/*/*")))
+          PY
