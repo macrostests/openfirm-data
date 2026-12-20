@@ -1,1 +1,1 @@
-cz,se,sk,md,sg,ca,lts
+md,sg,ca,lts
