@@ -1,1 +1,1 @@
-gb,no,ie,ca,sg,us-ny,us-or,us-co,us-ct,il,pe,cl 
+fr,ee,lv,cz,se,si,sk,fi,br,jp,ar,tw,py,us-ny,us-or,us-co,us-ct,il,pe,cl,gb,no,ie,ca,sg
