@@ -1,1 +1,1 @@
-gb,ee,fi,cz,ca,sg,sk,ie,no,lv,si,fr
+se,au
