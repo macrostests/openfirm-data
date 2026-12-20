@@ -9,7 +9,8 @@ from globe2 import Camera, rendre, W, H
 FPS = 30
 DECAL = 0.8
 ICI = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.join(ICI, "scenes"); os.makedirs(OUT, exist_ok=True)
+V = H > W
+OUT = os.path.join(ICI, "scenes_v" if V else "scenes"); os.makedirs(OUT, exist_ok=True)
 NUIT = (0x03, 0x13, 0x1C); MARINE = (0x08, 0x2E, 0x43); ACIER = (0x5F, 0x7E, 0x91)
 GLACE = (0xC9, 0xDF, 0xEA); BLANC = (0xF3, 0xF7, 0xFA); VERMILLON = (0xFF, 0x4F, 0x31)
 FIN = "AlbertOF300"; MOY = "AlbertOF500"; GRAS = "AlbertOF700"; MONO = "FragmentOF"
@@ -126,7 +127,28 @@ def largeur(c, txt, taille, police=FIN):
     c.select_font_face(police); c.set_font_size(taille); return c.text_extents(txt)[4]
 
 
-def phrase(c, t, txt, t0, t1, x=120, y=H - 150, taille=84, police=FIN, couleur=BLANC, fin=None):
+def phrase(c, t, txt, t0, t1, x=None, y=None, taille=None, police=FIN, couleur=BLANC, fin=None):
+    if x is None: x = 70 if V else 120
+    if y is None: y = H - 260 if V else H - 150
+    if taille is None: taille = 80 if V else 84
+    if V:
+        maxw = W - 2 * min(x, 70); mots = txt.split(" "); lignes = [[]]
+        for m in mots:
+            if lignes[-1] and largeur(c, " ".join(lignes[-1] + [m]), taille, police) > maxw:
+                lignes.append([])
+            lignes[-1].append(m)
+        if len(lignes) > 1:
+            n = len(mots); i0 = 0
+            for k, l in enumerate(lignes):
+                yk = y - (len(lignes) - 1 - k) * taille * 1.12
+                a0 = t0 + (t1 - t0) * i0 / n; a1 = t0 + (t1 - t0) * (i0 + len(l)) / n
+                _phrase1(c, t, " ".join(l), a0, a1, min(x, 70), yk, taille, police, couleur, fin)
+                i0 += len(l)
+            return
+    _phrase1(c, t, txt, t0, t1, x, y, taille, police, couleur, fin)
+
+
+def _phrase1(c, t, txt, t0, t1, x, y, taille, police, couleur, fin):
     """Phrase dite par la voix : les mots montent un à un entre t0 et t1, puis la phrase s'efface à « fin »."""
     mots = txt.split(" "); n = len(mots)
     fin = fin if fin is not None else 1e9
@@ -268,14 +290,19 @@ def s_terminal(nom, d, t_mot):
         for k in range(min(n, len(REGISTRES))):
             cc, reg, nb = REGISTRES[k]; y = y0 + k * 44
             if y < 120: continue
-            texte(c, f"[{cc:>3}]", 120, y, 26, MONO, ACIER, 0.9)
-            texte(c, reg, 240, y, 26, MONO, GLACE, 0.9)
-            texte(c, nb, 900, y, 26, MONO, BLANC, 0.95, droite=True)
-            texte(c, "OK" if k < n - 1 else "··", 960, y, 26, MONO, VERMILLON if k < n - 1 else GLACE, 1)
+            x0 = 60 if V else 120
+            texte(c, f"[{cc:>3}]", x0, y, 26, MONO, ACIER, 0.9)
+            texte(c, reg, x0 + 120, y, 26, MONO, GLACE, 0.9)
+            texte(c, nb, x0 + 780, y, 26, MONO, BLANC, 0.95, droite=True)
+            texte(c, "OK" if k < n - 1 else "··", x0 + 840, y, 26, MONO, VERMILLON if k < n - 1 else GLACE, 1)
         # grand mot à droite
         a = lisse((t - t_mot) / 0.25)
-        texte(c, "Automatically.", W - 120, H / 2 + 40, 120, FIN, BLANC, a, droite=True)
-        texte(c, "AUTOMATIC UPDATES  ·  NEW  ·  STRUCK OFF  ·  RENAMED", W - 120, H / 2 + 110, 22, MONO, GLACE, 0.8 * a, droite=True)
+        if V:
+            texte(c, "Automatically.", W - 60, H - 330, 120, FIN, BLANC, a, droite=True)
+            texte(c, "AUTOMATIC UPDATES  ·  NEW  ·  STRUCK OFF  ·  RENAMED", W - 60, H - 270, 18, MONO, GLACE, 0.8 * a, droite=True)
+        else:
+            texte(c, "Automatically.", W - 120, H / 2 + 40, 120, FIN, BLANC, a, droite=True)
+            texte(c, "AUTOMATIC UPDATES  ·  NEW  ·  STRUCK OFF  ·  RENAMED", W - 120, H / 2 + 110, 22, MONO, GLACE, 0.8 * a, droite=True)
         coins(c, 0.5)
         flash(c, t)
         s.flush(); enc.ecrire(bgra)
@@ -318,8 +345,9 @@ def s_monde(nom, d, t_234, t_100=0.05, label="companies"):
             c.stroke()
         hud_globe(c, t, cam)
         sortie1 = 1 - lisse((t - (t_234 - 0.35)) / 0.3)
-        compteur(c, t, 120, H / 2 + 20, 100_000_000, t_100, t_100 + 1.6, "+", label, sortie1)
-        compteur(c, t, 120, H / 2 + 20, 234, t_234, t_234 + 0.9, "", "countries and territories")
+        cx_, cy_, tz = (70, int(H * 0.74), 124) if V else (120, H / 2 + 20, 150)
+        compteur(c, t, cx_, cy_, 100_000_000, t_100, t_100 + 1.6, "+", label, sortie1, taille=tz)
+        compteur(c, t, cx_, cy_, 234, t_234, t_234 + 0.9, "", "countries and territories", taille=tz)
         texte(c, "33 NATIONAL REGISTRIES  +  GLEIF (234 COUNTRIES)", 86, H - 84, 22, MONO, GLACE, 0.75 * lisse((t_234 - 0.2 - 0) / 1) * lisse((t - t_234) / 0.4))
         flash(c, t)
         s.flush(); enc.ecrire(bgra)
@@ -358,13 +386,15 @@ def s_changements(nom, d, t_ev, phrases=("Who arrives.", "Who leaves.", "Who cha
         voile_bas(c)
         # journal à droite
         log = sorted(log)[-12:]
-        texte(c, "UPDATE JOURNAL", W - 560, 250, 22, MONO, ACIER, 0.9 * lisse((t - t_ev[0] + 0.2) / 0.3))
+        jx, jy, nmax = (70, int(H * 0.6), 8) if V else (W - 560, 250, 13)
+        log = log[-(nmax - 1):]
+        texte(c, "UPDATE JOURNAL", jx, jy, 22, MONO, ACIER, 0.9 * lisse((t - t_ev[0] + 0.2) / 0.3))
         for k, (tj, lab, col, cc) in enumerate(reversed(log)):
             a = lisse((t - tj) / 0.15) * (1 - k / 13)
-            texte(c, f"{lab:<16} {cc}", W - 560, 300 + k * 40, 26, MONO, col, a)
+            texte(c, f"{lab:<16} {cc}", jx, jy + 50 + k * 40, 26, MONO, col, a)
         for k, (lab, col, _) in enumerate(types):
             a = lisse((t - t_ev[k]) / 0.2) * (1 - lisse((t - (t_ev[k + 1] if k < 2 else d + 9)) / 0.2))
-            texte(c, phrases[k], 120, H - 150, 84, FIN, BLANC, a)
+            texte(c, phrases[k], 70 if V else 120, H - 170 if V else H - 150, 76 if V else 84, FIN, BLANC, a)
         hud_globe(c, t, cam)
         flash(c, t)
         s.flush(); enc.ecrire(bgra)
@@ -379,10 +409,10 @@ def s_liens(nom, d, t_mots, mots=("Companies", "Directors", "Parent companies", 
         img = image_globe(cam, gain=0.75)
         bgra, s, c = toile(img)
         dessine_arcs(c, cam, t, PAIRES, debut=0.2, duree=4.2, rythme=0.35, n_max=320)
-        if titre: phrase(c, t, titre, t_titre, t_titre + 0.75, x=120, y=330, taille=84, fin=t_mots[0] - 0.25)
+        if titre: phrase(c, t, titre, t_titre, t_titre + 0.75, x=120, y=(int(H * 0.6) if V else 330), taille=84, fin=t_mots[0] - 0.25)
         for k, m in enumerate(mots):
             a = lisse((t - t_mots[k]) / 0.2)
-            y = 420 + k * 92
+            y = (int(H * 0.66) if V else 420) + k * 92
             c.set_source_rgba(*rgb(VERMILLON if k == len(mots) - 1 else GLACE, a)); c.rectangle(122, y - 30, 14, 14); c.fill()
             texte(c, m, 160, y - 10, 60, FIN, BLANC, a)
             if k > 0:
@@ -449,12 +479,19 @@ def s_bascule(nom, d, txt="BUT NOT FOR US.", t0=0.05, t1=1.4):
         t = i / FPS
         img = np.zeros((H, W, 3), np.uint8)
         bgra, s, c = toile(img)
-        tot = largeur(c, txt, 190, GRAS); x = W / 2 - tot / 2
-        for k, m in enumerate(mots):
-            tk = t0 + (t1 - t0) * k / len(mots)
-            if t >= tk:
-                texte(c, m, x, H / 2 + 68, 190, GRAS, BLANC, 1.0)
-            x += largeur(c, m + " ", 190, GRAS)
+        if V:
+            lignes = [mots[:2], mots[2:]]; tz = 210
+        else:
+            lignes = [mots]; tz = 190
+        k = 0
+        for j, l in enumerate(lignes):
+            tot = largeur(c, " ".join(l), tz, GRAS); x = W / 2 - tot / 2
+            yl = H / 2 + 68 + (j - (len(lignes) - 1) / 2) * tz * 1.05
+            for m in l:
+                tk = t0 + (t1 - t0) * k / len(mots); k += 1
+                if t >= tk:
+                    texte(c, m, x, yl, tz, GRAS, BLANC, 1.0)
+                x += largeur(c, m + " ", tz, GRAS)
         s.flush(); enc.ecrire(bgra)
     enc.fermer()
 
@@ -490,49 +527,56 @@ def s_archive(nom, d, extrait, meta, textes, saut=0.0, vitesse=1.0, mots=None):
         if k < int(saut * FPS): continue
         frames.append(img)
         if len(frames) >= int(n * vitesse) + 2: break
-    yy, xx = np.mgrid[0:1080, 0:1440]
-    vign = (1 - 0.5 * (((xx - 720) / 1000) ** 2 + ((yy - 540) / 760) ** 2)).clip(0.3, 1).astype(np.float32)
+    AW, AH = (1080, 810) if V else (1440, 1080)
+    AX, AY = (0, 420) if V else (240, 0)
+    yy, xx = np.mgrid[0:AH, 0:AW]
+    vign = (1 - 0.5 * (((xx - AW / 2) / (AW * 0.7)) ** 2 + ((yy - AH / 2) / (AH * 0.7)) ** 2)).clip(0.3, 1).astype(np.float32)
     lignes = np.where(yy % 4 < 2, 1.0, 0.88).astype(np.float32)
     masque = (vign * lignes)[..., None]
     for i in range(n):
         t = i / FPS
         src = frames[min(len(frames) - 1, int(i * vitesse))]
-        src = cv2.resize(src, (1440, 1080), interpolation=cv2.INTER_AREA) if (w, h) != (1440, 1080) else src
+        src = cv2.resize(src, (AW, AH), interpolation=cv2.INTER_AREA) if (w, h) != (AW, AH) else src
         g = cv2.cvtColor(src, cv2.COLOR_BGR2GRAY); g = cv2.createCLAHE(1.8, (8, 8)).apply(g)
         te = cv2.LUT(cv2.merge([g, g, g]), LUT)
-        bruit = cv2.resize(np.random.normal(0, 7, (540, 720)).astype(np.float32), (1440, 1080), interpolation=cv2.INTER_NEAREST)[..., None]
+        bruit = cv2.resize(np.random.normal(0, 7, (AH // 2, AW // 2)).astype(np.float32), (AW, AH), interpolation=cv2.INTER_NEAREST)[..., None]
         arch = (te.astype(np.float32) * masque + bruit).clip(0, 255).astype(np.uint8)
-        img = np.zeros((H, W, 3), np.uint8); img[:] = NUIT[::-1]; img[:, 240:1680] = arch
+        img = np.zeros((H, W, 3), np.uint8); img[:] = NUIT[::-1]; img[AY:AY + AH, AX:AX + AW] = arch
         bgra, s, c = toile(img)
         # cadre fin autour de l'image
-        c.set_source_rgba(*rgb(ACIER, 0.6)); c.set_line_width(1); c.rectangle(240.5, 0.5, 1439, 1079); c.stroke()
-        # bandes : informations d'archive
-        texte(c, "ARCHIVE", 40, 120, 18, MONO, ACIER, 0.9)
-        texte(c, meta["titre"].upper(), 40, 150, 18, MONO, GLACE, 0.9)
-        texte(c, str(meta["annee"]), 40, 178, 18, MONO, GLACE, 0.9)
-        texte(c, "PUBLIC DOMAIN", 40, 206, 18, MONO, ACIER, 0.8)
+        c.set_source_rgba(*rgb(ACIER, 0.6)); c.set_line_width(1); c.rectangle(AX + 0.5, AY + 0.5, AW - 1, AH - 1); c.stroke()
+        # informations d'archive (bandes latérales ; au-dessus de l'image en vertical)
+        ix, iy = (60, AY - 150) if V else (40, 120)
+        texte(c, "ARCHIVE", ix, iy, 18, MONO, ACIER, 0.9)
+        texte(c, meta["titre"].upper(), ix, iy + 30, 18, MONO, GLACE, 0.9)
+        texte(c, str(meta["annee"]), ix, iy + 58, 18, MONO, GLACE, 0.9)
+        texte(c, "PUBLIC DOMAIN", ix, iy + 86, 18, MONO, ACIER, 0.8)
+        rx = W - 150 if V else 1722
         if int(t * 2) % 2 == 0:
-            c.set_source_rgba(*rgb(VERMILLON, 1)); c.arc(1722, 113, 6, 0, 2 * math.pi); c.fill()
-        texte(c, "REC", 1738, 120, 18, MONO, GLACE, 0.9)
+            c.set_source_rgba(*rgb(VERMILLON, 1)); c.arc(rx, iy - 7, 6, 0, 2 * math.pi); c.fill()
+        texte(c, "REC", rx + 16, iy, 18, MONO, GLACE, 0.9)
         f = meta.get("debut_global", 0) + i
-        texte(c, f"{f // FPS // 60:02d}:{f // FPS % 60:02d}:{f % FPS:02d}", 1722, H - 100, 18, MONO, GLACE, 0.8)
-        # voile bas pour le texte
-        gr = cairo.LinearGradient(0, H * 0.55, 0, H)
-        gr.add_color_stop_rgba(0, *rgb(NUIT, 0)); gr.add_color_stop_rgba(1, *rgb(NUIT, 0.8))
-        c.set_source(gr); c.rectangle(240, 0, 1440, H); c.fill()
+        texte(c, f"{f // FPS // 60:02d}:{f // FPS % 60:02d}:{f % FPS:02d}", rx, (AY + AH + 60) if V else H - 100, 18, MONO, GLACE, 0.8)
+        if not V:
+            gr = cairo.LinearGradient(0, H * 0.55, 0, H)
+            gr.add_color_stop_rgba(0, *rgb(NUIT, 0)); gr.add_color_stop_rgba(1, *rgb(NUIT, 0.8))
+            c.set_source(gr); c.rectangle(240, 0, 1440, H); c.fill()
         for (tx, t0, t1, fin) in textes:
-            phrase(c, t, tx, t0, t1, x=300, y=H - 120, taille=80, fin=fin)
+            if V:
+                phrase(c, t, tx, t0, t1, x=60, y=H - 330, taille=84, fin=fin)
+            else:
+                phrase(c, t, tx, t0, t1, x=300, y=H - 120, taille=80, fin=fin)
         if mots:
             act = [(m, tm) for m, tm in mots if t >= tm]
             if act:
                 m, tm = act[-1]; nn = int(min(len(m), (t - tm) * 40 + 1))
                 txt = m[:nn]
                 wtx = largeur(c, m, 150, MONO)
-                x0 = W / 2 - wtx / 2
-                c.set_source_rgba(*rgb(NUIT, 0.55)); c.rectangle(x0 - 30, H / 2 - 130, wtx + 60, 170); c.fill()
-                texte(c, txt, x0, H / 2, 150, MONO, BLANC, 1)
+                x0 = W / 2 - wtx / 2; ym = (AY + AH / 2 + 55) if V else H / 2
+                c.set_source_rgba(*rgb(NUIT, 0.55)); c.rectangle(x0 - 30, ym - 130, wtx + 60, 170); c.fill()
+                texte(c, txt, x0, ym, 150, MONO, BLANC, 1)
                 if int(t * 4) % 2 == 0 or nn < len(m):
-                    c.set_source_rgba(*rgb(VERMILLON, 1)); c.rectangle(x0 + largeur(c, txt, 150, MONO) + 8, H / 2 - 110, 16, 120); c.fill()
+                    c.set_source_rgba(*rgb(VERMILLON, 1)); c.rectangle(x0 + largeur(c, txt, 150, MONO) + 8, ym - 110, 16, 120); c.fill()
         flash(c, t)
         s.flush(); enc.ecrire(bgra)
     enc.fermer()
