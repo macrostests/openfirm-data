@@ -14,18 +14,21 @@ UA = {"User-Agent": "OpenFirm/1.0 (+https://openfirm.ch; contact@openfirm.ch)", 
 def lire(krs):
     for rej in ("P", "S"):
         u = f"https://api-krs.ms.gov.pl/api/krs/OdpisAktualny/{krs:010d}?rejestr={rej}&format=json"
+        j = None
         for essai in range(4):
             try:
-                with urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=40) as r:
-                    j = json.loads(r.read())
+                with urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=25) as r:
+                    corps = r.read()
+                # 20.12 : 204 (réponse vide) = numéro sans extrait dans ce registre. Avant, le JSON vide levait
+                # une erreur et chaque numéro attendait 20 s de nouvelles tentatives : 3 000 numéros en plus de 4 h.
+                j = json.loads(corps) if r.status == 200 and corps else None
                 break
             except urllib.error.HTTPError as e:
-                j = None
-                if e.code == 404:
+                if e.code in (404, 204, 400):
                     break
-                time.sleep(2 * (essai + 1))
+                time.sleep(3 * (essai + 1))   # 429 ou erreur du serveur : on ralentit
             except Exception:
-                j = None; time.sleep(2 * (essai + 1))
+                time.sleep(3 * (essai + 1))
         if j:
             o = j.get("odpis", {}); n = o.get("naglowekA", {}); d1 = o.get("dane", {}).get("dzial1", {})
             p = d1.get("danePodmiotu", {}); sid = d1.get("siedzibaIAdres", {}); ids = p.get("identyfikatory", {})
@@ -66,13 +69,11 @@ if __name__ == "__main__":
         sonde(); sys.exit(0)
     a, b = int(sys.argv[1]), int(sys.argv[2])
     rows, t0 = [], time.time()
-    with ThreadPoolExecutor(2) as pool:
+    with ThreadPoolExecutor(4) as pool:   # 4 requêtes en cours au plus par tâche (environ 5 par seconde)
         for i, r in enumerate(pool.map(lire, range(a, b + 1))):
             if r:
                 rows.append(r)
-            if i % 2 == 0:
-                time.sleep(0.33)   # environ 4 à 6 requêtes par seconde au total
-            if i and i % 20000 == 0:
+            if i and i % 5000 == 0:
                 print(f"[pl] {a + i} : {len(rows)} trouvés ({int(time.time() - t0)} s)", flush=True)
     os.makedirs("sortie/pl-krs", exist_ok=True)
     pd.DataFrame(rows).to_parquet(f"sortie/pl-krs/{a:07d}-{b:07d}.parquet", index=False, compression="zstd")
