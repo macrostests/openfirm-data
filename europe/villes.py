@@ -61,11 +61,29 @@ def postaux(cc):
 
 
 def agreger(cc, pts):
-    """pts : DataFrame lieu, lat, lon (une ligne par société) -> [[lieu, lon, lat, n]] des lieux les plus remplis."""
+    """pts : DataFrame lieu, lat, lon (une ligne par société) -> [[ville, lon, lat, n]] des villes les plus remplies.
+    Les quartiers et bureaux de poste (« Praha 1-Vinohrady », « Dublin 2 ») sont rattachés à la ville de plus de 15 000
+    habitants la plus proche (moins de 15 km, GeoNames) ; sinon ils gardent leur nom."""
+    import numpy as np
+    if not len(pts):
+        return [], 0
     pts = pts.dropna(subset=["lat", "lon"])
     pts = pts.assign(lat=pd.to_numeric(pts["lat"]), lon=pd.to_numeric(pts["lon"]))
-    g = pts.groupby("lieu").agg(lat=("lat", "median"), lon=("lon", "median"), n=("lat", "size")).sort_values("n", ascending=False)
-    return [[str(k), round(float(r.lon), 4), round(float(r.lat), 4), int(r.n)] for k, r in g.head(GARDER).iterrows()], int(len(pts))
+    g = pts.groupby("lieu").agg(lat=("lat", "median"), lon=("lon", "median"), n=("lat", "size")).reset_index()
+    v = villes_geonames(); v = v[(v["pays"] == cc.upper()) & (v["pop"] >= 15000)]
+    if len(v):
+        vl, vo = pd.to_numeric(v["lat"]).values, pd.to_numeric(v["lon"]).values
+        noms = v["nom"].values
+        ga, go = g["lat"].values, g["lon"].values
+        dy = (ga[:, None] - vl[None, :]) * 111.0
+        dx = (go[:, None] - vo[None, :]) * 111.0 * np.cos(np.radians(ga))[:, None]
+        dist = np.hypot(dx, dy); j = dist.argmin(axis=1); proche = dist[np.arange(len(g)), j] < 15
+        g["ville"] = np.where(proche, noms[j], g["lieu"])
+        g["vlat"] = np.where(proche, vl[j], g["lat"]); g["vlon"] = np.where(proche, vo[j], g["lon"])
+    else:
+        g["ville"], g["vlat"], g["vlon"] = g["lieu"], g["lat"], g["lon"]
+    h = g.groupby("ville").agg(lat=("vlat", "first"), lon=("vlon", "first"), n=("n", "sum")).sort_values("n", ascending=False)
+    return [[str(k), round(float(r.lon), 4), round(float(r.lat), 4), int(r.n)] for k, r in h.head(GARDER).iterrows()], int(len(pts))
 
 
 def pays(cli, cc):
@@ -79,12 +97,15 @@ def pays(cli, cc):
     reste = d
     if pc is not None and d["code_postal"].notna().any():
         cle = d["code_postal"].fillna("").astype(str).str.upper().str.replace(r"\s+", "", regex=True)
+        if cc not in ("gb", "ca", "ie", "sg", "nl"):   # codes numériques : « LV-1050 », « 110 00 » -> chiffres seulement
+            cle = cle.str.replace(r"\D", "", regex=True)
+            pc = pc.assign(cle=pc["cle"].str.replace(r"\D", "", regex=True)).drop_duplicates("cle")
         if cc == "ie":
             cle = cle.str[:3]
             pc = pc.assign(cle=pc["cle"].str[:3]).drop_duplicates("cle")
         m = cle.map(pc.set_index("cle")[["lieu", "lat", "lon"]].to_dict("index"))
         ok = m.notna()
-        places = pd.DataFrame(list(m[ok]))
+        places = pd.DataFrame(list(m[ok]), columns=["lieu", "lat", "lon"])
         reste = d[~ok.values]
     if len(reste) and reste["ville"].notna().any():
         v = villes_geonames(); v = v[v["pays"] == cc.upper()].sort_values("pop", ascending=False)
@@ -103,7 +124,9 @@ def france(cli):
     res = [r for r in meta["resources"] if "etablissement" in (r.get("title", "") + r.get("url", "")).lower().replace(" ", "")
            and "histori" not in (r.get("title", "") + r.get("url", "")).lower() and r.get("url", "").lower().endswith(".parquet")
            and "lien" not in r.get("url", "").lower()]
+    res = sorted(res, key=lambda r: ("stocketablissement_utf8" not in r.get("url", "").lower(), len(r.get("url", ""))))
     url = res[0]["url"]; z = "/tmp/fr_etab.parquet"
+    print(f"[fr] fichier : {url.rsplit('/', 1)[-1]}", flush=True)
     with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=3600) as r, open(z, "wb") as f:
         while True:
             b = r.read(1 << 22)
@@ -112,6 +135,7 @@ def france(cli):
             f.write(b)
     import pyarrow.parquet as pq
     pf = pq.ParquetFile(z); n = {}
+    print(f"[fr] colonnes : {[c for c in pf.schema.names if 'iege' in c or 'tat' in c or 'ommune' in c]}", flush=True)
     for i in range(pf.num_row_groups):
         t = pf.read_row_group(i, columns=["etablissementSiege", "etatAdministratifEtablissement", "codeCommuneEtablissement"]).to_pandas()
         t = t[(t["etablissementSiege"].astype(str).str.lower().isin(["true", "1"])) & (t["etatAdministratifEtablissement"] == "A")]
