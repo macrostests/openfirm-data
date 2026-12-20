@@ -1,0 +1,29 @@
+name: Europe (sociétés actives par ville, pour la carte)
+# 20.12.2026 : comptes agrégés par ville (aucune donnée personnelle), géocodés avec GeoNames (CC BY 4.0) et geo.api.gouv.fr.
+# Les fichiers europe/villes/<cc>.json sont remis dans la branche europe (comptes seulement).
+on:
+  push:
+    branches: [europe]
+    paths: ["europe/villes_a_faire.txt"]
+concurrency: { group: europe-villes, cancel-in-progress: false }
+permissions: { contents: write }
+jobs:
+  villes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -q pandas pyarrow boto3
+      - name: Villes
+        env:
+          R2_ACCOUNT_ID: ff81216e3bb191aa13a379e2f9244ab1
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: python europe/villes.py "$(tr -d ' \n' < europe/villes_a_faire.txt)"
+      - name: Remettre les comptes dans la branche
+        run: |
+          git config user.name "openfirm-bot"; git config user.email "contact@openfirm.ch"
+          git add europe/villes/*.json && git commit -m "Europe : sociétés actives par ville (comptes)" || exit 0
+          for i in 1 2 3; do git pull --rebase -q origin europe && git push -q origin HEAD:europe && break; sleep 5; done

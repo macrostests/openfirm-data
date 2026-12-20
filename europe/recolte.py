@@ -601,7 +601,7 @@ def canada():
         print(f"[ca] {f} : {len(d)} lignes ; num={cnum} nom={cnom} statut={cst} date={cdate} ville={cville} cp={ccp}", flush=True)
         parts.append(pd.DataFrame({"pays": "ca", "numero": d[cnum], "nom": d[cnom] if cnom else None,
                                    "forme_brute": f.replace("-en.csv", "").replace("corporations-", ""), "statut": defaut,
-                                   "date_debut": d[cdate] if cdate else None, "date_fin": None,
+                                   "date_debut": None, "date_fin": None,
                                    "code_postal": d[ccp] if ccp else None, "ville": d[cville] if cville else None,
                                    "activite_brute": d[cprov] if cprov else None,
                                    "source": "Corporations Canada (ISED, open.canada.ca)", "licence": "Open Government Licence – Canada"}))
