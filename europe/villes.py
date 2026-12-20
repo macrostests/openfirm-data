@@ -38,7 +38,8 @@ def villes_geonames():
         b = get("https://download.geonames.org/export/dump/cities1000.zip")
         with zipfile.ZipFile(io.BytesIO(b)) as zf:
             _villes = pd.read_csv(zf.open("cities1000.txt"), sep="\t", header=None, dtype=str, quoting=3,
-                                  usecols=[1, 2, 4, 5, 8, 14], names=["nom", "ascii", "lat", "lon", "pays", "pop"])
+                                  usecols=[1, 2, 4, 5, 7, 8, 14], names=["nom", "ascii", "lat", "lon", "code", "pays", "pop"])
+        _villes = _villes[_villes["code"] != "PPLX"]   # pas les quartiers (Soho, Kallio…) : seulement les villes
         _villes["pop"] = pd.to_numeric(_villes["pop"], errors="coerce").fillna(0)
     return _villes
 
@@ -124,7 +125,9 @@ def france(cli):
     res = [r for r in meta["resources"] if "etablissement" in (r.get("title", "") + r.get("url", "")).lower().replace(" ", "")
            and "histori" not in (r.get("title", "") + r.get("url", "")).lower() and r.get("url", "").lower().endswith(".parquet")
            and "lien" not in r.get("url", "").lower()]
-    res = sorted(res, key=lambda r: ("stocketablissement_utf8" not in r.get("url", "").lower(), len(r.get("url", ""))))
+    u = lambda r: (r.get("url", "") + " " + r.get("title", "")).lower().replace(" ", "")
+    res = [r for r in meta["resources"] if r.get("url", "").lower().endswith(".parquet") and "stocketablissement" in u(r)
+           and not any(x in u(r) for x in ("liens", "histori", "doublons"))]
     url = res[0]["url"]; z = "/tmp/fr_etab.parquet"
     print(f"[fr] fichier : {url.rsplit('/', 1)[-1]}", flush=True)
     with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=3600) as r, open(z, "wb") as f:
