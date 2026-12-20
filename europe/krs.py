@@ -36,7 +36,34 @@ def lire(krs):
     return None
 
 
+def sonde():
+    """20.12 : l'essai 1-3000 a duré plus de 4 h. On mesure : temps et code de réponse, numéro par numéro."""
+    for krs in list(range(1, 16)) + [19193, 25237, 100000, 500000, 900000, 1100000]:
+        for rej in ("P", "S"):
+            u = f"https://api-krs.ms.gov.pl/api/krs/OdpisAktualny/{krs:010d}?rejestr={rej}&format=json"
+            t = time.time()
+            try:
+                with urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=40) as r:
+                    code, n = r.status, len(r.read())
+            except urllib.error.HTTPError as e:
+                code, n = e.code, 0
+            except Exception as e:
+                code, n = type(e).__name__, 0
+            print(f"[pl] {krs} {rej} : {code} {n} o en {time.time() - t:.2f} s", flush=True)
+    for jour in ("2026-12-18", "2026-12-17"):   # liste des numéros modifiés un jour donné
+        for u in (f"https://api-krs.ms.gov.pl/api/Krs/Biuletyn/{jour}", f"https://api-krs.ms.gov.pl/api/krs/Biuletyn/{jour}"):
+            t = time.time()
+            try:
+                with urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=60) as r:
+                    x = r.read(); print(f"[pl] {u} : {r.status} {len(x)} o en {time.time() - t:.2f} s ; début {x[:200]!r}", flush=True)
+                break
+            except Exception as e:
+                print(f"[pl] {u} : {type(e).__name__} {str(e)[:80]}", flush=True)
+
+
 if __name__ == "__main__":
+    if sys.argv[1] == "sonde":
+        sonde(); sys.exit(0)
     a, b = int(sys.argv[1]), int(sys.argv[2])
     rows, t0 = [], time.time()
     with ThreadPoolExecutor(2) as pool:
