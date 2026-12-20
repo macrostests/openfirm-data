@@ -1306,7 +1306,9 @@ def chypre():   # Registrar of Companies (data.gov.cy) : lien CSV pris dans les 
     if uo:
         try:
             telecharger(uo, z); o = lire_csv(z, sep=None, enc="utf-8"); os.remove(z)
-            o.columns = [str(c).replace("\ufeff", "").strip().lower() for c in o.columns]
+            o.columns = [re.sub(r"[^a-z_]", "", str(c).lower()) for c in o.columns]
+            d.columns = [re.sub(r"[^a-z_]", "", str(c).lower()) or c for c in d.columns]
+            print(f"[cy] clés : d={[c for c in d.columns if 'seq' in c]} o={[c for c in o.columns if 'seq' in c]}", flush=True)
             print(f"[cy] sièges : {len(o)} lignes ; colonnes {list(o.columns)}", flush=True)
             cv = trouve(o, "town", "city", "municipality", "district", "parish", "territory")
             cle = [c for c in ("address_seq_no",) if c in o.columns and c in d.columns]
