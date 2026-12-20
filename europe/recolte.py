@@ -1061,7 +1061,13 @@ def japon():
         cols = ["seq", "numero", "process", "correct", "update", "change", "nom", "nom_img", "kind", "pref", "city", "street", "addr_img",
                 "pref_code", "city_code", "cp", "addr_out", "addr_out_img", "close_date", "close_cause", "successor", "change_cause",
                 "assign_date", "latest", "en_name", "en_pref", "en_addr", "en_addr_out", "furigana", "hihyoji"]
-        d = pd.read_csv(zf.open(nom), header=None, names=cols, dtype=str, encoding="utf-8", on_bad_lines="skip", low_memory=False)
+        tete = zf.open(nom).read(4)
+        enc = "utf-8-sig" if tete[:3] == b"\xef\xbb\xbf" else ("utf-16" if tete[:2] in (b"\xff\xfe", b"\xfe\xff") else "cp932")
+        try:
+            d = pd.read_csv(zf.open(nom), header=None, names=cols, dtype=str, encoding=enc, on_bad_lines="skip", low_memory=False)
+        except UnicodeDecodeError:
+            d = pd.read_csv(zf.open(nom), header=None, names=cols, dtype=str, encoding="utf-8", encoding_errors="replace", on_bad_lines="skip", low_memory=False)
+        print(f"[jp] {nom} lu en {enc} : {len(d)} lignes", flush=True)
     os.remove(z)
     print(f"[jp] types (kind) : {d['kind'].value_counts().head(12).to_dict()}", flush=True)
     d["_fin"] = d["close_date"].fillna("")
