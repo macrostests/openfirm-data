@@ -23,14 +23,35 @@ def get(url, timeout=600):
 
 
 def telecharger(url, chemin):
-    req = urllib.request.Request(url, headers=UA)
-    with urllib.request.urlopen(req, timeout=1800) as r, open(chemin, "wb") as f:
-        while True:
-            b = r.read(1 << 22)
-            if not b:
-                break
-            f.write(b)
-    return os.path.getsize(chemin)
+    """20.12 : reprise si le serveur coupe avant la fin (DGII coupait à 8 Mio) : on redemande la suite (Range)."""
+    attendu, essais = None, 0
+    open(chemin, "wb").close()
+    while True:
+        fait = os.path.getsize(chemin)
+        h = dict(UA, **({"Range": f"bytes={fait}-"} if fait else {}))
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=h), timeout=1800) as r, open(chemin, "ab") as f:
+                if fait and r.status != 206:   # le serveur ne sait pas reprendre : on recommence du début
+                    f.truncate(0); fait = 0
+                cl = r.headers.get("Content-Length")
+                if attendu is None and cl and r.status == 200:
+                    attendu = int(cl)
+                elif r.status == 206 and r.headers.get("Content-Range", "").split("/")[-1].isdigit():
+                    attendu = int(r.headers["Content-Range"].split("/")[-1])
+                while True:
+                    b = r.read(1 << 22)
+                    if not b:
+                        break
+                    f.write(b)
+        except Exception as e:
+            if not os.path.getsize(chemin) or essais >= 20:
+                raise
+            print(f"[télécharger] coupure ({type(e).__name__}) à {os.path.getsize(chemin)} o, reprise", flush=True)
+        essais += 1
+        taille = os.path.getsize(chemin)
+        if attendu is None or taille >= attendu or essais > 20:
+            return taille
+        print(f"[télécharger] {taille} / {attendu} o, reprise", flush=True)
 
 
 def ecrire(cc, df, extra=None):
