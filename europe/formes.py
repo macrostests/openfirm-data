@@ -51,7 +51,7 @@ CATS = sorted(set(c for c, _ in REGLES)) + ["AUTRE"]
 
 # Écritures non latines (chinois, hébreu…) : motifs sur le texte brut, avant la translittération
 REGLES_BRUT = [
-    ("SUCCURSALE", r"Αλλοδαπή"), ("PERSONNES", r"Συνεταιρισμός"), ("ACTIONS", r"Δημόσια"), ("LIMITEE", r"Ιδιωτική"),
+    ("SUCCURSALE", r"Αλλοδαπή"), ("PERSONNES", r"Συνεταιρισμός"), ("ACTIONS", r"Δημόσια"), ("LIMITEE", r"Ιδιωτική|Εγγυήσεως"),
     ("SUCCURSALE", r"分公司|辦事處|חוץ"), ("ACTIONS", r"股份有限公司|ציבורית|אגח|株式会社"), ("INDIVIDUELLE", r"獨資"),
     ("PERSONNES", r"合夥|無限公司|兩合公司|合名|合資"), ("COOPERATIVE", r"合作社"), ("LIMITEE", r"有限公司|פרטית|有限会社|合同会社"),
 ]
