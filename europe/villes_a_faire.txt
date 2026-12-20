@@ -1,1 +1,1 @@
-md,cy 
+ad,af,ag,ai,al,am,ao,as,aw,ax,az,ba,bb,bd,bf,bh,bi,bj,bl,bn,bo,bq,bt,bw,by,bz,cd,cf,cg,ci,ck,cm,cr,cv,cw,dj,dm,do,dz,eg,eh,et,fj,fk,fm,fo,ga,gd,ge,gf,gh,gl,gm,gn,gp,gq,gt,gu,gw,gy,hn,ht,id,io,iq,ir,jm,jo,ke,kg,kh,ki,km,kn,kw,kz,la,lb,lc,lk,lr,ls,ly,ma,mc,me,mf,mg,mk,ml,mm,mn,mo,mp,mq,mr,mv,mw,mz,nc,ne,ng,ni,np,nr,nu,om,pf,pg,ph,pk,pm,pr,ps,pw,qa,re,rs,ru,rw,sb,sd,sh,sl,sm,sn,so,sr,ss,st,sv,sx,sy,sz,tc,td,tf,tg,tj,tl,tm,tn,to,tt,tz,ua,ug,um,uy,uz,va,vc,ve,vi,vn,vu,wf,ws,xk,ye,yt,zm,zw
