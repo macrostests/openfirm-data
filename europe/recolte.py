@@ -1405,7 +1405,7 @@ def sondes_monde():   # sondes (20.12 soir : Bulgarie, Luxembourg, Islande)
                    ("bg3", "https://portal.registryagency.bg/CR/en/Reports/VerificationPersonOrg"),
                    ("lu", "https://data.public.lu/api/1/datasets/?q=registre%20de%20commerce&page_size=20"),
                    ("is", "https://www.skatturinn.is/fyrirtaekjaskra/"),
-                   (("kz", "https://data.egov.kz/api/v4/gbd_ul/v1?source={\"size\":1}"),
+                   ("kz", "https://data.egov.kz/api/v4/gbd_ul/v1?source={\"size\":1}"),
                    ("sa", "https://open.data.gov.sa/api/datasets/11e72da4-c81b-4e1e-b8a4-00c61742d663"),
                    ("us-wa", "https://apps.sos.wa.gov/corps/AllData.aspx"),
                    ("lt", "https://www.registrucentras.lt/atviri-duomenys-ir-statistika/jar-pirminiai-duomenys-raw-data"),
