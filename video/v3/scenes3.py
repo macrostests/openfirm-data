@@ -449,7 +449,7 @@ def s_carte(nom, d, t2, txt1="What was scattered", txt2="becomes a single map.",
 LOGO = cairo.ImageSurface.create_from_png("/home/claude/video-of/logo.png")
 
 
-def s_fin(nom, d, t_tag, tag="The world's companies, in plain sight.", t_logo=0.1):
+def s_fin(nom, d, t_tag, tag="The world's companies, in plain sight.", t_logo=0.1, mention=""):
     enc = Encodeur(nom)
     for i in range(int(d * FPS)):
         t = i / FPS; u = t / d
@@ -465,6 +465,8 @@ def s_fin(nom, d, t_tag, tag="The world's companies, in plain sight.", t_logo=0.
         c.save(); c.translate(W / 2 - lw / 2, H / 2 - lh / 2 - 50 + (1 - a) * 20); c.scale(sc, sc)
         c.set_source_surface(LOGO, 0, 0); c.paint_with_alpha(a); c.restore()
         phrase(c, t, tag, t_tag, t_tag + 1.0, x=W / 2 - largeur(c, tag, 64, MOY) / 2, y=H / 2 + 120, taille=64, police=MOY, couleur=BLANC)
+        if mention:
+            texte(c, mention, W / 2, H / 2 + 255, 20, MONO, ACIER, 0.9 * lisse((t - t_tag - 2.6) / 0.6), centre=True)
         texte(c, "openfirm.ch", W / 2, H / 2 + 200, 28, MONO, GLACE, 0.85 * lisse((t - t_tag - 2.3) / 0.6), centre=True)
         noir(c, t, d, sortie_=0.9)
         s.flush(); enc.ecrire(bgra)
