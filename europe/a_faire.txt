@@ -1,1 +1,1 @@
-se,sk
+cz,se,sk

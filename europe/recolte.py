@@ -298,7 +298,7 @@ def tchequie():
     telecharger("https://opendata.czso.cz/data/od_org03/res_data.csv", z)
     d = lire_csv(z, sep=","); d.columns = [c.strip().lower() for c in d.columns]; explorer("cz", d)
     forme = col(d, "forma").fillna("")
-    personne = forme.str.startswith("1")   # 1xx : personnes physiques (entrepreneurs individuels) -> pas de nom
+    personne = forme.str.startswith("10")   # 1xx : personnes physiques (entrepreneurs individuels) -> pas de nom
     fin = col(d, "ddatzan", "datzan").fillna("").str.strip()
     out = pd.DataFrame({"pays": "cz", "numero": col(d, "ico"), "nom": col(d, "firma").where(~personne, None),
                         "forme_brute": forme, "statut": fin.eq("").map({True: "actif", False: "radie"}),
@@ -395,6 +395,10 @@ def suede():
 
 def _suede_suite(d, z):
     d.columns = [c.strip().lower() for c in d.columns]; explorer("se", d)
+    for c in ("avregistreringsorsak", "pagandeavvecklingselleromstruktureringsforfarande", "registreringsland"):
+        if c in d.columns:
+            print(f"[se] {c} : {d[c].fillna('(vide)').replace('', '(vide)').str[:30].value_counts().head(12).to_dict()}", flush=True)
+    print(f"[se] avregistreringsdatum vide : {int((col(d, 'avregistreringsdatum').fillna('') == '').sum())}", flush=True)
     fin = col(d, "avregistreringsdatum").fillna("").str.strip()
     num = col(d, "organisationsidentitet").fillna("").str.split("$").str[0]
     perso = col(d, "organisationsform").fillna("").str.startswith("E-")   # enskild firma = personne
@@ -456,7 +460,7 @@ def slovaquie():
                     print(f"[sk]   {cle} : type {type(x).__name__}, clés {sorted(x0.keys()) if isinstance(x0, dict) else type(x0).__name__}", flush=True)
         for e in data:
             forme = code(e.get("legalForms")); forme_txt = v(e.get("legalForms"))
-            perso = str(forme or "").startswith("1")
+            perso = str(forme or "").startswith("10")   # 101-109 : personnes physiques ; 112 s.r.o., 121 a.s.
             adr = e.get("addresses") or []
             adr = ([a for a in adr if isinstance(a, dict) and not a.get("validTo")] or adr or [{}])[-1]
             mun = adr.get("municipality") if isinstance(adr, dict) else None
@@ -470,6 +474,7 @@ def slovaquie():
                          "_perso": perso})
         print(f"[sk] {k} : {len(rows)} entités cumulées", flush=True)
     out = pd.DataFrame(rows); perso = int(out.pop("_perso").sum())
+    print(f"[sk] formes : {out['forme_brute'].fillna('(vide)').astype(str).str[:45].value_counts().head(15).to_dict()}", flush=True)
     out["id"] = "sk:" + out["numero"].astype(str)
     ecrire("sk", out, {"personnes_sans_nom": perso, "export": dernier})
 
