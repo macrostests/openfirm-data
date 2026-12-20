@@ -724,14 +724,27 @@ def bresil():
     import base64, subprocess, duckdb
     base = "https://arquivos.receitafederal.gov.br/public.php/webdav/"
     auth = {"Authorization": "Basic " + base64.b64encode(b"YggdBLfdninEJX9:").decode()}   # jeton public du partage officiel
-    def dl(url, chemin):
-        req = urllib.request.Request(url, headers={**UA, **auth})
-        with urllib.request.urlopen(req, timeout=3600) as r, open(chemin, "wb") as f:
-            while True:
-                b = r.read(1 << 22)
-                if not b:
-                    break
-                f.write(b)
+    def dl(url, chemin):   # avec reprise (le serveur peut couper)
+        attendu = None
+        for essai in range(10):
+            deja = os.path.getsize(chemin) if os.path.exists(chemin) else 0
+            h = {**UA, **auth, "Range": f"bytes={deja}-"}
+            try:
+                with urllib.request.urlopen(urllib.request.Request(url, headers=h), timeout=3600) as r, open(chemin, "ab" if deja else "wb") as f:
+                    cr = r.headers.get("Content-Range") or ""
+                    attendu = int(cr.rsplit("/", 1)[1]) if "/" in cr else (int(r.headers["Content-Length"]) if r.headers.get("Content-Length") and not deja else attendu)
+                    if deja and r.status == 200:
+                        f.truncate(0); f.seek(0)
+                    while True:
+                        b = r.read(1 << 22)
+                        if not b:
+                            break
+                        f.write(b)
+            except Exception as e:
+                print(f"[br] coupure {type(e).__name__}, reprise", flush=True)
+            if attendu is None or os.path.getsize(chemin) >= attendu:
+                return
+        raise RuntimeError("téléchargement incomplet")
     mois = None
     for m in ("2026-12", "2026-11", "2026-10"):
         try:
@@ -747,7 +760,14 @@ def bresil():
     def csv_utf8(nom):
         z = f"/tmp/br/{nom}"; dl(base + mois + "/" + nom, z)
         sortie = z.replace(".zip", ".csv")
-        subprocess.run(f"unzip -p '{z}' | iconv -f CP1252 -t UTF-8 -c > '{sortie}'", shell=True, check=True); os.remove(z)
+        # iconv -c renvoie 1 dès qu'il saute un caractère invalide : on vérifie le résultat plutôt que le code de retour
+        r = subprocess.run(f"unzip -p '{z}' | iconv -f CP1252 -t UTF-8 -c > '{sortie}'; echo ${{PIPESTATUS[0]}}", shell=True,
+                           executable="/bin/bash", capture_output=True, text=True)
+        code_unzip = (r.stdout.strip().splitlines() or ["?"])[-1]
+        print(f"[br] {nom} : zip {os.path.getsize(z)//1_000_000} Mo -> csv {os.path.getsize(sortie)//1_000_000} Mo (unzip {code_unzip})", flush=True)
+        os.remove(z)
+        if os.path.getsize(sortie) == 0 or code_unzip not in ("0", "1"):
+            raise RuntimeError(f"{nom} illisible")
         return sortie
     c = csv_utf8("Municipios.zip")
     con.execute(f"CREATE TABLE mun AS SELECT * FROM read_csv('{c}', delim=';', header=false, quote='\"', all_varchar=true, columns={{'code':'VARCHAR','nom':'VARCHAR'}})"); os.remove(c)
