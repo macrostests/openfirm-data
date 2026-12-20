@@ -1,1 +1,1 @@
-gb,no,ie,ca,sg
+gb,no,ie,ca,sg,us-ny,us-or,us-co,us-ct,il,pe,cl 
