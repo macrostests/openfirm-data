@@ -1,0 +1,139 @@
+"""OpenFirm Monde — Espagne reconstruite depuis le BORME (Boletín Oficial del Registro Mercantil), 20.12.2026.
+
+Le Registro Mercantil n'a pas de fichier ouvert, mais le BORME publie chaque jour ouvré, par province, les actes inscrits
+(constitution, nomination, dissolution, extinction…). L'API ouverte du BOE (sans clé) donne le sommaire du jour et les PDF.
+  python europe/borme.py annee 2024      -> sortie/es-actes/2024.parquet (un acte par ligne)
+  python europe/borme.py assembler       -> sortie/es/entreprises.parquet + stats.json (une société par feuille registrale)
+Clé d'une société : province + feuille registrale (« H M 123456 » dans « Datos registrales »). Journal : comptes seulement.
+"""
+import datetime, io, json, os, re, subprocess, sys, time, urllib.request
+import pandas as pd
+
+UA = {"User-Agent": "OpenFirm/1.0 (+https://openfirm.ch; contact@openfirm.ch)", "Accept": "application/json"}
+SORTIE = "sortie"
+
+
+def get(url, timeout=120, essais=4):
+    for i in range(essais):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=timeout) as r:
+                return r.read()
+        except urllib.error.HTTPError as e:
+            if e.code == 404:
+                return None
+            time.sleep(3 * (i + 1))
+        except Exception:
+            time.sleep(3 * (i + 1))
+    return None
+
+
+def items_du_jour(jour):
+    b = get(f"https://boe.es/datosabiertos/api/borme/sumario/{jour:%Y%m%d}")
+    if not b:
+        return []
+    j = json.loads(b)
+    out = []
+    def parcourir(x, section=""):
+        if isinstance(x, dict):
+            sec = x.get("codigo") or x.get("nombre") or section
+            if "url_pdf" in x and ("A" == str(section).strip() or "primera" in str(section).lower() or "SECCIÓN PRIMERA" in str(section).upper()):
+                u = x["url_pdf"]; u = u.get("texto") if isinstance(u, dict) else u
+                out.append((x.get("titulo", ""), u))
+            for k, v in x.items():
+                parcourir(v, sec if k in ("seccion",) or "seccion" in k else section)
+        elif isinstance(x, list):
+            for v in x:
+                parcourir(v, section)
+    parcourir(j.get("data", j))
+    return out
+
+
+ENTREE = re.compile(r"(?ms)^\s*(\d{1,7}) - (.+?)\.\s*$\n(.*?)(?=^\s*\d{1,7} - |\Z)")
+HOJA = re.compile(r"\bH\s+([A-Z]{1,3})\s*[- ]?\s*(\d{1,7})\b")
+ACTES = ["Constitución", "Disolución", "Extinción", "Cambio de denominación social", "Cambio de domicilio social", "Transformación de sociedad",
+         "Fusión por absorción", "Declaración de unipersonalidad", "Nombramientos", "Ceses/Dimisiones", "Situación concursal", "Reactivación"]
+
+
+def lire_pdf(u):
+    b = get(u, timeout=180)
+    if not b:
+        return ""
+    p = subprocess.run(["pdftotext", "-layout", "-", "-"], input=b, capture_output=True)
+    return p.stdout.decode("utf-8", "replace")
+
+
+def annee(a):
+    lignes = []
+    j, fin = datetime.date(a, 1, 1), min(datetime.date(a, 12, 31), datetime.date.today())
+    jours = 0
+    while j <= fin:
+        if j.weekday() < 5:
+            its = items_du_jour(j)
+            if its:
+                jours += 1
+            for prov, u in its:
+                t = lire_pdf(u)
+                for m in ENTREE.finditer(t):
+                    corps = m.group(3)
+                    h = HOJA.search(corps)
+                    actes = [x for x in ACTES if x in corps]
+                    lignes.append({"jour": j.isoformat(), "province": prov.strip(), "nom": re.sub(r"\s+", " ", m.group(2)).strip(),
+                                   "feuille": (h.group(1) + "-" + h.group(2)) if h else None, "actes": "|".join(actes)})
+        j += datetime.timedelta(days=1)
+    os.makedirs(f"{SORTIE}/es-actes", exist_ok=True)
+    d = pd.DataFrame(lignes)
+    d.to_parquet(f"{SORTIE}/es-actes/{a}.parquet", index=False, compression="zstd")
+    print(f"[es] {a} : {jours} jours publiés, {len(d)} actes, {d['feuille'].notna().sum() if len(d) else 0} avec feuille registrale", flush=True)
+
+
+def assembler():
+    import boto3
+    cli = boto3.client("s3", endpoint_url=f"https://{os.environ['R2_ACCOUNT_ID']}.r2.cloudflarestorage.com",
+                       aws_access_key_id=os.environ["R2_ACCESS_KEY_ID"], aws_secret_access_key=os.environ["R2_SECRET_ACCESS_KEY"],
+                       region_name="auto")
+    parts = []
+    for a in range(2009, datetime.date.today().year + 1):
+        try:
+            cli.download_file("openfirm-site", f"_state/europe/es-actes/{a}.parquet", "/tmp/a.parquet")
+            parts.append(pd.read_parquet("/tmp/a.parquet"))
+        except Exception as e:
+            print(f"[es] {a} absent ({type(e).__name__})", flush=True)
+    d = pd.concat(parts, ignore_index=True)
+    d = d[d["feuille"].notna()].sort_values("jour")
+    g = d.groupby("feuille")
+    out = pd.DataFrame({"numero": g.size().index,
+                        "nom": g["nom"].last().values, "ville": g["province"].last().values,
+                        "date_debut": d[d["actes"].str.contains("Constitución", na=False)].groupby("feuille")["jour"].first().reindex(g.size().index).values,
+                        "date_fin": d[d["actes"].str.contains("Extinción", na=False)].groupby("feuille")["jour"].last().reindex(g.size().index).values})
+    nom_low = out["nom"].fillna("").str.upper()
+    forme = nom_low.str.extract(r"\b(S\.?L\.?U?|S\.?A\.?U?|S\.?L\.?L\.?|S\.?COOP\.?|S\.?C\.?|S\.?L\.?P\.?|S\.?A\.?L\.?|AIE|SOCIEDAD LIMITADA|SOCIEDAD ANONIMA)\.?\s*$")[0]
+    out = out.assign(pays="es", forme_brute=forme, statut=out["date_fin"].isna().map({True: "actif", False: "radie"}), code_postal=None,
+                     activite_brute=None, source="BORME (Boletín Oficial del Registro Mercantil, API ouverte du BOE), reconstruit depuis 2009",
+                     licence="réutilisation libre des données du BOE", individuelle=False, lei=None, numero_registre=out["numero"])
+    out["id"] = "es:" + out["numero"].astype(str)
+    os.makedirs(f"{SORTIE}/es", exist_ok=True)
+    out.to_parquet(f"{SORTIE}/es/entreprises.parquet", index=False, compression="zstd")
+    st = {"pays": "es", "total": int(len(out)), "actives": int((out["statut"] == "actif").sum()), "radiees": int((out["statut"] == "radie").sum()),
+          "lu_le": time.strftime("%Y-%m-%d"), "note": "sociétés ayant eu au moins un acte publié au BORME depuis 2009 ; actives = sans extinction publiée"}
+    json.dump(st, open(f"{SORTIE}/es/stats.json", "w"), ensure_ascii=False)
+    print(json.dumps(st, ensure_ascii=False), flush=True)
+
+
+def sonde(jour):
+    b = get(f"https://boe.es/datosabiertos/api/borme/sumario/{jour}")
+    print(f"[es] réponse : {len(b or b'')} octets ; début : {(b or b'')[:1500]!r}", flush=True)
+    its = items_du_jour(datetime.datetime.strptime(jour, "%Y%m%d").date())
+    print(f"[es] éléments section A trouvés : {len(its)} ; {its[:3]}", flush=True)
+    if its:
+        t = lire_pdf(its[0][1])
+        print(f"[es] texte PDF ({len(t)} car.) : {t[:1200]!r}", flush=True)
+        print(f"[es] entrées lues : {len(list(ENTREE.finditer(t)))} ; feuilles : {len(HOJA.findall(t))}", flush=True)
+
+
+if __name__ == "__main__":
+    if sys.argv[1] == "sonde":
+        sonde(sys.argv[2])
+    elif sys.argv[1] == "annee":
+        annee(int(sys.argv[2]))
+    else:
+        assembler()
