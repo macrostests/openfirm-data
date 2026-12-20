@@ -844,7 +844,7 @@ def trouve(d, *groupes):
     cs = list(d.columns)
     for g in groupes:   # nom exact d'abord (« estado matricula » = « estado_matricula »)
         for c in cs:
-            if c.lower().replace("_", " ").strip() == g.lower():
+            if c.lower().replace("_", " ").strip() == g.lower().replace("_", " ").strip():
                 return c
     for g in groupes:
         mots = g.lower().split()
@@ -1313,14 +1313,18 @@ def chypre():   # Registrar of Companies (data.gov.cy) : lien CSV pris dans les 
             cv = trouve(o, "town", "city", "municipality", "district", "parish", "territory")
             cle = [c for c in ("address_seq_no",) if c in o.columns and c in d.columns]
             if cv and cle:
-                o = o.drop_duplicates(cle)[cle + [cv]].rename(columns={cv: "ville_cy"})
+                o = o.drop_duplicates(cle)[cle + [cv]].rename(columns={cv: "adr_cy"})
                 d = d.merge(o, on=cle, how="left")
+                # « 1065, Λευκωσία, Κύπρος » : code postal, ville, pays
+                parts_ = d["adr_cy"].fillna("").astype(str).str.split(",")
+                d["ville_cy"] = parts_.map(lambda p: next((x.strip() for x in reversed(p[:-1]) if x.strip() and not x.strip().isdigit()), None) if len(p) > 1 else (p[0].strip() or None))
+                d["cp_cy"] = d["adr_cy"].fillna("").astype(str).str.extract(r"\b(\d{4})\b", expand=False)
             print(f"[cy] ville : {cv} ; jointure {cle} ; trouvées {int(d.get('ville_cy', pd.Series(dtype=str)).notna().sum())}", flush=True)
         except Exception as e:
             print(f"[cy] sièges : {type(e).__name__} {str(e)[:80]}", flush=True)
     generique("cy", d, source="Department of Registrar of Companies (data.gov.cy)", licence="données ouvertes data.gov.cy",
               num=("registration_no", "registration no", "reg no"), nom=("organisation_name", "name"), forme=("forme_cy",),
-              statut=("organisation_status", "status"), debut=("registration_date", "date"), ville=("ville_cy",),
+              statut=("organisation_status", "status"), debut=("registration_date", "date"), ville=("ville_cy",), cp=("cp_cy",),
               perso=lambda d: pd.Series([False] * len(d), index=d.index),
               actif=lambda x: "actif" if x.strip().lower() in ("εγγεγραμμένη", "registered", "active", "ενεργή") else ("radie" if x.strip() else "autre"))
 
