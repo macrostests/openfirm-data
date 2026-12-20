@@ -203,6 +203,12 @@ if __name__ == "__main__":
                        aws_access_key_id=os.environ["R2_ACCESS_KEY_ID"], aws_secret_access_key=os.environ["R2_SECRET_ACCESS_KEY"],
                        region_name="auto")
     elf = elf_liste(); codes = tables_codes()
+    ccode = next(c for c in elf.columns if c.lower().startswith("elf code"))
+    cloc = next(c for c in elf.columns if "local name" in c.lower())
+    ctr = next((c for c in elf.columns if "transliterated name" in c.lower()), cloc)
+    elf_nom = {}
+    for _, r in elf.iterrows():   # code ELF -> nom (translittéré si possible, pour les règles)
+        elf_nom.setdefault(r[ccode], str(r[ctr] if isinstance(r[ctr], str) and r[ctr] else r[cloc]))
     os.makedirs("europe/formes", exist_ok=True)
     resume = {}
     for cc in sys.argv[1].split(","):
@@ -222,13 +228,15 @@ if __name__ == "__main__":
             formes = []
             for f, r in vc.sort_values("total", ascending=False).iterrows():
                 lib = table.get(f.strip(), f) if table else f
+                if f.strip() in elf_nom:   # socle GLEIF : la forme est un code ELF
+                    lib = elf_nom[f.strip()]
                 if f == "(entreprise individuelle)":
                     cat = "INDIVIDUELLE"
                 elif cc == "fr":
                     cat = classer_fr(f, table.get(f.strip()))
                 else:
                     cat = classer_code(cc, f, lib) or classer(lib)
-                elf_code = idx.get(norm(lib)) or idx.get(norm(f))
+                elf_code = (f.strip() if f.strip() in elf_nom else None) or idx.get(norm(lib)) or idx.get(norm(f))
                 formes.append({"forme": f, "libelle": lib, "categorie": cat, "elf": elf_code, "total": int(r.total), "actives": int(r.actives)})
             tot = sum(x["total"] for x in formes); cl = sum(x["total"] for x in formes if x["categorie"] != "AUTRE")
             par_cat = {}
