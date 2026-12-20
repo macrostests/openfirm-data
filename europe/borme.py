@@ -33,18 +33,17 @@ def items_du_jour(jour):
         return []
     j = json.loads(b)
     out = []
-    def parcourir(x, section=""):
-        if isinstance(x, dict):
-            sec = x.get("codigo") or x.get("nombre") or section
-            if "url_pdf" in x and ("A" == str(section).strip() or "primera" in str(section).lower() or "SECCIÓN PRIMERA" in str(section).upper()):
-                u = x["url_pdf"]; u = u.get("texto") if isinstance(u, dict) else u
-                out.append((x.get("titulo", ""), u))
-            for k, v in x.items():
-                parcourir(v, sec if k in ("seccion",) or "seccion" in k else section)
-        elif isinstance(x, list):
-            for v in x:
-                parcourir(v, section)
-    parcourir(j.get("data", j))
+    diarios = (((j.get("data") or {}).get("sumario") or {}).get("diario")) or []
+    for di in (diarios if isinstance(diarios, list) else [diarios]):
+        secs = di.get("seccion") or []
+        for sec in (secs if isinstance(secs, list) else [secs]):
+            if str(sec.get("codigo")) != "A":
+                continue
+            its = sec.get("item") or []
+            for it in (its if isinstance(its, list) else [its]):
+                u = it.get("url_pdf"); u = u.get("texto") if isinstance(u, dict) else u
+                if u:
+                    out.append((it.get("titulo", ""), u))
     return out
 
 
