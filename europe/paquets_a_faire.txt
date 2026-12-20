@@ -1,1 +1,1 @@
-fr 
+py,il,cl,ee,lv,si,fi,us-ct,us-co,us-or,tw,ec,ar,cz,se,sk,us-ny,jp,pe,br

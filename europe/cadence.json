@@ -1,19 +1,139 @@
 {
  "_note": "Fréquence de récolte par pays, calée sur la mise à jour du registre officiel (20.12.2026). quotidien = chaque nuit ; hebdo = le jour indiqué (0 = lundi) ; mensuel = le jour du mois indiqué.",
- "no": {"freq": "quotidien", "registre": "Enhetsregisteret, fichier complet régénéré chaque nuit"},
- "ee": {"freq": "quotidien", "registre": "e-äriregister, fichiers ouverts mis à jour chaque jour"},
- "lv": {"freq": "quotidien", "registre": "Uzņēmumu reģistrs, fichier ouvert quotidien"},
- "fi": {"freq": "quotidien", "registre": "PRH avoindata, mise à jour quotidienne"},
- "sk": {"freq": "hebdo", "jour": 6, "registre": "RPO : export complet mensuel + lots quotidiens"},
- "se": {"freq": "hebdo", "jour": 0, "registre": "Bolagsverket bulkfil hebdomadaire"},
- "si": {"freq": "hebdo", "jour": 1, "registre": "AJPES PRS sur podatki.gov.si"},
- "ie": {"freq": "hebdo", "jour": 2, "registre": "CRO sur data.gov.ie"},
- "au": {"freq": "hebdo", "jour": 3, "registre": "ABN Bulk Extract hebdomadaire"},
- "ca": {"freq": "hebdo", "jour": 4, "registre": "Corporations Canada, fichiers ouverts"},
- "monde": {"freq": "hebdo", "jour": 5, "registre": "GLEIF Golden Copy (publiée 3 fois par jour)"},
- "gb": {"freq": "mensuel", "jour": 3, "registre": "Companies House BasicCompanyData (mensuel, début de mois)"},
- "fr": {"freq": "mensuel", "jour": 3, "registre": "INSEE Sirene stock (mensuel, 1er du mois)"},
- "cz": {"freq": "mensuel", "jour": 8, "registre": "ČSÚ RES (mensuel)"},
- "sg": {"freq": "mensuel", "jour": 10, "registre": "ACRA data.gov.sg (mensuel)"},
- "br": {"freq": "mensuel", "jour": 15, "registre": "Receita Federal CNPJ (mensuel, mi-mois)"}
+ "no": {
+  "freq": "quotidien",
+  "registre": "Enhetsregisteret, fichier complet régénéré chaque nuit"
+ },
+ "ee": {
+  "freq": "quotidien",
+  "registre": "e-äriregister, fichiers ouverts mis à jour chaque jour"
+ },
+ "lv": {
+  "freq": "quotidien",
+  "registre": "Uzņēmumu reģistrs, fichier ouvert quotidien"
+ },
+ "fi": {
+  "freq": "quotidien",
+  "registre": "PRH avoindata, mise à jour quotidienne"
+ },
+ "sk": {
+  "freq": "hebdo",
+  "jour": 6,
+  "registre": "RPO : export complet mensuel + lots quotidiens"
+ },
+ "se": {
+  "freq": "hebdo",
+  "jour": 0,
+  "registre": "Bolagsverket bulkfil hebdomadaire"
+ },
+ "si": {
+  "freq": "hebdo",
+  "jour": 1,
+  "registre": "AJPES PRS sur podatki.gov.si"
+ },
+ "ie": {
+  "freq": "hebdo",
+  "jour": 2,
+  "registre": "CRO sur data.gov.ie"
+ },
+ "au": {
+  "freq": "hebdo",
+  "jour": 3,
+  "registre": "ABN Bulk Extract hebdomadaire"
+ },
+ "ca": {
+  "freq": "hebdo",
+  "jour": 4,
+  "registre": "Corporations Canada, fichiers ouverts"
+ },
+ "monde": {
+  "freq": "hebdo",
+  "jour": 5,
+  "registre": "GLEIF Golden Copy (publiée 3 fois par jour)"
+ },
+ "gb": {
+  "freq": "mensuel",
+  "jour": 3,
+  "registre": "Companies House BasicCompanyData (mensuel, début de mois)"
+ },
+ "fr": {
+  "freq": "mensuel",
+  "jour": 3,
+  "registre": "INSEE Sirene stock (mensuel, 1er du mois)"
+ },
+ "cz": {
+  "freq": "mensuel",
+  "jour": 8,
+  "registre": "ČSÚ RES (mensuel)"
+ },
+ "sg": {
+  "freq": "mensuel",
+  "jour": 10,
+  "registre": "ACRA data.gov.sg (mensuel)"
+ },
+ "br": {
+  "freq": "mensuel",
+  "jour": 15,
+  "registre": "Receita Federal CNPJ (mensuel, mi-mois)"
+ },
+ "us-ny": {
+  "freq": "mensuel",
+  "jour": 5,
+  "registre": "NY DOS Active Corporations (mensuel)"
+ },
+ "us-co": {
+  "freq": "hebdo",
+  "jour": 1,
+  "registre": "Colorado SOS Business Entities (Socrata)"
+ },
+ "us-or": {
+  "freq": "hebdo",
+  "jour": 2,
+  "registre": "Oregon SOS Active Businesses (Socrata)"
+ },
+ "us-ct": {
+  "freq": "hebdo",
+  "jour": 3,
+  "registre": "Connecticut Business Master (Socrata)"
+ },
+ "jp": {
+  "freq": "mensuel",
+  "jour": 6,
+  "registre": "国税庁 全件データ (fin de mois)"
+ },
+ "ar": {
+  "freq": "mensuel",
+  "jour": 7,
+  "registre": "Registro Nacional de Sociedades (semestriel, vérifié chaque mois)"
+ },
+ "il": {
+  "freq": "hebdo",
+  "jour": 4,
+  "registre": "data.gov.il, mis à jour chaque jour"
+ },
+ "cl": {
+  "freq": "mensuel",
+  "jour": 9,
+  "registre": "Registro de Empresas y Sociedades (mensuel)"
+ },
+ "pe": {
+  "freq": "hebdo",
+  "jour": 5,
+  "registre": "SUNAT padrón reducido (quotidien)"
+ },
+ "ec": {
+  "freq": "mensuel",
+  "jour": 11,
+  "registre": "SRI catastro RUC (mensuel)"
+ },
+ "py": {
+  "freq": "mensuel",
+  "jour": 12,
+  "registre": "DNIT listado de RUC (mensuel)"
+ },
+ "tw": {
+  "freq": "mensuel",
+  "jour": 13,
+  "registre": "財政資訊中心 (mensuel)"
+ }
 }
