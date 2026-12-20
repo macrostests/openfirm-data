@@ -1,0 +1,168 @@
+"""OpenFirm Europe — formes juridiques de chaque pays, classées dans une liste commune (20.12.2026).
+
+Pour chaque pays récolté : toutes les formes rencontrées (forme_brute) avec leur nombre, leur libellé officiel
+(tables nationales quand le registre ne donne qu'un code : France INSEE, Tchéquie ČSÚ, Brésil Receita Federal),
+leur code ELF ISO 20275 quand il est trouvé (liste GLEIF, CC0) et une catégorie commune :
+  ACTIONS (SA, SAS, AB, AS, plc…), LIMITEE (SARL, Ltd, s.r.o., GmbH…), PERSONNES (SNC, commandite, LLP, société civile),
+  COOPERATIVE, ASSOCIATION, FONDATION, INDIVIDUELLE, SUCCURSALE, PUBLIC, AUTRE.
+Sortie (comptes seulement) : europe/formes/<cc>.json et europe/formes/resume.json (part classée par pays).
+"""
+import base64, io, json, os, re, sys, unicodedata, urllib.request, zipfile
+import boto3, pandas as pd
+
+UA = {"User-Agent": "OpenFirm/1.0 (+https://openfirm.ch; contact@openfirm.ch)"}
+
+
+def get(url, h=None, timeout=600):
+    with urllib.request.urlopen(urllib.request.Request(url, headers={**UA, **(h or {})}), timeout=timeout) as r:
+        return r.read()
+
+
+def norm(s):
+    s = unicodedata.normalize("NFKD", str(s or "")).encode("ascii", "ignore").decode().lower()
+    return re.sub(r"[^a-z0-9]+", " ", s).strip()
+
+
+# Ordre important : le premier motif qui correspond gagne (« limited partnership » avant « limited »).
+REGLES = [
+    ("SUCCURSALE", r"succursal|branch|filial|zweignieder|organizacni slozka|odstepn|nuf\b|norskregistrert utenlandsk|utlandsk filial|overseas|foreign company|ulkomaisen|filiaal|podruznic|registered foreign"),
+    ("INDIVIDUELLE", r"individu|sole trader|sole propriet|enskild|enkeltperson|fyzick|fyzicka osoba|podnikatel|zivnost|yksityinen elinkeino|toiminimi|samostojn|fuusilisest|ik$|^ik |individualais|empresari[oa] individual|micro ?empreendedor|entrepreneur individuel|^ei$|\bmei\b|kmet|osoba fizyczna|natural person|\bind\b"),
+    ("PERSONNES", r"limited liability partnership|\bllp\b|limited partnership|\blp\b|kommandit|komandit|commandite|en nom collectif|\bsnc\b|v ?o ?s\b|k ?s\b|handelsbolag|ansvarlig selskap|\bans\b|\bda\b|delt ansvar|avoin yhtio|kommandiittiyhtio|taysuhing|usaldusuhing|pilnsabiedriba|komandit|partnership|sociedade em nome coletivo|sociedade em comandita|societe civile|\bsci\b|\bscp\b|\bscm\b|veřejná obchodní|verejna obchodni|druzba z neomejeno|komanditna|sociedade simples|groupement|indivision|societe en participation|societe de fait"),
+    ("LIMITEE", r"limited by guarantee|guarantee|community interest|omejeno odgovornost|rucenim obmedzen|rucenim omezen"),
+    ("ACTIONS", r"public limited|\bplc\b|julkinen osakeyhtio|sociedade anonima|societe anonyme"),
+    ("FIDUCIE", r"\btrust\b|fiduci"),
+    ("COOPERATIVE", r"cooperat|kooperat|coop|osuuskunta|tulundusuhistu|druzstv|zadrug|ekonomisk forening|samvirke|kooperativ|mutuel|mutual|cooperativa"),
+    ("FONDATION", r"fondation|foundation|stiftelse|stiftung|nadac|saatio|sihtasutus|nodibinajums|ustanov|fundac|fondazione|charitable incorporated|\bfond\b|prospesn"),
+    ("ASSOCIATION", r"association|asociac|forening|forening|yhdistys|mittetulundus|\bbiedriba\b|drustvo|zdruzen|spolek|spolok|zapsany spolek|ideell|organizacao religiosa|associacao|syndicat|syndikat|partido|politic|union|federation|club|church|kirke|uskonnollinen|religio|kerk|eglise"),
+    ("PUBLIC", r"public|kommune|municipal|commune|state |statsforetak|statlig|government|federal|ministere|ministerstvo|\bobec\b|\bkraj\b|kunta|valtio|vald|linn|pasvaldib|obcina|autarqu|autarquia|orgao publico|empresa publica|etablissement public|collectivite|region|departement|fylkes|universit|skola|school|hospital|hopital|sairaala|kirkko|county|national health|crown"),
+    ("ACTIONS", r"public limited|\bplc\b|anonym|societe par actions|\bsas\b|\bsasu\b|\bsa\b|aktiebolag|\bab\b|aksjeselskap|\basa?\b|aktieselskab|osakeyhtio|\boyj?\b|akciov|\ba ?s\b|aktsiaselts|akciju sabiedriba|delnisk|d ?d\b|sociedade anonima|s ?a\b|aktiengesellschaft|\bag\b|europaische gesellschaft|societas europaea|\bse\b|naamloze|kabushiki|corporation|incorporated|\binc\b|corp\b|share|actions|unlimited company"),
+    ("LIMITEE", r"limited|\bltd\b|responsabilit|s ?r ?o\b|spol s r|osauhing|\bou\b|sabiedriba ar ierobezotu|\bsia\b|d ?o ?o\b|limitada|\bltda\b|\bsarl\b|\beurl\b|gmbh|besloten|\bbv\b|z o o|private company|guarantee|eireli|\bslu\b|unipessoal|company"),
+]
+CATS = sorted(set(c for c, _ in REGLES)) + ["AUTRE"]
+
+
+def classer(libelle):
+    n = norm(libelle)
+    for c, motif in REGLES:
+        if re.search(motif, n):
+            return c
+    return "AUTRE"
+
+
+def tables_codes():
+    """Libellés officiels pour les pays qui ne donnent qu'un code."""
+    t = {}
+    try:   # France : catégories juridiques INSEE (niveau III), fichier CSV de l'API Sirene (nomenclature)
+        b = get("https://www.insee.fr/fr/statistiques/fichier/2028129/cj_septembre_2022.xls")
+        x = pd.read_excel(io.BytesIO(b), sheet_name=None, dtype=str, header=None)
+        f = {}
+        for feuille in x.values():
+            for r in feuille.itertuples(index=False):
+                if r[0] and re.fullmatch(r"\d{4}", str(r[0]).strip()) and len(r) > 1:
+                    f[str(r[0]).strip()] = str(r[1]).strip()
+        t["fr"] = f
+        print(f"[formes] France : {len(f)} catégories juridiques INSEE", flush=True)
+    except Exception as e:
+        print(f"[formes] France : table INSEE non lue ({type(e).__name__} {str(e)[:100]})", flush=True)
+    try:   # Tchéquie : číselník 56 (právní forma), ČSÚ
+        b = get("https://apl.czso.cz/iSMS/cisexp.jsp?kodcis=56&typdat=0&cisvaz=&datpohl=&cisjaz=203&format=2&separator=%2C")
+        x = pd.read_csv(io.BytesIO(b), dtype=str, encoding="cp1250", on_bad_lines="skip")
+        x.columns = [c.lower() for c in x.columns]
+        kc = next(c for c in x.columns if c.startswith("chodnota")); kt = next(c for c in x.columns if c.startswith("text"))
+        t["cz"] = dict(zip(x[kc].str.strip(), x[kt].str.strip()))
+        print(f"[formes] Tchéquie : {len(t['cz'])} formes ČSÚ", flush=True)
+    except Exception as e:
+        print(f"[formes] Tchéquie : table non lue ({type(e).__name__} {str(e)[:100]})", flush=True)
+    try:   # Brésil : Naturezas (Receita Federal, même partage que les données CNPJ)
+        auth = {"Authorization": "Basic " + base64.b64encode(b"YggdBLfdninEJX9:").decode()}
+        for mois in ("2026-12", "2026-11"):
+            try:
+                b = get(f"https://arquivos.receitafederal.gov.br/public.php/webdav/{mois}/Naturezas.zip", auth)
+                break
+            except Exception:
+                b = None
+        with zipfile.ZipFile(io.BytesIO(b)) as zf:
+            x = pd.read_csv(zf.open(zf.namelist()[0]), sep=";", header=None, dtype=str, encoding="cp1252")
+        t["br"] = dict(zip(x[0].str.strip(), x[1].str.strip()))
+        print(f"[formes] Brésil : {len(t['br'])} naturezas jurídicas", flush=True)
+    except Exception as e:
+        print(f"[formes] Brésil : table non lue ({type(e).__name__} {str(e)[:100]})", flush=True)
+    return t
+
+
+# Codes français : règles par tranche quand le libellé manque (nomenclature INSEE)
+def classer_fr(code, lib):
+    c = str(code or "")
+    if c == "1000": return "INDIVIDUELLE"
+    if lib:
+        k = classer(lib)
+        if k != "AUTRE": return k
+    if c.startswith("54"): return "LIMITEE"
+    if c[:2] in ("55", "56") or c.startswith("57"): return "ACTIONS"
+    if c[:2] in ("52", "53", "65") or c.startswith("2"): return "PERSONNES"
+    if c.startswith("51") or c.startswith("63"): return "COOPERATIVE"
+    if c.startswith("92"): return "ASSOCIATION"
+    if c.startswith("93"): return "FONDATION"
+    if c.startswith("7") or c.startswith("4"): return "PUBLIC"
+    return "AUTRE"
+
+
+def elf_liste():
+    b = get("https://www.gleif.org/lei-data/code-lists/iso-20275-entity-legal-forms-code-list/2026-02-19-elf-code-list-v1.6.csv")
+    d = pd.read_csv(io.BytesIO(b), dtype=str, encoding="utf-8-sig")
+    print(f"[formes] liste ELF : {len(d)} lignes ; colonnes {list(d.columns)[:12]}", flush=True)
+    return d
+
+
+def elf_index(elf, cc):
+    cpays = next((c for c in elf.columns if "country code" in c.lower() and "sub" not in c.lower()), None)
+    loc = [c for c in elf.columns if any(m in c.lower() for m in ("local", "transliterated", "abbreviation"))]
+    ccode = next(c for c in elf.columns if c.lower().startswith("elf code"))
+    e = elf[elf[cpays].str.upper() == cc.upper()] if cpays else elf.iloc[0:0]
+    idx = {}
+    for _, r in e.iterrows():
+        for c in loc:
+            for part in str(r[c] or "").split(";"):
+                k = norm(part)
+                if k and k != "nan":
+                    idx.setdefault(k, r[ccode])
+    return idx
+
+
+if __name__ == "__main__":
+    cli = boto3.client("s3", endpoint_url=f"https://{os.environ['R2_ACCOUNT_ID']}.r2.cloudflarestorage.com",
+                       aws_access_key_id=os.environ["R2_ACCESS_KEY_ID"], aws_secret_access_key=os.environ["R2_SECRET_ACCESS_KEY"],
+                       region_name="auto")
+    elf = elf_liste(); codes = tables_codes()
+    os.makedirs("europe/formes", exist_ok=True)
+    resume = {}
+    for cc in sys.argv[1].split(","):
+        try:
+            cli.download_file("openfirm-site", f"_state/europe/{cc}/entreprises.parquet", "/tmp/f.parquet")
+            d = pd.read_parquet("/tmp/f.parquet", columns=["forme_brute", "statut"]); os.remove("/tmp/f.parquet")
+            vc = d.groupby(d["forme_brute"].fillna("(vide)").astype(str)).agg(total=("statut", "size"),
+                                                                              actives=("statut", lambda s: int((s == "actif").sum())))
+            idx = elf_index(elf, cc); table = codes.get(cc, {})
+            formes = []
+            for f, r in vc.sort_values("total", ascending=False).iterrows():
+                lib = table.get(f.strip(), f) if table else f
+                cat = classer_fr(f, table.get(f.strip())) if cc == "fr" else classer(lib)
+                elf_code = idx.get(norm(lib)) or idx.get(norm(f))
+                formes.append({"forme": f, "libelle": lib, "categorie": cat, "elf": elf_code, "total": int(r.total), "actives": int(r.actives)})
+            tot = sum(x["total"] for x in formes); cl = sum(x["total"] for x in formes if x["categorie"] != "AUTRE")
+            par_cat = {}
+            for x in formes:
+                par_cat[x["categorie"]] = par_cat.get(x["categorie"], 0) + x["actives"]
+            resume[cc] = {"formes": len(formes), "classees_pct": round(100 * cl / max(tot, 1), 2),
+                          "elf_trouves": sum(1 for x in formes if x["elf"]), "actives_par_categorie": par_cat}
+            json.dump(formes, open(f"europe/formes/{cc}.json", "w"), ensure_ascii=False, indent=0)
+            print(f"[{cc}] {json.dumps(resume[cc], ensure_ascii=False)}", flush=True)
+        except Exception as e:
+            print(f"[{cc}] ÉCHEC : {type(e).__name__}: {str(e)[:200]}", flush=True)
+    old = {}
+    try:
+        old = json.load(open("europe/formes/resume.json"))
+    except Exception:
+        pass
+    old.update(resume)
+    json.dump(old, open("europe/formes/resume.json", "w"), ensure_ascii=False, indent=1)
