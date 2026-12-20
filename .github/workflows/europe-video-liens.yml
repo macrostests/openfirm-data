@@ -1,0 +1,26 @@
+name: Europe (vidéo, liens mère-filiale agrégés)
+on:
+  push:
+    branches: [europe]
+    paths: ["europe/video_liens_a_faire.txt"]
+permissions: { contents: write }
+jobs:
+  liens:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -q pandas pyarrow boto3
+      - name: Liens
+        env:
+          R2_ACCOUNT_ID: ff81216e3bb191aa13a379e2f9244ab1
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: python europe/video_liens.py
+      - name: Remettre dans la branche
+        run: |
+          git config user.name "openfirm-bot"; git config user.email "contact@openfirm.ch"
+          git add europe/video_liens.json && git commit -m "Vidéo : liens mère-filiale agrégés (comptes)" || exit 0
+          for i in 1 2 3; do git pull --rebase -q origin europe && git push -q origin HEAD:europe && break; sleep 5; done
