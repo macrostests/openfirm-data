@@ -532,17 +532,74 @@ def slovenie():
     ecrire("si", out, {"personnes_sans_nom": int(perso.sum()), "note": "liste des entités inscrites (actives) seulement"})
 
 
-def moldavie():
-    ckan_sonde("md", "https://data.gov.md", q="registrul de stat al unitatilor de drept")
-
-
 def ukraine():
     ckan_sonde("ua", "https://data.gov.ua", pkg="1c7f3815-3259-45e0-bdf1-64dca07ddc10", telecharge=False)
 
 
+# ---------------------------------------------------------------- Moldavie (Agenția Servicii Publice, dataset.gov.md, XLSX hebdomadaire)
+def moldavie():
+    pk = json.loads(get("https://dataset.gov.md/api/3/action/package_show?id=a1f38191-f35c-4180-8d80-297851a08f60"))["result"]
+    res = sorted([r for r in pk["resources"] if (r.get("format") or "").lower().startswith("xls")], key=lambda r: r.get("created") or "")
+    r = res[-1]; print(f"[md] ressource : {r.get('name')} ({r.get('created','')[:10]}), licence {pk.get('license_id')}", flush=True)
+    z = "/tmp/md.xlsx"; telecharger(r["url"], z)
+    brut = pd.read_excel(z, dtype=str, header=None, nrows=15)
+    ligne_tete = next(i for i in range(len(brut)) if brut.iloc[i].notna().sum() >= 4)
+    d = pd.read_excel(z, dtype=str, header=ligne_tete); d.columns = [str(c).strip().lower() for c in d.columns]
+    explorer("md", d); os.remove(z)
+    c = list(d.columns)
+    def trouve(*mots):
+        return next((x for x in c if any(m in x for m in mots)), None)
+    cn, cnum, cforme, cdate, cstat, cadr = trouve("denumire"), trouve("idno", "cod fiscal"), trouve("forma"), trouve("data înreg", "data inreg", "data"), trouve("statut", "lichid"), trouve("adres")
+    print(f"[md] colonnes choisies : nom={cn} num={cnum} forme={cforme} date={cdate} statut={cstat} adresse={cadr}", flush=True)
+    st = d[cstat].fillna("").str.lower() if cstat else pd.Series([""] * len(d))
+    out = pd.DataFrame({"pays": "md", "numero": d[cnum] if cnum else None, "nom": d[cn] if cn else None,
+                        "forme_brute": d[cforme] if cforme else None,
+                        "statut": st.map(lambda x: "radie" if ("radiat" in x or "lichidat" in x) else ("autre" if "lichid" in x or "insolv" in x else "actif")),
+                        "date_debut": d[cdate] if cdate else None, "date_fin": None, "code_postal": None,
+                        "ville": d[cadr].fillna("").str.split(",").str[0] if cadr else None, "activite_brute": None,
+                        "source": "Agenția Servicii Publice (Registrul de stat al unităților de drept)", "licence": "non précisée (portail de données ouvertes)"})
+    out["id"] = "md:" + out["numero"].astype(str); ecrire("md", out)
+
+
+# ---------------------------------------------------------------- Singapour (ACRA, data.gov.sg, Singapore Open Data Licence)
+def singapour():
+    did = "d_3f960c10fed6145404ca7b821f263b87"
+    url = None
+    for _ in range(30):
+        j = json.loads(get(f"https://api-open.data.gov.sg/v1/public/api/datasets/{did}/poll-download"))
+        url = (j.get("data") or {}).get("url")
+        if url:
+            break
+        get(f"https://api-open.data.gov.sg/v1/public/api/datasets/{did}/initiate-download"); time.sleep(5)
+    if not url:
+        raise RuntimeError("lien de téléchargement non obtenu")
+    z = "/tmp/sg.csv"; telecharger(url, z)
+    d = pd.read_csv(z, dtype=str); d.columns = [c.strip().lower() for c in d.columns]; explorer("sg", d); os.remove(z)
+    st = col(d, "uen_status_desc").fillna("").str.lower()
+    out = pd.DataFrame({"pays": "sg", "numero": col(d, "uen"), "nom": col(d, "entity_name"), "forme_brute": col(d, "entity_type_desc"),
+                        "statut": st.map(lambda x: "actif" if x in ("registered", "live") else ("radie" if x else "autre")),
+                        "date_debut": col(d, "uen_issue_date"), "date_fin": None, "code_postal": col(d, "reg_postal_code"), "ville": "Singapore",
+                        "activite_brute": None, "source": "ACRA (data.gov.sg)", "licence": "Singapore Open Data Licence"})
+    out["id"] = "sg:" + out["numero"].astype(str); ecrire("sg", out)
+
+
+def canada():
+    ckan_sonde("ca", "https://open.canada.ca/data", pkg="0032ce54-c5dd-4b66-99a0-320a7b5e99f2", telecharge=False)
+
+
+def lituanie_sonde():
+    x = json.loads(get("https://data.gov.lt/public/api/1/action/package_search?q=juridini%C5%B3%20asmen%C5%B3%20registras&rows=8"))
+    for pk in x.get("result", {}).get("results", []):
+        print(f"[lt] {pk.get('name')} | {pk.get('title','')[:80]}", flush=True)
+        for r in pk.get("resources", []):
+            print(f"[lt]    {r.get('format')} {r.get('url')}", flush=True)
+    raise RuntimeError("sonde seulement")
+
+
 PAYS = {"gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
         "ee": estonie, "lv": lettonie, "lt": lituanie, "fi": finlande, "cz": tchequie, "monde": gleif, "se": suede, "sk": slovaquie,
-        "ro": roumanie, "si": slovenie, "md": moldavie, "ua": ukraine}
+        "ro": roumanie, "si": slovenie, "md": moldavie, "ua": ukraine,
+        "sg": singapour, "ca": canada, "lts": lituanie_sonde}
 
 if __name__ == "__main__":
     choix = (sys.argv[1] if len(sys.argv) > 1 else "gb,no,ie,fr").split(",")
