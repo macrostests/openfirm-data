@@ -1,1 +1,1 @@
-us-ia,mt,md,cy
+th,us-ia,mt,md,cy
