@@ -1283,12 +1283,18 @@ def rep_dominicaine():   # DGII, registre des contribuables (RNC)
         d = pd.read_csv(zf.open(nom), sep="|", header=None, dtype=str, encoding="latin-1", on_bad_lines="skip", quoting=3)
     os.remove(z)
     d = d.iloc[:, :11]; d.columns = ["rnc", "nombre", "comercial", "categoria", "c5", "c6", "c7", "c8", "fecha", "estado", "regimen"][:d.shape[1]]
-    for c in d.columns[2:]:
-        print(f"[do] {c} : {d[c].fillna('(vide)').astype(str).str[:30].value_counts().head(6).to_dict()}", flush=True)
+    # 20.12 : pour une personne physique, le RNC est son numéro de cédula (11 chiffres, pièce d'identité nationale).
+    # On ne publie pas d'identifiants personnels en masse (même règle que le CPF brésilien) : seules les personnes
+    # morales (RNC à 9 chiffres) sont gardées.
+    perso = d["rnc"].fillna("").str.strip().str.len().eq(11)
+    print(f"[do] personnes physiques écartées (cédula) : {int(perso.sum())} ; personnes morales : {int((~perso).sum())}", flush=True)
+    d = d[~perso].copy()
+    d["forme_do"] = "PERSONA JURIDICA"
     generique("do", d, source="DGII, Registro Nacional de Contribuyentes (RNC)", licence="données publiques DGII",
-              num=("rnc",), nom=("nombre",), forme=("categoria",), statut=("estado",), debut=("fecha",),
-              actif=lambda x: "actif" if x.strip().upper() == "ACTIVO" else ("radie" if x.strip() else "autre"),
-              perso=lambda d: d["rnc"].fillna("").str.len().eq(11))
+              num=("rnc",), nom=("nombre",), forme=("forme_do",), statut=("estado",), debut=("fecha",), act=("categoria",),
+              actif=lambda x: "actif" if x.strip().upper() == "ACTIVO" else ("radie" if x.strip().upper() in ("DADO DE BAJA", "ANULADO") else "autre"),
+              perso=lambda d: pd.Series([False] * len(d), index=d.index),
+              extra={"note": "personnes morales seulement ; personnes physiques écartées (leur RNC est la cédula)"})
 
 
 def malte():   # Malta Business Registry, données ouvertes
