@@ -1089,6 +1089,56 @@ def chypre():
     raise RuntimeError("sonde seulement")
 
 
+# Paraguay : DNIT, listado de RUC con sus equivalencias (10 fichiers ruc0…ruc9 ; RUC < 80 000 000 = personnes)
+def paraguay():
+    page = get("https://www.dnit.gov.py/web/portal-institucional/listado-de-ruc-con-sus-equivalencias").decode("utf-8", "replace")
+    liens = sorted(set(re.findall(r'href="([^"]+ruc\d\.zip[^"]*)"', page)))
+    print(f"[py] {len(liens)} fichiers : {[l[-40:] for l in liens]}", flush=True)
+    parts = []
+    for l in liens:
+        u = l if l.startswith("http") else "https://www.dnit.gov.py" + l
+        z = "/tmp/py.zip"; telecharger(u, z)
+        with zipfile.ZipFile(z) as zf:
+            nom = zf.namelist()[0]
+            parts.append(pd.read_csv(zf.open(nom), sep="|", header=None, dtype=str, encoding="latin-1", on_bad_lines="skip", quoting=3))
+        os.remove(z)
+    d = pd.concat(parts, ignore_index=True)
+    d = d.iloc[:, :5]; d.columns = ["ruc", "nombre", "dv", "ruc anterior", "estado"]
+    generique("py", d, source="DNIT (listado de RUC con sus equivalencias)", licence="données publiques DNIT",
+              num=("ruc",), nom=("nombre",), statut=("estado",),
+              actif=lambda x: "actif" if x.strip().upper() == "ACTIVO" else ("radie" if "CANCEL" in x.upper() else "autre"),
+              perso=lambda d: pd.to_numeric(d["ruc"], errors="coerce").fillna(0) < 80000000)
+
+
+# Mexique : INEGI, DENUE (établissements ; pas un registre juridique)
+def mexique():
+    z = "/tmp/mx.zip"; telecharger("https://www.inegi.org.mx/contenidos/masiva/denue/denue_00_csv.zip", z)
+    with zipfile.ZipFile(z) as zf:
+        csvs = [n for n in zf.namelist() if n.lower().endswith(".csv") and "diccionario" not in n.lower()]
+        print(f"[mx] fichiers : {csvs[:6]}", flush=True)
+        d = pd.concat([pd.read_csv(zf.open(n), dtype=str, encoding="latin-1", on_bad_lines="skip", low_memory=False) for n in csvs], ignore_index=True)
+    os.remove(z)
+    generique("mx", d, source="INEGI, Directorio Estadístico Nacional de Unidades Económicas (DENUE)", licence="Términos de libre uso INEGI",
+              num=("id",), nom=("raz_social", "nom_estab"), forme=("per_ocu",), debut=("fecha_alta",), cp=("cod_postal",),
+              ville=("municipio",), act=("codigo_act",),
+              extra={"note": "établissements (unités économiques), pas un registre des sociétés"})
+
+
+# Inde : MCA, Company Master Data (data.gov.in ; clé publique d'essai du portail)
+def inde():
+    page = get("https://www.data.gov.in/resource/registrars-companies-roc-wise-company-master-data").decode("utf-8", "replace")
+    ids = sorted(set(re.findall(r'[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}', page)))
+    print(f"[in] identifiants trouvés : {ids[:8]}", flush=True)
+    cle = "579b464db66ec23bdd000001cdd3946e44ce4aad7209ff7b23ac571b"   # clé d'essai publiée par data.gov.in
+    for rid in ids:
+        try:
+            j = json.loads(get(f"https://api.data.gov.in/resource/{rid}?api-key={cle}&format=json&limit=1"))
+            print(f"[in] {rid} : total {j.get('total')} ; champs {[f.get('id') for f in j.get('field', [])][:12]}", flush=True)
+        except Exception as e:
+            print(f"[in] {rid} : {type(e).__name__} {str(e)[:60]}", flush=True)
+    raise RuntimeError("sonde seulement")
+
+
 PAYS = {"gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
         "ee": estonie, "lv": lettonie, "lt": lituanie, "fi": finlande, "cz": tchequie, "monde": gleif, "se": suede, "sk": slovaquie,
         "ro": roumanie, "si": slovenie, "md": moldavie, "ua": ukraine,
@@ -1096,7 +1146,8 @@ PAYS = {"gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
         "brs": bresil_sonde, "aus": australie_sonde, "au": australie, "br": bresil,
         "us-ny": us_ny, "us-co": us_co, "us-or": us_or, "us-ct": us_ct, "us-ia": us_ia,
         "pe": perou, "ar": argentine, "il": israel, "cl": chili,
-        "tw": taiwan, "ec": equateur, "jp": japon, "cy": chypre}
+        "tw": taiwan, "ec": equateur, "jp": japon, "cy": chypre,
+        "py": paraguay, "mx": mexique, "in": inde}
 
 if __name__ == "__main__":
     choix = (sys.argv[1] if len(sys.argv) > 1 else "gb,no,ie,fr").split(",")
