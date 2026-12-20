@@ -1,64 +1,104 @@
 [
 {
-"forme": "C",
-"libelle": "C",
-"categorie": "AUTRE",
+"forme": "Εταιρεία Ιδιωτική",
+"libelle": "Εταιρεία Ιδιωτική",
+"categorie": "LIMITEE",
 "elf": null,
-"total": 500409,
-"actives": 144623
+"total": 497719,
+"actives": 143408
 },
 {
-"forme": "B",
-"libelle": "B",
+"forme": "Εμπορική Επωνυμία",
+"libelle": "Εμπορική Επωνυμία",
 "categorie": "AUTRE",
 "elf": null,
 "total": 62826,
 "actives": 51686
 },
 {
-"forme": "P",
-"libelle": "P",
-"categorie": "AUTRE",
+"forme": "Συνεταιρισμός Ομόρρυθμος",
+"libelle": "Συνεταιρισμός Ομόρρυθμος",
+"categorie": "PERSONNES",
 "elf": null,
-"total": 10371,
-"actives": 4647
+"total": 9078,
+"actives": 4094
 },
 {
-"forme": "O",
-"libelle": "O",
-"categorie": "AUTRE",
+"forme": "Αλλοδαπή Εταιρεία",
+"libelle": "Αλλοδαπή Εταιρεία",
+"categorie": "SUCCURSALE",
 "elf": null,
 "total": 3734,
 "actives": 408
 },
 {
-"forme": "N",
-"libelle": "N",
-"categorie": "AUTRE",
+"forme": "Εταιρεία Δι΄ Εγγυήσεως Χωρίς Κεφάλαιο",
+"libelle": "Εταιρεία Δι΄ Εγγυήσεως Χωρίς Κεφάλαιο",
+"categorie": "LIMITEE",
 "elf": null,
-"total": 225,
-"actives": 173
+"total": 1643,
+"actives": 788
+},
+{
+"forme": "Συνεταιρισμός Ετερόρρυθμος",
+"libelle": "Συνεταιρισμός Ετερόρρυθμος",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 1293,
+"actives": 553
+},
+{
+"forme": "Εταιρεία Δημόσια",
+"libelle": "Εταιρεία Δημόσια",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 967,
+"actives": 398
+},
+{
+"forme": "Συνεταιρισμός (BN) Ομόρρυθμος",
+"libelle": "Συνεταιρισμός (BN) Ομόρρυθμος",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 205,
+"actives": 155
+},
+{
+"forme": "Εταιρεία Δι΄ Εγγυήσεως",
+"libelle": "Εταιρεία Δι΄ Εγγυήσεως",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 80,
+"actives": 29
+},
+{
+"forme": "Συνεταιρισμός (BN) Ετερόρρυθμος",
+"libelle": "Συνεταιρισμός (BN) Ετερόρρυθμος",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 20,
+"actives": 18
 },
 {
 "forme": "(société, forme non précisée)",
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 10,
+"total": 9,
 "actives": 0
 },
 {
-"forme": "Ιδιωτική",
-"libelle": "Ιδιωτική",
+"forme": "ACR Τελευταίο Όνομα",
+"libelle": "ACR Τελευταίο Όνομα",
 "categorie": "AUTRE",
 "elf": null,
-"total": 4,
+"total": 5,
 "actives": 0
 },
 {
-"forme": "Εταιρεία",
-"libelle": "Εταιρεία",
-"categorie": "AUTRE",
+"forme": "Ιδιωτική ACR",
+"libelle": "Ιδιωτική ACR",
+"categorie": "LIMITEE",
 "elf": null,
 "total": 3,
 "actives": 0

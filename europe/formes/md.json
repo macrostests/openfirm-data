@@ -2,7 +2,7 @@
 {
 "forme": "Societate cu răspundere limitată",
 "libelle": "Societate cu răspundere limitată",
-"categorie": "AUTRE",
+"categorie": "LIMITEE",
 "elf": null,
 "total": 166155,
 "actives": 122928
@@ -26,7 +26,7 @@
 {
 "forme": "Societate pe acţiuni de tip închis",
 "libelle": "Societate pe acţiuni de tip închis",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": null,
 "total": 4045,
 "actives": 2103
@@ -50,7 +50,7 @@
 {
 "forme": "Întreprindere de stat",
 "libelle": "Întreprindere de stat",
-"categorie": "AUTRE",
+"categorie": "PUBLIC",
 "elf": null,
 "total": 1346,
 "actives": 479
@@ -74,7 +74,7 @@
 {
 "forme": "Societate pe acţiuni de tip deschis",
 "libelle": "Societate pe acţiuni de tip deschis",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": null,
 "total": 920,
 "actives": 514
@@ -106,7 +106,7 @@
 {
 "forme": "Societate pe acţiuni",
 "libelle": "Societate pe acţiuni",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": null,
 "total": 382,
 "actives": 278
@@ -130,7 +130,7 @@
 {
 "forme": "Societate în nume colectiv",
 "libelle": "Societate în nume colectiv",
-"categorie": "AUTRE",
+"categorie": "PERSONNES",
 "elf": null,
 "total": 194,
 "actives": 56

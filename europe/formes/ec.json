@@ -2,17 +2,89 @@
 {
 "forme": "PERSONA NATURAL",
 "libelle": "PERSONA NATURAL",
-"categorie": "AUTRE",
+"categorie": "INDIVIDUELLE",
 "elf": null,
-"total": 6796520,
-"actives": 2933428
+"total": 7122654,
+"actives": 3083057
+},
+{
+"forme": "SOCIEDAD ANONIMA",
+"libelle": "SOCIEDAD ANONIMA",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 228568,
+"actives": 130737
 },
 {
 "forme": "SOCIEDAD",
 "libelle": "SOCIEDAD",
 "categorie": "AUTRE",
 "elf": null,
-"total": 699444,
-"actives": 391908
+"total": 212548,
+"actives": 88739
+},
+{
+"forme": "COMPAÑIA DE RESPONSABILIDAD LIMITADA",
+"libelle": "COMPAÑIA DE RESPONSABILIDAD LIMITADA",
+"categorie": "LIMITEE",
+"elf": "XOAD",
+"total": 101449,
+"actives": 56015
+},
+{
+"forme": "SOCIEDAD POR ACCIONES SIMPLIFICADA",
+"libelle": "SOCIEDAD POR ACCIONES SIMPLIFICADA",
+"categorie": "ACTIONS",
+"elf": "GKUL",
+"total": 74328,
+"actives": 69341
+},
+{
+"forme": "ASOCIACION",
+"libelle": "ASOCIACION",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 58810,
+"actives": 29020
+},
+{
+"forme": "FUNDACION",
+"libelle": "FUNDACION",
+"categorie": "FONDATION",
+"elf": "ZUDG",
+"total": 15693,
+"actives": 8996
+},
+{
+"forme": "COOPERATIVA",
+"libelle": "COOPERATIVA",
+"categorie": "COOPERATIVE",
+"elf": "AVFT",
+"total": 12852,
+"actives": 8422
+},
+{
+"forme": "PUBLIC",
+"libelle": "PUBLIC",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 8057,
+"actives": 7390
+},
+{
+"forme": "EMPRESA PUBLICA",
+"libelle": "EMPRESA PUBLICA",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 2432,
+"actives": 2183
+},
+{
+"forme": "EMPRESA UNIPERSONAL LIMITADA",
+"libelle": "EMPRESA UNIPERSONAL LIMITADA",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 18,
+"actives": 7
 }
 ]
