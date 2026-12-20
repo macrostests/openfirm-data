@@ -64,9 +64,36 @@ def sonde():
                 print(f"[pl] {u} : {type(e).__name__} {str(e)[:80]}", flush=True)
 
 
+def assembler():
+    """Toutes les tranches pl-krs/*.parquet de R2 -> pl/entreprises.parquet au modèle commun (comptes seulement au journal)."""
+    import boto3, glob
+    s3 = boto3.client("s3", endpoint_url=f"https://{os.environ['R2_ACCOUNT_ID']}.r2.cloudflarestorage.com",
+                      aws_access_key_id=os.environ["R2_ACCESS_KEY_ID"], aws_secret_access_key=os.environ["R2_SECRET_ACCESS_KEY"], region_name="auto")
+    cles = [o["Key"] for pg in s3.get_paginator("list_objects_v2").paginate(Bucket="openfirm-site", Prefix="_state/europe/pl-krs/")
+            for o in pg.get("Contents", []) if o["Key"].endswith(".parquet")]
+    parts = []
+    for k in sorted(cles):
+        f = "/tmp/" + k.rsplit("/", 1)[-1]; s3.download_file("openfirm-site", k, f); parts.append(pd.read_parquet(f)); os.remove(f)
+    d = pd.concat(parts, ignore_index=True).drop_duplicates("numero")
+    out = pd.DataFrame({"id": "pl:" + d["numero"], "pays": "pl", "numero": d["numero"], "nom": d["nom"], "forme_brute": d["forme_brute"],
+                        "statut": d["date_fin"].fillna("").astype(str).str.strip().map(lambda x: "radie" if x else "actif"),
+                        "date_debut": d["date_debut"], "date_fin": d["date_fin"], "code_postal": d["code_postal"], "ville": d["ville"],
+                        "activite_brute": None, "source": "Ministerstwo Sprawiedliwości, Krajowy Rejestr Sądowy (API ouverte)",
+                        "licence": "données publiques (API KRS)", "individuelle": False, "lei": None,
+                        "numero_registre": d["registre"].map({"P": "rejestr przedsiębiorców", "S": "rejestr stowarzyszeń"})})
+    os.makedirs("sortie/pl", exist_ok=True)
+    out.to_parquet("sortie/pl/entreprises.parquet", index=False, compression="zstd")
+    st = {"pays": "pl", "lignes": int(len(out)), "actives": int((out["statut"] == "actif").sum()), "tranches": len(cles),
+          "source": "KRS (API ouverte)", "date": time.strftime("%Y-%m-%d")}
+    json.dump(st, open("sortie/pl/stats.json", "w"))
+    print(f"[pl] assemblé : {st}", flush=True)
+
+
 if __name__ == "__main__":
     if sys.argv[1] == "sonde":
         sonde(); sys.exit(0)
+    if sys.argv[1] == "assembler":
+        assembler(); sys.exit(0)
     a, b = int(sys.argv[1]), int(sys.argv[2])
     rows, t0 = [], time.time()
     with ThreadPoolExecutor(4) as pool:   # 4 requêtes en cours au plus par tâche (environ 5 par seconde)
