@@ -1300,13 +1300,16 @@ def rep_dominicaine():   # DGII, registre des contribuables (RNC)
 def ca_bc():   # Colombie-Britannique : OrgBook BC (API ouverte, sans clé) : sonde
     for u in ("https://orgbook.gov.bc.ca/api/v4/search/topic?q=*&inactive=false&page_size=100&page=1",
               "https://orgbook.gov.bc.ca/api/v4/search/topic?q=*&page_size=100&page=1",
-              "https://orgbook.gov.bc.ca/api/v4/search/topic/facets?q=*"):
+              "https://orgbook.gov.bc.ca/api/v4/search/topic?q=*&page_size=1000&page=1",
+              "https://orgbook.gov.bc.ca/api/v4/search/topic?q=*&page_size=100&page=10000",
+              "https://orgbook.gov.bc.ca/api/v4/search/topic?q=*&page_size=100&page=16000",
+              "https://orgbook.gov.bc.ca/api/v4/search/topic?q=*&page_size=100&page=1&ordering=-id"):
         t = time.time()
         try:
             x = json.loads(get(u, timeout=120))
             res = x.get("results") or x.get("objects") or []
-            print(f"[ca-bc] {u} : {time.time() - t:.1f} s ; total {x.get('total') or x.get('count')} ; clés {list(x)[:10]} ; "
-                  f"exemple {json.dumps(res[0], ensure_ascii=False)[:700] if res else json.dumps(x, ensure_ascii=False)[:700]}", flush=True)
+            print(f"[ca-bc] {u} : {time.time() - t:.1f} s ; total {x.get('total') or x.get('count')} ; n {len(res)} ; ids {[r.get('id') for r in res[:3]]} ; "
+                  f"types {sorted(set(a.get('type') for r in res for a in r.get('attributes', [])))[:20]}", flush=True)
         except Exception as e:
             print(f"[ca-bc] {u} : {type(e).__name__} {str(e)[:100]}", flush=True)
     raise RuntimeError("sonde seulement")
