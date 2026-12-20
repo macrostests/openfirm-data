@@ -11,7 +11,7 @@ import pandas as pd
 SORTIE = os.environ.get("OF_EU_SORTIE", "sortie")
 UA = {"User-Agent": "OpenFirm/1.0 (+https://openfirm.ch; contact@openfirm.ch)"}
 COLS = ["id", "pays", "numero", "nom", "forme_brute", "statut", "date_debut", "date_fin", "code_postal", "ville",
-        "activite_brute", "source", "licence", "individuelle"]
+        "activite_brute", "source", "licence", "individuelle", "lei", "numero_registre"]
 # 20.12 (Louis) : les entreprises individuelles sont des entreprises (comme les RI suisses) : on garde leur nom,
 # avec individuelle=True. Oppositions respectées (France : diffusion partielle) et numéros personnels retirés (Brésil : CPF).
 
@@ -337,6 +337,27 @@ def gleif():
     pays = d["Entity.LegalAddress.Country"].value_counts()
     actifs = d[d["Entity.EntityStatus"] == "ACTIVE"]["Entity.LegalAddress.Country"].value_counts()
     ch = d[d["Entity.LegalAddress.Country"] == "CH"]
+    # 20.12 (Louis : « TOUS les pays ») : socle mondial. Chaque pays sans registre national récolté reçoit ses entités GLEIF.
+    NATIONAUX = {"ch", "gb", "fr", "no", "ie", "ee", "lv", "fi", "cz", "sk", "se", "si", "au", "br", "ca", "sg", "jp", "ar", "pe", "ec",
+                 "py", "il", "tw", "cl"}
+    socle = {}
+    for cc, g in d.groupby(d["Entity.LegalAddress.Country"].fillna("").str.lower()):
+        if len(cc) != 2 or cc in NATIONAUX:
+            continue
+        out = pd.DataFrame({"pays": cc, "numero": g["LEI"], "nom": g["Entity.LegalName"], "forme_brute": g["Entity.LegalForm.EntityLegalFormCode"],
+                            "statut": g["Entity.EntityStatus"].map({"ACTIVE": "actif", "INACTIVE": "radie"}).fillna("autre"),
+                            "date_debut": g["Registration.InitialRegistrationDate"].str[:10], "date_fin": None,
+                            "code_postal": g["Entity.LegalAddress.PostalCode"], "ville": g["Entity.LegalAddress.City"], "activite_brute": None,
+                            "source": "GLEIF, Golden Copy (identifiants LEI)", "licence": "CC0 1.0", "individuelle": None,
+                            "lei": g["LEI"], "numero_registre": g["Entity.RegistrationAuthority.RegistrationAuthorityEntityID"]})
+        out["id"] = cc + ":" + out["numero"].astype(str)
+        os.makedirs(f"{SORTIE}/{cc}", exist_ok=True)
+        out.reindex(columns=COLS).to_parquet(f"{SORTIE}/{cc}/entreprises.parquet", index=False, compression="zstd")
+        sc = {"pays": cc, "total": int(len(out)), "actives": int((out["statut"] == "actif").sum()), "radiees": int((out["statut"] == "radie").sum()),
+              "lu_le": time.strftime("%Y-%m-%d"), "source": "GLEIF (socle mondial, en attendant le registre national)"}
+        json.dump(sc, open(f"{SORTIE}/{cc}/stats.json", "w"), ensure_ascii=False)
+        socle[cc] = sc["actives"]
+    print(f"[monde] socle GLEIF : {len(socle)} pays sans registre national ; actives : {json.dumps(dict(sorted(socle.items(), key=lambda x: -x[1])))}", flush=True)
     st = {"pays": "monde", "total": int(len(d)), "actives": int((d["Entity.EntityStatus"] == "ACTIVE").sum()),
           "pays_couverts": int(pays.size), "par_pays_actives": {k: int(v) for k, v in actifs.items()},
           "suisse_avec_numero_registre": int(ch["Entity.RegistrationAuthority.RegistrationAuthorityEntityID"].notna().sum()),
