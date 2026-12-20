@@ -1,0 +1,164 @@
+[
+ {
+  "nom": "v01_intro",
+  "type": "s_intro",
+  "d": 3.3
+ },
+ {
+  "nom": "v02_ndad",
+  "type": "s_archive",
+  "d": 4.1,
+  "extrait": "x_ndad.mp4",
+  "meta": {
+   "titre": "Office Etiquette",
+   "annee": "1950"
+  },
+  "textes": [],
+  "mots": [
+   [
+    "NAME.",
+    0.35
+   ],
+   [
+    "ADDRESS.",
+    1.19
+   ],
+   [
+    "DIRECTOR.",
+    2.18
+   ],
+   [
+    "DATE.",
+    3.18
+   ]
+  ],
+  "saut": 0.5
+ },
+ {
+  "nom": "v03_reg1",
+  "type": "s_archive",
+  "d": 3.2,
+  "extrait": "x_reg1.mp4",
+  "meta": {
+   "titre": "The Big Board",
+   "annee": "PRELINGER ARCHIVES"
+  },
+  "textes": [
+   [
+    "For decades, in separate registers.",
+    0.14,
+    2.6,
+    3.0
+   ]
+  ],
+  "saut": 1.2
+ },
+ {
+  "nom": "v04_reg2",
+  "type": "s_archive",
+  "d": 2.8,
+  "extrait": "x_reg2.mp4",
+  "meta": {
+   "titre": "The Librarian",
+   "annee": "1947"
+  },
+  "textes": [
+   [
+    "Country by country.",
+    0.4,
+    1.0,
+    1.55
+   ],
+   [
+    "Out of reach.",
+    1.8,
+    2.3,
+    9
+   ]
+  ],
+  "saut": 0.0
+ },
+ {
+  "nom": "v05_radar",
+  "type": "s_archive",
+  "d": 1.7,
+  "extrait": "x_radar.mp4",
+  "meta": {
+   "titre": "Target Invisible",
+   "annee": "CA. 1945"
+  },
+  "textes": [
+   [
+    "OpenFirm reads them.",
+    0.22,
+    1.0,
+    9
+   ]
+  ],
+  "saut": 1.5
+ },
+ {
+  "nom": "v06_terminal",
+  "type": "s_terminal",
+  "d": 1.4,
+  "t_mot": 0.13
+ },
+ {
+  "nom": "v07_monde",
+  "type": "s_monde",
+  "d": 5.4,
+  "t_234": 2.51
+ },
+ {
+  "nom": "v08_board",
+  "type": "s_archive",
+  "d": 1.5,
+  "extrait": "x_board.mp4",
+  "meta": {
+   "titre": "The Big Board",
+   "annee": "PRELINGER ARCHIVES"
+  },
+  "textes": [
+   [
+    "It sees what changes.",
+    0.04,
+    0.9,
+    9
+   ]
+  ],
+  "saut": 1.4
+ },
+ {
+  "nom": "v09_changements",
+  "type": "s_changements",
+  "d": 3.8,
+  "t_ev": [
+   0.13,
+   1.16,
+   2.17
+  ]
+ },
+ {
+  "nom": "v10_liens",
+  "type": "s_liens",
+  "d": 5.5,
+  "t_mots": [
+   1.45,
+   2.27,
+   3.15,
+   4.22
+  ]
+ },
+ {
+  "nom": "v11_carte",
+  "type": "s_carte",
+  "d": 3.0,
+  "t2": 1.26
+ },
+ {
+  "nom": "v12_fin",
+  "type": "s_fin",
+  "d": 6.8,
+  "t_tag": 1.21
+ }
+]
