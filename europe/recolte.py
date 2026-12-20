@@ -1193,8 +1193,11 @@ def mexique():
     d = pd.concat(parts, ignore_index=True)
     # 20.12 : la raison sociale est vide pour beaucoup d'établissements (personnes physiques) : on prend alors le nom
     # de l'établissement (enseigne), jamais vide.
-    rs = d["raz_social"].fillna("").astype(str).str.strip()
-    d["nom_mx"] = rs.where(rs != "", d["nom_estab"].fillna("").astype(str).str.strip())
+    d.columns = [str(c).strip().lower() for c in d.columns]
+    print(f"[mx] colonnes : {list(d.columns)[:8]}", flush=True)
+    crs, cne = trouve(d, "raz social", "razon social"), trouve(d, "nom estab", "nombre")
+    rs = d[crs].fillna("").astype(str).str.strip() if crs else pd.Series([""] * len(d), index=d.index)
+    d["nom_mx"] = rs.where(rs != "", d[cne].fillna("").astype(str).str.strip() if cne else "")
     print(f"[mx] raison sociale vide : {int((rs == '').sum())} sur {len(d)}", flush=True)
     generique("mx", d, source="INEGI, Directorio Estadístico Nacional de Unidades Económicas (DENUE)", licence="Términos de libre uso INEGI",
               num=("id",), nom=("nom_mx",), forme=("__sans_forme__",), debut=("fecha_alta",), cp=("cod_postal",),
