@@ -1,0 +1,682 @@
+[
+{
+"forme": "Individual/Sole Trader",
+"libelle": "Individual/Sole Trader",
+"categorie": "INDIVIDUELLE",
+"elf": null,
+"total": 11301302,
+"actives": 4199369
+},
+{
+"forme": "Australian Private Company",
+"libelle": "Australian Private Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 4123333,
+"actives": 2181812
+},
+{
+"forme": "ATO Regulated Self-Managed Superannuation Fund",
+"libelle": "ATO Regulated Self-Managed Superannuation Fund",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1033565,
+"actives": 710322
+},
+{
+"forme": "Family Partnership",
+"libelle": "Family Partnership",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 974134,
+"actives": 231284
+},
+{
+"forme": "Discretionary Investment Trust",
+"libelle": "Discretionary Investment Trust",
+"categorie": "FIDUCIE",
+"elf": null,
+"total": 755120,
+"actives": 427697
+},
+{
+"forme": "Discretionary Trading Trust",
+"libelle": "Discretionary Trading Trust",
+"categorie": "FIDUCIE",
+"elf": null,
+"total": 668324,
+"actives": 375785
+},
+{
+"forme": "Other Partnership",
+"libelle": "Other Partnership",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 653105,
+"actives": 117982
+},
+{
+"forme": "Fixed Unit Trust",
+"libelle": "Fixed Unit Trust",
+"categorie": "FIDUCIE",
+"elf": null,
+"total": 311165,
+"actives": 161706
+},
+{
+"forme": "Other Incorporated Entity",
+"libelle": "Other Incorporated Entity",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 206321,
+"actives": 174366
+},
+{
+"forme": "Strata-title",
+"libelle": "Strata-title",
+"categorie": "AUTRE",
+"elf": null,
+"total": 172119,
+"actives": 168970
+},
+{
+"forme": "Other trust",
+"libelle": "Other trust",
+"categorie": "FIDUCIE",
+"elf": null,
+"total": 161770,
+"actives": 27469
+},
+{
+"forme": "Other Unincorporated Entity",
+"libelle": "Other Unincorporated Entity",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 95131,
+"actives": 68705
+},
+{
+"forme": "Discretionary Services Management Trust",
+"libelle": "Discretionary Services Management Trust",
+"categorie": "FIDUCIE",
+"elf": null,
+"total": 83760,
+"actives": 41741
+},
+{
+"forme": "Australian Public Company",
+"libelle": "Australian Public Company",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 55069,
+"actives": 29906
+},
+{
+"forme": "Deceased Estate",
+"libelle": "Deceased Estate",
+"categorie": "AUTRE",
+"elf": null,
+"total": 35248,
+"actives": 9899
+},
+{
+"forme": "Fixed Trust",
+"libelle": "Fixed Trust",
+"categorie": "FIDUCIE",
+"elf": null,
+"total": 30417,
+"actives": 12880
+},
+{
+"forme": "Hybrid Trust",
+"libelle": "Hybrid Trust",
+"categorie": "FIDUCIE",
+"elf": null,
+"total": 27298,
+"actives": 10726
+},
+{
+"forme": "State Government Entity",
+"libelle": "State Government Entity",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 12100,
+"actives": 6930
+},
+{
+"forme": "Limited Partnership",
+"libelle": "Limited Partnership",
+"categorie": "PERSONNES",
+"elf": "J4JC",
+"total": 11161,
+"actives": 5251
+},
+{
+"forme": "Unlisted Public Unit Trust",
+"libelle": "Unlisted Public Unit Trust",
+"categorie": "FIDUCIE",
+"elf": null,
+"total": 10064,
+"actives": 5215
+},
+{
+"forme": "Small APRA Fund",
+"libelle": "Small APRA Fund",
+"categorie": "AUTRE",
+"elf": null,
+"total": 8625,
+"actives": 717
+},
+{
+"forme": "Corporate Unit Trust",
+"libelle": "Corporate Unit Trust",
+"categorie": "FIDUCIE",
+"elf": null,
+"total": 5405,
+"actives": 1027
+},
+{
+"forme": "Co-operative",
+"libelle": "Co-operative",
+"categorie": "AUTRE",
+"elf": "6W6X",
+"total": 3749,
+"actives": 2326
+},
+{
+"forme": "APRA Regulated Non-Public Offer Fund",
+"libelle": "APRA Regulated Non-Public Offer Fund",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 3129,
+"actives": 74
+},
+{
+"forme": "Public Trading trust",
+"libelle": "Public Trading trust",
+"categorie": "FIDUCIE",
+"elf": null,
+"total": 1847,
+"actives": 975
+},
+{
+"forme": "Cash Management Trust",
+"libelle": "Cash Management Trust",
+"categorie": "FIDUCIE",
+"elf": null,
+"total": 1629,
+"actives": 581
+},
+{
+"forme": "Non-Regulated Superannuation Fund",
+"libelle": "Non-Regulated Superannuation Fund",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1442,
+"actives": 503
+},
+{
+"forme": "Local Government Entity",
+"libelle": "Local Government Entity",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 988,
+"actives": 644
+},
+{
+"forme": "Listed Public Unit Trust",
+"libelle": "Listed Public Unit Trust",
+"categorie": "FIDUCIE",
+"elf": null,
+"total": 982,
+"actives": 608
+},
+{
+"forme": "Commonwealth Government Entity",
+"libelle": "Commonwealth Government Entity",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 957,
+"actives": 349
+},
+{
+"forme": "State Government Statutory Authority",
+"libelle": "State Government Statutory Authority",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 603,
+"actives": 423
+},
+{
+"forme": "APRA Regulated Public Offer Fund",
+"libelle": "APRA Regulated Public Offer Fund",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 479,
+"actives": 101
+},
+{
+"forme": "Territory Government Entity",
+"libelle": "Territory Government Entity",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 465,
+"actives": 357
+},
+{
+"forme": "Pooled Superannuation Trust",
+"libelle": "Pooled Superannuation Trust",
+"categorie": "FIDUCIE",
+"elf": null,
+"total": 159,
+"actives": 18
+},
+{
+"forme": "State Government Other Incorporated Entity",
+"libelle": "State Government Other Incorporated Entity",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 117,
+"actives": 79
+},
+{
+"forme": "State Government Other Unincorporated Entity",
+"libelle": "State Government Other Unincorporated Entity",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 91,
+"actives": 58
+},
+{
+"forme": "State Government Non-Regulated Super Fund",
+"libelle": "State Government Non-Regulated Super Fund",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 79,
+"actives": 37
+},
+{
+"forme": "Commonwealth Government Statutory Authority",
+"libelle": "Commonwealth Government Statutory Authority",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 78,
+"actives": 62
+},
+{
+"forme": "Approved Deposit Fund",
+"libelle": "Approved Deposit Fund",
+"categorie": "AUTRE",
+"elf": null,
+"total": 60,
+"actives": 1
+},
+{
+"forme": "Commonwealth Government Non-Regulated Super Fund",
+"libelle": "Commonwealth Government Non-Regulated Super Fund",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 48,
+"actives": 11
+},
+{
+"forme": "State Government Fixed Unit Trust",
+"libelle": "State Government Fixed Unit Trust",
+"categorie": "FIDUCIE",
+"elf": null,
+"total": 37,
+"actives": 35
+},
+{
+"forme": "Local Government Statutory Authority",
+"libelle": "Local Government Statutory Authority",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 36,
+"actives": 31
+},
+{
+"forme": "State Government Private Company",
+"libelle": "State Government Private Company",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 27,
+"actives": 17
+},
+{
+"forme": "Territory Government Statutory Authority",
+"libelle": "Territory Government Statutory Authority",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 26,
+"actives": 22
+},
+{
+"forme": "Local Government Non-Regulated Super Fund",
+"libelle": "Local Government Non-Regulated Super Fund",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 25,
+"actives": 1
+},
+{
+"forme": "Commonwealth Government Other Unincorporated Entity",
+"libelle": "Commonwealth Government Other Unincorporated Entity",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 20,
+"actives": 14
+},
+{
+"forme": "State Government Discretionary Investment Trust",
+"libelle": "State Government Discretionary Investment Trust",
+"categorie": "FIDUCIE",
+"elf": null,
+"total": 19,
+"actives": 17
+},
+{
+"forme": "Super Fund",
+"libelle": "Super Fund",
+"categorie": "AUTRE",
+"elf": null,
+"total": 12,
+"actives": 0
+},
+{
+"forme": "Pooled Development Fund",
+"libelle": "Pooled Development Fund",
+"categorie": "AUTRE",
+"elf": null,
+"total": 12,
+"actives": 0
+},
+{
+"forme": "Corporate Collective Investment Vehicle (CCIV) Sub-Fund",
+"libelle": "Corporate Collective Investment Vehicle (CCIV) Sub-Fund",
+"categorie": "AUTRE",
+"elf": null,
+"total": 12,
+"actives": 12
+},
+{
+"forme": "Local Government Other Unincorporated Entity",
+"libelle": "Local Government Other Unincorporated Entity",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 10,
+"actives": 4
+},
+{
+"forme": "Local Government Private Company",
+"libelle": "Local Government Private Company",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 9,
+"actives": 8
+},
+{
+"forme": "State Government Partnership",
+"libelle": "State Government Partnership",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 7,
+"actives": 1
+},
+{
+"forme": "State Government Public Company",
+"libelle": "State Government Public Company",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 7,
+"actives": 7
+},
+{
+"forme": "Commonwealth Government Other Incorporated Entity",
+"libelle": "Commonwealth Government Other Incorporated Entity",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 5,
+"actives": 4
+},
+{
+"forme": "Territory Government Fixed Trust",
+"libelle": "Territory Government Fixed Trust",
+"categorie": "FIDUCIE",
+"elf": null,
+"total": 5,
+"actives": 3
+},
+{
+"forme": "State Government Company",
+"libelle": "State Government Company",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 5,
+"actives": 4
+},
+{
+"forme": "Commonwealth Government Public Company",
+"libelle": "Commonwealth Government Public Company",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 4,
+"actives": 2
+},
+{
+"forme": "Local Government Company",
+"libelle": "Local Government Company",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 4,
+"actives": 2
+},
+{
+"forme": "Commonwealth Government Private Company",
+"libelle": "Commonwealth Government Private Company",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 4,
+"actives": 4
+},
+{
+"forme": "Territory Government Other Incorporated Entity",
+"libelle": "Territory Government Other Incorporated Entity",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 3,
+"actives": 3
+},
+{
+"forme": "Territory Government Non-Regulated Super Fund",
+"libelle": "Territory Government Non-Regulated Super Fund",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 3,
+"actives": 3
+},
+{
+"forme": "State Government Fixed Trust",
+"libelle": "State Government Fixed Trust",
+"categorie": "FIDUCIE",
+"elf": null,
+"total": 3,
+"actives": 3
+},
+{
+"forme": "Local Government Other Incorporated Entity",
+"libelle": "Local Government Other Incorporated Entity",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 3,
+"actives": 0
+},
+{
+"forme": "State Government APRA Regulated Public Sector Scheme",
+"libelle": "State Government APRA Regulated Public Sector Scheme",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 2,
+"actives": 0
+},
+{
+"forme": "Commonwealth Government Discretionary Investment Trust",
+"libelle": "Commonwealth Government Discretionary Investment Trust",
+"categorie": "FIDUCIE",
+"elf": null,
+"total": 2,
+"actives": 2
+},
+{
+"forme": "Commonwealth Government Partnership",
+"libelle": "Commonwealth Government Partnership",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 2,
+"actives": 0
+},
+{
+"forme": "Commonwealth Government APRA Regulated Public Sector Fund",
+"libelle": "Commonwealth Government APRA Regulated Public Sector Fund",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 2,
+"actives": 2
+},
+{
+"forme": "Territory Government Discretionary Investment Trust",
+"libelle": "Territory Government Discretionary Investment Trust",
+"categorie": "FIDUCIE",
+"elf": null,
+"total": 2,
+"actives": 2
+},
+{
+"forme": "State Government Trust",
+"libelle": "State Government Trust",
+"categorie": "FIDUCIE",
+"elf": null,
+"total": 2,
+"actives": 2
+},
+{
+"forme": "Local Government Discretionary Investment Trust",
+"libelle": "Local Government Discretionary Investment Trust",
+"categorie": "FIDUCIE",
+"elf": null,
+"total": 2,
+"actives": 1
+},
+{
+"forme": "Local Government APRA Regulated Public Sector Scheme",
+"libelle": "Local Government APRA Regulated Public Sector Scheme",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 2,
+"actives": 0
+},
+{
+"forme": "State Government Co-operative",
+"libelle": "State Government Co-operative",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 2,
+"actives": 2
+},
+{
+"forme": "Commonwealth Government Fixed Trust",
+"libelle": "Commonwealth Government Fixed Trust",
+"categorie": "FIDUCIE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Commonwealth Government APRA Regulated Public Sector Scheme",
+"libelle": "Commonwealth Government APRA Regulated Public Sector Scheme",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 1,
+"actives": 1
+},
+{
+"forme": "Commonwealth Government Company",
+"libelle": "Commonwealth Government Company",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Commonwealth Government Discretionary Services Management Trust",
+"libelle": "Commonwealth Government Discretionary Services Management Trust",
+"categorie": "FIDUCIE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Local Government Partnership",
+"libelle": "Local Government Partnership",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Local Government Strata Title",
+"libelle": "Local Government Strata Title",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 1,
+"actives": 1
+},
+{
+"forme": "Local Government Discretionary Trading Trust",
+"libelle": "Local Government Discretionary Trading Trust",
+"categorie": "FIDUCIE",
+"elf": null,
+"total": 1,
+"actives": 1
+},
+{
+"forme": "First Home Saver Accounts Trust",
+"libelle": "First Home Saver Accounts Trust",
+"categorie": "FIDUCIE",
+"elf": null,
+"total": 1,
+"actives": 1
+},
+{
+"forme": "Commonwealth Government Unlisted Public Unit Trust",
+"libelle": "Commonwealth Government Unlisted Public Unit Trust",
+"categorie": "FIDUCIE",
+"elf": null,
+"total": 1,
+"actives": 1
+},
+{
+"forme": "State Government Discretionary Services Management Trust",
+"libelle": "State Government Discretionary Services Management Trust",
+"categorie": "FIDUCIE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Territory Government Fixed Unit Trust",
+"libelle": "Territory Government Fixed Unit Trust",
+"categorie": "FIDUCIE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Territory Government Other Unincorporated Entity",
+"libelle": "Territory Government Other Unincorporated Entity",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 1,
+"actives": 1
+}
+]

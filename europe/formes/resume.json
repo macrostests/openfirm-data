@@ -93,49 +93,59 @@
  },
  "us-co": {
   "formes": 33,
-  "classees_pct": 0.01,
+  "classees_pct": 99.76,
   "elf_trouves": 0,
   "actives_par_categorie": {
-   "AUTRE": 1055377,
-   "COOPERATIVE": 58
+   "LIMITEE": 733251,
+   "ACTIONS": 125989,
+   "ASSOCIATION": 57856,
+   "SUCCURSALE": 112443,
+   "PERSONNES": 22405,
+   "AUTRE": 3491
   }
  },
  "us-ct": {
   "formes": 23,
-  "classees_pct": 2.45,
+  "classees_pct": 98.63,
   "elf_trouves": 0,
   "actives_par_categorie": {
-   "AUTRE": 437009,
+   "LIMITEE": 349104,
+   "ACTIONS": 58411,
+   "ASSOCIATION": 34132,
    "PERSONNES": 4246,
-   "ASSOCIATION": 5598,
+   "AUTRE": 1069,
    "FIDUCIE": 1123,
-   "ACTIONS": 109,
    "COOPERATIVE": 44
   }
  },
  "il": {
   "formes": 5,
-  "classees_pct": 0.0,
+  "classees_pct": 100.0,
   "elf_trouves": 0,
   "actives_par_categorie": {
-   "AUTRE": 399931
+   "LIMITEE": 395903,
+   "SUCCURSALE": 3282,
+   "ACTIONS": 746
   }
  },
  "pe": {
-  "formes": 1,
-  "classees_pct": 0.0,
+  "formes": 2,
+  "classees_pct": 84.1,
   "elf_trouves": 0,
   "actives_par_categorie": {
-   "AUTRE": 13510869
+   "INDIVIDUELLE": 12190166,
+   "AUTRE": 1320703
   }
  },
  "cl": {
   "formes": 8,
-  "classees_pct": 0.03,
+  "classees_pct": 100.0,
   "elf_trouves": 2,
   "actives_par_categorie": {
-   "AUTRE": 1682399,
-   "ACTIONS": 450
+   "ACTIONS": 1060847,
+   "INDIVIDUELLE": 370036,
+   "LIMITEE": 251901,
+   "PERSONNES": 65
   }
  },
  "fr": {
@@ -190,26 +200,34 @@
  },
  "cz": {
   "formes": 73,
-  "classees_pct": 64.26,
-  "elf_trouves": 3,
+  "classees_pct": 83.39,
+  "elf_trouves": 50,
   "actives_par_categorie": {
-   "INDIVIDUELLE": 2078272,
-   "AUTRE": 720510,
+   "INDIVIDUELLE": 2078253,
+   "LIMITEE": 584698,
+   "AUTRE": 113848,
    "ASSOCIATION": 124767,
-   "ACTIONS": 27402,
-   "PUBLIC": 6328,
-   "FONDATION": 4808,
-   "PERSONNES": 518,
-   "LIMITEE": 3
+   "ACTIONS": 27387,
+   "COOPERATIVE": 11443,
+   "PUBLIC": 6355,
+   "PERSONNES": 4751,
+   "SUCCURSALE": 3968,
+   "FONDATION": 7138
   }
  },
  "se": {
   "formes": 25,
-  "classees_pct": 49.6,
+  "classees_pct": 100.0,
   "elf_trouves": 0,
   "actives_par_categorie": {
-   "ACTIONS": 833427,
-   "AUTRE": 313368
+   "ACTIONS": 833605,
+   "INDIVIDUELLE": 228303,
+   "PERSONNES": 36191,
+   "COOPERATIVE": 44910,
+   "SUCCURSALE": 2713,
+   "ASSOCIATION": 1031,
+   "FONDATION": 1,
+   "AUTRE": 41
   }
  },
  "si": {
@@ -262,10 +280,19 @@
  },
  "br": {
   "formes": 91,
-  "classees_pct": 0.0,
-  "elf_trouves": 0,
+  "classees_pct": 100.0,
+  "elf_trouves": 3,
   "actives_par_categorie": {
-   "AUTRE": 27608124
+   "INDIVIDUELLE": 17562705,
+   "LIMITEE": 8269044,
+   "ASSOCIATION": 1192538,
+   "PERSONNES": 408397,
+   "ACTIONS": 65708,
+   "COOPERATIVE": 34898,
+   "PUBLIC": 66973,
+   "FONDATION": 7265,
+   "AUTRE": 8,
+   "SUCCURSALE": 588
   }
  },
  "jp": {
@@ -282,31 +309,63 @@
  },
  "ar": {
   "formes": 26,
-  "classees_pct": 51.79,
+  "classees_pct": 96.48,
   "elf_trouves": 8,
   "actives_par_categorie": {
    "LIMITEE": 0,
-   "AUTRE": 0,
+   "ACTIONS": 0,
    "ASSOCIATION": 0,
    "COOPERATIVE": 0,
+   "AUTRE": 0,
    "FONDATION": 0,
-   "ACTIONS": 0
+   "PERSONNES": 0,
+   "SUCCURSALE": 0,
+   "PUBLIC": 0
   }
  },
  "tw": {
   "formes": 13,
-  "classees_pct": 0.0,
+  "classees_pct": 96.84,
   "elf_trouves": 0,
   "actives_par_categorie": {
-   "AUTRE": 1717222
+   "INDIVIDUELLE": 852444,
+   "LIMITEE": 540309,
+   "ACTIONS": 180471,
+   "AUTRE": 54335,
+   "PERSONNES": 42561,
+   "SUCCURSALE": 45235,
+   "COOPERATIVE": 1867
   }
  },
  "py": {
-  "formes": 1,
+  "formes": 2,
+  "classees_pct": 91.27,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "INDIVIDUELLE": 805810,
+   "AUTRE": 101869
+  }
+ },
+ "au": {
+  "formes": 85,
+  "classees_pct": 93.95,
+  "elf_trouves": 2,
+  "actives_par_categorie": {
+   "INDIVIDUELLE": 4199369,
+   "LIMITEE": 2181812,
+   "AUTRE": 892750,
+   "PERSONNES": 354518,
+   "FIDUCIE": 1066496,
+   "ACTIONS": 243071,
+   "PUBLIC": 39164
+  }
+ },
+ "ec": {
+  "formes": 2,
   "classees_pct": 0.0,
   "elf_trouves": 0,
   "actives_par_categorie": {
-   "AUTRE": 907679
+   "AUTRE": 3325336
   }
  }
 }

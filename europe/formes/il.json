@@ -2,7 +2,7 @@
 {
 "forme": "ישראלית חברה פרטית",
 "libelle": "ישראלית חברה פרטית",
-"categorie": "AUTRE",
+"categorie": "LIMITEE",
 "elf": null,
 "total": 730310,
 "actives": 395903
@@ -10,7 +10,7 @@
 {
 "forme": "חוץ חברה פרטית",
 "libelle": "חוץ חברה פרטית",
-"categorie": "AUTRE",
+"categorie": "SUCCURSALE",
 "elf": null,
 "total": 4147,
 "actives": 3281
@@ -18,7 +18,7 @@
 {
 "forme": "ישראלית חברה ציבורית",
 "libelle": "ישראלית חברה ציבורית",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": null,
 "total": 810,
 "actives": 673
@@ -26,7 +26,7 @@
 {
 "forme": "ישראלית חברה אגח",
 "libelle": "ישראלית חברה אגח",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": null,
 "total": 80,
 "actives": 73
@@ -34,7 +34,7 @@
 {
 "forme": "חוץ חברה ציבורית",
 "libelle": "חוץ חברה ציבורית",
-"categorie": "AUTRE",
+"categorie": "SUCCURSALE",
 "elf": null,
 "total": 1,
 "actives": 1

@@ -1,303 +1,303 @@
 [
 {
 "forme": "2135",
-"libelle": "2135",
-"categorie": "AUTRE",
+"libelle": "Empresario (Individual)",
+"categorie": "INDIVIDUELLE",
 "elf": null,
 "total": 46425690,
 "actives": 17014851
 },
 {
 "forme": "2062",
-"libelle": "2062",
-"categorie": "AUTRE",
+"libelle": "Sociedade Empresaria Limitada",
+"categorie": "LIMITEE",
 "elf": null,
 "total": 17101376,
 "actives": 8093485
 },
 {
 "forme": "4090",
-"libelle": "4090",
-"categorie": "AUTRE",
+"libelle": "Candidato a Cargo Politico Eletivo",
+"categorie": "INDIVIDUELLE",
 "elf": null,
 "total": 2958545,
 "actives": 21103
 },
 {
 "forme": "3999",
-"libelle": "3999",
-"categorie": "AUTRE",
+"libelle": "Associacao Privada",
+"categorie": "ASSOCIATION",
 "elf": null,
 "total": 1441215,
 "actives": 553994
 },
 {
 "forme": "2240",
-"libelle": "2240",
-"categorie": "AUTRE",
+"libelle": "Sociedade Simples Limitada",
+"categorie": "LIMITEE",
 "elf": null,
 "total": 809946,
 "actives": 175338
 },
 {
 "forme": "4120",
-"libelle": "4120",
-"categorie": "AUTRE",
+"libelle": "Produtor Rural (Pessoa Fisica)",
+"categorie": "INDIVIDUELLE",
 "elf": null,
 "total": 645623,
 "actives": 522602
 },
 {
 "forme": "3085",
-"libelle": "3085",
-"categorie": "AUTRE",
+"libelle": "Condominio Edilicio",
+"categorie": "ASSOCIATION",
 "elf": null,
 "total": 339978,
 "actives": 336905
 },
 {
 "forme": "4014",
-"libelle": "4014",
-"categorie": "AUTRE",
+"libelle": "Empresa Individual Imobiliaria",
+"categorie": "INDIVIDUELLE",
 "elf": null,
 "total": 215748,
 "actives": 4149
 },
 {
 "forme": "2305",
-"libelle": "2305",
-"categorie": "AUTRE",
+"libelle": "Empresa Individual de Responsabilidade Limitada (de Natureza Empresaria)",
+"categorie": "LIMITEE",
 "elf": null,
 "total": 213288,
 "actives": 15
 },
 {
 "forme": "2321",
-"libelle": "2321",
-"categorie": "AUTRE",
+"libelle": "Sociedade Unipessoal de Advocacia",
+"categorie": "PERSONNES",
 "elf": null,
 "total": 181200,
 "actives": 154743
 },
 {
 "forme": "3271",
-"libelle": "3271",
-"categorie": "AUTRE",
+"libelle": "Orgao de Direcao Local de Partido Politico",
+"categorie": "ASSOCIATION",
 "elf": null,
 "total": 144163,
 "actives": 136530
 },
 {
 "forme": "3220",
-"libelle": "3220",
-"categorie": "AUTRE",
-"elf": null,
+"libelle": "Organizacao Religiosa",
+"categorie": "ASSOCIATION",
+"elf": "9BIS",
 "total": 140033,
 "actives": 97623
 },
 {
 "forme": "2216",
-"libelle": "2216",
-"categorie": "AUTRE",
+"libelle": "Empresa Domiciliada no Exterior",
+"categorie": "PERSONNES",
 "elf": null,
 "total": 115537,
 "actives": 58305
 },
 {
 "forme": "2054",
-"libelle": "2054",
-"categorie": "AUTRE",
+"libelle": "Sociedade Anonima Fechada",
+"categorie": "ACTIONS",
 "elf": null,
 "total": 104545,
 "actives": 64315
 },
 {
 "forme": "2224",
-"libelle": "2224",
-"categorie": "AUTRE",
+"libelle": "Clube/Fundo de Investimento",
+"categorie": "PERSONNES",
 "elf": null,
 "total": 102317,
 "actives": 50263
 },
 {
 "forme": "2232",
-"libelle": "2232",
-"categorie": "AUTRE",
+"libelle": "Sociedade Simples Pura",
+"categorie": "PERSONNES",
 "elf": null,
 "total": 101893,
 "actives": 73308
 },
 {
 "forme": "2127",
-"libelle": "2127",
-"categorie": "AUTRE",
-"elf": null,
+"libelle": "Sociedade em Conta de Participacao",
+"categorie": "PERSONNES",
+"elf": "XQRI",
 "total": 73895,
 "actives": 54764
 },
 {
 "forme": "3212",
-"libelle": "3212",
-"categorie": "AUTRE",
+"libelle": "Fundacao ou Associacao Domiciliada no Exterior",
+"categorie": "ASSOCIATION",
 "elf": null,
 "total": 57899,
 "actives": 22555
 },
 {
 "forme": "2143",
-"libelle": "2143",
-"categorie": "AUTRE",
+"libelle": "Cooperativa",
+"categorie": "COOPERATIVE",
 "elf": null,
 "total": 47044,
 "actives": 15818
 },
 {
 "forme": "3131",
-"libelle": "3131",
-"categorie": "AUTRE",
+"libelle": "Entidade Sindical",
+"categorie": "ASSOCIATION",
 "elf": null,
 "total": 44421,
 "actives": 23610
 },
 {
 "forme": "1333",
-"libelle": "1333",
-"categorie": "AUTRE",
+"libelle": "Fundo Publico da Administracao Direta Municipal",
+"categorie": "PUBLIC",
 "elf": null,
 "total": 36702,
 "actives": 36307
 },
 {
 "forme": "2348",
-"libelle": "2348",
-"categorie": "AUTRE",
+"libelle": "Empresa Simples de Inovacao",
+"categorie": "PERSONNES",
 "elf": null,
 "total": 30029,
 "actives": 15250
 },
 {
 "forme": "2151",
-"libelle": "2151",
-"categorie": "AUTRE",
+"libelle": "Consorcio de Sociedades",
+"categorie": "COOPERATIVE",
 "elf": null,
 "total": 27907,
 "actives": 18788
 },
 {
 "forme": "3034",
-"libelle": "3034",
-"categorie": "AUTRE",
+"libelle": "Servico Notarial e Registral (Cartorio)",
+"categorie": "ASSOCIATION",
 "elf": null,
 "total": 24300,
 "actives": 18879
 },
 {
 "forme": "2070",
-"libelle": "2070",
-"categorie": "AUTRE",
+"libelle": "Sociedade Empresaria em Nome Coletivo",
+"categorie": "PERSONNES",
 "elf": null,
 "total": 17852,
 "actives": 583
 },
 {
 "forme": "3069",
-"libelle": "3069",
-"categorie": "AUTRE",
+"libelle": "Fundacao Privada",
+"categorie": "FONDATION",
 "elf": null,
 "total": 14270,
 "actives": 5390
 },
 {
 "forme": "1031",
-"libelle": "1031",
-"categorie": "AUTRE",
+"libelle": "Orgao Publico do Poder Executivo Municipal",
+"categorie": "PUBLIC",
 "elf": null,
 "total": 12112,
 "actives": 10139
 },
 {
 "forme": "1066",
-"libelle": "1066",
-"categorie": "AUTRE",
+"libelle": "Orgao Publico do Poder Legislativo Municipal",
+"categorie": "PUBLIC",
 "elf": null,
 "total": 5677,
 "actives": 5563
 },
 {
 "forme": "1244",
-"libelle": "1244",
-"categorie": "AUTRE",
+"libelle": "Municipio",
+"categorie": "PUBLIC",
 "elf": null,
 "total": 5638,
 "actives": 5614
 },
 {
 "forme": "2313",
-"libelle": "2313",
-"categorie": "AUTRE",
+"libelle": "Empresa Individual de Responsabilidade Limitada (de Natureza Simples)",
+"categorie": "LIMITEE",
 "elf": null,
 "total": 3390,
 "actives": 1
 },
 {
 "forme": "1120",
-"libelle": "1120",
-"categorie": "AUTRE",
+"libelle": "Autarquia Municipal",
+"categorie": "PUBLIC",
 "elf": null,
 "total": 3342,
 "actives": 2415
 },
 {
 "forme": "2046",
-"libelle": "2046",
-"categorie": "AUTRE",
+"libelle": "Sociedade Anonima Aberta",
+"categorie": "ACTIONS",
 "elf": null,
 "total": 3200,
 "actives": 1067
 },
 {
 "forme": "1023",
-"libelle": "1023",
-"categorie": "AUTRE",
+"libelle": "Orgao Publico do Poder Executivo Estadual ou do Distrito Federal",
+"categorie": "PUBLIC",
 "elf": null,
 "total": 2636,
 "actives": 1196
 },
 {
 "forme": "3301",
-"libelle": "3301",
-"categorie": "AUTRE",
+"libelle": "Organizacao Social (OS)",
+"categorie": "FONDATION",
 "elf": null,
 "total": 2277,
 "actives": 1512
 },
 {
 "forme": "1155",
-"libelle": "1155",
-"categorie": "AUTRE",
+"libelle": "Fundacao Publica de Direito Publico Municipal",
+"categorie": "PUBLIC",
 "elf": null,
 "total": 2008,
 "actives": 707
 },
 {
 "forme": "1210",
-"libelle": "1210",
-"categorie": "AUTRE",
+"libelle": "Consorcio Publico de Direito Publico (Associacao Publica)",
+"categorie": "PUBLIC",
 "elf": null,
 "total": 1692,
 "actives": 886
 },
 {
 "forme": "2011",
-"libelle": "2011",
-"categorie": "AUTRE",
-"elf": null,
+"libelle": "Empresa Publica",
+"categorie": "PERSONNES",
+"elf": "4LKN",
 "total": 1482,
 "actives": 259
 },
 {
 "forme": "8885",
-"libelle": "8885",
+"libelle": "Natureza Jurídica não informada",
 "categorie": "AUTRE",
 "elf": null,
 "total": 1406,
@@ -305,351 +305,351 @@
 },
 {
 "forme": "2100",
-"libelle": "2100",
-"categorie": "AUTRE",
+"libelle": "Sociedade Mercantil de Capital e Industria",
+"categorie": "PERSONNES",
 "elf": null,
 "total": 1394,
 "actives": 27
 },
 {
 "forme": "3328",
-"libelle": "3328",
-"categorie": "AUTRE",
+"libelle": "Plano de Beneficios de Previdencia Complementar Fechada",
+"categorie": "ASSOCIATION",
 "elf": null,
 "total": 1250,
 "actives": 1190
 },
 {
 "forme": "3263",
-"libelle": "3263",
-"categorie": "AUTRE",
+"libelle": "Orgao de Direcao Regional de Partido Politico",
+"categorie": "ASSOCIATION",
 "elf": null,
 "total": 1185,
 "actives": 780
 },
 {
 "forme": "1325",
-"libelle": "1325",
-"categorie": "AUTRE",
+"libelle": "Fundo Publico da Administracao Direta Estadual ou do Distrito Federal",
+"categorie": "PUBLIC",
 "elf": null,
 "total": 1138,
 "actives": 993
 },
 {
 "forme": "1015",
-"libelle": "1015",
-"categorie": "AUTRE",
+"libelle": "Orgao Publico do Poder Executivo Federal",
+"categorie": "PUBLIC",
 "elf": null,
 "total": 908,
 "actives": 689
 },
 {
 "forme": "1104",
-"libelle": "1104",
-"categorie": "AUTRE",
+"libelle": "Autarquia Federal",
+"categorie": "PUBLIC",
 "elf": null,
 "total": 888,
 "actives": 814
 },
 {
 "forme": "2038",
-"libelle": "2038",
-"categorie": "AUTRE",
+"libelle": "Sociedade de Economia Mista",
+"categorie": "ACTIONS",
 "elf": null,
 "total": 782,
 "actives": 326
 },
 {
 "forme": "2160",
-"libelle": "2160",
-"categorie": "AUTRE",
+"libelle": "Grupo de Sociedades",
+"categorie": "PERSONNES",
 "elf": null,
 "total": 720,
 "actives": 355
 },
 {
 "forme": "2178",
-"libelle": "2178",
-"categorie": "AUTRE",
+"libelle": "Estabelecimento, no Brasil, de Sociedade Estrangeira",
+"categorie": "COOPERATIVE",
 "elf": null,
 "total": 678,
 "actives": 292
 },
 {
 "forme": "3077",
-"libelle": "3077",
-"categorie": "AUTRE",
+"libelle": "Servico Social Autonomo",
+"categorie": "FONDATION",
 "elf": null,
 "total": 667,
 "actives": 363
 },
 {
 "forme": "1112",
-"libelle": "1112",
-"categorie": "AUTRE",
+"libelle": "Autarquia Estadual ou do Distrito Federal",
+"categorie": "PUBLIC",
 "elf": null,
 "total": 638,
 "actives": 420
 },
 {
 "forme": "3115",
-"libelle": "3115",
-"categorie": "AUTRE",
+"libelle": "Entidade de Mediacao e Arbitragem",
+"categorie": "ASSOCIATION",
 "elf": null,
 "total": 628,
 "actives": 119
 },
 {
 "forme": "5029",
-"libelle": "5029",
-"categorie": "AUTRE",
+"libelle": "Representacao Diplomatica Estrangeira",
+"categorie": "SUCCURSALE",
 "elf": null,
 "total": 478,
 "actives": 454
 },
 {
 "forme": "3280",
-"libelle": "3280",
-"categorie": "AUTRE",
+"libelle": "Comite Financeiro de Partido Politico",
+"categorie": "ASSOCIATION",
 "elf": null,
 "total": 451,
 "actives": 27
 },
 {
 "forme": "2089",
-"libelle": "2089",
-"categorie": "AUTRE",
+"libelle": "Sociedade Empresaria em Comandita Simples",
+"categorie": "PERSONNES",
 "elf": null,
 "total": 399,
 "actives": 26
 },
 {
 "forme": "2283",
-"libelle": "2283",
-"categorie": "AUTRE",
+"libelle": "Consorcio de Empregadores",
+"categorie": "PERSONNES",
 "elf": null,
 "total": 390,
 "actives": 327
 },
 {
 "forme": "1082",
-"libelle": "1082",
-"categorie": "AUTRE",
+"libelle": "Orgao Publico do Poder Judiciario Estadual",
+"categorie": "PUBLIC",
 "elf": null,
 "total": 354,
 "actives": 45
 },
 {
 "forme": "2097",
-"libelle": "2097",
-"categorie": "AUTRE",
+"libelle": "Sociedade Empresaria em Comandita por Acoes",
+"categorie": "PERSONNES",
 "elf": null,
 "total": 351,
 "actives": 21
 },
 {
 "forme": "1180",
-"libelle": "1180",
-"categorie": "AUTRE",
+"libelle": "Orgao Publico Autonomo Municipal",
+"categorie": "PUBLIC",
 "elf": null,
 "total": 347,
 "actives": 263
 },
 {
 "forme": "1147",
-"libelle": "1147",
-"categorie": "AUTRE",
+"libelle": "Fundacao Publica de Direito Publico Estadual ou do Distrito Federal",
+"categorie": "PUBLIC",
 "elf": null,
 "total": 325,
 "actives": 168
 },
 {
 "forme": "2259",
-"libelle": "2259",
-"categorie": "AUTRE",
+"libelle": "Sociedade Simples em Nome Coletivo",
+"categorie": "PERSONNES",
 "elf": null,
 "total": 297,
 "actives": 133
 },
 {
 "forme": "2330",
-"libelle": "2330",
-"categorie": "AUTRE",
+"libelle": "Cooperativas de Consumo",
+"categorie": "LIMITEE",
 "elf": null,
 "total": 267,
 "actives": 205
 },
 {
 "forme": "3255",
-"libelle": "3255",
-"categorie": "AUTRE",
+"libelle": "Orgao de Direcao Nacional de Partido Politico",
+"categorie": "ASSOCIATION",
 "elf": null,
 "total": 192,
 "actives": 69
 },
 {
 "forme": "1279",
-"libelle": "1279",
-"categorie": "AUTRE",
+"libelle": "Fundacao Publica de Direito Privado Municipal",
+"categorie": "PUBLIC",
 "elf": null,
 "total": 170,
 "actives": 129
 },
 {
 "forme": "1074",
-"libelle": "1074",
-"categorie": "AUTRE",
+"libelle": "Orgao Publico do Poder Judiciario Federal",
+"categorie": "PUBLIC",
 "elf": null,
 "total": 163,
 "actives": 137
 },
 {
 "forme": "3204",
-"libelle": "3204",
-"categorie": "AUTRE",
+"libelle": "Estabelecimento, no Brasil, de Fundacao ou Associacao Estrangeiras",
+"categorie": "ASSOCIATION",
 "elf": null,
 "total": 143,
 "actives": 70
 },
 {
 "forme": "5010",
-"libelle": "5010",
-"categorie": "AUTRE",
+"libelle": "Organizacao Internacional",
+"categorie": "SUCCURSALE",
 "elf": null,
 "total": 134,
 "actives": 127
 },
 {
 "forme": "1309",
-"libelle": "1309",
-"categorie": "AUTRE",
+"libelle": "Fundo Publico da Administracao Indireta Municipal",
+"categorie": "PUBLIC",
 "elf": null,
 "total": 116,
 "actives": 115
 },
 {
 "forme": "1139",
-"libelle": "1139",
-"categorie": "AUTRE",
+"libelle": "Fundacao Publica de Direito Publico Federal",
+"categorie": "PUBLIC",
 "elf": null,
 "total": 95,
 "actives": 78
 },
 {
 "forme": "3239",
-"libelle": "3239",
-"categorie": "AUTRE",
+"libelle": "Comunidade Indigena",
+"categorie": "ASSOCIATION",
 "elf": null,
 "total": 91,
 "actives": 90
 },
 {
 "forme": "1058",
-"libelle": "1058",
-"categorie": "AUTRE",
+"libelle": "Orgao Publico do Poder Legislativo Estadual ou do Distrito Federal",
+"categorie": "PUBLIC",
 "elf": null,
 "total": 73,
 "actives": 60
 },
 {
 "forme": "1317",
-"libelle": "1317",
-"categorie": "AUTRE",
+"libelle": "Fundo Publico da Administracao Direta Federal",
+"categorie": "PUBLIC",
 "elf": null,
 "total": 71,
 "actives": 69
 },
 {
 "forme": "1171",
-"libelle": "1171",
-"categorie": "AUTRE",
+"libelle": "Orgao Publico Autonomo Estadual ou do Distrito Federal",
+"categorie": "PUBLIC",
 "elf": null,
 "total": 65,
 "actives": 44
 },
 {
 "forme": "3247",
-"libelle": "3247",
-"categorie": "AUTRE",
+"libelle": "Fundo Privado",
+"categorie": "ASSOCIATION",
 "elf": null,
 "total": 63,
 "actives": 59
 },
 {
 "forme": "1228",
-"libelle": "1228",
-"categorie": "AUTRE",
+"libelle": "Consorcio Publico de Direito Privado",
+"categorie": "PUBLIC",
 "elf": null,
 "total": 41,
 "actives": 25
 },
 {
 "forme": "2267",
-"libelle": "2267",
-"categorie": "AUTRE",
+"libelle": "Sociedade Simples em Comandita Simples",
+"categorie": "PERSONNES",
 "elf": null,
 "total": 41,
 "actives": 16
 },
 {
 "forme": "3107",
-"libelle": "3107",
-"categorie": "AUTRE",
+"libelle": "Comissao de Conciliacao Previa",
+"categorie": "ASSOCIATION",
 "elf": null,
 "total": 38,
 "actives": 32
 },
 {
 "forme": "1260",
-"libelle": "1260",
-"categorie": "AUTRE",
+"libelle": "Fundacao Publica de Direito Privado Estadual ou do Distrito Federal",
+"categorie": "PUBLIC",
 "elf": null,
 "total": 31,
 "actives": 24
 },
 {
 "forme": "1295",
-"libelle": "1295",
-"categorie": "AUTRE",
+"libelle": "Fundo Publico da Administracao Indireta Estadual ou do Distrito Federal",
+"categorie": "PUBLIC",
 "elf": null,
 "total": 29,
 "actives": 29
 },
 {
 "forme": "1236",
-"libelle": "1236",
-"categorie": "AUTRE",
+"libelle": "Estado ou Distrito Federal",
+"categorie": "PUBLIC",
 "elf": null,
 "total": 29,
 "actives": 28
 },
 {
 "forme": "2291",
-"libelle": "2291",
-"categorie": "AUTRE",
+"libelle": "Consorcio Simples",
+"categorie": "PERSONNES",
 "elf": null,
 "total": 26,
 "actives": 16
 },
 {
 "forme": "5037",
-"libelle": "5037",
-"categorie": "AUTRE",
+"libelle": "Outras Instituicoes Extraterritoriais",
+"categorie": "SUCCURSALE",
 "elf": null,
 "total": 9,
 "actives": 7
 },
 {
 "forme": "1040",
-"libelle": "1040",
-"categorie": "AUTRE",
+"libelle": "Orgao Publico do Poder Legislativo Federal",
+"categorie": "PUBLIC",
 "elf": null,
 "total": 8,
 "actives": 5
 },
 {
 "forme": "0000",
-"libelle": "0000",
+"libelle": "Natureza Jurídica não informada",
 "categorie": "AUTRE",
 "elf": null,
 "total": 8,
@@ -657,72 +657,72 @@
 },
 {
 "forme": "3298",
-"libelle": "3298",
-"categorie": "AUTRE",
+"libelle": "Frente Plebiscitaria ou Referendaria",
+"categorie": "ASSOCIATION",
 "elf": null,
 "total": 8,
 "actives": 2
 },
 {
 "forme": "3310",
-"libelle": "3310",
-"categorie": "AUTRE",
+"libelle": "Demais Condominios",
+"categorie": "ASSOCIATION",
 "elf": null,
 "total": 4,
 "actives": 4
 },
 {
 "forme": "1252",
-"libelle": "1252",
-"categorie": "AUTRE",
+"libelle": "Fundacao Publica de Direito Privado Federal",
+"categorie": "PUBLIC",
 "elf": null,
 "total": 4,
 "actives": 3
 },
 {
 "forme": "1198",
-"libelle": "1198",
-"categorie": "AUTRE",
+"libelle": "Comissao Polinacional",
+"categorie": "PUBLIC",
 "elf": null,
 "total": 4,
 "actives": 2
 },
 {
 "forme": "1163",
-"libelle": "1163",
-"categorie": "AUTRE",
+"libelle": "Orgao Publico Autonomo Federal",
+"categorie": "PUBLIC",
 "elf": null,
 "total": 3,
 "actives": 3
 },
 {
 "forme": "2275",
-"libelle": "2275",
-"categorie": "AUTRE",
+"libelle": "Empresa Binacional",
+"categorie": "PERSONNES",
 "elf": null,
 "total": 3,
 "actives": 1
 },
 {
 "forme": "1287",
-"libelle": "1287",
-"categorie": "AUTRE",
+"libelle": "Fundo Publico da Administracao Indireta Federal",
+"categorie": "PUBLIC",
 "elf": null,
 "total": 1,
 "actives": 1
 },
 {
 "forme": "1350",
-"libelle": "1350",
-"categorie": "AUTRE",
+"libelle": "Entidade Publica Sob Regime Especial",
+"categorie": "PUBLIC",
 "elf": null,
 "total": 1,
 "actives": 1
 },
 {
 "forme": "1341",
-"libelle": "1341",
-"categorie": "AUTRE",
+"libelle": "Uniao",
+"categorie": "PUBLIC",
 "elf": null,
 "total": 1,
 "actives": 1

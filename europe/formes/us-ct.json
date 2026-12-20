@@ -2,7 +2,7 @@
 {
 "forme": "LLC",
 "libelle": "LLC",
-"categorie": "AUTRE",
+"categorie": "LIMITEE",
 "elf": null,
 "total": 851789,
 "actives": 349104
@@ -10,7 +10,7 @@
 {
 "forme": "Stock",
 "libelle": "Stock",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": null,
 "total": 345625,
 "actives": 58180
@@ -18,7 +18,7 @@
 {
 "forme": "Non-Stock",
 "libelle": "Non-Stock",
-"categorie": "AUTRE",
+"categorie": "ASSOCIATION",
 "elf": null,
 "total": 65868,
 "actives": 28153
@@ -32,8 +32,8 @@
 "actives": 3057
 },
 {
-"forme": "(vide)",
-"libelle": "(vide)",
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
 "total": 15691,
@@ -90,7 +90,7 @@
 {
 "forme": "Cemetery",
 "libelle": "Cemetery",
-"categorie": "AUTRE",
+"categorie": "ASSOCIATION",
 "elf": null,
 "total": 385,
 "actives": 381
@@ -106,7 +106,7 @@
 {
 "forme": "Insurance Stock",
 "libelle": "Insurance Stock",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": null,
 "total": 150,
 "actives": 94
@@ -122,7 +122,7 @@
 {
 "forme": "Bank Stock",
 "libelle": "Bank Stock",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": null,
 "total": 109,
 "actives": 28

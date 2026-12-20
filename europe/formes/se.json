@@ -10,7 +10,7 @@
 {
 "forme": "E-ORGFO",
 "libelle": "E-ORGFO",
-"categorie": "AUTRE",
+"categorie": "INDIVIDUELLE",
 "elf": null,
 "total": 1041652,
 "actives": 228303
@@ -18,7 +18,7 @@
 {
 "forme": "HB-ORGFO",
 "libelle": "HB-ORGFO",
-"categorie": "AUTRE",
+"categorie": "PERSONNES",
 "elf": null,
 "total": 308643,
 "actives": 25383
@@ -26,7 +26,7 @@
 {
 "forme": "KB-ORGFO",
 "libelle": "KB-ORGFO",
-"categorie": "AUTRE",
+"categorie": "PERSONNES",
 "elf": null,
 "total": 73022,
 "actives": 10808
@@ -34,7 +34,7 @@
 {
 "forme": "BRF-ORGFO",
 "libelle": "BRF-ORGFO",
-"categorie": "AUTRE",
+"categorie": "COOPERATIVE",
 "elf": null,
 "total": 43420,
 "actives": 33779
@@ -42,7 +42,7 @@
 {
 "forme": "EK-ORGFO",
 "libelle": "EK-ORGFO",
-"categorie": "AUTRE",
+"categorie": "COOPERATIVE",
 "elf": null,
 "total": 28648,
 "actives": 10693
@@ -50,7 +50,7 @@
 {
 "forme": "FL-ORGFO",
 "libelle": "FL-ORGFO",
-"categorie": "AUTRE",
+"categorie": "SUCCURSALE",
 "elf": null,
 "total": 11096,
 "actives": 2672
@@ -58,7 +58,7 @@
 {
 "forme": "I-ORGFO",
 "libelle": "I-ORGFO",
-"categorie": "AUTRE",
+"categorie": "ASSOCIATION",
 "elf": null,
 "total": 2338,
 "actives": 1031
@@ -66,7 +66,7 @@
 {
 "forme": "S-ORGFO",
 "libelle": "S-ORGFO",
-"categorie": "AUTRE",
+"categorie": "FONDATION",
 "elf": null,
 "total": 395,
 "actives": 1
@@ -74,7 +74,7 @@
 {
 "forme": "BF-ORGFO",
 "libelle": "BF-ORGFO",
-"categorie": "AUTRE",
+"categorie": "COOPERATIVE",
 "elf": null,
 "total": 348,
 "actives": 237
@@ -82,7 +82,7 @@
 {
 "forme": "KHF-ORGFO",
 "libelle": "KHF-ORGFO",
-"categorie": "AUTRE",
+"categorie": "COOPERATIVE",
 "elf": null,
 "total": 205,
 "actives": 118
@@ -90,7 +90,7 @@
 {
 "forme": "FAB-ORGFO",
 "libelle": "FAB-ORGFO",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": null,
 "total": 181,
 "actives": 88
@@ -98,7 +98,7 @@
 {
 "forme": "OFB-ORGFO",
 "libelle": "OFB-ORGFO",
-"categorie": "AUTRE",
+"categorie": "COOPERATIVE",
 "elf": null,
 "total": 163,
 "actives": 60
@@ -106,7 +106,7 @@
 {
 "forme": "BFL-ORGFO",
 "libelle": "BFL-ORGFO",
-"categorie": "AUTRE",
+"categorie": "SUCCURSALE",
 "elf": null,
 "total": 95,
 "actives": 41
@@ -114,7 +114,7 @@
 {
 "forme": "SB-ORGFO",
 "libelle": "SB-ORGFO",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": null,
 "total": 77,
 "actives": 40
@@ -122,7 +122,7 @@
 {
 "forme": "BAB-ORGFO",
 "libelle": "BAB-ORGFO",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": null,
 "total": 69,
 "actives": 48
@@ -130,7 +130,7 @@
 {
 "forme": "TSF-ORGFO",
 "libelle": "TSF-ORGFO",
-"categorie": "AUTRE",
+"categorie": "COOPERATIVE",
 "elf": null,
 "total": 32,
 "actives": 23
@@ -186,7 +186,7 @@
 {
 "forme": "MB-ORGFO",
 "libelle": "MB-ORGFO",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": null,
 "total": 2,
 "actives": 2

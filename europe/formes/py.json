@@ -1,10 +1,18 @@
 [
 {
-"forme": "(vide)",
-"libelle": "(vide)",
+"forme": "(entreprise individuelle)",
+"libelle": "(entreprise individuelle)",
+"categorie": "INDIVIDUELLE",
+"elf": null,
+"total": 1858577,
+"actives": 805810
+},
+{
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 2036390,
-"actives": 907679
+"total": 177813,
+"actives": 101869
 }
 ]
