@@ -1165,15 +1165,109 @@ def inde():
     raise RuntimeError("sonde seulement")
 
 
+# ---------------------------------------------------------------- 20.12 après-midi : pays trouvés par les recherches par région
+def colombie():   # RUES (Confecámaras), datos.gov.co, CC BY-SA 4.0
+    socrata("co", "www.datos.gov.co", "c82u-588k", source="Confecámaras, Registro Único Empresarial y Social (datos.gov.co)",
+            licence="CC BY-SA 4.0", num=("numero identificacion", "nit"), nom=("razon social",), forme=("organizacion juridica", "tipo sociedad"),
+            statut=("estado matricula", "estado"), debut=("fecha matricula",), fin=("fecha cancelacion",), ville=("municipio comercial", "municipio"),
+            act=("cod ciiu act econ pri", "ciiu"),
+            actif=lambda x: "actif" if x.strip().upper() in ("ACTIVA", "MATRICULA ACTIVA", "ACTIVO") else ("radie" if "CANCEL" in x.upper() else "autre"),
+            perso=lambda d: d[trouve(d, "organizacion juridica", "tipo sociedad") or d.columns[0]].fillna("").str.upper().str.contains("NATURAL"))
+
+
+def us_ia():   # Iowa Data Hub (CC BY 4.0)
+    z = "/tmp/ia.csv"; telecharger("https://idh-be.iowa.gov/api/v1/datasets/554/rows.csv", z)
+    d = pd.read_csv(z, dtype=str, low_memory=False, on_bad_lines="skip"); os.remove(z)
+    generique("us-ia", d, source="Iowa Secretary of State (Active Business Entities, Iowa Data Hub)", licence="CC BY 4.0",
+              num=("corp number", "number", "corp_number"), nom=("legal name", "name"), forme=("corporation type", "type"),
+              debut=("effective date", "date"), cp=("zip",), ville=("city",))
+
+
+def rep_dominicaine():   # DGII, registre des contribuables (RNC)
+    z = "/tmp/do.zip"; telecharger("https://www.dgii.gov.do/app/WebApps/Consultas/RNC/DGII_RNC.zip", z)
+    with zipfile.ZipFile(z) as zf:
+        nom = max(zf.namelist(), key=lambda n: zf.getinfo(n).file_size)
+        d = pd.read_csv(zf.open(nom), sep="|", header=None, dtype=str, encoding="latin-1", on_bad_lines="skip", quoting=3)
+    os.remove(z)
+    d = d.iloc[:, :11]; d.columns = ["rnc", "nombre", "comercial", "categoria", "c5", "c6", "c7", "c8", "fecha", "estado", "regimen"][:d.shape[1]]
+    generique("do", d, source="DGII, Registro Nacional de Contribuyentes (RNC)", licence="données publiques DGII",
+              num=("rnc",), nom=("nombre",), forme=("categoria",), statut=("estado",), debut=("fecha",),
+              actif=lambda x: "actif" if x.strip().upper() == "ACTIVO" else ("radie" if x.strip() else "autre"),
+              perso=lambda d: d["rnc"].fillna("").str.len().eq(11))
+
+
+def malte():   # Malta Business Registry, données ouvertes
+    z = "/tmp/mt.csv"; telecharger("https://openapi.baros.mbr.mt/api/v1/companies/download/companies_opendata.csv", z)
+    d = lire_csv(z, sep=None, enc="utf-8"); os.remove(z)
+    generique("mt", d, source="Malta Business Registry (données ouvertes)", licence="données ouvertes portal.data.gov.mt",
+              num=("registration number", "company number", "number"), nom=("company name", "name"), forme=("company type", "type"),
+              statut=("status",), debut=("registration date", "date"), ville=("locality", "town"),
+              actif=lambda x: "actif" if x.strip().lower() in ("live", "active", "registered") else ("radie" if x.strip() else "autre"))
+
+
+def moldavie2():   # Agenția Servicii Publice, registre d'État des personnes morales (XLSX)
+    z = "/tmp/md.xlsx"
+    for an in (time.strftime("%Y"), str(int(time.strftime("%Y")) - 1)):
+        try:
+            telecharger(f"https://www.asp.gov.md/sites/default/files/date-deschise/date-statistice/{an}/rsud/company.xlsx", z); break
+        except Exception as e:
+            print(f"[md] {an} : {type(e).__name__}", flush=True)
+    brut = pd.read_excel(z, dtype=str, header=None, nrows=15)
+    tete = next(i for i in range(len(brut)) if brut.iloc[i].notna().sum() >= 4)
+    d = pd.read_excel(z, dtype=str, header=tete); os.remove(z)
+    generique("md", d, source="Agenția Servicii Publice (Registrul de stat al persoanelor juridice)", licence="données ouvertes ASP",
+              num=("idno", "cod fiscal"), nom=("denumire",), forme=("forma org", "forma"), statut=("statut", "lichidat"),
+              debut=("data înreg", "data inreg", "data"), ville=("adresa", "adres"),
+              actif=lambda x: "radie" if ("radiat" in x.lower() or "lichidat" in x.lower()) else "actif")
+
+
+def chypre():   # Registrar of Companies (data.gov.cy) : lien CSV pris dans les métadonnées DCAT
+    meta = json.loads(get("https://data.gov.cy/el/dataset/1026/dcat-ap-2.0/json"))
+    urls = sorted(set(re.findall(r'https?://[^"\s]+\.csv', json.dumps(meta))))
+    print(f"[cy] fichiers CSV : {urls[:10]}", flush=True)
+    u = next((x for x in urls if "organi" in x.lower()), urls[0] if urls else None)
+    z = "/tmp/cy.csv"; telecharger(u, z)
+    d = lire_csv(z, sep=None, enc="utf-8"); os.remove(z)
+    generique("cy", d, source="Department of Registrar of Companies (data.gov.cy)", licence="données ouvertes data.gov.cy",
+              num=("registration_no", "registration no", "reg no"), nom=("organisation_name", "name"), forme=("organisation_type", "type"),
+              statut=("organisation_status", "status"), debut=("registration_date", "date"),
+              actif=lambda x: "actif" if x.strip().lower() in ("εγγεγραμμένη", "registered", "active", "ενεργή") else ("radie" if x.strip() else "autre"))
+
+
+def jordanie():   # Companies Control Department (opendata.gov.jo), sociétés actives inscrites depuis 2010
+    z = "/tmp/jo.xls"
+    telecharger("https://opendata.gov.jo/dataset/MIGRATED-134-2018/resource/ff792f28-ea90-4dfc-91ad-11c1fe27e6b6/download/registered-companeis-after-2010-and-still-active.xls", z)
+    d = pd.read_excel(z, dtype=str); os.remove(z)
+    generique("jo", d, source="Companies Control Department (opendata.gov.jo)", licence="Open Jordanian License",
+              num=("رقم", "number"), nom=("اسم", "name"), forme=("نوع", "type"), debut=("تاريخ", "date"), ville=("محافظة", "governorate"),
+              extra={"note": "sociétés inscrites depuis 2010 et encore actives (fichier de juillet 2025)"})
+
+
+def sondes_monde():   # Kazakhstan, Arabie saoudite, Washington, Lituanie, Ukraine : sondes
+    for nom, u in (("kz", "https://data.egov.kz/api/v4/gbd_ul/v1?source={\"size\":1}"),
+                   ("sa", "https://open.data.gov.sa/api/datasets/11e72da4-c81b-4e1e-b8a4-00c61742d663"),
+                   ("us-wa", "https://apps.sos.wa.gov/corps/AllData.aspx"),
+                   ("lt", "https://www.registrucentras.lt/atviri-duomenys-ir-statistika/jar-pirminiai-duomenys-raw-data"),
+                   ("ua", "https://nais.gov.ua/pass_opendata")):
+        try:
+            x = get(u, timeout=120).decode("utf-8", "replace")
+            liens = sorted(set(re.findall(r'(?:href|"url"|"downloadUrl")\s*[=:]\s*"([^"]+\.(?:zip|csv|xlsx?|json|xml)[^"]*)"', x)))
+            print(f"[{nom}] {len(x)} caractères ; liens fichiers : {liens[:12]} ; début : {x[:160]!r}", flush=True)
+        except Exception as e:
+            print(f"[{nom}] {type(e).__name__} {str(e)[:100]}", flush=True)
+    raise RuntimeError("sondes seulement")
+
+
 PAYS = {"gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
         "ee": estonie, "lv": lettonie, "lt": lituanie, "fi": finlande, "cz": tchequie, "monde": gleif, "se": suede, "sk": slovaquie,
         "ro": roumanie, "si": slovenie, "md": moldavie, "ua": ukraine,
         "sg": singapour, "ca": canada, "lts": lituanie_sonde,
         "brs": bresil_sonde, "aus": australie_sonde, "au": australie, "br": bresil,
-        "us-ny": us_ny, "us-co": us_co, "us-or": us_or, "us-ct": us_ct, "us-ia": us_ia,
+        "us-ny": us_ny, "us-co": us_co, "us-or": us_or, "us-ct": us_ct,
         "pe": perou, "ar": argentine, "il": israel, "cl": chili,
         "tw": taiwan, "ec": equateur, "jp": japon, "cy": chypre,
-        "py": paraguay, "mx": mexique, "in": inde}
+        "py": paraguay, "mx": mexique, "in": inde,
+        "co": colombie, "us-ia": us_ia, "do": rep_dominicaine, "mt": malte, "md": moldavie2, "jo": jordanie, "sondes": sondes_monde}
 
 if __name__ == "__main__":
     choix = (sys.argv[1] if len(sys.argv) > 1 else "gb,no,ie,fr").split(",")
