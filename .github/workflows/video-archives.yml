@@ -1,0 +1,17 @@
+name: Vidéo, films d'archives
+on:
+  push:
+    branches: [video]
+    paths: [video/a_faire.txt]
+  workflow_dispatch:
+permissions: { contents: read }
+jobs:
+  archives:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+      - run: python3 video/archives.py
+      - uses: actions/upload-artifact@v4
+        with: { name: archives, path: sortie/, retention-days: 14 }
