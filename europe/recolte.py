@@ -1187,8 +1187,13 @@ def mexique():
     if not parts:
         raise RuntimeError("aucun fichier DENUE")
     d = pd.concat(parts, ignore_index=True)
+    # 20.12 : la raison sociale est vide pour beaucoup d'établissements (personnes physiques) : on prend alors le nom
+    # de l'établissement (enseigne), jamais vide.
+    rs = d["raz_social"].fillna("").astype(str).str.strip()
+    d["nom_mx"] = rs.where(rs != "", d["nom_estab"].fillna("").astype(str).str.strip())
+    print(f"[mx] raison sociale vide : {int((rs == '').sum())} sur {len(d)}", flush=True)
     generique("mx", d, source="INEGI, Directorio Estadístico Nacional de Unidades Económicas (DENUE)", licence="Términos de libre uso INEGI",
-              num=("id",), nom=("raz_social", "nom_estab"), forme=("__sans_forme__",), debut=("fecha_alta",), cp=("cod_postal",),
+              num=("id",), nom=("nom_mx",), forme=("__sans_forme__",), debut=("fecha_alta",), cp=("cod_postal",),
               ville=("municipio",), act=("codigo_act",),
               extra={"note": "établissements (unités économiques), pas un registre des sociétés"})
 
