@@ -19,6 +19,12 @@ def get(url, timeout=900):
         return r.read()
 
 
+def norm_brut(s):
+    """Noms en écriture non latine : sans accents, en majuscules (« Λευκωσία » = « ΛΕΥΚΩΣΙΑ »)."""
+    s = unicodedata.normalize("NFKD", str(s or "").strip())
+    return "".join(ch for ch in s if not unicodedata.combining(ch)).upper()
+
+
 def norm(s):
     s = unicodedata.normalize("NFKD", str(s or "")).encode("ascii", "ignore").decode().lower()
     return re.sub(r"[^a-z0-9]+", " ", s).strip()
@@ -99,6 +105,12 @@ def agreger(cc, pts):
         dy = (ga[:, None] - vl[None, :]) * 111.0
         dx = (go[:, None] - vo[None, :]) * 111.0 * np.cos(np.radians(ga))[:, None]
         dist = np.hypot(dx, dy); j = dist.argmin(axis=1); proche = dist[np.arange(len(g)), j] < 15
+        # 20.12 : une ville au moins 10 fois plus peuplée à moins de 10 km l'emporte sur la plus proche
+        # (les codes postaux de Chișinău tombaient sur Durlești ou Codru, deux communes de sa banlieue).
+        pop = v["pop"].values.astype(float)
+        score = np.where(dist < 10, pop[None, :], 0.0); k = score.argmax(axis=1)
+        plus_grande = (score[np.arange(len(g)), k] >= 10 * pop[j])
+        j = np.where(plus_grande, k, j)
         g["ville"] = np.where(proche, noms[j], g["lieu"])
         g["vlat"] = np.where(proche, vl[j], g["lat"]); g["vlon"] = np.where(proche, vo[j], g["lon"])
     else:
@@ -145,9 +157,12 @@ def pays(cli, cc):
                 if a and a != "nan":
                     a = a.strip().replace("台", "臺")
                     brut.setdefault(a, (r.nom, r.lat, r.lon))
+                    brut.setdefault(norm_brut(a), (r.nom, r.lat, r.lon))
                     if a[-1:] in ("市", "縣"):
                         brut.setdefault(a[:-1], (r.nom, r.lat, r.lon))
-        m = reste["ville"].map(lambda x: idx.get(norm(x)) or brut.get(str(x).strip()) or brut.get(str(x).strip()[:-1]))
+        m = reste["ville"].map(lambda x: idx.get(norm(x)) or brut.get(str(x).strip()) or brut.get(str(x).strip()[:-1])
+                               or brut.get(norm_brut(x)))
+        print(f"[{cc}] villes non trouvées (les plus fréquentes) : {reste['ville'][~m.notna().values].value_counts().head(8).to_dict()}", flush=True)
         ok = m.notna()
         places = pd.concat([places, pd.DataFrame([{"lieu": a, "lat": b, "lon": c} for a, b, c in m[ok]])], ignore_index=True)
     out, places_n = agreger(cc, places)
