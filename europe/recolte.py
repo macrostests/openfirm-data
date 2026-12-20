@@ -354,7 +354,33 @@ def gleif():
 # ---------------------------------------------------------------- Suède (Bolagsverket, données de grande valeur, fichier hebdomadaire)
 def suede():
     z = "/tmp/se.zip"
-    telecharger("https://vardefulla-datamangder.bolagsverket.se/bolagsverket/bolagsverket_bulkfil.zip", z)
+    # Le serveur coupe parfois le transfert : on reprend (Range) jusqu'à la taille annoncée.
+    url = "https://vardefulla-datamangder.bolagsverket.se/bolagsverket/bolagsverket_bulkfil.zip"
+    attendu = None
+    for essai in range(12):
+        deja = os.path.getsize(z) if os.path.exists(z) else 0
+        h = dict(UA); h["Range"] = f"bytes={deja}-" if deja else "bytes=0-"
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=h), timeout=1800) as r, open(z, "ab" if deja else "wb") as f:
+                cr = r.headers.get("Content-Range") or ""
+                if "/" in cr:
+                    attendu = int(cr.rsplit("/", 1)[1])
+                elif r.headers.get("Content-Length") and not deja:
+                    attendu = int(r.headers["Content-Length"])
+                if deja and r.status == 200:   # pas de reprise possible : on recommence
+                    f.truncate(0); f.seek(0)
+                while True:
+                    b = r.read(1 << 22)
+                    if not b:
+                        break
+                    f.write(b)
+        except Exception as e:
+            print(f"[se] coupure ({type(e).__name__}), reprise", flush=True)
+        if attendu and os.path.getsize(z) >= attendu:
+            break
+    print(f"[se] reçu {os.path.getsize(z)} octets sur {attendu}", flush=True)
+    if attendu and os.path.getsize(z) < attendu:
+        raise RuntimeError("fichier incomplet")
     if not zipfile.is_zipfile(z):
         tete = open(z, "rb").read(300)
         print(f"[se] pas un zip ({os.path.getsize(z)} octets), début : {tete[:300]!r}", flush=True)
@@ -413,7 +439,7 @@ def _suede_suite(d, z):
     motif = adr.str.replace(r"[A-Za-zÅÄÖåäöÉé]+", "a", regex=True).str.replace(r"\d+", "9", regex=True).str[:40]
     print(f"[se] formes d'adresse : {motif.value_counts().head(6).to_dict()}", flush=True)
     cp = adr.str.extract(r"(?:^|[$|])(\d{3}\s?\d{2})(?:$|[$|])")[0].str.replace(" ", "")
-    ville = adr.str.extract(r"\d{3}\s?\d{2}[$|]([^$|]+)")[0].str.strip().str.title()
+    ville = adr.str.extract(r"([^$|]+)[$|]\d{3}\s?\d{2}(?:$|[$|])")[0].str.strip().str.title()   # « rue$c/o$VILLE$12345$SE-LAND »
     out = pd.DataFrame({"pays": "se", "numero": num, "nom": col(d, "organisationsnamn").fillna("").str.split("$").str[0].where(~perso, None),
                         "forme_brute": col(d, "organisationsform"), "statut": fin.eq("").map({True: "actif", False: "radie"}),
                         "date_debut": col(d, "registreringsdatum"), "date_fin": col(d, "avregistreringsdatum"),
