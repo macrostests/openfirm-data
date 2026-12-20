@@ -1,7 +1,7 @@
 [
 {
 "forme": "101",
-"libelle": "FyzickĂˇ osoba podnikajĂ­cĂ­ dle ĹľivnostenskĂ©ho zĂˇkona",
+"libelle": "Fyzická osoba podnikající dle živnostenského zákona",
 "categorie": "INDIVIDUELLE",
 "elf": null,
 "total": 1852689,
@@ -9,15 +9,15 @@
 },
 {
 "forme": "112",
-"libelle": "SpoleÄŤnost s ruÄŤenĂ­m omezenĂ˝m",
-"categorie": "AUTRE",
-"elf": null,
+"libelle": "Společnost s ručením omezeným",
+"categorie": "LIMITEE",
+"elf": "9HLU",
 "total": 646170,
 "actives": 584698
 },
 {
-"forme": "",
-"libelle": "",
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
 "total": 468456,
@@ -25,7 +25,7 @@
 },
 {
 "forme": "105",
-"libelle": "FyzickĂˇ osoba podnikajĂ­cĂ­ dle jinĂ˝ch zĂˇkonĹŻ neĹľ ĹľivnostenskĂ©ho a zĂˇkona o zemÄ›dÄ›lstvĂ­",
+"libelle": "Fyzická osoba podnikající dle jiných zákonů než živnostenského a zákona o zemědělství",
 "categorie": "INDIVIDUELLE",
 "elf": null,
 "total": 116333,
@@ -41,23 +41,23 @@
 },
 {
 "forme": "145",
-"libelle": "SpoleÄŤenstvĂ­ vlastnĂ­kĹŻ jednotek",
+"libelle": "Společenství vlastníků jednotek",
 "categorie": "AUTRE",
-"elf": null,
+"elf": "IQ9O",
 "total": 81077,
 "actives": 81027
 },
 {
 "forme": "424",
-"libelle": "ZahraniÄŤnĂ­ fyzickĂˇ osoba",
+"libelle": "Zahraniční fyzická osoba",
 "categorie": "INDIVIDUELLE",
-"elf": null,
+"elf": "CZUA",
 "total": 61599,
 "actives": 61599
 },
 {
 "forme": "107",
-"libelle": "ZemÄ›dÄ›lskĂ˝ podnikatel - fyzickĂˇ osoba",
+"libelle": "Zemědělský podnikatel - fyzická osoba",
 "categorie": "INDIVIDUELLE",
 "elf": null,
 "total": 47546,
@@ -65,39 +65,39 @@
 },
 {
 "forme": "121",
-"libelle": "AkciovĂˇ spoleÄŤnost",
+"libelle": "Akciová společnost",
 "categorie": "ACTIONS",
-"elf": null,
+"elf": "6CQN",
 "total": 30430,
 "actives": 27387
 },
 {
 "forme": "736",
-"libelle": "PoboÄŤnĂ˝ spolek",
+"libelle": "Pobočný spolek",
 "categorie": "ASSOCIATION",
-"elf": null,
+"elf": "G2I3",
 "total": 26581,
 "actives": 24904
 },
 {
 "forme": "205",
-"libelle": "DruĹľstvo",
-"categorie": "AUTRE",
-"elf": null,
+"libelle": "Družstvo",
+"categorie": "COOPERATIVE",
+"elf": "9RVC",
 "total": 13109,
 "actives": 11443
 },
 {
 "forme": "331",
-"libelle": "PĹ™Ă­spÄ›vkovĂˇ organizace zĹ™Ă­zenĂˇ ĂşzemnĂ­m samosprĂˇvnĂ˝m celkem",
+"libelle": "Příspěvková organizace zřízená územním samosprávným celkem",
 "categorie": "AUTRE",
-"elf": null,
+"elf": "MBUU",
 "total": 10324,
 "actives": 10136
 },
 {
 "forme": "707",
-"libelle": "OdborovĂˇ organizace",
+"libelle": "Odborová organizace",
 "categorie": "AUTRE",
 "elf": "INIG",
 "total": 7781,
@@ -105,7 +105,7 @@
 },
 {
 "forme": "801",
-"libelle": "Obec nebo mÄ›stskĂˇ ÄŤĂˇst hlavnĂ­ho mÄ›sta Prahy",
+"libelle": "Obec nebo městská část hlavního města Prahy",
 "categorie": "PUBLIC",
 "elf": null,
 "total": 6314,
@@ -113,89 +113,89 @@
 },
 {
 "forme": "111",
-"libelle": "VeĹ™ejnĂˇ obchodnĂ­ spoleÄŤnost",
-"categorie": "AUTRE",
-"elf": null,
+"libelle": "Veřejná obchodní společnost",
+"categorie": "PERSONNES",
+"elf": "5KU5",
 "total": 5592,
 "actives": 4233
 },
 {
 "forme": "421",
-"libelle": "OdĹˇtÄ›pnĂ˝ zĂˇvod zahraniÄŤnĂ­ prĂˇvnickĂ© osoby",
-"categorie": "AUTRE",
-"elf": null,
+"libelle": "Odštěpný závod zahraniční právnické osoby",
+"categorie": "SUCCURSALE",
+"elf": "TNBA",
 "total": 4622,
 "actives": 3646
 },
 {
 "forme": "761",
-"libelle": "HonebnĂ­ spoleÄŤenstvo",
+"libelle": "Honební společenstvo",
 "categorie": "AUTRE",
-"elf": null,
+"elf": "LEDI",
 "total": 4306,
 "actives": 4292
 },
 {
 "forme": "722",
-"libelle": "EvidovanĂ© cĂ­rkevnĂ­ prĂˇvnickĂ© osoby",
+"libelle": "Evidované církevní právnické osoby",
 "categorie": "AUTRE",
-"elf": null,
+"elf": "JCAD",
 "total": 4016,
 "actives": 3938
 },
 {
 "forme": "118",
-"libelle": "NadaÄŤnĂ­ fond",
+"libelle": "Nadační fond",
 "categorie": "FONDATION",
-"elf": null,
+"elf": "QS6A",
 "total": 3603,
 "actives": 3376
 },
 {
 "forme": "141",
-"libelle": "ObecnÄ› prospÄ›ĹˇnĂˇ spoleÄŤnost",
-"categorie": "AUTRE",
-"elf": null,
+"libelle": "Obecně prospěšná společnost",
+"categorie": "FONDATION",
+"elf": "BL4B",
 "total": 2540,
 "actives": 2333
 },
 {
 "forme": "932",
-"libelle": "EvropskĂˇ spoleÄŤnost",
+"libelle": "Evropská společnost",
 "categorie": "AUTRE",
-"elf": null,
+"elf": "ZQO8",
 "total": 2457,
 "actives": 2164
 },
 {
 "forme": "161",
-"libelle": "Ăšstav",
+"libelle": "Ústav",
 "categorie": "AUTRE",
-"elf": null,
+"elf": "QJ0F",
 "total": 2086,
 "actives": 1996
 },
 {
 "forme": "751",
-"libelle": "ZĂˇjmovĂ© sdruĹľenĂ­ prĂˇvnickĂ˝ch osob",
+"libelle": "Zájmové sdružení právnických osob",
 "categorie": "AUTRE",
-"elf": null,
+"elf": "VIE3",
 "total": 1137,
 "actives": 1030
 },
 {
 "forme": "541",
-"libelle": "PodĂ­lovĂ˝, penzijnĂ­ fond",
+"libelle": "Podílový, penzijní fond",
 "categorie": "FONDATION",
-"elf": null,
+"elf": "SNWJ",
 "total": 873,
 "actives": 800
 },
 {
 "forme": "771",
-"libelle": "DobrovolnĂ˝ svazek obcĂ­",
+"libelle": "Dobrovolný svazek obcí",
 "categorie": "AUTRE",
-"elf": null,
+"elf": "MAVU",
 "total": 768,
 "actives": 721
 },
@@ -209,39 +209,39 @@
 },
 {
 "forme": "113",
-"libelle": "SpoleÄŤnost komanditnĂ­",
+"libelle": "Společnost komanditní",
 "categorie": "PERSONNES",
-"elf": null,
+"elf": "CD28",
 "total": 652,
 "actives": 518
 },
 {
 "forme": "641",
-"libelle": "Ĺ kolskĂˇ prĂˇvnickĂˇ osoba",
+"libelle": "Školská právnická osoba",
 "categorie": "AUTRE",
-"elf": null,
+"elf": "D1VK",
 "total": 453,
 "actives": 450
 },
 {
 "forme": "711",
-"libelle": "PolitickĂˇ strana, politickĂ© hnutĂ­",
+"libelle": "Politická strana, politické hnutí",
 "categorie": "ASSOCIATION",
-"elf": null,
+"elf": "XRK7",
 "total": 357,
 "actives": 273
 },
 {
 "forme": "325",
-"libelle": "OrganizaÄŤnĂ­ sloĹľka stĂˇtu",
-"categorie": "AUTRE",
-"elf": null,
+"libelle": "Organizační složka státu",
+"categorie": "SUCCURSALE",
+"elf": "LJL0",
 "total": 286,
 "actives": 282
 },
 {
 "forme": "745",
-"libelle": "Komora (s vĂ˝jimkou profesnĂ­ch komor)",
+"libelle": "Komora (s výjimkou profesních komor)",
 "categorie": "AUTRE",
 "elf": null,
 "total": 214,
@@ -249,31 +249,31 @@
 },
 {
 "forme": "332",
-"libelle": "StĂˇtnĂ­ pĹ™Ă­spÄ›vkovĂˇ organizace",
+"libelle": "Státní příspěvková organizace",
 "categorie": "AUTRE",
-"elf": null,
+"elf": "H6WW",
 "total": 210,
 "actives": 201
 },
 {
 "forme": "921",
-"libelle": "MezinĂˇrodnĂ­ nevlĂˇdnĂ­ organizace",
+"libelle": "Mezinárodní nevládní organizace",
 "categorie": "AUTRE",
-"elf": null,
+"elf": "PQJE",
 "total": 181,
 "actives": 166
 },
 {
 "forme": "301",
-"libelle": "StĂˇtnĂ­ podnik",
+"libelle": "Státní podnik",
 "categorie": "INDIVIDUELLE",
-"elf": null,
+"elf": "6FAI",
 "total": 114,
 "actives": 85
 },
 {
 "forme": "741",
-"libelle": "StavovskĂˇ organizace - profesnĂ­ komora",
+"libelle": "Stavovská organizace - profesní komora",
 "categorie": "AUTRE",
 "elf": null,
 "total": 113,
@@ -281,7 +281,7 @@
 },
 {
 "forme": "708",
-"libelle": "Organizace zamÄ›stnavatelĹŻ",
+"libelle": "Organizace zaměstnavatelů",
 "categorie": "AUTRE",
 "elf": null,
 "total": 81,
@@ -289,15 +289,15 @@
 },
 {
 "forme": "661",
-"libelle": "VeĹ™ejnĂˇ vĂ˝zkumnĂˇ instituce",
+"libelle": "Veřejná výzkumná instituce",
 "categorie": "AUTRE",
-"elf": null,
+"elf": "CIO8",
 "total": 77,
 "actives": 74
 },
 {
 "forme": "901",
-"libelle": "ZastupitelskĂ˝ orgĂˇn jinĂ˝ch stĂˇtĹŻ",
+"libelle": "Zastupitelský orgán jiných států",
 "categorie": "AUTRE",
 "elf": null,
 "total": 56,
@@ -305,57 +305,57 @@
 },
 {
 "forme": "721",
-"libelle": "CĂ­rkve a nĂˇboĹľenskĂ© spoleÄŤnosti",
+"libelle": "Církve a náboženské společnosti",
 "categorie": "AUTRE",
-"elf": null,
+"elf": "FY1B",
 "total": 45,
 "actives": 45
 },
 {
 "forme": "501",
-"libelle": "OdĹˇtÄ›pnĂ˝ zĂˇvod nebo jinĂˇ organizaÄŤnĂ­ sloĹľka podniku zapisujĂ­cĂ­ se do obchodnĂ­ho rejstĹ™Ă­ku",
-"categorie": "ACTIONS",
+"libelle": "Odštěpný závod nebo jiná organizační složka podniku zapisující se do obchodního rejstříku",
+"categorie": "SUCCURSALE",
 "elf": null,
 "total": 29,
 "actives": 15
 },
 {
 "forme": "601",
-"libelle": "VysokĂˇ Ĺˇkola (veĹ™ejnĂˇ, stĂˇtnĂ­)",
-"categorie": "AUTRE",
-"elf": null,
+"libelle": "Vysoká škola (veřejná, státní)",
+"categorie": "PUBLIC",
+"elf": "OVKW",
 "total": 27,
 "actives": 27
 },
 {
 "forme": "705",
-"libelle": "Podnik nebo hospodĂˇĹ™skĂ© zaĹ™Ă­zenĂ­ sdruĹľenĂ­",
+"libelle": "Podnik nebo hospodářské zařízení sdružení",
 "categorie": "AUTRE",
-"elf": null,
+"elf": "971Y",
 "total": 25,
 "actives": 12
 },
 {
 "forme": "922",
-"libelle": "OrganizaÄŤnĂ­ jednotka mezinĂˇrodnĂ­ nevlĂˇdnĂ­ organizace",
+"libelle": "Organizační jednotka mezinárodní nevládní organizace",
 "categorie": "AUTRE",
-"elf": null,
+"elf": "R2XE",
 "total": 21,
 "actives": 20
 },
 {
 "forme": "425",
-"libelle": "OdĹˇtÄ›pnĂ˝ zĂˇvod zahraniÄŤnĂ­ fyzickĂ© osoby",
-"categorie": "INDIVIDUELLE",
-"elf": null,
+"libelle": "Odštěpný závod zahraniční fyzické osoby",
+"categorie": "SUCCURSALE",
+"elf": "U95A",
 "total": 19,
 "actives": 19
 },
 {
 "forme": "704",
-"libelle": "ZvlĂˇĹˇtnĂ­ organizace pro zastoupenĂ­ ÄŤeskĂ˝ch zĂˇjmĹŻ v mezinĂˇrodnĂ­ch nevlĂˇdnĂ­ch organizacĂ­ch",
+"libelle": "Zvláštní organizace pro zastoupení českých zájmů v mezinárodních nevládních organizacích",
 "categorie": "AUTRE",
-"elf": null,
+"elf": "WL83",
 "total": 16,
 "actives": 16
 },
@@ -369,31 +369,31 @@
 },
 {
 "forme": "936",
-"libelle": "ZahraniÄŤnĂ­ poboÄŤnĂ˝ spolek",
+"libelle": "Zahraniční pobočný spolek",
 "categorie": "ASSOCIATION",
-"elf": null,
+"elf": "JJYB",
 "total": 13,
 "actives": 11
 },
 {
 "forme": "931",
-"libelle": "EvropskĂ© hospodĂˇĹ™skĂ© zĂˇjmovĂ© sdruĹľenĂ­",
+"libelle": "Evropské hospodářské zájmové sdružení",
 "categorie": "AUTRE",
-"elf": null,
+"elf": "RBGQ",
 "total": 12,
 "actives": 9
 },
 {
 "forme": "116",
-"libelle": "ZĂˇjmovĂ© sdruĹľenĂ­",
+"libelle": "Zájmové sdružení",
 "categorie": "AUTRE",
-"elf": null,
+"elf": "7OZQ",
 "total": 11,
 "actives": 8
 },
 {
 "forme": "391",
-"libelle": "ZdravotnĂ­ pojiĹˇĹĄovna",
+"libelle": "Zdravotní pojišťovna",
 "categorie": "AUTRE",
 "elf": null,
 "total": 11,
@@ -401,7 +401,7 @@
 },
 {
 "forme": "381",
-"libelle": "Fond (ze zĂˇkona)",
+"libelle": "Fond (ze zákona)",
 "categorie": "FONDATION",
 "elf": null,
 "total": 8,
@@ -409,7 +409,7 @@
 },
 {
 "forme": "426",
-"libelle": "ZastoupenĂ­ zahraniÄŤnĂ­ banky",
+"libelle": "Zastoupení zahraniční banky",
 "categorie": "AUTRE",
 "elf": null,
 "total": 7,
@@ -417,7 +417,7 @@
 },
 {
 "forme": "911",
-"libelle": "ZahraniÄŤnĂ­ kulturnĂ­, informaÄŤnĂ­ stĹ™edisko, rozhlasovĂˇ, tiskovĂˇ a televiznĂ­ agentura",
+"libelle": "Zahraniční kulturní, informační středisko, rozhlasová, tisková a televizní agentura",
 "categorie": "AUTRE",
 "elf": null,
 "total": 6,
@@ -425,71 +425,71 @@
 },
 {
 "forme": "151",
-"libelle": "KomoditnĂ­ burza",
+"libelle": "Komoditní burza",
 "categorie": "AUTRE",
-"elf": null,
+"elf": "NQHQ",
 "total": 6,
 "actives": 5
 },
 {
 "forme": "715",
-"libelle": "Podnik nebo hospodĂˇĹ™skĂ© zaĹ™Ă­zenĂ­ politickĂ© strany",
+"libelle": "Podnik nebo hospodářské zařízení politické strany",
 "categorie": "ASSOCIATION",
-"elf": null,
+"elf": "2DK3",
 "total": 4,
 "actives": 1
 },
 {
 "forme": "423",
-"libelle": "OrganizaÄŤnĂ­ sloĹľka zahraniÄŤnĂ­ nadace",
-"categorie": "FONDATION",
-"elf": null,
+"libelle": "Organizační složka zahraniční nadace",
+"categorie": "SUCCURSALE",
+"elf": "VQU7",
 "total": 3,
 "actives": 3
 },
 {
 "forme": "422",
-"libelle": "OrganizaÄŤnĂ­ sloĹľka zahraniÄŤnĂ­ho nadaÄŤnĂ­ho fondu",
-"categorie": "AUTRE",
-"elf": null,
+"libelle": "Organizační složka zahraničního nadačního fondu",
+"categorie": "SUCCURSALE",
+"elf": "HY6K",
 "total": 3,
 "actives": 3
 },
 {
 "forme": "906",
-"libelle": "ZahraniÄŤnĂ­ spolek",
+"libelle": "Zahraniční spolek",
 "categorie": "ASSOCIATION",
-"elf": null,
+"elf": "D35X",
 "total": 3,
 "actives": 3
 },
 {
 "forme": "361",
-"libelle": "VeĹ™ejnoprĂˇvnĂ­ instituce (ÄŚT,ÄŚRo,ÄŚTK)",
-"categorie": "LIMITEE",
+"libelle": "Veřejnoprávní instituce (ČT,ČRo,ČTK)",
+"categorie": "AUTRE",
 "elf": null,
 "total": 3,
 "actives": 3
 },
 {
 "forme": "907",
-"libelle": "MezinĂˇrodnĂ­ odborovĂˇ organizace",
+"libelle": "Mezinárodní odborová organizace",
 "categorie": "AUTRE",
-"elf": null,
+"elf": "LPCQ",
 "total": 3,
 "actives": 3
 },
 {
 "forme": "115",
-"libelle": "SpoleÄŤnĂ˝ podnik",
+"libelle": "Společný podnik",
 "categorie": "INDIVIDUELLE",
-"elf": null,
+"elf": "Y18E",
 "total": 2,
 "actives": 1
 },
 {
 "forme": "733",
-"libelle": "OrganizaÄŤnĂ­ jednotka odborovĂ© organizace a organizace zamÄ›stnavatelĹŻ",
+"libelle": "Organizační jednotka odborové organizace a organizace zaměstnavatelů",
 "categorie": "AUTRE",
 "elf": null,
 "total": 2,
@@ -497,31 +497,31 @@
 },
 {
 "forme": "723",
-"libelle": "Svazy cĂ­rkvĂ­ a nĂˇboĹľenskĂ˝ch spoleÄŤnostĂ­",
+"libelle": "Svazy církví a náboženských společností",
 "categorie": "AUTRE",
-"elf": null,
+"elf": "ET6Z",
 "total": 2,
 "actives": 2
 },
 {
 "forme": "933",
-"libelle": "EvropskĂˇ druĹľstevnĂ­ spoleÄŤnost",
+"libelle": "Evropská družstevní společnost",
 "categorie": "AUTRE",
-"elf": null,
+"elf": "T1FT",
 "total": 2,
 "actives": 2
 },
 {
 "forme": "326",
-"libelle": "StĂˇlĂ˝ rozhodÄŤĂ­ soud",
+"libelle": "Stálý rozhodčí soud",
 "categorie": "AUTRE",
-"elf": null,
+"elf": "4YAK",
 "total": 2,
 "actives": 2
 },
 {
 "forme": "960",
-"libelle": "PrĂˇvnickĂˇ osoba zĹ™Ă­zenĂˇ zvlĂˇĹˇtnĂ­m zĂˇkonem zapisovanĂˇ do veĹ™ejnĂ©ho rejstĹ™Ă­ku",
+"libelle": "Právnická osoba zřízená zvláštním zákonem zapisovaná do veřejného rejstříku",
 "categorie": "AUTRE",
 "elf": null,
 "total": 2,
@@ -529,7 +529,7 @@
 },
 {
 "forme": "951",
-"libelle": "MezinĂˇrodnĂ­ vojenskĂˇ organizace vzniklĂˇ na zĂˇkladÄ› mezinĂˇrodnĂ­ smlouvy",
+"libelle": "Mezinárodní vojenská organizace vzniklá na základě mezinárodní smlouvy",
 "categorie": "AUTRE",
 "elf": null,
 "total": 2,
@@ -537,23 +537,23 @@
 },
 {
 "forme": "353",
-"libelle": "Rada pro veĹ™ejnĂ˝ dohled nad auditem",
+"libelle": "Rada pro veřejný dohled nad auditem",
 "categorie": "AUTRE",
-"elf": null,
+"elf": "QJWK",
 "total": 1,
 "actives": 1
 },
 {
 "forme": "313",
-"libelle": "ÄŚeskĂˇ nĂˇrodnĂ­ banka",
+"libelle": "Česká národní banka",
 "categorie": "AUTRE",
-"elf": null,
+"elf": "NPH3",
 "total": 1,
 "actives": 1
 },
 {
 "forme": "352",
-"libelle": "StĂˇtnĂ­ organizace SprĂˇva Ĺľeleznic",
+"libelle": "Státní organizace Správa železnic",
 "categorie": "AUTRE",
 "elf": null,
 "total": 1,
@@ -561,7 +561,7 @@
 },
 {
 "forme": "952",
-"libelle": "Konsorcium evropskĂ© vĂ˝zkumnĂ© infrastruktury",
+"libelle": "Konsorcium evropské výzkumné infrastruktury",
 "categorie": "AUTRE",
 "elf": null,
 "total": 1,
@@ -569,7 +569,7 @@
 },
 {
 "forme": "963",
-"libelle": "NĂˇrodnĂ­ akreditaÄŤnĂ­ ĂşĹ™ad pro terciĂˇrnĂ­ vzdÄ›lĂˇvĂˇnĂ­",
+"libelle": "Národní akreditační úřad pro terciární vzdělávání",
 "categorie": "AUTRE",
 "elf": null,
 "total": 1,
@@ -577,7 +577,7 @@
 },
 {
 "forme": "964",
-"libelle": "HistorickĂˇ prĂˇvnickĂˇ osoba â€“ cĂ­rkevnĂ­ fond",
+"libelle": "Historická právnická osoba – církevní fond",
 "categorie": "FONDATION",
 "elf": null,
 "total": 1,

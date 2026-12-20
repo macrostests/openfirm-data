@@ -10,7 +10,7 @@
 {
 "forme": "SOCIEDAD ANONIMA",
 "libelle": "SOCIEDAD ANONIMA",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": "F0A6",
 "total": 1093374,
 "actives": 0
@@ -18,7 +18,7 @@
 {
 "forme": "SOCIEDAD POR ACCION SIMPLIFICADA",
 "libelle": "SOCIEDAD POR ACCION SIMPLIFICADA",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": null,
 "total": 236780,
 "actives": 0
@@ -56,8 +56,8 @@
 "actives": 0
 },
 {
-"forme": "(vide)",
-"libelle": "(vide)",
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
 "total": 24869,
@@ -82,7 +82,7 @@
 {
 "forme": "SOCIEDAD EN COMANDITA SIMPLE",
 "libelle": "SOCIEDAD EN COMANDITA SIMPLE",
-"categorie": "AUTRE",
+"categorie": "PERSONNES",
 "elf": "H70T",
 "total": 14204,
 "actives": 0
@@ -90,7 +90,7 @@
 {
 "forme": "SOCIEDAD EN COMANDITA POR ACCIONES",
 "libelle": "SOCIEDAD EN COMANDITA POR ACCIONES",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": "PLZ6",
 "total": 13078,
 "actives": 0
@@ -98,7 +98,7 @@
 {
 "forme": "SOCIEDAD COLECTIVA",
 "libelle": "SOCIEDAD COLECTIVA",
-"categorie": "AUTRE",
+"categorie": "PERSONNES",
 "elf": "6M8Y",
 "total": 11171,
 "actives": 0
@@ -106,7 +106,7 @@
 {
 "forme": "SUCURSAL EMPRESA EXTRANJERA",
 "libelle": "SUCURSAL EMPRESA EXTRANJERA",
-"categorie": "ACTIONS",
+"categorie": "SUCCURSALE",
 "elf": null,
 "total": 10610,
 "actives": 0
@@ -122,7 +122,7 @@
 {
 "forme": "SOCIEDAD EXTRANJERA",
 "libelle": "SOCIEDAD EXTRANJERA",
-"categorie": "AUTRE",
+"categorie": "SUCCURSALE",
 "elf": null,
 "total": 7403,
 "actives": 0
@@ -130,7 +130,7 @@
 {
 "forme": "SOCIEDAD ANONIMA UNIPERSONAL",
 "libelle": "SOCIEDAD ANONIMA UNIPERSONAL",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": "WUAZ",
 "total": 5127,
 "actives": 0
@@ -154,7 +154,7 @@
 {
 "forme": "SOCIEDAD DEL ESTADO",
 "libelle": "SOCIEDAD DEL ESTADO",
-"categorie": "AUTRE",
+"categorie": "PUBLIC",
 "elf": "5AWN",
 "total": 866,
 "actives": 0
@@ -162,7 +162,7 @@
 {
 "forme": "CAPITAL E INDUSTRIA",
 "libelle": "CAPITAL E INDUSTRIA",
-"categorie": "AUTRE",
+"categorie": "PERSONNES",
 "elf": null,
 "total": 471,
 "actives": 0
@@ -170,7 +170,7 @@
 {
 "forme": "SOCIEDAD ANONIMA CON PARTICIPACION ESTATAL MAYORITARIA",
 "libelle": "SOCIEDAD ANONIMA CON PARTICIPACION ESTATAL MAYORITARIA",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": null,
 "total": 422,
 "actives": 0
@@ -194,7 +194,7 @@
 {
 "forme": "ASOCIACION CIVIL EXTRANJERA",
 "libelle": "ASOCIACION CIVIL EXTRANJERA",
-"categorie": "ASSOCIATION",
+"categorie": "SUCCURSALE",
 "elf": null,
 "total": 95,
 "actives": 0

@@ -2,7 +2,7 @@
 {
 "forme": "DLLC",
 "libelle": "DLLC",
-"categorie": "AUTRE",
+"categorie": "LIMITEE",
 "elf": null,
 "total": 2134229,
 "actives": 733251
@@ -10,7 +10,7 @@
 {
 "forme": "DPC",
 "libelle": "DPC",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": null,
 "total": 554479,
 "actives": 125989
@@ -18,7 +18,7 @@
 {
 "forme": "DNC",
 "libelle": "DNC",
-"categorie": "AUTRE",
+"categorie": "ASSOCIATION",
 "elf": null,
 "total": 129948,
 "actives": 57856
@@ -26,7 +26,7 @@
 {
 "forme": "FLLC",
 "libelle": "FLLC",
-"categorie": "AUTRE",
+"categorie": "SUCCURSALE",
 "elf": null,
 "total": 127190,
 "actives": 58370
@@ -34,7 +34,7 @@
 {
 "forme": "FPC",
 "libelle": "FPC",
-"categorie": "AUTRE",
+"categorie": "SUCCURSALE",
 "elf": null,
 "total": 120875,
 "actives": 40514
@@ -42,7 +42,7 @@
 {
 "forme": "DLP",
 "libelle": "DLP",
-"categorie": "AUTRE",
+"categorie": "PERSONNES",
 "elf": null,
 "total": 22460,
 "actives": 15226
@@ -50,7 +50,7 @@
 {
 "forme": "DLLP",
 "libelle": "DLLP",
-"categorie": "AUTRE",
+"categorie": "PERSONNES",
 "elf": null,
 "total": 13418,
 "actives": 3075
@@ -58,7 +58,7 @@
 {
 "forme": "FNC",
 "libelle": "FNC",
-"categorie": "AUTRE",
+"categorie": "SUCCURSALE",
 "elf": null,
 "total": 12837,
 "actives": 8535
@@ -66,7 +66,7 @@
 {
 "forme": "DLLLP",
 "libelle": "DLLLP",
-"categorie": "AUTRE",
+"categorie": "PERSONNES",
 "elf": null,
 "total": 11858,
 "actives": 4104
@@ -74,7 +74,7 @@
 {
 "forme": "FLP",
 "libelle": "FLP",
-"categorie": "AUTRE",
+"categorie": "SUCCURSALE",
 "elf": null,
 "total": 8637,
 "actives": 2137
@@ -82,7 +82,7 @@
 {
 "forme": "FO",
 "libelle": "FO",
-"categorie": "AUTRE",
+"categorie": "SUCCURSALE",
 "elf": null,
 "total": 5475,
 "actives": 2181
@@ -90,7 +90,7 @@
 {
 "forme": "GP",
 "libelle": "GP",
-"categorie": "AUTRE",
+"categorie": "PERSONNES",
 "elf": null,
 "total": 4280,
 "actives": 0
@@ -106,7 +106,7 @@
 {
 "forme": "FLLP",
 "libelle": "FLLP",
-"categorie": "AUTRE",
+"categorie": "SUCCURSALE",
 "elf": null,
 "total": 1127,
 "actives": 452
@@ -146,7 +146,7 @@
 {
 "forme": "FLLLP",
 "libelle": "FLLLP",
-"categorie": "AUTRE",
+"categorie": "SUCCURSALE",
 "elf": null,
 "total": 506,
 "actives": 192
@@ -194,7 +194,7 @@
 {
 "forme": "FCOOP",
 "libelle": "FCOOP",
-"categorie": "COOPERATIVE",
+"categorie": "SUCCURSALE",
 "elf": null,
 "total": 158,
 "actives": 58
@@ -242,7 +242,7 @@
 {
 "forme": "FLPA",
 "libelle": "FLPA",
-"categorie": "AUTRE",
+"categorie": "SUCCURSALE",
 "elf": null,
 "total": 8,
 "actives": 1
@@ -250,7 +250,7 @@
 {
 "forme": "FLCA",
 "libelle": "FLCA",
-"categorie": "AUTRE",
+"categorie": "SUCCURSALE",
 "elf": null,
 "total": 6,
 "actives": 3
