@@ -1273,9 +1273,17 @@ def moldavie2():   # Agenția Servicii Publice, registre d'État des personnes m
     brut = pd.read_excel(z, dtype=str, header=None, nrows=15)
     tete = next(i for i in range(len(brut)) if brut.iloc[i].notna().sum() >= 4)
     d = pd.read_excel(z, dtype=str, header=tete); os.remove(z)
+    # 20.12 : la ville est dans l'adresse (« MD-2001, mun. Chişinău, str. … ») : on prend le nom après mun./or./s./com.
+    ca = trouve(d, "adresa", "adres")
+    if ca:
+        ad = d[ca].fillna("").astype(str)
+        print(f"[md] adresses (exemples) : {ad.head(5).tolist()}", flush=True)
+        loc = ad.str.extract(r"(?:\bmun\.|\bor\.|\bs\.|\bcom\.|\bsat\b|\boraşul\b|\bmunicipiul\b)\s*([^,;]+)", expand=False)
+        d["ville_md"] = loc.fillna(ad.str.split(",").str[0]).str.strip()
+        d["cp_md"] = ad.str.extract(r"MD-?\s*(\d{4})", expand=False)
     generique("md", d, source="Agenția Servicii Publice (Registrul de stat al persoanelor juridice)", licence="données ouvertes ASP",
               num=("idno", "cod fiscal"), nom=("denumirea completă", "denumire"), forme=("forma org./jurid.", "forma"),
-              debut=("data înregistrării", "data inreg"), fin=("data lichidării",), ville=("adresa", "adres"),
+              debut=("data înregistrării", "data inreg"), fin=("data lichidării",), ville=("ville_md", "adresa"), cp=("cp_md",),
               perso=lambda d: d["forma org./jurid."].fillna("").str.contains("individual"))
 
 
@@ -1286,9 +1294,27 @@ def chypre():   # Registrar of Companies (data.gov.cy) : lien CSV pris dans les 
     u = next((x for x in urls if "/organisations_" in x.lower()), urls[0] if urls else None)
     z = "/tmp/cy.csv"; telecharger(u, z)
     d = lire_csv(z, sep=None, enc="utf-8"); os.remove(z)
+    d.columns = [str(c).replace("\ufeff", "").strip() for c in d.columns]
+    # 20.12 : forme = type + sous-type (« Εταιρεία Ιδιωτική ») ; ville = fichier des sièges (registered_office), même numéro
+    d["forme_cy"] = (d.get("organisation_type", "").fillna("") + " " + d.get("organisation_sub_type", "").fillna("")).str.strip()
+    print(f"[cy] sous-types : {d.get('organisation_sub_type', pd.Series(dtype=str)).value_counts().head(10).to_dict()}", flush=True)
+    uo = next((x for x in urls if "registered_office" in x.lower()), None)
+    if uo:
+        try:
+            telecharger(uo, z); o = lire_csv(z, sep=None, enc="utf-8"); os.remove(z)
+            o.columns = [str(c).replace("\ufeff", "").strip() for c in o.columns]
+            print(f"[cy] sièges : {len(o)} lignes ; colonnes {list(o.columns)}", flush=True)
+            cv = trouve(o, "town", "city", "municipality", "district", "parish", "territory")
+            cle = [c for c in ("address_seq_no",) if c in o.columns and c in d.columns]
+            if cv and cle:
+                o = o.drop_duplicates(cle)[cle + [cv]].rename(columns={cv: "ville_cy"})
+                d = d.merge(o, on=cle, how="left")
+            print(f"[cy] ville : {cv} ; jointure {cle} ; trouvées {int(d.get('ville_cy', pd.Series(dtype=str)).notna().sum())}", flush=True)
+        except Exception as e:
+            print(f"[cy] sièges : {type(e).__name__} {str(e)[:80]}", flush=True)
     generique("cy", d, source="Department of Registrar of Companies (data.gov.cy)", licence="données ouvertes data.gov.cy",
-              num=("registration_no", "registration no", "reg no"), nom=("organisation_name", "name"), forme=("organisation_type", "type"),
-              statut=("organisation_status", "status"), debut=("registration_date", "date"),
+              num=("registration_no", "registration no", "reg no"), nom=("organisation_name", "name"), forme=("forme_cy",),
+              statut=("organisation_status", "status"), debut=("registration_date", "date"), ville=("ville_cy",),
               perso=lambda d: pd.Series([False] * len(d), index=d.index),
               actif=lambda x: "actif" if x.strip().lower() in ("εγγεγραμμένη", "registered", "active", "ενεργή") else ("radie" if x.strip() else "autre"))
 
