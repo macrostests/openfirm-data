@@ -38,7 +38,7 @@ def villes_geonames():
         b = get("https://download.geonames.org/export/dump/cities1000.zip")
         with zipfile.ZipFile(io.BytesIO(b)) as zf:
             _villes = pd.read_csv(zf.open("cities1000.txt"), sep="\t", header=None, dtype=str, quoting=3,
-                                  usecols=[1, 2, 4, 5, 7, 8, 14], names=["nom", "ascii", "lat", "lon", "code", "pays", "pop"])
+                                  usecols=[1, 2, 3, 4, 5, 7, 8, 14], names=["nom", "ascii", "autres", "lat", "lon", "code", "pays", "pop"])
         _villes = _villes[_villes["code"] != "PPLX"]   # pas les quartiers (Soho, Kallio…) : seulement les villes
         _villes["pop"] = pd.to_numeric(_villes["pop"], errors="coerce").fillna(0)
     return _villes
@@ -46,7 +46,8 @@ def villes_geonames():
 
 def postaux(cc):
     """GeoNames : code postal -> (lieu, lat, lon). Fichier complet si disponible (GB, CA, NL), sinon par pays."""
-    for nom in (f"{cc.upper()}_full.csv.zip", f"{cc.upper()}.zip"):
+    iso = cc.split("-")[0].upper()   # « us-ny » -> US
+    for nom in (f"{iso}_full.csv.zip", f"{iso}.zip"):
         try:
             b = get(f"https://download.geonames.org/export/zip/{nom}")
         except Exception:
@@ -70,8 +71,10 @@ def agreger(cc, pts):
         return [], 0
     pts = pts.dropna(subset=["lat", "lon"])
     pts = pts.assign(lat=pd.to_numeric(pts["lat"]), lon=pd.to_numeric(pts["lon"]))
-    g = pts.groupby("lieu").agg(lat=("lat", "median"), lon=("lon", "median"), n=("lat", "size")).reset_index()
-    v = villes_geonames(); v = v[(v["pays"] == cc.upper()) & (v["pop"] >= 15000)]
+    # même nom à des endroits éloignés (« Chūō » à Tokyo et à Osaka) : groupes séparés par carré d'un demi-degré
+    pts = pts.assign(cle=pts["lieu"].astype(str) + "|" + (pts["lat"] * 2).round().astype(int).astype(str) + "|" + (pts["lon"] * 2).round().astype(int).astype(str))
+    g = pts.groupby("cle").agg(lieu=("lieu", "first"), lat=("lat", "median"), lon=("lon", "median"), n=("lat", "size")).reset_index(drop=True)
+    v = villes_geonames(); v = v[(v["pays"] == cc.split("-")[0].upper()) & (v["pop"] >= 15000)]
     if len(v):
         vl, vo = pd.to_numeric(v["lat"]).values, pd.to_numeric(v["lon"]).values
         noms = v["nom"].values
@@ -91,14 +94,17 @@ def pays(cli, cc):
     tmp = f"/tmp/{cc}.parquet"
     cli.download_file("openfirm-site", f"_state/europe/{cc}/entreprises.parquet", tmp)
     d = pd.read_parquet(tmp, columns=["statut", "code_postal", "ville"]); os.remove(tmp)
-    d = d[d["statut"] == "actif"]
-    actives = len(d)
+    if (d["statut"] == "actif").any():
+        d = d[d["statut"] == "actif"]
+    actives = len(d)   # registre sans statut (Argentine) : toutes les sociétés inscrites
     pc = postaux(cc)
     places = pd.DataFrame(columns=["lieu", "lat", "lon"])
     reste = d
     if pc is not None and d["code_postal"].notna().any():
         cle = d["code_postal"].fillna("").astype(str).str.upper().str.replace(r"\s+", "", regex=True)
-        if cc not in ("gb", "ca", "ie", "sg", "nl"):   # codes numériques : « LV-1050 », « 110 00 » -> chiffres seulement
+        if cc.startswith("us-"):   # ZIP+4 -> 5 premiers chiffres
+            cle = cle.str.replace(r"\D", "", regex=True).str[:5]
+        elif cc not in ("gb", "ca", "ie", "sg", "nl"):   # codes numériques : « LV-1050 », « 110 00 » -> chiffres seulement
             cle = cle.str.replace(r"\D", "", regex=True)
             pc = pc.assign(cle=pc["cle"].str.replace(r"\D", "", regex=True)).drop_duplicates("cle")
         if cc == "ie":
@@ -109,11 +115,14 @@ def pays(cli, cc):
         places = pd.DataFrame(list(m[ok]), columns=["lieu", "lat", "lon"])
         reste = d[~ok.values]
     if len(reste) and reste["ville"].notna().any():
-        v = villes_geonames(); v = v[v["pays"] == cc.upper()].sort_values("pop", ascending=False)
-        idx = {}
+        v = villes_geonames(); v = v[v["pays"] == cc.split("-")[0].upper()].sort_values("pop", ascending=False)
+        idx, brut = {}, {}
         for r in v.itertuples():
             idx.setdefault(norm(r.ascii), (r.nom, r.lat, r.lon))
-        m = reste["ville"].map(lambda x: idx.get(norm(x)))
+            for a in str(r.autres or "").split(","):   # autres noms (hébreu, chinois…)
+                if a and a != "nan":
+                    brut.setdefault(a.strip(), (r.nom, r.lat, r.lon))
+        m = reste["ville"].map(lambda x: idx.get(norm(x)) or brut.get(str(x).strip()))
         ok = m.notna()
         places = pd.concat([places, pd.DataFrame([{"lieu": a, "lat": b, "lon": c} for a, b, c in m[ok]])], ignore_index=True)
     out, places_n = agreger(cc, places)
