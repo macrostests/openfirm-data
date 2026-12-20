@@ -1,0 +1,210 @@
+[
+{
+"forme": "SOCIEDAD DE RESPONSABILIDAD LIMITADA",
+"libelle": "SOCIEDAD DE RESPONSABILIDAD LIMITADA",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1184160,
+"actives": 0
+},
+{
+"forme": "SOCIEDAD ANONIMA",
+"libelle": "SOCIEDAD ANONIMA",
+"categorie": "AUTRE",
+"elf": "F0A6",
+"total": 1093374,
+"actives": 0
+},
+{
+"forme": "SOCIEDAD POR ACCION SIMPLIFICADA",
+"libelle": "SOCIEDAD POR ACCION SIMPLIFICADA",
+"categorie": "AUTRE",
+"elf": null,
+"total": 236780,
+"actives": 0
+},
+{
+"forme": "ASOCIACION CIVIL",
+"libelle": "ASOCIACION CIVIL",
+"categorie": "ASSOCIATION",
+"elf": "RDD3",
+"total": 202288,
+"actives": 0
+},
+{
+"forme": "COOPERATIVA",
+"libelle": "COOPERATIVA",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 116547,
+"actives": 0
+},
+{
+"forme": "SOCIEDAD LEY 19550 CAPITULO I SECCION IV",
+"libelle": "SOCIEDAD LEY 19550 CAPITULO I SECCION IV",
+"categorie": "AUTRE",
+"elf": null,
+"total": 81510,
+"actives": 0
+},
+{
+"forme": "FUNDACION",
+"libelle": "FUNDACION",
+"categorie": "FONDATION",
+"elf": "LVJZ",
+"total": 36596,
+"actives": 0
+},
+{
+"forme": "(vide)",
+"libelle": "(vide)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 24869,
+"actives": 0
+},
+{
+"forme": "ASOCIACION COOPERADORA",
+"libelle": "ASOCIACION COOPERADORA",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 19424,
+"actives": 0
+},
+{
+"forme": "COOPERATIVA EFECTORA",
+"libelle": "COOPERATIVA EFECTORA",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 18392,
+"actives": 0
+},
+{
+"forme": "SOCIEDAD EN COMANDITA SIMPLE",
+"libelle": "SOCIEDAD EN COMANDITA SIMPLE",
+"categorie": "AUTRE",
+"elf": "H70T",
+"total": 14204,
+"actives": 0
+},
+{
+"forme": "SOCIEDAD EN COMANDITA POR ACCIONES",
+"libelle": "SOCIEDAD EN COMANDITA POR ACCIONES",
+"categorie": "AUTRE",
+"elf": "PLZ6",
+"total": 13078,
+"actives": 0
+},
+{
+"forme": "SOCIEDAD COLECTIVA",
+"libelle": "SOCIEDAD COLECTIVA",
+"categorie": "AUTRE",
+"elf": "6M8Y",
+"total": 11171,
+"actives": 0
+},
+{
+"forme": "SUCURSAL EMPRESA EXTRANJERA",
+"libelle": "SUCURSAL EMPRESA EXTRANJERA",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 10610,
+"actives": 0
+},
+{
+"forme": "ASOCIACION MUTUAL",
+"libelle": "ASOCIACION MUTUAL",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 10577,
+"actives": 0
+},
+{
+"forme": "SOCIEDAD EXTRANJERA",
+"libelle": "SOCIEDAD EXTRANJERA",
+"categorie": "AUTRE",
+"elf": null,
+"total": 7403,
+"actives": 0
+},
+{
+"forme": "SOCIEDAD ANONIMA UNIPERSONAL",
+"libelle": "SOCIEDAD ANONIMA UNIPERSONAL",
+"categorie": "AUTRE",
+"elf": "WUAZ",
+"total": 5127,
+"actives": 0
+},
+{
+"forme": "SIMPLE ASOCIACION",
+"libelle": "SIMPLE ASOCIACION",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 3853,
+"actives": 0
+},
+{
+"forme": "INSTITUTO DE VIDA CONSAGRADA",
+"libelle": "INSTITUTO DE VIDA CONSAGRADA",
+"categorie": "AUTRE",
+"elf": null,
+"total": 2250,
+"actives": 0
+},
+{
+"forme": "SOCIEDAD DEL ESTADO",
+"libelle": "SOCIEDAD DEL ESTADO",
+"categorie": "AUTRE",
+"elf": "5AWN",
+"total": 866,
+"actives": 0
+},
+{
+"forme": "CAPITAL E INDUSTRIA",
+"libelle": "CAPITAL E INDUSTRIA",
+"categorie": "AUTRE",
+"elf": null,
+"total": 471,
+"actives": 0
+},
+{
+"forme": "SOCIEDAD ANONIMA CON PARTICIPACION ESTATAL MAYORITARIA",
+"libelle": "SOCIEDAD ANONIMA CON PARTICIPACION ESTATAL MAYORITARIA",
+"categorie": "AUTRE",
+"elf": null,
+"total": 422,
+"actives": 0
+},
+{
+"forme": "GARANTIA RECIPROCA",
+"libelle": "GARANTIA RECIPROCA",
+"categorie": "AUTRE",
+"elf": null,
+"total": 186,
+"actives": 0
+},
+{
+"forme": "ECONOMIA MIXTA",
+"libelle": "ECONOMIA MIXTA",
+"categorie": "AUTRE",
+"elf": null,
+"total": 140,
+"actives": 0
+},
+{
+"forme": "ASOCIACION CIVIL EXTRANJERA",
+"libelle": "ASOCIACION CIVIL EXTRANJERA",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 95,
+"actives": 0
+},
+{
+"forme": "SOCIEDAD BINACIONAL FUERA DE JURISDICCION",
+"libelle": "SOCIEDAD BINACIONAL FUERA DE JURISDICCION",
+"categorie": "AUTRE",
+"elf": null,
+"total": 13,
+"actives": 0
+}
+]

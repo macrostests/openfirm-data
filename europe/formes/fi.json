@@ -1,0 +1,290 @@
+[
+{
+"forme": "Limited company",
+"libelle": "Limited company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 329713,
+"actives": 328032
+},
+{
+"forme": "Housing corporation",
+"libelle": "Housing corporation",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 91959,
+"actives": 91794
+},
+{
+"forme": "Limited partnership",
+"libelle": "Limited partnership",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 21657,
+"actives": 21514
+},
+{
+"forme": "Mutual real estate limited company",
+"libelle": "Mutual real estate limited company",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 10334,
+"actives": 10316
+},
+{
+"forme": "Partnership",
+"libelle": "Partnership",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 7901,
+"actives": 7757
+},
+{
+"forme": "Cooperative",
+"libelle": "Cooperative",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 3173,
+"actives": 3148
+},
+{
+"forme": "Branch",
+"libelle": "Branch",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 1323,
+"actives": 1212
+},
+{
+"forme": "Non-profit association",
+"libelle": "Non-profit association",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 1126,
+"actives": 911
+},
+{
+"forme": "Public limited company",
+"libelle": "Public limited company",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 272,
+"actives": 270
+},
+{
+"forme": "Foundation",
+"libelle": "Foundation",
+"categorie": "FONDATION",
+"elf": null,
+"total": 123,
+"actives": 99
+},
+{
+"forme": "Cooperative bank",
+"libelle": "Cooperative bank",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 58,
+"actives": 57
+},
+{
+"forme": "Foreign organisation",
+"libelle": "Foreign organisation",
+"categorie": "AUTRE",
+"elf": null,
+"total": 36,
+"actives": 9
+},
+{
+"forme": "Mutual insurance company",
+"libelle": "Mutual insurance company",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 31,
+"actives": 31
+},
+{
+"forme": "Taxable grouping",
+"libelle": "Taxable grouping",
+"categorie": "AUTRE",
+"elf": null,
+"total": 17,
+"actives": 7
+},
+{
+"forme": "Tenant-owners´ society",
+"libelle": "Tenant-owners´ society",
+"categorie": "AUTRE",
+"elf": null,
+"total": 15,
+"actives": 15
+},
+{
+"forme": "Insurance company",
+"libelle": "Insurance company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 10,
+"actives": 10
+},
+{
+"forme": "Insurance association",
+"libelle": "Insurance association",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 8,
+"actives": 6
+},
+{
+"forme": "Savings bank",
+"libelle": "Savings bank",
+"categorie": "AUTRE",
+"elf": null,
+"total": 6,
+"actives": 6
+},
+{
+"forme": "Other subject with joint liability to tax withholding",
+"libelle": "Other subject with joint liability to tax withholding",
+"categorie": "AUTRE",
+"elf": null,
+"total": 5,
+"actives": 0
+},
+{
+"forme": "Housing co-perative",
+"libelle": "Housing co-perative",
+"categorie": "AUTRE",
+"elf": null,
+"total": 4,
+"actives": 0
+},
+{
+"forme": "Business partnership",
+"libelle": "Business partnership",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 3,
+"actives": 1
+},
+{
+"forme": "Public business",
+"libelle": "Public business",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 3,
+"actives": 3
+},
+{
+"forme": "Bankrupt´s estate",
+"libelle": "Bankrupt´s estate",
+"categorie": "AUTRE",
+"elf": null,
+"total": 3,
+"actives": 0
+},
+{
+"forme": "Area managed by residents",
+"libelle": "Area managed by residents",
+"categorie": "AUTRE",
+"elf": null,
+"total": 2,
+"actives": 0
+},
+{
+"forme": "Local community",
+"libelle": "Local community",
+"categorie": "AUTRE",
+"elf": null,
+"total": 2,
+"actives": 2
+},
+{
+"forme": "Association for carrying on economic activity",
+"libelle": "Association for carrying on economic activity",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 2,
+"actives": 1
+},
+{
+"forme": "Joint interest groups",
+"libelle": "Joint interest groups",
+"categorie": "AUTRE",
+"elf": null,
+"total": 2,
+"actives": 0
+},
+{
+"forme": "",
+"libelle": "",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Collective forest",
+"libelle": "Collective forest",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "European company",
+"libelle": "European company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 1
+},
+{
+"forme": "Other real estate limited company",
+"libelle": "Other real estate limited company",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Other economic association",
+"libelle": "Other economic association",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 1,
+"actives": 1
+},
+{
+"forme": "Mortgage society",
+"libelle": "Mortgage society",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 1
+},
+{
+"forme": "Other juridical persons",
+"libelle": "Other juridical persons",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Other foundation",
+"libelle": "Other foundation",
+"categorie": "FONDATION",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Public insurance company",
+"libelle": "Public insurance company",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 1,
+"actives": 1
+}
+]

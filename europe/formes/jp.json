@@ -1,0 +1,82 @@
+[
+{
+"forme": "301",
+"libelle": "Kabushiki kaisha (株式会社)",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 2966073,
+"actives": 2541376
+},
+{
+"forme": "302",
+"libelle": "Yugen kaisha (有限会社)",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1674930,
+"actives": 1419952
+},
+{
+"forme": "399",
+"libelle": "Autre société inscrite (その他の設立登記法人)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 588561,
+"actives": 523333
+},
+{
+"forme": "305",
+"libelle": "Godo kaisha (合同会社)",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 470314,
+"actives": 428140
+},
+{
+"forme": "304",
+"libelle": "Goshi kaisha, en commandite (合資会社)",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 93139,
+"actives": 86992
+},
+{
+"forme": "401",
+"libelle": "Société étrangère (外国会社等)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 20284,
+"actives": 20219
+},
+{
+"forme": "499",
+"libelle": "Autre (その他)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 19978,
+"actives": 18779
+},
+{
+"forme": "303",
+"libelle": "Gomei kaisha, en nom collectif (合名会社)",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 19292,
+"actives": 17896
+},
+{
+"forme": "201",
+"libelle": "Collectivité locale (地方公共団体)",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 7418,
+"actives": 7241
+},
+{
+"forme": "101",
+"libelle": "Organe de l'État (国の機関)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 849,
+"actives": 849
+}
+]

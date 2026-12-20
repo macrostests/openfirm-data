@@ -1,0 +1,106 @@
+[
+{
+"forme": "獨資",
+"libelle": "獨資",
+"categorie": "AUTRE",
+"elf": null,
+"total": 852444,
+"actives": 852444
+},
+{
+"forme": "有限公司",
+"libelle": "有限公司",
+"categorie": "AUTRE",
+"elf": null,
+"total": 540309,
+"actives": 540309
+},
+{
+"forme": "股份有限公司",
+"libelle": "股份有限公司",
+"categorie": "AUTRE",
+"elf": null,
+"total": 180471,
+"actives": 180471
+},
+{
+"forme": "其他",
+"libelle": "其他",
+"categorie": "AUTRE",
+"elf": null,
+"total": 54334,
+"actives": 54334
+},
+{
+"forme": "合夥",
+"libelle": "合夥",
+"categorie": "AUTRE",
+"elf": null,
+"total": 42319,
+"actives": 42319
+},
+{
+"forme": "本國公司設立之分公司",
+"libelle": "本國公司設立之分公司",
+"categorie": "AUTRE",
+"elf": null,
+"total": 39896,
+"actives": 39896
+},
+{
+"forme": "外國公司在台之分公司",
+"libelle": "外國公司在台之分公司",
+"categorie": "AUTRE",
+"elf": null,
+"total": 5318,
+"actives": 5318
+},
+{
+"forme": "合作社",
+"libelle": "合作社",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1867,
+"actives": 1867
+},
+{
+"forme": "有限合夥",
+"libelle": "有限合夥",
+"categorie": "AUTRE",
+"elf": null,
+"total": 225,
+"actives": 225
+},
+{
+"forme": "外國公司在台之辦事處",
+"libelle": "外國公司在台之辦事處",
+"categorie": "AUTRE",
+"elf": null,
+"total": 21,
+"actives": 21
+},
+{
+"forme": "無限公司",
+"libelle": "無限公司",
+"categorie": "AUTRE",
+"elf": null,
+"total": 14,
+"actives": 14
+},
+{
+"forme": "兩合公司",
+"libelle": "兩合公司",
+"categorie": "AUTRE",
+"elf": null,
+"total": 3,
+"actives": 3
+},
+{
+"forme": "(vide)",
+"libelle": "(vide)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 1
+}
+]
