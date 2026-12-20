@@ -1015,13 +1015,18 @@ PROV_EC = ["Azuay", "Bolivar", "Canar", "Carchi", "Chimborazo", "Cotopaxi", "El_
            "Santo_Domingo_de_los_Tsachilas", "Sucumbios", "Tungurahua", "Zamora_Chinchipe"]
 def equateur():
     parts = []
+    VARIANTES = {"Canar": ["Canar", "Ca%C3%B1ar", "Canyar"], "Santo_Domingo_de_los_Tsachilas": ["Santo_Domingo_de_los_Tsachilas", "Santo_Domingo",
+                 "Santo_Domingo_De_Los_Tsachilas", "Sto_Dgo_Tsachilas"]}
     for pr in PROV_EC:
-        z = "/tmp/ec.csv"
-        try:
-            telecharger(f"https://descargas.sri.gob.ec/download/datosAbiertos/SRI_RUC_{pr}.csv", z)
-            parts.append(lire_csv(z, sep="|", enc="latin-1")); os.remove(z)
-        except Exception as e:
-            print(f"[ec] {pr} : {type(e).__name__} {str(e)[:60]}", flush=True)
+        z = "/tmp/ec.csv"; ok = False
+        for v in VARIANTES.get(pr, [pr]):
+            try:
+                telecharger(f"https://descargas.sri.gob.ec/download/datosAbiertos/SRI_RUC_{v}.csv", z)
+                parts.append(lire_csv(z, sep="|", enc="latin-1")); os.remove(z); ok = True; break
+            except Exception as e:
+                last = f"{type(e).__name__} {str(e)[:60]}"
+        if not ok:
+            print(f"[ec] {pr} : {last}", flush=True)
     d = pd.concat(parts, ignore_index=True)
     generique("ec", d, source="Servicio de Rentas Internas (catastro RUC, datos abiertos)", licence="CC BY",
               num=("numero ruc", "ruc"), nom=("razon social",), forme=("tipo contribuyente",), statut=("estado contribuyente",),

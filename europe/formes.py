@@ -32,7 +32,10 @@ REGLES = [
     ("COOPERATIVE", r"registered society|industrial and provident|credit union"),
     ("PERSONNES", r"economic interest group|groupement europeen|\beeig\b|\bgeie\b"),
     ("ACTIONS", r"^(active|inactive or dissolved) cbca$|kabushiki"),
-    ("ACTIONS", r"public limited|\bplc\b|julkinen osakeyhtio|sociedade anonima|societe anonyme"),
+    ("ACTIONS", r"public limited|\bplc\b|julkinen osakeyhtio|sociedade anonima|societe anonyme|sociedad anonima|anonima|accion simplificada|por acciones"),
+    ("PERSONNES", r"comandita|colectiva|capital e industria"),
+    ("SUCCURSALE", r"extranjera"),
+    ("PUBLIC", r"sociedad del estado"),
     ("FIDUCIE", r"\btrust\b|fiduci"),
     ("COOPERATIVE", r"cooperat|kooperat|coop|osuuskunta|tulundusuhistu|druzstv|zadrug|ekonomisk forening|samvirke|kooperativ|mutuel|mutual|cooperativa"),
     ("FONDATION", r"fondation|foundation|stiftelse|stiftung|nadac|saatio|sihtasutus|nodibinajums|ustanov|fundac|fondazione|charitable incorporated|\bfond\b|prospesn"),
@@ -42,6 +45,48 @@ REGLES = [
     ("LIMITEE", r"limited|\bltd\b|responsabilit|s ?r ?o\b|spol s r|osauhing|\bou\b|sabiedriba ar ierobezotu|\bsia\b|d ?o ?o\b|limitada|\bltda\b|\bsarl\b|\beurl\b|gmbh|besloten|\bbv\b|z o o|private company|guarantee|eireli|\bslu\b|unipessoal|company"),
 ]
 CATS = sorted(set(c for c, _ in REGLES)) + ["AUTRE"]
+
+# Écritures non latines (chinois, hébreu…) : motifs sur le texte brut, avant la translittération
+REGLES_BRUT = [
+    ("SUCCURSALE", r"分公司|辦事處|חוץ"), ("ACTIONS", r"股份有限公司|ציבורית|אגח|株式会社"), ("INDIVIDUELLE", r"獨資"),
+    ("PERSONNES", r"合夥|無限公司|兩合公司|合名|合資"), ("COOPERATIVE", r"合作社"), ("LIMITEE", r"有限公司|פרטית|有限会社|合同会社"),
+]
+# Codes courts exacts par pays (registres qui ne donnent qu'un sigle)
+CODES = {
+    "se": {"AB": "ACTIONS", "BAB": "ACTIONS", "FAB": "ACTIONS", "E": "INDIVIDUELLE", "HB": "PERSONNES", "KB": "PERSONNES",
+           "EK": "COOPERATIVE", "BRF": "COOPERATIVE", "BF": "COOPERATIVE", "KHF": "COOPERATIVE", "FL": "SUCCURSALE", "I": "ASSOCIATION",
+           "S": "FONDATION", "OFB": "COOPERATIVE", "SB": "ACTIONS", "EGTS": "PUBLIC", "TSF": "COOPERATIVE", "MB": "ACTIONS", "BFL": "SUCCURSALE"},
+    "us-co": {"DLLC": "LIMITEE", "DPC": "ACTIONS", "DNC": "ASSOCIATION", "DLP": "PERSONNES", "DLLP": "PERSONNES", "DLLLP": "PERSONNES",
+              "GP": "PERSONNES", "DCOOP": "COOPERATIVE"},
+    "us-ct": {"LLC": "LIMITEE", "STOCK": "ACTIONS", "NON-STOCK": "ASSOCIATION", "BANK STOCK": "ACTIONS", "INSURANCE STOCK": "ACTIONS",
+              "CEMETERY": "ASSOCIATION", "LLP": "PERSONNES", "LP": "PERSONNES", "BENEFIT CORPORATION": "ACTIONS"},
+    "cl": {"SPA": "ACTIONS", "EIRL": "INDIVIDUELLE", "SRL": "LIMITEE", "SCC": "PERSONNES", "SCA": "PERSONNES", "SCS": "PERSONNES", "SAGR": "ACTIONS"},
+}
+
+
+def classer_code(cc, forme, lib):
+    f = str(forme or "").strip().upper()
+    if cc == "se":
+        f = f.split("-")[0]
+    if cc in CODES and f in CODES[cc]:
+        return CODES[cc][f]
+    if cc == "us-co" and f.startswith("F"):
+        return "SUCCURSALE"   # entité d'un autre État enregistrée au Colorado
+    if cc == "br":
+        c = f
+        if c.startswith("1"): return "PUBLIC"
+        if c in ("2135", "4014", "4120") or c.startswith("4"): return "INDIVIDUELLE"
+        if c in ("2038", "2046", "2054", "2076"): return "ACTIONS"
+        if c in ("2062", "2240", "2305", "2313", "2330"): return "LIMITEE"
+        if c in ("2143", "2151", "2178"): return "COOPERATIVE"
+        if c in ("3069", "3077", "3301"): return "FONDATION"
+        if c.startswith("3"): return "ASSOCIATION"
+        if c.startswith("2"): return "PERSONNES"
+        if c.startswith("5"): return "SUCCURSALE"
+    for k, motif in REGLES_BRUT:
+        if re.search(motif, str(lib or "")):
+            return k
+    return None
 
 
 def classer(libelle):
@@ -87,7 +132,10 @@ def tables_codes():
                 b = get(u); break
             except Exception as e:
                 print(f"[formes] Tchéquie : {u[:50]}… {type(e).__name__}", flush=True)
-        x = pd.read_csv(io.BytesIO(b), dtype=str, encoding="cp1250", on_bad_lines="skip")
+        try:
+            x = pd.read_csv(io.BytesIO(b), dtype=str, encoding="utf-8", on_bad_lines="skip")
+        except UnicodeDecodeError:
+            x = pd.read_csv(io.BytesIO(b), dtype=str, encoding="cp1250", on_bad_lines="skip")
         x.columns = [c.lower() for c in x.columns]
         kc = next(c for c in x.columns if c.startswith("chodnota")); kt = next(c for c in x.columns if c.startswith("text"))
         t["cz"] = dict(zip(x[kc].str.strip(), x[kt].str.strip()))
@@ -160,14 +208,26 @@ if __name__ == "__main__":
     for cc in sys.argv[1].split(","):
         try:
             cli.download_file("openfirm-site", f"_state/europe/{cc}/entreprises.parquet", "/tmp/f.parquet")
-            d = pd.read_parquet("/tmp/f.parquet", columns=["forme_brute", "statut"]); os.remove("/tmp/f.parquet")
+            import pyarrow.parquet as pq
+            cols = [c for c in ("forme_brute", "statut", "individuelle") if c in pq.ParquetFile("/tmp/f.parquet").schema.names]
+            d = pd.read_parquet("/tmp/f.parquet", columns=cols); os.remove("/tmp/f.parquet")
+            if "individuelle" in d:
+                vide = d["forme_brute"].isna() | (d["forme_brute"].astype(str).str.strip() == "")
+                ind = d["individuelle"].fillna(False).astype(bool)
+                d.loc[vide & ind, "forme_brute"] = "(entreprise individuelle)"
+                d.loc[vide & ~ind, "forme_brute"] = "(société, forme non précisée)"
             vc = d.groupby(d["forme_brute"].fillna("(vide)").astype(str)).agg(total=("statut", "size"),
                                                                               actives=("statut", lambda s: int((s == "actif").sum())))
             idx = elf_index(elf, cc); table = codes.get(cc, {})
             formes = []
             for f, r in vc.sort_values("total", ascending=False).iterrows():
                 lib = table.get(f.strip(), f) if table else f
-                cat = classer_fr(f, table.get(f.strip())) if cc == "fr" else classer(lib)
+                if f == "(entreprise individuelle)":
+                    cat = "INDIVIDUELLE"
+                elif cc == "fr":
+                    cat = classer_fr(f, table.get(f.strip()))
+                else:
+                    cat = classer_code(cc, f, lib) or classer(lib)
                 elf_code = idx.get(norm(lib)) or idx.get(norm(f))
                 formes.append({"forme": f, "libelle": lib, "categorie": cat, "elf": elf_code, "total": int(r.total), "actives": int(r.actives)})
             tot = sum(x["total"] for x in formes); cl = sum(x["total"] for x in formes if x["categorie"] != "AUTRE")
