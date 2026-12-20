@@ -1279,7 +1279,7 @@ def moldavie2():   # Agenția Servicii Publice, registre d'État des personnes m
         ad = d[ca].fillna("").astype(str)
         print(f"[md] adresses (exemples) : {ad.head(5).tolist()}", flush=True)
         loc = ad.str.extract(r"(?:\bmun\.|\bor\.|\bs\.|\bcom\.|\bsat\b|\boraşul\b|\bmunicipiul\b)\s*([^,;]+)", expand=False)
-        d["ville_md"] = loc.fillna(ad.str.split(",").str[0]).str.strip()
+        d["ville_md"] = loc.fillna(ad.str.split(",").str[1]).str.strip()
         d["cp_md"] = ad.str.extract(r"MD-?\s*(\d{4})", expand=False)
     generique("md", d, source="Agenția Servicii Publice (Registrul de stat al persoanelor juridice)", licence="données ouvertes ASP",
               num=("idno", "cod fiscal"), nom=("denumirea completă", "denumire"), forme=("forma org./jurid.", "forma"),
@@ -1296,8 +1296,12 @@ def chypre():   # Registrar of Companies (data.gov.cy) : lien CSV pris dans les 
     d = lire_csv(z, sep=None, enc="utf-8"); os.remove(z)
     d.columns = [str(c).replace("\ufeff", "").strip() for c in d.columns]
     # 20.12 : forme = type + sous-type (« Εταιρεία Ιδιωτική ») ; ville = fichier des sièges (registered_office), même numéro
-    d["forme_cy"] = (d.get("organisation_type", "").fillna("") + " " + d.get("organisation_sub_type", "").fillna("")).str.strip()
-    print(f"[cy] sous-types : {d.get('organisation_sub_type', pd.Series(dtype=str)).value_counts().head(10).to_dict()}", flush=True)
+    print(f"[cy] colonnes : {[repr(c) for c in d.columns]}", flush=True)
+    cty = next((c for c in d.columns if c.lower().endswith("organisation_type")), None)
+    cst = next((c for c in d.columns if "sub_type" in c.lower()), None)
+    vide = pd.Series([""] * len(d), index=d.index)
+    d["forme_cy"] = ((d[cty].fillna("") if cty else vide) + " " + (d[cst].fillna("") if cst else vide)).str.strip()
+    print(f"[cy] formes : {d['forme_cy'].value_counts().head(10).to_dict()}", flush=True)
     uo = next((x for x in urls if "registered_office" in x.lower()), None)
     if uo:
         try:
