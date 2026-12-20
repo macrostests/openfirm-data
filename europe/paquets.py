@@ -37,30 +37,55 @@ def puissance2(x):
 
 
 def faire(cli, cc):
+    """En deux passes sur disque (mémoire basse, même pour 20 millions de lignes) :
+    1) lecture du parquet par lots, chaque fiche va dans un des 256 tiroirs /tmp/t/<k % 256> ;
+    2) chaque tiroir est relu, groupé par paquet k, et envoyé."""
+    import pyarrow.parquet as pq, shutil
+    from concurrent.futures import ThreadPoolExecutor
     tmp = f"/tmp/{cc}.parquet"
     cli.download_file("openfirm-site", f"_state/europe/{cc}/entreprises.parquet", tmp)
-    d = pd.read_parquet(tmp, columns=CHAMPS); os.remove(tmp)
-    d = d[d["numero"].notna() & (d["numero"].astype(str).str.strip() != "")]
-    d["numero"] = d["numero"].astype(str).str.strip()
-    d = d.drop_duplicates("numero", keep="last")
-    n = puissance2(max(1, len(d) // PAR_PAQUET))
-    d["_k"] = [fnv1a(x) % n for x in d["numero"]]
-    from concurrent.futures import ThreadPoolExecutor
+    pf = pq.ParquetFile(tmp)
+    n = puissance2(max(1, pf.metadata.num_rows // PAR_PAQUET))
+    shutil.rmtree("/tmp/t", ignore_errors=True); os.makedirs("/tmp/t")
+    tiroirs = [open(f"/tmp/t/{i:03d}", "w", encoding="utf-8") for i in range(256)]
+    vus, actives = set(), 0
+    for lot in pf.iter_batches(batch_size=200000, columns=CHAMPS):
+        for r in lot.to_pylist():
+            num = str(r.get("numero") or "").strip()
+            if not num or num in vus:
+                continue
+            vus.add(num); r["numero"] = num
+            actives += r.get("statut") == "actif"
+            r = {a: b for a, b in r.items() if b not in (None, "")}
+            k = fnv1a(num) % n
+            tiroirs[k % 256].write(f"{k}\t" + json.dumps(r, ensure_ascii=False, separators=(",", ":")) + "\n")
+    for t in tiroirs:
+        t.close()
+    total = len(vus); vus = None; os.remove(tmp)
     pool = ThreadPoolExecutor(32); futs = []
-    for k, g in d.groupby("_k"):
-        idx, corps, pos = {}, io.BytesIO(), 0
-        for r in g.drop(columns="_k").to_dict("records"):
-            r = {a: b for a, b in r.items() if b is not None and b == b and b != ""}
-            b = json.dumps(r, ensure_ascii=False, separators=(",", ":")).encode()
-            idx[r["numero"]] = [pos, len(b)]; corps.write(b); pos += len(b)
-        data = json.dumps({"v": 2, "i": idx}, separators=(",", ":")).encode() + b"\n" + corps.getvalue()
-        futs.append(pool.submit(cli.put_object, Bucket="openfirm-site", Key=f"_state/europe/paquets/{cc}/{k:06d}.json.gz",
-                                Body=gzip.compress(data, 6), ContentType="application/json"))
+    for i in range(256):
+        groupes = {}
+        with open(f"/tmp/t/{i:03d}", encoding="utf-8") as f:
+            for ligne in f:
+                k, js = ligne.rstrip("\n").split("\t", 1)
+                groupes.setdefault(int(k), []).append(js.encode())
+        os.remove(f"/tmp/t/{i:03d}")
+        for k, fiches in groupes.items():
+            idx, corps, pos = {}, io.BytesIO(), 0
+            for b in fiches:
+                num = json.loads(b)["numero"]; idx[num] = [pos, len(b)]; corps.write(b); pos += len(b)
+            data = json.dumps({"v": 2, "i": idx}, separators=(",", ":")).encode() + b"\n" + corps.getvalue()
+            futs.append(pool.submit(cli.put_object, Bucket="openfirm-site", Key=f"_state/europe/paquets/{cc}/{k:06d}.json.gz",
+                                    Body=gzip.compress(data, 6), ContentType="application/json"))
+        if len(futs) > 2000:
+            for f in futs:
+                f.result()
+            futs = []
     for f in futs:
         f.result()
-    envoyes = len(futs); pool.shutdown()
-    print(f"[{cc}] {len(d)} fiches en {envoyes} paquets (N={n})", flush=True)
-    return {"n": n, "total": int(len(d)), "actives": int((d["statut"] == "actif").sum())}
+    pool.shutdown()
+    print(f"[{cc}] {total} fiches en {n} paquets", flush=True)
+    return {"n": n, "total": int(total), "actives": int(actives)}
 
 
 if __name__ == "__main__":
