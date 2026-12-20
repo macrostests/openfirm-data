@@ -1,6 +1,2 @@
-cherche 3 "stock exchange" OR "wall street" OR "brokers"
-cherche 3 radar OR "air defense" OR "early warning"
-cherche 2 "office" AND (typing OR typists OR secretary)
-cherche 2 "city" AND (traffic OR crowds OR skyscrapers)
-cut Libraria1947 160 3.6 a2
-cut Operator1949 96 3.1 a3
+cut NewsMaga00_8 99 4.0 a1
+cut LooktoLo1940_2 275 3.2 a4
