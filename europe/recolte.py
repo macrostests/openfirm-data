@@ -402,10 +402,15 @@ def _suede_suite(d, z):
     fin = col(d, "avregistreringsdatum").fillna("").str.strip()
     num = col(d, "organisationsidentitet").fillna("").str.split("$").str[0]
     perso = col(d, "organisationsform").fillna("").str.startswith("E-")   # enskild firma = personne
+    adr = col(d, "postadress").fillna("")
+    motif = adr.str.replace(r"[A-Za-zÅÄÖåäöÉé]+", "a", regex=True).str.replace(r"\d+", "9", regex=True).str[:40]
+    print(f"[se] formes d'adresse : {motif.value_counts().head(6).to_dict()}", flush=True)
+    cp = adr.str.extract(r"(?:^|[$|])(\d{3}\s?\d{2})(?:$|[$|])")[0].str.replace(" ", "")
+    ville = adr.str.extract(r"\d{3}\s?\d{2}[$|]([^$|]+)")[0].str.strip().str.title()
     out = pd.DataFrame({"pays": "se", "numero": num, "nom": col(d, "organisationsnamn").fillna("").str.split("$").str[0].where(~perso, None),
                         "forme_brute": col(d, "organisationsform"), "statut": fin.eq("").map({True: "actif", False: "radie"}),
                         "date_debut": col(d, "registreringsdatum"), "date_fin": col(d, "avregistreringsdatum"),
-                        "code_postal": None, "ville": None, "activite_brute": None,
+                        "code_postal": cp, "ville": ville, "activite_brute": None,
                         "source": "Bolagsverket (värdefulla datamängder, bulkfil)", "licence": "CC BY 4.0 (présumée, à confirmer)"})
     out["id"] = "se:" + out["numero"].astype(str); os.remove(z); ecrire("se", out, {"personnes_sans_nom": int(perso.sum())})
 
