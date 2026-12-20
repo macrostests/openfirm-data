@@ -815,11 +815,161 @@ def bresil():
     print(json.dumps(st, ensure_ascii=False), flush=True)
 
 
+# ---------------------------------------------------------------- outil générique (20.12) : fichier tabulaire + colonnes devinées
+def trouve(d, *groupes):
+    """Première colonne dont le nom contient tous les mots d'un des groupes (« entity name », « name »…)."""
+    cs = list(d.columns)
+    for g in groupes:
+        mots = g.lower().split()
+        for c in cs:
+            if all(m in c.lower() for m in mots):
+                return c
+    return None
+
+
+def generique(cc, d, source, licence, num=(), nom=(), forme=(), statut=(), debut=(), fin=(), cp=(), ville=(), act=(),
+              actif=None, perso=None, extra=None):
+    d.columns = [str(c).strip().lower() for c in d.columns]; explorer(cc, d)
+    cnum, cnom, cfor, cst, cdeb, cfin, ccp, cvil, cact = (trouve(d, *g) for g in (num, nom, forme, statut, debut, fin, cp, ville, act))
+    print(f"[{cc}] colonnes choisies : num={cnum} nom={cnom} forme={cfor} statut={cst} début={cdeb} fin={cfin} cp={ccp} ville={cvil}", flush=True)
+    vide = pd.Series([None] * len(d), index=d.index)
+    g = lambda c: d[c] if c else vide
+    st = g(cst).fillna("").astype(str)
+    if actif is None:
+        statut_s = g(cfin).fillna("").astype(str).str.strip().eq("").map({True: "actif", False: "radie"}) if cfin else pd.Series(["actif"] * len(d), index=d.index)
+    else:
+        statut_s = st.map(actif)
+    ind = perso(d) if perso else vide
+    out = pd.DataFrame({"pays": cc, "numero": g(cnum), "nom": g(cnom), "forme_brute": g(cfor), "statut": statut_s,
+                        "date_debut": g(cdeb), "date_fin": g(cfin), "code_postal": g(ccp), "ville": g(cvil), "activite_brute": g(cact),
+                        "source": source, "licence": licence, "individuelle": ind})
+    out["id"] = cc + ":" + out["numero"].astype(str)
+    ecrire(cc, out, extra)
+
+
+def socrata(cc, domaine, ident, **k):
+    z = f"/tmp/{cc}.csv"; telecharger(f"https://{domaine}/api/views/{ident}/rows.csv?accessType=DOWNLOAD", z)
+    d = pd.read_csv(z, dtype=str, low_memory=False, on_bad_lines="skip"); os.remove(z)
+    generique(cc, d, **k)
+
+
+# États-Unis : pas de registre national ; registres des États publiés en données ouvertes (Socrata)
+def us_ny():
+    socrata("us-ny", "data.ny.gov", "n9v6-gdp6", source="New York Department of State (Active Corporations, data.ny.gov)",
+            licence="données publiques de l'État de New York", num=("dos id",), nom=("current entity name", "entity name"),
+            forme=("entity type",), debut=("initial dos filing date", "filing date"), cp=("dos process zip", "zip"),
+            ville=("dos process city", "city"))
+
+
+def us_co():
+    socrata("us-co", "data.colorado.gov", "4ykn-tg5h", source="Colorado Secretary of State (Business Entities, data.colorado.gov)",
+            licence="données publiques de l'État du Colorado", num=("entityid", "entity id"), nom=("entityname", "entity name"),
+            forme=("entitytype", "entity type"), statut=("entitystatus", "status"), debut=("entityformdate", "form date"),
+            cp=("principalzipcode", "zip"), ville=("principalcity", "city"),
+            actif=lambda x: "actif" if x.strip().lower() in ("good standing", "exists", "active") else ("radie" if x else "autre"))
+
+
+def us_or():
+    socrata("us-or", "data.oregon.gov", "tckn-sxa6", source="Oregon Secretary of State (Active Businesses, data.oregon.gov)",
+            licence="données publiques de l'État de l'Oregon", num=("registry number",), nom=("business name",),
+            forme=("entity type",), debut=("registry date",), cp=("zip",), ville=("city",))
+
+
+def us_ct():
+    socrata("us-ct", "data.ct.gov", "n7gp-d28j", source="Connecticut Secretary of the State (Business Registry, data.ct.gov)",
+            licence="données publiques de l'État du Connecticut", num=("accountnumber", "account number", "id"), nom=("name",),
+            forme=("business_type", "type"), statut=("status",), debut=("date_registration", "registration date"),
+            cp=("billingpostalcode", "zip"), ville=("billingcity", "city"),
+            actif=lambda x: "actif" if x.strip().lower() == "active" else ("radie" if x else "autre"))
+
+
+def us_ia():
+    socrata("us-ia", "data.iowa.gov", "ez5t-3qay", source="Iowa Secretary of State (Active Business Entities, data.iowa.gov)",
+            licence="données publiques de l'État de l'Iowa", num=("corp number", "number"), nom=("legal name", "name"),
+            forme=("corporation type", "type"), debut=("effective date", "date"), cp=("zip",), ville=("city",))
+
+
+# Pérou : SUNAT, padrón reducido du RUC (tous les contribuables ; RUC 10… = personnes physiques)
+def perou():
+    z = "/tmp/pe.zip"; telecharger("https://www.sunat.gob.pe/descargaPRR/padron_reducido_ruc.zip", z)
+    with zipfile.ZipFile(z) as zf:
+        nom = max(zf.namelist(), key=lambda n: zf.getinfo(n).file_size)
+        d = pd.read_csv(zf.open(nom), sep="|", dtype=str, encoding="latin-1", on_bad_lines="skip", quoting=3, low_memory=False)
+    os.remove(z)
+    generique("pe", d, source="SUNAT (padrón reducido del RUC)", licence="données publiques SUNAT",
+              num=("ruc",), nom=("nombre", "razón social", "razon social"), statut=("estado",), cp=("ubigeo",),
+              actif=lambda x: "actif" if x.strip().upper() == "ACTIVO" else ("radie" if "BAJA" in x.upper() else "autre"),
+              perso=lambda d: d[trouve(d, "ruc")].fillna("").str.startswith("10"))
+
+
+# Argentine : Registro Nacional de Sociedades (ministère de la Justice, CKAN, CC BY 4.0)
+def argentine():
+    pk = json.loads(get("https://datos.jus.gob.ar/api/3/action/package_show?id=registro-nacional-de-sociedades"))["result"]
+    res = [r for r in pk["resources"] if (r.get("format") or "").lower() in ("zip", "csv") and "muestreo" not in (r.get("name") or "").lower()
+           and "asociaciones" not in (r.get("name") or "").lower()]
+    for r in res[:12]:
+        print(f"[ar] ressource : {r.get('name')} | {r.get('format')} | {r.get('created','')[:10]}", flush=True)
+    r = sorted(res, key=lambda r: r.get("created") or "")[-1]
+    z = "/tmp/ar.bin"; telecharger(r["url"], z)
+    d = lire_csv(z, sep=None, enc="utf-8"); os.remove(z)
+    generique("ar", d, source="Registro Nacional de Sociedades (datos.jus.gob.ar)", licence="CC BY 4.0",
+              num=("cuit",), nom=("razon social", "razón social", "denominacion"), forme=("tipo societario", "tipo"),
+              debut=("fecha hora contrato social", "fecha"), cp=("dom fiscal cp", "cp"), ville=("dom fiscal localidad", "localidad"),
+              act=("actividad codigo", "actividad"))
+
+
+# Israël : registre des sociétés (ministère de la Justice, data.gov.il, CKAN)
+def israel():
+    x = json.loads(get("https://data.gov.il/api/3/action/package_search?q=%D7%A8%D7%A9%D7%9D%20%D7%94%D7%97%D7%91%D7%A8%D7%95%D7%AA&rows=10"))
+    best = None
+    for pk in x["result"]["results"]:
+        print(f"[il] paquet {pk.get('name')} | {pk.get('title','')[:70]}", flush=True)
+        for r in pk.get("resources", []):
+            print(f"[il]    {r.get('format')} {(r.get('name') or '')[:60]} {r.get('url')}", flush=True)
+            if best is None and (r.get("format") or "").lower() == "csv" and "חבר" in (pk.get("title") or ""):
+                best = r
+    if not best:
+        raise RuntimeError("ressource CSV introuvable")
+    z = "/tmp/il.csv"; telecharger(best["url"], z)
+    d = lire_csv(z, sep=",", enc="utf-8"); os.remove(z)
+    generique("il", d, source="Rasham HaChavarot, registre des sociétés (data.gov.il)", licence="données ouvertes data.gov.il",
+              num=("מספר חברה",), nom=("שם חברה",), forme=("סוג תאגיד",), statut=("סטטוס חברה", "סטטוס"),
+              debut=("תאריך התאגדות",), cp=("מיקוד",), ville=("שם עיר", "עיר"),
+              actif=lambda x: "actif" if x.strip() == "פעילה" else ("radie" if x.strip() else "autre"))
+
+
+# Chili : Registro de Empresas y Sociedades (ministère de l'Économie, datos.gob.cl)
+def chili():
+    x = json.loads(get("https://datos.gob.cl/api/3/action/package_search?q=registro%20de%20empresas%20y%20sociedades&rows=5"))
+    urls = []
+    for pk in x["result"]["results"]:
+        print(f"[cl] paquet {pk.get('name')} | {pk.get('title','')[:70]}", flush=True)
+        for r in pk.get("resources", []):
+            if (r.get("format") or "").lower() in ("csv", "xlsx", "zip"):
+                urls.append(r["url"]); print(f"[cl]    {r.get('format')} {(r.get('name') or '')[:60]}", flush=True)
+        if urls:
+            break
+    parts = []
+    for u in urls:
+        z = "/tmp/cl.bin"; telecharger(u, z)
+        try:
+            parts.append(lire_csv(z, sep=None, enc="utf-8") if not u.lower().endswith("xlsx") else pd.read_excel(z, dtype=str))
+        except Exception as e:
+            print(f"[cl] lecture {u[-60:]} : {type(e).__name__}", flush=True)
+        os.remove(z)
+    d = pd.concat(parts, ignore_index=True)
+    generique("cl", d, source="Registro de Empresas y Sociedades (datos.gob.cl)", licence="données ouvertes datos.gob.cl",
+              num=("rut",), nom=("razon social", "razón social"), forme=("tipo actuacion", "tipo", "codigo sociedad"),
+              debut=("fecha de registro", "fecha"), ville=("comuna tributaria", "comuna"))
+
+
 PAYS = {"gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
         "ee": estonie, "lv": lettonie, "lt": lituanie, "fi": finlande, "cz": tchequie, "monde": gleif, "se": suede, "sk": slovaquie,
         "ro": roumanie, "si": slovenie, "md": moldavie, "ua": ukraine,
         "sg": singapour, "ca": canada, "lts": lituanie_sonde,
-        "brs": bresil_sonde, "aus": australie_sonde, "au": australie, "br": bresil}
+        "brs": bresil_sonde, "aus": australie_sonde, "au": australie, "br": bresil,
+        "us-ny": us_ny, "us-co": us_co, "us-or": us_or, "us-ct": us_ct, "us-ia": us_ia,
+        "pe": perou, "ar": argentine, "il": israel, "cl": chili}
 
 if __name__ == "__main__":
     choix = (sys.argv[1] if len(sys.argv) > 1 else "gb,no,ie,fr").split(",")
