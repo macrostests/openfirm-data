@@ -1,1 +1,1 @@
-se,tw,il,us-co,us-ct,cl,cz,br,ar,pe,py,au,ec
+co,md,cy,mt,mx
