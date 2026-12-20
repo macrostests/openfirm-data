@@ -986,13 +986,79 @@ def chili():
               extra={"note": "sociétés créées par le registre électronique (loi 20.659, depuis 2013) : pas tout le Chili"})
 
 
+# Taïwan : registre fiscal des entreprises (財政部財政資訊中心, données ouvertes ; licence Open Government Data v1)
+def taiwan():
+    parts = []
+    for f, defaut in (("BGMOPEN1", "actif"), ("BGMOPEN1X", "autre"), ("BGMOPEN1Y", "autre")):
+        for ext in (".zip", ".csv"):
+            z = f"/tmp/tw{ext}"
+            try:
+                telecharger(f"https://eip.fia.gov.tw/data/{f}{ext}", z)
+            except Exception as e:
+                print(f"[tw] {f}{ext} : {type(e).__name__}", flush=True); continue
+            d = lire_csv(z, sep=",", enc="utf-8"); os.remove(z); d["_defaut"] = defaut
+            print(f"[tw] {f}{ext} : {len(d)} lignes", flush=True); parts.append(d); break
+    d = pd.concat(parts, ignore_index=True)
+    generique("tw", d, source="財政部財政資訊中心 (全國營業(稅籍)登記資料集)", licence="Open Government Data License v1 (Taïwan)",
+              num=("統一編號",), nom=("營業人名稱",), forme=("組織別名稱", "組織別"), statut=("_defaut",), debut=("設立日期",),
+              ville=("營業地址",), act=("行業代號",), actif=lambda x: x if x in ("actif", "autre") else "autre",
+              perso=lambda d: d[trouve(d, "組織別名稱", "組織別") or d.columns[0]].fillna("").str.contains("獨資"))
+
+
+# Équateur : SRI, catastre du RUC par province (CC BY)
+PROV_EC = ["Azuay", "Bolivar", "Canar", "Carchi", "Chimborazo", "Cotopaxi", "El_Oro", "Esmeraldas", "Galapagos", "Guayas", "Imbabura",
+           "Loja", "Los_Rios", "Manabi", "Morona_Santiago", "Napo", "Orellana", "Pastaza", "Pichincha", "Santa_Elena",
+           "Santo_Domingo_de_los_Tsachilas", "Sucumbios", "Tungurahua", "Zamora_Chinchipe"]
+def equateur():
+    parts = []
+    for pr in PROV_EC:
+        z = "/tmp/ec.csv"
+        try:
+            telecharger(f"https://descargas.sri.gob.ec/download/datosAbiertos/SRI_RUC_{pr}.csv", z)
+            parts.append(lire_csv(z, sep="|", enc="latin-1")); os.remove(z)
+        except Exception as e:
+            print(f"[ec] {pr} : {type(e).__name__} {str(e)[:60]}", flush=True)
+    d = pd.concat(parts, ignore_index=True)
+    generique("ec", d, source="Servicio de Rentas Internas (catastro RUC, datos abiertos)", licence="CC BY",
+              num=("numero ruc", "ruc"), nom=("razon social",), forme=("tipo contribuyente",), statut=("estado contribuyente",),
+              debut=("fecha inicio actividades",), fin=("fecha suspension definitiva",), ville=("descripcion canton", "canton"),
+              act=("actividad economica",),
+              actif=lambda x: "actif" if x.strip().upper() == "ACTIVO" else ("radie" if x.strip() else "autre"),
+              perso=lambda d: d[trouve(d, "tipo contribuyente") or d.columns[0]].fillna("").str.upper().str.contains("NATURAL"))
+
+
+# Japon : numéros d'entreprise (国税庁, fichier complet) : sonde de la page de téléchargement
+def japon():
+    x = get("https://www.houjin-bangou.nta.go.jp/download/zenken/").decode("utf-8", "replace")
+    liens = sorted(set(re.findall(r'(?:href|value|data-[a-z]+)="([^"]*(?:fileNo|zenken|\.zip)[^"]*)"', x)))
+    print(f"[jp] {len(liens)} liens/valeurs : {liens[:30]}", flush=True)
+    print(f"[jp] formulaires : {re.findall(r'<form[^>]*>', x)[:5]}", flush=True)
+    print(f"[jp] champs cachés : {re.findall(r'<input[^>]*type=.hidden[^>]*>', x)[:8]}", flush=True)
+    raise RuntimeError("sonde seulement")
+
+
+# Chypre : registre des organisations (data.gov.cy) : sonde
+def chypre():
+    for q in ("organisations", "registered organisations", "companies"):
+        try:
+            x = json.loads(get(f"https://www.data.gov.cy/api/3/action/package_search?q={urllib.parse.quote(q)}&rows=5"))
+            for pk in x["result"]["results"]:
+                print(f"[cy] {pk.get('name')} | {pk.get('title','')[:70]}", flush=True)
+                for r in pk.get("resources", []):
+                    print(f"[cy]    {r.get('format')} {r.get('url')}", flush=True)
+        except Exception as e:
+            print(f"[cy] {q} : {type(e).__name__} {str(e)[:80]}", flush=True)
+    raise RuntimeError("sonde seulement")
+
+
 PAYS = {"gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
         "ee": estonie, "lv": lettonie, "lt": lituanie, "fi": finlande, "cz": tchequie, "monde": gleif, "se": suede, "sk": slovaquie,
         "ro": roumanie, "si": slovenie, "md": moldavie, "ua": ukraine,
         "sg": singapour, "ca": canada, "lts": lituanie_sonde,
         "brs": bresil_sonde, "aus": australie_sonde, "au": australie, "br": bresil,
         "us-ny": us_ny, "us-co": us_co, "us-or": us_or, "us-ct": us_ct, "us-ia": us_ia,
-        "pe": perou, "ar": argentine, "il": israel, "cl": chili}
+        "pe": perou, "ar": argentine, "il": israel, "cl": chili,
+        "tw": taiwan, "ec": equateur, "jp": japon, "cy": chypre}
 
 if __name__ == "__main__":
     choix = (sys.argv[1] if len(sys.argv) > 1 else "gb,no,ie,fr").split(",")
