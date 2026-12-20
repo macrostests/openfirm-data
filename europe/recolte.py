@@ -339,7 +339,7 @@ def gleif():
     ch = d[d["Entity.LegalAddress.Country"] == "CH"]
     # 20.12 (Louis : « TOUS les pays ») : socle mondial. Chaque pays sans registre national récolté reçoit ses entités GLEIF.
     NATIONAUX = {"ch", "gb", "fr", "no", "ie", "ee", "lv", "fi", "cz", "sk", "se", "si", "au", "br", "ca", "sg", "jp", "ar", "pe", "ec",
-                 "py", "il", "tw", "cl"}
+                 "py", "il", "tw", "cl", "md", "cy", "mt", "mx", "co", "es", "pl", "us"}
     socle = {}
     for cc, g in d.groupby(d["Entity.LegalAddress.Country"].fillna("").str.lower()):
         if len(cc) != 2 or cc in NATIONAUX:
@@ -842,9 +842,10 @@ def bresil():
 def trouve(d, *groupes):
     """Première colonne dont le nom contient tous les mots d'un des groupes (« entity name », « name »…)."""
     cs = list(d.columns)
-    for g in groupes:   # nom exact d'abord
-        if g.lower() in cs:
-            return g.lower()
+    for g in groupes:   # nom exact d'abord (« estado matricula » = « estado_matricula »)
+        for c in cs:
+            if c.lower().replace("_", " ").strip() == g.lower():
+                return c
     for g in groupes:
         mots = g.lower().split()
         for c in cs:
@@ -881,6 +882,9 @@ def socrata(cc, domaine, ident, **k):
         print(f"[{cc}] export v3 : {type(e).__name__} {str(e)[:80]} ; essai /resource", flush=True)
         telecharger(f"https://{domaine}/resource/{ident}.csv?$limit=50000000", z)
     d = pd.read_csv(z, dtype=str, low_memory=False, on_bad_lines="skip"); os.remove(z)
+    prep = k.pop("prep", None)
+    if prep:
+        d = prep(d)
     generique(cc, d, **k)
 
 
@@ -1217,7 +1221,9 @@ def inde():
 def colombie():   # RUES (Confecámaras), datos.gov.co, CC BY-SA 4.0
     socrata("co", "www.datos.gov.co", "c82u-588k", source="Confecámaras, Registro Único Empresarial y Social (datos.gov.co)",
             licence="CC BY-SA 4.0", num=("numero identificacion", "nit"), nom=("razon social",), forme=("organizacion juridica", "tipo sociedad"),
-            statut=("estado matricula", "estado"), debut=("fecha matricula",), fin=("fecha cancelacion",), ville=("municipio comercial", "municipio"),
+            statut=("estado matricula", "estado"), debut=("fecha matricula",), fin=("fecha cancelacion",), ville=("ville co",),
+            # 20.12 : pas de commune dans le fichier ; la chambre de commerce (« CAMARA DE COMERCIO DE CALI ») donne la ville
+            prep=lambda d: d.assign(ville_co=d["camara_comercio"].fillna("").str.upper().str.replace(r"^C[AÁ]MARA DE COMERCIO (DE |DEL )?", "", regex=True).str.title()),
             act=("cod ciiu act econ pri", "ciiu"),
             actif=lambda x: "actif" if x.strip().upper() in ("ACTIVA", "MATRICULA ACTIVA", "ACTIVO") else ("radie" if "CANCEL" in x.upper() else "autre"),
             perso=lambda d: d[trouve(d, "organizacion juridica", "tipo sociedad") or d.columns[0]].fillna("").str.upper().str.contains("NATURAL"))
