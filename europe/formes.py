@@ -28,7 +28,10 @@ REGLES = [
     ("SUCCURSALE", r"succursal|branch|filial|zweignieder|organizacni slozka|odstepn|nuf\b|norskregistrert utenlandsk|utlandsk filial|overseas|foreign company|ulkomaisen|filiaal|podruznic|registered foreign"),
     ("INDIVIDUELLE", r"individu|sole trader|sole propriet|enskild|enkeltperson|fyzick|fyzicka osoba|podnikatel|zivnost|yksityinen elinkeino|toiminimi|samostojn|fuusilisest|ik$|^ik |individualais|empresari[oa] individual|micro ?empreendedor|entrepreneur individuel|^ei$|\bmei\b|kmet|osoba fizyczna|natural person|\bind\b"),
     ("PERSONNES", r"limited liability partnership|\bllp\b|limited partnership|\blp\b|kommandit|komandit|commandite|en nom collectif|\bsnc\b|v ?o ?s\b|k ?s\b|handelsbolag|ansvarlig selskap|\bans\b|\bda\b|delt ansvar|avoin yhtio|kommandiittiyhtio|taysuhing|usaldusuhing|pilnsabiedriba|komandit|partnership|sociedade em nome coletivo|sociedade em comandita|societe civile|\bsci\b|\bscp\b|\bscm\b|veřejná obchodní|verejna obchodni|druzba z neomejeno|komanditna|sociedade simples|groupement|indivision|societe en participation|societe de fait"),
-    ("LIMITEE", r"limited by guarantee|guarantee|community interest|omejeno odgovornost|rucenim obmedzen|rucenim omezen"),
+    ("LIMITEE", r"limited by guarantee|guarantee|community interest|omejeno odgovornost|rucenim obmedzen|rucenim omezen|limited by shares|private company limited|designated activity|^private$|yugen|godo"),
+    ("COOPERATIVE", r"registered society|industrial and provident|credit union"),
+    ("PERSONNES", r"economic interest group|groupement europeen|\beeig\b|\bgeie\b"),
+    ("ACTIONS", r"^(active|inactive or dissolved) cbca$|kabushiki"),
     ("ACTIONS", r"public limited|\bplc\b|julkinen osakeyhtio|sociedade anonima|societe anonyme"),
     ("FIDUCIE", r"\btrust\b|fiduci"),
     ("COOPERATIVE", r"cooperat|kooperat|coop|osuuskunta|tulundusuhistu|druzstv|zadrug|ekonomisk forening|samvirke|kooperativ|mutuel|mutual|cooperativa"),
@@ -64,8 +67,26 @@ def tables_codes():
         print(f"[formes] France : {len(f)} catégories juridiques INSEE", flush=True)
     except Exception as e:
         print(f"[formes] France : table INSEE non lue ({type(e).__name__} {str(e)[:100]})", flush=True)
+    t["jp"] = {"101": "Organe de l'État (国の機関)", "201": "Collectivité locale (地方公共団体)", "301": "Kabushiki kaisha (株式会社)",
+               "302": "Yugen kaisha (有限会社)", "303": "Gomei kaisha, en nom collectif (合名会社)", "304": "Goshi kaisha, en commandite (合資会社)",
+               "305": "Godo kaisha (合同会社)", "399": "Autre société inscrite (その他の設立登記法人)", "401": "Société étrangère (外国会社等)",
+               "499": "Autre (その他)"}
+    try:   # Norvège : formes d'organisation (Brønnøysund, API ouverte)
+        x = json.loads(get("https://data.brreg.no/enhetsregisteret/api/organisasjonsformer"))
+        lst = x.get("_embedded", {}).get("organisasjonsformer", [])
+        t["no"] = {o["kode"]: o["beskrivelse"] for o in lst}
+        print(f"[formes] Norvège : {len(t['no'])} formes Brønnøysund", flush=True)
+    except Exception as e:
+        print(f"[formes] Norvège : table non lue ({type(e).__name__} {str(e)[:100]})", flush=True)
     try:   # Tchéquie : číselník 56 (právní forma), ČSÚ
-        b = get("https://apl.czso.cz/iSMS/cisexp.jsp?kodcis=56&typdat=0&cisvaz=&datpohl=&cisjaz=203&format=2&separator=%2C")
+        b = None
+        for u in ("https://apl.czso.cz/iSMS/do_cis_export?kodcis=56&typdat=0&cisjaz=203&format=2&separator=%2C",
+                  "https://apl2.czso.cz/iSMS/do_cis_export?kodcis=56&typdat=0&cisjaz=203&format=2&separator=%2C",
+                  "https://apl.czso.cz/iSMS/cisexp.jsp?kodcis=56&typdat=0&cisvaz=&datpohl=&cisjaz=203&format=2&separator=%2C"):
+            try:
+                b = get(u); break
+            except Exception as e:
+                print(f"[formes] Tchéquie : {u[:50]}… {type(e).__name__}", flush=True)
         x = pd.read_csv(io.BytesIO(b), dtype=str, encoding="cp1250", on_bad_lines="skip")
         x.columns = [c.lower() for c in x.columns]
         kc = next(c for c in x.columns if c.startswith("chodnota")); kt = next(c for c in x.columns if c.startswith("text"))

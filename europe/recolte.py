@@ -143,6 +143,7 @@ def france():
     d = t.to_pandas()
     # entreprises individuelles : nom commercial s'il existe, sinon « Prénom NOM » ; diffusion partielle (P) = pas de nom
     personne = d["denominationUniteLegale"].isna()
+    print(f"[fr] colonnes lues : {list(d.columns)} ; diffusion : {d.get('statutDiffusionUniteLegale', pd.Series(dtype=str)).value_counts().to_dict()}", flush=True)
     g = lambda c: d[c].fillna("").astype(str).str.strip() if c in d else pd.Series([""] * len(d), index=d.index)
     nom_pers = (g("prenomUsuelUniteLegale").str.title() + " " + g("nomUsageUniteLegale").where(g("nomUsageUniteLegale") != "", g("nomUniteLegale"))).str.strip()
     nom_ei = g("denominationUsuelle1UniteLegale").where(g("denominationUsuelle1UniteLegale") != "", nom_pers)
@@ -157,6 +158,7 @@ def france():
                         "licence": "Licence Ouverte 2.0"})
     out["id"] = "fr:" + out["numero"].astype(str)
     os.remove(z)
+    print(f"[fr] entreprises individuelles avec un nom : {int((personne & out['nom'].notna()).sum())}", flush=True)
     ecrire("fr", out, {"individuelles": int(personne.sum()), "individuelles_opposees_sans_nom": int((personne & oppose).sum())})
 
 # ---------------------------------------------------------------- outils communs pour les nouveaux pays (20.12.2026)
@@ -687,7 +689,7 @@ def australie():
     parts = ["0ae4d427-6fa8-4d40-8e76-c6909b5a071b/download/public_split_1_10.zip",
              "635fcb95-7864-4509-9fa7-a62a6e32b62d/download/public_split_11_20.zip"]
     os.makedirs(f"{SORTIE}/au", exist_ok=True)
-    schema = pa.schema([(c, pa.string()) for c in COLS])
+    schema = pa.schema([(c, pa.bool_() if c == "individuelle" else pa.string()) for c in COLS])
     w = pq.ParquetWriter(f"{SORTIE}/au/entreprises.parquet", schema, compression="zstd")
     tot = act = perso = 0; types = {}
     for part in parts:
