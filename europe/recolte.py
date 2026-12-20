@@ -917,7 +917,9 @@ def argentine():
     r = sorted(res, key=lambda r: r.get("created") or "")[-1]
     z = "/tmp/ar.bin"; telecharger(r["url"], z)
     d = lire_csv(z, sep=None, enc="utf-8"); os.remove(z)
-    generique("ar", d, source="Registro Nacional de Sociedades (datos.jus.gob.ar)", licence="CC BY 4.0",
+    d["_statut"] = "inconnu"   # le fichier ne donne pas l'état (en activité ou non)
+    generique("ar", d, source="Registro Nacional de Sociedades (datos.jus.gob.ar)", licence="CC BY 4.0", statut=("_statut",), actif=lambda x: "autre",
+              extra={"note": "statut non fourni par le registre : toutes les sociétés inscrites"},
               num=("cuit",), nom=("razon social", "razón social", "denominacion"), forme=("tipo societario", "tipo"),
               debut=("fecha hora contrato social", "fecha"), cp=("dom fiscal cp", "cp"), ville=("dom fiscal localidad", "localidad"),
               act=("actividad codigo", "actividad"))
@@ -1029,12 +1031,40 @@ def equateur():
 
 # Japon : numéros d'entreprise (国税庁, fichier complet) : sonde de la page de téléchargement
 def japon():
-    x = get("https://www.houjin-bangou.nta.go.jp/download/zenken/").decode("utf-8", "replace")
-    liens = sorted(set(re.findall(r'(?:href|value|data-[a-z]+)="([^"]*(?:fileNo|zenken|\.zip)[^"]*)"', x)))
-    print(f"[jp] {len(liens)} liens/valeurs : {liens[:30]}", flush=True)
-    print(f"[jp] formulaires : {re.findall(r'<form[^>]*>', x)[:5]}", flush=True)
-    print(f"[jp] champs cachés : {re.findall(r'<input[^>]*type=.hidden[^>]*>', x)[:8]}", flush=True)
-    raise RuntimeError("sonde seulement")
+    import http.cookiejar
+    cj = http.cookiejar.CookieJar(); op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(cj))
+    op.addheaders = [("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131 Safari/537.36")]
+    base = "https://www.houjin-bangou.nta.go.jp/download/zenken/index.html"
+    x = op.open(base, timeout=120).read().decode("utf-8", "replace")
+    tok_nom, tok = re.search(r'name="([^"]*CNSFWTokenProcessor[^"]*)" value="([^"]+)"', x).groups()
+    # numéros de fichiers : appels JavaScript avec un nombre, dans la section CSV Unicode
+    sec = x[x.find("Unicode"):] if "Unicode" in x else x
+    nums = re.findall(r"doDownload\((\d+)\)", sec) or re.findall(r"\((\d{4,6})\)", sec)
+    print(f"[jp] {len(nums)} fichiers trouvés ; extraits onclick : {re.findall(r'onclick=\"([^\"]{0,60})', x)[:6]}", flush=True)
+    if not nums:
+        raise RuntimeError("numéros de fichiers introuvables")
+    # le fichier complet « 00_zenkoku » est le premier de la liste Unicode
+    n = nums[0]
+    data = urllib.parse.urlencode({tok_nom: tok, "event": "download", "selDlFileNo": n}).encode()
+    z = "/tmp/jp.zip"
+    with op.open(urllib.request.Request(base, data=data), timeout=3600) as r, open(z, "wb") as f:
+        while True:
+            b = r.read(1 << 22)
+            if not b:
+                break
+            f.write(b)
+    print(f"[jp] fichier {n} : {os.path.getsize(z)//1_000_000} Mo", flush=True)
+    with zipfile.ZipFile(z) as zf:
+        nom = max((k for k in zf.namelist() if k.lower().endswith(".csv")), key=lambda k: zf.getinfo(k).file_size)
+        cols = ["seq", "numero", "process", "correct", "update", "change", "nom", "nom_img", "kind", "pref", "city", "street", "addr_img",
+                "pref_code", "city_code", "cp", "addr_out", "addr_out_img", "close_date", "close_cause", "successor", "change_cause",
+                "assign_date", "latest", "en_name", "en_pref", "en_addr", "en_addr_out", "furigana", "hihyoji"]
+        d = pd.read_csv(zf.open(nom), header=None, names=cols, dtype=str, encoding="utf-8", on_bad_lines="skip", low_memory=False)
+    os.remove(z)
+    print(f"[jp] types (kind) : {d['kind'].value_counts().head(12).to_dict()}", flush=True)
+    d["_fin"] = d["close_date"].fillna("")
+    generique("jp", d, source="国税庁 法人番号公表サイト (全件データ)", licence="Government of Japan Standard Terms of Use (CC BY 4.0 compatible)",
+              num=("numero",), nom=("nom",), forme=("kind",), fin=("_fin",), debut=("assign_date",), cp=("cp",), ville=("city",))
 
 
 # Chypre : registre des organisations (data.gov.cy) : sonde
