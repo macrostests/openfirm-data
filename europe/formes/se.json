@@ -1,0 +1,202 @@
+[
+{
+"forme": "AB-ORGFO",
+"libelle": "AB-ORGFO",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 1486291,
+"actives": 833423
+},
+{
+"forme": "E-ORGFO",
+"libelle": "E-ORGFO",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1041652,
+"actives": 228303
+},
+{
+"forme": "HB-ORGFO",
+"libelle": "HB-ORGFO",
+"categorie": "AUTRE",
+"elf": null,
+"total": 308643,
+"actives": 25383
+},
+{
+"forme": "KB-ORGFO",
+"libelle": "KB-ORGFO",
+"categorie": "AUTRE",
+"elf": null,
+"total": 73022,
+"actives": 10808
+},
+{
+"forme": "BRF-ORGFO",
+"libelle": "BRF-ORGFO",
+"categorie": "AUTRE",
+"elf": null,
+"total": 43420,
+"actives": 33779
+},
+{
+"forme": "EK-ORGFO",
+"libelle": "EK-ORGFO",
+"categorie": "AUTRE",
+"elf": null,
+"total": 28648,
+"actives": 10693
+},
+{
+"forme": "FL-ORGFO",
+"libelle": "FL-ORGFO",
+"categorie": "AUTRE",
+"elf": null,
+"total": 11096,
+"actives": 2672
+},
+{
+"forme": "I-ORGFO",
+"libelle": "I-ORGFO",
+"categorie": "AUTRE",
+"elf": null,
+"total": 2338,
+"actives": 1031
+},
+{
+"forme": "S-ORGFO",
+"libelle": "S-ORGFO",
+"categorie": "AUTRE",
+"elf": null,
+"total": 395,
+"actives": 1
+},
+{
+"forme": "BF-ORGFO",
+"libelle": "BF-ORGFO",
+"categorie": "AUTRE",
+"elf": null,
+"total": 348,
+"actives": 237
+},
+{
+"forme": "KHF-ORGFO",
+"libelle": "KHF-ORGFO",
+"categorie": "AUTRE",
+"elf": null,
+"total": 205,
+"actives": 118
+},
+{
+"forme": "FAB-ORGFO",
+"libelle": "FAB-ORGFO",
+"categorie": "AUTRE",
+"elf": null,
+"total": 181,
+"actives": 88
+},
+{
+"forme": "OFB-ORGFO",
+"libelle": "OFB-ORGFO",
+"categorie": "AUTRE",
+"elf": null,
+"total": 163,
+"actives": 60
+},
+{
+"forme": "BFL-ORGFO",
+"libelle": "BFL-ORGFO",
+"categorie": "AUTRE",
+"elf": null,
+"total": 95,
+"actives": 41
+},
+{
+"forme": "SB-ORGFO",
+"libelle": "SB-ORGFO",
+"categorie": "AUTRE",
+"elf": null,
+"total": 77,
+"actives": 40
+},
+{
+"forme": "BAB-ORGFO",
+"libelle": "BAB-ORGFO",
+"categorie": "AUTRE",
+"elf": null,
+"total": 69,
+"actives": 48
+},
+{
+"forme": "TSF-ORGFO",
+"libelle": "TSF-ORGFO",
+"categorie": "AUTRE",
+"elf": null,
+"total": 32,
+"actives": 23
+},
+{
+"forme": "FOF-ORGFO",
+"libelle": "FOF-ORGFO",
+"categorie": "AUTRE",
+"elf": null,
+"total": 21,
+"actives": 20
+},
+{
+"forme": "SF-ORGFO",
+"libelle": "SF-ORGFO",
+"categorie": "AUTRE",
+"elf": null,
+"total": 17,
+"actives": 7
+},
+{
+"forme": "SE-ORGFO",
+"libelle": "SE-ORGFO",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 15,
+"actives": 4
+},
+{
+"forme": "TPAB-ORGFO",
+"libelle": "TPAB-ORGFO",
+"categorie": "AUTRE",
+"elf": null,
+"total": 8,
+"actives": 5
+},
+{
+"forme": "TPF-ORGFO",
+"libelle": "TPF-ORGFO",
+"categorie": "AUTRE",
+"elf": null,
+"total": 8,
+"actives": 8
+},
+{
+"forme": "SCE-ORGFO",
+"libelle": "SCE-ORGFO",
+"categorie": "AUTRE",
+"elf": null,
+"total": 3,
+"actives": 0
+},
+{
+"forme": "MB-ORGFO",
+"libelle": "MB-ORGFO",
+"categorie": "AUTRE",
+"elf": null,
+"total": 2,
+"actives": 2
+},
+{
+"forme": "OTPB-ORGFO",
+"libelle": "OTPB-ORGFO",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 1
+}
+]

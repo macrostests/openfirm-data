@@ -1,0 +1,666 @@
+[
+{
+"forme": "Samostojni podjetnik posameznik s.p.",
+"libelle": "Samostojni podjetnik posameznik s.p.",
+"categorie": "INDIVIDUELLE",
+"elf": null,
+"total": 125770,
+"actives": 125770
+},
+{
+"forme": "Družba z omejeno odgovornostjo d.o.o.",
+"libelle": "Družba z omejeno odgovornostjo d.o.o.",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 78099,
+"actives": 78099
+},
+{
+"forme": "Poslovna enota",
+"libelle": "Poslovna enota",
+"categorie": "AUTRE",
+"elf": null,
+"total": 29481,
+"actives": 29481
+},
+{
+"forme": "Društvo, zveza društev",
+"libelle": "Društvo, zveza društev",
+"categorie": "ASSOCIATION",
+"elf": "HJCS",
+"total": 22901,
+"actives": 22901
+},
+{
+"forme": "Podružnica s. p.",
+"libelle": "Podružnica s. p.",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 9516,
+"actives": 9516
+},
+{
+"forme": "Nosilec dopolnilne dejavnosti na kmetiji",
+"libelle": "Nosilec dopolnilne dejavnosti na kmetiji",
+"categorie": "INDIVIDUELLE",
+"elf": null,
+"total": 5250,
+"actives": 5250
+},
+{
+"forme": "Zavod",
+"libelle": "Zavod",
+"categorie": "AUTRE",
+"elf": null,
+"total": 4293,
+"actives": 4293
+},
+{
+"forme": "Samostojni delavec v kulturi",
+"libelle": "Samostojni delavec v kulturi",
+"categorie": "INDIVIDUELLE",
+"elf": null,
+"total": 3079,
+"actives": 3079
+},
+{
+"forme": "Registrirani sobodajalec",
+"libelle": "Registrirani sobodajalec",
+"categorie": "AUTRE",
+"elf": null,
+"total": 2731,
+"actives": 2731
+},
+{
+"forme": "Sindikat",
+"libelle": "Sindikat",
+"categorie": "AUTRE",
+"elf": null,
+"total": 2643,
+"actives": 2643
+},
+{
+"forme": "Javni zavod",
+"libelle": "Javni zavod",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1421,
+"actives": 1421
+},
+{
+"forme": "Del pri sobodajalcu",
+"libelle": "Del pri sobodajalcu",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1139,
+"actives": 1139
+},
+{
+"forme": "Evidentirani odvetnik",
+"libelle": "Evidentirani odvetnik",
+"categorie": "INDIVIDUELLE",
+"elf": null,
+"total": 1096,
+"actives": 1096
+},
+{
+"forme": "Verska skupnost in podobne verske organizacije",
+"libelle": "Verska skupnost in podobne verske organizacije",
+"categorie": "AUTRE",
+"elf": "5LXY",
+"total": 1075,
+"actives": 1075
+},
+{
+"forme": "Krajevna skupnost, druge ožje lokalne skupnosti",
+"libelle": "Krajevna skupnost, druge ožje lokalne skupnosti",
+"categorie": "AUTRE",
+"elf": null,
+"total": 838,
+"actives": 838
+},
+{
+"forme": "Podružnica domačega podjetja",
+"libelle": "Podružnica domačega podjetja",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 758,
+"actives": 758
+},
+{
+"forme": "Registrirani zdravnik, zobozdravnik, zasebni zdravstveni delavec",
+"libelle": "Registrirani zdravnik, zobozdravnik, zasebni zdravstveni delavec",
+"categorie": "AUTRE",
+"elf": null,
+"total": 696,
+"actives": 696
+},
+{
+"forme": "Poklicni športnik",
+"libelle": "Poklicni športnik",
+"categorie": "INDIVIDUELLE",
+"elf": null,
+"total": 577,
+"actives": 577
+},
+{
+"forme": "Agrarne, pašne in vaške skupnosti",
+"libelle": "Agrarne, pašne in vaške skupnosti",
+"categorie": "AUTRE",
+"elf": null,
+"total": 394,
+"actives": 394
+},
+{
+"forme": "Podružnica tujega podjetja",
+"libelle": "Podružnica tujega podjetja",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 393,
+"actives": 393
+},
+{
+"forme": "Delniška družba d.d.",
+"libelle": "Delniška družba d.d.",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 354,
+"actives": 354
+},
+{
+"forme": "Zadruga z.o.o.",
+"libelle": "Zadruga z.o.o.",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 340,
+"actives": 340
+},
+{
+"forme": "Ustanova",
+"libelle": "Ustanova",
+"categorie": "FONDATION",
+"elf": "6MPY",
+"total": 285,
+"actives": 285
+},
+{
+"forme": "Družba z neomejeno odgovornostjo d.n.o.",
+"libelle": "Družba z neomejeno odgovornostjo d.n.o.",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 247,
+"actives": 247
+},
+{
+"forme": "Zasebni športni delavec",
+"libelle": "Zasebni športni delavec",
+"categorie": "AUTRE",
+"elf": null,
+"total": 214,
+"actives": 214
+},
+{
+"forme": "Lokalne skupnosti",
+"libelle": "Lokalne skupnosti",
+"categorie": "AUTRE",
+"elf": null,
+"total": 212,
+"actives": 212
+},
+{
+"forme": "Skupnost lastnikov stanovanj",
+"libelle": "Skupnost lastnikov stanovanj",
+"categorie": "AUTRE",
+"elf": "KH4O",
+"total": 172,
+"actives": 172
+},
+{
+"forme": "Organizacijska enota",
+"libelle": "Organizacijska enota",
+"categorie": "AUTRE",
+"elf": null,
+"total": 166,
+"actives": 166
+},
+{
+"forme": "Komanditna družba k.d.",
+"libelle": "Komanditna družba k.d.",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 143,
+"actives": 143
+},
+{
+"forme": "Gospodarsko interesno združenje GIZ",
+"libelle": "Gospodarsko interesno združenje GIZ",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 110,
+"actives": 110
+},
+{
+"forme": "Zadruga z.b.o.",
+"libelle": "Zadruga z.b.o.",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 107,
+"actives": 107
+},
+{
+"forme": "Politična stranka",
+"libelle": "Politična stranka",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 99,
+"actives": 99
+},
+{
+"forme": "Notar",
+"libelle": "Notar",
+"categorie": "AUTRE",
+"elf": null,
+"total": 86,
+"actives": 86
+},
+{
+"forme": "Zbornica",
+"libelle": "Zbornica",
+"categorie": "AUTRE",
+"elf": null,
+"total": 79,
+"actives": 79
+},
+{
+"forme": "Druge skupnosti",
+"libelle": "Druge skupnosti",
+"categorie": "AUTRE",
+"elf": null,
+"total": 76,
+"actives": 76
+},
+{
+"forme": "Članica univerze (del)",
+"libelle": "Članica univerze (del)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 59,
+"actives": 59
+},
+{
+"forme": "Upravna enota",
+"libelle": "Upravna enota",
+"categorie": "AUTRE",
+"elf": null,
+"total": 58,
+"actives": 58
+},
+{
+"forme": "Gospodarska zbornica",
+"libelle": "Gospodarska zbornica",
+"categorie": "AUTRE",
+"elf": "D64E",
+"total": 49,
+"actives": 49
+},
+{
+"forme": "Upravni organ v sestavi",
+"libelle": "Upravni organ v sestavi",
+"categorie": "AUTRE",
+"elf": null,
+"total": 45,
+"actives": 45
+},
+{
+"forme": "Članica univerze",
+"libelle": "Članica univerze",
+"categorie": "AUTRE",
+"elf": null,
+"total": 39,
+"actives": 39
+},
+{
+"forme": "Mladinski svet",
+"libelle": "Mladinski svet",
+"categorie": "AUTRE",
+"elf": null,
+"total": 37,
+"actives": 37
+},
+{
+"forme": "Registrirani lekarnar",
+"libelle": "Registrirani lekarnar",
+"categorie": "AUTRE",
+"elf": null,
+"total": 36,
+"actives": 36
+},
+{
+"forme": "Samostojni novinar",
+"libelle": "Samostojni novinar",
+"categorie": "INDIVIDUELLE",
+"elf": null,
+"total": 24,
+"actives": 24
+},
+{
+"forme": "Izvršitelj",
+"libelle": "Izvršitelj",
+"categorie": "AUTRE",
+"elf": null,
+"total": 24,
+"actives": 24
+},
+{
+"forme": "Sodišče (vrhovno, višja, okrožna, okrajna)",
+"libelle": "Sodišče (vrhovno, višja, okrožna, okrajna)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 23,
+"actives": 23
+},
+{
+"forme": "Ministrstvo",
+"libelle": "Ministrstvo",
+"categorie": "AUTRE",
+"elf": null,
+"total": 20,
+"actives": 20
+},
+{
+"forme": "Skupnost zavodov",
+"libelle": "Skupnost zavodov",
+"categorie": "AUTRE",
+"elf": null,
+"total": 20,
+"actives": 20
+},
+{
+"forme": "Javna agencija",
+"libelle": "Javna agencija",
+"categorie": "AUTRE",
+"elf": "14AT",
+"total": 18,
+"actives": 18
+},
+{
+"forme": "Javni sklad",
+"libelle": "Javni sklad",
+"categorie": "AUTRE",
+"elf": "UESF",
+"total": 17,
+"actives": 17
+},
+{
+"forme": "Morski ribič",
+"libelle": "Morski ribič",
+"categorie": "AUTRE",
+"elf": null,
+"total": 16,
+"actives": 16
+},
+{
+"forme": "Evidentirani detektiv",
+"libelle": "Evidentirani detektiv",
+"categorie": "AUTRE",
+"elf": null,
+"total": 14,
+"actives": 14
+},
+{
+"forme": "Tožilstvo",
+"libelle": "Tožilstvo",
+"categorie": "AUTRE",
+"elf": null,
+"total": 14,
+"actives": 14
+},
+{
+"forme": "Vlada, vladna služba",
+"libelle": "Vlada, vladna služba",
+"categorie": "AUTRE",
+"elf": null,
+"total": 13,
+"actives": 13
+},
+{
+"forme": "Podružnica tujega društva",
+"libelle": "Podružnica tujega društva",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 12,
+"actives": 12
+},
+{
+"forme": "Narodnostna skupnost",
+"libelle": "Narodnostna skupnost",
+"categorie": "AUTRE",
+"elf": null,
+"total": 11,
+"actives": 11
+},
+{
+"forme": "Nevladna organizacija",
+"libelle": "Nevladna organizacija",
+"categorie": "AUTRE",
+"elf": null,
+"total": 10,
+"actives": 10
+},
+{
+"forme": "Študentska organizacija",
+"libelle": "Študentska organizacija",
+"categorie": "AUTRE",
+"elf": null,
+"total": 8,
+"actives": 8
+},
+{
+"forme": "Sklad",
+"libelle": "Sklad",
+"categorie": "AUTRE",
+"elf": "M84A",
+"total": 7,
+"actives": 7
+},
+{
+"forme": "Javni gospodarski zavod",
+"libelle": "Javni gospodarski zavod",
+"categorie": "AUTRE",
+"elf": null,
+"total": 6,
+"actives": 6
+},
+{
+"forme": "Druge oblike poslovnih subjektov",
+"libelle": "Druge oblike poslovnih subjektov",
+"categorie": "AUTRE",
+"elf": null,
+"total": 6,
+"actives": 6
+},
+{
+"forme": "Samostojni in neodvisni državni organ",
+"libelle": "Samostojni in neodvisni državni organ",
+"categorie": "INDIVIDUELLE",
+"elf": null,
+"total": 6,
+"actives": 6
+},
+{
+"forme": "Režijski obrat",
+"libelle": "Režijski obrat",
+"categorie": "AUTRE",
+"elf": null,
+"total": 6,
+"actives": 6
+},
+{
+"forme": "Evropsko gospodarsko interesno združenje EGIZ",
+"libelle": "Evropsko gospodarsko interesno združenje EGIZ",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 4,
+"actives": 4
+},
+{
+"forme": "Registrirani zasebni izvajalec raziskovalec",
+"libelle": "Registrirani zasebni izvajalec raziskovalec",
+"categorie": "AUTRE",
+"elf": null,
+"total": 4,
+"actives": 4
+},
+{
+"forme": "Tuja pravna oseba po ZIKS-1",
+"libelle": "Tuja pravna oseba po ZIKS-1",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 3,
+"actives": 3
+},
+{
+"forme": "Organ, organizacija širše lokalne skupnosti",
+"libelle": "Organ, organizacija širše lokalne skupnosti",
+"categorie": "AUTRE",
+"elf": null,
+"total": 3,
+"actives": 3
+},
+{
+"forme": "Javni raziskovalni zavod",
+"libelle": "Javni raziskovalni zavod",
+"categorie": "AUTRE",
+"elf": null,
+"total": 3,
+"actives": 3
+},
+{
+"forme": "Predstavniški organ (DZ, DS)",
+"libelle": "Predstavniški organ (DZ, DS)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 2,
+"actives": 2
+},
+{
+"forme": "Evropska delniška družba SE",
+"libelle": "Evropska delniška družba SE",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 1,
+"actives": 1
+},
+{
+"forme": "Centralna banka",
+"libelle": "Centralna banka",
+"categorie": "AUTRE",
+"elf": "34PA",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "Druga fizična oseba",
+"libelle": "Druga fizična oseba",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 1
+},
+{
+"forme": "Obrtna zadruga",
+"libelle": "Obrtna zadruga",
+"categorie": "COOPERATIVE",
+"elf": "LNYR",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "Pravobranilstvo",
+"libelle": "Pravobranilstvo",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 1
+},
+{
+"forme": "Računsko sodišče",
+"libelle": "Računsko sodišče",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 1
+},
+{
+"forme": "Pooblaščenec za dostop do informacij javnega značaja",
+"libelle": "Pooblaščenec za dostop do informacij javnega značaja",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 1
+},
+{
+"forme": "Predsednik republike",
+"libelle": "Predsednik republike",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 1
+},
+{
+"forme": "Republika Slovenija",
+"libelle": "Republika Slovenija",
+"categorie": "AUTRE",
+"elf": "X94Z",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "Varuh človekovih pravic",
+"libelle": "Varuh človekovih pravic",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 1
+},
+{
+"forme": "Ustavno sodišče",
+"libelle": "Ustavno sodišče",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 1
+},
+{
+"forme": "Zasebni učitelj oziroma vzgojitelj",
+"libelle": "Zasebni učitelj oziroma vzgojitelj",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 1
+},
+{
+"forme": "evropska zadruga (SCE)",
+"libelle": "evropska zadruga (SCE)",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 1,
+"actives": 1
+},
+{
+"forme": "n. sol. o.",
+"libelle": "n. sol. o.",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 1
+},
+{
+"forme": "p. o.",
+"libelle": "p. o.",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 1
+}
+]

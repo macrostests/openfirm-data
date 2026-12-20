@@ -1,0 +1,586 @@
+[
+{
+"forme": "101",
+"libelle": "FyzickĂˇ osoba podnikajĂ­cĂ­ dle ĹľivnostenskĂ©ho zĂˇkona",
+"categorie": "INDIVIDUELLE",
+"elf": null,
+"total": 1852689,
+"actives": 1852689
+},
+{
+"forme": "112",
+"libelle": "SpoleÄŤnost s ruÄŤenĂ­m omezenĂ˝m",
+"categorie": "AUTRE",
+"elf": null,
+"total": 646170,
+"actives": 584698
+},
+{
+"forme": "",
+"libelle": "",
+"categorie": "AUTRE",
+"elf": null,
+"total": 468456,
+"actives": 0
+},
+{
+"forme": "105",
+"libelle": "FyzickĂˇ osoba podnikajĂ­cĂ­ dle jinĂ˝ch zĂˇkonĹŻ neĹľ ĹľivnostenskĂ©ho a zĂˇkona o zemÄ›dÄ›lstvĂ­",
+"categorie": "INDIVIDUELLE",
+"elf": null,
+"total": 116333,
+"actives": 116333
+},
+{
+"forme": "706",
+"libelle": "Spolek",
+"categorie": "ASSOCIATION",
+"elf": "CATU",
+"total": 110854,
+"actives": 99575
+},
+{
+"forme": "145",
+"libelle": "SpoleÄŤenstvĂ­ vlastnĂ­kĹŻ jednotek",
+"categorie": "AUTRE",
+"elf": null,
+"total": 81077,
+"actives": 81027
+},
+{
+"forme": "424",
+"libelle": "ZahraniÄŤnĂ­ fyzickĂˇ osoba",
+"categorie": "INDIVIDUELLE",
+"elf": null,
+"total": 61599,
+"actives": 61599
+},
+{
+"forme": "107",
+"libelle": "ZemÄ›dÄ›lskĂ˝ podnikatel - fyzickĂˇ osoba",
+"categorie": "INDIVIDUELLE",
+"elf": null,
+"total": 47546,
+"actives": 47546
+},
+{
+"forme": "121",
+"libelle": "AkciovĂˇ spoleÄŤnost",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 30430,
+"actives": 27387
+},
+{
+"forme": "736",
+"libelle": "PoboÄŤnĂ˝ spolek",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 26581,
+"actives": 24904
+},
+{
+"forme": "205",
+"libelle": "DruĹľstvo",
+"categorie": "AUTRE",
+"elf": null,
+"total": 13109,
+"actives": 11443
+},
+{
+"forme": "331",
+"libelle": "PĹ™Ă­spÄ›vkovĂˇ organizace zĹ™Ă­zenĂˇ ĂşzemnĂ­m samosprĂˇvnĂ˝m celkem",
+"categorie": "AUTRE",
+"elf": null,
+"total": 10324,
+"actives": 10136
+},
+{
+"forme": "707",
+"libelle": "OdborovĂˇ organizace",
+"categorie": "AUTRE",
+"elf": "INIG",
+"total": 7781,
+"actives": 7048
+},
+{
+"forme": "801",
+"libelle": "Obec nebo mÄ›stskĂˇ ÄŤĂˇst hlavnĂ­ho mÄ›sta Prahy",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 6314,
+"actives": 6314
+},
+{
+"forme": "111",
+"libelle": "VeĹ™ejnĂˇ obchodnĂ­ spoleÄŤnost",
+"categorie": "AUTRE",
+"elf": null,
+"total": 5592,
+"actives": 4233
+},
+{
+"forme": "421",
+"libelle": "OdĹˇtÄ›pnĂ˝ zĂˇvod zahraniÄŤnĂ­ prĂˇvnickĂ© osoby",
+"categorie": "AUTRE",
+"elf": null,
+"total": 4622,
+"actives": 3646
+},
+{
+"forme": "761",
+"libelle": "HonebnĂ­ spoleÄŤenstvo",
+"categorie": "AUTRE",
+"elf": null,
+"total": 4306,
+"actives": 4292
+},
+{
+"forme": "722",
+"libelle": "EvidovanĂ© cĂ­rkevnĂ­ prĂˇvnickĂ© osoby",
+"categorie": "AUTRE",
+"elf": null,
+"total": 4016,
+"actives": 3938
+},
+{
+"forme": "118",
+"libelle": "NadaÄŤnĂ­ fond",
+"categorie": "FONDATION",
+"elf": null,
+"total": 3603,
+"actives": 3376
+},
+{
+"forme": "141",
+"libelle": "ObecnÄ› prospÄ›ĹˇnĂˇ spoleÄŤnost",
+"categorie": "AUTRE",
+"elf": null,
+"total": 2540,
+"actives": 2333
+},
+{
+"forme": "932",
+"libelle": "EvropskĂˇ spoleÄŤnost",
+"categorie": "AUTRE",
+"elf": null,
+"total": 2457,
+"actives": 2164
+},
+{
+"forme": "161",
+"libelle": "Ăšstav",
+"categorie": "AUTRE",
+"elf": null,
+"total": 2086,
+"actives": 1996
+},
+{
+"forme": "751",
+"libelle": "ZĂˇjmovĂ© sdruĹľenĂ­ prĂˇvnickĂ˝ch osob",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1137,
+"actives": 1030
+},
+{
+"forme": "541",
+"libelle": "PodĂ­lovĂ˝, penzijnĂ­ fond",
+"categorie": "FONDATION",
+"elf": null,
+"total": 873,
+"actives": 800
+},
+{
+"forme": "771",
+"libelle": "DobrovolnĂ˝ svazek obcĂ­",
+"categorie": "AUTRE",
+"elf": null,
+"total": 768,
+"actives": 721
+},
+{
+"forme": "117",
+"libelle": "Nadace",
+"categorie": "FONDATION",
+"elf": "3G3D",
+"total": 660,
+"actives": 620
+},
+{
+"forme": "113",
+"libelle": "SpoleÄŤnost komanditnĂ­",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 652,
+"actives": 518
+},
+{
+"forme": "641",
+"libelle": "Ĺ kolskĂˇ prĂˇvnickĂˇ osoba",
+"categorie": "AUTRE",
+"elf": null,
+"total": 453,
+"actives": 450
+},
+{
+"forme": "711",
+"libelle": "PolitickĂˇ strana, politickĂ© hnutĂ­",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 357,
+"actives": 273
+},
+{
+"forme": "325",
+"libelle": "OrganizaÄŤnĂ­ sloĹľka stĂˇtu",
+"categorie": "AUTRE",
+"elf": null,
+"total": 286,
+"actives": 282
+},
+{
+"forme": "745",
+"libelle": "Komora (s vĂ˝jimkou profesnĂ­ch komor)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 214,
+"actives": 196
+},
+{
+"forme": "332",
+"libelle": "StĂˇtnĂ­ pĹ™Ă­spÄ›vkovĂˇ organizace",
+"categorie": "AUTRE",
+"elf": null,
+"total": 210,
+"actives": 201
+},
+{
+"forme": "921",
+"libelle": "MezinĂˇrodnĂ­ nevlĂˇdnĂ­ organizace",
+"categorie": "AUTRE",
+"elf": null,
+"total": 181,
+"actives": 166
+},
+{
+"forme": "301",
+"libelle": "StĂˇtnĂ­ podnik",
+"categorie": "INDIVIDUELLE",
+"elf": null,
+"total": 114,
+"actives": 85
+},
+{
+"forme": "741",
+"libelle": "StavovskĂˇ organizace - profesnĂ­ komora",
+"categorie": "AUTRE",
+"elf": null,
+"total": 113,
+"actives": 113
+},
+{
+"forme": "708",
+"libelle": "Organizace zamÄ›stnavatelĹŻ",
+"categorie": "AUTRE",
+"elf": null,
+"total": 81,
+"actives": 79
+},
+{
+"forme": "661",
+"libelle": "VeĹ™ejnĂˇ vĂ˝zkumnĂˇ instituce",
+"categorie": "AUTRE",
+"elf": null,
+"total": 77,
+"actives": 74
+},
+{
+"forme": "901",
+"libelle": "ZastupitelskĂ˝ orgĂˇn jinĂ˝ch stĂˇtĹŻ",
+"categorie": "AUTRE",
+"elf": null,
+"total": 56,
+"actives": 56
+},
+{
+"forme": "721",
+"libelle": "CĂ­rkve a nĂˇboĹľenskĂ© spoleÄŤnosti",
+"categorie": "AUTRE",
+"elf": null,
+"total": 45,
+"actives": 45
+},
+{
+"forme": "501",
+"libelle": "OdĹˇtÄ›pnĂ˝ zĂˇvod nebo jinĂˇ organizaÄŤnĂ­ sloĹľka podniku zapisujĂ­cĂ­ se do obchodnĂ­ho rejstĹ™Ă­ku",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 29,
+"actives": 15
+},
+{
+"forme": "601",
+"libelle": "VysokĂˇ Ĺˇkola (veĹ™ejnĂˇ, stĂˇtnĂ­)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 27,
+"actives": 27
+},
+{
+"forme": "705",
+"libelle": "Podnik nebo hospodĂˇĹ™skĂ© zaĹ™Ă­zenĂ­ sdruĹľenĂ­",
+"categorie": "AUTRE",
+"elf": null,
+"total": 25,
+"actives": 12
+},
+{
+"forme": "922",
+"libelle": "OrganizaÄŤnĂ­ jednotka mezinĂˇrodnĂ­ nevlĂˇdnĂ­ organizace",
+"categorie": "AUTRE",
+"elf": null,
+"total": 21,
+"actives": 20
+},
+{
+"forme": "425",
+"libelle": "OdĹˇtÄ›pnĂ˝ zĂˇvod zahraniÄŤnĂ­ fyzickĂ© osoby",
+"categorie": "INDIVIDUELLE",
+"elf": null,
+"total": 19,
+"actives": 19
+},
+{
+"forme": "704",
+"libelle": "ZvlĂˇĹˇtnĂ­ organizace pro zastoupenĂ­ ÄŤeskĂ˝ch zĂˇjmĹŻ v mezinĂˇrodnĂ­ch nevlĂˇdnĂ­ch organizacĂ­ch",
+"categorie": "AUTRE",
+"elf": null,
+"total": 16,
+"actives": 16
+},
+{
+"forme": "804",
+"libelle": "Kraj a hl.m.Praha",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 14,
+"actives": 14
+},
+{
+"forme": "936",
+"libelle": "ZahraniÄŤnĂ­ poboÄŤnĂ˝ spolek",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 13,
+"actives": 11
+},
+{
+"forme": "931",
+"libelle": "EvropskĂ© hospodĂˇĹ™skĂ© zĂˇjmovĂ© sdruĹľenĂ­",
+"categorie": "AUTRE",
+"elf": null,
+"total": 12,
+"actives": 9
+},
+{
+"forme": "116",
+"libelle": "ZĂˇjmovĂ© sdruĹľenĂ­",
+"categorie": "AUTRE",
+"elf": null,
+"total": 11,
+"actives": 8
+},
+{
+"forme": "391",
+"libelle": "ZdravotnĂ­ pojiĹˇĹĄovna",
+"categorie": "AUTRE",
+"elf": null,
+"total": 11,
+"actives": 11
+},
+{
+"forme": "381",
+"libelle": "Fond (ze zĂˇkona)",
+"categorie": "FONDATION",
+"elf": null,
+"total": 8,
+"actives": 8
+},
+{
+"forme": "426",
+"libelle": "ZastoupenĂ­ zahraniÄŤnĂ­ banky",
+"categorie": "AUTRE",
+"elf": null,
+"total": 7,
+"actives": 7
+},
+{
+"forme": "911",
+"libelle": "ZahraniÄŤnĂ­ kulturnĂ­, informaÄŤnĂ­ stĹ™edisko, rozhlasovĂˇ, tiskovĂˇ a televiznĂ­ agentura",
+"categorie": "AUTRE",
+"elf": null,
+"total": 6,
+"actives": 5
+},
+{
+"forme": "151",
+"libelle": "KomoditnĂ­ burza",
+"categorie": "AUTRE",
+"elf": null,
+"total": 6,
+"actives": 5
+},
+{
+"forme": "715",
+"libelle": "Podnik nebo hospodĂˇĹ™skĂ© zaĹ™Ă­zenĂ­ politickĂ© strany",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 4,
+"actives": 1
+},
+{
+"forme": "423",
+"libelle": "OrganizaÄŤnĂ­ sloĹľka zahraniÄŤnĂ­ nadace",
+"categorie": "FONDATION",
+"elf": null,
+"total": 3,
+"actives": 3
+},
+{
+"forme": "422",
+"libelle": "OrganizaÄŤnĂ­ sloĹľka zahraniÄŤnĂ­ho nadaÄŤnĂ­ho fondu",
+"categorie": "AUTRE",
+"elf": null,
+"total": 3,
+"actives": 3
+},
+{
+"forme": "906",
+"libelle": "ZahraniÄŤnĂ­ spolek",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 3,
+"actives": 3
+},
+{
+"forme": "361",
+"libelle": "VeĹ™ejnoprĂˇvnĂ­ instituce (ÄŚT,ÄŚRo,ÄŚTK)",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 3,
+"actives": 3
+},
+{
+"forme": "907",
+"libelle": "MezinĂˇrodnĂ­ odborovĂˇ organizace",
+"categorie": "AUTRE",
+"elf": null,
+"total": 3,
+"actives": 3
+},
+{
+"forme": "115",
+"libelle": "SpoleÄŤnĂ˝ podnik",
+"categorie": "INDIVIDUELLE",
+"elf": null,
+"total": 2,
+"actives": 1
+},
+{
+"forme": "733",
+"libelle": "OrganizaÄŤnĂ­ jednotka odborovĂ© organizace a organizace zamÄ›stnavatelĹŻ",
+"categorie": "AUTRE",
+"elf": null,
+"total": 2,
+"actives": 2
+},
+{
+"forme": "723",
+"libelle": "Svazy cĂ­rkvĂ­ a nĂˇboĹľenskĂ˝ch spoleÄŤnostĂ­",
+"categorie": "AUTRE",
+"elf": null,
+"total": 2,
+"actives": 2
+},
+{
+"forme": "933",
+"libelle": "EvropskĂˇ druĹľstevnĂ­ spoleÄŤnost",
+"categorie": "AUTRE",
+"elf": null,
+"total": 2,
+"actives": 2
+},
+{
+"forme": "326",
+"libelle": "StĂˇlĂ˝ rozhodÄŤĂ­ soud",
+"categorie": "AUTRE",
+"elf": null,
+"total": 2,
+"actives": 2
+},
+{
+"forme": "960",
+"libelle": "PrĂˇvnickĂˇ osoba zĹ™Ă­zenĂˇ zvlĂˇĹˇtnĂ­m zĂˇkonem zapisovanĂˇ do veĹ™ejnĂ©ho rejstĹ™Ă­ku",
+"categorie": "AUTRE",
+"elf": null,
+"total": 2,
+"actives": 2
+},
+{
+"forme": "951",
+"libelle": "MezinĂˇrodnĂ­ vojenskĂˇ organizace vzniklĂˇ na zĂˇkladÄ› mezinĂˇrodnĂ­ smlouvy",
+"categorie": "AUTRE",
+"elf": null,
+"total": 2,
+"actives": 2
+},
+{
+"forme": "353",
+"libelle": "Rada pro veĹ™ejnĂ˝ dohled nad auditem",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 1
+},
+{
+"forme": "313",
+"libelle": "ÄŚeskĂˇ nĂˇrodnĂ­ banka",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 1
+},
+{
+"forme": "352",
+"libelle": "StĂˇtnĂ­ organizace SprĂˇva Ĺľeleznic",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 1
+},
+{
+"forme": "952",
+"libelle": "Konsorcium evropskĂ© vĂ˝zkumnĂ© infrastruktury",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 1
+},
+{
+"forme": "963",
+"libelle": "NĂˇrodnĂ­ akreditaÄŤnĂ­ ĂşĹ™ad pro terciĂˇrnĂ­ vzdÄ›lĂˇvĂˇnĂ­",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 1
+},
+{
+"forme": "964",
+"libelle": "HistorickĂˇ prĂˇvnickĂˇ osoba â€“ cĂ­rkevnĂ­ fond",
+"categorie": "FONDATION",
+"elf": null,
+"total": 1,
+"actives": 1
+}
+]

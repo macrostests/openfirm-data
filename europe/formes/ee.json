@@ -1,0 +1,154 @@
+[
+{
+"forme": "Osaühing",
+"libelle": "Osaühing",
+"categorie": "LIMITEE",
+"elf": "JC0Y",
+"total": 298035,
+"actives": 289446
+},
+{
+"forme": "Korteriühistu",
+"libelle": "Korteriühistu",
+"categorie": "AUTRE",
+"elf": "8ZQE",
+"total": 25737,
+"actives": 25685
+},
+{
+"forme": "Füüsilisest isikust ettevõtja",
+"libelle": "Füüsilisest isikust ettevõtja",
+"categorie": "INDIVIDUELLE",
+"elf": "3UPJ",
+"total": 24377,
+"actives": 24373
+},
+{
+"forme": "Mittetulundusühing",
+"libelle": "Mittetulundusühing",
+"categorie": "ASSOCIATION",
+"elf": "PRTB",
+"total": 23163,
+"actives": 22735
+},
+{
+"forme": "Usaldusühing",
+"libelle": "Usaldusühing",
+"categorie": "PERSONNES",
+"elf": "LVEQ",
+"total": 3678,
+"actives": 3520
+},
+{
+"forme": "Aktsiaselts",
+"libelle": "Aktsiaselts",
+"categorie": "ACTIONS",
+"elf": "9LJA",
+"total": 2007,
+"actives": 1894
+},
+{
+"forme": "Tulundusühistu",
+"libelle": "Tulundusühistu",
+"categorie": "COOPERATIVE",
+"elf": "VSEV",
+"total": 1528,
+"actives": 1447
+},
+{
+"forme": "Kohaliku omavalitsuse asutus",
+"libelle": "Kohaliku omavalitsuse asutus",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1522,
+"actives": 1522
+},
+{
+"forme": "Täisühing",
+"libelle": "Täisühing",
+"categorie": "AUTRE",
+"elf": "I1UP",
+"total": 1113,
+"actives": 1030
+},
+{
+"forme": "Sihtasutus",
+"libelle": "Sihtasutus",
+"categorie": "FONDATION",
+"elf": "1NKP",
+"total": 782,
+"actives": 729
+},
+{
+"forme": "Välismaa äriühingu filiaal",
+"libelle": "Välismaa äriühingu filiaal",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 479,
+"actives": 446
+},
+{
+"forme": "Ametiühing",
+"libelle": "Ametiühing",
+"categorie": "AUTRE",
+"elf": "J34T",
+"total": 159,
+"actives": 132
+},
+{
+"forme": "Täidesaatva riigivõimu asutus või riigi muu institutsioon",
+"libelle": "Täidesaatva riigivõimu asutus või riigi muu institutsioon",
+"categorie": "AUTRE",
+"elf": null,
+"total": 141,
+"actives": 141
+},
+{
+"forme": "Maaparandusühistu",
+"libelle": "Maaparandusühistu",
+"categorie": "AUTRE",
+"elf": null,
+"total": 57,
+"actives": 55
+},
+{
+"forme": "Avalik-õiguslik juriidiline isik, põhiseaduslik institutsioon või nende asutus",
+"libelle": "Avalik-õiguslik juriidiline isik, põhiseaduslik institutsioon või nende asutus",
+"categorie": "AUTRE",
+"elf": null,
+"total": 39,
+"actives": 39
+},
+{
+"forme": "Euroopa majandushuviühing",
+"libelle": "Euroopa majandushuviühing",
+"categorie": "AUTRE",
+"elf": "LA47",
+"total": 19,
+"actives": 18
+},
+{
+"forme": "Euroopa äriühing (Societas Europaea)",
+"libelle": "Euroopa äriühing (Societas Europaea)",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 14,
+"actives": 14
+},
+{
+"forme": "Erakond",
+"libelle": "Erakond",
+"categorie": "AUTRE",
+"elf": "GA3A",
+"total": 13,
+"actives": 12
+},
+{
+"forme": "Euroopa ühistu",
+"libelle": "Euroopa ühistu",
+"categorie": "AUTRE",
+"elf": "RXTT",
+"total": 1,
+"actives": 0
+}
+]

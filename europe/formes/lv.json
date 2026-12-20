@@ -1,0 +1,402 @@
+[
+{
+"forme": "Sabiedrība ar ierobežotu atbildību",
+"libelle": "Sabiedrība ar ierobežotu atbildību",
+"categorie": "LIMITEE",
+"elf": "ES2D",
+"total": 340454,
+"actives": 140982
+},
+{
+"forme": "Zemnieku saimniecība",
+"libelle": "Zemnieku saimniecība",
+"categorie": "AUTRE",
+"elf": null,
+"total": 38962,
+"actives": 23255
+},
+{
+"forme": "Biedrība",
+"libelle": "Biedrība",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 30392,
+"actives": 26039
+},
+{
+"forme": "Individuālais komersants",
+"libelle": "Individuālais komersants",
+"categorie": "INDIVIDUELLE",
+"elf": "BS22",
+"total": 28378,
+"actives": 12168
+},
+{
+"forme": "Individuālais uzņēmums",
+"libelle": "Individuālais uzņēmums",
+"categorie": "INDIVIDUELLE",
+"elf": null,
+"total": 23442,
+"actives": 9704
+},
+{
+"forme": "Masu informācijas līdzeklis",
+"libelle": "Masu informācijas līdzeklis",
+"categorie": "AUTRE",
+"elf": null,
+"total": 4304,
+"actives": 3451
+},
+{
+"forme": "Kooperatīvā sabiedrība",
+"libelle": "Kooperatīvā sabiedrība",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 3771,
+"actives": 1421
+},
+{
+"forme": "Akciju sabiedrība",
+"libelle": "Akciju sabiedrība",
+"categorie": "ACTIONS",
+"elf": "VJBO",
+"total": 2445,
+"actives": 760
+},
+{
+"forme": "Ārvalsts komersanta pārstāvniecība",
+"libelle": "Ārvalsts komersanta pārstāvniecība",
+"categorie": "AUTRE",
+"elf": null,
+"total": 2344,
+"actives": 135
+},
+{
+"forme": "Sabiedriskā organizācija",
+"libelle": "Sabiedriskā organizācija",
+"categorie": "AUTRE",
+"elf": null,
+"total": 2238,
+"actives": 0
+},
+{
+"forme": "Filiāle",
+"libelle": "Filiāle",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 2056,
+"actives": 116
+},
+{
+"forme": "Nodibinājums",
+"libelle": "Nodibinājums",
+"categorie": "FONDATION",
+"elf": null,
+"total": 1987,
+"actives": 1573
+},
+{
+"forme": "Ārvalsts komersanta filiāle",
+"libelle": "Ārvalsts komersanta filiāle",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 1418,
+"actives": 486
+},
+{
+"forme": "(vide)",
+"libelle": "(vide)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1403,
+"actives": 0
+},
+{
+"forme": "Valsts uzņēmums",
+"libelle": "Valsts uzņēmums",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1153,
+"actives": 1
+},
+{
+"forme": "Pilnsabiedrība",
+"libelle": "Pilnsabiedrība",
+"categorie": "PERSONNES",
+"elf": "3LCY",
+"total": 1129,
+"actives": 534
+},
+{
+"forme": "Pašvaldības uzņēmums",
+"libelle": "Pašvaldības uzņēmums",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 1113,
+"actives": 4
+},
+{
+"forme": "Draudze",
+"libelle": "Draudze",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1032,
+"actives": 944
+},
+{
+"forme": "Paju sabiedrība",
+"libelle": "Paju sabiedrība",
+"categorie": "AUTRE",
+"elf": null,
+"total": 675,
+"actives": 2
+},
+{
+"forme": "Komandītsabiedrība",
+"libelle": "Komandītsabiedrība",
+"categorie": "PERSONNES",
+"elf": "1IPK",
+"total": 451,
+"actives": 167
+},
+{
+"forme": "Katoļu baznīcas publisko tiesību juridiskā persona",
+"libelle": "Katoļu baznīcas publisko tiesību juridiskā persona",
+"categorie": "AUTRE",
+"elf": null,
+"total": 295,
+"actives": 284
+},
+{
+"forme": "Arodbiedrība",
+"libelle": "Arodbiedrība",
+"categorie": "AUTRE",
+"elf": null,
+"total": 251,
+"actives": 213
+},
+{
+"forme": "Šķīrējtiesa",
+"libelle": "Šķīrējtiesa",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 228,
+"actives": 55
+},
+{
+"forme": "Līgumsabiedrība ar pilnu atbildību",
+"libelle": "Līgumsabiedrība ar pilnu atbildību",
+"categorie": "AUTRE",
+"elf": null,
+"total": 174,
+"actives": 0
+},
+{
+"forme": "Pārstāvniecība",
+"libelle": "Pārstāvniecība",
+"categorie": "AUTRE",
+"elf": null,
+"total": 156,
+"actives": 0
+},
+{
+"forme": "Zvejnieku saimniecība",
+"libelle": "Zvejnieku saimniecība",
+"categorie": "AUTRE",
+"elf": null,
+"total": 150,
+"actives": 99
+},
+{
+"forme": "Arodbiedrības patstāvīgā vienība",
+"libelle": "Arodbiedrības patstāvīgā vienība",
+"categorie": "AUTRE",
+"elf": null,
+"total": 129,
+"actives": 116
+},
+{
+"forme": "Kooperatīvo biedrību uzņēmums",
+"libelle": "Kooperatīvo biedrību uzņēmums",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 125,
+"actives": 7
+},
+{
+"forme": "Ģimenes uzņēmums",
+"libelle": "Ģimenes uzņēmums",
+"categorie": "AUTRE",
+"elf": null,
+"total": 102,
+"actives": 2
+},
+{
+"forme": "Pārstāvis",
+"libelle": "Pārstāvis",
+"categorie": "AUTRE",
+"elf": null,
+"total": 101,
+"actives": 0
+},
+{
+"forme": "Politiskā partija",
+"libelle": "Politiskā partija",
+"categorie": "AUTRE",
+"elf": null,
+"total": 96,
+"actives": 72
+},
+{
+"forme": "Ārvalsts organizācijas pārstāvniecība",
+"libelle": "Ārvalsts organizācijas pārstāvniecība",
+"categorie": "AUTRE",
+"elf": null,
+"total": 83,
+"actives": 23
+},
+{
+"forme": "Kooperatīvo biedrību savienības uzņēmums",
+"libelle": "Kooperatīvo biedrību savienības uzņēmums",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 78,
+"actives": 0
+},
+{
+"forme": "Uzņēmējsabiedrības uzņēmums",
+"libelle": "Uzņēmējsabiedrības uzņēmums",
+"categorie": "AUTRE",
+"elf": null,
+"total": 77,
+"actives": 0
+},
+{
+"forme": "Politiska organizācija (partija)",
+"libelle": "Politiska organizācija (partija)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 71,
+"actives": 15
+},
+{
+"forme": "Sabiedriskās organizācijas uzņēmums",
+"libelle": "Sabiedriskās organizācijas uzņēmums",
+"categorie": "AUTRE",
+"elf": null,
+"total": 42,
+"actives": 0
+},
+{
+"forme": "Iestāde",
+"libelle": "Iestāde",
+"categorie": "AUTRE",
+"elf": null,
+"total": 21,
+"actives": 20
+},
+{
+"forme": "Kooperatīvo biedrību savienība",
+"libelle": "Kooperatīvo biedrību savienība",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 17,
+"actives": 1
+},
+{
+"forme": "Politisko partiju apvienība",
+"libelle": "Politisko partiju apvienība",
+"categorie": "AUTRE",
+"elf": null,
+"total": 15,
+"actives": 14
+},
+{
+"forme": "Arodbiedrību apvienība",
+"libelle": "Arodbiedrību apvienība",
+"categorie": "AUTRE",
+"elf": null,
+"total": 14,
+"actives": 12
+},
+{
+"forme": "Baznīca",
+"libelle": "Baznīca",
+"categorie": "AUTRE",
+"elf": null,
+"total": 12,
+"actives": 12
+},
+{
+"forme": "Eiropas komercsabiedrība",
+"libelle": "Eiropas komercsabiedrība",
+"categorie": "AUTRE",
+"elf": "AZTM",
+"total": 10,
+"actives": 9
+},
+{
+"forme": "Sabiedrība ar papildu atbildību",
+"libelle": "Sabiedrība ar papildu atbildību",
+"categorie": "AUTRE",
+"elf": null,
+"total": 7,
+"actives": 0
+},
+{
+"forme": "Savienība",
+"libelle": "Savienība",
+"categorie": "AUTRE",
+"elf": null,
+"total": 6,
+"actives": 6
+},
+{
+"forme": "Eiropas ekonomisko interešu grupa",
+"libelle": "Eiropas ekonomisko interešu grupa",
+"categorie": "AUTRE",
+"elf": "5ULL",
+"total": 5,
+"actives": 3
+},
+{
+"forme": "Misija",
+"libelle": "Misija",
+"categorie": "AUTRE",
+"elf": null,
+"total": 4,
+"actives": 3
+},
+{
+"forme": "Reliģiskas organizācijas uzņēmums",
+"libelle": "Reliģiskas organizācijas uzņēmums",
+"categorie": "AUTRE",
+"elf": null,
+"total": 4,
+"actives": 0
+},
+{
+"forme": "Klosteris",
+"libelle": "Klosteris",
+"categorie": "AUTRE",
+"elf": null,
+"total": 3,
+"actives": 3
+},
+{
+"forme": "Diecēze",
+"libelle": "Diecēze",
+"categorie": "AUTRE",
+"elf": null,
+"total": 2,
+"actives": 2
+},
+{
+"forme": "Nodaļa",
+"libelle": "Nodaļa",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 1
+}
+]
