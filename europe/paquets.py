@@ -56,7 +56,7 @@ def faire(cli, cc):
                 continue
             vus.add(num); r["numero"] = num
             actives += r.get("statut") == "actif"
-            r = {a: b for a, b in r.items() if b not in (None, "")}
+            r = {a: (b.isoformat() if hasattr(b, "isoformat") else b) for a, b in r.items() if b not in (None, "")}   # dates (France)
             k = fnv1a(num) % n
             tiroirs[k % 256].write(f"{k}\t" + json.dumps(r, ensure_ascii=False, separators=(",", ":")) + "\n")
     for t in tiroirs:
