@@ -1,0 +1,27 @@
+name: Europe (mise à jour planifiée)
+# 20.12.2026 : chaque nuit, relance la récolte des pays dont le registre a été mis à jour (europe/cadence.json,
+# branche europe), avec journal des changements et paquets de fiches. Rien n'est publié sur le site.
+on:
+  schedule:
+    - cron: "40 3 * * *"
+  workflow_dispatch:
+permissions: { actions: write, contents: read }
+jobs:
+  lancer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: europe }
+      - name: Pays du jour
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          L=$(python3 - <<'PY'
+          import json, datetime
+          c = json.load(open("europe/cadence.json")); d = datetime.date.today()
+          out = [k for k, v in c.items() if not k.startswith("_") and (v["freq"] == "quotidien"
+                 or (v["freq"] == "hebdo" and d.weekday() == v["jour"]) or (v["freq"] == "mensuel" and d.day == v["jour"]))]
+          print(",".join(out))
+          PY
+          )
+          echo "pays du jour : $L"
+          [ -n "$L" ] && gh workflow run europe.yml --ref europe -f pays="$L" -f maj=1 || true
