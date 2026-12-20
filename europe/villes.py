@@ -90,6 +90,8 @@ def agreger(cc, pts):
     pts = pts.assign(cle=pts["lieu"].astype(str) + "|" + (pts["lat"] * 2).round().astype(int).astype(str) + "|" + (pts["lon"] * 2).round().astype(int).astype(str))
     g = pts.groupby("cle").agg(lieu=("lieu", "first"), lat=("lat", "median"), lon=("lon", "median"), n=("lat", "size")).reset_index(drop=True)
     v = villes_geonames(); v = v[(v["pays"] == cc.split("-")[0].upper()) & (v["pop"] >= 15000)]
+    if cc == "pe":   # déjà les chefs-lieux de province : pas de rattachement (Cusco serait pris pour « Santiago »)
+        v = v.iloc[0:0]
     if len(v):
         vl, vo = pd.to_numeric(v["lat"]).values, pd.to_numeric(v["lon"]).values
         noms = v["nom"].values
@@ -131,6 +133,7 @@ def pays(cli, cc):
             pc = pc.assign(cle=pc["cle"].str[:3]).drop_duplicates("cle")
         m = cle.map(pc.set_index("cle")[["lieu", "lat", "lon"]].to_dict("index"))
         ok = m.notna()
+        print(f"[{cc}] codes non trouvés (les plus fréquents) : {cle[~ok.values].value_counts().head(8).to_dict()}", flush=True)
         places = pd.DataFrame(list(m[ok]), columns=["lieu", "lat", "lon"])
         reste = d[~ok.values]
     if len(reste) and reste["ville"].notna().any():
