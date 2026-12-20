@@ -10,6 +10,9 @@ on:
       pays:
         description: "Pays (codes séparés par des virgules)"
         default: ""
+      maj:
+        description: "1 = mise à jour planifiée : journal des changements puis paquets de fiches"
+        default: "0"
 concurrency: { group: europe, cancel-in-progress: false }
 jobs:
   plan:
@@ -36,6 +39,12 @@ jobs:
       - run: pip install -q pandas pyarrow boto3 openpyxl xlrd duckdb
       - name: Récolte
         run: python europe/recolte.py ${{ matrix.pays }}
+      - name: Journal des changements (comptes seulement)
+        env:
+          R2_ACCOUNT_ID: ff81216e3bb191aa13a379e2f9244ab1
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: python europe/journal.py ${{ matrix.pays }} || echo "::warning::journal non calculé"
       - name: Envoi vers R2 (_state/europe/)
         env:
           R2_ACCOUNT_ID: ff81216e3bb191aa13a379e2f9244ab1
@@ -52,3 +61,10 @@ jobs:
               s3.upload_file(f, "openfirm-site", "_state/europe/" + f[len("sortie/"):]); n += 1
           print("fichiers envoyés :", n)
           PY
+      - name: Paquets de fiches (mise à jour planifiée)
+        if: github.event.inputs.maj == '1' && matrix.pays != 'monde'
+        env:
+          R2_ACCOUNT_ID: ff81216e3bb191aa13a379e2f9244ab1
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: rm -rf sortie && python europe/paquets.py ${{ matrix.pays }}

@@ -94,11 +94,20 @@ if __name__ == "__main__":
         man = json.loads(cli.get_object(Bucket="openfirm-site", Key="_state/europe/paquets/manifeste.json")["Body"].read())
     except Exception:
         man = {}
+    faits = {}
     for cc in sys.argv[1].split(","):
         try:
-            man[cc] = faire(cli, cc)
+            faits[cc] = faire(cli, cc)
+            cli.put_object(Bucket="openfirm-site", Key=f"_state/europe/paquets/{cc}/manifeste.json", Body=json.dumps(faits[cc]).encode(),
+                           ContentType="application/json")
         except Exception as e:
             print(f"[{cc}] ÉCHEC : {type(e).__name__}: {str(e)[:200]}", flush=True)
+    # relu juste avant l'écriture : plusieurs pays peuvent finir en même temps
+    try:
+        man = json.loads(cli.get_object(Bucket="openfirm-site", Key="_state/europe/paquets/manifeste.json")["Body"].read())
+    except Exception:
+        man = {}
+    man.update(faits)
     cli.put_object(Bucket="openfirm-site", Key="_state/europe/paquets/manifeste.json", Body=json.dumps(man).encode(),
                    ContentType="application/json")
     print("manifeste :", json.dumps(man), flush=True)
