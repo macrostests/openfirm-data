@@ -360,7 +360,7 @@ def gleif():
     ch = d[d["Entity.LegalAddress.Country"] == "CH"]
     # 20.12 (Louis : « TOUS les pays ») : socle mondial. Chaque pays sans registre national récolté reçoit ses entités GLEIF.
     NATIONAUX = {"ch", "gb", "fr", "no", "ie", "ee", "lv", "fi", "cz", "sk", "se", "si", "au", "br", "ca", "sg", "jp", "ar", "pe", "ec",
-                 "py", "il", "tw", "cl", "md", "cy", "mt", "mx", "co", "es", "pl", "us"}
+                 "py", "il", "tw", "cl", "md", "cy", "mt", "mx", "co", "es", "pl", "us", "do"}
     socle = {}
     for cc, g in d.groupby(d["Entity.LegalAddress.Country"].fillna("").str.lower()):
         if len(cc) != 2 or cc in NATIONAUX:
@@ -1283,6 +1283,8 @@ def rep_dominicaine():   # DGII, registre des contribuables (RNC)
         d = pd.read_csv(zf.open(nom), sep="|", header=None, dtype=str, encoding="latin-1", on_bad_lines="skip", quoting=3)
     os.remove(z)
     d = d.iloc[:, :11]; d.columns = ["rnc", "nombre", "comercial", "categoria", "c5", "c6", "c7", "c8", "fecha", "estado", "regimen"][:d.shape[1]]
+    for c in d.columns[2:]:
+        print(f"[do] {c} : {d[c].fillna('(vide)').astype(str).str[:30].value_counts().head(6).to_dict()}", flush=True)
     generique("do", d, source="DGII, Registro Nacional de Contribuyentes (RNC)", licence="données publiques DGII",
               num=("rnc",), nom=("nombre",), forme=("categoria",), statut=("estado",), debut=("fecha",),
               actif=lambda x: "actif" if x.strip().upper() == "ACTIVO" else ("radie" if x.strip() else "autre"),
