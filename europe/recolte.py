@@ -1262,6 +1262,41 @@ def sondes_monde():   # Kazakhstan, Arabie saoudite, Washington, Lituanie, Ukrai
     raise RuntimeError("sondes seulement")
 
 
+def thailande():   # DBD : fichiers mensuels des sociétés créées (et dissoutes) -> cumul
+    x = json.loads(get("https://opendata.dbd.go.th/api/3/action/package_search?rows=200"))
+    res = []
+    for pk in x["result"]["results"]:
+        for r in pk.get("resources", []):
+            u = r.get("url") or ""
+            if u.lower().endswith(".csv") and "juristic_person" in u:
+                res.append((pk.get("name"), u))
+    print(f"[th] {len(res)} fichiers ; paquets : {sorted(set(p for p, _ in res))[:20]}", flush=True)
+    print(f"[th] exemples : {[u for _, u in res[:6]]}", flush=True)
+    crees, dissoutes = [], []
+    for p, u in res:
+        z = "/tmp/th.csv"
+        try:
+            telecharger(u, z); d = lire_csv(z, sep=None, enc="utf-8"); os.remove(z)
+        except Exception as e:
+            print(f"[th] {u[-40:]} : {type(e).__name__}", flush=True); continue
+        (dissoutes if ("dissol" in u or "cancel" in u or "dissolution" in (p or "")) else crees).append(d)
+    d = pd.concat(crees, ignore_index=True); d.columns = [str(c).strip().lower() for c in d.columns]
+    explorer("th", d)
+    cnum = trouve(d, "jp_no", "registration no", "เลขทะเบียน", "juristic id", "id")
+    fin = set()
+    for x in dissoutes:
+        x.columns = [str(c).strip().lower() for c in x.columns]
+        c = trouve(x, "jp_no", "registration no", "เลขทะเบียน", "juristic id", "id")
+        if c:
+            fin |= set(x[c].astype(str))
+    d = d.drop_duplicates(cnum) if cnum else d
+    d["_fin"] = d[cnum].astype(str).map(lambda v: "dissoute" if v in fin else "") if cnum else ""
+    generique("th", d, source="Department of Business Development (opendata.dbd.go.th), créations mensuelles cumulées", licence="Open Data Common (DBD)",
+              num=(cnum or "jp_no",), nom=("jp_tname", "name", "ชื่อ"), forme=("jp_type", "type"), debut=("reg_date", "registration date", "date"),
+              fin=("_fin",), ville=("province", "จังหวัด"), act=("objective", "purpose"),
+              extra={"note": "sociétés créées depuis le début des fichiers mensuels ouverts, moins celles publiées comme dissoutes"})
+
+
 PAYS = {"gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
         "ee": estonie, "lv": lettonie, "lt": lituanie, "fi": finlande, "cz": tchequie, "monde": gleif, "se": suede, "sk": slovaquie,
         "ro": roumanie, "si": slovenie, "md": moldavie, "ua": ukraine,
@@ -1271,7 +1306,7 @@ PAYS = {"gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
         "pe": perou, "ar": argentine, "il": israel, "cl": chili,
         "tw": taiwan, "ec": equateur, "jp": japon, "cy": chypre,
         "py": paraguay, "mx": mexique, "in": inde,
-        "co": colombie, "us-ia": us_ia, "do": rep_dominicaine, "mt": malte, "md": moldavie2, "jo": jordanie, "sondes": sondes_monde}
+        "co": colombie, "us-ia": us_ia, "do": rep_dominicaine, "mt": malte, "md": moldavie2, "jo": jordanie, "sondes": sondes_monde, "th": thailande}
 
 if __name__ == "__main__":
     choix = (sys.argv[1] if len(sys.argv) > 1 else "gb,no,ie,fr").split(",")
