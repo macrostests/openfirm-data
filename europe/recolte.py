@@ -1204,8 +1204,8 @@ def malte():   # Malta Business Registry, données ouvertes
     d = lire_csv(z, sep=None, enc="utf-8"); os.remove(z)
     generique("mt", d, source="Malta Business Registry (données ouvertes)", licence="données ouvertes portal.data.gov.mt",
               num=("registration_number", "registration number", "company number"), nom=("name", "company name"), forme=("type", "company type"),
-              statut=("status",), debut=("registration_date", "registration date"), ville=("locality", "town"),
-              actif=lambda x: "actif" if x.strip().lower() in ("live", "active", "registered") else ("radie" if x.strip() else "autre"))
+              statut=("state",), cp=("postcode",), ville=("locality", "town"), act=("area_of_activity",),
+              actif=lambda x: "actif" if x.strip().lower() == "active" else ("radie" if x.strip().lower().startswith("struck off") else "autre"))
 
 
 def moldavie2():   # Agenția Servicii Publice, registre d'État des personnes morales (XLSX)
