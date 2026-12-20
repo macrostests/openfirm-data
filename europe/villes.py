@@ -44,6 +44,21 @@ def villes_geonames():
     return _villes
 
 
+def ubigeo_pe():
+    """Pérou : code UBIGEO (INEI, 6 chiffres) -> chef-lieu de la province, avec ses coordonnées. Table ouverte
+    jmcastagnetto/ubigeo-peru-aumentado (codes INEI, coordonnées des chefs-lieux)."""
+    b = get("https://raw.githubusercontent.com/jmcastagnetto/ubigeo-peru-aumentado/main/ubigeo_distrito.csv")
+    t = pd.read_csv(io.BytesIO(b), dtype=str)
+    t["prov"] = t["inei"].str[:4]
+    chef = t[t["distrito"] == t["provincia"]].drop_duplicates("prov").set_index("prov")
+    t["lieu"] = t["provincia"].str.title()
+    t["lat"] = t["prov"].map(chef["latitude"]).fillna(t["latitude"])
+    t["lon"] = t["prov"].map(chef["longitude"]).fillna(t["longitude"])
+    t["cle"] = t["inei"]
+    print(f"[pe] UBIGEO : {len(t)} districts", flush=True)
+    return t[["cle", "lieu", "lat", "lon"]].drop_duplicates("cle")
+
+
 def postaux(cc):
     """GeoNames : code postal -> (lieu, lat, lon). Fichier complet si disponible (GB, CA, NL), sinon par pays."""
     iso = cc.split("-")[0].upper()   # « us-ny » -> US
@@ -97,7 +112,9 @@ def pays(cli, cc):
     if (d["statut"] == "actif").any():
         d = d[d["statut"] == "actif"]
     actives = len(d)   # registre sans statut (Argentine) : toutes les sociétés inscrites
-    pc = postaux(cc)
+    pc = ubigeo_pe() if cc == "pe" else postaux(cc)
+    if cc == "tw":   # adresse complète en chinois : la ville ou le comté est au début (« 臺北市大安區… »)
+        d = d.assign(ville=d["ville"].fillna("").astype(str).str.extract(r"^(.{2}[市縣])", expand=False).str.replace("台", "臺"))
     places = pd.DataFrame(columns=["lieu", "lat", "lon"])
     reste = d
     if pc is not None and d["code_postal"].notna().any():
@@ -107,6 +124,8 @@ def pays(cli, cc):
         elif cc not in ("gb", "ca", "ie", "sg", "nl"):   # codes numériques : « LV-1050 », « 110 00 » -> chiffres seulement
             cle = cle.str.replace(r"\D", "", regex=True)
             pc = pc.assign(cle=pc["cle"].str.replace(r"\D", "", regex=True)).drop_duplicates("cle")
+        if cc == "pe":
+            cle = cle.where(cle == "", cle.str.zfill(6))
         if cc == "ie":
             cle = cle.str[:3]
             pc = pc.assign(cle=pc["cle"].str[:3]).drop_duplicates("cle")
@@ -121,8 +140,11 @@ def pays(cli, cc):
             idx.setdefault(norm(r.ascii), (r.nom, r.lat, r.lon))
             for a in str(r.autres or "").split(","):   # autres noms (hébreu, chinois…)
                 if a and a != "nan":
-                    brut.setdefault(a.strip(), (r.nom, r.lat, r.lon))
-        m = reste["ville"].map(lambda x: idx.get(norm(x)) or brut.get(str(x).strip()))
+                    a = a.strip().replace("台", "臺")
+                    brut.setdefault(a, (r.nom, r.lat, r.lon))
+                    if a[-1:] in ("市", "縣"):
+                        brut.setdefault(a[:-1], (r.nom, r.lat, r.lon))
+        m = reste["ville"].map(lambda x: idx.get(norm(x)) or brut.get(str(x).strip()) or brut.get(str(x).strip()[:-1]))
         ok = m.notna()
         places = pd.concat([places, pd.DataFrame([{"lieu": a, "lat": b, "lon": c} for a, b, c in m[ok]])], ignore_index=True)
     out, places_n = agreger(cc, places)
