@@ -1,0 +1,66 @@
+[
+{
+"forme": "C",
+"libelle": "C",
+"categorie": "AUTRE",
+"elf": null,
+"total": 500409,
+"actives": 144623
+},
+{
+"forme": "B",
+"libelle": "B",
+"categorie": "AUTRE",
+"elf": null,
+"total": 62826,
+"actives": 51686
+},
+{
+"forme": "P",
+"libelle": "P",
+"categorie": "AUTRE",
+"elf": null,
+"total": 10371,
+"actives": 4647
+},
+{
+"forme": "O",
+"libelle": "O",
+"categorie": "AUTRE",
+"elf": null,
+"total": 3734,
+"actives": 408
+},
+{
+"forme": "N",
+"libelle": "N",
+"categorie": "AUTRE",
+"elf": null,
+"total": 225,
+"actives": 173
+},
+{
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 10,
+"actives": 0
+},
+{
+"forme": "Ιδιωτική",
+"libelle": "Ιδιωτική",
+"categorie": "AUTRE",
+"elf": null,
+"total": 4,
+"actives": 0
+},
+{
+"forme": "Εταιρεία",
+"libelle": "Εταιρεία",
+"categorie": "AUTRE",
+"elf": null,
+"total": 3,
+"actives": 0
+}
+]

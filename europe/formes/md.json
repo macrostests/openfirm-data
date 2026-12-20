@@ -1,0 +1,298 @@
+[
+{
+"forme": "Societate cu răspundere limitată",
+"libelle": "Societate cu răspundere limitată",
+"categorie": "AUTRE",
+"elf": null,
+"total": 166155,
+"actives": 122928
+},
+{
+"forme": "Întreprindere individuală",
+"libelle": "Întreprindere individuală",
+"categorie": "INDIVIDUELLE",
+"elf": null,
+"total": 103687,
+"actives": 26890
+},
+{
+"forme": "Întreprindere individuală în agricultură (gospodăria ţărănească, de fermier)",
+"libelle": "Întreprindere individuală în agricultură (gospodăria ţărănească, de fermier)",
+"categorie": "INDIVIDUELLE",
+"elf": null,
+"total": 17335,
+"actives": 9673
+},
+{
+"forme": "Societate pe acţiuni de tip închis",
+"libelle": "Societate pe acţiuni de tip închis",
+"categorie": "AUTRE",
+"elf": null,
+"total": 4045,
+"actives": 2103
+},
+{
+"forme": "Alte forme de asociaţii",
+"libelle": "Alte forme de asociaţii",
+"categorie": "AUTRE",
+"elf": null,
+"total": 3043,
+"actives": 2701
+},
+{
+"forme": "Cooperativă de producţie (inclusiv agricole)",
+"libelle": "Cooperativă de producţie (inclusiv agricole)",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 3017,
+"actives": 1174
+},
+{
+"forme": "Întreprindere de stat",
+"libelle": "Întreprindere de stat",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1346,
+"actives": 479
+},
+{
+"forme": "Cooperativă de consum (inclusiv prestarea serviciilor)",
+"libelle": "Cooperativă de consum (inclusiv prestarea serviciilor)",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 1332,
+"actives": 986
+},
+{
+"forme": "Întreprindere municipală",
+"libelle": "Întreprindere municipală",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 995,
+"actives": 782
+},
+{
+"forme": "Societate pe acţiuni de tip deschis",
+"libelle": "Societate pe acţiuni de tip deschis",
+"categorie": "AUTRE",
+"elf": null,
+"total": 920,
+"actives": 514
+},
+{
+"forme": "Instituţie publică",
+"libelle": "Instituţie publică",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 553,
+"actives": 375
+},
+{
+"forme": "Sucursala întreprinderii nerezidente străine",
+"libelle": "Sucursala întreprinderii nerezidente străine",
+"categorie": "AUTRE",
+"elf": null,
+"total": 531,
+"actives": 393
+},
+{
+"forme": "Cooperative de întreprinzător",
+"libelle": "Cooperative de întreprinzător",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 408,
+"actives": 214
+},
+{
+"forme": "Societate pe acţiuni",
+"libelle": "Societate pe acţiuni",
+"categorie": "AUTRE",
+"elf": null,
+"total": 382,
+"actives": 278
+},
+{
+"forme": "Reprezentanţa întreprinderii nerezidente străine",
+"libelle": "Reprezentanţa întreprinderii nerezidente străine",
+"categorie": "AUTRE",
+"elf": null,
+"total": 314,
+"actives": 159
+},
+{
+"forme": "Asociaţia gospodăriilor ţărăneşti (de fermieri)",
+"libelle": "Asociaţia gospodăriilor ţărăneşti (de fermieri)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 260,
+"actives": 98
+},
+{
+"forme": "Societate în nume colectiv",
+"libelle": "Societate în nume colectiv",
+"categorie": "AUTRE",
+"elf": null,
+"total": 194,
+"actives": 56
+},
+{
+"forme": "Întreprindere de arendă",
+"libelle": "Întreprindere de arendă",
+"categorie": "AUTRE",
+"elf": null,
+"total": 168,
+"actives": 73
+},
+{
+"forme": "Asociaţie",
+"libelle": "Asociaţie",
+"categorie": "AUTRE",
+"elf": null,
+"total": 105,
+"actives": 69
+},
+{
+"forme": "Colhoz",
+"libelle": "Colhoz",
+"categorie": "AUTRE",
+"elf": null,
+"total": 85,
+"actives": 13
+},
+{
+"forme": "Instituţie privată",
+"libelle": "Instituţie privată",
+"categorie": "AUTRE",
+"elf": null,
+"total": 38,
+"actives": 33
+},
+{
+"forme": "Societate în comandită",
+"libelle": "Societate în comandită",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 34,
+"actives": 8
+},
+{
+"forme": "Alte organizaţii necomerciale",
+"libelle": "Alte organizaţii necomerciale",
+"categorie": "AUTRE",
+"elf": null,
+"total": 34,
+"actives": 24
+},
+{
+"forme": "Întreprindere intergospodărească",
+"libelle": "Întreprindere intergospodărească",
+"categorie": "AUTRE",
+"elf": null,
+"total": 20,
+"actives": 5
+},
+{
+"forme": "Cooperative mixte",
+"libelle": "Cooperative mixte",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 20,
+"actives": 2
+},
+{
+"forme": "Concern",
+"libelle": "Concern",
+"categorie": "AUTRE",
+"elf": null,
+"total": 17,
+"actives": 10
+},
+{
+"forme": "Instituţie",
+"libelle": "Instituţie",
+"categorie": "AUTRE",
+"elf": null,
+"total": 15,
+"actives": 12
+},
+{
+"forme": "Uniuni de persoane juridice",
+"libelle": "Uniuni de persoane juridice",
+"categorie": "AUTRE",
+"elf": null,
+"total": 10,
+"actives": 6
+},
+{
+"forme": "Sucursala întreprinderii rezidente",
+"libelle": "Sucursala întreprinderii rezidente",
+"categorie": "AUTRE",
+"elf": null,
+"total": 9,
+"actives": 9
+},
+{
+"forme": "Alte subdiviziuni",
+"libelle": "Alte subdiviziuni",
+"categorie": "AUTRE",
+"elf": null,
+"total": 8,
+"actives": 1
+},
+{
+"forme": "Uniune",
+"libelle": "Uniune",
+"categorie": "AUTRE",
+"elf": null,
+"total": 8,
+"actives": 6
+},
+{
+"forme": "Mişcare obştească",
+"libelle": "Mişcare obştească",
+"categorie": "AUTRE",
+"elf": null,
+"total": 7,
+"actives": 5
+},
+{
+"forme": "Alte întreprinderi",
+"libelle": "Alte întreprinderi",
+"categorie": "AUTRE",
+"elf": null,
+"total": 6,
+"actives": 1
+},
+{
+"forme": "Întreprinderea cooperatistă(cooperaţiei de consum)",
+"libelle": "Întreprinderea cooperatistă(cooperaţiei de consum)",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 3,
+"actives": 1
+},
+{
+"forme": "Asociaţie obştească",
+"libelle": "Asociaţie obştească",
+"categorie": "AUTRE",
+"elf": null,
+"total": 3,
+"actives": 0
+},
+{
+"forme": "Alte uniuni de întreprinderi",
+"libelle": "Alte uniuni de întreprinderi",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 1
+},
+{
+"forme": "Organizaţie necomercială",
+"libelle": "Organizaţie necomercială",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 0
+}
+]

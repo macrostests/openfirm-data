@@ -1,0 +1,426 @@
+[
+{
+"forme": "PERSONA NATURAL",
+"libelle": "PERSONA NATURAL",
+"categorie": "INDIVIDUELLE",
+"elf": null,
+"total": 6989948,
+"actives": 1950938
+},
+{
+"forme": "SOCIEDADES POR ACCIONES SIMPLIFICADAS SAS",
+"libelle": "SOCIEDADES POR ACCIONES SIMPLIFICADAS SAS",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 1328630,
+"actives": 1102235
+},
+{
+"forme": "SOCIEDAD LIMITADA",
+"libelle": "SOCIEDAD LIMITADA",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 520544,
+"actives": 403000
+},
+{
+"forme": "LAS DEMÁS ORGANIZACIONES CIVILES,CORPORACIONES,FUNDACIONES",
+"libelle": "LAS DEMÁS ORGANIZACIONES CIVILES,CORPORACIONES,FUNDACIONES",
+"categorie": "FONDATION",
+"elf": null,
+"total": 96142,
+"actives": 82855
+},
+{
+"forme": "EMPRESAS UNIPERSONALES",
+"libelle": "EMPRESAS UNIPERSONALES",
+"categorie": "AUTRE",
+"elf": null,
+"total": 84032,
+"actives": 57395
+},
+{
+"forme": "CORPORACIONES, ASOCIACIONES Y FUNDACIONES CREADAS PARA ADELANTAR ACTIVIDADES EN COMUNIDADES INDÍGENAS.",
+"libelle": "CORPORACIONES, ASOCIACIONES Y FUNDACIONES CREADAS PARA ADELANTAR ACTIVIDADES EN COMUNIDADES INDÍGENAS.",
+"categorie": "FONDATION",
+"elf": null,
+"total": 75321,
+"actives": 65799
+},
+{
+"forme": "ASOCIACIONES, CORPORACIONES, FUNDACIONES E INSTITUCIONES DE UTILIDAD COMÚN (GREMIALES, DE BENEFICENCIA; PROFESIONALES, JUVENILES, SOCIALES, DEMOCRÁTICAS Y PARTICIPATIVAS, CÍVICAS Y COMUNITARIAS, DE EGRESADOS, DE REHABILITACIÓN SOCIAL Y AYUDA A INDIGENTES Y CLUBES SOCIALES).",
+"libelle": "ASOCIACIONES, CORPORACIONES, FUNDACIONES E INSTITUCIONES DE UTILIDAD COMÚN (GREMIALES, DE BENEFICENCIA; PROFESIONALES, JUVENILES, SOCIALES, DEMOCRÁTICAS Y PARTICIPATIVAS, CÍVICAS Y COMUNITARIAS, DE EGRESADOS, DE REHABILITACIÓN SOCIAL Y AYUDA A INDIGENTES Y CLUBES SOCIALES).",
+"categorie": "FONDATION",
+"elf": null,
+"total": 73405,
+"actives": 68515
+},
+{
+"forme": "SOCIEDAD ANONIMA",
+"libelle": "SOCIEDAD ANONIMA",
+"categorie": "ACTIONS",
+"elf": "3RHN",
+"total": 53710,
+"actives": 29217
+},
+{
+"forme": "FUNDACIONES",
+"libelle": "FUNDACIONES",
+"categorie": "FONDATION",
+"elf": null,
+"total": 51621,
+"actives": 43174
+},
+{
+"forme": "CORPORACIONES",
+"libelle": "CORPORACIONES",
+"categorie": "AUTRE",
+"elf": null,
+"total": 40964,
+"actives": 31540
+},
+{
+"forme": "SOCIEDAD EN COMANDITA SIMPLE",
+"libelle": "SOCIEDAD EN COMANDITA SIMPLE",
+"categorie": "PERSONNES",
+"elf": "IUIY",
+"total": 37127,
+"actives": 26710
+},
+{
+"forme": "ENTIDADES DE NATURALEZA COOPERATIVA",
+"libelle": "ENTIDADES DE NATURALEZA COOPERATIVA",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 28007,
+"actives": 20807
+},
+{
+"forme": "EMPRESAS ASOCIATIVAS DE TRABAJO",
+"libelle": "EMPRESAS ASOCIATIVAS DE TRABAJO",
+"categorie": "AUTRE",
+"elf": null,
+"total": 26681,
+"actives": 20735
+},
+{
+"forme": "OTRAS SOCIEDADES",
+"libelle": "OTRAS SOCIEDADES",
+"categorie": "AUTRE",
+"elf": null,
+"total": 17621,
+"actives": 3674
+},
+{
+"forme": "COOPERATIVAS, FEDERACIONES Y CONFEDERACIONES, INSTITUCIONES AUXILIARES DE LA ECONOMÍA SOLIDARIA Y PRECOOPERATIVAS.",
+"libelle": "COOPERATIVAS, FEDERACIONES Y CONFEDERACIONES, INSTITUCIONES AUXILIARES DE LA ECONOMÍA SOLIDARIA Y PRECOOPERATIVAS.",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 16212,
+"actives": 10673
+},
+{
+"forme": "ASOCIACIONES AGROPECUARIAS Y CAMPESINAS NACIONALES Y NO NACIONALES",
+"libelle": "ASOCIACIONES AGROPECUARIAS Y CAMPESINAS NACIONALES Y NO NACIONALES",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 12666,
+"actives": 11561
+},
+{
+"forme": "SOCIEDAD EXTRANJERA",
+"libelle": "SOCIEDAD EXTRANJERA",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 5643,
+"actives": 3634
+},
+{
+"forme": "SOCIEDAD EN COMANDITA POR ACCIONES",
+"libelle": "SOCIEDAD EN COMANDITA POR ACCIONES",
+"categorie": "ACTIONS",
+"elf": "N1TE",
+"total": 5078,
+"actives": 2818
+},
+{
+"forme": "ASOCIACIONES DE PADRES DE FAMILIA",
+"libelle": "ASOCIACIONES DE PADRES DE FAMILIA",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 4960,
+"actives": 4470
+},
+{
+"forme": "ASOCIACIONES SIN ÁNIMO DE LUCRO O DE ECONOMÍA SOLIDARIA FORMADAS POR PADRES DE FAMILIA Y EDUCADORES.",
+"libelle": "ASOCIACIONES SIN ÁNIMO DE LUCRO O DE ECONOMÍA SOLIDARIA FORMADAS POR PADRES DE FAMILIA Y EDUCADORES.",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 4216,
+"actives": 3883
+},
+{
+"forme": "ASOCIACIONES MUTUALES",
+"libelle": "ASOCIACIONES MUTUALES",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 3537,
+"actives": 2816
+},
+{
+"forme": "FONDO DE EMPLEADOS",
+"libelle": "FONDO DE EMPLEADOS",
+"categorie": "AUTRE",
+"elf": null,
+"total": 2676,
+"actives": 1933
+},
+{
+"forme": "ENTIDADES CUYO OBJETO SEA EL DESARROLLO DE PLANES Y PROGRAMAS DE VIVIENDA DE INTERÉS SOCIAL, EXCEPTO SI SE TRATA DE ENTIDADES SIN ÁNIMO DE LUCRO INTEGRADAS POR FAMILIAS INTERESADAS EN LA AUTOCONSTRUCCIÓN DE SUS VIVIENDAS.",
+"libelle": "ENTIDADES CUYO OBJETO SEA EL DESARROLLO DE PLANES Y PROGRAMAS DE VIVIENDA DE INTERÉS SOCIAL, EXCEPTO SI SE TRATA DE ENTIDADES SIN ÁNIMO DE LUCRO INTEGRADAS POR FAMILIAS INTERESADAS EN LA AUTOCONSTRUCCIÓN DE SUS VIVIENDAS.",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 1817,
+"actives": 1395
+},
+{
+"forme": "ASOCIACIONES DE COPROPIETARIOS COARRENDATARIOS",
+"libelle": "ASOCIACIONES DE COPROPIETARIOS COARRENDATARIOS",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 1601,
+"actives": 903
+},
+{
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1370,
+"actives": 144
+},
+{
+"forme": "ENTIDADES AMBIENTALISTAS",
+"libelle": "ENTIDADES AMBIENTALISTAS",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1336,
+"actives": 1192
+},
+{
+"forme": "SOCIEDAD COLECTIVA",
+"libelle": "SOCIEDAD COLECTIVA",
+"categorie": "PERSONNES",
+"elf": "DEJ0",
+"total": 1005,
+"actives": 738
+},
+{
+"forme": "ENTIDADES CIENTÍFICAS, TECNOLÓGICAS, CULTURALES, E INVESTIGATIVAS",
+"libelle": "ENTIDADES CIENTÍFICAS, TECNOLÓGICAS, CULTURALES, E INVESTIGATIVAS",
+"categorie": "AUTRE",
+"elf": null,
+"total": 808,
+"actives": 677
+},
+{
+"forme": "JUNTAS DE ACCION COMUNAL",
+"libelle": "JUNTAS DE ACCION COMUNAL",
+"categorie": "AUTRE",
+"elf": null,
+"total": 418,
+"actives": 197
+},
+{
+"forme": "ASOCIACIÓN AGROPECUARIA TERRITORIAL MUNICIPAL",
+"libelle": "ASOCIACIÓN AGROPECUARIA TERRITORIAL MUNICIPAL",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 407,
+"actives": 407
+},
+{
+"forme": "VEEDURIA",
+"libelle": "VEEDURIA",
+"categorie": "AUTRE",
+"elf": null,
+"total": 390,
+"actives": 343
+},
+{
+"forme": "ASOCIACIÓN CAMPESINA TERRITORIAL MUNICIPAL",
+"libelle": "ASOCIACIÓN CAMPESINA TERRITORIAL MUNICIPAL",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 372,
+"actives": 367
+},
+{
+"forme": "INSTITUCIONES AUXILIARES DEL COOPERATIVISMO",
+"libelle": "INSTITUCIONES AUXILIARES DEL COOPERATIVISMO",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 156,
+"actives": 104
+},
+{
+"forme": "ASOCIACIÓN AGROPECUARIA TERRITORIAL DEPARTAMENTAL",
+"libelle": "ASOCIACIÓN AGROPECUARIA TERRITORIAL DEPARTAMENTAL",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 113,
+"actives": 112
+},
+{
+"forme": "ASOCIACIÓN AGROPECUARIA NACIONAL",
+"libelle": "ASOCIACIÓN AGROPECUARIA NACIONAL",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 106,
+"actives": 106
+},
+{
+"forme": "ORGANIZACIONES EXTRANJERAS NO GUBERNAMENTALES CON DOMICILIO EN EL EXTERIOR.",
+"libelle": "ORGANIZACIONES EXTRANJERAS NO GUBERNAMENTALES CON DOMICILIO EN EL EXTERIOR.",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 101,
+"actives": 69
+},
+{
+"forme": "ASOCIACIONES DE INSTITUCIONES EDUCATIVAS.",
+"libelle": "ASOCIACIONES DE INSTITUCIONES EDUCATIVAS.",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 99,
+"actives": 88
+},
+{
+"forme": "SOCIEDAD AGRARIA DE TRANSFORMACIÓN",
+"libelle": "SOCIEDAD AGRARIA DE TRANSFORMACIÓN",
+"categorie": "AUTRE",
+"elf": null,
+"total": 98,
+"actives": 60
+},
+{
+"forme": "ASOCIACIÓN CAMPESINA TERRITORIAL DEPARTAMENTAL",
+"libelle": "ASOCIACIÓN CAMPESINA TERRITORIAL DEPARTAMENTAL",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 90,
+"actives": 90
+},
+{
+"forme": "ORGANIZACIONES POPULARES DE VIVIENDA.",
+"libelle": "ORGANIZACIONES POPULARES DE VIVIENDA.",
+"categorie": "AUTRE",
+"elf": null,
+"total": 90,
+"actives": 69
+},
+{
+"forme": "ASOCIACIÓN CAMPESINA NACIONAL",
+"libelle": "ASOCIACIÓN CAMPESINA NACIONAL",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 81,
+"actives": 81
+},
+{
+"forme": "FEDERACIÓN O CONFEDERACIÓN DE ASOCIACIONES AGROPECUARIAS DE PRIMER GRADO",
+"libelle": "FEDERACIÓN O CONFEDERACIÓN DE ASOCIACIONES AGROPECUARIAS DE PRIMER GRADO",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 45,
+"actives": 45
+},
+{
+"forme": "EMPRESAS INDUSTRIALES Y COMERCIALES DEL ESTADO",
+"libelle": "EMPRESAS INDUSTRIALES Y COMERCIALES DEL ESTADO",
+"categorie": "AUTRE",
+"elf": null,
+"total": 36,
+"actives": 17
+},
+{
+"forme": "ASOCIACIÓN AGROPECUARIA TERRITORIAL REGIONAL",
+"libelle": "ASOCIACIÓN AGROPECUARIA TERRITORIAL REGIONAL",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 23,
+"actives": 23
+},
+{
+"forme": "ASOCIACIÓN CAMPESINA TERRITORIAL REGIONAL",
+"libelle": "ASOCIACIÓN CAMPESINA TERRITORIAL REGIONAL",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 19,
+"actives": 19
+},
+{
+"forme": "FEDERACIÓN O CONFEDERACIÓN DE ASOCIACIONES CAMPESINAS DE PRIMER GRADO",
+"libelle": "FEDERACIÓN O CONFEDERACIÓN DE ASOCIACIONES CAMPESINAS DE PRIMER GRADO",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 17,
+"actives": 17
+},
+{
+"forme": "FEDERACIÓN O CONFEDERACIÓN DE ASOCIACIONES AGROPECUARIAS DE SEGUNDO GRADO",
+"libelle": "FEDERACIÓN O CONFEDERACIÓN DE ASOCIACIONES AGROPECUARIAS DE SEGUNDO GRADO",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 16,
+"actives": 16
+},
+{
+"forme": "EMPRESAS DE SERVICIOS EN LAS FORMAS DE ADMINISTRACIONES PÚBLICAS COOPERATIVAS.",
+"libelle": "EMPRESAS DE SERVICIOS EN LAS FORMAS DE ADMINISTRACIONES PÚBLICAS COOPERATIVAS.",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 15,
+"actives": 15
+},
+{
+"forme": "FEDERACIÓN O CONFEDERACIÓN DE ASOCIACIONES CAMPESINAS DE SEGUNDO GRADO",
+"libelle": "FEDERACIÓN O CONFEDERACIÓN DE ASOCIACIONES CAMPESINAS DE SEGUNDO GRADO",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 14,
+"actives": 13
+},
+{
+"forme": "ASOCIACIÓN CAMPESINA TERRITORIAL DISTRITAL",
+"libelle": "ASOCIACIÓN CAMPESINA TERRITORIAL DISTRITAL",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 12,
+"actives": 12
+},
+{
+"forme": "ASOCIACIÓN AGROPECUARIA TERRITORIAL DISTRITAL",
+"libelle": "ASOCIACIÓN AGROPECUARIA TERRITORIAL DISTRITAL",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 3,
+"actives": 3
+},
+{
+"forme": "FEDERACIÓN O CONFEDERACIÓN DE ASOCIACIONES CAMPESINAS DE PRIMER GRADO CON CONDICIÓN ESPECIAL (Parágrafo 2 del artículo 5 Ley 2219 de 2022)",
+"libelle": "FEDERACIÓN O CONFEDERACIÓN DE ASOCIACIONES CAMPESINAS DE PRIMER GRADO CON CONDICIÓN ESPECIAL (Parágrafo 2 del artículo 5 Ley 2219 de 2022)",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 2,
+"actives": 2
+},
+{
+"forme": "FEDERACIÓN O CONFEDERACIÓN DE ASOCIACIONES AGROPECUARIAS DE PRIMER GRADO CON CONDICIÓN ESPECIAL (Parágrafo 2 del artículo 5 Ley 2219 de 2022)",
+"libelle": "FEDERACIÓN O CONFEDERACIÓN DE ASOCIACIONES AGROPECUARIAS DE PRIMER GRADO CON CONDICIÓN ESPECIAL (Parágrafo 2 del artículo 5 Ley 2219 de 2022)",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 1,
+"actives": 1
+}
+]
