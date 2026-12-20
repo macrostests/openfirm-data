@@ -373,7 +373,7 @@ def suede():
         print(f"[se] décompressé en flux : {os.path.getsize(z2)//1_000_000} Mo", flush=True)
         # Lignes : les 9 premiers champs sont courts ; la description d'activité peut contenir des retours à la ligne.
         # On découpe chaque ligne sur les 9 premiers « ; » et on ne garde que les lignes qui commencent par un numéro.
-        tete_cols, lignes, sautees = None, [], 0
+        tete_cols, lignes, sautees, motifs = None, [], 0, {}
         debut = re.compile(r'^"?\d{6,}')
         with open(z2, encoding="utf-8", errors="replace") as f:
             for ligne in f:
@@ -381,9 +381,16 @@ def suede():
                     tete_cols = [c.strip().strip('"') for c in ligne.rstrip("\n").split(";")]
                     continue
                 if not debut.match(ligne):
-                    sautees += 1; continue
-                lignes.append([x.strip().strip('"') for x in ligne.rstrip("\n").split(";", 9)[:9]])
-        d = pd.DataFrame(lignes, columns=tete_cols[:9])
+                    sautees += 1
+                    m = re.sub(r"\d", "9", re.sub(r"[^\W\d_]", "a", ligne[:14]))
+                    motifs[m] = motifs.get(m, 0) + 1
+                    continue
+                parts = ligne.rstrip("\n").split(";")
+                champs = [x.strip().strip('"') for x in parts[:9]]
+                champs.append(parts[-1].strip().strip('"') if len(parts) >= 11 else "")
+                lignes.append(champs)
+        print(f"[se] en-tête : {tete_cols} ; débuts de lignes ignorées : {dict(sorted(motifs.items(), key=lambda x: -x[1])[:8])}", flush=True)
+        d = pd.DataFrame(lignes, columns=tete_cols[:9] + ["postadress"])
         print(f"[se] lignes gardées {len(d)}, lignes de suite ignorées {sautees}", flush=True)
         os.remove(z2)
         return _suede_suite(d, z)
