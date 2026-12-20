@@ -13,7 +13,6 @@ on:
       maj:
         description: "1 = mise à jour planifiée : journal des changements puis paquets de fiches"
         default: "0"
-concurrency: { group: europe, cancel-in-progress: false }
 jobs:
   plan:
     runs-on: ubuntu-latest
@@ -27,6 +26,8 @@ jobs:
   recolte:
     needs: plan
     runs-on: ubuntu-latest
+    # 20.12 : une file par pays (deux récoltes du même pays ne se chevauchent pas ; les autres pays n'attendent plus)
+    concurrency: { group: "europe-${{ matrix.pays }}", cancel-in-progress: false }
     timeout-minutes: 300
     strategy:
       fail-fast: false
