@@ -1,0 +1,241 @@
+[
+ {
+  "nom": "w01_intro",
+  "type": "s_intro",
+  "d": 3.4,
+  "t0": 0.5,
+  "t1": 2.9
+ },
+ {
+  "nom": "w02_ndad",
+  "type": "s_archive",
+  "d": 2.7,
+  "extrait": "x_ndad.mp4",
+  "saut": 0.5,
+  "meta": {
+   "titre": "Office Etiquette",
+   "annee": "1950"
+  },
+  "textes": [],
+  "mots": [
+   [
+    "NAME.",
+    0.17
+   ],
+   [
+    "ADDRESS.",
+    1.17
+   ],
+   [
+    "DIRECTOR.",
+    2.28
+   ]
+  ]
+ },
+ {
+  "nom": "w03_reg1",
+  "type": "s_archive",
+  "d": 3.8,
+  "extrait": "x_reg1.mp4",
+  "saut": 0.5,
+  "meta": {
+   "titre": "The Big Board",
+   "annee": "PRELINGER ARCHIVES"
+  },
+  "textes": [
+   [
+    "Scattered across thousands of registers.",
+    0.6,
+    3.0,
+    3.5
+   ]
+  ]
+ },
+ {
+  "nom": "w04_reg2",
+  "type": "s_archive",
+  "d": 2.6,
+  "extrait": "x_reg2.mp4",
+  "saut": 0.0,
+  "meta": {
+   "titre": "The Librarian",
+   "annee": "1947"
+  },
+  "textes": [
+   [
+    "Incomplete.",
+    0.13,
+    0.4,
+    1.05
+   ],
+   [
+    "Out of date.",
+    1.24,
+    1.7,
+    9
+   ]
+  ]
+ },
+ {
+  "nom": "w05_eparpille",
+  "type": "s_carte",
+  "d": 3.6,
+  "t2": 0,
+  "txt1": "Almost impossible.",
+  "txt2": "",
+  "t1": 1.6,
+  "converge": false
+ },
+ {
+  "nom": "w06_bascule",
+  "type": "s_bascule",
+  "d": 1.6667,
+  "t0": 0.07,
+  "t1": 1.45
+ },
+ {
+  "nom": "w07_radar",
+  "type": "s_archive",
+  "d": 2.1,
+  "extrait": "x_radar.mp4",
+  "saut": 1.3,
+  "meta": {
+   "titre": "Target Invisible",
+   "annee": "CA. 1945"
+  },
+  "textes": [
+   [
+    "We read them.",
+    0.85,
+    1.4,
+    9
+   ]
+  ],
+  "rouge": true,
+  "glitch": [
+   0.0
+  ]
+ },
+ {
+  "nom": "w08_terminal",
+  "type": "s_terminal",
+  "d": 2.0,
+  "t_mot": 0.46,
+  "rouge": true,
+  "glitch": [
+   0.0,
+   1.335
+  ]
+ },
+ {
+  "nom": "w09_monde",
+  "type": "s_monde",
+  "d": 5.5,
+  "t_234": 3.21,
+  "t_100": 0.07,
+  "label": "companies",
+  "rouge": true,
+  "glitch": [
+   0.0,
+   2.771
+  ]
+ },
+ {
+  "nom": "w10_changements",
+  "type": "s_changements",
+  "d": 5.1,
+  "t_ev": [
+   0.58,
+   2.4,
+   3.82
+  ],
+  "phrases": [
+   "We see who arrives.",
+   "Who disappears.",
+   "Who owns whom."
+  ],
+  "labels": [
+   "+ NEW COMPANY",
+   "- STRUCK OFF",
+   "> PARENT FOUND"
+  ],
+  "rouge": true,
+  "glitch": [
+   0.0,
+   0.706,
+   4.141
+  ]
+ },
+ {
+  "nom": "w11_liens",
+  "type": "s_liens",
+  "d": 4.8,
+  "t_mots": [
+   0.63,
+   2.03,
+   3.51
+  ],
+  "mots": [
+   "Every parent.",
+   "Every subsidiary.",
+   "Every link."
+  ],
+  "titre": "",
+  "rouge": true,
+  "glitch": [
+   0.0,
+   2.476
+  ]
+ },
+ {
+  "nom": "w12_board",
+  "type": "s_archive",
+  "d": 1.8,
+  "extrait": "x_board.mp4",
+  "saut": 1.0,
+  "meta": {
+   "titre": "The Big Board",
+   "annee": "PRELINGER ARCHIVES"
+  },
+  "textes": [
+   [
+    "You don't need to search anymore.",
+    0.09,
+    1.4,
+    9
+   ]
+  ],
+  "rouge": true,
+  "glitch": [
+   0.0,
+   1.112
+  ]
+ },
+ {
+  "nom": "w13_carte",
+  "type": "s_carte",
+  "d": 3.1,
+  "t2": 1.0,
+  "txt1": "",
+  "txt2": "We already did.",
+  "converge": true,
+  "rouge": true,
+  "glitch": [
+   0.0,
+   2.747
+  ]
+ },
+ {
+  "nom": "w14_fin",
+  "type": "s_fin",
+  "d": 6.333,
+  "t_tag": 1.42,
+  "t_logo": 0.06,
+  "tag": "Nothing stays hidden.",
+  "rouge": true,
+  "glitch": [
+   0.0,
+   3.082
+  ]
+ }
+]
