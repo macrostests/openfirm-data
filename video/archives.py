@@ -78,6 +78,8 @@ def cut(ident, debut, dur, nom):
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", str(debut), "-i", chemin, "-t", str(dur), "-an", "-vf", vf,
                     "-c:v", "libx264", "-crf", "16", "-preset", "veryfast", f"sortie/{nom}.mp4"], check=True)
     json.dump(dict(info, debut=debut, duree=dur), open(f"sortie/{nom}.json", "w"), ensure_ascii=False, indent=1)
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", f"sortie/{nom}.mp4", "-vf", "fps=2,scale=320:-2,tile=8x1:padding=4",
+                    "-frames:v", "1", "-q:v", "4", f"sortie/{nom}_controle.jpg"], check=True)
     print(f"{nom} : {ident} de {debut} s, {dur} s", flush=True)
 
 
