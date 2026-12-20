@@ -1297,6 +1297,21 @@ def rep_dominicaine():   # DGII, registre des contribuables (RNC)
               extra={"note": "personnes morales seulement ; personnes physiques écartées (leur RNC est la cédula)"})
 
 
+def ca_bc():   # Colombie-Britannique : OrgBook BC (API ouverte, sans clé) : sonde
+    for u in ("https://orgbook.gov.bc.ca/api/v4/search/topic?q=*&inactive=false&page_size=100&page=1",
+              "https://orgbook.gov.bc.ca/api/v4/search/topic?q=*&page_size=100&page=1",
+              "https://orgbook.gov.bc.ca/api/v4/search/topic/facets?q=*"):
+        t = time.time()
+        try:
+            x = json.loads(get(u, timeout=120))
+            res = x.get("results") or x.get("objects") or []
+            print(f"[ca-bc] {u} : {time.time() - t:.1f} s ; total {x.get('total') or x.get('count')} ; clés {list(x)[:10]} ; "
+                  f"exemple {json.dumps(res[0], ensure_ascii=False)[:700] if res else json.dumps(x, ensure_ascii=False)[:700]}", flush=True)
+        except Exception as e:
+            print(f"[ca-bc] {u} : {type(e).__name__} {str(e)[:100]}", flush=True)
+    raise RuntimeError("sonde seulement")
+
+
 def malte():   # Malta Business Registry, données ouvertes
     z = "/tmp/mt.csv"; telecharger("https://openapi.baros.mbr.mt/api/v1/companies/download/companies_opendata.csv", z)
     d = lire_csv(z, sep=None, enc="utf-8"); os.remove(z)
@@ -1440,7 +1455,7 @@ PAYS = {"gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
         "pe": perou, "ar": argentine, "il": israel, "cl": chili,
         "tw": taiwan, "ec": equateur, "jp": japon, "cy": chypre,
         "py": paraguay, "mx": mexique, "in": inde,
-        "co": colombie, "us-ia": us_ia, "do": rep_dominicaine, "mt": malte, "md": moldavie2, "jo": jordanie, "sondes": sondes_monde, "th": thailande}
+        "co": colombie, "us-ia": us_ia, "ca-bc": ca_bc, "do": rep_dominicaine, "mt": malte, "md": moldavie2, "jo": jordanie, "sondes": sondes_monde, "th": thailande}
 
 if __name__ == "__main__":
     choix = (sys.argv[1] if len(sys.argv) > 1 else "gb,no,ie,fr").split(",")
