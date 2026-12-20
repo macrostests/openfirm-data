@@ -1,0 +1,434 @@
+[
+{
+"forme": "DOMESTIC LIMITED LIABILITY COMPANY",
+"libelle": "DOMESTIC LIMITED LIABILITY COMPANY",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 2089563,
+"actives": 2089563
+},
+{
+"forme": "DOMESTIC BUSINESS CORPORATION",
+"libelle": "DOMESTIC BUSINESS CORPORATION",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 1425144,
+"actives": 1425144
+},
+{
+"forme": "DOMESTIC NOT-FOR-PROFIT CORPORATION",
+"libelle": "DOMESTIC NOT-FOR-PROFIT CORPORATION",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 289131,
+"actives": 289131
+},
+{
+"forme": "FOREIGN LIMITED LIABILITY COMPANY",
+"libelle": "FOREIGN LIMITED LIABILITY COMPANY",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 175852,
+"actives": 175852
+},
+{
+"forme": "FOREIGN BUSINESS CORPORATION",
+"libelle": "FOREIGN BUSINESS CORPORATION",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 135927,
+"actives": 135927
+},
+{
+"forme": "DOMESTIC PROFESSIONAL SERVICE CORPORATION",
+"libelle": "DOMESTIC PROFESSIONAL SERVICE CORPORATION",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 59726,
+"actives": 59726
+},
+{
+"forme": "DOMESTIC PROFESSIONAL SERVICE LIMITED LIABILITY COMPANY",
+"libelle": "DOMESTIC PROFESSIONAL SERVICE LIMITED LIABILITY COMPANY",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 54878,
+"actives": 54878
+},
+{
+"forme": "FOREIGN LIMITED PARTNERSHIP",
+"libelle": "FOREIGN LIMITED PARTNERSHIP",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 20505,
+"actives": 20505
+},
+{
+"forme": "DOMESTIC LIMITED PARTNERSHIP",
+"libelle": "DOMESTIC LIMITED PARTNERSHIP",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 15165,
+"actives": 15165
+},
+{
+"forme": "FOREIGN NOT-FOR-PROFIT CORPORATION",
+"libelle": "FOREIGN NOT-FOR-PROFIT CORPORATION",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 10315,
+"actives": 10315
+},
+{
+"forme": "DOMESTIC REGISTERED LIMITED LIABILITY PARTNERSHIP",
+"libelle": "DOMESTIC REGISTERED LIMITED LIABILITY PARTNERSHIP",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 4832,
+"actives": 4832
+},
+{
+"forme": "DOMESTIC NOT-FOR-PROFIT CORPORATION (HOUSING DEVELOPMENT FUND COMPANY) (ARTICLE XI)",
+"libelle": "DOMESTIC NOT-FOR-PROFIT CORPORATION (HOUSING DEVELOPMENT FUND COMPANY) (ARTICLE XI)",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 3451,
+"actives": 3451
+},
+{
+"forme": "FOREIGN PROFESSIONAL SERVICE CORPORATION",
+"libelle": "FOREIGN PROFESSIONAL SERVICE CORPORATION",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 3053,
+"actives": 3053
+},
+{
+"forme": "DOMESTIC BENEVOLENT ORDER",
+"libelle": "DOMESTIC BENEVOLENT ORDER",
+"categorie": "AUTRE",
+"elf": null,
+"total": 2358,
+"actives": 2358
+},
+{
+"forme": "FOREIGN PROFESSIONAL SERVICE LIMITED LIABILITY COMPANY",
+"libelle": "FOREIGN PROFESSIONAL SERVICE LIMITED LIABILITY COMPANY",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 2081,
+"actives": 2081
+},
+{
+"forme": "DOMESTIC BENEFIT CORPORATION",
+"libelle": "DOMESTIC BENEFIT CORPORATION",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 1905,
+"actives": 1905
+},
+{
+"forme": "DOMESTIC HOUSING DEVELOPMENT FUND COMPANY (ARTICLE XI)",
+"libelle": "DOMESTIC HOUSING DEVELOPMENT FUND COMPANY (ARTICLE XI)",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1218,
+"actives": 1218
+},
+{
+"forme": "FOREIGN GENERAL ASSOCIATION",
+"libelle": "FOREIGN GENERAL ASSOCIATION",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 1165,
+"actives": 1165
+},
+{
+"forme": "DOMESTIC COOPERATIVE CORPORATION",
+"libelle": "DOMESTIC COOPERATIVE CORPORATION",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 1012,
+"actives": 1012
+},
+{
+"forme": "NEW YORK REGISTERED FOREIGN LIMITED LIABILITY PARTNERSHIP",
+"libelle": "NEW YORK REGISTERED FOREIGN LIMITED LIABILITY PARTNERSHIP",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 766,
+"actives": 766
+},
+{
+"forme": "DOMESTIC CONDOMINIUM",
+"libelle": "DOMESTIC CONDOMINIUM",
+"categorie": "AUTRE",
+"elf": null,
+"total": 491,
+"actives": 491
+},
+{
+"forme": "DOMESTIC GENERAL ASSOCIATION",
+"libelle": "DOMESTIC GENERAL ASSOCIATION",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 387,
+"actives": 387
+},
+{
+"forme": "DOMESTIC RELIGIOUS CORPORATION",
+"libelle": "DOMESTIC RELIGIOUS CORPORATION",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 307,
+"actives": 307
+},
+{
+"forme": "DOMESTIC DESIGN PROFESSIONAL SERVICE CORPORATION",
+"libelle": "DOMESTIC DESIGN PROFESSIONAL SERVICE CORPORATION",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 273,
+"actives": 273
+},
+{
+"forme": "DOMESTIC TRANSPORTATION CORPORATION",
+"libelle": "DOMESTIC TRANSPORTATION CORPORATION",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 264,
+"actives": 264
+},
+{
+"forme": "DOMESTIC NOT-FOR-PROFIT CORPORATION (BOARD OF TRADE AND CHAMBER OF COMMERCE CORPORATION)",
+"libelle": "DOMESTIC NOT-FOR-PROFIT CORPORATION (BOARD OF TRADE AND CHAMBER OF COMMERCE CORPORATION)",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 111,
+"actives": 111
+},
+{
+"forme": "DOMESTIC NOT-FOR-PROFIT CORPORATION (UNIVERSITY FACULTY PRACTICE CORPORATION)",
+"libelle": "DOMESTIC NOT-FOR-PROFIT CORPORATION (UNIVERSITY FACULTY PRACTICE CORPORATION)",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 85,
+"actives": 85
+},
+{
+"forme": "DOMESTIC PUBLIC BENEFIT CORPORATION",
+"libelle": "DOMESTIC PUBLIC BENEFIT CORPORATION",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 48,
+"actives": 48
+},
+{
+"forme": "DOMESTIC NOT-FOR-PROFIT CORPORATION (COMMUNITY MENTAL HEALTH SERVICES AND MENTAL RETARDATION SERVICES COMPANIES)",
+"libelle": "DOMESTIC NOT-FOR-PROFIT CORPORATION (COMMUNITY MENTAL HEALTH SERVICES AND MENTAL RETARDATION SERVICES COMPANIES)",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 46,
+"actives": 46
+},
+{
+"forme": "DOMESTIC NOT-FOR-PROFIT CORPORATION (LOCAL DEVELOPMENT CORPORATION)",
+"libelle": "DOMESTIC NOT-FOR-PROFIT CORPORATION (LOCAL DEVELOPMENT CORPORATION)",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 27,
+"actives": 27
+},
+{
+"forme": "DOMESTIC COOPERATIVE CORPORATION (WORKER COOPERATIVE)",
+"libelle": "DOMESTIC COOPERATIVE CORPORATION (WORKER COOPERATIVE)",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 24,
+"actives": 24
+},
+{
+"forme": "DOMESTIC LIMITED-PROFIT HOUSING COMPANY (ARTICLE 2 PHFL & NPCL)",
+"libelle": "DOMESTIC LIMITED-PROFIT HOUSING COMPANY (ARTICLE 2 PHFL & NPCL)",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 23,
+"actives": 23
+},
+{
+"forme": "DOMESTIC REDEVELOPMENT COMPANY (ARTICLE V)",
+"libelle": "DOMESTIC REDEVELOPMENT COMPANY (ARTICLE V)",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 21,
+"actives": 21
+},
+{
+"forme": "DOMESTIC NOT-FOR-PROFIT CORPORATION (LAND BANK)",
+"libelle": "DOMESTIC NOT-FOR-PROFIT CORPORATION (LAND BANK)",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 21,
+"actives": 21
+},
+{
+"forme": "DOMESTIC NOT-FOR-PROFIT CORPORATION (FIRE CORPORATION)",
+"libelle": "DOMESTIC NOT-FOR-PROFIT CORPORATION (FIRE CORPORATION)",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 20,
+"actives": 20
+},
+{
+"forme": "DOMESTIC REDEVELOPMENT COMPANY (LIMITED LIABILITY COMPANY)",
+"libelle": "DOMESTIC REDEVELOPMENT COMPANY (LIMITED LIABILITY COMPANY)",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 20,
+"actives": 20
+},
+{
+"forme": "DOMESTIC JOINT STOCK ASSOCIATION",
+"libelle": "DOMESTIC JOINT STOCK ASSOCIATION",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 18,
+"actives": 18
+},
+{
+"forme": "UNAUTHORIZED FOREIGN BUSINESS CORPORATION",
+"libelle": "UNAUTHORIZED FOREIGN BUSINESS CORPORATION",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 10,
+"actives": 10
+},
+{
+"forme": "DOMESTIC LIMITED-PROFIT HOUSING COMPANY (ARTICLE 2 PHFL & BCL)",
+"libelle": "DOMESTIC LIMITED-PROFIT HOUSING COMPANY (ARTICLE 2 PHFL & BCL)",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 9,
+"actives": 9
+},
+{
+"forme": "DOMESTIC NOT-FOR-PROFIT CORPORATION (MILITIA ASSOCIATION)",
+"libelle": "DOMESTIC NOT-FOR-PROFIT CORPORATION (MILITIA ASSOCIATION)",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 8,
+"actives": 8
+},
+{
+"forme": "DOMESTIC NOT-FOR-PROFIT CORPORATION (PUBLIC CEMETERY CORPORATION)",
+"libelle": "DOMESTIC NOT-FOR-PROFIT CORPORATION (PUBLIC CEMETERY CORPORATION)",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 8,
+"actives": 8
+},
+{
+"forme": "FOREIGN COOPERATIVE CORPORATION",
+"libelle": "FOREIGN COOPERATIVE CORPORATION",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 7,
+"actives": 7
+},
+{
+"forme": "DOMESTIC RAILROAD CORPORATION",
+"libelle": "DOMESTIC RAILROAD CORPORATION",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 7,
+"actives": 7
+},
+{
+"forme": "FOREIGN RELIGIOUS CORPORATION",
+"libelle": "FOREIGN RELIGIOUS CORPORATION",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 6,
+"actives": 6
+},
+{
+"forme": "UNAUTHORIZED FOREIGN LIMITED LIABILITY COMPANY",
+"libelle": "UNAUTHORIZED FOREIGN LIMITED LIABILITY COMPANY",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 4,
+"actives": 4
+},
+{
+"forme": "DOMESTIC GOVERNMENTAL AGENCY",
+"libelle": "DOMESTIC GOVERNMENTAL AGENCY",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 3,
+"actives": 3
+},
+{
+"forme": "GENERAL ASSOCIATION DESIGNATION",
+"libelle": "GENERAL ASSOCIATION DESIGNATION",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 3,
+"actives": 3
+},
+{
+"forme": "DOMESTIC REDEVELOPMENT COMPANY (LIMITED PARTNERSHIP)",
+"libelle": "DOMESTIC REDEVELOPMENT COMPANY (LIMITED PARTNERSHIP)",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 3,
+"actives": 3
+},
+{
+"forme": "UNAUTHORIZED BUSINESS CORPORATION",
+"libelle": "UNAUTHORIZED BUSINESS CORPORATION",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 2,
+"actives": 2
+},
+{
+"forme": "DOMESTIC RELIGIOUS CORPORATION (GOVERNING OR ADVISORY BODY)",
+"libelle": "DOMESTIC RELIGIOUS CORPORATION (GOVERNING OR ADVISORY BODY)",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 2,
+"actives": 2
+},
+{
+"forme": "DOMESTIC CONDOMINIUM DECLARATION",
+"libelle": "DOMESTIC CONDOMINIUM DECLARATION",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 1
+},
+{
+"forme": "FOREIGN DESIGNATION OF THE SECRETARY OF STATE",
+"libelle": "FOREIGN DESIGNATION OF THE SECRETARY OF STATE",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 1
+},
+{
+"forme": "RESERVATION OF DOMESTIC LIMITED LIABILITY COMPANY",
+"libelle": "RESERVATION OF DOMESTIC LIMITED LIABILITY COMPANY",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 1
+},
+{
+"forme": "RESERVATION OF DOMESTIC NOT FOR PROFIT CORPORATION",
+"libelle": "RESERVATION OF DOMESTIC NOT FOR PROFIT CORPORATION",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 1,
+"actives": 1
+}
+]

@@ -1,0 +1,266 @@
+[
+{
+"forme": "DLLC",
+"libelle": "DLLC",
+"categorie": "AUTRE",
+"elf": null,
+"total": 2134229,
+"actives": 733251
+},
+{
+"forme": "DPC",
+"libelle": "DPC",
+"categorie": "AUTRE",
+"elf": null,
+"total": 554479,
+"actives": 125989
+},
+{
+"forme": "DNC",
+"libelle": "DNC",
+"categorie": "AUTRE",
+"elf": null,
+"total": 129948,
+"actives": 57856
+},
+{
+"forme": "FLLC",
+"libelle": "FLLC",
+"categorie": "AUTRE",
+"elf": null,
+"total": 127190,
+"actives": 58370
+},
+{
+"forme": "FPC",
+"libelle": "FPC",
+"categorie": "AUTRE",
+"elf": null,
+"total": 120875,
+"actives": 40514
+},
+{
+"forme": "DLP",
+"libelle": "DLP",
+"categorie": "AUTRE",
+"elf": null,
+"total": 22460,
+"actives": 15226
+},
+{
+"forme": "DLLP",
+"libelle": "DLLP",
+"categorie": "AUTRE",
+"elf": null,
+"total": 13418,
+"actives": 3075
+},
+{
+"forme": "FNC",
+"libelle": "FNC",
+"categorie": "AUTRE",
+"elf": null,
+"total": 12837,
+"actives": 8535
+},
+{
+"forme": "DLLLP",
+"libelle": "DLLLP",
+"categorie": "AUTRE",
+"elf": null,
+"total": 11858,
+"actives": 4104
+},
+{
+"forme": "FLP",
+"libelle": "FLP",
+"categorie": "AUTRE",
+"elf": null,
+"total": 8637,
+"actives": 2137
+},
+{
+"forme": "FO",
+"libelle": "FO",
+"categorie": "AUTRE",
+"elf": null,
+"total": 5475,
+"actives": 2181
+},
+{
+"forme": "GP",
+"libelle": "GP",
+"categorie": "AUTRE",
+"elf": null,
+"total": 4280,
+"actives": 0
+},
+{
+"forme": "DPC-PBC",
+"libelle": "DPC-PBC",
+"categorie": "AUTRE",
+"elf": null,
+"total": 3191,
+"actives": 936
+},
+{
+"forme": "FLLP",
+"libelle": "FLLP",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1127,
+"actives": 452
+},
+{
+"forme": "IC",
+"libelle": "IC",
+"categorie": "AUTRE",
+"elf": null,
+"total": 942,
+"actives": 837
+},
+{
+"forme": "DC56",
+"libelle": "DC56",
+"categorie": "AUTRE",
+"elf": null,
+"total": 773,
+"actives": 203
+},
+{
+"forme": "DLPA",
+"libelle": "DLPA",
+"categorie": "AUTRE",
+"elf": null,
+"total": 527,
+"actives": 75
+},
+{
+"forme": "UNA",
+"libelle": "UNA",
+"categorie": "AUTRE",
+"elf": null,
+"total": 517,
+"actives": 451
+},
+{
+"forme": "FLLLP",
+"libelle": "FLLLP",
+"categorie": "AUTRE",
+"elf": null,
+"total": 506,
+"actives": 192
+},
+{
+"forme": "DLCA",
+"libelle": "DLCA",
+"categorie": "AUTRE",
+"elf": null,
+"total": 369,
+"actives": 133
+},
+{
+"forme": "CS",
+"libelle": "CS",
+"categorie": "AUTRE",
+"elf": null,
+"total": 294,
+"actives": 163
+},
+{
+"forme": "DT",
+"libelle": "DT",
+"categorie": "AUTRE",
+"elf": null,
+"total": 283,
+"actives": 274
+},
+{
+"forme": "WC",
+"libelle": "WC",
+"categorie": "AUTRE",
+"elf": null,
+"total": 217,
+"actives": 209
+},
+{
+"forme": "DC55",
+"libelle": "DC55",
+"categorie": "AUTRE",
+"elf": null,
+"total": 191,
+"actives": 70
+},
+{
+"forme": "FCOOP",
+"libelle": "FCOOP",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 158,
+"actives": 58
+},
+{
+"forme": "DLCA-PBC",
+"libelle": "DLCA-PBC",
+"categorie": "AUTRE",
+"elf": null,
+"total": 135,
+"actives": 63
+},
+{
+"forme": "DC56-PBC",
+"libelle": "DC56-PBC",
+"categorie": "AUTRE",
+"elf": null,
+"total": 58,
+"actives": 22
+},
+{
+"forme": "CU",
+"libelle": "CU",
+"categorie": "AUTRE",
+"elf": null,
+"total": 39,
+"actives": 21
+},
+{
+"forme": "DC55-PBC",
+"libelle": "DC55-PBC",
+"categorie": "AUTRE",
+"elf": null,
+"total": 30,
+"actives": 14
+},
+{
+"forme": "SL",
+"libelle": "SL",
+"categorie": "AUTRE",
+"elf": null,
+"total": 20,
+"actives": 20
+},
+{
+"forme": "FLPA",
+"libelle": "FLPA",
+"categorie": "AUTRE",
+"elf": null,
+"total": 8,
+"actives": 1
+},
+{
+"forme": "FLCA",
+"libelle": "FLCA",
+"categorie": "AUTRE",
+"elf": null,
+"total": 6,
+"actives": 3
+},
+{
+"forme": "SP",
+"libelle": "SP",
+"categorie": "AUTRE",
+"elf": null,
+"total": 2,
+"actives": 0
+}
+]

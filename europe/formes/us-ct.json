@@ -1,0 +1,186 @@
+[
+{
+"forme": "LLC",
+"libelle": "LLC",
+"categorie": "AUTRE",
+"elf": null,
+"total": 851789,
+"actives": 349104
+},
+{
+"forme": "Stock",
+"libelle": "Stock",
+"categorie": "AUTRE",
+"elf": null,
+"total": 345625,
+"actives": 58180
+},
+{
+"forme": "Non-Stock",
+"libelle": "Non-Stock",
+"categorie": "AUTRE",
+"elf": null,
+"total": 65868,
+"actives": 28153
+},
+{
+"forme": "Limited Partnership",
+"libelle": "Limited Partnership",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 19068,
+"actives": 3057
+},
+{
+"forme": "(vide)",
+"libelle": "(vide)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 15691,
+"actives": 2
+},
+{
+"forme": "Religious",
+"libelle": "Religious",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 5894,
+"actives": 5598
+},
+{
+"forme": "LLP",
+"libelle": "LLP",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 4077,
+"actives": 1175
+},
+{
+"forme": "Statutory Trust",
+"libelle": "Statutory Trust",
+"categorie": "FIDUCIE",
+"elf": null,
+"total": 2291,
+"actives": 1123
+},
+{
+"forme": "Special Chartered",
+"libelle": "Special Chartered",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1124,
+"actives": 845
+},
+{
+"forme": "Unknown",
+"libelle": "Unknown",
+"categorie": "AUTRE",
+"elf": null,
+"total": 982,
+"actives": 43
+},
+{
+"forme": "General Partnerships",
+"libelle": "General Partnerships",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 421,
+"actives": 14
+},
+{
+"forme": "Cemetery",
+"libelle": "Cemetery",
+"categorie": "AUTRE",
+"elf": null,
+"total": 385,
+"actives": 381
+},
+{
+"forme": "B Corp",
+"libelle": "B Corp",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 358,
+"actives": 109
+},
+{
+"forme": "Insurance Stock",
+"libelle": "Insurance Stock",
+"categorie": "AUTRE",
+"elf": null,
+"total": 150,
+"actives": 94
+},
+{
+"forme": "Non-Stock Specially Chartered",
+"libelle": "Non-Stock Specially Chartered",
+"categorie": "AUTRE",
+"elf": null,
+"total": 135,
+"actives": 132
+},
+{
+"forme": "Bank Stock",
+"libelle": "Bank Stock",
+"categorie": "AUTRE",
+"elf": null,
+"total": 109,
+"actives": 28
+},
+{
+"forme": "Credit Union Non-Stock",
+"libelle": "Credit Union Non-Stock",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 71,
+"actives": 32
+},
+{
+"forme": "Unauthorized",
+"libelle": "Unauthorized",
+"categorie": "AUTRE",
+"elf": null,
+"total": 29,
+"actives": 5
+},
+{
+"forme": "Stock Specially Chartered",
+"libelle": "Stock Specially Chartered",
+"categorie": "AUTRE",
+"elf": null,
+"total": 28,
+"actives": 28
+},
+{
+"forme": "Bank Non-Stock",
+"libelle": "Bank Non-Stock",
+"categorie": "AUTRE",
+"elf": null,
+"total": 15,
+"actives": 6
+},
+{
+"forme": "Insurance Non-Stock",
+"libelle": "Insurance Non-Stock",
+"categorie": "AUTRE",
+"elf": null,
+"total": 12,
+"actives": 8
+},
+{
+"forme": "Cooperative Association",
+"libelle": "Cooperative Association",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 11,
+"actives": 11
+},
+{
+"forme": "Credit Union Stock",
+"libelle": "Credit Union Stock",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 1,
+"actives": 1
+}
+]

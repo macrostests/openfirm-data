@@ -1,15 +1,15 @@
 [
 {
 "forme": "ENK",
-"libelle": "ENK",
-"categorie": "AUTRE",
+"libelle": "Enkeltpersonforetak",
+"categorie": "INDIVIDUELLE",
 "elf": "EXD7",
 "total": 466814,
 "actives": 466699
 },
 {
 "forme": "AS",
-"libelle": "AS",
+"libelle": "Aksjeselskap",
 "categorie": "ACTIONS",
 "elf": "YI42",
 "total": 433076,
@@ -17,23 +17,23 @@
 },
 {
 "forme": "FLI",
-"libelle": "FLI",
-"categorie": "AUTRE",
+"libelle": "Forening/lag/innretning",
+"categorie": "ASSOCIATION",
 "elf": null,
 "total": 129799,
 "actives": 129787
 },
 {
 "forme": "ESEK",
-"libelle": "ESEK",
+"libelle": "Eierseksjonssameie",
 "categorie": "AUTRE",
-"elf": null,
+"elf": "ZQ0Q",
 "total": 33684,
 "actives": 33684
 },
 {
 "forme": "UTLA",
-"libelle": "UTLA",
+"libelle": "Utenlandsk enhet",
 "categorie": "AUTRE",
 "elf": null,
 "total": 28853,
@@ -41,7 +41,7 @@
 },
 {
 "forme": "NUF",
-"libelle": "NUF",
+"libelle": "Norskregistrert utenlandsk foretak",
 "categorie": "SUCCURSALE",
 "elf": "4ZRR",
 "total": 25808,
@@ -49,7 +49,7 @@
 },
 {
 "forme": "BRL",
-"libelle": "BRL",
+"libelle": "Borettslag",
 "categorie": "AUTRE",
 "elf": "O0EU",
 "total": 10232,
@@ -57,7 +57,7 @@
 },
 {
 "forme": "DA",
-"libelle": "DA",
+"libelle": "Ansvarlig selskap med delt ansvar",
 "categorie": "PERSONNES",
 "elf": "CF5L",
 "total": 9918,
@@ -65,15 +65,15 @@
 },
 {
 "forme": "KBO",
-"libelle": "KBO",
+"libelle": "Konkursbo",
 "categorie": "AUTRE",
-"elf": null,
+"elf": "PB3V",
 "total": 7890,
 "actives": 7890
 },
 {
 "forme": "SAM",
-"libelle": "SAM",
+"libelle": "Tingsrettslig sameie",
 "categorie": "AUTRE",
 "elf": null,
 "total": 7329,
@@ -81,15 +81,15 @@
 },
 {
 "forme": "SA",
-"libelle": "SA",
-"categorie": "ACTIONS",
+"libelle": "Samvirkeforetak",
+"categorie": "COOPERATIVE",
 "elf": "K5P8",
 "total": 6852,
 "actives": 6758
 },
 {
 "forme": "ANS",
-"libelle": "ANS",
+"libelle": "Ansvarlig selskap med solidarisk ansvar",
 "categorie": "PERSONNES",
 "elf": "326Y",
 "total": 6694,
@@ -97,39 +97,39 @@
 },
 {
 "forme": "STI",
-"libelle": "STI",
-"categorie": "AUTRE",
-"elf": null,
+"libelle": "Stiftelse",
+"categorie": "FONDATION",
+"elf": "3C7U",
 "total": 5932,
 "actives": 5928
 },
 {
 "forme": "ANNA",
-"libelle": "ANNA",
+"libelle": "Annen juridisk person",
 "categorie": "AUTRE",
-"elf": null,
+"elf": "GYY6",
 "total": 2953,
 "actives": 2953
 },
 {
 "forme": "ORGL",
-"libelle": "ORGL",
-"categorie": "AUTRE",
+"libelle": "Organisasjonsledd",
+"categorie": "ACTIONS",
 "elf": null,
 "total": 1607,
 "actives": 1607
 },
 {
 "forme": "KIRK",
-"libelle": "KIRK",
-"categorie": "AUTRE",
+"libelle": "Den norske kirke",
+"categorie": "ASSOCIATION",
 "elf": null,
 "total": 1420,
 "actives": 1420
 },
 {
 "forme": "BA",
-"libelle": "BA",
+"libelle": "Selskap med begrenset ansvar",
 "categorie": "AUTRE",
 "elf": "Q0Q1",
 "total": 700,
@@ -137,31 +137,31 @@
 },
 {
 "forme": "VPFO",
-"libelle": "VPFO",
+"libelle": "Verdipapirfond",
 "categorie": "AUTRE",
-"elf": null,
+"elf": "LJJW",
 "total": 378,
 "actives": 378
 },
 {
 "forme": "KOMM",
-"libelle": "KOMM",
-"categorie": "AUTRE",
-"elf": null,
+"libelle": "Kommune",
+"categorie": "PUBLIC",
+"elf": "5V5S",
 "total": 357,
 "actives": 357
 },
 {
 "forme": "IKS",
-"libelle": "IKS",
-"categorie": "PERSONNES",
+"libelle": "Interkommunalt selskap",
+"categorie": "AUTRE",
 "elf": "YTMC",
 "total": 220,
 "actives": 217
 },
 {
 "forme": "ASA",
-"libelle": "ASA",
+"libelle": "Allmennaksjeselskap",
 "categorie": "ACTIONS",
 "elf": "IQGE",
 "total": 209,
@@ -169,7 +169,7 @@
 },
 {
 "forme": "KF",
-"libelle": "KF",
+"libelle": "Kommunalt foretak",
 "categorie": "AUTRE",
 "elf": "3L58",
 "total": 146,
@@ -177,7 +177,7 @@
 },
 {
 "forme": "KS",
-"libelle": "KS",
+"libelle": "Kommandittselskap",
 "categorie": "PERSONNES",
 "elf": "M9IQ",
 "total": 107,
@@ -185,7 +185,7 @@
 },
 {
 "forme": "OPMV",
-"libelle": "OPMV",
+"libelle": "Særskilt oppdelt enhet, jf. mval. § 2-2",
 "categorie": "AUTRE",
 "elf": null,
 "total": 105,
@@ -193,31 +193,31 @@
 },
 {
 "forme": "PRE",
-"libelle": "PRE",
+"libelle": "Partrederi",
 "categorie": "AUTRE",
-"elf": null,
+"elf": "AEV1",
 "total": 93,
 "actives": 93
 },
 {
 "forme": "PK",
-"libelle": "PK",
+"libelle": "Pensjonskasse",
 "categorie": "AUTRE",
-"elf": null,
+"elf": "BJ65",
 "total": 71,
 "actives": 70
 },
 {
 "forme": "SPA",
-"libelle": "SPA",
+"libelle": "Sparebank",
 "categorie": "AUTRE",
-"elf": null,
+"elf": "R71C",
 "total": 67,
 "actives": 67
 },
 {
 "forme": "SÆR",
-"libelle": "SÆR",
+"libelle": "Annet foretak iflg. særskilt lov",
 "categorie": "AUTRE",
 "elf": null,
 "total": 62,
@@ -225,7 +225,7 @@
 },
 {
 "forme": "BO",
-"libelle": "BO",
+"libelle": "Andre bo",
 "categorie": "AUTRE",
 "elf": null,
 "total": 58,
@@ -233,7 +233,7 @@
 },
 {
 "forme": "BBL",
-"libelle": "BBL",
+"libelle": "Boligbyggelag",
 "categorie": "AUTRE",
 "elf": "9DI1",
 "total": 43,
@@ -241,15 +241,15 @@
 },
 {
 "forme": "GFS",
-"libelle": "GFS",
+"libelle": "Gjensidig forsikringsselskap",
 "categorie": "AUTRE",
-"elf": null,
+"elf": "8S9H",
 "total": 28,
 "actives": 28
 },
 {
 "forme": "ADOS",
-"libelle": "ADOS",
+"libelle": "Administrativ enhet - offentlig sektor",
 "categorie": "AUTRE",
 "elf": null,
 "total": 25,
@@ -257,7 +257,7 @@
 },
 {
 "forme": "STAT",
-"libelle": "STAT",
+"libelle": "Staten",
 "categorie": "AUTRE",
 "elf": null,
 "total": 20,
@@ -265,15 +265,15 @@
 },
 {
 "forme": "FYLK",
-"libelle": "FYLK",
-"categorie": "AUTRE",
-"elf": null,
+"libelle": "Fylkeskommune",
+"categorie": "PUBLIC",
+"elf": "KX7D",
 "total": 14,
 "actives": 14
 },
 {
 "forme": "KTRF",
-"libelle": "KTRF",
+"libelle": "Kontorfellesskap",
 "categorie": "AUTRE",
 "elf": null,
 "total": 12,
@@ -281,15 +281,15 @@
 },
 {
 "forme": "PERS",
-"libelle": "PERS",
-"categorie": "AUTRE",
+"libelle": "Andre enkeltpersoner som registreres i tilknyttet register",
+"categorie": "INDIVIDUELLE",
 "elf": null,
 "total": 11,
 "actives": 11
 },
 {
 "forme": "TVAM",
-"libelle": "TVAM",
+"libelle": "Tvangsregistrert for MVA",
 "categorie": "AUTRE",
 "elf": null,
 "total": 10,
@@ -297,24 +297,24 @@
 },
 {
 "forme": "FKF",
-"libelle": "FKF",
-"categorie": "AUTRE",
+"libelle": "Fylkeskommunalt foretak",
+"categorie": "PUBLIC",
 "elf": "5ZTZ",
 "total": 8,
 "actives": 8
 },
 {
 "forme": "SF",
-"libelle": "SF",
-"categorie": "AUTRE",
+"libelle": "Statsforetak",
+"categorie": "PUBLIC",
 "elf": "50TD",
 "total": 8,
 "actives": 8
 },
 {
 "forme": "SE",
-"libelle": "SE",
-"categorie": "ACTIONS",
+"libelle": "Europeisk selskap",
+"categorie": "AUTRE",
 "elf": "V06W",
 "total": 4,
 "actives": 3

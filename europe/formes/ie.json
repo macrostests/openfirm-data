@@ -2,7 +2,7 @@
 {
 "forme": "LTD - Private Company Limited by Shares",
 "libelle": "LTD - Private Company Limited by Shares",
-"categorie": "ACTIONS",
+"categorie": "LIMITEE",
 "elf": null,
 "total": 408946,
 "actives": 283900
@@ -10,7 +10,7 @@
 {
 "forme": "Private limited by shares",
 "libelle": "Private limited by shares",
-"categorie": "ACTIONS",
+"categorie": "LIMITEE",
 "elf": null,
 "total": 240139,
 "actives": 50
@@ -18,7 +18,7 @@
 {
 "forme": "Private",
 "libelle": "Private",
-"categorie": "AUTRE",
+"categorie": "LIMITEE",
 "elf": null,
 "total": 49224,
 "actives": 1
@@ -26,7 +26,7 @@
 {
 "forme": "Single member private company limited by shares",
 "libelle": "Single member private company limited by shares",
-"categorie": "ACTIONS",
+"categorie": "LIMITEE",
 "elf": null,
 "total": 45474,
 "actives": 14
@@ -50,7 +50,7 @@
 {
 "forme": "DAC - Designated Activity Company (limited by shares)",
 "libelle": "DAC - Designated Activity Company (limited by shares)",
-"categorie": "ACTIONS",
+"categorie": "LIMITEE",
 "elf": null,
 "total": 11310,
 "actives": 7284
@@ -218,7 +218,7 @@
 {
 "forme": "European economic interest grouping",
 "libelle": "European economic interest grouping",
-"categorie": "AUTRE",
+"categorie": "PERSONNES",
 "elf": "363J",
 "total": 42,
 "actives": 25
@@ -234,7 +234,7 @@
 {
 "forme": "DAC-Designated Activity Company (limited by shares) (Licenced Company)",
 "libelle": "DAC-Designated Activity Company (limited by shares) (Licenced Company)",
-"categorie": "ACTIONS",
+"categorie": "LIMITEE",
 "elf": null,
 "total": 35,
 "actives": 27
@@ -314,7 +314,7 @@
 {
 "forme": "Private, limited by shares, licence to omit ltd",
 "libelle": "Private, limited by shares, licence to omit ltd",
-"categorie": "ACTIONS",
+"categorie": "LIMITEE",
 "elf": null,
 "total": 3,
 "actives": 0

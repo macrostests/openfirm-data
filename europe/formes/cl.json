@@ -1,0 +1,66 @@
+[
+{
+"forme": "SpA",
+"libelle": "SpA",
+"categorie": "AUTRE",
+"elf": "KUUZ",
+"total": 1060390,
+"actives": 1060390
+},
+{
+"forme": "EIRL",
+"libelle": "EIRL",
+"categorie": "AUTRE",
+"elf": null,
+"total": 370036,
+"actives": 370036
+},
+{
+"forme": "SRL",
+"libelle": "SRL",
+"categorie": "AUTRE",
+"elf": "CVDP",
+"total": 251901,
+"actives": 251901
+},
+{
+"forme": "SA",
+"libelle": "SA",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 450,
+"actives": 450
+},
+{
+"forme": "SCC",
+"libelle": "SCC",
+"categorie": "AUTRE",
+"elf": null,
+"total": 39,
+"actives": 39
+},
+{
+"forme": "SCA",
+"libelle": "SCA",
+"categorie": "AUTRE",
+"elf": null,
+"total": 14,
+"actives": 14
+},
+{
+"forme": "SCS",
+"libelle": "SCS",
+"categorie": "AUTRE",
+"elf": null,
+"total": 12,
+"actives": 12
+},
+{
+"forme": "SAGR",
+"libelle": "SAGR",
+"categorie": "AUTRE",
+"elf": null,
+"total": 7,
+"actives": 7
+}
+]

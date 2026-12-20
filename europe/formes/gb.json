@@ -74,7 +74,7 @@
 {
 "forme": "Registered Society",
 "libelle": "Registered Society",
-"categorie": "AUTRE",
+"categorie": "COOPERATIVE",
 "elf": "XLZV",
 "total": 10784,
 "actives": 10778
@@ -122,7 +122,7 @@
 {
 "forme": "United Kingdom Economic Interest Grouping",
 "libelle": "United Kingdom Economic Interest Grouping",
-"categorie": "AUTRE",
+"categorie": "PERSONNES",
 "elf": "VYF8",
 "total": 263,
 "actives": 256
@@ -138,7 +138,7 @@
 {
 "forme": "Industrial and Provident Society",
 "libelle": "Industrial and Provident Society",
-"categorie": "AUTRE",
+"categorie": "COOPERATIVE",
 "elf": "FVGZ",
 "total": 159,
 "actives": 159
