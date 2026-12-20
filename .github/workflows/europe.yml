@@ -4,7 +4,7 @@ name: Europe (récolte des registres ouverts)
 on:
   push:
     branches: [europe]
-    paths: ["europe/**", "!europe/paquets_a_faire.txt", "!europe/paquets.py", "!europe/villes*", "!europe/villes/**", ".github/workflows/europe.yml"]
+    paths: ["europe/**", "!europe/paquets_a_faire.txt", "!europe/paquets.py", "!europe/villes*", "!europe/villes/**", "!europe/liens*", ".github/workflows/europe.yml"]
   workflow_dispatch:
     inputs:
       pays:

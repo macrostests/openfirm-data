@@ -1,0 +1,29 @@
+name: Europe (liens Suisse - étranger, GLEIF)
+# 20.12.2026 : comptes agrégés par ville (aucune donnée personnelle), géocodés avec GeoNames (CC BY 4.0) et geo.api.gouv.fr.
+# Les fichiers europe/villes/<cc>.json sont remis dans la branche europe (comptes seulement).
+on:
+  push:
+    branches: [europe]
+    paths: ["europe/liens_a_faire.txt"]
+concurrency: { group: europe-liens, cancel-in-progress: false }
+permissions: { contents: write }
+jobs:
+  liens:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -q pandas pyarrow boto3
+      - name: Liens
+        env:
+          R2_ACCOUNT_ID: ff81216e3bb191aa13a379e2f9244ab1
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: python europe/liens.py
+      - name: Remettre les comptes dans la branche
+        run: |
+          git config user.name "openfirm-bot"; git config user.email "contact@openfirm.ch"
+          git add europe/liens_ch_stats.json && git commit -m "Europe : liens Suisse-étranger (comptes)" || exit 0
+          for i in 1 2 3; do git pull --rebase -q origin europe && git push -q origin HEAD:europe && break; sleep 5; done
