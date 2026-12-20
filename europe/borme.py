@@ -61,9 +61,11 @@ def lire_pdf(u):
     return p.stdout.decode("utf-8", "replace")
 
 
-def annee(a):
+def annee(a, moitie=0):
+    """20.12 : 2022 et 2023 dépassaient 6 h -> « annee 2022 1 » (janvier-juin) et « annee 2022 2 » (juillet-décembre)."""
     lignes = []
-    j, fin = datetime.date(a, 1, 1), min(datetime.date(a, 12, 31), datetime.date.today())
+    j = datetime.date(a, 7 if moitie == 2 else 1, 1)
+    fin = min(datetime.date(a, 6, 30) if moitie == 1 else datetime.date(a, 12, 31), datetime.date.today())
     jours = 0
     while j <= fin:
         if j.weekday() < 5:
@@ -81,7 +83,7 @@ def annee(a):
         j += datetime.timedelta(days=1)
     os.makedirs(f"{SORTIE}/es-actes", exist_ok=True)
     d = pd.DataFrame(lignes)
-    d.to_parquet(f"{SORTIE}/es-actes/{a}.parquet", index=False, compression="zstd")
+    d.to_parquet(f"{SORTIE}/es-actes/{a}{'-' + str(moitie) if moitie else ''}.parquet", index=False, compression="zstd")
     print(f"[es] {a} : {jours} jours publiés, {len(d)} actes, {d['feuille'].notna().sum() if len(d) else 0} avec feuille registrale", flush=True)
 
 
@@ -92,11 +94,13 @@ def assembler():
                        region_name="auto")
     parts = []
     for a in range(2009, datetime.date.today().year + 1):
-        try:
-            cli.download_file("openfirm-site", f"_state/europe/es-actes/{a}.parquet", "/tmp/a.parquet")
-            parts.append(pd.read_parquet("/tmp/a.parquet"))
-        except Exception as e:
-            print(f"[es] {a} absent ({type(e).__name__})", flush=True)
+        for suf in ("", "-1", "-2"):
+            try:
+                cli.download_file("openfirm-site", f"_state/europe/es-actes/{a}{suf}.parquet", "/tmp/a.parquet")
+                parts.append(pd.read_parquet("/tmp/a.parquet"))
+            except Exception as e:
+                if not suf:
+                    print(f"[es] {a} absent ({type(e).__name__})", flush=True)
     d = pd.concat(parts, ignore_index=True)
     d = d[d["feuille"].notna()].sort_values("jour")
     g = d.groupby("feuille")
@@ -133,6 +137,6 @@ if __name__ == "__main__":
     if sys.argv[1] == "sonde":
         sonde(sys.argv[2])
     elif sys.argv[1] == "annee":
-        annee(int(sys.argv[2]))
+        annee(int(sys.argv[2]), int(sys.argv[3]) if len(sys.argv) > 3 else 0)
     else:
         assembler()
