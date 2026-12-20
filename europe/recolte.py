@@ -11,7 +11,9 @@ import pandas as pd
 SORTIE = os.environ.get("OF_EU_SORTIE", "sortie")
 UA = {"User-Agent": "OpenFirm/1.0 (+https://openfirm.ch; contact@openfirm.ch)"}
 COLS = ["id", "pays", "numero", "nom", "forme_brute", "statut", "date_debut", "date_fin", "code_postal", "ville",
-        "activite_brute", "source", "licence"]
+        "activite_brute", "source", "licence", "individuelle"]
+# 20.12 (Louis) : les entreprises individuelles sont des entreprises (comme les RI suisses) : on garde leur nom,
+# avec individuelle=True. Oppositions respectées (France : diffusion partielle) et numéros personnels retirés (Brésil : CPF).
 
 
 def get(url, timeout=600):
@@ -133,15 +135,21 @@ def france():
         raise RuntimeError("fichier Parquet StockUniteLegale introuvable")
     z = "/tmp/fr.parquet"; telecharger(res[0]["url"], z)
     import pyarrow.parquet as pq
-    cols = ["siren", "denominationUniteLegale", "nomUniteLegale", "prenomUsuelUniteLegale", "categorieJuridiqueUniteLegale",
+    cols = ["siren", "denominationUniteLegale", "nomUniteLegale", "nomUsageUniteLegale", "prenomUsuelUniteLegale",
+            "denominationUsuelle1UniteLegale", "categorieJuridiqueUniteLegale",
             "etatAdministratifUniteLegale", "dateCreationUniteLegale", "dateDernierTraitementUniteLegale",
             "activitePrincipaleUniteLegale", "statutDiffusionUniteLegale"]
     t = pq.read_table(z, columns=[c for c in cols if c in pq.ParquetFile(z).schema.names])
     d = t.to_pandas()
-    # entreprises individuelles (personnes) : on garde l'entrée mais sans nom de personne tant que la règle n'est pas posée
+    # entreprises individuelles : nom commercial s'il existe, sinon « Prénom NOM » ; diffusion partielle (P) = pas de nom
     personne = d["denominationUniteLegale"].isna()
-    out = pd.DataFrame({"pays": "fr", "numero": d["siren"],
-                        "nom": d["denominationUniteLegale"].where(~personne, None),
+    g = lambda c: d[c].fillna("").astype(str).str.strip() if c in d else pd.Series([""] * len(d), index=d.index)
+    nom_pers = (g("prenomUsuelUniteLegale").str.title() + " " + g("nomUsageUniteLegale").where(g("nomUsageUniteLegale") != "", g("nomUniteLegale"))).str.strip()
+    nom_ei = g("denominationUsuelle1UniteLegale").where(g("denominationUsuelle1UniteLegale") != "", nom_pers)
+    oppose = g("statutDiffusionUniteLegale").eq("P") | nom_ei.str.contains(r"\[ND\]", regex=True)
+    nom = d["denominationUniteLegale"].where(~personne, nom_ei.where(~oppose & (nom_ei != ""), None))
+    out = pd.DataFrame({"pays": "fr", "numero": d["siren"], "individuelle": personne,
+                        "nom": nom,
                         "forme_brute": d["categorieJuridiqueUniteLegale"],
                         "statut": d["etatAdministratifUniteLegale"].map({"A": "actif", "C": "radie"}).fillna("autre"),
                         "date_debut": d["dateCreationUniteLegale"], "date_fin": None, "code_postal": None, "ville": None,
@@ -149,7 +157,7 @@ def france():
                         "licence": "Licence Ouverte 2.0"})
     out["id"] = "fr:" + out["numero"].astype(str)
     os.remove(z)
-    ecrire("fr", out, {"entreprises_individuelles_sans_nom": int(personne.sum())})
+    ecrire("fr", out, {"individuelles": int(personne.sum()), "individuelles_opposees_sans_nom": int((personne & oppose).sum())})
 
 # ---------------------------------------------------------------- outils communs pour les nouveaux pays (20.12.2026)
 STATUT_MOTS = ("status", "statut", "staatus", "stat_", "closed", "terminated", "stare", "state", "forma", "form", "type")
@@ -190,7 +198,7 @@ def estonie():
     d = lire_csv(z, sep=";"); d.columns = [c.strip().lower() for c in d.columns]; explorer("ee", d)
     st = col(d, "ettevotja_staatus").fillna("").str.strip().str.upper()
     personne = col(d, "ettevotja_oiguslik_vorm").fillna("").str.contains("Füüsilisest isikust", case=False)
-    out = pd.DataFrame({"pays": "ee", "numero": col(d, "ariregistri_kood"), "nom": col(d, "nimi").where(~personne, None),
+    out = pd.DataFrame({"pays": "ee", "numero": col(d, "ariregistri_kood"), "nom": col(d, "nimi"), "individuelle": personne,
                         "forme_brute": col(d, "ettevotja_oiguslik_vorm"),
                         "statut": st.map({"R": "actif", "K": "radie"}).fillna("autre"),
                         "date_debut": col(d, "ettevotja_esmakande_kpv"), "date_fin": None,
@@ -198,7 +206,7 @@ def estonie():
                         "activite_brute": None, "source": "Registrite ja Infosüsteemide Keskus (e-äriregister, avaandmed)",
                         "licence": "CC BY 4.0"})
     out["id"] = "ee:" + out["numero"].astype(str); os.remove(z)
-    ecrire("ee", out, {"personnes_sans_nom": int(personne.sum()), "note": "fichier = entités inscrites seulement (radiées absentes)"})
+    ecrire("ee", out, {"individuelles": int(personne.sum()), "note": "fichier = entités inscrites seulement (radiées absentes)"})
 
 
 # ---------------------------------------------------------------- Lettonie (Uzņēmumu reģistrs, data.gov.lv, CC0)
@@ -208,12 +216,12 @@ def lettonie():
     d = lire_csv(z, sep=";"); d.columns = [c.strip().lower() for c in d.columns]; explorer("lv", d)
     fin = col(d, "terminated").fillna("").str.strip()
     personne = col(d, "type").fillna("").isin(["IK", "IND"])   # commerçants et entreprises individuels : nom de personne
-    out = pd.DataFrame({"pays": "lv", "numero": col(d, "regcode"), "nom": col(d, "name").where(~personne, None),
+    out = pd.DataFrame({"pays": "lv", "numero": col(d, "regcode"), "nom": col(d, "name"), "individuelle": personne,
                         "forme_brute": col(d, "type_text", "type"), "statut": fin.eq("").map({True: "actif", False: "radie"}),
                         "date_debut": col(d, "registered"), "date_fin": col(d, "terminated"),
                         "code_postal": col(d, "index"), "ville": col(d, "city", "region"), "activite_brute": None,
                         "source": "Uzņēmumu reģistrs (data.gov.lv)", "licence": "CC0 1.0"})
-    out["id"] = "lv:" + out["numero"].astype(str); os.remove(z); ecrire("lv", out, {"personnes_sans_nom": int(personne.sum())})
+    out["id"] = "lv:" + out["numero"].astype(str); os.remove(z); ecrire("lv", out, {"individuelles": int(personne.sum())})
 
 
 # ---------------------------------------------------------------- Lituanie (Registrų centras, JAR, données ouvertes)
@@ -281,7 +289,7 @@ def finlande():
         forme = next((x.get("description") for x in forme if str(x.get("languageCode")) == "3"), None) or \
             ((e.get("companyForms") or [{}])[0].get("type"))
         perso = "elinkeinonharjoittaja" in str(forme).lower() or str(forme).lower() in ("sole trader", "26")
-        rows.append({"pays": "fi", "numero": bid, "nom": None if perso else nom_actuel(e), "forme_brute": forme,
+        rows.append({"pays": "fi", "numero": bid, "nom": nom_actuel(e), "individuelle": perso, "forme_brute": forme,
                      "statut": "radie" if e.get("endDate") else ("actif" if sts == "2" else "autre"),
                      "date_debut": e.get("registrationDate"), "date_fin": e.get("endDate"), "code_postal": cp, "ville": ville,
                      "activite_brute": (e.get("mainBusinessLine") or {}).get("type"),
@@ -300,14 +308,14 @@ def tchequie():
     forme = col(d, "forma").fillna("")
     personne = forme.str.startswith("10")   # 1xx : personnes physiques (entrepreneurs individuels) -> pas de nom
     fin = col(d, "ddatzan", "datzan").fillna("").str.strip()
-    out = pd.DataFrame({"pays": "cz", "numero": col(d, "ico"), "nom": col(d, "firma").where(~personne, None),
+    out = pd.DataFrame({"pays": "cz", "numero": col(d, "ico"), "nom": col(d, "firma"), "individuelle": personne,
                         "forme_brute": forme, "statut": fin.eq("").map({True: "actif", False: "radie"}),
                         "date_debut": col(d, "ddatvzn", "datvzn"), "date_fin": col(d, "ddatzan", "datzan"),
                         "code_postal": col(d, "psc"), "ville": col(d, "obec_text"),
                         "activite_brute": col(d, "nace"), "source": "Český statistický úřad (Registr ekonomických subjektů)",
                         "licence": "CC BY 4.0"})
     out["id"] = "cz:" + out["numero"].astype(str); os.remove(z)
-    ecrire("cz", out, {"personnes_sans_nom": int(personne.sum())})
+    ecrire("cz", out, {"individuelles": int(personne.sum())})
 
 
 # ---------------------------------------------------------------- Monde : GLEIF (identifiants LEI, CC0) + liens mère-fille
@@ -440,12 +448,12 @@ def _suede_suite(d, z):
     print(f"[se] formes d'adresse : {motif.value_counts().head(6).to_dict()}", flush=True)
     cp = adr.str.extract(r"(?:^|[$|])(\d{3}\s?\d{2})(?:$|[$|])")[0].str.replace(" ", "")
     ville = adr.str.extract(r"([^$|]+)[$|]\d{3}\s?\d{2}(?:$|[$|])")[0].str.strip().str.title()   # « rue$c/o$VILLE$12345$SE-LAND »
-    out = pd.DataFrame({"pays": "se", "numero": num, "nom": col(d, "organisationsnamn").fillna("").str.split("$").str[0].where(~perso, None),
+    out = pd.DataFrame({"pays": "se", "numero": num, "nom": col(d, "organisationsnamn").fillna("").str.split("$").str[0], "individuelle": perso,
                         "forme_brute": col(d, "organisationsform"), "statut": fin.eq("").map({True: "actif", False: "radie"}),
                         "date_debut": col(d, "registreringsdatum"), "date_fin": col(d, "avregistreringsdatum"),
                         "code_postal": cp, "ville": ville, "activite_brute": None,
                         "source": "Bolagsverket (värdefulla datamängder, bulkfil)", "licence": "CC BY 4.0 (présumée, à confirmer)"})
-    out["id"] = "se:" + out["numero"].astype(str); os.remove(z); ecrire("se", out, {"personnes_sans_nom": int(perso.sum())})
+    out["id"] = "se:" + out["numero"].astype(str); os.remove(z); ecrire("se", out, {"individuelles": int(perso.sum())})
 
 
 # ---------------------------------------------------------------- Slovaquie (RPO, export JSON du ministère de l'Intérieur) : sonde
@@ -503,7 +511,7 @@ def slovaquie():
             adr = ([a for a in adr if isinstance(a, dict) and not a.get("validTo")] or adr or [{}])[-1]
             mun = adr.get("municipality") if isinstance(adr, dict) else None
             cp = adr.get("postalCodes") if isinstance(adr, dict) else None
-            rows.append({"pays": "sk", "numero": v(e.get("identifiers")), "nom": None if perso else v(e.get("fullNames")),
+            rows.append({"pays": "sk", "numero": v(e.get("identifiers")), "nom": v(e.get("fullNames")), "individuelle": perso,
                          "forme_brute": forme_txt or forme, "statut": "radie" if e.get("termination") else "actif",
                          "date_debut": e.get("establishment"), "date_fin": e.get("termination"),
                          "code_postal": (cp[0] if isinstance(cp, list) and cp else cp),
@@ -514,7 +522,7 @@ def slovaquie():
     out = pd.DataFrame(rows); perso = int(out.pop("_perso").sum())
     print(f"[sk] formes : {out['forme_brute'].fillna('(vide)').astype(str).str[:45].value_counts().head(15).to_dict()}", flush=True)
     out["id"] = "sk:" + out["numero"].astype(str)
-    ecrire("sk", out, {"personnes_sans_nom": perso, "export": dernier})
+    ecrire("sk", out, {"individuelles": perso, "export": dernier})
 
 
 # ---------------------------------------------------------------- sondes CKAN (portails nationaux) : liste des ressources + colonnes
@@ -562,12 +570,12 @@ def slovenie():
     forme = col(d, "pravnoorganizacijska oblika").fillna("")
     print(f"[si] formes : {forme.str[:50].value_counts().head(25).to_dict()}", flush=True)
     perso = forme.str.contains("podjetnik|fizična oseba|kmet|samostojni|sobodajal|odvetnik|notar|zasebn", case=False, regex=True)
-    out = pd.DataFrame({"pays": "si", "numero": col(d, "matična številka"), "nom": col(d, "popolno ime").where(~perso, None),
+    out = pd.DataFrame({"pays": "si", "numero": col(d, "matična številka"), "nom": col(d, "popolno ime"), "individuelle": perso,
                         "forme_brute": forme, "statut": "actif", "date_debut": None, "date_fin": None,
                         "code_postal": col(d, "poštna št"), "ville": col(d, "pošta", "naselje"), "activite_brute": None,
                         "source": "AJPES, Poslovni register Slovenije (podatki.gov.si)", "licence": "CC BY 4.0"})
     out["id"] = "si:" + out["numero"].astype(str); os.remove(z)
-    ecrire("si", out, {"personnes_sans_nom": int(perso.sum()), "note": "liste des entités inscrites (actives) seulement"})
+    ecrire("si", out, {"individuelles": int(perso.sum()), "note": "liste des entités inscrites (actives) seulement"})
 
 
 def ukraine():
@@ -693,12 +701,20 @@ def australie():
                     abn = el.find("ABN"); et = el.findtext("EntityType/EntityTypeInd") or ""
                     txt = el.findtext("EntityType/EntityTypeText") or et
                     est_perso = et == "IND"
-                    nomr = None if est_perso else (el.findtext("MainEntity/NonIndividualName/NonIndividualNameText") or
-                                                   el.findtext("LegalEntity/NonIndividualName/NonIndividualNameText"))
+                    nomr = (el.findtext("MainEntity/NonIndividualName/NonIndividualNameText") or
+                            el.findtext("LegalEntity/NonIndividualName/NonIndividualNameText"))
+                    if est_perso:
+                        ind = el.find("LegalEntity/IndividualName")
+                        if ind is not None:
+                            parts = [x.text for x in ind.findall("GivenName") if x.text] + [ind.findtext("FamilyName") or ""]
+                            nomr = " ".join(p for p in parts if p).strip().title() or None
+                        commercial = el.findtext("OtherEntity/NonIndividualName/NonIndividualNameText")
+                        if commercial:
+                            nomr = commercial
                     adr = el.find("MainEntity/BusinessAddress/AddressDetails") or el.find("LegalEntity/BusinessAddress/AddressDetails")
                     st = (abn.get("status") if abn is not None else "") or ""
                     lot.append({"id": "au:" + (abn.text if abn is not None else ""), "pays": "au", "numero": abn.text if abn is not None else None,
-                                "nom": nomr, "forme_brute": txt, "statut": "actif" if st == "ACT" else ("radie" if st == "CAN" else "autre"),
+                                "nom": nomr, "individuelle": est_perso, "forme_brute": txt, "statut": "actif" if st == "ACT" else ("radie" if st == "CAN" else "autre"),
                                 "date_debut": abn.get("ABNStatusFromDate") if abn is not None else None, "date_fin": None,
                                 "code_postal": adr.findtext("Postcode") if adr is not None else None,
                                 "ville": adr.findtext("State") if adr is not None else None, "activite_brute": None,
@@ -712,7 +728,7 @@ def australie():
                 print(f"[au] {nom} : {tot} entrées cumulées", flush=True)
         os.remove(z)
     w.close()
-    st = {"pays": "au", "total": tot, "actives": act, "radiees": None, "personnes_sans_nom": perso, "lu_le": time.strftime("%Y-%m-%d"),
+    st = {"pays": "au", "total": tot, "actives": act, "radiees": None, "individuelles": perso, "lu_le": time.strftime("%Y-%m-%d"),
           "note": "ville = État (adresse publique limitée à l'État et au code postal)"}
     json.dump(st, open(f"{SORTIE}/au/stats.json", "w"), ensure_ascii=False, indent=1)
     print(f"[au] types : {dict(sorted(types.items(), key=lambda x: -x[1])[:12])}", flush=True)
@@ -785,14 +801,15 @@ def bresil():
     os.makedirs(f"{SORTIE}/br", exist_ok=True)
     # 2135 Empresário individual, 4xxx personnes physiques : pas de nom (le nom contient souvent le CPF)
     con.execute(f"""COPY (SELECT 'br:' || e.cnpj AS id, 'br' AS pays, e.cnpj AS numero,
-        CASE WHEN e.nat = '2135' OR e.nat LIKE '4%' THEN NULL ELSE e.nom END AS nom, e.nat AS forme_brute,
+        CASE WHEN e.nat = '2135' OR e.nat LIKE '4%' THEN trim(regexp_replace(e.nom, '[\s.\-]*[0-9]{3}\.?[0-9]{3}\.?[0-9]{3}-?[0-9]{2}\s*$', ''))
+             ELSE e.nom END AS nom, e.nat AS forme_brute, (e.nat = '2135' OR e.nat LIKE '4%') AS individuelle,
         CASE s.sit WHEN '02' THEN 'actif' WHEN '2' THEN 'actif' WHEN '08' THEN 'radie' WHEN '8' THEN 'radie' ELSE 'autre' END AS statut,
         s.debut AS date_debut, CASE WHEN s.sit IN ('08','8') THEN s.dsit END AS date_fin, s.cep AS code_postal, m.nom AS ville,
         s.cnae AS activite_brute, 'Receita Federal do Brasil (dados abertos CNPJ, {mois})' AS source, 'ODbL (dados.gov.br)' AS licence
         FROM emp e LEFT JOIN est s USING (cnpj) LEFT JOIN mun m ON m.code = s.mun)
         TO '{SORTIE}/br/entreprises.parquet' (FORMAT parquet, COMPRESSION zstd)""")
-    r = con.execute(f"SELECT count(*), sum(statut='actif')::BIGINT, sum(statut='radie')::BIGINT, sum(nom IS NULL)::BIGINT FROM '{SORTIE}/br/entreprises.parquet'").fetchone()
-    st = {"pays": "br", "total": int(r[0]), "actives": int(r[1]), "radiees": int(r[2]), "personnes_sans_nom": int(r[3]), "mois": mois,
+    r = con.execute(f"SELECT count(*), sum(statut='actif')::BIGINT, sum(statut='radie')::BIGINT, sum(individuelle::INT)::BIGINT FROM '{SORTIE}/br/entreprises.parquet'").fetchone()
+    st = {"pays": "br", "total": int(r[0]), "actives": int(r[1]), "radiees": int(r[2]), "individuelles": int(r[3]), "mois": mois,
           "lu_le": time.strftime("%Y-%m-%d")}
     json.dump(st, open(f"{SORTIE}/br/stats.json", "w"), ensure_ascii=False, indent=1)
     print(json.dumps(st, ensure_ascii=False), flush=True)

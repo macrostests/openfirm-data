@@ -1,1 +1,1 @@
-br
+fr,ee,lv,cz,se,si,sk,fi,au,br
