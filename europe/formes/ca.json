@@ -1,0 +1,34 @@
+[
+{
+"forme": "inactive-or-dissolved-cbca",
+"libelle": "inactive-or-dissolved-cbca",
+"categorie": "AUTRE",
+"elf": null,
+"total": 845964,
+"actives": 0
+},
+{
+"forme": "active-cbca",
+"libelle": "active-cbca",
+"categorie": "AUTRE",
+"elf": null,
+"total": 646462,
+"actives": 646462
+},
+{
+"forme": "active-non-cbca",
+"libelle": "active-non-cbca",
+"categorie": "AUTRE",
+"elf": null,
+"total": 51596,
+"actives": 51596
+},
+{
+"forme": "inactive-or-dissolved-non-cbca",
+"libelle": "inactive-or-dissolved-non-cbca",
+"categorie": "AUTRE",
+"elf": null,
+"total": 43240,
+"actives": 0
+}
+]

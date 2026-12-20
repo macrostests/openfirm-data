@@ -1,0 +1,57 @@
+{
+ "gb": {
+  "formes": 29,
+  "classees_pct": 99.8,
+  "elf_trouves": 19,
+  "actives_par_categorie": {
+   "LIMITEE": 5370267,
+   "PERSONNES": 110484,
+   "FONDATION": 49604,
+   "SUCCURSALE": 30164,
+   "AUTRE": 11201,
+   "ACTIONS": 8445,
+   "PUBLIC": 16
+  }
+ },
+ "no": {
+  "formes": 40,
+  "classees_pct": 40.87,
+  "elf_trouves": 16,
+  "actives_par_categorie": {
+   "AUTRE": 698564,
+   "ACTIONS": 431938,
+   "SUCCURSALE": 25798,
+   "PERSONNES": 15425
+  }
+ },
+ "ie": {
+  "formes": 44,
+  "classees_pct": 92.18,
+  "elf_trouves": 2,
+  "actives_par_categorie": {
+   "ACTIONS": 297196,
+   "AUTRE": 153,
+   "LIMITEE": 23554,
+   "PUBLIC": 28
+  }
+ },
+ "ca": {
+  "formes": 4,
+  "classees_pct": 0.0,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 698058
+  }
+ },
+ "sg": {
+  "formes": 5,
+  "classees_pct": 100.0,
+  "elf_trouves": 2,
+  "actives_par_categorie": {
+   "INDIVIDUELLE": 141255,
+   "LIMITEE": 482029,
+   "PERSONNES": 17967,
+   "SUCCURSALE": 1843
+  }
+ }
+}

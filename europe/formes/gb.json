@@ -1,0 +1,234 @@
+[
+{
+"forme": "Private Limited Company",
+"libelle": "Private Limited Company",
+"categorie": "LIMITEE",
+"elf": "H0PO",
+"total": 5266291,
+"actives": 5153621
+},
+{
+"forme": "PRI/LTD BY GUAR/NSC (Private, limited by guarantee, no share capital)",
+"libelle": "PRI/LTD BY GUAR/NSC (Private, limited by guarantee, no share capital)",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 118576,
+"actives": 118187
+},
+{
+"forme": "Limited Partnership",
+"libelle": "Limited Partnership",
+"categorie": "PERSONNES",
+"elf": "ID30",
+"total": 61319,
+"actives": 61319
+},
+{
+"forme": "Limited Liability Partnership",
+"libelle": "Limited Liability Partnership",
+"categorie": "PERSONNES",
+"elf": "Z0EY",
+"total": 49596,
+"actives": 48928
+},
+{
+"forme": "Community Interest Company",
+"libelle": "Community Interest Company",
+"categorie": "LIMITEE",
+"elf": "17R0",
+"total": 46267,
+"actives": 46091
+},
+{
+"forme": "Charitable Incorporated Organisation",
+"libelle": "Charitable Incorporated Organisation",
+"categorie": "FONDATION",
+"elf": "7T8N",
+"total": 41481,
+"actives": 41474
+},
+{
+"forme": "PRI/LBG/NSC (Private, Limited by guarantee, no share capital, use of 'Limited' exemption)",
+"libelle": "PRI/LBG/NSC (Private, Limited by guarantee, no share capital, use of 'Limited' exemption)",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 35489,
+"actives": 35247
+},
+{
+"forme": "Overseas Entity",
+"libelle": "Overseas Entity",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 30164,
+"actives": 30164
+},
+{
+"forme": "Other company type",
+"libelle": "Other company type",
+"categorie": "LIMITEE",
+"elf": "NAUO",
+"total": 15504,
+"actives": 15396
+},
+{
+"forme": "Registered Society",
+"libelle": "Registered Society",
+"categorie": "AUTRE",
+"elf": "XLZV",
+"total": 10784,
+"actives": 10778
+},
+{
+"forme": "Scottish Charitable Incorporated Organisation",
+"libelle": "Scottish Charitable Incorporated Organisation",
+"categorie": "FONDATION",
+"elf": "STX7",
+"total": 8130,
+"actives": 8130
+},
+{
+"forme": "Private Unlimited Company",
+"libelle": "Private Unlimited Company",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 4737,
+"actives": 4613
+},
+{
+"forme": "Public Limited Company",
+"libelle": "Public Limited Company",
+"categorie": "ACTIONS",
+"elf": "B6ES",
+"total": 4442,
+"actives": 3832
+},
+{
+"forme": "Royal Charter Company",
+"libelle": "Royal Charter Company",
+"categorie": "LIMITEE",
+"elf": "9B78",
+"total": 907,
+"actives": 907
+},
+{
+"forme": "Investment Company with Variable Capital",
+"libelle": "Investment Company with Variable Capital",
+"categorie": "LIMITEE",
+"elf": "VV0W",
+"total": 645,
+"actives": 645
+},
+{
+"forme": "United Kingdom Economic Interest Grouping",
+"libelle": "United Kingdom Economic Interest Grouping",
+"categorie": "AUTRE",
+"elf": "VYF8",
+"total": 263,
+"actives": 256
+},
+{
+"forme": "Scottish Partnership",
+"libelle": "Scottish Partnership",
+"categorie": "PERSONNES",
+"elf": "NBTW",
+"total": 237,
+"actives": 237
+},
+{
+"forme": "Industrial and Provident Society",
+"libelle": "Industrial and Provident Society",
+"categorie": "AUTRE",
+"elf": "FVGZ",
+"total": 159,
+"actives": 159
+},
+{
+"forme": "Private Unlimited",
+"libelle": "Private Unlimited",
+"categorie": "LIMITEE",
+"elf": "57V7",
+"total": 79,
+"actives": 79
+},
+{
+"forme": "Investment Company with Variable Capital(Umbrella)",
+"libelle": "Investment Company with Variable Capital(Umbrella)",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 67,
+"actives": 67
+},
+{
+"forme": "Old Public Company",
+"libelle": "Old Public Company",
+"categorie": "PUBLIC",
+"elf": "ZQ6S",
+"total": 29,
+"actives": 16
+},
+{
+"forme": "PRIV LTD SECT. 30 (Private limited company, section 30 of the Companies Act)",
+"libelle": "PRIV LTD SECT. 30 (Private limited company, section 30 of the Companies Act)",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 15,
+"actives": 13
+},
+{
+"forme": "Investment Company with Variable Capital (Securities)",
+"libelle": "Investment Company with Variable Capital (Securities)",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 8,
+"actives": 8
+},
+{
+"forme": "United Kingdom Societas",
+"libelle": "United Kingdom Societas",
+"categorie": "AUTRE",
+"elf": "468Q",
+"total": 6,
+"actives": 6
+},
+{
+"forme": "Other Company Type",
+"libelle": "Other Company Type",
+"categorie": "LIMITEE",
+"elf": "NAUO",
+"total": 3,
+"actives": 3
+},
+{
+"forme": "Protected Cell Company",
+"libelle": "Protected Cell Company",
+"categorie": "LIMITEE",
+"elf": "TT2H",
+"total": 3,
+"actives": 3
+},
+{
+"forme": "Converted/Closed",
+"libelle": "Converted/Closed",
+"categorie": "AUTRE",
+"elf": null,
+"total": 2,
+"actives": 2
+},
+{
+"forme": "Further Education and Sixth Form College Corps",
+"libelle": "Further Education and Sixth Form College Corps",
+"categorie": "AUTRE",
+"elf": null,
+"total": 2,
+"actives": 0
+},
+{
+"forme": "(vide)",
+"libelle": "(vide)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 0
+}
+]

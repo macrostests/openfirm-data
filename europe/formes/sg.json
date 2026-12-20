@@ -1,0 +1,42 @@
+[
+{
+"forme": "Sole Proprietorship/ Partnership",
+"libelle": "Sole Proprietorship/ Partnership",
+"categorie": "INDIVIDUELLE",
+"elf": null,
+"total": 1050667,
+"actives": 141255
+},
+{
+"forme": "Local Company",
+"libelle": "Local Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1036963,
+"actives": 482029
+},
+{
+"forme": "Limited Liability Partnership",
+"libelle": "Limited Liability Partnership",
+"categorie": "PERSONNES",
+"elf": "5SGV",
+"total": 41914,
+"actives": 16866
+},
+{
+"forme": "Foreign Company Branch",
+"libelle": "Foreign Company Branch",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 9405,
+"actives": 1843
+},
+{
+"forme": "Limited Partnership",
+"libelle": "Limited Partnership",
+"categorie": "PERSONNES",
+"elf": "17FJ",
+"total": 2145,
+"actives": 1101
+}
+]

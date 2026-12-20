@@ -1,0 +1,322 @@
+[
+{
+"forme": "ENK",
+"libelle": "ENK",
+"categorie": "AUTRE",
+"elf": "EXD7",
+"total": 466814,
+"actives": 466699
+},
+{
+"forme": "AS",
+"libelle": "AS",
+"categorie": "ACTIONS",
+"elf": "YI42",
+"total": 433076,
+"actives": 424976
+},
+{
+"forme": "FLI",
+"libelle": "FLI",
+"categorie": "AUTRE",
+"elf": null,
+"total": 129799,
+"actives": 129787
+},
+{
+"forme": "ESEK",
+"libelle": "ESEK",
+"categorie": "AUTRE",
+"elf": null,
+"total": 33684,
+"actives": 33684
+},
+{
+"forme": "UTLA",
+"libelle": "UTLA",
+"categorie": "AUTRE",
+"elf": null,
+"total": 28853,
+"actives": 28853
+},
+{
+"forme": "NUF",
+"libelle": "NUF",
+"categorie": "SUCCURSALE",
+"elf": "4ZRR",
+"total": 25808,
+"actives": 25798
+},
+{
+"forme": "BRL",
+"libelle": "BRL",
+"categorie": "AUTRE",
+"elf": "O0EU",
+"total": 10232,
+"actives": 10199
+},
+{
+"forme": "DA",
+"libelle": "DA",
+"categorie": "PERSONNES",
+"elf": "CF5L",
+"total": 9918,
+"actives": 8992
+},
+{
+"forme": "KBO",
+"libelle": "KBO",
+"categorie": "AUTRE",
+"elf": null,
+"total": 7890,
+"actives": 7890
+},
+{
+"forme": "SAM",
+"libelle": "SAM",
+"categorie": "AUTRE",
+"elf": null,
+"total": 7329,
+"actives": 7329
+},
+{
+"forme": "SA",
+"libelle": "SA",
+"categorie": "ACTIONS",
+"elf": "K5P8",
+"total": 6852,
+"actives": 6758
+},
+{
+"forme": "ANS",
+"libelle": "ANS",
+"categorie": "PERSONNES",
+"elf": "326Y",
+"total": 6694,
+"actives": 6112
+},
+{
+"forme": "STI",
+"libelle": "STI",
+"categorie": "AUTRE",
+"elf": null,
+"total": 5932,
+"actives": 5928
+},
+{
+"forme": "ANNA",
+"libelle": "ANNA",
+"categorie": "AUTRE",
+"elf": null,
+"total": 2953,
+"actives": 2953
+},
+{
+"forme": "ORGL",
+"libelle": "ORGL",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1607,
+"actives": 1607
+},
+{
+"forme": "KIRK",
+"libelle": "KIRK",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1420,
+"actives": 1420
+},
+{
+"forme": "BA",
+"libelle": "BA",
+"categorie": "AUTRE",
+"elf": "Q0Q1",
+"total": 700,
+"actives": 700
+},
+{
+"forme": "VPFO",
+"libelle": "VPFO",
+"categorie": "AUTRE",
+"elf": null,
+"total": 378,
+"actives": 378
+},
+{
+"forme": "KOMM",
+"libelle": "KOMM",
+"categorie": "AUTRE",
+"elf": null,
+"total": 357,
+"actives": 357
+},
+{
+"forme": "IKS",
+"libelle": "IKS",
+"categorie": "PERSONNES",
+"elf": "YTMC",
+"total": 220,
+"actives": 217
+},
+{
+"forme": "ASA",
+"libelle": "ASA",
+"categorie": "ACTIONS",
+"elf": "IQGE",
+"total": 209,
+"actives": 201
+},
+{
+"forme": "KF",
+"libelle": "KF",
+"categorie": "AUTRE",
+"elf": "3L58",
+"total": 146,
+"actives": 146
+},
+{
+"forme": "KS",
+"libelle": "KS",
+"categorie": "PERSONNES",
+"elf": "M9IQ",
+"total": 107,
+"actives": 104
+},
+{
+"forme": "OPMV",
+"libelle": "OPMV",
+"categorie": "AUTRE",
+"elf": null,
+"total": 105,
+"actives": 105
+},
+{
+"forme": "PRE",
+"libelle": "PRE",
+"categorie": "AUTRE",
+"elf": null,
+"total": 93,
+"actives": 93
+},
+{
+"forme": "PK",
+"libelle": "PK",
+"categorie": "AUTRE",
+"elf": null,
+"total": 71,
+"actives": 70
+},
+{
+"forme": "SPA",
+"libelle": "SPA",
+"categorie": "AUTRE",
+"elf": null,
+"total": 67,
+"actives": 67
+},
+{
+"forme": "SÆR",
+"libelle": "SÆR",
+"categorie": "AUTRE",
+"elf": null,
+"total": 62,
+"actives": 62
+},
+{
+"forme": "BO",
+"libelle": "BO",
+"categorie": "AUTRE",
+"elf": null,
+"total": 58,
+"actives": 58
+},
+{
+"forme": "BBL",
+"libelle": "BBL",
+"categorie": "AUTRE",
+"elf": "9DI1",
+"total": 43,
+"actives": 43
+},
+{
+"forme": "GFS",
+"libelle": "GFS",
+"categorie": "AUTRE",
+"elf": null,
+"total": 28,
+"actives": 28
+},
+{
+"forme": "ADOS",
+"libelle": "ADOS",
+"categorie": "AUTRE",
+"elf": null,
+"total": 25,
+"actives": 25
+},
+{
+"forme": "STAT",
+"libelle": "STAT",
+"categorie": "AUTRE",
+"elf": null,
+"total": 20,
+"actives": 20
+},
+{
+"forme": "FYLK",
+"libelle": "FYLK",
+"categorie": "AUTRE",
+"elf": null,
+"total": 14,
+"actives": 14
+},
+{
+"forme": "KTRF",
+"libelle": "KTRF",
+"categorie": "AUTRE",
+"elf": null,
+"total": 12,
+"actives": 12
+},
+{
+"forme": "PERS",
+"libelle": "PERS",
+"categorie": "AUTRE",
+"elf": null,
+"total": 11,
+"actives": 11
+},
+{
+"forme": "TVAM",
+"libelle": "TVAM",
+"categorie": "AUTRE",
+"elf": null,
+"total": 10,
+"actives": 10
+},
+{
+"forme": "FKF",
+"libelle": "FKF",
+"categorie": "AUTRE",
+"elf": "5ZTZ",
+"total": 8,
+"actives": 8
+},
+{
+"forme": "SF",
+"libelle": "SF",
+"categorie": "AUTRE",
+"elf": "50TD",
+"total": 8,
+"actives": 8
+},
+{
+"forme": "SE",
+"libelle": "SE",
+"categorie": "ACTIONS",
+"elf": "V06W",
+"total": 4,
+"actives": 3
+}
+]

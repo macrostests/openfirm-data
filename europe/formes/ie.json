@@ -1,0 +1,354 @@
+[
+{
+"forme": "LTD - Private Company Limited by Shares",
+"libelle": "LTD - Private Company Limited by Shares",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 408946,
+"actives": 283900
+},
+{
+"forme": "Private limited by shares",
+"libelle": "Private limited by shares",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 240139,
+"actives": 50
+},
+{
+"forme": "Private",
+"libelle": "Private",
+"categorie": "AUTRE",
+"elf": null,
+"total": 49224,
+"actives": 1
+},
+{
+"forme": "Single member private company limited by shares",
+"libelle": "Single member private company limited by shares",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 45474,
+"actives": 14
+},
+{
+"forme": "CLG - Company Limited by Guarantee",
+"libelle": "CLG - Company Limited by Guarantee",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 22584,
+"actives": 18319
+},
+{
+"forme": "Unknown",
+"libelle": "Unknown",
+"categorie": "AUTRE",
+"elf": null,
+"total": 15290,
+"actives": 0
+},
+{
+"forme": "DAC - Designated Activity Company (limited by shares)",
+"libelle": "DAC - Designated Activity Company (limited by shares)",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 11310,
+"actives": 7284
+},
+{
+"forme": "ULC - Private Unlimited Company",
+"libelle": "ULC - Private Unlimited Company",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 7992,
+"actives": 5322
+},
+{
+"forme": "External company",
+"libelle": "External company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 7873,
+"actives": 3643
+},
+{
+"forme": "Private unlimited with share capital",
+"libelle": "Private unlimited with share capital",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 7208,
+"actives": 1
+},
+{
+"forme": "Guarantee company without a share capital (public)",
+"libelle": "Guarantee company without a share capital (public)",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 6867,
+"actives": 10
+},
+{
+"forme": "Private unlimited",
+"libelle": "Private unlimited",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1930,
+"actives": 0
+},
+{
+"forme": "CLG-Company Limited by Guarantee (licenced company)",
+"libelle": "CLG-Company Limited by Guarantee (licenced company)",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1902,
+"actives": 1463
+},
+{
+"forme": "Public limited company with variable capital",
+"libelle": "Public limited company with variable capital",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 1678,
+"actives": 237
+},
+{
+"forme": "PLC - Public Limited Company",
+"libelle": "PLC - Public Limited Company",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 906,
+"actives": 345
+},
+{
+"forme": "Public limited company",
+"libelle": "Public limited company",
+"categorie": "ACTIONS",
+"elf": "VYAX",
+"total": 830,
+"actives": 0
+},
+{
+"forme": "Guarantee",
+"libelle": "Guarantee",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 456,
+"actives": 0
+},
+{
+"forme": "U.C.I.T",
+"libelle": "U.C.I.T",
+"categorie": "AUTRE",
+"elf": null,
+"total": 451,
+"actives": 97
+},
+{
+"forme": "Guarantee licence company w/o sh/capital (public)",
+"libelle": "Guarantee licence company w/o sh/capital (public)",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 193,
+"actives": 0
+},
+{
+"forme": "DAC - Designated Activity Company (limited by guarantee)",
+"libelle": "DAC - Designated Activity Company (limited by guarantee)",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 124,
+"actives": 81
+},
+{
+"forme": "Public",
+"libelle": "Public",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 121,
+"actives": 0
+},
+{
+"forme": "Private limited by guarantee",
+"libelle": "Private limited by guarantee",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 113,
+"actives": 0
+},
+{
+"forme": "Guarantee licence",
+"libelle": "Guarantee licence",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 74,
+"actives": 0
+},
+{
+"forme": "Private guarantee with share capital",
+"libelle": "Private guarantee with share capital",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 53,
+"actives": 0
+},
+{
+"forme": "Public unlimited company with a share capital",
+"libelle": "Public unlimited company with a share capital",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 47,
+"actives": 0
+},
+{
+"forme": "Single member company ltd by g/tee with sh/cap",
+"libelle": "Single member company ltd by g/tee with sh/cap",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 46,
+"actives": 0
+},
+{
+"forme": "PUC - Public Unlimited Company",
+"libelle": "PUC - Public Unlimited Company",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 42,
+"actives": 23
+},
+{
+"forme": "European economic interest grouping",
+"libelle": "European economic interest grouping",
+"categorie": "AUTRE",
+"elf": "363J",
+"total": 42,
+"actives": 25
+},
+{
+"forme": "IC - Investment company - Part 24 Companies Act 2014",
+"libelle": "IC - Investment company - Part 24 Companies Act 2014",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 36,
+"actives": 25
+},
+{
+"forme": "DAC-Designated Activity Company (limited by shares) (Licenced Company)",
+"libelle": "DAC-Designated Activity Company (limited by shares) (Licenced Company)",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 35,
+"actives": 27
+},
+{
+"forme": "UCITS - Undertaking for Collective Investment in Transferable Securities",
+"libelle": "UCITS - Undertaking for Collective Investment in Transferable Securities",
+"categorie": "AUTRE",
+"elf": null,
+"total": 34,
+"actives": 29
+},
+{
+"forme": "Societas Europaea - Transfer into State",
+"libelle": "Societas Europaea - Transfer into State",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 34,
+"actives": 8
+},
+{
+"forme": "Inward Migrating Company",
+"libelle": "Inward Migrating Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 23,
+"actives": 7
+},
+{
+"forme": "Private company with variable capital",
+"libelle": "Private company with variable capital",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 23,
+"actives": 0
+},
+{
+"forme": "ULC - Private Unlimited Company (licenced company)",
+"libelle": "ULC - Private Unlimited Company (licenced company)",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 12,
+"actives": 0
+},
+{
+"forme": "Societas Europaea - New Incorporation",
+"libelle": "Societas Europaea - New Incorporation",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 10,
+"actives": 6
+},
+{
+"forme": "Public limited company (closed ended)",
+"libelle": "Public limited company (closed ended)",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 9,
+"actives": 1
+},
+{
+"forme": "DAC- Designated Activity Company (limited by guarantee ) (licenced company)",
+"libelle": "DAC- Designated Activity Company (limited by guarantee ) (licenced company)",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 8,
+"actives": 6
+},
+{
+"forme": "PULC - Public Unlimited Company without share capital",
+"libelle": "PULC - Public Unlimited Company without share capital",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 5,
+"actives": 5
+},
+{
+"forme": "Private, limited by shares, licence to omit ltd",
+"libelle": "Private, limited by shares, licence to omit ltd",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 3,
+"actives": 0
+},
+{
+"forme": "Societas Europaea - Formation of Subsidiary",
+"libelle": "Societas Europaea - Formation of Subsidiary",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 3,
+"actives": 0
+},
+{
+"forme": "Public unlimited company without share capital",
+"libelle": "Public unlimited company without share capital",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 3,
+"actives": 0
+},
+{
+"forme": "Societas Europaea - PLC conversion",
+"libelle": "Societas Europaea - PLC conversion",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 2,
+"actives": 1
+},
+{
+"forme": "Foreign Body Corporate making a local offer (B18a)",
+"libelle": "Foreign Body Corporate making a local offer (B18a)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 1
+}
+]
