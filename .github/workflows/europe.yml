@@ -1,0 +1,70 @@
+name: Europe (récolte des registres ouverts)
+# 19.12.2026 : projet OpenFirm Europe, autonomie donnée par Louis. Rien n'est publié sur le site :
+# les fichiers vont dans R2 sous _state/europe/ (jamais servi par le Worker). Le journal ne montre que des comptes.
+on:
+  push:
+    branches: [europe]
+    paths: ["europe/**", "!europe/paquets_a_faire.txt", "!europe/paquets.py", "!europe/villes*", "!europe/villes/**", "!europe/liens*", "!europe/formes*", "!europe/formes/**", ".github/workflows/europe.yml"]
+  workflow_dispatch:
+    inputs:
+      pays:
+        description: "Pays (codes séparés par des virgules)"
+        default: ""
+      maj:
+        description: "1 = mise à jour planifiée : journal des changements puis paquets de fiches"
+        default: "0"
+concurrency: { group: europe, cancel-in-progress: false }
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs: { liste: "${{ steps.p.outputs.liste }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: |
+          L="${{ github.event.inputs.pays }}"; [ -z "$L" ] && L=$(tr -d ' \n' < europe/a_faire.txt)
+          echo "liste=$(python3 -c "import json,sys;print(json.dumps([x for x in sys.argv[1].split(',') if x]))" "$L")" >> "$GITHUB_OUTPUT"
+  recolte:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        pays: ${{ fromJSON(needs.plan.outputs.liste) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -q pandas pyarrow boto3 openpyxl xlrd duckdb
+      - name: Récolte
+        run: python europe/recolte.py ${{ matrix.pays }}
+      - name: Journal des changements (comptes seulement)
+        env:
+          R2_ACCOUNT_ID: ff81216e3bb191aa13a379e2f9244ab1
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: python europe/journal.py ${{ matrix.pays }} || echo "::warning::journal non calculé"
+      - name: Envoi vers R2 (_state/europe/)
+        env:
+          R2_ACCOUNT_ID: ff81216e3bb191aa13a379e2f9244ab1
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: |
+          python - <<'PY'
+          import os, glob, boto3
+          s3 = boto3.client("s3", endpoint_url=f"https://{os.environ['R2_ACCOUNT_ID']}.r2.cloudflarestorage.com",
+                            aws_access_key_id=os.environ["R2_ACCESS_KEY_ID"], aws_secret_access_key=os.environ["R2_SECRET_ACCESS_KEY"],
+                            region_name="auto")
+          n = 0
+          for f in glob.glob("sortie/*/*"):
+              s3.upload_file(f, "openfirm-site", "_state/europe/" + f[len("sortie/"):]); n += 1
+          print("fichiers envoyés :", n)
+          PY
+      - name: Paquets de fiches (mise à jour planifiée)
+        if: github.event.inputs.maj == '1' && matrix.pays != 'monde'
+        env:
+          R2_ACCOUNT_ID: ff81216e3bb191aa13a379e2f9244ab1
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: rm -rf sortie && python europe/paquets.py ${{ matrix.pays }}
