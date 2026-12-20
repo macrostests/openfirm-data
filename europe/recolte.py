@@ -1052,8 +1052,23 @@ def equateur():
         if not ok:
             print(f"[ec] {pr} : {last}", flush=True)
     d = pd.concat(parts, ignore_index=True)
+    # 20.12 : le SRI ne dit que « PERSONA NATURAL » ou « SOCIEDAD ». Pour les sociétés, la forme se lit à la fin
+    # de la raison sociale (S.A., CIA. LTDA., S.A.S., fondation…), ce que la loi impose d'y écrire.
+    ct, cn = trouve(d, "tipo contribuyente"), trouve(d, "razon social")
+    nomu = d[cn].fillna("").str.upper().str.replace(r"[.,]", " ", regex=True).str.replace(r"\s+", " ", regex=True).str.strip()
+    def f_ec(t, n):
+        if "NATURAL" in t: return "PERSONA NATURAL"
+        for motif, f in ((r"\bS ?A ?S$|SOCIEDAD POR ACCIONES SIMPLIFICADA", "SOCIEDAD POR ACCIONES SIMPLIFICADA"),
+                         (r"\bC(IA|ÍA)? ?LTDA$|LIMITADA$|RESPONSABILIDAD LIMITADA", "COMPAÑIA DE RESPONSABILIDAD LIMITADA"),
+                         (r"\bS ?A$|SOCIEDAD ANONIMA|ANÓNIMA", "SOCIEDAD ANONIMA"), (r"\bEP$|EMPRESA PUBLICA|EMPRESA PÚBLICA", "EMPRESA PUBLICA"),
+                         (r"COOPERATIVA", "COOPERATIVA"), (r"FUNDACI", "FUNDACION"), (r"ASOCIACI|CORPORACI|CLUB|COMITE|COMITÉ|FEDERACI|SINDICATO", "ASOCIACION"),
+                         (r"\bGOBIERNO|MUNICIPIO|MINISTERIO|PREFECTURA|UNIVERSIDAD", "PUBLIC"), (r"\bE ?U$|UNIPERSONAL", "EMPRESA UNIPERSONAL LIMITADA")):
+            if re.search(motif, n): return f
+        return "SOCIEDAD"
+    d["forme_ec"] = [f_ec(str(t).upper(), n) for t, n in zip(d[ct].fillna(""), nomu)]
+    print(f"[ec] formes : {d['forme_ec'].value_counts().head(12).to_dict()}", flush=True)
     generique("ec", d, source="Servicio de Rentas Internas (catastro RUC, datos abiertos)", licence="CC BY",
-              num=("numero ruc", "ruc"), nom=("razon social",), forme=("tipo contribuyente",), statut=("estado contribuyente",),
+              num=("numero ruc", "ruc"), nom=("razon social",), forme=("forme_ec",), statut=("estado contribuyente",),
               debut=("fecha inicio actividades",), fin=("fecha suspension definitiva",), ville=("descripcion canton", "canton"),
               act=("actividad economica",),
               actif=lambda x: "actif" if x.strip().upper() == "ACTIVO" else ("radie" if x.strip() else "autre"),
