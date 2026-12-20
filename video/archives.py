@@ -34,6 +34,8 @@ def telecharger(ident):
             "taille": f and f.get("size")}
     print(json.dumps(info, ensure_ascii=False), flush=True)
     chemin = f"/tmp/{ident}" + os.path.splitext(f["name"])[1]
+    if not os.path.exists(chemin) and PETIT is False and os.path.exists(chemin + ".petit"):
+        pass
     if not os.path.exists(chemin):
         u = f"https://archive.org/download/{ident}/" + urllib.request.quote(f["name"])
         subprocess.run(["curl", "-sSL", "--retry", "5", "-A", UA["User-Agent"], "-o", chemin, u], check=True)
@@ -72,9 +74,11 @@ def cherche(q, n):
     PETIT = False
 
 
-def cut(ident, debut, dur, nom):
+def cut(ident, debut, dur, nom, entier=False):
     chemin, info = telecharger(ident)
     vf = "scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080,fps=30,format=yuv420p"
+    if entier:   # image entière, pas recadrée (4:3 → 1440x1080)
+        vf = "scale=-2:1080,fps=30,format=yuv420p"
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", str(debut), "-i", chemin, "-t", str(dur), "-an", "-vf", vf,
                     "-c:v", "libx264", "-crf", "16", "-preset", "veryfast", f"sortie/{nom}.mp4"], check=True)
     json.dump(dict(info, debut=debut, duree=dur), open(f"sortie/{nom}.json", "w"), ensure_ascii=False, indent=1)
@@ -95,5 +99,7 @@ if __name__ == "__main__":
                 cherche(" ".join(p[2:]), int(p[1]))
             elif p[0] == "cut":
                 cut(p[1], float(p[2]), float(p[3]), p[4])
+            elif p[0] == "entier":
+                cut(p[1], float(p[2]), float(p[3]), p[4], entier=True)
         except Exception as e:
             print(f"ÉCHEC {ligne.strip()} : {type(e).__name__} {str(e)[:200]}", flush=True)

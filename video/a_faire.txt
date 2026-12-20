@@ -1,3 +1,10 @@
-cut Libraria1947 180.5 4.0 a1
-cut Operator1949 14 3.2 a3
-cut Operator1949 178 3.2 a4
+# v2 : radars et bureaux, planches (petits fichiers d'abord)
+cherche 1 identifier:dew_line_story_1
+cherche 1 identifier:dew_line_story_2
+cherche 1 identifier:TargetIn1945
+cherche 1 identifier:DayCalle1955
+cherche 1 identifier:big_board
+cherche 1 identifier:Secretar1947
+cherche 1 identifier:OfficeEt1950
+cherche 1 identifier:IWanttoB1941
+cherche 1 identifier:Arteries1941
