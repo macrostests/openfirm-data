@@ -1242,7 +1242,21 @@ def us_ia():   # Iowa Data Hub (CC BY 4.0)
 
 
 def rep_dominicaine():   # DGII, registre des contribuables (RNC)
-    z = "/tmp/do.zip"; telecharger("https://www.dgii.gov.do/app/WebApps/Consultas/RNC/DGII_RNC.zip", z)
+    z = "/tmp/do.zip"; ok = False
+    for u in ("https://www.dgii.gov.do/app/WebApps/Consultas/RNC/DGII_RNC.zip", "https://dgii.gov.do/app/WebApps/Consultas/RNC/DGII_RNC.zip",
+              "https://www.dgii.gov.do/app/WebApps/Consultas/RNC/RNC_Contribuyentes_Actualizado.zip"):
+        try:
+            telecharger(u, z); tete = open(z, "rb").read(400)
+            print(f"[do] {u} : {os.path.getsize(z)} o ; début {tete[:160]!r}", flush=True)
+            if tete[:2] == b"PK":
+                ok = True; break
+            m = re.search(rb'href="([^"]+\.zip)"', open(z, "rb").read())
+            if m:
+                print(f"[do] lien trouvé dans la page : {m.group(1)[:120]!r}", flush=True)
+        except Exception as e:
+            print(f"[do] {u} : {type(e).__name__} {str(e)[:80]}", flush=True)
+    if not ok:
+        raise RuntimeError("aucun zip RNC")
     with zipfile.ZipFile(z) as zf:
         nom = max(zf.namelist(), key=lambda n: zf.getinfo(n).file_size)
         d = pd.read_csv(zf.open(nom), sep="|", header=None, dtype=str, encoding="latin-1", on_bad_lines="skip", quoting=3)
