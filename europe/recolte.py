@@ -584,7 +584,28 @@ def singapour():
 
 
 def canada():
-    ckan_sonde("ca", "https://open.canada.ca/data", pkg="0032ce54-c5dd-4b66-99a0-320a7b5e99f2", telecharge=False)
+    base = "https://d4bf66bykfyaf.cloudfront.net/"
+    parts = []
+    for f, defaut in (("corporations-active-cbca-en.csv", "actif"), ("corporations-active-non-cbca-en.csv", "actif"),
+                      ("corporations-inactive-or-dissolved-cbca-en.csv", "radie"), ("corporations-inactive-or-dissolved-non-cbca-en.csv", "radie")):
+        z = "/tmp/ca.csv"; telecharger(base + f, z)
+        d = pd.read_csv(z, dtype=str, encoding_errors="replace", on_bad_lines="skip", low_memory=False); os.remove(z)
+        d.columns = [c.strip().lower() for c in d.columns]
+        if not parts:
+            explorer("ca", d)
+        c = list(d.columns)
+        def trouve(*mots):
+            return next((x for x in c if all(m in x for m in mots)), None)
+        cnum = trouve("corporation", "number") or trouve("number"); cnom = trouve("name")
+        cst = trouve("status"); cdate = trouve("date"); cville = trouve("city"); ccp = trouve("postal"); cprov = trouve("province")
+        print(f"[ca] {f} : {len(d)} lignes ; num={cnum} nom={cnom} statut={cst} date={cdate} ville={cville} cp={ccp}", flush=True)
+        parts.append(pd.DataFrame({"pays": "ca", "numero": d[cnum], "nom": d[cnom] if cnom else None,
+                                   "forme_brute": f.replace("-en.csv", "").replace("corporations-", ""), "statut": defaut,
+                                   "date_debut": d[cdate] if cdate else None, "date_fin": None,
+                                   "code_postal": d[ccp] if ccp else None, "ville": d[cville] if cville else None,
+                                   "activite_brute": d[cprov] if cprov else None,
+                                   "source": "Corporations Canada (ISED, open.canada.ca)", "licence": "Open Government Licence – Canada"}))
+    out = pd.concat(parts, ignore_index=True); out["id"] = "ca:" + out["numero"].astype(str); ecrire("ca", out)
 
 
 def lituanie_sonde():
