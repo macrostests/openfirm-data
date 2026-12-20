@@ -11,12 +11,17 @@ def meta(ident):
     return json.loads(urllib.request.urlopen(urllib.request.Request(f"https://archive.org/metadata/{ident}", headers=UA), timeout=120).read())
 
 
+PETIT = False
+
+
 def fichier(m):
     vids = [f for f in m.get("files", []) if f.get("name", "").lower().endswith((".mp4", ".mpeg", ".mpg", ".mov", ".ogv", ".avi"))]
     def rang(f):
         n, fmt = f["name"].lower(), f.get("format", "").lower()
         taille = int(f.get("size", 0) or 0)
         bonus = 3 if "h.264 hd" in fmt else 2 if fmt in ("h.264", "mpeg4") else 1 if n.endswith(".mp4") else 0
+        if PETIT:   # planches : le plus petit MP4 suffit
+            return (n.endswith(".mp4"), -taille)
         return (taille < 2_500_000_000, bonus, taille)
     return max(vids, key=rang) if vids else None
 
@@ -50,6 +55,23 @@ def sheet(ident):
     print(f"{ident} : {d:.0f} s, planches faites", flush=True)
 
 
+def cherche(q, n):
+    """Films Prelinger marqués domaine public seulement (licenseurl publicdomain ou mark)."""
+    global PETIT
+    u = ("https://archive.org/advancedsearch.php?q=" + urllib.request.quote(f"collection:prelinger AND ({q})") +
+         "&fl[]=identifier&fl[]=licenseurl&fl[]=title&fl[]=year&rows=200&output=json")
+    docs = json.loads(urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=120).read())["response"]["docs"]
+    pd_ = [d for d in docs if "publicdomain" in str(d.get("licenseurl", "")) or "mark" in str(d.get("licenseurl", ""))]
+    print(f"[cherche] {q} : {len(docs)} films, {len(pd_)} du domaine public : {[(d['identifier'], d.get('title')) for d in pd_[:12]]}", flush=True)
+    PETIT = True
+    for d in pd_[:n]:
+        try:
+            sheet(d["identifier"])
+        except Exception as e:
+            print(f"ÉCHEC {d['identifier']} : {e}", flush=True)
+    PETIT = False
+
+
 def cut(ident, debut, dur, nom):
     chemin, info = telecharger(ident)
     vf = "scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080,fps=30,format=yuv420p"
@@ -67,6 +89,8 @@ if __name__ == "__main__":
         try:
             if p[0] == "sheet":
                 sheet(p[1])
+            elif p[0] == "cherche":
+                cherche(" ".join(p[2:]), int(p[1]))
             elif p[0] == "cut":
                 cut(p[1], float(p[2]), float(p[3]), p[4])
         except Exception as e:
