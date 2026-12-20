@@ -1,0 +1,210 @@
+[
+{
+"forme": "Limited Liability Company - Private Exempt Single Member",
+"libelle": "Limited Liability Company - Private Exempt Single Member",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 38423,
+"actives": 24463
+},
+{
+"forme": "Limited Liability Company - Private Exempt",
+"libelle": "Limited Liability Company - Private Exempt",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 34434,
+"actives": 14919
+},
+{
+"forme": "Limited Liability Company - Private Non-Exempt",
+"libelle": "Limited Liability Company - Private Non-Exempt",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 28286,
+"actives": 6182
+},
+{
+"forme": "Shipping - CPO",
+"libelle": "Shipping - CPO",
+"categorie": "AUTRE",
+"elf": null,
+"total": 5697,
+"actives": 8
+},
+{
+"forme": "Limited Liability Company - Private Limited Company",
+"libelle": "Limited Liability Company - Private Limited Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 5696,
+"actives": 1133
+},
+{
+"forme": "Limited Liability Company - Private Single-Member",
+"libelle": "Limited Liability Company - Private Single-Member",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 2664,
+"actives": 2181
+},
+{
+"forme": "Partnership - En Nom Collectif",
+"libelle": "Partnership - En Nom Collectif",
+"categorie": "PERSONNES",
+"elf": "JOZN",
+"total": 2282,
+"actives": 1432
+},
+{
+"forme": "Overseas - Overseas Company",
+"libelle": "Overseas - Overseas Company",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 1571,
+"actives": 559
+},
+{
+"forme": "Continued - Private Non-Exempt",
+"libelle": "Continued - Private Non-Exempt",
+"categorie": "AUTRE",
+"elf": null,
+"total": 920,
+"actives": 390
+},
+{
+"forme": "SICAV - Public",
+"libelle": "SICAV - Public",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 624,
+"actives": 233
+},
+{
+"forme": "Continued - Private Exempt Single Member",
+"libelle": "Continued - Private Exempt Single Member",
+"categorie": "AUTRE",
+"elf": null,
+"total": 475,
+"actives": 284
+},
+{
+"forme": "Limited Liability Company - Public Non-Exempt",
+"libelle": "Limited Liability Company - Public Non-Exempt",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 444,
+"actives": 285
+},
+{
+"forme": "Continued - Private Exempt",
+"libelle": "Continued - Private Exempt",
+"categorie": "AUTRE",
+"elf": null,
+"total": 271,
+"actives": 104
+},
+{
+"forme": "Partnership - En Commandite / Limited Partnership",
+"libelle": "Partnership - En Commandite / Limited Partnership",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 237,
+"actives": 138
+},
+{
+"forme": "Partnership - En Commandite / Limited Partnership Subject to Art. 51A",
+"libelle": "Partnership - En Commandite / Limited Partnership Subject to Art. 51A",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 143,
+"actives": 89
+},
+{
+"forme": "European Economic Interest Grouping",
+"libelle": "European Economic Interest Grouping",
+"categorie": "PERSONNES",
+"elf": "YB0U",
+"total": 47,
+"actives": 40
+},
+{
+"forme": "SICAV - Private",
+"libelle": "SICAV - Private",
+"categorie": "AUTRE",
+"elf": null,
+"total": 22,
+"actives": 10
+},
+{
+"forme": "Partnership - En Nom Collectif Subject to Art. 7A",
+"libelle": "Partnership - En Nom Collectif Subject to Art. 7A",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 22,
+"actives": 19
+},
+{
+"forme": "Societas Europea",
+"libelle": "Societas Europea",
+"categorie": "AUTRE",
+"elf": null,
+"total": 18,
+"actives": 4
+},
+{
+"forme": "Segregated Cell of a Company Aviation",
+"libelle": "Segregated Cell of a Company Aviation",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 14,
+"actives": 7
+},
+{
+"forme": "Continued - Public Non-Exempt",
+"libelle": "Continued - Public Non-Exempt",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 14,
+"actives": 9
+},
+{
+"forme": "Continued - Private Single-Member",
+"libelle": "Continued - Private Single-Member",
+"categorie": "AUTRE",
+"elf": null,
+"total": 10,
+"actives": 8
+},
+{
+"forme": "Partnership - En Commandite / Limited Partnership by Shares",
+"libelle": "Partnership - En Commandite / Limited Partnership by Shares",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 7,
+"actives": 4
+},
+{
+"forme": "EEIG - European Economic Interest Grouping",
+"libelle": "EEIG - European Economic Interest Grouping",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 5,
+"actives": 5
+},
+{
+"forme": "Partnership - En Commandite / Limited Partnership - L.P Subject to Article 66 A",
+"libelle": "Partnership - En Commandite / Limited Partnership - L.P Subject to Article 66 A",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 5,
+"actives": 2
+},
+{
+"forme": "Continued - Private",
+"libelle": "Continued - Private",
+"categorie": "AUTRE",
+"elf": null,
+"total": 2,
+"actives": 2
+}
+]
