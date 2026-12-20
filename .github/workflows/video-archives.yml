@@ -4,7 +4,7 @@ on:
     branches: [video]
     paths: [video/a_faire.txt]
   workflow_dispatch:
-permissions: { contents: read }
+permissions: { contents: write }
 jobs:
   archives:
     runs-on: ubuntu-latest
@@ -13,5 +13,8 @@ jobs:
       - uses: actions/checkout@v4
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
       - run: python3 video/archives.py
-      - uses: actions/upload-artifact@v4
-        with: { name: archives, path: sortie/, retention-days: 14 }
+      - name: Résultats dans la branche (les artefacts ne sont pas lisibles depuis l'atelier)
+        run: |
+          mkdir -p video/sortie && cp -r sortie/* video/sortie/ 2>/dev/null || true
+          git config user.name "openfirm-bot"; git config user.email "bot@openfirm.ch"
+          git add video/sortie && git commit -qm "Vidéo : résultats des archives" && git pull -q --rebase origin video && git push -q origin HEAD:video || echo rien
