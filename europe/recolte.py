@@ -1544,6 +1544,32 @@ def sondes2():   # 21.12 : sondes des registres « recherche seulement » (Louis
     raise RuntimeError("sondes seulement")
 
 
+def sondes3():   # 21.12 : Bulgarie (données ouvertes du Търговски регистър), Hongrie, Islande, Viêt Nam
+    def post(u, d):
+        req = urllib.request.Request(u, data=json.dumps(d).encode(), headers=dict(UA, **{"Content-Type": "application/json"}))
+        with urllib.request.urlopen(req, timeout=60) as r:
+            return r.read().decode("utf-8", "replace")
+    essais = [("bg-api", lambda: post("https://data.egov.bg/api/searchDataset", {"criteria": {"keywords": "Търговски регистър"}, "records_per_page": 20})),
+              ("bg-api2", lambda: post("https://data.egov.bg/api/listDatasets", {"criteria": {"keywords": "търговски регистър"}, "records_per_page": 20})),
+              ("bg-web", lambda: get("https://data.egov.bg/data?q=%D1%82%D1%8A%D1%80%D0%B3%D0%BE%D0%B2%D1%81%D0%BA%D0%B8+%D1%80%D0%B5%D0%B3%D0%B8%D1%81%D1%82%D1%8A%D1%80", 60).decode("utf-8", "replace")),
+              ("bg-ra", lambda: get("https://www.registryagency.bg/bg/registri/targovski-registar-i-registar-na-yuridicheskite-litsa-s-nestopanska-tsel/", 60).decode("utf-8", "replace")),
+              ("bg-portal-api", lambda: get("https://portal.registryagency.bg/CR/api/Deeds/Summary?uic=831642181", 60).decode("utf-8", "replace")),
+              ("is-rss", lambda: get("https://www.skatturinn.is/fyrirtaekjaskra/rss.xml", 60).decode("utf-8", "replace")),
+              ("is-leit", lambda: get("https://www.skatturinn.is/fyrirtaekjaskra/leit?nafn=a", 60).decode("utf-8", "replace")),
+              ("hu-kozlony", lambda: get("https://www.e-cegjegyzek.hu/?cegkozlony", 60).decode("utf-8", "replace")),
+              ("vn-search", lambda: get("https://dangkykinhdoanh.gov.vn/vn/Pages/Trangchu.aspx", 60).decode("utf-8", "replace"))]
+    for nom, f in essais:
+        try:
+            x = f(); low = x.lower()
+            print(f"[{nom}] ok {len(x)} car. captcha={'captcha' in low} ; extrait : {re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', x))[:700]}", flush=True)
+            for m in sorted(set(re.findall(r'href=["\']([^"\']+)["\']', x)))[:200]:
+                if re.search(r"(xml|csv|zip|json|resource|dataset|opendata|otvoreni|rss|api)", m, re.I):
+                    print(f"[{nom}]   lien {m}", flush=True)
+        except Exception as e:
+            print(f"[{nom}] {type(e).__name__} {str(e)[:150]}", flush=True)
+    raise RuntimeError("sondes seulement")
+
+
 PAYS = {"gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
         "ee": estonie, "lv": lettonie, "lt": lituanie, "fi": finlande, "cz": tchequie, "monde": gleif, "se": suede, "sk": slovaquie,
         "ro": roumanie, "si": slovenie, "md": moldavie, "ua": ukraine,
@@ -1553,7 +1579,7 @@ PAYS = {"gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
         "pe": perou, "ar": argentine, "il": israel, "cl": chili,
         "tw": taiwan, "ec": equateur, "jp": japon, "cy": chypre,
         "py": paraguay, "mx": mexique, "in": inde,
-        "co": colombie, "us-ia": us_ia, "ca-bc": ca_bc, "do": rep_dominicaine, "mt": malte, "md": moldavie2, "jo": jordanie, "sondes": sondes_monde, "th": thailande, "de": allemagne, "sondes2": sondes2}
+        "co": colombie, "us-ia": us_ia, "ca-bc": ca_bc, "do": rep_dominicaine, "mt": malte, "md": moldavie2, "jo": jordanie, "sondes": sondes_monde, "th": thailande, "de": allemagne, "sondes2": sondes2, "sondes3": sondes3}
 
 if __name__ == "__main__":
     choix = (sys.argv[1] if len(sys.argv) > 1 else "gb,no,ie,fr").split(",")
