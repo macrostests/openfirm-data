@@ -492,5 +492,13 @@
    "PUBLIC": 1698,
    "ACTIONS": 26
   }
+ },
+ "ua": {
+  "formes": 101,
+  "classees_pct": 0.0,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 1483640
+  }
  }
 }
