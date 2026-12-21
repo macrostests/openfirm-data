@@ -444,5 +444,31 @@
   "actives_par_categorie": {
    "AUTRE": 354369
   }
+ },
+ "de": {
+  "formes": 15,
+  "classees_pct": 51.29,
+  "elf_trouves": 12,
+  "actives_par_categorie": {
+   "LIMITEE": 1228365,
+   "AUTRE": 1121886,
+   "ACTIONS": 41933,
+   "FONDATION": 1333
+  }
+ },
+ "lt": {
+  "formes": 93,
+  "classees_pct": 37.23,
+  "elf_trouves": 2,
+  "actives_par_categorie": {
+   "AUTRE": 207773,
+   "INDIVIDUELLE": 13007,
+   "ASSOCIATION": 13595,
+   "SUCCURSALE": 2248,
+   "PUBLIC": 22,
+   "COOPERATIVE": 388,
+   "PERSONNES": 163,
+   "ACTIONS": 0
+  }
  }
 }
