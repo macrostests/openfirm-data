@@ -57,15 +57,22 @@ def lire_pdf(u):
     b = get(u, timeout=180)
     if not b:
         return ""
-    p = subprocess.run(["pdftotext", "-layout", "-", "-"], input=b, capture_output=True)
+    try:   # 21.12 : 2022-2 a tourné 6 h sans finir ; un PDF bloquait sans doute pdftotext
+        p = subprocess.run(["pdftotext", "-layout", "-", "-"], input=b, capture_output=True, timeout=90)
+    except subprocess.TimeoutExpired:
+        print(f"[es] pdftotext trop long, ignoré : {u}", flush=True)
+        return ""
     return p.stdout.decode("utf-8", "replace")
 
 
 def annee(a, moitie=0):
     """20.12 : 2022 et 2023 dépassaient 6 h -> « annee 2022 1 » (janvier-juin) et « annee 2022 2 » (juillet-décembre)."""
     lignes = []
-    j = datetime.date(a, 7 if moitie == 2 else 1, 1)
-    fin = min(datetime.date(a, 6, 30) if moitie == 1 else datetime.date(a, 12, 31), datetime.date.today())
+    # moitie : 1 = janvier-juin, 2 = juillet-décembre, 3 = juillet-septembre, 4 = octobre-décembre
+    debut_m = {0: 1, 1: 1, 2: 7, 3: 7, 4: 10}[moitie]
+    fin_d = {0: (12, 31), 1: (6, 30), 2: (12, 31), 3: (9, 30), 4: (12, 31)}[moitie]
+    j = datetime.date(a, debut_m, 1)
+    fin = min(datetime.date(a, *fin_d), datetime.date.today())
     jours = 0
     while j <= fin:
         if j.weekday() < 5:
@@ -94,7 +101,7 @@ def assembler():
                        region_name="auto")
     parts = []
     for a in range(2009, datetime.date.today().year + 1):
-        for suf in ("", "-1", "-2"):
+        for suf in ("", "-1", "-2", "-3", "-4"):
             try:
                 cli.download_file("openfirm-site", f"_state/europe/es-actes/{a}{suf}.parquet", "/tmp/a.parquet")
                 parts.append(pd.read_parquet("/tmp/a.parquet"))
