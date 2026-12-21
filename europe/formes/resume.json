@@ -481,5 +481,16 @@
    "ACTIONS": 85959,
    "COOPERATIVE": 3
   }
+ },
+ "pl": {
+  "formes": 51,
+  "classees_pct": 5.13,
+  "elf_trouves": 16,
+  "actives_par_categorie": {
+   "AUTRE": 873591,
+   "FONDATION": 45488,
+   "PUBLIC": 1698,
+   "ACTIONS": 26
+  }
  }
 }
