@@ -1,0 +1,44 @@
+name: Europe (carte du monde automatique)
+# 21.12.2026, demande de Louis : tous les pays sur la carte, tout préparé automatiquement.
+# Chaque jour après les récoltes : villes et formes des pays récoltés ce jour, puis europe/carte/monde.json.
+# Comptes et coordonnées seulement (dépôt public). Rien n'est publié sur le site.
+on:
+  schedule:
+    - cron: "20 9 * * *"
+  workflow_dispatch:
+    inputs:
+      pays:
+        description: "Pays à refaire (codes séparés par des virgules), « tout », ou vide = pays du jour"
+        default: ""
+permissions: { contents: write }
+concurrency: { group: europe-carte, cancel-in-progress: false }
+jobs:
+  carte:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: europe }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -q pandas pyarrow boto3 xlrd openpyxl
+      - name: Villes et formes des pays du jour
+        env:
+          R2_ACCOUNT_ID: ff81216e3bb191aa13a379e2f9244ab1
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: |
+          L=$(python3 europe/carte_auto.py "${{ github.event.inputs.pays }}")
+          echo "pays : $L"
+          if [ -n "$L" ]; then
+            python europe/villes.py "$L" || echo "::warning::villes incomplètes"
+            N=$(python3 -c "import sys,json;c=json.load(open('europe/cadence.json'));print(','.join(x for x in sys.argv[1].split(',') if x in c))" "$L")
+            [ -n "$N" ] && { python europe/formes.py "$N" || echo "::warning::formes incomplètes"; }
+          fi
+      - name: Carte
+        run: python europe/carte.py
+      - name: Remettre dans la branche
+        run: |
+          git config user.name "openfirm-bot"; git config user.email "contact@openfirm.ch"
+          git add europe/villes europe/formes europe/carte && git commit -qm "Carte du monde : mise à jour automatique (comptes)" || exit 0
+          for i in 1 2 3; do git pull --rebase -q origin europe && git push -q origin HEAD:europe && break; sleep 5; done
