@@ -376,7 +376,7 @@ def gleif():
     # 20.12 (Louis : « TOUS les pays ») : socle mondial. Chaque pays sans registre national récolté reçoit ses entités GLEIF.
     NATIONAUX = {"ch", "gb", "fr", "no", "ie", "ee", "lv", "fi", "cz", "sk", "se", "si", "au", "br", "ca", "sg", "jp", "ar", "pe", "ec",
                  "py", "il", "tw", "cl", "md", "cy", "mt", "mx", "co", "es", "pl", "us", "do",
-                 "de", "lt"}   # 21.12 : sans eux, la mise à jour GLEIF du samedi écrasait leur registre national
+                 "de", "lt", "ua", "is"}   # 21.12 : sans eux, la mise à jour GLEIF du samedi écrasait leur registre national
     socle = {}
     for cc, g in d.groupby(d["Entity.LegalAddress.Country"].fillna("").str.lower()):
         if len(cc) != 2 or cc in NATIONAUX:
@@ -638,8 +638,48 @@ def slovenie():
     ecrire("si", out, {"individuelles": int(perso.sum()), "note": "liste des entités inscrites (actives) seulement"})
 
 
-def ukraine():
-    ckan_sonde("ua", "https://data.gov.ua", pkg="1c7f3815-3259-45e0-bdf1-64dca07ddc10", telecharge=False)
+def ukraine():   # 21.12 soir : EDR du ministère de la Justice (CC BY), personnes morales seulement (uo.zip), pas les entrepreneurs individuels
+    import xml.etree.ElementTree as ET
+    j = json.loads(get("https://data.gov.ua/api/3/action/package_show?id=03cc1239-3988-4451-aa0d-aadb77448714", 120))["result"]
+    u = next(r for r in j["resources"] if r["url"].lower().endswith("/uo.zip"))
+    z = "/tmp/uo.zip"; print(f"[ua] {telecharger(u['url'], z)//1_000_000} Mo, modifié {(u.get('last_modified') or '')[:10]}, licence {j.get('license_id')}", flush=True)
+    lignes, tags, statuts = [], {}, {}
+    prem = lambda r, *k: next((r[x] for x in k if r.get(x)), None)
+    with zipfile.ZipFile(z) as zf:
+        print("[ua] fichiers :", [(i.filename, i.file_size // 1_000_000) for i in zf.infolist()][:12], flush=True)
+        for nom in [i.filename for i in zf.infolist() if i.filename.lower().endswith(".xml")]:
+            with zf.open(nom) as f:
+                pile = []
+                for ev, el in ET.iterparse(f, events=("start", "end")):
+                    if ev == "start":
+                        pile.append(el); continue
+                    pile.pop()
+                    if len(pile) != 1:
+                        continue
+                    r = {}
+                    for c in el:
+                        r.setdefault(c.tag.upper(), (c.text or "").strip())
+                        if len(lignes) < 20000:
+                            tags[c.tag.upper()] = tags.get(c.tag.upper(), 0) + 1
+                    n, num = prem(r, "NAME", "NAME_OBJ", "SHORT_NAME"), prem(r, "EDRPOU", "EDRPOU_OBJ", "CODE")
+                    st = r.get("STAN") or ""; statuts[st] = statuts.get(st, 0) + 1
+                    adr = r.get("ADDRESS") or ""
+                    cp = re.search(r"\b(\d{5})\b", adr); v = re.search(r"(?:місто|м\.|село|селище міського типу|селище|смт)\s+([^,]+)", adr)
+                    if n and num:
+                        lignes.append((num, n, r.get("OPF"), st, cp.group(1) if cp else None, v.group(1).strip() if v else None,
+                                       (r.get("REGISTRATION") or "").split(";")[0].strip()[:10] or None))
+                    el.clear(); pile[0].clear()
+    os.remove(z)
+    print(f"[ua] balises : {sorted(tags.items(), key=lambda x: -x[1])[:40]} ; statuts : {sorted(statuts.items(), key=lambda x: -x[1])[:8]}", flush=True)
+    d = pd.DataFrame(lignes, columns=["numero", "nom", "forme_brute", "st", "code_postal", "ville", "date_debut"]).drop_duplicates("numero")
+    if len(d) < 500000:
+        raise RuntimeError(f"[ua] {len(d)} lignes seulement, structure à revoir, rien n'est écrit")
+    d["statut"] = d["st"].str.lower().map(lambda x: "actif" if x.startswith("зареєстровано") else ("radie" if x.startswith("припинено") else "autre"))
+    d["date_debut"] = pd.to_datetime(d["date_debut"], format="%d.%m.%Y", errors="coerce").dt.strftime("%Y-%m-%d")
+    d["pays"] = "ua"; d["id"] = "ua:" + d["numero"].astype(str); d["individuelle"] = False
+    d["source"] = "Ministère de la Justice d'Ukraine, EDR (data.gov.ua)"; d["licence"] = "CC BY"
+    print(f"[ua] ville trouvée {int(d['ville'].notna().sum())} ; formes {d['forme_brute'].value_counts().head(5).to_dict()}", flush=True)
+    ecrire("ua", d)
 
 
 # ---------------------------------------------------------------- Moldavie (Agenția Servicii Publice, dataset.gov.md, XLSX hebdomadaire)
@@ -1571,59 +1611,69 @@ def sondes3():   # 21.12 : Bulgarie (données ouvertes du Търговски р�
     raise RuntimeError("sondes seulement")
 
 
-def islande():   # 21.12 : Fyrirtækjaskrá (Skatturinn), recherche publique par début de nom, 100 résultats max -> préfixes récursifs, 1 requête/s
-    import html as H, urllib.parse
-    ALPHA = "abcdefghijklmnopqrstuvwxyzáðéíóúýþæö0123456789"
-    SUITE = ALPHA + " -.&"
-    vus, file, n_req, t0 = {}, list(ALPHA), 0, time.time()
-    while file:
-        p = file.pop(0)
-        time.sleep(1.0)
-        try:
-            x = get("https://www.skatturinn.is/fyrirtaekjaskra/leit?nafn=" + urllib.parse.quote(p), 60).decode("utf-8", "replace")
-        except Exception as e:
-            print(f"[is] {p!r} : {type(e).__name__}", flush=True); time.sleep(10); continue
-        n_req += 1
+def islande():   # 21.12 soir : recherche par début de numéro (kennitala). Sociétés : jour + 40 (41 à 71), donc aucune personne physique.
+    import html as H, threading
+    from concurrent.futures import ThreadPoolExecutor
+    vus, t0, verrou, n = {}, time.time(), threading.Lock(), {"req": 0, "vides": 0, "pauses": 0}
+    propre = lambda c: re.sub(r"\s+", " ", H.unescape(re.sub(r"<[^>]+>", " ", c))).strip()
+    base = "https://www.skatturinn.is/fyrirtaekjaskra/leit?kt="
+    def page(p):
+        for essai in range(5):
+            time.sleep(1.0)
+            try:
+                x = get(base + p, 60).decode("utf-8", "replace")
+                with verrou:
+                    n["req"] += 1
+                return x
+            except Exception as e:
+                print(f"[is] {p} : {type(e).__name__} {getattr(e, 'code', '')}, attente", flush=True); time.sleep(60 * (essai + 1))
+        raise RuntimeError(f"Islande : le site ne répond plus ({p}), rien n'est écrit")
+    def lire(p):
+        x = page(p); k = 0
         t = re.search(r"<table.*?</table>", x, re.S)
-        lignes = re.findall(r"<tr[^>]*>(.*?)</tr>", t.group(0), re.S) if t else []
-        k = 0
-        for l in lignes:
-            td = [re.sub(r"\s+", " ", H.unescape(re.sub(r"<[^>]+>", " ", c))).strip() for c in re.findall(r"<td[^>]*>(.*?)</td>", l, re.S)]
-            if len(td) < 2 or not re.fullmatch(r"\d{10}", td[0]):
+        for l in re.findall(r"<tr[^>]*>(.*?)</tr>", t.group(0), re.S) if t else []:
+            td = [propre(c) for c in re.findall(r"<td[^>]*>(.*?)</td>", l, re.S)]
+            if len(td) < 2 or not re.fullmatch(r"\d{10}", td[0]) or not td[0].startswith(p):
                 continue
-            k += 1
-            nom = td[1]; st = "actif"
+            k += 1; nom, st = td[1], "actif"
             m = re.search(r"\(([^)]*)\)\s*$", nom)
-            if m:
-                st = "radie" if "afskr" in m.group(1).lower() else "autre"; nom = nom[:m.start()].strip()
-            vus[td[0]] = (nom, st, td[2] if len(td) > 2 else "")
+            if m and re.search("afskr", m.group(1), re.I):
+                st = "radie"; nom = nom[:m.start()].strip()
+            with verrou:
+                vus[td[0]] = (nom, st, td[2] if len(td) > 2 else "")
         if k == 0:   # un seul résultat : le site ouvre directement la fiche
             h = re.search(r"<h1[^>]*>(.*?)\((\d{10})\)\s*</h1>", x, re.S)
-            if h:
-                td = [re.sub(r"\s+", " ", H.unescape(re.sub(r"<[^>]+>", " ", c))).strip() for c in re.findall(r"<td[^>]*>(.*?)</td>", t.group(0), re.S)] if t else []
-                nom = re.sub(r"\s+", " ", H.unescape(re.sub(r"<[^>]+>", " ", h.group(1)))).strip()
-                vus[h.group(2)] = (nom, "radie" if re.search(r"Afskr[áa]ning\D{0,200}\d{2}\.\d{2}\.\d{4}\D{0,40}\d{2}\.\d{2}\.\d{4}", re.sub(r"<[^>]+>", " ", x)) else "actif",
-                                   td[0] if td else "")
-        if k >= 100:
-            file.extend(p + c for c in SUITE if not (c == " " and p.endswith(" ")))
-        if n_req % 200 == 0:
-            print(f"[is] {n_req} requêtes, {len(vus)} sociétés, file {len(file)}, {time.time()-t0:.0f} s", flush=True)
-        if time.time() - t0 > 4.5 * 3600:
-            print("[is] temps max atteint : récolte partielle", flush=True); break
-    d = pd.DataFrame([(k, v[0], v[1], v[2]) for k, v in vus.items()], columns=["numero", "nom", "statut", "adresse"])
+            if h and h.group(2).startswith(p):
+                td = [propre(c) for c in re.findall(r"<td[^>]*>(.*?)</td>", t.group(0), re.S)] if t else []
+                with verrou:
+                    vus[h.group(2)] = (propre(h.group(1)), "radie" if "Félag afskráð" in x else "actif", td[0] if td else "")
+                k = 1
+        with verrou:
+            n["vides"] = 0 if k else n["vides"] + 1
+            if n["req"] % 500 == 0:
+                print(f"[is] {n['req']} requêtes, {len(vus)} sociétés, {time.time()-t0:.0f} s", flush=True)
+            if n["vides"] >= 40:   # 40 vides de suite : contrôle avec un numéro connu ; si le site nous freine, on attend (verrou gardé)
+                while "ZZ22" not in get(base + "440822", 60).decode("utf-8", "replace"):
+                    n["pauses"] += 1; print(f"[is] le site freine : pause {n['pauses']}", flush=True)
+                    if n["pauses"] > 6:
+                        raise RuntimeError("Islande : le site refuse notre rythme, arrêt, rien n'est écrit")
+                    time.sleep(600)
+                n["vides"] = 0
+        return [p + c for c in "0123456789"] if k >= 100 and len(p) < 8 else []
+    niveau = [f"{j:02d}{m:02d}{d}" for j in range(41, 72) for m in range(1, 13) for d in range(10)]
+    while niveau:
+        print(f"[is] niveau {len(niveau[0])} chiffres : {len(niveau)} recherches", flush=True)
+        with ThreadPoolExecutor(2) as ex:
+            niveau = [y for r in ex.map(lire, niveau) for y in r]
+    d = pd.DataFrame([(k, *v) for k, v in vus.items()], columns=["numero", "nom", "statut", "adresse"])
+    if len(d) < 50000:
+        raise RuntimeError(f"Islande : {len(d)} sociétés seulement, récolte jugée incomplète, rien n'est écrit")
     m = d["adresse"].str.extract(r"(\d{3})\s+([^\d,]+)$")
     d["code_postal"], d["ville"] = m[0], m[1].str.strip()
-    FORMES = [("ehf", "ehf."), ("hf", "hf."), ("slhf", "slhf."), ("sf", "sf."), ("slf", "slf."), ("ses", "ses."), ("svf", "svf."), ("félagasamtök", "félagasamtök")]
-    def forme(n):
-        n = (n or "").lower().rstrip(". ")
-        for k, v in FORMES:
-            if n.endswith(" " + k) or n.endswith(" " + k + "."):
-                return v
-        return None
-    d["forme_brute"] = d["nom"].map(forme)
+    d["forme_brute"] = d["nom"].str.lower().str.extract(r"\s(ehf|ohf|slhf|svf|slf|ses|hf|sf)\.?$")[0].map(lambda v: v + "." if isinstance(v, str) else None)
     d["pays"] = "is"; d["id"] = "is:" + d["numero"]
     d["source"] = "Skatturinn, Fyrirtækjaskrá (recherche publique)"; d["licence"] = "consultation publique (zone grise acceptée)"
-    print(f"[is] {n_req} requêtes ; statuts {d['statut'].value_counts().to_dict()} ; formes {d['forme_brute'].value_counts().head(8).to_dict()}", flush=True)
+    print(f"[is] {n['req']} requêtes ; statuts {d['statut'].value_counts().to_dict()} ; formes {d['forme_brute'].value_counts().head(8).to_dict()}", flush=True)
     ecrire("is", d)
 
 
