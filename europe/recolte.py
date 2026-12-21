@@ -376,7 +376,7 @@ def gleif():
     # 20.12 (Louis : « TOUS les pays ») : socle mondial. Chaque pays sans registre national récolté reçoit ses entités GLEIF.
     NATIONAUX = {"ch", "gb", "fr", "no", "ie", "ee", "lv", "fi", "cz", "sk", "se", "si", "au", "br", "ca", "sg", "jp", "ar", "pe", "ec",
                  "py", "il", "tw", "cl", "md", "cy", "mt", "mx", "co", "es", "pl", "us", "do",
-                 "de", "lt", "ua", "is"}   # 21.12 : sans eux, la mise à jour GLEIF du samedi écrasait leur registre national
+                 "de", "lt", "ua", "is", "ro"}   # 21.12 : sans eux, la mise à jour GLEIF du samedi écrasait leur registre national
     socle = {}
     for cc, g in d.groupby(d["Entity.LegalAddress.Country"].fillna("").str.lower()):
         if len(cc) != 2 or cc in NATIONAUX:
@@ -612,8 +612,11 @@ def ckan_sonde(cc, base, pkg=None, q=None, telecharge=True):
     raise RuntimeError("sonde seulement")
 
 
-def roumanie():
-    ckan_sonde("ro", "https://data.gov.ro", q="firme ONRC registrul comertului")
+def roumanie():   # 21.12 soir : ONRC (data.gov.ro, CC BY 4.0). Le portail bloque GitHub : fichier préparé puis relayé (branche relais-monde).
+    rel = os.path.join(os.environ.get("OF_RELAIS", "relais"), "ro", "entreprises.parquet")
+    if not os.path.exists(rel):
+        raise RuntimeError("[ro] pas de fichier relayé : rien n'est écrit")
+    ecrire("ro", pd.read_parquet(rel))
 
 
 def slovenie():
