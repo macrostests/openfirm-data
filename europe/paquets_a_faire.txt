@@ -1,1 +1,1 @@
-pl
+de,lt,ua,ro
