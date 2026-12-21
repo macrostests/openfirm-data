@@ -375,7 +375,8 @@ def gleif():
     ch = d[d["Entity.LegalAddress.Country"] == "CH"]
     # 20.12 (Louis : « TOUS les pays ») : socle mondial. Chaque pays sans registre national récolté reçoit ses entités GLEIF.
     NATIONAUX = {"ch", "gb", "fr", "no", "ie", "ee", "lv", "fi", "cz", "sk", "se", "si", "au", "br", "ca", "sg", "jp", "ar", "pe", "ec",
-                 "py", "il", "tw", "cl", "md", "cy", "mt", "mx", "co", "es", "pl", "us", "do"}
+                 "py", "il", "tw", "cl", "md", "cy", "mt", "mx", "co", "es", "pl", "us", "do",
+                 "de", "lt"}   # 21.12 : sans eux, la mise à jour GLEIF du samedi écrasait leur registre national
     socle = {}
     for cc, g in d.groupby(d["Entity.LegalAddress.Country"].fillna("").str.lower()):
         if len(cc) != 2 or cc in NATIONAUX:
@@ -1626,6 +1627,80 @@ def islande():   # 21.12 : Fyrirtækjaskrá (Skatturinn), recherche publique par
     ecrire("is", d)
 
 
+def sondes4():   # 21.12 soir : recherche groupée dans les portails de données ouvertes (métadonnées publiques seulement)
+    import urllib.parse as U
+    from concurrent.futures import ThreadPoolExecutor
+    Q = U.quote
+    def lire(u, t=45):
+        return get(u, t).decode("utf-8", "replace")
+    def ckan(nom, base, mots):
+        out = []
+        for m in mots:
+            try:
+                j = json.loads(lire(f"{base}/api/3/action/package_search?rows=6&q={Q(m)}"))["result"]
+                out.append(f"[{nom}] « {m} » : {j['count']} jeux")
+                for r in j["results"]:
+                    fic = [((x.get("format") or "?") + " " + (x.get("url") or ""))[:150] for x in r.get("resources", [])[:3]]
+                    out.append(f"[{nom}]   {r.get('title') or r.get('name')} | {r.get('license_id')} | {(r.get('metadata_modified') or '')[:10]} | {fic}")
+            except Exception as e:
+                out.append(f"[{nom}] « {m} » : {type(e).__name__} {str(e)[:80]}")
+        return out
+    def eu(cc):
+        try:
+            f = Q(json.dumps({"country": [cc], "is_hvd": ["true"], "hvdCategory": ["http://data.europa.eu/bna/c_a9135398"]}))
+            j = json.loads(lire(f"https://data.europa.eu/api/hub/search/search?filter=dataset&limit=12&facets={f}"))["result"]
+            o = [f"[eu-{cc}] jeux « entreprises » de grande valeur : {j.get('count')}"]
+            for r in j.get("results", []):
+                t = r.get("title") or {}
+                d = [(((x.get("format") or {}).get("label") or "?") + " " + str((x.get("access_url") or [""])[0]))[:150] for x in (r.get("distributions") or [])[:3]]
+                o.append(f"[eu-{cc}]   {t.get('en') or next(iter(t.values()), '')} | {d}")
+            return o
+        except Exception as e:
+            return [f"[eu-{cc}] {type(e).__name__} {str(e)[:100]}"]
+    def page(nom, u):
+        try:
+            x = lire(u)
+            l = [h for h in sorted(set(re.findall(r'href=["\']([^"\']+)["\']', x))) if re.search(r"\.(zip|csv|xlsx?|json|xml|gz|7z)(\?|$)|dataset|opendata", h, re.I)]
+            return [f"[{nom}] ok {len(x)} car. ; {l[:12]}"]
+        except Exception as e:
+            return [f"[{nom}] {type(e).__name__} {str(e)[:100]}"]
+    C = [("ro", "https://data.gov.ro", ["firme inregistrate registrul comertului"]), ("ua", "https://data.gov.ua", ["Єдиний державний реєстр юридичних осіб"]),
+         ("hr", "https://data.gov.hr/ckan", ["sudski registar"]), ("gr", "https://data.gov.gr", ["ΓΕΜΗ"]), ("al", "https://opendata.gov.al", ["biznes"]),
+         ("xk", "https://opendata.rks-gov.net", ["biznes", "ARBK"]), ("kg", "https://data.gov.kg", ["юридических лиц"]), ("am", "https://data.gov.am", ["company"]),
+         ("hk", "https://data.gov.hk/en-data", ["companies registry"]), ("ph", "https://data.gov.ph", ["company registration"]), ("lk", "https://data.gov.lk", ["companies"]),
+         ("np", "https://opendatanepal.com", ["company"]), ("pk", "https://opendata.com.pk", ["companies"]), ("id", "https://data.go.id", ["perusahaan"]),
+         ("th", "https://data.go.th", ["นิติบุคคล"]), ("th-dbd", "https://opendata.dbd.go.th", ["นิติบุคคล"]), ("my", "https://archive.data.gov.my/data", ["company"]),
+         ("za", "https://data.gov.za", ["companies"]), ("gh", "https://data.gov.gh", ["companies"]), ("tn", "https://catalog.data.gov.tn", ["entreprises", "registre"]),
+         ("ma", "https://data.gov.ma/data", ["entreprises", "registre de commerce"]), ("bf", "https://data.gov.bf", ["entreprises"]), ("ci", "https://data.gouv.ci", ["entreprises"]),
+         ("africa", "https://open.africa", ["company register", "registered companies"]), ("uy", "https://catalogodatos.gub.uy", ["empresas", "registro de comercio"]),
+         ("cr", "https://datosabiertos.gob.go.cr", ["empresas"]), ("pa", "https://www.datosabiertos.gob.pa", ["empresas", "aviso de operacion"]),
+         ("gt", "https://datos.gob.gt", ["empresas", "registro mercantil"]), ("sv", "https://datos.gob.sv", ["empresas"]), ("hn", "https://datos.gob.hn", ["empresas"]),
+         ("bo", "https://datos.gob.bo", ["empresas"]), ("ve", "https://datos.gob.ve", ["empresas"]), ("jm", "https://data.gov.jm", ["companies"]),
+         ("tt", "https://data.gov.tt", ["companies"]), ("jo", "https://opendata.gov.jo", ["companies"]), ("qa", "https://www.data.gov.qa", ["companies"]),
+         ("pt", "https://dados.gov.pt", ["empresas"]), ("rs", "https://data.gov.rs", ["privrednih"]), ("is", "https://opingogn.is", ["fyrirtækjaskrá"]),
+         ("nz", "https://catalogue.data.govt.nz", ["companies register", "NZBN"]), ("humdata", "https://data.humdata.org", ["registered companies"])]
+    UE = ["at", "be", "bg", "hr", "dk", "gr", "hu", "it", "lu", "nl", "pt", "ro", "de", "lt", "is", "li"]
+    P = [("rs-udata", "https://data.gov.rs/api/1/datasets/?q=privredn&page_size=10"), ("pt-udata", "https://dados.gov.pt/api/1/datasets/?q=empresas%20registo&page_size=10"),
+         ("lu-udata", "https://data.public.lu/api/1/datasets/?q=registre%20de%20commerce&page_size=10"), ("ru-msp", "https://www.nalog.gov.ru/opendata/7707329152-rsmp/"),
+         ("kz-stat", "https://stat.gov.kz/ru/juridical/"), ("ge-stat", "https://www.geostat.ge/en/modules/categories/64/business-register"), ("by-egr", "https://egr.gov.by/egrn/"),
+         ("az", "https://www.opendata.az/"), ("mn", "https://opendata.burtgel.gov.mn/"), ("ba", "https://bizreg.pravosudje.ba/pls/apex/f?p=183:20"), ("me", "https://www.crps.me/"),
+         ("gg", "https://portal.guernseyregistry.com/"), ("je", "https://www.jerseyfsc.org/registry/"), ("im", "https://services.gov.im/ded/services/companiesregistry/companysearch.iom"),
+         ("gi", "https://www.companieshouse.gi/"), ("at-hvd", "https://justizonline.gv.at/jop/web/iwg"), ("hu-hvd", "https://hvd.gov.hu/")]
+    t = [lambda c=c: ckan(*c) for c in C] + [lambda c=c: eu(c) for c in UE] + [lambda p=p: page(*p) for p in P]
+    with ThreadPoolExecutor(12) as ex:
+        for o in ex.map(lambda f: f(), t):
+            print("\n".join(x[:520] for x in o), flush=True)
+    # Islande : que répond le site aux recherches de deux lettres ?
+    for p in ("a", "ab", "ar", "zz"):
+        try:
+            x = lire("https://www.skatturinn.is/fyrirtaekjaskra/leit?nafn=" + Q(p)); tb = re.search(r"<table.*?</table>", x, re.S)
+            i = x.find("<main"); print(f"[is] {p} : {len(x)} car. ; lignes {len(re.findall('<tr', tb.group(0))) if tb else None} ; "
+                  f"{re.sub(r'\\s+', ' ', re.sub(r'<[^>]+>', ' ', x[max(i,0):]))[:400]}", flush=True)
+        except Exception as e:
+            print(f"[is] {p} : {type(e).__name__} {str(e)[:120]}", flush=True)
+        time.sleep(3)
+
+
 PAYS = {"gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
         "ee": estonie, "lv": lettonie, "lt": lituanie, "fi": finlande, "cz": tchequie, "monde": gleif, "se": suede, "sk": slovaquie,
         "ro": roumanie, "si": slovenie, "md": moldavie, "ua": ukraine,
@@ -1635,7 +1710,7 @@ PAYS = {"gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
         "pe": perou, "ar": argentine, "il": israel, "cl": chili,
         "tw": taiwan, "ec": equateur, "jp": japon, "cy": chypre,
         "py": paraguay, "mx": mexique, "in": inde,
-        "co": colombie, "us-ia": us_ia, "ca-bc": ca_bc, "do": rep_dominicaine, "mt": malte, "md": moldavie2, "jo": jordanie, "sondes": sondes_monde, "th": thailande, "de": allemagne, "sondes2": sondes2, "sondes3": sondes3, "is": islande}
+        "co": colombie, "us-ia": us_ia, "ca-bc": ca_bc, "do": rep_dominicaine, "mt": malte, "md": moldavie2, "jo": jordanie, "sondes": sondes_monde, "th": thailande, "de": allemagne, "sondes2": sondes2, "sondes3": sondes3, "is": islande, "sondes4": sondes4}
 
 if __name__ == "__main__":
     choix = (sys.argv[1] if len(sys.argv) > 1 else "gb,no,ie,fr").split(",")
