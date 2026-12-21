@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenFirm, carte 3D</title>
+<meta name="claude:search" content="Prototype de globe 3D d'OpenFirm : la Terre de nuit avec les frontières des pays et, sur la Suisse, une colonne de lumière par commune selon le nombre de sociétés actives. On fait tourner le globe, on zoome, on cherche une commune et on voit les pays européens en cours d'ajout. Carte interactive sombre, style tableau de bord de veille.">
+<style>
+:root{color-scheme:dark;--bg:#01070c;--ink:#dceaf2;--doux:#8fb0c2;--cyan:#6ccbf2;--vif:#ff4f31;--panneau:rgba(3,16,25,.82);--ligne:rgba(108,203,242,.18)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.5 "Albert Sans",system-ui,sans-serif;overflow:hidden}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;600&family=Fragment+Mono&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<style>
+#scene{position:fixed;inset:0;display:block;width:100%;height:100%;cursor:grab}
+#scene:active{cursor:grabbing}
+header{position:fixed;top:0;left:0;right:0;display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding:16px 20px;pointer-events:none;background:linear-gradient(var(--bg),transparent)}
+header>*{pointer-events:auto}
+h1{margin:0;font-size:22px;font-weight:600;line-height:1.1;letter-spacing:.01em}
+h1 small{display:block;font-size:13px;font-weight:400;color:var(--doux);margin-top:3px}
+.vues{display:flex;gap:6px;margin-left:auto}
+button{font:inherit;font-size:14px;color:var(--ink);background:var(--panneau);border:1px solid var(--ligne);border-radius:999px;padding:9px 16px;min-height:40px;cursor:pointer}
+button:hover,button[aria-pressed=true]{border-color:var(--cyan);color:#fff}
+button:focus-visible,input:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+form{display:flex;gap:6px}
+input{font:inherit;font-size:16px;color:var(--ink);background:var(--panneau);border:1px solid var(--ligne);border-radius:999px;padding:8px 16px;min-height:40px;width:min(230px,52vw)}
+input::placeholder{color:var(--doux)}
+</style>
+<canvas id="scene" aria-label="Globe 3D interactif"></canvas>
+<header>
+  <h1>OpenFirm, carte 3D<small>Prototype · la Suisse en ligne, 33 registres nationaux et 197 autres pays (socle GLEIF), 21.12</small></h1>
+  <form id="cherche" role="search"><input id="q" list="liste" placeholder="Chercher une commune suisse" autocomplete="off"><datalist id="liste"></datalist></form>
+  <div class="vues"><button id="v-monde">Monde</button><button id="v-europe">Europe</button><button id="v-suisse">Suisse</button></div>
+</header>
+
+<style>
+aside{max-height:calc(100vh - 86px);overflow-y:auto;z-index:5;position:fixed;left:16px;bottom:16px;width:min(330px,calc(100% - 32px));background:var(--panneau);border:1px solid var(--ligne);border-radius:14px;padding:14px 16px;backdrop-filter:blur(8px)}
+aside h2{margin:0 0 8px;font-size:14px;font-weight:600}
+aside ul{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+aside li{display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:center;font-size:14px;line-height:1.3}
+aside li svg{width:28px;height:19px;border-radius:2px;box-shadow:0 0 0 1px rgba(255,255,255,.15)}
+aside li b{font-weight:600}
+aside li span{display:block;color:var(--doux);font-size:13px}
+aside li.en b::after{content:" · en préparation";font-weight:400;color:var(--cyan)}
+aside p{margin:10px 0 0;font-size:13px;color:var(--doux)}
+@media (max-width:600px){aside{padding:10px 12px}aside li span{display:none}aside ul{grid-template-columns:1fr 1fr;gap:6px 10px}aside li{font-size:12.5px;grid-template-columns:22px 1fr;gap:7px}aside li svg{width:22px;height:15px}aside li.en b::after{content:none}aside p{display:none}}
+#info{position:fixed;pointer-events:none;background:var(--panneau);border:1px solid var(--cyan);border-radius:10px;padding:8px 12px;font-size:14px;line-height:1.35;transform:translate(14px,-50%);display:none;max-width:260px}
+#info b{display:block}
+#info span{color:var(--doux);font-size:13px}
+.ville--eu{font-size:11px;color:#9fd6f5;font-weight:400}
+.ville{position:fixed;pointer-events:none;font-size:13px;font-weight:500;color:var(--ink);text-shadow:0 1px 6px #000;transform:translate(-50%,-160%);white-space:nowrap}
+#charge{position:fixed;inset:auto 0 50% 0;text-align:center;color:var(--doux);font-size:14px}
+</style>
+<aside aria-label="Pays couverts">
+  <h2>Pays</h2>
+  <ul id="pays"></ul>
+  <p>Données récoltées, pages pas encore en ligne pour ces pays. Glisser pour tourner, molette ou deux doigts pour zoomer. Survolez une colonne pour voir la commune.</p>
+</aside>
+<div id="info"></div>
+<div id="villes"></div>
+<p id="charge">Chargement du globe…</p>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+{
+// ------------------------------------------------------------------ pays (drapeaux en SVG, pas d'emoji)
+const DRAP = {
+  ch: '<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#da291c"/><rect x="13" y="4" width="4" height="12" fill="#fff"/><rect x="9" y="8" width="12" height="4" fill="#fff"/></svg>',
+  gb: '<svg viewBox="0 0 60 30"><clipPath id="t"><path d="M30,15h30v15zv15h-30zh-30v-15zv-15h30z"/></clipPath><path d="M0,0v30h60v-30z" fill="#012169"/><path d="M0,0 60,30M60,0 0,30" stroke="#fff" stroke-width="6"/><path d="M0,0 60,30M60,0 0,30" clip-path="url(#t)" stroke="#C8102E" stroke-width="4"/><path d="M30,0v30M0,15h60" stroke="#fff" stroke-width="10"/><path d="M30,0v30M0,15h60" stroke="#C8102E" stroke-width="6"/></svg>',
+  fr: '<svg viewBox="0 0 3 2"><rect width="1" height="2" fill="#002654"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#ce1126"/></svg>',
+  ie: '<svg viewBox="0 0 3 2"><rect width="1" height="2" fill="#169b62"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#ff883e"/></svg>',
+  ee: '<svg viewBox="0 0 3 2"><rect width="3" height="2" fill="#fff"/><rect width="3" height=".667" fill="#0072ce"/><rect y=".667" width="3" height=".667" fill="#000"/></svg>',
+  lv: '<svg viewBox="0 0 20 10"><rect width="20" height="10" fill="#9e3039"/><rect y="4" width="20" height="2" fill="#fff"/></svg>',
+  fi: '<svg viewBox="0 0 18 11"><rect width="18" height="11" fill="#fff"/><rect x="5" width="3" height="11" fill="#002f6c"/><rect y="4" width="18" height="3" fill="#002f6c"/></svg>',
+  se: '<svg viewBox="0 0 16 10"><rect width="16" height="10" fill="#006aa7"/><rect x="5" width="2" height="10" fill="#fecc02"/><rect y="4" width="16" height="2" fill="#fecc02"/></svg>',
+  cz: '<svg viewBox="0 0 3 2"><rect width="3" height="1" fill="#fff"/><rect y="1" width="3" height="1" fill="#d7141a"/><path d="M0 0 1.5 1 0 2z" fill="#11457e"/></svg>',
+  sk: '<svg viewBox="0 0 3 2"><rect width="3" height="2" fill="#ee1c25"/><rect width="3" height="1.333" fill="#0b4ea2"/><rect width="3" height=".667" fill="#fff"/><path d="M.55.42h.9v.75q0 .35-.45.5-.45-.15-.45-.5z" fill="#ee1c25" stroke="#fff" stroke-width=".05"/><path d="M1 .55v.9M.8.75h.4M.75.95h.5" stroke="#fff" stroke-width=".08"/></svg>',
+  si: '<svg viewBox="0 0 3 2"><rect width="3" height="2" fill="#ff0000"/><rect width="3" height="1.333" fill="#0000ff"/><rect width="3" height=".667" fill="#fff"/><path d="M.55.3h.5v.45q0 .25-.25.35-.25-.1-.25-.35z" fill="#0000ff" stroke="#ff0000" stroke-width=".05"/><path d="M.6.78l.1-.15.1.1.1-.1.1.15z" fill="#fff"/></svg>',
+  ca: '<svg viewBox="0 0 4 2"><rect width="4" height="2" fill="#fff"/><rect width="1" height="2" fill="#d52b1e"/><rect x="3" width="1" height="2" fill="#d52b1e"/><path d="M2 .35l.12.25.25-.07-.08.3.2.12-.32.12.04.25H1.79l.04-.25-.32-.12.2-.12-.08-.3.25.07z" fill="#d52b1e"/></svg>',
+  br: '<svg viewBox="0 0 20 14"><rect width="20" height="14" fill="#009c3b"/><path d="M10 1.7 18.3 7 10 12.3 1.7 7z" fill="#ffdf00"/><circle cx="10" cy="7" r="3.5" fill="#002776"/><path d="M6.6 6.3q3.6-.9 6.8 1" stroke="#fff" stroke-width=".5" fill="none"/></svg>',
+  us: '<svg viewBox="0 0 19 10"><rect width="19" height="10" fill="#b22234"/><path d="M0 1.15h19M0 2.7h19M0 4.23h19M0 5.77h19M0 7.3h19M0 8.85h19" stroke="#fff" stroke-width=".77"/><rect width="7.6" height="5.4" fill="#3c3b6e"/></svg>',
+  jp: '<svg viewBox="0 0 3 2"><rect width="3" height="2" fill="#fff"/><circle cx="1.5" cy="1" r=".6" fill="#bc002d"/></svg>',
+  ar: '<svg viewBox="0 0 9 6"><rect width="9" height="6" fill="#74acdf"/><rect y="2" width="9" height="2" fill="#fff"/><circle cx="4.5" cy="3" r=".5" fill="#f6b40e"/></svg>',
+  il: '<svg viewBox="0 0 11 8"><rect width="11" height="8" fill="#fff"/><rect y=".75" width="11" height="1.2" fill="#0038b8"/><rect y="6.05" width="11" height="1.2" fill="#0038b8"/><path d="M5.5 2.6l1.1 1.9H4.4zM5.5 5.4L4.4 3.5h2.2z" fill="none" stroke="#0038b8" stroke-width=".28"/></svg>',
+  cl: '<svg viewBox="0 0 3 2"><rect width="3" height="2" fill="#fff"/><rect y="1" width="3" height="1" fill="#d52b1e"/><rect width="1" height="1" fill="#0039a6"/><path d="M.5.25l.09.27h.29l-.23.17.09.27-.24-.17-.24.17.09-.27-.23-.17h.29z" fill="#fff"/></svg>',
+  pe: '<svg viewBox="0 0 3 2"><rect width="3" height="2" fill="#d91023"/><rect x="1" width="1" height="2" fill="#fff"/></svg>',
+  ec: '<svg viewBox="0 0 3 2"><rect width="3" height="2" fill="#ce1126"/><rect width="3" height="1.5" fill="#034ea2"/><rect width="3" height="1" fill="#ffd100"/></svg>',
+  mx: '<svg viewBox="0 0 3 2"><rect width="3" height="2" fill="#ce1126"/><rect width="2" height="2" fill="#fff"/><rect width="1" height="2" fill="#006847"/><circle cx="1.5" cy="1" r=".22" fill="#8c5a2b"/></svg>',
+  co: '<svg viewBox="0 0 3 2"><rect width="3" height="2" fill="#ce1126"/><rect width="3" height="1.5" fill="#003893"/><rect width="3" height="1" fill="#fcd116"/></svg>',
+  cy: '<svg viewBox="0 0 3 2"><rect width="3" height="2" fill="#fff"/><path d="M.85 .9 Q1.3 .55 2.15 .7 Q1.9 .95 1.5 1 Q1.1 1.05 .85 .9Z" fill="#d57800"/><path d="M1.05 1.35 Q1.5 1.55 1.95 1.35" stroke="#4e5b31" stroke-width=".09" fill="none"/></svg>',
+  md: '<svg viewBox="0 0 3 2"><rect width="3" height="2" fill="#cc092f"/><rect width="2" height="2" fill="#ffd200"/><rect width="1" height="2" fill="#0046ae"/><rect x="1.35" y=".7" width=".3" height=".6" fill="#b07e1a"/></svg>',
+  mt: '<svg viewBox="0 0 3 2"><rect width="3" height="2" fill="#cf142b"/><rect width="1.5" height="2" fill="#fff"/><path d="M.3 .25h.3v.1h-.1v.1h.1v.1h-.3v-.1h.1v-.1h-.1z" fill="#9ea3a8" stroke="#cf142b" stroke-width=".015"/></svg>',
+  py: '<svg viewBox="0 0 3 2"><rect width="3" height="2" fill="#0038a8"/><rect width="3" height="1.333" fill="#fff"/><rect width="3" height=".667" fill="#d52b1e"/></svg>',
+  tw: '<svg viewBox="0 0 3 2"><rect width="3" height="2" fill="#fe0000"/><rect width="1.5" height="1" fill="#000095"/><circle cx=".75" cy=".5" r=".22" fill="#fff"/></svg>',
+  au: '<svg viewBox="0 0 20 10"><rect width="20" height="10" fill="#012169"/><path d="M0 0 10 5M10 0 0 5" stroke="#fff" stroke-width="1"/><path d="M5 0v5M0 2.5h10" stroke="#fff" stroke-width="1.6"/><path d="M5 0v5M0 2.5h10" stroke="#e4002b" stroke-width=".9"/><circle cx="5" cy="7.5" r=".9" fill="#fff"/><circle cx="15" cy="2" r=".5" fill="#fff"/><circle cx="13" cy="5" r=".5" fill="#fff"/><circle cx="17" cy="4.5" r=".5" fill="#fff"/><circle cx="15" cy="8.3" r=".5" fill="#fff"/></svg>',
+  sg: '<svg viewBox="0 0 3 2"><rect width="3" height="2" fill="#fff"/><rect width="3" height="1" fill="#ef3340"/><circle cx=".55" cy=".5" r=".3" fill="#fff"/><circle cx=".66" cy=".5" r=".3" fill="#ef3340"/></svg>',
+  no: '<svg viewBox="0 0 22 16"><rect width="22" height="16" fill="#ba0c2f"/><rect x="6" width="4" height="16" fill="#fff"/><rect y="6" width="22" height="4" fill="#fff"/><rect x="7" width="2" height="16" fill="#00205b"/><rect y="7" width="22" height="2" fill="#00205b"/></svg>'
+};
+const PAYS = [
+  { cc: 'ch', iso: 756, nom: 'Suisse', etat: '798 979 sociétés actives, 2 109 communes (en ligne)', en: false },
+  { cc: 'gb', iso: 826, nom: 'Royaume-Uni', etat: '5 580 181 sociétés actives · Companies House', en: true },
+  { cc: 'fr', iso: 250, nom: 'France', etat: '16 898 312 unités légales actives · INSEE Sirene', en: true },
+  { cc: 'cz', iso: 203, nom: 'Tchéquie', etat: '2 962 608 actives · ČSÚ (RES)', en: true },
+  { cc: 'no', iso: 578, nom: 'Norvège', etat: '1 171 725 actives · Brønnøysundregistrene', en: true },
+  { cc: 'sk', iso: 703, nom: 'Slovaquie', etat: '1 040 366 actives · RPO', en: true },
+  { cc: 'fi', iso: 246, nom: 'Finlande', etat: '465 205 actives · PRH / YTJ', en: true },
+  { cc: 'ee', iso: 233, nom: 'Estonie', etat: '373 238 inscrites · RIK', en: true },
+  { cc: 'ie', iso: 372, nom: 'Irlande', etat: '320 931 actives · CRO', en: true },
+  { cc: 'si', iso: 705, nom: 'Slovénie', etat: '295 472 inscrites · AJPES', en: true },
+  { cc: 'lv', iso: 428, nom: 'Lettonie', etat: '222 714 actives · Uzņēmumu reģistrs', en: true },
+  { cc: 'se', iso: 752, nom: 'Suède', etat: '1 146 795 actives · Bolagsverket', en: true },
+  { cc: 'ca', iso: 124, nom: 'Canada (fédéral)', etat: '698 058 actives · Corporations Canada', en: true },
+  { cc: 'br', iso: 76, nom: 'Brésil', etat: '27 608 124 actives · Receita Federal (CNPJ)', en: true },
+  { cc: 'us', iso: 840, nom: 'États-Unis (NY, CO, OR, CT, IA)', etat: '7 759 905 actives · registres des États', en: true },
+  { cc: 'mx', iso: 484, nom: 'Mexique', etat: '6 148 247 établissements · INEGI (DENUE)', en: true },
+  { cc: 'co', iso: 170, nom: 'Colombie', etat: '3 955 707 actives · Confecámaras (RUES)', en: true },
+  { cc: 'jp', iso: 392, nom: 'Japon', etat: '5 064 777 actives · 国税庁 (法人番号)', en: true },
+  { cc: 'ar', iso: 32, nom: 'Argentine', etat: '3 094 406 inscrites · Registro Nacional de Sociedades', en: true },
+  { cc: 'tw', iso: 158, nom: 'Taïwan', etat: '1 717 222 en activité · registre fiscal', en: true },
+  { cc: 'cl', iso: 152, nom: 'Chili', etat: '1 682 849 · registre électronique (depuis 2013)', en: true },
+  { cc: 'pe', iso: 604, nom: 'Pérou', etat: '13 510 869 contribuables actifs · SUNAT', en: true },
+  { cc: 'ec', iso: 218, nom: 'Équateur', etat: '3 483 907 contribuables actifs · SRI', en: true },
+  { cc: 'py', iso: 600, nom: 'Paraguay', etat: '907 679 actifs · DNIT', en: true },
+  { cc: 'cy', iso: 196, nom: 'Chypre', etat: '201 537 inscrites · Registrar of Companies', en: true },
+  { cc: 'md', iso: 498, nom: 'Moldavie', etat: '170 082 actives · Agenția Servicii Publice', en: true },
+  { cc: 'mt', iso: 470, nom: 'Malte', etat: '52 510 actives · Malta Business Registry', en: true },
+  { cc: 'il', iso: 376, nom: 'Israël', etat: '399 931 actives · registre des sociétés', en: true },
+  { cc: 'au', iso: 36, nom: 'Australie', etat: '8 977 180 ABN actifs · ABR', en: true },
+  { cc: 'sg', iso: 702, nom: 'Singapour', etat: '643 094 enregistrées · ACRA', en: true },
+];
+document.getElementById('pays').innerHTML = PAYS.map(p => `<li class="${p.en ? 'en' : ''}">${DRAP[p.cc]}<div><b>${p.nom}</b><span>${p.etat}</span></div></li>`).join('')
+  + `<li class="en"><svg viewBox="0 0 3 2"><rect width="3" height="2" fill="#0f3346"/><circle cx="1.5" cy="1" r=".6" fill="none" stroke="#6ccbf2" stroke-width=".12"/></svg><div><b>+ 197 pays et territoires</b><span>socle mondial GLEIF : sociétés avec un identifiant LEI (points plus discrets)</span></div></li>`;
+
+// ------------------------------------------------------------------ scène
+const cv = document.getElementById('scene');
+const rendu = new THREE.WebGLRenderer({ canvas: cv, antialias: true });
+rendu.setPixelRatio(Math.min(devicePixelRatio, 2));
+const scene = new THREE.Scene();
+const cam = new THREE.PerspectiveCamera(38, 1, 0.01, 100);
+const ctl = new OrbitControls(cam, cv);
+ctl.enableDamping = true; ctl.dampingFactor = 0.08; ctl.enablePan = false;
+ctl.minDistance = 1.06; ctl.maxDistance = 5; ctl.rotateSpeed = 0.5; ctl.zoomSpeed = 0.8;
+const R = 1;
+const xyz = (lon, lat, r = R) => {
+  const p = (90 - lat) * Math.PI / 180, t = (lon + 180) * Math.PI / 180;
+  return new THREE.Vector3(-r * Math.sin(p) * Math.cos(t), r * Math.cos(p), r * Math.sin(p) * Math.sin(t));
+};
+
+// Terre sombre + halo
+scene.add(new THREE.Mesh(new THREE.SphereGeometry(R, 96, 64), new THREE.MeshBasicMaterial({ color: 0x03121c })));
+scene.add(new THREE.Mesh(new THREE.SphereGeometry(R * 1.12, 64, 48), new THREE.ShaderMaterial({
+  side: THREE.BackSide, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+  vertexShader: `varying vec3 vN; void main(){ vN = normalize(normalMatrix * normal); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
+  fragmentShader: `varying vec3 vN; void main(){ float i = pow(0.62 - dot(vN, vec3(0.0,0.0,1.0)), 3.0); gl_FragColor = vec4(0.25,0.62,0.85,1.0) * i; }`
+})));
+// méridiens et parallèles discrets
+{
+  const pos = [];
+  for (let lat = -80; lat <= 80; lat += 20) for (let lon = -180; lon < 180; lon += 2) pos.push(...xyz(lon, lat, R * 1.0005).toArray(), ...xyz(lon + 2, lat, R * 1.0005).toArray());
+  for (let lon = -180; lon < 180; lon += 20) for (let lat = -88; lat < 88; lat += 2) pos.push(...xyz(lon, lat, R * 1.0005).toArray(), ...xyz(lon, lat + 2, R * 1.0005).toArray());
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  scene.add(new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0x0f3346, transparent: true, opacity: 0.5 })));
+}
+
+function traits(lignes, couleur, op, r = R * 1.001) {
+  const pos = [];
+  for (const l of lignes) for (let i = 0; i + 1 < l.length; i++) pos.push(...xyz(l[i][0], l[i][1], r).toArray(), ...xyz(l[i + 1][0], l[i + 1][1], r).toArray());
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  return new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: couleur, transparent: true, opacity: op, depthWrite: false }));
+}
+
+// ------------------------------------------------------------------ communes suisses : une colonne par commune
+let communes = [], pts, maxN = 1, europe = {};
+const etiquettes = [];
+function colonnes() {
+  maxN = Math.max(...communes.map(c => c[3]));
+  const pos = [], fin = [], som = [], tr = [];
+  for (const [, lon, lat, n] of communes) {
+    const h = 0.0015 + 0.032 * Math.sqrt(n / maxN);
+    const a = xyz(lon, lat, R * 1.0008), b = xyz(lon, lat, R + h);
+    pos.push(...a.toArray(), ...b.toArray()); fin.push(0, 1); som.push(...b.toArray()); tr.push(Math.sqrt(n / maxN));
+  }
+  let g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('aF', new THREE.Float32BufferAttribute(fin, 1));
+  scene.add(new THREE.LineSegments(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    vertexShader: `attribute float aF; varying float vF; void main(){ vF = aF; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
+    fragmentShader: `varying float vF; void main(){ vec3 c = mix(vec3(0.05,0.25,0.36), vec3(0.75,0.95,1.0), pow(vF,1.3)); gl_FragColor = vec4(c, 0.25 + 0.7*vF); }` })));
+  g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(som, 3)); g.setAttribute('aR', new THREE.Float32BufferAttribute(tr, 1));
+  pts = new THREE.Points(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    uniforms: { uS: { value: rendu.getPixelRatio() } },
+    vertexShader: `uniform float uS; attribute float aR; varying float vR; void main(){ vR = aR; vec4 mv = modelViewMatrix * vec4(position,1.0); gl_PointSize = uS * (2.0 + 9.0 * aR) * clamp(0.6 / -mv.z, 0.4, 6.0); gl_Position = projectionMatrix * mv; }`,
+    fragmentShader: `varying float vR; void main(){ float d = length(gl_PointCoord - 0.5); float a = smoothstep(0.5, 0.0, d); gl_FragColor = vec4(vec3(0.55,0.88,1.0) * a + vec3(1.0) * smoothstep(0.15,0.0,d) * (0.5 + vR), a); }` }));
+  scene.add(pts);
+  // Berne en orange, comme le point du logo
+  const be = communes.find(c => c[0] === 'Bern');
+  if (be) { const g2 = new THREE.BufferGeometry(); g2.setAttribute('position', new THREE.Float32BufferAttribute(xyz(be[1], be[2], R + 0.0015 + 0.032 * Math.sqrt(be[3] / maxN)).toArray(), 3));
+    scene.add(new THREE.Points(g2, new THREE.PointsMaterial({ color: 0xff4f31, size: 7 * rendu.getPixelRatio(), sizeAttenuation: false, transparent: true, depthWrite: false }))); }
+  const VILLES = [['Zürich', 'Zurich'], ['Genève', 'Genève'], ['Basel', 'Bâle'], ['Bern', 'Berne'], ['Lausanne', 'Lausanne'], ['Luzern', 'Lucerne'], ['Lugano', 'Lugano'], ['St. Gallen', 'Saint-Gall']];
+  const hote = document.getElementById('villes');
+  for (const [k, nom] of VILLES) { const c = communes.find(x => x[0] === k); if (!c) continue;
+    const el = document.createElement('div'); el.className = 'ville'; el.textContent = nom; hote.appendChild(el);
+    etiquettes.push({ el, p: xyz(c[1], c[2], R + 0.0015 + 0.032 * Math.sqrt(c[3] / maxN)) }); }
+  document.getElementById('liste').innerHTML = communes.map(c => `<option value="${c[0].replace(/[&<>"]/g, '')}">`).join('');
+}
+
+// ------------------------------------------------------------------ autres pays : une colonne par ville (sociétés actives)
+// Même dessin que la Suisse, une seule échelle pour tous les pays (racine du nombre), un peu plus bleu.
+function colonnesPays(donnees = europe, faible = false) {
+  const tout = Object.values(donnees).flat(); if (!tout.length) return;
+  const maxE = Math.max(...tout.map(c => c[3]));
+  const pos = [], fin = [], som = [], tr = [];
+  for (const [, lon, lat, n] of tout) {
+    const k = Math.sqrt(n / maxE), h = 0.0012 + (faible ? 0.03 : 0.06) * k;
+    pos.push(...xyz(lon, lat, R * 1.0008).toArray(), ...xyz(lon, lat, R + h).toArray()); fin.push(0, 1);
+    som.push(...xyz(lon, lat, R + h).toArray()); tr.push(k);
+  }
+  let g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('aF', new THREE.Float32BufferAttribute(fin, 1));
+  scene.add(new THREE.LineSegments(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    vertexShader: `attribute float aF; varying float vF; void main(){ vF = aF; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
+    fragmentShader: `varying float vF; void main(){ vec3 c = mix(vec3(0.04,0.18,0.32), vec3(0.45,0.80,1.0), pow(vF,1.2)); gl_FragColor = vec4(c, (0.2 + 0.6*vF) * ${faible ? '0.8' : '1.0'}); }` })));
+  g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(som, 3)); g.setAttribute('aR', new THREE.Float32BufferAttribute(tr, 1));
+  scene.add(new THREE.Points(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    uniforms: { uS: { value: rendu.getPixelRatio() } },
+    vertexShader: `uniform float uS; attribute float aR; varying float vR; void main(){ vR = aR; vec4 mv = modelViewMatrix * vec4(position,1.0); gl_PointSize = uS * (1.5 + 7.0 * aR) * clamp(0.6 / -mv.z, 0.4, 6.0); gl_Position = projectionMatrix * mv; }`,
+    fragmentShader: `varying float vR; void main(){ float d = length(gl_PointCoord - 0.5); float a = smoothstep(0.5, 0.0, d); gl_FragColor = vec4(vec3(0.40,0.75,1.0) * a + vec3(1.0) * smoothstep(0.12,0.0,d) * vR, a); }` })));
+  if (faible) return;   // socle LEI : points plus discrets, sans étiquette
+  // capitales et grandes villes nommées
+  const hote = document.getElementById('villes');
+  for (const [cc, l] of Object.entries(europe)) for (const c of l.slice(0, cc === 'gb' || cc === 'fr' ? 2 : 1)) {
+    const el = document.createElement('div'); el.className = 'ville ville--eu'; el.textContent = c[0]; hote.appendChild(el);
+    etiquettes.push({ el, max: 1.15, p: xyz(c[1], c[2], R + 0.0012 + 0.06 * Math.sqrt(c[3] / maxE)) });
+  }
+}
+
+// ------------------------------------------------------------------ vues et vols de caméra
+// Une vue = position de la caméra + point regardé. Globe : on regarde le centre. Suisse : on regarde le sol, caméra inclinée.
+let vol = null;
+const ORIGINE = new THREE.Vector3();
+function voler(pos, cible = ORIGINE, ms = 1600) {
+  vol = { de: cam.position.clone(), vers: pos, c0: ctl.target.clone(), c1: cible.clone(), t0: performance.now(), ms };
+  ctl.minDistance = cible.lengthSq() > 0 ? 0.02 : 1.06;
+}
+const bas = (lon, lat, recul, haut) => { const c = xyz(lon, lat, R); const s = xyz(lon, lat - recul, R + haut); return [s, c]; };
+const VUES = { monde: () => [xyz(8, 30, 3.2)], europe: () => bas(11, 48, 17, 0.42), suisse: () => bas(8.2, 46.85, 3.3, 0.1) };
+for (const k of Object.keys(VUES)) document.getElementById('v-' + k).onclick = () => { auto = false; voler(...VUES[k]()); };
+document.getElementById('cherche').onsubmit = (e) => {
+  e.preventDefault(); const q = document.getElementById('q').value.trim().toLowerCase(); if (!q) return;
+  const c = communes.find(x => x[0].toLowerCase() === q) || communes.find(x => x[0].toLowerCase().startsWith(q));
+  if (c) { auto = false; voler(...bas(c[1], c[2], 0.55, 0.018)); montrer(c, null); }
+};
+
+// ------------------------------------------------------------------ survol : nom de la commune
+const info = document.getElementById('info'), ray = new THREE.Raycaster(), souris = new THREE.Vector2();
+let fixe = null;
+function montrer(c, ev) {
+  info.innerHTML = '';
+  const b = document.createElement('b'); b.textContent = c[0];
+  const s = document.createElement('span'); s.textContent = `${c[3].toLocaleString('fr-CH')} sociétés actives au registre du commerce`;
+  info.append(b, s); info.style.display = 'block';
+  if (ev) { info.style.left = ev.clientX + 'px'; info.style.top = ev.clientY + 'px'; }
+  else { fixe = c; }
+}
+cv.addEventListener('pointermove', (ev) => {
+  if (!pts) return;
+  souris.set(ev.clientX / innerWidth * 2 - 1, -(ev.clientY / innerHeight) * 2 + 1);
+  ray.params.Points.threshold = 0.004 * cam.position.length();
+  ray.setFromCamera(souris, cam);
+  const h = ray.intersectObject(pts)[0];
+  if (h && h.point.length() > 0.98 && cam.position.distanceTo(h.point) < cam.position.length()) { fixe = null; montrer(communes[h.index], ev); }
+  else if (!fixe) info.style.display = 'none';
+});
+cv.addEventListener('pointerdown', () => { auto = false; vol = null; fixe = null; });
+
+// ------------------------------------------------------------------ boucle
+let auto = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+function taille() { const w = innerWidth, h = innerHeight; rendu.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
+addEventListener('resize', taille); taille();
+cam.position.copy(VUES.monde()[0]);
+const v = new THREE.Vector3();
+function image(t) {
+  if (vol) {
+    const k = Math.min(1, (t - vol.t0) / vol.ms), e = k < .5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2;
+    const a = vol.de.clone().normalize(), b = vol.vers.clone().normalize();
+    const d = vol.de.length() + (vol.vers.length() - vol.de.length()) * e;
+    cam.position.copy(a.lerp(b, e).normalize().multiplyScalar(d));
+    ctl.target.lerpVectors(vol.c0, vol.c1, e); cam.lookAt(ctl.target);
+    if (k >= 1) vol = null;
+  } else if (auto && ctl.target.lengthSq() === 0) {
+    const s = new THREE.Spherical().setFromVector3(cam.position); s.theta += 0.0006; cam.position.setFromSpherical(s);
+  }
+  ctl.update();
+  const dist = cam.position.length();
+  for (const e of etiquettes) {
+    v.copy(e.p).project(cam);
+    const face = e.p.clone().sub(cam.position).dot(e.p) < 0 && cam.position.distanceTo(e.p) < (e.max || 0.6);
+    e.el.style.display = face ? 'block' : 'none';
+    if (face) { e.el.style.left = (v.x + 1) / 2 * innerWidth + 'px'; e.el.style.top = (1 - v.y) / 2 * innerHeight + 'px'; }
+  }
+  if (fixe) { v.copy(xyz(fixe[1], fixe[2], R + 0.01)).project(cam); info.style.left = (v.x + 1) / 2 * innerWidth + 'px'; info.style.top = (1 - v.y) / 2 * innerHeight + 'px'; }
+  rendu.render(scene, cam);
+  requestAnimationFrame(image);
+}
+
+// ------------------------------------------------------------------ données
+(async () => {
+  const [monde, com, eu] = await Promise.all([fetch('pays.json').then(r => r.json()), fetch('communes.json').then(r => r.json()),
+    fetch('europe.json').then(r => r.ok ? r.json() : {}).catch(() => ({}))]);
+  europe = eu;
+  const socle = await fetch('lei.json').then(r => r.ok ? r.json() : {}).catch(() => ({}));
+  const geo = (o) => o.type === 'MultiLineString' ? o.coordinates : [o.coordinates];
+  scene.add(traits(geo(topojson.mesh(monde, monde.objects.countries, (a, b) => a !== b)), 0x1f5670, 0.5));
+  scene.add(traits(geo(topojson.mesh(monde, monde.objects.countries, (a, b) => a === b)), 0x1f5670, 0.6));
+  const actifs = new Set(PAYS.map(p => String(p.iso).padStart(3, '0')));
+  const g = monde.objects.countries.geometries.filter(x => actifs.has(String(x.id).padStart(3, '0')));
+  for (const x of g) {
+    const ch = String(x.id) === '756';
+    const l = geo(topojson.mesh(monde, { type: 'GeometryCollection', geometries: [x] }));
+    scene.add(traits(l, ch ? 0xdceaf2 : 0x8fdcff, 1, R * 1.0012));
+    if (!ch) scene.add(traits(l, 0x6ccbf2, 0.35, R * 1.0035));   // double contour : pays en préparation
+  }
+  communes = com; colonnes(); colonnesPays(); colonnesPays(socle, true);
+  document.getElementById('charge').remove();
+  setTimeout(() => { if (auto) voler(VUES.europe()[0], ORIGINE, 2600); }, 900);
+  requestAnimationFrame(image);
+})().catch(e => { document.getElementById('charge').textContent = 'Le globe n\'a pas pu se charger.'; console.error(e); });
+}
+</script>
+</body>
+</html>
