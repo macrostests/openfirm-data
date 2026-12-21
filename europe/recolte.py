@@ -1454,6 +1454,81 @@ def thailande():   # DBD : fichiers mensuels des sociétés créées (et dissout
               extra={"note": "sociétés créées depuis le début des fichiers mensuels ouverts, moins celles publiées comme dissoutes"})
 
 
+def allemagne():   # 21.12 (Louis : registres complets, zone grise ok). Socle : OffeneRegister.de (OKF DE + OpenCorporates), état fin 2018.
+    import bz2
+    z = "/tmp/de.jsonl.bz2"; telecharger("https://daten.offeneregister.de/de_companies_ocdata.jsonl.bz2", z)
+    FORMES = [("gmbh & co. kg", "GmbH & Co. KG"), ("ug (haftungsbeschränkt)", "UG"), ("gmbh", "GmbH"), (" ag", "AG"), (" se", "SE"),
+              (" kgaa", "KGaA"), (" ohg", "OHG"), (" kg", "KG"), ("e.k.", "e.K."), ("e. k.", "e.K."), ("eingetragener kaufmann", "e.K."),
+              ("eingetragene kauffrau", "e.K."), (" eg", "eG"), ("partg", "PartG"), (" gbr", "GbR"), ("stiftung", "Stiftung"), (" e.v.", "e.V.")]
+    def forme(n):
+        n = " " + (n or "").lower()
+        for k, v in FORMES:
+            if k in n:
+                return v
+        return None
+    lignes, vus = [], 0
+    with bz2.open(z, "rt", encoding="utf-8") as f:
+        for l in f:
+            vus += 1
+            try:
+                x = json.loads(l)
+            except Exception:
+                continue
+            a = x.get("all_attributes") or {}
+            st = (x.get("current_status") or "").lower()
+            adr = x.get("registered_address") or ""
+            m = re.search(r"\b(\d{5})\s+([^,.]+)", adr)
+            ville = m.group(2).strip() if m else (a.get("registered_office") or None)
+            num = a.get("native_company_number") or x.get("company_number")
+            lignes.append((num, x.get("name"), forme(x.get("name")),
+                           "actif" if st.startswith("currently registered") else ("radie" if st in ("removed", "deleted", "closed") else "autre"),
+                           m.group(1) if m else None, ville, a.get("_registerArt"), a.get("registrar")))
+            if vus % 1000000 == 0:
+                print(f"[de] {vus} lignes lues", flush=True)
+    os.remove(z)
+    d = pd.DataFrame(lignes, columns=["numero", "nom", "forme_brute", "statut", "code_postal", "ville", "art", "tribunal"])
+    print(f"[de] statuts : {d['statut'].value_counts().to_dict()} ; formes : {d['forme_brute'].value_counts().head(12).to_dict()} ; "
+          f"registres : {d['art'].value_counts().head(8).to_dict()}", flush=True)
+    d = d.drop_duplicates("numero")
+    d["id"] = "de:" + d["numero"].astype(str); d["pays"] = "de"; d["numero_registre"] = d["tribunal"]
+    d["individuelle"] = d["forme_brute"].eq("e.K.")
+    d["source"] = "Handelsregister (copie OffeneRegister.de / OpenCorporates, état fin 2018)"
+    d["licence"] = "ODbL (OffeneRegister.de) : à confirmer"
+    ecrire("de", d, {"note": "socle 2018 ; mise à jour par les annonces du registre à faire"})
+
+
+def sondes2():   # 21.12 : sondes des registres « recherche seulement » (Louis : tous les pays, zone grise ok)
+    for nom, u in (("de-hr", "https://www.handelsregister.de/rp_web/welcome.xhtml"),
+                   ("de-bek", "https://www.handelsregister.de/rp_web/bekanntmachungen.xhtml"),
+                   ("pt", "https://publicacoes.mj.pt/"), ("hu", "https://www.e-cegjegyzek.hu/"),
+                   ("it", "https://www.registroimprese.it/"), ("bg", "https://portal.registryagency.bg/CR/en/Reports/VerificationPersonOrg"),
+                   ("rs", "https://pretraga.apr.gov.rs/"), ("tr", "https://www.ticaretsicil.gov.tr/"),
+                   ("za", "https://bizportal.gov.za/"), ("ke", "https://brs.go.ke/"), ("ng", "https://search.cac.gov.ng/"),
+                   ("ph", "https://crs.sec.gov.ph/"), ("vn", "https://dangkykinhdoanh.gov.vn/"), ("id", "https://ahu.go.id/"),
+                   ("ma", "https://www.directinfo.ma/"), ("tn", "https://www.registre-entreprises.tn/"), ("ae-difc", "https://www.difc.ae/public-register"),
+                   ("li", "https://www.oera.li/"), ("is", "https://www.skatturinn.is/fyrirtaekjaskra/"), ("ge", "https://enreg.reestri.gov.ge/"),
+                   ("al", "https://qkb.gov.al/"), ("ba", "https://bizreg.pravosudje.ba/"), ("uy", "https://www.gub.uy/"),
+                   ("pa", "https://www.rp.gob.pa/"), ("cr", "https://www.rnpdigital.com/"), ("lk", "https://eroc.drc.gov.lk/"),
+                   ("bd", "https://roc.gov.bd/"), ("np", "https://ocr.gov.np/"), ("mu", "https://onlinesearch.mns.mu/"),
+                   ("gh", "https://orc.gov.gh/"), ("eg", "https://www.gafi.gov.eg/"), ("et", "https://etrade.gov.et/"),
+                   ("bw", "https://www.cipa.co.bw/"), ("ug", "https://ursb.go.ug/"), ("zm", "https://www.pacra.org.zm/"),
+                   ("sn", "https://www.creationdentreprise.sn/"), ("kh", "https://www.businessregistration.moc.gov.kh/"),
+                   ("pk", "https://eservices.secp.gov.pk/"), ("by", "https://egr.gov.by/"), ("uz", "https://new.birdarcha.uz/"),
+                   ("bo", "https://www.seprec.gob.bo/"), ("gt", "https://www.registromercantil.gob.gt/"), ("qa", "https://www.qfc.qa/"),
+                   ("bh", "https://www.sijilat.bh/"), ("kw", "https://www.moci.gov.kw/"), ("pg", "https://www.ipa.gov.pg/"),
+                   ("ws", "https://www.businessregistries.gov.ws/"), ("to", "https://www.businessregistries.gov.to/"),
+                   ("vu", "https://www.vfsc.vu/"), ("sb", "https://www.solomonbusinessregistry.gov.sb/")):
+        t = time.time()
+        try:
+            x = get(u, timeout=40).decode("utf-8", "replace")
+            low = x.lower()
+            print(f"[{nom}] ok {len(x)} car. {time.time()-t:.1f}s ; captcha={'captcha' in low or 'recaptcha' in low} ; cloudflare={'cf-chl' in low or 'just a moment' in low} ; "
+                  f"api={sorted(set(re.findall(r'/api/[a-z0-9_/.-]{3,40}', low)))[:6]} ; fichiers={sorted(set(re.findall(r'href=\"([^\"]+\.(?:zip|csv|xlsx?|json|xml|gz))\"', x)))[:6]}", flush=True)
+        except Exception as e:
+            print(f"[{nom}] {type(e).__name__} {str(e)[:90]}", flush=True)
+    raise RuntimeError("sondes seulement")
+
+
 PAYS = {"gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
         "ee": estonie, "lv": lettonie, "lt": lituanie, "fi": finlande, "cz": tchequie, "monde": gleif, "se": suede, "sk": slovaquie,
         "ro": roumanie, "si": slovenie, "md": moldavie, "ua": ukraine,
@@ -1463,7 +1538,7 @@ PAYS = {"gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
         "pe": perou, "ar": argentine, "il": israel, "cl": chili,
         "tw": taiwan, "ec": equateur, "jp": japon, "cy": chypre,
         "py": paraguay, "mx": mexique, "in": inde,
-        "co": colombie, "us-ia": us_ia, "ca-bc": ca_bc, "do": rep_dominicaine, "mt": malte, "md": moldavie2, "jo": jordanie, "sondes": sondes_monde, "th": thailande}
+        "co": colombie, "us-ia": us_ia, "ca-bc": ca_bc, "do": rep_dominicaine, "mt": malte, "md": moldavie2, "jo": jordanie, "sondes": sondes_monde, "th": thailande, "de": allemagne, "sondes2": sondes2}
 
 if __name__ == "__main__":
     choix = (sys.argv[1] if len(sys.argv) > 1 else "gb,no,ie,fr").split(",")
