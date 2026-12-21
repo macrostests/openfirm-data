@@ -1,0 +1,250 @@
+[
+{
+"forme": "SRL",
+"libelle": "SRL",
+"categorie": "AUTRE",
+"elf": "XHN1",
+"total": 2799589,
+"actives": 1301770
+},
+{
+"forme": "PFA",
+"libelle": "PFA",
+"categorie": "AUTRE",
+"elf": "FJQ8",
+"total": 745667,
+"actives": 342610
+},
+{
+"forme": "II",
+"libelle": "II",
+"categorie": "AUTRE",
+"elf": "DUGD",
+"total": 251431,
+"actives": 114357
+},
+{
+"forme": "PF",
+"libelle": "PF",
+"categorie": "AUTRE",
+"elf": null,
+"total": 190655,
+"actives": 0
+},
+{
+"forme": "AF",
+"libelle": "AF",
+"categorie": "AUTRE",
+"elf": "TH8A",
+"total": 120726,
+"actives": 0
+},
+{
+"forme": "IF",
+"libelle": "IF",
+"categorie": "AUTRE",
+"elf": null,
+"total": 56787,
+"actives": 25918
+},
+{
+"forme": "SA",
+"libelle": "SA",
+"categorie": "ACTIONS",
+"elf": "ANDT",
+"total": 33653,
+"actives": 7346
+},
+{
+"forme": "SNC",
+"libelle": "SNC",
+"categorie": "PERSONNES",
+"elf": "F68H",
+"total": 28377,
+"actives": 1140
+},
+{
+"forme": "CA",
+"libelle": "CA",
+"categorie": "AUTRE",
+"elf": null,
+"total": 3452,
+"actives": 2958
+},
+{
+"forme": "SC",
+"libelle": "SC",
+"categorie": "AUTRE",
+"elf": null,
+"total": 2360,
+"actives": 1712
+},
+{
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1922,
+"actives": 1270
+},
+{
+"forme": "SCS",
+"libelle": "SCS",
+"categorie": "AUTRE",
+"elf": "V0FL",
+"total": 1465,
+"actives": 113
+},
+{
+"forme": "OCR",
+"libelle": "OCR",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1317,
+"actives": 90
+},
+{
+"forme": "OCC",
+"libelle": "OCC",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1304,
+"actives": 16
+},
+{
+"forme": "RA",
+"libelle": "RA",
+"categorie": "AUTRE",
+"elf": "CUGP",
+"total": 1252,
+"actives": 171
+},
+{
+"forme": "OCM",
+"libelle": "OCM",
+"categorie": "AUTRE",
+"elf": null,
+"total": 591,
+"actives": 29
+},
+{
+"forme": "OC2",
+"libelle": "OC2",
+"categorie": "AUTRE",
+"elf": null,
+"total": 196,
+"actives": 1
+},
+{
+"forme": "ALT",
+"libelle": "ALT",
+"categorie": "AUTRE",
+"elf": null,
+"total": 96,
+"actives": 49
+},
+{
+"forme": "GIE",
+"libelle": "GIE",
+"categorie": "AUTRE",
+"elf": "EFBR",
+"total": 71,
+"actives": 31
+},
+{
+"forme": "OC1",
+"libelle": "OC1",
+"categorie": "AUTRE",
+"elf": null,
+"total": 65,
+"actives": 0
+},
+{
+"forme": "INCD",
+"libelle": "INCD",
+"categorie": "AUTRE",
+"elf": null,
+"total": 57,
+"actives": 51
+},
+{
+"forme": "OC",
+"libelle": "OC",
+"categorie": "AUTRE",
+"elf": null,
+"total": 44,
+"actives": 0
+},
+{
+"forme": "OC3",
+"libelle": "OC3",
+"categorie": "AUTRE",
+"elf": null,
+"total": 33,
+"actives": 0
+},
+{
+"forme": "GEIE",
+"libelle": "GEIE",
+"categorie": "PERSONNES",
+"elf": "4V0A",
+"total": 15,
+"actives": 14
+},
+{
+"forme": "SCA",
+"libelle": "SCA",
+"categorie": "AUTRE",
+"elf": "SWMK",
+"total": 11,
+"actives": 1
+},
+{
+"forme": "SE",
+"libelle": "SE",
+"categorie": "ACTIONS",
+"elf": "1CDX",
+"total": 9,
+"actives": 7
+},
+{
+"forme": "OC5",
+"libelle": "OC5",
+"categorie": "AUTRE",
+"elf": null,
+"total": 9,
+"actives": 0
+},
+{
+"forme": "OC7",
+"libelle": "OC7",
+"categorie": "AUTRE",
+"elf": null,
+"total": 8,
+"actives": 0
+},
+{
+"forme": "SCE",
+"libelle": "SCE",
+"categorie": "AUTRE",
+"elf": "UWEE",
+"total": 7,
+"actives": 5
+},
+{
+"forme": "OC4",
+"libelle": "OC4",
+"categorie": "AUTRE",
+"elf": null,
+"total": 6,
+"actives": 0
+},
+{
+"forme": "OC6",
+"libelle": "OC6",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 0
+}
+]
