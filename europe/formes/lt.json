@@ -1,0 +1,746 @@
+[
+{
+"forme": "Uždaroji akcinė bendrovė",
+"libelle": "Uždaroji akcinė bendrovė",
+"categorie": "AUTRE",
+"elf": null,
+"total": 206085,
+"actives": 102622
+},
+{
+"forme": "Individuali įmonė",
+"libelle": "Individuali įmonė",
+"categorie": "INDIVIDUELLE",
+"elf": null,
+"total": 166087,
+"actives": 13007
+},
+{
+"forme": "Mažoji bendrija",
+"libelle": "Mažoji bendrija",
+"categorie": "AUTRE",
+"elf": null,
+"total": 86623,
+"actives": 76209
+},
+{
+"forme": "Asociacija",
+"libelle": "Asociacija",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 23810,
+"actives": 13580
+},
+{
+"forme": "Viešoji įstaiga",
+"libelle": "Viešoji įstaiga",
+"categorie": "AUTRE",
+"elf": null,
+"total": 18461,
+"actives": 11306
+},
+{
+"forme": "Bendrija",
+"libelle": "Bendrija",
+"categorie": "AUTRE",
+"elf": null,
+"total": 10487,
+"actives": 8058
+},
+{
+"forme": "Žemės ūkio bendrovė",
+"libelle": "Žemės ūkio bendrovė",
+"categorie": "AUTRE",
+"elf": null,
+"total": 5469,
+"actives": 452
+},
+{
+"forme": "Biudžetinė įstaiga",
+"libelle": "Biudžetinė įstaiga",
+"categorie": "AUTRE",
+"elf": null,
+"total": 4080,
+"actives": 2531
+},
+{
+"forme": "UAB filialas",
+"libelle": "UAB filialas",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 3365,
+"actives": 361
+},
+{
+"forme": "Labdaros ir paramos fondas",
+"libelle": "Labdaros ir paramos fondas",
+"categorie": "AUTRE",
+"elf": null,
+"total": 3030,
+"actives": 1663
+},
+{
+"forme": "Profesinė sąjunga",
+"libelle": "Profesinė sąjunga",
+"categorie": "AUTRE",
+"elf": null,
+"total": 2359,
+"actives": 903
+},
+{
+"forme": "Individualios įmonės filialas",
+"libelle": "Individualios įmonės filialas",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 1885,
+"actives": 128
+},
+{
+"forme": "Savivaldybės įmonė",
+"libelle": "Savivaldybės įmonė",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 1741,
+"actives": 12
+},
+{
+"forme": "Valstybės įmonė",
+"libelle": "Valstybės įmonė",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1588,
+"actives": 5
+},
+{
+"forme": "Tikroji ūkinė bendrija",
+"libelle": "Tikroji ūkinė bendrija",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1572,
+"actives": 47
+},
+{
+"forme": "Akcinė bendrovė",
+"libelle": "Akcinė bendrovė",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1557,
+"actives": 226
+},
+{
+"forme": "Savivaldybės biudžetinė įst.",
+"libelle": "Savivaldybės biudžetinė įst.",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 1431,
+"actives": 0
+},
+{
+"forme": "Sodininkų bendrija",
+"libelle": "Sodininkų bendrija",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1424,
+"actives": 1360
+},
+{
+"forme": "Užsienio juridinio asmens atstovybė",
+"libelle": "Užsienio juridinio asmens atstovybė",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1361,
+"actives": 665
+},
+{
+"forme": "Tradicinė religinė bendruomenė",
+"libelle": "Tradicinė religinė bendruomenė",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1160,
+"actives": 1139
+},
+{
+"forme": "Kooperatinė bendrovė",
+"libelle": "Kooperatinė bendrovė",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 1053,
+"actives": 388
+},
+{
+"forme": "Užsienio juridinio asmens filialas",
+"libelle": "Užsienio juridinio asmens filialas",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 1040,
+"actives": 670
+},
+{
+"forme": "AB filialas",
+"libelle": "AB filialas",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 1037,
+"actives": 44
+},
+{
+"forme": "Biudžetinės įstaigos filialas",
+"libelle": "Biudžetinės įstaigos filialas",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 979,
+"actives": 663
+},
+{
+"forme": "Komanditinė ūkinė bendrija",
+"libelle": "Komanditinė ūkinė bendrija",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 683,
+"actives": 162
+},
+{
+"forme": "Valstybės biudžetinė įstaiga",
+"libelle": "Valstybės biudžetinė įstaiga",
+"categorie": "AUTRE",
+"elf": null,
+"total": 520,
+"actives": 0
+},
+{
+"forme": "Užsienio įm.filialas-juridinis asmuo",
+"libelle": "Užsienio įm.filialas-juridinis asmuo",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 448,
+"actives": 0
+},
+{
+"forme": "Valstybės įmonės filialas",
+"libelle": "Valstybės įmonės filialas",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 441,
+"actives": 3
+},
+{
+"forme": "Viešosios įstaigos filialas",
+"libelle": "Viešosios įstaigos filialas",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 313,
+"actives": 116
+},
+{
+"forme": "Asociacijos filialas",
+"libelle": "Asociacijos filialas",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 311,
+"actives": 187
+},
+{
+"forme": "Valstybės biudž.įstaigos filialas",
+"libelle": "Valstybės biudž.įstaigos filialas",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 302,
+"actives": 0
+},
+{
+"forme": "Savivaldyb.biudž.įst.filialas",
+"libelle": "Savivaldyb.biudž.įst.filialas",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 282,
+"actives": 0
+},
+{
+"forme": "Advokatų profesinė bendrija",
+"libelle": "Advokatų profesinė bendrija",
+"categorie": "AUTRE",
+"elf": null,
+"total": 266,
+"actives": 249
+},
+{
+"forme": "Religinė bendruomenė",
+"libelle": "Religinė bendruomenė",
+"categorie": "AUTRE",
+"elf": null,
+"total": 239,
+"actives": 183
+},
+{
+"forme": "Politinė partija",
+"libelle": "Politinė partija",
+"categorie": "AUTRE",
+"elf": null,
+"total": 232,
+"actives": 22
+},
+{
+"forme": "Visuomeninė organizacija (asociacija)",
+"libelle": "Visuomeninė organizacija (asociacija)",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 226,
+"actives": 0
+},
+{
+"forme": "Valstybinė akcinė įmonė",
+"libelle": "Valstybinė akcinė įmonė",
+"categorie": "AUTRE",
+"elf": null,
+"total": 167,
+"actives": 0
+},
+{
+"forme": "Savivaldybės valst. akcin-ė įmonė",
+"libelle": "Savivaldybės valst. akcin-ė įmonė",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 147,
+"actives": 0
+},
+{
+"forme": "Šeimyna",
+"libelle": "Šeimyna",
+"categorie": "AUTRE",
+"elf": null,
+"total": 141,
+"actives": 56
+},
+{
+"forme": "Ne pelno įmonė",
+"libelle": "Ne pelno įmonė",
+"categorie": "AUTRE",
+"elf": null,
+"total": 121,
+"actives": 0
+},
+{
+"forme": "Kooperacijos įmonė",
+"libelle": "Kooperacijos įmonė",
+"categorie": "AUTRE",
+"elf": null,
+"total": 111,
+"actives": 0
+},
+{
+"forme": "UAB atstovybė",
+"libelle": "UAB atstovybė",
+"categorie": "AUTRE",
+"elf": null,
+"total": 90,
+"actives": 8
+},
+{
+"forme": "Profesinės sąjungos filialas",
+"libelle": "Profesinės sąjungos filialas",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 80,
+"actives": 52
+},
+{
+"forme": "Spec.paskirties valstybinė įm.",
+"libelle": "Spec.paskirties valstybinė įm.",
+"categorie": "AUTRE",
+"elf": null,
+"total": 77,
+"actives": 0
+},
+{
+"forme": "Politinės partijos filialas",
+"libelle": "Politinės partijos filialas",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 66,
+"actives": 0
+},
+{
+"forme": "Jurid asmens įsteigta ind įm.",
+"libelle": "Jurid asmens įsteigta ind įm.",
+"categorie": "INDIVIDUELLE",
+"elf": null,
+"total": 62,
+"actives": 0
+},
+{
+"forme": "Spec.paskirties VĮ filialas",
+"libelle": "Spec.paskirties VĮ filialas",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 57,
+"actives": 0
+},
+{
+"forme": "Specialios paskirties UAB",
+"libelle": "Specialios paskirties UAB",
+"categorie": "AUTRE",
+"elf": null,
+"total": 54,
+"actives": 0
+},
+{
+"forme": "Gyv. namo statyb. bendrija (bendrija)",
+"libelle": "Gyv. namo statyb. bendrija (bendrija)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 52,
+"actives": 0
+},
+{
+"forme": "Politinis komitetas",
+"libelle": "Politinis komitetas",
+"categorie": "AUTRE",
+"elf": null,
+"total": 51,
+"actives": 47
+},
+{
+"forme": "Kooperacijos UAB",
+"libelle": "Kooperacijos UAB",
+"categorie": "AUTRE",
+"elf": null,
+"total": 43,
+"actives": 0
+},
+{
+"forme": "Daugiabučių namų sav. bendr. (bendrijos)",
+"libelle": "Daugiabučių namų sav. bendr. (bendrijos)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 37,
+"actives": 0
+},
+{
+"forme": "Valstybinės akc.įm.filialas",
+"libelle": "Valstybinės akc.įm.filialas",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 28,
+"actives": 0
+},
+{
+"forme": "Labdaros fondo filialas",
+"libelle": "Labdaros fondo filialas",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 26,
+"actives": 6
+},
+{
+"forme": "TŪB filialas",
+"libelle": "TŪB filialas",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 24,
+"actives": 1
+},
+{
+"forme": "Spec.paskirties savivaldyb. VĮ",
+"libelle": "Spec.paskirties savivaldyb. VĮ",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 24,
+"actives": 0
+},
+{
+"forme": "Kooperatinių bendrovių sąjunga",
+"libelle": "Kooperatinių bendrovių sąjunga",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 21,
+"actives": 0
+},
+{
+"forme": "Savivaldybės įmonės filialas",
+"libelle": "Savivaldybės įmonės filialas",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 19,
+"actives": 0
+},
+{
+"forme": "Valstybinė įmonė",
+"libelle": "Valstybinė įmonė",
+"categorie": "AUTRE",
+"elf": null,
+"total": 18,
+"actives": 0
+},
+{
+"forme": "Asociacijos atstovybė",
+"libelle": "Asociacijos atstovybė",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 17,
+"actives": 15
+},
+{
+"forme": "Visuomeninės org. (asociacijos) filialas",
+"libelle": "Visuomeninės org. (asociacijos) filialas",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 15,
+"actives": 0
+},
+{
+"forme": "Regiono plėtros taryba",
+"libelle": "Regiono plėtros taryba",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 10,
+"actives": 10
+},
+{
+"forme": "ŽŪB filialas",
+"libelle": "ŽŪB filialas",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 10,
+"actives": 3
+},
+{
+"forme": "Kooperacijos UAB įsteigta UAB",
+"libelle": "Kooperacijos UAB įsteigta UAB",
+"categorie": "AUTRE",
+"elf": null,
+"total": 10,
+"actives": 0
+},
+{
+"forme": "Garažų statybos ir ekspl. b. (bendrijos)",
+"libelle": "Garažų statybos ir ekspl. b. (bendrijos)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 9,
+"actives": 0
+},
+{
+"forme": "Kooperatinės bendrovės filial.",
+"libelle": "Kooperatinės bendrovės filial.",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 9,
+"actives": 2
+},
+{
+"forme": "Nuolatinė kom.arbitražo institucija",
+"libelle": "Nuolatinė kom.arbitražo institucija",
+"categorie": "AUTRE",
+"elf": null,
+"total": 9,
+"actives": 5
+},
+{
+"forme": "KŪB filialas",
+"libelle": "KŪB filialas",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 8,
+"actives": 2
+},
+{
+"forme": "PPA rūmų filialas",
+"libelle": "PPA rūmų filialas",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 7,
+"actives": 7
+},
+{
+"forme": "Šaulių sąjunga",
+"libelle": "Šaulių sąjunga",
+"categorie": "AUTRE",
+"elf": null,
+"total": 7,
+"actives": 0
+},
+{
+"forme": "AB atstovybė",
+"libelle": "AB atstovybė",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 6,
+"actives": 0
+},
+{
+"forme": "Ne pelno įmonės filialas",
+"libelle": "Ne pelno įmonės filialas",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 6,
+"actives": 0
+},
+{
+"forme": "Ne pelno organizacija",
+"libelle": "Ne pelno organizacija",
+"categorie": "AUTRE",
+"elf": null,
+"total": 5,
+"actives": 0
+},
+{
+"forme": "Labdaros fondo atstovybė",
+"libelle": "Labdaros fondo atstovybė",
+"categorie": "AUTRE",
+"elf": null,
+"total": 5,
+"actives": 4
+},
+{
+"forme": "Savivaldybės VAĮ filialas",
+"libelle": "Savivaldybės VAĮ filialas",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 5,
+"actives": 0
+},
+{
+"forme": "PPA rūmai",
+"libelle": "PPA rūmai",
+"categorie": "AUTRE",
+"elf": null,
+"total": 5,
+"actives": 5
+},
+{
+"forme": "Europos ekonominių interesų grupė",
+"libelle": "Europos ekonominių interesų grupė",
+"categorie": "AUTRE",
+"elf": null,
+"total": 5,
+"actives": 1
+},
+{
+"forme": "Specialios paskirties AB",
+"libelle": "Specialios paskirties AB",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 4,
+"actives": 0
+},
+{
+"forme": "Viešosios įstaigos atstovybė",
+"libelle": "Viešosios įstaigos atstovybė",
+"categorie": "AUTRE",
+"elf": null,
+"total": 4,
+"actives": 4
+},
+{
+"forme": "Mažosios bendrijos filialas",
+"libelle": "Mažosios bendrijos filialas",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 4,
+"actives": 3
+},
+{
+"forme": "Europos bendrovė",
+"libelle": "Europos bendrovė",
+"categorie": "AUTRE",
+"elf": null,
+"total": 3,
+"actives": 2
+},
+{
+"forme": "Jurid.asm.įsteigtos ind.įm.filialas",
+"libelle": "Jurid.asm.įsteigtos ind.įm.filialas",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 3,
+"actives": 0
+},
+{
+"forme": "Centrinio banko filialas",
+"libelle": "Centrinio banko filialas",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 2,
+"actives": 0
+},
+{
+"forme": "Valstybinės įmonės filialas",
+"libelle": "Valstybinės įmonės filialas",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 2,
+"actives": 0
+},
+{
+"forme": "Kooperatinių b.sąjungos filialas",
+"libelle": "Kooperatinių b.sąjungos filialas",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 2,
+"actives": 0
+},
+{
+"forme": "Kredito unija",
+"libelle": "Kredito unija",
+"categorie": "AUTRE",
+"elf": null,
+"total": 2,
+"actives": 0
+},
+{
+"forme": "Juridinio asmens filialo atstovybė",
+"libelle": "Juridinio asmens filialo atstovybė",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Bendras valdymo ir pranešimų centras",
+"libelle": "Bendras valdymo ir pranešimų centras",
+"categorie": "PUBLIC",
+"elf": "SFK9",
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Centrinis bankas",
+"libelle": "Centrinis bankas",
+"categorie": "AUTRE",
+"elf": "WQRG",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "Spec.paskirties UAB filialas",
+"libelle": "Spec.paskirties UAB filialas",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Lietuvos prekyb.,pramon. rūmų asociacija",
+"libelle": "Lietuvos prekyb.,pramon. rūmų asociacija",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 1,
+"actives": 1
+},
+{
+"forme": "Kooperatinės bendrovės atstov.",
+"libelle": "Kooperatinės bendrovės atstov.",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Valstybės įmonės atstovybė",
+"libelle": "Valstybės įmonės atstovybė",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 0
+}
+]

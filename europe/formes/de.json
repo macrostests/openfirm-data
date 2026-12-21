@@ -1,0 +1,122 @@
+[
+{
+"forme": "GmbH",
+"libelle": "GmbH",
+"categorie": "LIMITEE",
+"elf": "2HBR",
+"total": 2319548,
+"actives": 1055831
+},
+{
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1415370,
+"actives": 368846
+},
+{
+"forme": "e.V.",
+"libelle": "e.V.",
+"categorie": "AUTRE",
+"elf": "QZ3L",
+"total": 558580,
+"actives": 432281
+},
+{
+"forme": "GmbH & Co. KG",
+"libelle": "GmbH & Co. KG",
+"categorie": "LIMITEE",
+"elf": "8Z6G",
+"total": 297265,
+"actives": 172534
+},
+{
+"forme": "UG",
+"libelle": "UG",
+"categorie": "AUTRE",
+"elf": null,
+"total": 211749,
+"actives": 146396
+},
+{
+"forme": "e.K.",
+"libelle": "e.K.",
+"categorie": "AUTRE",
+"elf": "OL20",
+"total": 188551,
+"actives": 102105
+},
+{
+"forme": "KG",
+"libelle": "KG",
+"categorie": "AUTRE",
+"elf": "8Z6G",
+"total": 127547,
+"actives": 42111
+},
+{
+"forme": "OHG",
+"libelle": "OHG",
+"categorie": "AUTRE",
+"elf": "40DB",
+"total": 61047,
+"actives": 20310
+},
+{
+"forme": "SE",
+"libelle": "SE",
+"categorie": "ACTIONS",
+"elf": "SGST",
+"total": 60006,
+"actives": 25484
+},
+{
+"forme": "AG",
+"libelle": "AG",
+"categorie": "ACTIONS",
+"elf": "6QQB",
+"total": 42399,
+"actives": 16449
+},
+{
+"forme": "eG",
+"libelle": "eG",
+"categorie": "AUTRE",
+"elf": "AZFE",
+"total": 19109,
+"actives": 7639
+},
+{
+"forme": "PartG",
+"libelle": "PartG",
+"categorie": "AUTRE",
+"elf": "8CM0",
+"total": 2225,
+"actives": 2127
+},
+{
+"forme": "Stiftung",
+"libelle": "Stiftung",
+"categorie": "FONDATION",
+"elf": null,
+"total": 2186,
+"actives": 1333
+},
+{
+"forme": "KGaA",
+"libelle": "KGaA",
+"categorie": "AUTRE",
+"elf": "T0YJ",
+"total": 123,
+"actives": 69
+},
+{
+"forme": "GbR",
+"libelle": "GbR",
+"categorie": "AUTRE",
+"elf": "FR3V",
+"total": 22,
+"actives": 2
+}
+]
