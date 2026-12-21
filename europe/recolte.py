@@ -252,21 +252,27 @@ def lituanie():
     parts = []
     for byla, defaut in (("JAR_IREGISTRUOTI.csv", "actif"), ("JAR_ISREGISTRUOTI.csv", "radie")):
         z = f"/tmp/lt_{defaut}.csv"
-        try:
-            req = urllib.request.Request(f"https://www.registrucentras.lt/aduomenys/?byla={byla}", headers={
-                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36",
-                "Accept": "text/csv,*/*", "Referer": "https://www.registrucentras.lt/p/1094"})
-            with urllib.request.urlopen(req, timeout=1800) as r, open(z, "wb") as f:
-                f.write(r.read())
-        except Exception as e:
-            print(f"[lt] {byla} : {type(e).__name__} {str(e)[:120]}", flush=True)
-            if defaut != "actif":
-                continue
-            try:   # portail national de données ouvertes (Spinta)
-                telecharger("https://get.data.gov.lt/datasets/gov/rc/jar/iregistruoti/JuridinisAsmuo/:format/csv", z)
-                print("[lt] secours get.data.gov.lt ok", flush=True)
-            except Exception as e2:
-                print(f"[lt] secours : {type(e2).__name__} {str(e2)[:120]}", flush=True); continue
+        rel = os.path.join(os.environ.get("OF_RELAIS", "relais"), "lt", byla + ".gz")
+        if os.path.exists(rel):   # 21.12 : le site bloque GitHub ; fichiers officiels relayés depuis le Chrome de Louis
+            with gzip.open(rel, "rb") as g, open(z, "wb") as f:
+                f.write(g.read())
+            print(f"[lt] {byla} : relais", flush=True)
+        else:
+          try:
+              req = urllib.request.Request(f"https://www.registrucentras.lt/aduomenys/?byla={byla}", headers={
+                  "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36",
+                  "Accept": "text/csv,*/*", "Referer": "https://www.registrucentras.lt/p/1094"})
+              with urllib.request.urlopen(req, timeout=1800) as r, open(z, "wb") as f:
+                  f.write(r.read())
+          except Exception as e:
+              print(f"[lt] {byla} : {type(e).__name__} {str(e)[:120]}", flush=True)
+              if defaut != "actif":
+                  continue
+              try:   # portail national de données ouvertes (Spinta)
+                  telecharger("https://get.data.gov.lt/datasets/gov/rc/jar/iregistruoti/JuridinisAsmuo/:format/csv", z)
+                  print("[lt] secours get.data.gov.lt ok", flush=True)
+              except Exception as e2:
+                  print(f"[lt] secours : {type(e2).__name__} {str(e2)[:120]}", flush=True); continue
         d = lire_csv(z, sep="|"); d.columns = [c.strip().lower() for c in d.columns]; explorer("lt", d)
         parts.append(pd.DataFrame({"pays": "lt", "numero": col(d, "ja_kodas"), "nom": col(d, "ja_pavadinimas"),
                                    "forme_brute": col(d, "form_pavadinimas", "form_kodas"), "statut": defaut,
@@ -277,7 +283,16 @@ def lituanie():
         os.remove(z)
     if not parts:
         raise RuntimeError("aucun fichier JAR lisible")
-    out = pd.concat(parts, ignore_index=True); out["id"] = "lt:" + out["numero"].astype(str); ecrire("lt", out)
+    out = pd.concat(parts, ignore_index=True)
+    rel = os.path.join(os.environ.get("OF_RELAIS", "relais"), "lt", "JAR_ADRESAI.csv.gz")
+    if os.path.exists(rel):   # adresses : « Ville, rue, LT-12345 » -> code postal et première partie (ville ou commune)
+        a = pd.read_csv(rel, sep="|", dtype=str, on_bad_lines="skip"); a.columns = [c.strip().lower() for c in a.columns]
+        a = a.drop_duplicates("ja_kodas", keep="last").set_index("ja_kodas")["adresas"]
+        adr = out["numero"].astype(str).map(a)
+        out["code_postal"] = adr.str.extract(r"LT-(\d{5})")[0]
+        out["ville"] = adr.str.split(",").str[0].str.strip()
+        print(f"[lt] adresses trouvées : {int(adr.notna().sum())} / {len(out)}", flush=True)
+    out["id"] = "lt:" + out["numero"].astype(str); ecrire("lt", out)
 
 
 # ---------------------------------------------------------------- Finlande (PRH / YTJ, avoindata API v3, CC BY 4.0)
