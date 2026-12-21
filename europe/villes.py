@@ -207,11 +207,17 @@ def france(cli):
 
 if __name__ == "__main__":
     cli = s3(); os.makedirs("europe/villes", exist_ok=True)
+    try:
+        resume = json.load(open("europe/villes/resume.json"))
+    except Exception:
+        resume = {}
     for cc in sys.argv[1].split(","):
         try:
             out, st = france(cli) if cc == "fr" else pays(cli, cc)
             json.dump(out, open(f"europe/villes/{cc}.json", "w"), ensure_ascii=False, separators=(",", ":"))
             cli.put_object(Bucket="openfirm-site", Key=f"_state/europe/{cc}/villes.json", Body=json.dumps(out, ensure_ascii=False).encode())
             print(f"[{cc}] {json.dumps(st)} ; {len(out)} lieux gardés ; 1er : {out[0][0] if out else '-'} {out[0][3] if out else 0}", flush=True)
+            resume[cc] = st
+            json.dump(resume, open("europe/villes/resume.json", "w"), ensure_ascii=False, indent=1, sort_keys=True)
         except Exception as e:
             print(f"[{cc}] ÉCHEC : {type(e).__name__}: {str(e)[:200]}", flush=True)
