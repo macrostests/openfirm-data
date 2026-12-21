@@ -4,24 +4,24 @@
 "libelle": "Enkeltpersonforetak",
 "categorie": "INDIVIDUELLE",
 "elf": "EXD7",
-"total": 466814,
-"actives": 466699
+"total": 466757,
+"actives": 466636
 },
 {
 "forme": "AS",
 "libelle": "Aksjeselskap",
 "categorie": "ACTIONS",
 "elf": "YI42",
-"total": 433076,
-"actives": 424976
+"total": 432951,
+"actives": 424990
 },
 {
 "forme": "FLI",
 "libelle": "Forening/lag/innretning",
 "categorie": "ASSOCIATION",
 "elf": null,
-"total": 129799,
-"actives": 129787
+"total": 129788,
+"actives": 129776
 },
 {
 "forme": "ESEK",
@@ -36,16 +36,16 @@
 "libelle": "Utenlandsk enhet",
 "categorie": "AUTRE",
 "elf": null,
-"total": 28853,
-"actives": 28853
+"total": 28843,
+"actives": 28843
 },
 {
 "forme": "NUF",
 "libelle": "Norskregistrert utenlandsk foretak",
 "categorie": "SUCCURSALE",
 "elf": "4ZRR",
-"total": 25808,
-"actives": 25798
+"total": 25806,
+"actives": 25796
 },
 {
 "forme": "BRL",
@@ -60,16 +60,16 @@
 "libelle": "Ansvarlig selskap med delt ansvar",
 "categorie": "PERSONNES",
 "elf": "CF5L",
-"total": 9918,
-"actives": 8992
+"total": 9912,
+"actives": 8989
 },
 {
 "forme": "KBO",
 "libelle": "Konkursbo",
 "categorie": "AUTRE",
 "elf": "PB3V",
-"total": 7890,
-"actives": 7890
+"total": 7855,
+"actives": 7855
 },
 {
 "forme": "SAM",
@@ -92,7 +92,7 @@
 "libelle": "Ansvarlig selskap med solidarisk ansvar",
 "categorie": "PERSONNES",
 "elf": "326Y",
-"total": 6694,
+"total": 6690,
 "actives": 6112
 },
 {
