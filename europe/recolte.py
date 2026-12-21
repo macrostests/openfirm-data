@@ -1570,6 +1570,62 @@ def sondes3():   # 21.12 : Bulgarie (données ouvertes du Търговски р�
     raise RuntimeError("sondes seulement")
 
 
+def islande():   # 21.12 : Fyrirtækjaskrá (Skatturinn), recherche publique par début de nom, 100 résultats max -> préfixes récursifs, 1 requête/s
+    import html as H, urllib.parse
+    ALPHA = "abcdefghijklmnopqrstuvwxyzáðéíóúýþæö0123456789"
+    SUITE = ALPHA + " -.&"
+    vus, file, n_req, t0 = {}, list(ALPHA), 0, time.time()
+    while file:
+        p = file.pop(0)
+        time.sleep(1.0)
+        try:
+            x = get("https://www.skatturinn.is/fyrirtaekjaskra/leit?nafn=" + urllib.parse.quote(p), 60).decode("utf-8", "replace")
+        except Exception as e:
+            print(f"[is] {p!r} : {type(e).__name__}", flush=True); time.sleep(10); continue
+        n_req += 1
+        t = re.search(r"<table.*?</table>", x, re.S)
+        lignes = re.findall(r"<tr[^>]*>(.*?)</tr>", t.group(0), re.S) if t else []
+        k = 0
+        for l in lignes:
+            td = [re.sub(r"\s+", " ", H.unescape(re.sub(r"<[^>]+>", " ", c))).strip() for c in re.findall(r"<td[^>]*>(.*?)</td>", l, re.S)]
+            if len(td) < 2 or not re.fullmatch(r"\d{10}", td[0]):
+                continue
+            k += 1
+            nom = td[1]; st = "actif"
+            m = re.search(r"\(([^)]*)\)\s*$", nom)
+            if m:
+                st = "radie" if "afskr" in m.group(1).lower() else "autre"; nom = nom[:m.start()].strip()
+            vus[td[0]] = (nom, st, td[2] if len(td) > 2 else "")
+        if k == 0:   # un seul résultat : le site ouvre directement la fiche
+            h = re.search(r"<h1[^>]*>(.*?)\((\d{10})\)\s*</h1>", x, re.S)
+            if h:
+                td = [re.sub(r"\s+", " ", H.unescape(re.sub(r"<[^>]+>", " ", c))).strip() for c in re.findall(r"<td[^>]*>(.*?)</td>", t.group(0), re.S)] if t else []
+                nom = re.sub(r"\s+", " ", H.unescape(re.sub(r"<[^>]+>", " ", h.group(1)))).strip()
+                vus[h.group(2)] = (nom, "radie" if re.search(r"Afskr[áa]ning\D{0,200}\d{2}\.\d{2}\.\d{4}\D{0,40}\d{2}\.\d{2}\.\d{4}", re.sub(r"<[^>]+>", " ", x)) else "actif",
+                                   td[0] if td else "")
+        if k >= 100:
+            file.extend(p + c for c in SUITE if not (c == " " and p.endswith(" ")))
+        if n_req % 200 == 0:
+            print(f"[is] {n_req} requêtes, {len(vus)} sociétés, file {len(file)}, {time.time()-t0:.0f} s", flush=True)
+        if time.time() - t0 > 4.5 * 3600:
+            print("[is] temps max atteint : récolte partielle", flush=True); break
+    d = pd.DataFrame([(k, v[0], v[1], v[2]) for k, v in vus.items()], columns=["numero", "nom", "statut", "adresse"])
+    m = d["adresse"].str.extract(r"(\d{3})\s+([^\d,]+)$")
+    d["code_postal"], d["ville"] = m[0], m[1].str.strip()
+    FORMES = [("ehf", "ehf."), ("hf", "hf."), ("slhf", "slhf."), ("sf", "sf."), ("slf", "slf."), ("ses", "ses."), ("svf", "svf."), ("félagasamtök", "félagasamtök")]
+    def forme(n):
+        n = (n or "").lower().rstrip(". ")
+        for k, v in FORMES:
+            if n.endswith(" " + k) or n.endswith(" " + k + "."):
+                return v
+        return None
+    d["forme_brute"] = d["nom"].map(forme)
+    d["pays"] = "is"; d["id"] = "is:" + d["numero"]
+    d["source"] = "Skatturinn, Fyrirtækjaskrá (recherche publique)"; d["licence"] = "consultation publique (zone grise acceptée)"
+    print(f"[is] {n_req} requêtes ; statuts {d['statut'].value_counts().to_dict()} ; formes {d['forme_brute'].value_counts().head(8).to_dict()}", flush=True)
+    ecrire("is", d)
+
+
 PAYS = {"gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
         "ee": estonie, "lv": lettonie, "lt": lituanie, "fi": finlande, "cz": tchequie, "monde": gleif, "se": suede, "sk": slovaquie,
         "ro": roumanie, "si": slovenie, "md": moldavie, "ua": ukraine,
@@ -1579,7 +1635,7 @@ PAYS = {"gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
         "pe": perou, "ar": argentine, "il": israel, "cl": chili,
         "tw": taiwan, "ec": equateur, "jp": japon, "cy": chypre,
         "py": paraguay, "mx": mexique, "in": inde,
-        "co": colombie, "us-ia": us_ia, "ca-bc": ca_bc, "do": rep_dominicaine, "mt": malte, "md": moldavie2, "jo": jordanie, "sondes": sondes_monde, "th": thailande, "de": allemagne, "sondes2": sondes2, "sondes3": sondes3}
+        "co": colombie, "us-ia": us_ia, "ca-bc": ca_bc, "do": rep_dominicaine, "mt": malte, "md": moldavie2, "jo": jordanie, "sondes": sondes_monde, "th": thailande, "de": allemagne, "sondes2": sondes2, "sondes3": sondes3, "is": islande}
 
 if __name__ == "__main__":
     choix = (sys.argv[1] if len(sys.argv) > 1 else "gb,no,ie,fr").split(",")
