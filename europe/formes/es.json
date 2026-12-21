@@ -1,0 +1,154 @@
+[
+{
+"forme": "SL",
+"libelle": "SL",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1865566,
+"actives": 1546065
+},
+{
+"forme": "SOCIEDAD LIMITADA",
+"libelle": "SOCIEDAD LIMITADA",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 577888,
+"actives": 501563
+},
+{
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 402352,
+"actives": 344604
+},
+{
+"forme": "S.L",
+"libelle": "S.L",
+"categorie": "AUTRE",
+"elf": "DP3Q",
+"total": 212872,
+"actives": 193951
+},
+{
+"forme": "SA",
+"libelle": "SA",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 97711,
+"actives": 70272
+},
+{
+"forme": "SLP",
+"libelle": "SLP",
+"categorie": "AUTRE",
+"elf": null,
+"total": 22529,
+"actives": 18824
+},
+{
+"forme": "SOCIEDAD ANONIMA",
+"libelle": "SOCIEDAD ANONIMA",
+"categorie": "ACTIONS",
+"elf": "5RDO",
+"total": 18080,
+"actives": 13559
+},
+{
+"forme": "SLL",
+"libelle": "SLL",
+"categorie": "AUTRE",
+"elf": null,
+"total": 17610,
+"actives": 13832
+},
+{
+"forme": "AIE",
+"libelle": "AIE",
+"categorie": "AUTRE",
+"elf": null,
+"total": 5032,
+"actives": 3776
+},
+{
+"forme": "S.L.P",
+"libelle": "S.L.P",
+"categorie": "AUTRE",
+"elf": "JB2M",
+"total": 3285,
+"actives": 3004
+},
+{
+"forme": "S.A",
+"libelle": "S.A",
+"categorie": "ACTIONS",
+"elf": "5RDO",
+"total": 2539,
+"actives": 2090
+},
+{
+"forme": "SAL",
+"libelle": "SAL",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1432,
+"actives": 1040
+},
+{
+"forme": "S.L.L",
+"libelle": "S.L.L",
+"categorie": "AUTRE",
+"elf": "1G29",
+"total": 725,
+"actives": 585
+},
+{
+"forme": "SC",
+"libelle": "SC",
+"categorie": "AUTRE",
+"elf": "2W1A",
+"total": 286,
+"actives": 253
+},
+{
+"forme": "S.A.L",
+"libelle": "S.A.L",
+"categorie": "ACTIONS",
+"elf": "R2L8",
+"total": 52,
+"actives": 38
+},
+{
+"forme": "S.C",
+"libelle": "S.C",
+"categorie": "AUTRE",
+"elf": "S6X7",
+"total": 12,
+"actives": 10
+},
+{
+"forme": "S.COOP",
+"libelle": "S.COOP",
+"categorie": "COOPERATIVE",
+"elf": "1QU8",
+"total": 2,
+"actives": 2
+},
+{
+"forme": "S.L.",
+"libelle": "S.L.",
+"categorie": "AUTRE",
+"elf": "DP3Q",
+"total": 2,
+"actives": 1
+},
+{
+"forme": "SCOOP",
+"libelle": "SCOOP",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 1,
+"actives": 1
+}
+]

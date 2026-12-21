@@ -470,5 +470,16 @@
    "PERSONNES": 163,
    "ACTIONS": 0
   }
+ },
+ "es": {
+  "formes": 19,
+  "classees_pct": 21.57,
+  "elf_trouves": 10,
+  "actives_par_categorie": {
+   "AUTRE": 2125945,
+   "LIMITEE": 501563,
+   "ACTIONS": 85959,
+   "COOPERATIVE": 3
+  }
  }
 }
