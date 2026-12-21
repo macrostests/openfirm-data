@@ -1,0 +1,810 @@
+[
+{
+"forme": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ",
+"libelle": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ",
+"categorie": "AUTRE",
+"elf": null,
+"total": 991516,
+"actives": 815886
+},
+{
+"forme": "ПРИВАТНЕ ПІДПРИЄМСТВО",
+"libelle": "ПРИВАТНЕ ПІДПРИЄМСТВО",
+"categorie": "AUTRE",
+"elf": null,
+"total": 291509,
+"actives": 173261
+},
+{
+"forme": "ГРОМАДСЬКА ОРГАНІЗАЦІЯ",
+"libelle": "ГРОМАДСЬКА ОРГАНІЗАЦІЯ",
+"categorie": "AUTRE",
+"elf": null,
+"total": 126649,
+"actives": 110771
+},
+{
+"forme": "КОМУНАЛЬНА ОРГАНІЗАЦІЯ (УСТАНОВА, ЗАКЛАД)",
+"libelle": "КОМУНАЛЬНА ОРГАНІЗАЦІЯ (УСТАНОВА, ЗАКЛАД)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 75659,
+"actives": 49240
+},
+{
+"forme": "ФЕРМЕРСЬКЕ ГОСПОДАРСТВО",
+"libelle": "ФЕРМЕРСЬКЕ ГОСПОДАРСТВО",
+"categorie": "AUTRE",
+"elf": null,
+"total": 64015,
+"actives": 46428
+},
+{
+"forme": "ОБ'ЄДНАННЯ СПІВВЛАСНИКІВ БАГАТОКВАРТИРНОГО БУДИНКУ",
+"libelle": "ОБ'ЄДНАННЯ СПІВВЛАСНИКІВ БАГАТОКВАРТИРНОГО БУДИНКУ",
+"categorie": "AUTRE",
+"elf": null,
+"total": 44263,
+"actives": 42703
+},
+{
+"forme": "БЛАГОДІЙНА ОРГАНІЗАЦІЯ",
+"libelle": "БЛАГОДІЙНА ОРГАНІЗАЦІЯ",
+"categorie": "AUTRE",
+"elf": null,
+"total": 37393,
+"actives": 33004
+},
+{
+"forme": "ПРОФСПІЛКА",
+"libelle": "ПРОФСПІЛКА",
+"categorie": "AUTRE",
+"elf": null,
+"total": 35988,
+"actives": 27604
+},
+{
+"forme": "РЕЛІГІЙНА ОРГАНІЗАЦІЯ",
+"libelle": "РЕЛІГІЙНА ОРГАНІЗАЦІЯ",
+"categorie": "AUTRE",
+"elf": null,
+"total": 30654,
+"actives": 29397
+},
+{
+"forme": "ІНШІ ОРГАНІЗАЦІЙНО-ПРАВОВІ ФОРМИ",
+"libelle": "ІНШІ ОРГАНІЗАЦІЙНО-ПРАВОВІ ФОРМИ",
+"categorie": "AUTRE",
+"elf": null,
+"total": 28768,
+"actives": 11699
+},
+{
+"forme": "ОБСЛУГОВУЮЧИЙ КООПЕРАТИВ",
+"libelle": "ОБСЛУГОВУЮЧИЙ КООПЕРАТИВ",
+"categorie": "AUTRE",
+"elf": null,
+"total": 27984,
+"actives": 23572
+},
+{
+"forme": "ДОЧІРНЄ ПІДПРИЄМСТВО",
+"libelle": "ДОЧІРНЄ ПІДПРИЄМСТВО",
+"categorie": "AUTRE",
+"elf": null,
+"total": 22323,
+"actives": 8855
+},
+{
+"forme": "ОРГАН МІСЦЕВОГО САМОВРЯДУВАННЯ",
+"libelle": "ОРГАН МІСЦЕВОГО САМОВРЯДУВАННЯ",
+"categorie": "AUTRE",
+"elf": null,
+"total": 22150,
+"actives": 10465
+},
+{
+"forme": "ДЕРЖАВНА ОРГАНІЗАЦІЯ (УСТАНОВА, ЗАКЛАД)",
+"libelle": "ДЕРЖАВНА ОРГАНІЗАЦІЯ (УСТАНОВА, ЗАКЛАД)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 21850,
+"actives": 6811
+},
+{
+"forme": "КОМУНАЛЬНЕ ПІДПРИЄМСТВО",
+"libelle": "КОМУНАЛЬНЕ ПІДПРИЄМСТВО",
+"categorie": "AUTRE",
+"elf": null,
+"total": 19814,
+"actives": 9355
+},
+{
+"forme": "ПОЛІТИЧНА ПАРТІЯ",
+"libelle": "ПОЛІТИЧНА ПАРТІЯ",
+"categorie": "AUTRE",
+"elf": null,
+"total": 18155,
+"actives": 9510
+},
+{
+"forme": "ОРГАН ДЕРЖАВНОЇ ВЛАДИ",
+"libelle": "ОРГАН ДЕРЖАВНОЇ ВЛАДИ",
+"categorie": "AUTRE",
+"elf": null,
+"total": 14307,
+"actives": 3873
+},
+{
+"forme": "КОЛЕКТИВНЕ ПІДПРИЄМСТВО",
+"libelle": "КОЛЕКТИВНЕ ПІДПРИЄМСТВО",
+"categorie": "AUTRE",
+"elf": null,
+"total": 13154,
+"actives": 6657
+},
+{
+"forme": "ЗАКРИТЕ АКЦІОНЕРНЕ ТОВАРИСТВО",
+"libelle": "ЗАКРИТЕ АКЦІОНЕРНЕ ТОВАРИСТВО",
+"categorie": "AUTRE",
+"elf": null,
+"total": 11468,
+"actives": 3191
+},
+{
+"forme": "ДЕРЖАВНЕ ПІДПРИЄМСТВО",
+"libelle": "ДЕРЖАВНЕ ПІДПРИЄМСТВО",
+"categorie": "AUTRE",
+"elf": null,
+"total": 6932,
+"actives": 2271
+},
+{
+"forme": "ВІДКРИТЕ АКЦІОНЕРНЕ ТОВАРИСТВО",
+"libelle": "ВІДКРИТЕ АКЦІОНЕРНЕ ТОВАРИСТВО",
+"categorie": "AUTRE",
+"elf": null,
+"total": 6810,
+"actives": 843
+},
+{
+"forme": "СПОЖИВЧЕ ТОВАРИСТВО",
+"libelle": "СПОЖИВЧЕ ТОВАРИСТВО",
+"categorie": "AUTRE",
+"elf": null,
+"total": 6648,
+"actives": 3936
+},
+{
+"forme": "ПРИВАТНЕ АКЦІОНЕРНЕ ТОВАРИСТВО",
+"libelle": "ПРИВАТНЕ АКЦІОНЕРНЕ ТОВАРИСТВО",
+"categorie": "AUTRE",
+"elf": null,
+"total": 6642,
+"actives": 4698
+},
+{
+"forme": "САДІВНИЧЕ ТОВАРИСТВО",
+"libelle": "САДІВНИЧЕ ТОВАРИСТВО",
+"categorie": "AUTRE",
+"elf": null,
+"total": 4764,
+"actives": 4501
+},
+{
+"forme": "ПІДПРИЄМСТВО ОБ'ЄДНАННЯ ГРОМАДЯН (РЕЛІГІЙНОЇ ОРГАНІЗАЦІЇ,ПРОФСПІЛКИ)",
+"libelle": "ПІДПРИЄМСТВО ОБ'ЄДНАННЯ ГРОМАДЯН (РЕЛІГІЙНОЇ ОРГАНІЗАЦІЇ,ПРОФСПІЛКИ)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 4526,
+"actives": 3021
+},
+{
+"forme": "СЕЛЯНСЬКЕ (ФЕРМЕРСЬКЕ) ГОСПОДАРСТВО",
+"libelle": "СЕЛЯНСЬКЕ (ФЕРМЕРСЬКЕ) ГОСПОДАРСТВО",
+"categorie": "AUTRE",
+"elf": null,
+"total": 4232,
+"actives": 2128
+},
+{
+"forme": "ВИРОБНИЧИЙ КООПЕРАТИВ",
+"libelle": "ВИРОБНИЧИЙ КООПЕРАТИВ",
+"categorie": "AUTRE",
+"elf": null,
+"total": 3772,
+"actives": 1943
+},
+{
+"forme": "АДВОКАТСЬКЕ БЮРО",
+"libelle": "АДВОКАТСЬКЕ БЮРО",
+"categorie": "AUTRE",
+"elf": null,
+"total": 3655,
+"actives": 3398
+},
+{
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 3529,
+"actives": 3426
+},
+{
+"forme": "АСОЦІАЦІЯ",
+"libelle": "АСОЦІАЦІЯ",
+"categorie": "AUTRE",
+"elf": null,
+"total": 3306,
+"actives": 2412
+},
+{
+"forme": "СІЛЬСЬКОГОСПОДАРСЬКИЙ ВИРОБНИЧИЙ КООПЕРАТИВ",
+"libelle": "СІЛЬСЬКОГОСПОДАРСЬКИЙ ВИРОБНИЧИЙ КООПЕРАТИВ",
+"categorie": "AUTRE",
+"elf": null,
+"total": 2586,
+"actives": 805
+},
+{
+"forme": "СПІЛЬНЕ ПІДПРИЄМСТВО",
+"libelle": "СПІЛЬНЕ ПІДПРИЄМСТВО",
+"categorie": "AUTRE",
+"elf": null,
+"total": 2579,
+"actives": 1255
+},
+{
+"forme": "ОРГАН САМООРГАНІЗАЦІЇ НАСЕЛЕННЯ",
+"libelle": "ОРГАН САМООРГАНІЗАЦІЇ НАСЕЛЕННЯ",
+"categorie": "AUTRE",
+"elf": null,
+"total": 2388,
+"actives": 1982
+},
+{
+"forme": "ЖИТЛОВО-БУДІВЕЛЬНИЙ КООПЕРАТИВ",
+"libelle": "ЖИТЛОВО-БУДІВЕЛЬНИЙ КООПЕРАТИВ",
+"categorie": "AUTRE",
+"elf": null,
+"total": 2208,
+"actives": 1776
+},
+{
+"forme": "АДВОКАТСЬКЕ ОБ'ЄДНАННЯ",
+"libelle": "АДВОКАТСЬКЕ ОБ'ЄДНАННЯ",
+"categorie": "AUTRE",
+"elf": null,
+"total": 2121,
+"actives": 2013
+},
+{
+"forme": "ПІДПРИЄМСТВО СПОЖИВЧОЇ КООПЕРАЦІЇ",
+"libelle": "ПІДПРИЄМСТВО СПОЖИВЧОЇ КООПЕРАЦІЇ",
+"categorie": "AUTRE",
+"elf": null,
+"total": 2034,
+"actives": 752
+},
+{
+"forme": "СПІЛКА ОБ'ЄДНАНЬ ГРОМАДЯН",
+"libelle": "СПІЛКА ОБ'ЄДНАНЬ ГРОМАДЯН",
+"categorie": "AUTRE",
+"elf": null,
+"total": 2019,
+"actives": 1889
+},
+{
+"forme": "ПРИВАТНА ОРГАНІЗАЦІЯ (УСТАНОВА, ЗАКЛАД)",
+"libelle": "ПРИВАТНА ОРГАНІЗАЦІЯ (УСТАНОВА, ЗАКЛАД)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1994,
+"actives": 1636
+},
+{
+"forme": "ОРГАНІЗАЦІЯ (УСТАНОВА, ЗАКЛАД) ОБ'ЄДНАННЯ ГРОМАДЯН",
+"libelle": "ОРГАНІЗАЦІЯ (УСТАНОВА, ЗАКЛАД) ОБ'ЄДНАННЯ ГРОМАДЯН",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1991,
+"actives": 1365
+},
+{
+"forme": "ПОВНЕ ТОВАРИСТВО",
+"libelle": "ПОВНЕ ТОВАРИСТВО",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1958,
+"actives": 1095
+},
+{
+"forme": "АКЦІОНЕРНЕ ТОВАРИСТВО",
+"libelle": "АКЦІОНЕРНЕ ТОВАРИСТВО",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1889,
+"actives": 963
+},
+{
+"forme": "ОРГАН ВИКОНАВЧОЇ ВЛАДИ",
+"libelle": "ОРГАН ВИКОНАВЧОЇ ВЛАДИ",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1759,
+"actives": 237
+},
+{
+"forme": "ПУБЛІЧНЕ АКЦІОНЕРНЕ ТОВАРИСТВО",
+"libelle": "ПУБЛІЧНЕ АКЦІОНЕРНЕ ТОВАРИСТВО",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1748,
+"actives": 912
+},
+{
+"forme": "СІЛЬСЬКОГОСПОДАРСЬКИЙ ОБСЛУГОВУЮЧИЙ КООПЕРАТИВ",
+"libelle": "СІЛЬСЬКОГОСПОДАРСЬКИЙ ОБСЛУГОВУЮЧИЙ КООПЕРАТИВ",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1726,
+"actives": 1109
+},
+{
+"forme": "КРЕДИТНА СПІЛКА",
+"libelle": "КРЕДИТНА СПІЛКА",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1389,
+"actives": 904
+},
+{
+"forme": "ГАРАЖНИЙ КООПЕРАТИВ",
+"libelle": "ГАРАЖНИЙ КООПЕРАТИВ",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1213,
+"actives": 1156
+},
+{
+"forme": "ТОВАРИСТВО З ДОДАТКОВОЮ ВІДПОВІДАЛЬНІСТЮ",
+"libelle": "ТОВАРИСТВО З ДОДАТКОВОЮ ВІДПОВІДАЛЬНІСТЮ",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1131,
+"actives": 724
+},
+{
+"forme": "СПОЖИВЧИЙ КООПЕРАТИВ",
+"libelle": "СПОЖИВЧИЙ КООПЕРАТИВ",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1114,
+"actives": 801
+},
+{
+"forme": "ІНШІ ОБ'ЄДНАННЯ ЮРИДИЧНИХ ОСІБ",
+"libelle": "ІНШІ ОБ'ЄДНАННЯ ЮРИДИЧНИХ ОСІБ",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1013,
+"actives": 658
+},
+{
+"forme": "ІНОЗЕМНЕ ПІДПРИЄМСТВО",
+"libelle": "ІНОЗЕМНЕ ПІДПРИЄМСТВО",
+"categorie": "AUTRE",
+"elf": null,
+"total": 845,
+"actives": 514
+},
+{
+"forme": "ТОВАРНА БІРЖА",
+"libelle": "ТОВАРНА БІРЖА",
+"categorie": "AUTRE",
+"elf": null,
+"total": 826,
+"actives": 471
+},
+{
+"forme": "КОРПОРАЦІЯ",
+"libelle": "КОРПОРАЦІЯ",
+"categorie": "AUTRE",
+"elf": null,
+"total": 792,
+"actives": 476
+},
+{
+"forme": "ГРОМАДСЬКА СПІЛКА",
+"libelle": "ГРОМАДСЬКА СПІЛКА",
+"categorie": "AUTRE",
+"elf": null,
+"total": 781,
+"actives": 777
+},
+{
+"forme": "ОРГАНІЗАЦІЯ ОРЕНДАРІВ",
+"libelle": "ОРГАНІЗАЦІЯ ОРЕНДАРІВ",
+"categorie": "AUTRE",
+"elf": null,
+"total": 722,
+"actives": 652
+},
+{
+"forme": "ОРЕНДНЕ ПІДПРИЄМСТВО",
+"libelle": "ОРЕНДНЕ ПІДПРИЄМСТВО",
+"categorie": "AUTRE",
+"elf": null,
+"total": 704,
+"actives": 296
+},
+{
+"forme": "ОРГАНІЗАЦІЯ РОБОТОДАВЦІВ",
+"libelle": "ОРГАНІЗАЦІЯ РОБОТОДАВЦІВ",
+"categorie": "AUTRE",
+"elf": null,
+"total": 645,
+"actives": 566
+},
+{
+"forme": "КОМАНДИТНЕ ТОВАРИСТВО",
+"libelle": "КОМАНДИТНЕ ТОВАРИСТВО",
+"categorie": "AUTRE",
+"elf": null,
+"total": 524,
+"actives": 259
+},
+{
+"forme": "СПІЛКА СПОЖИВЧИХ ТОВАРИСТВ",
+"libelle": "СПІЛКА СПОЖИВЧИХ ТОВАРИСТВ",
+"categorie": "AUTRE",
+"elf": null,
+"total": 488,
+"actives": 280
+},
+{
+"forme": "КООПЕРАТИВИ",
+"libelle": "КООПЕРАТИВИ",
+"categorie": "AUTRE",
+"elf": null,
+"total": 480,
+"actives": 42
+},
+{
+"forme": "СУДИ",
+"libelle": "СУДИ",
+"categorie": "AUTRE",
+"elf": null,
+"total": 407,
+"actives": 131
+},
+{
+"forme": "ПРЕДСТАВНИЦТВО",
+"libelle": "ПРЕДСТАВНИЦТВО",
+"categorie": "AUTRE",
+"elf": null,
+"total": 369,
+"actives": 21
+},
+{
+"forme": "ТВОРЧА СПІЛКА (ІНША ПРОФЕСІЙНА ОРГАНІЗАЦІЯ)",
+"libelle": "ТВОРЧА СПІЛКА (ІНША ПРОФЕСІЙНА ОРГАНІЗАЦІЯ)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 363,
+"actives": 346
+},
+{
+"forme": "КОНСОРЦІУМ",
+"libelle": "КОНСОРЦІУМ",
+"categorie": "AUTRE",
+"elf": null,
+"total": 337,
+"actives": 289
+},
+{
+"forme": "ФІЛІЯ (ІНШИЙ ВІДОКРЕМЛЕНИЙ ПІДРОЗДІЛ)",
+"libelle": "ФІЛІЯ (ІНШИЙ ВІДОКРЕМЛЕНИЙ ПІДРОЗДІЛ)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 319,
+"actives": 134
+},
+{
+"forme": "КОНЦЕРН",
+"libelle": "КОНЦЕРН",
+"categorie": "AUTRE",
+"elf": null,
+"total": 299,
+"actives": 145
+},
+{
+"forme": "ОБ'ЄДНАННЯ ПРОФСПІЛОК",
+"libelle": "ОБ'ЄДНАННЯ ПРОФСПІЛОК",
+"categorie": "AUTRE",
+"elf": null,
+"total": 227,
+"actives": 187
+},
+{
+"forme": "СУДОВА СИСТЕМА",
+"libelle": "СУДОВА СИСТЕМА",
+"categorie": "AUTRE",
+"elf": null,
+"total": 220,
+"actives": 192
+},
+{
+"forme": "ПІДПРИЄМСТВА",
+"libelle": "ПІДПРИЄМСТВА",
+"categorie": "AUTRE",
+"elf": null,
+"total": 193,
+"actives": 9
+},
+{
+"forme": "КОМУНАЛЬНА УСТАНОВА",
+"libelle": "КОМУНАЛЬНА УСТАНОВА",
+"categorie": "AUTRE",
+"elf": null,
+"total": 189,
+"actives": 188
+},
+{
+"forme": "ОРГАНІЗАЦІЯ ПОКУПЦІВ",
+"libelle": "ОРГАНІЗАЦІЯ ПОКУПЦІВ",
+"categorie": "AUTRE",
+"elf": null,
+"total": 161,
+"actives": 152
+},
+{
+"forme": "СІЛЬСЬКОГОСПОДАРСЬКИЙ КООПЕРАТИВ",
+"libelle": "СІЛЬСЬКОГОСПОДАРСЬКИЙ КООПЕРАТИВ",
+"categorie": "AUTRE",
+"elf": null,
+"total": 118,
+"actives": 111
+},
+{
+"forme": "ОРГАНІЗАЦІЇ (УСТАНОВИ, ЗАКЛАДИ)",
+"libelle": "ОРГАНІЗАЦІЇ (УСТАНОВИ, ЗАКЛАДИ)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 109,
+"actives": 24
+},
+{
+"forme": "НЕДЕРЖАВНИЙ ПЕНСІЙНИЙ ФОНД",
+"libelle": "НЕДЕРЖАВНИЙ ПЕНСІЙНИЙ ФОНД",
+"categorie": "AUTRE",
+"elf": null,
+"total": 88,
+"actives": 62
+},
+{
+"forme": "ОРГАНІЗАЦІЯ ВОДОКОРИСТУВАЧІВ",
+"libelle": "ОРГАНІЗАЦІЯ ВОДОКОРИСТУВАЧІВ",
+"categorie": "AUTRE",
+"elf": null,
+"total": 81,
+"actives": 80
+},
+{
+"forme": "ПРИВАТНА УСТАНОВА",
+"libelle": "ПРИВАТНА УСТАНОВА",
+"categorie": "AUTRE",
+"elf": null,
+"total": 77,
+"actives": 76
+},
+{
+"forme": "КАЗЕННЕ ПІДПРИЄМСТВО",
+"libelle": "КАЗЕННЕ ПІДПРИЄМСТВО",
+"categorie": "AUTRE",
+"elf": null,
+"total": 55,
+"actives": 11
+},
+{
+"forme": "ГОСПОДАРСЬКІ ТОВАРИСТВА",
+"libelle": "ГОСПОДАРСЬКІ ТОВАРИСТВА",
+"categorie": "AUTRE",
+"elf": null,
+"total": 50,
+"actives": 20
+},
+{
+"forme": "ОБ'ЄДНАННЯ ГРОМАДЯН, ПРОФСПІЛКИ, БЛАГОДІЙНІ ОРГАНІЗАЦІЇ ТА ІНШІ ПОДІБНІ ОРГАНІЗАЦІЇ",
+"libelle": "ОБ'ЄДНАННЯ ГРОМАДЯН, ПРОФСПІЛКИ, БЛАГОДІЙНІ ОРГАНІЗАЦІЇ ТА ІНШІ ПОДІБНІ ОРГАНІЗАЦІЇ",
+"categorie": "AUTRE",
+"elf": null,
+"total": 45,
+"actives": 19
+},
+{
+"forme": "ОБ'ЄДНАННЯ ПІДПРИЄМСТВ (ЮРИДИЧНИХ ОСІБ)",
+"libelle": "ОБ'ЄДНАННЯ ПІДПРИЄМСТВ (ЮРИДИЧНИХ ОСІБ)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 43,
+"actives": 7
+},
+{
+"forme": "КОМУНАЛЬНЕ НЕКОМЕРЦІЙНЕ ТОВАРИСТВО",
+"libelle": "КОМУНАЛЬНЕ НЕКОМЕРЦІЙНЕ ТОВАРИСТВО",
+"categorie": "AUTRE",
+"elf": null,
+"total": 42,
+"actives": 42
+},
+{
+"forme": "ОРГАНИ АДВОКАТСЬКОГО САМОВРЯДУВАННЯ",
+"libelle": "ОРГАНИ АДВОКАТСЬКОГО САМОВРЯДУВАННЯ",
+"categorie": "AUTRE",
+"elf": null,
+"total": 41,
+"actives": 41
+},
+{
+"forme": "СІМЕЙНЕ ПІДПРИЄМСТВО",
+"libelle": "СІМЕЙНЕ ПІДПРИЄМСТВО",
+"categorie": "AUTRE",
+"elf": null,
+"total": 38,
+"actives": 21
+},
+{
+"forme": "ІНДИВІДУАЛЬНЕ ПІДПРИЄМСТВО",
+"libelle": "ІНДИВІДУАЛЬНЕ ПІДПРИЄМСТВО",
+"categorie": "AUTRE",
+"elf": null,
+"total": 27,
+"actives": 17
+},
+{
+"forme": "МОЛОДІЖНА ГРОМАДСЬКА ОРГАНІЗАЦІЯ",
+"libelle": "МОЛОДІЖНА ГРОМАДСЬКА ОРГАНІЗАЦІЯ",
+"categorie": "AUTRE",
+"elf": null,
+"total": 23,
+"actives": 23
+},
+{
+"forme": "ВІДОКРЕМЛЕНІ ПІДРОЗДІЛИ БЕЗ СТАТУСУ ЮРИДИЧНОЇ ОСОБИ",
+"libelle": "ВІДОКРЕМЛЕНІ ПІДРОЗДІЛИ БЕЗ СТАТУСУ ЮРИДИЧНОЇ ОСОБИ",
+"categorie": "AUTRE",
+"elf": null,
+"total": 22,
+"actives": 1
+},
+{
+"forme": "ДЕРЖАВНА УСТАНОВА",
+"libelle": "ДЕРЖАВНА УСТАНОВА",
+"categorie": "AUTRE",
+"elf": null,
+"total": 18,
+"actives": 17
+},
+{
+"forme": "АСОЦІАЦІЇ ОРГАНІВ МІСЦЕВОГО САМОВРЯДУВАННЯ ТА ЇХ ДОБРОВІЛЬНІ ОБЄДНАННЯ",
+"libelle": "АСОЦІАЦІЇ ОРГАНІВ МІСЦЕВОГО САМОВРЯДУВАННЯ ТА ЇХ ДОБРОВІЛЬНІ ОБЄДНАННЯ",
+"categorie": "AUTRE",
+"elf": null,
+"total": 15,
+"actives": 14
+},
+{
+"forme": "ДЕРЖАВНА АКЦІОНЕРНА КОМПАНІЯ (ТОВАРИСТВО)",
+"libelle": "ДЕРЖАВНА АКЦІОНЕРНА КОМПАНІЯ (ТОВАРИСТВО)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 14,
+"actives": 1
+},
+{
+"forme": "СУД",
+"libelle": "СУД",
+"categorie": "AUTRE",
+"elf": null,
+"total": 7,
+"actives": 3
+},
+{
+"forme": "ДЕРЖАВНЕ НЕКОМЕРЦІЙНЕ ТОВАРИСТВО",
+"libelle": "ДЕРЖАВНЕ НЕКОМЕРЦІЙНЕ ТОВАРИСТВО",
+"categorie": "AUTRE",
+"elf": null,
+"total": 7,
+"actives": 7
+},
+{
+"forme": "ХОЛДИНГОВА КОМПАНІЯ",
+"libelle": "ХОЛДИНГОВА КОМПАНІЯ",
+"categorie": "AUTRE",
+"elf": null,
+"total": 5,
+"actives": 2
+},
+{
+"forme": "АСОЦІАЦІЯ ОРГАНІВ МІСЦЕВОГО САМОВРЯДУВАННЯ",
+"libelle": "АСОЦІАЦІЯ ОРГАНІВ МІСЦЕВОГО САМОВРЯДУВАННЯ",
+"categorie": "AUTRE",
+"elf": null,
+"total": 5,
+"actives": 5
+},
+{
+"forme": "ПІДПРИЄМЕЦЬ-ФІЗИЧНА ОСОБА",
+"libelle": "ПІДПРИЄМЕЦЬ-ФІЗИЧНА ОСОБА",
+"categorie": "AUTRE",
+"elf": null,
+"total": 4,
+"actives": 3
+},
+{
+"forme": "АСОЦІАЦІЯ ОБ'ЄДНАНЬ СПІВВЛАСНИКІВ БАГАТОКВАРТИРНОГО БУДИНКУ",
+"libelle": "АСОЦІАЦІЯ ОБ'ЄДНАНЬ СПІВВЛАСНИКІВ БАГАТОКВАРТИРНОГО БУДИНКУ",
+"categorie": "AUTRE",
+"elf": null,
+"total": 3,
+"actives": 3
+},
+{
+"forme": "ГРОМАДСЬКІ ОБ'ЄДНАННЯ, ПРОФСПІЛКИ, БЛАГОДІЙНІ ОРГАНІЗАЦІЇ ТА ІНШІ ПОДІБНІ ОРГАНІЗАЦІЇ",
+"libelle": "ГРОМАДСЬКІ ОБ'ЄДНАННЯ, ПРОФСПІЛКИ, БЛАГОДІЙНІ ОРГАНІЗАЦІЇ ТА ІНШІ ПОДІБНІ ОРГАНІЗАЦІЇ",
+"categorie": "AUTRE",
+"elf": null,
+"total": 3,
+"actives": 3
+},
+{
+"forme": "ПУБЛІЧНЕ ІНШІ ОРГАНІЗАЦІЙНО-ПРАВОВІ ФОРМИ",
+"libelle": "ПУБЛІЧНЕ ІНШІ ОРГАНІЗАЦІЙНО-ПРАВОВІ ФОРМИ",
+"categorie": "AUTRE",
+"elf": null,
+"total": 3,
+"actives": 3
+},
+{
+"forme": "КООПЕРАТИВНИЙ БАНК",
+"libelle": "КООПЕРАТИВНИЙ БАНК",
+"categorie": "AUTRE",
+"elf": null,
+"total": 2,
+"actives": 1
+},
+{
+"forme": "СПІЛЬНЕ КОМУНАЛЬНЕ ПІДПРИЄМСТВО",
+"libelle": "СПІЛЬНЕ КОМУНАЛЬНЕ ПІДПРИЄМСТВО",
+"categorie": "AUTRE",
+"elf": null,
+"total": 2,
+"actives": 2
+},
+{
+"forme": "АУДИТОРСЬКА ПАЛАТА УКРАЇНИ",
+"libelle": "АУДИТОРСЬКА ПАЛАТА УКРАЇНИ",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 1
+},
+{
+"forme": "ПРИВАТНЕ ІНШІ ОРГАНІЗАЦІЙНО-ПРАВОВІ ФОРМИ",
+"libelle": "ПРИВАТНЕ ІНШІ ОРГАНІЗАЦІЙНО-ПРАВОВІ ФОРМИ",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 1
+},
+{
+"forme": "ТВОРЧА СПІЛКА",
+"libelle": "ТВОРЧА СПІЛКА",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 1
+}
+]
