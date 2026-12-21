@@ -4,7 +4,7 @@
 "libelle": "Limited company",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 329713,
+"total": 329760,
 "actives": 328032
 },
 {
@@ -12,7 +12,7 @@
 "libelle": "Housing corporation",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 91959,
+"total": 91960,
 "actives": 91794
 },
 {
@@ -20,7 +20,7 @@
 "libelle": "Limited partnership",
 "categorie": "PERSONNES",
 "elf": null,
-"total": 21657,
+"total": 21658,
 "actives": 21514
 },
 {
@@ -28,7 +28,7 @@
 "libelle": "Mutual real estate limited company",
 "categorie": "COOPERATIVE",
 "elf": null,
-"total": 10334,
+"total": 10335,
 "actives": 10316
 },
 {
@@ -76,8 +76,8 @@
 "libelle": "Foundation",
 "categorie": "FONDATION",
 "elf": null,
-"total": 123,
-"actives": 99
+"total": 124,
+"actives": 100
 },
 {
 "forme": "Cooperative bank",
@@ -216,8 +216,8 @@
 "actives": 0
 },
 {
-"forme": "",
-"libelle": "",
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
 "total": 1,

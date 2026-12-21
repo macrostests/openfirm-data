@@ -1,0 +1,950 @@
+{
+ "ad": {
+  "actives": 504,
+  "placees": 503
+ },
+ "ae": {
+  "actives": 9717,
+  "placees": 8896
+ },
+ "af": {
+  "actives": 11,
+  "placees": 11
+ },
+ "ag": {
+  "actives": 109,
+  "placees": 79
+ },
+ "ai": {
+  "actives": 348,
+  "placees": 339
+ },
+ "al": {
+  "actives": 84,
+  "placees": 84
+ },
+ "am": {
+  "actives": 84,
+  "placees": 83
+ },
+ "ao": {
+  "actives": 83,
+  "placees": 83
+ },
+ "ar": {
+  "actives": 3094406,
+  "placees": 2085321
+ },
+ "as": {
+  "actives": 7,
+  "placees": 6
+ },
+ "at": {
+  "actives": 44086,
+  "placees": 44069
+ },
+ "au": {
+  "actives": 8977180,
+  "placees": 8951344
+ },
+ "aw": {
+  "actives": 53,
+  "placees": 44
+ },
+ "ax": {
+  "actives": 12,
+  "placees": 12
+ },
+ "az": {
+  "actives": 77,
+  "placees": 77
+ },
+ "ba": {
+  "actives": 140,
+  "placees": 132
+ },
+ "bb": {
+  "actives": 325,
+  "placees": 164
+ },
+ "bd": {
+  "actives": 231,
+  "placees": 231
+ },
+ "be": {
+  "actives": 66005,
+  "placees": 65998
+ },
+ "bf": {
+  "actives": 17,
+  "placees": 17
+ },
+ "bg": {
+  "actives": 6236,
+  "placees": 5954
+ },
+ "bh": {
+  "actives": 308,
+  "placees": 208
+ },
+ "bi": {
+  "actives": 5,
+  "placees": 4
+ },
+ "bj": {
+  "actives": 7,
+  "placees": 7
+ },
+ "bl": {
+  "actives": 13,
+  "placees": 1
+ },
+ "bm": {
+  "actives": 3831,
+  "placees": 3831
+ },
+ "bn": {
+  "actives": 40,
+  "placees": 36
+ },
+ "bo": {
+  "actives": 53,
+  "placees": 53
+ },
+ "bq": {
+  "actives": 23,
+  "placees": 13
+ },
+ "br": {
+  "actives": 27608124,
+  "placees": 27518680
+ },
+ "bs": {
+  "actives": 5021,
+  "placees": 4878
+ },
+ "bt": {
+  "actives": 15,
+  "placees": 12
+ },
+ "bw": {
+  "actives": 72,
+  "placees": 69
+ },
+ "by": {
+  "actives": 54,
+  "placees": 54
+ },
+ "bz": {
+  "actives": 1475,
+  "placees": 1442
+ },
+ "ca": {
+  "actives": 698058,
+  "placees": 696912
+ },
+ "cd": {
+  "actives": 35,
+  "placees": 27
+ },
+ "cf": {
+  "actives": 4,
+  "placees": 3
+ },
+ "cg": {
+  "actives": 10,
+  "placees": 7
+ },
+ "ci": {
+  "actives": 53,
+  "placees": 51
+ },
+ "ck": {
+  "actives": 346,
+  "placees": 96
+ },
+ "cl": {
+  "actives": 1682849,
+  "placees": 1341770
+ },
+ "cm": {
+  "actives": 22,
+  "placees": 20
+ },
+ "cn": {
+  "actives": 99048,
+  "placees": 97848
+ },
+ "co": {
+  "actives": 3955707,
+  "placees": 3084370
+ },
+ "cr": {
+  "actives": 283,
+  "placees": 281
+ },
+ "cv": {
+  "actives": 16,
+  "placees": 13
+ },
+ "cw": {
+  "actives": 941,
+  "placees": 873
+ },
+ "cy": {
+  "actives": 201537,
+  "placees": 201205
+ },
+ "cz": {
+  "actives": 2962608,
+  "placees": 2956802
+ },
+ "de": {
+  "actives": 245474,
+  "placees": 245416
+ },
+ "dj": {
+  "actives": 15,
+  "placees": 13
+ },
+ "dk": {
+  "actives": 103955,
+  "placees": 103931
+ },
+ "dm": {
+  "actives": 127,
+  "placees": 97
+ },
+ "do": {
+  "actives": 241035,
+  "placees": 0
+ },
+ "dz": {
+  "actives": 23,
+  "placees": 22
+ },
+ "ec": {
+  "actives": 3483907,
+  "placees": 3203218
+ },
+ "ee": {
+  "actives": 373237,
+  "placees": 316521
+ },
+ "eg": {
+  "actives": 345,
+  "placees": 306
+ },
+ "eh": {
+  "actives": 5,
+  "placees": 4
+ },
+ "es": {
+  "actives": 2713470,
+  "placees": 2068398
+ },
+ "et": {
+  "actives": 17,
+  "placees": 12
+ },
+ "fi": {
+  "actives": 465206,
+  "placees": 455135
+ },
+ "fj": {
+  "actives": 44,
+  "placees": 41
+ },
+ "fk": {
+  "actives": 16,
+  "placees": 16
+ },
+ "fm": {
+  "actives": 10,
+  "placees": 10
+ },
+ "fo": {
+  "actives": 490,
+  "placees": 490
+ },
+ "fr": {
+  "places": 15044715,
+  "sieges_actifs": 15055329
+ },
+ "ga": {
+  "actives": 17,
+  "placees": 17
+ },
+ "gb": {
+  "actives": 5580181,
+  "placees": 5477316
+ },
+ "gd": {
+  "actives": 14,
+  "placees": 6
+ },
+ "ge": {
+  "actives": 169,
+  "placees": 154
+ },
+ "gf": {
+  "actives": 5,
+  "placees": 5
+ },
+ "gg": {
+  "actives": 7970,
+  "placees": 7268
+ },
+ "gh": {
+  "actives": 138,
+  "placees": 129
+ },
+ "gi": {
+  "actives": 2440,
+  "placees": 2426
+ },
+ "gl": {
+  "actives": 97,
+  "placees": 97
+ },
+ "gm": {
+  "actives": 7,
+  "placees": 7
+ },
+ "gn": {
+  "actives": 10,
+  "placees": 9
+ },
+ "gp": {
+  "actives": 31,
+  "placees": 28
+ },
+ "gq": {
+  "actives": 11,
+  "placees": 11
+ },
+ "gr": {
+  "actives": 7754,
+  "placees": 6560
+ },
+ "gt": {
+  "actives": 175,
+  "placees": 174
+ },
+ "gu": {
+  "actives": 29,
+  "placees": 28
+ },
+ "gw": {
+  "actives": 2,
+  "placees": 2
+ },
+ "gy": {
+  "actives": 16,
+  "placees": 13
+ },
+ "hk": {
+  "actives": 12834,
+  "placees": 11939
+ },
+ "hn": {
+  "actives": 89,
+  "placees": 86
+ },
+ "hr": {
+  "actives": 2770,
+  "placees": 2729
+ },
+ "ht": {
+  "actives": 3,
+  "placees": 3
+ },
+ "hu": {
+  "actives": 25460,
+  "placees": 25456
+ },
+ "id": {
+  "actives": 1773,
+  "placees": 1745
+ },
+ "ie": {
+  "actives": 320931,
+  "placees": 204336
+ },
+ "il": {
+  "actives": 399931,
+  "placees": 288868
+ },
+ "im": {
+  "actives": 3463,
+  "placees": 3293
+ },
+ "in": {
+  "actives": 416708,
+  "placees": 415720
+ },
+ "io": {
+  "actives": 5,
+  "placees": 1
+ },
+ "iq": {
+  "actives": 60,
+  "placees": 56
+ },
+ "ir": {
+  "actives": 8,
+  "placees": 8
+ },
+ "is": {
+  "actives": 5543,
+  "placees": 5542
+ },
+ "it": {
+  "actives": 244487,
+  "placees": 244293
+ },
+ "je": {
+  "actives": 12288,
+  "placees": 11771
+ },
+ "jm": {
+  "actives": 55,
+  "placees": 50
+ },
+ "jo": {
+  "actives": 180,
+  "placees": 166
+ },
+ "jp": {
+  "actives": 5064777,
+  "placees": 5050893
+ },
+ "ke": {
+  "actives": 308,
+  "placees": 300
+ },
+ "kg": {
+  "actives": 91,
+  "placees": 88
+ },
+ "kh": {
+  "actives": 38,
+  "placees": 22
+ },
+ "ki": {
+  "actives": 2,
+  "placees": 2
+ },
+ "km": {
+  "actives": 67,
+  "placees": 55
+ },
+ "kn": {
+  "actives": 1048,
+  "placees": 923
+ },
+ "kr": {
+  "actives": 2622,
+  "placees": 2538
+ },
+ "kw": {
+  "actives": 230,
+  "placees": 155
+ },
+ "ky": {
+  "actives": 45233,
+  "placees": 31507
+ },
+ "kz": {
+  "actives": 349,
+  "placees": 332
+ },
+ "la": {
+  "actives": 22,
+  "placees": 19
+ },
+ "lb": {
+  "actives": 280,
+  "placees": 221
+ },
+ "lc": {
+  "actives": 222,
+  "placees": 170
+ },
+ "li": {
+  "actives": 12522,
+  "placees": 12519
+ },
+ "lk": {
+  "actives": 203,
+  "placees": 195
+ },
+ "lr": {
+  "actives": 1034,
+  "placees": 1016
+ },
+ "ls": {
+  "actives": 4,
+  "placees": 4
+ },
+ "lt": {
+  "actives": 5324,
+  "placees": 4838
+ },
+ "lu": {
+  "actives": 57356,
+  "placees": 57343
+ },
+ "lv": {
+  "actives": 222714,
+  "placees": 218483
+ },
+ "ly": {
+  "actives": 16,
+  "placees": 16
+ },
+ "ma": {
+  "actives": 211,
+  "placees": 193
+ },
+ "mc": {
+  "actives": 974,
+  "placees": 966
+ },
+ "md": {
+  "actives": 170082,
+  "placees": 169784
+ },
+ "me": {
+  "actives": 78,
+  "placees": 77
+ },
+ "mf": {
+  "actives": 1,
+  "placees": 0
+ },
+ "mg": {
+  "actives": 17,
+  "placees": 15
+ },
+ "mh": {
+  "actives": 2896,
+  "placees": 2891
+ },
+ "mk": {
+  "actives": 169,
+  "placees": 168
+ },
+ "ml": {
+  "actives": 17,
+  "placees": 17
+ },
+ "mm": {
+  "actives": 6,
+  "placees": 6
+ },
+ "mn": {
+  "actives": 61,
+  "placees": 57
+ },
+ "mo": {
+  "actives": 119,
+  "placees": 117
+ },
+ "mp": {
+  "actives": 1,
+  "placees": 1
+ },
+ "mq": {
+  "actives": 27,
+  "placees": 26
+ },
+ "mr": {
+  "actives": 19,
+  "placees": 18
+ },
+ "mt": {
+  "actives": 52510,
+  "placees": 50262
+ },
+ "mu": {
+  "actives": 4433,
+  "placees": 3730
+ },
+ "mv": {
+  "actives": 43,
+  "placees": 31
+ },
+ "mw": {
+  "actives": 11,
+  "placees": 11
+ },
+ "mx": {
+  "actives": 6148247,
+  "placees": 6142473
+ },
+ "my": {
+  "actives": 2267,
+  "placees": 2249
+ },
+ "mz": {
+  "actives": 48,
+  "placees": 46
+ },
+ "nc": {
+  "actives": 127,
+  "placees": 126
+ },
+ "ne": {
+  "actives": 5,
+  "placees": 5
+ },
+ "ng": {
+  "actives": 1005,
+  "placees": 827
+ },
+ "ni": {
+  "actives": 34,
+  "placees": 33
+ },
+ "nl": {
+  "actives": 179864,
+  "placees": 179807
+ },
+ "no": {
+  "actives": 1171615,
+  "placees": 1121077
+ },
+ "np": {
+  "actives": 43,
+  "placees": 41
+ },
+ "nr": {
+  "actives": 2,
+  "placees": 2
+ },
+ "nu": {
+  "actives": 2,
+  "placees": 1
+ },
+ "nz": {
+  "actives": 3988,
+  "placees": 3972
+ },
+ "om": {
+  "actives": 268,
+  "placees": 206
+ },
+ "pa": {
+  "actives": 5907,
+  "placees": 5670
+ },
+ "pe": {
+  "actives": 13510869,
+  "placees": 904479
+ },
+ "pf": {
+  "actives": 95,
+  "placees": 93
+ },
+ "pg": {
+  "actives": 19,
+  "placees": 16
+ },
+ "ph": {
+  "actives": 758,
+  "placees": 752
+ },
+ "pk": {
+  "actives": 153,
+  "placees": 151
+ },
+ "pl": {
+  "actives": 40857,
+  "placees": 40778
+ },
+ "pm": {
+  "actives": 8,
+  "placees": 8
+ },
+ "pr": {
+  "actives": 485,
+  "placees": 485
+ },
+ "ps": {
+  "actives": 183,
+  "placees": 150
+ },
+ "pt": {
+  "actives": 17992,
+  "placees": 17964
+ },
+ "pw": {
+  "actives": 1,
+  "placees": 0
+ },
+ "py": {
+  "actives": 907679,
+  "placees": 0
+ },
+ "qa": {
+  "actives": 375,
+  "placees": 356
+ },
+ "re": {
+  "actives": 32,
+  "placees": 32
+ },
+ "ro": {
+  "actives": 9037,
+  "placees": 9012
+ },
+ "rs": {
+  "actives": 292,
+  "placees": 275
+ },
+ "ru": {
+  "actives": 1610,
+  "placees": 1600
+ },
+ "rw": {
+  "actives": 29,
+  "placees": 23
+ },
+ "sa": {
+  "actives": 6079,
+  "placees": 5486
+ },
+ "sb": {
+  "actives": 7,
+  "placees": 7
+ },
+ "sc": {
+  "actives": 2050,
+  "placees": 1650
+ },
+ "sd": {
+  "actives": 14,
+  "placees": 13
+ },
+ "se": {
+  "actives": 1146424,
+  "placees": 1143278
+ },
+ "sg": {
+  "actives": 643094,
+  "placees": 643094
+ },
+ "sh": {
+  "actives": 3,
+  "placees": 3
+ },
+ "si": {
+  "actives": 295472,
+  "placees": 295002
+ },
+ "sk": {
+  "actives": 1040366,
+  "placees": 1031884
+ },
+ "sl": {
+  "actives": 13,
+  "placees": 12
+ },
+ "sm": {
+  "actives": 128,
+  "placees": 128
+ },
+ "sn": {
+  "actives": 32,
+  "placees": 32
+ },
+ "so": {
+  "actives": 4,
+  "placees": 4
+ },
+ "sr": {
+  "actives": 24,
+  "placees": 23
+ },
+ "ss": {
+  "actives": 2,
+  "placees": 2
+ },
+ "st": {
+  "actives": 11,
+  "placees": 8
+ },
+ "sv": {
+  "actives": 113,
+  "placees": 101
+ },
+ "sx": {
+  "actives": 23,
+  "placees": 14
+ },
+ "sy": {
+  "actives": 1,
+  "placees": 1
+ },
+ "sz": {
+  "actives": 6,
+  "placees": 6
+ },
+ "tc": {
+  "actives": 297,
+  "placees": 181
+ },
+ "td": {
+  "actives": 6,
+  "placees": 6
+ },
+ "tf": {
+  "actives": 1,
+  "placees": 0
+ },
+ "tg": {
+  "actives": 19,
+  "placees": 18
+ },
+ "th": {
+  "actives": 2361,
+  "placees": 2329
+ },
+ "tj": {
+  "actives": 12,
+  "placees": 11
+ },
+ "tl": {
+  "actives": 9,
+  "placees": 9
+ },
+ "tm": {
+  "actives": 4,
+  "placees": 4
+ },
+ "tn": {
+  "actives": 153,
+  "placees": 133
+ },
+ "to": {
+  "actives": 4,
+  "placees": 2
+ },
+ "tr": {
+  "actives": 10727,
+  "placees": 10696
+ },
+ "tt": {
+  "actives": 95,
+  "placees": 70
+ },
+ "tw": {
+  "actives": 1717222,
+  "placees": 1651963
+ },
+ "tz": {
+  "actives": 84,
+  "placees": 64
+ },
+ "ua": {
+  "actives": 307,
+  "placees": 306
+ },
+ "ug": {
+  "actives": 101,
+  "placees": 90
+ },
+ "um": {
+  "actives": 3,
+  "placees": 0
+ },
+ "us-co": {
+  "actives": 1055435,
+  "placees": 1043406
+ },
+ "us-ct": {
+  "actives": 448129,
+  "placees": 437658
+ },
+ "us-ia": {
+  "actives": 354369,
+  "placees": 115018
+ },
+ "us-ny": {
+  "actives": 4300309,
+  "placees": 4226374
+ },
+ "us-or": {
+  "actives": 1601663,
+  "placees": 1601305
+ },
+ "uy": {
+  "actives": 686,
+  "placees": 678
+ },
+ "uz": {
+  "actives": 84,
+  "placees": 77
+ },
+ "va": {
+  "actives": 9,
+  "placees": 9
+ },
+ "vc": {
+  "actives": 757,
+  "placees": 705
+ },
+ "ve": {
+  "actives": 182,
+  "placees": 166
+ },
+ "vg": {
+  "actives": 34097,
+  "placees": 25822
+ },
+ "vi": {
+  "actives": 67,
+  "placees": 56
+ },
+ "vn": {
+  "actives": 383,
+  "placees": 331
+ },
+ "vu": {
+  "actives": 153,
+  "placees": 131
+ },
+ "wf": {
+  "actives": 4,
+  "placees": 4
+ },
+ "ws": {
+  "actives": 919,
+  "placees": 894
+ },
+ "xk": {
+  "actives": 45,
+  "placees": 44
+ },
+ "ye": {
+  "actives": 26,
+  "placees": 23
+ },
+ "yt": {
+  "actives": 4,
+  "placees": 4
+ },
+ "za": {
+  "actives": 3260,
+  "placees": 3196
+ },
+ "zm": {
+  "actives": 66,
+  "placees": 57
+ },
+ "zw": {
+  "actives": 85,
+  "placees": 84
+ }
+}

@@ -4,56 +4,56 @@
 "libelle": "AB-ORGFO",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 1486291,
-"actives": 833423
+"total": 1488170,
+"actives": 833723
 },
 {
 "forme": "E-ORGFO",
 "libelle": "E-ORGFO",
 "categorie": "INDIVIDUELLE",
 "elf": null,
-"total": 1041652,
-"actives": 228303
+"total": 1041753,
+"actives": 227769
 },
 {
 "forme": "HB-ORGFO",
 "libelle": "HB-ORGFO",
 "categorie": "PERSONNES",
 "elf": null,
-"total": 308643,
-"actives": 25383
+"total": 308659,
+"actives": 25296
 },
 {
 "forme": "KB-ORGFO",
 "libelle": "KB-ORGFO",
 "categorie": "PERSONNES",
 "elf": null,
-"total": 73022,
-"actives": 10808
+"total": 73024,
+"actives": 10792
 },
 {
 "forme": "BRF-ORGFO",
 "libelle": "BRF-ORGFO",
 "categorie": "COOPERATIVE",
 "elf": null,
-"total": 43420,
-"actives": 33779
+"total": 43424,
+"actives": 33774
 },
 {
 "forme": "EK-ORGFO",
 "libelle": "EK-ORGFO",
 "categorie": "COOPERATIVE",
 "elf": null,
-"total": 28648,
-"actives": 10693
+"total": 28651,
+"actives": 10669
 },
 {
 "forme": "FL-ORGFO",
 "libelle": "FL-ORGFO",
 "categorie": "SUCCURSALE",
 "elf": null,
-"total": 11096,
-"actives": 2672
+"total": 11101,
+"actives": 2671
 },
 {
 "forme": "I-ORGFO",
@@ -61,7 +61,7 @@
 "categorie": "ASSOCIATION",
 "elf": null,
 "total": 2338,
-"actives": 1031
+"actives": 1028
 },
 {
 "forme": "S-ORGFO",
@@ -69,7 +69,7 @@
 "categorie": "FONDATION",
 "elf": null,
 "total": 395,
-"actives": 1
+"actives": 0
 },
 {
 "forme": "BF-ORGFO",
