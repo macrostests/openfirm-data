@@ -165,5 +165,10 @@
   "freq": "mensuel",
   "jour": 20,
   "registre": "Iowa Data Hub, Active Business Entities (fréquence non vérifiée, contrôle mensuel)"
+ },
+ "ua": {
+  "freq": "hebdo",
+  "jour": 2,
+  "registre": "EDR, ministère de la Justice (data.gov.ua, uo.zip ; fréquence non vérifiée, contrôle hebdomadaire)"
  }
 }
