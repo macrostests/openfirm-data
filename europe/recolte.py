@@ -613,10 +613,11 @@ def ckan_sonde(cc, base, pkg=None, q=None, telecharge=True):
 
 
 def roumanie():   # 21.12 soir : ONRC (data.gov.ro, CC BY 4.0). Le portail bloque GitHub : fichier préparé puis relayé (branche relais-monde).
-    rel = os.path.join(os.environ.get("OF_RELAIS", "relais"), "ro", "entreprises.parquet")
-    if not os.path.exists(rel):
-        raise RuntimeError("[ro] pas de fichier relayé : rien n'est écrit")
-    ecrire("ro", pd.read_parquet(rel))
+    import glob
+    f = sorted(glob.glob(os.path.join(os.environ.get("OF_RELAIS", "relais"), "ro", "partie*.parquet")))
+    if len(f) != 2:
+        raise RuntimeError("[ro] fichiers relayés absents ou incomplets : rien n'est écrit")
+    ecrire("ro", pd.concat([pd.read_parquet(x) for x in f], ignore_index=True))
 
 
 def slovenie():
