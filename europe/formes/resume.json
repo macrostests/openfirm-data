@@ -606,5 +606,15 @@
    "ACTIONS": 307,
    "PERSONNES": 22
   }
+ },
+ "so": {
+  "formes": 5,
+  "classees_pct": 99.06,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "LIMITEE": 418,
+   "AUTRE": 4,
+   "SUCCURSALE": 3
+  }
  }
 }
