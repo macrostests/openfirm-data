@@ -1,0 +1,26 @@
+[
+{
+"forme": "법인",
+"libelle": "법인",
+"categorie": "AUTRE",
+"elf": null,
+"total": 529057,
+"actives": 508909
+},
+{
+"forme": "개인",
+"libelle": "개인",
+"categorie": "INDIVIDUELLE",
+"elf": null,
+"total": 58632,
+"actives": 44382
+},
+{
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1976,
+"actives": 1771
+}
+]

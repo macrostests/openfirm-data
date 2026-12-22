@@ -734,5 +734,14 @@
    "AUTRE": 16,
    "PERSONNES": 1
   }
+ },
+ "kr": {
+  "formes": 3,
+  "classees_pct": 9.94,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 510680,
+   "INDIVIDUELLE": 44382
+  }
  }
 }
