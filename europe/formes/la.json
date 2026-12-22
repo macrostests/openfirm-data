@@ -1,0 +1,58 @@
+[
+{
+"forme": "Individual Enterprise",
+"libelle": "Individual Enterprise",
+"categorie": "INDIVIDUELLE",
+"elf": null,
+"total": 106597,
+"actives": 105754
+},
+{
+"forme": "Sole Limited Company",
+"libelle": "Sole Limited Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 34763,
+"actives": 33953
+},
+{
+"forme": "Limited Company",
+"libelle": "Limited Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 15314,
+"actives": 14928
+},
+{
+"forme": "Limited Partnership",
+"libelle": "Limited Partnership",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 916,
+"actives": 903
+},
+{
+"forme": "Ordinary Partnership",
+"libelle": "Ordinary Partnership",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 479,
+"actives": 477
+},
+{
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 17,
+"actives": 16
+},
+{
+"forme": "Public Company",
+"libelle": "Public Company",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 17,
+"actives": 17
+}
+]
