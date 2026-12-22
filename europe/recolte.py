@@ -2519,7 +2519,16 @@ def sondes16():   # 22.12 : Dubaï (Dubai Pulse, licences DED) ; Panama, liens d
                 print(f"[{nom}] fichier : {type(e).__name__} {str(e)[:100]}", flush=True)
 
 
-PAYS = {"sondes16": sondes16, "al": albanie, "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
+def sondes17():   # 22.12 : Bulgarie, profondeur des pages et rythme accepté (6 demandes, 20 s entre deux)
+    B = "https://portal.registryagency.bg/CR/api/Deeds/Summary?page={}&pageSize={}&count=0&name={}&selectedSearchFilter=1&includeHistory=false"
+    for p, t, n in ((1, 25, "ЕООД"), (2, 25, "ЕООД"), (1, 25, "АА"), (400, 25, "ЕООД"), (20000, 25, "ЕООД"), (1, 25, "А")):
+        b, h, d = voir("bg", B.format(p, t, urllib.parse.quote(n)), pause=20.0)
+        if b:
+            j = json.loads(b); l = j if isinstance(j, list) else next((v for v in j.values() if isinstance(v, list)), [])
+            print(f"[bg] page {p} « {n} » : {len(l)} lignes, total {({k: v for k, v in h.items() if k.lower() in ('count', 'x-total-count', 'retry-after') or 'limit' in k.lower()})}, {d:.1f}s ; champs {list(l[0]) if l else None} ; physiques {sum(1 for o in l if o.get('isPhysical'))}", flush=True)
+
+
+PAYS = {"sondes17": sondes17, "sondes16": sondes16, "al": albanie, "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
         "ee": estonie, "lv": lettonie, "lt": lituanie, "fi": finlande, "cz": tchequie, "monde": gleif, "se": suede, "sk": slovaquie,
         "ro": roumanie, "si": slovenie, "md": moldavie, "ua": ukraine,
         "sg": singapour, "ca": canada, "lts": lituanie_sonde,
