@@ -3168,16 +3168,17 @@ def sondes29():   # 22.12 : Monaco (clauses d'usage) ; Liechtenstein : une reche
     op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar())); B = "https://handelsregister.li/cr-portal/suche/suche.xhtml"
     B0 = [B]
     def appel(d=None, ajax=False):
-        time.sleep(3); h = dict(UA, **({"Faces-Request": "partial/ajax", "X-Requested-With": "XMLHttpRequest"} if ajax else {}))
+        time.sleep(3); h = dict(UA, **{"Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8", "Accept-Language": "de,en;q=0.7", "Referer": B, "Origin": "https://handelsregister.li"}, **({"Faces-Request": "partial/ajax", "X-Requested-With": "XMLHttpRequest"} if ajax else {}))
         with op.open(urllib.request.Request(B0[0], data=urllib.parse.urlencode(d).encode() if d else None, headers=h), timeout=90) as r:
             return r.read().decode("utf-8", "replace"), r.geturl()
     x, u = appel(); f = x[x.find('id="idSucheForm"'):]; f = f[:f.find("</form>")]
     champs = [(re.search(r'name="([^"]+)"', c).group(1), H.unescape((re.search(r'value="([^"]*)"', c) or [0, ""])[1]), (re.search(r'type="([^"]*)"', c) or [0, ""])[1]) for c in re.findall(r"<input[^>]*>", f) if 'name="' in c]
     print(f"[li] champs {[(a, t) for a, v, t in champs]} ; boutons {[re.sub(r'\s+', ' ', b)[:260] for b in re.findall(r'<button[^>]*>', f)]}", flush=True)
     act = re.search(r'<form id="idSucheForm"[^>]*action="([^"]+)"', x); B0[0] = urllib.parse.urljoin(u, H.unescape(act.group(1))); print(f"[li] ViewState {len(dict((a, v) for a, v, t in champs)['javax.faces.ViewState'])} car. ; options {[(a, v) for a, v, t in champs if t in ('checkbox',) or 'active' in a]} ; scripts des boutons {[re.sub(r'[ ]+', ' ', q)[:300] for q in re.findall(r'PrimeFaces[.]cw[(].(?:CommandButton|DefaultCommand|SelectOneMenu)[^;]*;', x)][:5]}", flush=True)
+    print(f"[li] formulaire {re.findall(r'<form id=.idSucheForm.[^>]*>', x)} ; cases {[txt(q)[:120] for q in re.findall(r'(?s)j_idt13[2-5]_input.{0,400}', f)][:4]} ; selects {re.findall(r'<select[^>]*>', f)}", flush=True)
     vs = dict((a, v) for a, v, t in champs)["javax.faces.ViewState"]; bouton = re.findall(r'<button[^>]*name="([^"]+)"', f)
-    for firma, forme in (("a*", "11111111-1111-1111-1111-111111111103"), ("Anstalt", ""), ("a", "")):
-        d = {a: v for a, v, t in champs if t not in ("checkbox", "radio", "submit")}; d.update({"idSucheForm": "idSucheForm", "idSucheForm:idFirma": firma, "idSucheForm:panel:idRechtsform_input": forme, "javax.faces.ViewState": vs, bouton[0]: ""})
+    for firma, forme in (("Anstalt", ""), ("Bank", "11111111-1111-1111-1111-111111111103")):
+        d = {a: v for a, v, t in champs if t not in ("checkbox", "radio", "submit") and not a.endswith(("_filter", "_focus"))}; d.update({"idSucheForm": "idSucheForm", "idSucheForm:idFirma": firma, "idSucheForm:panel:idRechtsform_input": forme, "javax.faces.ViewState": vs, bouton[0]: ""})
         try:
             y, u = appel(d)
         except urllib.error.HTTPError as e:
