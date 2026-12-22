@@ -232,8 +232,8 @@
   "placees": 3203218
  },
  "ee": {
-  "actives": 373237,
-  "placees": 316521
+  "actives": 373326,
+  "placees": 316585
  },
  "eg": {
   "actives": 345,
@@ -244,16 +244,16 @@
   "placees": 4
  },
  "es": {
-  "actives": 2713878,
-  "placees": 2068701
+  "actives": 2714288,
+  "placees": 2069014
  },
  "et": {
   "actives": 17,
   "placees": 12
  },
  "fi": {
-  "actives": 465206,
-  "placees": 455135
+  "actives": 465275,
+  "placees": 455208
  },
  "fj": {
   "actives": 44,
@@ -500,8 +500,8 @@
   "placees": 57302
  },
  "lv": {
-  "actives": 222714,
-  "placees": 218483
+  "actives": 222785,
+  "placees": 218550
  },
  "ly": {
   "actives": 16,
@@ -548,8 +548,8 @@
   "placees": 6
  },
  "mn": {
-  "actives": 275256,
-  "placees": 275228
+  "actives": 275282,
+  "placees": 275254
  },
  "mo": {
   "actives": 119,
@@ -616,8 +616,8 @@
   "placees": 179807
  },
  "no": {
-  "actives": 1171615,
-  "placees": 1121077
+  "actives": 1171576,
+  "placees": 1121045
  },
  "np": {
   "actives": 43,
@@ -864,12 +864,12 @@
   "placees": 0
  },
  "us-ak": {
-  "actives": 104476,
-  "placees": 103752
+  "actives": 104516,
+  "placees": 103794
  },
  "us-co": {
-  "actives": 1055435,
-  "placees": 1043406
+  "actives": 1055939,
+  "placees": 1043910
  },
  "us-ct": {
   "actives": 448129,

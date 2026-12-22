@@ -4,40 +4,40 @@
 "libelle": "DLLC",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 2134229,
-"actives": 733251
+"total": 2134586,
+"actives": 733656
 },
 {
 "forme": "DPC",
 "libelle": "DPC",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 554479,
-"actives": 125989
+"total": 554544,
+"actives": 126060
 },
 {
 "forme": "DNC",
 "libelle": "DNC",
 "categorie": "ASSOCIATION",
 "elf": null,
-"total": 129948,
-"actives": 57856
+"total": 129960,
+"actives": 57871
 },
 {
 "forme": "FLLC",
 "libelle": "FLLC",
 "categorie": "SUCCURSALE",
 "elf": null,
-"total": 127190,
-"actives": 58370
+"total": 127200,
+"actives": 58377
 },
 {
 "forme": "FPC",
 "libelle": "FPC",
 "categorie": "SUCCURSALE",
 "elf": null,
-"total": 120875,
-"actives": 40514
+"total": 120879,
+"actives": 40518
 },
 {
 "forme": "DLP",
@@ -52,16 +52,16 @@
 "libelle": "DLLP",
 "categorie": "PERSONNES",
 "elf": null,
-"total": 13418,
-"actives": 3075
+"total": 13420,
+"actives": 3077
 },
 {
 "forme": "FNC",
 "libelle": "FNC",
 "categorie": "SUCCURSALE",
 "elf": null,
-"total": 12837,
-"actives": 8535
+"total": 12838,
+"actives": 8536
 },
 {
 "forme": "DLLLP",
@@ -85,7 +85,7 @@
 "categorie": "SUCCURSALE",
 "elf": null,
 "total": 5475,
-"actives": 2181
+"actives": 2180
 },
 {
 "forme": "GP",

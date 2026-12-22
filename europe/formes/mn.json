@@ -4,23 +4,23 @@
 "libelle": "ХХК",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 259951,
-"actives": 208669
+"total": 259979,
+"actives": 208696
 },
 {
 "forme": "НҮТББ",
 "libelle": "НҮТББ",
 "categorie": "ASSOCIATION",
 "elf": null,
-"total": 30347,
-"actives": 20087
+"total": 30348,
+"actives": 20086
 },
 {
 "forme": "Хоршоо",
 "libelle": "Хоршоо",
 "categorie": "COOPERATIVE",
 "elf": null,
-"total": 16551,
+"total": 16552,
 "actives": 14837
 },
 {
@@ -36,7 +36,7 @@
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 6337,
+"total": 6340,
 "actives": 0
 },
 {
