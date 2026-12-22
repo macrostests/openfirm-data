@@ -409,7 +409,7 @@ def gleif():
     # 20.12 (Louis : « TOUS les pays ») : socle mondial. Chaque pays sans registre national récolté reçoit ses entités GLEIF.
     NATIONAUX = {"ch", "gb", "fr", "no", "ie", "ee", "lv", "fi", "cz", "sk", "se", "si", "au", "br", "ca", "sg", "jp", "ar", "pe", "ec",
                  "py", "il", "tw", "cl", "md", "cy", "mt", "mx", "co", "es", "pl", "us", "do",
-                 "de", "lt", "ua", "is", "ro", "mn", "ba", "lu", "al", "hk", "tg", "li", "cm", "gn", "so"}   # 21.12 : sans eux, la mise à jour GLEIF du samedi écrasait leur registre national
+                 "de", "lt", "ua", "is", "ro", "mn", "ba", "lu", "al", "hk", "tg", "li", "cm", "gn", "so", "am"}   # 21.12 : sans eux, la mise à jour GLEIF du samedi écrasait leur registre national
     socle = {}
     for cc, g in d.groupby(d["Entity.LegalAddress.Country"].fillna("").str.lower()):
         if len(cc) != 2 or cc in NATIONAUX:
@@ -3985,7 +3985,94 @@ def sondes49():   # 22.12 (13h15) : Arménie, plafond de réponses et étiquette
         print(f"[am] fiche {len(z)} car. ; étiquettes {[e.strip() for e in re.findall(r'[|]\s*([A-Z][A-Za-z /()-]{3,45}):?\s*(?=[|])', t)][:45]} ; dl {re.findall(r'<(?:dt|th|label)[^>]*>([^<]{2,50})', m)[:20]} ; {masque(t)[:900]}", flush=True)
 
 
-PAYS = {"sondes49": sondes49, "sondes48": sondes48, "sondes47": sondes47, "sondes46": sondes46, "sondes45": sondes45, "sondes44": sondes44, "so": somalie, "gn": guinee, "sondes43": sondes43, "sondes42": sondes42, "sondes41": sondes41, "sondes40": sondes40, "sondes39": sondes39, "sondes38": sondes38, "sondes37": sondes37, "cm": cameroun, "sondes36": sondes36, "sondes35": sondes35, "sondes34": sondes34, "sondes33": sondes33, "sondes32": sondes32, "li": liechtenstein, "sondes31": sondes31, "sondes30": sondes30, "sondes29": sondes29, "sondes28": sondes28, "sondes27": sondes27, "sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": albanie, "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
+def armenie():
+    """22.12 : registre d'État des personnes morales, ministère de la Justice (e-register.moj.am), recherche publique et gratuite, ni compte ni captcha, robots.txt « Allow: / ».
+    1) liste : 200 réponses au plus par recherche, 3 signes au moins ; on cherche guillemet + début du nom (les noms de sociétés sont entre guillemets, pas ceux des entrepreneurs individuels,
+    qui ne sont pas gardés), en allongeant le début quand la réponse est pleine. 2) fiches : statut, numéro, date, adresse, une par une, en plusieurs passages. La base est réécrite à chaque passage."""
+    import html as H, collections
+    B = "https://e-register.moj.am"; txt = lambda c: re.sub(r"\s+", " ", H.unescape(re.sub(r"<[^>]+>", " ", c))).strip(); L = Lente("am", [], 1.2); E = L.e
+    AR, LA, CY, DI = "աբգդեզէըթժիլխծկհձղճմյնշոչպջռսվտրցւփքօֆև", "abcdefghijklmnopqrstuvwxyz", "абвгдежзиклмнопрстуфхцчшщэюя", "0123456789"
+    def page(u):
+        for essai in range(4):
+            L.attendre()
+            try:
+                return get(B + u, 90).decode("utf-8", "replace")
+            except urllib.error.HTTPError as e:
+                if e.code in (403, 429):
+                    base(); L.stop(f"le site répond {e.code}, arrêt")
+                if e.code == 404:
+                    return ""
+                err = f"HTTP {e.code}"
+            except Exception as e:
+                err = type(e).__name__
+            E["erreurs"] = E.get("erreurs", 0) + 1; time.sleep(15 * (essai + 1))
+        L.stop(f"le site ne répond plus ({err})")
+    def cherche(q):
+        x = page("/hy/search/companies?" + urllib.parse.urlencode({"query": q}))
+        return [(i, txt(n)) for i, n in re.findall(r'(?s)href="/hy/companies/(\d+)"[^>]*>(.*?)</a>', x)]
+    def base():
+        """Écrit la base avec ce qui est connu (jamais avant la fin de la liste)."""
+        if E["phase"] != 2:
+            return
+        d = pd.DataFrame([(k, *v) for k, v in E["vus"].items()], columns=["numero", "nom", "etat", "reg", "date_debut", "adr"]); lus = d["etat"].notna()
+        print(f"[am] {len(d)} personnes morales, {int(lus.sum())} fiches lues ; statuts {d['etat'].fillna('(pas lue)').str.replace(r'[0-9]', '9', regex=True).str[:150].value_counts().head(8).to_dict()}", flush=True)
+        n = d["nom"].str.replace(r"[«»\"“”„]", " ", regex=True).str.strip(); d["forme_brute"] = n.str.split().str[-1].str.upper().where(d["nom"].str.contains(r"[»\"”]\s*\S", regex=True)); FO = d["forme_brute"].value_counts(); d.loc[d["forme_brute"].map(FO).fillna(0) < 20, "forme_brute"] = None
+        print(f"[am] formes {FO.head(24).to_dict()}", flush=True); e = d["etat"].fillna("").str.lower()
+        d["statut"] = ["autre" if not x else ("actif" if "no information" in x else ("radie" if re.search("liquidat|terminat|dissol|remov|deregist", x) and not re.search("process", x) else "autre")) for x in e]
+        p = d["adr"].fillna("").str.split(","); mor = [[w.strip() for w in v if w.strip() and w.strip().upper() not in ("AM", "ARMENIA")] for v in p]; d["code_postal"] = [next((w for w in v if re.match(r"\d{4}$", w)), None) for v in mor]; mor = [[w for w in v if not re.match(r"\d{4}$", w)] for v in mor]
+        d["ville"] = [(v[-2] if len(v) > 1 and not re.search(r"\d", v[-2]) else v[-1]) if v and not re.search(r"\d", v[-1]) else None for v in mor]; d["date_debut"] = pd.to_datetime(d["date_debut"], errors="coerce", dayfirst=True).dt.strftime("%Y-%m-%d")
+        print(f"[am] villes {d['ville'].value_counts().head(8).to_dict()} ; dates {int(d['date_debut'].notna().sum())}", flush=True)
+        d["numero_registre"] = d["reg"]; d["individuelle"] = False; d["pays"] = "am"; d["id"] = "am:" + d["numero"]; d["source"] = "Registre d'État des personnes morales, ministère de la Justice d'Arménie (e-register.moj.am)"; d["licence"] = "consultation publique gratuite"
+        ecrire("am", avec_gleif("am", d.reset_index(drop=True)), {"note": "personnes morales ; entrepreneurs individuels non repris ; statut « autre » = fiche pas encore lue", "fiches_lues": int(lus.sum())})
+    if "phase" not in E:
+        for g in ("«", '"'):
+            l = cherche(g + "ար"); bon = sum(1 for _, n in l if (g + "ար") in n.lower()); print(f"[am] contrôle « {g} » : {len(l)} réponses, {bon} avec ce début", flush=True)
+            if l and bon < 0.9 * len(l):
+                raise RuntimeError("Arménie : la recherche ne tient pas compte des guillemets, méthode à revoir")
+        E.update(phase=1, pleines=0, bout=[], file=[g + a + b for g in ("«", '"') for S in (AR, LA, CY) for a in S for b in S] + [g + a + b for g in ("«", '"') for a in DI for b in DI])
+    if E["phase"] == 1:
+        suite = collections.defaultdict(collections.Counter)
+        def apprendre(n):
+            n = n.lower()
+            for a, b in zip(n, n[1:]):
+                suite[a][b] += 1
+        for v in E["vus"].values():
+            apprendre(v[0])
+        while L.tour():
+            q = E["file"][0]; l = cherche(q); neufs = set()
+            for i, n in l:
+                m = n.lower(); k = m.find(q)
+                if k >= 0 and len(m) > k + len(q):
+                    neufs.add(m[k + len(q)])
+                if i not in E["vus"] and not re.search(r"\bԱՁ$|\bSP$", n):   # jamais un entrepreneur individuel
+                    E["vus"][i] = [n, None, None, None, None]; apprendre(n)
+            E["file"].pop(0)
+            if len(l) >= 200:
+                E["pleines"] += 1
+                if len(q) < 24:
+                    E["file"][0:0] = [q + c for c in sorted(neufs | {c for c, k in suite[q[-1]].items() if k >= 3}) if c not in '»"”']
+                else:
+                    E["bout"].append(q)
+        print(f"[am] liste finie : {len(E['vus'])} personnes morales, {E['pleines']} réponses pleines, {len(E['bout'])} débuts coupés", flush=True)
+        if len(E["vus"]) < 40000:
+            L.stop(f"{len(E['vus'])} personnes morales seulement, liste jugée incomplète")
+        E["phase"] = 2; E["file"] = sorted(E["vus"], reverse=True); L.garder()
+    try:
+        while L.tour():
+            i = E["file"][0]; x = page(f"/en/companies/{i}"); m = x[x.find("<main"):] if "<main" in x else x; t = [H.unescape(v).strip() for v in re.sub(r"<[^>]+>", "\x00", re.sub(r"(?s)<(script|style|svg)[ >].*?</\1>", "", m)).split("\x00")]; t = [re.sub(r"\s+", " ", v) for v in t if v.strip()]
+            ap = lambda e: next((t[k + 1] for k, v in enumerate(t[:-1]) if v.rstrip(":") == e), None)
+            if x and "Registration number" in m:
+                c = ap("Company Status"); c = t[t.index("Search legal person data") + 1] if "Search legal person data" in t and c in (None, "Common information") else c
+                E["vus"][i] = [E["vus"][i][0], c, ap("Registration number"), ap("Registration date"), ap("Address")]
+            E["file"].pop(0)
+    except RuntimeError as e:
+        if "temps du passage" in str(e):
+            base(); print(f"[am] passage fini, {len(E['file'])} fiches restantes", flush=True); return
+        raise
+    base(); L.fini()
+
+
+PAYS = {"am": armenie, "sondes49": sondes49, "sondes48": sondes48, "sondes47": sondes47, "sondes46": sondes46, "sondes45": sondes45, "sondes44": sondes44, "so": somalie, "gn": guinee, "sondes43": sondes43, "sondes42": sondes42, "sondes41": sondes41, "sondes40": sondes40, "sondes39": sondes39, "sondes38": sondes38, "sondes37": sondes37, "cm": cameroun, "sondes36": sondes36, "sondes35": sondes35, "sondes34": sondes34, "sondes33": sondes33, "sondes32": sondes32, "li": liechtenstein, "sondes31": sondes31, "sondes30": sondes30, "sondes29": sondes29, "sondes28": sondes28, "sondes27": sondes27, "sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": albanie, "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
         "ee": estonie, "lv": lettonie, "lt": lituanie, "fi": finlande, "cz": tchequie, "monde": gleif, "se": suede, "sk": slovaquie,
         "ro": roumanie, "si": slovenie, "md": moldavie, "ua": ukraine,
         "sg": singapour, "ca": canada, "lts": lituanie_sonde,

@@ -255,5 +255,10 @@
   "freq": "mensuel",
   "jour": 28,
   "registre": "Somalie, eBusiness, registre fédéral (fiches publiques du plan du site)"
+ },
+ "am": {
+  "freq": "quotidien",
+  "paquets_jour": 5,
+  "registre": "Arménie, registre d'État des personnes morales (e-register.moj.am) ; récolte en plusieurs passages"
  }
 }
