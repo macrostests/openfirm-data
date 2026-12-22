@@ -4088,7 +4088,32 @@ def sondes50():   # 22.12 (13h45) : Ouzbékistan (portail de données ouvertes),
             t = txt(dec(voir(nom, urllib.parse.urljoin(h, u))[0])); print(f"[{nom}] conditions {u} : {[t[max(0, m.start() - 250):m.start() + 300] for m in re.finditer(r'(?i)scrap|automat|bulk|commercial purpose|robot|reproduc|harvest|data mining', t)][:6]}", flush=True)
 
 
-PAYS = {"sondes50": sondes50, "am": armenie, "sondes49": sondes49, "sondes48": sondes48, "sondes47": sondes47, "sondes46": sondes46, "sondes45": sondes45, "sondes44": sondes44, "so": somalie, "gn": guinee, "sondes43": sondes43, "sondes42": sondes42, "sondes41": sondes41, "sondes40": sondes40, "sondes39": sondes39, "sondes38": sondes38, "sondes37": sondes37, "cm": cameroun, "sondes36": sondes36, "sondes35": sondes35, "sondes34": sondes34, "sondes33": sondes33, "sondes32": sondes32, "li": liechtenstein, "sondes31": sondes31, "sondes30": sondes30, "sondes29": sondes29, "sondes28": sondes28, "sondes27": sondes27, "sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": albanie, "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
+def sondes51():   # 22.12 (14h) : Samoa, Salomon, Niue (même logiciel) : recherche publique de sociétés ; Ouzbékistan : jeux sur les personnes morales ; textes masqués
+    import http.cookiejar, html as H
+    dec = lambda b: (b or b"").decode("utf-8", "replace"); masque = lambda t: re.sub(r"[^\W\d_]", "x", re.sub(r"\d", "9", t)); txt = lambda c: re.sub(r"\s+", " ", H.unescape(re.sub(r"<[^>]+>", " ", re.sub(r"(?s)<(script|style|svg)[ >].*?</\1>", "", c)))).strip()
+    for nom, h in (("ws", "https://www.businessregistries.gov.ws"), ("sb", "https://www.solomonbusinessregistry.gov.sb"), ("nu", "https://www.companies.gov.nu")):
+        op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+        def ouvre(u, d=None):
+            time.sleep(4)
+            with op.open(urllib.request.Request(u, data=urllib.parse.urlencode(d).encode() if d else None, headers=UA), timeout=90) as r:
+                return r.read(6000000).decode("utf-8", "replace"), r.geturl()
+        try:
+            x, _ = ouvre(h + ("/companies/how-to-search-companies/searching-for-a-company/" if nom == "sb" else "/companies/how-to-search/searching-for-a-company/" if nom == "ws" else "/"))
+            l = [H.unescape(u) for u in sorted(set(re.findall(r'href=["\']([^"\' ]+)', x))) if re.search("master|relay|viewInstance", u)]; print(f"[{nom}] liens du registre {l[:12]}", flush=True)
+            c = [u for u in l if re.search("(?i)search|compan", u) and "secure" not in u] or [u for u in l if "secure" not in u]
+            for u in c[:2]:
+                y, g = ouvre(urllib.parse.urljoin(h, u)); print(f"[{nom}] {u} -> {g[-90:]} ; {len(y)} car. captcha={'captcha' in y.lower()} ; {txt(y)[:300]!r} ; champs {re.findall(r'<(?:input|select)[^>]*name=.([^ >]+?).[ >]', y)[:25]} ; conditions {[v for v in re.findall(r'href=.([^ >]+)', y) if re.search('(?i)terms|condit', v)][:3]}", flush=True)
+        except Exception as e:
+            print(f"[{nom}] {type(e).__name__} {str(e)[:150]}", flush=True)
+    x = dec(voir("uz", "https://data.egov.uz/sitemap.xml")[0]); u = re.findall(r"<loc>([^<]*)", x); print(f"[uz] plan : {len(u)} adresses {u[:4]}", flush=True)
+    x = dec(voir("uz", "https://data.egov.uz/")[0])
+    for s in re.findall(r'<script[^>]+src=.(/_nuxt/[^ >]+?[.]js)', x):
+        y = dec(voir("uz", "https://data.egov.uz" + s)[0]); a = sorted(set(re.findall(r'[\"\'`]([^\"\'` ]*(?:apiclient|apiPartner|/api)[^\"\'` ]*)[\"\'`]', y)))
+        if a:
+            print(f"[uz] {s} : {a[:40]}", flush=True)
+
+
+PAYS = {"sondes51": sondes51, "sondes50": sondes50, "am": armenie, "sondes49": sondes49, "sondes48": sondes48, "sondes47": sondes47, "sondes46": sondes46, "sondes45": sondes45, "sondes44": sondes44, "so": somalie, "gn": guinee, "sondes43": sondes43, "sondes42": sondes42, "sondes41": sondes41, "sondes40": sondes40, "sondes39": sondes39, "sondes38": sondes38, "sondes37": sondes37, "cm": cameroun, "sondes36": sondes36, "sondes35": sondes35, "sondes34": sondes34, "sondes33": sondes33, "sondes32": sondes32, "li": liechtenstein, "sondes31": sondes31, "sondes30": sondes30, "sondes29": sondes29, "sondes28": sondes28, "sondes27": sondes27, "sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": albanie, "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
         "ee": estonie, "lv": lettonie, "lt": lituanie, "fi": finlande, "cz": tchequie, "monde": gleif, "se": suede, "sk": slovaquie,
         "ro": roumanie, "si": slovenie, "md": moldavie, "ua": ukraine,
         "sg": singapour, "ca": canada, "lts": lituanie_sonde,
