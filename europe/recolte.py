@@ -3738,7 +3738,18 @@ def sondes39():   # 22.12 (11h45) : Brunei, vraie page de recherche (eservices.o
             print(f"[bn]   {y[max(0, m.start() - 250):m.start() + 350]!r}", flush=True)
 
 
-PAYS = {"sondes39": sondes39, "sondes38": sondes38, "sondes37": sondes37, "cm": cameroun, "sondes36": sondes36, "sondes35": sondes35, "sondes34": sondes34, "sondes33": sondes33, "sondes32": sondes32, "li": liechtenstein, "sondes31": sondes31, "sondes30": sondes30, "sondes29": sondes29, "sondes28": sondes28, "sondes27": sondes27, "sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": albanie, "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
+def sondes40():   # 22.12 (12h) : Brunei, champs de la demande publique (sans compte)
+    dec = lambda b: (b or b"").decode("utf-8", "replace"); E = "https://eservices.ocp.mofe.gov.bn"
+    x = dec(voir("bn", E + "/public/search")[0]); js = re.findall(r'<script[^>]+src=["\']?(/_nuxt/[^ >"\']+)', x)
+    for s in js:
+        y = dec(voir("bn", E + s)[0])
+        for m in re.finditer(r'\b(6|93):"([0-9a-f]{6,})"', y):
+            z = dec(voir("bn", f"{E}/_nuxt/{m.group(2)}.js")[0]); print(f"[bn] morceau {m.group(1)} {len(z)} car. captcha={'captcha' in z.lower()} : {[z[max(0, k.start() - 500):k.start() + 700] for k in re.finditer('entitySearch|payload|pageSize|PageSize', z)][:4]}", flush=True)
+        for m in list(re.finditer(r"/public/api/entitySearch", y))[:2]:
+            print(f"[bn] {s} : {y[max(0, m.start() - 900):m.start() + 900]!r}", flush=True)
+
+
+PAYS = {"sondes40": sondes40, "sondes39": sondes39, "sondes38": sondes38, "sondes37": sondes37, "cm": cameroun, "sondes36": sondes36, "sondes35": sondes35, "sondes34": sondes34, "sondes33": sondes33, "sondes32": sondes32, "li": liechtenstein, "sondes31": sondes31, "sondes30": sondes30, "sondes29": sondes29, "sondes28": sondes28, "sondes27": sondes27, "sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": albanie, "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
         "ee": estonie, "lv": lettonie, "lt": lituanie, "fi": finlande, "cz": tchequie, "monde": gleif, "se": suede, "sk": slovaquie,
         "ro": roumanie, "si": slovenie, "md": moldavie, "ua": ukraine,
         "sg": singapour, "ca": canada, "lts": lituanie_sonde,
