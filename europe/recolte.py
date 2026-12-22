@@ -4006,8 +4006,11 @@ def armenie():
             except urllib.error.HTTPError as e:
                 if e.code in (403, 429):
                     base(); L.stop(f"le site répond {e.code}, arrêt")
-                if e.code == 404:
-                    return ""
+                if e.code == 404:   # 22.12 : le site entier a répondu 404 pendant deux heures et le code l'avait pris pour des réponses vides
+                    try:
+                        L.attendre(); get(B + "/", 60); return ""   # l'accueil répond : cette page-là n'existe vraiment pas
+                    except Exception:
+                        pass
                 err = f"HTTP {e.code}"
             except Exception as e:
                 err = type(e).__name__
@@ -4032,6 +4035,9 @@ def armenie():
         ecrire("am", avec_gleif("am", d.reset_index(drop=True)), {"note": "personnes morales ; entrepreneurs individuels non repris ; statut « autre » = fiche pas encore lue", "fiches_lues": int(lus.sum())})
     if "phase" not in E:
         E.update(phase=1, faites={}, file=[a + b for S in (AR, LA) for a in S for b in S], recents=[])
+    if E["phase"] == 2 and "reprise_404" not in E:   # 22.12 : recherches vides à cause de la panne, à refaire (ces morceaux viennent de noms réels) ; les fiches non lues aussi
+        n0 = len(E["faites"]); E["faites"] = {q: v for q, v in E["faites"].items() if v or len(q) < 3}; E.update(reprise_404=n0 - len(E["faites"]), phase=1, file=[])
+        print(f"[am] reprise : {E['reprise_404']} recherches vides à refaire", flush=True)
     if E["phase"] == 1:   # la recherche porte sur n'importe quel morceau du nom, et les entrepreneurs individuels saturent les réponses
         def poser(q):     # deux lettres sont acceptées si l'on ajoute un guillemet (le site l'ignore)
             av = len(E["vus"]); l = cherche(q if len(q) > 2 else "«" + q); E["faites"][q] = len(l)
