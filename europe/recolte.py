@@ -409,7 +409,7 @@ def gleif():
     # 20.12 (Louis : « TOUS les pays ») : socle mondial. Chaque pays sans registre national récolté reçoit ses entités GLEIF.
     NATIONAUX = {"ch", "gb", "fr", "no", "ie", "ee", "lv", "fi", "cz", "sk", "se", "si", "au", "br", "ca", "sg", "jp", "ar", "pe", "ec",
                  "py", "il", "tw", "cl", "md", "cy", "mt", "mx", "co", "es", "pl", "us", "do",
-                 "de", "lt", "ua", "is", "ro", "mn", "ba", "lu", "al", "hk", "tg", "li"}   # 21.12 : sans eux, la mise à jour GLEIF du samedi écrasait leur registre national
+                 "de", "lt", "ua", "is", "ro", "mn", "ba", "lu", "al", "hk", "tg", "li", "cm"}   # 21.12 : sans eux, la mise à jour GLEIF du samedi écrasait leur registre national
     socle = {}
     for cc, g in d.groupby(d["Entity.LegalAddress.Country"].fillna("").str.lower()):
         if len(cc) != 2 or cc in NATIONAUX:
@@ -3599,7 +3599,63 @@ def sondes36():   # 22.12 (11h) : Cameroun, recherche par début de numéro (M +
         r = subprocess.run(["curl", "-sSI", "-m", "60", *v, "-A", UA["User-Agent"], "https://download.fbr.gov.pk/IT/ATL_IT.xlsx"], capture_output=True, text=True); print(f"[pk] curl {v} : {r.returncode} {r.stdout[:300]!r} {r.stderr[:150]!r}", flush=True); time.sleep(3)
 
 
-PAYS = {"sondes36": sondes36, "sondes35": sondes35, "sondes34": sondes34, "sondes33": sondes33, "sondes32": sondes32, "li": liechtenstein, "sondes31": sondes31, "sondes30": sondes30, "sondes29": sondes29, "sondes28": sondes28, "sondes27": sondes27, "sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": albanie, "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
+def cameroun():
+    """22.12 : Direction générale des impôts, « Fichier national des contribuables », consultation publique et gratuite, sans captcha ni compte (robots.txt absent).
+    Recherche par début de numéro : M + mois + année d'immatriculation = personnes morales. Les personnes physiques (P…) ne sont ni demandées ni gardées.
+    Le site annonce le nombre de réponses : une page dont le compte ne correspond pas est relue."""
+    import http.cookiejar, html as H
+    U = "https://teledeclaration-dgi.cm/modules/immatriculation/Consultation/listecontribuable.aspx"; P = "TabContainer3$TabPanelCard$"; S = {}
+    txt = lambda c: re.sub(r"\s+", " ", H.unescape(re.sub(r"<[^>]+>", " ", c)).replace("\xa0", " ")).strip()
+    L = Lente("cm", [f"M{m:02d}{a:02d}" for a in [*range(int(time.strftime("%y")), -1, -1), *range(99, 59, -1)] for m in range(12, 0, -1)] + [f"M01{a:02d}" for a in range(59, 26, -1)] + ["M00"], 4.0)
+    def ouvre(d=None):
+        L.attendre()
+        with S["op"].open(urllib.request.Request(U, data=urllib.parse.urlencode(d).encode() if d else None, headers=dict(UA, Referer=U)), timeout=280) as r:
+            return r.read().decode("utf-8", "replace")
+    def lire(niu):
+        for essai in range(4):
+            try:
+                if "q" not in S:
+                    S["op"] = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar())); x = ouvre(); S["q"] = _aspx(x)
+                    c = re.search(r"(?s)<select[^>]*ddlCENTRE_DE_RATTACHEMENT00.*?</select>", x).group(0)
+                    L.e["centres"] = {txt(n).split(" : ", 1)[1].upper(): txt(n).split(" : ", 1)[0].title() for n in re.findall(r"<option[^>]*>([^<]*)", c) if " : " in n}
+                y = ouvre({**S["q"], P + "txtNIU": niu, P + "btnAfficher2": "Afficher"}); i = y.index('id="TabContainer3_TabPanelCard"'); z = y[i:]; j = z.find('class="ajax__tab_panel"', 200); z = z[:j if j > 0 else None]
+                n = int(re.sub(r"\D", "", re.search(r">\s*([\d\s\u00a0\u202f.,]+)contribuables?\b", H.unescape(z)).group(1))); r = []
+                for l in re.findall(r"(?s)<tr[^>]*>(.*?)</tr>", z):
+                    c = [txt(v) for v in re.findall(r"(?s)<td[^>]*>(.*?)</td>", l)]
+                    if len(c) == 10 and c[0].isdigit():
+                        r.append(c)
+                if len(r) != n:
+                    raise ValueError(f"{len(r)} lignes lues sur {n}")
+                return r
+            except urllib.error.HTTPError as e:
+                if e.code in (403, 429):
+                    L.stop(f"le site répond {e.code}, arrêt")
+                err = f"HTTP {e.code}"
+            except Exception as e:
+                err = f"{type(e).__name__} {str(e)[:80]}"
+            print(f"[cm] {niu} : {err}", flush=True); S.pop("q", None); time.sleep(20 * (essai + 1))
+        L.stop("le site ne répond plus correctement")
+    while L.tour():
+        q = L.e["file"][0]; r = lire(q)
+        for c in r:
+            if c[3].startswith("M"):   # jamais une personne physique ; ni quartier ni lieu-dit
+                L.e["vus"][c[3]] = [c[1], c[4], c[5], c[6], c[7]]
+        L.e["file"].pop(0)
+        if r and q[1:3] == "01" and 27 <= int(q[3:] or 0) <= 59:   # année ancienne : les autres mois seulement si janvier existe
+            L.e["file"] += [f"M{m:02d}{q[3:]}" for m in range(2, 13)]
+        L.e.setdefault("par_an", {}); L.e["par_an"][q[3:]] = L.e["par_an"].get(q[3:], 0) + len(r)
+    d = pd.DataFrame([(k, *v) for k, v in L.e["vus"].items()], columns=["numero", "nom", "activite_brute", "regime", "centre", "v"])
+    if len(d) < 80000:
+        L.stop(f"{len(d)} personnes morales seulement, récolte jugée incomplète")
+    a = d["numero"].str[3:5].astype(int); d["date_debut"] = [f"{(2000 if y <= 26 else 1900) + y}-{m}-01" if "01" <= m <= "12" else None for y, m in zip(a, d["numero"].str[1:3])]
+    d["ville"] = d["v"].str.title().where(d["v"].ne(""), d["centre"].str.upper().map(L.e["centres"])); F = r"(?i)\b(S\.?A\.?R\.?L\.?U?|S\.?A\.?S\.?U?|S\.?A\.?U?|SCI|SCP|SNC|SCS|GIE|GIC|COOP(?:ERATIVE)?|SCOOPS|COOP-?CA|ASSOCIATION|FONDATION|ONG|SYNDICAT|MUTUELLE|EGLISE|LYCEE|ECOLE|COMMUNE|PROJET)\b\.?"
+    f = d["nom"].str.findall(F).str[-1].str.upper().str.replace(r"[.\s-]", "", regex=True); d["forme_brute"] = f.where(f.notna(), d["regime"].str.upper().where(d["regime"].str.contains("LUCRATIF", case=False)))
+    print(f"[cm] {len(d)} personnes morales ; par année {dict(sorted(L.e['par_an'].items()))} ; régimes {d['regime'].str.upper().value_counts().head(6).to_dict()} ; formes {d['forme_brute'].value_counts(dropna=False).head(16).to_dict()} ; villes {d['ville'].value_counts().head(8).to_dict()} ; sans ville {int(d['ville'].isna().sum())} ; centres inconnus {d.loc[d['ville'].isna(), 'centre'].value_counts().head(8).to_dict()}", flush=True)
+    d["statut"] = "actif"; d["pays"] = "cm"; d["id"] = "cm:" + d["numero"]; d["individuelle"] = False; d["source"] = "Direction générale des impôts du Cameroun, Fichier national des contribuables"; d["licence"] = "consultation publique gratuite"
+    ecrire("cm", avec_gleif("cm", d), {"note": "personnes morales inscrites au fichier national des contribuables ; actif = inscrite au fichier ; ville = centre des impôts ; date = mois d'immatriculation fiscale"}); L.fini()
+
+
+PAYS = {"cm": cameroun, "sondes36": sondes36, "sondes35": sondes35, "sondes34": sondes34, "sondes33": sondes33, "sondes32": sondes32, "li": liechtenstein, "sondes31": sondes31, "sondes30": sondes30, "sondes29": sondes29, "sondes28": sondes28, "sondes27": sondes27, "sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": albanie, "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
         "ee": estonie, "lv": lettonie, "lt": lituanie, "fi": finlande, "cz": tchequie, "monde": gleif, "se": suede, "sk": slovaquie,
         "ro": roumanie, "si": slovenie, "md": moldavie, "ua": ukraine,
         "sg": singapour, "ca": canada, "lts": lituanie_sonde,
