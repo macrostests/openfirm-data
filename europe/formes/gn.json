@@ -26,7 +26,7 @@
 {
 "forme": "Société par Action Simplifiée",
 "libelle": "Société par Action Simplifiée",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": null,
 "total": 235,
 "actives": 0
@@ -34,7 +34,7 @@
 {
 "forme": "Société par Action Simplifiée Unipersonnelle",
 "libelle": "Société par Action Simplifiée Unipersonnelle",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": null,
 "total": 183,
 "actives": 0
@@ -90,7 +90,7 @@
 {
 "forme": "Bureau de Représentation",
 "libelle": "Bureau de Représentation",
-"categorie": "AUTRE",
+"categorie": "SUCCURSALE",
 "elf": null,
 "total": 2,
 "actives": 0

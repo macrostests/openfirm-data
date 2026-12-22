@@ -795,15 +795,15 @@
  },
  "gn": {
   "formes": 13,
-  "classees_pct": 98.11,
+  "classees_pct": 99.96,
   "elf_trouves": 0,
   "actives_par_categorie": {
    "INDIVIDUELLE": 0,
    "LIMITEE": 0,
-   "AUTRE": 10,
-   "SUCCURSALE": 0,
    "ACTIONS": 0,
-   "PERSONNES": 0
+   "SUCCURSALE": 0,
+   "PERSONNES": 0,
+   "AUTRE": 10
   }
  },
  "al": {
@@ -876,7 +876,7 @@
  },
  "bb": {
   "formes": 26,
-  "classees_pct": 10.04,
+  "classees_pct": 10.19,
   "elf_trouves": 1,
   "actives_par_categorie": {
    "AUTRE": 302,
@@ -896,7 +896,7 @@
    "LIMITEE": 48881,
    "PERSONNES": 1380,
    "AUTRE": 16,
-   "PUBLIC": 17
+   "ACTIONS": 17
   }
  }
 }
