@@ -1,0 +1,226 @@
+[
+{
+"forme": "SARL",
+"libelle": "SARL",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 45584,
+"actives": 45584
+},
+{
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 42742,
+"actives": 42742
+},
+{
+"forme": "ORGANISME À BUT NON LUCRATIF",
+"libelle": "ORGANISME À BUT NON LUCRATIF",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 17881,
+"actives": 17881
+},
+{
+"forme": "ASSOCIATION",
+"libelle": "ASSOCIATION",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 4560,
+"actives": 4560
+},
+{
+"forme": "COOPERATIVE",
+"libelle": "COOPERATIVE",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 1910,
+"actives": 1910
+},
+{
+"forme": "GIC",
+"libelle": "GIC",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 1475,
+"actives": 1475
+},
+{
+"forme": "ECOLE",
+"libelle": "ECOLE",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1395,
+"actives": 1395
+},
+{
+"forme": "COMMUNE",
+"libelle": "COMMUNE",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 1338,
+"actives": 1338
+},
+{
+"forme": "SA",
+"libelle": "SA",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 1313,
+"actives": 1313
+},
+{
+"forme": "LYCEE",
+"libelle": "LYCEE",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 962,
+"actives": 962
+},
+{
+"forme": "SCI",
+"libelle": "SCI",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 761,
+"actives": 761
+},
+{
+"forme": "SARLU",
+"libelle": "SARLU",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 451,
+"actives": 451
+},
+{
+"forme": "SCOOPS",
+"libelle": "SCOOPS",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 436,
+"actives": 436
+},
+{
+"forme": "SAS",
+"libelle": "SAS",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 388,
+"actives": 388
+},
+{
+"forme": "FONDATION",
+"libelle": "FONDATION",
+"categorie": "FONDATION",
+"elf": null,
+"total": 372,
+"actives": 372
+},
+{
+"forme": "COOP",
+"libelle": "COOP",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 363,
+"actives": 363
+},
+{
+"forme": "MUTUELLE",
+"libelle": "MUTUELLE",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 211,
+"actives": 211
+},
+{
+"forme": "PROJET",
+"libelle": "PROJET",
+"categorie": "AUTRE",
+"elf": null,
+"total": 151,
+"actives": 151
+},
+{
+"forme": "EGLISE",
+"libelle": "EGLISE",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 117,
+"actives": 117
+},
+{
+"forme": "SYNDICAT",
+"libelle": "SYNDICAT",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 85,
+"actives": 85
+},
+{
+"forme": "SASU",
+"libelle": "SASU",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 56,
+"actives": 56
+},
+{
+"forme": "SCP",
+"libelle": "SCP",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 49,
+"actives": 49
+},
+{
+"forme": "ONG",
+"libelle": "ONG",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 31,
+"actives": 31
+},
+{
+"forme": "GIE",
+"libelle": "GIE",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 30,
+"actives": 30
+},
+{
+"forme": "COOPCA",
+"libelle": "COOPCA",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 4,
+"actives": 4
+},
+{
+"forme": "SNC",
+"libelle": "SNC",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 3,
+"actives": 3
+},
+{
+"forme": "SCS",
+"libelle": "SCS",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 2,
+"actives": 2
+},
+{
+"forme": "SAU",
+"libelle": "SAU",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 1,
+"actives": 1
+}
+]
