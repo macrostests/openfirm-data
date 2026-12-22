@@ -3653,12 +3653,13 @@ def cameroun():
     d["ville"] = d["v"].str.title().where(d["v"].ne(""), d["centre"].str.upper().map(L.e["centres"])); F = r"(?i)\b(S\.?A\.?R\.?L\.?U?|S\.?A\.?S\.?U?|S\.?A\.?U?|SCI|SCP|SNC|SCS|GIE|GIC|COOP(?:ERATIVE)?|SCOOPS|COOP-?CA|ASSOCIATION|FONDATION|ONG|SYNDICAT|MUTUELLE|EGLISE|LYCEE|ECOLE|COMMUNE|PROJET)\b\.?"
     f = d["nom"].str.findall(F).str[-1].str.upper().str.replace(r"[.\s-]", "", regex=True); d["forme_brute"] = f.where(f.notna(), d["regime"].str.upper().where(d["regime"].str.contains("LUCRATIF", case=False)))
     print(f"[cm] {len(d)} personnes morales ; par année {dict(sorted(L.e['par_an'].items()))} ; régimes {d['regime'].str.upper().value_counts().head(6).to_dict()} ; formes {d['forme_brute'].value_counts(dropna=False).head(16).to_dict()} ; villes {d['ville'].value_counts().head(8).to_dict()} ; sans ville {int(d['ville'].isna().sum())} ; centres inconnus {d.loc[d['ville'].isna(), 'centre'].value_counts().head(8).to_dict()}", flush=True)
+    d["statut"] = "actif"; d["pays"] = "cm"; d["id"] = "cm:" + d["numero"]; d["individuelle"] = False; d["source"] = "Direction générale des impôts du Cameroun, Fichier national des contribuables"; d["licence"] = "consultation publique gratuite"
     try:   # 22.12 : liste officielle des inactifs
-        ina = cm_inactifs()
-    except Exception as e:
-        print(f"[cm] liste des inactifs non lue ({type(e).__name__} {str(e)[:80]}), ancien statut gardé", flush=True); r2().download_file("openfirm-site", "_state/europe/cm/entreprises.parquet", "/tmp/cm.parquet"); v = pd.read_parquet("/tmp/cm.parquet", columns=["numero", "statut"]); ina = set(v.loc[v["statut"].eq("autre"), "numero"])
-    d["statut"] = d["numero"].isin(ina).map({True: "autre", False: "actif"}); d["pays"] = "cm"; d["id"] = "cm:" + d["numero"]; d["individuelle"] = False; d["source"] = "Direction générale des impôts du Cameroun, Fichier national des contribuables"; d["licence"] = "consultation publique gratuite"
-    ecrire("cm", avec_gleif("cm", d), {"note": "personnes morales inscrites au fichier national des contribuables ; actif = inscrite au fichier ; ville = centre des impôts ; date = mois d'immatriculation fiscale"}); L.fini()
+        d = cm_ajout(d, cm_inactifs())
+    except Exception as e:   # liste retirée du site : on reprend les inactives déjà connues
+        print(f"[cm] liste des inactifs non lue ({type(e).__name__} {str(e)[:80]}), ancienne liste gardée", flush=True); r2().download_file("openfirm-site", "_state/europe/cm/entreprises.parquet", "/tmp/cm.parquet"); v = pd.read_parquet("/tmp/cm.parquet")
+        v = v[v["statut"].eq("autre") & v["numero"].str.startswith("M")]; d = cm_ajout(d, dict(zip(v["numero"], v["nom"])))
+    ecrire("cm", avec_gleif("cm", d), {"note": CM_NOTE}); L.fini()
 
 
 def contexte_chaine(hote, port=443):
@@ -4832,7 +4833,7 @@ def coree():
     m = d[adr].fillna("").str.split(); v = m.map(lambda q: q[1] if len(q) > 1 and q[0].endswith("도") and re.search("[시군]$", q[1]) else (q[0] if q else None))
     n = d[brn].fillna("").str.replace(r"\D", "", regex=True).str[:6]; h = [hashlib.sha1(f"{a}|{x}".encode()).hexdigest()[:10] for a, x in zip(n, d[nom])]
     o = pd.DataFrame({"pays": "kr", "numero": n + "-" + pd.Series(h, index=d.index), "nom": d[nom].str.strip(), "forme_brute": d[forme].map({"1": "법인", "2": "개인"}).fillna(d[forme]), "statut": d[etat].map({"1": "actif", "2": "radie"}).fillna("autre"), "date_debut": dt(d["i"]), "date_fin": dt(d[fin].fillna("").str.replace(r"\D", "", regex=True)) if fin else None,
-                      "code_postal": d[cp].str.strip().str.zfill(5), "ville": v, "activite_brute": d[act], "source": "국민연금공단 (NPS), établissements affiliés (data.go.kr)", "licence": str(j.get("license") or "données publiques, data.go.kr")[:120], "individuelle": d[forme].eq("2")})
+                      "code_postal": d[cp].str.strip().str.zfill(5), "ville": v, "activite_brute": d[act], "source": "국민연금공단 (NPS), établissements affiliés (data.go.kr)", "licence": "이용허락범위 제한 없음 (data.go.kr)" if "제한 없음" in j["license"] else "data.go.kr, à vérifier", "individuelle": d[forme].eq("2")})
     o["id"] = "kr:" + o["numero"]; o = o.drop_duplicates("id"); print(f"[kr] {len(o)} entreprises ; villes {o['ville'].value_counts().head(10).to_dict()} ; sans ville {int(o['ville'].isna().sum())}", flush=True)
     ecrire("kr", avec_gleif("kr", o), {"note": "partiel : établissements affiliés à la caisse de pension (sociétés de 3 affiliés et plus, individuels de 10 et plus) ; date = affiliation ; numéro coupé par la source", "mois": str(d[mois].max())})
 
@@ -4902,18 +4903,30 @@ def cm_inactifs():
     t = telecharger("https://www.impots.cm/sites/default/files/documents/INACTIFS%20A%20PUBLIER%20_FINAL.pdf", "/tmp/inactifs.pdf")
     subprocess.run("which pdftotext || sudo apt-get install -y -qq poppler-utils", shell=True, check=True, stdout=subprocess.DEVNULL)
     x = subprocess.run(["pdftotext", "-layout", "/tmp/inactifs.pdf", "-"], capture_output=True, check=True).stdout.decode("utf-8", "replace")
-    n = set(re.findall(r"\bM\d{11,12}[A-Z]\b", x)); tous = set(re.findall(r"\b[MP]\d{11,12}[A-Z]\b", x)); print(f"[cm] liste des inactifs : {t} o, {len(tous)} numéros, dont {len(n)} de personnes morales", flush=True)
-    if len(tous) < 40000:
+    n = {}
+    for a, z in re.findall(r"(?m)^\s*\d+\s+(M\d{11,12}[A-Z])\s+(\S.*)$", x):   # premières pages : N°, NIU, raison sociale, sigle
+        n.setdefault(a, re.split(r"\s{2,}", z.strip())[0])
+    tous = set(re.findall(r"\b[MP]\d{11,12}[A-Z]\b", x)); print(f"[cm] liste des inactifs : {t} o, {len(tous)} numéros, dont {len(n)} de personnes morales avec un nom ; longueur médiane du nom {pd.Series(list(n.values())).str.len().median()}", flush=True)
+    if len(tous) < 40000 or len(n) < 30000:
         raise RuntimeError("cm : liste des inactifs mal lue")
     return n
 
 
+def cm_ajout(d, n):
+    """Personnes morales déclarées inactives : statut « autre » si elles sont au fichier, sinon ajoutées avec ce statut (le fichier national ne montre presque que les actives)."""
+    d = d.copy(); d.loc[d["numero"].isin(n), "statut"] = "autre"; m = {k: v for k, v in n.items() if k not in set(d["numero"])}; k = pd.Series(list(m)); an = k.str[3:5].astype(int)
+    a = pd.DataFrame({"pays": "cm", "id": "cm:" + k, "numero": k, "nom": list(m.values()), "statut": "autre", "individuelle": False, "source": "Direction générale des impôts du Cameroun, liste des contribuables inactifs (2026)", "licence": "publication officielle",
+                      "date_debut": [f"{(2000 if y <= 26 else 1900) + y}-{q}-01" if "01" <= q <= "12" else None for y, q in zip(an, k.str[1:3])], "forme_brute": pd.Series(list(m.values())).str.extract(r"(?i)\b(SARLU?|SASU?|SAU?|SCI|SCP|SNC|GIE|GIC|ONG|SCOOPS)\.?$", expand=False).str.upper()})
+    print(f"[cm] {len(d)} entités au fichier, {int(d['numero'].isin(n).sum())} déclarées inactives, {len(a)} inactives ajoutées", flush=True)
+    return pd.concat([d, a], ignore_index=True)
+
+
 def cm_statuts():   # 22.12 : applique la liste des inactifs à la base déjà récoltée, sans relire le fichier des contribuables
-    r2().download_file("openfirm-site", "_state/europe/cm/entreprises.parquet", "/tmp/cm.parquet"); d = pd.read_parquet("/tmp/cm.parquet"); n = cm_inactifs(); k = d["numero"].isin(n)
-    print(f"[cm] {len(d)} entités, {int(k.sum())} déclarées inactives", flush=True)
-    if k.sum() < 1000:
-        raise RuntimeError("cm : presque aucun numéro commun, rien n'est changé")
-    d.loc[k, "statut"] = "autre"; s = r2_json("cm/stats.json", {}); ecrire("cm", d, {**{c: s[c] for c in ("note",) if c in s}, "declarees_inactives": int(k.sum()), "note_statut": "autre = déclarée inactive par la DGI (liste publiée à l'été 2026)"})
+    r2().download_file("openfirm-site", "_state/europe/cm/entreprises.parquet", "/tmp/cm.parquet"); d = pd.read_parquet("/tmp/cm.parquet")
+    d = cm_ajout(d[~d["source"].fillna("").str.contains("inactifs")], cm_inactifs()); ecrire("cm", d, {"note": CM_NOTE})
+
+
+CM_NOTE = "personnes morales du fichier national des contribuables (actif) et de la liste officielle des contribuables inactifs de 2026 (autre) ; ville = centre des impôts ; date = mois d'immatriculation fiscale"
 
 
 def recent(cc, jours):
