@@ -4,8 +4,8 @@
 "libelle": "Limited company",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 329760,
-"actives": 328032
+"total": 329789,
+"actives": 328107
 },
 {
 "forme": "Housing corporation",
@@ -13,15 +13,15 @@
 "categorie": "ACTIONS",
 "elf": null,
 "total": 91960,
-"actives": 91794
+"actives": 91795
 },
 {
 "forme": "Limited partnership",
 "libelle": "Limited partnership",
 "categorie": "PERSONNES",
 "elf": null,
-"total": 21658,
-"actives": 21514
+"total": 21653,
+"actives": 21509
 },
 {
 "forme": "Mutual real estate limited company",
@@ -36,16 +36,16 @@
 "libelle": "Partnership",
 "categorie": "PERSONNES",
 "elf": null,
-"total": 7901,
-"actives": 7757
+"total": 7902,
+"actives": 7758
 },
 {
 "forme": "Cooperative",
 "libelle": "Cooperative",
 "categorie": "COOPERATIVE",
 "elf": null,
-"total": 3173,
-"actives": 3148
+"total": 3171,
+"actives": 3146
 },
 {
 "forme": "Branch",
@@ -61,7 +61,7 @@
 "categorie": "ASSOCIATION",
 "elf": null,
 "total": 1126,
-"actives": 911
+"actives": 910
 },
 {
 "forme": "Public limited company",
@@ -76,8 +76,8 @@
 "libelle": "Foundation",
 "categorie": "FONDATION",
 "elf": null,
-"total": 124,
-"actives": 100
+"total": 125,
+"actives": 101
 },
 {
 "forme": "Cooperative bank",
@@ -108,8 +108,8 @@
 "libelle": "Taxable grouping",
 "categorie": "AUTRE",
 "elf": null,
-"total": 17,
-"actives": 7
+"total": 16,
+"actives": 6
 },
 {
 "forme": "Tenant-owners´ society",

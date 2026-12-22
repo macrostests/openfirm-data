@@ -4,40 +4,40 @@
 "libelle": "Limited Liability Company",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 70660,
-"actives": 70660
+"total": 70695,
+"actives": 70695
 },
 {
 "forme": "Business Corporation",
 "libelle": "Business Corporation",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 18437,
-"actives": 18437
+"total": 18439,
+"actives": 18439
 },
 {
 "forme": "Nonprofit Corporation",
 "libelle": "Nonprofit Corporation",
 "categorie": "ASSOCIATION",
 "elf": null,
-"total": 8724,
-"actives": 8724
+"total": 8725,
+"actives": 8725
 },
 {
 "forme": "Business Name Registration",
 "libelle": "Business Name Registration",
 "categorie": "AUTRE",
 "elf": null,
-"total": 3234,
-"actives": 3234
+"total": 3235,
+"actives": 3235
 },
 {
 "forme": "Limited Partnership",
 "libelle": "Limited Partnership",
 "categorie": "PERSONNES",
 "elf": null,
-"total": 2559,
-"actives": 2559
+"total": 2561,
+"actives": 2561
 },
 {
 "forme": "Professional Corporation",
@@ -52,8 +52,8 @@
 "libelle": "Limited Liability Partnership",
 "categorie": "PERSONNES",
 "elf": null,
-"total": 167,
-"actives": 167
+"total": 166,
+"actives": 166
 },
 {
 "forme": "Religious Corporation",
