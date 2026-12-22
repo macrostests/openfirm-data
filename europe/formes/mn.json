@@ -1,0 +1,386 @@
+[
+{
+"forme": "ХХК",
+"libelle": "ХХК",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 259951,
+"actives": 208669
+},
+{
+"forme": "НҮТББ",
+"libelle": "НҮТББ",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 30347,
+"actives": 20087
+},
+{
+"forme": "Хоршоо",
+"libelle": "Хоршоо",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 16551,
+"actives": 14837
+},
+{
+"forme": "ХХК /ГХО/",
+"libelle": "ХХК /ГХО/",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 13519,
+"actives": 9669
+},
+{
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 6337,
+"actives": 0
+},
+{
+"forme": "ГҮТББ",
+"libelle": "ГҮТББ",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 4686,
+"actives": 3303
+},
+{
+"forme": "Нөхөрлөл /ЗБН/",
+"libelle": "Нөхөрлөл /ЗБН/",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 4053,
+"actives": 2777
+},
+{
+"forme": "ТБАГ",
+"libelle": "ТБАГ",
+"categorie": "AUTRE",
+"elf": null,
+"total": 3975,
+"actives": 3858
+},
+{
+"forme": "Нөхөрлөл /ББН/",
+"libelle": "Нөхөрлөл /ББН/",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 2519,
+"actives": 1619
+},
+{
+"forme": "Сан",
+"libelle": "Сан",
+"categorie": "FONDATION",
+"elf": null,
+"total": 2281,
+"actives": 1464
+},
+{
+"forme": "Үйлдвэрчний эвлэлийн холбоо",
+"libelle": "Үйлдвэрчний эвлэлийн холбоо",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 1963,
+"actives": 1618
+},
+{
+"forme": "ХМБ",
+"libelle": "ХМБ",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1066,
+"actives": 547
+},
+{
+"forme": "Боловсролын сургалтын байгууллага /төрийн/",
+"libelle": "Боловсролын сургалтын байгууллага /төрийн/",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 849,
+"actives": 849
+},
+{
+"forme": "ТГ",
+"libelle": "ТГ",
+"categorie": "AUTRE",
+"elf": null,
+"total": 838,
+"actives": 775
+},
+{
+"forme": "ХХК /ББСБ/",
+"libelle": "ХХК /ББСБ/",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 666,
+"actives": 624
+},
+{
+"forme": "ШБ",
+"libelle": "ШБ",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 665,
+"actives": 620
+},
+{
+"forme": "Хадгаламж зээлийн хоршоо",
+"libelle": "Хадгаламж зээлийн хоршоо",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 572,
+"actives": 318
+},
+{
+"forme": "Орон нутгийн өмчит ААТҮГ",
+"libelle": "Орон нутгийн өмчит ААТҮГ",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 526,
+"actives": 402
+},
+{
+"forme": "УТҮГ",
+"libelle": "УТҮГ",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 462,
+"actives": 448
+},
+{
+"forme": "Нөхөрлөл /ХХН/",
+"libelle": "Нөхөрлөл /ХХН/",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 428,
+"actives": 334
+},
+{
+"forme": "ТБАГУТҮГ",
+"libelle": "ТБАГУТҮГ",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 400,
+"actives": 163
+},
+{
+"forme": "БСБ",
+"libelle": "БСБ",
+"categorie": "AUTRE",
+"elf": null,
+"total": 385,
+"actives": 337
+},
+{
+"forme": "Боловсролын сургалтын байгууллага /ашгийн/",
+"libelle": "Боловсролын сургалтын байгууллага /ашгийн/",
+"categorie": "AUTRE",
+"elf": null,
+"total": 313,
+"actives": 305
+},
+{
+"forme": "Өмгөөллийн ХХК",
+"libelle": "Өмгөөллийн ХХК",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 286,
+"actives": 271
+},
+{
+"forme": "Үйлдвэрчний эвлэлийн хороо",
+"libelle": "Үйлдвэрчний эвлэлийн хороо",
+"categorie": "AUTRE",
+"elf": null,
+"total": 268,
+"actives": 243
+},
+{
+"forme": "ХК",
+"libelle": "ХК",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 229,
+"actives": 212
+},
+{
+"forme": "Боловсролын сургалтын байгууллага /ашгийн бус/",
+"libelle": "Боловсролын сургалтын байгууллага /ашгийн бус/",
+"categorie": "AUTRE",
+"elf": null,
+"total": 181,
+"actives": 174
+},
+{
+"forme": "ХХК /Аудит/",
+"libelle": "ХХК /Аудит/",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 173,
+"actives": 162
+},
+{
+"forme": "Алтанбулаг чөлөөт бүс",
+"libelle": "Алтанбулаг чөлөөт бүс",
+"categorie": "AUTRE",
+"elf": null,
+"total": 131,
+"actives": 120
+},
+{
+"forme": "Төрийн өмчит ААТҮГ",
+"libelle": "Төрийн өмчит ААТҮГ",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 102,
+"actives": 64
+},
+{
+"forme": "Хоршоо /дундын/",
+"libelle": "Хоршоо /дундын/",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 91,
+"actives": 79
+},
+{
+"forme": "ТӨХК",
+"libelle": "ТӨХК",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 54,
+"actives": 36
+},
+{
+"forme": "ХХК /ТБОНӨО/",
+"libelle": "ХХК /ТБОНӨО/",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 52,
+"actives": 49
+},
+{
+"forme": "Замын-Үүд чөлөөт бүс",
+"libelle": "Замын-Үүд чөлөөт бүс",
+"categorie": "AUTRE",
+"elf": null,
+"total": 51,
+"actives": 51
+},
+{
+"forme": "ХХК ХМБ",
+"libelle": "ХХК ХМБ",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 46,
+"actives": 40
+},
+{
+"forme": "Нээлттэй ХК",
+"libelle": "Нээлттэй ХК",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 30,
+"actives": 28
+},
+{
+"forme": "Хаалттай ХК",
+"libelle": "Хаалттай ХК",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 25,
+"actives": 25
+},
+{
+"forme": "ХХК /Даатгал/",
+"libelle": "ХХК /Даатгал/",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 18,
+"actives": 14
+},
+{
+"forme": "ОНТҮГ",
+"libelle": "ОНТҮГ",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 17,
+"actives": 17
+},
+{
+"forme": "НЭЗХЭ",
+"libelle": "НЭЗХЭ",
+"categorie": "AUTRE",
+"elf": null,
+"total": 13,
+"actives": 13
+},
+{
+"forme": "ХХК /Банк/",
+"libelle": "ХХК /Банк/",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 11,
+"actives": 9
+},
+{
+"forme": "ГХОХХН",
+"libelle": "ГХОХХН",
+"categorie": "AUTRE",
+"elf": null,
+"total": 9,
+"actives": 7
+},
+{
+"forme": "ЗГХБ",
+"libelle": "ЗГХБ",
+"categorie": "AUTRE",
+"elf": null,
+"total": 9,
+"actives": 9
+},
+{
+"forme": "МНХ",
+"libelle": "МНХ",
+"categorie": "AUTRE",
+"elf": null,
+"total": 7,
+"actives": 3
+},
+{
+"forme": "Цагааннуур чөлөөт бүс",
+"libelle": "Цагааннуур чөлөөт бүс",
+"categorie": "AUTRE",
+"elf": null,
+"total": 5,
+"actives": 4
+},
+{
+"forme": "ОНӨХК",
+"libelle": "ОНӨХК",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 1,
+"actives": 1
+},
+{
+"forme": "ХХК/ТӨО/",
+"libelle": "ХХК/ТӨО/",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 1
+},
+{
+"forme": "ҮХБ",
+"libelle": "ҮХБ",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 1
+}
+]

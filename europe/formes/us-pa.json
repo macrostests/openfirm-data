@@ -1,0 +1,146 @@
+[
+{
+"forme": "Domestic Limited Liability Company",
+"libelle": "Domestic Limited Liability Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1131851,
+"actives": 1131851
+},
+{
+"forme": "Domestic Business Corporation",
+"libelle": "Domestic Business Corporation",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 801431,
+"actives": 801431
+},
+{
+"forme": "Domestic Nonprofit Corporation",
+"libelle": "Domestic Nonprofit Corporation",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 184478,
+"actives": 184478
+},
+{
+"forme": "Foreign Business Corporation",
+"libelle": "Foreign Business Corporation",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 129961,
+"actives": 129961
+},
+{
+"forme": "Foreign Limited Liability Company",
+"libelle": "Foreign Limited Liability Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 72900,
+"actives": 72900
+},
+{
+"forme": "Domestic Limited Partnership (LP/LLLP)",
+"libelle": "Domestic Limited Partnership (LP/LLLP)",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 62235,
+"actives": 62235
+},
+{
+"forme": "Foreign Nonprofit Corporation",
+"libelle": "Foreign Nonprofit Corporation",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 5220,
+"actives": 5220
+},
+{
+"forme": "Foreign Limited Partnership",
+"libelle": "Foreign Limited Partnership",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 4418,
+"actives": 4418
+},
+{
+"forme": "Foreign Business Trust",
+"libelle": "Foreign Business Trust",
+"categorie": "FIDUCIE",
+"elf": null,
+"total": 702,
+"actives": 702
+},
+{
+"forme": "Authority",
+"libelle": "Authority",
+"categorie": "AUTRE",
+"elf": null,
+"total": 542,
+"actives": 542
+},
+{
+"forme": "Domestic Business Trust",
+"libelle": "Domestic Business Trust",
+"categorie": "FIDUCIE",
+"elf": null,
+"total": 492,
+"actives": 492
+},
+{
+"forme": "Domestic General Partnership (GP/LLP)",
+"libelle": "Domestic General Partnership (GP/LLP)",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 294,
+"actives": 294
+},
+{
+"forme": "Foreign Limited Liability General Partnership",
+"libelle": "Foreign Limited Liability General Partnership",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 274,
+"actives": 274
+},
+{
+"forme": "Foreign Professional Association",
+"libelle": "Foreign Professional Association",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 207,
+"actives": 207
+},
+{
+"forme": "Domestic Credit Union",
+"libelle": "Domestic Credit Union",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 60,
+"actives": 60
+},
+{
+"forme": "Domestic Land Bank",
+"libelle": "Domestic Land Bank",
+"categorie": "AUTRE",
+"elf": null,
+"total": 23,
+"actives": 23
+},
+{
+"forme": "Domestic Financial Institution",
+"libelle": "Domestic Financial Institution",
+"categorie": "AUTRE",
+"elf": null,
+"total": 5,
+"actives": 5
+},
+{
+"forme": "Domestic Professional Association",
+"libelle": "Domestic Professional Association",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 1,
+"actives": 1
+}
+]
