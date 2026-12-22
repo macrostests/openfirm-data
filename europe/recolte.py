@@ -3702,7 +3702,30 @@ def sondes37():   # 22.12 (11h30) : Brunei (forme de la demande), Timor oriental
             print(f"[{nom}] {type(e).__name__} {str(e)[:200]}", flush=True)
 
 
-PAYS = {"sondes37": sondes37, "cm": cameroun, "sondes36": sondes36, "sondes35": sondes35, "sondes34": sondes34, "sondes33": sondes33, "sondes32": sondes32, "li": liechtenstein, "sondes31": sondes31, "sondes30": sondes30, "sondes29": sondes29, "sondes28": sondes28, "sondes27": sondes27, "sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": albanie, "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
+def sondes38():   # 22.12 (11h40) : Brunei (adresse de base et champs de la demande), Éthiopie (etrade.gov.et : quelles recherches publiques ?)
+    dec = lambda b: (b or b"").decode("utf-8", "replace"); B = "https://www.ocp.mofe.gov.bn"
+    x = dec(voir("bn", B + "/")[0]); print(f"[bn] réglages {[x[max(0, m.start() - 200):m.start() + 300] for m in re.finditer('browserBaseURL', x)][:1]}", flush=True)
+    for s in sorted(set(re.findall(r'(/_nuxt/[0-9a-z]+[.]js)', x))):
+        y = dec(voir("bn", urllib.parse.urljoin(B, s))[0])
+        for k in ("entity_search", "getSearch", "SearchResult", "search_text", "searchText", "searchInput"):
+            for m in list(re.finditer(k, y))[:3]:
+                print(f"[bn] {s} {k} : {y[max(0, m.start() - 260):m.start() + 420]!r}", flush=True)
+        m = re.search(r'\{[^{}]*\b38:"([0-9a-f]+)"[^{}]*\}', y)
+        if m:
+            print(f"[bn] page {dec(voir('bn', f'{B}/_nuxt/{m.group(1)}.js')[0])[:4300]!r}", flush=True)
+    b, _, _ = voir("et", "https://etrade.gov.et/robots.txt"); x = ""
+    try:
+        c = contexte_chaine("etrade.gov.et"); g = lambda u: urllib.request.urlopen(urllib.request.Request("https://etrade.gov.et/" + u, headers=UA), timeout=90, context=c).read().decode("utf-8", "replace")
+        m = re.search(r"main[.][0-9a-f]+[.]js", g("")); time.sleep(2); y = g(m.group(0))
+        print(f"[et] {len(y)} car. captcha={'captcha' in y.lower()} ; adresses {sorted(set(re.findall(r'[\"\'`/]((?:api|Api)/[A-Za-z0-9_/.-]+)', y)))[:120]}", flush=True)
+        for k in ("ByName", "TradeName", "ByTin"):
+            for q in list(re.finditer(k, y))[:3]:
+                print(f"[et] {k} : {y[max(0, q.start() - 200):q.start() + 200]!r}", flush=True)
+    except Exception as e:
+        print(f"[et] {type(e).__name__} {str(e)[:200]}", flush=True)
+
+
+PAYS = {"sondes38": sondes38, "sondes37": sondes37, "cm": cameroun, "sondes36": sondes36, "sondes35": sondes35, "sondes34": sondes34, "sondes33": sondes33, "sondes32": sondes32, "li": liechtenstein, "sondes31": sondes31, "sondes30": sondes30, "sondes29": sondes29, "sondes28": sondes28, "sondes27": sondes27, "sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": albanie, "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
         "ee": estonie, "lv": lettonie, "lt": lituanie, "fi": finlande, "cz": tchequie, "monde": gleif, "se": suede, "sk": slovaquie,
         "ro": roumanie, "si": slovenie, "md": moldavie, "ua": ukraine,
         "sg": singapour, "ca": canada, "lts": lituanie_sonde,
