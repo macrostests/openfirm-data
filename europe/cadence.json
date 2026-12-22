@@ -205,5 +205,10 @@
   "freq": "hebdo",
   "jour": 1,
   "registre": "Alaska, Corporations Download (fichier quotidien)"
+ },
+ "mn": {
+  "freq": "hebdo",
+  "jour": 1,
+  "registre": "Mongolie, registre d'État (opendata.burtgel.gov.mn, CSV complets, CC BY 4.0, régénérés chaque jour)"
  }
 }

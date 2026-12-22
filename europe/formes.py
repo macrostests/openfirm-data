@@ -56,6 +56,9 @@ REGLES_BRUT = [
     ("LIMITEE", r"SPÓŁKA Z OGRANICZON"), ("COOPERATIVE", r"SPÓŁDZIEL"), ("SUCCURSALE", r"ODDZIAŁ|PRZEDSIĘBIORSTWO ZAGRANICZNE"),
     ("FONDATION", r"FUNDACJA"), ("PUBLIC", r"SAMODZIELNY PUBLICZNY|PRZEDSIĘBIORSTWO PAŃSTWOWE|INSTYTUT BADAWCZY"),
     ("ASSOCIATION", r"STOWARZYSZE|ZWIĄZ|KÓŁKO ROLNICZE|CECH |IZBA |ZRZESZENIE|ORGANIZACJA|ORGANIZACJĄ|FEDERACJA|KOŚCIEL"),
+    # Mongolie (22.12)
+    ("COOPERATIVE", r"[Хх]оршоо"), ("LIMITEE", r"ХХК"), ("ACTIONS", r"(^| |Ө)ХК\b"), ("PERSONNES", r"Нөхөрлөл"), ("FONDATION", r"^Сан\b"),
+    ("PUBLIC", r"[Тт]өрийн|ТҮГ|Орон нутгийн"), ("ASSOCIATION", r"ҮТББ|холбоо|^ШБ$"),
     ("SUCCURSALE", r"Αλλοδαπή"), ("PERSONNES", r"Συνεταιρισμός"), ("ACTIONS", r"Δημόσια"), ("LIMITEE", r"Ιδιωτική|Εγγυήσεως"),
     ("SUCCURSALE", r"分公司|辦事處|חוץ"), ("ACTIONS", r"股份有限公司|ציבורית|אגח|株式会社"), ("INDIVIDUELLE", r"獨資"),
     ("PERSONNES", r"合夥|無限公司|兩合公司|合名|合資"), ("COOPERATIVE", r"合作社"), ("LIMITEE", r"有限公司|פרטית|有限会社|合同会社"),
@@ -71,6 +74,10 @@ CODES = {
               "CEMETERY": "ASSOCIATION", "LLP": "PERSONNES", "LP": "PERSONNES", "BENEFIT CORPORATION": "ACTIONS"},
     "es": {"SL": "LIMITEE", "SLU": "LIMITEE", "SLP": "LIMITEE", "SLL": "LIMITEE", "SLNE": "LIMITEE", "SA": "ACTIONS", "SAU": "ACTIONS", "SAL": "ACTIONS",
            "AIE": "PERSONNES", "SC": "PERSONNES", "SCOOP": "COOPERATIVE", "SOCIEDAD LIMITADA": "LIMITEE", "SOCIEDAD ANONIMA": "ACTIONS"},
+    # Texas Comptroller, « Taxpayer Organizational Type » : sens repris de mémoire (22.12), la nomenclature officielle reste à relire
+    "us-tx": {"CL": "LIMITEE", "CI": "LIMITEE", "CT": "ACTIONS", "CF": "ACTIONS", "CP": "ACTIONS", "CU": "ACTIONS", "CN": "ASSOCIATION", "CM": "ASSOCIATION",
+              "PL": "PERSONNES", "PF": "PERSONNES", "PB": "PERSONNES", "PI": "PERSONNES", "PV": "PERSONNES", "PW": "PERSONNES", "AP": "ASSOCIATION", "AF": "ASSOCIATION",
+              "AR": "ASSOCIATION", "AB": "ASSOCIATION", "AC": "ASSOCIATION", "TF": "FIDUCIE", "TI": "FIDUCIE", "TR": "FIDUCIE"},
     "cl": {"SPA": "ACTIONS", "EIRL": "INDIVIDUELLE", "SRL": "LIMITEE", "SCC": "PERSONNES", "SCA": "PERSONNES", "SCS": "PERSONNES", "SAGR": "ACTIONS"},
 }
 

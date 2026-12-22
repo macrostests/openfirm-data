@@ -409,7 +409,7 @@ def gleif():
     # 20.12 (Louis : « TOUS les pays ») : socle mondial. Chaque pays sans registre national récolté reçoit ses entités GLEIF.
     NATIONAUX = {"ch", "gb", "fr", "no", "ie", "ee", "lv", "fi", "cz", "sk", "se", "si", "au", "br", "ca", "sg", "jp", "ar", "pe", "ec",
                  "py", "il", "tw", "cl", "md", "cy", "mt", "mx", "co", "es", "pl", "us", "do",
-                 "de", "lt", "ua", "is", "ro"}   # 21.12 : sans eux, la mise à jour GLEIF du samedi écrasait leur registre national
+                 "de", "lt", "ua", "is", "ro", "mn"}   # 21.12 : sans eux, la mise à jour GLEIF du samedi écrasait leur registre national
     socle = {}
     for cc, g in d.groupby(d["Entity.LegalAddress.Country"].fillna("").str.lower()):
         if len(cc) != 2 or cc in NATIONAUX:
@@ -2149,7 +2149,45 @@ def sondes8():   # 22.12 : Mongolie (en-têtes des CSV ouverts), Bosnie (formula
         print(f"[ba] action {m[:300]}", flush=True)
 
 
-PAYS = {"sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
+def mongolie():   # 22.12 : Улсын бүртгэлийн ерөнхий газар, CSV complets et gratuits (CC BY 4.0). Le robots.txt renvoie vers ces fichiers, 10 s entre deux.
+    M = "https://opendata.burtgel.gov.mn/api/v1/downloads/"
+    def lire(f, cols):
+        time.sleep(10); z = f"/tmp/mn_{f}"; telecharger(M + f, z)
+        d = pd.read_csv(z, dtype=str, encoding="utf-8-sig", usecols=cols, on_bad_lines="skip"); os.remove(z); return d
+    d = lire("entities.csv", ["recordId", "entityType", "name", "registerNumber", "stateRegNumber", "foundingDate", "dissolutionDate", "status", "companyTypeName"])
+    a = lire("addresses.csv", ["recordId", "city"]).dropna(subset=["city"]).drop_duplicates("recordId", keep="last")   # ni courriel ni adresse complète
+    c = lire("activities.csv", ["recordId", "code"]).dropna().drop_duplicates("recordId")
+    print(f"[mn] {len(d)} entités ; {len(a)} avec une adresse ; {len(c)} avec une activité ; entityType {d['entityType'].value_counts().to_dict()} ; provinces {a['city'].nunique()}", flush=True)
+    d["province"] = d["recordId"].map(a.set_index("recordId")["city"]).str.strip(); d["activite"] = d["recordId"].map(c.set_index("recordId")["code"])
+    # le numéro d'une entité a 7 chiffres ; un numéro de personne commence par deux lettres : jamais gardé
+    reg = d["registerNumber"].fillna("").str.strip(); d["num_of"] = reg.where(reg.str.fullmatch(r"\d{7}"), "R" + d["recordId"])
+    print(f"[mn] numéros à 7 chiffres : {int(reg.str.fullmatch(r'[0-9]{7}').sum())}", flush=True)
+    d = d.drop(columns=["registerNumber", "recordId", "stateRegNumber"]).drop_duplicates("num_of", keep="last")
+    if len(d) < 300000:
+        raise RuntimeError(f"Mongolie : {len(d)} entités seulement, rien n'est écrit")
+    ACTIF = {"Хэвийн", "Хориг тавьсан", "Хэсэгчилсэн хориг тавьсан"}   # normal ; restriction ; restriction partielle
+    generique("mn", d, source="Улсын бүртгэлийн ерөнхий газар (registre d'État, opendata.burtgel.gov.mn)", licence="CC BY 4.0",
+              num=("num_of",), nom=("name",), forme=("companytypename",), statut=("status",), debut=("foundingdate",), fin=("dissolutiondate",),
+              ville=("province",), act=("activite",), actif=lambda x: "actif" if x.strip() in ACTIF else ("autre" if x.strip() in ("", "Татан бууж байна") else "radie"),
+              extra={"note": "ville = ville d'Oulan-Bator ou province (aimag) du siège"})
+
+
+def sondes9():   # 22.12 : Bosnie, recherche par dates d'inscription (paramètres dans l'adresse, comme le site lui-même)
+    U = "https://bizreg.pravosudje.ba/pls/apex/"
+    b, h, d = voir("ba", U + "f?p=186:3:0::NO:RP,3:P3_FIRSTTIME,P3_VISIBLE:TRUE,FALSE")
+    x = (b or b"").decode("cp1250", "replace"); ses = re.search(r'name="p_instance" value="(\d+)"', x).group(1); ck = str(h.get("Set-Cookie")).split(";")[0]
+    i = x.find("function setValue"); print(f"[ba] setValue : {re.sub(chr(10), ' ', x[i:i + 900])!r}", flush=True)
+    for m in re.finditer(r"(?s)<script[^>]*src=.([^ >\"']+)", x):
+        print(f"[ba] script {m.group(1)}", flush=True)
+    for nom, q in (("mois", "f?p=186:3:{s}::NO::P3_DATUM_REGISTRACIJE_OD,P3_DATUM_REGISTRACIJE_DO,P3_FIRSTTIME,P3_VISIBLE:01.03.2021,31.03.2021,FALSE,TRUE"),
+                   ("jour", "f?p=186:3:{s}::NO::P3_DATUM_REGISTRACIJE_OD,P3_DATUM_REGISTRACIJE_DO,P3_FIRSTTIME,P3_VISIBLE:02.03.2021,02.03.2021,FALSE,TRUE")):
+        b, h2, d = voir("ba-" + nom, U + q.format(s=ses), h={"Cookie": ck}, pause=5.0)
+        y = (b or b"").decode("cp1250", "replace")
+        th = [re.sub(r"<[^>]+>|\s+", " ", t).strip() for t in re.findall(r"(?s)<th[^>]*>(.*?)</th>", y)]
+        print(f"[ba-{nom}] {len(y)} car. {d:.1f}s ; en-têtes {th[:20]} ; lignes {len(re.findall('<tr', y))} ; pagination {re.findall(r'(?i)[^<>]{0,60}(?:row|red)[^<>]{0,20}[0-9]+ ?-[^<>]{0,60}', y)[:3]} ; messages {re.findall(r'(?i)>([^<>]*(?:no data|nema|max|500|više)[^<>]*)<', y)[:6]} ; fiches {len(set(re.findall(r'f.p=186:4[^ >]*', y)))} ; liens {sorted(set(re.sub(r'[0-9]{5,}', 'N', l) for l in re.findall(r'f.p=186:[0-9]+[^ >]*', y)))[:14]}", flush=True)
+
+
+PAYS = {"mn": mongolie, "sondes9": sondes9, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
         "ee": estonie, "lv": lettonie, "lt": lituanie, "fi": finlande, "cz": tchequie, "monde": gleif, "se": suede, "sk": slovaquie,
         "ro": roumanie, "si": slovenie, "md": moldavie, "ua": ukraine,
         "sg": singapour, "ca": canada, "lts": lituanie_sonde,

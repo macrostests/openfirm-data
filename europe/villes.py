@@ -129,6 +129,11 @@ def pays(cli, cc):
     pc = ubigeo_pe() if cc == "pe" else postaux(cc)
     if cc == "tw":   # adresse complète en chinois : la ville ou le comté est au début (« 臺北市大安區… »)
         d = d.assign(ville=d["ville"].fillna("").astype(str).str.extract(r"^(.{2}[市縣])", expand=False).str.replace("台", "臺"))
+    if cc == "mn":   # province (aimag) -> son chef-lieu, pour la carte seulement
+        CHEF = {"Архангай": "Цэцэрлэг", "Баян-Өлгий": "Өлгий", "Говь-Алтай": "Алтай", "Говьсүмбэр": "Чойр", "Дархан-Уул": "Дархан", "Дорноговь": "Сайншанд",
+                "Дорнод": "Чойбалсан", "Дундговь": "Мандалговь", "Завхан": "Улиастай", "Орхон": "Эрдэнэт", "Өвөрхангай": "Арвайхээр", "Өмнөговь": "Даланзадгад",
+                "Сүхбаатар": "Баруун-Урт", "Сэлэнгэ": "Сүхбаатар", "Төв": "Зуунмод", "Увс": "Улаангом", "Хөвсгөл": "Мөрөн", "Хэнтий": "Өндөрхаан"}
+        d = d.assign(ville=d["ville"].map(lambda v: CHEF.get(str(v or "").strip(), v)))
     places = pd.DataFrame(columns=["lieu", "lat", "lon"])
     reste = d
     if pc is not None and d["code_postal"].notna().any():
