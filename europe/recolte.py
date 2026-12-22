@@ -5607,7 +5607,7 @@ def porto_rico():
                     R.append((json.loads(r.request.post_data or "{}").get("registryNumber"), r))
                 except Exception:
                     pass
-        g.on("response", note); g.goto(U, wait_until="networkidle", timeout=90000)
+        g.on("response", note); g.goto(U, wait_until="networkidle", timeout=90000); g.wait_for_timeout(2500)
     def lire(N):
         for essai in range(6):
             try:
@@ -5619,7 +5619,7 @@ def porto_rico():
                         g.evaluate("window.$nuxt.$router.push('/en/search')"); g.wait_for_selector("#registry_number_txt", timeout=8000)
                     except Exception:
                         L.e["rechargees"] = L.e.get("rechargees", 0) + 1; g.goto(U, wait_until="domcontentloaded", timeout=90000); g.wait_for_selector("#registry_number_txt", timeout=30000); g.wait_for_timeout(1500)
-                R.clear(); g.locator("select").first.select_option("2"); g.locator("#registry_number_txt").fill(str(N)); L.attendre(); g.locator("button[type=submit].search-btn-2").click(timeout=10000)
+                R.clear(); g.locator("select").first.select_option("2"); g.locator("#registry_number_txt").fill(str(N)); g.wait_for_timeout(1500); L.attendre(); g.locator("button[type=submit].search-btn-2").click(timeout=10000)
                 r = None
                 for _ in range(240):
                     r = next((v for n, v in R if n is not None and int(n) == N), None)
