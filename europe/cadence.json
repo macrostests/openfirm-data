@@ -365,5 +365,15 @@
   "freq": "mensuel",
   "jour": 8,
   "registre": "Îles Vierges américaines, Division of Corporations and Trademarks (recherche publique, 3 s entre deux pages)"
+ },
+ "lc": {
+  "freq": "quotidien",
+  "paquets_jour": 1,
+  "registre": "Sainte-Lucie, ROCIP (recherche publique par morceau de nom, 2,5 s entre deux demandes) ; un parcours par mois"
+ },
+ "dm": {
+  "freq": "quotidien",
+  "paquets_jour": 1,
+  "registre": "Dominique, CIPO (recherche publique par morceau de nom, 2,5 s entre deux demandes) ; un parcours par mois"
  }
 }
