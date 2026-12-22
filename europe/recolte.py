@@ -3987,8 +3987,8 @@ def sondes49():   # 22.12 (13h15) : Arménie, plafond de réponses et étiquette
 
 def armenie():
     """22.12 : registre d'État des personnes morales, ministère de la Justice (e-register.moj.am), recherche publique et gratuite, ni compte ni captcha, robots.txt « Allow: / ».
-    1) liste : 200 réponses au plus par recherche, 3 signes au moins ; on cherche guillemet + début du nom (les noms de sociétés sont entre guillemets, pas ceux des entrepreneurs individuels,
-    qui ne sont pas gardés), en allongeant le début quand la réponse est pleine. 2) fiches : statut, numéro, date, adresse, une par une, en plusieurs passages. La base est réécrite à chaque passage."""
+    1) liste : 200 réponses au plus par recherche, par morceau du nom ; on cherche les morceaux les plus fréquents des noms de sociétés déjà lus, plus longs quand la réponse est pleine,
+    jusqu'à ce que les recherches n'apportent presque plus rien. Les entrepreneurs individuels ne sont pas gardés. 2) fiches : statut, numéro, date, adresse, une par une, en plusieurs passages. La base est réécrite à chaque passage."""
     import html as H, collections
     B = "https://e-register.moj.am"; txt = lambda c: re.sub(r"\s+", " ", H.unescape(re.sub(r"<[^>]+>", " ", c))).strip(); L = Lente("am", [], 1.2); E = L.e
     AR, LA, CY, DI = "աբգդեզէըթժիլխծկհձղճմյնշոչպջռսվտրցւփքօֆև", "abcdefghijklmnopqrstuvwxyz", "абвгдежзиклмнопрстуфхцчшщэюя", "0123456789"
@@ -4025,35 +4025,40 @@ def armenie():
         d["numero_registre"] = d["reg"]; d["individuelle"] = False; d["pays"] = "am"; d["id"] = "am:" + d["numero"]; d["source"] = "Registre d'État des personnes morales, ministère de la Justice d'Arménie (e-register.moj.am)"; d["licence"] = "consultation publique gratuite"
         ecrire("am", avec_gleif("am", d.reset_index(drop=True)), {"note": "personnes morales ; entrepreneurs individuels non repris ; statut « autre » = fiche pas encore lue", "fiches_lues": int(lus.sum())})
     if "phase" not in E:
-        for g in ("«", '"'):
-            l = cherche(g + "ար"); bon = sum(1 for _, n in l if (g + "ար") in n.lower()); print(f"[am] contrôle « {g} » : {len(l)} réponses, {bon} avec ce début", flush=True)
-            if l and bon < 0.9 * len(l):
-                raise RuntimeError("Arménie : la recherche ne tient pas compte des guillemets, méthode à revoir")
-        E.update(phase=1, pleines=0, bout=[], file=[g + a + b for g in ("«", '"') for S in (AR, LA, CY) for a in S for b in S] + [g + a + b for g in ("«", '"') for a in DI for b in DI])
-    if E["phase"] == 1:
-        suite = collections.defaultdict(collections.Counter)
-        def apprendre(n):
-            n = n.lower()
-            for a, b in zip(n, n[1:]):
-                suite[a][b] += 1
-        for v in E["vus"].values():
-            apprendre(v[0])
-        while L.tour():
-            q = E["file"][0]; l = cherche(q); neufs = set()
+        E.update(phase=1, faites={}, file=[a + b for S in (AR, LA) for a in S for b in S], recents=[])
+    if E["phase"] == 1:   # la recherche porte sur n'importe quel morceau du nom, et les entrepreneurs individuels saturent les réponses
+        def poser(q):     # deux lettres sont acceptées si l'on ajoute un guillemet (le site l'ignore)
+            av = len(E["vus"]); l = cherche(q if len(q) > 2 else "«" + q); E["faites"][q] = len(l)
             for i, n in l:
-                m = n.lower(); k = m.find(q)
-                if k >= 0 and len(m) > k + len(q):
-                    neufs.add(m[k + len(q)])
                 if i not in E["vus"] and not re.search(r"\bԱՁ$|\bSP$", n):   # jamais un entrepreneur individuel
-                    E["vus"][i] = [n, None, None, None, None]; apprendre(n)
-            E["file"].pop(0)
-            if len(l) >= 200:
-                E["pleines"] += 1
-                if len(q) < 24:
-                    E["file"][0:0] = [q + c for c in sorted(neufs | {c for c, k in suite[q[-1]].items() if k >= 3}) if c not in '»"”']
-                else:
-                    E["bout"].append(q)
-        print(f"[am] liste finie : {len(E['vus'])} personnes morales, {E['pleines']} réponses pleines, {len(E['bout'])} débuts coupés", flush=True)
+                    E["vus"][i] = [n, None, None, None, None]
+            return len(E["vus"]) - av
+        while True:
+            neufs = 0; k = 0
+            while E["file"] and L.tour():
+                neufs += poser(E["file"][0]); E["file"].pop(0); k += 1
+            print(f"[am] {len(E['faites'])} recherches, {len(E['vus'])} personnes morales, dont {neufs} nouvelles sur les {k} dernières ; pleines {sum(1 for v in E['faites'].values() if v >= 200)}", flush=True)
+            if k >= 250 and neufs < 0.05 * k or len(E["faites"]) > 60000:
+                break
+            c = collections.Counter(); F = E["faites"]; plein = lambda q: F.get(q, 0) >= 200   # prochains morceaux : les plus fréquents dans les noms déjà lus, dont les parties plus courtes débordent
+            for v in E["vus"].values():
+                n = re.sub(r"[«»\"“”„]", " ", v[0].lower()); n = re.sub(r"\s+", " ", n).strip().rsplit(" ", 1)[0]; vu = set()
+                for i in range(len(n) - 2):
+                    for t in range(3, 13):
+                        q = n[i:i + t]
+                        if len(q) < t or q[0] == " " or q[-1] == " ":
+                            continue
+                        if q not in F:
+                            if t == 3 or plein(q[:-1]) or plein(q[1:]):
+                                vu.add(q)
+                            break
+                        if not plein(q):
+                            break
+                c.update(vu)
+            E["file"] = [q for q, _ in c.most_common(300)]
+            if not E["file"]:
+                break
+        print(f"[am] liste finie : {len(E['vus'])} personnes morales, {len(E['faites'])} recherches", flush=True)
         if len(E["vus"]) < 40000:
             L.stop(f"{len(E['vus'])} personnes morales seulement, liste jugée incomplète")
         E["phase"] = 2; E["file"] = sorted(E["vus"], reverse=True); L.garder()
