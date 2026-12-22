@@ -409,7 +409,7 @@ def gleif():
     # 20.12 (Louis : « TOUS les pays ») : socle mondial. Chaque pays sans registre national récolté reçoit ses entités GLEIF.
     NATIONAUX = {"ch", "gb", "fr", "no", "ie", "ee", "lv", "fi", "cz", "sk", "se", "si", "au", "br", "ca", "sg", "jp", "ar", "pe", "ec",
                  "py", "il", "tw", "cl", "md", "cy", "mt", "mx", "co", "es", "pl", "us", "do",
-                 "de", "lt", "ua", "is", "ro", "mn", "ba", "lu", "al", "hk", "tg", "li", "cm", "gn", "so", "am", "ws", "sb", "uz", "pf", "ne", "cu", "kr"}   # 21.12 : sans eux, la mise à jour GLEIF du samedi écrasait leur registre national
+                 "de", "lt", "ua", "is", "ro", "mn", "ba", "lu", "al", "hk", "tg", "li", "cm", "gn", "so", "am", "ws", "sb", "uz", "pf", "ne", "cu", "kr", "be"}   # 21.12 : sans eux, la mise à jour GLEIF du samedi écrasait leur registre national
     socle = {}
     for cc, g in d.groupby(d["Entity.LegalAddress.Country"].fillna("").str.lower()):
         if len(cc) != 2 or cc in NATIONAUX:
@@ -4983,6 +4983,52 @@ def sondes71():   # 22.12 (20h) : VKBO (Flandre) : droit d'usage, fichier comple
                 print(f"[be] {q} {type(e).__name__} {b[:400]!r}", flush=True)
 
 
+def belgique():
+    """22.12 : Belgique, PARTIEL (Flandre). VKBO, copie de la Banque-Carrefour des Entreprises tenue par Digitaal Vlaanderen, service ouvert mis à jour chaque jour, licence « Modellicentie voor gratis hergebruik ».
+    Personnes morales actives ayant leur siège en Flandre. Ni téléphone, ni courriel, ni indépendants. Bruxelles et la Wallonie : sociétés avec LEI seulement (GLEIF)."""
+    W = "https://geo.api.vlaanderen.be/VKBO/wfs?"; ch = ["OIDN", "Ondernemingsnr", "Maatschappelijke_naam", "Commerciele_naam", "Startdatum", "Type_onderneming", "Rechtsvorm", "Rechtstoestand", "Einddat_ambtsh_doorhaling", "KBO_Postcode", "KBO_Gemeente", "Omschrijving_hoofdact_BTW"]
+    def lire(der):
+        q = {"service": "WFS", "version": "2.0.0", "request": "GetFeature", "typeNames": "VKBO:Vkbo", "outputFormat": "application/json", "count": 5000, "sortBy": "OIDN", "propertyName": ",".join(ch), "cql_filter": f"Type_onderneming='Rechtspersoon' AND OIDN>{der}"}
+        for essai in range(5):
+            time.sleep(2 + 20 * essai)
+            try:
+                return [r["properties"] for r in json.loads(get(W + urllib.parse.urlencode(q), 180))["features"]]
+            except urllib.error.HTTPError as e:
+                if e.code in (403, 429):
+                    raise RuntimeError(f"be : le service répond {e.code}, arrêt")
+                err = f"HTTP {e.code}"
+            except Exception as e:
+                err = f"{type(e).__name__} {str(e)[:80]}"
+            print(f"[be] {err}, nouvel essai", flush=True)
+        raise RuntimeError("be : le service ne répond plus")
+    l, der, t0 = [], 0, time.time()
+    while True:
+        r = lire(der)
+        if not r:
+            break
+        ids = [int(q["OIDN"]) for q in r]
+        if min(ids) <= der or ids != sorted(ids) or any(q["Type_onderneming"] != "Rechtspersoon" for q in r):
+            raise RuntimeError("be : le service ignore le tri ou le filtre, rien n'est écrit")
+        l += [{k: q.get(k) for k in ch} for q in r]; der = ids[-1]
+        if len(l) % 100000 < 5000:
+            print(f"[be] {len(l)} personnes morales, {int(time.time() - t0)} s", flush=True)
+        if time.time() - t0 > 4 * 3600:
+            raise RuntimeError("be : trop long, rien n'est écrit")
+    d = pd.DataFrame(l); d["n"] = d["Ondernemingsnr"].astype(str).str.replace(r"\D", "", regex=True).str.zfill(10); tot = len(d); d = d.drop_duplicates("n"); v = lambda c: d[c].astype(str).str.strip().replace({"": None, "None": None, "nan": None})
+    print(f"[be] {tot} lignes, {len(d)} numéros ; situation {v('Rechtstoestand').value_counts().head(12).to_dict()} ; formes {v('Rechtsvorm').value_counts().head(12).to_dict()} ; communes {v('KBO_Gemeente').value_counts().head(6).to_dict()}", flush=True)
+    if len(d) < 300000:
+        raise RuntimeError(f"be : {len(d)} personnes morales seulement, récolte jugée incomplète")
+    normal = v("Rechtstoestand").eq("Normale toestand") & ~v("Einddat_ambtsh_doorhaling").fillna("").str.startswith("9999"); deb = v("Startdatum").str[:10]
+    o = pd.DataFrame({"pays": "be", "id": "be:" + d["n"], "numero": d["n"], "nom": v("Maatschappelijke_naam").fillna(v("Commerciele_naam")), "forme_brute": v("Rechtsvorm"), "statut": normal.map({True: "actif", False: "autre"}), "date_debut": deb.where(deb.ne("1900-01-01")), "code_postal": v("KBO_Postcode"), "ville": v("KBO_Gemeente"),
+                      "activite_brute": v("Omschrijving_hoofdact_BTW"), "source": "Banque-Carrefour des Entreprises, données publiques, enrichies par la Flandre (VKBO, Digitaal Vlaanderen)", "licence": "Modellicentie voor gratis hergebruik", "individuelle": False, "numero_registre": d["n"]})
+    r2().download_file("openfirm-site", "_state/europe/monde/lei.parquet", "/tmp/lei.parquet"); g = pd.read_parquet("/tmp/lei.parquet"); g = g[g["Entity.LegalAddress.Country"].eq("BE")].copy()
+    g["n"] = g["Entity.RegistrationAuthority.RegistrationAuthorityEntityID"].fillna("").str.replace(r"\D", "", regex=True).str.zfill(10); m = g[g["n"].str.match(r"[01]\d{9}")].drop_duplicates("n").set_index("n"); o["lei"] = o["numero"].map(m["LEI"]); a = g[~g["n"].isin(set(o["numero"]))]
+    a = pd.DataFrame({"pays": "be", "id": "be:" + a["n"].where(a["n"].str.match(r"[01]\d{9}"), a["LEI"]), "numero": a["n"].where(a["n"].str.match(r"[01]\d{9}"), a["LEI"]), "nom": a["Entity.LegalName"], "lei": a["LEI"], "code_postal": a["Entity.LegalAddress.PostalCode"], "ville": a["Entity.LegalAddress.City"], "forme_brute": a["Entity.LegalForm.EntityLegalFormCode"],
+                      "statut": a["Entity.EntityStatus"].map({"ACTIVE": "actif", "INACTIVE": "radie"}).fillna("autre"), "source": "GLEIF, Golden Copy (identifiants LEI)", "licence": "CC0 1.0", "numero_registre": a["n"]})
+    print(f"[be] LEI : {len(g)} entités belges, {int(o['lei'].notna().sum())} reliées par le numéro, {len(a)} ajoutées (surtout Bruxelles et Wallonie)", flush=True)
+    ecrire("be", pd.concat([o, a], ignore_index=True).drop_duplicates("id"), {"note": "partiel : personnes morales actives ayant leur siège en Flandre (VKBO) ; Bruxelles et Wallonie : sociétés avec LEI seulement ; indépendants absents", "vkbo": int(len(o))})
+
+
 def recent(cc, jours):
     """Récolte longue déjà terminée depuis moins de n jours et aucun parcours en cours : rien à refaire."""
     from botocore.exceptions import ClientError
@@ -4996,7 +5042,7 @@ def recent(cc, jours):
     return ok
 
 
-PAYS = {"sondes71": sondes71, "sondes70": sondes70, "cm-statuts": cm_statuts, "sondes69": sondes69, "sondes68": sondes68, "kr": coree, "sondes67": sondes67, "sondes66": sondes66, "sondes65": sondes65, "cu": cuba, "us-dc": us_dc, "sondes64": sondes64, "sondes63": sondes63, "sondes62": sondes62, "sondes61": sondes61, "ne": niger, "sondes60": sondes60, "pf": polynesie, "sondes59": sondes59, "sondes58": sondes58, "sondes57": sondes57, "tg-corrige": togo_corrige, "uz": ouzbekistan, "sondes56": sondes56, "sondes55": sondes55, "sondes54": sondes54, "ws": samoa, "sb": salomon, "sondes53": sondes53, "sondes52": sondes52, "sondes51": sondes51, "sondes50": sondes50, "am": lambda: recent("am", 25) or armenie(), "sondes49": sondes49, "sondes48": sondes48, "sondes47": sondes47, "sondes46": sondes46, "sondes45": sondes45, "sondes44": sondes44, "so": somalie, "gn": guinee, "sondes43": sondes43, "sondes42": sondes42, "sondes41": sondes41, "sondes40": sondes40, "sondes39": sondes39, "sondes38": sondes38, "sondes37": sondes37, "cm": cameroun, "sondes36": sondes36, "sondes35": sondes35, "sondes34": sondes34, "sondes33": sondes33, "sondes32": sondes32, "li": liechtenstein, "sondes31": sondes31, "sondes30": sondes30, "sondes29": sondes29, "sondes28": sondes28, "sondes27": sondes27, "sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": lambda: recent("al", 25) or albanie(), "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
+PAYS = {"be": belgique, "sondes71": sondes71, "sondes70": sondes70, "cm-statuts": cm_statuts, "sondes69": sondes69, "sondes68": sondes68, "kr": coree, "sondes67": sondes67, "sondes66": sondes66, "sondes65": sondes65, "cu": cuba, "us-dc": us_dc, "sondes64": sondes64, "sondes63": sondes63, "sondes62": sondes62, "sondes61": sondes61, "ne": niger, "sondes60": sondes60, "pf": polynesie, "sondes59": sondes59, "sondes58": sondes58, "sondes57": sondes57, "tg-corrige": togo_corrige, "uz": ouzbekistan, "sondes56": sondes56, "sondes55": sondes55, "sondes54": sondes54, "ws": samoa, "sb": salomon, "sondes53": sondes53, "sondes52": sondes52, "sondes51": sondes51, "sondes50": sondes50, "am": lambda: recent("am", 25) or armenie(), "sondes49": sondes49, "sondes48": sondes48, "sondes47": sondes47, "sondes46": sondes46, "sondes45": sondes45, "sondes44": sondes44, "so": somalie, "gn": guinee, "sondes43": sondes43, "sondes42": sondes42, "sondes41": sondes41, "sondes40": sondes40, "sondes39": sondes39, "sondes38": sondes38, "sondes37": sondes37, "cm": cameroun, "sondes36": sondes36, "sondes35": sondes35, "sondes34": sondes34, "sondes33": sondes33, "sondes32": sondes32, "li": liechtenstein, "sondes31": sondes31, "sondes30": sondes30, "sondes29": sondes29, "sondes28": sondes28, "sondes27": sondes27, "sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": lambda: recent("al", 25) or albanie(), "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
         "ee": estonie, "lv": lettonie, "lt": lituanie, "fi": finlande, "cz": tchequie, "monde": gleif, "se": suede, "sk": slovaquie,
         "ro": roumanie, "si": slovenie, "md": moldavie, "ua": ukraine,
         "sg": singapour, "ca": canada, "lts": lituanie_sonde,

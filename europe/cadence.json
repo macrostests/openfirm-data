@@ -300,5 +300,10 @@
   "freq": "mensuel",
   "jour": 27,
   "registre": "Corée du Sud, PARTIEL : établissements affiliés au NPS (data.go.kr, mensuel)"
+ },
+ "be": {
+  "freq": "hebdo",
+  "jour": 6,
+  "registre": "Belgique, PARTIEL (Flandre) : VKBO, Digitaal Vlaanderen (service ouvert, mis à jour chaque jour) + GLEIF"
  }
 }
