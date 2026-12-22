@@ -409,7 +409,7 @@ def gleif():
     # 20.12 (Louis : « TOUS les pays ») : socle mondial. Chaque pays sans registre national récolté reçoit ses entités GLEIF.
     NATIONAUX = {"ch", "gb", "fr", "no", "ie", "ee", "lv", "fi", "cz", "sk", "se", "si", "au", "br", "ca", "sg", "jp", "ar", "pe", "ec",
                  "py", "il", "tw", "cl", "md", "cy", "mt", "mx", "co", "es", "pl", "us", "do",
-                 "de", "lt", "ua", "is", "ro", "mn", "ba", "lu", "al", "hk", "tg", "li", "cm", "gn"}   # 21.12 : sans eux, la mise à jour GLEIF du samedi écrasait leur registre national
+                 "de", "lt", "ua", "is", "ro", "mn", "ba", "lu", "al", "hk", "tg", "li", "cm", "gn", "so"}   # 21.12 : sans eux, la mise à jour GLEIF du samedi écrasait leur registre national
     socle = {}
     for cc, g in d.groupby(d["Entity.LegalAddress.Country"].fillna("").str.lower()):
         if len(cc) != 2 or cc in NATIONAUX:
@@ -3861,7 +3861,37 @@ def guinee():
     ecrire("gn", avec_gleif("gn", d), {"note": "seulement les immatriculations annoncées depuis fin 2025 ; statut actuel non fourni", "listes_incompletes": len(L.e["coupes"])}); L.fini()
 
 
-PAYS = {"gn": guinee, "sondes43": sondes43, "sondes42": sondes42, "sondes41": sondes41, "sondes40": sondes40, "sondes39": sondes39, "sondes38": sondes38, "sondes37": sondes37, "cm": cameroun, "sondes36": sondes36, "sondes35": sondes35, "sondes34": sondes34, "sondes33": sondes33, "sondes32": sondes32, "li": liechtenstein, "sondes31": sondes31, "sondes30": sondes30, "sondes29": sondes29, "sondes28": sondes28, "sondes27": sondes27, "sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": albanie, "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
+def somalie():
+    """22.12 : eBusiness Somalia (registre fédéral), fiches publiques données par le plan du site (sitemap.xml) ; ni compte ni captcha, aucune réserve dans le robots.txt."""
+    import html as H
+    x = get("https://ebusiness.gov.so/sitemap.xml").decode("utf-8", "replace"); l = sorted(set(u for u in re.findall(r"<loc>([^<]*)", x) if "/businesses/" in u)); print(f"[so] {len(l)} fiches dans le plan du site", flush=True)
+    if len(l) < 300:
+        raise RuntimeError(f"Somalie : {len(l)} fiches seulement dans le plan, rien n'est lu")
+    r, mal = [], 0
+    for u in l:
+        time.sleep(3)
+        try:
+            y = get(u, 60).decode("utf-8", "replace")
+        except urllib.error.HTTPError as e:
+            if e.code in (403, 429):
+                raise RuntimeError(f"Somalie : le site répond {e.code}, arrêt, rien n'est écrit")
+            mal += 1; continue
+        except Exception:
+            mal += 1; continue
+        t = [H.unescape(v).strip() for v in re.sub(r"<[^>]+>", "\x00", re.sub(r"(?s)<(script|style|svg)[ >].*?</\1>", "", y[max(0, y.find("<main")):])).split("\x00")]; t = [re.sub(r"\s+", " ", v) for v in t if v.strip()]
+        n = u.rstrip("/").rsplit("/", 1)[1]; ap = lambda e: t[t.index(e) + 1] if e in t and t.index(e) + 1 < len(t) else None
+        if n not in t:
+            mal += 1; continue
+        i = t.index(n); r.append((n, t[i - 1], t[i + 1], ap("Business type"), ap("Incorporated"), ap("Registered address"), ap("Activities")))
+    d = pd.DataFrame(r, columns=["numero", "nom", "etat", "forme_brute", "date_debut", "adr", "activite_brute"]); print(f"[so] {len(d)} lues, {mal} illisibles ; statuts {d['etat'].value_counts().head(6).to_dict()} ; formes {d['forme_brute'].value_counts().head(8).to_dict()} ; dates {d['date_debut'].fillna('').str.replace(r'[0-9]', '9', regex=True).value_counts().head(3).to_dict()} ; parties d'adresse {d['adr'].fillna('').str.count(',').value_counts().to_dict()} ; avant-dernière {d['adr'].fillna('').str.split(',').str[-2].str.strip().value_counts().head(6).to_dict()}", flush=True)
+    if len(d) < 0.9 * len(l):
+        raise RuntimeError(f"Somalie : {mal} fiches illisibles, rien n'est écrit")
+    d["statut"] = d["etat"].str.lower().map({"active": "actif"}).fillna("autre"); d["ville"] = d["adr"].fillna("").str.split(",").str[-2].str.strip()
+    d["date_debut"] = pd.to_datetime(d["date_debut"], errors="coerce", dayfirst=True).dt.strftime("%Y-%m-%d"); d["pays"] = "so"; d["id"] = "so:" + d["numero"]; d["individuelle"] = d["forme_brute"].fillna("").str.contains("Sole", case=False); d["source"] = "eBusiness Somalia (ebusiness.gov.so), registre fédéral"; d["licence"] = "consultation publique"
+    ecrire("so", avec_gleif("so", d), {"note": "registre fédéral en ligne, encore peu rempli : toutes les fiches publiques"})
+
+
+PAYS = {"so": somalie, "gn": guinee, "sondes43": sondes43, "sondes42": sondes42, "sondes41": sondes41, "sondes40": sondes40, "sondes39": sondes39, "sondes38": sondes38, "sondes37": sondes37, "cm": cameroun, "sondes36": sondes36, "sondes35": sondes35, "sondes34": sondes34, "sondes33": sondes33, "sondes32": sondes32, "li": liechtenstein, "sondes31": sondes31, "sondes30": sondes30, "sondes29": sondes29, "sondes28": sondes28, "sondes27": sondes27, "sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": albanie, "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
         "ee": estonie, "lv": lettonie, "lt": lituanie, "fi": finlande, "cz": tchequie, "monde": gleif, "se": suede, "sk": slovaquie,
         "ro": roumanie, "si": slovenie, "md": moldavie, "ua": ukraine,
         "sg": singapour, "ca": canada, "lts": lituanie_sonde,
