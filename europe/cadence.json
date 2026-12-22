@@ -349,7 +349,7 @@
  "bb": {
   "freq": "mensuel",
   "jour": 6,
-  "registre": "Barbade, Business Barbados (recherche publique par date d'inscription, 4 s entre deux demandes)"
+  "registre": "Barbade, PARTIEL (surtout des noms commerciaux) : Business Barbados, recherche publique par date d'inscription, 4 s entre deux demandes"
  },
  "la": {
   "freq": "mensuel",
@@ -360,5 +360,10 @@
   "freq": "quotidien",
   "paquets_jour": 0,
   "registre": "Curaçao, Chamber of Commerce (recherche publique par début de nom puis par numéro) ; plusieurs passages, puis un parcours par mois"
+ },
+ "vi": {
+  "freq": "mensuel",
+  "jour": 8,
+  "registre": "Îles Vierges américaines, Division of Corporations and Trademarks (recherche publique, 3 s entre deux pages)"
  }
 }
