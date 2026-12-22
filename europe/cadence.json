@@ -275,5 +275,10 @@
   "freq": "mensuel",
   "jour": 24,
   "registre": "Ouzbékistan, Comité fiscal (data.egov.uz), PARTIEL : fichiers coupés à 65 535 lignes"
+ },
+ "pf": {
+  "freq": "hebdo",
+  "jour": 2,
+  "registre": "Polynésie française, ISPF, RTE (data.gouv.fr, export journalier, ODbL)"
  }
 }
