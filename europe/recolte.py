@@ -2264,7 +2264,27 @@ def bosnie():   # 22.12 : registres des tribunaux (Fédération de BiH et distri
     ecrire("ba", d, {"note": "Fédération de BiH et Brčko ; Republika Srpska absente (registre séparé)"})
 
 
-PAYS = {"mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
+def sondes10():   # 22.12 : Serbie (API ouverte de l'APR), autres pistes de données ouvertes
+    for nom, u in (("rs", "https://openapi.apr.gov.rs/api/opendata/companies"), ("rs-e", "https://openapi.apr.gov.rs/api/opendata/entrepreneurs"), ("rs-doc", "https://openapi.apr.gov.rs/swagger/v1/swagger.json"), ("rs-robots", "https://openapi.apr.gov.rs/robots.txt"),
+                   ("rs-udata", "https://data.gov.rs/api/1/datasets/?q=APR&page_size=20"), ("rs-udata2", "https://data.gov.rs/api/1/datasets/?q=privredna%20dru%C5%A1tva&page_size=20"),
+                   ("lu-udata", "https://data.public.lu/api/1/datasets/?tag=companies-and-company-ownership&page_size=20"), ("lu-udata2", "https://data.public.lu/api/1/datasets/?q=entreprises&page_size=20"),
+                   ("pt-udata", "https://dados.gov.pt/api/1/datasets/?q=empresas&page_size=20")):
+        b, h, d = voir(nom, u, taille=3000000)
+        if not b:
+            continue
+        x = b.decode("utf-8", "replace")
+        if "udata" in nom:
+            try:
+                for r in json.loads(x)["data"]:
+                    print(f"[{nom}] {r['title'][:90]} | {r.get('license')} | {str(r.get('last_modified'))[:10]} | {[(q.get('format'), q.get('url', '')[:140]) for q in r.get('resources', [])[:3]]}", flush=True)
+            except Exception as e:
+                print(f"[{nom}] {type(e).__name__} {x[:200]!r}", flush=True)
+            continue
+        m = re.search(r"\{[^{}]{20,3000}", x)
+        print(f"[{nom}] {h.get('Content-Type')} {len(b)} o (taille annoncée {h.get('Content-Length')}) {d:.1f}s ; clés {re.findall(r'\"([A-Za-z_]+)\" *:', m.group(0))[:30] if m else None} ; début {re.sub(r'[^\W\d_]{3,}(?=[^\":]*\")', 'x', x[:200]) if nom in ('rs', 'rs-e') else x[:900]!r}", flush=True)
+
+
+PAYS = {"sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
         "ee": estonie, "lv": lettonie, "lt": lituanie, "fi": finlande, "cz": tchequie, "monde": gleif, "se": suede, "sk": slovaquie,
         "ro": roumanie, "si": slovenie, "md": moldavie, "ua": ukraine,
         "sg": singapour, "ca": canada, "lts": lituanie_sonde,
