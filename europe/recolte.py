@@ -2308,7 +2308,23 @@ OPTIONAL { ?d dcat:distribution ?x . OPTIONAL { ?x dcat:accessURL ?u } OPTIONAL 
                 print(f"[eu] {k} | {t}", flush=True)
 
 
-PAYS = {"sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
+def sondes12():   # 22.12 : Lituanie par get.data.gov.lt ; Luxembourg, dépôts annuels (structure seulement)
+    G = "https://get.data.gov.lt/datasets/gov/rc/jar"
+    for nom, u in (("lt-ns", G + "/:ns"), ("lt-robots", "https://get.data.gov.lt/robots.txt"), ("lt-ir-ns", G + "/iregistruoti/:ns"), ("lt-is-ns", G + "/isregistruoti/:ns"), ("lt-csv", G + "/iregistruoti/JuridinisAsmuo/:format/csv?limit(2)"),
+                   ("lu-api", "https://hvdapi.data.public.lu/nonspatial/hvd_annualdeposits2026"), ("lu-fichier", "https://data.public.lu/fr/datasets/r/3153817b-f9c0-45c6-b1d0-4e5a70d1b769")):
+        b, h, d = voir(nom, u, taille=20000)
+        if not b:
+            continue
+        x = b.decode("utf-8", "replace")
+        if nom.startswith("lu"):
+            x = re.sub(r'(:\s*)"([^"]*)"', lambda m: m.group(1) + '"' + re.sub(r"[^\W\d_]", "x", m.group(2))[:40] + '"', x)
+            print(f"[{nom}] {h.get('Content-Type')} {h.get('Content-Length')} o ; {x[:1800]!r}", flush=True)
+        else:
+            t = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", x))
+            print(f"[{nom}] {h.get('Content-Type')} {d:.1f}s ; liens {sorted(set(re.findall(r'href=.(/?[^ >\"\']*jar[^ >\"\']*)', x)))[:40]} ; {t[:300] if nom != 'lt-csv' else x.splitlines()[:1]}", flush=True)
+
+
+PAYS = {"sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
         "ee": estonie, "lv": lettonie, "lt": lituanie, "fi": finlande, "cz": tchequie, "monde": gleif, "se": suede, "sk": slovaquie,
         "ro": roumanie, "si": slovenie, "md": moldavie, "ua": ukraine,
         "sg": singapour, "ca": canada, "lts": lituanie_sonde,
