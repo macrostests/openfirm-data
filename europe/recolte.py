@@ -3251,21 +3251,27 @@ def sondes31():   # 22.12 : Liechtenstein, règles de la recherche (comptes seul
 
 def liechtenstein():
     """22.12 : Handelsregister du Liechtenstein, « Firmenindex » (handelsregister.li), consultation publique et gratuite, sans captcha.
-    Recherche par forme juridique et morceau du nom ; 500 réponses au plus, 20 par page. Une demande toutes les 1,5 s.
+    Recherche par morceau du nom ; 500 réponses au plus, 20 par page. Le site limite le nombre de recherches (« Suchlimit erreicht », lu le 22.12) :
+    on reste en dessous, sans changer d'adresse pour y échapper. Les morceaux sont choisis pour couvrir le plus de noms avec le moins de recherches (modèle : noms GLEIF).
     Le site annonce le nombre de réponses : quand il égale le nombre de sociétés déjà lues qui correspondent, on ne relit pas les pages."""
     import html as H, http.cookiejar, collections
     B = "https://handelsregister.li/"; txt = lambda c: re.sub(r"\s+", " ", H.unescape(re.sub(r"<[^>]+>", " ", c))).strip()
-    L = Lente("li", [], 1.5); S = {}
+    stat = collections.Counter(); L = Lente("li", [], 15.0); S = {}
     def appel(u, d=None):
         L.attendre()
         h = dict(UA, **({"Faces-Request": "partial/ajax", "X-Requested-With": "XMLHttpRequest", "Accept": "application/xml, text/xml, */*; q=0.01", "Referer": S.get("url", B), "Accept-Language": "de-CH"} if d else {"Accept": "text/html", "Accept-Language": "de-CH"}))
         with S["op"].open(urllib.request.Request(u, data=urllib.parse.urlencode(d).encode() if d else None, headers=h), timeout=120) as r:
             return r.read().decode("utf-8", "replace"), r.geturl()
+    if time.time() - L.e.get("limite", 0) < 24 * 3600:   # limite atteinte depuis moins d'un jour : on attend, on ne relance pas depuis une autre adresse
+        L.stop("limite du site atteinte il y a moins de 24 h, on attend")
+    def limite(x):
+        print(f"[li] message du site : {txt(re.sub(r'(?s)<(script|style)[ >].*?</(script|style)>', '', x))[:900]!r} ; après {stat['recherches']} recherches et {stat['pages']} pages", flush=True)
+        L.e["limite"] = time.time(); L.stop("limite de recherches du site atteinte")
     def ouvrir():
         S["op"] = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
         x, u = appel(B)
         if '<form id="idSucheForm"' not in x:   # page d'attente ou de refus : on lit ce qu'elle dit et on s'arrête
-            print(f"[li] page sans formulaire ({len(x)} car.) : {txt(re.sub(r'(?s)<(script|style).*?</.1>', '', x))[:400]!r}", flush=True); L.stop("page sans formulaire")
+            limite(x)
         f = x[x.find('<form id="idSucheForm"'):]; f = f[:f.find("</form>")]
         S["url"] = urllib.parse.urljoin(u, H.unescape(re.search(r'action="([^"]+)"', f).group(1))); S["bouton"] = re.search(r'<button[^>]*name="([^"]+)"', f).group(1)
         S["vs"] = H.unescape(re.search(r'name="javax\.faces\.ViewState"[^>]*value="([^"]*)"', x).group(1)); n = re.search(r"csp\.init\(['\"]([^'\"]+)", x) or re.search(r'nonce="([^"]+)"', x); S["nonce"] = n.group(1) if n else ""
@@ -3282,7 +3288,7 @@ def liechtenstein():
             if len(c) >= 4 and re.match(r"FL-?\d", c[0]):
                 r.append(c[:4])
         return r
-    T = "idSucheForm:resultTable"; stat = collections.Counter()
+    T = "idSucheForm:resultTable"
     def cherche(nom, forme, libelle):
         """Rend le nombre annoncé ; ajoute les sociétés lues (toutes les pages, sauf si elles sont déjà toutes connues)."""
         for essai in range(4):
@@ -3290,6 +3296,9 @@ def liechtenstein():
                 if "vs" not in S:
                     ouvrir()
                 x = envoyer(S["bouton"], {"javax.faces.partial.execute": "@all", "javax.faces.partial.render": "idSucheForm", S["bouton"]: S["bouton"]}, nom, forme)
+                stat["recherches"] += 1
+                if "Suchlimit" in x:
+                    limite(x)
                 m = re.search(r"gefundene Firmen:\s*(\d+)", x); n = int(m.group(1)) if m else 0
                 if not m and "reichen nicht aus" in x:
                     return 500
@@ -3301,7 +3310,7 @@ def liechtenstein():
                 l = lignes(x); lu = 0
                 for c in l:
                     stat["neuf"] += c[0] not in L.e["vus"]; L.e["vus"][c[0]] = [c[1], c[2], c[3]]; lu += 1
-                bas = nom.lower(); connus = sum(1 for v in L.e["vus"].values() if v[2] == (l[0][3] if l else libelle) and bas in v[0].lower())
+                bas = nom.lower(); connus = sum(1 for v in L.e["vus"].values() if bas in v[0].lower())
                 if connus >= n:
                     return n
                 while lu < n:
@@ -3326,17 +3335,29 @@ def liechtenstein():
             S.clear(); time.sleep(20 * (essai + 1))
         L.stop("le site ne répond plus")
     ouvrir(); print(f"[li] {len(S['formes'])} formes ; nonce {'oui' if S['nonce'] else 'non'}", flush=True)
-    if L.e.get("plan") != 2:   # 1. chaque forme sans nom ; celles qui dépassent 500 sont découpées par morceaux de nom
-        L.e["plan"] = 2; L.e["file"] = [["", v, t] for v, t in S["formes"]]; L.e["comptes"] = {}
-    A = "abcdefghijklmnopqrstuvwxyz"
+    if L.e.get("plan") != 3:   # couverture gloutonne des noms du Liechtenstein connus de GLEIF, morceaux de 2 à 6 signes attendus sous 400 réponses
+        r2().download_file("openfirm-site", "_state/europe/monde/lei.parquet", "/tmp/lei.parquet"); g = pd.read_parquet("/tmp/lei.parquet", columns=["Entity.LegalName", "Entity.LegalAddress.Country"])
+        noms = sorted({re.sub(r"\s+", " ", n).strip().lower() for n in g[g["Entity.LegalAddress.Country"] == "LI"]["Entity.LegalName"].dropna()}); ech = 25000 / max(1, len(noms)); idx = collections.defaultdict(set)
+        for i, n in enumerate(noms):
+            for k in range(2, 7):
+                for p in range(len(n) - k + 1):
+                    q = n[p:p + k]
+                    if q.isalnum():
+                        idx[q].add(i)
+        idx = {q: v for q, v in idx.items() if len(v) * ech <= 400}; reste, plan = set(range(len(noms))), []
+        while reste and len(plan) < 1500:
+            q = max(idx, key=lambda q: (len(idx[q] & reste), -len(q)))
+            if not idx[q] & reste:
+                break
+            plan.append(q); reste -= idx[q]
+        L.e.update(plan=3, file=plan, comptes={}); print(f"[li] {len(noms)} noms GLEIF ; {len(plan)} recherches prévues ; {len(reste)} noms non couverts", flush=True)
+    neufs = []
     while L.tour():
-        nom, v, t = L.e["file"][0]; n = cherche(nom, v, t); L.e["file"].pop(0)
-        if not nom:
-            L.e["comptes"][t] = n; print(f"[li] {t} : {n}", flush=True)
-        if n >= 500 and len(nom) < 3:
-            L.e["file"] += [[a + b, v, t] for a in A for b in A] + [[str(c), v, t] for c in range(10)] if not nom else [[nom + a, v, t] for a in A]
-        if len(L.e["file"]) % 200 == 0:
-            print(f"[li] reste {len(L.e['file'])} ; {len(L.e['vus'])} sociétés ; {dict(stat)}", flush=True)
+        q = L.e["file"][0]; av = len(L.e["vus"]); n = cherche(q, "", ""); L.e["file"].pop(0); neufs.append((n, len(L.e["vus"]) - av))
+        if n >= 500 and len(q) < 8:   # trop de réponses : on précise avec les suites et les débuts possibles
+            L.e["file"] += [q + a for a in "aeiounrstlmcdghkbfpvwz"] if len(q) < 4 else []
+        if stat["recherches"] % 25 == 0:
+            print(f"[li] reste {len(L.e['file'])} ; {len(L.e['vus'])} sociétés ; {dict(stat)} ; 25 dernières : {sum(a for a, _ in neufs[-25:])} réponses, {sum(b for _, b in neufs[-25:])} nouvelles", flush=True)
     d = pd.DataFrame([(k, *v) for k, v in L.e["vus"].items()], columns=["numero", "nom", "ville", "forme_brute"])
     print(f"[li] {len(d)} sociétés ; formes {d['forme_brute'].value_counts().head(12).to_dict()} ; sièges {d['ville'].value_counts().head(12).to_dict()} ; {dict(stat)}", flush=True)
     if len(d) < 8000:
