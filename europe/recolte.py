@@ -2533,17 +2533,17 @@ def sondes17():   # 22.12 : Bulgarie, profondeur des pages et rythme accepté (6
             print(f"[bg] page {p} « {n} » : {len(l)} lignes, total {({k: v for k, v in h.items() if k.lower() in ('count', 'x-total-count', 'retry-after') or 'limit' in k.lower()})}, {d:.1f}s ; champs {list(l[0]) if l else None} ; physiques {sum(1 for o in l if o.get('isPhysical'))}", flush=True)
 
 
-def sondes18():   # 22.12 : Sri Lanka (eroc.drc.gov.lk), comment la page publique appelle-t-elle /name/search ?
-    b, h, d = voir("lk", "https://eroc.drc.gov.lk/"); x = (b or b"").decode("utf-8", "replace")
-    m = re.search(r'src=.(main[^ >"\']+js)', x)
-    b2, _, _ = voir("lk-js", "https://eroc.drc.gov.lk/" + m.group(1), taille=60000000); y = (b2 or b"").decode("utf-8", "replace")
-    vus = 0
-    for k in ("getSEUrlPages", "searchtext", "searchText", "webpublic"):
-        for i in [q.start() for q in re.finditer(k, y)][:6]:
-            t = y[max(0, i - 220):i + 420]
-            if "_getauthRegister" not in t and vus < 9:
-                vus += 1; print(f"[lk] {k} : {t!r}", flush=True)
-    print(f"[lk] {len(y)} car. ; captcha={'captcha' in y.lower()} ; jeton={'cipher/token' in y}", flush=True)
+def sondes18():   # 22.12 : Sri Lanka, recherche publique par début de nom, sans jeton (celui du site n'est ni lu ni envoyé)
+    U = "https://eroc.drc.gov.lk/api/v1/eroc/name/search"
+    for q, p in (("AB", 1), ("AB", 2)):
+        b, h, d = voir("lk", f"{U}?page={p}", data=json.dumps({"criteria": 2, "searchtext": q, "token": ""}).encode(), h={"Content-Type": "application/json", "Accept": "application/json"}, pause=5.0)
+        if not b:
+            break
+        try:
+            j = json.loads(b); a = j.get("availableData") or {}; l = a.get("data") if isinstance(a, dict) else a
+            print(f"[lk] {q} page {p} : {d:.1f}s ; clés {list(j)[:8]} ; {len(l or [])} lignes ; champs {list(l[0]) if l else None} ; meta {str(a.get('meta') if isinstance(a, dict) else None)[:300]}", flush=True)
+        except Exception as e:
+            print(f"[lk] {type(e).__name__} ; {len(b)} o ; {b[:160]!r}", flush=True)
 
 
 PAYS = {"sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": albanie, "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
