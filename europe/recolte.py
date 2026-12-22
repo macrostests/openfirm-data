@@ -409,7 +409,7 @@ def gleif():
     # 20.12 (Louis : « TOUS les pays ») : socle mondial. Chaque pays sans registre national récolté reçoit ses entités GLEIF.
     NATIONAUX = {"ch", "gb", "fr", "no", "ie", "ee", "lv", "fi", "cz", "sk", "se", "si", "au", "br", "ca", "sg", "jp", "ar", "pe", "ec",
                  "py", "il", "tw", "cl", "md", "cy", "mt", "mx", "co", "es", "pl", "us", "do",
-                 "de", "lt", "ua", "is", "ro", "mn"}   # 21.12 : sans eux, la mise à jour GLEIF du samedi écrasait leur registre national
+                 "de", "lt", "ua", "is", "ro", "mn", "ba"}   # 21.12 : sans eux, la mise à jour GLEIF du samedi écrasait leur registre national
     socle = {}
     for cc, g in d.groupby(d["Entity.LegalAddress.Country"].fillna("").str.lower()):
         if len(cc) != 2 or cc in NATIONAUX:
@@ -2211,25 +2211,60 @@ class Bizreg:
         return self.lire(f"f?p=186:3:{self.ses}:FLOW_PPR_OUTPUT_R{self.REG}_pg_R_{self.REG}:NO&pg_max_rows={lignes}&pg_min_row=1&pg_rows_fetched=undefined")
 
 
-def sondes9():   # 22.12 : Bosnie, variantes de la recherche (comptes seulement)
-    B = Bizreg(); d = lambda i: B.sel[i][0][0]
-    region = f"f?p=186:3:{B.ses}:FLOW_PPR_OUTPUT_R{B.REG}_pg_R_{B.REG}:NO&pg_max_rows=30&pg_min_row=1&pg_rows_fetched=undefined"
-    base = dict(x01="", x02="-1", x03="-1", x04="", x07="-1", x08="-1", x09="")
-    print(f"[ba] SET_TIP {B.processus('SET_TIP_REGISTRA', x01='-1')[:120]!r}", flush=True)
-    for nom, etape, du, au, prem in (("sans date", "0", "", "", ""), ("sans date, FIRSTTIME", "0", "", "", "FALSE"), ("jj/mm/aaaa", "0", "01/03/2021", "31/03/2021", "FALSE"), ("jj.mm.aaaa", "0", "01.03.2021", "31.03.2021", "FALSE"),
-                                     ("mm/jj/aaaa", "0", "03/01/2021", "03/31/2021", "FALSE"), ("page 3", "3", "01/03/2021", "31/03/2021", "FALSE"), ("doo", "0", "01/03/2021", "31/03/2021", "FALSE")):
-        if prem:
-            B.lire(f"f?p=186:3:{B.ses}::NO::P3_FIRSTTIME,P3_VISIBLE:FALSE,FALSE")
-        q = dict(base, x05=du, x06=au)
-        if nom == "doo":
-            q["x02"] = "1"
-        r1 = B.lire("wwv_flow.show", {"p_flow_id": "186", "p_flow_step_id": etape, "p_instance": B.ses, "p_request": "APPLICATION_PROCESS=NAPREDNA_PRETRAGA_PARAMS", **q})
-        r2 = B.processus("NAPREDNA_PRETRAGA_PARAMS_2", x01="-1", x02="-1", x03="-1")
-        x = B.lire(region)
-        print(f"[ba] {nom} : processus {r1[:80]!r} {r2[:60]!r} ; région {len(x)} car., {x.count('<tr')} lignes, {len(set(re.findall(r'f.p=186:[0-9]+:[^ >]*', x)))} liens ; {re.sub(r'<[^>]+>', ' ', x)[:120]!r}", flush=True)
+def bosnie():   # 22.12 : registres des tribunaux (Fédération de BiH et district de Brčko ; la Republika Srpska a son propre registre)
+    import datetime, html as H
+    B = Bizreg(pause=1.5); B.processus("SET_TIP_REGISTRA", x01="-1")
+    B.lire(f"f?p=186:3:{B.ses}::NO::P3_FIRSTTIME,P3_VISIBLE:FALSE,FALSE")
+    MAX, vus, coupes, stat = 500, {}, [], {"recherches": 0}
+    propre = lambda c: re.sub(r"\s+", " ", H.unescape(re.sub(r"<[^>]+>", " ", c))).strip()
+    def chercher(du, au, raye, forme="-1"):
+        B.processus("NAPREDNA_PRETRAGA_PARAMS", x01="", x02=forme, x03="-1", x04="", x05=f"{du:%d/%m/%Y}" if du else "", x06=f"{au:%d/%m/%Y}" if au else "", x07="-1", x08="-1", x09="")
+        B.processus("NAPREDNA_PRETRAGA_PARAMS_2", x01="-1", x02=raye, x03="-1")
+        x = B.lire(f"f?p=186:3:{B.ses}:FLOW_PPR_OUTPUT_R{B.REG}_pg_R_{B.REG}:NO&pg_max_rows={MAX}&pg_min_row=1&pg_rows_fetched=undefined")
+        if "report error" in x:
+            raise RuntimeError("Bosnie : erreur du site " + re.sub(r"<[^>]+>|\s+", " ", x)[:120])
+        stat["recherches"] += 1; k = 0
+        for l in re.findall(r"(?s)<tr[^>]*>(.*?)</tr>", x):
+            td = [propre(c) for c in re.findall(r"(?s)<td[^>]*>(.*?)</td>", l)]
+            i = next((i for i, c in enumerate(td) if re.fullmatch(r"\d{2}-\d{2}-\d{2,6}-\d{2}|\d+-\d+(?:-\d+)*|[UF]/I-[\w/-]+|1-\d+(?:-\d+)?", c)), None)
+            if i is None or len(td) < i + 4:
+                continue
+            k += 1; vus[td[i]] = (td[i + 1], td[i + 3], td[i + 4] if len(td) > i + 4 else "", raye)
+        return k, x.count("<tr")
+    def plage(du, au, raye):
+        k, tr = chercher(du, au, raye)
+        if stat["recherches"] % 40 == 0:
+            print(f"[ba] {stat['recherches']} recherches, {len(vus)} sujets", flush=True)
+        if k < MAX - 1 and tr < MAX:
+            return
+        if du < au:
+            m = du + (au - du) / 2; plage(du, m, raye); plage(m + datetime.timedelta(days=1), au, raye)
+        else:
+            for f in ("1", "2", "3", "4", "5", "6"):
+                k2, tr2 = chercher(du, au, raye, f)
+                if tr2 >= MAX:
+                    coupes.append(f"{du} {f}")
+    k, tr = chercher(datetime.date(2021, 3, 1), datetime.date(2021, 3, 31), "0"); print(f"[ba] essai mars 2021, non rayés : {k} sujets lus, {tr} lignes", flush=True)
+    if not k:
+        raise RuntimeError("Bosnie : aucune ligne lue, rien n'est écrit")
+    auj = datetime.date.today()
+    for raye in ("0", "1"):
+        for a in range(1960, auj.year + 1, 1):
+            plage(datetime.date(a, 1, 1), min(datetime.date(a, 12, 31), auj), raye)
+        k, tr = chercher(None, None, raye); print(f"[ba] sans date (rayés={raye}) : {k} lus ; total {len(vus)} ; {stat['recherches']} recherches", flush=True)
+    d = pd.DataFrame([(n, *v) for n, v in vus.items()], columns=["numero", "nom", "adresse", "decision", "raye"])
+    print(f"[ba] {len(d)} sujets, dont rayés {int((d['raye'] == '1').sum())} ; jours encore coupés à {MAX} : {len(coupes)} {coupes[:5]} ; forme des adresses {[re.sub(r'[^\W\d_]', 'x', re.sub(r'\d', '9', x)) for x in d['adresse'].head(3)]}", flush=True)
+    if len(d) < 40000:
+        raise RuntimeError(f"Bosnie : {len(d)} sujets seulement (environ 53 000 attendus), rien n'est écrit")
+    d["ville"] = d["adresse"].str.split(",").str[-1].str.replace(r"\b\d{5}\b", "", regex=True).str.strip()
+    d["statut"] = d["raye"].map({"0": "actif", "1": "radie"}); d["forme_brute"] = d["nom"].str.lower().str.extract(r"\b(d\.? ?o\.? ?o|d\.? ?d|k\.? ?d|d\.? ?n\.? ?o|j\.? ?p|j\.? ?u|z\.? ?z)\b\.?")[0].str.replace(r"[ .]", "", regex=True)
+    print(f"[ba] villes {d['ville'].value_counts().head(12).to_dict()} ; formes {d['forme_brute'].value_counts().head(10).to_dict()}", flush=True)
+    d["pays"] = "ba"; d["id"] = "ba:" + d["numero"]
+    d["source"] = "Registri poslovnih subjekata u BiH (bizreg.pravosudje.ba)"; d["licence"] = "consultation publique, à titre d'information"
+    ecrire("ba", d, {"note": "Fédération de BiH et Brčko ; Republika Srpska absente (registre séparé)"})
 
 
-PAYS = {"mn": mongolie, "sondes9": sondes9, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
+PAYS = {"mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
         "ee": estonie, "lv": lettonie, "lt": lituanie, "fi": finlande, "cz": tchequie, "monde": gleif, "se": suede, "sk": slovaquie,
         "ro": roumanie, "si": slovenie, "md": moldavie, "ua": ukraine,
         "sg": singapour, "ca": canada, "lts": lituanie_sonde,
