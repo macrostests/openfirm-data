@@ -4053,7 +4053,7 @@ def armenie():
             if k >= 250 and neufs < 0.05 * k or len(E["faites"]) > 60000:
                 break
             F = E["faites"]; plein = lambda q: F.get(q, 0) >= 200   # prochains morceaux : les plus fréquents dans les noms déjà lus, dont les parties plus courtes débordent
-            for _ in range(12):   # 23.12 : un morceau déjà vu dans 200 noms déborderait à coup sûr : on passe aux morceaux plus longs sans le demander au site
+            for _ in range(12):   # 22.12 : un morceau déjà vu dans 200 noms déborderait à coup sûr : on passe aux morceaux plus longs sans le demander au site
                 c = collections.Counter()
                 for v in E["vus"].values():
                     n = re.sub(r"[«»\"“”„]", " ", v[0].lower()); n = re.sub(r"\s+", " ", n).strip().rsplit(" ", 1)[0]; vu = set()
@@ -5605,7 +5605,10 @@ def porto_rico():
     """22.12 : Porto Rico, Department of State, Registry of Corporations and Other Legal Entities : recherche publique, sans compte ni captcha, aucun robots.txt (404).
     La page propose « Register Number, Greater Than » : 250 réponses triées par numéro. On remplit le formulaire public dans un navigateur, du plus petit au plus grand numéro."""
     import math
-    U = "https://rcp.estado.pr.gov/en/search"; L = Lente("pr", ["numéros"], 4.0); S, R = {}, []
+    U = "https://rcp.estado.pr.gov/en/search"; L = Lente("pr", ["numéros"], 90.0); S, R = {}, []
+    # 22.12 : le site compte les recherches (429 après une vingtaine, à 5 s d'intervalle). On ne contourne pas cette limite : 90 s entre deux recherches, arrêt au premier 429, rien avant 24 h.
+    if time.time() - L.e.get("limite", 1797964800) < 24 * 3600:
+        L.stop("limite du site atteinte il y a moins de 24 h")
     if not (permis(U) and permis("https://rceapi.estado.pr.gov/api/corporation/search")):
         L.stop("interdit par robots.txt")
     L.e.setdefault("n", 0)
@@ -5623,7 +5626,7 @@ def porto_rico():
         g.on("response", note); g.goto(U, wait_until="domcontentloaded", timeout=90000); g.wait_for_selector("#registry_number_txt", timeout=60000); g.wait_for_timeout(5000)
     V, t0 = [], time.time()
     def lire(N):
-        for essai in range(6):
+        for essai in range(3):
             try:
                 if not S or S["k"] >= 300 or essai:
                     ouvrir()
@@ -5634,7 +5637,7 @@ def porto_rico():
                     except Exception:
                         L.e["rechargees"] = L.e.get("rechargees", 0) + 1; g.goto(U, wait_until="domcontentloaded", timeout=90000); g.wait_for_selector("#registry_number_txt", timeout=30000); g.wait_for_timeout(1500)
                 R.clear(); V.clear(); L.attendre()
-                for _ in range(5):   # 23.12 : la page se redessine parfois et vide le champ : on vérifie avant de cliquer
+                for _ in range(5):   # 22.12 : la page se redessine parfois et vide le champ : on vérifie avant de cliquer
                     g.locator("select").first.select_option("2"); c = g.locator("#registry_number_txt"); c.fill(""); c.press_sequentially(str(N), delay=40); g.wait_for_timeout(1200)
                     if c.input_value() == str(N):
                         break
@@ -5650,16 +5653,18 @@ def porto_rico():
                 if not r:
                     raise ValueError(f"pas de réponse ({[n for n, _ in R][:4]})")
                 if r.status in (401, 403, 429):
-                    L.stop(f"le site répond {r.status}, arrêt")
+                    L.e["limite"] = time.time(); L.stop(f"le site répond {r.status}, arrêt")
                 q = r.json()["response"]; S["k"] += 1; return q.get("records") or [], q.get("totalRecords")
             except RuntimeError:
                 raise
             except Exception as e:
-                try:   # 23.12 : pourquoi la page ne répond pas ? (appels, états et messages seulement)
+                if S and "msg=429" in S["g"].url:
+                    L.e["limite"] = time.time(); L.stop("limite de recherches du site (429), arrêt")
+                try:   # 22.12 : pourquoi la page ne répond pas ? (appels, états et messages seulement)
                     t = re.sub(r"\s+", " ", S["g"].locator("body").inner_text()); m = re.findall(r"(?i)[^.]{0,60}(?:error|unavailable|required|invalid|must|too many|blocked)[^.]{0,60}", t)[:3]; f = S["g"].locator("#registry_number_txt"); m = [S["g"].url[-25:], f.input_value() if f.count() else None] + m
                 except Exception:
                     m = []
-                print(f"[pr] > {N} : {type(e).__name__} {str(e)[:100]} ; {V[-8:]} ; {m}", flush=True); time.sleep(20 * (essai + 1))
+                print(f"[pr] > {N} : {type(e).__name__} {str(e)[:100]} ; {V[-8:]} ; {m}", flush=True); time.sleep(60 * (essai + 1))
         L.stop("le site ne répond plus")
     while L.tour():
         r, tot = lire(L.e["n"]); a = [v["registrationNumber"] for v in r]
@@ -5673,7 +5678,7 @@ def porto_rico():
             L.stop(f"plus de 250 entités pour le numéro {max(a)}")
         else:
             L.e["n"] = max(a) - 1   # le dernier numéro peut être coupé : on le redemande
-        if L.e["req"] % 100 == 0:
+        if L.e["req"] % 20 == 0:
             print(f"[pr] numéro {L.e['n']}, {len(L.e['vus'])} entités, {L.e['req']} requêtes, {L.e.get('rechargees', 0)} pages rechargées", flush=True)
     S and (S["b"].close(), S["p"].stop())
     d = pd.DataFrame([(k, *v) for k, v in L.e["vus"].items()], columns=["numero", "nom", "forme_brute", "but", "st"])
@@ -5997,7 +6002,7 @@ def sondes95():   # 22.12 (23h45) : Irak (listes par type de société), Namibie
     n.close(); p.stop()
 
 
-def sondes96():   # 23.12 (0h) : Namibie (pages, nombre total, statuts, conditions), Irak (recherche dans une catégorie : volume, colonnes). Textes masqués
+def sondes96():   # 22.12 (soir) : Namibie (pages, nombre total, statuts, conditions), Irak (recherche dans une catégorie : volume, colonnes). Textes masqués
     import html as H, http.cookiejar
     masque = lambda t: re.sub(r"[^\W\d_]", "x", re.sub(r"\d", "9", str(t))); txt = lambda c: re.sub(r"\s+", " ", H.unescape(re.sub(r"<[^>]+>", " ", re.sub(r"(?s)<(script|style)[ >].*?</\1>", "", c)))).strip()
     N = "https://www.bipa.na/search/?search_by=name&proposed_name="
@@ -6017,7 +6022,7 @@ def sondes96():   # 23.12 (0h) : Namibie (pages, nombre total, statuts, conditio
             print(f"[iq] {page} {type(e).__name__} {str(e)[:150]}", flush=True)
 
 
-def sondes97():   # 23.12 (0h15) : Namibie (taille des pages, dernière page, recherche par numéro), Irak dans un navigateur. Textes masqués
+def sondes97():   # 22.12 (soir) : Namibie (taille des pages, dernière page, recherche par numéro), Irak dans un navigateur. Textes masqués
     import html as H
     masque = lambda t: re.sub(r"[^\W\d_]", "x", re.sub(r"\d", "9", str(t))); txt = lambda c: re.sub(r"\s+", " ", H.unescape(re.sub(r"<[^>]+>", " ", re.sub(r"(?s)<(script|style)[ >].*?</\1>", "", c)))).strip()
     N = "https://www.bipa.na/search/?"; x = ""
@@ -6056,7 +6061,7 @@ def irak_lire(page, q, essais=4):
     raise RuntimeError("iq : le site ne répond plus")
 
 
-def sondes98():   # 23.12 (0h45) : Irak, en-têtes et volume de chaque catégorie ; Namibie, taille des pages. Textes masqués
+def sondes98():   # 22.12 (soir) : Irak, en-têtes et volume de chaque catégorie ; Namibie, taille des pages. Textes masqués
     masque = lambda t: re.sub(r"[^\W\d_]", "x", re.sub(r"\d", "9", str(t)))
     for page, q in (("national_page", "الظ"), ("national_page", "الف"), ("contributer", "ال"), ("forign_page", "ال"), ("simple", "ال"), ("individual_project", "ال"), ("Tadamony", "ال"), ("public", "ال"), ("gold", "ال"), ("kurd", "ال"), ("kurdar", "الف"), ("agency", "ال"), ("Archive", "الف")):
         t = time.time()
@@ -6070,7 +6075,7 @@ def sondes98():   # 23.12 (0h45) : Irak, en-têtes et volume de chaque catégori
         b, h, d = voir("na", f"https://www.bipa.na/search/?search_by=name&proposed_name=TRADING&{m.group(1)}={o[-1]}", pause=4); x = (b or b"").decode("utf-8", "replace"); print(f"[na] {o[-1]} par page : {d:.1f}s {x.count('<tr')} lignes ; dernière page {max([int(v) for v in re.findall(r'bipa_page=([0-9]+)', x)] or [0])}", flush=True)
 
 
-def sondes99():   # 23.12 (1h) : Porto Rico, durée de la recherche selon le numéro, et ce que contient le champ au moment du clic
+def sondes99():   # 22.12 (soir) : Porto Rico, durée de la recherche selon le numéro, et ce que contient le champ au moment du clic
     p, n, g = _chrome(); vu = []; t0 = time.time(); z = lambda: f"{time.time() - t0:.0f}s"
     g.on("request", lambda r: "corporation/search" in r.url and r.method == "POST" and vu.append(f"{z()} demande {json.loads(r.post_data or '{}').get('registryNumber')}")); g.on("response", lambda r: "corporation/search" in r.url and r.request.method == "POST" and vu.append(f"{z()} réponse {r.status}")); g.on("requestfailed", lambda r: "rceapi" in r.url and vu.append(f"{z()} échec {r.url[-40:]} {r.failure}"))
     g.goto("https://rcp.estado.pr.gov/en/search", wait_until="domcontentloaded", timeout=60000); g.wait_for_timeout(5000)
@@ -6121,7 +6126,7 @@ def morceaux_suivants(noms, faites, plafond, n=300, mini=3, maxi=16):
 
 
 def namibie():
-    """23.12 : Namibie, BIPA, recherche publique (www.bipa.na/search), sans compte ni captcha, robots.txt permis. Environ 300 réponses au plus par morceau de nom (50 par page) :
+    """22.12 : Namibie, BIPA, recherche publique (www.bipa.na/search), sans compte ni captcha, robots.txt permis. Environ 300 réponses au plus par morceau de nom (50 par page) :
     on cherche les morceaux les plus fréquents des noms déjà lus, plus longs quand la réponse déborde. Plusieurs passages."""
     import html as H, http.client
     U = "https://www.bipa.na/search/?"; txt = lambda c: re.sub(r"\s+", " ", H.unescape(re.sub(r"<[^>]+>", " ", c))).strip(); PLEIN = 290
@@ -6177,7 +6182,7 @@ def namibie():
 
 
 def irak():
-    """23.12 : Irak, دائرة تسجيل الشركات (ministère du Commerce), recherche publique par catégorie (tasjeel.mot.gov.iq/sh2), sans compte ni captcha, aucun robots.txt (404). La réponse est complète, sans pages.
+    """22.12 : Irak, دائرة تسجيل الشركات (ministère du Commerce), recherche publique par catégorie (tasjeel.mot.gov.iq/sh2), sans compte ni captcha, aucun robots.txt (404). La réponse est complète, sans pages.
     Le site rend une ligne par associé ou dirigeant : on ne lit QUE les colonnes de la société (nom, numéro de dossier, date, activité, statut, gouvernorat). Aucune donnée de personne n'est gardée."""
     LET = list("بتثجحخدذرزسشصضطظغفقكلمنهوي") + ["أ", "إ", "آ"]; CAT = {"contributer": ("M", "شركة مساهمة"), "forign_page": ("F", "شركة اجنبية"), "simple": ("B", "شركة بسيطة"), "individual_project": ("I", "مشروع فردي"), "Tadamony": ("T", "شركة تضامنية"), "public": ("P", "شركة عامة"), "kurd": ("K", "شركة اجنبية في كوردستان"), "Archive": ("A", "شركة مؤرشفة")}
     L = Lente("iq", [f"{c}|{q}" for c in CAT for q in ("ا", "ي", "ر", "ن")] + [f"national_page|ال{x}" for x in LET], 3.0); E = L.e; E.setdefault("faites", {})
