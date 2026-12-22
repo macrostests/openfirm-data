@@ -210,5 +210,10 @@
   "freq": "hebdo",
   "jour": 1,
   "registre": "Mongolie, registre d'État (opendata.burtgel.gov.mn, CSV complets, CC BY 4.0, régénérés chaque jour)"
+ },
+ "ba": {
+  "freq": "mensuel",
+  "jour": 21,
+  "registre": "Bosnie-Herzégovine (Fédération et Brčko), bizreg.pravosudje.ba, recherche par dates"
  }
 }
