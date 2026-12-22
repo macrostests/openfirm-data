@@ -2546,7 +2546,54 @@ def sondes18():   # 22.12 : Sri Lanka, recherche publique par début de nom, san
             print(f"[lk] {type(e).__name__} ; {len(b)} o ; {b[:160]!r}", flush=True)
 
 
-PAYS = {"sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": albanie, "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
+def structure(x):
+    """Forme d'une page, sans aucun texte de ligne : titre, formulaires, champs, liens de fichiers, captcha."""
+    ti = re.search(r"(?s)<title[^>]*>(.*?)</title>", x)
+    f = [re.sub(r"\s+", " ", q)[:150] for q in re.findall(r"<form[^>]*>", x)][:4]
+    c = [m for m in re.findall(r'<(?:input|select)[^>]*?name=.([^ >"\']+)', x) if not m.startswith("__")][:16]
+    l = sorted(set(q for q in re.findall(r'(?:href|action|src)=["\']([^"\']{4,200})', x) if re.search(r"search|recherch|registr|entit|compan|entrepri|annonc|empres|busca|consult|pretraga|opendata|download|\.csv|\.zip|\.xlsx?|/api/|page=", q, re.I) and not re.search(r"\.css|fonts|jquery|bootstrap", q)))
+    return f"{len(x)} car. captcha={'captcha' in x.lower() or 'turnstile' in x.lower()} titre={(re.sub(r'\s+', ' ', ti.group(1)).strip()[:60] if ti else '')!r} tr={x.count('<tr')} formulaires {f} champs {c} liens {[q[:110] for q in l[:12]]}"
+
+
+def sondes19():   # 22.12 (6h) : Hong Kong par numéro, États américains en fichier libre, petits registres à annonces publiques
+    from concurrent.futures import ThreadPoolExecutor
+    B = "https://data.cr.gov.hk/cr/api/api/v1/api_builder/json/local/search?query%5B0%5D%5Bkey1%5D={}&query%5B0%5D%5Bkey2%5D={}&query%5B0%5D%5Bkey3%5D={}"
+    for k, op, v in (("Brn", "begins_with", "700"), ("Brn", "begins_with", "70012"), ("Brn", "equal", "70012345"), ("Date_of_Incorporation", "begins_with", "2020-01-02"), ("Date_of_Incorporation", "equal", "2020-01-02"), ("Comp_name", "ends_with", "LIMITED"), ("Comp_name", "contains", "SWISS")):
+        b, h, d = voir("hk " + k, B.format(k, op, v))
+        if b:
+            try:
+                l = json.loads(b); print(f"[hk] {k} {op} {v} : {len(l)} lignes, {d:.1f}s ; champs {list(l[0]) if l else None} ; numéros {[o.get('Brn') for o in l[:3]]}", flush=True)
+            except Exception as e:
+                print(f"[hk] {k} {op} {v} : {type(e).__name__} {b[:200]!r}", flush=True)
+    b, h, d = voir("hk-robots", "https://data.cr.gov.hk/robots.txt"); print(f"[hk-robots] {(b or b'')[:300]!r}", flush=True)
+    for q in ("business entities", "registered businesses secretary of state", "corporations", "business registry", "corporate registry"):
+        b, h, d = voir("socrata", "https://api.us.socrata.com/api/catalog/v1?only=dataset&limit=40&q=" + urllib.parse.quote(q))
+        for r in (json.loads(b)["results"] if b else []):
+            print(f"[socrata] {r['metadata']['domain']} | {r['resource']['id']} | {r['resource']['name'][:80]} | {str(r['resource'].get('data_updated_at'))[:10]} | {len(r['resource'].get('columns_name', []))} col", flush=True)
+    S = [("va", "https://cis.scc.virginia.gov/DataSales/DownloadBEDataSalesFile"), ("va-robots", "https://cis.scc.virginia.gov/robots.txt"), ("oh", "https://publicfiles.ohiosos.gov/"), ("oh2", "https://www.ohiosos.gov/businesses/business-reports/download-business-report/"),
+         ("wa", "https://ccfs.sos.wa.gov/"), ("wa2", "https://www.sos.wa.gov/corporations-charities/corporations-data-extract"), ("pr", "https://rceweb.estado.pr.gov/en/search"), ("vt", "https://bizfilings.vermont.gov/online/DatabaseBrokerLogin"), ("nh", "https://quickstart.sos.nh.gov/online/BusinessInquire"),
+         ("ma", "https://corp.sec.state.ma.us/corpweb/CorpSearch/CorpSearch.aspx"), ("hi", "https://hbe.ehawaii.gov/documents/search.html"), ("li", "https://www.oera.li/"), ("li2", "https://www.oera.li/robots.txt"),
+         ("bj", "https://monentreprise.bj/"), ("bj2", "https://monentreprise.bj/page/annonces"), ("tg", "https://www.cfetogo.tg/"), ("tg2", "https://cfetogo.tg/annonces-legales.html"), ("ci", "https://www.cepici.gouv.ci/web/fr/annonces-legales"), ("ci2", "https://www.cepici.gouv.ci/annonces-legales"),
+         ("gn", "https://synergui.apipguinee.com/fr/utilisateurs/annonces/"), ("gn2", "https://apip.gov.gn/"), ("sn", "https://creationdentreprise.sn/"), ("bf", "https://creerentreprise.me.bf/"), ("ml", "https://apimali.gov.ml/"), ("tn", "https://www.registre-entreprises.tn/"), ("cm", "https://www.mybusiness.cm/"),
+         ("kg", "https://register.minjust.gov.kg/register/SearchAction.seam"), ("kg2", "https://data.gov.kg/api/3/action/package_search?q=company"), ("kg-robots", "https://register.minjust.gov.kg/robots.txt"), ("om", "https://www.business.gov.om/"), ("ps", "https://www.mne.gov.ps/"), ("pt", "https://publicacoes.mj.pt/Pesquisa.aspx"), ("pt-robots", "https://publicacoes.mj.pt/robots.txt"),
+         ("vn", "https://bocaodientu.dkkd.gov.vn/egazette/Forms/Egazette/DefaultAnnouncements.aspx"), ("vn2", "https://dichvuthongtin.dkkd.gov.vn/inf/default.aspx"), ("vn-robots", "https://bocaodientu.dkkd.gov.vn/robots.txt"), ("gh", "https://orc.gov.gh/"), ("zm", "https://www.pacra.org.zm/"), ("ws", "https://www.businessregistries.gov.ws/"),
+         ("sb", "https://www.solomonbusinessregistry.gov.sb/"), ("kh", "https://www.businessregistration.moc.gov.kh/"), ("qfc", "https://eservices.qfc.qa/qfcpublicregister/publicregister.aspx"), ("adgm", "https://www.adgm.com/public-registers"), ("difc", "https://www.difc.com/business/public-register"), ("lc", "https://efile.rocip.gov.lc/"),
+         ("fo", "https://www.skraseting.fo/"), ("nl", "https://www.kvk.nl/robots.txt"), ("pe-ca", "https://data.princeedwardisland.ca/api/catalog/v1?q=corporat"), ("ns", "https://rjsc.novascotia.ca/"), ("tt", "https://www.legalaffairs.gov.tt/"), ("pa", "https://www.registro-publico.gob.pa/"), ("mg", "https://www.edbm.mg/"), ("ao", "https://gue.gov.ao/"), ("cv", "https://portondinosilhas.gov.cv/")]
+    def une(t):
+        nom, u = t
+        try:
+            with urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=45) as r:
+                b = r.read(1500000); return f"[{nom}] {r.headers.get('Content-Type')} {r.headers.get('Content-Length')} fin={r.geturl()[:90] if r.geturl() != u else ''} ; " + (repr(b[:260]) if "robots" in u or b[:2] == b"PK" or "/api/" in u else structure(b.decode("utf-8", "replace")))
+        except urllib.error.HTTPError as e:
+            return f"[{nom}] HTTP {e.code}"
+        except Exception as e:
+            return f"[{nom}] {type(e).__name__} {str(e)[:90]}"
+    with ThreadPoolExecutor(10) as ex:
+        for o in ex.map(une, S):
+            print(o[:1700], flush=True)
+
+
+PAYS = {"sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": albanie, "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
         "ee": estonie, "lv": lettonie, "lt": lituanie, "fi": finlande, "cz": tchequie, "monde": gleif, "se": suede, "sk": slovaquie,
         "ro": roumanie, "si": slovenie, "md": moldavie, "ua": ukraine,
         "sg": singapour, "ca": canada, "lts": lituanie_sonde,
