@@ -4,8 +4,16 @@
 "libelle": "SpA",
 "categorie": "ACTIONS",
 "elf": "KUUZ",
-"total": 1060390,
-"actives": 1060390
+"total": 1060389,
+"actives": 938487
+},
+{
+"forme": "SOC. RESPONSABILIDAD LIMITADA",
+"libelle": "SOC. RESPONSABILIDAD LIMITADA",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 643655,
+"actives": 244688
 },
 {
 "forme": "EIRL",
@@ -13,7 +21,7 @@
 "categorie": "INDIVIDUELLE",
 "elf": null,
 "total": 370036,
-"actives": 370036
+"actives": 290648
 },
 {
 "forme": "SRL",
@@ -21,7 +29,239 @@
 "categorie": "LIMITEE",
 "elf": "CVDP",
 "total": 251901,
-"actives": 251901
+"actives": 194522
+},
+{
+"forme": "SOCIEDAD POR ACCIONES",
+"libelle": "SOCIEDAD POR ACCIONES",
+"categorie": "ACTIONS",
+"elf": "KUUZ",
+"total": 249832,
+"actives": 192424
+},
+{
+"forme": "OTRA OSFL",
+"libelle": "OTRA OSFL",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 236355,
+"actives": 33506
+},
+{
+"forme": "SOCIEDADES DE HECHO",
+"libelle": "SOCIEDADES DE HECHO",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 120412,
+"actives": 6388
+},
+{
+"forme": "SOCIEDADES ANONIMAS CERRADAS",
+"libelle": "SOCIEDADES ANONIMAS CERRADAS",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 105742,
+"actives": 53909
+},
+{
+"forme": "EMPR. INDIVIDUAL RESP. LTDA.",
+"libelle": "EMPR. INDIVIDUAL RESP. LTDA.",
+"categorie": "INDIVIDUELLE",
+"elf": null,
+"total": 98734,
+"actives": 49698
+},
+{
+"forme": "JUNTA DE VECINOS, ORG. COMUNITARIA",
+"libelle": "JUNTA DE VECINOS, ORG. COMUNITARIA",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 95115,
+"actives": 6322
+},
+{
+"forme": "CLUB DEPORTIVO",
+"libelle": "CLUB DEPORTIVO",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 33091,
+"actives": 3074
+},
+{
+"forme": "ENTIDAD SIN RESIDENCIA",
+"libelle": "ENTIDAD SIN RESIDENCIA",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 30476,
+"actives": 2753
+},
+{
+"forme": "SOCIEDAD EXTRANJERA RES 5412/2000",
+"libelle": "SOCIEDAD EXTRANJERA RES 5412/2000",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 24271,
+"actives": 7
+},
+{
+"forme": "SINDICATO",
+"libelle": "SINDICATO",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 14951,
+"actives": 851
+},
+{
+"forme": "FUNDACION",
+"libelle": "FUNDACION",
+"categorie": "FONDATION",
+"elf": "YDNQ",
+"total": 13866,
+"actives": 8396
+},
+{
+"forme": "ORG. ADMINISTRACION PUBLICA",
+"libelle": "ORG. ADMINISTRACION PUBLICA",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 11081,
+"actives": 1621
+},
+{
+"forme": "CORPORACION",
+"libelle": "CORPORACION",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 7680,
+"actives": 3742
+},
+{
+"forme": "ASOC. GREMIAL",
+"libelle": "ASOC. GREMIAL",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 5037,
+"actives": 1185
+},
+{
+"forme": "SOCIEDA COLECTIVA CIVIL",
+"libelle": "SOCIEDA COLECTIVA CIVIL",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 4353,
+"actives": 1945
+},
+{
+"forme": "FONDO DE INVERSION PRIVADO",
+"libelle": "FONDO DE INVERSION PRIVADO",
+"categorie": "AUTRE",
+"elf": null,
+"total": 3863,
+"actives": 321
+},
+{
+"forme": "OTRAS ORGANIZACIONES SIN P. JURIDICA",
+"libelle": "OTRAS ORGANIZACIONES SIN P. JURIDICA",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 3585,
+"actives": 459
+},
+{
+"forme": "COOPERATIVA",
+"libelle": "COOPERATIVA",
+"categorie": "COOPERATIVE",
+"elf": "C6AH",
+"total": 3453,
+"actives": 1756
+},
+{
+"forme": "SOC LEGAL MINERA",
+"libelle": "SOC LEGAL MINERA",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 2401,
+"actives": 606
+},
+{
+"forme": "CORPORACION EDUCACIONAL LEY 20845",
+"libelle": "CORPORACION EDUCACIONAL LEY 20845",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 2131,
+"actives": 1942
+},
+{
+"forme": "FONDO DE INVERSION PUBLICO",
+"libelle": "FONDO DE INVERSION PUBLICO",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 1469,
+"actives": 19
+},
+{
+"forme": "PLATAFORMA DIGITAL",
+"libelle": "PLATAFORMA DIGITAL",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1089,
+"actives": 1089
+},
+{
+"forme": "BANCOS",
+"libelle": "BANCOS",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 1054,
+"actives": 16
+},
+{
+"forme": "ENCOMANDITAS POR ACCIONES",
+"libelle": "ENCOMANDITAS POR ACCIONES",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 1018,
+"actives": 369
+},
+{
+"forme": "FONDO MUTUO",
+"libelle": "FONDO MUTUO",
+"categorie": "AUTRE",
+"elf": null,
+"total": 816,
+"actives": 3
+},
+{
+"forme": "MUNICIPALIDAD",
+"libelle": "MUNICIPALIDAD",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 618,
+"actives": 535
+},
+{
+"forme": "ENTIDAD INDIVIDUAL EDUCACIONAL LEY 20845",
+"libelle": "ENTIDAD INDIVIDUAL EDUCACIONAL LEY 20845",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 615,
+"actives": 517
+},
+{
+"forme": "AGENCIA",
+"libelle": "AGENCIA",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 484,
+"actives": 383
+},
+{
+"forme": "SOCIEDADES ANONIMAS ABIERTAS",
+"libelle": "SOCIEDADES ANONIMAS ABIERTAS",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 472,
+"actives": 364
 },
 {
 "forme": "SA",
@@ -29,7 +269,103 @@
 "categorie": "ACTIONS",
 "elf": null,
 "total": 450,
-"actives": 450
+"actives": 373
+},
+{
+"forme": "ADMINISTRADORA FONDOS DE PENSIONES",
+"libelle": "ADMINISTRADORA FONDOS DE PENSIONES",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 429,
+"actives": 7
+},
+{
+"forme": "COMPANIAS DE SEGURO",
+"libelle": "COMPANIAS DE SEGURO",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 377,
+"actives": 35
+},
+{
+"forme": "EMBAJADAS",
+"libelle": "EMBAJADAS",
+"categorie": "AUTRE",
+"elf": null,
+"total": 195,
+"actives": 160
+},
+{
+"forme": "OTRO ORG. MUNICIPAL",
+"libelle": "OTRO ORG. MUNICIPAL",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 121,
+"actives": 23
+},
+{
+"forme": "ORG. MINISTERIO JUSTICIA",
+"libelle": "ORG. MINISTERIO JUSTICIA",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 115,
+"actives": 21
+},
+{
+"forme": "ORGANISMOS INTERNACIONALES",
+"libelle": "ORGANISMOS INTERNACIONALES",
+"categorie": "AUTRE",
+"elf": null,
+"total": 113,
+"actives": 33
+},
+{
+"forme": "ORG. MINISTERIO DEFENSA",
+"libelle": "ORG. MINISTERIO DEFENSA",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 102,
+"actives": 64
+},
+{
+"forme": "SOCIEDAD COLECTIVA COMERCIAL",
+"libelle": "SOCIEDAD COLECTIVA COMERCIAL",
+"categorie": "PERSONNES",
+"elf": "CZCE",
+"total": 85,
+"actives": 37
+},
+{
+"forme": "ORGANISMO AUTONOMO DEL ESTADO",
+"libelle": "ORGANISMO AUTONOMO DEL ESTADO",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 57,
+"actives": 29
+},
+{
+"forme": "SOC. ANONIMA DEPORTIVA",
+"libelle": "SOC. ANONIMA DEPORTIVA",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 50,
+"actives": 37
+},
+{
+"forme": "ENCOMANDITA SIMPLE",
+"libelle": "ENCOMANDITA SIMPLE",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 46,
+"actives": 31
+},
+{
+"forme": "OTRO ESTABLECIMIENTO PERMANENTE",
+"libelle": "OTRO ESTABLECIMIENTO PERMANENTE",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 40,
+"actives": 12
 },
 {
 "forme": "SCC",
@@ -37,7 +373,55 @@
 "categorie": "PERSONNES",
 "elf": null,
 "total": 39,
-"actives": 39
+"actives": 36
+},
+{
+"forme": "ORG. MINISTERIO SALUD",
+"libelle": "ORG. MINISTERIO SALUD",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 38,
+"actives": 35
+},
+{
+"forme": "SOC. PLATAFORMA ART 41 D",
+"libelle": "SOC. PLATAFORMA ART 41 D",
+"categorie": "AUTRE",
+"elf": null,
+"total": 30,
+"actives": 14
+},
+{
+"forme": "LICEO O COLEGIO MUNICIPAL",
+"libelle": "LICEO O COLEGIO MUNICIPAL",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 26,
+"actives": 9
+},
+{
+"forme": "MINISTERIOS",
+"libelle": "MINISTERIOS",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 18,
+"actives": 14
+},
+{
+"forme": "SOCIEDAD ANONIMA ESPECIAL",
+"libelle": "SOCIEDAD ANONIMA ESPECIAL",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 17,
+"actives": 12
+},
+{
+"forme": "ORG. EDUCACION SUPERIOR",
+"libelle": "ORG. EDUCACION SUPERIOR",
+"categorie": "AUTRE",
+"elf": null,
+"total": 15,
+"actives": 15
 },
 {
 "forme": "SCA",
@@ -45,7 +429,7 @@
 "categorie": "PERSONNES",
 "elf": null,
 "total": 14,
-"actives": 14
+"actives": 13
 },
 {
 "forme": "SCS",
@@ -53,7 +437,23 @@
 "categorie": "PERSONNES",
 "elf": null,
 "total": 12,
+"actives": 10
+},
+{
+"forme": "SOCIEDAD ANONIMA CON GARANTIA RECIPROCA",
+"libelle": "SOCIEDAD ANONIMA CON GARANTIA RECIPROCA",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 12,
 "actives": 12
+},
+{
+"forme": "PRESIDENCIA REGIONAL",
+"libelle": "PRESIDENCIA REGIONAL",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 10,
+"actives": 4
 },
 {
 "forme": "SAGR",
@@ -62,5 +462,13 @@
 "elf": null,
 "total": 7,
 "actives": 7
+},
+{
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 2,
+"actives": 0
 }
 ]
