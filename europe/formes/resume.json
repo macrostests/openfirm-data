@@ -764,5 +764,17 @@
    "COOPERATIVE": 1878,
    "FONDATION": 1298
   }
+ },
+ "hk": {
+  "formes": 5,
+  "classees_pct": 17.36,
+  "elf_trouves": 3,
+  "actives_par_categorie": {
+   "AUTRE": 8455,
+   "LIMITEE": 268721,
+   "SUCCURSALE": 0,
+   "ASSOCIATION": 4936,
+   "ACTIONS": 210
+  }
  }
 }
