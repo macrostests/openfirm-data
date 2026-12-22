@@ -3294,7 +3294,7 @@ def liechtenstein():
         h = dict(UA, **({"Faces-Request": "partial/ajax", "X-Requested-With": "XMLHttpRequest", "Accept": "application/xml, text/xml, */*; q=0.01", "Referer": S.get("url", B), "Accept-Language": "de-CH"} if d else {"Accept": "text/html", "Accept-Language": "de-CH"}))
         with S["op"].open(urllib.request.Request(u, data=urllib.parse.urlencode(d).encode() if d else None, headers=h), timeout=120) as r:
             return r.read().decode("utf-8", "replace"), r.geturl()
-    if time.time() - L.e.get("limite", 0) < 24 * 3600:   # limite atteinte depuis moins d'un jour : on attend, on ne relance pas depuis une autre adresse
+    if time.time() - max(L.e.get("limite", 0), pd.Timestamp("2026-12-22T06:10Z").timestamp()) < 24 * 3600:   # (limite atteinte une 1re fois le 22.12 vers 6h10 UTC) limite atteinte depuis moins d'un jour : on attend, on ne relance pas depuis une autre adresse
         L.stop("limite du site atteinte il y a moins de 24 h, on attend")
     def limite(x):
         print(f"[li] message du site : {txt(re.sub(r'(?s)<(script|style)[ >].*?</(script|style)>', '', x))[:900]!r} ; après {stat['recherches']} recherches et {stat['pages']} pages", flush=True)
