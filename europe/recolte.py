@@ -2533,17 +2533,17 @@ def sondes17():   # 22.12 : Bulgarie, profondeur des pages et rythme accepté (6
             print(f"[bg] page {p} « {n} » : {len(l)} lignes, total {({k: v for k, v in h.items() if k.lower() in ('count', 'x-total-count', 'retry-after') or 'limit' in k.lower()})}, {d:.1f}s ; champs {list(l[0]) if l else None} ; physiques {sum(1 for o in l if o.get('isPhysical'))}", flush=True)
 
 
-def sondes18():   # 22.12 : Sri Lanka (eroc.drc.gov.lk), quelle demande fait la recherche publique ?
+def sondes18():   # 22.12 : Sri Lanka (eroc.drc.gov.lk), comment la page publique appelle-t-elle /name/search ?
     b, h, d = voir("lk", "https://eroc.drc.gov.lk/"); x = (b or b"").decode("utf-8", "replace")
-    for sc in re.findall(r'<script[^>]+src=.([^ >"\']+)', x):
-        if "google" in sc:
-            continue
-        b2, _, _ = voir("lk-js", urllib.parse.urljoin("https://eroc.drc.gov.lk/", sc), taille=20000000)
-        y = (b2 or b"").decode("utf-8", "replace")
-        api = sorted(set(re.findall(r'["\'`]([^"\'`\s]{0,60}/api/v1/[^"\'`\s]*(?:search|public|name|eroc|companies)[^"\'`\s]*)', y)))
-        print(f"[lk] {sc[:50]} {len(y)} car. ; hôtes {sorted(set(re.findall(r'https?://[a-z0-9.-]*drc[a-z0-9./_-]*', y)))[:8]} ; {api[:40]}", flush=True)
-        for m in list(re.finditer(r"eroc-search|name-search|searchName|search-company|public-search|\"name/search|eroc/", y))[:5]:
-            print(f"[lk]   … {y[max(0, m.start() - 250):m.start() + 350]!r}", flush=True)
+    m = re.search(r'src=.(main[^ >"\']+js)', x)
+    b2, _, _ = voir("lk-js", "https://eroc.drc.gov.lk/" + m.group(1), taille=60000000); y = (b2 or b"").decode("utf-8", "replace")
+    vus = 0
+    for k in ("getSEUrlPages", "searchtext", "searchText", "webpublic"):
+        for i in [q.start() for q in re.finditer(k, y)][:6]:
+            t = y[max(0, i - 220):i + 420]
+            if "_getauthRegister" not in t and vus < 9:
+                vus += 1; print(f"[lk] {k} : {t!r}", flush=True)
+    print(f"[lk] {len(y)} car. ; captcha={'captcha' in y.lower()} ; jeton={'cipher/token' in y}", flush=True)
 
 
 PAYS = {"sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": albanie, "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
