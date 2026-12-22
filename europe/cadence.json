@@ -355,5 +355,10 @@
   "freq": "mensuel",
   "jour": 7,
   "registre": "Laos, registre des entreprises (ebrs.moic.gov.la, liste publique complète, 3 s entre deux demandes)"
+ },
+ "cw": {
+  "freq": "quotidien",
+  "paquets_jour": 0,
+  "registre": "Curaçao, Chamber of Commerce (recherche publique par début de nom puis par numéro) ; plusieurs passages, puis un parcours par mois"
  }
 }
