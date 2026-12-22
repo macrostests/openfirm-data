@@ -490,13 +490,17 @@
  },
  "pl": {
   "formes": 51,
-  "classees_pct": 5.13,
+  "classees_pct": 99.72,
   "elf_trouves": 16,
   "actives_par_categorie": {
-   "AUTRE": 873591,
-   "FONDATION": 45488,
-   "PUBLIC": 1698,
-   "ACTIONS": 26
+   "LIMITEE": 676734,
+   "ASSOCIATION": 101913,
+   "FONDATION": 45507,
+   "PERSONNES": 68159,
+   "COOPERATIVE": 11113,
+   "ACTIONS": 13671,
+   "AUTRE": 2549,
+   "PUBLIC": 1339
   }
  },
  "ua": {
