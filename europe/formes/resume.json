@@ -792,5 +792,18 @@
    "SUCCURSALE": 412,
    "AUTRE": 111
   }
+ },
+ "gn": {
+  "formes": 13,
+  "classees_pct": 98.11,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "INDIVIDUELLE": 0,
+   "LIMITEE": 0,
+   "AUTRE": 10,
+   "SUCCURSALE": 0,
+   "ACTIONS": 0,
+   "PERSONNES": 0
+  }
  }
 }
