@@ -1,0 +1,1282 @@
+[
+{
+"forme": "Besloten Vennootschap",
+"libelle": "Besloten Vennootschap",
+"categorie": "LIMITEE",
+"elf": "3W7E",
+"total": 346655,
+"actives": 337413
+},
+{
+"forme": "Vereniging van Mede-eigenaars",
+"libelle": "Vereniging van Mede-eigenaars",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 67341,
+"actives": 67246
+},
+{
+"forme": "Vereniging zonder winstoogmerk",
+"libelle": "Vereniging zonder winstoogmerk",
+"categorie": "ASSOCIATION",
+"elf": "W3WH",
+"total": 61718,
+"actives": 46253
+},
+{
+"forme": "Commanditaire vennootschap",
+"libelle": "Commanditaire vennootschap",
+"categorie": "PERSONNES",
+"elf": "MQH3",
+"total": 47000,
+"actives": 46091
+},
+{
+"forme": "Naamloze vennootschap",
+"libelle": "Naamloze vennootschap",
+"categorie": "ACTIONS",
+"elf": "R85P",
+"total": 45492,
+"actives": 42161
+},
+{
+"forme": "Besloten vennootschap met beperkte aansprakelijkheid",
+"libelle": "Besloten vennootschap met beperkte aansprakelijkheid",
+"categorie": "LIMITEE",
+"elf": "N5NT",
+"total": 35290,
+"actives": 25311
+},
+{
+"forme": "Vennootschap onder firma",
+"libelle": "Vennootschap onder firma",
+"categorie": "PERSONNES",
+"elf": "UW1Y",
+"total": 19714,
+"actives": 17996
+},
+{
+"forme": "Vennootschap of vereniging zonder rechtspersoonlijkheid",
+"libelle": "Vennootschap of vereniging zonder rechtspersoonlijkheid",
+"categorie": "PERSONNES",
+"elf": "CFH5",
+"total": 18647,
+"actives": 18564
+},
+{
+"forme": "3W7E",
+"libelle": "Besloten Vennootschap",
+"categorie": "LIMITEE",
+"elf": "3W7E",
+"total": 11580,
+"actives": 10597
+},
+{
+"forme": "Gewone commanditaire vennootschap",
+"libelle": "Gewone commanditaire vennootschap",
+"categorie": "PERSONNES",
+"elf": "LWV6",
+"total": 10031,
+"actives": 8900
+},
+{
+"forme": "R85P",
+"libelle": "Naamloze vennootschap",
+"categorie": "ACTIONS",
+"elf": "R85P",
+"total": 6418,
+"actives": 5429
+},
+{
+"forme": "BTW-Eenheid",
+"libelle": "BTW-Eenheid",
+"categorie": "AUTRE",
+"elf": null,
+"total": 6092,
+"actives": 6092
+},
+{
+"forme": "N5NT",
+"libelle": "Besloten vennootschap met beperkte aansprakelijkheid",
+"categorie": "LIMITEE",
+"elf": "N5NT",
+"total": 4981,
+"actives": 3810
+},
+{
+"forme": "8888",
+"libelle": "nan",
+"categorie": "AUTRE",
+"elf": "8888",
+"total": 2291,
+"actives": 1833
+},
+{
+"forme": "Openbare instelling",
+"libelle": "Openbare instelling",
+"categorie": "PUBLIC",
+"elf": "QZIS",
+"total": 1877,
+"actives": 1877
+},
+{
+"forme": "W3WH",
+"libelle": "Vereniging zonder winstoogmerk",
+"categorie": "AUTRE",
+"elf": "W3WH",
+"total": 1483,
+"actives": 1362
+},
+{
+"forme": "Coöperatieve Vennootschap (oud statuut)",
+"libelle": "Coöperatieve Vennootschap (oud statuut)",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 1367,
+"actives": 92
+},
+{
+"forme": "Private stichting",
+"libelle": "Private stichting",
+"categorie": "FONDATION",
+"elf": "Y1Q4",
+"total": 1348,
+"actives": 1298
+},
+{
+"forme": "Coöperatieve vennootschap met beperkte aansprakelijkheid",
+"libelle": "Coöperatieve vennootschap met beperkte aansprakelijkheid",
+"categorie": "COOPERATIVE",
+"elf": "8E2A",
+"total": 923,
+"actives": 488
+},
+{
+"forme": "Coöperatieve vennootschap met onbeperkte aansprakelijkheid",
+"libelle": "Coöperatieve vennootschap met onbeperkte aansprakelijkheid",
+"categorie": "COOPERATIVE",
+"elf": "LWHF",
+"total": 841,
+"actives": 400
+},
+{
+"forme": "Coöperatieve vennootschap",
+"libelle": "Coöperatieve vennootschap",
+"categorie": "COOPERATIVE",
+"elf": "28FE",
+"total": 612,
+"actives": 595
+},
+{
+"forme": "CFH5",
+"libelle": "Vennootschap of vereniging zonder rechtspersoonlijkheid",
+"categorie": "AUTRE",
+"elf": "CFH5",
+"total": 563,
+"actives": 428
+},
+{
+"forme": "Ziekenf. / Maatsch. onderlinge bijstand / Landsbond ziekenf.",
+"libelle": "Ziekenf. / Maatsch. onderlinge bijstand / Landsbond ziekenf.",
+"categorie": "AUTRE",
+"elf": null,
+"total": 479,
+"actives": 465
+},
+{
+"forme": "MQH3",
+"libelle": "Commanditaire vennootschap",
+"categorie": "AUTRE",
+"elf": "MQH3",
+"total": 386,
+"actives": 319
+},
+{
+"forme": "LWV6",
+"libelle": "Gewone commanditaire vennootschap",
+"categorie": "AUTRE",
+"elf": "LWV6",
+"total": 340,
+"actives": 251
+},
+{
+"forme": "Internationale Vereniging zonder winst",
+"libelle": "Internationale Vereniging zonder winst",
+"categorie": "AUTRE",
+"elf": null,
+"total": 297,
+"actives": 252
+},
+{
+"forme": "Openbaar centrum voor maatschappelijk welzijn",
+"libelle": "Openbaar centrum voor maatschappelijk welzijn",
+"categorie": "AUTRE",
+"elf": null,
+"total": 285,
+"actives": 285
+},
+{
+"forme": "Steden en gemeenten",
+"libelle": "Steden en gemeenten",
+"categorie": "AUTRE",
+"elf": null,
+"total": 285,
+"actives": 285
+},
+{
+"forme": "Vereniging van mede-eigenaars",
+"libelle": "Vereniging van mede-eigenaars",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 282,
+"actives": 279
+},
+{
+"forme": "Ongekende rechtsvorm RSZ",
+"libelle": "Ongekende rechtsvorm RSZ",
+"categorie": "AUTRE",
+"elf": null,
+"total": 281,
+"actives": 279
+},
+{
+"forme": "Stichting van openbaar nut",
+"libelle": "Stichting van openbaar nut",
+"categorie": "AUTRE",
+"elf": "ZUHK",
+"total": 217,
+"actives": 213
+},
+{
+"forme": "Commanditaire vennootschap op aandelen",
+"libelle": "Commanditaire vennootschap op aandelen",
+"categorie": "AUTRE",
+"elf": "U2PN",
+"total": 197,
+"actives": 170
+},
+{
+"forme": "Landbouwvennootschap",
+"libelle": "Landbouwvennootschap",
+"categorie": "AUTRE",
+"elf": "ZOK2",
+"total": 180,
+"actives": 106
+},
+{
+"forme": "8E2A",
+"libelle": "Coöperatieve vennootschap met beperkte aansprakelijkheid",
+"categorie": "COOPERATIVE",
+"elf": "8E2A",
+"total": 166,
+"actives": 129
+},
+{
+"forme": "UW1Y",
+"libelle": "Vennootschap onder firma",
+"categorie": "AUTRE",
+"elf": "UW1Y",
+"total": 165,
+"actives": 116
+},
+{
+"forme": "Autonoom Gemeentebedrijf",
+"libelle": "Autonoom Gemeentebedrijf",
+"categorie": "AUTRE",
+"elf": "4L1X",
+"total": 158,
+"actives": 157
+},
+{
+"forme": "QZIS",
+"libelle": "Openbare instelling",
+"categorie": "AUTRE",
+"elf": "QZIS",
+"total": 151,
+"actives": 142
+},
+{
+"forme": "Y1Q4",
+"libelle": "Private stichting",
+"categorie": "AUTRE",
+"elf": "Y1Q4",
+"total": 148,
+"actives": 141
+},
+{
+"forme": "Polders en Wateringen",
+"libelle": "Polders en Wateringen",
+"categorie": "AUTRE",
+"elf": null,
+"total": 139,
+"actives": 139
+},
+{
+"forme": "V03J",
+"libelle": "Internationale vereniging zonder winstoogmerk",
+"categorie": "AUTRE",
+"elf": "V03J",
+"total": 124,
+"actives": 123
+},
+{
+"forme": "ZUHK",
+"libelle": "Stichting van openbaar nut",
+"categorie": "AUTRE",
+"elf": "ZUHK",
+"total": 121,
+"actives": 116
+},
+{
+"forme": "28FE",
+"libelle": "Coöperatieve vennootschap",
+"categorie": "COOPERATIVE",
+"elf": "28FE",
+"total": 108,
+"actives": 98
+},
+{
+"forme": "Lokale politiezone",
+"libelle": "Lokale politiezone",
+"categorie": "AUTRE",
+"elf": null,
+"total": 105,
+"actives": 100
+},
+{
+"forme": "Andere Rechtsvormen",
+"libelle": "Andere Rechtsvormen",
+"categorie": "AUTRE",
+"elf": null,
+"total": 94,
+"actives": 92
+},
+{
+"forme": "54M6",
+"libelle": "besloten vennootschap met beperkte aansprakelijkheid",
+"categorie": "LIMITEE",
+"elf": "54M6",
+"total": 83,
+"actives": 55
+},
+{
+"forme": "Vereniging van openbare centra voor maatschappelijk welzijn",
+"libelle": "Vereniging van openbare centra voor maatschappelijk welzijn",
+"categorie": "AUTRE",
+"elf": null,
+"total": 77,
+"actives": 73
+},
+{
+"forme": "Projectvereniging",
+"libelle": "Projectvereniging",
+"categorie": "AUTRE",
+"elf": null,
+"total": 71,
+"actives": 67
+},
+{
+"forme": "9999",
+"libelle": "nan",
+"categorie": "AUTRE",
+"elf": "9999",
+"total": 66,
+"actives": 54
+},
+{
+"forme": "Beroepsvereniging",
+"libelle": "Beroepsvereniging",
+"categorie": "AUTRE",
+"elf": null,
+"total": 63,
+"actives": 60
+},
+{
+"forme": "Internationale wetenschappelijke organisaties van Belg.recht",
+"libelle": "Internationale wetenschappelijke organisaties van Belg.recht",
+"categorie": "AUTRE",
+"elf": null,
+"total": 62,
+"actives": 13
+},
+{
+"forme": "3N94",
+"libelle": "Onderneming-natuurlijk persoon",
+"categorie": "AUTRE",
+"elf": "3N94",
+"total": 57,
+"actives": 49
+},
+{
+"forme": "U2PN",
+"libelle": "Commanditaire vennootschap op aandelen",
+"categorie": "AUTRE",
+"elf": "U2PN",
+"total": 55,
+"actives": 35
+},
+{
+"forme": "Opdrachthoudende vereniging (Vlaams Gewest)",
+"libelle": "Opdrachthoudende vereniging (Vlaams Gewest)",
+"categorie": "AUTRE",
+"elf": "MGCM",
+"total": 53,
+"actives": 53
+},
+{
+"forme": "Organisme van de financiering van Pensioenen",
+"libelle": "Organisme van de financiering van Pensioenen",
+"categorie": "AUTRE",
+"elf": null,
+"total": 53,
+"actives": 52
+},
+{
+"forme": "LWHF",
+"libelle": "Coöperatieve vennootschap met onbeperkte aansprakelijkheid",
+"categorie": "COOPERATIVE",
+"elf": "LWHF",
+"total": 52,
+"actives": 44
+},
+{
+"forme": "Organismen ingeschreven voor R.V.P. (rijksdienst pensioenen)",
+"libelle": "Organismen ingeschreven voor R.V.P. (rijksdienst pensioenen)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 49,
+"actives": 49
+},
+{
+"forme": "Andere Privaatrechtelijke Vorm met rechtspersoonlijkheid",
+"libelle": "Andere Privaatrechtelijke Vorm met rechtspersoonlijkheid",
+"categorie": "AUTRE",
+"elf": null,
+"total": 47,
+"actives": 45
+},
+{
+"forme": "Besloten Vennootschap van publiek recht",
+"libelle": "Besloten Vennootschap van publiek recht",
+"categorie": "LIMITEE",
+"elf": "L05H",
+"total": 35,
+"actives": 34
+},
+{
+"forme": "V44D",
+"libelle": "stichting",
+"categorie": "AUTRE",
+"elf": "V44D",
+"total": 32,
+"actives": 26
+},
+{
+"forme": "Naamloze vennootschap (Publiek recht)",
+"libelle": "Naamloze vennootschap (Publiek recht)",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 27,
+"actives": 27
+},
+{
+"forme": "Instelling van openbaar nut",
+"libelle": "Instelling van openbaar nut",
+"categorie": "AUTRE",
+"elf": null,
+"total": 25,
+"actives": 20
+},
+{
+"forme": "Dienstverlenende vereniging (Vlaams Gewest)",
+"libelle": "Dienstverlenende vereniging (Vlaams Gewest)",
+"categorie": "AUTRE",
+"elf": "6DGX",
+"total": 25,
+"actives": 23
+},
+{
+"forme": "Onderlinge verzekeringsmaatsc./Gemeenschappelijk verz(Privé)",
+"libelle": "Onderlinge verzekeringsmaatsc./Gemeenschappelijk verz(Privé)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 22,
+"actives": 18
+},
+{
+"forme": "Economisch samenwerkingsverband met zetel in België",
+"libelle": "Economisch samenwerkingsverband met zetel in België",
+"categorie": "AUTRE",
+"elf": null,
+"total": 21,
+"actives": 14
+},
+{
+"forme": "TPTU",
+"libelle": "Naamloze vennootschap van publiek recht",
+"categorie": "ACTIONS",
+"elf": "TPTU",
+"total": 20,
+"actives": 20
+},
+{
+"forme": "Hulpverleningszone",
+"libelle": "Hulpverleningszone",
+"categorie": "AUTRE",
+"elf": null,
+"total": 20,
+"actives": 20
+},
+{
+"forme": "C609",
+"libelle": "Eenpersoons besloten vennootschap met beperkte aansprakelijkheid",
+"categorie": "LIMITEE",
+"elf": "C609",
+"total": 20,
+"actives": 12
+},
+{
+"forme": "Autonoom provinciebedrijf",
+"libelle": "Autonoom provinciebedrijf",
+"categorie": "AUTRE",
+"elf": null,
+"total": 20,
+"actives": 16
+},
+{
+"forme": "Europees economisch samenwerkingsverband met zetel in België",
+"libelle": "Europees economisch samenwerkingsverband met zetel in België",
+"categorie": "AUTRE",
+"elf": null,
+"total": 19,
+"actives": 9
+},
+{
+"forme": "Coöperatieve vennootschap met bep aanspr met soc oogmerk",
+"libelle": "Coöperatieve vennootschap met bep aanspr met soc oogmerk",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 17,
+"actives": 13
+},
+{
+"forme": "5GGB",
+"libelle": "Société anonyme",
+"categorie": "ACTIONS",
+"elf": "5GGB",
+"total": 14,
+"actives": 14
+},
+{
+"forme": "2QSA",
+"libelle": "Coöperatieve vennootschap met beperkte aansprakelijkheid met een sociaal oogmerk",
+"categorie": "COOPERATIVE",
+"elf": "2QSA",
+"total": 13,
+"actives": 8
+},
+{
+"forme": "Overheid van het Vlaamse Gewest en v.d. Vlaamse Gemeenschap",
+"libelle": "Overheid van het Vlaamse Gewest en v.d. Vlaamse Gemeenschap",
+"categorie": "AUTRE",
+"elf": null,
+"total": 12,
+"actives": 12
+},
+{
+"forme": "Besloten vennootschap met bep aanspr met sociaal oogmerk",
+"libelle": "Besloten vennootschap met bep aanspr met sociaal oogmerk",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 11,
+"actives": 7
+},
+{
+"forme": "KM6O",
+"libelle": "Maatschap",
+"categorie": "AUTRE",
+"elf": "KM6O",
+"total": 11,
+"actives": 6
+},
+{
+"forme": "Buitenlandse of Internationale Publieke Organisaties",
+"libelle": "Buitenlandse of Internationale Publieke Organisaties",
+"categorie": "AUTRE",
+"elf": null,
+"total": 11,
+"actives": 11
+},
+{
+"forme": "ZOK2",
+"libelle": "Landbouwvennootschap",
+"categorie": "AUTRE",
+"elf": "ZOK2",
+"total": 10,
+"actives": 10
+},
+{
+"forme": "Maatschap",
+"libelle": "Maatschap",
+"categorie": "PERSONNES",
+"elf": "KM6O",
+"total": 10,
+"actives": 8
+},
+{
+"forme": "JNAD",
+"libelle": "Besloten vennootschap met beperkte aansprakelijkheid met een sociaal oogmerk",
+"categorie": "LIMITEE",
+"elf": "JNAD",
+"total": 10,
+"actives": 6
+},
+{
+"forme": "36KV",
+"libelle": "Europese vennootschap (Societas Europaea)",
+"categorie": "ACTIONS",
+"elf": "36KV",
+"total": 9,
+"actives": 9
+},
+{
+"forme": "EDMK",
+"libelle": "Vereniging zonder winstoogmerk van publiek recht",
+"categorie": "AUTRE",
+"elf": "EDMK",
+"total": 7,
+"actives": 7
+},
+{
+"forme": "1TX8",
+"libelle": "Commanditaire vennootschap op aandelen met een sociaal oogmerk",
+"categorie": "AUTRE",
+"elf": "1TX8",
+"total": 7,
+"actives": 5
+},
+{
+"forme": "6CHY",
+"libelle": "société par actions simplifiée",
+"categorie": "ACTIONS",
+"elf": "6CHY",
+"total": 7,
+"actives": 7
+},
+{
+"forme": "8YLB",
+"libelle": "Instelling zonder winstoogmerk",
+"categorie": "AUTRE",
+"elf": "8YLB",
+"total": 7,
+"actives": 4
+},
+{
+"forme": "4QXM",
+"libelle": "eenmanszaak",
+"categorie": "AUTRE",
+"elf": "4QXM",
+"total": 6,
+"actives": 4
+},
+{
+"forme": "Gewone commanditaire vennootschap met sociaal oogmerk",
+"libelle": "Gewone commanditaire vennootschap met sociaal oogmerk",
+"categorie": "AUTRE",
+"elf": null,
+"total": 6,
+"actives": 3
+},
+{
+"forme": "Provinciale overheid",
+"libelle": "Provinciale overheid",
+"categorie": "AUTRE",
+"elf": null,
+"total": 6,
+"actives": 6
+},
+{
+"forme": "Tijdelijke vereniging",
+"libelle": "Tijdelijke vereniging",
+"categorie": "AUTRE",
+"elf": null,
+"total": 6,
+"actives": 6
+},
+{
+"forme": "Buitenlandse ondernemingen met onroerend goed in België (zon",
+"libelle": "Buitenlandse ondernemingen met onroerend goed in België (zon",
+"categorie": "AUTRE",
+"elf": null,
+"total": 5,
+"actives": 5
+},
+{
+"forme": "Organismen ingeschreven voor Administratie Pensioenen (Fin)",
+"libelle": "Organismen ingeschreven voor Administratie Pensioenen (Fin)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 5,
+"actives": 5
+},
+{
+"forme": "Coöperatieve Vennootschap (oud statuut) Publiek recht",
+"libelle": "Coöperatieve Vennootschap (oud statuut) Publiek recht",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 5,
+"actives": 0
+},
+{
+"forme": "Ministerie van Binnenlandse Zaken",
+"libelle": "Ministerie van Binnenlandse Zaken",
+"categorie": "AUTRE",
+"elf": null,
+"total": 4,
+"actives": 4
+},
+{
+"forme": "B910",
+"libelle": "Vennootschap onder firma met een sociaal oogmerk",
+"categorie": "AUTRE",
+"elf": "B910",
+"total": 4,
+"actives": 3
+},
+{
+"forme": "L05H",
+"libelle": "Besloten Vennootschap van publiek recht",
+"categorie": "LIMITEE",
+"elf": "L05H",
+"total": 4,
+"actives": 3
+},
+{
+"forme": "H0PO",
+"libelle": "Private Limited Company",
+"categorie": "LIMITEE",
+"elf": "H0PO",
+"total": 4,
+"actives": 4
+},
+{
+"forme": "2HBR",
+"libelle": "Gesellschaft mit beschränkter Haftung",
+"categorie": "AUTRE",
+"elf": "2HBR",
+"total": 3,
+"actives": 2
+},
+{
+"forme": "JAM3",
+"libelle": "Coöperatieve vennootschap van publiek recht",
+"categorie": "COOPERATIVE",
+"elf": "JAM3",
+"total": 3,
+"actives": 3
+},
+{
+"forme": "Coop. Ven. Beperkte Aanspr. bij wijze van deelneming",
+"libelle": "Coop. Ven. Beperkte Aanspr. bij wijze van deelneming",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 3,
+"actives": 1
+},
+{
+"forme": "Beroepsverenigingen - Orden",
+"libelle": "Beroepsverenigingen - Orden",
+"categorie": "AUTRE",
+"elf": null,
+"total": 3,
+"actives": 3
+},
+{
+"forme": "Europese Coöperatieve Vennootschap",
+"libelle": "Europese Coöperatieve Vennootschap",
+"categorie": "COOPERATIVE",
+"elf": "YBHM",
+"total": 3,
+"actives": 3
+},
+{
+"forme": "X8ZK",
+"libelle": "Coöperatieve vennootschap met beperkte aansprakelijkheid van publiek recht",
+"categorie": "COOPERATIVE",
+"elf": "X8ZK",
+"total": 3,
+"actives": 1
+},
+{
+"forme": "Buitenlandse onderneming",
+"libelle": "Buitenlandse onderneming",
+"categorie": "AUTRE",
+"elf": "3LMA",
+"total": 3,
+"actives": 1
+},
+{
+"forme": "PKAN",
+"libelle": "fonds voor bestaanszekerheid",
+"categorie": "AUTRE",
+"elf": "PKAN",
+"total": 3,
+"actives": 3
+},
+{
+"forme": "Commanditaire vennootschap van publiek recht",
+"libelle": "Commanditaire vennootschap van publiek recht",
+"categorie": "AUTRE",
+"elf": null,
+"total": 2,
+"actives": 2
+},
+{
+"forme": "XTZG",
+"libelle": "Banking Company - Nationalised Bank",
+"categorie": "LIMITEE",
+"elf": "XTZG",
+"total": 2,
+"actives": 2
+},
+{
+"forme": "5VCF",
+"libelle": "SA à directoire (s.a.i.)",
+"categorie": "ACTIONS",
+"elf": "5VCF",
+"total": 2,
+"actives": 2
+},
+{
+"forme": "33MN",
+"libelle": "vereniging met volledige rechtsbevoegdheid",
+"categorie": "AUTRE",
+"elf": "33MN",
+"total": 2,
+"actives": 1
+},
+{
+"forme": "4E5P",
+"libelle": "Coöperatieve vennootschap met onbeperkte aansprakelijkheid met een sociaal oogmerk",
+"categorie": "COOPERATIVE",
+"elf": "4E5P",
+"total": 2,
+"actives": 1
+},
+{
+"forme": "5RDO",
+"libelle": "Sociedad Anonima",
+"categorie": "ACTIONS",
+"elf": "5RDO",
+"total": 2,
+"actives": 2
+},
+{
+"forme": "Andere",
+"libelle": "Andere",
+"categorie": "AUTRE",
+"elf": null,
+"total": 2,
+"actives": 2
+},
+{
+"forme": "6QQB",
+"libelle": "Aktiengesellschaft",
+"categorie": "ACTIONS",
+"elf": "6QQB",
+"total": 2,
+"actives": 2
+},
+{
+"forme": "Buitenl. entiteit met onroerend goed in België (zonder RP)",
+"libelle": "Buitenl. entiteit met onroerend goed in België (zonder RP)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 2,
+"actives": 2
+},
+{
+"forme": "Vereniging zonder winstoogmerk (Publiek recht)",
+"libelle": "Vereniging zonder winstoogmerk (Publiek recht)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 2,
+"actives": 2
+},
+{
+"forme": "W2NK",
+"libelle": "Anónimi Etería",
+"categorie": "AUTRE",
+"elf": "W2NK",
+"total": 2,
+"actives": 1
+},
+{
+"forme": "K65D",
+"libelle": "SA à conseil d'administration (s.a.i.)",
+"categorie": "ACTIONS",
+"elf": "K65D",
+"total": 2,
+"actives": 2
+},
+{
+"forme": "Europese Vennootschap (Societas Europaea)",
+"libelle": "Europese Vennootschap (Societas Europaea)",
+"categorie": "ACTIONS",
+"elf": "36KV",
+"total": 2,
+"actives": 1
+},
+{
+"forme": "Buitenlandse entiteit",
+"libelle": "Buitenlandse entiteit",
+"categorie": "AUTRE",
+"elf": null,
+"total": 2,
+"actives": 2
+},
+{
+"forme": "XJHM",
+"libelle": "Aktiebolag",
+"categorie": "ACTIONS",
+"elf": "XJHM",
+"total": 2,
+"actives": 2
+},
+{
+"forme": "P418",
+"libelle": "Società Per Azioni",
+"categorie": "AUTRE",
+"elf": "P418",
+"total": 2,
+"actives": 2
+},
+{
+"forme": "Ministerie van de Vlaamse Gemeenschap",
+"libelle": "Ministerie van de Vlaamse Gemeenschap",
+"categorie": "AUTRE",
+"elf": null,
+"total": 2,
+"actives": 2
+},
+{
+"forme": "ZSFX",
+"libelle": "Naamloze vennootschap met een sociaal oogmerk",
+"categorie": "ACTIONS",
+"elf": "ZSFX",
+"total": 2,
+"actives": 0
+},
+{
+"forme": "36AO",
+"libelle": "Naamloze Vennootschap",
+"categorie": "ACTIONS",
+"elf": "36AO",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "8Z6G",
+"libelle": "Kommanditgesellschaft",
+"categorie": "PERSONNES",
+"elf": "8Z6G",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "7SJP",
+"libelle": "Europees economisch samenwerkingsverband",
+"categorie": "AUTRE",
+"elf": "7SJP",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "62Y3",
+"libelle": "vennootschap onder firma",
+"categorie": "AUTRE",
+"elf": "62Y3",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "358I",
+"libelle": "Nonprofit Corporation",
+"categorie": "ASSOCIATION",
+"elf": "358I",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "4L1X",
+"libelle": "Autonoom gemeentebedrijf",
+"categorie": "AUTRE",
+"elf": "4L1X",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "4XMS",
+"libelle": "Private Limited Company (multi member)",
+"categorie": "LIMITEE",
+"elf": "4XMS",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "Andere federale diensten",
+"libelle": "Andere federale diensten",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 1,
+"actives": 1
+},
+{
+"forme": "AXSB",
+"libelle": "Gesellschaft mit beschränkter Haftung",
+"categorie": "AUTRE",
+"elf": "AXSB",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "Kongolese Vennootschap (wet van 1927)",
+"libelle": "Kongolese Vennootschap (wet van 1927)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 1
+},
+{
+"forme": "JXDX",
+"libelle": "Societas Europaea",
+"categorie": "ACTIONS",
+"elf": "JXDX",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "Instelling zonder winstoogmerk",
+"libelle": "Instelling zonder winstoogmerk",
+"categorie": "AUTRE",
+"elf": "8YLB",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "IVZW van publiek recht",
+"libelle": "IVZW van publiek recht",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 1
+},
+{
+"forme": "Economisch samenwerkingsverband met sociaal oogmerk",
+"libelle": "Economisch samenwerkingsverband met sociaal oogmerk",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 1
+},
+{
+"forme": "Europees economisch samenwerkingsverband zonder zetel met ve",
+"libelle": "Europees economisch samenwerkingsverband zonder zetel met ve",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 1
+},
+{
+"forme": "Diversen zonder Rechtspersoonlijkheid",
+"libelle": "Diversen zonder Rechtspersoonlijkheid",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 1
+},
+{
+"forme": "Autonoom gemeentebedrijf",
+"libelle": "Autonoom gemeentebedrijf",
+"categorie": "AUTRE",
+"elf": "4L1X",
+"total": 1,
+"actives": 0
+},
+{
+"forme": "BBEB",
+"libelle": "Europese naamloze vennootschap (Societas Europaea)",
+"categorie": "ACTIONS",
+"elf": "BBEB",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "BPLS",
+"libelle": "Uždarosios akcinės bendrovės",
+"categorie": "AUTRE",
+"elf": "BPLS",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "CODH",
+"libelle": "commanditaire vennootschap",
+"categorie": "AUTRE",
+"elf": "CODH",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "Buitenlandse onderneming met onroerend goed in België (met j",
+"libelle": "Buitenlandse onderneming met onroerend goed in België (met j",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 1
+},
+{
+"forme": "Commanditaire vennootschap op aandelen met sociaal oogmerk",
+"libelle": "Commanditaire vennootschap op aandelen met sociaal oogmerk",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "CVOHA, bij wijze van deelneming",
+"libelle": "CVOHA, bij wijze van deelneming",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Buitenl. ondern. zonder Belg. vestiging met vertegenw. BTW",
+"libelle": "Buitenl. ondern. zonder Belg. vestiging met vertegenw. BTW",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 1
+},
+{
+"forme": "B5PM",
+"libelle": "naamloze vennootschap",
+"categorie": "ACTIONS",
+"elf": "B5PM",
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Intercommunale",
+"libelle": "Intercommunale",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 1
+},
+{
+"forme": "J5OU",
+"libelle": "Economisch samenwerkingsverband",
+"categorie": "AUTRE",
+"elf": "J5OU",
+"total": 1,
+"actives": 0
+},
+{
+"forme": "MVII",
+"libelle": "Company limited by shares",
+"categorie": "LIMITEE",
+"elf": "MVII",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "MGCM",
+"libelle": "Opdrachthoudende vereniging (Vlaams Gewest)",
+"categorie": "AUTRE",
+"elf": "MGCM",
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Mutualiteit / Onderlinge Ziekteverzekering",
+"libelle": "Mutualiteit / Onderlinge Ziekteverzekering",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 1,
+"actives": 1
+},
+{
+"forme": "Naamloze vennootschap met sociaal oogmerk",
+"libelle": "Naamloze vennootschap met sociaal oogmerk",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 1,
+"actives": 1
+},
+{
+"forme": "Provinciale Overheden",
+"libelle": "Provinciale Overheden",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 1
+},
+{
+"forme": "PLMC",
+"libelle": "Nonstock Corporation",
+"categorie": "ACTIONS",
+"elf": "PLMC",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "RN4K",
+"libelle": "Alberta limited partnership",
+"categorie": "PERSONNES",
+"elf": "RN4K",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "R5UT",
+"libelle": "limited şirket",
+"categorie": "LIMITEE",
+"elf": "R5UT",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "V8L7",
+"libelle": "Burgerlijke vennootschap onder vorm van besloten vennootschap met beperkte aansprakelijkheid",
+"categorie": "LIMITEE",
+"elf": "V8L7",
+"total": 1,
+"actives": 0
+},
+{
+"forme": "V7FT",
+"libelle": "Naamloze vennootschap met een sociaal oogmerk",
+"categorie": "ACTIONS",
+"elf": "V7FT",
+"total": 1,
+"actives": 0
+},
+{
+"forme": "YBHM",
+"libelle": "Europese Coöperatieve Vennootschap",
+"categorie": "COOPERATIVE",
+"elf": "YBHM",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "XTIQ",
+"libelle": "Corporation",
+"categorie": "ACTIONS",
+"elf": "XTIQ",
+"total": 1,
+"actives": 1
+}
+]
