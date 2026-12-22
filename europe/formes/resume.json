@@ -678,5 +678,34 @@
    "ACTIONS": 0,
    "PERSONNES": 0
   }
+ },
+ "ne": {
+  "formes": 12,
+  "classees_pct": 99.94,
+  "elf_trouves": 5,
+  "actives_par_categorie": {
+   "LIMITEE": 0,
+   "ACTIONS": 0,
+   "SUCCURSALE": 0,
+   "PERSONNES": 0,
+   "AUTRE": 5
+  }
+ },
+ "pf": {
+  "formes": 32,
+  "classees_pct": 99.94,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "INDIVIDUELLE": 54327,
+   "ASSOCIATION": 22048,
+   "LIMITEE": 8163,
+   "PERSONNES": 10885,
+   "ACTIONS": 1347,
+   "PUBLIC": 267,
+   "COOPERATIVE": 210,
+   "AUTRE": 85,
+   "SUCCURSALE": 18,
+   "FONDATION": 6
+  }
  }
 }
