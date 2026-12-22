@@ -3010,14 +3010,15 @@ def hong_kong():
     def poser(nom, d):
         d.to_parquet("/tmp/" + nom, index=False, compression="zstd"); S3.upload_file("/tmp/" + nom, "openfirm-site", P + nom)
     # 1. listes hebdomadaires
-    lst = lire("listes.parquet"); faites = set(lst["semaine"]) if lst is not None else set(); urls = {}
+    lst = lire("listes2.parquet"); faites = set(lst["semaine"]) if lst is not None else set(); urls = {}
     for q in ("newly+incorporated", "RNC063", "list+of+newly+incorporated+registered+companies"):
         b, _, _ = voir("hk", f"https://data.gov.hk/en-data/api/3/action/package_search?q={q}&rows=30")
         for r in (json.loads(b)["result"]["results"] if b else []):
             for x in r["resources"]:
-                m = re.search(r"wrpt/.*_(20\d{6})\.(csv|xls)$", x.get("url") or "")
-                if m and (m.group(2) == "csv" or m.group(1) not in urls):
-                    urls[m.group(1)] = x["url"]
+                m = re.search(r"wrpt/RNC063/(.*)_(20\d{6})\.(csv|xls)$", x.get("url") or "")   # RNC063L : sociétés locales ; RNC063F : sociétés étrangères inscrites
+                k = m and m.group(2) + ("F" if m.group(1).endswith("F") else "")
+                if m and (m.group(3) == "csv" or k not in urls):
+                    urls[k] = x["url"]
     blocs, mal = [lst] if lst is not None else [], 0
     for s in sorted(set(urls) - faites):
         b, _, _ = voir("hk-liste", urls[s].replace("http://", "https://"), pause=1.5, taille=30000000)
@@ -3026,16 +3027,16 @@ def hong_kong():
                 d = pd.read_csv(io.StringIO(b.decode("utf-16" if b[:2] in (b"\xff\xfe", b"\xfe\xff") else "utf-8-sig", "replace")), dtype=str, header=None, on_bad_lines="skip", names=range(9))
             else:
                 d = pd.concat(pd.read_excel(io.BytesIO(b), dtype=str, header=None, sheet_name=None).values(), ignore_index=True)
-            i = next(k for k in range(min(30, len(d))) if any("english" in str(v).lower() for v in d.iloc[k])); e = [str(v).lower() for v in d.iloc[i]]; d = d.iloc[i + 1:]
+            i = next(k for k in range(min(30, len(d))) if any(re.search(r"^seq|sequence", str(v).lower().strip()) for v in d.iloc[k])); e = [str(v).lower() for v in d.iloc[i]]; d = d.iloc[i + 1:]
             c = lambda *m: next((k for k, v in enumerate(e) if any(w in v for w in m)), None)
             g = lambda k: d.iloc[:, k].fillna("").str.strip() if k is not None else ""
-            o = pd.DataFrame({"semaine": s, "en": g(c("english")), "zh": g(c("chinese")), "num": g(c("br number", "company no", "company number", "cr no", "business registration", "ubi")), "date": g(c("date of incorporation", "date of registration", "incorporation"))}, index=d.index)
+            o = pd.DataFrame({"semaine": s, "en": g(c("english", "current corporate name")), "zh": g(c("chinese", "approved name")), "num": g(c("number")), "date": g(c("date of incorporation", "date of registration", "incorporation"))}, index=d.index)
             blocs.append(o[(o["en"] + o["zh"]).ne("")])
         except Exception as x:
             mal += 1; print(f"[hk] liste {s} : {type(x).__name__} {str(x)[:80]}", flush=True)
     lst = pd.concat(blocs, ignore_index=True)
     if len(set(urls) - faites) > mal:
-        poser("listes.parquet", lst)
+        poser("listes2.parquet", lst)
     print(f"[hk] listes hebdomadaires : {lst['semaine'].nunique()} semaines ({mal} illisibles), {len(lst)} lignes ; numéros {lst['num'].str.len().value_counts().head(5).to_dict()} ; sans nom anglais {int(lst['en'].eq('').sum())}", flush=True)
     # 2. API par début de nom, les débuts les plus fréquents d'abord
     norme = lambda n: re.sub(r"\s+", " ", unicodedata.normalize("NFKC", n)).strip().upper()
@@ -3114,7 +3115,7 @@ def hong_kong():
     x = lst.sort_values("semaine").copy(); x["en"] = x["en"].replace("", None); x["zh"] = x["zh"].replace("", None)
     cle = lambda t: [norme(a or b or "") for a, b in zip(t["en"].fillna(""), t["zh"].fillna(""))]
     x["cle"] = cle(x); x = x.drop_duplicates("cle", keep="last"); x = x[~x["cle"].isin(set(cle(d))) & ~x["num"].isin(vus)]; x = x[x["num"].ne("")].drop_duplicates("num", keep="last")
-    x = pd.DataFrame({"numero": x["num"], "en": x["en"], "zh": x["zh"], "date_debut": x["date"], "statut": "autre"})
+    x = pd.DataFrame({"numero": x["num"], "en": x["en"], "zh": x["zh"], "date_debut": x["date"], "statut": "autre", "forme_brute": x["semaine"].str.endswith("F").map({True: "Registered Non-Hong Kong Company", False: None})})
     d = pd.concat([d, x], ignore_index=True); d["nom"] = d["en"].fillna("").where(d["en"].fillna("").ne(""), d["zh"])
     d["date_debut"] = pd.to_datetime(d["date_debut"], format="%d-%m-%Y", errors="coerce").dt.strftime("%Y-%m-%d")
     d["pays"] = "hk"; d["id"] = "hk:" + d["numero"].astype(str); d["source"] = "Companies Registry, Hong Kong (data.gov.hk)"; d["licence"] = "DATA.GOV.HK, conditions d'utilisation (mention de la source)"
