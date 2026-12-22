@@ -3655,7 +3655,54 @@ def cameroun():
     ecrire("cm", avec_gleif("cm", d), {"note": "personnes morales inscrites au fichier national des contribuables ; actif = inscrite au fichier ; ville = centre des impôts ; date = mois d'immatriculation fiscale"}); L.fini()
 
 
-PAYS = {"cm": cameroun, "sondes36": sondes36, "sondes35": sondes35, "sondes34": sondes34, "sondes33": sondes33, "sondes32": sondes32, "li": liechtenstein, "sondes31": sondes31, "sondes30": sondes30, "sondes29": sondes29, "sondes28": sondes28, "sondes27": sondes27, "sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": albanie, "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
+def contexte_chaine(hote, port=443):
+    """22.12 : certains serveurs oublient d'envoyer leur certificat intermédiaire. On le prend à l'adresse écrite dans leur certificat, comme un navigateur ;
+    la vérification reste entière (racine reconnue, nom, dates)."""
+    import ssl, subprocess
+    pem = subprocess.run(["openssl", "s_client", "-connect", f"{hote}:{port}", "-servername", hote], input=b"", capture_output=True, timeout=60).stdout.decode("latin-1"); m = re.search(r"-----BEGIN CERTIFICATE-----.*?-----END CERTIFICATE-----", pem, re.S)
+    c = ssl.create_default_context(); cert = m.group(0) if m else None
+    for _ in range(3):
+        if not cert:
+            break
+        t = subprocess.run(["openssl", "x509", "-noout", "-text"], input=cert.encode(), capture_output=True).stdout.decode(); u = re.search(r"CA Issuers - URI:(http\S+)", t)
+        if not u:
+            break
+        b = get(u.group(1), 60); q = subprocess.run(["openssl", "x509", "-inform", "PEM" if b.startswith(b"-----") else "DER"], input=b, capture_output=True).stdout.decode()
+        if not q:
+            q = subprocess.run(["openssl", "pkcs7", "-inform", "DER", "-print_certs"], input=b, capture_output=True).stdout.decode()
+        if not q or "Issuer" in t and re.search(r"Issuer: (.*)", t).group(1) == re.search(r"Subject: (.*)", t).group(1):
+            break
+        c.load_verify_locations(cadata=q); c.verify_flags &= ~ssl.VERIFY_X509_PARTIAL_CHAIN; cert = q   # la chaîne doit toujours finir sur une racine du système
+    return c
+
+
+def sondes37():   # 22.12 (11h30) : Brunei (forme de la demande), Timor oriental (listes publiées), serveurs à chaîne de certificats incomplète (Arménie, Rwanda, Éthiopie, Malawi, Trinité, Gambie)
+    txt = lambda c: re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", re.sub(r"(?s)<(script|style)[ >].*?</\1>", "", c))).strip()
+    B = "https://www.ocp.mofe.gov.bn"; dec = lambda b: (b or b"").decode("utf-8", "replace")
+    x = dec(voir("bn", B + "/")[0]); js = {s: dec(voir("bn", urllib.parse.urljoin(B, s))[0]) for s in sorted(set(re.findall(r'(/_nuxt/[0-9a-z]+[.]js)', x)))}
+    for s, y in js.items():
+        for m in list(re.finditer(r"baseURL|browserBaseURL", y))[:3]:
+            print(f"[bn] {s} : {y[max(0, m.start() - 120):m.start() + 160]!r}", flush=True)
+        m = re.search(r'\{[^{}]*\b38:"([0-9a-f]+)"[^{}]*\}', y)
+        if m:
+            z = dec(voir("bn", f"{B}/_nuxt/{m.group(1)}.js")[0]); print(f"[bn] page de recherche {len(z)} car. captcha={'captcha' in z.lower()} ; {[z[max(0, k.start() - 700):k.start() + 500] for k in re.finditer('dispatch', z)][:3]}", flush=True)
+    x = dec(voir("tl", "https://serve.gov.tl/listcompaniesregistered")[0]); print(f"[tl] {[[txt(v)[:90] for v in re.findall(r'(?s)<t[dh][^>]*>(.*?)</t[dh]>', l)] for l in re.findall(r'(?s)<tr[^>]*>(.*?)</tr>', x)][:12]} ; fichiers {sorted(set(re.findall(r'href=.([^ >]+?[.](?:pdf|xlsx?|csv|docx?))', x)))[:30]}", flush=True)
+    for nom, h, ch in (("am", "www.e-register.am", "/en/search"), ("am2", "data.gov.am", "/"), ("rw", "org.rdb.rw", "/busregonline"), ("et", "etrade.gov.et", "/"), ("mw", "www.registrargeneral.gov.mw", "/"), ("tt", "rgd.legalaffairs.gov.tt", "/"), ("gm", "www.moj.gov.gm", "/"), ("tn", "data.gov.tn", "/api/3/action/package_search?q=registre+entreprises&rows=20")):
+        try:
+            c = contexte_chaine(h)
+            for u in ("/robots.txt", ch):
+                time.sleep(3)
+                try:
+                    with urllib.request.urlopen(urllib.request.Request(f"https://{h}{u}", headers=UA), timeout=60, context=c) as r:
+                        y = r.read(3000000).decode("utf-8", "replace")
+                    print(f"[{nom}] {u} {len(y)} car. captcha={'captcha' in y.lower()} ; {txt(y)[:350]!r} ; champs {re.findall(r'<(?:input|select)[^>]*name=.([^ >]+?).[ >]', y)[:15]} ; scripts {[q for q in re.findall(r'<script[^>]+src=.([^ >]+?).[ >]', y) if 'google' not in q][:6]}", flush=True)
+                except urllib.error.HTTPError as e:
+                    print(f"[{nom}] {u} HTTP {e.code}", flush=True)
+        except Exception as e:
+            print(f"[{nom}] {type(e).__name__} {str(e)[:200]}", flush=True)
+
+
+PAYS = {"sondes37": sondes37, "cm": cameroun, "sondes36": sondes36, "sondes35": sondes35, "sondes34": sondes34, "sondes33": sondes33, "sondes32": sondes32, "li": liechtenstein, "sondes31": sondes31, "sondes30": sondes30, "sondes29": sondes29, "sondes28": sondes28, "sondes27": sondes27, "sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": albanie, "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
         "ee": estonie, "lv": lettonie, "lt": lituanie, "fi": finlande, "cz": tchequie, "monde": gleif, "se": suede, "sk": slovaquie,
         "ro": roumanie, "si": slovenie, "md": moldavie, "ua": ukraine,
         "sg": singapour, "ca": canada, "lts": lituanie_sonde,
