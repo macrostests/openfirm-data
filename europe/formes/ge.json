@@ -1,0 +1,170 @@
+[
+{
+"forme": "Individual Entreprises",
+"libelle": "Individual Entreprises",
+"categorie": "INDIVIDUELLE",
+"elf": null,
+"total": 712045,
+"actives": 212224
+},
+{
+"forme": "Limited liability companies",
+"libelle": "Limited liability companies",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 394270,
+"actives": 85376
+},
+{
+"forme": "Non entrepreneurial (non-commercial) legal persons",
+"libelle": "Non entrepreneurial (non-commercial) legal persons",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 34651,
+"actives": 3793
+},
+{
+"forme": "Cooperatives",
+"libelle": "Cooperatives",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 5780,
+"actives": 152
+},
+{
+"forme": "Partnerships",
+"libelle": "Partnerships",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 3630,
+"actives": 197
+},
+{
+"forme": "Joint stock companies",
+"libelle": "Joint stock companies",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 3225,
+"actives": 822
+},
+{
+"forme": "Legal entities of Public law",
+"libelle": "Legal entities of Public law",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 3148,
+"actives": 2428
+},
+{
+"forme": "Joint Liability Companies",
+"libelle": "Joint Liability Companies",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 2738,
+"actives": 108
+},
+{
+"forme": "Affiliate of a foreign enterprises",
+"libelle": "Affiliate of a foreign enterprises",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 1937,
+"actives": 344
+},
+{
+"forme": "State institutions",
+"libelle": "State institutions",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 1805,
+"actives": 210
+},
+{
+"forme": "Others",
+"libelle": "Others",
+"categorie": "AUTRE",
+"elf": null,
+"total": 639,
+"actives": 4
+},
+{
+"forme": "Bodies of local self-government",
+"libelle": "Bodies of local self-government",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 363,
+"actives": 0
+},
+{
+"forme": "Affiliate of a foreign non-entrepreneurial legal entities",
+"libelle": "Affiliate of a foreign non-entrepreneurial legal entities",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 197,
+"actives": 60
+},
+{
+"forme": "Limited Partnerships",
+"libelle": "Limited Partnerships",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 184,
+"actives": 15
+},
+{
+"forme": "Political organizations",
+"libelle": "Political organizations",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 158,
+"actives": 14
+},
+{
+"forme": "Diplomat",
+"libelle": "Diplomat",
+"categorie": "AUTRE",
+"elf": null,
+"total": 95,
+"actives": 8
+},
+{
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 85,
+"actives": 82
+},
+{
+"forme": "Unknown",
+"libelle": "Unknown",
+"categorie": "AUTRE",
+"elf": null,
+"total": 66,
+"actives": 17
+},
+{
+"forme": "Permanent establishment of a foreign enterprises",
+"libelle": "Permanent establishment of a foreign enterprises",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 41,
+"actives": 8
+},
+{
+"forme": "Branches",
+"libelle": "Branches",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 20,
+"actives": 0
+},
+{
+"forme": "Representatives",
+"libelle": "Representatives",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 14,
+"actives": 0
+}
+]
