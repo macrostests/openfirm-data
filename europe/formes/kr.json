@@ -1,11 +1,19 @@
 [
 {
+"forme": "주식회사",
+"libelle": "주식회사",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 418204,
+"actives": 400911
+},
+{
 "forme": "법인",
 "libelle": "법인",
 "categorie": "AUTRE",
 "elf": null,
-"total": 529057,
-"actives": 508909
+"total": 77193,
+"actives": 75199
 },
 {
 "forme": "개인",
@@ -16,11 +24,123 @@
 "actives": 44382
 },
 {
+"forme": "유한회사",
+"libelle": "유한회사",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 12381,
+"actives": 11805
+},
+{
+"forme": "사단법인",
+"libelle": "사단법인",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 4937,
+"actives": 4890
+},
+{
+"forme": "농업회사법인",
+"libelle": "농업회사법인",
+"categorie": "AUTRE",
+"elf": null,
+"total": 3944,
+"actives": 3863
+},
+{
+"forme": "협동조합",
+"libelle": "협동조합",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 3578,
+"actives": 3544
+},
+{
+"forme": "재단법인",
+"libelle": "재단법인",
+"categorie": "FONDATION",
+"elf": null,
+"total": 2196,
+"actives": 2191
+},
+{
 "forme": "(société, forme non précisée)",
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
 "total": 1976,
 "actives": 1771
+},
+{
+"forme": "사회적협동조합",
+"libelle": "사회적협동조합",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 1601,
+"actives": 1582
+},
+{
+"forme": "영농조합법인",
+"libelle": "영농조합법인",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 1356,
+"actives": 1328
+},
+{
+"forme": "사회복지법인",
+"libelle": "사회복지법인",
+"categorie": "FONDATION",
+"elf": null,
+"total": 1285,
+"actives": 1283
+},
+{
+"forme": "의료법인",
+"libelle": "의료법인",
+"categorie": "FONDATION",
+"elf": null,
+"total": 902,
+"actives": 900
+},
+{
+"forme": "합자회사",
+"libelle": "합자회사",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 856,
+"actives": 801
+},
+{
+"forme": "유한책임회사",
+"libelle": "유한책임회사",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 512,
+"actives": 502
+},
+{
+"forme": "합명회사",
+"libelle": "합명회사",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 57,
+"actives": 55
+},
+{
+"forme": "학교법인",
+"libelle": "학교법인",
+"categorie": "FONDATION",
+"elf": null,
+"total": 54,
+"actives": 54
+},
+{
+"forme": "종교법인",
+"libelle": "종교법인",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 1,
+"actives": 1
 }
 ]

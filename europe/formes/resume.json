@@ -736,12 +736,18 @@
   }
  },
  "kr": {
-  "formes": 3,
-  "classees_pct": 9.94,
+  "formes": 18,
+  "classees_pct": 85.91,
   "elf_trouves": 0,
   "actives_par_categorie": {
-   "AUTRE": 510680,
-   "INDIVIDUELLE": 44382
+   "ACTIONS": 400911,
+   "AUTRE": 80833,
+   "INDIVIDUELLE": 44382,
+   "LIMITEE": 12307,
+   "ASSOCIATION": 4891,
+   "COOPERATIVE": 6454,
+   "FONDATION": 4428,
+   "PERSONNES": 856
   }
  },
  "be": {
