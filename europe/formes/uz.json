@@ -1,0 +1,146 @@
+[
+{
+"forme": "MCHJ",
+"libelle": "MCHJ",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 58187,
+"actives": 25245
+},
+{
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 28754,
+"actives": 18469
+},
+{
+"forme": "FERMER XO'JALIGI",
+"libelle": "FERMER XO'JALIGI",
+"categorie": "INDIVIDUELLE",
+"elf": null,
+"total": 11703,
+"actives": 4799
+},
+{
+"forme": "XUSUSIY KORXONA",
+"libelle": "XUSUSIY KORXONA",
+"categorie": "INDIVIDUELLE",
+"elf": null,
+"total": 4979,
+"actives": 1161
+},
+{
+"forme": "OILAVIY KORXONA",
+"libelle": "OILAVIY KORXONA",
+"categorie": "INDIVIDUELLE",
+"elf": null,
+"total": 3842,
+"actives": 322
+},
+{
+"forme": "DAVLAT",
+"libelle": "DAVLAT",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 2997,
+"actives": 219
+},
+{
+"forme": "ФЕРМЕР ХУЖАЛИГИ",
+"libelle": "ФЕРМЕР ХУЖАЛИГИ",
+"categorie": "INDIVIDUELLE",
+"elf": null,
+"total": 504,
+"actives": 453
+},
+{
+"forme": "DEHQON XO'JALIGI",
+"libelle": "DEHQON XO'JALIGI",
+"categorie": "INDIVIDUELLE",
+"elf": null,
+"total": 284,
+"actives": 14
+},
+{
+"forme": "KOOPERATIV",
+"libelle": "KOOPERATIV",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 159,
+"actives": 18
+},
+{
+"forme": "UNITAR KORXONA",
+"libelle": "UNITAR KORXONA",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 153,
+"actives": 47
+},
+{
+"forme": "AKSIYADORLIK JAMIYATI",
+"libelle": "AKSIYADORLIK JAMIYATI",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 91,
+"actives": 61
+},
+{
+"forme": "ФЕРМЕР ХЎЖАЛИГИ",
+"libelle": "ФЕРМЕР ХЎЖАЛИГИ",
+"categorie": "INDIVIDUELLE",
+"elf": null,
+"total": 64,
+"actives": 21
+},
+{
+"forme": "ХУСУСИЙ КОРХОНА",
+"libelle": "ХУСУСИЙ КОРХОНА",
+"categorie": "INDIVIDUELLE",
+"elf": null,
+"total": 57,
+"actives": 39
+},
+{
+"forme": "JAMOAT FONDI",
+"libelle": "JAMOAT FONDI",
+"categorie": "FONDATION",
+"elf": null,
+"total": 44,
+"actives": 4
+},
+{
+"forme": "FILIAL",
+"libelle": "FILIAL",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 42,
+"actives": 4
+},
+{
+"forme": "QO'SHMA KORXONA",
+"libelle": "QO'SHMA KORXONA",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 2,
+"actives": 2
+},
+{
+"forme": "ОИЛАВИЙ КОРХОНА",
+"libelle": "ОИЛАВИЙ КОРХОНА",
+"categorie": "INDIVIDUELLE",
+"elf": null,
+"total": 2,
+"actives": 1
+},
+{
+"forme": "FERMER XOJALIGI",
+"libelle": "FERMER XOJALIGI",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 0
+}
+]
