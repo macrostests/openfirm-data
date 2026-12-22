@@ -2365,7 +2365,7 @@ def luxembourg():   # 22.12 : données de grande valeur (UE), annexe 5 : dépôt
     n = pd.DataFrame({"numero": [a if re.fullmatch(r"[A-Z]\d{1,7}", a) else b for a, b in zip(n["num"], n["LEI"])], "nom": n["Entity.LegalName"], "lei": n["LEI"], "code_postal": n["Entity.LegalAddress.PostalCode"], "ville": n["Entity.LegalAddress.City"],
                       "statut": n["Entity.EntityStatus"].map({"ACTIVE": "actif", "INACTIVE": "radie"}).fillna("autre"), "source": "GLEIF, Golden Copy (identifiants LEI)", "licence": "CC0 1.0"}).drop_duplicates("numero")
     d = pd.concat([d.drop(columns=["depot"]), n], ignore_index=True)
-    d["forme_brute"] = d["nom"].fillna("").str.upper().str.replace(".", "", regex=False).str.replace(r"S À R L|SÀRL|S A R L|SARL-S", "SARL", regex=True).str.extract(r"\b(SARL|SA|SCA|SCSP|SCS|SAS|SE|SCI|ASBL|SENC|SC|SICAV|SICAF)\b(?!.*\b(?:SARL|SA|SCA|SCSP|SCS|SAS|SCI|ASBL|SENC)\b)")[0]
+    d["forme_brute"] = d["nom"].fillna("").str.upper().str.replace(".", "", regex=False).str.replace(r"\bS ?[ÀA] ?R ?L(?:-S)?\b", "SARL", regex=True).str.extract(r"\b(SARL|SA|SCA|SCSP|SCS|SAS|SE|SCI|ASBL|SENC|SC|SICAV|SICAF)\b(?!.*\b(?:SARL|SA|SCA|SCSP|SCS|SAS|SCI|ASBL|SENC)\b)")[0]
     d["pays"] = "lu"; d["id"] = "lu:" + d["numero"].astype(str); d["numero_registre"] = d["numero"]
     print(f"[lu] formes {d['forme_brute'].value_counts().head(10).to_dict()} ; ajoutées par GLEIF {len(n)}", flush=True)
     if len(d) < 100000:
