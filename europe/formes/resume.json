@@ -707,5 +707,18 @@
    "SUCCURSALE": 18,
    "FONDATION": 6
   }
+ },
+ "us-dc": {
+  "formes": 18,
+  "classees_pct": 100.0,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "LIMITEE": 72023,
+   "ACTIONS": 26400,
+   "ASSOCIATION": 21663,
+   "PERSONNES": 2013,
+   "COOPERATIVE": 229,
+   "FIDUCIE": 124
+  }
  }
 }
