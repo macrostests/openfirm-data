@@ -1,50 +1,258 @@
 [
 {
-"forme": "9999",
-"libelle": "nan",
-"categorie": "AUTRE",
-"elf": "9999",
-"total": 27,
-"actives": 25
+"forme": "ՍՊԸ",
+"libelle": "ՍՊԸ",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 79346,
+"actives": 0
 },
 {
-"forme": "W9K6",
-"libelle": "Pʿak bazhnetirakan enkerutʿyun",
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
-"elf": "W9K6",
-"total": 18,
-"actives": 18
+"elf": null,
+"total": 22216,
+"actives": 81
 },
 {
-"forme": "8888",
-"libelle": "nan",
-"categorie": "AUTRE",
-"elf": "8888",
-"total": 17,
-"actives": 17
+"forme": "ՀԿ",
+"libelle": "ՀԿ",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 7438,
+"actives": 0
 },
 {
-"forme": "GBI5",
-"libelle": "Sahmanapʿak patasxanatvutʿyan enkerutʿyun",
+"forme": "Ա/Ձ",
+"libelle": "Ա/Ձ",
 "categorie": "AUTRE",
-"elf": "GBI5",
-"total": 14,
-"actives": 14
+"elf": null,
+"total": 3648,
+"actives": 0
 },
 {
-"forme": "OLTR",
-"libelle": "Bacʿ bazhnetirakan enkerutʿyun",
-"categorie": "AUTRE",
-"elf": "OLTR",
-"total": 9,
-"actives": 9
+"forme": "ՓԲԸ",
+"libelle": "ՓԲԸ",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 3449,
+"actives": 0
 },
 {
-"forme": "S8ZK",
-"libelle": "Lracʿucʿič patasxanatvutʿyan enkerutʿyun",
+"forme": "Ա/Կ",
+"libelle": "Ա/Կ",
 "categorie": "AUTRE",
-"elf": "S8ZK",
-"total": 1,
-"actives": 1
+"elf": null,
+"total": 2995,
+"actives": 0
+},
+{
+"forme": "ԱՍ",
+"libelle": "ԱՍ",
+"categorie": "AUTRE",
+"elf": null,
+"total": 2394,
+"actives": 0
+},
+{
+"forme": "ՀՄ",
+"libelle": "ՀՄ",
+"categorie": "AUTRE",
+"elf": null,
+"total": 2203,
+"actives": 0
+},
+{
+"forme": "ՀՄԴ",
+"libelle": "ՀՄԴ",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1438,
+"actives": 0
+},
+{
+"forme": "Դ/Ձ",
+"libelle": "Դ/Ձ",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1299,
+"actives": 0
+},
+{
+"forme": "ՊՈԱԿ",
+"libelle": "ՊՈԱԿ",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 1203,
+"actives": 0
+},
+{
+"forme": "ՀՈԱԿ",
+"libelle": "ՀՈԱԿ",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 834,
+"actives": 0
+},
+{
+"forme": "Լ(Տ)Ը",
+"libelle": "Լ(Տ)Ը",
+"categorie": "AUTRE",
+"elf": null,
+"total": 805,
+"actives": 0
+},
+{
+"forme": "ԲԲԸ",
+"libelle": "ԲԲԸ",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 758,
+"actives": 0
+},
+{
+"forme": "ԱՐՀԿ",
+"libelle": "ԱՐՀԿ",
+"categorie": "AUTRE",
+"elf": null,
+"total": 693,
+"actives": 0
+},
+{
+"forme": "ՀՄՏ",
+"libelle": "ՀՄՏ",
+"categorie": "AUTRE",
+"elf": null,
+"total": 619,
+"actives": 0
+},
+{
+"forme": "Պ/Ձ",
+"libelle": "Պ/Ձ",
+"categorie": "AUTRE",
+"elf": null,
+"total": 557,
+"actives": 0
+},
+{
+"forme": "Ս/Կ",
+"libelle": "Ս/Կ",
+"categorie": "AUTRE",
+"elf": null,
+"total": 332,
+"actives": 0
+},
+{
+"forme": "Ը/Ձ",
+"libelle": "Ը/Ձ",
+"categorie": "AUTRE",
+"elf": null,
+"total": 274,
+"actives": 0
+},
+{
+"forme": "ԻԱՄ",
+"libelle": "ԻԱՄ",
+"categorie": "AUTRE",
+"elf": null,
+"total": 227,
+"actives": 0
+},
+{
+"forme": "ԿՍ",
+"libelle": "ԿՍ",
+"categorie": "AUTRE",
+"elf": null,
+"total": 138,
+"actives": 0
+},
+{
+"forme": "Գ/ԿՏ",
+"libelle": "Գ/ԿՏ",
+"categorie": "AUTRE",
+"elf": null,
+"total": 136,
+"actives": 0
+},
+{
+"forme": "ՀԻՄՆԱՐԿ",
+"libelle": "ՀԻՄՆԱՐԿ",
+"categorie": "AUTRE",
+"elf": null,
+"total": 135,
+"actives": 0
+},
+{
+"forme": "Գ/Կ",
+"libelle": "Գ/Կ",
+"categorie": "AUTRE",
+"elf": null,
+"total": 114,
+"actives": 0
+},
+{
+"forme": "ՏՍ",
+"libelle": "ՏՍ",
+"categorie": "AUTRE",
+"elf": null,
+"total": 72,
+"actives": 0
+},
+{
+"forme": "ՊՄ",
+"libelle": "ՊՄ",
+"categorie": "AUTRE",
+"elf": null,
+"total": 69,
+"actives": 0
+},
+{
+"forme": "ԼՄ",
+"libelle": "ԼՄ",
+"categorie": "AUTRE",
+"elf": null,
+"total": 67,
+"actives": 0
+},
+{
+"forme": "ԿԿ",
+"libelle": "ԿԿ",
+"categorie": "AUTRE",
+"elf": null,
+"total": 62,
+"actives": 0
+},
+{
+"forme": "ՈԱԿ",
+"libelle": "ՈԱԿ",
+"categorie": "AUTRE",
+"elf": null,
+"total": 49,
+"actives": 0
+},
+{
+"forme": "ՋԸ",
+"libelle": "ՋԸ",
+"categorie": "AUTRE",
+"elf": null,
+"total": 48,
+"actives": 0
+},
+{
+"forme": "ԳԱՁ",
+"libelle": "ԳԱՁ",
+"categorie": "AUTRE",
+"elf": null,
+"total": 42,
+"actives": 0
+},
+{
+"forme": "ԳՄ",
+"libelle": "ԳՄ",
+"categorie": "AUTRE",
+"elf": null,
+"total": 22,
+"actives": 0
 }
 ]

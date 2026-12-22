@@ -816,11 +816,15 @@
   }
  },
  "am": {
-  "formes": 6,
-  "classees_pct": 0.0,
-  "elf_trouves": 6,
+  "formes": 32,
+  "classees_pct": 69.59,
+  "elf_trouves": 0,
   "actives_par_categorie": {
-   "AUTRE": 84
+   "LIMITEE": 0,
+   "AUTRE": 81,
+   "ASSOCIATION": 0,
+   "ACTIONS": 0,
+   "PUBLIC": 0
   }
  },
  "bs": {
