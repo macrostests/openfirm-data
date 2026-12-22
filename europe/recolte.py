@@ -4217,7 +4217,20 @@ def salomon():
     print(f"[sb] villes {d['ville'].value_counts().head(8).to_dict()}", flush=True); ecrire("sb", avec_gleif("sb", d), {"note": "sociétés et noms commerciaux du registre, recherche publique"})
 
 
-PAYS = {"ws": samoa, "sb": salomon, "sondes53": sondes53, "sondes52": sondes52, "sondes51": sondes51, "sondes50": sondes50, "am": armenie, "sondes49": sondes49, "sondes48": sondes48, "sondes47": sondes47, "sondes46": sondes46, "sondes45": sondes45, "sondes44": sondes44, "so": somalie, "gn": guinee, "sondes43": sondes43, "sondes42": sondes42, "sondes41": sondes41, "sondes40": sondes40, "sondes39": sondes39, "sondes38": sondes38, "sondes37": sondes37, "cm": cameroun, "sondes36": sondes36, "sondes35": sondes35, "sondes34": sondes34, "sondes33": sondes33, "sondes32": sondes32, "li": liechtenstein, "sondes31": sondes31, "sondes30": sondes30, "sondes29": sondes29, "sondes28": sondes28, "sondes27": sondes27, "sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": albanie, "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
+def sondes54():   # 22.12 (14h45) : Ouzbékistan, titres des jeux de données ouverts sur les entreprises (titres et tailles seulement)
+    dec = lambda b: (b or b"").decode("utf-8", "replace"); A = "https://data.egov.uz/"; J = {"Accept": "application/json"}
+    for u in ("apiClient/Main/GetSphereList", "apiClient/Ref/GetCategory", "apiClient/main/gettable", "apiClient/main/gettable?Page=1&Limit=10&search=yuridik", "apiClient/Main/GetStructStatistics"):
+        b, h, d = voir("uz", A + u, h=J); print(f"[uz] {u} : {h.get('Content-Type')} {len(b or b'')} o ; {dec(b)[:500]!r}", flush=True)
+    x = dec(voir("uz", A)[0])
+    for s in re.findall(r'<script[^>]+src=.(/_nuxt/[^ >]+?[.]js)', x):
+        y = dec(voir("uz", A[:-1] + s)[0]); m = re.search(r'\{(?:\d+:"[0-9a-f]{5,9}",?){5,}\}', y)
+        for h in re.findall(r'"([0-9a-f]{5,9})"', m.group(0))[:130] if m else []:
+            z = dec(voir("uz", f"{A}_nuxt/{h}.js", pause=1.1)[0])
+            for k in list(re.finditer(r"main/gettable|GetMainData|GetByFile[?]", z))[:2]:
+                print(f"[uz] {h} : {z[max(0, k.start() - 350):k.start() + 350]!r}", flush=True)
+
+
+PAYS = {"sondes54": sondes54, "ws": samoa, "sb": salomon, "sondes53": sondes53, "sondes52": sondes52, "sondes51": sondes51, "sondes50": sondes50, "am": armenie, "sondes49": sondes49, "sondes48": sondes48, "sondes47": sondes47, "sondes46": sondes46, "sondes45": sondes45, "sondes44": sondes44, "so": somalie, "gn": guinee, "sondes43": sondes43, "sondes42": sondes42, "sondes41": sondes41, "sondes40": sondes40, "sondes39": sondes39, "sondes38": sondes38, "sondes37": sondes37, "cm": cameroun, "sondes36": sondes36, "sondes35": sondes35, "sondes34": sondes34, "sondes33": sondes33, "sondes32": sondes32, "li": liechtenstein, "sondes31": sondes31, "sondes30": sondes30, "sondes29": sondes29, "sondes28": sondes28, "sondes27": sondes27, "sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": albanie, "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
         "ee": estonie, "lv": lettonie, "lt": lituanie, "fi": finlande, "cz": tchequie, "monde": gleif, "se": suede, "sk": slovaquie,
         "ro": roumanie, "si": slovenie, "md": moldavie, "ua": ukraine,
         "sg": singapour, "ca": canada, "lts": lituanie_sonde,
