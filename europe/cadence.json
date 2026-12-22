@@ -335,5 +335,15 @@
   "freq": "mensuel",
   "jour": 5,
   "registre": "Anguilla, PARTIEL : Inland Revenue Department, Business License Register (PDF, plusieurs éditions par an)"
+ },
+ "na": {
+  "freq": "quotidien",
+  "paquets_jour": 3,
+  "registre": "Namibie, BIPA (recherche publique par morceau de nom, 3 s entre deux demandes) ; plusieurs passages, puis un parcours par mois"
+ },
+ "iq": {
+  "freq": "quotidien",
+  "paquets_jour": 4,
+  "registre": "Irak, ministère du Commerce, registre des sociétés (recherche publique par catégorie) ; un parcours par mois"
  }
 }
