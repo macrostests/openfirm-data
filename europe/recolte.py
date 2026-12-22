@@ -3497,7 +3497,40 @@ def sondes33():   # 22.12 (10h) : Chili (SII, toutes les personnes morales), Rep
         print(f"[kz-xlsx] {type(e).__name__} {str(e)[:120]}", flush=True)
 
 
-PAYS = {"sondes33": sondes33, "sondes32": sondes32, "li": liechtenstein, "sondes31": sondes31, "sondes30": sondes30, "sondes29": sondes29, "sondes28": sondes28, "sondes27": sondes27, "sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": albanie, "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
+def sondes34():   # 22.12 (10h30) : Pakistan (FBR, liste officielle des contribuables actifs, téléchargeable), Cameroun (fichier des contribuables) : règles et forme seulement, textes masqués
+    masque = lambda t: re.sub(r"[^\W\d_]", "x", re.sub(r"\d", "9", t)); txt = lambda c: re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", re.sub(r"(?s)<(script|style)[ >].*?</\1>", "", c))).strip()
+    for B in ("https://www.fbr.gov.pk", "https://teledeclaration-dgi.cm", "https://www.impots.cm", "https://harmony2.cm"):
+        b, h, d = voir("robots", B + "/robots.txt"); r = (b or b"").decode("utf-8", "replace"); print(f"[robots] {B} : {[l for l in r.splitlines() if l.strip() and not l.startswith('#')][:20] if '<html' not in r.lower() else 'page HTML'}", flush=True)
+    b, h, d = voir("pk", "https://www.fbr.gov.pk/categ/active-taxpayer-list-income-tax/51147/30859/71169"); x = (b or b"").decode("utf-8", "replace")
+    print(f"[pk] téléchargements {sorted(set(re.findall(r'(?i)[^\"\\\']*(?:downloads?/[^\"\\\']+|[.](?:zip|xlsx?|rar))', x)))[:20]}", flush=True)
+    try:
+        t = telecharger("https://www.fbr.gov.pk/Downloads/?id=3901&Type=Docs", "/tmp/pk.bin"); e = open("/tmp/pk.bin", "rb").read(200000)
+        print(f"[pk] {t} o ; début {e[:8]!r} ; {txt(e.decode('utf-8', 'replace'))[:300] if e[:1] == b'<' else ''}", flush=True)
+        if e[:2] == b"PK":
+            with zipfile.ZipFile("/tmp/pk.bin") as q:
+                for i in q.infolist()[:15]:
+                    print(f"[pk] {i.filename} {i.file_size} o", flush=True)
+                n = next((i.filename for i in q.infolist() if re.search(r"(?i)[.](xlsx|csv|txt|xlsb)$", i.filename)), None)
+                if n and n.lower().endswith("xlsx"):
+                    import openpyxl; w = openpyxl.load_workbook(io.BytesIO(q.read(n)), read_only=True)
+                    for f in w.worksheets[:6]:
+                        print(f"[pk] feuille {f.title} {f.max_row}x{f.max_column} : {[[(str(c) if i < 2 else masque(str(c)))[:40] for c in l if c is not None] for i, l in enumerate(f.iter_rows(min_row=1, max_row=6, values_only=True))]}", flush=True)
+                elif n:
+                    with q.open(n) as f:
+                        print(f"[pk] {[(l if i < 1 else masque(l))[:200] for i, l in enumerate(f.readline().decode('latin-1') for _ in range(4))]}", flush=True)
+                elif "xl/workbook.xml" in q.namelist():
+                    import openpyxl; w = openpyxl.load_workbook("/tmp/pk.bin", read_only=True)
+                    for f in w.worksheets[:6]:
+                        print(f"[pk] feuille {f.title} {f.max_row}x{f.max_column} : {[[(str(c) if i < 2 else masque(str(c)))[:40] for c in l if c is not None] for i, l in enumerate(f.iter_rows(min_row=1, max_row=6, values_only=True))]}", flush=True)
+    except Exception as e:
+        print(f"[pk] {type(e).__name__} {str(e)[:160]}", flush=True)
+    for u in ("https://teledeclaration-dgi.cm/modules/immatriculation/Consultation/listecontribuable.aspx", "https://www.impots.cm/fr"):
+        b, h, d = voir("cm", u, pause=4.0); x = (b or b"").decode("utf-8", "replace")
+        if b:
+            print(f"[cm] {u[-40:]} {d:.1f}s {len(x)} car. captcha={'captcha' in x.lower()} champs {re.findall(r'<(?:input|select|textarea)[^>]*name=.([^ >]+?).[ >]', x)[:40]} ; texte {txt(x)[:900]!r}", flush=True)
+
+
+PAYS = {"sondes34": sondes34, "sondes33": sondes33, "sondes32": sondes32, "li": liechtenstein, "sondes31": sondes31, "sondes30": sondes30, "sondes29": sondes29, "sondes28": sondes28, "sondes27": sondes27, "sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": albanie, "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
         "ee": estonie, "lv": lettonie, "lt": lituanie, "fi": finlande, "cz": tchequie, "monde": gleif, "se": suede, "sk": slovaquie,
         "ro": roumanie, "si": slovenie, "md": moldavie, "ua": ukraine,
         "sg": singapour, "ca": canada, "lts": lituanie_sonde,
