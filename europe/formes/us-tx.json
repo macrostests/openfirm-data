@@ -1,0 +1,330 @@
+[
+{
+"forme": "CL",
+"libelle": "CL",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 2358923,
+"actives": 2358923
+},
+{
+"forme": "CT",
+"libelle": "CT",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 335937,
+"actives": 335937
+},
+{
+"forme": "CI",
+"libelle": "CI",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 251478,
+"actives": 251478
+},
+{
+"forme": "CN",
+"libelle": "CN",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 210906,
+"actives": 210906
+},
+{
+"forme": "CF",
+"libelle": "CF",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 184693,
+"actives": 184693
+},
+{
+"forme": "PL",
+"libelle": "PL",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 119208,
+"actives": 119208
+},
+{
+"forme": "PF",
+"libelle": "PF",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 22960,
+"actives": 22960
+},
+{
+"forme": "AR",
+"libelle": "AR",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 20342,
+"actives": 20342
+},
+{
+"forme": "CM",
+"libelle": "CM",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 17537,
+"actives": 17537
+},
+{
+"forme": "CP",
+"libelle": "CP",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 15759,
+"actives": 15759
+},
+{
+"forme": "AP",
+"libelle": "AP",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 15045,
+"actives": 15045
+},
+{
+"forme": "PB",
+"libelle": "PB",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 9684,
+"actives": 9684
+},
+{
+"forme": "AF",
+"libelle": "AF",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 4905,
+"actives": 4905
+},
+{
+"forme": "TR",
+"libelle": "TR",
+"categorie": "FIDUCIE",
+"elf": null,
+"total": 3799,
+"actives": 3799
+},
+{
+"forme": "CU",
+"libelle": "CU",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 3525,
+"actives": 3525
+},
+{
+"forme": "PI",
+"libelle": "PI",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 1302,
+"actives": 1302
+},
+{
+"forme": "PV",
+"libelle": "PV",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 1149,
+"actives": 1149
+},
+{
+"forme": "TF",
+"libelle": "TF",
+"categorie": "FIDUCIE",
+"elf": null,
+"total": 725,
+"actives": 725
+},
+{
+"forme": "PW",
+"libelle": "PW",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 320,
+"actives": 320
+},
+{
+"forme": "AB",
+"libelle": "AB",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 314,
+"actives": 314
+},
+{
+"forme": "TI",
+"libelle": "TI",
+"categorie": "FIDUCIE",
+"elf": null,
+"total": 121,
+"actives": 121
+},
+{
+"forme": "AC",
+"libelle": "AC",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 97,
+"actives": 97
+},
+{
+"forme": "CT ",
+"libelle": "CT ",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 93,
+"actives": 93
+},
+{
+"forme": "HF",
+"libelle": "HF",
+"categorie": "AUTRE",
+"elf": null,
+"total": 67,
+"actives": 67
+},
+{
+"forme": "CL ",
+"libelle": "CL ",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 52,
+"actives": 52
+},
+{
+"forme": "CN ",
+"libelle": "CN ",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 50,
+"actives": 50
+},
+{
+"forme": "CF ",
+"libelle": "CF ",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 32,
+"actives": 32
+},
+{
+"forme": "TH",
+"libelle": "TH",
+"categorie": "AUTRE",
+"elf": null,
+"total": 23,
+"actives": 23
+},
+{
+"forme": "PL ",
+"libelle": "PL ",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 18,
+"actives": 18
+},
+{
+"forme": "CI ",
+"libelle": "CI ",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 16,
+"actives": 16
+},
+{
+"forme": "CW",
+"libelle": "CW",
+"categorie": "AUTRE",
+"elf": null,
+"total": 8,
+"actives": 8
+},
+{
+"forme": "CP ",
+"libelle": "CP ",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 8,
+"actives": 8
+},
+{
+"forme": "CM ",
+"libelle": "CM ",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 8,
+"actives": 8
+},
+{
+"forme": "ST",
+"libelle": "ST",
+"categorie": "AUTRE",
+"elf": null,
+"total": 6,
+"actives": 6
+},
+{
+"forme": "AR ",
+"libelle": "AR ",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 5,
+"actives": 5
+},
+{
+"forme": "SF",
+"libelle": "SF",
+"categorie": "AUTRE",
+"elf": null,
+"total": 3,
+"actives": 3
+},
+{
+"forme": "CX",
+"libelle": "CX",
+"categorie": "AUTRE",
+"elf": null,
+"total": 3,
+"actives": 3
+},
+{
+"forme": "AP ",
+"libelle": "AP ",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 1,
+"actives": 1
+},
+{
+"forme": "PB ",
+"libelle": "PB ",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 1,
+"actives": 1
+},
+{
+"forme": "PI ",
+"libelle": "PI ",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 1,
+"actives": 1
+},
+{
+"forme": "PZ",
+"libelle": "PZ",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 1
+}
+]
