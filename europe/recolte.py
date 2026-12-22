@@ -5104,7 +5104,7 @@ def sondes74():   # 22.12 (21h15) : Géorgie, API publique de Geostat : règles,
 def sondes75():   # 22.12 (21h45) : Géorgie, conditions d'usage des données de Geostat
     import html as H
     b, h, d = voir("ge", "https://www.geostat.ge/en/page/monacemta-gamoyenebis-pirobebi"); t = re.sub(r"\s+", " ", H.unescape(re.sub(r"<[^>]+>", " ", re.sub(r"(?s)<(script|style)[ >].*?</\1>", "", (b or b"").decode("utf-8", "replace"))))); i = t.rfind("Terms of Use"); i = max(0, t.find("Go back"), i - 200 if i > 0 else 0)
-    print(f"[ge] {len(t)} : {t[i:i + 5000]}", flush=True)
+    print(f"[ge] {len(t)} : {t}", flush=True)
 
 
 def recent(cc, jours):
