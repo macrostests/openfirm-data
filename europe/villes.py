@@ -131,6 +131,10 @@ def pays(cli, cc):
         d = d.assign(ville=d["ville"].fillna("").astype(str).str.extract(r"^(.{2}[市縣])", expand=False).str.replace("台", "臺"))
     if cc == "ba":   # « Sarajevo Dio » (partie de Sarajevo) -> Sarajevo, pour la carte seulement
         d = d.assign(ville=d["ville"].fillna("").astype(str).str.replace(r"\s+(Dio|dio|Grad)$", "", regex=True))
+    if cc == "cl":   # communes de l'agglomération absentes de la liste des lieux -> Santiago, pour la carte seulement
+        GS = {"Las Condes", "Nunoa", "Ñuñoa", "Vitacura", "Lo Barnechea", "San Miguel", "Recoleta", "Pudahuel", "La Reina", "Estacion Central", "Independencia", "La Cisterna", "Cerro Navia", "Conchali", "El Bosque",
+              "Huechuraba", "La Granja", "La Pintana", "Lo Espejo", "Lo Prado", "Macul", "Pedro Aguirre Cerda", "Penalolen", "Peñalolen", "Providencia", "Quilicura", "Quinta Normal", "Renca", "San Joaquin", "San Ramon", "Cerrillos", "La Florida"}
+        d = d.assign(ville=d["ville"].map(lambda v: "Santiago" if str(v or "").strip() in GS else v))
     if cc == "hk":   # région sans quartier -> lieu central, pour la carte seulement
         d = d.assign(ville=d["ville"].replace({"NEW TERRITORIES": "SHA TIN"}))
     if cc == "mn":   # province (aimag) -> son chef-lieu, pour la carte seulement
