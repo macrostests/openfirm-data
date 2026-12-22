@@ -409,7 +409,7 @@ def gleif():
     # 20.12 (Louis : « TOUS les pays ») : socle mondial. Chaque pays sans registre national récolté reçoit ses entités GLEIF.
     NATIONAUX = {"ch", "gb", "fr", "no", "ie", "ee", "lv", "fi", "cz", "sk", "se", "si", "au", "br", "ca", "sg", "jp", "ar", "pe", "ec",
                  "py", "il", "tw", "cl", "md", "cy", "mt", "mx", "co", "es", "pl", "us", "do",
-                 "de", "lt", "ua", "is", "ro", "mn", "ba", "lu", "al", "hk", "tg"}   # 21.12 : sans eux, la mise à jour GLEIF du samedi écrasait leur registre national
+                 "de", "lt", "ua", "is", "ro", "mn", "ba", "lu", "al", "hk", "tg", "li"}   # 21.12 : sans eux, la mise à jour GLEIF du samedi écrasait leur registre national
     socle = {}
     for cc, g in d.groupby(d["Entity.LegalAddress.Country"].fillna("").str.lower()):
         if len(cc) != 2 or cc in NATIONAUX:
@@ -3249,7 +3249,94 @@ def sondes31():   # 22.12 : Liechtenstein, règles de la recherche (comptes seul
     b.close(); p.stop()
 
 
-PAYS = {"sondes31": sondes31, "sondes30": sondes30, "sondes29": sondes29, "sondes28": sondes28, "sondes27": sondes27, "sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": albanie, "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
+def liechtenstein():
+    """22.12 : Handelsregister du Liechtenstein, « Firmenindex » (handelsregister.li), consultation publique et gratuite, sans captcha.
+    Recherche par forme juridique et morceau du nom ; 500 réponses au plus, 20 par page. Une demande toutes les 1,5 s.
+    Le site annonce le nombre de réponses : quand il égale le nombre de sociétés déjà lues qui correspondent, on ne relit pas les pages."""
+    import html as H, http.cookiejar, collections
+    B = "https://handelsregister.li/"; txt = lambda c: re.sub(r"\s+", " ", H.unescape(re.sub(r"<[^>]+>", " ", c))).strip()
+    L = Lente("li", [], 1.5); S = {}
+    def appel(u, d=None):
+        L.attendre()
+        h = dict(UA, **({"Faces-Request": "partial/ajax", "X-Requested-With": "XMLHttpRequest", "Accept": "application/xml, text/xml, */*; q=0.01", "Referer": S.get("url", B), "Accept-Language": "de-CH"} if d else {"Accept": "text/html", "Accept-Language": "de-CH"}))
+        with S["op"].open(urllib.request.Request(u, data=urllib.parse.urlencode(d).encode() if d else None, headers=h), timeout=120) as r:
+            return r.read().decode("utf-8", "replace"), r.geturl()
+    def ouvrir():
+        S["op"] = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+        x, u = appel(B); f = x[x.find('<form id="idSucheForm"'):]; f = f[:f.find("</form>")]
+        S["url"] = urllib.parse.urljoin(u, H.unescape(re.search(r'action="([^"]+)"', f).group(1))); S["bouton"] = re.search(r'<button[^>]*name="([^"]+)"', f).group(1)
+        S["vs"] = H.unescape(re.search(r'name="javax\.faces\.ViewState"[^>]*value="([^"]*)"', x).group(1)); n = re.search(r"csp\.init\(['\"]([^'\"]+)", x) or re.search(r'nonce="([^"]+)"', x); S["nonce"] = n.group(1) if n else ""
+        s = f[f.find('name="idSucheForm:panel:idRechtsform_input"'):]; S["formes"] = [(v, txt(t)) for v, t in re.findall(r'<option value="([^"]+)"[^>]*>([^<]*)', s[:s.find("</select>")]) if t.strip()]
+    def envoyer(source, plus, nom, forme):
+        I = "idSucheForm"; P = I + ":panel:"
+        d = {"javax.faces.partial.ajax": "true", "javax.faces.source": source, **plus, I: I, I + ":idFirma": nom, P + "idRechtsform_focus": "", P + "idRechtsform_input": forme, P + "idSitz_input": "", P + "idSitz_hinput": "", P + "idShabDatum_input": "", P + "idShabNummer": "", I + ":panel_active": "-1",
+             I + ":resultTable_selection": "", "javax.faces.ViewState": S["vs"], "primefaces.nonce": S["nonce"]}
+        x, _ = appel(S["url"], d); m = re.search(r'ViewState[^>]*><!\[CDATA\[(.*?)\]\]>', x); S["vs"] = m.group(1) if m else S["vs"]; return x
+    def lignes(x):
+        r = []
+        for l in re.findall(r"(?s)<tr[^>]*>(.*?)</tr>", x):
+            c = [txt(v) for v in re.findall(r"(?s)<td[^>]*>(.*?)</td>", l)]
+            if len(c) >= 4 and re.match(r"FL-?\d", c[0]):
+                r.append(c[:4])
+        return r
+    T = "idSucheForm:resultTable"; stat = collections.Counter()
+    def cherche(nom, forme, libelle):
+        """Rend le nombre annoncé ; ajoute les sociétés lues (toutes les pages, sauf si elles sont déjà toutes connues)."""
+        for essai in range(4):
+            try:
+                if "vs" not in S:
+                    ouvrir()
+                x = envoyer(S["bouton"], {"javax.faces.partial.execute": "@all", "javax.faces.partial.render": "idSucheForm", S["bouton"]: S["bouton"]}, nom, forme)
+                m = re.search(r"gefundene Firmen:\s*(\d+)", x); n = int(m.group(1)) if m else 0
+                if not m and "verfeinern" not in x and "Firma" not in x:
+                    raise ValueError("réponse illisible")
+                l = lignes(x); lu = 0
+                for c in l:
+                    stat["neuf"] += c[0] not in L.e["vus"]; L.e["vus"][c[0]] = [c[1], c[2], c[3]]; lu += 1
+                bas = nom.lower(); connus = sum(1 for v in L.e["vus"].values() if v[2] == (l[0][3] if l else libelle) and bas in v[0].lower())
+                if connus >= n:
+                    return n
+                while lu < n:
+                    x = envoyer(T, {"javax.faces.partial.execute": T, "javax.faces.partial.render": T, T: T, T + "_pagination": "true", T + "_first": str(lu), T + "_rows": "20", T + "_encodeFeature": "true"}, nom, forme); l = lignes(x)
+                    if not l:
+                        raise ValueError(f"page vide à {lu} sur {n}")
+                    for c in l:
+                        stat["neuf"] += c[0] not in L.e["vus"]; L.e["vus"][c[0]] = [c[1], c[2], c[3]]
+                    lu += len(l); stat["pages"] += 1
+                return n
+            except urllib.error.HTTPError as e:
+                if e.code in (403, 429):
+                    L.stop(f"le site répond {e.code}, arrêt")
+                err = f"HTTP {e.code}"
+            except Exception as e:
+                err = f"{type(e).__name__} {str(e)[:80]}"
+            stat["erreurs"] += 1
+            if stat["erreurs"] <= 12:
+                print(f"[li] {libelle} ({len(nom)} lettres) : {err}", flush=True)
+            S.clear(); time.sleep(20 * (essai + 1))
+        L.stop("le site ne répond plus")
+    ouvrir(); print(f"[li] {len(S['formes'])} formes ; nonce {'oui' if S['nonce'] else 'non'}", flush=True)
+    if "plan" not in L.e:   # 1. chaque forme sans nom ; celles qui dépassent 500 sont découpées par morceaux de nom
+        L.e["plan"] = 1; L.e["file"] = [["", v, t] for v, t in S["formes"]]; L.e["comptes"] = {}
+    A = "abcdefghijklmnopqrstuvwxyz"
+    while L.tour():
+        nom, v, t = L.e["file"][0]; n = cherche(nom, v, t); L.e["file"].pop(0)
+        if not nom:
+            L.e["comptes"][t] = n; print(f"[li] {t} : {n}", flush=True)
+        if n >= 500 and len(nom) < 3:
+            L.e["file"] += [[a + b, v, t] for a in A for b in A] + [[str(c), v, t] for c in range(10)] if not nom else [[nom + a, v, t] for a in A]
+        if len(L.e["file"]) % 200 == 0:
+            print(f"[li] reste {len(L.e['file'])} ; {len(L.e['vus'])} sociétés ; {dict(stat)}", flush=True)
+    d = pd.DataFrame([(k, *v) for k, v in L.e["vus"].items()], columns=["numero", "nom", "ville", "forme_brute"])
+    print(f"[li] {len(d)} sociétés ; formes {d['forme_brute'].value_counts().head(12).to_dict()} ; sièges {d['ville'].value_counts().head(12).to_dict()} ; {dict(stat)}", flush=True)
+    if len(d) < 8000:
+        L.stop(f"{len(d)} sociétés seulement, récolte jugée incomplète")
+    d["statut"] = "actif"; d["pays"] = "li"; d["id"] = "li:" + d["numero"]; d["numero_registre"] = d["numero"]; d["individuelle"] = d["forme_brute"].eq("Einzelfirma")
+    d["source"] = "Handelsregister des Fürstentums Liechtenstein, Firmenindex (handelsregister.li)"; d["licence"] = "consultation publique gratuite"
+    ecrire("li", d, {"note": "sociétés inscrites non radiées ; date d'inscription non fournie par la liste"}); L.fini()
+
+
+PAYS = {"li": liechtenstein, "sondes31": sondes31, "sondes30": sondes30, "sondes29": sondes29, "sondes28": sondes28, "sondes27": sondes27, "sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": albanie, "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
         "ee": estonie, "lv": lettonie, "lt": lituanie, "fi": finlande, "cz": tchequie, "monde": gleif, "se": suede, "sk": slovaquie,
         "ro": roumanie, "si": slovenie, "md": moldavie, "ua": ukraine,
         "sg": singapour, "ca": canada, "lts": lituanie_sonde,
