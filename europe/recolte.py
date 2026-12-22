@@ -3530,7 +3530,67 @@ def sondes34():   # 22.12 (10h30) : Pakistan (FBR, liste officielle des contribu
             print(f"[cm] {u[-40:]} {d:.1f}s {len(x)} car. captcha={'captcha' in x.lower()} champs {re.findall(r'<(?:input|select|textarea)[^>]*name=.([^ >]+?).[ >]', x)[:40]} ; texte {txt(x)[:900]!r}", flush=True)
 
 
-PAYS = {"sondes34": sondes34, "sondes33": sondes33, "sondes32": sondes32, "li": liechtenstein, "sondes31": sondes31, "sondes30": sondes30, "sondes29": sondes29, "sondes28": sondes28, "sondes27": sondes27, "sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": albanie, "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
+def _aspx(x):
+    """Champs d'un formulaire ASP.NET (valeurs par défaut), sans les boutons."""
+    import html as H
+    q = {}
+    for t in re.findall(r"<input[^>]*>", x):
+        n, ty = re.search(r'name="([^"]*)"', t), (re.search(r'type="([^"]*)"', t) or [0, "text"])[1].lower()
+        if n and ty not in ("submit", "button", "image", "checkbox", "radio"):
+            v = re.search(r'value="([^"]*)"', t); q[H.unescape(n.group(1))] = H.unescape(v.group(1)) if v else ""
+    for n, c in re.findall(r'(?s)<select[^>]*name="([^"]*)"[^>]*>(.*?)</select>', x):
+        v = re.search(r'<option[^>]*selected[^>]*value="([^"]*)"', c) or re.search(r'<option[^>]*value="([^"]*)"', c); q[H.unescape(n)] = H.unescape(v.group(1)) if v else ""
+    return q
+
+
+def sondes35():   # 22.12 (11h) : Cameroun (DGI, « Fichier national des contribuables », consultation publique avec bouton d'export) ; Pakistan : où mène le lien ? Textes masqués
+    import http.cookiejar, html as H, ssl
+    masque = lambda t: re.sub(r"[^\W\d_]", "x", re.sub(r"\d", "9", t)); txt = lambda c: re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", re.sub(r"(?s)<(script|style)[ >].*?</\1>", "", c))).strip()
+    U = "https://teledeclaration-dgi.cm/modules/immatriculation/Consultation/listecontribuable.aspx"; P = "TabContainer3$TabPanelList$"
+    op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+    def ouvre(d=None):
+        time.sleep(4); t = time.time()
+        with op.open(urllib.request.Request(U, data=urllib.parse.urlencode(d).encode() if d else None, headers=dict(UA, Referer=U)), timeout=240) as r:
+            return r.read(), dict(r.headers), time.time() - t
+    try:
+        b, h, _ = ouvre(); x = b.decode("utf-8", "replace"); q = _aspx(x)
+        c = re.search(r'(?s)<select[^>]*ddlCENTRE_DE_RATTACHEMENT00.*?</select>', x).group(0); centres = re.findall(r'<option[^>]*value="([^"]*)"[^>]*>([^<]*)', c)
+        i = x.find("txtNIU00"); print(f"[cm] {len(centres)} centres : {[H.unescape(n) for _, n in centres][:400]}", flush=True)
+        print(f"[cm] onglet liste : {re.sub(r'\s+', ' ', x[i - 2500:i + 600])[:3000]}", flush=True)
+        for nom, niu, rs, ce in (("M et banque", "M", "BANK", ""), ("M, 2e centre", "M", "", centres[2][0]), ("M0120", "M0120", "", "")):
+            d = dict(q); d[P + "txtNIU00"] = niu; d[P + "txtRAISON_SOCIALE00"] = rs; d[P + "ddlCENTRE_DE_RATTACHEMENT00"] = ce or d.get(P + "ddlCENTRE_DE_RATTACHEMENT00", ""); d[P + "btnAfficher00"] = "Afficher"
+            d["TabContainer3_ClientState"] = re.sub(r'"ActiveTabIndex":\d+', '"ActiveTabIndex":1', d.get("TabContainer3_ClientState", ""))
+            b, h, t = ouvre(d); y = b.decode("utf-8", "replace"); lg = re.findall(r"(?s)<tr[^>]*>(.*?)</tr>", y); cel = [[txt(v) for v in re.findall(r"(?s)<t[dh][^>]*>(.*?)</t[dh]>", l)] for l in lg]; k = [v for v in cel if len(v) >= 5]
+            print(f"[cm] {nom} : {t:.1f}s {len(y)} car. ; {len(lg)} lignes, {len(k)} de 5 colonnes ou plus ; en-tête {k[:1]} ; ligne {[masque(str(v))[:400] for v in k[1:3]]} ; pages {re.findall(r'__doPostBack[^)]*Page[^)]*', H.unescape(y))[:4]} ; nombres {re.findall(r'(?i)[^<>]{0,40}(?:résultat|total|nombre|enregistrement|trouv)[^<>]{0,60}', y)[:5]} ; alertes {re.findall(r'alert[(][^)]{0,160}', y)[:2]}", flush=True)
+            dernier = (d, y)
+        d, y = dernier; q2 = _aspx(y); q2.update({a: v for a, v in d.items() if a.startswith(P)}); q2.pop(P + "btnAfficher00", None); q2[P + "btnExporter00"] = "Exporter"; q2["TabContainer3_ClientState"] = d["TabContainer3_ClientState"]
+        b, h, t = ouvre(q2); print(f"[cm] export : {t:.1f}s {len(b)} o ; {h.get('Content-Type')} {h.get('Content-Disposition')} ; début {b[:4]!r}", flush=True)
+        if "html" not in (h.get("Content-Type") or "html"):
+            z = b.decode("utf-8", "replace"); print(f"[cm] export, forme : {z.count('<tr')} lignes tr, {z.count(chr(10))} sauts ; {masque(re.sub(r'\s+', ' ', z))[:900]!r}", flush=True)
+    except Exception as e:
+        print(f"[cm] {type(e).__name__} {str(e)[:160]}", flush=True)
+    class Suivi(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self, req, fp, code, msg, hd, new):
+            print(f"[pk] {code} vers {new}", flush=True); return None
+    for u in ("https://www.fbr.gov.pk/Downloads/?id=3901&Type=Docs",):
+        try:
+            with urllib.request.build_opener(Suivi).open(urllib.request.Request(u, headers=UA), timeout=60) as r:
+                print(f"[pk] {r.status} {r.headers.get('Content-Type')} {r.headers.get('Content-Length')}", flush=True)
+        except Exception as e:
+            print(f"[pk] {type(e).__name__} {str(e)[:160]}", flush=True)
+    for B in ("https://download1.fbr.gov.pk/", "https://fbr.gov.pk/"):
+        for nv in (None, 1):
+            c = ssl.create_default_context()   # le certificat reste vérifié ; seul le niveau de chiffrement accepté change
+            if nv:
+                c.set_ciphers("DEFAULT@SECLEVEL=1"); c.options |= 0x4
+            try:
+                with urllib.request.urlopen(urllib.request.Request(B, headers=UA), timeout=60, context=c) as r:
+                    print(f"[pk] {B} niveau {nv} : {r.status}", flush=True)
+            except Exception as e:
+                print(f"[pk] {B} niveau {nv} : {type(e).__name__} {str(e)[:120]}", flush=True)
+
+
+PAYS = {"sondes35": sondes35, "sondes34": sondes34, "sondes33": sondes33, "sondes32": sondes32, "li": liechtenstein, "sondes31": sondes31, "sondes30": sondes30, "sondes29": sondes29, "sondes28": sondes28, "sondes27": sondes27, "sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": albanie, "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
         "ee": estonie, "lv": lettonie, "lt": lituanie, "fi": finlande, "cz": tchequie, "monde": gleif, "se": suede, "sk": slovaquie,
         "ro": roumanie, "si": slovenie, "md": moldavie, "ua": ukraine,
         "sg": singapour, "ca": canada, "lts": lituanie_sonde,
