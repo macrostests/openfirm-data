@@ -2500,7 +2500,26 @@ def albanie():   # 22.12 : QKB (Centre national des entreprises), recherche publ
     ecrire("al", d); L.fini()
 
 
-PAYS = {"al": albanie, "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
+def sondes16():   # 22.12 : Dubaï (Dubai Pulse, licences DED) ; Panama, liens de fichiers
+    for nom, u in (("ae-lic", "https://www.dubaipulse.gov.ae/data/ded-licenses/ded_license_master-open"), ("ae-rc", "https://www.dubaipulse.gov.ae/data/ded-registration/ded_commerce_registry-open"), ("ae-robots", "https://www.dubaipulse.gov.ae/robots.txt")):
+        b, h, d = voir(nom, u)
+        if not b:
+            continue
+        x = b.decode("utf-8", "replace")
+        if "robots" in nom:
+            print(f"[{nom}] {x[-700:]!r}", flush=True); continue
+        l = sorted(set(q for q in re.findall(r'(?:href|data-[a-z-]+|value|action)=.([^ >\"\']{6,220})', x) if re.search(r"\.csv|\.zip|/download|resource|api", q, re.I)))
+        print(f"[{nom}] {len(x)} car. captcha={'captcha' in x.lower()} connexion={'login' in x.lower()} ; liens {l[:14]}", flush=True)
+        for q in [q for q in l if ".csv" in q][:1]:
+            q = urllib.parse.urljoin(u, q)
+            try:
+                with urllib.request.urlopen(urllib.request.Request(q, headers=UA), timeout=60) as r:
+                    print(f"[{nom}] {r.status} {r.headers.get('Content-Length')} o maj {r.headers.get('Last-Modified')} ; colonnes {r.readline()[:900]!r}", flush=True)
+            except Exception as e:
+                print(f"[{nom}] fichier : {type(e).__name__} {str(e)[:100]}", flush=True)
+
+
+PAYS = {"sondes16": sondes16, "al": albanie, "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
         "ee": estonie, "lv": lettonie, "lt": lituanie, "fi": finlande, "cz": tchequie, "monde": gleif, "se": suede, "sk": slovaquie,
         "ro": roumanie, "si": slovenie, "md": moldavie, "ua": ukraine,
         "sg": singapour, "ca": canada, "lts": lituanie_sonde,
