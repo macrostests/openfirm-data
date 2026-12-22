@@ -1103,7 +1103,7 @@ def israel():
 
 
 # Chili : Registro de Empresas y Sociedades (ministère de l'Économie, datos.gob.cl)
-def chili():
+def chili_res():   # Registro de Empresas y Sociedades : sociétés créées par le registre électronique depuis 2013 (forme et date exactes)
     x = json.loads(get("https://datos.gob.cl/api/3/action/package_search?q=registro%20de%20empresas%20y%20sociedades&rows=5"))
     urls = []
     for pk in x["result"]["results"]:
@@ -1126,10 +1126,57 @@ def chili():
     dissoutes = set(d.loc[d["tipo de actuacion"].fillna("").str.upper().str.contains("DISOLUC"), "rut"])
     d = d.sort_values("fecha de registro (ultima firma)").drop_duplicates("rut", keep="first")
     d["fin"] = d["rut"].map(lambda r: "dissoute" if r in dissoutes else "")
-    generique("cl", d, source="Registro de Empresas y Sociedades (datos.gob.cl)", licence="données ouvertes datos.gob.cl",
-              num=("rut",), nom=("razon social", "razón social"), forme=("codigo de sociedad",), fin=("fin",),
-              debut=("fecha de registro", "fecha"), ville=("comuna tributaria", "comuna"),
-              extra={"note": "sociétés créées par le registre électronique (loi 20.659, depuis 2013) : pas tout le Chili"})
+    return d
+
+
+def chili():
+    """22.12 : SII (administration fiscale), listes officielles de TOUTES les personnes morales (sii.cl, régénérées chaque mois) :
+    raison sociale, début et fin d'activité, domicile, activités. Complété par le registre électronique des sociétés (forme, date de création).
+    Les successions et indivisions (noms de familles) ne sont pas gardées ; l'adresse se limite à la commune."""
+    B = "https://www.sii.cl/estadisticas/nominas/"
+    def txt(zf, nom, cols):
+        with zf.open(nom) as f:
+            tete = f.read(4 << 20)
+        try:
+            tete[:-8].decode("utf-8"); enc = "utf-8"
+        except UnicodeDecodeError:
+            enc = "latin-1"
+        with zf.open(nom) as f:
+            d = pd.read_csv(f, sep="\t", dtype=str, encoding=enc, encoding_errors="replace", quoting=3, on_bad_lines="skip", usecols=lambda c: c.strip() in cols)
+        d.columns = [c.strip() for c in d.columns]; print(f"[cl] {nom} : {len(d)} lignes ({enc})", flush=True); return d
+    def lot(n):
+        z = f"/tmp/{n}.zip"; telecharger(B + n + ".zip", z); time.sleep(3); return zipfile.ZipFile(z)
+    propre = lambda c: c.fillna("").str.replace(r"\s+", " ", regex=True).str.strip()
+    q = lot("PUB_NOMBRES_PJ"); codes = next(n for n in q.namelist() if "CODIGO" in n.upper()); noms = next(n for n in q.namelist() if "NOMBRES" in n.upper())
+    st = txt(q, codes, ("COD_SUBTIPO", "SUBTIPO", "TIPO")); d = txt(q, noms, ("RUT", "DV", "COD_SUBTIPO", "RAZON_SOCIAL", "FECHA_INICIO_VIG", "FECHA_TG_VIG"))
+    for c in d.columns:
+        d[c] = propre(d[c])
+    d["numero"] = d["RUT"].str.lstrip("0") + "-" + d["DV"].str.upper()
+    st["cle"] = propre(st["COD_SUBTIPO"]); nb = d["COD_SUBTIPO"].value_counts(); st["nb"] = st["cle"].map(nb).fillna(0).astype(int)
+    print(f"[cl] sous-types (libellés officiels, nombre) : {[(r.SUBTIPO.strip(), r.TIPO.strip(), r.nb) for r in st.sort_values('nb', ascending=False).fillna('').itertuples()]} ; sans code {int((~d['COD_SUBTIPO'].isin(st['cle'])).sum())}", flush=True)
+    print(f"[cl] dates : début {d['FECHA_INICIO_VIG'].ne('').sum()}, fin {d['FECHA_TG_VIG'].ne('').sum()} ; doublons de numéro {int(d['numero'].duplicated().sum())} ; sans nom {int(d['RAZON_SOCIAL'].eq('').sum())}", flush=True)
+    d["forme_brute"] = d["COD_SUBTIPO"].map(st.drop_duplicates("cle").set_index("cle")["SUBTIPO"].str.strip()); t = d["COD_SUBTIPO"].map(st.drop_duplicates("cle").set_index("cle")["TIPO"].str.strip())
+    famille = (d["forme_brute"].fillna("") + " " + t.fillna("")).str.contains(r"SUCESI|HEREDITARIA|COMUNIDAD|PERSONA NATURAL", case=False) | d["RAZON_SOCIAL"].str.contains(r"^SUC(?:ESI[OÓ]N)?\b|\bSUCESI[OÓ]N\b", case=False)
+    print(f"[cl] successions et indivisions écartées : {int(famille.sum())}", flush=True); d = d[~famille & d["RAZON_SOCIAL"].ne("")].drop_duplicates("numero", keep="last")
+    iso = lambda c: pd.to_datetime(c, errors="coerce", format="mixed", dayfirst=not c[c.ne("")].head(50).str.match(r"\d{4}-").all()).dt.strftime("%Y-%m-%d")
+    d["date_debut"] = iso(d["FECHA_INICIO_VIG"]); d["date_fin"] = iso(d["FECHA_TG_VIG"]); d["nom"] = d["RAZON_SOCIAL"]
+    q = lot("PUB_NOM_DIRECCIONES"); a = txt(q, next(n for n in q.namelist() if "DOMICILIO" in n.upper()), ("RUT", "VIGENCIA", "FECHA", "COMUNA"))
+    a["RUT"] = propre(a["RUT"]).str.lstrip("0"); a = a[propre(a["COMUNA"]).ne("")].sort_values(["VIGENCIA", "FECHA"]).drop_duplicates("RUT", keep="last"); d["ville"] = d["RUT"].str.lstrip("0").map(a.set_index("RUT")["COMUNA"].str.strip().str.title()); del a
+    q = lot("PUB_NOM_ACTECOS"); a = txt(q, q.namelist()[0], ("RUT", "CODIGO ACTIVIDAD", "DESC. ACTIVIDAD ECONOMICA")); a["RUT"] = propre(a["RUT"]).str.lstrip("0"); a = a.drop_duplicates("RUT")
+    d["activite_brute"] = d["RUT"].str.lstrip("0").map(a.set_index("RUT")["DESC. ACTIVIDAD ECONOMICA"].str.strip()); del a
+    if len(d) < 2000000:
+        raise RuntimeError(f"Chili : {len(d)} personnes morales seulement, rien n'est écrit")
+    # registre électronique (RES) : forme et date de création exactes, dissolutions, sociétés trop récentes pour la liste du SII
+    r = chili_res(); r["numero"] = r["rut"].fillna("").str.upper().str.replace(r"[^0-9K]", "", regex=True).str.replace(r"^0*(\d+)([0-9K])$", r"\1-\2", regex=True)
+    r = r[r["numero"].str.match(r"^\d+-[0-9K]$")].drop_duplicates("numero"); cf, cd, cn, cv = (next(c for c in r.columns if m(c)) for m in (lambda c: "codigo de sociedad" in c, lambda c: "fecha de registro" in c, lambda c: "razon social" in c or "razón social" in c, lambda c: "comuna tributaria" in c))
+    r["d"] = iso(propre(r[cd])); r = r.set_index("numero"); k = d["numero"]; dans = k.isin(r.index); viv = set(r.index[r["fin"].eq("")]); mort = set(r.index) - viv
+    d["forme_brute"] = k.map(r[cf]).where(dans, d["forme_brute"]); d["date_debut"] = k.map(r["d"]).fillna(d["date_debut"])
+    d["statut"] = ["radie" if f or n in mort else ("actif" if i or n in viv else "autre") for f, i, n in zip(d["FECHA_TG_VIG"].ne(""), d["FECHA_INICIO_VIG"].ne(""), k)]
+    d["source"] = "SII, Nóminas de personas jurídicas (sii.cl)"; d["licence"] = "publication officielle, licence non précisée"
+    n = r[~r.index.isin(set(k))]; n = pd.DataFrame({"numero": n.index, "nom": n[cn].values, "forme_brute": n[cf].values, "date_debut": n["d"].values, "ville": n[cv].values, "statut": ["actif" if x in viv else "radie" for x in n.index], "source": "Registro de Empresas y Sociedades (datos.gob.cl)", "licence": "données ouvertes datos.gob.cl"})
+    print(f"[cl] SII {len(d)} ; reliées au registre électronique {int(dans.sum())} ; ajoutées {len(n)} ; statuts {d['statut'].value_counts().to_dict()} ; avec commune {int(d['ville'].notna().sum())}, activité {int(d['activite_brute'].notna().sum())}, date {int(d['date_debut'].notna().sum())}", flush=True)
+    d = pd.concat([d, n], ignore_index=True); d["pays"] = "cl"; d["id"] = "cl:" + d["numero"]; d["individuelle"] = d["forme_brute"].fillna("").str.upper().str.contains(r"^EIRL|INDIVIDUAL", regex=True)
+    ecrire("cl", d, {"note": "toutes les personnes morales connues de l'administration fiscale ; radiée = fin d'activité déclarée ou dissolution publiée ; autre = numéro attribué, aucun début d'activité déclaré"})
 
 
 # Taïwan : registre fiscal des entreprises (財政部財政資訊中心, données ouvertes ; licence Open Government Data v1)
