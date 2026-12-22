@@ -3371,12 +3371,12 @@ def sondes32():   # 22.12 : Albanie, noms des variables et des champs de la rép
     import collections
     U = "https://format.qkb.gov.al/kerko-per-subjekt/"
     CH = ("orderColumn", "orderDir", "nipt", "emriISubjektit", "emriTregtar", "statusiIBiznesit", "formeLigjore", "pronesia", "dataNga", "dataNe", "numriId", "administrator", "aksionerOrtak", "sektoriIVeprimtarise", "qarku", "qyteti", "adresa")
-    for du, au in (("02/03/2021", "02/03/2021"), ("01/01/2021", "31/12/2021")):
+    for du, au in (("02/03/2021", "02/03/2021"), ("01/03/2021", "31/03/2021"), ("01/01/2021", "31/12/2021")):
         q = dict.fromkeys(CH, ""); q.update(orderColumn="0", orderDir="asc", dataNga=du, dataNe=au)
         b, h, d = voir("al", U, data=urllib.parse.urlencode(q).encode(), pause=4.0, taille=80000000); x = (b or b"").decode("utf-8", "replace")
-        v = [(m.group(1), m.start(), x[m.end():m.end() + 1]) for m in re.finditer(r"\b(?:var|let|const)\s+([A-Za-z_]\w{0,30})\s*=\s*", x)]
-        cles = collections.Counter(k for k in re.findall(r'"([A-Za-z_]{2,30})"\s*:', x))
-        print(f"[al] {len(x)} car. {d:.1f}s ; variables (nom, position, premier signe) {v[:40]} ; champs {cles.most_common(40)}", flush=True)
+        z = x[23000:x.find("let currentRec")]; aff = [(m.start(), re.sub(r"[^\W\d_]", "x", re.sub(r"\d", "9", z[m.end():m.end() + 14]))) for m in re.finditer(r"response\s*=\s*", z)]
+        cles = collections.Counter(k for k in re.findall(r'[\\]*["\']([A-Za-z_]{2,30})[\\]*["\']\s*:', z))
+        print(f"[al] {du} {au} : zone {len(z)} car. ; affectations masquées {aff[:6]} ; champs {cles.most_common(40)} ; accolades {z.count('{')}", flush=True)
 
 
 PAYS = {"sondes32": sondes32, "li": liechtenstein, "sondes31": sondes31, "sondes30": sondes30, "sondes29": sondes29, "sondes28": sondes28, "sondes27": sondes27, "sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": albanie, "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
