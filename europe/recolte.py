@@ -3157,7 +3157,37 @@ def sondes28():   # 22.12 : Liechtenstein (handelsregister.li) et Monaco (rci.go
         x = lire("mc", u); print(f"[mc] {u[-40:]} : {structure(x)[:900]} ; {txt(x)[:3000]!r}", flush=True)
 
 
-PAYS = {"sondes28": sondes28, "sondes27": sondes27, "sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": albanie, "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
+def sondes29():   # 22.12 : Monaco (clauses d'usage) ; Liechtenstein : une recherche, forme du résultat (textes masqués)
+    import http.cookiejar, html as H
+    masque = lambda t: re.sub(r"[^\W\d_]", "x", re.sub(r"\d", "9", t)); txt = lambda c: re.sub(r"\s+", " ", H.unescape(re.sub(r"<[^>]+>", " ", re.sub(r"(?s)<(script|style).*?</\1>", "", c)))).strip()
+    x = txt((voir("mc", "https://documents.gouv.mc/Consulter-ou-acheter-des-informations-du-RCI/informations-legales.html")[0] or b"").decode("utf-8", "replace"))
+    vus = -1
+    for m in re.finditer(r"(?i)extraction|r[ée]utilis|robot|automati|interdi|base de donn|commercia|aspir", x):
+        if m.start() > vus:
+            print(f"[mc] {x[max(0, m.start() - 250):m.start() + 450]!r}", flush=True); vus = m.start() + 450
+    op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar())); B = "https://handelsregister.li/cr-portal/suche/suche.xhtml"
+    def appel(d=None, ajax=False):
+        time.sleep(3); h = dict(UA, **({"Faces-Request": "partial/ajax", "X-Requested-With": "XMLHttpRequest"} if ajax else {}))
+        with op.open(urllib.request.Request(B, data=urllib.parse.urlencode(d).encode() if d else None, headers=h), timeout=90) as r:
+            return r.read().decode("utf-8", "replace"), r.geturl()
+    x, u = appel(); f = x[x.find('id="idSucheForm"'):]; f = f[:f.find("</form>")]
+    champs = [(re.search(r'name="([^"]+)"', c).group(1), (re.search(r'value="([^"]*)"', c) or [0, ""])[1], (re.search(r'type="([^"]*)"', c) or [0, ""])[1]) for c in re.findall(r"<input[^>]*>", f) if 'name="' in c]
+    print(f"[li] champs {[(a, t) for a, v, t in champs]} ; boutons {[re.sub(r'\s+', ' ', b)[:260] for b in re.findall(r'<button[^>]*>', f)]}", flush=True)
+    vs = re.search(r'name="javax\.faces\.ViewState"[^>]*value="([^"]*)"', x).group(1); bouton = re.findall(r'<button[^>]*name="([^"]+)"', f)
+    for firma, forme in (("a*", "11111111-1111-1111-1111-111111111103"), ("Anstalt", ""), ("a", "")):
+        d = {a: v for a, v, t in champs if t not in ("checkbox", "radio", "submit")}; d.update({"idSucheForm": "idSucheForm", "idSucheForm:idFirma": firma, "idSucheForm:panel:idRechtsform_input": forme, "javax.faces.ViewState": vs, bouton[0]: ""})
+        try:
+            y, u = appel(d)
+        except Exception as e:
+            print(f"[li] {type(e).__name__} {str(e)[:100]}", flush=True); continue
+        i = y.find("<tbody"); lg = re.findall(r"(?s)<tr[^>]*>(.*?)</tr>", y[i:]) if i > 0 else []
+        print(f"[li] « {firma} » {forme[-3:]} : {len(y)} car. {u[-50:]} ; en-têtes {[txt(q)[:30] for q in re.findall(r'(?s)<th[^>]*>(.*?)</th>', y)][:12]} ; {len(lg)} lignes ; ligne {masque(txt(lg[0]))[:250] if lg else ''} ; messages {[txt(q)[:200] for q in re.findall(r'(?s)<(?:span|div|li)[^>]*class=\"[^\"]*(?:message|alert|growl|treffer)[^\"]*\"[^>]*>(.*?)</(?:span|div|li)>', y)][:5]} ; nombre {re.findall(r'(?i)[^<>]{0,60}(?:treffer|resultat|gefunden|eintr[äa]ge)[^<>]{0,80}', y)[:5]} ; pagination {re.findall(r'(?:rowCount|rows|paginator)[^,}]{0,40}', y)[:6]}", flush=True)
+        if lg:
+            print(f"[li] ligne brute masquée {masque(re.sub(r'\s+', ' ', lg[0]))[:900]} ; liens {re.findall(r'href=.([^ >\"]+)', lg[0])[:4]}", flush=True)
+        m = re.search(r'name="javax\.faces\.ViewState"[^>]*value="([^"]*)"', y); vs = m.group(1) if m else vs
+
+
+PAYS = {"sondes29": sondes29, "sondes28": sondes28, "sondes27": sondes27, "sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": albanie, "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
         "ee": estonie, "lv": lettonie, "lt": lituanie, "fi": finlande, "cz": tchequie, "monde": gleif, "se": suede, "sk": slovaquie,
         "ro": roumanie, "si": slovenie, "md": moldavie, "ua": ukraine,
         "sg": singapour, "ca": canada, "lts": lituanie_sonde,
