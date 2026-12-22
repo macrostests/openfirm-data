@@ -5619,7 +5619,9 @@ def porto_rico():
                     R.append((json.loads(r.request.post_data or "{}").get("registryNumber"), r))
                 except Exception:
                     pass
-        g.on("response", note); g.goto(U, wait_until="networkidle", timeout=90000); g.wait_for_timeout(2500)
+        g.on("request", lambda r: "rceapi" in r.url and V.append(f"{time.time() - t0:.0f}s {r.method} {r.url[28:80]}")); g.on("requestfailed", lambda r: "estado.pr.gov" in r.url and V.append(f"{time.time() - t0:.0f}s ÉCHEC {r.url[8:80]} {r.failure}")); g.on("response", lambda r: "rceapi" in r.url and V.append(f"{time.time() - t0:.0f}s rép. {r.status} {r.url[28:80]}"))
+        g.on("response", note); g.goto(U, wait_until="domcontentloaded", timeout=90000); g.wait_for_selector("#registry_number_txt", timeout=60000); g.wait_for_timeout(5000)
+    V, t0 = [], time.time()
     def lire(N):
         for essai in range(6):
             try:
@@ -5631,7 +5633,7 @@ def porto_rico():
                         g.evaluate("window.$nuxt.$router.push('/en/search')"); g.wait_for_selector("#registry_number_txt", timeout=8000)
                     except Exception:
                         L.e["rechargees"] = L.e.get("rechargees", 0) + 1; g.goto(U, wait_until="domcontentloaded", timeout=90000); g.wait_for_selector("#registry_number_txt", timeout=30000); g.wait_for_timeout(1500)
-                R.clear(); L.attendre()
+                R.clear(); V.clear(); L.attendre()
                 for _ in range(5):   # 23.12 : la page se redessine parfois et vide le champ : on vérifie avant de cliquer
                     g.locator("select").first.select_option("2"); c = g.locator("#registry_number_txt"); c.fill(""); c.press_sequentially(str(N), delay=40); g.wait_for_timeout(1200)
                     if c.input_value() == str(N):
@@ -5653,7 +5655,11 @@ def porto_rico():
             except RuntimeError:
                 raise
             except Exception as e:
-                print(f"[pr] > {N} : {type(e).__name__} {str(e)[:100]}", flush=True); time.sleep(20 * (essai + 1))
+                try:   # 23.12 : pourquoi la page ne répond pas ? (appels, états et messages seulement)
+                    t = re.sub(r"\s+", " ", S["g"].locator("body").inner_text()); m = re.findall(r"(?i)[^.]{0,60}(?:error|unavailable|required|invalid|must|too many|blocked)[^.]{0,60}", t)[:3]; f = S["g"].locator("#registry_number_txt"); m = [S["g"].url[-25:], f.input_value() if f.count() else None] + m
+                except Exception:
+                    m = []
+                print(f"[pr] > {N} : {type(e).__name__} {str(e)[:100]} ; {V[-8:]} ; {m}", flush=True); time.sleep(20 * (essai + 1))
         L.stop("le site ne répond plus")
     while L.tour():
         r, tot = lire(L.e["n"]); a = [v["registrationNumber"] for v in r]
