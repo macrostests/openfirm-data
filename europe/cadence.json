@@ -260,5 +260,15 @@
   "freq": "quotidien",
   "paquets_jour": 5,
   "registre": "Arménie, registre d'État des personnes morales (e-register.moj.am) ; récolte en plusieurs passages"
+ },
+ "ws": {
+  "freq": "mensuel",
+  "jour": 25,
+  "registre": "Samoa, Business Registries (recherche publique)"
+ },
+ "sb": {
+  "freq": "mensuel",
+  "jour": 25,
+  "registre": "Îles Salomon, Business Registry (recherche publique)"
  }
 }

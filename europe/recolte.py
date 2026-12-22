@@ -409,7 +409,7 @@ def gleif():
     # 20.12 (Louis : « TOUS les pays ») : socle mondial. Chaque pays sans registre national récolté reçoit ses entités GLEIF.
     NATIONAUX = {"ch", "gb", "fr", "no", "ie", "ee", "lv", "fi", "cz", "sk", "se", "si", "au", "br", "ca", "sg", "jp", "ar", "pe", "ec",
                  "py", "il", "tw", "cl", "md", "cy", "mt", "mx", "co", "es", "pl", "us", "do",
-                 "de", "lt", "ua", "is", "ro", "mn", "ba", "lu", "al", "hk", "tg", "li", "cm", "gn", "so", "am"}   # 21.12 : sans eux, la mise à jour GLEIF du samedi écrasait leur registre national
+                 "de", "lt", "ua", "is", "ro", "mn", "ba", "lu", "al", "hk", "tg", "li", "cm", "gn", "so", "am", "ws", "sb"}   # 21.12 : sans eux, la mise à jour GLEIF du samedi écrasait leur registre national
     socle = {}
     for cc, g in d.groupby(d["Entity.LegalAddress.Country"].fillna("").str.lower()):
         if len(cc) != 2 or cc in NATIONAUX:
@@ -4155,7 +4155,69 @@ def sondes53():   # 22.12 (14h30) : Samoa et Salomon dans un vrai navigateur : v
     b.close(); p.stop()
 
 
-PAYS = {"sondes53": sondes53, "sondes52": sondes52, "sondes51": sondes51, "sondes50": sondes50, "am": armenie, "sondes49": sondes49, "sondes48": sondes48, "sondes47": sondes47, "sondes46": sondes46, "sondes45": sondes45, "sondes44": sondes44, "so": somalie, "gn": guinee, "sondes43": sondes43, "sondes42": sondes42, "sondes41": sondes41, "sondes40": sondes40, "sondes39": sondes39, "sondes38": sondes38, "sondes37": sondes37, "cm": cameroun, "sondes36": sondes36, "sondes35": sondes35, "sondes34": sondes34, "sondes33": sondes33, "sondes32": sondes32, "li": liechtenstein, "sondes31": sondes31, "sondes30": sondes30, "sondes29": sondes29, "sondes28": sondes28, "sondes27": sondes27, "sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": albanie, "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
+def catalyst(cc, u, lien, registres, source, mini):
+    """22.12 : registres tenus avec le logiciel Catalyst (Samoa, Îles Salomon) : recherche publique, sans compte ni captcha, robots.txt absent, aucune interdiction trouvée dans les pages d'aide.
+    Recherche par lettre et par chiffre, 200 lignes par page, 3 s entre deux pages, dans un vrai navigateur (la page l'exige)."""
+    p, b, _ = _chrome(); pg = b.new_page(user_agent=UA["User-Agent"]); vus = {}; t0 = time.time(); montre = [True]
+    LIRE = """()=>[...document.querySelectorAll('.registerItemSearch-results-page-line')].map(e=>{const t=c=>{const x=e.querySelector(c);return x?x.textContent.trim():null}; const o={badge:(e.querySelector('abbr')||{}).title||null, nom:t('.viewMenu a'), adr:t('.ItemAddress .appAttrValue')};
+      e.querySelectorAll('.appMinimalAttr').forEach(a=>{const l=a.querySelector('.appMinimalLabel'),v=a.querySelector('.appMinimalValue'); if(l&&v&&l.textContent.trim()) o['@'+l.textContent.trim()]=v.textContent.trim()}); return o})"""
+    def pause():
+        pg.wait_for_load_state("networkidle", timeout=90000); time.sleep(3)
+    def attendre(avant):
+        for _ in range(40):   # la page se remplace sans se recharger : on attend que la 1re ligne change
+            time.sleep(0.5); l = pg.evaluate(LIRE)
+            if l and l[0]["nom"] != avant:
+                time.sleep(2.5); return pg.evaluate(LIRE)
+        return pg.evaluate(LIRE)
+    pg.goto(u, wait_until="networkidle", timeout=90000); h = pg.evaluate("(t)=>[...document.querySelectorAll('a')].filter(a=>a.textContent.trim()==t).map(a=>a.href)[0]", lien); time.sleep(3)
+    for q in [*"aeiouy", *"0123456789", "limited", "ltd"]:
+        pg.goto(h, wait_until="networkidle", timeout=90000); time.sleep(3); pg.fill("#QueryString", q); pg.click("button.appSearchButton"); pause(); l = pg.evaluate(LIRE)
+        if not l:
+            continue
+        s = pg.evaluate("()=>{const x=[...document.querySelectorAll('select')].filter(e=>[...e.options].some(o=>o.text=='200'))[0]; if(!x) return null; x.setAttribute('data-taille','1'); return [...x.options].filter(o=>o.text=='200')[0].value}")
+        if s is not None:
+            pg.select_option("select[data-taille]", s); pause(); l = pg.evaluate(LIRE)
+        info = pg.evaluate("()=>[...document.querySelectorAll('[class*=agerBanner],[class*=appPager]')].map(e=>e.className+' = '+e.innerText.replace(/\\s+/g,' ').slice(0,120)).slice(0,4)"); av, n, pages = len(vus), 0, 0
+        while True:
+            pages += 1; n += len(l)
+            for o in l:
+                m = re.match(r"(?s)(.*?)\s*\(([^()]+)\)\s*$", o["nom"] or "")
+                if m:
+                    vus[m.group(2).strip()] = [re.sub(r"\s+", " ", m.group(1)), o["badge"], o["adr"]] + [next((v for k, v in o.items() if k[0] == "@" and re.search(c, k, re.I)), None) for c in ("status", "date", "type|sub")]
+            if montre and l:
+                print(f"[{cc}] champs {sorted(k for k in l[0])} ; pages {info}", flush=True); montre.clear()
+            if len(l) < 200 or time.time() - t0 > 4 * 3600:
+                break
+            c = pg.evaluate("()=>{const x=[...document.querySelectorAll('a,button')].filter(e=>(/next/i.test(e.textContent)||/next/i.test(e.className+' '+(e.parentElement||{}).className))&&!/assistive|disabled/i.test(e.className+' '+(e.parentElement||{}).className)&&e.offsetParent); if(!x.length) return null; x[0].setAttribute('data-suite','1'); return x[0].className}")
+            if c is None:
+                break
+            pg.click("[data-suite]"); prem = l[0]["nom"]; l = attendre(prem)
+            if not l or l[0]["nom"] == prem:
+                print(f"[{cc}] page suivante sans effet après {pages} pages ({c[:60]})", flush=True); break
+        print(f"[{cc}] « {q} » : {n} lignes en {pages} pages, {len(vus) - av} nouvelles, total {len(vus)}", flush=True)
+    b.close(); p.stop()
+    d = pd.DataFrame([(k, *v) for k, v in vus.items()], columns=["numero", "nom", "registre", "adr", "etat", "date_debut", "type"])
+    print(f"[{cc}] registres {d['registre'].value_counts().to_dict()} ; statuts {d['etat'].value_counts().head(8).to_dict()} ; types {d['type'].value_counts().head(8).to_dict()}", flush=True)
+    d = d[d["registre"].isin(registres)].copy()
+    if len(d) < mini:
+        raise RuntimeError(f"{cc} : {len(d)} entités seulement, rien n'est écrit")
+    d["statut"] = d["etat"].fillna("").str.lower().map(lambda x: "actif" if x.startswith("regist") else ("radie" if re.search("remov|ceased|dereg|struck|cancel|expired|dissol", x) else "autre")); d["forme_brute"] = d["type"].fillna(d["registre"])
+    d["date_debut"] = pd.to_datetime(d["date_debut"], errors="coerce", dayfirst=True).dt.strftime("%Y-%m-%d"); d["individuelle"] = d["registre"].eq("Business Names"); d["pays"] = cc; d["id"] = cc + ":" + d["numero"]; d["numero_registre"] = d["numero"]; d["source"] = source; d["licence"] = "consultation publique gratuite"
+    m = d["adr"].fillna("").str.split(",").map(lambda v: [w.strip() for w in v if w.strip() and w.strip() not in ("Samoa", "Solomon Islands")]); d["ville"] = m.map(lambda v: (v[-2] if len(v) > 1 else v[0]) if v else None)
+    return d
+
+
+def samoa():
+    d = catalyst("ws", "https://www.businessregistries.gov.ws/samoa-master/auth/logon.html", "Company Search", ["Companies"], "Samoa, Business Registries (businessregistries.gov.ws)", 1500)
+    print(f"[ws] villes {d['ville'].value_counts().head(8).to_dict()}", flush=True); ecrire("ws", avec_gleif("ws", d), {"note": "sociétés du registre, recherche publique"})
+
+
+def salomon():
+    d = catalyst("sb", "https://www.solomonbusinessregistry.gov.sb/sb-master/auth/logon.html", "Search for Company", ["Companies", "Business Names"], "Solomon Islands Business Registry", 3000)
+    print(f"[sb] villes {d['ville'].value_counts().head(8).to_dict()}", flush=True); ecrire("sb", avec_gleif("sb", d), {"note": "sociétés et noms commerciaux du registre, recherche publique"})
+
+
+PAYS = {"ws": samoa, "sb": salomon, "sondes53": sondes53, "sondes52": sondes52, "sondes51": sondes51, "sondes50": sondes50, "am": armenie, "sondes49": sondes49, "sondes48": sondes48, "sondes47": sondes47, "sondes46": sondes46, "sondes45": sondes45, "sondes44": sondes44, "so": somalie, "gn": guinee, "sondes43": sondes43, "sondes42": sondes42, "sondes41": sondes41, "sondes40": sondes40, "sondes39": sondes39, "sondes38": sondes38, "sondes37": sondes37, "cm": cameroun, "sondes36": sondes36, "sondes35": sondes35, "sondes34": sondes34, "sondes33": sondes33, "sondes32": sondes32, "li": liechtenstein, "sondes31": sondes31, "sondes30": sondes30, "sondes29": sondes29, "sondes28": sondes28, "sondes27": sondes27, "sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": albanie, "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
         "ee": estonie, "lv": lettonie, "lt": lituanie, "fi": finlande, "cz": tchequie, "monde": gleif, "se": suede, "sk": slovaquie,
         "ro": roumanie, "si": slovenie, "md": moldavie, "ua": ukraine,
         "sg": singapour, "ca": canada, "lts": lituanie_sonde,
