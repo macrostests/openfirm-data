@@ -6371,7 +6371,7 @@ def sondes105():   # 22.12 (23h15) : Curaçao, étiquettes d'un extrait public (
 def curacao():
     """22.12 : Curaçao, Chamber of Commerce & Industry, recherche publique « Registry Search » (www2.curacao-chamber.com), sans compte ni captcha ; robots.txt absent (404), aucune condition d'usage trouvée.
     À partir de 4 lettres, la réponse donne tous les noms qui commencent ainsi (sans plafond : 6 815 pour « stichting »). 1) débuts de nom les plus fréquents (noms GLEIF), jusqu'à épuisement ;
-    2) les numéros encore absents, un par un. Aucun extrait ouvert. L'adresse n'est pas gardée."""
+    2) les numéros encore absents, un par un. Les extraits sont protégés par un captcha : aucun n'est ouvert. L'adresse n'est pas gardée."""
     import html as H, http.client, collections
     U = "https://www2.curacao-chamber.com/companyselect.asp"; propre = lambda c: re.sub(r"\s+", " ", H.unescape(re.sub(r"<[^>]+>", " ", c))).strip(); L = Lente("cw", ["debuts"], 2.5); E = L.e; E.setdefault("etape", 0); E.setdefault("rendement", []); E.setdefault("vides", [])
     if not permis(U):
@@ -6391,7 +6391,7 @@ def curacao():
                 L.attendre()
                 with urllib.request.urlopen(urllib.request.Request(U, data=urllib.parse.urlencode({"name": "", "companyid": "", "languageabbrev": "ENG", "search": "Search", **q}).encode(), headers=UA), timeout=180) as r:
                     x = r.read().decode("latin-1")
-                if "There is no " in x:
+                if "excerpt.asp" not in x and "mainform" in x:   # aucun résultat : le formulaire est rendu à nouveau
                     return []
                 v = []
                 for l in re.findall(r"(?s)<tr[^>]*>(.*?)</tr>", x):
@@ -6417,11 +6417,8 @@ def curacao():
             elif int(et) < int(E["vus"][num][3]):
                 E["vus"][num] = [off or com, com if com != off else "", f, et]
         return n
-    couverts = [q for q in E.get("faits", [])]
     while E["etape"] == 1 and L.tour():
         q = E["file"][0]
-        if len(q) == 4 and any(len(w) == 4 and w == q for w in couverts):
-            E["file"].pop(0); continue
         E["rendement"] = (E["rendement"] + [poser(lire({"name": q}))])[-600:]; E["file"].pop(0)
         if len(E["rendement"]) == 600 and sum(E["rendement"]) < 0.004 * len(E["vus"]) or not E["file"]:
             m = sorted(int(k) for k in E["vus"]); haut = m[int(0.9995 * len(m))]; manque = [str(k) for k in range(1, haut + 200) if str(k) not in E["vus"]]
@@ -6431,7 +6428,7 @@ def curacao():
         q = E["file"][0]; v = lire({"companyid": q}); poser(v); E["file"].pop(0); E["trouves"] = E.get("trouves", 0) + bool(v); E["cherches"] = E.get("cherches", 0) + 1
         if E["cherches"] % 2000 == 0:
             print(f"[cw] numéros : {E['trouves']} trouvés sur {E['cherches']} cherchés", flush=True)
-    d = pd.DataFrame([(k, *v) for k, v in E["vus"].items()], columns=["numero", "nom", "commercial", "fj", "et"]); print(f"[cw] {len(d)} entités ; formes {d['fj'].value_counts().to_dict()} ; fins de nom par forme {({f: g['nom'].str.extract(r'(\\S+)$', expand=False).str.upper().value_counts().head(3).to_dict() for f, g in d.groupby('fj') if len(g) > 200 and g['nom'].str.contains(r'(?i)[.]v[.]$|stichting|foundation').mean() > 0.3})}", flush=True)
+    d = pd.DataFrame([(k, *v) for k, v in E["vus"].items()], columns=["numero", "nom", "commercial", "fj", "et"]); print(f"[cw] {len(d)} entités ; formes {d['fj'].value_counts().to_dict()} ; fins de nom par forme {({f: g['nom'].str.extract(r'(\S+)$', expand=False).str.upper().value_counts().head(3).to_dict() for f, g in d.groupby('fj') if len(g) > 200 and g['nom'].str.contains(r'(?i)[.]v[.]$|stichting|foundation').mean() > 0.3})}", flush=True)
     if len(d) < 30000:
         L.stop(f"{len(d)} entités seulement, récolte jugée incomplète")
     m = d["nom"].str.upper(); d["forme_brute"] = None
