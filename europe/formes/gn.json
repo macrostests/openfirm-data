@@ -1,0 +1,106 @@
+[
+{
+"forme": "Entreprise Individuelle",
+"libelle": "Entreprise Individuelle",
+"categorie": "INDIVIDUELLE",
+"elf": null,
+"total": 10120,
+"actives": 0
+},
+{
+"forme": "Société à Responsabilité Limitée Unipersonnelle",
+"libelle": "Société à Responsabilité Limitée Unipersonnelle",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 6503,
+"actives": 0
+},
+{
+"forme": "Société à Responsabilité Limitée",
+"libelle": "Société à Responsabilité Limitée",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 5159,
+"actives": 0
+},
+{
+"forme": "Société par Action Simplifiée",
+"libelle": "Société par Action Simplifiée",
+"categorie": "AUTRE",
+"elf": null,
+"total": 235,
+"actives": 0
+},
+{
+"forme": "Société par Action Simplifiée Unipersonnelle",
+"libelle": "Société par Action Simplifiée Unipersonnelle",
+"categorie": "AUTRE",
+"elf": null,
+"total": 183,
+"actives": 0
+},
+{
+"forme": "Succursale",
+"libelle": "Succursale",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 171,
+"actives": 0
+},
+{
+"forme": "Société Anonyme",
+"libelle": "Société Anonyme",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 162,
+"actives": 0
+},
+{
+"forme": "Société Anonyme Unipersonnelle",
+"libelle": "Société Anonyme Unipersonnelle",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 123,
+"actives": 0
+},
+{
+"forme": "Groupement d'Intèrêt Economique",
+"libelle": "Groupement d'Intèrêt Economique",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 85,
+"actives": 0
+},
+{
+"forme": "Société Civile Immobilière",
+"libelle": "Société Civile Immobilière",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 39,
+"actives": 0
+},
+{
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 10,
+"actives": 10
+},
+{
+"forme": "Bureau de Représentation",
+"libelle": "Bureau de Représentation",
+"categorie": "AUTRE",
+"elf": null,
+"total": 2,
+"actives": 0
+},
+{
+"forme": "Société Civile Professionnelle",
+"libelle": "Société Civile Professionnelle",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 2,
+"actives": 0
+}
+]
