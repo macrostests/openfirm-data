@@ -312,13 +312,18 @@
   "registre": "Géorgie, Geostat, Business Register (API publique, mise à jour mensuelle, réutilisation libre)"
  },
  "pr": {
-  "freq": "mensuel",
-  "jour": 23,
-  "registre": "Porto Rico, Department of State, registre complet des sociétés (recherche publique par numéro, 4 s entre deux demandes)"
+  "freq": "quotidien",
+  "registre": "Porto Rico, Department of State, registre complet des sociétés (recherche publique par numéro, 4 s entre deux demandes) ; un parcours par mois",
+  "paquets_jour": 4
  },
  "bs": {
   "freq": "mensuel",
   "jour": 5,
   "registre": "Bahamas, PARTIEL : Department of Inland Revenue, liste publique des assujettis à la TVA et « TIN only » (Excel, environ un par trimestre)"
+ },
+ "mk": {
+  "freq": "quotidien",
+  "paquets_jour": 2,
+  "registre": "Macédoine du Nord, administration fiscale (ujp.gov.mk), personnes morales, recherche publique par début de numéro (3 s entre deux demandes) ; plusieurs passages, puis un parcours par mois"
  }
 }

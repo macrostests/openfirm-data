@@ -5601,25 +5601,36 @@ def porto_rico():
         if S:
             S["b"].close(); S["p"].stop()
         S["p"], S["b"], g = _chrome(); S["g"], S["k"] = g, 0
-        g.on("response", lambda r: r.url.endswith("/api/corporation/search") and R.append(r)); g.goto(U, wait_until="networkidle", timeout=90000)
+        def note(r):   # la réponse n'est prise que si elle répond bien au numéro demandé
+            if r.url.endswith("/api/corporation/search") and r.request.method == "POST":
+                try:
+                    R.append((json.loads(r.request.post_data or "{}").get("registryNumber"), r))
+                except Exception:
+                    pass
+        g.on("response", note); g.goto(U, wait_until="networkidle", timeout=90000)
     def lire(N):
         for essai in range(6):
             try:
                 if not S or S["k"] >= 300 or essai:
                     ouvrir()
                 g = S["g"]
-                if S["k"]:
-                    g.go_back(); g.wait_for_selector("#registry_number_txt", timeout=20000)
+                if S["k"]:   # retour au formulaire (navigation interne du site ; page rechargée si elle ne répond pas)
+                    try:
+                        g.evaluate("window.$nuxt.$router.push('/en/search')"); g.wait_for_selector("#registry_number_txt", timeout=8000)
+                    except Exception:
+                        L.e["rechargees"] = L.e.get("rechargees", 0) + 1; g.goto(U, wait_until="domcontentloaded", timeout=90000); g.wait_for_selector("#registry_number_txt", timeout=30000); g.wait_for_timeout(1500)
                 R.clear(); g.locator("select").first.select_option("2"); g.locator("#registry_number_txt").fill(str(N)); L.attendre(); g.locator("button[type=submit].search-btn-2").click(timeout=10000)
+                r = None
                 for _ in range(240):
-                    if R:
+                    r = next((v for n, v in R if n is not None and int(n) == N), None)
+                    if r:
                         break
                     g.wait_for_timeout(250)
-                if not R:
-                    raise ValueError("pas de réponse")
-                if R[0].status in (401, 403, 429):
-                    L.stop(f"le site répond {R[0].status}, arrêt")
-                q = R[0].json()["response"]; S["k"] += 1; return q.get("records") or [], q.get("totalRecords")
+                if not r:
+                    raise ValueError(f"pas de réponse ({[n for n, _ in R][:4]})")
+                if r.status in (401, 403, 429):
+                    L.stop(f"le site répond {r.status}, arrêt")
+                q = r.json()["response"]; S["k"] += 1; return q.get("records") or [], q.get("totalRecords")
             except RuntimeError:
                 raise
             except Exception as e:
@@ -5638,7 +5649,7 @@ def porto_rico():
         else:
             L.e["n"] = max(a) - 1   # le dernier numéro peut être coupé : on le redemande
         if L.e["req"] % 100 == 0:
-            print(f"[pr] numéro {L.e['n']}, {len(L.e['vus'])} entités, {L.e['req']} requêtes", flush=True)
+            print(f"[pr] numéro {L.e['n']}, {len(L.e['vus'])} entités, {L.e['req']} requêtes, {L.e.get('rechargees', 0)} pages rechargées", flush=True)
     S and (S["b"].close(), S["p"].stop())
     d = pd.DataFrame([(k, *v) for k, v in L.e["vus"].items()], columns=["numero", "nom", "forme_brute", "but", "st"])
     print(f"[pr] {len(d)} entités ; dernier numéro {L.e['n']} ; statuts {d['st'].value_counts().to_dict()} ; formes {d['forme_brute'].value_counts().to_dict()} ; buts {d['but'].value_counts().to_dict()} ; sans nom {int(d['nom'].fillna('').str.strip().eq('').sum())}", flush=True)
@@ -5674,6 +5685,66 @@ def sondes88():   # 22.12 (20h30) : Macédoine du Nord, forme exacte d'une répo
     print(f"[mk] (demande, longueur, numéros à 13 chiffres, à 7 chiffres, trop de réponses) {n}", flush=True)
 
 
+def macedoine():
+    """22.12 : Macédoine du Nord, Управа за јавни приходи (administration fiscale), recherche publique des personnes morales (ujp.gov.mk), sans compte ni captcha ; robots.txt sans interdiction.
+    Le site refuse les réponses trop longues (« премногу резултати ») : on parcourt les numéros fiscaux (4 + bureau + année + rang + clé) par début de numéro. Aucune fiche ouverte.
+    Seuls les numéros de personnes morales (4… ou 5…) sont gardés : un numéro qui commence autrement pourrait être un numéro personnel."""
+    import http.client, html as H
+    U = "https://ujp.gov.mk/mk/prebaruvanje_pravni_lica/prebaruvaj?pravno_lice="; T = (0, 10, 20); AN = [a for a in list(range(990, 1000)) + list(range(0, 27)) if a not in T]
+    L = Lente("mk", [f"{p}{b:03d}{a:03d}" for p in "54" for b in range(99, 0, -1) for a in T], 3.0)
+    if not permis(U + "a"):
+        L.stop("interdit par robots.txt")
+    L.e.setdefault("bureaux", []); L.e.setdefault("ecarts", 0)
+    def lire(q):
+        for essai in range(6):
+            try:
+                L.attendre()
+                with urllib.request.urlopen(urllib.request.Request(U + q, headers=UA), timeout=60) as r:
+                    x = r.read().decode("utf-8", "replace")
+                if "премногу резултати" in x:
+                    return None
+                v = {n: re.sub(r"\s+", " ", H.unescape(re.sub(r"<[^>]+>", " ", t))).strip() for n, t in re.findall(r'(?s)prikazi[?]edb=((?:MK)?[0-9]+)["\'][^>]*>(.*?)</a>', x)}
+                if v:
+                    return v
+                if "Не е пронајден" in x:
+                    return {}
+                raise ValueError(f"page inattendue ({len(x)} car.)")
+            except urllib.error.HTTPError as e:
+                if e.code in (403, 429):
+                    L.stop(f"le site répond {e.code}, arrêt")
+                err = f"HTTP {e.code}"
+            except (OSError, ValueError, http.client.HTTPException) as e:
+                err = f"{type(e).__name__} {str(e)[:80]}"
+            print(f"[mk] {q} : {err}", flush=True); time.sleep(20 * (essai + 1))
+        L.stop("le site ne répond plus")
+    while L.tour():
+        q = L.e["file"][-1]; v = lire(q); L.e["file"].pop()
+        if v is None:
+            if len(q) >= 13:
+                L.e["ecarts"] += 1
+            else:
+                L.e["file"] += [q + c for c in "9876543210"]
+        for n, t in (v or {}).items():
+            k = n.replace("MK", "")
+            if re.fullmatch(r"[45][0-9]{12}", k):
+                L.e["vus"][k] = [t, n.startswith("MK")]
+        if q[:4] not in L.e["bureaux"] and (v is None or any(n.replace("MK", "").startswith(q[:4]) for n in v)):   # bureau existant : toutes ses années
+            L.e["bureaux"].append(q[:4]); L.e["file"] = [f"{q[:4]}{a:03d}" for a in AN] + L.e["file"]
+    d = pd.DataFrame([(k, *v) for k, v in L.e["vus"].items()], columns=["numero", "nom", "tva"]); d = d[d["nom"].str.len().gt(1)].copy()
+    fin = d["nom"].str.extract(r"(\S+)$", expand=False).str.strip(".,-\"").str.title(); vc = fin.value_counts(); lieux = set(vc[vc >= 40].index) - {"Доо", "Дооел", "Ад", "Тп", "Увоз", "Извоз", "Експорт", "Импорт", "И Др", "Др"}
+    COMP = {"Паланка": "Крива Паланка", "Брод": "Македонски Брод", "Николе": "Свети Николе", "Хисар": "Демир Хисар", "Капија": "Демир Капија", "Каменица": "Македонска Каменица"}
+    d["ville"] = fin.where(fin.isin(lieux)).replace(COMP); print(f"[mk] {len(d)} personnes morales, {int(d['tva'].sum())} assujetties à la TVA ; bureaux {sorted(L.e['bureaux'])} ; par année {d['numero'].str[4:7].value_counts().sort_index().to_dict()} ; lieux {d['ville'].value_counts().head(60).to_dict()} ; écarts {L.e['ecarts']}", flush=True)
+    if len(d) < 60000:
+        L.stop(f"{len(d)} personnes morales seulement, récolte jugée incomplète")
+    m = " " + d["nom"].str.upper().str.replace(r"[.\"„“]", "", regex=True) + " "; d["forme_brute"] = None
+    for r, f in ((r"\bДООЕЛ\b", "ДООЕЛ"), (r"\bДОО\b", "ДОО"), (r"\bАД\b", "АД"), (r"\bТП\b", "ТП"), (r"\bЈТД\b", "ЈТД"), (r"\bКД\b", "КД"), (r"\bПОДРУЖНИЦА\b", "Подружница"), (r"\b(?:ЈП|ЈАВНО ПРЕТПРИЈАТИЕ)\b", "ЈП"), (r"\bЗДРУЖЕНИЕ\b", "Здружение"), (r"\bФОНДАЦИЈА\b", "Фондација"), (r"\bЗАДРУГА\b", "Задруга"), (r"\b(?:ПЗУ|ЈЗУ)\b", "Здравствена установа")):
+        d.loc[d["forme_brute"].isna() & m.str.contains(r, regex=True), "forme_brute"] = f
+    print(f"[mk] formes lues dans le nom {d['forme_brute'].fillna('(aucune)').value_counts().to_dict()}", flush=True)
+    d["individuelle"] = d["forme_brute"].eq("ТП"); d["statut"] = d["tva"].map({True: "actif", False: "autre"}); d["pays"] = "mk"; d["id"] = "mk:" + d["numero"]; d["numero_registre"] = d["numero"]
+    d["source"] = "Управа за јавни приходи (ujp.gov.mk), registre public des personnes morales"; d["licence"] = "consultation publique, aucune licence écrite"
+    ecrire("mk", avec_gleif("mk", d.reset_index(drop=True)), {"note": "inscrits au fichier fiscal ; actif = assujetti à la TVA ; autre = statut non fourni"}); L.fini()
+
+
 def recent(cc, jours):
     """Récolte longue déjà terminée depuis moins de n jours et aucun parcours en cours : rien à refaire."""
     from botocore.exceptions import ClientError
@@ -5687,7 +5758,7 @@ def recent(cc, jours):
     return ok
 
 
-PAYS = {"sondes88": sondes88, "sondes87": sondes87, "pr": lambda: recent("pr", 25) or porto_rico(), "bs": bahamas, "sondes86": sondes86, "sondes85": sondes85, "sondes84": sondes84, "sondes83": sondes83, "sondes82": sondes82, "sondes81": sondes81, "sondes80": sondes80, "sondes79": sondes79, "sondes78": sondes78, "sondes77": sondes77, "sondes76": sondes76, "ge": georgie, "sondes75": sondes75, "sondes74": sondes74, "sondes73": sondes73, "sondes72": sondes72, "be": belgique, "sondes71": sondes71, "sondes70": sondes70, "cm-statuts": cm_statuts, "sondes69": sondes69, "sondes68": sondes68, "kr": coree, "sondes67": sondes67, "sondes66": sondes66, "sondes65": sondes65, "cu": cuba, "us-dc": us_dc, "sondes64": sondes64, "sondes63": sondes63, "sondes62": sondes62, "sondes61": sondes61, "ne": niger, "sondes60": sondes60, "pf": polynesie, "sondes59": sondes59, "sondes58": sondes58, "sondes57": sondes57, "tg-corrige": togo_corrige, "uz": ouzbekistan, "sondes56": sondes56, "sondes55": sondes55, "sondes54": sondes54, "ws": samoa, "sb": salomon, "sondes53": sondes53, "sondes52": sondes52, "sondes51": sondes51, "sondes50": sondes50, "am": lambda: recent("am", 25) or armenie(), "sondes49": sondes49, "sondes48": sondes48, "sondes47": sondes47, "sondes46": sondes46, "sondes45": sondes45, "sondes44": sondes44, "so": somalie, "gn": guinee, "sondes43": sondes43, "sondes42": sondes42, "sondes41": sondes41, "sondes40": sondes40, "sondes39": sondes39, "sondes38": sondes38, "sondes37": sondes37, "cm": cameroun, "sondes36": sondes36, "sondes35": sondes35, "sondes34": sondes34, "sondes33": sondes33, "sondes32": sondes32, "li": liechtenstein, "sondes31": sondes31, "sondes30": sondes30, "sondes29": sondes29, "sondes28": sondes28, "sondes27": sondes27, "sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": lambda: recent("al", 25) or albanie(), "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
+PAYS = {"mk": lambda: recent("mk", 25) or macedoine(), "sondes88": sondes88, "sondes87": sondes87, "pr": lambda: recent("pr", 25) or porto_rico(), "bs": bahamas, "sondes86": sondes86, "sondes85": sondes85, "sondes84": sondes84, "sondes83": sondes83, "sondes82": sondes82, "sondes81": sondes81, "sondes80": sondes80, "sondes79": sondes79, "sondes78": sondes78, "sondes77": sondes77, "sondes76": sondes76, "ge": georgie, "sondes75": sondes75, "sondes74": sondes74, "sondes73": sondes73, "sondes72": sondes72, "be": belgique, "sondes71": sondes71, "sondes70": sondes70, "cm-statuts": cm_statuts, "sondes69": sondes69, "sondes68": sondes68, "kr": coree, "sondes67": sondes67, "sondes66": sondes66, "sondes65": sondes65, "cu": cuba, "us-dc": us_dc, "sondes64": sondes64, "sondes63": sondes63, "sondes62": sondes62, "sondes61": sondes61, "ne": niger, "sondes60": sondes60, "pf": polynesie, "sondes59": sondes59, "sondes58": sondes58, "sondes57": sondes57, "tg-corrige": togo_corrige, "uz": ouzbekistan, "sondes56": sondes56, "sondes55": sondes55, "sondes54": sondes54, "ws": samoa, "sb": salomon, "sondes53": sondes53, "sondes52": sondes52, "sondes51": sondes51, "sondes50": sondes50, "am": lambda: recent("am", 25) or armenie(), "sondes49": sondes49, "sondes48": sondes48, "sondes47": sondes47, "sondes46": sondes46, "sondes45": sondes45, "sondes44": sondes44, "so": somalie, "gn": guinee, "sondes43": sondes43, "sondes42": sondes42, "sondes41": sondes41, "sondes40": sondes40, "sondes39": sondes39, "sondes38": sondes38, "sondes37": sondes37, "cm": cameroun, "sondes36": sondes36, "sondes35": sondes35, "sondes34": sondes34, "sondes33": sondes33, "sondes32": sondes32, "li": liechtenstein, "sondes31": sondes31, "sondes30": sondes30, "sondes29": sondes29, "sondes28": sondes28, "sondes27": sondes27, "sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": lambda: recent("al", 25) or albanie(), "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
         "ee": estonie, "lv": lettonie, "lt": lituanie, "fi": finlande, "cz": tchequie, "monde": gleif, "se": suede, "sk": slovaquie,
         "ro": roumanie, "si": slovenie, "md": moldavie, "ua": ukraine,
         "sg": singapour, "ca": canada, "lts": lituanie_sonde,
