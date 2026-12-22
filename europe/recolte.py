@@ -409,7 +409,7 @@ def gleif():
     # 20.12 (Louis : « TOUS les pays ») : socle mondial. Chaque pays sans registre national récolté reçoit ses entités GLEIF.
     NATIONAUX = {"ch", "gb", "fr", "no", "ie", "ee", "lv", "fi", "cz", "sk", "se", "si", "au", "br", "ca", "sg", "jp", "ar", "pe", "ec",
                  "py", "il", "tw", "cl", "md", "cy", "mt", "mx", "co", "es", "pl", "us", "do",
-                 "de", "lt", "ua", "is", "ro", "mn", "ba", "lu", "al", "hk", "tg", "li", "cm", "gn", "so", "am", "ws", "sb", "uz", "pf", "ne", "cu", "kr", "be", "ge", "bs", "pr", "mk", "nu"}   # 21.12 : sans eux, la mise à jour GLEIF du samedi écrasait leur registre national
+                 "de", "lt", "ua", "is", "ro", "mn", "ba", "lu", "al", "hk", "tg", "li", "cm", "gn", "so", "am", "ws", "sb", "uz", "pf", "ne", "cu", "kr", "be", "ge", "bs", "pr", "mk", "nu", "ai", "it"}   # 21.12 : sans eux, la mise à jour GLEIF du samedi écrasait leur registre national
     socle = {}
     for cc, g in d.groupby(d["Entity.LegalAddress.Country"].fillna("").str.lower()):
         if len(cc) != 2 or cc in NATIONAUX:
@@ -5825,6 +5825,78 @@ def sondes90():   # 22.12 (21h30) : Tunisie (RNE : recherche publique, bulletin 
     n.close(); p.stop()
 
 
+def anguilla():
+    """22.12 : Anguilla, Inland Revenue Department : « Business License Register » (PDF public, plusieurs éditions par an). Colonnes lues : contribuable, activité, type de licence. Adresse non gardée.
+    Le numéro fiscal n'est gardé que pour une société (le contribuable peut être une personne)."""
+    import hashlib, html as H, subprocess
+    subprocess.run([sys.executable, "-m", "pip", "install", "-q", "pdfplumber"], check=True)
+    import pdfplumber
+    vus, L = [], {}
+    for u in ("https://ird.gov.ai/", "https://ird.gov.ai/Downloads", "https://ird.gov.ai/Home/Downloads", "https://ird.gov.ai/Home/Publications"):
+        if permis(u):
+            b, h, d = voir("ai", u, pause=4); x = (b or b"").decode("utf-8", "replace"); vus.append((u, len(x)))
+            for l, n in re.findall(r'(?s)<a[^>]+href=["\']([^"\']+)["\'][^>]*>(.*?)</a>', x):
+                l = urllib.parse.urljoin(u, H.unescape(l)); n = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", n)).strip()
+                if re.search(r"(?i)licen[cs]e.{0,4}register|gst.{0,4}register", l + n) and l.lower().endswith(".pdf"):
+                    L[l] = n
+            if L:
+                break
+    print(f"[ai] pages {vus} ; listes {list(L.items())[:20]}", flush=True)
+    L.setdefault("https://ird.gov.ai/Content/documents/Business License Register 1 August 2026.pdf", "édition connue")
+    def jour(l):
+        m = re.findall(r"(\d{1,2})\s+([A-Za-z]{3})[a-z]*\s+(20\d\d)", urllib.parse.unquote(l)); return max((pd.to_datetime(" ".join(v), format="%d %b %Y", errors="coerce") for v in m), default=pd.NaT)
+    R = [(jour(l), l) for l in L if re.search(r"(?i)licen", l)]; R = [v for v in R if pd.notna(v[0])]; j, l = max(R); u = urllib.parse.quote(urllib.parse.unquote(l), safe=":/")
+    if not permis(u):
+        raise RuntimeError("ai : interdit par robots.txt")
+    time.sleep(4); b = get(u); lignes, ent, der = [], None, None
+    with pdfplumber.open(io.BytesIO(b)) as pdf:
+        for q in pdf.pages:
+            for t in q.extract_tables():
+                for r in t:
+                    r = [re.sub(r"\s+", " ", c or "").strip() for c in r]
+                    if r and r[0].upper() == "TIN":
+                        ent = r; continue
+                    if len(r) >= 6 and re.fullmatch(r"[0-9-]{4,}", r[0]):
+                        lignes.append(r)
+        np = len(pdf.pages)
+    d = pd.DataFrame([r[:7] + [""] * (7 - len(r)) for r in lignes], columns=["tin", "nom", "lieu", "adresse", "act", "typ", "cat"]); print(f"[ai] {l.rsplit('/', 1)[1]} ({j.date()}) : {np} pages, {len(d)} lignes, en-tête {ent}, contribuables {d['tin'].nunique()} ; types {d['typ'].value_counts().head(8).to_dict()}", flush=True)
+    d = d[d["nom"].str.len().gt(1)].drop_duplicates("tin").reset_index(drop=True); soc = d["nom"].str.contains(FORME_BS, regex=True)
+    if len(d) < 1000:
+        raise RuntimeError(f"ai : {len(d)} contribuables seulement, rien n'est écrit")
+    d["numero"] = d["tin"].where(soc, d["nom"].str.upper().map(lambda v: "N" + hashlib.sha1(v.encode()).hexdigest()[:12])); d = d.drop_duplicates("numero"); soc = soc.reindex(d.index)
+    m = d["nom"].str.lower().str.replace(r"[.,]", "", regex=True); d["forme_brute"] = None
+    for r, f in ((r"\b(?:ltd|limited)$", "Limited"), (r"\b(?:inc|incorporated)$", "Inc."), (r"\bllc$", "LLC"), (r"\b(?:corp|corporation)$", "Corporation"), (r"\b(?:co|company)$", "Company"), (r"\b(?:llp|lp|partnership)$", "Partnership")):
+        d.loc[d["forme_brute"].isna() & m.str.contains(r, regex=True), "forme_brute"] = f
+    d["activite_brute"] = d["act"].replace("", None); d["statut"] = "actif"; d["pays"] = "ai"; d["id"] = "ai:" + d["numero"]; d["ville"] = "The Valley"; d["numero_registre"] = None; d["source"] = "Inland Revenue Department (Anguilla), Business License Register"; d["licence"] = "registre public, aucune licence écrite"
+    print(f"[ai] {len(d)} titulaires, dont {int(soc.sum())} noms de société", flush=True)
+    ecrire("ai", avec_gleif("ai", d.reset_index(drop=True)), {"note": f"PARTIEL : titulaires d'une licence d'exploitation au {j.date()} ; lieu = capitale, l'adresse n'est pas gardée"})
+
+
+def italie():
+    """22.12 : Italie, PARTIEL : listes du Registro Imprese (start-up et PME innovantes, fichiers publics refaits chaque semaine) + sociétés avec LEI (GLEIF). Pas le registre complet (captcha, payant)."""
+    P = []
+    for sorte, u in (("start-up innovante", "https://startup.registroimprese.it/isin/report?fileId=startup.zip"), ("PME innovante", "https://pminnovative.registroimprese.it/isin/report?fileId=pmi.zip")):
+        if not permis(u):
+            print(f"[it] {sorte} : interdit par robots.txt", flush=True); continue
+        b, h, _ = voir("it", u, pause=5, taille=200000000)
+        if not b or b[:2] != b"PK":
+            print(f"[it] {sorte} : pas de fichier zip ({(b or b'')[:20]!r}, {h.get('Content-Type')})", flush=True); continue
+        z = zipfile.ZipFile(io.BytesIO(b)); noms = z.namelist(); f = max(noms, key=lambda n: z.getinfo(n).file_size); y = z.read(f)
+        d = pd.read_excel(io.BytesIO(y), dtype=str) if re.search(r"(?i)xlsx?$", f) else pd.read_csv(io.BytesIO(y), dtype=str, sep=None, engine="python", encoding_errors="replace")
+        d.columns = [re.sub(r"\s+", " ", str(c)).strip().lower() for c in d.columns]; print(f"[it] {sorte} : {noms} {d.shape} ; colonnes {list(d.columns)}", flush=True)
+        c = {k: trouve(d, *v) for k, v in dict(nom=("denominazione",), numero=("codice fiscale",), forme_brute=("natura giuridica", "forma giuridica"), ville=("comune",), debut=("data iscrizione al registro delle imprese", "data iscrizione alla sezione ordinaria", "data costituzione", "data iscrizione"), activite_brute=("ateco 2007", "ateco", "attivita")).items()}; print(f"[it] colonnes choisies {c}", flush=True)
+        e = pd.DataFrame({k: d[v] if v else None for k, v in c.items()}); e["sorte"] = sorte; P.append(e)
+    if not P:
+        raise RuntimeError("it : aucune liste lue, rien n'est écrit")
+    d = pd.concat(P, ignore_index=True); d["numero"] = d["numero"].fillna("").str.replace(r"\D", "", regex=True).str.zfill(11); d = d[d["numero"].str.fullmatch(r"[0-9]{11}") & d["numero"].ne("0" * 11) & d["nom"].fillna("").str.strip().ne("")].drop_duplicates("numero").reset_index(drop=True)
+    print(f"[it] {len(d)} sociétés, {d['sorte'].value_counts().to_dict()} ; formes {d['forme_brute'].value_counts().head(12).to_dict()}", flush=True)
+    if len(d) < 8000:
+        raise RuntimeError(f"it : {len(d)} sociétés seulement, rien n'est écrit")
+    d["nom"] = d["nom"].str.replace(r"\s+", " ", regex=True).str.strip(); d["date_debut"] = pd.to_datetime(d["debut"], dayfirst=True, errors="coerce").dt.strftime("%Y-%m-%d"); d["ville"] = d["ville"].str.strip().str.title(); d["statut"] = "actif"; d["pays"] = "it"; d["id"] = "it:" + d["numero"]; d["numero_registre"] = d["numero"]
+    d["source"] = "Registro Imprese, sections spéciales (startup.registroimprese.it)"; d["licence"] = "fichier public, aucune licence écrite"
+    ecrire("it", avec_gleif("it", d), {"note": "PARTIEL : start-up et PME innovantes + sociétés avec un LEI"})
+
+
 def recent(cc, jours):
     """Récolte longue déjà terminée depuis moins de n jours et aucun parcours en cours : rien à refaire."""
     from botocore.exceptions import ClientError
@@ -5838,7 +5910,7 @@ def recent(cc, jours):
     return ok
 
 
-PAYS = {"sondes90": sondes90, "nu": niue, "sondes89": sondes89, "mk": lambda: recent("mk", 25) or macedoine(), "sondes88": sondes88, "sondes87": sondes87, "pr": lambda: recent("pr", 25) or porto_rico(), "bs": bahamas, "sondes86": sondes86, "sondes85": sondes85, "sondes84": sondes84, "sondes83": sondes83, "sondes82": sondes82, "sondes81": sondes81, "sondes80": sondes80, "sondes79": sondes79, "sondes78": sondes78, "sondes77": sondes77, "sondes76": sondes76, "ge": georgie, "sondes75": sondes75, "sondes74": sondes74, "sondes73": sondes73, "sondes72": sondes72, "be": belgique, "sondes71": sondes71, "sondes70": sondes70, "cm-statuts": cm_statuts, "sondes69": sondes69, "sondes68": sondes68, "kr": coree, "sondes67": sondes67, "sondes66": sondes66, "sondes65": sondes65, "cu": cuba, "us-dc": us_dc, "sondes64": sondes64, "sondes63": sondes63, "sondes62": sondes62, "sondes61": sondes61, "ne": niger, "sondes60": sondes60, "pf": polynesie, "sondes59": sondes59, "sondes58": sondes58, "sondes57": sondes57, "tg-corrige": togo_corrige, "uz": ouzbekistan, "sondes56": sondes56, "sondes55": sondes55, "sondes54": sondes54, "ws": samoa, "sb": salomon, "sondes53": sondes53, "sondes52": sondes52, "sondes51": sondes51, "sondes50": sondes50, "am": lambda: recent("am", 25) or armenie(), "sondes49": sondes49, "sondes48": sondes48, "sondes47": sondes47, "sondes46": sondes46, "sondes45": sondes45, "sondes44": sondes44, "so": somalie, "gn": guinee, "sondes43": sondes43, "sondes42": sondes42, "sondes41": sondes41, "sondes40": sondes40, "sondes39": sondes39, "sondes38": sondes38, "sondes37": sondes37, "cm": cameroun, "sondes36": sondes36, "sondes35": sondes35, "sondes34": sondes34, "sondes33": sondes33, "sondes32": sondes32, "li": liechtenstein, "sondes31": sondes31, "sondes30": sondes30, "sondes29": sondes29, "sondes28": sondes28, "sondes27": sondes27, "sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": lambda: recent("al", 25) or albanie(), "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
+PAYS = {"ai": anguilla, "it": italie, "sondes90": sondes90, "nu": niue, "sondes89": sondes89, "mk": lambda: recent("mk", 25) or macedoine(), "sondes88": sondes88, "sondes87": sondes87, "pr": lambda: recent("pr", 25) or porto_rico(), "bs": bahamas, "sondes86": sondes86, "sondes85": sondes85, "sondes84": sondes84, "sondes83": sondes83, "sondes82": sondes82, "sondes81": sondes81, "sondes80": sondes80, "sondes79": sondes79, "sondes78": sondes78, "sondes77": sondes77, "sondes76": sondes76, "ge": georgie, "sondes75": sondes75, "sondes74": sondes74, "sondes73": sondes73, "sondes72": sondes72, "be": belgique, "sondes71": sondes71, "sondes70": sondes70, "cm-statuts": cm_statuts, "sondes69": sondes69, "sondes68": sondes68, "kr": coree, "sondes67": sondes67, "sondes66": sondes66, "sondes65": sondes65, "cu": cuba, "us-dc": us_dc, "sondes64": sondes64, "sondes63": sondes63, "sondes62": sondes62, "sondes61": sondes61, "ne": niger, "sondes60": sondes60, "pf": polynesie, "sondes59": sondes59, "sondes58": sondes58, "sondes57": sondes57, "tg-corrige": togo_corrige, "uz": ouzbekistan, "sondes56": sondes56, "sondes55": sondes55, "sondes54": sondes54, "ws": samoa, "sb": salomon, "sondes53": sondes53, "sondes52": sondes52, "sondes51": sondes51, "sondes50": sondes50, "am": lambda: recent("am", 25) or armenie(), "sondes49": sondes49, "sondes48": sondes48, "sondes47": sondes47, "sondes46": sondes46, "sondes45": sondes45, "sondes44": sondes44, "so": somalie, "gn": guinee, "sondes43": sondes43, "sondes42": sondes42, "sondes41": sondes41, "sondes40": sondes40, "sondes39": sondes39, "sondes38": sondes38, "sondes37": sondes37, "cm": cameroun, "sondes36": sondes36, "sondes35": sondes35, "sondes34": sondes34, "sondes33": sondes33, "sondes32": sondes32, "li": liechtenstein, "sondes31": sondes31, "sondes30": sondes30, "sondes29": sondes29, "sondes28": sondes28, "sondes27": sondes27, "sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": lambda: recent("al", 25) or albanie(), "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
         "ee": estonie, "lv": lettonie, "lt": lituanie, "fi": finlande, "cz": tchequie, "monde": gleif, "se": suede, "sk": slovaquie,
         "ro": roumanie, "si": slovenie, "md": moldavie, "ua": ukraine,
         "sg": singapour, "ca": canada, "lts": lituanie_sonde,

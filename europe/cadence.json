@@ -330,5 +330,15 @@
   "freq": "mensuel",
   "jour": 25,
   "registre": "Niue Companies Office (recherche publique, toutes les entités)"
+ },
+ "ai": {
+  "freq": "mensuel",
+  "jour": 5,
+  "registre": "Anguilla, PARTIEL : Inland Revenue Department, Business License Register (PDF, plusieurs éditions par an)"
+ },
+ "it": {
+  "freq": "hebdo",
+  "jour": 6,
+  "registre": "Italie, PARTIEL : start-up et PME innovantes (Registro Imprese, chaque semaine) + GLEIF"
  }
 }
