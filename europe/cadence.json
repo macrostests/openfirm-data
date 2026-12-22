@@ -250,5 +250,10 @@
   "freq": "mensuel",
   "jour": 28,
   "registre": "Guinée, APIP, annonces légales des immatriculations (depuis fin 2025 seulement)"
+ },
+ "so": {
+  "freq": "mensuel",
+  "jour": 28,
+  "registre": "Somalie, eBusiness, registre fédéral (fiches publiques du plan du site)"
  }
 }
