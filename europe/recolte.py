@@ -409,7 +409,7 @@ def gleif():
     # 20.12 (Louis : « TOUS les pays ») : socle mondial. Chaque pays sans registre national récolté reçoit ses entités GLEIF.
     NATIONAUX = {"ch", "gb", "fr", "no", "ie", "ee", "lv", "fi", "cz", "sk", "se", "si", "au", "br", "ca", "sg", "jp", "ar", "pe", "ec",
                  "py", "il", "tw", "cl", "md", "cy", "mt", "mx", "co", "es", "pl", "us", "do",
-                 "de", "lt", "ua", "is", "ro", "mn", "ba", "lu", "al", "hk", "tg", "zm"}   # 21.12 : sans eux, la mise à jour GLEIF du samedi écrasait leur registre national
+                 "de", "lt", "ua", "is", "ro", "mn", "ba", "lu", "al", "hk", "tg"}   # 21.12 : sans eux, la mise à jour GLEIF du samedi écrasait leur registre national
     socle = {}
     for cc, g in d.groupby(d["Entity.LegalAddress.Country"].fillna("").str.lower()):
         if len(cc) != 2 or cc in NATIONAUX:
@@ -3074,7 +3074,43 @@ def sondes25():   # 22.12 : Zambie, texte des conditions d'usage (dans le script
             print(f"[zm] conditions : {' | '.join(re.findall(r'\"((?:[^\"\\\\]|\\\\.){12,})\"', y[i:i + 14000]))[:9000]}", flush=True)
 
 
-PAYS = {"sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": albanie, "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
+def sondes26():   # 22.12 : portails de données ouvertes pas encore interrogés (Opendatasoft, CKAN, Socrata) ; titres et colonnes seulement
+    from concurrent.futures import ThreadPoolExecutor
+    def ods(nom, base, mots):
+        o = []
+        for m in mots:
+            w = urllib.parse.quote(f'search("{m}")')
+            try:
+                j = json.loads(get(f"{base}/api/explore/v2.1/catalog/datasets?limit=15&where={w}", 45)); o.append(f"[{nom}] « {m} » : {j['total_count']} jeux")
+                for r in j["results"]:
+                    d = r["metas"]["default"]; o.append(f"[{nom}]   {r['dataset_id']} | {str(d.get('title'))[:90]} | {d.get('records_count')} lignes | {str(d.get('data_processed') or d.get('modified'))[:10]} | {str(d.get('license'))[:30]} | {str(d.get('publisher'))[:40]} | {[f['name'] for f in r.get('fields', [])][:12]}")
+            except Exception as e:
+                o.append(f"[{nom}] {m} {type(e).__name__} {str(e)[:80]}")
+            time.sleep(2)
+        return o
+    def ckan(nom, base, mots):
+        o = []
+        for m in mots:
+            try:
+                j = json.loads(get(f"{base}/api/3/action/package_search?rows=10&q={urllib.parse.quote(m)}", 45))["result"]; o.append(f"[{nom}] « {m} » : {j['count']} jeux")
+                for r in j["results"]:
+                    o.append(f"[{nom}]   {(r.get('title') or r.get('name'))[:90]} | {str(r.get('license_id'))[:20]} | {(r.get('metadata_modified') or '')[:10]} | {[((x.get('format') or '?') + ' ' + (x.get('url') or ''))[:130] for x in r.get('resources', [])[:2]]}")
+            except Exception as e:
+                o.append(f"[{nom}] {m} {type(e).__name__} {str(e)[:80]}")
+            time.sleep(2)
+        return o
+    T = [(ods, "bh", "https://www.data.gov.bh", ["commercial registration", "companies"]), (ods, "qa", "https://www.data.gov.qa", ["companies", "establishments"]), (ods, "ods", "https://data.opendatasoft.com", ["company register", "registre du commerce", "business registry", "registered companies", "registro mercantil"]), (ods, "nsw", "https://data.gov.ma", ["entreprises"]), (ods, "ci", "https://data.gouv.ci", ["entreprises"]), (ods, "ae-dubai", "https://data.dubai.gov.ae", ["license"]),
+         (ckan, "pa", "https://www.datosabiertos.gob.pa", ["sociedades", "empresas"]), (ckan, "az", "https://opendata.az", ["commercial"]), (ckan, "pr", "https://datos.estadisticas.pr", ["corporaciones"]), (ckan, "gt", "https://datos.gob.gt", ["registro mercantil", "empresas"]), (ckan, "hn", "https://datos.gob.hn", ["empresas"]), (ckan, "bo", "https://datos.gob.bo", ["empresas", "fundempresa"]), (ckan, "sv", "https://datos.gob.sv", ["empresas"]),
+         (ckan, "cr", "https://datosabiertos.gob.go.cr", ["empresas"]), (ckan, "rw", "https://data.gov.rw", ["companies"]), (ckan, "sg", "https://data.gov.jm", ["companies"]), (ckan, "jo", "https://opendata.gov.jo", ["الشركات"]), (ckan, "sn", "https://data.gouv.sn", ["entreprises"]), (ckan, "tg", "https://opendata.gouv.tg", ["entreprises"]), (ckan, "bj", "https://donneespubliques.gouv.bj", ["entreprises"]), (ckan, "me", "https://data.gov.me", ["privrednih"]),
+         (ckan, "bg", "https://testdata.egov.bg", ["търговски регистър"]), (ckan, "gu", "https://data.guam.gov", ["business"]), (ckan, "bn", "https://data.gov.bn", ["companies"]), (ckan, "bt", "https://opendata.gov.bt", ["business"]), (ckan, "dc", "https://opendata.dc.gov", ["corporations"]), (ckan, "mo", "https://data.gov.mo", ["company"]), (ckan, "pcf", "https://pacificdata.org/data", ["company registry", "registered companies", "business register"]), (ckan, "tl", "https://tl.opendataforafrica.org", ["company"]),
+         (ckan, "gr2", "https://repository.data.gov.gr", ["ΓΕΜΗ"]), (ckan, "ge", "https://data.gov.ge", ["კომპანიები"]), (ckan, "ab", "https://open.alberta.ca", ["corporate registry", "non-profit listing"]), (ckan, "on", "https://data.ontario.ca", ["business registry", "corporations"]), (ckan, "nb", "https://open.canada.ca/data", ["corporate registry", "registre des entreprises"]), (ckan, "wa", "https://data.world", ["x"][:0])]
+    with ThreadPoolExecutor(12) as ex:
+        for o in ex.map(lambda t: t[0](*t[1:]), T):
+            for l in o:
+                print(l[:620], flush=True)
+
+
+PAYS = {"sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": albanie, "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
         "ee": estonie, "lv": lettonie, "lt": lituanie, "fi": finlande, "cz": tchequie, "monde": gleif, "se": suede, "sk": slovaquie,
         "ro": roumanie, "si": slovenie, "md": moldavie, "ua": ukraine,
         "sg": singapour, "ca": canada, "lts": lituanie_sonde,
