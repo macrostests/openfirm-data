@@ -5201,6 +5201,43 @@ def sondes76():   # 22.12 (16h) : Wallonie et Bruxelles (services géographiques
                 print(l[:2200], flush=True)
 
 
+def sondes77():   # 22.12 (16h15) : Seychelles (recherche publique), Botswana (CIPA, logiciel Catalyst), Bolivie (SEPREC) : règles, volume, forme. Textes masqués
+    import html as H, http.cookiejar
+    masque = lambda t: re.sub(r"[^\W\d_]", "x", re.sub(r"\d", "9", str(t))); txt = lambda c: re.sub(r"\s+", " ", H.unescape(re.sub(r"<[^>]+>", " ", re.sub(r"(?s)<(script|style)[ >].*?</\1>", "", c)))).strip()
+    U = "https://eservice.egov.sc/BizRegistration/WebSearchBusiness.aspx"; op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar())); P = "ctl00$ContentPlaceHolder1$"
+    try:
+        x = op.open(urllib.request.Request(U, headers=UA), timeout=60).read().decode("utf-8", "replace"); q = _aspx(x)
+        for mot in ("a", "ltd", "island"):
+            time.sleep(4); y = op.open(urllib.request.Request(U, data=urllib.parse.urlencode({**q, P + "txtSearch": mot, P + "btnSearch": "Search"}).encode(), headers=dict(UA, Referer=U)), timeout=120).read().decode("utf-8", "replace"); lg = re.findall(r"(?s)<tr[^>]*>(.*?)</tr>", y)
+            print(f"[sc] « {mot} » : {len(y)} car., {len(lg)} lignes ; captcha={'captcha' in y.lower()} ; en-têtes {[txt(v) for v in re.findall(r'(?s)<th[^>]*>(.*?)</th>', y)][:12]} ; pages {sorted(set(re.findall(r'Page[$](?:[0-9]+|Last|Next)', y)))[:14]} ; comptes {re.findall(r'(?i)[^<>]{0,40}(?:records?|results?|found)[^<>]{0,40}', y)[:4]} ; {[masque(txt(v))[:160] for v in lg[10:16]]} ; liens {[masque(v)[:80] for v in re.findall(r'href=.([^ >]+)', y) if 'doPostBack' in v or 'aspx?' in v][:4]}", flush=True)
+    except Exception as e:
+        print(f"[sc] {type(e).__name__} {str(e)[:150]}", flush=True)
+    p, n, g = _chrome()
+    for nom, u in (("bw", "https://www.cipa.co.bw/master/ui/start/CIPARegisterSearch"), ("bo", "https://miempresa.seprec.gob.bo/")):
+        vu = []; g.on("request", lambda r, vu=vu: r.resource_type in ("xhr", "fetch") and vu.append(f"{r.method} {r.url[:150]}"))
+        try:
+            r = g.goto(u, wait_until="networkidle", timeout=60000); print(f"[{nom}] réponse {r.status if r else None}", flush=True)
+        except Exception as e:
+            print(f"[{nom}] {type(e).__name__}", flush=True)
+        c = g.content(); print(f"[{nom}] {g.url[:140]} ; captcha={'captcha' in c.lower()} ; {masque_html(c)[:1800]} ; appels {vu[:14]} ; texte {txt(c)[:900]!r}", flush=True); time.sleep(3)
+        if nom == "bw":
+            for q in ("a", "company"):
+                try:
+                    f = "#QueryString" if g.locator("#QueryString").count() else "input[type=text]:visible"; g.locator(f).first.fill(q, timeout=8000); g.locator("button.appSearchButton, button:has-text('Search'):visible").first.click(timeout=8000); g.wait_for_load_state("networkidle", timeout=60000); time.sleep(4); c = g.content()
+                    print(f"[bw] « {q} » : lignes {c.count('registerItemSearch-results-page-line')} ; {re.findall(r'(?i)[^<>]{0,60}(?:showing| of |results)[^<>]{0,60}', c)[:6]} ; {masque(txt(c))[:900]}", flush=True)
+                except Exception as e:
+                    print(f"[bw] « {q} » {type(e).__name__} {str(e)[:200]}", flush=True)
+        if nom == "bo":
+            for t in ("Buscar", "Buscador", "Consulta", "Empresas"):
+                try:
+                    l = g.get_by_text(re.compile(t, re.I)); print(f"[bo] {t} : {l.count()} {[l.nth(i).inner_text()[:50] for i in range(min(4, l.count()))]}", flush=True)
+                except Exception as e:
+                    print(f"[bo] {type(e).__name__}", flush=True)
+            for sc in re.findall(r'src="?([^" >]+[.]js)', c)[:3]:
+                y = (voir("bo", urllib.parse.urljoin(g.url, sc))[0] or b"").decode("utf-8", "replace"); print(f"[bo] {sc} {len(y)} ; {sorted(set(re.findall(r'[a-zA-Z0-9_/-]*(?:buscador|busqueda|consulta|publico|publica|empresas)[a-zA-Z0-9_/?=&{}$.-]*', y)))[:50]}", flush=True)
+    n.close(); p.stop()
+
+
 def recent(cc, jours):
     """Récolte longue déjà terminée depuis moins de n jours et aucun parcours en cours : rien à refaire."""
     from botocore.exceptions import ClientError
@@ -5214,7 +5251,7 @@ def recent(cc, jours):
     return ok
 
 
-PAYS = {"sondes76": sondes76, "ge": georgie, "sondes75": sondes75, "sondes74": sondes74, "sondes73": sondes73, "sondes72": sondes72, "be": belgique, "sondes71": sondes71, "sondes70": sondes70, "cm-statuts": cm_statuts, "sondes69": sondes69, "sondes68": sondes68, "kr": coree, "sondes67": sondes67, "sondes66": sondes66, "sondes65": sondes65, "cu": cuba, "us-dc": us_dc, "sondes64": sondes64, "sondes63": sondes63, "sondes62": sondes62, "sondes61": sondes61, "ne": niger, "sondes60": sondes60, "pf": polynesie, "sondes59": sondes59, "sondes58": sondes58, "sondes57": sondes57, "tg-corrige": togo_corrige, "uz": ouzbekistan, "sondes56": sondes56, "sondes55": sondes55, "sondes54": sondes54, "ws": samoa, "sb": salomon, "sondes53": sondes53, "sondes52": sondes52, "sondes51": sondes51, "sondes50": sondes50, "am": lambda: recent("am", 25) or armenie(), "sondes49": sondes49, "sondes48": sondes48, "sondes47": sondes47, "sondes46": sondes46, "sondes45": sondes45, "sondes44": sondes44, "so": somalie, "gn": guinee, "sondes43": sondes43, "sondes42": sondes42, "sondes41": sondes41, "sondes40": sondes40, "sondes39": sondes39, "sondes38": sondes38, "sondes37": sondes37, "cm": cameroun, "sondes36": sondes36, "sondes35": sondes35, "sondes34": sondes34, "sondes33": sondes33, "sondes32": sondes32, "li": liechtenstein, "sondes31": sondes31, "sondes30": sondes30, "sondes29": sondes29, "sondes28": sondes28, "sondes27": sondes27, "sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": lambda: recent("al", 25) or albanie(), "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
+PAYS = {"sondes77": sondes77, "sondes76": sondes76, "ge": georgie, "sondes75": sondes75, "sondes74": sondes74, "sondes73": sondes73, "sondes72": sondes72, "be": belgique, "sondes71": sondes71, "sondes70": sondes70, "cm-statuts": cm_statuts, "sondes69": sondes69, "sondes68": sondes68, "kr": coree, "sondes67": sondes67, "sondes66": sondes66, "sondes65": sondes65, "cu": cuba, "us-dc": us_dc, "sondes64": sondes64, "sondes63": sondes63, "sondes62": sondes62, "sondes61": sondes61, "ne": niger, "sondes60": sondes60, "pf": polynesie, "sondes59": sondes59, "sondes58": sondes58, "sondes57": sondes57, "tg-corrige": togo_corrige, "uz": ouzbekistan, "sondes56": sondes56, "sondes55": sondes55, "sondes54": sondes54, "ws": samoa, "sb": salomon, "sondes53": sondes53, "sondes52": sondes52, "sondes51": sondes51, "sondes50": sondes50, "am": lambda: recent("am", 25) or armenie(), "sondes49": sondes49, "sondes48": sondes48, "sondes47": sondes47, "sondes46": sondes46, "sondes45": sondes45, "sondes44": sondes44, "so": somalie, "gn": guinee, "sondes43": sondes43, "sondes42": sondes42, "sondes41": sondes41, "sondes40": sondes40, "sondes39": sondes39, "sondes38": sondes38, "sondes37": sondes37, "cm": cameroun, "sondes36": sondes36, "sondes35": sondes35, "sondes34": sondes34, "sondes33": sondes33, "sondes32": sondes32, "li": liechtenstein, "sondes31": sondes31, "sondes30": sondes30, "sondes29": sondes29, "sondes28": sondes28, "sondes27": sondes27, "sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": lambda: recent("al", 25) or albanie(), "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
         "ee": estonie, "lv": lettonie, "lt": lituanie, "fi": finlande, "cz": tchequie, "monde": gleif, "se": suede, "sk": slovaquie,
         "ro": roumanie, "si": slovenie, "md": moldavie, "ua": ukraine,
         "sg": singapour, "ca": canada, "lts": lituanie_sonde,
