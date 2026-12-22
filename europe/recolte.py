@@ -3543,8 +3543,8 @@ def _aspx(x):
     return q
 
 
-def sondes35():   # 22.12 (11h) : Cameroun (DGI, « Fichier national des contribuables », consultation publique avec bouton d'export) ; Pakistan : où mène le lien ? Textes masqués
-    import http.cookiejar, html as H, ssl
+def sondes35():   # 22.12 (11h) : Cameroun (DGI, « Fichier national des contribuables », consultation publique avec bouton d'export) ; Pakistan : fichier ATL_IT.xlsx. Textes masqués
+    import http.cookiejar, html as H, ssl, subprocess
     masque = lambda t: re.sub(r"[^\W\d_]", "x", re.sub(r"\d", "9", t)); txt = lambda c: re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", re.sub(r"(?s)<(script|style)[ >].*?</\1>", "", c))).strip()
     U = "https://teledeclaration-dgi.cm/modules/immatriculation/Consultation/listecontribuable.aspx"; P = "TabContainer3$TabPanelList$"
     op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
@@ -3554,40 +3554,28 @@ def sondes35():   # 22.12 (11h) : Cameroun (DGI, « Fichier national des contrib
             return r.read(), dict(r.headers), time.time() - t
     try:
         b, h, _ = ouvre(); x = b.decode("utf-8", "replace"); q = _aspx(x)
-        c = re.search(r'(?s)<select[^>]*ddlCENTRE_DE_RATTACHEMENT00.*?</select>', x).group(0); centres = re.findall(r'<option[^>]*value="([^"]*)"[^>]*>([^<]*)', c)
-        i = x.find("txtNIU00"); print(f"[cm] {len(centres)} centres : {[H.unescape(n) for _, n in centres][:400]}", flush=True)
-        print(f"[cm] onglet liste : {re.sub(r'\s+', ' ', x[i - 2500:i + 600])[:3000]}", flush=True)
-        for nom, niu, rs, ce in (("M et banque", "M", "BANK", ""), ("M, 2e centre", "M", "", centres[2][0]), ("M0120", "M0120", "", "")):
-            d = dict(q); d[P + "txtNIU00"] = niu; d[P + "txtRAISON_SOCIALE00"] = rs; d[P + "ddlCENTRE_DE_RATTACHEMENT00"] = ce or d.get(P + "ddlCENTRE_DE_RATTACHEMENT00", ""); d[P + "btnAfficher00"] = "Afficher"
-            d["TabContainer3_ClientState"] = re.sub(r'"ActiveTabIndex":\d+', '"ActiveTabIndex":1', d.get("TabContainer3_ClientState", ""))
-            b, h, t = ouvre(d); y = b.decode("utf-8", "replace"); lg = re.findall(r"(?s)<tr[^>]*>(.*?)</tr>", y); cel = [[txt(v) for v in re.findall(r"(?s)<t[dh][^>]*>(.*?)</t[dh]>", l)] for l in lg]; k = [v for v in cel if len(v) >= 5]
-            print(f"[cm] {nom} : {t:.1f}s {len(y)} car. ; {len(lg)} lignes, {len(k)} de 5 colonnes ou plus ; en-tête {k[:1]} ; ligne {[masque(str(v))[:400] for v in k[1:3]]} ; pages {re.findall(r'__doPostBack[^)]*Page[^)]*', H.unescape(y))[:4]} ; nombres {re.findall(r'(?i)[^<>]{0,40}(?:résultat|total|nombre|enregistrement|trouv)[^<>]{0,60}', y)[:5]} ; alertes {re.findall(r'alert[(][^)]{0,160}', y)[:2]}", flush=True)
-            dernier = (d, y)
-        d, y = dernier; q2 = _aspx(y); q2.update({a: v for a, v in d.items() if a.startswith(P)}); q2.pop(P + "btnAfficher00", None); q2[P + "btnExporter00"] = "Exporter"; q2["TabContainer3_ClientState"] = d["TabContainer3_ClientState"]
-        b, h, t = ouvre(q2); print(f"[cm] export : {t:.1f}s {len(b)} o ; {h.get('Content-Type')} {h.get('Content-Disposition')} ; début {b[:4]!r}", flush=True)
-        if "html" not in (h.get("Content-Type") or "html"):
-            z = b.decode("utf-8", "replace"); print(f"[cm] export, forme : {z.count('<tr')} lignes tr, {z.count(chr(10))} sauts ; {masque(re.sub(r'\s+', ' ', z))[:900]!r}", flush=True)
+        print(f"[cm] état des onglets {q.get('TabContainer3_ClientState')!r} ; onglets {[txt(v) for v in re.findall(r'(?s)<span[^>]*id=.__tab_[^>]*>(.*?)</span>', x)]}", flush=True)
+        c = re.search(r'(?s)<select[^>]*ddlCENTRE_DE_RATTACHEMENT00.*?</select>', x).group(0); centres = re.findall(r'<option[^>]*value="([^"]*)"[^>]*>([^<]*)', c); print(f"[cm] valeurs {[v for v, _ in centres[:4]]}", flush=True)
+        i = x.find('id="TabContainer3_TabPanelList"'); z = x[i:i + 60000]; j = z.find('class="ajax__tab_panel"', 200); z = z[:j if j > 0 else None]
+        print(f"[cm] onglet liste, textes {txt(re.sub(r'(?s)<select.*?</select>', '', z))[:900]!r} ; boutons {re.findall(r'<input[^>]*type=.submit[^>]*>', z)[:4]}", flush=True)
+        ong = [k for k, v in enumerate(re.findall(r'id="(TabContainer3_TabPanel\w*?)" ', x))]
+        for nom, niu, rs, ce, prefixe in (("raison sociale", "", "BANK", "", "List"), ("NIU M05", "M05", "", "", "List"), ("un centre", "", "", centres[4][0], "List"), ("fiche, raison sociale", "", "BANK", "", "Card")):
+            s0, P = ("00", "TabContainer3$TabPanelList$") if prefixe == "List" else ("", "TabContainer3$TabPanelCard$")
+            d = dict(q); d[P + "txtNIU" + s0] = niu; d[P + "txtRAISON_SOCIALE" + s0] = rs; d[P + "btnAfficher" + (s0 or "2")] = "Afficher"
+            if ce:
+                d[P + "ddlCENTRE_DE_RATTACHEMENT" + s0] = ce
+            b, h, t = ouvre(d); y = b.decode("utf-8", "replace"); i = y.find('id="TabContainer3_TabPanel' + prefixe + '"'); z = re.sub(r"(?s)<select.*?</select>", "", y[i:]); j = z.find('class="ajax__tab_panel"', 200); z = z[:j if j > 0 else None]
+            cel = [[txt(v) for v in re.findall(r"(?s)<t[dh][^>]*>(.*?)</t[dh]>", l)] for l in re.findall(r"(?s)<tr[^>]*>(.*?)</tr>", z)]
+            print(f"[cm] {nom} : {t:.1f}s {len(y)} car. ; onglet {len(z)} car. ; messages {[txt(v) for v in re.findall(r'(?s)<span[^>]*(?:Err|errorMessage|Nb|Count)[^>]*>(.*?)</span>', y) if txt(v)][:5]} ; {len(cel)} lignes ; {[masque(str(v))[:200] for v in cel if len(v) >= 4][:4]} ; texte {masque(txt(z))[:300]!r}", flush=True)
     except Exception as e:
         print(f"[cm] {type(e).__name__} {str(e)[:160]}", flush=True)
-    class Suivi(urllib.request.HTTPRedirectHandler):
-        def redirect_request(self, req, fp, code, msg, hd, new):
-            print(f"[pk] {code} vers {new}", flush=True); return None
-    for u in ("https://www.fbr.gov.pk/Downloads/?id=3901&Type=Docs",):
-        try:
-            with urllib.request.build_opener(Suivi).open(urllib.request.Request(u, headers=UA), timeout=60) as r:
-                print(f"[pk] {r.status} {r.headers.get('Content-Type')} {r.headers.get('Content-Length')}", flush=True)
-        except Exception as e:
-            print(f"[pk] {type(e).__name__} {str(e)[:160]}", flush=True)
-    for B in ("https://download1.fbr.gov.pk/", "https://fbr.gov.pk/"):
-        for nv in (None, 1):
-            c = ssl.create_default_context()   # le certificat reste vérifié ; seul le niveau de chiffrement accepté change
-            if nv:
-                c.set_ciphers("DEFAULT@SECLEVEL=1"); c.options |= 0x4
-            try:
-                with urllib.request.urlopen(urllib.request.Request(B, headers=UA), timeout=60, context=c) as r:
-                    print(f"[pk] {B} niveau {nv} : {r.status}", flush=True)
-            except Exception as e:
-                print(f"[pk] {B} niveau {nv} : {type(e).__name__} {str(e)[:120]}", flush=True)
+    r = subprocess.run(["curl", "-sSIL", "-m", "60", "-A", UA["User-Agent"], "https://download.fbr.gov.pk/IT/ATL_IT.xlsx"], capture_output=True, text=True); print(f"[pk] curl {r.returncode} {re.findall(r'(?i)^(?:HTTP.*|content-length.*|last-modified.*|content-type.*)', r.stdout, re.M)} {r.stderr[:200]!r}", flush=True)
+    c = ssl.create_default_context(); c.set_ciphers("DEFAULT@SECLEVEL=1"); c.options |= 0x4   # certificat toujours vérifié
+    try:
+        with urllib.request.urlopen(urllib.request.Request("https://download.fbr.gov.pk/IT/ATL_IT.xlsx", headers=UA, method="HEAD"), timeout=60, context=c) as r:
+            print(f"[pk] python {r.status} {dict(r.headers)}", flush=True)
+    except Exception as e:
+        print(f"[pk] python {type(e).__name__} {str(e)[:160]}", flush=True)
 
 
 PAYS = {"sondes35": sondes35, "sondes34": sondes34, "sondes33": sondes33, "sondes32": sondes32, "li": liechtenstein, "sondes31": sondes31, "sondes30": sondes30, "sondes29": sondes29, "sondes28": sondes28, "sondes27": sondes27, "sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": albanie, "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
