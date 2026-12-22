@@ -822,5 +822,16 @@
   "actives_par_categorie": {
    "AUTRE": 84
   }
+ },
+ "bs": {
+  "formes": 7,
+  "classees_pct": 83.68,
+  "elf_trouves": 1,
+  "actives_par_categorie": {
+   "LIMITEE": 41518,
+   "AUTRE": 8949,
+   "ACTIONS": 5446,
+   "PERSONNES": 62
+  }
  }
 }
