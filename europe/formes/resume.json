@@ -886,5 +886,17 @@
    "ACTIONS": 0,
    "PERSONNES": 0
   }
+ },
+ "la": {
+  "formes": 7,
+  "classees_pct": 99.99,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "INDIVIDUELLE": 105754,
+   "LIMITEE": 48881,
+   "PERSONNES": 1380,
+   "AUTRE": 16,
+   "PUBLIC": 17
+  }
  }
 }
