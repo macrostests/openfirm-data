@@ -225,5 +225,15 @@
   "freq": "mensuel",
   "jour": 24,
   "registre": "Albanie, QKB, recherche publique par dates (2 s entre deux demandes)"
+ },
+ "hk": {
+  "freq": "quotidien",
+  "paquets_jour": 3,
+  "registre": "Hong Kong, Companies Registry (API ouverte des sociétés en vie + listes hebdomadaires) ; récolte en plusieurs passages"
+ },
+ "tg": {
+  "freq": "mensuel",
+  "jour": 25,
+  "registre": "Togo, CFE, annonces légales (statut actuel non fourni)"
  }
 }

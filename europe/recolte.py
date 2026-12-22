@@ -409,7 +409,7 @@ def gleif():
     # 20.12 (Louis : « TOUS les pays ») : socle mondial. Chaque pays sans registre national récolté reçoit ses entités GLEIF.
     NATIONAUX = {"ch", "gb", "fr", "no", "ie", "ee", "lv", "fi", "cz", "sk", "se", "si", "au", "br", "ca", "sg", "jp", "ar", "pe", "ec",
                  "py", "il", "tw", "cl", "md", "cy", "mt", "mx", "co", "es", "pl", "us", "do",
-                 "de", "lt", "ua", "is", "ro", "mn", "ba", "lu", "al"}   # 21.12 : sans eux, la mise à jour GLEIF du samedi écrasait leur registre national
+                 "de", "lt", "ua", "is", "ro", "mn", "ba", "lu", "al", "hk", "tg", "zm"}   # 21.12 : sans eux, la mise à jour GLEIF du samedi écrasait leur registre national
     socle = {}
     for cc, g in d.groupby(d["Entity.LegalAddress.Country"].fillna("").str.lower()):
         if len(cc) != 2 or cc in NATIONAUX:
@@ -2834,7 +2834,239 @@ def sondes23():   # 22.12 (7h30) : Zambie (recherche par numéro), Guinée (fen�
     l = sorted(vus); ds = sorted(set(re.findall(r"_(\d{8})\.", " ".join(l)))); print(f"[hk] {len(l)} fichiers, {len(ds)} semaines de {ds[:1]} à {ds[-3:]} ; par format {pd.Series([u.rsplit('.', 1)[-1] for u in l]).value_counts().to_dict()} ; par année {pd.Series([v[:4] for v in ds]).value_counts().sort_index().to_dict()}", flush=True)
 
 
-PAYS = {"sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": albanie, "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
+def sondes24():   # 22.12 : Zambie, conditions d'usage du site de recherche et règles de la recherche (comptes seulement)
+    txt = lambda c: re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", re.sub(r"(?s)<(script|style).*?</\1>", "", c))).strip()
+    Z = "https://search.pacra.org.zm"; x = (voir("zm", Z + "/")[0] or b"").decode("utf-8", "replace"); l = set()
+    print(f"[zm] liens de la page {re.findall(r'href=.([^ >\"]+)', x)[:30]}", flush=True)
+    for s in re.findall(r'<script[^>]+src=["\']?([^ >"\']+)', x):
+        y = (voir("zm-js", urllib.parse.urljoin(Z, s), pause=1.0)[0] or b"").decode("utf-8", "replace")
+        l |= set(re.findall(r'"(https?://[a-z.]*pacra[^"\s]{0,120})"', y)) | set(re.findall(r'href:"([^"]{2,120})"', y))
+        for m in list(re.finditer(r"Terms and Conditions", y))[:2]:
+            print(f"[zm] mention : {y[max(0, m.start() - 250):m.start() + 60]!r}", flush=True)
+    print(f"[zm] adresses {sorted(l)}", flush=True)
+    for u in [u for u in sorted(l) if re.search("term|condition", u, re.I)][:3]:
+        b, h, d = voir("zm-cond", urllib.parse.urljoin(Z, u)); print(f"[zm] conditions {u} : {txt((b or b'').decode('utf-8', 'replace'))[:5000]}", flush=True)
+    X = "https://xatu.pacra.org.zm:8344/api/v1/Search/registrysearch?SortyBy=entity%20name&Direction=ASC&Searchtext="
+    for q in ("AB", "ZU", "Z", "MINING COPPER", "COPPER MINING", "MINING XQZW", "COPPER", "MULENGA TRADING"):
+        b, h, d = voir("zm", X + urllib.parse.quote(q), pause=3.0); j = json.loads(b) if b else []
+        m = q.split(); print(f"[zm] « {q} » : {len(j)} en {d:.1f}s ; tous les mots {sum(1 for o in j if all(re.search(r'\b' + w, (o['entityName'] or '').upper()) for w in m))} ; numéros distincts {len({o['entityID'] for o in j})}", flush=True)
+
+
+def avec_gleif(cc, d):
+    """Ajoute le LEI aux sociétés de même nom, puis les entités GLEIF du pays absentes de la récolte (aucune société du socle ne disparaît)."""
+    r2().download_file("openfirm-site", "_state/europe/monde/lei.parquet", "/tmp/lei.parquet"); g = pd.read_parquet("/tmp/lei.parquet")
+    g = g[g["Entity.LegalAddress.Country"].fillna("").str.lower().eq(cc)].copy()
+    cle = lambda s: s.fillna("").str.upper().str.replace(r"[^\w]", "", regex=True)
+    g["cle"] = cle(g["Entity.LegalName"]); g = g[g["cle"].ne("")].drop_duplicates("cle"); k = cle(d["nom"]); d = d.copy()
+    d["lei"] = k.map(g.set_index("cle")["LEI"]).where(~k.duplicated(keep=False)); n = g[~g["cle"].isin(set(k))]
+    a = pd.DataFrame({"pays": cc, "id": cc + ":" + n["LEI"], "numero": n["LEI"], "nom": n["Entity.LegalName"], "lei": n["LEI"], "code_postal": n["Entity.LegalAddress.PostalCode"], "ville": n["Entity.LegalAddress.City"],
+                      "numero_registre": n["Entity.RegistrationAuthority.RegistrationAuthorityEntityID"], "statut": n["Entity.EntityStatus"].map({"ACTIVE": "actif", "INACTIVE": "radie"}).fillna("autre"), "source": "GLEIF, Golden Copy (identifiants LEI)", "licence": "CC0 1.0"})
+    print(f"[{cc}] GLEIF : {len(g)} entités, {int(d['lei'].notna().sum())} reliées par le nom, {len(a)} ajoutées", flush=True)
+    return pd.concat([d, a], ignore_index=True)
+
+
+def togo():   # 22.12 : CFE Togo, annonces légales de création (robots.txt : tout permis). Seulement la dénomination, la forme, le siège et la date : jamais les personnes.
+    import html as H
+    B = "https://www.cfetogo.tg/annonces-legales/"
+    def page(u):
+        for essai in range(4):
+            L.attendre()
+            try:
+                return get(u, 60).decode("utf-8", "replace")
+            except urllib.error.HTTPError as e:
+                if e.code in (403, 429):
+                    L.stop(f"le site répond {e.code}, arrêt")
+                if e.code == 404:
+                    return ""
+                time.sleep(15 * (essai + 1))
+            except Exception:
+                time.sleep(15 * (essai + 1))
+        return None
+    L = Lente("tg", [], 1.1)
+    der = max(int(v) for v in re.findall(r"details-annonce-(\d+)", page(B + "les-10-dernieres-annonces.html") or "0") or [0])
+    if der < 15000:
+        L.stop("liste des annonces illisible")
+    if not L.e.get("fin"):
+        L.e["fin"] = der; L.e["file"] = list(range(der, 0, -1)); L.e["ratees"] = 0
+    plat = lambda c: re.sub(r"\s+", " ", H.unescape(re.sub(r"<[^>]+>", " ", c))).replace("’", "'").strip()
+    while L.tour():
+        n = L.e["file"][0]; x = page(f"{B}details-annonce-{n}.html")
+        if x is None:
+            L.e["ratees"] += 1
+            if L.e["ratees"] > 200:
+                L.stop("trop de pages illisibles")
+        elif x:
+            i = max(0, x.find("<h1")); t = plat(re.sub(r"(?s)<(script|style).*?</\1>", "", x[i:]))
+            nom = re.search(r"(?i:d[ée]nomination(?: sociale)?)\s*:?\s*[«\"“]?\s*(.{2,140}?)\s*[»\"”]?\s*(?=\b(?:SIGLE|FORME|OBJET|CAPITAL|SI[ÈEè]GE|DUR[ÉEé]E|G[ÉEé]RAN|NOM COMMERCIAL|ENSEIGNE)\b|[»”]|\. )", t)
+            nom = nom or re.search(r"[Ss]oci[ée]t[ée]\s*:\s*[«\"“]\s*(.{2,120}?)\s*[»\"”]", t)
+            siege = re.search(r"SI[ÈEè]GE(?: SOCIAL)?\s*:?\s*([A-ZÉÈa-zéèêôï' -]{2,30}?)\s*(?:,|\(|\.|:|/| - |\d)", t)
+            forme = re.search(r"\b(SARL ?U|SARLU|SARL|S\.A\.R\.L\.? ?U?|SASU|SAS|SA|GIE|SCI|SCP|SNC|SCS|Soci[ée]t[ée] [àa] [Rr]esponsabilit[ée] [Ll]imit[ée]e(?: [Uu]nipersonnelle)?|Soci[ée]t[ée] par [Aa]ctions [Ss]implifi[ée]e|Soci[ée]t[ée] [Aa]nonyme|[Gg]roupement d'[Ii]nt[ée]r[êe]t)\b", t)
+            date = re.search(r"\b(\d\d)/(\d\d)/(20\d\d)\b", t); rc = re.search(r"\bTG-?[A-Z]{3}-?[A-Z0-9 -]{6,24}\d", t)
+            L.e["vus"][str(n)] = [nom.group(1).strip(" .,;:-«»\"") if nom else None, forme.group(1) if forme else None, siege.group(1).strip() if siege else None, f"{date.group(3)}-{date.group(2)}-{date.group(1)}" if date else None, rc.group(0).strip() if rc else None]
+        L.e["file"].pop(0)
+    d = pd.DataFrame([(k, *v) for k, v in L.e["vus"].items()], columns=["numero", "nom", "forme_brute", "ville", "date_debut", "numero_registre"]); tot = len(d); d = d[d["nom"].notna()]
+    print(f"[tg] {tot} annonces lues, {len(d)} avec une dénomination ; formes {d['forme_brute'].value_counts().head(12).to_dict()} ; sièges {d['ville'].value_counts().head(8).to_dict()} ; dates {int(d['date_debut'].notna().sum())} ; RCCM {int(d['numero_registre'].notna().sum())}", flush=True)
+    cle = d["nom"].str.upper().str.replace(r"[^A-Z0-9]", "", regex=True); d = d[~cle.duplicated()]   # une société par dénomination (créations, modifications, transferts) : la plus récente d'abord
+    if len(d) < 9000:
+        L.stop(f"{len(d)} sociétés seulement, récolte jugée incomplète")
+    d["statut"] = "autre"; d["pays"] = "tg"; d["id"] = "tg:" + d["numero"]; d["source"] = "CFE Togo, annonces légales (cfetogo.tg)"; d["licence"] = "annonces légales publiques"
+    ecrire("tg", avec_gleif("tg", d), {"note": "sociétés ayant publié une annonce légale au CFE ; statut actuel non fourni ; entreprises individuelles absentes", "derniere_annonce": L.e["fin"]}); L.fini()
+
+
+def hong_kong():
+    """22.12 : Companies Registry, données ouvertes (data.gov.hk : réutilisation permise, même commerciale, avec mention de la source).
+    1) listes hebdomadaires des sociétés créées depuis 2017 (noms, dates) ; 2) API « sociétés locales en vie », 100 réponses par recherche, par début de nom.
+    Avancement dans R2 (_state/europe/hk-avance/) ; la base est réécrite à chaque passage : société vue dans l'API = active, sinon statut inconnu."""
+    import threading, collections, unicodedata
+    from concurrent.futures import ThreadPoolExecutor, as_completed
+    from botocore.exceptions import ClientError
+    t0, S3, P = time.time(), r2(), "_state/europe/hk-avance/"
+    def lire(nom):
+        try:
+            S3.download_file("openfirm-site", P + nom, "/tmp/" + nom); return pd.read_parquet("/tmp/" + nom)
+        except ClientError as e:
+            if e.response["Error"]["Code"] in ("404", "NoSuchKey"):
+                return None
+            raise
+    def poser(nom, d):
+        d.to_parquet("/tmp/" + nom, index=False, compression="zstd"); S3.upload_file("/tmp/" + nom, "openfirm-site", P + nom)
+    # 1. listes hebdomadaires
+    lst = lire("listes.parquet"); faites = set(lst["semaine"]) if lst is not None else set(); urls = {}
+    for q in ("newly+incorporated", "RNC063", "list+of+newly+incorporated+registered+companies"):
+        b, _, _ = voir("hk", f"https://data.gov.hk/en-data/api/3/action/package_search?q={q}&rows=30")
+        for r in (json.loads(b)["result"]["results"] if b else []):
+            for x in r["resources"]:
+                m = re.search(r"wrpt/.*_(20\d{6})\.(csv|xls)$", x.get("url") or "")
+                if m and (m.group(2) == "csv" or m.group(1) not in urls):
+                    urls[m.group(1)] = x["url"]
+    blocs, mal = [lst] if lst is not None else [], 0
+    for s in sorted(set(urls) - faites):
+        b, _, _ = voir("hk-liste", urls[s].replace("http://", "https://"), pause=1.5, taille=30000000)
+        try:
+            if urls[s].endswith("csv"):
+                d = pd.read_csv(io.StringIO(b.decode("utf-16" if b[:2] in (b"\xff\xfe", b"\xfe\xff") else "utf-8-sig", "replace")), dtype=str, header=None, on_bad_lines="skip", names=range(9))
+            else:
+                d = pd.concat(pd.read_excel(io.BytesIO(b), dtype=str, header=None, sheet_name=None).values(), ignore_index=True)
+            i = next(k for k in range(min(30, len(d))) if any("english" in str(v).lower() for v in d.iloc[k])); e = [str(v).lower() for v in d.iloc[i]]; d = d.iloc[i + 1:]
+            c = lambda *m: next((k for k, v in enumerate(e) if any(w in v for w in m)), None)
+            g = lambda k: d.iloc[:, k].fillna("").str.strip() if k is not None else ""
+            o = pd.DataFrame({"semaine": s, "en": g(c("english")), "zh": g(c("chinese")), "num": g(c("br number", "company no", "company number", "cr no", "business registration", "ubi")), "date": g(c("date of incorporation", "date of registration", "incorporation"))}, index=d.index)
+            blocs.append(o[(o["en"] + o["zh"]).ne("")])
+        except Exception as x:
+            mal += 1; print(f"[hk] liste {s} : {type(x).__name__} {str(x)[:80]}", flush=True)
+    lst = pd.concat(blocs, ignore_index=True)
+    if len(set(urls) - faites) > mal:
+        poser("listes.parquet", lst)
+    print(f"[hk] listes hebdomadaires : {lst['semaine'].nunique()} semaines ({mal} illisibles), {len(lst)} lignes ; numéros {lst['num'].str.len().value_counts().head(5).to_dict()} ; sans nom anglais {int(lst['en'].eq('').sum())}", flush=True)
+    # 2. API par début de nom, les débuts les plus fréquents d'abord
+    norme = lambda n: re.sub(r"\s+", " ", unicodedata.normalize("NFKC", n)).strip().upper()
+    ref = sorted({norme(a or b) for a, b in zip(lst["en"], lst["zh"])} - {""})
+    import bisect
+    def compte(p):
+        return bisect.bisect_left(ref, p + "\U0010ffff") - bisect.bisect_left(ref, p)
+    base = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
+    if not lire_etat(S3, P):
+        rac = collections.Counter(n[0] for n in ref); file = [c for c, _ in rac.most_common()] + [c for c in base if c not in rac]
+        etat = {"debut": time.strftime("%Y-%m-%d"), "file": file, "rares": [], "req": 0, "pleines": 0}
+    else:
+        etat = lire_etat(S3, P)
+    v0 = lire("vus.parquet"); vus = {r[0]: r[1:] for r in v0.itertuples(index=False, name=None)} if v0 is not None else {}
+    print(f"[hk] cycle du {etat['debut']} : {len(etat['file'])} recherches à faire, {len(etat['rares'])} rares, {len(vus)} sociétés en vie déjà lues, {len(ref)} noms de référence", flush=True)
+    # estimation du nombre de recherches, avec les vrais noms
+    if etat["req"] == 0:
+        n, f = 0, list(etat["file"])
+        while f:
+            p = f.pop(); n += 1
+            if compte(p) >= 100:
+                f += enfants_hk(p, ref, bisect)
+        print(f"[hk] estimation : {n} recherches utiles pour les seuls noms de référence", flush=True)
+    U = "https://data.cr.gov.hk/cr/api/api/v1/api_builder/json/local/search?query%5B0%5D%5Bkey1%5D=Comp_name&query%5B0%5D%5Bkey2%5D=begins_with&query%5B0%5D%5Bkey3%5D="
+    verrou, dernier, arret = threading.Lock(), [0.0], []
+    def une(p):   # au plus une demande lancée toutes les 1,2 s, trois en cours à la fois
+        for essai in range(4):
+            if arret:
+                return p, None, 0
+            with verrou:
+                time.sleep(max(0, 1.2 - (time.time() - dernier[0]))); dernier[0] = time.time()
+            t = time.time()
+            try:
+                with urllib.request.urlopen(urllib.request.Request(U + urllib.parse.quote(p), headers=UA), timeout=120) as r:
+                    return p, json.loads(r.read() or b"[]"), time.time() - t
+            except urllib.error.HTTPError as e:
+                if e.code in (403, 429):
+                    arret.append(e.code); return p, None, 0
+                if e.code == 400:   # caractère non accepté par l'API
+                    return p, [], 0
+            except Exception:
+                pass
+            time.sleep(20 * (essai + 1))
+        return p, None, 0
+    def garder():
+        poser("vus.parquet", pd.DataFrame([(k, *v) for k, v in vus.items()], columns=["brn", "en", "zh", "adr", "type", "date"]))
+        S3.put_object(Bucket="openfirm-site", Key=P + "etat.json", Body=json.dumps(etat, ensure_ascii=False).encode())
+    sauve, duree, perdues = time.time(), [], 0
+    with ThreadPoolExecutor(3) as ex:
+        while (etat["file"] or etat["rares"]) and time.time() - t0 < 4.2 * 3600 and not arret and perdues < 60:
+            nom = "file" if etat["file"] else "rares"; lot = etat[nom][:60]; etat[nom] = etat[nom][60:]
+            for f in as_completed([ex.submit(une, p) for p in lot]):
+                p, l, d = f.result()
+                if l is None:
+                    etat["rares"].append(p); perdues += 1; continue
+                etat["req"] += 1; duree.append(d)
+                for o in l:
+                    vus[o["Brn"]] = (o.get("English_Company_Name"), o.get("Chinese_Company_Name"), o.get("Address_of_Registered_Office"), o.get("Company_Type"), o.get("Date_of_Incorporation"))
+                if len(l) >= 100 and len(p) < 40:
+                    etat["pleines"] += 1; sur = enfants_hk(p, ref, bisect); etat["file"] += sur
+                    s = set(sur) | {n[:len(p) + 1] for n in (norme(o.get("English_Company_Name") or "") for o in l) if n.startswith(p) and len(n) > len(p)}
+                    etat["file"] += [q for q in s - set(sur) if not q.endswith(" ")]
+                    if len(p) <= 2 and ord(p[-1]) < 128:   # ce que la référence n'annonce pas : à la fin, pour être complet
+                        etat["rares"] += [q for c in base for q in (p + c, p + " " + c) if q not in s]
+            if time.time() - sauve > 900:
+                garder(); sauve = time.time(); print(f"[hk] {etat['req']} recherches ({sum(duree[-200:]) / max(1, len(duree[-200:])):.1f}s en moyenne), {len(vus)} sociétés, reste {len(etat['file'])} + {len(etat['rares'])} rares", flush=True)
+    garder(); fini = not etat["file"] and not etat["rares"]
+    print(f"[hk] fin du passage : {etat['req']} recherches, {etat['pleines']} pleines, {len(vus)} sociétés en vie, reste {len(etat['file'])} + {len(etat['rares'])} rares ; perdues {perdues} ; arrêt du site {arret}", flush=True)
+    # 3. base : sociétés de l'API (actives), puis celles des listes absentes de l'API (statut inconnu)
+    d = pd.DataFrame([(k, *v) for k, v in vus.items()], columns=["numero", "en", "zh", "adr", "forme_brute", "date_debut"]); d["statut"] = "actif"
+    d["ville"] = d["adr"].fillna("").str.upper().str.extract(r"\b(KOWLOON|NEW TERRITORIES|N\.?T\.?|HONG KONG)\b[^A-Z]*(?:HONG KONG)?[^A-Z]*$")[0].replace({"NT": "NEW TERRITORIES", "N.T.": "NEW TERRITORIES", "N.T": "NEW TERRITORIES"})
+    x = lst.sort_values("semaine").copy(); x["en"] = x["en"].replace("", None); x["zh"] = x["zh"].replace("", None)
+    cle = lambda t: [norme(a or b or "") for a, b in zip(t["en"].fillna(""), t["zh"].fillna(""))]
+    x["cle"] = cle(x); x = x.drop_duplicates("cle", keep="last"); x = x[~x["cle"].isin(set(cle(d))) & ~x["num"].isin(vus)]; x = x[x["num"].ne("")].drop_duplicates("num", keep="last")
+    x = pd.DataFrame({"numero": x["num"], "en": x["en"], "zh": x["zh"], "date_debut": x["date"], "statut": "autre"})
+    d = pd.concat([d, x], ignore_index=True); d["nom"] = d["en"].fillna("").where(d["en"].fillna("").ne(""), d["zh"])
+    d["date_debut"] = pd.to_datetime(d["date_debut"], format="%d-%m-%Y", errors="coerce").dt.strftime("%Y-%m-%d")
+    d["pays"] = "hk"; d["id"] = "hk:" + d["numero"].astype(str); d["source"] = "Companies Registry, Hong Kong (data.gov.hk)"; d["licence"] = "DATA.GOV.HK, conditions d'utilisation (mention de la source)"
+    print(f"[hk] base : {len(d)} dont {len(vus)} vues en vie ; villes {d['ville'].value_counts().head(5).to_dict()} ; dates lues {int(d['date_debut'].notna().sum())}", flush=True)
+    if len(d) < 500000:
+        raise RuntimeError(f"Hong Kong : {len(d)} sociétés seulement, rien n'est écrit")
+    ecrire("hk", avec_gleif("hk", d), {"note": "actives = sociétés trouvées dans l'API des sociétés en vie ; les autres viennent des listes hebdomadaires de création, statut actuel inconnu", "parcours_complet": fini, "recherches_restantes": len(etat["file"]) + len(etat["rares"])})
+    if fini:
+        S3.delete_object(Bucket="openfirm-site", Key=P + "etat.json"); S3.delete_object(Bucket="openfirm-site", Key=P + "vus.parquet")
+
+
+def lire_etat(S3, P):
+    from botocore.exceptions import ClientError
+    try:
+        return json.loads(S3.get_object(Bucket="openfirm-site", Key=P + "etat.json")["Body"].read())
+    except ClientError as e:
+        if e.response["Error"]["Code"] in ("404", "NoSuchKey"):
+            return None
+        raise
+
+
+def enfants_hk(p, ref, bisect):
+    """Débuts de nom plus longs d'un caractère présents dans la référence (l'API ignore l'espace final : on saute au caractère suivant)."""
+    i, fin, r = bisect.bisect_left(ref, p), bisect.bisect_left(ref, p + "\U0010ffff"), []
+    while i < fin:
+        n = ref[i]; k = len(p) + 1
+        if len(n) < k:
+            i += 1; continue
+        if n[k - 1] == " " and len(n) > k:
+            k += 1
+        q = n[:k]; r.append(q); i = bisect.bisect_left(ref, q + "\U0010ffff", i)
+    return r
+
+
+PAYS = {"sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": albanie, "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
         "ee": estonie, "lv": lettonie, "lt": lituanie, "fi": finlande, "cz": tchequie, "monde": gleif, "se": suede, "sk": slovaquie,
         "ro": roumanie, "si": slovenie, "md": moldavie, "ua": ukraine,
         "sg": singapour, "ca": canada, "lts": lituanie_sonde,
