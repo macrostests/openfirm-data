@@ -54,7 +54,38 @@ def telecharger(url, chemin):
         print(f"[télécharger] {taille} / {attendu} o, reprise", flush=True)
 
 
+def r2():
+    """Client R2, ou None hors du workflow (22.12 : l'étape « Récolte » a maintenant l'accès)."""
+    if not os.environ.get("R2_ACCESS_KEY_ID"):
+        return None
+    import boto3
+    return boto3.client("s3", endpoint_url=f"https://{os.environ['R2_ACCOUNT_ID']}.r2.cloudflarestorage.com",
+                        aws_access_key_id=os.environ["R2_ACCESS_KEY_ID"], aws_secret_access_key=os.environ["R2_SECRET_ACCESS_KEY"],
+                        region_name="auto")
+
+
+def r2_json(cle, defaut=None):
+    from botocore.exceptions import ClientError
+    try:
+        return json.loads(r2().get_object(Bucket="openfirm-site", Key="_state/europe/" + cle)["Body"].read())
+    except ClientError as e:   # seule l'absence est acceptée ; une panne R2 lève une erreur
+        if e.response["Error"]["Code"] in ("NoSuchKey", "404"):
+            return defaut
+        raise
+
+
+def garde_fou(cc, total, seuil=0.8):
+    """22.12 : une récolte incomplète ne remplace jamais une base existante (moins de 80 % du total précédent = refus)."""
+    if r2() is None or os.environ.get("OF_FORCER") == "1":
+        return
+    a = (r2_json(f"{cc}/stats.json") or {})
+    a = a.get("total") or a.get("lignes") or 0
+    if total < seuil * a:
+        raise RuntimeError(f"{cc} : {total} lignes contre {a} avant, récolte jugée incomplète, rien n'est écrit")
+
+
 def ecrire(cc, df, extra=None):
+    garde_fou(cc, len(df))
     os.makedirs(f"{SORTIE}/{cc}", exist_ok=True)
     df = df.reindex(columns=COLS)
     df.to_parquet(f"{SORTIE}/{cc}/entreprises.parquet", index=False, compression="zstd")
@@ -1755,6 +1786,125 @@ def sondes4():   # 21.12 soir : recherche groupée dans les portails de données
         time.sleep(3)
 
 
+def espagne():   # 22.12 : ajout des nouveaux jours du BORME, puis réassemblage (borme.py)
+    import borme
+    borme.maj()
+
+
+def pologne():   # 22.12 : bulletin quotidien des numéros modifiés, API KRS (krs.py)
+    import krs
+    krs.maj()
+
+
+def allemagne_lei():   # 22.12 : socle 2018 + sociétés allemandes du fichier GLEIF, à jour (partiel : seulement celles qui ont un LEI)
+    cli = r2(); B = "openfirm-site"; P = "_state/europe/"
+    if r2_json("de/socle.json") is None:   # copie du socle 2018, gardée telle quelle
+        cli.copy({"Bucket": B, "Key": P + "de/entreprises.parquet"}, B, P + "de-socle/entreprises-2018.parquet")
+        cli.put_object(Bucket=B, Key=P + "de/socle.json", Body=json.dumps({"copie": time.strftime("%Y-%m-%d")}).encode())
+    cli.download_file(B, P + "de-socle/entreprises-2018.parquet", "/tmp/de.parquet")
+    cli.download_file(B, P + "monde/lei.parquet", "/tmp/lei.parquet")
+    d = pd.read_parquet("/tmp/de.parquet").reset_index(drop=True); avant = len(d)
+    g = pd.read_parquet("/tmp/lei.parquet"); g = g[g["Entity.LegalAddress.Country"] == "DE"]
+    rx = r"(HRB|HRA|GNR|GSR|PR|VR)\s*0*(\d+)\s*([A-Z]{0,4})\b"
+    x = d["numero"].fillna("").astype(str).str.upper().str.extract(rx)
+    d["_t"], d["_n"], d["_s"] = x[0], x[1], x[2].fillna("")
+    y = g["Entity.RegistrationAuthority.RegistrationAuthorityEntityID"].fillna("").astype(str).str.upper().str.extract(rx)
+    g = pd.DataFrame({"lei": g["LEI"], "nom": g["Entity.LegalName"], "cp": g["Entity.LegalAddress.PostalCode"], "ville": g["Entity.LegalAddress.City"],
+                      "actif": g["Entity.EntityStatus"].eq("ACTIVE"), "frais": g["Registration.RegistrationStatus"].isin(["ISSUED", "PENDING_TRANSFER", "PENDING_ARCHIVAL"]),
+                      "ra": g["Entity.RegistrationAuthority.RegistrationAuthorityID"], "_t": y[0], "_n": y[1], "_s": y[2].fillna("")})
+    lus = len(g); g = g[g["_t"].notna() & g["ra"].notna()]
+    cle = lambda s: s.fillna("").str.lower().str.replace(r"[^a-z0-9äöüß]+", "", regex=True)
+    d["_k"], g["_k"] = cle(d["nom"]), cle(g["nom"])
+    # tribunal de chaque autorité GLEIF, appris sur les sociétés trouvées avec le même numéro ET le même nom
+    m = g.merge(d[["_t", "_n", "_k", "numero_registre"]], on=["_t", "_n", "_k"])
+    v = m.groupby(["ra", "numero_registre"]).size().reset_index(name="n").sort_values("n", ascending=False)
+    tot = v.groupby("ra")["n"].transform("sum"); v = v[(v["n"] >= 5) & (v["n"] >= 0.8 * tot)].drop_duplicates("ra")
+    g["trib"] = g["ra"].map(dict(zip(v["ra"], v["numero_registre"])))
+    print(f"[de] GLEIF : {lus} sociétés, {len(g)} avec un numéro de registre lisible ; {len(v)} tribunaux reconnus ; {int(g['trib'].notna().sum())} rattachées", flush=True)
+    g = g[g["trib"].notna()].drop_duplicates(["trib", "_t", "_n", "_s"])
+    idx, unique = {}, {}
+    for i, t, a, n, s in zip(d.index, d["numero_registre"], d["_t"], d["_n"], d["_s"]):
+        if isinstance(a, str):
+            idx[(t, a, n, s)] = i; unique.setdefault((t, a, n), []).append(i)
+    pos, neuves = [], []
+    for r in g.itertuples(index=False):
+        t, a, n, s = r.trib, r[g.columns.get_loc("_t")], r[g.columns.get_loc("_n")], r[g.columns.get_loc("_s")]
+        i = idx.get((t, a, n, s))
+        if i is None and len(unique.get((t, a, n), [])) == 1:
+            i = unique[(t, a, n)][0]
+        (pos if i is not None else neuves).append((i, r))
+    src = "Handelsregister (OffeneRegister.de, fin 2018), mis à jour par GLEIF (CC0)"
+    p = pd.DataFrame([(i, r.nom, r.cp, r.ville, r.lei, "actif" if r.actif else "radie", r.frais) for i, r in pos],
+                     columns=["i", "nom", "code_postal", "ville", "lei", "statut", "frais"]).drop_duplicates("i").set_index("i")
+    d["lei"] = d["lei"].astype(object); d.loc[p.index, "lei"] = p["lei"]
+    f = p[p["frais"] | p["statut"].eq("radie")]   # LEI non renouvelé : fiche peut-être ancienne, on ne change pas l'état
+    change = int((d.loc[f.index, "statut"] != f["statut"]).sum())
+    for c in ("nom", "code_postal", "ville", "statut"):
+        d.loc[f.index, c] = f[c]
+    d.loc[f.index, "source"] = src
+    n = pd.DataFrame([{"numero": f"{r.trib} {r[g.columns.get_loc('_t')]} {r[g.columns.get_loc('_n')]}" + (f" {r[g.columns.get_loc('_s')]}" if r[g.columns.get_loc('_s')] else ""),
+                       "nom": r.nom, "code_postal": r.cp, "ville": r.ville, "lei": r.lei, "statut": "actif" if r.actif else "radie",
+                       "numero_registre": r.trib} for _, r in neuves])
+    if len(n):
+        n["id"] = "de:" + n["numero"]; n["pays"] = "de"; n["individuelle"] = False
+        n["source"] = "GLEIF, Golden Copy (identifiants LEI)"; n["licence"] = "CC0 1.0"
+        n = n[~n["numero"].isin(set(d["numero"]))]
+    out = pd.concat([d, n], ignore_index=True)
+    ecrire("de", out, {"socle": avant, "mises_a_jour_gleif": int(len(f)), "etat_change": change, "ajoutees_gleif": int(len(n)),
+                       "note": "socle fin 2018 (périmé) ; seules les sociétés avec un LEI sont à jour"})
+
+
+def sondes5():   # 22.12 : nouvelles pistes (Hong Kong, Texas, Pennsylvanie, Alaska, Kazakhstan, Tadjikistan, Bosnie…)
+    H = "https://data.cr.gov.hk/cr/api/api/v1/api_builder/json/local/search?query%5B0%5D%5Bkey1%5D={}&query%5B0%5D%5Bkey2%5D=begins_with&query%5B0%5D%5Bkey3%5D={}"
+    L = [("hk-brn1", H.format("Brn", "1000")), ("hk-brn2", H.format("Brn", "7")), ("hk-nom", H.format("Comp_name", "ZY")), ("hk-robots", "https://data.cr.gov.hk/robots.txt"),
+         ("tx-n", "https://data.texas.gov/resource/9cir-efmm.json?$select=count(*)"), ("tx", "https://data.texas.gov/resource/9cir-efmm.json?$limit=1"),
+         ("tx-meta", "https://data.texas.gov/api/views/9cir-efmm.json"),
+         ("pa-n", "https://data.pa.gov/resource/3urc-uaba.json?$select=count(*)"), ("pa", "https://data.pa.gov/resource/3urc-uaba.json?$limit=1"),
+         ("pa2-n", "https://data.pa.gov/resource/xvd7-5r2c.json?$select=count(*)"), ("pa2-col", "https://data.pa.gov/api/views/xvd7-5r2c.json"),
+         ("kz-liste", "https://stat.gov.kz/ru/industries/business-statistics/stat-org/spreadsheets/?name=19407"), ("kz-jur", "https://stat.gov.kz/ru/juridical/"),
+         ("tj", "https://andoz.tj/ForTaxpayer/UnifiedStateRegister"), ("tj-robots", "https://andoz.tj/robots.txt"),
+         ("ba", "https://bizreg.pravosudje.ba/pls/apex/f?p=186"), ("ba-rs", "https://www.apif.net/index.php?option=com_content&view=article&id=7:registar-poslovnih-subjekata&catid=9:registri&Itemid=118&lang=sr"),
+         ("mn", "https://opendata.burtgel.gov.mn/"), ("wa", "https://apps.sos.wa.gov/corps/AllData.aspx"),
+         ("is-robots", "https://www.skatturinn.is/robots.txt"), ("bg-robots", "https://portal.registryagency.bg/robots.txt"),
+         ("kg", "https://register.minjust.gov.kg/register/SearchAction.seam"), ("pr", "https://rcp.estado.pr.gov/en/search"),
+         ("ns", "https://data.novascotia.ca/api/catalog/v1?q=joint%20stock%20companies"), ("socrata", "https://api.us.socrata.com/api/catalog/v1?q=business%20entities%20secretary%20of%20state&only=datasets&limit=40")]
+    for nom, u in L:
+        time.sleep(1.5); t = time.time()
+        try:
+            req = urllib.request.Request(u, headers=UA)
+            with urllib.request.urlopen(req, timeout=60) as r:
+                b = r.read(3000000); ty = r.headers.get("Content-Type")
+            x = b.decode("utf-8", "replace")
+            if nom in ("tx-meta", "pa2-col"):
+                j = json.loads(x); print(f"[{nom}] {j.get('name')} ; maj {time.strftime('%Y-%m-%d', time.gmtime(j.get('rowsUpdatedAt', 0)))} ; {[c['fieldName'] for c in j['columns']]} ; licence {j.get('licenseId')}", flush=True); continue
+            if nom in ("ns", "socrata"):
+                for r in json.loads(x)["results"]:
+                    print(f"[{nom}] {r['metadata']['domain']} {r['resource']['id']} {r['resource']['name'][:90]} maj {r['resource']['updatedAt'][:10]}", flush=True)
+                continue
+            if nom.startswith("hk-") and x[:1] in "[{":   # comptes et noms de champs seulement
+                j = json.loads(x); l = j if isinstance(j, list) else next((v for v in j.values() if isinstance(v, list)), [])
+                print(f"[{nom}] {time.time()-t:.1f}s {len(b)} o ; {len(l)} lignes ; champs {list(l[0]) if l else None} ; clés {list(j)[:8] if isinstance(j, dict) else ''}", flush=True); continue
+            if nom in ("tx", "pa"):
+                print(f"[{nom}] champs {list(json.loads(x)[0])}", flush=True); continue
+            txt = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", re.sub(r"(?s)<(script|style).*?</\1>", " ", x)))
+            print(f"[{nom}] {ty} {len(b)} o {time.time()-t:.1f}s captcha={'captcha' in x.lower()} ; formulaires {re.findall(r'<form[^>]*>', x)[:3]} ; champs {re.findall(r'<(?:input|select)[^>]*name=.([^ >]+?).[ >]', x)[:25]} ; "
+                  f"fichiers {sorted(set(re.findall(r'(?:href|src)=.([^ >]+?(?:zip|csv|xlsx?|json|xml|/file/ru/|/api/[^ >]*?)).[ >]', x)))[:12]} ; texte : {txt[:500]}", flush=True)
+        except Exception as e:
+            print(f"[{nom}] {type(e).__name__} {str(e)[:120]}", flush=True)
+    try:   # Alaska : en-tête seulement
+        with urllib.request.urlopen(urllib.request.Request("https://www.commerce.alaska.gov/cbp/DBDownloads/CorporationsDownload.CSV", headers=UA), timeout=60) as r:
+            print(f"[ak] {r.status} {r.headers.get('Content-Length')} o ; maj {r.headers.get('Last-Modified')} ; {r.readline()[:600]!r}", flush=True)
+    except Exception as e:
+        print(f"[ak] {type(e).__name__} {str(e)[:120]}", flush=True)
+    try:   # Kazakhstan : que contient le fichier mensuel ? (en-têtes et dimensions seulement)
+        import openpyxl
+        w = openpyxl.load_workbook(io.BytesIO(get("https://stat.gov.kz/api/iblock/element/358492/file/ru/", 120)), read_only=True)
+        for f in w.worksheets[:6]:
+            print(f"[kz-xlsx] {f.title} {f.max_row}x{f.max_column} : {[[str(c)[:40] for c in l if c] for l in f.iter_rows(min_row=1, max_row=6, values_only=True)]}", flush=True)
+    except Exception as e:
+        print(f"[kz-xlsx] {type(e).__name__} {str(e)[:120]}", flush=True)
+
+
 PAYS = {"gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
         "ee": estonie, "lv": lettonie, "lt": lituanie, "fi": finlande, "cz": tchequie, "monde": gleif, "se": suede, "sk": slovaquie,
         "ro": roumanie, "si": slovenie, "md": moldavie, "ua": ukraine,
@@ -1764,7 +1914,7 @@ PAYS = {"gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
         "pe": perou, "ar": argentine, "il": israel, "cl": chili,
         "tw": taiwan, "ec": equateur, "jp": japon, "cy": chypre,
         "py": paraguay, "mx": mexique, "in": inde,
-        "co": colombie, "us-ia": us_ia, "ca-bc": ca_bc, "do": rep_dominicaine, "mt": malte, "md": moldavie2, "jo": jordanie, "sondes": sondes_monde, "th": thailande, "de": allemagne, "sondes2": sondes2, "sondes3": sondes3, "is": islande, "sondes4": sondes4}
+        "co": colombie, "us-ia": us_ia, "ca-bc": ca_bc, "do": rep_dominicaine, "mt": malte, "md": moldavie2, "jo": jordanie, "sondes": sondes_monde, "th": thailande, "de": allemagne_lei, "de-socle": allemagne, "es": espagne, "pl": pologne, "sondes5": sondes5, "sondes2": sondes2, "sondes3": sondes3, "is": islande, "sondes4": sondes4}
 
 if __name__ == "__main__":
     choix = (sys.argv[1] if len(sys.argv) > 1 else "gb,no,ie,fr").split(",")
