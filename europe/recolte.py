@@ -409,7 +409,7 @@ def gleif():
     # 20.12 (Louis : « TOUS les pays ») : socle mondial. Chaque pays sans registre national récolté reçoit ses entités GLEIF.
     NATIONAUX = {"ch", "gb", "fr", "no", "ie", "ee", "lv", "fi", "cz", "sk", "se", "si", "au", "br", "ca", "sg", "jp", "ar", "pe", "ec",
                  "py", "il", "tw", "cl", "md", "cy", "mt", "mx", "co", "es", "pl", "us", "do",
-                 "de", "lt", "ua", "is", "ro", "mn", "ba", "lu", "al", "hk", "tg", "li", "cm", "gn", "so", "am", "ws", "sb", "uz", "pf", "ne", "cu"}   # 21.12 : sans eux, la mise à jour GLEIF du samedi écrasait leur registre national
+                 "de", "lt", "ua", "is", "ro", "mn", "ba", "lu", "al", "hk", "tg", "li", "cm", "gn", "so", "am", "ws", "sb", "uz", "pf", "ne", "cu", "kr"}   # 21.12 : sans eux, la mise à jour GLEIF du samedi écrasait leur registre national
     socle = {}
     for cc, g in d.groupby(d["Entity.LegalAddress.Country"].fillna("").str.lower()):
         if len(cc) != 2 or cc in NATIONAUX:
@@ -4787,6 +4787,59 @@ def sondes66():   # 22.12 (17h30) : Corée du Sud (fichiers ouverts de data.go.k
             print(f"[ca] {q} | {str(r.get('title'))[:90]} | {str((r.get('organization') or {}).get('title'))[:50]} | {str(r.get('metadata_modified'))[:10]} | {[(z.get('format'), (z.get('url') or '')[:90]) for z in r['resources'][:2]]}", flush=True)
 
 
+def coree():
+    """22.12 : Corée du Sud, PARTIEL. Caisse nationale de pension (NPS), établissements affiliés, fichier mensuel de data.go.kr (la page dit : téléchargeable sans compte).
+    Sociétés d'au moins 3 affiliés et établissements individuels d'au moins 10. Numéro d'entreprise coupé à 6 chiffres par la source. Aucun effectif ni montant gardé."""
+    import hashlib, html as H
+    j = json.loads(get("https://www.data.go.kr/catalog/15083277/fileData.json", 90)); D = j.get("distribution") or []; D = D if isinstance(D, list) else [D]
+    u = H.unescape(next(q["contentUrl"] for q in D if q.get("contentUrl"))); print(f"[kr] {j.get('name')} ; modifié {j.get('dateModified')} ; licence {j.get('license')} ; {u[:140]}", flush=True)
+    time.sleep(3); t = telecharger(u, "/tmp/kr.bin"); e = open("/tmp/kr.bin", "rb").read(300)
+    if t < 20000000 or e[:1] == b"<":
+        raise RuntimeError(f"kr : {t} o reçus, pas le fichier attendu (début {e[:60]!r})")
+    if e[:2] == b"PK":
+        z = zipfile.ZipFile("/tmp/kr.bin"); f = z.open(max(z.namelist(), key=lambda n: z.getinfo(n).file_size))
+    else:
+        f = open("/tmp/kr.bin", "rb")
+    b = f.read(); enc = "utf-8-sig" if b[:3] == b"\xef\xbb\xbf" else "cp949"
+    d = pd.read_csv(io.BytesIO(b), dtype=str, encoding=enc, encoding_errors="replace"); d.columns = [re.sub(r"\s+", "", c) for c in d.columns]; print(f"[kr] {t} o, {len(d)} lignes ; colonnes {list(d.columns)}", flush=True)
+    c = lambda *m: next(q for q in d.columns if all(w in q for w in m))
+    mois, nom, brn, etat, cp, adr, forme, act, deb = c("자료생성"), c("사업장명"), c("사업자등록번호"), c("가입상태"), c("우편번호"), c("도로명"), c("형태구분"), c("업종코드명"), c("적용일자")
+    fin = next((q for q in d.columns if "탈퇴일자" in q), None)
+    print(f"[kr] mois {d[mois].value_counts().to_dict()} ; état {d[etat].value_counts().to_dict()} ; forme {d[forme].value_counts().to_dict()} ; sans nom {int(d[nom].isna().sum())}", flush=True)
+    if len(d) < 300000:
+        raise RuntimeError(f"kr : {len(d)} lignes seulement, fichier jugé incomplet")
+    d = d[d[nom].notna()].copy(); d["i"] = d[deb].fillna("").str.replace(r"\D", "", regex=True); d = d.sort_values([etat, "i"]).drop_duplicates([brn, nom]); dt = lambda s: s.where(s.str.fullmatch(r"(?:19|20)\d{6}")).str.replace(r"(\d{4})(\d\d)(\d\d)", r"\1-\2-\3", regex=True)
+    m = d[adr].fillna("").str.split(); v = m.map(lambda q: q[1] if len(q) > 1 and q[0].endswith("도") and re.search("[시군]$", q[1]) else (q[0] if q else None))
+    n = d[brn].fillna("").str.replace(r"\D", "", regex=True).str[:6]; h = [hashlib.sha1(f"{a}|{x}".encode()).hexdigest()[:10] for a, x in zip(n, d[nom])]
+    o = pd.DataFrame({"pays": "kr", "numero": n + "-" + pd.Series(h, index=d.index), "nom": d[nom].str.strip(), "forme_brute": d[forme].map({"1": "법인", "2": "개인"}).fillna(d[forme]), "statut": d[etat].map({"1": "actif", "2": "radie"}).fillna("autre"), "date_debut": dt(d["i"]), "date_fin": dt(d[fin].fillna("").str.replace(r"\D", "", regex=True)) if fin else None,
+                      "code_postal": d[cp].str.strip().str.zfill(5), "ville": v, "activite_brute": d[act], "source": "국민연금공단 (NPS), établissements affiliés (data.go.kr)", "licence": str(j.get("license") or "données publiques, data.go.kr")[:120], "individuelle": d[forme].eq("2")})
+    o["id"] = "kr:" + o["numero"]; o = o.drop_duplicates("id"); print(f"[kr] {len(o)} entreprises ; villes {o['ville'].value_counts().head(10).to_dict()} ; sans ville {int(o['ville'].isna().sum())}", flush=True)
+    ecrire("kr", avec_gleif("kr", o), {"note": "partiel : établissements affiliés à la caisse de pension (sociétés de 3 affiliés et plus, individuels de 10 et plus) ; date = affiliation ; numéro coupé par la source", "mois": str(d[mois].max())})
+
+
+def sondes67():   # 22.12 (18h) : Haïti (recherche publique du guichet du MCI), Alberta (Business Incorporations), Anguilla, Barbade (recherche) : règles et forme. Textes masqués
+    import html as H
+    masque = lambda t: re.sub(r"[^\W\d_]", "x", re.sub(r"\d", "9", str(t))); txt = lambda c: re.sub(r"\s+", " ", H.unescape(re.sub(r"<[^>]+>", " ", re.sub(r"(?s)<(script|style)[ >].*?</\1>", "", c)))).strip()
+    for u in ("https://guichet.mci.ht/robots.txt", "https://guichet.mci.ht/recherche"):
+        b, h, d = voir("ht", u); x = (b or b"").decode("utf-8", "replace"); lg = re.findall(r"(?s)<tr[^>]*>(.*?)</tr>", x)
+        print(f"[ht] {u} {h.get('Content-Type')} ; {x[:400]!r}" if "robots" in u else f"[ht] {structure(x)} ; {masque_html(x)[:2500]} ; en-têtes {[txt(q)[:30] for q in re.findall(r'(?s)<th[^>]*>(.*?)</th>', x)][:14]} ; {[masque(txt(q))[:200] for q in lg[1:4]]} ; texte {txt(x)[:1500]!r}", flush=True)
+    b, h, d = voir("ab", "https://open.canada.ca/data/api/3/action/package_search?rows=5&q=%22Business+Incorporations%22+alberta")
+    for r in (json.loads(b)["result"]["results"] if b else []):
+        if "ncorporation" in str(r.get("title")):
+            print(f"[ab] {r['title']} ; {txt(str(r.get('notes')))[:400]} ; {[(z.get('format'), z.get('url')) for z in r['resources']]}", flush=True)
+            for z in r["resources"][:1]:
+                b, h, d = voir("ab", z["url"]); print(f"[ab] {len(b or b'')} o {(b or b'')[:300]!r}", flush=True)
+    p, n, g = _chrome()
+    for nom, u in (("bb", "https://www.businessbarbados.gov.bb/search"), ("gg", "https://portal.guernseyregistry.com/e-commerce/companySearch"), ("ht", "https://guichet.mci.ht/recherche")):
+        vu = []; g.on("request", lambda r, vu=vu: r.resource_type in ("xhr", "fetch") and vu.append(f"{r.method} {r.url[:150]}"))
+        try:
+            g.goto(u, wait_until="networkidle", timeout=60000)
+        except Exception as e:
+            print(f"[{nom}] {type(e).__name__}", flush=True)
+        c = g.content(); print(f"[{nom}] {g.url[:100]} ; captcha={'captcha' in c.lower()} ; {masque_html(c)[:1800]} ; appels {vu[:14]} ; texte {txt(c)[:900]!r}", flush=True); time.sleep(3)
+    n.close(); p.stop()
+
+
 def recent(cc, jours):
     """Récolte longue déjà terminée depuis moins de n jours et aucun parcours en cours : rien à refaire."""
     from botocore.exceptions import ClientError
@@ -4800,7 +4853,7 @@ def recent(cc, jours):
     return ok
 
 
-PAYS = {"sondes66": sondes66, "sondes65": sondes65, "cu": cuba, "us-dc": us_dc, "sondes64": sondes64, "sondes63": sondes63, "sondes62": sondes62, "sondes61": sondes61, "ne": niger, "sondes60": sondes60, "pf": polynesie, "sondes59": sondes59, "sondes58": sondes58, "sondes57": sondes57, "tg-corrige": togo_corrige, "uz": ouzbekistan, "sondes56": sondes56, "sondes55": sondes55, "sondes54": sondes54, "ws": samoa, "sb": salomon, "sondes53": sondes53, "sondes52": sondes52, "sondes51": sondes51, "sondes50": sondes50, "am": lambda: recent("am", 25) or armenie(), "sondes49": sondes49, "sondes48": sondes48, "sondes47": sondes47, "sondes46": sondes46, "sondes45": sondes45, "sondes44": sondes44, "so": somalie, "gn": guinee, "sondes43": sondes43, "sondes42": sondes42, "sondes41": sondes41, "sondes40": sondes40, "sondes39": sondes39, "sondes38": sondes38, "sondes37": sondes37, "cm": cameroun, "sondes36": sondes36, "sondes35": sondes35, "sondes34": sondes34, "sondes33": sondes33, "sondes32": sondes32, "li": liechtenstein, "sondes31": sondes31, "sondes30": sondes30, "sondes29": sondes29, "sondes28": sondes28, "sondes27": sondes27, "sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": lambda: recent("al", 25) or albanie(), "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
+PAYS = {"kr": coree, "sondes67": sondes67, "sondes66": sondes66, "sondes65": sondes65, "cu": cuba, "us-dc": us_dc, "sondes64": sondes64, "sondes63": sondes63, "sondes62": sondes62, "sondes61": sondes61, "ne": niger, "sondes60": sondes60, "pf": polynesie, "sondes59": sondes59, "sondes58": sondes58, "sondes57": sondes57, "tg-corrige": togo_corrige, "uz": ouzbekistan, "sondes56": sondes56, "sondes55": sondes55, "sondes54": sondes54, "ws": samoa, "sb": salomon, "sondes53": sondes53, "sondes52": sondes52, "sondes51": sondes51, "sondes50": sondes50, "am": lambda: recent("am", 25) or armenie(), "sondes49": sondes49, "sondes48": sondes48, "sondes47": sondes47, "sondes46": sondes46, "sondes45": sondes45, "sondes44": sondes44, "so": somalie, "gn": guinee, "sondes43": sondes43, "sondes42": sondes42, "sondes41": sondes41, "sondes40": sondes40, "sondes39": sondes39, "sondes38": sondes38, "sondes37": sondes37, "cm": cameroun, "sondes36": sondes36, "sondes35": sondes35, "sondes34": sondes34, "sondes33": sondes33, "sondes32": sondes32, "li": liechtenstein, "sondes31": sondes31, "sondes30": sondes30, "sondes29": sondes29, "sondes28": sondes28, "sondes27": sondes27, "sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": lambda: recent("al", 25) or albanie(), "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
         "ee": estonie, "lv": lettonie, "lt": lituanie, "fi": finlande, "cz": tchequie, "monde": gleif, "se": suede, "sk": slovaquie,
         "ro": roumanie, "si": slovenie, "md": moldavie, "ua": ukraine,
         "sg": singapour, "ca": canada, "lts": lituanie_sonde,
