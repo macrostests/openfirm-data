@@ -190,5 +190,20 @@
   "freq": "hebdo",
   "jour": 6,
   "registre": "PÉRIMÉ (Handelsregister fin 2018) ; seules les sociétés avec un LEI sont mises à jour (GLEIF, le lendemain de « monde »)"
+ },
+ "us-tx": {
+  "freq": "hebdo",
+  "jour": 0,
+  "registre": "Texas Comptroller, Active Franchise Taxpayers (Socrata, mis à jour chaque semaine environ)"
+ },
+ "us-pa": {
+  "freq": "mensuel",
+  "jour": 4,
+  "registre": "Pennsylvania DOS, Registered Businesses (Socrata, mensuel)"
+ },
+ "us-ak": {
+  "freq": "hebdo",
+  "jour": 1,
+  "registre": "Alaska, Corporations Download (fichier quotidien)"
  }
 }

@@ -1646,25 +1646,69 @@ def sondes3():   # 21.12 : Bulgarie (données ouvertes du Търговски р�
     raise RuntimeError("sondes seulement")
 
 
-def islande():   # 21.12 soir : recherche par début de numéro (kennitala). Sociétés : jour + 40 (41 à 71), donc aucune personne physique.
-    import html as H, threading
-    from concurrent.futures import ThreadPoolExecutor
-    vus, t0, verrou, n = {}, time.time(), threading.Lock(), {"req": 0, "vides": 0, "pauses": 0}
+class Lente:
+    """22.12 : récolte lente en plusieurs passages (une seule requête à la fois). L'avancement est gardé dans R2 (_state/europe/<cc>-avance/etat.json,
+    jamais public). Le dernier passage rend la main ; tant que ce n'est pas fini, la tâche s'arrête en échec et n'écrit aucune base."""
+    def __init__(self, cc, file, pause, budget_s=4.4 * 3600):
+        self.cc, self.pause, self.t0, self.budget = cc, pause, time.time(), budget_s
+        self.e = r2_json(f"{cc}-avance/etat.json") or {"debut": time.strftime("%Y-%m-%d"), "file": file, "vus": {}, "req": 0}
+        self.dernier = 0.0; self.sauve = time.time()
+        print(f"[{cc}] cycle commencé le {self.e['debut']} : {len(self.e['file'])} recherches à faire, {len(self.e['vus'])} entités déjà lues", flush=True)
+
+    def garder(self):
+        r2().put_object(Bucket="openfirm-site", Key=f"_state/europe/{self.cc}-avance/etat.json", Body=json.dumps(self.e, ensure_ascii=False).encode())
+        self.sauve = time.time()
+
+    def attendre(self):
+        time.sleep(max(0, self.pause - (time.time() - self.dernier))); self.dernier = time.time(); self.e["req"] += 1
+
+    def stop(self, motif):
+        self.garder()
+        raise RuntimeError(f"{self.cc} : {motif} ; {len(self.e['file'])} recherches restantes, {len(self.e['vus'])} entités lues, avancement gardé, base non touchée")
+
+    def tour(self):
+        """Vrai tant qu'il reste une recherche et du temps ; sauvegarde toutes les 10 minutes."""
+        if not self.e["file"]:
+            return False
+        if time.time() - self.t0 > self.budget:
+            self.stop("temps du passage écoulé")
+        if time.time() - self.sauve > 600:
+            self.garder(); print(f"[{self.cc}] {self.e['req']} requêtes, {len(self.e['vus'])} entités, reste {len(self.e['file'])}", flush=True)
+        return True
+
+    def fini(self):
+        """Base écrite : on efface l'avancement, le prochain passage recommence un cycle."""
+        r2().delete_object(Bucket="openfirm-site", Key=f"_state/europe/{self.cc}-avance/etat.json")
+
+
+def islande():   # NE PAS LANCER sans décision de Louis : robots.txt de skatturinn.is interdit /fyrirtaekjaskra/leit aux robots (lu le 22.12.2026).
+    if os.environ.get("OF_ISLANDE_ACCORD") != "1":
+        raise RuntimeError("Islande : le robots.txt du site interdit cette recherche aux robots ; en attente de la décision de Louis, rien n'est lu")
+    # 22.12 : recherche par début de numéro (kennitala), 1 requête toutes les 12 s, en plusieurs passages.
+    # Sociétés : jour + 40 (41 à 71), donc aucune personne physique. Le site répond vide quand on va trop vite (21.12) : on s'arrête alors aussitôt.
+    import html as H, calendar
     propre = lambda c: re.sub(r"\s+", " ", H.unescape(re.sub(r"<[^>]+>", " ", c))).strip()
     base = "https://www.skatturinn.is/fyrirtaekjaskra/leit?kt="
+    L = Lente("is", [f"{j:02d}{m:02d}{d}" for m in range(1, 13) for j in range(41, 41 + calendar.monthrange(2024, m)[1]) for d in range(10)], 12.0)
     def page(p):
-        for essai in range(5):
-            time.sleep(1.0)
+        for essai in range(3):
+            L.attendre()
             try:
-                x = get(base + p, 60).decode("utf-8", "replace")
-                with verrou:
-                    n["req"] += 1
-                return x
-            except Exception as e:
-                print(f"[is] {p} : {type(e).__name__} {getattr(e, 'code', '')}, attente", flush=True); time.sleep(60 * (essai + 1))
-        raise RuntimeError(f"Islande : le site ne répond plus ({p}), rien n'est écrit")
-    def lire(p):
-        x = page(p); k = 0
+                return get(base + p, 60).decode("utf-8", "replace")
+            except urllib.error.HTTPError as e:
+                if e.code in (403, 429):
+                    L.stop(f"le site répond {e.code}, arrêt")
+                time.sleep(60 * (essai + 1))
+            except Exception:
+                time.sleep(60 * (essai + 1))
+        L.stop("le site ne répond plus")
+    def controle():   # numéro public connu (la fiche contient « ZZ22 ») : s'il manque, le site nous freine
+        return "ZZ22" in page("440822")
+    if not controle():
+        L.stop("contrôle vide dès le départ : le site freine encore")
+    L.e["file"][:0] = L.e.get("attente", []); L.e["attente"] = []   # recherches vides non confirmées au passage précédent
+    while L.tour():
+        p = L.e["file"][0]; x = page(p); k = 0
         t = re.search(r"<table.*?</table>", x, re.S)
         for l in re.findall(r"<tr[^>]*>(.*?)</tr>", t.group(0), re.S) if t else []:
             td = [propre(c) for c in re.findall(r"<td[^>]*>(.*?)</td>", l, re.S)]
@@ -1674,42 +1718,34 @@ def islande():   # 21.12 soir : recherche par début de numéro (kennitala). Soc
             m = re.search(r"\(([^)]*)\)\s*$", nom)
             if m and re.search("afskr", m.group(1), re.I):
                 st = "radie"; nom = nom[:m.start()].strip()
-            with verrou:
-                vus[td[0]] = (nom, st, td[2] if len(td) > 2 else "")
+            L.e["vus"][td[0]] = [nom, st, td[2] if len(td) > 2 else ""]
         if k == 0:   # un seul résultat : le site ouvre directement la fiche
             h = re.search(r"<h1[^>]*>(.*?)\((\d{10})\)\s*</h1>", x, re.S)
             if h and h.group(2).startswith(p):
                 td = [propre(c) for c in re.findall(r"<td[^>]*>(.*?)</td>", t.group(0), re.S)] if t else []
-                with verrou:
-                    vus[h.group(2)] = (propre(h.group(1)), "radie" if "Félag afskráð" in x else "actif", td[0] if td else "")
+                L.e["vus"][h.group(2)] = [propre(h.group(1)), "radie" if "Félag afskráð" in x else "actif", td[0] if td else ""]
                 k = 1
-        with verrou:
-            n["vides"] = 0 if k else n["vides"] + 1
-            if n["req"] % 500 == 0:
-                print(f"[is] {n['req']} requêtes, {len(vus)} sociétés, {time.time()-t0:.0f} s", flush=True)
-            if n["vides"] >= 40:   # 40 vides de suite : contrôle avec un numéro connu ; si le site nous freine, on attend (verrou gardé)
-                while "ZZ22" not in get(base + "440822", 60).decode("utf-8", "replace"):
-                    n["pauses"] += 1; print(f"[is] le site freine : pause {n['pauses']}", flush=True)
-                    if n["pauses"] > 6:
-                        raise RuntimeError("Islande : le site refuse notre rythme, arrêt, rien n'est écrit")
-                    time.sleep(600)
-                n["vides"] = 0
-        return [p + c for c in "0123456789"] if k >= 100 and len(p) < 8 else []
-    niveau = [f"{j:02d}{m:02d}{d}" for j in range(41, 72) for m in range(1, 13) for d in range(10)]
-    while niveau:
-        print(f"[is] niveau {len(niveau[0])} chiffres : {len(niveau)} recherches", flush=True)
-        with ThreadPoolExecutor(2) as ex:
-            niveau = [y for r in ex.map(lire, niveau) for y in r]
-    d = pd.DataFrame([(k, *v) for k, v in vus.items()], columns=["numero", "nom", "statut", "adresse"])
+        L.e["file"].pop(0)
+        if k >= 100 and len(p) < 8:   # liste coupée à 100 : on précise d'un chiffre
+            L.e["file"][:0] = [p + c for c in "0123456789"]
+        if k == 0:   # recherches vides : confirmées par le contrôle, sinon remises dans la file
+            L.e["attente"].append(p)
+            if len(L.e["attente"]) >= 12:
+                if not controle():
+                    L.stop("le site freine (contrôle vide), arrêt")
+                L.e["attente"] = []
+        else:
+            L.e["attente"] = []
+    d = pd.DataFrame([(k, *v) for k, v in L.e["vus"].items()], columns=["numero", "nom", "statut", "adresse"])
+    print(f"[is] parcours fini : {L.e['req']} requêtes ; statuts {d['statut'].value_counts().to_dict()}", flush=True)
     if len(d) < 50000:
-        raise RuntimeError(f"Islande : {len(d)} sociétés seulement, récolte jugée incomplète, rien n'est écrit")
+        L.stop(f"{len(d)} sociétés seulement, récolte jugée incomplète")
     m = d["adresse"].str.extract(r"(\d{3})\s+([^\d,]+)$")
     d["code_postal"], d["ville"] = m[0], m[1].str.strip()
     d["forme_brute"] = d["nom"].str.lower().str.extract(r"\s(ehf|ohf|slhf|svf|slf|ses|hf|sf)\.?$")[0].map(lambda v: v + "." if isinstance(v, str) else None)
     d["pays"] = "is"; d["id"] = "is:" + d["numero"]
     d["source"] = "Skatturinn, Fyrirtækjaskrá (recherche publique)"; d["licence"] = "consultation publique (zone grise acceptée)"
-    print(f"[is] {n['req']} requêtes ; statuts {d['statut'].value_counts().to_dict()} ; formes {d['forme_brute'].value_counts().head(8).to_dict()}", flush=True)
-    ecrire("is", d)
+    ecrire("is", d); L.fini()
 
 
 def sondes4():   # 21.12 soir : recherche groupée dans les portails de données ouvertes (métadonnées publiques seulement)
@@ -1905,7 +1941,107 @@ def sondes5():   # 22.12 : nouvelles pistes (Hong Kong, Texas, Pennsylvanie, Ala
         print(f"[kz-xlsx] {type(e).__name__} {str(e)[:120]}", flush=True)
 
 
-PAYS = {"gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
+def us_tx():   # 22.12 : Texas Comptroller, assujettis actifs à la franchise tax (toutes les sociétés, LLC, LP), domaine public
+    def prep(d):
+        d.columns = [c.strip().lower().replace(" ", "_") for c in d.columns]
+        t = d["taxpayer_number"].fillna("").str.strip()
+        ssn = t.str.startswith("2") & t.str.len().eq(11)   # numéro bâti sur le numéro de sécurité sociale d'une personne : jamais gardé
+        sos = next((c for c in d.columns if "sos" in c and "file" in c), None)
+        d["num_of"] = t.where(~ssn, "SOS " + d[sos].fillna("").str.strip() if sos else "")
+        print(f"[us-tx] numéros bâtis sur un numéro personnel, retirés : {int(ssn.sum())}", flush=True)
+        d = d[d["num_of"].str.replace("SOS", "").str.strip().ne("")].drop_duplicates("num_of")
+        return d.drop(columns=["taxpayer_number"])
+    socrata("us-tx", "data.texas.gov", "9cir-efmm", source="Texas Comptroller of Public Accounts (Active Franchise Taxpayers, data.texas.gov)",
+            licence="domaine public (data.texas.gov)", num=("num_of",), nom=("taxpayer_name",), forme=("taxpayer_organizational_type",),
+            debut=("sos_charter_date", "responsibility_beginning_date"), cp=("taxpayer_zip",), ville=("taxpayer_city",), prep=prep)
+
+
+def us_pa():   # 22.12 : Pennsylvania Department of State ; une ligne par dirigeant : on ne lit aucune colonne de personne
+    z = "/tmp/pa.csv"
+    try:
+        telecharger("https://data.pa.gov/api/v3/views/xvd7-5r2c/export.csv?accessType=DOWNLOAD", z)
+    except Exception as e:
+        print(f"[us-pa] export v3 : {type(e).__name__} {str(e)[:80]} ; essai /resource", flush=True)
+        telecharger("https://data.pa.gov/resource/xvd7-5r2c.csv?$limit=50000000&$select=business_name,filing_number,city,state,zip,typeofbusinessregistration,creationdate", z)
+    norme = lambda c: re.sub(r"[^a-z]", "", c.lower())
+    ok = {"businessname", "filingnumber", "city", "state", "zip", "typeofbusinessregistration", "creationdate"}
+    d = pd.read_csv(z, dtype=str, usecols=lambda c: norme(c) in ok, on_bad_lines="skip"); os.remove(z)
+    d.columns = [norme(c) for c in d.columns]
+    print(f"[us-pa] {len(d)} lignes lues (une par dirigeant)", flush=True)
+    d = d.drop_duplicates("filingnumber")
+    generique("us-pa", d, source="Pennsylvania Department of State (Registered Businesses in PA, data.pa.gov)", licence="données publiques (US Government Works)",
+              num=("filingnumber",), nom=("businessname",), forme=("typeofbusinessregistration",), debut=("creationdate",), cp=("zip",), ville=("city",))
+
+
+def us_ak():   # 22.12 : Alaska, fichier quotidien des sociétés (commerce.alaska.gov)
+    z = "/tmp/ak.csv"; telecharger("https://www.commerce.alaska.gov/cbp/DBDownloads/CorporationsDownload.CSV", z)
+    d = pd.read_csv(z, dtype=str, encoding="utf-8", encoding_errors="replace", on_bad_lines="skip",
+                    usecols=["CORPTYPE", "ENTITYNUMBER", "LEGALNAME", "STATUS", "AKFORMEDDATE", "ENTITYPHYSCITY", "ENTITYPHYSZIP", "ENTITYMAILINGCITY", "ENTITYMAILINGZIP"]); os.remove(z)
+    d["ville"] = d["ENTITYPHYSCITY"].fillna(d["ENTITYMAILINGCITY"]); d["cpost"] = d["ENTITYPHYSZIP"].fillna(d["ENTITYMAILINGZIP"])
+    d = d.drop_duplicates("ENTITYNUMBER")
+    generique("us-ak", d, source="Alaska Division of Corporations (Corporations Download)", licence="données publiques de l'État de l'Alaska",
+              num=("entitynumber",), nom=("legalname",), forme=("corptype",), statut=("status",), debut=("akformeddate",), cp=("cpost",), ville=("ville",),
+              actif=lambda x: "actif" if x.strip().lower() in ("good standing", "active", "non-compliant", "delinquent", "active name", "active name reservation", "pending") else ("radie" if x.strip() else "autre"))
+
+
+def sondes6():   # 22.12 : précisions (Hong Kong, Colombie-Britannique, Mongolie, Bosnie)
+    def voir(nom, u, data=None, h=None, brut=False):
+        time.sleep(2); t = time.time()
+        try:
+            with urllib.request.urlopen(urllib.request.Request(u, data=data, headers=dict(UA, **(h or {}))), timeout=90) as r:
+                return r.read(6000000), dict(r.headers), time.time() - t
+        except urllib.error.HTTPError as e:
+            print(f"[{nom}] HTTP {e.code} {e.read()[:200]!r}", flush=True)
+        except Exception as e:
+            print(f"[{nom}] {type(e).__name__} {str(e)[:120]}", flush=True)
+        return None, {}, 0
+    B = "https://data.cr.gov.hk/cr/api/api/v1/api_builder/{}/local/search?query%5B0%5D%5Bkey1%5D=Comp_name&query%5B0%5D%5Bkey2%5D={}&query%5B0%5D%5Bkey3%5D={}{}"
+    for nom, f, op, k, s in (("hk A", "json", "begins_with", "A", ""), ("hk ZYX", "json", "begins_with", "ZYX", ""), ("hk A csv", "csv", "begins_with", "A", ""), ("hk A p2", "json", "begins_with", "A", "&page=2"),
+                             ("hk A limit", "json", "begins_with", "A", "&limit=1000"), ("hk 中", "json", "begins_with", urllib.parse.quote("中國"), "")):
+        b, h, d = voir(nom, B.format(f, op, k, s))
+        if b:
+            if f == "json":
+                l = json.loads(b); print(f"[hk] {nom} : {len(l)} lignes, {d:.1f}s, premier numéro {(l[0].get('Brn') if l else None)} dernier {(l[-1].get('Brn') if l else None)}", flush=True)
+            else:
+                print(f"[hk] {nom} : {b.count(10)} lignes csv, {d:.1f}s", flush=True)
+    b, h, d = voir("hk-dico", "https://www.cr.gov.hk/datagovhk/dict/data_dictionary_RO_PPB_en.docx")
+    if b:
+        with zipfile.ZipFile(io.BytesIO(b)) as zf:
+            print(f"[hk-dico] {re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', zf.read('word/document.xml').decode()))[:3500]}", flush=True)
+    b, h, d = voir("hk-page", "https://data.cr.gov.hk/searchResultLocal?lang=en")
+    if b:
+        print(f"[hk-page] {len(b)} o ; {re.findall(r'src=.([^ >]+?js)', b.decode('utf-8', 'replace'))[:6]}", flush=True)
+    O = "https://orgbook.gov.bc.ca/api"
+    for nom, u in (("bc-topic4", O + "/v4/topic?page_size=100&page=2"), ("bc-topic2", O + "/v2/topic?page_size=100&page=2"), ("bc-topic3", O + "/v3/topic?page_size=100"), ("bc-pref", O + "/v4/search/topic?q=BC07000&page_size=100"),
+                   ("bc-num", O + "/v4/search/topic?q=BC0700001&page_size=10"), ("bc-id", O + "/v4/topic/1000"), ("bc-schema", O + "/schema/"), ("bc-robots", "https://orgbook.gov.bc.ca/robots.txt"), ("bc-cred", O + "/v4/credential?page_size=100")):
+        b, h, d = voir(nom, u)
+        if b:
+            try:
+                j = json.loads(b); l = j.get("results") or j.get("objects") or []
+                print(f"[{nom}] {d:.1f}s total {j.get('total') or j.get('count')} ; {len(l)} ; ids {[x.get('id') for x in l[:3]]} ; source {[x.get('source_id') for x in l[:4]]} ; clés {list((l[0] if l else j))[:14]} ; suite {str(j.get('next'))[:120]}", flush=True)
+            except Exception:
+                print(f"[{nom}] {d:.1f}s {len(b)} o ; chemins {sorted(set(re.findall(r'/api/v4/[a-z_/{}.-]+', b.decode('utf-8', 'replace'))))[:40]} ; {b[:150]!r}", flush=True)
+    for nom, base in (("mn", "https://opendata.burtgel.gov.mn/"),):
+        b, h, d = voir(nom, base)
+        for js in re.findall(r'src=.([^ >"\']+?js)', (b or b"").decode("utf-8", "replace"))[:4]:
+            b2, _, _ = voir("mn-js", urllib.parse.urljoin(base, js))
+            if b2:
+                x = b2.decode("utf-8", "replace")
+                print(f"[mn] {js} {len(x)} car. ; {sorted(set(re.findall(r'[\"\'`](/?(?:api|v1|rest)[^\"\'`\s]{2,80})', x)))[:40]} ; hôtes {sorted(set(re.findall(r'https?://[a-z0-9.-]+burtgel[a-z0-9./_-]*', x)))[:10]}", flush=True)
+    b, h, d = voir("ba", "https://bizreg.pravosudje.ba/pls/apex/f?p=186")
+    if b:
+        x = b.decode("utf-8", "replace")
+        print(f"[ba] liens {sorted(set(re.findall(r'href=.([^ >\"\']*f.p=[^ >\"\']+)', x)))[:20]} ; textes {re.findall(r'<a [^>]*>([^<]{3,40})</a>', x)[:20]}", flush=True)
+    for nom, u in (("ba-robots", "https://bizreg.pravosudje.ba/robots.txt"), ("gr-ae", "https://data.gov.gr/dataset/c0df9c70-8903-46d0-9068-afe90f67e551/resource/a6ec2d16-2b7b-457f-99fb-e2e2e678fa46/download/mitroo-ae.csv"),
+                   ("za-robots", "https://bizportal.gov.za/robots.txt"), ("lk-robots", "https://eroc.drc.gov.lk/robots.txt"), ("mu-robots", "https://onlinesearch.mns.mu/robots.txt"), ("hu-robots", "https://www.e-cegjegyzek.hu/robots.txt"),
+                   ("vn-robots", "https://dangkykinhdoanh.gov.vn/robots.txt"), ("al-robots", "https://qkb.gov.al/robots.txt"), ("sb-robots", "https://www.solomonbusinessregistry.gov.sb/robots.txt"), ("ws-robots", "https://www.businessregistries.gov.ws/robots.txt"),
+                   ("kh-robots", "https://www.businessregistration.moc.gov.kh/robots.txt"), ("pt-robots", "https://publicacoes.mj.pt/robots.txt"), ("ee", "https://www.jerseyfsc.org/robots.txt"), ("gi-robots", "https://www.companieshouse.gi/robots.txt"), ("im-robots", "https://services.gov.im/robots.txt")):
+        b, h, d = voir(nom, u)
+        if b:
+            print(f"[{nom}] {h.get('Content-Type')} {len(b)} o ; {re.sub(r'\s+', ' ', b[:350].decode('utf-8', 'replace')) if nom != 'gr-ae' else (b.count(10), b.split(chr(10).encode())[0][:400].decode('utf-8', 'replace'))}", flush=True)
+
+
+PAYS = {"us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
         "ee": estonie, "lv": lettonie, "lt": lituanie, "fi": finlande, "cz": tchequie, "monde": gleif, "se": suede, "sk": slovaquie,
         "ro": roumanie, "si": slovenie, "md": moldavie, "ua": ukraine,
         "sg": singapour, "ca": canada, "lts": lituanie_sonde,

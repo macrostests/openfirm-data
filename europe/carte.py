@@ -11,7 +11,8 @@ GRANDES = [("Tokyo", 139.69, 35.69), ("Osaka", 135.50, 34.69), ("Nagoya", 136.91
            ("Buenos Aires", -58.38, -34.60), ("Londres", -0.12, 51.51), ("Mexico", -99.13, 19.43), ("Toronto", -79.38, 43.65)]
 # cadres des États américains récoltés : un point hors de son État vient d'une ville homonyme mal reliée
 ETATS = {"us-ny": (-79.8, 40.4, -71.8, 45.1), "us-co": (-109.1, 36.9, -102.0, 41.1), "us-or": (-124.7, 41.9, -116.4, 46.3),
-         "us-ct": (-73.8, 40.9, -71.7, 42.1), "us-ia": (-96.7, 40.3, -90.1, 43.6)}
+         "us-ct": (-73.8, 40.9, -71.7, 42.1), "us-ia": (-96.7, 40.3, -90.1, 43.6),
+         "us-tx": (-106.7, 25.8, -93.5, 36.6), "us-pa": (-80.6, 39.7, -74.6, 42.4), "us-ak": (-180.0, 51.0, -129.9, 71.5)}
 NOMS = {"Žabovřesky": "Brno", "Blanchardstown": "Dublin"}
 # villes homonymes mal placées, repérées à la main (coordonnées corrigées)
 CORR = {("us", "Wilmington"): (-75.55, 39.74)}
