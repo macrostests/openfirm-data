@@ -743,5 +743,20 @@
    "AUTRE": 510680,
    "INDIVIDUELLE": 44382
   }
+ },
+ "be": {
+  "formes": 160,
+  "classees_pct": 97.77,
+  "elf_trouves": 101,
+  "actives_par_categorie": {
+   "LIMITEE": 377257,
+   "ASSOCIATION": 113779,
+   "PERSONNES": 91561,
+   "ACTIONS": 47684,
+   "AUTRE": 14294,
+   "PUBLIC": 1878,
+   "COOPERATIVE": 1878,
+   "FONDATION": 1298
+  }
  }
 }
