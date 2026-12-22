@@ -1,0 +1,42 @@
+[
+{
+"forme": "Private Limited Company",
+"libelle": "Private Limited Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 371,
+"actives": 371
+},
+{
+"forme": "Limited Liability Private Company",
+"libelle": "Limited Liability Private Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 45,
+"actives": 45
+},
+{
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 4,
+"actives": 4
+},
+{
+"forme": "Foreign Company",
+"libelle": "Foreign Company",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 3,
+"actives": 3
+},
+{
+"forme": "Unlimited Private Company",
+"libelle": "Unlimited Private Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 2,
+"actives": 2
+}
+]
