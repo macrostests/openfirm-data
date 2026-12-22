@@ -142,6 +142,8 @@ def pays(cli, cc):
         GS = {"Las Condes", "Nunoa", "Ñuñoa", "Est Central", "Vitacura", "Lo Barnechea", "San Miguel", "Recoleta", "Pudahuel", "La Reina", "Estacion Central", "Independencia", "La Cisterna", "Cerro Navia", "Conchali", "El Bosque",
               "Huechuraba", "La Granja", "La Pintana", "Lo Espejo", "Lo Prado", "Macul", "Pedro Aguirre Cerda", "Penalolen", "Peñalolen", "Providencia", "Quilicura", "Quinta Normal", "Renca", "San Joaquin", "San Ramon", "Cerrillos", "La Florida"}
         d = d.assign(ville=d["ville"].map(lambda v: "Santiago" if str(v or "").strip() in GS else v))
+    if cc == "bs":   # la liste donne l'île -> lieu principal de l'île, pour la carte seulement
+        d = d.assign(ville=d["ville"].replace({"New Providence": "Nassau", "Grand Bahama": "Freeport", "Abaco": "Marsh Harbour", "Eleuthera": "Governor's Harbour", "Exuma": "George Town", "Harbour Island": "Dunmore Town", "Bimini": "Alice Town", "Long Island": "Clarence Town", "San Salvador": "Cockburn Town", "Andros": "Andros Town", "Inagua": "Matthew Town"}))
     if cc == "hk":   # région sans quartier -> lieu central, pour la carte seulement
         d = d.assign(ville=d["ville"].replace({"NEW TERRITORIES": "SHA TIN"}))
     if cc == "mn":   # province (aimag) -> son chef-lieu, pour la carte seulement
