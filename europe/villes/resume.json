@@ -200,8 +200,8 @@
   "placees": 2956802
  },
  "de": {
-  "actives": 2393517,
-  "placees": 2208475
+  "actives": 2447937,
+  "placees": 2267533
  },
  "dj": {
   "actives": 15,
@@ -240,8 +240,8 @@
   "placees": 4
  },
  "es": {
-  "actives": 2713470,
-  "placees": 2068398
+  "actives": 2713878,
+  "placees": 2068701
  },
  "et": {
   "actives": 17,
@@ -859,6 +859,10 @@
   "actives": 3,
   "placees": 0
  },
+ "us-ak": {
+  "actives": 104476,
+  "placees": 103752
+ },
  "us-co": {
   "actives": 1055435,
   "placees": 1043406
@@ -878,6 +882,10 @@
  "us-or": {
   "actives": 1601663,
   "placees": 1601305
+ },
+ "us-tx": {
+  "actives": 3579125,
+  "placees": 3573733
  },
  "uy": {
   "actives": 686,
