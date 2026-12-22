@@ -2653,7 +2653,79 @@ def sondes20():   # 22.12 (6h) : registres à annonces publiques et petites rech
                 print(l[:2300], flush=True)
 
 
-PAYS = {"sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": albanie, "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
+def sondes21():   # 22.12 (7h) : Zambie, Togo, Bénin, Guinée, Hong Kong (listes hebdomadaires), Idaho, Brunei, Barbade : forme des réponses, texte masqué
+    import http.cookiejar
+    masque = lambda t: re.sub(r"[^\W\d_]", "x", re.sub(r"\d", "9", t)); txt = lambda c: re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", c)).strip()
+    def forme(j, p=0):   # structure d'un JSON : clés et valeurs masquées
+        if isinstance(j, dict):
+            return {k: forme(v, p + 1) for k, v in list(j.items())[:40]}
+        if isinstance(j, list):
+            return [len(j)] + [forme(v, p + 1) for v in j[:1]]
+        return masque(str(j))[:40] if isinstance(j, str) else (type(j).__name__ if j is not None else None)
+    Z = "https://search.pacra.org.zm"
+    b, h, d = voir("zm", Z + "/"); x = (b or b"").decode("utf-8", "replace")
+    print(f"[zm] page {txt(x)[:500]!r}", flush=True)
+    for m in re.findall(r"(?s)<script[^>]*>(.*?)</script>", x):
+        print(f"[zm] js {re.sub(r'\s+', ' ', m)[:600]}", flush=True)
+    for s in re.findall(r'<script[^>]+src=["\']?([^ >"\']+)', x):
+        b2, _, _ = voir("zm-js", urllib.parse.urljoin(Z, s))
+        y = (b2 or b"").decode("utf-8", "replace")
+        for i in [m.start() for m in re.finditer("registrysearch", y)][:2]:
+            print(f"[zm] {s[-40:]} : {y[max(0, i - 700):i + 500]!r}", flush=True)
+    for q in ("AB", "ZAMBEEF", "12012"):
+        b, h, d = voir("zm-api", f"{Z}/api/v1/Search/registrysearch?Searchtext={q}", pause=4.0)
+        if b:
+            try:
+                j = json.loads(b); print(f"[zm] « {q} » {d:.1f}s {len(b)} o ; {str(forme(j))[:900]}", flush=True)
+            except Exception:
+                print(f"[zm] {q} {b[:300]!r}", flush=True)
+    for n in (16878, 9000, 5, 1):
+        b, h, d = voir("tg", f"https://www.cfetogo.tg/annonces-legales/details-annonce-{n}.html")
+        if b:
+            x = b.decode("utf-8", "replace"); i = x.find("<h1"); t = txt(re.sub(r"(?s)<(script|style).*?</\1>", "", x[i:]))
+            print(f"[tg] {n} {d:.1f}s : étiquettes {re.findall(r'([A-ZÉ][A-Za-zéèêàç’\' ().]{2,40}) ?:', t)[:25]} ; {masque(t)[:900]}", flush=True)
+    b, h, d = voir("tg-p", "https://www.cfetogo.tg/annonces-legales/les-10-dernieres-annonces.html?page=1700")
+    if b:
+        x = b.decode("utf-8", "replace"); print(f"[tg] page 1700 : {sorted(set(re.findall(r'details-annonce-([0-9]+)', x)), key=int)[:3]}", flush=True)
+    b, h, d = voir("tg-p1", "https://www.cfetogo.tg/annonces-legales/les-10-dernieres-annonces.html")
+    x = (b or b"").decode("utf-8", "replace"); i = x.find("details-annonce-"); print(f"[tg] liste : {masque(re.sub(r'\s+', ' ', x[max(0, i - 900):i + 900]))}", flush=True)
+    b, h, d = voir("bj-robots", "https://archive.monentreprise.bj/robots.txt"); print(f"[bj] robots {(b or b'')[:300]!r}", flush=True)
+    for q in ("", "?Company_page=2000", "?startDate=2021-03-02&endDate=2021-03-02", "?startDate=02/03/2021&endDate=02/03/2021"):
+        b, h, d = voir("bj", "https://archive.monentreprise.bj/page/annonces" + q)
+        if b:
+            x = b.decode("utf-8", "replace"); pg = [int(v) for v in re.findall(r"Company_page=(\d+)", x)]
+            print(f"[bj] {q or '-'} {d:.1f}s {len(x)} car. ; pages max {max(pg or [0])} ; résumé {re.findall(r'(?i)(?:résultat|affich|total)[^<]{0,80}', x)[:3]} ; date {re.findall(r'<input[^>]*startDate[^>]*>', x)[:1]}", flush=True)
+            if not q:
+                i = x.find("Capital"); print(f"[bj] un bloc : {masque(re.sub(r'\s+', ' ', x[max(0, i - 2500):i + 1800]))}", flush=True)
+    op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar())); G = "https://synergui.apipguinee.com/annonces-legales"
+    try:
+        x = op.open(urllib.request.Request(G, headers=UA), timeout=60).read().decode("utf-8", "replace"); tk = re.search(r'recherche_annonce_legale\[_token\]"[^>]*value="([^"]*)"', x)
+        lg = re.findall(r"(?s)<tr[^>]*>(.*?)</tr>", x); print(f"[gn] {len(lg)} lignes ; dates {[txt(c) for c in re.findall(r'(?s)<td[^>]*>(.*?)</td>', lg[1])][3:4]} ; formulaire {re.findall(r'<input[^>]*date[^>]*>', x)[:2]} ; formes {re.findall(r'<option[^>]*>([^<]*)', x)[:14]}", flush=True)
+        for du, au in (("2023-03-01", "2023-03-31"), ("2016-01-01", "2016-12-31"), ("2012-01-01", "2026-12-31")):
+            time.sleep(3); q = {f"recherche_annonce_legale[{k}]": v for k, v in dict(dateDebut=du, dateFin=au, numeroRCCM="", formeJuridique="", sigle="", denomination="", _token=tk.group(1) if tk else "").items()}
+            y = op.open(urllib.request.Request(G, data=urllib.parse.urlencode(q).encode(), headers=UA), timeout=120).read().decode("utf-8", "replace")
+            print(f"[gn] {du} {au} : {y.count('<tr') - 1} lignes ; pages {sorted(set(re.findall(r'page=(\d+)', y)))[:8]} ; {len(y)} car.", flush=True)
+    except Exception as e:
+        print(f"[gn] {type(e).__name__} {str(e)[:120]}", flush=True)
+    b, h, d = voir("gn1", "https://synergui.apipguinee.com/visualiser-annonce-legale/28686")
+    if b:
+        print(f"[gn] fiche {h.get('Content-Type')} {len(b)} o", flush=True)
+    for y in ("RNC063/RNC063L_20241230.csv", "RNC063/RNC063L_20261214.csv", "RNC063/RNC063L_20261221.csv", "RNC063/wk_new&changednamecoys_20170102.xls"):
+        b, h, d = voir("hk", "https://www.cr.gov.hk/docs/wrpt/" + y)
+        if b:
+            t = b.decode("utf-8-sig" if b[:3] == b"\xef\xbb\xbf" else "utf-16" if b[:2] in (b"\xff\xfe", b"\xfe\xff") else "big5hkscs", "replace") if y.endswith("csv") else ""
+            print(f"[hk] {y} {len(b)} o ; {t.count(chr(10))} lignes ; en-tête {t.splitlines()[:8] and [l[:160] if i < 4 else masque(l)[:120] for i, l in enumerate(t.splitlines()[:8])]}", flush=True)
+    b, h, d = voir("id", "https://sosbiz.idaho.gov/api/Records/businesssearch", data=json.dumps({"SEARCH_VALUE": "AB", "STARTS_WITH_YN": True, "ACTIVE_ONLY_YN": False}).encode(), h={"Content-Type": "application/json", "Accept": "application/json"})
+    if b:
+        print(f"[id] {d:.1f}s {len(b)} o ; {str(forme(json.loads(b)))[:900]}", flush=True)
+    for nom, base in (("bn", "https://www.ocp.mofe.gov.bn/"), ("bb", "https://www.businessbarbados.gov.bb/"), ("ky", "https://online.ciregistry.gov.ky/")):
+        b, h, d = voir(nom, base); x = (b or b"").decode("utf-8", "replace")
+        for s in [s for s in re.findall(r'<script[^>]+src=["\']?([^ >"\']+)', x) if "google" not in s][:6]:
+            b2, _, _ = voir(nom + "-js", urllib.parse.urljoin(base, s)); y = (b2 or b"").decode("utf-8", "replace")
+            print(f"[{nom}] {s[-50:]} {len(y)} car. captcha={'captcha' in y.lower()} ; {[y[max(0, m.start() - 200):m.start() + 300] for m in re.finditer('entity_search|/search', y)][:2]}", flush=True)
+
+
+PAYS = {"sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": albanie, "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
         "ee": estonie, "lv": lettonie, "lt": lituanie, "fi": finlande, "cz": tchequie, "monde": gleif, "se": suede, "sk": slovaquie,
         "ro": roumanie, "si": slovenie, "md": moldavie, "ua": ukraine,
         "sg": singapour, "ca": canada, "lts": lituanie_sonde,
