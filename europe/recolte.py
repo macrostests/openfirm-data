@@ -2211,21 +2211,22 @@ class Bizreg:
         return self.lire(f"f?p=186:3:{self.ses}:FLOW_PPR_OUTPUT_R{self.REG}_pg_R_{self.REG}:NO&pg_max_rows={lignes}&pg_min_row=1&pg_rows_fetched=undefined")
 
 
-def sondes9():   # 22.12 : Bosnie, essai de la recherche par dates (structure seulement : lettres et chiffres masqués)
-    import datetime
-    B = Bizreg(); x = B.lire("f?p=186:3:" + B.ses + "::NO"); i = x.find('id="P3_OBLIK_ORG"'); print(f"[ba] brut {x[i:i + 700]!r}", flush=True)
-    print(f"[ba] listes {({k: v[:9] for k, v in B.sel.items()})}", flush=True)
-    masque = lambda t: re.sub(r"[^\W\d_]", "x", re.sub(r"\d", "9", t))
-    for du, au in (((2021, 3, 2), (2021, 3, 2)), ((2021, 3, 1), (2021, 3, 31)), ((2021, 1, 1), (2021, 12, 31))):
-        x = B.chercher(datetime.date(*du), datetime.date(*au))
-        lg = re.findall(r"(?s)<tr[^>]*>(.*?)</tr>", x); th = [re.sub(r"<[^>]+>|\s+", " ", t).strip() for t in re.findall(r"(?s)<th[^>]*>(.*?)</th>", x)]
-        plein = [l for l in lg if l.count("<td") >= 4]
-        print(f"[ba] {du}-{au} : {len(x)} car. ; en-têtes {th[:20]} ; {len(lg)} lignes, {len(plein)} pleines ; pagination {[masque(p)[:80] for p in re.findall(r'(?s)class=.(?:pagination|fielddata|t15pagination)[^>]*>(.*?)</', x)[:4]]} ; "
-              f"liens {sorted(set(re.sub(r'[0-9]{4,}', 'N', l) for l in re.findall(r'f.p=[^ >\"\']*', x)))[:8]}", flush=True)
-        for l in plein[1:3]:
-            print(f"[ba]   ligne masquée {[masque(re.sub(r'<[^>]+>|\\s+', ' ', t).strip())[:60] for t in re.findall(r'(?s)<td[^>]*>(.*?)</td>', l)]}", flush=True)
-        if not plein:
-            print(f"[ba]   début {masque(re.sub(r'\s+', ' ', x))[:600]}", flush=True)
+def sondes9():   # 22.12 : Bosnie, variantes de la recherche (comptes seulement)
+    B = Bizreg(); d = lambda i: B.sel[i][0][0]
+    region = f"f?p=186:3:{B.ses}:FLOW_PPR_OUTPUT_R{B.REG}_pg_R_{B.REG}:NO&pg_max_rows=30&pg_min_row=1&pg_rows_fetched=undefined"
+    base = dict(x01="", x02="-1", x03="-1", x04="", x07="-1", x08="-1", x09="")
+    print(f"[ba] SET_TIP {B.processus('SET_TIP_REGISTRA', x01='-1')[:120]!r}", flush=True)
+    for nom, etape, du, au, prem in (("sans date", "0", "", "", ""), ("sans date, FIRSTTIME", "0", "", "", "FALSE"), ("jj/mm/aaaa", "0", "01/03/2021", "31/03/2021", "FALSE"), ("jj.mm.aaaa", "0", "01.03.2021", "31.03.2021", "FALSE"),
+                                     ("mm/jj/aaaa", "0", "03/01/2021", "03/31/2021", "FALSE"), ("page 3", "3", "01/03/2021", "31/03/2021", "FALSE"), ("doo", "0", "01/03/2021", "31/03/2021", "FALSE")):
+        if prem:
+            B.lire(f"f?p=186:3:{B.ses}::NO::P3_FIRSTTIME,P3_VISIBLE:FALSE,FALSE")
+        q = dict(base, x05=du, x06=au)
+        if nom == "doo":
+            q["x02"] = "1"
+        r1 = B.lire("wwv_flow.show", {"p_flow_id": "186", "p_flow_step_id": etape, "p_instance": B.ses, "p_request": "APPLICATION_PROCESS=NAPREDNA_PRETRAGA_PARAMS", **q})
+        r2 = B.processus("NAPREDNA_PRETRAGA_PARAMS_2", x01="-1", x02="-1", x03="-1")
+        x = B.lire(region)
+        print(f"[ba] {nom} : processus {r1[:80]!r} {r2[:60]!r} ; région {len(x)} car., {x.count('<tr')} lignes, {len(set(re.findall(r'f.p=186:[0-9]+:[^ >]*', x)))} liens ; {re.sub(r'<[^>]+>', ' ', x)[:120]!r}", flush=True)
 
 
 PAYS = {"mn": mongolie, "sondes9": sondes9, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
