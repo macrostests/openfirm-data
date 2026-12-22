@@ -2800,14 +2800,14 @@ def sondes23():   # 22.12 (7h30) : Zambie (recherche par numéro), Guinée (fen�
     n = {}
     for q in ("AGRO", "MINING", "FARMS", "HOLDINGS", "LUSAKA", "BANK"):
         for o in zm(q) + zm(q, "DESC"):
-            n[o["entityNumber"]] = o
-    nums = sorted(n); print(f"[zm] {len(nums)} entités lues ; débuts de numéro (5 chiffres) {pd.Series([v[:5] for v in nums]).value_counts().sort_index().to_dict()} ; longueurs {pd.Series([len(v) for v in nums]).value_counts().to_dict()} ; statuts {pd.Series([o['entityStatus'] for o in n.values()]).value_counts().to_dict()} ; types {pd.Series([o['companyType'] for o in n.values()]).value_counts().head(12).to_dict()}", flush=True)
+            n[o["entityNumber"] or ""] = o
+    n.pop("", None); nums = sorted(n); print(f"[zm] {len(nums)} entités lues ; débuts de numéro (5 chiffres) {pd.Series([v[:5] for v in nums]).value_counts().sort_index().to_dict()} ; longueurs {pd.Series([len(v) for v in nums]).value_counts().to_dict()} ; statuts {pd.Series([o['entityStatus'] for o in n.values()]).value_counts().to_dict()} ; types {pd.Series([o['companyType'] for o in n.values()]).value_counts().head(12).to_dict()}", flush=True)
     a = [v for v in nums if n[v]["entityTypeId"] is not None and v[:3] == "120"][-1:] or nums[-1:]
     for v in a:
         for k in (len(v), len(v) - 1, len(v) - 2, len(v) - 3, 7, 5):
-            l = zm(v[:k]); print(f"[zm] numéro de {len(v)} chiffres, début de {k} : {len(l)} réponses, dont {sum(1 for o in l if o['entityNumber'].startswith(v[:k]))} par numéro ; année {n[v]['registrationDate'][-4:]}, début {v[:5]}", flush=True)
+            l = zm(v[:k]); print(f"[zm] numéro de {len(v)} chiffres, début de {k} : {len(l)} réponses, dont {sum(1 for o in l if (o['entityNumber'] or '').startswith(v[:k]))} par numéro ; année {n[v]['registrationDate'][-4:]}, début {v[:5]}", flush=True)
     for q in ("AAA", "ABAC", "BACU", "A B C", "MINING LIMITED", "NING"):
-        l = zm(q); print(f"[zm] « {q} » : {len(l)} ; commence par {sum(1 for o in l if o['entityName'].upper().startswith(q))}, contient {sum(1 for o in l if q in o['entityName'].upper())}", flush=True)
+        l = zm(q); print(f"[zm] « {q} » : {len(l)} ; commence par {sum(1 for o in l if (o['entityName'] or '').upper().startswith(q))}, contient {sum(1 for o in l if q in (o['entityName'] or '').upper())}", flush=True)
     op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar())); G = "https://synergui.apipguinee.com/annonces-legales"
     try:
         x = op.open(urllib.request.Request(G, headers=UA), timeout=60).read().decode("utf-8", "replace"); tk = re.search(r'recherche_annonce_legale\[_token\]"[^>]*value="([^"]*)"', x)
