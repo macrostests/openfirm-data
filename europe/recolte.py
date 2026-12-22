@@ -2041,7 +2041,91 @@ def sondes6():   # 22.12 : précisions (Hong Kong, Colombie-Britannique, Mongoli
             print(f"[{nom}] {h.get('Content-Type')} {len(b)} o ; {re.sub(r'\s+', ' ', b[:350].decode('utf-8', 'replace')) if nom != 'gr-ae' else (b.count(10), b.split(chr(10).encode())[0][:400].decode('utf-8', 'replace'))}", flush=True)
 
 
-PAYS = {"us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
+def voir(nom, u, data=None, h=None, pause=2.0, taille=8000000):
+    """Une requête de sonde : (octets, en-têtes, secondes) ou (None, {}, 0) ; l'erreur est notée au journal."""
+    time.sleep(pause); t = time.time()
+    try:
+        with urllib.request.urlopen(urllib.request.Request(u, data=data, headers=dict(UA, **(h or {}))), timeout=90) as r:
+            return r.read(taille), dict(r.headers), time.time() - t
+    except urllib.error.HTTPError as e:
+        print(f"[{nom}] HTTP {e.code} {re.sub(rb'<[^>]+>', b' ', e.read()[:1500])[:300]!r}", flush=True)
+    except Exception as e:
+        print(f"[{nom}] {type(e).__name__} {str(e)[:120]}", flush=True)
+    return None, {}, 0
+
+
+def simuler_prefixes():   # 22.12 : Hong Kong ne rend que 100 sociétés par recherche ; combien de recherches faudrait-il ? (noms britanniques comme modèle)
+    cli = r2(); cli.download_file("openfirm-site", "_state/europe/gb/entreprises.parquet", "/tmp/gb.parquet")
+    d = pd.read_parquet("/tmp/gb.parquet", columns=["nom", "statut"]); n = d[d["statut"] == "actif"]["nom"].dropna().str.upper().sample(1350000, random_state=1).tolist()
+    for lim in (100,):
+        file, req, vides, internes = [("", n)], 0, 0, 0; prof = {}
+        while file:
+            p, l = file.pop(); g = {}
+            for x in l:
+                if len(x) > len(p):
+                    g.setdefault(x[len(p)], []).append(x)
+            for c, m in g.items():
+                req += 1; prof[len(p) + 1] = prof.get(len(p) + 1, 0) + 1
+                if len(m) >= lim:
+                    internes += 1; file.append((p + c, m))
+        print(f"[hk-simul] {len(n)} noms, limite {lim} : {req} recherches utiles, {internes} à préciser, donc {internes * 42} recherches avec 42 caractères ; par longueur {dict(sorted(prof.items())[:15])}", flush=True)
+
+
+def sondes7():
+    try:
+        simuler_prefixes()
+    except Exception as e:
+        print(f"[hk-simul] {type(e).__name__} {str(e)[:150]}", flush=True)
+    b, _, _ = voir("tx-dico", "https://data.texas.gov/api/views/9cir-efmm.json")
+    if b:
+        for c in json.loads(b)["columns"]:
+            if "organizational" in c["fieldName"] or "right" in c["fieldName"] or "record_type" in c["fieldName"]:
+                print(f"[tx-dico] {c['fieldName']} : {str(c.get('description'))[:2500]}", flush=True)
+    M = "https://opendata.burtgel.gov.mn"
+    for nom, u in (("mn-stats", "/api/v1/stats"), ("mn-dl", "/api/v1/downloads"), ("mn-facets", "/api/v1/facets?"), ("mn-ent", "/api/v1/entities?page=1&pageSize=20"), ("mn-ent100", "/api/v1/entities?page=1&pageSize=1000"),
+                   ("mn-loin", "/api/v1/entities?page=5000&pageSize=20"), ("mn-robots", "/robots.txt"), ("mn-plans", "/api/admin/plans")):
+        b, h, d = voir(nom, M + u)
+        if b:
+            try:
+                j = json.loads(b)
+                if "ent" in nom or "loin" in nom:
+                    l = next((v for v in j.values() if isinstance(v, list)), []) if isinstance(j, dict) else j
+                    print(f"[{nom}] {d:.1f}s ; {len(l)} lignes ; champs {list(l[0]) if l else None} ; reste {({k: v for k, v in j.items() if not isinstance(v, list)} if isinstance(j, dict) else '')} ; en-têtes {({k: v for k, v in h.items() if 'limit' in k.lower()})}", flush=True)
+                else:
+                    print(f"[{nom}] {d:.1f}s ; {json.dumps(j, ensure_ascii=False)[:1500]}", flush=True)
+            except Exception:
+                print(f"[{nom}] {len(b)} o ; {b[:300]!r}", flush=True)
+    b, h, d = voir("mn-js", M + "/assets/index-k2RaP0BL.js")
+    if b:
+        x = b.decode("utf-8", "replace")
+        for m in ("requests", "хүсэлт", "лиценз", "нөхцөл", "үнэгүй", "Нээлттэй өгөгдл"):
+            for i in [i.start() for i in re.finditer(m, x)][:4]:
+                print(f"[mn-js] « {m} » : {x[max(0, i - 120):i + 220]!r}", flush=True)
+    # applications JavaScript : quelles API utilisent-elles ?
+    for nom, base in (("lk", "https://eroc.drc.gov.lk/"), ("mu", "https://onlinesearch.mns.mu/"), ("cr", "https://www.rnpdigital.com/"), ("kh", "https://www.businessregistration.moc.gov.kh/"), ("za", "https://bizportal.gov.za/"),
+                      ("je", "https://www.jerseyfsc.org/registry/"), ("bo", "https://www.seprec.gob.bo/"), ("np", "https://ocr.gov.np/"), ("al", "https://qkb.gov.al/en/"), ("hu", "https://www.e-cegjegyzek.hu/"), ("vn", "https://dangkykinhdoanh.gov.vn/")):
+        b, h, d = voir(nom, base)
+        if not b:
+            continue
+        x = b.decode("utf-8", "replace"); api = set()
+        js = [u for u in re.findall(r'<script[^>]+src=.([^ >"\']+?js[^ >"\']*)', x) if "google" not in u and "jquery" not in u.lower()]
+        for u in js[:8]:
+            b2, _, _ = voir(nom + "-js", urllib.parse.urljoin(base, u), pause=1.0)
+            if b2:
+                y = b2.decode("utf-8", "replace")
+                api |= set(re.findall(r'["\'`]((?:https?://[a-z0-9.-]+)?/?(?:[a-z0-9_-]+/)*(?:api|rest|services?|search|consulta)[a-z0-9_-]*/[a-zA-Z0-9_/${}.?=&-]{2,80})["\'`]', y))
+                if "captcha" in y.lower():
+                    api.add("(captcha dans " + u[-30:] + ")")
+        print(f"[{nom}] {len(js)} scripts ; api {sorted(api)[:45]} ; liens recherche {sorted(set(u for u in re.findall(r'href=.([^ >\"\']+)', x) if re.search('search|busca|consulta|kerk|registry', u, re.I)))[:15]}", flush=True)
+    b, h, d = voir("mu-robots", "https://onlinesearch.mns.mu/robots.txt")
+    print(f"[mu-robots] {(b or b'')[-250:]!r}", flush=True)
+    b, h, d = voir("ba", "https://bizreg.pravosudje.ba/pls/apex/f?p=186:3:0::NO:RP,3:P3_FIRSTTIME,P3_VISIBLE:TRUE,FALSE")
+    if b:
+        x = b.decode("cp1250", "replace")
+        print(f"[ba] recherche : {len(x)} car. ; captcha={'captcha' in x.lower()} ; champs {re.findall(r'<(?:input|select)[^>]*id=.(P3[^ >\"]+)', x)} ; listes {[(a, b.count('<option')) for a, b in re.findall(r'(?s)<select[^>]*id=.(P3[^ >\"]+)(.*?)</select>', x)]}", flush=True)
+
+
+PAYS = {"sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
         "ee": estonie, "lv": lettonie, "lt": lituanie, "fi": finlande, "cz": tchequie, "monde": gleif, "se": suede, "sk": slovaquie,
         "ro": roumanie, "si": slovenie, "md": moldavie, "ua": ukraine,
         "sg": singapour, "ca": canada, "lts": lituanie_sonde,
