@@ -131,6 +131,10 @@ def pays(cli, cc):
         d = d.assign(ville=d["ville"].fillna("").astype(str).str.extract(r"^(.{2}[市縣])", expand=False).str.replace("台", "臺"))
     if cc == "ba":   # « Sarajevo Dio » (partie de Sarajevo) -> Sarajevo, pour la carte seulement
         d = d.assign(ville=d["ville"].fillna("").astype(str).str.replace(r"\s+(Dio|dio|Grad)$", "", regex=True))
+    if cc == "uz":   # « Buxoro shahri », « Andijon viloyati » -> nom seul ; région sans district -> chef-lieu, pour la carte seulement
+        d = d.assign(ville=d["ville"].fillna("").astype(str).str.replace(r"\s+(shahri|shahar|tumani|tuman|viloyati|sh\.?|t\.?)$", "", regex=True).str.strip().replace({"Qashqadaryo": "Qarshi", "Buxoro": "Bukhara", "Andijon": "Andijon", "Jizzax": "Jizzax", "Navoiy": "Navoiy"}))
+    if cc == "sb":   # quartiers d'Honiara
+        d = d.assign(ville=d["ville"].replace({"East Honiara": "Honiara", "Central Honiara": "Honiara", "West Honiara": "Honiara", "Point Cruz": "Honiara", "Burns Creek": "Honiara", "Ranadi": "Honiara", "Henderson": "Honiara"}))
     if cc == "so":   # quartiers de la capitale -> Mogadiscio, pour la carte seulement
         MQ = {"Hodan", "Wadajir", "Waberi", "H/Wadaag", "Hawl Wadaag", "Howlwadaag", "Wardigley", "Warta Nabada", "Hamar Weyne", "Xamar Weyne", "Hamar Jajab", "Xamar Jajab", "Karaan", "Yaqshid", "Shangani", "Shibis", "Bondhere", "Abdiaziz", "Heliwa", "Kaxda", "Dharkenley", "Dayniile", "Daynile", "Banaadir", "H/Weyne", "Bondere", "hodan", "Karan", "H/Jajab"}
         d = d.assign(ville=d["ville"].map(lambda v: "Mogadishu" if str(v or "").strip() in MQ else v))
