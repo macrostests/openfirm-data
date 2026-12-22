@@ -1,0 +1,34 @@
+[
+{
+"forme": "Private Company",
+"libelle": "Private Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 2645,
+"actives": 1146
+},
+{
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 917,
+"actives": 914
+},
+{
+"forme": "Overseas Company",
+"libelle": "Overseas Company",
+"categorie": "SUCCURSALE",
+"elf": "QWFD",
+"total": 100,
+"actives": 39
+},
+{
+"forme": "Public Company",
+"libelle": "Public Company",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 7,
+"actives": 3
+}
+]

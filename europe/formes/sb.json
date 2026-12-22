@@ -1,0 +1,26 @@
+[
+{
+"forme": "Local",
+"libelle": "Local",
+"categorie": "AUTRE",
+"elf": null,
+"total": 7337,
+"actives": 3061
+},
+{
+"forme": "Overseas",
+"libelle": "Overseas",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 101,
+"actives": 53
+},
+{
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 3,
+"actives": 3
+}
+]
