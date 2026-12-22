@@ -776,5 +776,21 @@
    "ASSOCIATION": 4936,
    "ACTIONS": 210
   }
+ },
+ "ge": {
+  "formes": 21,
+  "classees_pct": 99.92,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "INDIVIDUELLE": 212224,
+   "LIMITEE": 85376,
+   "ASSOCIATION": 3807,
+   "COOPERATIVE": 152,
+   "PERSONNES": 320,
+   "ACTIONS": 822,
+   "PUBLIC": 2638,
+   "SUCCURSALE": 412,
+   "AUTRE": 111
+  }
  }
 }
