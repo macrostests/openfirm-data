@@ -245,5 +245,10 @@
   "freq": "mensuel",
   "jour": 27,
   "registre": "Cameroun, DGI, Fichier national des contribuables (personnes morales), recherche publique, 4 s entre deux demandes"
+ },
+ "gn": {
+  "freq": "mensuel",
+  "jour": 28,
+  "registre": "Guinée, APIP, annonces légales des immatriculations (depuis fin 2025 seulement)"
  }
 }

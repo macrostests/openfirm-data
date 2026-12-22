@@ -409,7 +409,7 @@ def gleif():
     # 20.12 (Louis : « TOUS les pays ») : socle mondial. Chaque pays sans registre national récolté reçoit ses entités GLEIF.
     NATIONAUX = {"ch", "gb", "fr", "no", "ie", "ee", "lv", "fi", "cz", "sk", "se", "si", "au", "br", "ca", "sg", "jp", "ar", "pe", "ec",
                  "py", "il", "tw", "cl", "md", "cy", "mt", "mx", "co", "es", "pl", "us", "do",
-                 "de", "lt", "ua", "is", "ro", "mn", "ba", "lu", "al", "hk", "tg", "li", "cm"}   # 21.12 : sans eux, la mise à jour GLEIF du samedi écrasait leur registre national
+                 "de", "lt", "ua", "is", "ro", "mn", "ba", "lu", "al", "hk", "tg", "li", "cm", "gn"}   # 21.12 : sans eux, la mise à jour GLEIF du samedi écrasait leur registre national
     socle = {}
     for cc, g in d.groupby(d["Entity.LegalAddress.Country"].fillna("").str.lower()):
         if len(cc) != 2 or cc in NATIONAUX:
@@ -3794,7 +3794,74 @@ def sondes42():   # 22.12 (12h) : Guinée (colonnes, tri, volume par jour) ; Som
         t = txt((voir("so", u)[0] or b"").decode("utf-8", "replace")); print(f"[so] {u} : {[t[max(0, m.start() - 200):m.start() + 250] for m in re.finditer(r'(?i)scrap|automat|bulk|commercial|crawl', t)][:6]}", flush=True)
 
 
-PAYS = {"sondes42": sondes42, "sondes41": sondes41, "sondes40": sondes40, "sondes39": sondes39, "sondes38": sondes38, "sondes37": sondes37, "cm": cameroun, "sondes36": sondes36, "sondes35": sondes35, "sondes34": sondes34, "sondes33": sondes33, "sondes32": sondes32, "li": liechtenstein, "sondes31": sondes31, "sondes30": sondes30, "sondes29": sondes29, "sondes28": sondes28, "sondes27": sondes27, "sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": albanie, "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
+def sondes43():   # 22.12 (12h) : Somalie, forme de la recherche et d'une fiche (textes masqués, étiquettes seulement)
+    masque = lambda t: re.sub(r"[^\W\d_]", "x", re.sub(r"\d", "9", t)); txt = lambda c: re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " | ", re.sub(r"(?s)<(script|style|svg)[ >].*?</\1>", "", c))).strip()
+    b, _, _ = voir("so", "https://ebusiness.gov.so/sitemap.xml"); x = (b or b"").decode("utf-8", "replace"); l = [u for u in re.findall(r"<loc>([^<]*)", x) if "/businesses/" in u]; n = sorted(int(re.search(r"/businesses/(\d+)", u).group(1)) for u in l); print(f"[so] fiches du plan : {len(l)}, numéros {n[:3]} à {n[-3:]} ; forme {masque(l[0])}", flush=True)
+    for u in l[:2]:
+        x = (voir("so", u, pause=4.0)[0] or b"").decode("utf-8", "replace"); i = x.find("<main"); t = txt(x[max(0, i):]); print(f"[so] fiche : étiquettes {[e.strip() for e in re.findall(r'[|]\s*([A-Z][A-Za-z /]{2,28}):?\s*[|]', t)][:40]} ; {masque(t)[:700]}", flush=True)
+    vus = set()
+    for q in ("company", "general", "trading", "group", "limited", "construction"):
+        for p in range(1, 4):
+            x = (voir("so", f"https://ebusiness.gov.so/verify/search?q={q}&page={p}", pause=4.0)[0] or b"").decode("utf-8", "replace"); k = set(re.findall(r"/businesses/(\d+)", x)); vus |= k
+            print(f"[so] {q} page {p} : {len(k)} fiches, dont {len(k & set(map(str, n)))} dans le plan ; cumul {len(vus)}", flush=True)
+            if len(k) < 20:
+                break
+    print(f"[so] numéros vus {sorted(map(int, vus))[:3]} à {sorted(map(int, vus))[-3:]}", flush=True)
+
+
+def guinee():
+    """22.12 : APIP Guinée (guichet unique), annonces légales des nouvelles immatriculations (synergui.apipguinee.com, sans captcha, robots.txt absent).
+    30 lignes au plus par réponse : un jour à la fois, puis par forme juridique si le jour est plus chargé. Partiel : les annonces ne remontent qu'à fin 2025."""
+    import http.cookiejar, datetime, html as H
+    G = "https://synergui.apipguinee.com/annonces-legales"; D, J = datetime.date, datetime.timedelta; S = {}; L = Lente("gn", [], 2.5)
+    txt = lambda c: re.sub(r"\s+", " ", H.unescape(re.sub(r"<[^>]+>", " ", c))).strip()
+    MOIS = {m: i + 1 for i, m in enumerate("janvier février mars avril mai juin juillet août septembre octobre novembre décembre".split())}
+    if not L.e.get("jour"):
+        L.e.update(jour=str(D.today()), vides=0, coupes=[], file=["jours"])
+    def lire(jour, forme=""):
+        for essai in range(4):
+            try:
+                if "op" not in S:
+                    S["op"] = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar())); L.attendre()
+                    x = S["op"].open(urllib.request.Request(G, headers=UA), timeout=60).read().decode("utf-8", "replace"); S["tk"] = re.search(r'recherche_annonce_legale\[_token\]"[^>]*value="([^"]*)"', x).group(1)
+                    s = re.search(r'(?s)<select[^>]*formeJuridique.*?</select>', x).group(0); S["formes"] = {v: txt(n) for v, n in re.findall(r'<option[^>]*value="(\d+)"[^>]*>([^<]*)', s)}
+                q = dict(dateDebut=str(jour), dateFin=str(jour + J(1)), numeroRCCM="", formeJuridique=forme, sigle="", denomination="", _token=S["tk"]); L.attendre()
+                y = S["op"].open(urllib.request.Request(G, data=urllib.parse.urlencode({f"recherche_annonce_legale[{k}]": v for k, v in q.items()}).encode(), headers=UA), timeout=120).read().decode("utf-8", "replace")
+                if "recherche_annonce_legale" not in y:
+                    raise ValueError("page sans formulaire")
+                r = [[txt(v) for v in re.findall(r"(?s)<td[^>]*>(.*?)</td>", l)] for l in re.findall(r"(?s)<tr[^>]*>(.*?)</tr>", y)]; return [v for v in r if len(v) >= 4]
+            except urllib.error.HTTPError as e:
+                if e.code in (403, 429):
+                    L.stop(f"le site répond {e.code}, arrêt")
+                err = f"HTTP {e.code}"
+            except Exception as e:
+                err = f"{type(e).__name__} {str(e)[:80]}"
+            print(f"[gn] {jour} : {err}", flush=True); S.clear(); time.sleep(20 * (essai + 1))
+        L.stop("le site ne répond plus")
+    def garder(r):
+        for c in r:
+            if c[2]:
+                m = re.match(r"(\d+)\S* (\w+) (\d{4})", c[3].lower()); L.e["vus"][c[2]] = [c[0], c[1], f"{m.group(3)}-{MOIS[m.group(2)]:02d}-{int(m.group(1)):02d}" if m and m.group(2) in MOIS else None]
+    while L.tour():
+        j = D.fromisoformat(L.e["jour"]); r = lire(j); garder(r)
+        if len(r) >= 30:
+            for f in S["formes"]:
+                k = lire(j, f); garder(k)
+                if len(k) >= 30:
+                    L.e["coupes"].append(f"{j} forme {f}")
+        L.e["vides"] = 0 if r else L.e["vides"] + 1; L.e["jour"] = str(j - J(1))
+        if L.e["vides"] >= 60:
+            L.e["file"] = []
+    d = pd.DataFrame([(k, *v) for k, v in L.e["vus"].items()], columns=["numero", "nom", "forme_brute", "date_debut"])
+    print(f"[gn] {len(d)} immatriculations ; listes incomplètes {len(L.e['coupes'])} {L.e['coupes'][:5]} ; par mois {d['date_debut'].str[:7].value_counts().sort_index().to_dict()} ; formes {d['forme_brute'].value_counts().to_dict()}", flush=True)
+    if len(d) < 5000:
+        L.stop(f"{len(d)} immatriculations seulement, récolte jugée incomplète")
+    d["statut"] = "autre"; d["individuelle"] = d["forme_brute"].str.contains("Individuelle|Entreprenant", case=False, na=False)
+    d["pays"] = "gn"; d["id"] = "gn:" + d["numero"]; d["numero_registre"] = d["numero"]; d["source"] = "APIP Guinée, annonces légales (synergui.apipguinee.com)"; d["licence"] = "annonces légales publiques"
+    ecrire("gn", avec_gleif("gn", d), {"note": "seulement les immatriculations annoncées depuis fin 2025 ; statut actuel non fourni", "listes_incompletes": len(L.e["coupes"])}); L.fini()
+
+
+PAYS = {"gn": guinee, "sondes43": sondes43, "sondes42": sondes42, "sondes41": sondes41, "sondes40": sondes40, "sondes39": sondes39, "sondes38": sondes38, "sondes37": sondes37, "cm": cameroun, "sondes36": sondes36, "sondes35": sondes35, "sondes34": sondes34, "sondes33": sondes33, "sondes32": sondes32, "li": liechtenstein, "sondes31": sondes31, "sondes30": sondes30, "sondes29": sondes29, "sondes28": sondes28, "sondes27": sondes27, "sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": albanie, "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
         "ee": estonie, "lv": lettonie, "lt": lituanie, "fi": finlande, "cz": tchequie, "monde": gleif, "se": suede, "sk": slovaquie,
         "ro": roumanie, "si": slovenie, "md": moldavie, "ua": ukraine,
         "sg": singapour, "ca": canada, "lts": lituanie_sonde,
