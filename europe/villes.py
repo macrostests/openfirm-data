@@ -142,6 +142,11 @@ def pays(cli, cc):
         GS = {"Las Condes", "Nunoa", "Ñuñoa", "Est Central", "Vitacura", "Lo Barnechea", "San Miguel", "Recoleta", "Pudahuel", "La Reina", "Estacion Central", "Independencia", "La Cisterna", "Cerro Navia", "Conchali", "El Bosque",
               "Huechuraba", "La Granja", "La Pintana", "Lo Espejo", "Lo Prado", "Macul", "Pedro Aguirre Cerda", "Penalolen", "Peñalolen", "Providencia", "Quilicura", "Quinta Normal", "Renca", "San Joaquin", "San Ramon", "Cerrillos", "La Florida"}
         d = d.assign(ville=d["ville"].map(lambda v: "Santiago" if str(v or "").strip() in GS else v))
+    if cc == "iq":   # gouvernorat -> son chef-lieu, pour la carte seulement
+        IQ = {"بغداد": "Baghdad", "البصرة": "Al Basrah", "بصرة": "Al Basrah", "نينوى": "Mosul", "الموصل": "Mosul", "موصل": "Mosul", "اربيل": "Erbil", "أربيل": "Erbil", "كركوك": "Kirkuk", "التاميم": "Kirkuk", "النجف": "Najaf", "نجف": "Najaf", "النجف الاشرف": "Najaf", "كربلاء": "Karbala", "كربلاء المقدسة": "Karbala",
+              "بابل": "Al Hillah", "الحلة": "Al Hillah", "الانبار": "Ramadi", "الأنبار": "Ramadi", "الرمادي": "Ramadi", "الفلوجة": "Al Fallujah", "ديالى": "Baqubah", "بعقوبة": "Baqubah", "واسط": "Al Kut", "الكوت": "Al Kut", "ذي قار": "Nasiriyah", "الناصرية": "Nasiriyah", "ميسان": "Al 'Amarah", "العمارة": "Al 'Amarah",
+              "المثنى": "As Samawah", "السماوة": "As Samawah", "القادسية": "Ad Diwaniyah", "الديوانية": "Ad Diwaniyah", "صلاح الدين": "Tikrit", "تكريت": "Tikrit", "سامراء": "Samarra'", "السليمانية": "As Sulaymaniyah", "سليمانية": "As Sulaymaniyah", "دهوك": "Dihok"}
+        d = d.assign(ville=d["ville"].map(lambda v: IQ.get(str(v or "").strip(), v)))
     if cc == "bs":   # la liste donne l'île -> lieu principal de l'île, pour la carte seulement
         d = d.assign(ville=d["ville"].replace({"New Providence": "Nassau", "Grand Bahama": "Freeport", "Abaco": "Marsh Harbour", "Eleuthera": "Governor's Harbour", "Exuma": "George Town", "Harbour Island": "Dunmore Town", "Bimini": "Alice Town", "Long Island": "Clarence Town", "San Salvador": "Cockburn Town", "Andros": "Andros Town", "Inagua": "Matthew Town"}))
     if cc == "hk":   # région sans quartier -> lieu central, pour la carte seulement
