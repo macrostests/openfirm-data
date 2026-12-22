@@ -2129,7 +2129,27 @@ def sondes7():
         print(f"[ba] recherche : {len(x)} car. ; captcha={'captcha' in x.lower()} ; champs {re.findall(r'<(?:input|select)[^>]*id=.(P3[^ >\"]+)', x)} ; listes {[(a, b.count('<option')) for a, b in re.findall(r'(?s)<select[^>]*id=.(P3[^ >\"]+)(.*?)</select>', x)]}", flush=True)
 
 
-PAYS = {"sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
+def sondes8():   # 22.12 : Mongolie (en-têtes des CSV ouverts), Bosnie (formulaire de recherche)
+    M = "https://opendata.burtgel.gov.mn/api/v1/downloads"
+    b, _, _ = voir("mn", M)
+    print(f"[mn] fichiers {[(f['name'], f['size']) for f in json.loads(b)['files']]}", flush=True)
+    for f in ("entities", "addresses", "address_places", "aimag_city", "soum_district", "company_types", "deregistrations", "closures", "industries", "activities"):
+        b, h, d = voir("mn-" + f, f"{M}/{f}.csv", pause=10.0, taille=6000)
+        if b:
+            l = b.decode("utf-8", "replace").splitlines()
+            montrer = l[:1] if f in ("entities", "addresses", "deregistrations", "closures", "activities", "address_places") else l[:6]   # tables de personnes ou d'adresses : en-tête seul
+            print(f"[mn-{f}] {montrer}", flush=True)
+    U = "https://bizreg.pravosudje.ba/pls/apex/"
+    b, h, d = voir("ba", U + "f?p=186:3:0::NO:RP,3:P3_FIRSTTIME,P3_VISIBLE:TRUE,FALSE")
+    x = (b or b"").decode("cp1250", "replace")
+    print(f"[ba] cookies {str(h.get('Set-Cookie'))[:60]}", flush=True)
+    for m in re.findall(r"<(?:input|select|textarea)[^>]*>", x)[:90]:
+        print(f"[ba] {re.sub(r'value=.([^ >]{40})[^ >]*', r'value=\1…', m)[:230]}", flush=True)
+    for m in sorted(set(re.findall(r"(?:onclick|href)=.([^>]{0,200}?(?:submit|doSubmit|apex|javascript)[^>]{0,160})", x)))[:25]:
+        print(f"[ba] action {m[:300]}", flush=True)
+
+
+PAYS = {"sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
         "ee": estonie, "lv": lettonie, "lt": lituanie, "fi": finlande, "cz": tchequie, "monde": gleif, "se": suede, "sk": slovaquie,
         "ro": roumanie, "si": slovenie, "md": moldavie, "ua": ukraine,
         "sg": singapour, "ca": canada, "lts": lituanie_sonde,
