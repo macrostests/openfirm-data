@@ -142,6 +142,10 @@ def pays(cli, cc):
         GS = {"Las Condes", "Nunoa", "Ñuñoa", "Est Central", "Vitacura", "Lo Barnechea", "San Miguel", "Recoleta", "Pudahuel", "La Reina", "Estacion Central", "Independencia", "La Cisterna", "Cerro Navia", "Conchali", "El Bosque",
               "Huechuraba", "La Granja", "La Pintana", "Lo Espejo", "Lo Prado", "Macul", "Pedro Aguirre Cerda", "Penalolen", "Peñalolen", "Providencia", "Quilicura", "Quinta Normal", "Renca", "San Joaquin", "San Ramon", "Cerrillos", "La Florida"}
         d = d.assign(ville=d["ville"].map(lambda v: "Santiago" if str(v or "").strip() in GS else v))
+    if cc == "la":   # province -> son chef-lieu, pour la carte seulement
+        LA = {"Vientiane Capital": "Vientiane", "Luangprabang": "Luang Prabang", "Vientiane": "Phonhong", "Xayabury": "Xayabury", "Champasack": "Pakse", "Xiengkhuang": "Phonsavan", "Savannakhet": "Savannakhet", "Bokeo": "Ban Houayxay", "Luangnamtha": "Luang Namtha", "Borikhamxay": "Pakxan", "Khammuane": "Thakhek",
+              "Oudomxay": "Muang Xay", "Huaphanh": "Xam Neua", "Saravane": "Salavan", "Phongsaly": "Phongsali", "Xaysomboun": "Anouvong", "Attapeu": "Attapeu", "Sekong": "Lamam"}
+        d = d.assign(ville=d["ville"].map(lambda v: LA.get(str(v or "").strip(), v)))
     if cc == "iq":   # gouvernorat -> son chef-lieu, pour la carte seulement
         IQ = {"بغداد": "Baghdad", "البصرة": "Al Basrah", "بصرة": "Al Basrah", "نينوى": "Mosul", "الموصل": "Mosul", "موصل": "Mosul", "اربيل": "Erbil", "أربيل": "Erbil", "كركوك": "Kirkuk", "التاميم": "Kirkuk", "النجف": "Najaf", "نجف": "Najaf", "النجف الاشرف": "Najaf", "كربلاء": "Karbala", "كربلاء المقدسة": "Karbala",
               "بابل": "Al Hillah", "الحلة": "Al Hillah", "الانبار": "Ramadi", "الأنبار": "Ramadi", "الرمادي": "Ramadi", "الفلوجة": "Al Fallujah", "ديالى": "Baqubah", "بعقوبة": "Baqubah", "واسط": "Al Kut", "الكوت": "Al Kut", "ذي قار": "Nasiriyah", "الناصرية": "Nasiriyah", "ميسان": "Al 'Amarah", "العمارة": "Al 'Amarah",
