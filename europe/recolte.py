@@ -5841,6 +5841,7 @@ def anguilla():
                     L[l] = n
             if L:
                 break
+    print(f"[ai] liens de l'accueil {sorted(set(re.findall(r'href=.(/[^ >#]*?)[^a-zA-Z0-9/._ %-]', x)))[:70] if vus else ''}", flush=True)
     print(f"[ai] pages {vus} ; listes {list(L.items())[:20]}", flush=True)
     L.setdefault("https://ird.gov.ai/Content/documents/Business License Register 1 August 2026.pdf", "édition connue")
     def jour(l):
@@ -5878,7 +5879,15 @@ def italie():
     for sorte, u in (("start-up innovante", "https://startup.registroimprese.it/isin/report?fileId=startup.zip"), ("PME innovante", "https://pminnovative.registroimprese.it/isin/report?fileId=pmi.zip")):
         if not permis(u):
             print(f"[it] {sorte} : interdit par robots.txt", flush=True); continue
-        b, h, _ = voir("it", u, pause=5, taille=200000000)
+        import http.cookiejar
+        op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar())); base = u.split("/isin/")[0]; dos = "startup" if "startup" in base else "pminnovative"
+        try:   # la page publique d'abord (elle ouvre la session), puis le fichier qu'elle propose
+            x = op.open(urllib.request.Request(f"{base}/isin/static/{dos}/index.html", headers=UA), timeout=90).read().decode("utf-8", "replace"); l = [v for v in re.findall(r'href="([^"]*report[?]fileId=[^"]+)"', x) if "incubatori" not in v]; print(f"[it] {sorte} : liens {l}", flush=True)
+            time.sleep(5); r = op.open(urllib.request.Request(urllib.parse.urljoin(base, l[0]) if l else u, headers=dict(UA, Referer=f"{base}/isin/static/{dos}/index.html")), timeout=300); b, h = r.read(), dict(r.headers)
+            if b[:2] != b"PK":
+                t = b.decode("utf-8", "replace"); print(f"[it] page rendue {r.geturl()} ; {re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', t))[:500]!r} ; captcha={'captcha' in t.lower()}", flush=True)
+        except Exception as e:
+            print(f"[it] {sorte} {type(e).__name__} {str(e)[:120]}", flush=True); b, h = None, {}
         if not b or b[:2] != b"PK":
             print(f"[it] {sorte} : pas de fichier zip ({(b or b'')[:20]!r}, {h.get('Content-Type')})", flush=True); continue
         z = zipfile.ZipFile(io.BytesIO(b)); noms = z.namelist(); f = max(noms, key=lambda n: z.getinfo(n).file_size); y = z.read(f)
