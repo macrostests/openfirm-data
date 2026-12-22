@@ -409,7 +409,7 @@ def gleif():
     # 20.12 (Louis : « TOUS les pays ») : socle mondial. Chaque pays sans registre national récolté reçoit ses entités GLEIF.
     NATIONAUX = {"ch", "gb", "fr", "no", "ie", "ee", "lv", "fi", "cz", "sk", "se", "si", "au", "br", "ca", "sg", "jp", "ar", "pe", "ec",
                  "py", "il", "tw", "cl", "md", "cy", "mt", "mx", "co", "es", "pl", "us", "do",
-                 "de", "lt", "ua", "is", "ro", "mn", "ba", "lu"}   # 21.12 : sans eux, la mise à jour GLEIF du samedi écrasait leur registre national
+                 "de", "lt", "ua", "is", "ro", "mn", "ba", "lu", "al"}   # 21.12 : sans eux, la mise à jour GLEIF du samedi écrasait leur registre national
     socle = {}
     for cc, g in d.groupby(d["Entity.LegalAddress.Country"].fillna("").str.lower()):
         if len(cc) != 2 or cc in NATIONAUX:
@@ -2441,7 +2441,66 @@ def sondes15():   # 22.12 : Albanie, recherche par dates d'inscription (structur
                 i = y.find("</form>", y.find("searchForm")); print(f"[al]   après le formulaire : {masque(re.sub(r'\s+', ' ', y[i:i + 1200]))}", flush=True)
 
 
-PAYS = {"sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
+def albanie():   # 22.12 : QKB (Centre national des entreprises), recherche publique par dates d'inscription ; ni captcha ni interdiction (robots.txt lu)
+    import datetime, calendar
+    U = "https://format.qkb.gov.al/kerko-per-subjekt/"; D = datetime.date; auj = D.today()
+    CH = ("orderColumn", "orderDir", "nipt", "emriISubjektit", "emriTregtar", "statusiIBiznesit", "formeLigjore", "pronesia", "dataNga", "dataNe", "numriId", "administrator", "aksionerOrtak", "sektoriIVeprimtarise", "qarku", "qyteti", "adresa")
+    mois = [f"{D(a, m, 1)}|{D(a, m, calendar.monthrange(a, m)[1])}" for a in range(auj.year, 1990, -1) for m in range(12, 0, -1) if D(a, m, 1) <= auj]
+    L = Lente("al", mois + ["1900-01-01|1990-12-31"], 2.0)
+    def lire(du, au):
+        q = dict.fromkeys(CH, ""); q.update(orderColumn="0", orderDir="asc", dataNga=f"{du:%d/%m/%Y}", dataNe=f"{au:%d/%m/%Y}")
+        for essai in range(4):
+            L.attendre()
+            try:
+                with urllib.request.urlopen(urllib.request.Request(U, data=urllib.parse.urlencode(q).encode(), headers=UA), timeout=180) as r:
+                    x = r.read().decode("utf-8", "replace")
+                i = x.find("var response ="); r0 = x[i + 14:].lstrip()
+                st = re.search(r"let status\s*=\s*(-?\d+)", x)
+                if i < 0 or (st and int(st.group(1)) < 0):
+                    raise ValueError("page sans résultat lisible")
+                if r0.startswith("null"):
+                    return []
+                j = json.JSONDecoder().raw_decode(r0)[0]
+                return j if isinstance(j, list) else next((v for v in j.values() if isinstance(v, list)), [])
+            except urllib.error.HTTPError as e:
+                if e.code in (403, 429):
+                    L.stop(f"le site répond {e.code}, arrêt")
+                time.sleep(20 * (essai + 1))
+            except Exception as e:
+                print(f"[al] {du} {au} : {type(e).__name__} {str(e)[:80]}", flush=True); time.sleep(20 * (essai + 1))
+        return None
+    if "max" not in L.e:   # la réponse est-elle coupée à un nombre fixe ?
+        a, b, c = (lire(D(2021, 1, 1), D(2021, 12, 31)), lire(D(2021, 1, 1), D(2021, 6, 30)), lire(D(2021, 3, 1), D(2021, 3, 31)))
+        n = [None if v is None else len(v) for v in (a, b, c)]; L.e["max"] = n[0] if n[0] is not None and n[0] == n[1] else 10 ** 9
+        print(f"[al] 2021 : année {n[0]}, semestre {n[1]}, mars {n[2]} ; limite retenue {L.e['max']} ; champs {list((c or a or [{}])[0])}", flush=True)
+    def val(o, *noms):
+        bas = {k.lower(): v for k, v in o.items()}
+        return next((str(bas[k]).strip() for k in noms if bas.get(k) not in (None, "")), None)
+    while L.tour():
+        du, au = (D.fromisoformat(v) for v in L.e["file"][0].split("|")); l = lire(du, au)
+        if l is None and du == au:
+            L.stop(f"pas de réponse pour {du}")
+        L.e["file"].pop(0)
+        if (l is None or len(l) >= L.e["max"]) and du < au:   # trop de résultats : on coupe la période en deux
+            m = du + (au - du) // 2; L.e["file"][:0] = [f"{du}|{m}", f"{m + datetime.timedelta(days=1)}|{au}"]; continue
+        if len(l) >= L.e["max"]:
+            L.e.setdefault("coupes", []).append(str(du))
+        for o in l:   # jamais les colonnes administrateur, associé ou numéro d'identité
+            k = val(o, "nipti", "nipt")
+            if k:
+                L.e["vus"][k] = [val(o, "emriisubjektit", "emri"), val(o, "formaligjore", "formeligjore"), val(o, "statusiisubjektit", "statusiibiznesit", "statusi"), val(o, "dataeregjistrimit", "dataregjistrimit"), val(o, "qyteti", "qarku"), val(o, "tipiisubjektit")]
+    d = pd.DataFrame([(k, *v) for k, v in L.e["vus"].items()], columns=["numero", "nom", "forme_brute", "etat", "date_debut", "ville", "tipi"])
+    print(f"[al] {len(d)} sujets ; jours coupés {len(L.e.get('coupes', []))} ; statuts {d['etat'].value_counts().head(10).to_dict()} ; formes {d['forme_brute'].value_counts().head(12).to_dict()} ; types {d['tipi'].value_counts().head(6).to_dict()} ; villes {d['ville'].value_counts().head(6).to_dict()}", flush=True)
+    if len(d) < 150000:
+        L.stop(f"{len(d)} sujets seulement, récolte jugée incomplète")
+    d["statut"] = d["etat"].fillna("").str.lower().map(lambda x: "actif" if x.startswith("aktiv") else ("radie" if re.search("regjistruar|mbyll", x) and not x.startswith("regj") else "autre"))
+    d["date_debut"] = pd.to_datetime(d["date_debut"], errors="coerce", dayfirst=True).dt.strftime("%Y-%m-%d")
+    d["individuelle"] = (d["forme_brute"].fillna("") + d["tipi"].fillna("")).str.contains("Person Fizik", case=False)
+    d["pays"] = "al"; d["id"] = "al:" + d["numero"]; d["source"] = "Qendra Kombëtare e Biznesit (QKB), recherche publique"; d["licence"] = "consultation publique"
+    ecrire("al", d); L.fini()
+
+
+PAYS = {"al": albanie, "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
         "ee": estonie, "lv": lettonie, "lt": lituanie, "fi": finlande, "cz": tchequie, "monde": gleif, "se": suede, "sk": slovaquie,
         "ro": roumanie, "si": slovenie, "md": moldavie, "ua": ukraine,
         "sg": singapour, "ca": canada, "lts": lituanie_sonde,
