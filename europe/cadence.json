@@ -325,5 +325,10 @@
   "freq": "quotidien",
   "paquets_jour": 2,
   "registre": "Macédoine du Nord, administration fiscale (ujp.gov.mk), personnes morales, recherche publique par début de numéro (3 s entre deux demandes) ; plusieurs passages, puis un parcours par mois"
+ },
+ "nu": {
+  "freq": "mensuel",
+  "jour": 25,
+  "registre": "Niue Companies Office (recherche publique, toutes les entités)"
  }
 }
