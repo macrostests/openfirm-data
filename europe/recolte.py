@@ -4113,7 +4113,32 @@ def sondes51():   # 22.12 (14h) : Samoa, Salomon, Niue (même logiciel) : recher
             print(f"[uz] {s} : {a[:40]}", flush=True)
 
 
-PAYS = {"sondes51": sondes51, "sondes50": sondes50, "am": armenie, "sondes49": sondes49, "sondes48": sondes48, "sondes47": sondes47, "sondes46": sondes46, "sondes45": sondes45, "sondes44": sondes44, "so": somalie, "gn": guinee, "sondes43": sondes43, "sondes42": sondes42, "sondes41": sondes41, "sondes40": sondes40, "sondes39": sondes39, "sondes38": sondes38, "sondes37": sondes37, "cm": cameroun, "sondes36": sondes36, "sondes35": sondes35, "sondes34": sondes34, "sondes33": sondes33, "sondes32": sondes32, "li": liechtenstein, "sondes31": sondes31, "sondes30": sondes30, "sondes29": sondes29, "sondes28": sondes28, "sondes27": sondes27, "sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": albanie, "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
+def sondes52():   # 22.12 (14h) : Samoa et Salomon, lien public « Company Search », formulaire et un essai ; Ouzbékistan, adresses de l'API publique ; textes masqués
+    import http.cookiejar, html as H, collections
+    dec = lambda b: (b or b"").decode("utf-8", "replace"); masque = lambda t: re.sub(r"[^\W\d_]", "x", re.sub(r"\d", "9", t)); txt = lambda c: re.sub(r"\s+", " ", H.unescape(re.sub(r"<[^>]+>", " ", re.sub(r"(?s)<(script|style|svg)[ >].*?</\1>", "", c)))).strip()
+    for nom, u0 in (("ws", "https://www.businessregistries.gov.ws/samoa-master/auth/logon.html"), ("sb", "https://www.solomonbusinessregistry.gov.sb/sb-master/auth/logon.html")):
+        op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+        def ouvre(u, d=None):
+            time.sleep(4)
+            with op.open(urllib.request.Request(u, data=urllib.parse.urlencode(d).encode() if d else None, headers=UA), timeout=90) as r:
+                return r.read(6000000).decode("utf-8", "replace"), r.geturl()
+        try:
+            x, g = ouvre(u0); l = [(H.unescape(a), txt(t)) for a, t in re.findall(r'(?s)<a[^>]*href="([^"]+)"[^>]*>(.*?)</a>', x)]; c = [a for a, t in l if re.search(r"(?i)^(company search|search for company)$", t)]; print(f"[{nom}] liens de recherche {c[:3]}", flush=True)
+            y, g = ouvre(urllib.parse.urljoin(g, c[0])); i = y.find("<form"); f = y[i:]; print(f"[{nom}] {g[-80:]} {len(y)} car. captcha={'captcha' in y.lower()} ; formulaire {re.findall(r'<form[^>]*>', y)[:2]} ; champs {re.findall(r'<(?:input|select|button)[^>]*>', f)[:30]}", flush=True)
+            print(f"[{nom}] texte {txt(f)[:700]!r} ; envoi {re.findall(r'(?:onclick|data-[a-z-]+)=.[^>]{0,160}earch[^>]{0,80}', f)[:4]}", flush=True)
+        except Exception as e:
+            print(f"[{nom}] {type(e).__name__} {str(e)[:150]}", flush=True)
+    x = dec(voir("uz", "https://data.egov.uz/")[0]); vus = set()
+    for s in re.findall(r'<script[^>]+src=.(/_nuxt/[^ >]+?[.]js)', x):
+        y = dec(voir("uz", "https://data.egov.uz" + s)[0]); vus |= set(re.findall(r"api[A-Z][a-zA-Z]*/[A-Za-z/]+(?:[?][A-Za-z=&]+)?", y)); m = re.search(r'\{(?:\d+:"[0-9a-f]{5,9}",?){5,}\}', y)
+        if m:
+            print(f"[uz] morceaux {len(re.findall(':', m.group(0)))}", flush=True)
+            for h in re.findall(r'"([0-9a-f]{5,9})"', m.group(0))[:45]:
+                z = dec(voir("uz", f"https://data.egov.uz/_nuxt/{h}.js", pause=1.2)[0]); vus |= set(re.findall(r"api[A-Z][a-zA-Z]*/[A-Za-z/]+(?:[?][A-Za-z=&]+)?", z))
+    print(f"[uz] adresses {sorted(vus)}", flush=True)
+
+
+PAYS = {"sondes52": sondes52, "sondes51": sondes51, "sondes50": sondes50, "am": armenie, "sondes49": sondes49, "sondes48": sondes48, "sondes47": sondes47, "sondes46": sondes46, "sondes45": sondes45, "sondes44": sondes44, "so": somalie, "gn": guinee, "sondes43": sondes43, "sondes42": sondes42, "sondes41": sondes41, "sondes40": sondes40, "sondes39": sondes39, "sondes38": sondes38, "sondes37": sondes37, "cm": cameroun, "sondes36": sondes36, "sondes35": sondes35, "sondes34": sondes34, "sondes33": sondes33, "sondes32": sondes32, "li": liechtenstein, "sondes31": sondes31, "sondes30": sondes30, "sondes29": sondes29, "sondes28": sondes28, "sondes27": sondes27, "sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": albanie, "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
         "ee": estonie, "lv": lettonie, "lt": lituanie, "fi": finlande, "cz": tchequie, "monde": gleif, "se": suede, "sk": slovaquie,
         "ro": roumanie, "si": slovenie, "md": moldavie, "ua": ukraine,
         "sg": singapour, "ca": canada, "lts": lituanie_sonde,
