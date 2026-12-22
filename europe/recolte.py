@@ -4824,7 +4824,7 @@ def coree():
             print(f"[kr] téléchargement : {type(e).__name__}, essai {essai + 1}", flush=True)
     else:
         raise RuntimeError("kr : téléchargement impossible depuis ce serveur")
-   ; e = open("/tmp/kr.bin", "rb").read(300)
+    e = open("/tmp/kr.bin", "rb").read(300)
     if t < 20000000 or e[:1] == b"<":
         raise RuntimeError(f"kr : {t} o reçus, pas le fichier attendu (début {e[:60]!r})")
     if e[:2] == b"PK":
