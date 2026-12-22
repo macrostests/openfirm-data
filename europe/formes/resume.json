@@ -720,5 +720,19 @@
    "COOPERATIVE": 229,
    "FIDUCIE": 124
   }
+ },
+ "cu": {
+  "formes": 40,
+  "classees_pct": 99.93,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "LIMITEE": 12937,
+   "COOPERATIVE": 5135,
+   "PUBLIC": 5195,
+   "ACTIONS": 342,
+   "ASSOCIATION": 24,
+   "AUTRE": 16,
+   "PERSONNES": 1
+  }
  }
 }
