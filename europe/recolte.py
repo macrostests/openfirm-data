@@ -4956,6 +4956,33 @@ def sondes70():   # 22.12 (19h30) : Belgique, données ouvertes flamandes de la 
         b, h, d = voir(nom, u); x = (b or b"").decode("utf-8", "replace"); print(f"[{nom}] {structure(x)[:900] if 'robots' not in u else repr(x[:300])} ; fichiers {sorted(set(re.findall(r'(?i)href=.([^ >]+[.](?:csv|xlsx?|zip))', x)))[:10]}", flush=True)
 
 
+def sondes71():   # 22.12 (20h) : VKBO (Flandre) : droit d'usage, fichier complet à télécharger, valeurs, pages possibles
+    import html as H
+    masque = lambda t: re.sub(r"[^\W\d_]", "x", re.sub(r"\d", "9", str(t))); txt = lambda c: re.sub(r"\s+", " ", H.unescape(re.sub(r"<[^>]+>", " ", re.sub(r"(?s)<(script|style)[ >].*?</\1>", "", c)))).strip()
+    for u in ("https://www.vlaanderen.be/digitaal-vlaanderen/onze-oplossingen/geografische-webdiensten/gebruiksrecht-en-privacyverklaring-geografische-webdiensten", "https://download.vlaanderen.be/robots.txt", "https://download.vlaanderen.be/Producten/Detail?id=10933&title=VKBO_ondernemingen_en_vestigingseenheden_V3", "https://download.vlaanderen.be/product/10933"):
+        b, h, d = voir("be", u); x = (b or b"").decode("utf-8", "replace"); print(f"[be] {u[:90]} {len(x)} ; {txt(x)[:3500]!r} ; liens {sorted(set(re.findall(r'(?:href|src)=.([^ >]*(?:ownload|zip|api|bestel|licent|main)[^ >]*)', x)))[:20]}", flush=True)
+    b, h, d = voir("be", "https://metadata.vlaanderen.be/srv/api/search/records/_search", data=json.dumps({"size": 6, "query": {"query_string": {"query": "\"VKBO ondernemingen en vestigingseenheden\""}}, "_source": ["resourceTitleObject.default", "MD_LegalConstraintsOtherConstraintsObject", "MD_LegalConstraintsUseLimitationObject", "resourceAbstractObject.default", "cl_maintenanceAndUpdateFrequency", "resourceDate", "licenseObject"]}).encode(), h={"Content-Type": "application/json", "Accept": "application/json"})
+    for q in (json.loads(b)["hits"]["hits"] if b else []):
+        print(f"[be] méta {json.dumps(q['_source'], ensure_ascii=False)[:3000]}", flush=True)
+    W = "https://geo.api.vlaanderen.be/VKBO/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=VKBO:Vkbo&outputFormat=application/json&"; F = "https://geo.api.vlaanderen.be/VKBO/ogc/features/v1/collections/Vkbo/items?f=application%2Fjson&"
+    b, h, d = voir("be", F.split("/items")[0] + "?f=application%2Fjson"); print(f"[be] collection {(b or b'')[:1500]!r}", flush=True)
+    b, h, d = voir("be", F.split("/items")[0] + "/queryables?f=application%2Fjson"); print(f"[be] filtres {(b or b'')[:300]!r}", flush=True)
+    for q in ("count=2", "count=1000&startIndex=0", "count=1000&startIndex=9500", "count=1000&startIndex=20000", "count=1000&sortBy=OIDN&cql_filter=OIDN%3E1000000"):
+        b, h, d = voir("be", W + q)
+        if b:
+            try:
+                j = json.loads(b); l = j["features"]; p = [r["properties"] for r in l]; print(f"[be] {q} : {d:.1f}s {len(b)} o ; {len(l)} entrées ; total {j.get('numberMatched')} {j.get('totalFeatures')} ; {({k: masque(v)[:40] for k, v in p[0].items()} if q == 'count=2' else '')}", flush=True)
+                if len(p) > 500 and "startIndex=0" in q:
+                    t = pd.DataFrame(p)
+                    for c in t.columns:
+                        if t[c].nunique() <= 40:
+                            print(f"[be]   {c} : {t[c].value_counts(dropna=False).head(25).to_dict()}", flush=True)
+                    for c in ("UIDN", "OIDN", "Datum_inschrijving", "KBO_NISCODE"):
+                        print(f"[be]   {c} de {t[c].dropna().min()} à {t[c].dropna().max()}", flush=True)
+            except Exception as e:
+                print(f"[be] {q} {type(e).__name__} {b[:400]!r}", flush=True)
+
+
 def recent(cc, jours):
     """Récolte longue déjà terminée depuis moins de n jours et aucun parcours en cours : rien à refaire."""
     from botocore.exceptions import ClientError
@@ -4969,7 +4996,7 @@ def recent(cc, jours):
     return ok
 
 
-PAYS = {"sondes70": sondes70, "cm-statuts": cm_statuts, "sondes69": sondes69, "sondes68": sondes68, "kr": coree, "sondes67": sondes67, "sondes66": sondes66, "sondes65": sondes65, "cu": cuba, "us-dc": us_dc, "sondes64": sondes64, "sondes63": sondes63, "sondes62": sondes62, "sondes61": sondes61, "ne": niger, "sondes60": sondes60, "pf": polynesie, "sondes59": sondes59, "sondes58": sondes58, "sondes57": sondes57, "tg-corrige": togo_corrige, "uz": ouzbekistan, "sondes56": sondes56, "sondes55": sondes55, "sondes54": sondes54, "ws": samoa, "sb": salomon, "sondes53": sondes53, "sondes52": sondes52, "sondes51": sondes51, "sondes50": sondes50, "am": lambda: recent("am", 25) or armenie(), "sondes49": sondes49, "sondes48": sondes48, "sondes47": sondes47, "sondes46": sondes46, "sondes45": sondes45, "sondes44": sondes44, "so": somalie, "gn": guinee, "sondes43": sondes43, "sondes42": sondes42, "sondes41": sondes41, "sondes40": sondes40, "sondes39": sondes39, "sondes38": sondes38, "sondes37": sondes37, "cm": cameroun, "sondes36": sondes36, "sondes35": sondes35, "sondes34": sondes34, "sondes33": sondes33, "sondes32": sondes32, "li": liechtenstein, "sondes31": sondes31, "sondes30": sondes30, "sondes29": sondes29, "sondes28": sondes28, "sondes27": sondes27, "sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": lambda: recent("al", 25) or albanie(), "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
+PAYS = {"sondes71": sondes71, "sondes70": sondes70, "cm-statuts": cm_statuts, "sondes69": sondes69, "sondes68": sondes68, "kr": coree, "sondes67": sondes67, "sondes66": sondes66, "sondes65": sondes65, "cu": cuba, "us-dc": us_dc, "sondes64": sondes64, "sondes63": sondes63, "sondes62": sondes62, "sondes61": sondes61, "ne": niger, "sondes60": sondes60, "pf": polynesie, "sondes59": sondes59, "sondes58": sondes58, "sondes57": sondes57, "tg-corrige": togo_corrige, "uz": ouzbekistan, "sondes56": sondes56, "sondes55": sondes55, "sondes54": sondes54, "ws": samoa, "sb": salomon, "sondes53": sondes53, "sondes52": sondes52, "sondes51": sondes51, "sondes50": sondes50, "am": lambda: recent("am", 25) or armenie(), "sondes49": sondes49, "sondes48": sondes48, "sondes47": sondes47, "sondes46": sondes46, "sondes45": sondes45, "sondes44": sondes44, "so": somalie, "gn": guinee, "sondes43": sondes43, "sondes42": sondes42, "sondes41": sondes41, "sondes40": sondes40, "sondes39": sondes39, "sondes38": sondes38, "sondes37": sondes37, "cm": cameroun, "sondes36": sondes36, "sondes35": sondes35, "sondes34": sondes34, "sondes33": sondes33, "sondes32": sondes32, "li": liechtenstein, "sondes31": sondes31, "sondes30": sondes30, "sondes29": sondes29, "sondes28": sondes28, "sondes27": sondes27, "sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": lambda: recent("al", 25) or albanie(), "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
         "ee": estonie, "lv": lettonie, "lt": lituanie, "fi": finlande, "cz": tchequie, "monde": gleif, "se": suede, "sk": slovaquie,
         "ro": roumanie, "si": slovenie, "md": moldavie, "ua": ukraine,
         "sg": singapour, "ca": canada, "lts": lituanie_sonde,
