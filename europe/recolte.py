@@ -4518,6 +4518,28 @@ def sondes60():   # 22.12 (15h15) : Aruba (API publique de la Chambre de commerc
     b, h, d = voir("bb", "https://www.businessbarbados.gov.bb/"); x = (b or b"").decode("utf-8", "replace"); print(f"[bb] liens {sorted(set(re.findall(r'href=\"([^\"]+)', x)))[:60]}", flush=True)
 
 
+def sondes61():   # 22.12 (15h30) : Aruba, texte du disclaimer (site et portail) et ordre stable des pages
+    import html as H
+    txt = lambda c: re.sub(r"\s+", " ", H.unescape(re.sub(r"<[^>]+>", " ", c))).strip()
+    b, h, d = voir("aw", "https://www.arubachamber.com/disclaimer"); t = txt(re.sub(r"(?s)<(script|style)[ >].*?</\1>", "", (b or b"").decode("utf-8", "replace"))); i = t.find("The conditions of this disclaimer"); print(f"[aw] {t[i:i + 5000]}", flush=True)
+    b, h, d = voir("aw", "https://my.arubachamber.com/assets/i18n/nl.json"); x = json.loads(b)
+    def cherche(o, k=""):
+        if isinstance(o, dict):
+            for a, v in o.items():
+                cherche(v, k + "." + a)
+        elif re.search(r"disclaimer|voorwaard|rechten|aansprak", k + str(o), re.I):
+            print(f"[aw] {k} : {txt(str(o))[:900]}", flush=True)
+    cherche(x)
+    A = "https://api.arubachamber.com/api/v1/public/bedrijf/search?searchTerm=&includeActief=true&includeInactief=true&"; v = []
+    for q in ("take=100&skip=0", "take=100&skip=100", "take=100&skip=0"):
+        b, h, d = voir("aw", A + q); v.append([r["dossiernummerString"] for r in json.loads(b)["resultSet"]])
+    print(f"[aw] recouvrement pages 1 et 2 : {len(set(v[0]) & set(v[1]))} ; page 1 relue identique : {v[0] == v[2]}", flush=True)
+    j = json.loads(b)["resultSet"]
+    for c in ("bedrijfstype", "rechtsvorm", "isActief", "vestigingsadresOnbekend"):
+        print(f"[aw] {c} {pd.Series([json.dumps(r[c], ensure_ascii=False) for r in j]).value_counts().head(12).to_dict()}", flush=True)
+    print(f"[aw] clés adresse {[list(r['vestigingAdres']) for r in j if r['vestigingAdres']][:1]} {[list(r['vestigingAdres'][k]) for r in j if r['vestigingAdres'] for k in r['vestigingAdres'] if isinstance(r['vestigingAdres'][k], dict)][:2]} ; hoofdbranch {[list(r['hoofdbranch']) for r in j if isinstance(r['hoofdbranch'], dict)][:1]}", flush=True)
+
+
 def recent(cc, jours):
     """Récolte longue déjà terminée depuis moins de n jours et aucun parcours en cours : rien à refaire."""
     from botocore.exceptions import ClientError
@@ -4531,7 +4553,7 @@ def recent(cc, jours):
     return ok
 
 
-PAYS = {"ne": niger, "sondes60": sondes60, "pf": polynesie, "sondes59": sondes59, "sondes58": sondes58, "sondes57": sondes57, "tg-corrige": togo_corrige, "uz": ouzbekistan, "sondes56": sondes56, "sondes55": sondes55, "sondes54": sondes54, "ws": samoa, "sb": salomon, "sondes53": sondes53, "sondes52": sondes52, "sondes51": sondes51, "sondes50": sondes50, "am": lambda: recent("am", 25) or armenie(), "sondes49": sondes49, "sondes48": sondes48, "sondes47": sondes47, "sondes46": sondes46, "sondes45": sondes45, "sondes44": sondes44, "so": somalie, "gn": guinee, "sondes43": sondes43, "sondes42": sondes42, "sondes41": sondes41, "sondes40": sondes40, "sondes39": sondes39, "sondes38": sondes38, "sondes37": sondes37, "cm": cameroun, "sondes36": sondes36, "sondes35": sondes35, "sondes34": sondes34, "sondes33": sondes33, "sondes32": sondes32, "li": liechtenstein, "sondes31": sondes31, "sondes30": sondes30, "sondes29": sondes29, "sondes28": sondes28, "sondes27": sondes27, "sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": lambda: recent("al", 25) or albanie(), "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
+PAYS = {"sondes61": sondes61, "ne": niger, "sondes60": sondes60, "pf": polynesie, "sondes59": sondes59, "sondes58": sondes58, "sondes57": sondes57, "tg-corrige": togo_corrige, "uz": ouzbekistan, "sondes56": sondes56, "sondes55": sondes55, "sondes54": sondes54, "ws": samoa, "sb": salomon, "sondes53": sondes53, "sondes52": sondes52, "sondes51": sondes51, "sondes50": sondes50, "am": lambda: recent("am", 25) or armenie(), "sondes49": sondes49, "sondes48": sondes48, "sondes47": sondes47, "sondes46": sondes46, "sondes45": sondes45, "sondes44": sondes44, "so": somalie, "gn": guinee, "sondes43": sondes43, "sondes42": sondes42, "sondes41": sondes41, "sondes40": sondes40, "sondes39": sondes39, "sondes38": sondes38, "sondes37": sondes37, "cm": cameroun, "sondes36": sondes36, "sondes35": sondes35, "sondes34": sondes34, "sondes33": sondes33, "sondes32": sondes32, "li": liechtenstein, "sondes31": sondes31, "sondes30": sondes30, "sondes29": sondes29, "sondes28": sondes28, "sondes27": sondes27, "sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": lambda: recent("al", 25) or albanie(), "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
         "ee": estonie, "lv": lettonie, "lt": lituanie, "fi": finlande, "cz": tchequie, "monde": gleif, "se": suede, "sk": slovaquie,
         "ro": roumanie, "si": slovenie, "md": moldavie, "ua": ukraine,
         "sg": singapour, "ca": canada, "lts": lituanie_sonde,
