@@ -2421,7 +2421,27 @@ def sondes14():   # 22.12 : Maldives, Timor oriental, Kosovo, Albanie, Hongrie :
                     print(f"[{nom}] {sc[:60]} {len(y)} car. captcha={'captcha' in y.lower()} ; {sorted(set(q[:80] for q in re.findall(r'[\"\'`]([^\"\'`\s]*(?:/api/|admin-ajax|[Ss]earch|[Kk]erko)[^\"\'`\s]*)[\"\'`]', y)))[:14]}", flush=True)
 
 
-PAYS = {"sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
+def sondes15():   # 22.12 : Albanie, recherche par dates d'inscription (structure seulement, texte masqué)
+    masque = lambda t: re.sub(r"[^\W\d_]", "x", re.sub(r"\d", "9", t)); U = "https://format.qkb.gov.al/kerko-per-subjekt/"
+    txt = lambda c: re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", c)).strip()
+    b, h, d = voir("al", U); x = b.decode("utf-8", "replace"); ck = "; ".join(c.split(";")[0] for c in [h.get("Set-Cookie") or ""] if c)
+    f = x[x.find('<form id="searchForm"'):]; f = f[:f.find("</form>")]
+    noms = [(re.search(r'name="([^"]+)"', c).group(1), (re.search(r'value="([^"]*)"', c) or [None, ""])[1]) for c in re.findall(r"<(?:input|select|button)[^>]*>", f) if 'name="' in c]
+    print(f"[al] champs {noms} ; formes {re.findall(r'<option[^>]*value=.([^\"\' >]*)[^>]*>([^<]*)', f)[:30]} ; aide date {re.findall(r'placeholder=.([^\"]*)', f)}", flush=True)
+    for m in re.findall(r"(?s)<script[^>]*>(.*?)</script>", x):
+        if re.search("searchForm|flatpickr|dataNga|ajax", m):
+            print(f"[al] js {re.sub(r'\s+', ' ', m)[:1200]}", flush=True)
+    for du, au in (("2021-03-02", "2021-03-02"), ("02/03/2021", "02/03/2021"), ("02.03.2021", "02.03.2021")):
+        q = dict(noms); q.update({"dataNga": du, "dataNe": au})
+        b, h, d = voir("al-post", U, data=urllib.parse.urlencode(q).encode(), h={"Cookie": ck} if ck else {}, pause=5.0)
+        if b:
+            y = b.decode("utf-8", "replace"); lg = re.findall(r"(?s)<tr[^>]*>(.*?)</tr>", y)
+            print(f"[al] {du} : {len(y)} car. {d:.1f}s ; en-têtes {[txt(t) for t in re.findall(r'(?s)<th[^>]*>(.*?)</th>', y)][:16]} ; {len(lg)} lignes ; exemple {[masque(txt(t))[:45] for t in re.findall(r'(?s)<td[^>]*>(.*?)</td>', lg[1] if len(lg) > 1 else '')]} ; total {re.findall(r'(?i)[^<>]{0,30}(?:rezultat|gjithsej|total|faqe)[^<>]{0,40}', y)[:5]} ; pages {re.findall(r'(?:paged?|faqe)=?[^ <>\"]{1,20}', y)[:5]}", flush=True)
+            if len(lg) < 2:
+                i = y.find("</form>", y.find("searchForm")); print(f"[al]   après le formulaire : {masque(re.sub(r'\s+', ' ', y[i:i + 1200]))}", flush=True)
+
+
+PAYS = {"sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
         "ee": estonie, "lv": lettonie, "lt": lituanie, "fi": finlande, "cz": tchequie, "monde": gleif, "se": suede, "sk": slovaquie,
         "ro": roumanie, "si": slovenie, "md": moldavie, "ua": ukraine,
         "sg": singapour, "ca": canada, "lts": lituanie_sonde,
