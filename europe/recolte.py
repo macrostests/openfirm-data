@@ -3263,7 +3263,10 @@ def liechtenstein():
             return r.read().decode("utf-8", "replace"), r.geturl()
     def ouvrir():
         S["op"] = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
-        x, u = appel(B); f = x[x.find('<form id="idSucheForm"'):]; f = f[:f.find("</form>")]
+        x, u = appel(B)
+        if '<form id="idSucheForm"' not in x:   # page d'attente ou de refus : on lit ce qu'elle dit et on s'arrête
+            print(f"[li] page sans formulaire ({len(x)} car.) : {txt(re.sub(r'(?s)<(script|style).*?</.1>', '', x))[:400]!r}", flush=True); L.stop("page sans formulaire")
+        f = x[x.find('<form id="idSucheForm"'):]; f = f[:f.find("</form>")]
         S["url"] = urllib.parse.urljoin(u, H.unescape(re.search(r'action="([^"]+)"', f).group(1))); S["bouton"] = re.search(r'<button[^>]*name="([^"]+)"', f).group(1)
         S["vs"] = H.unescape(re.search(r'name="javax\.faces\.ViewState"[^>]*value="([^"]*)"', x).group(1)); n = re.search(r"csp\.init\(['\"]([^'\"]+)", x) or re.search(r'nonce="([^"]+)"', x); S["nonce"] = n.group(1) if n else ""
         s = f[f.find('name="idSucheForm:panel:idRechtsform_input"'):]; S["formes"] = [(v, txt(t)) for v, t in re.findall(r'<option value="([^"]+)"[^>]*>([^<]*)', s[:s.find("</select>")]) if t.strip()]
@@ -3288,7 +3291,12 @@ def liechtenstein():
                     ouvrir()
                 x = envoyer(S["bouton"], {"javax.faces.partial.execute": "@all", "javax.faces.partial.render": "idSucheForm", S["bouton"]: S["bouton"]}, nom, forme)
                 m = re.search(r"gefundene Firmen:\s*(\d+)", x); n = int(m.group(1)) if m else 0
-                if not m and "verfeinern" not in x and "Firma" not in x:
+                if not m and "reichen nicht aus" in x:
+                    return 500
+                if not m and nom and stat["vides"] < 6:
+                    stat["vides"] += 1; print(f"[li] sans nombre annoncé ({len(nom)} lettres) : {[q.strip()[:100] for q in re.findall(r'>([^<>]{12,})<', x) if re.search('irmen|Suche|Treffer|Fehler', q)][:5]}", flush=True)
+                if not m and "Keine" not in x and "resultTable" not in x:
+                    print(f"[li] réponse ({len(x)} car.) : {txt(x)[:300]!r}", flush=True)
                     raise ValueError("réponse illisible")
                 l = lignes(x); lu = 0
                 for c in l:
@@ -3308,6 +3316,8 @@ def liechtenstein():
                 if e.code in (403, 429):
                     L.stop(f"le site répond {e.code}, arrêt")
                 err = f"HTTP {e.code}"
+            except RuntimeError:
+                raise
             except Exception as e:
                 err = f"{type(e).__name__} {str(e)[:80]}"
             stat["erreurs"] += 1
@@ -3316,8 +3326,8 @@ def liechtenstein():
             S.clear(); time.sleep(20 * (essai + 1))
         L.stop("le site ne répond plus")
     ouvrir(); print(f"[li] {len(S['formes'])} formes ; nonce {'oui' if S['nonce'] else 'non'}", flush=True)
-    if "plan" not in L.e:   # 1. chaque forme sans nom ; celles qui dépassent 500 sont découpées par morceaux de nom
-        L.e["plan"] = 1; L.e["file"] = [["", v, t] for v, t in S["formes"]]; L.e["comptes"] = {}
+    if L.e.get("plan") != 2:   # 1. chaque forme sans nom ; celles qui dépassent 500 sont découpées par morceaux de nom
+        L.e["plan"] = 2; L.e["file"] = [["", v, t] for v, t in S["formes"]]; L.e["comptes"] = {}
     A = "abcdefghijklmnopqrstuvwxyz"
     while L.tour():
         nom, v, t = L.e["file"][0]; n = cherche(nom, v, t); L.e["file"].pop(0)
