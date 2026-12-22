@@ -3749,7 +3749,32 @@ def sondes40():   # 22.12 (12h) : Brunei, champs de la demande publique (sans co
             print(f"[bn] {s} : {y[max(0, m.start() - 900):m.start() + 900]!r}", flush=True)
 
 
-PAYS = {"sondes40": sondes40, "sondes39": sondes39, "sondes38": sondes38, "sondes37": sondes37, "cm": cameroun, "sondes36": sondes36, "sondes35": sondes35, "sondes34": sondes34, "sondes33": sondes33, "sondes32": sondes32, "li": liechtenstein, "sondes31": sondes31, "sondes30": sondes30, "sondes29": sondes29, "sondes28": sondes28, "sondes27": sondes27, "sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": albanie, "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
+def sondes41():   # 22.12 (12h) : Brunei, essai de la recherche publique (comptes et noms de champs seulement) et conditions d'usage
+    dec = lambda b: (b or b"").decode("utf-8", "replace"); masque = lambda t: re.sub(r"[^\W\d_]", "x", re.sub(r"\d", "9", t)); G = "https://gw.ocp.mofe.gov.bn/public/api/entitySearch"
+    base = {"searchType": 1, "basicSearchValue": "", "searchOperator": 2, "registerType": 0, "entityTypeId": 0, "entityStatus": 0, "dateSelectionOption": 0, "startDate": None, "endDate": None, "businessActivityId": 0, "pagination": {"page": 1, "pageSize": 50}, "isPageLoad": False}
+    H = {"Content-Type": "application/json", "Accept": "application/json", "Origin": "https://eservices.ocp.mofe.gov.bn", "Referer": "https://eservices.ocp.mofe.gov.bn/public/search"}
+    def forme(j, p=0):
+        if isinstance(j, dict):
+            return {k: forme(v, p + 1) for k, v in j.items()}
+        if isinstance(j, list):
+            return [len(j)] + [forme(v, p + 1) for v in j[:1]]
+        return masque(j)[:30] if isinstance(j, str) else j
+    for nom, q in (("rien", {}), ("mot", {"basicSearchValue": "trading"}), ("avancé, sociétés", {"searchType": 2, "registerType": 2}), ("noms commerciaux", {"searchType": 2, "registerType": 1}), ("dates", {"searchType": 2, "dateSelectionOption": 4, "startDate": "2021-03-01T00:00:00.000Z", "endDate": "2021-03-31T00:00:00.000Z"}), ("sociétés, page 3 de 200", {"searchType": 2, "registerType": 2, "pagination": {"page": 3, "pageSize": 200}})):
+        b, h, d = voir("bn", G, data=json.dumps({**base, **q}).encode(), h=H, pause=4.0)
+        if b:
+            try:
+                j = json.loads(b); print(f"[bn] {nom} : {d:.1f}s {len(b)} o ; {str(forme(j))[:1300]}", flush=True)
+            except Exception:
+                print(f"[bn] {nom} : {b[:200]!r}", flush=True)
+    x = dec(voir("bn", "https://ocp.mofe.gov.bn/")[0]); txt = lambda c: re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", c))
+    print(f"[bn] liens {[l for l in sorted(set(re.findall(r'href=.([^ >]+?).[ >]', x))) if re.search('(?i)term|polic|discl|cond', l)]}", flush=True)
+    for s in sorted(set(re.findall(r'(/_nuxt/[0-9a-z]+[.]js)', x))):
+        y = dec(voir("bn", "https://ocp.mofe.gov.bn" + s)[0])
+        for m in list(re.finditer(r"(?i)scrap|automated|data mining|commercial purpose|reproduc|terms of use", y))[:6]:
+            print(f"[bn] conditions {s} : {txt(y[max(0, m.start() - 200):m.start() + 300])!r}", flush=True)
+
+
+PAYS = {"sondes41": sondes41, "sondes40": sondes40, "sondes39": sondes39, "sondes38": sondes38, "sondes37": sondes37, "cm": cameroun, "sondes36": sondes36, "sondes35": sondes35, "sondes34": sondes34, "sondes33": sondes33, "sondes32": sondes32, "li": liechtenstein, "sondes31": sondes31, "sondes30": sondes30, "sondes29": sondes29, "sondes28": sondes28, "sondes27": sondes27, "sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": albanie, "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
         "ee": estonie, "lv": lettonie, "lt": lituanie, "fi": finlande, "cz": tchequie, "monde": gleif, "se": suede, "sk": slovaquie,
         "ro": roumanie, "si": slovenie, "md": moldavie, "ua": ukraine,
         "sg": singapour, "ca": canada, "lts": lituanie_sonde,
