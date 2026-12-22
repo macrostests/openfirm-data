@@ -3226,7 +3226,7 @@ def _chrome():
 def sondes31():   # 22.12 : Liechtenstein, règles de la recherche (comptes seulement)
     import html as H
     txt = lambda c: re.sub(r"\s+", " ", H.unescape(re.sub(r"<[^>]+>", " ", c))).strip()
-    p, b, pg = _chrome(); pg.goto("https://handelsregister.li/", wait_until="networkidle"); time.sleep(2)
+    p, b, pg = _chrome(); pg.goto("https://handelsregister.li/", wait_until="load", timeout=120000); time.sleep(2)
     F = '[id="idSucheForm:idFirma"]'
     def cherche(f):
         pg.fill(F, f); time.sleep(1); pg.click('[id="idSucheForm:j_idt140"]'); pg.wait_for_load_state("networkidle"); time.sleep(2.5); y = pg.content()
@@ -3238,7 +3238,7 @@ def sondes31():   # 22.12 : Liechtenstein, règles de la recherche (comptes seul
         try:
             y = cherche(f)
         except Exception as e:
-            print(f"[li] « {f} » {type(e).__name__} {str(e)[:200]}", flush=True); pg.goto("https://handelsregister.li/", wait_until="networkidle"); time.sleep(3)
+            print(f"[li] « {f} » {type(e).__name__} {str(e)[:200]}", flush=True); pg.goto("https://handelsregister.li/", wait_until="load", timeout=120000); time.sleep(3)
     try:
         y = cherche("Zu"); print(f"[li] pages : {re.findall(r'<(?:a|span|select)[^>]*paginator[^>]*>', y)[:10]}", flush=True)
         t = time.time(); pg.click(".ui-paginator-next"); pg.wait_for_load_state("networkidle"); time.sleep(1.5); y = pg.content(); print(f"[li] page 2 : {time.time() - t:.1f}s ; {len(re.findall(r'<tr', y))} lignes ; {re.findall(r'ui-state-active[^>]*>([^<]{1,6})<', y)[:5]}", flush=True)
