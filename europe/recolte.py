@@ -4208,13 +4208,13 @@ def catalyst(cc, u, lien, registres, source, mini):
 
 
 def samoa():
-    d = catalyst("ws", "https://www.businessregistries.gov.ws/samoa-master/auth/logon.html", "Company Search", ["Companies"], "Samoa, Business Registries (businessregistries.gov.ws)", 1500)
+    d = catalyst("ws", "https://www.businessregistries.gov.ws/samoa-master/auth/logon.html", "Company Search", ["Companies"], "Samoa, Business Registries (businessregistries.gov.ws)", 2200)
     print(f"[ws] villes {d['ville'].value_counts().head(8).to_dict()}", flush=True); ecrire("ws", avec_gleif("ws", d), {"note": "sociétés du registre, recherche publique"})
 
 
 def salomon():
-    d = catalyst("sb", "https://www.solomonbusinessregistry.gov.sb/sb-master/auth/logon.html", "Search for Company", ["Companies", "Business Names"], "Solomon Islands Business Registry", 3000)
-    print(f"[sb] villes {d['ville'].value_counts().head(8).to_dict()}", flush=True); ecrire("sb", avec_gleif("sb", d), {"note": "sociétés et noms commerciaux du registre, recherche publique"})
+    d = catalyst("sb", "https://www.solomonbusinessregistry.gov.sb/sb-master/auth/logon.html", "Search for Company", ["Companies", "Business Names"], "Solomon Islands Business Registry", 5000)
+    print(f"[sb] villes {d['ville'].value_counts().head(8).to_dict()}", flush=True); ecrire("sb", avec_gleif("sb", d), {"note": "sociétés du registre, recherche publique ; noms commerciaux non repris"})
 
 
 def sondes54():   # 22.12 (14h45) : Ouzbékistan, titres des jeux de données ouverts sur les entreprises (titres et tailles seulement)
@@ -4230,7 +4230,26 @@ def sondes54():   # 22.12 (14h45) : Ouzbékistan, titres des jeux de données ou
                 print(f"[uz] {h} : {z[max(0, k.start() - 350):k.start() + 350]!r}", flush=True)
 
 
-PAYS = {"sondes54": sondes54, "ws": samoa, "sb": salomon, "sondes53": sondes53, "sondes52": sondes52, "sondes51": sondes51, "sondes50": sondes50, "am": armenie, "sondes49": sondes49, "sondes48": sondes48, "sondes47": sondes47, "sondes46": sondes46, "sondes45": sondes45, "sondes44": sondes44, "so": somalie, "gn": guinee, "sondes43": sondes43, "sondes42": sondes42, "sondes41": sondes41, "sondes40": sondes40, "sondes39": sondes39, "sondes38": sondes38, "sondes37": sondes37, "cm": cameroun, "sondes36": sondes36, "sondes35": sondes35, "sondes34": sondes34, "sondes33": sondes33, "sondes32": sondes32, "li": liechtenstein, "sondes31": sondes31, "sondes30": sondes30, "sondes29": sondes29, "sondes28": sondes28, "sondes27": sondes27, "sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": albanie, "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
+def sondes55():   # 22.12 (15h) : Ouzbékistan, titres des jeux de données ouverts sur les entreprises
+    dec = lambda b: (b or b"").decode("utf-8", "replace"); vus = {}
+    for t in ("юридических лиц", "субъектов предпринимательства", "реестр предприятий", "перечень предприятий", "yuridik shaxslar", "tadbirkorlik subyektlari", "корхоналар рўйхати", "korxonalar ro‘yxati", "СТИР", "НДС", "ИНН"):
+        b, h, d = voir("uz", "https://data.egov.uz/apiClient/main/gettable?" + urllib.parse.urlencode({"limit": 60, "offset": 0, "sortType": 2, "text": t}), h={"Accept": "application/json"})
+        try:
+            r = json.loads(b)["result"]
+        except Exception:
+            continue
+        n = 0
+        for o in r["data"]:
+            if o["structId"] not in vus:
+                vus[o["structId"]] = o; n += 1
+        print(f"[uz] « {t} » : {r['count']} jeux, {n} nouveaux ; clés {list(r['data'][0])[:30] if r['data'] else ''}", flush=True)
+    for k, o in vus.items():
+        n = o["dataName"].get("rusText") or o["dataName"].get("uzbText") or ""
+        if re.search(r"(?i)реестр|перечень|список|субъект|юридическ|предприят|зарегистр", n):
+            print(f"[uz] {k} {n[:130]} | {(o.get('orgName') or {}).get('rusText', '')[:50]} | {[f'{a}={str(v)[:12]}' for a, v in o.items() if re.search('(?i)count|date|size', a)][:6]}", flush=True)
+
+
+PAYS = {"sondes55": sondes55, "sondes54": sondes54, "ws": samoa, "sb": salomon, "sondes53": sondes53, "sondes52": sondes52, "sondes51": sondes51, "sondes50": sondes50, "am": armenie, "sondes49": sondes49, "sondes48": sondes48, "sondes47": sondes47, "sondes46": sondes46, "sondes45": sondes45, "sondes44": sondes44, "so": somalie, "gn": guinee, "sondes43": sondes43, "sondes42": sondes42, "sondes41": sondes41, "sondes40": sondes40, "sondes39": sondes39, "sondes38": sondes38, "sondes37": sondes37, "cm": cameroun, "sondes36": sondes36, "sondes35": sondes35, "sondes34": sondes34, "sondes33": sondes33, "sondes32": sondes32, "li": liechtenstein, "sondes31": sondes31, "sondes30": sondes30, "sondes29": sondes29, "sondes28": sondes28, "sondes27": sondes27, "sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": albanie, "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
         "ee": estonie, "lv": lettonie, "lt": lituanie, "fi": finlande, "cz": tchequie, "monde": gleif, "se": suede, "sk": slovaquie,
         "ro": roumanie, "si": slovenie, "md": moldavie, "ua": ukraine,
         "sg": singapour, "ca": canada, "lts": lituanie_sonde,
