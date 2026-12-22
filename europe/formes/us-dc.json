@@ -1,0 +1,146 @@
+[
+{
+"forme": "Domestic Limited Liability Company",
+"libelle": "Domestic Limited Liability Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 153858,
+"actives": 44590
+},
+{
+"forme": "Domestic Business Corporation",
+"libelle": "Domestic Business Corporation",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 103279,
+"actives": 6140
+},
+{
+"forme": "Foreign Business Corporation",
+"libelle": "Foreign Business Corporation",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 91407,
+"actives": 20206
+},
+{
+"forme": "Domestic Nonprofit Corporation",
+"libelle": "Domestic Nonprofit Corporation",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 69405,
+"actives": 13846
+},
+{
+"forme": "Foreign Limited Liability Company",
+"libelle": "Foreign Limited Liability Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 61216,
+"actives": 27433
+},
+{
+"forme": "Foreign Nonprofit Corporation",
+"libelle": "Foreign Nonprofit Corporation",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 15550,
+"actives": 7817
+},
+{
+"forme": "Domestic Limited Partnership",
+"libelle": "Domestic Limited Partnership",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 7413,
+"actives": 517
+},
+{
+"forme": "Foreign Limited Partnership",
+"libelle": "Foreign Limited Partnership",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 2268,
+"actives": 624
+},
+{
+"forme": "Domestic Limited Liability Partnership",
+"libelle": "Domestic Limited Liability Partnership",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 1722,
+"actives": 495
+},
+{
+"forme": "Domestic General Cooperative Association",
+"libelle": "Domestic General Cooperative Association",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 1018,
+"actives": 113
+},
+{
+"forme": "Foreign Limited Liability Partnership",
+"libelle": "Foreign Limited Liability Partnership",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 734,
+"actives": 377
+},
+{
+"forme": "Domestic Statutory Trust",
+"libelle": "Domestic Statutory Trust",
+"categorie": "FIDUCIE",
+"elf": null,
+"total": 339,
+"actives": 88
+},
+{
+"forme": "Foreign General Cooperative Association",
+"libelle": "Foreign General Cooperative Association",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 201,
+"actives": 80
+},
+{
+"forme": "Domestic Act of Congress Corporation",
+"libelle": "Domestic Act of Congress Corporation",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 94,
+"actives": 53
+},
+{
+"forme": "Domestic Limited Cooperative Association",
+"libelle": "Domestic Limited Cooperative Association",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 73,
+"actives": 35
+},
+{
+"forme": "Foreign Statutory Trust",
+"libelle": "Foreign Statutory Trust",
+"categorie": "FIDUCIE",
+"elf": null,
+"total": 64,
+"actives": 36
+},
+{
+"forme": "Foreign Act of Congress Corporation",
+"libelle": "Foreign Act of Congress Corporation",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 6,
+"actives": 1
+},
+{
+"forme": "Foreign Limited Cooperative Association",
+"libelle": "Foreign Limited Cooperative Association",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 1,
+"actives": 1
+}
+]
