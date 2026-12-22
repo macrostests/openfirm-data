@@ -2399,7 +2399,29 @@ def sondes13():   # 22.12 : petits registres, y a-t-il une recherche sans captch
             print(o[:560], flush=True)
 
 
-PAYS = {"sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
+def sondes14():   # 22.12 : Maldives, Timor oriental, Kosovo, Albanie, Hongrie : forme des pages (lettres et chiffres masqués)
+    masque = lambda t: re.sub(r"[^\W\d_]", "x", re.sub(r"\d", "9", t))
+    txt = lambda c: re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", c)).strip()
+    for nom, u in (("mv", "https://business.egov.mv/BusinessRegistry"), ("mv-p2", "https://business.egov.mv/BusinessRegistry?page=2"), ("mv-robots", "https://business.egov.mv/robots.txt"), ("tl", "https://serve.gov.tl/listcompaniesregistered"), ("tl-robots", "https://serve.gov.tl/robots.txt"),
+                   ("al", "https://format.qkb.gov.al/kerko-per-subjekt/"), ("al-robots", "https://format.qkb.gov.al/robots.txt"), ("hu", "https://www.e-cegjegyzek.hu/?cegkereses"), ("xk", "https://arbk.rks-gov.net/"), ("xk-robots", "https://arbk.rks-gov.net/robots.txt")):
+        b, h, d = voir(nom, u)
+        if not b:
+            continue
+        x = b.decode("utf-8", "replace")
+        if "robots" in nom:
+            print(f"[{nom}] {x[:250]!r}", flush=True); continue
+        lg = [l for l in re.findall(r"(?s)<tr[^>]*>(.*?)</tr>", x)]
+        print(f"[{nom}] {len(x)} car. ; en-têtes {[txt(t) for t in re.findall(r'(?s)<th[^>]*>(.*?)</th>', x)][:14]} ; {len(lg)} lignes ; exemple masqué {[masque(txt(t))[:40] for t in re.findall(r'(?s)<td[^>]*>(.*?)</td>', lg[2] if len(lg) > 2 else '')][:9]} ; "
+              f"formulaires {[f[:200] for f in re.findall(r'<form[^>]*>', x)][:4]} ; champs {[c[:90] for c in re.findall(r'<(?:input|select)[^>]*>', x)][:12]} ; pages {sorted(set(re.findall(r'href=.([^ >\"\']*(?:page|Page|pg)=?[^ >\"\']*)', x)))[:6]} ; total {re.findall(r'(?i)(?:showing|total|of)[^<]{0,40}[0-9,]{3,}[^<]{0,20}', x)[:3]}", flush=True)
+        for sc in re.findall(r'<script[^>]+src=.([^ >"\']+)', x)[:14]:
+            if not re.search(r"google|jquery|bootstrap|wp-includes|polyfill", sc, re.I) and nom in ("xk", "al", "hu", "mv"):
+                b2, _, _ = voir(nom + "-js", urllib.parse.urljoin(u, sc), pause=1.0)
+                if b2:
+                    y = b2.decode("utf-8", "replace")
+                    print(f"[{nom}] {sc[:60]} {len(y)} car. captcha={'captcha' in y.lower()} ; {sorted(set(q[:80] for q in re.findall(r'[\"\'`]([^\"\'`\s]*(?:/api/|admin-ajax|[Ss]earch|[Kk]erko)[^\"\'`\s]*)[\"\'`]', y)))[:14]}", flush=True)
+
+
+PAYS = {"sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
         "ee": estonie, "lv": lettonie, "lt": lituanie, "fi": finlande, "cz": tchequie, "monde": gleif, "se": suede, "sk": slovaquie,
         "ro": roumanie, "si": slovenie, "md": moldavie, "ua": ukraine,
         "sg": singapour, "ca": canada, "lts": lituanie_sonde,
