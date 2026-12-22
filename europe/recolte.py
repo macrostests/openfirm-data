@@ -3914,7 +3914,27 @@ def sondes44():   # 22.12 (12h30) : Hong Kong, pourquoi les listes CSV ne se lis
     print(f"[hk] {len(v)} adresses ; fins {c1.most_common(25)} ; avant {c.most_common(60)} ; longueur moyenne {a.str.len().mean():.0f} ; vides {int(a.eq('').sum())}", flush=True)
 
 
-PAYS = {"sondes44": sondes44, "so": somalie, "gn": guinee, "sondes43": sondes43, "sondes42": sondes42, "sondes41": sondes41, "sondes40": sondes40, "sondes39": sondes39, "sondes38": sondes38, "sondes37": sondes37, "cm": cameroun, "sondes36": sondes36, "sondes35": sondes35, "sondes34": sondes34, "sondes33": sondes33, "sondes32": sondes32, "li": liechtenstein, "sondes31": sondes31, "sondes30": sondes30, "sondes29": sondes29, "sondes28": sondes28, "sondes27": sondes27, "sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": albanie, "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
+def sondes45():   # 22.12 (12h30) : Hong Kong, adresses des listes et lignes d'en-tête des anciens fichiers
+    import collections
+    u = collections.Counter(); ex = {}
+    for q in ("newly+incorporated", "RNC063", "list+of+newly+incorporated+registered+companies"):
+        b, _, _ = voir("hk", f"https://data.gov.hk/en-data/api/3/action/package_search?q={q}&rows=30")
+        for r in (json.loads(b)["result"]["results"] if b else []):
+            for x in r["resources"]:
+                m = re.search(r"wrpt/(.*)_(20\d{6})\.(csv|xls)$", x.get("url") or "")
+                if m:
+                    u[(m.group(1), m.group(3), m.group(2)[:4])] += 1; ex.setdefault((m.group(1), m.group(3)), x["url"])
+    print(f"[hk] {sorted(u.items())}", flush=True)
+    for w in list(ex.values())[:8]:
+        b, _, _ = voir("hk", w.replace("http://", "https://"), taille=30000000)
+        if b and w.endswith("xls"):
+            for n, d in list(pd.read_excel(io.BytesIO(b), dtype=str, header=None, sheet_name=None).items())[:3]:
+                print(f"[hk] {w[-50:]} feuille {n} {d.shape} : {[[re.sub(r'[0-9]', '9', str(v))[:60] for v in r] for r in d.fillna('').values.tolist()[:14] if any(re.search('(?i)name|number|date|編號|名稱', str(v)) for v in r)][:4]}", flush=True)
+        elif b:
+            print(f"[hk] {w[-50:]} : {b.decode('utf-8-sig', 'replace').splitlines()[:1]}", flush=True)
+
+
+PAYS = {"sondes45": sondes45, "sondes44": sondes44, "so": somalie, "gn": guinee, "sondes43": sondes43, "sondes42": sondes42, "sondes41": sondes41, "sondes40": sondes40, "sondes39": sondes39, "sondes38": sondes38, "sondes37": sondes37, "cm": cameroun, "sondes36": sondes36, "sondes35": sondes35, "sondes34": sondes34, "sondes33": sondes33, "sondes32": sondes32, "li": liechtenstein, "sondes31": sondes31, "sondes30": sondes30, "sondes29": sondes29, "sondes28": sondes28, "sondes27": sondes27, "sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": albanie, "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
         "ee": estonie, "lv": lettonie, "lt": lituanie, "fi": finlande, "cz": tchequie, "monde": gleif, "se": suede, "sk": slovaquie,
         "ro": roumanie, "si": slovenie, "md": moldavie, "ua": ukraine,
         "sg": singapour, "ca": canada, "lts": lituanie_sonde,
