@@ -1,1 +1,1 @@
-es,mn,us-tx,us-pa,us-ak,de
+lu,de,us-pa,us-ak,us-ny,us-co,us-or,us-ct,us-ia
