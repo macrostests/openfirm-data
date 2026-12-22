@@ -2172,19 +2172,16 @@ def mongolie():   # 22.12 : Улсын бүртгэлийн ерөнхий га�
               extra={"note": "ville = ville d'Oulan-Bator ou province (aimag) du siège"})
 
 
-def sondes9():   # 22.12 : Bosnie, recherche par dates d'inscription (paramètres dans l'adresse, comme le site lui-même)
+def sondes9():   # 22.12 : Bosnie, comment la page lance-t-elle la recherche ?
     U = "https://bizreg.pravosudje.ba/pls/apex/"
     b, h, d = voir("ba", U + "f?p=186:3:0::NO:RP,3:P3_FIRSTTIME,P3_VISIBLE:TRUE,FALSE")
-    x = (b or b"").decode("cp1250", "replace"); ses = re.search(r'name="p_instance" value="(\d+)"', x).group(1); ck = str(h.get("Set-Cookie")).split(";")[0]
-    i = x.find("function setValue"); print(f"[ba] setValue : {re.sub(chr(10), ' ', x[i:i + 900])!r}", flush=True)
-    for m in re.finditer(r"(?s)<script[^>]*src=.([^ >\"']+)", x):
-        print(f"[ba] script {m.group(1)}", flush=True)
-    for nom, q in (("mois", "f?p=186:3:{s}::NO::P3_DATUM_REGISTRACIJE_OD,P3_DATUM_REGISTRACIJE_DO,P3_FIRSTTIME,P3_VISIBLE:01.03.2021,31.03.2021,FALSE,TRUE"),
-                   ("jour", "f?p=186:3:{s}::NO::P3_DATUM_REGISTRACIJE_OD,P3_DATUM_REGISTRACIJE_DO,P3_FIRSTTIME,P3_VISIBLE:02.03.2021,02.03.2021,FALSE,TRUE")):
-        b, h2, d = voir("ba-" + nom, U + q.format(s=ses), h={"Cookie": ck}, pause=5.0)
-        y = (b or b"").decode("cp1250", "replace")
-        th = [re.sub(r"<[^>]+>|\s+", " ", t).strip() for t in re.findall(r"(?s)<th[^>]*>(.*?)</th>", y)]
-        print(f"[ba-{nom}] {len(y)} car. {d:.1f}s ; en-têtes {th[:20]} ; lignes {len(re.findall('<tr', y))} ; pagination {re.findall(r'(?i)[^<>]{0,60}(?:row|red)[^<>]{0,20}[0-9]+ ?-[^<>]{0,60}', y)[:3]} ; messages {re.findall(r'(?i)>([^<>]*(?:no data|nema|max|500|više)[^<>]*)<', y)[:6]} ; fiches {len(set(re.findall(r'f.p=186:4[^ >]*', y)))} ; liens {sorted(set(re.sub(r'[0-9]{5,}', 'N', l) for l in re.findall(r'f.p=186:[0-9]+[^ >]*', y)))[:14]}", flush=True)
+    x = (b or b"").decode("cp1250", "replace")
+    for sc in re.findall(r"(?s)<script[^>]*>(.*?)</script>", x):
+        if re.search(r"setValue|htmldb_Get|report|region", sc, re.I):
+            sc = re.sub(r"\s+", " ", sc)
+            for i in range(0, min(len(sc), 7000), 1300):
+                print(f"[ba] js {sc[i:i + 1300]}", flush=True)
+    i = x.find("Search Results"); print(f"[ba] résultats : {re.sub(chr(13), '', x[max(0, i - 1200):i + 1500])!r}", flush=True)
 
 
 PAYS = {"mn": mongolie, "sondes9": sondes9, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
