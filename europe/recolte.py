@@ -409,7 +409,7 @@ def gleif():
     # 20.12 (Louis : « TOUS les pays ») : socle mondial. Chaque pays sans registre national récolté reçoit ses entités GLEIF.
     NATIONAUX = {"ch", "gb", "fr", "no", "ie", "ee", "lv", "fi", "cz", "sk", "se", "si", "au", "br", "ca", "sg", "jp", "ar", "pe", "ec",
                  "py", "il", "tw", "cl", "md", "cy", "mt", "mx", "co", "es", "pl", "us", "do",
-                 "de", "lt", "ua", "is", "ro", "mn", "ba", "lu", "al", "hk", "tg", "li", "cm", "gn", "so", "am", "ws", "sb", "uz", "pf", "ne", "cu", "kr", "be", "ge", "bs", "pr", "mk", "nu", "ai", "na", "iq", "bb", "la"}   # 21.12 : sans eux, la mise à jour GLEIF du samedi écrasait leur registre national
+                 "de", "lt", "ua", "is", "ro", "mn", "ba", "lu", "al", "hk", "tg", "li", "cm", "gn", "so", "am", "ws", "sb", "uz", "pf", "ne", "cu", "kr", "be", "ge", "bs", "pr", "mk", "nu", "ai", "na", "iq", "bb", "la", "cw"}   # 21.12 : sans eux, la mise à jour GLEIF du samedi écrasait leur registre national
     socle = {}
     for cc, g in d.groupby(d["Entity.LegalAddress.Country"].fillna("").str.lower()):
         if len(cc) != 2 or cc in NATIONAUX:
@@ -6351,6 +6351,96 @@ def sondes104():   # 22.12 (23h) : Curaçao, début de nom : longueur minimale, 
             print(f"[cw] {q} {type(e).__name__} {str(e)[:100]}", flush=True)
 
 
+def sondes105():   # 22.12 (23h15) : Curaçao, étiquettes d'un extrait public (jamais les valeurs, sauf forme juridique et statut)
+    propre = lambda c: re.sub(r"\s+", " ", re.sub(r"<[^>]+>|&nbsp;", " ", c)).strip(); U = "https://www2.curacao-chamber.com/"
+    for n in ("100", "2500", "9999", "33000", "61000", "77000", "98000", "125000", "150000", "165000", "175000"):
+        time.sleep(4)
+        try:
+            with urllib.request.urlopen(urllib.request.Request(U + "companyselect.asp", data=urllib.parse.urlencode({"name": "", "companyid": n, "languageabbrev": "ENG", "search": "Search"}).encode(), headers=UA), timeout=90) as r:
+                x = r.read().decode("latin-1"); fin = r.geturl()
+            l = re.search(r'excerpt[.]asp[^">]+', x)
+            if not l:
+                print(f"[cw] {n} : {fin} {len(x)} car. ; pas de fiche ; {re.findall(r'(?i)there is[^<]{0,60}', x)[:1]}", flush=True); continue
+            time.sleep(4); y = urllib.request.urlopen(urllib.request.Request(U + l.group(0).replace("&amp;", "&"), headers=UA), timeout=90).read().decode("latin-1"); y = re.sub(r"(?s)<(script|style)[ >].*?</\1>", "", y)
+            R = [[propre(c) for c in re.findall(r"(?s)<td[^>]*>(.*?)</td>", t)] for t in re.findall(r"(?s)<tr[^>]*>(.*?)</tr>", y)]; e = [r[0][:45] for r in R if len(r) >= 2 and r[0].endswith(":") or len(r) >= 2 and len(r[0]) < 32]
+            print(f"[cw] {n} : {re.sub('companyid=[0-9]+', '', l.group(0))} ; {len(y)} car. ; captcha={'captcha' in y.lower()} ; étiquettes {e[:40]} ; forme, statut {[r[:3] for r in R if r and re.search('(?i)legal ?form|status|regist.*date|liquid|dissol|deregist', r[0])][:6]}"[:2500], flush=True)
+        except Exception as e:
+            print(f"[cw] {n} {type(e).__name__} {str(e)[:100]}", flush=True)
+
+
+def curacao():
+    """22.12 : Curaçao, Chamber of Commerce & Industry, recherche publique « Registry Search » (www2.curacao-chamber.com), sans compte ni captcha ; robots.txt absent (404), aucune condition d'usage trouvée.
+    À partir de 4 lettres, la réponse donne tous les noms qui commencent ainsi (sans plafond : 6 815 pour « stichting »). 1) débuts de nom les plus fréquents (noms GLEIF), jusqu'à épuisement ;
+    2) les numéros encore absents, un par un. Aucun extrait ouvert. L'adresse n'est pas gardée."""
+    import html as H, http.client, collections
+    U = "https://www2.curacao-chamber.com/companyselect.asp"; propre = lambda c: re.sub(r"\s+", " ", H.unescape(re.sub(r"<[^>]+>", " ", c))).strip(); L = Lente("cw", ["debuts"], 2.5); E = L.e; E.setdefault("etape", 0); E.setdefault("rendement", []); E.setdefault("vides", [])
+    if not permis(U):
+        L.stop("interdit par robots.txt")
+    if not E["etape"]:
+        r2().download_file("openfirm-site", "_state/europe/monde/lei.parquet", "/tmp/lei.parquet"); g = pd.read_parquet("/tmp/lei.parquet", columns=["Entity.LegalName", "Entity.LegalAddress.Country"]); c = collections.Counter()
+        POIDS = {"CW": 60, "AW": 40, "SX": 40, "BQ": 40, "SR": 30, "NL": 6, "VE": 6, "PA": 4, "VG": 3, "DO": 3, "US": 1, "ES": 1, "CO": 2, "GB": 1, "BE": 1, "KY": 1}
+        for n, p in zip(g["Entity.LegalName"].fillna(""), g["Entity.LegalAddress.Country"].fillna("")):
+            q = re.sub(r"\s+", " ", re.sub(r"[^a-z0-9 ]", " ", n.lower())).strip()[:4]
+            if p in POIDS and len(q) == 4:
+                c[q] += POIDS[p]
+        E["file"] = "stichting,inter,curacao,administratie,automobile,beauty,bouw,caribbean,construction,dutch,global,holding,kaya,maduro,mini,multi,restaurant,snack,supermarket,toko,trading,vereniging,willemstad".split(",") + [q for q, _ in c.most_common(9000)]; E["etape"] = 1; L.garder()
+        print(f"[cw] {len(c)} débuts possibles, {len(E['file'])} retenus", flush=True)
+    def lire(q):
+        for essai in range(6):
+            try:
+                L.attendre()
+                with urllib.request.urlopen(urllib.request.Request(U, data=urllib.parse.urlencode({"name": "", "companyid": "", "languageabbrev": "ENG", "search": "Search", **q}).encode(), headers=UA), timeout=180) as r:
+                    x = r.read().decode("latin-1")
+                if "There is no " in x:
+                    return []
+                v = []
+                for l in re.findall(r"(?s)<tr[^>]*>(.*?)</tr>", x):
+                    m = re.search(r"companyid=([0-9]+)&(?:amp;)?establishmentnr=([0-9]+)&(?:amp;)?legalformid=([0-9]*)", l)
+                    if m:
+                        t = [propre(z) for z in re.findall(r"(?s)<td[^>]*>(.*?)</td>", l)]; v.append((m.group(1), m.group(2), m.group(3), t[0], t[3] if "companyid" in q and q["companyid"] and len(t) > 3 else t[2]))
+                if v:
+                    return v
+                raise ValueError(f"page inattendue ({len(x)} car.)")
+            except urllib.error.HTTPError as e:
+                if e.code in (403, 429):
+                    L.stop(f"le site répond {e.code}, arrêt")
+                err = f"HTTP {e.code}"
+            except (OSError, ValueError, http.client.HTTPException, IndexError) as e:
+                err = f"{type(e).__name__} {str(e)[:80]}"
+            print(f"[cw] {'numéro' if q.get('companyid') else 'nom'} : {err}", flush=True); time.sleep(20 * (essai + 1))
+        L.stop("le site ne répond plus")
+    def poser(v):
+        n = 0
+        for num, et, f, com, off in v:
+            if num not in E["vus"]:
+                n += 1; E["vus"][num] = [off or com, com if com != off else "", f, et]
+            elif int(et) < int(E["vus"][num][3]):
+                E["vus"][num] = [off or com, com if com != off else "", f, et]
+        return n
+    couverts = [q for q in E.get("faits", [])]
+    while E["etape"] == 1 and L.tour():
+        q = E["file"][0]
+        if len(q) == 4 and any(len(w) == 4 and w == q for w in couverts):
+            E["file"].pop(0); continue
+        E["rendement"] = (E["rendement"] + [poser(lire({"name": q}))])[-600:]; E["file"].pop(0)
+        if len(E["rendement"]) == 600 and sum(E["rendement"]) < 0.004 * len(E["vus"]) or not E["file"]:
+            m = sorted(int(k) for k in E["vus"]); haut = m[int(0.9995 * len(m))]; manque = [str(k) for k in range(1, haut + 200) if str(k) not in E["vus"]]
+            print(f"[cw] fin des débuts de nom : {len(E['vus'])} entités, plus grand numéro courant {haut}, {len(manque)} numéros absents ; reste {len(E['file'])} débuts", flush=True); E["file"] = manque; E["etape"] = 2; L.garder()
+    L.pause = 1.5
+    while E["etape"] == 2 and L.tour():
+        q = E["file"][0]; v = lire({"companyid": q}); poser(v); E["file"].pop(0); E["trouves"] = E.get("trouves", 0) + bool(v); E["cherches"] = E.get("cherches", 0) + 1
+        if E["cherches"] % 2000 == 0:
+            print(f"[cw] numéros : {E['trouves']} trouvés sur {E['cherches']} cherchés", flush=True)
+    d = pd.DataFrame([(k, *v) for k, v in E["vus"].items()], columns=["numero", "nom", "commercial", "fj", "et"]); print(f"[cw] {len(d)} entités ; formes {d['fj'].value_counts().to_dict()} ; fins de nom par forme {({f: g['nom'].str.extract(r'(\\S+)$', expand=False).str.upper().value_counts().head(3).to_dict() for f, g in d.groupby('fj') if len(g) > 200 and g['nom'].str.contains(r'(?i)[.]v[.]$|stichting|foundation').mean() > 0.3})}", flush=True)
+    if len(d) < 30000:
+        L.stop(f"{len(d)} entités seulement, récolte jugée incomplète")
+    m = d["nom"].str.upper(); d["forme_brute"] = None
+    for r, f in ((r"^STICHTING|^FUNDASHON|FOUNDATION", "Stichting"), (r"\bN[.]? ?V[.]?(?: |$|\()", "N.V."), (r"\bB[.]? ?V[.]?(?: |$|\()", "B.V."), (r"^VERENIGING|^ASOSIASHON", "Vereniging"), (r"\bC[.]? ?V[.]?$", "C.V."), (r"\bV[.]? ?O[.]? ?F[.]?$", "V.O.F."), (r"^COOPERATI|^COÖPERATI", "Coöperatie")):
+        d.loc[d["forme_brute"].isna() & m.str.contains(r, regex=True), "forme_brute"] = f
+    d["statut"] = "autre"; d["pays"] = "cw"; d["id"] = "cw:" + d["numero"]; d["numero_registre"] = d["numero"]; d["source"] = "Curaçao Chamber of Commerce & Industry (Registry Search)"; d["licence"] = "recherche publique, aucune licence écrite"
+    ecrire("cw", avec_gleif("cw", d.reset_index(drop=True)), {"note": "statut actuel non fourni ; adresse non gardée"}); L.fini()
+
+
 def morceaux_suivants(noms, faites, plafond, n=300, mini=3, maxi=16):
     """Morceaux de noms à chercher ensuite : les plus fréquents dans les noms déjà lus, dont les parties plus courtes débordent (même méthode que l'Arménie).
     Un morceau déjà vu dans au moins « plafond » noms déborderait à coup sûr : on ne le demande pas au site, on passe tout de suite aux morceaux plus longs."""
@@ -6506,7 +6596,7 @@ def recent(cc, jours):
     return ok
 
 
-PAYS = {"sondes104": sondes104, "sondes103": sondes103, "bb": barbade, "la": laos, "sondes102": sondes102, "sondes101": sondes101, "sondes100": sondes100, "na": lambda: recent("na", 25) or namibie(), "iq": lambda: recent("iq", 25) or irak(), "iq-refaire": irak, "sondes99": sondes99, "sondes98": sondes98, "sondes97": sondes97, "sondes96": sondes96, "sondes95": sondes95, "sondes94": sondes94, "sondes93": sondes93, "sondes92": sondes92, "ai": anguilla, "it": italie, "sondes90": sondes90, "nu": niue, "sondes89": sondes89, "mk": lambda: recent("mk", 25) or macedoine(), "sondes88": sondes88, "sondes87": sondes87, "pr": lambda: recent("pr", 25) or porto_rico(), "bs": bahamas, "sondes86": sondes86, "sondes85": sondes85, "sondes84": sondes84, "sondes83": sondes83, "sondes82": sondes82, "sondes81": sondes81, "sondes80": sondes80, "sondes79": sondes79, "sondes78": sondes78, "sondes77": sondes77, "sondes76": sondes76, "ge": georgie, "sondes75": sondes75, "sondes74": sondes74, "sondes73": sondes73, "sondes72": sondes72, "be": belgique, "sondes71": sondes71, "sondes70": sondes70, "cm-statuts": cm_statuts, "sondes69": sondes69, "sondes68": sondes68, "kr": coree, "sondes67": sondes67, "sondes66": sondes66, "sondes65": sondes65, "cu": cuba, "us-dc": us_dc, "sondes64": sondes64, "sondes63": sondes63, "sondes62": sondes62, "sondes61": sondes61, "ne": niger, "sondes60": sondes60, "pf": polynesie, "sondes59": sondes59, "sondes58": sondes58, "sondes57": sondes57, "tg-corrige": togo_corrige, "uz": ouzbekistan, "sondes56": sondes56, "sondes55": sondes55, "sondes54": sondes54, "ws": samoa, "sb": salomon, "sondes53": sondes53, "sondes52": sondes52, "sondes51": sondes51, "sondes50": sondes50, "am": lambda: recent("am", 25) or armenie(), "sondes49": sondes49, "sondes48": sondes48, "sondes47": sondes47, "sondes46": sondes46, "sondes45": sondes45, "sondes44": sondes44, "so": somalie, "gn": guinee, "sondes43": sondes43, "sondes42": sondes42, "sondes41": sondes41, "sondes40": sondes40, "sondes39": sondes39, "sondes38": sondes38, "sondes37": sondes37, "cm": cameroun, "sondes36": sondes36, "sondes35": sondes35, "sondes34": sondes34, "sondes33": sondes33, "sondes32": sondes32, "li": liechtenstein, "sondes31": sondes31, "sondes30": sondes30, "sondes29": sondes29, "sondes28": sondes28, "sondes27": sondes27, "sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": lambda: recent("al", 25) or albanie(), "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
+PAYS = {"sondes105": sondes105, "cw": lambda: recent("cw", 25) or curacao(), "sondes104": sondes104, "sondes103": sondes103, "bb": barbade, "la": laos, "sondes102": sondes102, "sondes101": sondes101, "sondes100": sondes100, "na": lambda: recent("na", 25) or namibie(), "iq": lambda: recent("iq", 25) or irak(), "iq-refaire": irak, "sondes99": sondes99, "sondes98": sondes98, "sondes97": sondes97, "sondes96": sondes96, "sondes95": sondes95, "sondes94": sondes94, "sondes93": sondes93, "sondes92": sondes92, "ai": anguilla, "it": italie, "sondes90": sondes90, "nu": niue, "sondes89": sondes89, "mk": lambda: recent("mk", 25) or macedoine(), "sondes88": sondes88, "sondes87": sondes87, "pr": lambda: recent("pr", 25) or porto_rico(), "bs": bahamas, "sondes86": sondes86, "sondes85": sondes85, "sondes84": sondes84, "sondes83": sondes83, "sondes82": sondes82, "sondes81": sondes81, "sondes80": sondes80, "sondes79": sondes79, "sondes78": sondes78, "sondes77": sondes77, "sondes76": sondes76, "ge": georgie, "sondes75": sondes75, "sondes74": sondes74, "sondes73": sondes73, "sondes72": sondes72, "be": belgique, "sondes71": sondes71, "sondes70": sondes70, "cm-statuts": cm_statuts, "sondes69": sondes69, "sondes68": sondes68, "kr": coree, "sondes67": sondes67, "sondes66": sondes66, "sondes65": sondes65, "cu": cuba, "us-dc": us_dc, "sondes64": sondes64, "sondes63": sondes63, "sondes62": sondes62, "sondes61": sondes61, "ne": niger, "sondes60": sondes60, "pf": polynesie, "sondes59": sondes59, "sondes58": sondes58, "sondes57": sondes57, "tg-corrige": togo_corrige, "uz": ouzbekistan, "sondes56": sondes56, "sondes55": sondes55, "sondes54": sondes54, "ws": samoa, "sb": salomon, "sondes53": sondes53, "sondes52": sondes52, "sondes51": sondes51, "sondes50": sondes50, "am": lambda: recent("am", 25) or armenie(), "sondes49": sondes49, "sondes48": sondes48, "sondes47": sondes47, "sondes46": sondes46, "sondes45": sondes45, "sondes44": sondes44, "so": somalie, "gn": guinee, "sondes43": sondes43, "sondes42": sondes42, "sondes41": sondes41, "sondes40": sondes40, "sondes39": sondes39, "sondes38": sondes38, "sondes37": sondes37, "cm": cameroun, "sondes36": sondes36, "sondes35": sondes35, "sondes34": sondes34, "sondes33": sondes33, "sondes32": sondes32, "li": liechtenstein, "sondes31": sondes31, "sondes30": sondes30, "sondes29": sondes29, "sondes28": sondes28, "sondes27": sondes27, "sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": lambda: recent("al", 25) or albanie(), "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
         "ee": estonie, "lv": lettonie, "lt": lituanie, "fi": finlande, "cz": tchequie, "monde": gleif, "se": suede, "sk": slovaquie,
         "ro": roumanie, "si": slovenie, "md": moldavie, "ua": ukraine,
         "sg": singapour, "ca": canada, "lts": lituanie_sonde,
