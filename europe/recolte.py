@@ -2191,7 +2191,7 @@ class Bizreg:
                 with urllib.request.urlopen(urllib.request.Request(self.U + u, data=urllib.parse.urlencode(data).encode() if data else None, headers=h), timeout=90) as r:
                     if ouvrir:
                         self.ck = str(r.headers.get("Set-Cookie")).split(";")[0]
-                    return r.read().decode("cp1250", "replace")
+                    return r.read().decode("utf-8", "replace")
             except urllib.error.HTTPError as e:
                 if e.code in (403, 429):
                     raise RuntimeError(f"Bosnie : le site répond {e.code}, arrêt")
@@ -2256,8 +2256,13 @@ def bosnie():   # 22.12 : registres des tribunaux (Fédération de BiH et distri
     print(f"[ba] {len(d)} sujets, dont rayés {int((d['raye'] == '1').sum())} ; jours encore coupés à {MAX} : {len(coupes)} {coupes[:5]} ; forme des adresses {[re.sub(r'[^\W\d_]', 'x', re.sub(r'\d', '9', x)) for x in d['adresse'].head(3)]}", flush=True)
     if len(d) < 40000:
         raise RuntimeError(f"Bosnie : {len(d)} sujets seulement (environ 53 000 attendus), rien n'est écrit")
-    d["ville"] = d["adresse"].str.split(",").str[-1].str.replace(r"\b\d{5}\b", "", regex=True).str.strip()
-    d["statut"] = d["raye"].map({"0": "actif", "1": "radie"}); d["forme_brute"] = d["nom"].str.lower().str.extract(r"\b(d\.? ?o\.? ?o|d\.? ?d|k\.? ?d|d\.? ?n\.? ?o|j\.? ?p|j\.? ?u|z\.? ?z)\b\.?")[0].str.replace(r"[ .]", "", regex=True)
+    ad = d["adresse"].str.split(",")   # « commune, localité, rue »
+    d["ville"] = [(x[1] if len(x) >= 3 else x[0]).strip() if isinstance(x, list) and x[0].strip() else None for x in ad]
+    d["statut"] = d["raye"].map({"0": "actif", "1": "radie"}); n = d["nom"].str.lower()
+    f = n.str.extract(r"\b(d\.? ?o\.? ?o|d\.? ?d|k\.? ?d|d\.? ?n\.? ?o|j\.? ?p|j\.? ?u|z\.? ?z)\b\.?")[0].str.replace(r"[ .]", "", regex=True)
+    for motif, code in (("ograničen|ogranicen", "doo"), ("dioničk|dionick", "dd"), ("zadrug", "zz"), ("javno predu", "jp"), ("javna ustanova|ustanova", "ju"), ("komandit", "kd")):
+        f = f.mask(f.isna() & n.str.contains(motif), code)
+    d["forme_brute"] = f
     print(f"[ba] villes {d['ville'].value_counts().head(12).to_dict()} ; formes {d['forme_brute'].value_counts().head(10).to_dict()}", flush=True)
     d["pays"] = "ba"; d["id"] = "ba:" + d["numero"]
     d["source"] = "Registri poslovnih subjekata u BiH (bizreg.pravosudje.ba)"; d["licence"] = "consultation publique, à titre d'information"
