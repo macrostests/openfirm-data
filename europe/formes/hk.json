@@ -1,0 +1,42 @@
+[
+{
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1336841,
+"actives": 8455
+},
+{
+"forme": "Private company limited by shares",
+"libelle": "Private company limited by shares",
+"categorie": "LIMITEE",
+"elf": "254M",
+"total": 268721,
+"actives": 268721
+},
+{
+"forme": "Registered Non-Hong Kong Company",
+"libelle": "Registered Non-Hong Kong Company",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 6879,
+"actives": 0
+},
+{
+"forme": "Company limited by guarantee",
+"libelle": "Company limited by guarantee",
+"categorie": "ASSOCIATION",
+"elf": "S2E3",
+"total": 4936,
+"actives": 4936
+},
+{
+"forme": "Public company limited by shares",
+"libelle": "Public company limited by shares",
+"categorie": "ACTIONS",
+"elf": "EPG7",
+"total": 210,
+"actives": 210
+}
+]
