@@ -280,5 +280,10 @@
   "freq": "hebdo",
   "jour": 2,
   "registre": "Polynésie française, ISPF, RTE (data.gouv.fr, export journalier, ODbL)"
+ },
+ "ne": {
+  "freq": "mensuel",
+  "jour": 24,
+  "registre": "Niger, Maison de l'entreprise, annonces légales de création depuis fin 2015 (statut actuel non fourni)"
  }
 }
