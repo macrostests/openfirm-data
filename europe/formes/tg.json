@@ -1,0 +1,274 @@
+[
+{
+"forme": "SARL",
+"libelle": "SARL",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 4716,
+"actives": 0
+},
+{
+"forme": "SARL U",
+"libelle": "SARL U",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 2850,
+"actives": 0
+},
+{
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1013,
+"actives": 18
+},
+{
+"forme": "SARLU",
+"libelle": "SARLU",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 897,
+"actives": 0
+},
+{
+"forme": "SAS",
+"libelle": "SAS",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 333,
+"actives": 0
+},
+{
+"forme": "SCI",
+"libelle": "SCI",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 302,
+"actives": 0
+},
+{
+"forme": "SA",
+"libelle": "SA",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 242,
+"actives": 0
+},
+{
+"forme": "Société Anonyme",
+"libelle": "Société Anonyme",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 234,
+"actives": 0
+},
+{
+"forme": "Société à Responsabilité Limitée",
+"libelle": "Société à Responsabilité Limitée",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 232,
+"actives": 0
+},
+{
+"forme": "Société à Responsabilité Limitée Unipersonnelle",
+"libelle": "Société à Responsabilité Limitée Unipersonnelle",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 129,
+"actives": 0
+},
+{
+"forme": "SASU",
+"libelle": "SASU",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 118,
+"actives": 0
+},
+{
+"forme": "Société par Actions Simplifiée",
+"libelle": "Société par Actions Simplifiée",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 58,
+"actives": 0
+},
+{
+"forme": "Société à responsabilité limitée",
+"libelle": "Société à responsabilité limitée",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 45,
+"actives": 0
+},
+{
+"forme": "GIE",
+"libelle": "GIE",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 33,
+"actives": 0
+},
+{
+"forme": "S.A.R.L ",
+"libelle": "S.A.R.L ",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 30,
+"actives": 0
+},
+{
+"forme": "Société anonyme",
+"libelle": "Société anonyme",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 21,
+"actives": 0
+},
+{
+"forme": "S.A.R.L.U",
+"libelle": "S.A.R.L.U",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 20,
+"actives": 0
+},
+{
+"forme": "S.A.R.L. U",
+"libelle": "S.A.R.L. U",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 18,
+"actives": 0
+},
+{
+"forme": "S.A.R.L U",
+"libelle": "S.A.R.L U",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 17,
+"actives": 0
+},
+{
+"forme": "S.A.R.L",
+"libelle": "S.A.R.L",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 15,
+"actives": 0
+},
+{
+"forme": "Société à responsabilité limitée unipersonnelle",
+"libelle": "Société à responsabilité limitée unipersonnelle",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 15,
+"actives": 0
+},
+{
+"forme": "S.A.R.L. ",
+"libelle": "S.A.R.L. ",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 15,
+"actives": 0
+},
+{
+"forme": "Société par actions simplifiée",
+"libelle": "Société par actions simplifiée",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 14,
+"actives": 0
+},
+{
+"forme": "Société à Responsabilité limitée Unipersonnelle",
+"libelle": "Société à Responsabilité limitée Unipersonnelle",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 12,
+"actives": 0
+},
+{
+"forme": "Société à Responsabilité limitée",
+"libelle": "Société à Responsabilité limitée",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 12,
+"actives": 0
+},
+{
+"forme": "SCP",
+"libelle": "SCP",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 10,
+"actives": 0
+},
+{
+"forme": "Groupement d'Intérêt",
+"libelle": "Groupement d'Intérêt",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 4,
+"actives": 0
+},
+{
+"forme": "Groupement d'intérêt",
+"libelle": "Groupement d'intérêt",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 3,
+"actives": 0
+},
+{
+"forme": "Société à responsabilité limitée Unipersonnelle",
+"libelle": "Société à responsabilité limitée Unipersonnelle",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 3,
+"actives": 0
+},
+{
+"forme": "Société par Actions simplifiée",
+"libelle": "Société par Actions simplifiée",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 3,
+"actives": 0
+},
+{
+"forme": "S.A.R.LU",
+"libelle": "S.A.R.LU",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "SCS",
+"libelle": "SCS",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Société à Responsabilité Limitée unipersonnelle",
+"libelle": "Société à Responsabilité Limitée unipersonnelle",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "groupement d'intérêt",
+"libelle": "groupement d'intérêt",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 1,
+"actives": 0
+}
+]
