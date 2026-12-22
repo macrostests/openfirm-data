@@ -86,6 +86,8 @@ def garde_fou(cc, total, seuil=0.8):
 
 def ecrire(cc, df, extra=None):
     garde_fou(cc, len(df))
+    if len(df) and df["nom"].isna().mean() > 0.5:   # 22.12 : la colonne du nom n'a pas été reconnue (Pennsylvanie, 1er essai)
+        raise RuntimeError(f"{cc} : plus de la moitié des lignes sans nom, rien n'est écrit")
     os.makedirs(f"{SORTIE}/{cc}", exist_ok=True)
     df = df.reindex(columns=COLS)
     df.to_parquet(f"{SORTIE}/{cc}/entreprises.parquet", index=False, compression="zstd")
@@ -1965,8 +1967,10 @@ def us_pa():   # 22.12 : Pennsylvania Department of State ; une ligne par dirige
         telecharger("https://data.pa.gov/resource/xvd7-5r2c.csv?$limit=50000000&$select=business_name,filing_number,city,state,zip,typeofbusinessregistration,creationdate", z)
     norme = lambda c: re.sub(r"[^a-z]", "", c.lower())
     ok = {"businessname", "filingnumber", "city", "state", "zip", "typeofbusinessregistration", "creationdate"}
-    d = pd.read_csv(z, dtype=str, usecols=lambda c: norme(c) in ok, on_bad_lines="skip"); os.remove(z)
-    d.columns = [norme(c) for c in d.columns]
+    entete = list(pd.read_csv(z, dtype=str, nrows=0).columns); print(f"[us-pa] colonnes du fichier : {entete}", flush=True)
+    cn = next(c for c in sorted(entete, key=lambda c: "source" in c.lower()) if "business" in c.lower() and "name" in c.lower())
+    d = pd.read_csv(z, dtype=str, usecols=lambda c: norme(c) in ok or c == cn, on_bad_lines="skip"); os.remove(z)
+    d.columns = ["businessname" if c == cn else norme(c) for c in d.columns]
     print(f"[us-pa] {len(d)} lignes lues (une par dirigeant)", flush=True)
     d = d.drop_duplicates("filingnumber")
     generique("us-pa", d, source="Pennsylvania Department of State (Registered Businesses in PA, data.pa.gov)", licence="données publiques (US Government Works)",
