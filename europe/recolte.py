@@ -4540,6 +4540,53 @@ def sondes61():   # 22.12 (15h30) : Aruba, texte du disclaimer (site et portail)
     print(f"[aw] clés adresse {[list(r['vestigingAdres']) for r in j if r['vestigingAdres']][:1]} {[list(r['vestigingAdres'][k]) for r in j if r['vestigingAdres'] for k in r['vestigingAdres'] if isinstance(r['vestigingAdres'][k], dict)][:2]} ; hoofdbranch {[list(r['hoofdbranch']) for r in j if isinstance(r['hoofdbranch'], dict)][:1]}", flush=True)
 
 
+def sondes62():   # 22.12 (16h) : Burkina Faso (fichier national RCCM) et noms voisins OHADA, Washington (extrait complet), Azerbaïdjan, Grèce, Malawi, Gambie : robots.txt, puis forme de la page. Textes masqués
+    from concurrent.futures import ThreadPoolExecutor
+    import http.cookiejar
+    masque = lambda t: re.sub(r"[^\W\d_]", "x", re.sub(r"\d", "9", t)); txt = lambda c: re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", c)).strip()
+    S = [("bf", ["https://www.fichiernationalrccm.bf/"])] + [(c, [f"https://www.fichiernationalrccm.{c}/"]) for c in ("ci", "sn", "ml", "ga", "td", "cg", "cf", "bj", "gn", "km")]
+    S += [("us-wa", ["https://apps.sos.wa.gov/corps/AllData.aspx"]), ("az", ["https://www.taxes.gov.az/en/page/ictimai-aciq-melumat-bazasi", "https://www.taxes.gov.az/en/redirect/83", "https://www.taxes.gov.az/en/redirect/82"]), ("gr", ["https://publicity.businessportal.gr/"]), ("mw", ["https://registrargeneral.gov.mw/"]), ("us-pr", ["https://rcp.estado.pr.gov/en"]), ("gm", ["https://www.registrar.gm/"]), ("sl", ["https://oarg.gov.sl/"]),
+          ("sc", ["https://www.registrargeneral.gov.sc/"]), ("cu", ["https://www.mep.gob.cu/es/mipymes", "https://www.onei.gob.cu/"]), ("bs", ["https://www.bahamas.gov.bs/"]), ("us-pr2", ["https://www.csi.pr.gov/registry-of-legal-entities"]), ("us-wv", ["https://apps.wv.gov/SOS/BulkData/"]), ("us-mt", ["https://sosmt.gov/business-services/"]), ("us-vt", ["https://data.vermont.gov/browse?q=business"]), ("us-dc", ["https://opendata.dc.gov/api/search/v1/collections/all/items?q=corporation%20registration&limit=15"]), ("us-de", ["https://icis.corp.delaware.gov/robots.txt"])]
+    def une(t):
+        nom, us = t; out = []; op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+        def lire(u, n=3000000):
+            time.sleep(2)
+            with op.open(urllib.request.Request(u, headers=UA), timeout=50) as r:
+                return r.read(n).decode("utf-8", "replace"), r.headers.get("Content-Type"), r.geturl()
+        try:
+            x, ct, _ = lire(urllib.parse.urljoin(us[0], "/robots.txt"), 20000); out.append(f"[{nom}] robots : {re.sub(chr(10), ' | ', x)[:700] if 'html' not in (ct or '') else 'aucun'}")
+        except urllib.error.HTTPError as e:
+            out.append(f"[{nom}] robots : HTTP {e.code}")
+        except Exception as e:
+            out.append(f"[{nom}] robots : {type(e).__name__} {str(e)[:80]}"); return out
+        for u in us:
+            if "robots" in u:
+                continue
+            try:
+                x, ct, fin = lire(u)
+            except Exception as e:
+                out.append(f"[{nom}] {u} {type(e).__name__} {str(e)[:90]}"); continue
+            if "/api/search" in u:
+                out.append(f"[{nom}] {[(q['properties'].get('title'), q['properties'].get('type'), str(q['properties'].get('modified'))[:10]) for q in json.loads(x)['features']]}"); continue
+            out.append(f"[{nom}] {fin[:110]} ; {structure(x)} ; iframes {re.findall(r'<iframe[^>]+src=.([^ >\"]+)', x)[:3]} ; fichiers {sorted(set(re.findall(r'(?i)(?:href|src)=.([^ >\"]+[.](?:pdf|xlsx?|csv|zip|txt|xml|json))', x)))[:25]} ; texte {txt(re.sub(r'(?s)<(script|style)[ >].*?</\1>', '', x))[:500]!r}")
+            api = set()
+            for sc in [q for q in re.findall(r'<script[^>]+src=["\']?([^ >"\']+)', x) if not re.search(r"google|jquery|bootstrap|polyfill|wp-|cdn|fontawesome", q, re.I)][:6]:
+                try:
+                    y = lire(urllib.parse.urljoin(fin, sc), 6000000)[0]
+                except Exception:
+                    continue
+                api |= set(q[:110] for q in re.findall(r'["\'`]((?:https?://[a-zA-Z0-9.-]+)?/?[a-zA-Z0-9_/-]*(?:api|search|recherch|regist|compan|business|entrepri|entit)[a-zA-Z0-9_/${}.?=&:-]*/[a-zA-Z0-9_/${}.?=&:-]*)["\'`]', y))
+                if "captcha" in y.lower():
+                    api.add("(captcha dans un script)")
+            if api:
+                out.append(f"[{nom}] scripts : {sorted(api)[:45]}")
+        return out
+    with ThreadPoolExecutor(10) as ex:
+        for o in ex.map(une, S):
+            for l in o:
+                print(l[:2600], flush=True)
+
+
 def recent(cc, jours):
     """Récolte longue déjà terminée depuis moins de n jours et aucun parcours en cours : rien à refaire."""
     from botocore.exceptions import ClientError
@@ -4553,7 +4600,7 @@ def recent(cc, jours):
     return ok
 
 
-PAYS = {"sondes61": sondes61, "ne": niger, "sondes60": sondes60, "pf": polynesie, "sondes59": sondes59, "sondes58": sondes58, "sondes57": sondes57, "tg-corrige": togo_corrige, "uz": ouzbekistan, "sondes56": sondes56, "sondes55": sondes55, "sondes54": sondes54, "ws": samoa, "sb": salomon, "sondes53": sondes53, "sondes52": sondes52, "sondes51": sondes51, "sondes50": sondes50, "am": lambda: recent("am", 25) or armenie(), "sondes49": sondes49, "sondes48": sondes48, "sondes47": sondes47, "sondes46": sondes46, "sondes45": sondes45, "sondes44": sondes44, "so": somalie, "gn": guinee, "sondes43": sondes43, "sondes42": sondes42, "sondes41": sondes41, "sondes40": sondes40, "sondes39": sondes39, "sondes38": sondes38, "sondes37": sondes37, "cm": cameroun, "sondes36": sondes36, "sondes35": sondes35, "sondes34": sondes34, "sondes33": sondes33, "sondes32": sondes32, "li": liechtenstein, "sondes31": sondes31, "sondes30": sondes30, "sondes29": sondes29, "sondes28": sondes28, "sondes27": sondes27, "sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": lambda: recent("al", 25) or albanie(), "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
+PAYS = {"sondes62": sondes62, "sondes61": sondes61, "ne": niger, "sondes60": sondes60, "pf": polynesie, "sondes59": sondes59, "sondes58": sondes58, "sondes57": sondes57, "tg-corrige": togo_corrige, "uz": ouzbekistan, "sondes56": sondes56, "sondes55": sondes55, "sondes54": sondes54, "ws": samoa, "sb": salomon, "sondes53": sondes53, "sondes52": sondes52, "sondes51": sondes51, "sondes50": sondes50, "am": lambda: recent("am", 25) or armenie(), "sondes49": sondes49, "sondes48": sondes48, "sondes47": sondes47, "sondes46": sondes46, "sondes45": sondes45, "sondes44": sondes44, "so": somalie, "gn": guinee, "sondes43": sondes43, "sondes42": sondes42, "sondes41": sondes41, "sondes40": sondes40, "sondes39": sondes39, "sondes38": sondes38, "sondes37": sondes37, "cm": cameroun, "sondes36": sondes36, "sondes35": sondes35, "sondes34": sondes34, "sondes33": sondes33, "sondes32": sondes32, "li": liechtenstein, "sondes31": sondes31, "sondes30": sondes30, "sondes29": sondes29, "sondes28": sondes28, "sondes27": sondes27, "sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": lambda: recent("al", 25) or albanie(), "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
         "ee": estonie, "lv": lettonie, "lt": lituanie, "fi": finlande, "cz": tchequie, "monde": gleif, "se": suede, "sk": slovaquie,
         "ro": roumanie, "si": slovenie, "md": moldavie, "ua": ukraine,
         "sg": singapour, "ca": canada, "lts": lituanie_sonde,
