@@ -1,0 +1,34 @@
+[
+{
+"forme": "Private Company (Shares)",
+"libelle": "Private Company (Shares)",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 132,
+"actives": 49
+},
+{
+"forme": "Overseas Company",
+"libelle": "Overseas Company",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 9,
+"actives": 5
+},
+{
+"forme": "Public Company",
+"libelle": "Public Company",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 3,
+"actives": 0
+},
+{
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 2,
+"actives": 2
+}
+]

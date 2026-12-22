@@ -833,5 +833,16 @@
    "ACTIONS": 5446,
    "PERSONNES": 62
   }
+ },
+ "nu": {
+  "formes": 4,
+  "classees_pct": 98.63,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "ACTIONS": 49,
+   "SUCCURSALE": 5,
+   "PUBLIC": 0,
+   "AUTRE": 2
+  }
  }
 }
