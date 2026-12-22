@@ -1,0 +1,50 @@
+[
+{
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1410,
+"actives": 1373
+},
+{
+"forme": "Limited",
+"libelle": "Limited",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 343,
+"actives": 343
+},
+{
+"forme": "Inc.",
+"libelle": "Inc.",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 45,
+"actives": 45
+},
+{
+"forme": "LLC",
+"libelle": "LLC",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 22,
+"actives": 22
+},
+{
+"forme": "Corporation",
+"libelle": "Corporation",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 6,
+"actives": 6
+},
+{
+"forme": "Partnership",
+"libelle": "Partnership",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 3,
+"actives": 3
+}
+]

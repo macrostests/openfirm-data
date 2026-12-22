@@ -844,5 +844,16 @@
    "PUBLIC": 0,
    "AUTRE": 2
   }
+ },
+ "ai": {
+  "formes": 6,
+  "classees_pct": 22.91,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 1373,
+   "LIMITEE": 365,
+   "ACTIONS": 51,
+   "PERSONNES": 3
+  }
  }
 }
