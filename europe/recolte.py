@@ -2725,7 +2725,72 @@ def sondes21():   # 22.12 (7h) : Zambie, Togo, Bénin, Guinée, Hong Kong (liste
             print(f"[{nom}] {s[-50:]} {len(y)} car. captcha={'captcha' in y.lower()} ; {[y[max(0, m.start() - 200):m.start() + 300] for m in re.finditer('entity_search|/search', y)][:2]}", flush=True)
 
 
-PAYS = {"sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": albanie, "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
+def sondes22():   # 22.12 (7h) : Zambie (vraie adresse de l'API), Idaho (limite), Hong Kong (durée), Guinée (filtres), ADGM (plan du site), Brunei, Cambodge, Barbade
+    import http.cookiejar
+    masque = lambda t: re.sub(r"[^\W\d_]", "x", re.sub(r"\d", "9", t)); txt = lambda c: re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", c)).strip()
+    def forme(j):
+        if isinstance(j, dict):
+            return {k: forme(v) for k, v in list(j.items())[:40]}
+        if isinstance(j, list):
+            return [len(j)] + [forme(v) for v in j[:1]]
+        return masque(str(j))[:40] if isinstance(j, str) else (type(j).__name__ if j is not None else None)
+    b, _, _ = voir("zm-js", "https://search.pacra.org.zm/"); x = (b or b"").decode("utf-8", "replace")
+    for s in [s for s in re.findall(r'<script[^>]+src=["\']?([^ >"\']+)', x) if "_app-" in s]:
+        y = (voir("zm-js", urllib.parse.urljoin("https://search.pacra.org.zm", s))[0] or b"").decode("utf-8", "replace")
+        for m in list(re.finditer(r"[,;{ ]a=\{[^{}]{0,400}\}", y))[:4]:
+            print(f"[zm] en-têtes du site : noms seulement {re.findall(r'[\"\']?([A-Za-z-]{3,30})[\"\']?:', m.group(0))}", flush=True)
+    X = "https://xatu.pacra.org.zm:8344"
+    b, h, d = voir("zm-robots", X + "/robots.txt"); print(f"[zm] robots api {(b or b'')[:200]!r}", flush=True)
+    for q in ("ABAC", "TRADING", "1201"):
+        b, h, d = voir("zm-api", f"{X}/api/v1/Search/registrysearch?Searchtext={q}&SortyBy=entity%20name&Direction=ASC", pause=5.0)
+        if b:
+            try:
+                j = json.loads(b); print(f"[zm] « {q} » {d:.1f}s {len(b)} o ; {str(forme(j))[:900]}", flush=True)
+            except Exception:
+                print(f"[zm] {q} {b[:300]!r}", flush=True)
+    for q in ("AB", "A", "LLC", "ZZ"):
+        b, h, d = voir("id", "https://sosbiz.idaho.gov/api/Records/businesssearch", data=json.dumps({"SEARCH_VALUE": q, "STARTS_WITH_YN": True, "ACTIVE_ONLY_YN": False}).encode(), h={"Content-Type": "application/json", "Accept": "application/json"})
+        if b:
+            j = json.loads(b); r = j.get("rows") or {}; o = next(iter(r.values()), {})
+            print(f"[id] « {q} » {d:.1f}s {len(b)} o ; {len(r)} lignes ; autres clés {[(k, str(v)[:80]) for k, v in j.items() if k not in ('rows', 'template')]} ; statuts {pd.Series([v.get('STATUS') for v in r.values()]).value_counts().head(8).to_dict()} ; titre masqué {[masque(t)[:80] for t in (o.get('TITLE') or [])]}", flush=True)
+    B = "https://data.cr.gov.hk/cr/api/api/v1/api_builder/json/{}/search?query%5B0%5D%5Bkey1%5D=Comp_name&query%5B0%5D%5Bkey2%5D=begins_with&query%5B0%5D%5Bkey3%5D={}"
+    for t, k in (("local", "ABA"), ("local", "ABAC"), ("local", "HONG KONG AB"), ("local", "QXJ"), ("local", "a"), ("local", "SWISS "), ("local", "深圳"), ("foreign", "SWISS"), ("local", "CHINA NATIONAL"), ("local", "LUCKY")):
+        b, h, d = voir("hk", B.format(t, urllib.parse.quote(k)), pause=1.0)
+        if b is not None:
+            try:
+                l = json.loads(b); print(f"[hk] {t} « {k} » : {len(l)} lignes {d:.1f}s ; types {pd.Series([o.get('Company_Type') for o in l]).value_counts().head(4).to_dict()} ; sans nom anglais {sum(1 for o in l if not o.get('English_Company_Name'))} ; nom anglais commence par la recherche {sum(1 for o in l if str(o.get('English_Company_Name')).upper().startswith(k.upper()))} ; limites {({a: c for a, c in h.items() if 'limit' in a.lower()})}", flush=True)
+            except Exception as e:
+                print(f"[hk] {k} {type(e).__name__} {b[:150]!r}", flush=True)
+    op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar())); G = "https://synergui.apipguinee.com/annonces-legales"
+    try:
+        for f in ({"numeroRCCM": "GN.TCC.2023.B"}, {"numeroRCCM": "GN.TCC.2023.B.00001"}, {"denomination": "AB"}, {"dateDebut": "2023-01-01"}, {"dateDebut": "2023-03-01", "dateFin": "2026-12-31"}, {"dateFin": "2020-12-31"}):
+            x = op.open(urllib.request.Request(G, headers=UA), timeout=60).read().decode("utf-8", "replace"); tk = re.search(r'recherche_annonce_legale\[_token\]"[^>]*value="([^"]*)"', x); time.sleep(3)
+            q = dict(dateDebut="", dateFin="", numeroRCCM="", formeJuridique="", sigle="", denomination="", _token=tk.group(1) if tk else ""); q.update(f)
+            y = op.open(urllib.request.Request(G, data=urllib.parse.urlencode({f"recherche_annonce_legale[{k}]": v for k, v in q.items()}).encode(), headers=UA), timeout=120).read().decode("utf-8", "replace"); time.sleep(3)
+            lg = re.findall(r"(?s)<tr[^>]*>(.*?)</tr>", y); dts = [txt(c) for l in lg for c in re.findall(r"(?s)<td[^>]*>(.*?)</td>", l)[3:4]]; ids = [int(v) for v in re.findall(r"visualiser-annonce-legale/(\d+)", y)]
+            print(f"[gn] {f} : {len(lg) - 1} lignes ; dates {dts[:1]} à {dts[-1:]} ; numéros {min(ids or [0])} à {max(ids or [0])}", flush=True)
+    except Exception as e:
+        print(f"[gn] {type(e).__name__} {str(e)[:120]}", flush=True)
+    b, h, d = voir("adgm", "https://newreg.adgm.com/s/sitemap.xml")
+    if b:
+        l = re.findall(r"<loc>([^<]+)", b.decode()); print(f"[adgm] plan : {len(l)} adresses {l[:12]}", flush=True)
+        for u in l[:3]:
+            b, _, _ = voir("adgm2", u); m = re.findall(r"<loc>([^<]+)", (b or b"").decode("utf-8", "replace")); print(f"[adgm] {u[-60:]} : {len(m)} adresses, motif {sorted(set(re.sub(r'[^/]+$', '…', q) for q in m))[:5]}", flush=True)
+    for q in ({"search_text": "ABC"}, {"entity_name": "ABC"}, {}):
+        b, h, d = voir("bn", "https://www.ocp.mofe.gov.bn/public/api/entities/entity_search", data=json.dumps(q).encode(), h={"Content-Type": "application/json", "Accept": "application/json"})
+        if b:
+            print(f"[bn] {q} {d:.1f}s {b[:60]!r} {str(forme(json.loads(b)))[:500] if b[:1] in b'{[' else ''}", flush=True)
+    b, h, d = voir("bn", "https://www.ocp.mofe.gov.bn/"); 
+    for nom, u in (("kh", "https://www.businessregistration.moc.gov.kh/en"), ("bb", "https://www.businessbarbados.gov.bb/"), ("so", "https://ebusiness.gov.so/verify/search?q=trading")):
+        b, h, d = voir(nom, u); x = (b or b"").decode("utf-8", "replace"); print(f"[{nom}] {txt(re.sub(r'(?s)<(script|style).*?</\1>', '', x))[:200] if nom != 'so' else masque(txt(re.sub(r'(?s)<(script|style).*?</\1>', '', x)))[:500]!r} ; liens {sorted(set(re.findall(r'href=\"([^\"#]{3,90})\"', x)))[:30]}", flush=True)
+        api = set()
+        for s in [s for s in re.findall(r'(?:src|href)=["\']?([^ >"\']+\.js[^ >"\']*)', x) if "google" not in s][:16]:
+            y = (voir(nom + "-js", urllib.parse.urljoin(u, s), pause=1.0)[0] or b"").decode("utf-8", "replace")
+            api |= set(re.findall(r'["\'`](https?://[^"\'`\s]{6,90})["\'`]', y)) | set(re.findall(r'["\'`](/[a-zA-Z0-9_/-]*(?:search|compan|entit)[a-zA-Z0-9_/?=${}.-]*)["\'`]', y))
+        print(f"[{nom}] scripts {sorted(a for a in api if not re.search('w3.org|react|nextjs|mui', a))[:30]}", flush=True)
+
+
+PAYS = {"sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": albanie, "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
         "ee": estonie, "lv": lettonie, "lt": lituanie, "fi": finlande, "cz": tchequie, "monde": gleif, "se": suede, "sk": slovaquie,
         "ro": roumanie, "si": slovenie, "md": moldavie, "ua": ukraine,
         "sg": singapour, "ca": canada, "lts": lituanie_sonde,
