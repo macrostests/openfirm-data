@@ -2593,7 +2593,67 @@ def sondes19():   # 22.12 (6h) : Hong Kong par numéro, États américains en fi
             print(o[:1700], flush=True)
 
 
-PAYS = {"sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": albanie, "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
+def sondes20():   # 22.12 (6h) : registres à annonces publiques et petites recherches ; robots.txt lu d'abord, puis la page et ses scripts
+    from concurrent.futures import ThreadPoolExecutor
+    import http.cookiejar
+    masque = lambda t: re.sub(r"[^\W\d_]", "x", re.sub(r"\d", "9", t)); txt = lambda c: re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", c)).strip()
+    S = [("tg", ["https://www.cfetogo.tg/annonces-legales/les-10-dernieres-annonces.html", "https://www.cfetogo.tg/annonces-legales/les-10-dernieres-annonces.html?page=2"]), ("bj", ["https://monentreprise.bj/page/annuaire", "https://archive.monentreprise.bj/page/annonces"]), ("gn", ["https://synergui.apipguinee.com/annonces-legales"]),
+         ("ci", ["https://www.cepici.gouv.ci/"]), ("zm", ["https://search.pacra.org.zm/"]), ("kh", ["https://www.businessregistration.moc.gov.kh/en/business-search", "https://newapi-businessregistration.moc.gov.kh/"]), ("ws", ["https://www.businessregistries.gov.ws/samoa-master/viewInstance/search.html"]), ("ws2", ["https://www.businessregistries.gov.ws/companies/how-to-search/"]),
+         ("sb", ["https://www.solomonbusinessregistry.gov.sb/business-names/how-to-search-business-names/"]), ("fo", ["https://www.skraseting.fo/", "https://www.skraseting.fo/skrasetingar"]), ("ao", ["https://gue.gov.ao/sigue2", "https://gue.gov.ao/sigue2/empresas-constituidas"]), ("vn", ["https://bocaodientu.dkkd.gov.vn/egazette/Forms/Egazette/DefaultAnnouncements.aspx"]),
+         ("adgm", ["https://newreg.adgm.com/s/search-results"]), ("hkw", ["https://www.cr.gov.hk/en/statistics/newly-registered.htm", "https://www.cr.gov.hk/en/publications/weekly.htm", "https://www.cr.gov.hk/en/home/index.htm"]), ("hkd", ["https://data.gov.hk/en-data/api/3/action/package_search?q=newly+registered+companies&rows=20", "https://data.gov.hk/en-data/api/3/action/package_search?q=organization:hk-cr&rows=30"]), ("li", ["https://oera.li/", "https://www.llv.li/robots.txt"]),
+         ("vt", ["https://bizfilings.vermont.gov/online"]), ("nd", ["https://firststop.sos.nd.gov/search/business"]), ("id", ["https://sosbiz.idaho.gov/search/business"]), ("mt", ["https://biz.sosmt.gov/search/business"]), ("ne", ["https://www.nebraska.gov/sos/corp/corpsearch.cgi"]), ("im", ["https://services.gov.im/ded/services/companiesregistry/companysearch.iom"]), ("gi", ["https://www.companieshouse.gi/", "https://find.companieshouse.gi/"]),
+         ("bm", ["https://www.gov.bm/online-services/search-registrar-companies", "https://www.registrarofcompanies.gov.bm/"]), ("uy", ["https://catalogodatos.gub.uy/api/3/action/package_search?q=empresas&rows=30"]), ("kz", ["https://stat.gov.kz/ru/juridical/", "https://stat.gov.kz/robots.txt"]), ("kyr", ["https://www.stat.gov.kg/"]), ("sv", ["https://www.cnr.gob.sv/"]), ("hn", ["https://www.miempresaenlinea.org/"]), ("pw", ["https://www.palaugov.pw/"]),
+         ("fm", ["https://roc.doj.gov.fm/"]), ("mr", ["https://creationentreprise.mr/"]), ("ne2", ["https://mde.ne/"]), ("td", ["https://anie.td/"]), ("ga", ["https://www.gni-anpigabon.com/"]), ("dj", ["https://guichet-unique.dj/"]), ("km", ["https://anpi-comores.km/"]), ("mz", ["https://www.portaldogoverno.gov.mz/"]), ("so", ["https://ebusiness.gov.so/"]), ("sl", ["https://cac.gov.sl/"]), ("lr", ["https://lbr.gov.lr/"]), ("gm", ["https://www.moj.gov.gm/"]), ("ls", ["https://www.companies.org.ls/"]), ("sz", ["https://www.gov.sz/"]),
+         ("bb", ["https://caipo.gov.bb/"]), ("gy", ["https://dcra.gov.gy/"]), ("ag", ["https://abipco.gov.ag/"]), ("dm", ["https://www.cipo.gov.dm/"]), ("ky", ["https://online.ciregistry.gov.ky/"]), ("mk", ["https://www.crm.com.mk/mk/otvoreni-podatotsi"]), ("me", ["https://data.gov.me/api/3/action/package_search?q=privredna"]), ("bt", ["https://www.moice.gov.bt/"]), ("bn", ["https://www.ocp.mofe.gov.bn/"]), ("kw", ["https://e.gov.kw/robots.txt"]), ("tn", ["https://www.registre-entreprises.tn/rne-public/"]), ("tn2", ["https://data.gov.tn/api/3/action/package_search?q=entreprises&rows=20"])]
+    def une(t):
+        nom, us = t; out = []; op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+        def lire(u, n=2500000):
+            time.sleep(2)
+            with op.open(urllib.request.Request(u, headers=UA), timeout=50) as r:
+                return r.read(n), r.headers.get("Content-Type"), r.geturl()
+        hote = urllib.parse.urljoin(us[0], "/robots.txt")
+        try:
+            b, ct, _ = lire(hote, 20000); x = b.decode("utf-8", "replace")
+            out.append(f"[{nom}] robots : {re.sub(r'\s+', ' ', x)[:260]!r}" if "html" not in (ct or "") else f"[{nom}] robots : aucun")
+        except urllib.error.HTTPError as e:
+            out.append(f"[{nom}] robots : HTTP {e.code}")
+        except Exception as e:
+            out.append(f"[{nom}] {type(e).__name__} {str(e)[:110]}"); return out
+        for u in us:
+            try:
+                b, ct, fin = lire(u)
+            except urllib.error.HTTPError as e:
+                out.append(f"[{nom}] {u} HTTP {e.code} vers {str(e.headers.get('Location'))[:100]}"); continue
+            except Exception as e:
+                out.append(f"[{nom}] {u} {type(e).__name__} {str(e)[:90]}"); continue
+            x = b.decode("utf-8", "replace")
+            if "/api/3/" in u:
+                try:
+                    j = json.loads(x)["result"]; out.append(f"[{nom}] {j['count']} jeux : " + " ; ".join(f"{r['title'][:60]} {[(q.get('format'), (q.get('url') or '')[:120]) for q in r['resources'][:2]]}" for r in j["results"][:14]))
+                except Exception as e:
+                    out.append(f"[{nom}] {u} {x[:200]!r}")
+                continue
+            lg = re.findall(r"(?s)<tr[^>]*>(.*?)</tr>", x)
+            out.append(f"[{nom}] {fin[:100]} ; {structure(x)} ; en-têtes {[txt(q)[:30] for q in re.findall(r'(?s)<th[^>]*>(.*?)</th>', x)][:12]} ; ligne masquée {masque(txt(lg[2]))[:160] if len(lg) > 2 else ''}")
+            api = set()
+            for sc in [q for q in re.findall(r'<script[^>]+src=["\']?([^ >"\']+)', x) if not re.search(r"google|jquery|bootstrap|polyfill|wp-|cdn|fontawesome", q, re.I)][:6]:
+                try:
+                    y = lire(urllib.parse.urljoin(fin, sc), 5000000)[0].decode("utf-8", "replace")
+                except Exception:
+                    continue
+                api |= set(q[:110] for q in re.findall(r'["\'`]((?:https?://[a-zA-Z0-9.-]+)?/?[a-zA-Z0-9_/-]*(?:api|search|annonce|entrepri|compan|business)[a-zA-Z0-9_/${}.?=&:-]*/[a-zA-Z0-9_/${}.?=&:-]*)["\'`]', y))
+                if "captcha" in y.lower():
+                    api.add("(captcha dans un script)")
+            if api:
+                out.append(f"[{nom}] scripts : {sorted(api)[:45]}")
+        return out
+    with ThreadPoolExecutor(12) as ex:
+        for o in ex.map(une, S):
+            for l in o:
+                print(l[:2300], flush=True)
+
+
+PAYS = {"sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": albanie, "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
         "ee": estonie, "lv": lettonie, "lt": lituanie, "fi": finlande, "cz": tchequie, "monde": gleif, "se": suede, "sk": slovaquie,
         "ro": roumanie, "si": slovenie, "md": moldavie, "ua": ukraine,
         "sg": singapour, "ca": canada, "lts": lituanie_sonde,
