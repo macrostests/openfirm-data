@@ -187,8 +187,8 @@
   "registre": "DGII, RNC (fichier régénéré chaque jour ; contrôle hebdomadaire)"
  },
  "de": {
-  "freq": "hebdo",
-  "jour": 6,
+  "freq": "mensuel",
+  "jour": 23,
   "registre": "PÉRIMÉ (Handelsregister fin 2018) ; seules les sociétés avec un LEI sont mises à jour (GLEIF, le lendemain de « monde »)"
  },
  "us-tx": {
@@ -220,5 +220,10 @@
   "freq": "mensuel",
   "jour": 22,
   "registre": "Luxembourg, dépôts annuels au RCS (data.public.lu, CC BY) + GLEIF"
+ },
+ "al": {
+  "freq": "mensuel",
+  "jour": 24,
+  "registre": "Albanie, QKB, recherche publique par dates (2 s entre deux demandes)"
  }
 }
