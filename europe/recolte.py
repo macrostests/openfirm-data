@@ -2978,7 +2978,7 @@ def togo():   # 22.12 : CFE Togo, annonces légales de création (robots.txt : t
             i = max(0, x.find("<h1")); t = plat(re.sub(r"(?s)<(script|style).*?</\1>", "", x[i:]))
             nom = re.search(r"(?i:d[ée]nomination(?: sociale)?)\s*:?\s*[«\"“]?\s*(.{2,140}?)\s*[»\"”]?\s*(?=\b(?:SIGLE|FORME|OBJET|CAPITAL|SI[ÈEè]GE|DUR[ÉEé]E|G[ÉEé]RAN|NOM COMMERCIAL|ENSEIGNE)\b|[»”]|\. )", t)
             nom = nom or re.search(r"[Ss]oci[ée]t[ée]\s*:\s*[«\"“]\s*(.{2,120}?)\s*[»\"”]", t)
-            siege = re.search(r"SI[ÈEè]GE(?: SOCIAL)?\s*:?\s*([A-ZÉÈa-zéèêôï' -]{2,30}?)\s*(?:,|\(|\.|:|/| - |\d)", t)
+            siege = re.search(r"(?i:si[èe]ge(?:\s+social)?)\s*:?\s*(?:(?i:si[èe]ge\s+social)\s*:?\s*)?([A-ZÉÈa-zéèêôï' -]{2,30}?)\s*(?:,|\(|\.|:|/| - |\d)", t)
             forme = re.search(r"\b(SARL ?U|SARLU|SARL|S\.A\.R\.L\.? ?U?|SASU|SAS|SA|GIE|SCI|SCP|SNC|SCS|Soci[ée]t[ée] [àa] [Rr]esponsabilit[ée] [Ll]imit[ée]e(?: [Uu]nipersonnelle)?|Soci[ée]t[ée] par [Aa]ctions [Ss]implifi[ée]e|Soci[ée]t[ée] [Aa]nonyme|[Gg]roupement d'[Ii]nt[ée]r[êe]t)\b", t)
             date = re.search(r"\b(\d\d)/(\d\d)/(20\d\d)\b", t); rc = re.search(r"\bTG-?[A-Z]{3}-?[A-Z0-9 -]{6,24}\d", t)
             L.e["vus"][str(n)] = [nom.group(1).strip(" .,;:-«»\"") if nom else None, forme.group(1) if forme else None, siege.group(1).strip() if siege else None, f"{date.group(3)}-{date.group(2)}-{date.group(1)}" if date else None, rc.group(0).strip() if rc else None]
@@ -2988,6 +2988,7 @@ def togo():   # 22.12 : CFE Togo, annonces légales de création (robots.txt : t
     cle = d["nom"].str.upper().str.replace(r"[^A-Z0-9]", "", regex=True); d = d[~cle.duplicated()]   # une société par dénomination (créations, modifications, transferts) : la plus récente d'abord
     if len(d) < 9000:
         L.stop(f"{len(d)} sociétés seulement, récolte jugée incomplète")
+    d["ville"] = togo_ville(d)
     d["statut"] = "autre"; d["pays"] = "tg"; d["id"] = "tg:" + d["numero"]; d["source"] = "CFE Togo, annonces légales (cfetogo.tg)"; d["licence"] = "annonces légales publiques"
     ecrire("tg", avec_gleif("tg", d), {"note": "sociétés ayant publié une annonce légale au CFE ; statut actuel non fourni ; entreprises individuelles absentes", "derniere_annonce": L.e["fin"]}); L.fini()
 
@@ -4289,7 +4290,33 @@ def ouzbekistan():
     ecrire("uz", avec_gleif("uz", d.reset_index(drop=True)), {"note": "PARTIEL : fichiers officiels coupés à 65 535 lignes ; active = assujettie à la TVA en cours, sinon statut inconnu"})
 
 
-PAYS = {"uz": ouzbekistan, "sondes56": sondes56, "sondes55": sondes55, "sondes54": sondes54, "ws": samoa, "sb": salomon, "sondes53": sondes53, "sondes52": sondes52, "sondes51": sondes51, "sondes50": sondes50, "am": armenie, "sondes49": sondes49, "sondes48": sondes48, "sondes47": sondes47, "sondes46": sondes46, "sondes45": sondes45, "sondes44": sondes44, "so": somalie, "gn": guinee, "sondes43": sondes43, "sondes42": sondes42, "sondes41": sondes41, "sondes40": sondes40, "sondes39": sondes39, "sondes38": sondes38, "sondes37": sondes37, "cm": cameroun, "sondes36": sondes36, "sondes35": sondes35, "sondes34": sondes34, "sondes33": sondes33, "sondes32": sondes32, "li": liechtenstein, "sondes31": sondes31, "sondes30": sondes30, "sondes29": sondes29, "sondes28": sondes28, "sondes27": sondes27, "sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": albanie, "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
+def togo_ville(d):
+    """Siège propre : les mots qui ne sont pas des lieux sont écartés ; à défaut, le greffe du numéro RCCM (LOM, LFW = Lomé, KAR = Kara)."""
+    v = d["ville"].fillna("").str.replace(r"(?i)[- ]*togo$", "", regex=True).str.strip(" -.").str.title().replace({"Lome": "Lomé"}); v = v.where(~v.str.contains(r"(?i)social|si[èe]ge|\b(?:rue|tel|quartier|bp|immeuble|boulevard|avenue|face|sis|villa|carrefour|route|bd|von|maison|cit[ée]|au|de|du|la|le|les|l)\b", regex=True) & (v.str.len() > 2))
+    g = d["numero_registre"].fillna("").str.extract(r"TG-?([A-Z]{3})", expand=False).map({"LOM": "Lomé", "LFW": "Lomé", "KAR": "Kara", "KRA": "Kara"}); return v.fillna(g)
+
+
+def togo_corrige():   # 22.12 (12h) : sièges mal lus au premier parcours, corrigés dans la base sans relire le site
+    r2().download_file("openfirm-site", "_state/europe/tg/entreprises.parquet", "/tmp/tg.parquet"); d = pd.read_parquet("/tmp/tg.parquet"); m = d["source"].fillna("").str.startswith("CFE")
+    print(f"[tg] greffes {d['numero_registre'].fillna('').str.extract(r'TG-?([A-Z]{3})', expand=False).value_counts().head(8).to_dict()} ; années {d['numero_registre'].fillna('').str.extract(r'-(20[0-2][0-9])-', expand=False).value_counts().sort_index().to_dict()}", flush=True)
+    d.loc[m, "ville"] = togo_ville(d[m]); print(f"[tg] sièges {d['ville'].value_counts().head(12).to_dict()} ; sans {int(d['ville'].isna().sum())}", flush=True)
+    s = r2_json("tg/stats.json", {}); ecrire("tg", d, {k: s[k] for k in ("note", "derniere_annonce") if k in s})
+
+
+def recent(cc, jours):
+    """Récolte longue déjà terminée depuis moins de n jours et aucun parcours en cours : rien à refaire."""
+    from botocore.exceptions import ClientError
+    try:
+        r2().head_object(Bucket="openfirm-site", Key=f"_state/europe/{cc}-avance/etat.json"); return False
+    except ClientError:
+        pass
+    s = r2_json(f"{cc}/stats.json") or {}; ok = "GLEIF" not in (s.get("source") or "") and bool(s.get("lu_le")) and (pd.Timestamp.now() - pd.Timestamp(s["lu_le"])).days < jours
+    if ok:
+        print(f"[{cc}] base complète du {s['lu_le']} : prochain parcours après {jours} jours", flush=True)
+    return ok
+
+
+PAYS = {"tg-corrige": togo_corrige, "uz": ouzbekistan, "sondes56": sondes56, "sondes55": sondes55, "sondes54": sondes54, "ws": samoa, "sb": salomon, "sondes53": sondes53, "sondes52": sondes52, "sondes51": sondes51, "sondes50": sondes50, "am": lambda: recent("am", 25) or armenie(), "sondes49": sondes49, "sondes48": sondes48, "sondes47": sondes47, "sondes46": sondes46, "sondes45": sondes45, "sondes44": sondes44, "so": somalie, "gn": guinee, "sondes43": sondes43, "sondes42": sondes42, "sondes41": sondes41, "sondes40": sondes40, "sondes39": sondes39, "sondes38": sondes38, "sondes37": sondes37, "cm": cameroun, "sondes36": sondes36, "sondes35": sondes35, "sondes34": sondes34, "sondes33": sondes33, "sondes32": sondes32, "li": liechtenstein, "sondes31": sondes31, "sondes30": sondes30, "sondes29": sondes29, "sondes28": sondes28, "sondes27": sondes27, "sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": lambda: recent("al", 25) or albanie(), "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
         "ee": estonie, "lv": lettonie, "lt": lituanie, "fi": finlande, "cz": tchequie, "monde": gleif, "se": suede, "sk": slovaquie,
         "ro": roumanie, "si": slovenie, "md": moldavie, "ua": ukraine,
         "sg": singapour, "ca": canada, "lts": lituanie_sonde,
