@@ -2,79 +2,79 @@
 {
 "forme": "SPÓŁKA Z OGRANICZONĄ ODPOWIEDZIALNOŚCIĄ",
 "libelle": "SPÓŁKA Z OGRANICZONĄ ODPOWIEDZIALNOŚCIĄ",
-"categorie": "AUTRE",
+"categorie": "LIMITEE",
 "elf": "O7XB",
-"total": 676564,
-"actives": 676564
+"total": 676802,
+"actives": 676734
 },
 {
 "forme": "STOWARZYSZENIE",
 "libelle": "STOWARZYSZENIE",
-"categorie": "AUTRE",
+"categorie": "ASSOCIATION",
 "elf": null,
-"total": 82120,
-"actives": 82120
+"total": 82126,
+"actives": 82123
 },
 {
 "forme": "FUNDACJA",
 "libelle": "FUNDACJA",
 "categorie": "FONDATION",
 "elf": "96XK",
-"total": 45488,
-"actives": 45488
+"total": 45510,
+"actives": 45507
 },
 {
 "forme": "SPÓŁKA KOMANDYTOWA",
 "libelle": "SPÓŁKA KOMANDYTOWA",
-"categorie": "AUTRE",
+"categorie": "PERSONNES",
 "elf": "BSJT",
-"total": 32002,
-"actives": 32002
+"total": 32011,
+"actives": 32006
 },
 {
 "forme": "SPÓŁKA JAWNA",
 "libelle": "SPÓŁKA JAWNA",
-"categorie": "AUTRE",
+"categorie": "PERSONNES",
 "elf": "629I",
-"total": 30356,
-"actives": 30356
+"total": 30358,
+"actives": 30346
 },
 {
 "forme": "SPÓŁDZIELNIA",
 "libelle": "SPÓŁDZIELNIA",
-"categorie": "AUTRE",
+"categorie": "COOPERATIVE",
 "elf": "8TOF",
-"total": 11088,
-"actives": 11088
+"total": 11089,
+"actives": 11087
 },
 {
 "forme": "SPÓŁKA AKCYJNA",
 "libelle": "SPÓŁKA AKCYJNA",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": "FJ0E",
 "total": 8509,
-"actives": 8509
+"actives": 8506
 },
 {
 "forme": "ZWIĄZEK ZAWODOWY",
 "libelle": "ZWIĄZEK ZAWODOWY",
-"categorie": "AUTRE",
+"categorie": "ASSOCIATION",
 "elf": "LT9U",
 "total": 6612,
-"actives": 6612
+"actives": 6609
 },
 {
 "forme": "PROSTA SPÓŁKA AKCYJNA",
 "libelle": "PROSTA SPÓŁKA AKCYJNA",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": "B21W",
-"total": 5146,
-"actives": 5146
+"total": 5151,
+"actives": 5151
 },
 {
 "forme": "STOWARZYSZENIE KULTURY FIZYCZNEJ",
 "libelle": "STOWARZYSZENIE KULTURY FIZYCZNEJ",
-"categorie": "AUTRE",
+"categorie": "ASSOCIATION",
 "elf": null,
 "total": 4877,
 "actives": 4877
@@ -82,7 +82,7 @@
 {
 "forme": "KÓŁKO ROLNICZE",
 "libelle": "KÓŁKO ROLNICZE",
-"categorie": "AUTRE",
+"categorie": "ASSOCIATION",
 "elf": null,
 "total": 3419,
 "actives": 3419
@@ -90,23 +90,23 @@
 {
 "forme": "SPÓŁKA KOMANDYTOWO-AKCYJNA",
 "libelle": "SPÓŁKA KOMANDYTOWO-AKCYJNA",
-"categorie": "AUTRE",
+"categorie": "PERSONNES",
 "elf": "OMX0",
 "total": 3392,
-"actives": 3392
+"actives": 3391
 },
 {
 "forme": "(société, forme non précisée)",
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 2530,
+"total": 2531,
 "actives": 2530
 },
 {
 "forme": "SPÓŁKA PARTNERSKA",
 "libelle": "SPÓŁKA PARTNERSKA",
-"categorie": "AUTRE",
+"categorie": "PERSONNES",
 "elf": "3BJG",
 "total": 2410,
 "actives": 2410
@@ -117,12 +117,12 @@
 "categorie": "PUBLIC",
 "elf": "13ZV",
 "total": 1229,
-"actives": 1229
+"actives": 1228
 },
 {
 "forme": "ZWIĄZEK STOWARZYSZEŃ",
 "libelle": "ZWIĄZEK STOWARZYSZEŃ",
-"categorie": "AUTRE",
+"categorie": "ASSOCIATION",
 "elf": null,
 "total": 675,
 "actives": 675
@@ -130,7 +130,7 @@
 {
 "forme": "ZWIĄZEK SPORTOWY",
 "libelle": "ZWIĄZEK SPORTOWY",
-"categorie": "AUTRE",
+"categorie": "ASSOCIATION",
 "elf": null,
 "total": 628,
 "actives": 628
@@ -138,7 +138,7 @@
 {
 "forme": "ZWIĄZEK PRACODAWCÓW",
 "libelle": "ZWIĄZEK PRACODAWCÓW",
-"categorie": "AUTRE",
+"categorie": "ASSOCIATION",
 "elf": null,
 "total": 532,
 "actives": 532
@@ -146,7 +146,7 @@
 {
 "forme": "CECH RZEMIEŚLNICZY",
 "libelle": "CECH RZEMIEŚLNICZY",
-"categorie": "AUTRE",
+"categorie": "ASSOCIATION",
 "elf": null,
 "total": 515,
 "actives": 515
@@ -154,7 +154,7 @@
 {
 "forme": "IZBA GOSPODARCZA",
 "libelle": "IZBA GOSPODARCZA",
-"categorie": "AUTRE",
+"categorie": "ASSOCIATION",
 "elf": null,
 "total": 428,
 "actives": 428
@@ -162,7 +162,7 @@
 {
 "forme": "ROLNICZE ZRZESZENIE BRANŻOWE",
 "libelle": "ROLNICZE ZRZESZENIE BRANŻOWE",
-"categorie": "AUTRE",
+"categorie": "ASSOCIATION",
 "elf": null,
 "total": 367,
 "actives": 367
@@ -170,7 +170,7 @@
 {
 "forme": "INNA OSOBA PRAWNA BĘDĄCA ORGANIZACJĄ POŻYTKU PUBLICZNEGO",
 "libelle": "INNA OSOBA PRAWNA BĘDĄCA ORGANIZACJĄ POŻYTKU PUBLICZNEGO",
-"categorie": "PUBLIC",
+"categorie": "ASSOCIATION",
 "elf": null,
 "total": 338,
 "actives": 338
@@ -178,7 +178,7 @@
 {
 "forme": "ZWIĄZKI ROLNIKÓW, KÓŁEK I ORGANIZACJI ROLNICZYCH",
 "libelle": "ZWIĄZKI ROLNIKÓW, KÓŁEK I ORGANIZACJI ROLNICZYCH",
-"categorie": "AUTRE",
+"categorie": "ASSOCIATION",
 "elf": null,
 "total": 305,
 "actives": 305
@@ -186,7 +186,7 @@
 {
 "forme": "JEDNOSTKA TERENOWA STOWARZYSZENIA POSIADAJĄCA OSOBOWOŚĆ PRAWNĄ",
 "libelle": "JEDNOSTKA TERENOWA STOWARZYSZENIA POSIADAJĄCA OSOBOWOŚĆ PRAWNĄ",
-"categorie": "AUTRE",
+"categorie": "ASSOCIATION",
 "elf": null,
 "total": 160,
 "actives": 160
@@ -194,7 +194,7 @@
 {
 "forme": "STOWARZYSZENIE KULTURY FIZYCZNEJ O ZASIĘGU OGÓLNOKRAJOWYM",
 "libelle": "STOWARZYSZENIE KULTURY FIZYCZNEJ O ZASIĘGU OGÓLNOKRAJOWYM",
-"categorie": "AUTRE",
+"categorie": "ASSOCIATION",
 "elf": null,
 "total": 152,
 "actives": 152
@@ -202,7 +202,7 @@
 {
 "forme": "INNA ORGANIZACJA SPOŁECZNA LUB ZAWODOWA",
 "libelle": "INNA ORGANIZACJA SPOŁECZNA LUB ZAWODOWA",
-"categorie": "AUTRE",
+"categorie": "ASSOCIATION",
 "elf": null,
 "total": 128,
 "actives": 128
@@ -210,7 +210,7 @@
 {
 "forme": "STOWARZYSZENIE OGRODOWE",
 "libelle": "STOWARZYSZENIE OGRODOWE",
-"categorie": "AUTRE",
+"categorie": "ASSOCIATION",
 "elf": null,
 "total": 104,
 "actives": 104
@@ -218,7 +218,7 @@
 {
 "forme": "INSTYTUT BADAWCZY / INSTYTUT DZIAŁAJĄCY W RAMACH SIECI BADAWCZEJ ŁUKASIEWICZ",
 "libelle": "INSTYTUT BADAWCZY / INSTYTUT DZIAŁAJĄCY W RAMACH SIECI BADAWCZEJ ŁUKASIEWICZ",
-"categorie": "AUTRE",
+"categorie": "PUBLIC",
 "elf": null,
 "total": 92,
 "actives": 92
@@ -226,7 +226,7 @@
 {
 "forme": "POLSKI ZWIĄZEK SPORTOWY",
 "libelle": "POLSKI ZWIĄZEK SPORTOWY",
-"categorie": "AUTRE",
+"categorie": "ASSOCIATION",
 "elf": null,
 "total": 75,
 "actives": 75
@@ -234,7 +234,7 @@
 {
 "forme": "JEDNOSTKA ORGANIZACYJNA ZWIĄZKU ZAWODOWEGO POSIADAJĄCA OSOBOWOŚĆ PRAWNĄ",
 "libelle": "JEDNOSTKA ORGANIZACYJNA ZWIĄZKU ZAWODOWEGO POSIADAJĄCA OSOBOWOŚĆ PRAWNĄ",
-"categorie": "AUTRE",
+"categorie": "ASSOCIATION",
 "elf": null,
 "total": 63,
 "actives": 63
@@ -242,15 +242,15 @@
 {
 "forme": "KOŚCIELNA OSOBA PRAWNA BĘDĄCA ORGANIZACJĄ POŻYTKU PUBLICZNEGO",
 "libelle": "KOŚCIELNA OSOBA PRAWNA BĘDĄCA ORGANIZACJĄ POŻYTKU PUBLICZNEGO",
-"categorie": "PUBLIC",
+"categorie": "ASSOCIATION",
 "elf": null,
-"total": 57,
-"actives": 57
+"total": 56,
+"actives": 56
 },
 {
 "forme": "ZRZESZENIE HANDLU I USŁUG",
 "libelle": "ZRZESZENIE HANDLU I USŁUG",
-"categorie": "AUTRE",
+"categorie": "ASSOCIATION",
 "elf": null,
 "total": 50,
 "actives": 50
@@ -258,7 +258,7 @@
 {
 "forme": "ZWIĄZEK ROLNICZYCH ZRZESZEŃ BRANŻOWYCH",
 "libelle": "ZWIĄZEK ROLNICZYCH ZRZESZEŃ BRANŻOWYCH",
-"categorie": "AUTRE",
+"categorie": "ASSOCIATION",
 "elf": null,
 "total": 49,
 "actives": 49
@@ -266,15 +266,15 @@
 {
 "forme": "NIEPOSIADAJĄCA OSOBOWOŚCI PRAWNEJ INSTYTUCJA KOŚCIELNA BĘDĄCA ORGANIZACJĄ POŻYTKU PUBLICZNEGO",
 "libelle": "NIEPOSIADAJĄCA OSOBOWOŚCI PRAWNEJ INSTYTUCJA KOŚCIELNA BĘDĄCA ORGANIZACJĄ POŻYTKU PUBLICZNEGO",
-"categorie": "PUBLIC",
+"categorie": "ASSOCIATION",
 "elf": null,
-"total": 46,
-"actives": 46
+"total": 47,
+"actives": 47
 },
 {
 "forme": "ZRZESZENIE TRANSPORTU",
 "libelle": "ZRZESZENIE TRANSPORTU",
-"categorie": "AUTRE",
+"categorie": "ASSOCIATION",
 "elf": null,
 "total": 41,
 "actives": 41
@@ -282,7 +282,7 @@
 {
 "forme": "IZBA RZEMIEŚLNICZA",
 "libelle": "IZBA RZEMIEŚLNICZA",
-"categorie": "AUTRE",
+"categorie": "ASSOCIATION",
 "elf": null,
 "total": 38,
 "actives": 38
@@ -290,7 +290,7 @@
 {
 "forme": "INNA ORGANIZACJA PODMIOTÓW GOSPODARCZYCH",
 "libelle": "INNA ORGANIZACJA PODMIOTÓW GOSPODARCZYCH",
-"categorie": "AUTRE",
+"categorie": "ASSOCIATION",
 "elf": null,
 "total": 35,
 "actives": 35
@@ -298,7 +298,7 @@
 {
 "forme": "NIEPOSIADAJĄCA OSOBOWOŚCI PRAWNEJ ORGANIZACJA POŻYTKU PUBLICZNEGO",
 "libelle": "NIEPOSIADAJĄCA OSOBOWOŚCI PRAWNEJ ORGANIZACJA POŻYTKU PUBLICZNEGO",
-"categorie": "PUBLIC",
+"categorie": "ASSOCIATION",
 "elf": null,
 "total": 28,
 "actives": 28
@@ -306,7 +306,7 @@
 {
 "forme": "SPÓŁDZIELCZA KASA OSZCZĘDNOŚCIOWO-KREDYTOWA",
 "libelle": "SPÓŁDZIELCZA KASA OSZCZĘDNOŚCIOWO-KREDYTOWA",
-"categorie": "ACTIONS",
+"categorie": "COOPERATIVE",
 "elf": "H7OD",
 "total": 25,
 "actives": 25
@@ -314,7 +314,7 @@
 {
 "forme": "OGÓLNOKRAJOWY ZWIĄZEK MIĘDZYBRANŻOWY",
 "libelle": "OGÓLNOKRAJOWY ZWIĄZEK MIĘDZYBRANŻOWY",
-"categorie": "AUTRE",
+"categorie": "ASSOCIATION",
 "elf": null,
 "total": 24,
 "actives": 24
@@ -322,7 +322,7 @@
 {
 "forme": "ZWIĄZEK ZAWODOWY ROLNIKÓW INDYWIDUALNYCH",
 "libelle": "ZWIĄZEK ZAWODOWY ROLNIKÓW INDYWIDUALNYCH",
-"categorie": "AUTRE",
+"categorie": "ASSOCIATION",
 "elf": null,
 "total": 19,
 "actives": 19
@@ -330,7 +330,7 @@
 {
 "forme": "PRZEDSIĘBIORSTWO PAŃSTWOWE",
 "libelle": "PRZEDSIĘBIORSTWO PAŃSTWOWE",
-"categorie": "AUTRE",
+"categorie": "PUBLIC",
 "elf": "SMIS",
 "total": 19,
 "actives": 19
@@ -338,7 +338,7 @@
 {
 "forme": "FEDERACJA / KONFEDERACJA ZWIĄZKÓW PRACODAWCÓW",
 "libelle": "FEDERACJA / KONFEDERACJA ZWIĄZKÓW PRACODAWCÓW",
-"categorie": "AUTRE",
+"categorie": "ASSOCIATION",
 "elf": null,
 "total": 19,
 "actives": 19
@@ -346,7 +346,7 @@
 {
 "forme": "SPÓŁKA EUROPEJSKA",
 "libelle": "SPÓŁKA EUROPEJSKA",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": "J3A3",
 "total": 14,
 "actives": 14
@@ -370,7 +370,7 @@
 {
 "forme": "OGÓLNOKRAJOWE ZRZESZENIE MIĘDZYBRANŻOWE",
 "libelle": "OGÓLNOKRAJOWE ZRZESZENIE MIĘDZYBRANŻOWE",
-"categorie": "AUTRE",
+"categorie": "ASSOCIATION",
 "elf": null,
 "total": 8,
 "actives": 8
@@ -378,7 +378,7 @@
 {
 "forme": "EUROPEJSKIE ZGRUPOWANIE INTERESÓW GOSPODARCZYCH",
 "libelle": "EUROPEJSKIE ZGRUPOWANIE INTERESÓW GOSPODARCZYCH",
-"categorie": "AUTRE",
+"categorie": "PERSONNES",
 "elf": "85PM",
 "total": 6,
 "actives": 6
@@ -394,7 +394,7 @@
 {
 "forme": "SPÓŁDZIELNIA EUROPEJSKA",
 "libelle": "SPÓŁDZIELNIA EUROPEJSKA",
-"categorie": "AUTRE",
+"categorie": "COOPERATIVE",
 "elf": null,
 "total": 1,
 "actives": 1
@@ -402,7 +402,7 @@
 {
 "forme": "ZWIĄZEK RZEMIOSŁA POLSKIEGO",
 "libelle": "ZWIĄZEK RZEMIOSŁA POLSKIEGO",
-"categorie": "ACTIONS",
+"categorie": "ASSOCIATION",
 "elf": null,
 "total": 1,
 "actives": 1
