@@ -4814,7 +4814,17 @@ def coree():
     if not f:
         raise RuntimeError("kr : le site ne donne pas le fichier (limite ou captcha ?), arrêt")
     u = f"{K}/cmm/cmm/fileDownload.do?atchFileId={f}&fileDetailSn={n}&insertDataPrcus=N"
-    time.sleep(3); t = telecharger(u, "/tmp/kr.bin"); e = open("/tmp/kr.bin", "rb").read(300)
+    for essai in range(4):
+        time.sleep(3 + 30 * essai)
+        try:
+            t = telecharger(u, "/tmp/kr.bin"); break
+        except urllib.error.HTTPError:
+            raise
+        except Exception as e:
+            print(f"[kr] téléchargement : {type(e).__name__}, essai {essai + 1}", flush=True)
+    else:
+        raise RuntimeError("kr : téléchargement impossible depuis ce serveur")
+   ; e = open("/tmp/kr.bin", "rb").read(300)
     if t < 20000000 or e[:1] == b"<":
         raise RuntimeError(f"kr : {t} o reçus, pas le fichier attendu (début {e[:60]!r})")
     if e[:2] == b"PK":
@@ -4914,7 +4924,7 @@ def cm_inactifs():
 
 def cm_ajout(d, n):
     """Personnes morales déclarées inactives : statut « autre » si elles sont au fichier, sinon ajoutées avec ce statut (le fichier national ne montre presque que les actives)."""
-    d = d.copy(); d.loc[d["numero"].isin(n), "statut"] = "autre"; m = {k: v for k, v in n.items() if k not in set(d["numero"])}; k = pd.Series(list(m)); an = k.str[3:5].astype(int)
+    d = d.copy(); d.loc[d["numero"].isin(n), "statut"] = "autre"; deja = set(d["numero"]); m = {k: v for k, v in n.items() if k not in deja}; k = pd.Series(list(m)); an = k.str[3:5].astype(int)
     a = pd.DataFrame({"pays": "cm", "id": "cm:" + k, "numero": k, "nom": list(m.values()), "statut": "autre", "individuelle": False, "source": "Direction générale des impôts du Cameroun, liste des contribuables inactifs (2026)", "licence": "publication officielle",
                       "date_debut": [f"{(2000 if y <= 26 else 1900) + y}-{q}-01" if "01" <= q <= "12" else None for y, q in zip(an, k.str[1:3])], "forme_brute": pd.Series(list(m.values())).str.extract(r"(?i)\b(SARLU?|SASU?|SAU?|SCI|SCP|SNC|GIE|GIC|ONG|SCOOPS)\.?$", expand=False).str.upper()})
     print(f"[cm] {len(d)} entités au fichier, {int(d['numero'].isin(n).sum())} déclarées inactives, {len(a)} inactives ajoutées", flush=True)
