@@ -2446,63 +2446,95 @@ def sondes15():   # 22.12 : Albanie, recherche par dates d'inscription (structur
                 i = y.find("</form>", y.find("searchForm")); print(f"[al]   après le formulaire : {masque(re.sub(r'\s+', ' ', y[i:i + 1200]))}", flush=True)
 
 
-def albanie():   # 22.12 : QKB (Centre national des entreprises), recherche publique par dates d'inscription ; ni captcha ni interdiction (robots.txt lu)
+def albanie():
+    """22.12 : QKB (Centre national des entreprises), recherche publique par dates d'inscription ; ni captcha ni interdiction (robots.txt lu).
+    La page rend 50 sujets au plus. Par jour : ordre croissant puis décroissant (100 sujets), et par préfecture si le jour est encore plus chargé.
+    1er essai (22.12, 2h) raté : la réponse est dans JSON.parse("…"), le code lisait « null » et n'a rien trouvé pendant tout le passage ; d'où le contrôle de départ."""
     import datetime, calendar
-    U = "https://format.qkb.gov.al/kerko-per-subjekt/"; D = datetime.date; auj = D.today()
+    U = "https://format.qkb.gov.al/kerko-per-subjekt/"; D = datetime.date; J = datetime.timedelta; auj = D.today(); MAX = 50
     CH = ("orderColumn", "orderDir", "nipt", "emriISubjektit", "emriTregtar", "statusiIBiznesit", "formeLigjore", "pronesia", "dataNga", "dataNe", "numriId", "administrator", "aksionerOrtak", "sektoriIVeprimtarise", "qarku", "qyteti", "adresa")
-    mois = [f"{D(a, m, 1)}|{D(a, m, calendar.monthrange(a, m)[1])}" for a in range(auj.year, 1990, -1) for m in range(12, 0, -1) if D(a, m, 1) <= auj]
-    L = Lente("al", mois + ["1900-01-01|1990-12-31"], 2.0)
-    def lire(du, au):
-        q = dict.fromkeys(CH, ""); q.update(orderColumn="0", orderDir="asc", dataNga=f"{du:%d/%m/%Y}", dataNe=f"{au:%d/%m/%Y}")
+    L = Lente("al", [], 2.0)
+    def lire(du, au, sens="asc", qarku=""):
+        """Liste des sujets (dictionnaires), [] si aucun, None si la page est illisible."""
+        q = dict.fromkeys(CH, ""); q.update(orderColumn="0", orderDir=sens, dataNga=f"{du:%d/%m/%Y}", dataNe=f"{au:%d/%m/%Y}", qarku=qarku)
         for essai in range(4):
             L.attendre()
             try:
                 with urllib.request.urlopen(urllib.request.Request(U, data=urllib.parse.urlencode(q).encode(), headers=UA), timeout=180) as r:
                     x = r.read().decode("utf-8", "replace")
-                i = x.find("var response ="); r0 = x[i + 14:].lstrip()
-                st = re.search(r"let status\s*=\s*(-?\d+)", x)
-                if i < 0 or (st and int(st.group(1)) < 0):
-                    raise ValueError("page sans résultat lisible")
-                if r0.startswith("null"):
+                m = re.search(r"response\s*=\s*JSON\.parse\(\s*(?=\")", x)
+                if m:
+                    t = re.match(r'"(?:[^"\\]|\\.)*"', x[m.end():], re.S).group(0).replace("\\'", "'"); j = json.loads(json.loads(t, strict=False), strict=False)
+                    return j if isinstance(j, list) else list(j.values())
+                if "var response = null" in x:
                     return []
-                j = json.JSONDecoder().raw_decode(r0)[0]
-                return j if isinstance(j, list) else next((v for v in j.values() if isinstance(v, list)), [])
+                raise ValueError("page sans résultat lisible")
             except urllib.error.HTTPError as e:
                 if e.code in (403, 429):
                     L.stop(f"le site répond {e.code}, arrêt")
-                time.sleep(20 * (essai + 1))
+                err = f"HTTP {e.code}"
             except Exception as e:
-                print(f"[al] {du} {au} : {type(e).__name__} {str(e)[:80]}", flush=True); time.sleep(20 * (essai + 1))
+                err = type(e).__name__
+            print(f"[al] {du} {au} : {err}", flush=True); time.sleep(20 * (essai + 1))
         return None
-    if "max" not in L.e:   # la réponse est-elle coupée à un nombre fixe ?
-        a, b, c = (lire(D(2021, 1, 1), D(2021, 12, 31)), lire(D(2021, 1, 1), D(2021, 6, 30)), lire(D(2021, 3, 1), D(2021, 3, 31)))
-        n = [None if v is None else len(v) for v in (a, b, c)]; L.e["max"] = n[0] if n[0] is not None and n[0] == n[1] else 10 ** 9
-        print(f"[al] 2021 : année {n[0]}, semestre {n[1]}, mars {n[2]} ; limite retenue {L.e['max']} ; champs {list((c or a or [{}])[0])}", flush=True)
-    def val(o, *noms):
-        bas = {k.lower(): v for k, v in o.items()}
-        return next((str(bas[k]).strip() for k in noms if bas.get(k) not in (None, "")), None)
+    if L.e.get("v") != 2:
+        jours, d = [], auj
+        while d >= D(2007, 9, 1):   # ouverture du QKB : un jour ouvré à la fois, le week-end groupé
+            if d.weekday() == 6:
+                jours.append(f"{d - J(1)}|{d}"); d -= J(2)
+            else:
+                jours.append(f"{d}|{d}"); d -= J(1)
+        mois = [f"{D(a, m, 1)}|{D(a, m, calendar.monthrange(a, m)[1])}" for a in range(2007, 1990, -1) for m in range(12, 0, -1) if D(a, m, 1) < D(2007, 9, 1)]
+        L.e = {"v": 2, "debut": time.strftime("%Y-%m-%d"), "file": jours + mois + ["1900-01-01|1990-12-31"], "vus": {}, "req": 0, "coupes": []}
+    temoin = lire(D(2021, 3, 1), D(2021, 3, 31))   # contrôle : ce mois a plus de 50 inscriptions
+    if not temoin or len(temoin) < MAX:
+        L.stop("contrôle de départ : aucun résultat lisible")
+    if "qarku" not in L.e:
+        x = get(U, 120).decode("utf-8", "replace"); s = re.search(r'(?s)<select[^>]*name="qarku"[^>]*>(.*?)</select>', x); L.attendre()
+        L.e["qarku"] = [v.strip() for v in re.findall(r'<option[^>]*value="([^"]+)"', s.group(1)) if v.strip()] if s else []
+    print(f"[al] {len(L.e['file'])} périodes à lire ; {len(L.e['qarku'])} préfectures", flush=True)
+    def garder(l):
+        for o in l:   # jamais les colonnes administrateur, associé, nationalité
+            k = str(o.get("nipti") or "").strip()
+            if k:
+                L.e["vus"][k] = [o.get("emriISubjektit") or o.get("emriTregtar"), o.get("formaLigjore"), o.get("statusiISubjektit"), o.get("dataERegjistrimit"), o.get("qyteti"), o.get("tipiISubjektit")]
+    def deux_sens(du, au, premier, qarku=""):
+        """Complète une liste pleine par l'ordre inverse ; vrai si tout est lu."""
+        inv = lire(du, au, "desc", qarku)
+        if inv is None:
+            return False
+        garder(inv); a, b = [o.get("nipti") for o in premier], [o.get("nipti") for o in inv]
+        return a[:1] != b[:1] and len(set(a) | set(b)) < 2 * MAX   # ordre inversé pour de vrai, et les deux moitiés se recouvrent
+    vides = 0
     while L.tour():
         du, au = (D.fromisoformat(v) for v in L.e["file"][0].split("|")); l = lire(du, au)
-        if l is None and du == au:
+        if l is None:
             L.stop(f"pas de réponse pour {du}")
+        garder(l); vides = 0 if l else vides + 1
+        if vides >= 60:
+            L.stop("60 périodes vides de suite, anormal")
+        if len(l) >= MAX and not deux_sens(du, au, l):
+            if (au - du).days > 1:   # période longue : on la coupe en deux
+                m = du + (au - du) // 2; L.e["file"][1:1] = [f"{du}|{m}", f"{m + J(1)}|{au}"]
+            else:
+                for q in L.e["qarku"]:
+                    l = lire(du, au, "asc", q)
+                    if l is None:
+                        L.stop(f"pas de réponse pour {du}")
+                    garder(l)
+                    if len(l) >= MAX and not deux_sens(du, au, l, q):
+                        L.e["coupes"].append(f"{du} {q}")
         L.e["file"].pop(0)
-        if (l is None or len(l) >= L.e["max"]) and du < au:   # trop de résultats : on coupe la période en deux
-            m = du + (au - du) // 2; L.e["file"][:0] = [f"{du}|{m}", f"{m + datetime.timedelta(days=1)}|{au}"]; continue
-        if len(l) >= L.e["max"]:
-            L.e.setdefault("coupes", []).append(str(du))
-        for o in l:   # jamais les colonnes administrateur, associé ou numéro d'identité
-            k = val(o, "nipti", "nipt")
-            if k:
-                L.e["vus"][k] = [val(o, "emriisubjektit", "emri"), val(o, "formaligjore", "formeligjore"), val(o, "statusiisubjektit", "statusiibiznesit", "statusi"), val(o, "dataeregjistrimit", "dataregjistrimit"), val(o, "qyteti", "qarku"), val(o, "tipiisubjektit")]
     d = pd.DataFrame([(k, *v) for k, v in L.e["vus"].items()], columns=["numero", "nom", "forme_brute", "etat", "date_debut", "ville", "tipi"])
-    print(f"[al] {len(d)} sujets ; jours coupés {len(L.e.get('coupes', []))} ; statuts {d['etat'].value_counts().head(10).to_dict()} ; formes {d['forme_brute'].value_counts().head(12).to_dict()} ; types {d['tipi'].value_counts().head(6).to_dict()} ; villes {d['ville'].value_counts().head(6).to_dict()}", flush=True)
+    print(f"[al] {len(d)} sujets ; jours incomplets {len(L.e['coupes'])} ; statuts {d['etat'].value_counts().head(10).to_dict()} ; formes {d['forme_brute'].value_counts().head(14).to_dict()} ; types {d['tipi'].value_counts().head(6).to_dict()} ; villes {d['ville'].value_counts().head(8).to_dict()}", flush=True)
     if len(d) < 150000:
         L.stop(f"{len(d)} sujets seulement, récolte jugée incomplète")
-    d["statut"] = d["etat"].fillna("").str.lower().map(lambda x: "actif" if x.startswith("aktiv") else ("radie" if re.search("regjistruar|mbyll", x) and not x.startswith("regj") else "autre"))
+    e = d["etat"].fillna("").str.lower()
+    d["statut"] = ["actif" if x.startswith("aktiv") else ("radie" if re.search("regjistruar|mbyll", x) and not x.startswith("regj") else "autre") for x in e]
     d["date_debut"] = pd.to_datetime(d["date_debut"], errors="coerce", dayfirst=True).dt.strftime("%Y-%m-%d")
     d["individuelle"] = (d["forme_brute"].fillna("") + d["tipi"].fillna("")).str.contains("Person Fizik", case=False)
     d["pays"] = "al"; d["id"] = "al:" + d["numero"]; d["source"] = "Qendra Kombëtare e Biznesit (QKB), recherche publique"; d["licence"] = "consultation publique"
-    ecrire("al", d); L.fini()
+    ecrire("al", d, {"jours_incomplets": len(L.e["coupes"])}); L.fini()
 
 
 def sondes16():   # 22.12 : Dubaï (Dubai Pulse, licences DED) ; Panama, liens de fichiers
