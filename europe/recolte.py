@@ -409,7 +409,7 @@ def gleif():
     # 20.12 (Louis : « TOUS les pays ») : socle mondial. Chaque pays sans registre national récolté reçoit ses entités GLEIF.
     NATIONAUX = {"ch", "gb", "fr", "no", "ie", "ee", "lv", "fi", "cz", "sk", "se", "si", "au", "br", "ca", "sg", "jp", "ar", "pe", "ec",
                  "py", "il", "tw", "cl", "md", "cy", "mt", "mx", "co", "es", "pl", "us", "do",
-                 "de", "lt", "ua", "is", "ro", "mn", "ba", "lu", "al", "hk", "tg", "li", "cm", "gn", "so", "am", "ws", "sb"}   # 21.12 : sans eux, la mise à jour GLEIF du samedi écrasait leur registre national
+                 "de", "lt", "ua", "is", "ro", "mn", "ba", "lu", "al", "hk", "tg", "li", "cm", "gn", "so", "am", "ws", "sb", "uz"}   # 21.12 : sans eux, la mise à jour GLEIF du samedi écrasait leur registre national
     socle = {}
     for cc, g in d.groupby(d["Entity.LegalAddress.Country"].fillna("").str.lower()):
         if len(cc) != 2 or cc in NATIONAUX:
@@ -4268,7 +4268,28 @@ def sondes56():   # 22.12 (15h) : Ouzbékistan, « Реестр юридичес
         print(f"[uz] « {q} » {r['count']} : {[(o['structId'], (o['dataName'].get('rusText') or '')[:60], o['fullCount'], str(o['lastUpdate'])[:10]) for o in r['data'] if o['fullCount'] > 3000][:12]}", flush=True)
 
 
-PAYS = {"sondes56": sondes56, "sondes55": sondes55, "sondes54": sondes54, "ws": samoa, "sb": salomon, "sondes53": sondes53, "sondes52": sondes52, "sondes51": sondes51, "sondes50": sondes50, "am": armenie, "sondes49": sondes49, "sondes48": sondes48, "sondes47": sondes47, "sondes46": sondes46, "sondes45": sondes45, "sondes44": sondes44, "so": somalie, "gn": guinee, "sondes43": sondes43, "sondes42": sondes42, "sondes41": sondes41, "sondes40": sondes40, "sondes39": sondes39, "sondes38": sondes38, "sondes37": sondes37, "cm": cameroun, "sondes36": sondes36, "sondes35": sondes35, "sondes34": sondes34, "sondes33": sondes33, "sondes32": sondes32, "li": liechtenstein, "sondes31": sondes31, "sondes30": sondes30, "sondes29": sondes29, "sondes28": sondes28, "sondes27": sondes27, "sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": albanie, "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
+def ouzbekistan():
+    """22.12 : Comité fiscal d'Ouzbékistan, portail national de données ouvertes (data.egov.uz) : « Reestr yuridicheskikh lits » et « Reestr platelchtchikov NDS ».
+    PARTIEL : le portail coupe chaque fichier à 65 535 lignes (limite d'Excel). Personnes morales seulement (numéro fiscal qui commence par 2 ou 3)."""
+    U = "https://data.egov.uz/apiData/MainData/GetByFile?id={}&fileType=4&tableType=2"; T = []
+    for i in ("610a74471a64fdd0373a8e20", "610a7a901a64fdd0373a8e3a"):
+        z = "/tmp/uz.csv"; telecharger(U.format(i), z); d = pd.read_csv(z, dtype=str, encoding="utf-8-sig", on_bad_lines="skip"); d.columns = [c.strip().lower() for c in d.columns]; T.append(d); time.sleep(3)
+        print(f"[uz] {len(d)} lignes ; colonnes {list(d.columns)}", flush=True)
+    a, b = T; reg = next(c for c in b.columns if c in ("hudud", "viloyat")); eta = next((c for c in b.columns if "holat" in c), None); prop = lambda c: c.fillna("").str.replace(r"\s+", " ", regex=True).str.strip()
+    A = pd.DataFrame({"numero": prop(a["stir"]), "nom": prop(a["korxona nomi"]), "region": prop(a["viloyat"]), "ville": prop(a["tuman"]), "etat": None})
+    N = pd.DataFrame({"numero": prop(b["stir"]), "nom": prop(b["korxona nomi"]), "region": prop(b[reg]), "ville": None, "etat": prop(b[eta]) if eta else None})
+    print(f"[uz] régions (personnes morales) {A['region'].value_counts().to_dict()} ; régions (TVA) {N['region'].value_counts().head(16).to_dict()} ; états TVA {N['etat'].value_counts().head(6).to_dict()} ; débuts de numéro {A['numero'].str[:1].value_counts().to_dict()} {N['numero'].str[:1].value_counts().to_dict()}", flush=True)
+    A["etat"] = A["numero"].map(N.drop_duplicates("numero").set_index("numero")["etat"]); d = pd.concat([A, N], ignore_index=True); d = d[d["numero"].str.match(r"^[23]\d{8}$") & d["nom"].ne("")].drop_duplicates("numero")
+    n = d["nom"].str.upper().str.replace(r"[‘’ʻʼ`´]", "'", regex=True); F = r"(MAS'?ULIYATI CHEKLANGAN JAMIYAT|MCHJ|MChJ|OILAVIY KORXONA|XUSUSIY KORXONA|FERMER XO'?JALIGI|AKSIYADORLIK JAMIYATI|QO'?SHMA KORXONA|UNITAR KORXONA|DEHQON XO'?JALIGI|KOOPERATIV|DAVLAT|FILIAL|JAMOAT FONDI|OOO|ООО|МЧЖ|ХУСУСИЙ КОРХОНА|ОИЛАВИЙ КОРХОНА|ФЕРМЕР ХУЖАЛИГИ|ФЕРМЕР ХЎЖАЛИГИ|МАСЪУЛИЯТИ ЧЕКЛАНГАН ЖАМИЯТ|АКЦИЯДОРЛИК ЖАМИЯТИ)"
+    d["forme_brute"] = n.str.extract(F, expand=False).replace({"MASULIYATI CHEKLANGAN JAMIYAT": "MCHJ", "MAS'ULIYATI CHEKLANGAN JAMIYAT": "MCHJ", "МЧЖ": "MCHJ", "МАСЪУЛИЯТИ ЧЕКЛАНГАН ЖАМИЯТ": "MCHJ", "OOO": "MCHJ", "ООО": "MCHJ"}); d["ville"] = d["ville"].fillna(d["region"])
+    print(f"[uz] {len(d)} personnes morales ; formes {d['forme_brute'].value_counts(dropna=False).head(16).to_dict()}", flush=True)
+    if len(d) < 60000:
+        raise RuntimeError(f"Ouzbékistan : {len(d)} personnes morales seulement, rien n'est écrit")
+    d["statut"] = "autre"; d["pays"] = "uz"; d["id"] = "uz:" + d["numero"]; d["individuelle"] = False; d["source"] = "Comité fiscal d'Ouzbékistan (data.egov.uz)"; d["licence"] = "données ouvertes data.egov.uz"
+    ecrire("uz", avec_gleif("uz", d.reset_index(drop=True)), {"note": "PARTIEL : fichiers officiels coupés à 65 535 lignes ; statut actuel non fourni"})
+
+
+PAYS = {"uz": ouzbekistan, "sondes56": sondes56, "sondes55": sondes55, "sondes54": sondes54, "ws": samoa, "sb": salomon, "sondes53": sondes53, "sondes52": sondes52, "sondes51": sondes51, "sondes50": sondes50, "am": armenie, "sondes49": sondes49, "sondes48": sondes48, "sondes47": sondes47, "sondes46": sondes46, "sondes45": sondes45, "sondes44": sondes44, "so": somalie, "gn": guinee, "sondes43": sondes43, "sondes42": sondes42, "sondes41": sondes41, "sondes40": sondes40, "sondes39": sondes39, "sondes38": sondes38, "sondes37": sondes37, "cm": cameroun, "sondes36": sondes36, "sondes35": sondes35, "sondes34": sondes34, "sondes33": sondes33, "sondes32": sondes32, "li": liechtenstein, "sondes31": sondes31, "sondes30": sondes30, "sondes29": sondes29, "sondes28": sondes28, "sondes27": sondes27, "sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": albanie, "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
         "ee": estonie, "lv": lettonie, "lt": lituanie, "fi": finlande, "cz": tchequie, "monde": gleif, "se": suede, "sk": slovaquie,
         "ro": roumanie, "si": slovenie, "md": moldavie, "ua": ukraine,
         "sg": singapour, "ca": canada, "lts": lituanie_sonde,
