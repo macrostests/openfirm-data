@@ -873,5 +873,18 @@
    "ACTIONS": 440,
    "PUBLIC": 112
   }
+ },
+ "bb": {
+  "formes": 26,
+  "classees_pct": 10.04,
+  "elf_trouves": 1,
+  "actives_par_categorie": {
+   "AUTRE": 302,
+   "LIMITEE": 0,
+   "SUCCURSALE": 0,
+   "ASSOCIATION": 0,
+   "ACTIONS": 0,
+   "PERSONNES": 0
+  }
  }
 }
