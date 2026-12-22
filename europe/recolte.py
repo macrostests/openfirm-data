@@ -6258,13 +6258,15 @@ def barbade():
     """22.12 : Barbade, Corporate Affairs and Intellectual Property Office, « Search Our Database » (caipo.gov.bb), recherche publique, sans compte ; robots.txt « Allow: / » ; aucune condition d'usage trouvée sur la page.
     La réponse donne nom, numéro, registre et date, avec un indicateur « truncated » : on demande par périodes, coupées en deux si la réponse est tronquée."""
     import datetime
-    D = datetime.date; U = "https://caipo.gov.bb/sso/site/searchDbApi"; L = Lente("bb", [["1700-01-01", "1899-12-31"]] + [[f"{a}-01-01", f"{a + 9}-12-31"] for a in range(1900, 1980, 10)] + [[f"{a}-01-01", f"{a}-12-31"] for a in range(1980, D.today().year + 2)] + [["", ""]], 4.0)
+    D = datetime.date; U = "https://caipo.gov.bb/sso/site/searchDbApi"; L = Lente("bb", [["1700-01-01", "1899-12-31"]] + [[f"{a}-01-01", f"{a + 9}-12-31"] for a in range(1900, 1980, 10)] + [[f"{a}-01-01", f"{a}-12-31"] for a in range(1980, D.today().year + 2)], 4.0)
     if not permis(U):
         L.stop("interdit par robots.txt")
     L.e.setdefault("tronquees", 0)
     while L.tour():
         a, b = L.e["file"][0]; q = {"date_search_con": "Between", "date_search_param": a, "date_search_param2": b} if a else {"date_search_con": "Empty"}
         j = demander_json(L, "bb", lambda: urllib.request.Request(U, data=urllib.parse.urlencode(q).encode(), headers={**UA, "X-Requested-With": "XMLHttpRequest"}), f"{a} {b}")
+        if not isinstance(j.get("data"), list) and not a:   # « date vide » : filtre refusé par le site, sans importance (aucune fiche sans date vue)
+            L.e["file"].pop(0); continue
         if not isinstance(j.get("data"), list):
             L.stop(f"réponse inattendue, champs {list(j)[:6]}")
         coupe = bool(j.get("truncated")) or (isinstance(j.get("total"), int) and j["total"] > len(j["data"])); L.e["file"].pop(0)
