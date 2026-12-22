@@ -3578,7 +3578,28 @@ def sondes35():   # 22.12 (11h) : Cameroun (DGI, « Fichier national des contrib
         print(f"[pk] python {type(e).__name__} {str(e)[:160]}", flush=True)
 
 
-PAYS = {"sondes35": sondes35, "sondes34": sondes34, "sondes33": sondes33, "sondes32": sondes32, "li": liechtenstein, "sondes31": sondes31, "sondes30": sondes30, "sondes29": sondes29, "sondes28": sondes28, "sondes27": sondes27, "sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": albanie, "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
+def sondes36():   # 22.12 (11h) : Cameroun, recherche par début de numéro (M + mois + année = personne morale) : volume et colonnes ; Pakistan : version de chiffrement du serveur
+    import http.cookiejar, subprocess
+    masque = lambda t: re.sub(r"[^\W\d_]", "x", re.sub(r"\d", "9", t)); txt = lambda c: re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", c)).replace("&nbsp;", "").strip()
+    U = "https://teledeclaration-dgi.cm/modules/immatriculation/Consultation/listecontribuable.aspx"; P = "TabContainer3$TabPanelCard$"
+    op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+    def ouvre(d=None):
+        time.sleep(5); t = time.time()
+        with op.open(urllib.request.Request(U, data=urllib.parse.urlencode(d).encode() if d else None, headers=dict(UA, Referer=U)), timeout=280) as r:
+            return r.read().decode("utf-8", "replace"), time.time() - t
+    try:
+        q = _aspx(ouvre()[0])
+        for niu in ("M0120", "M0124", "M0625", "M0905", "M0195", "M1226", "M01202"):
+            y, t = ouvre({**q, P + "txtNIU": niu, P + "btnAfficher2": "Afficher"}); i = y.find('id="TabContainer3_TabPanelCard"'); z = re.sub(r"(?s)<select.*?</select>", "", y[i:]); j = z.find('class="ajax__tab_panel"', 200); z = z[:j if j > 0 else None]
+            cel = [[txt(v) for v in re.findall(r"(?s)<t[dh][^>]*>(.*?)</t[dh]>", l)] for l in re.findall(r"(?s)<tr[^>]*>(.*?)</tr>", z)]; cel = [v for v in cel if len(v) >= 8]; r = [v for v in cel if re.match(r"\d+$", v[0])]
+            print(f"[cm] {niu} : {t:.1f}s {len(y)} car. ; {[txt(v) for v in re.findall(r'(?s)<span[^>]*(?:Err|errorMessage|Nb|Count)[^>]*>(.*?)</span>', y) if txt(v)][:3]} ; {len(r)} lignes ; en-tête {[v for v in cel if v not in r][:1]} ; longueurs {set(len(v) for v in r)} ; bon début {sum(1 for v in r if v[3].startswith(niu))} ; régimes {pd.Series([v[5] for v in r]).value_counts().head(6).to_dict() if r else ''} ; col. 7 {pd.Series([masque(v[7]) for v in r]).value_counts().head(3).to_dict() if r else ''} ; col. 8 {pd.Series([masque(v[8]) for v in r]).value_counts().head(3).to_dict() if r else ''} ; vides {[sum(1 for v in r if not v[k]) for k in range(8)]}", flush=True)
+    except Exception as e:
+        print(f"[cm] {type(e).__name__} {str(e)[:160]}", flush=True)
+    for v in (["--tls-max", "1.2"], ["--tls-max", "1.2", "--ciphers", "DEFAULT@SECLEVEL=0", "--tlsv1.0"]):
+        r = subprocess.run(["curl", "-sSI", "-m", "60", *v, "-A", UA["User-Agent"], "https://download.fbr.gov.pk/IT/ATL_IT.xlsx"], capture_output=True, text=True); print(f"[pk] curl {v} : {r.returncode} {r.stdout[:300]!r} {r.stderr[:150]!r}", flush=True); time.sleep(3)
+
+
+PAYS = {"sondes36": sondes36, "sondes35": sondes35, "sondes34": sondes34, "sondes33": sondes33, "sondes32": sondes32, "li": liechtenstein, "sondes31": sondes31, "sondes30": sondes30, "sondes29": sondes29, "sondes28": sondes28, "sondes27": sondes27, "sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": albanie, "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
         "ee": estonie, "lv": lettonie, "lt": lituanie, "fi": finlande, "cz": tchequie, "monde": gleif, "se": suede, "sk": slovaquie,
         "ro": roumanie, "si": slovenie, "md": moldavie, "ua": ukraine,
         "sg": singapour, "ca": canada, "lts": lituanie_sonde,
