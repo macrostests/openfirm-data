@@ -3134,7 +3134,30 @@ def sondes27():   # 22.12 : Hongrie, Afrique du Sud, Somalie, Portugal, Gibralta
             print(f"[{nom}] {structure(x)[:1100] if 'robots' not in u else x[:300]!r}", flush=True)
 
 
-PAYS = {"sondes27": sondes27, "sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": albanie, "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
+def sondes28():   # 22.12 : Liechtenstein (handelsregister.li) et Monaco (rci.gouv.mc) : règles d'usage d'abord, puis forme de la recherche (textes masqués)
+    import http.cookiejar
+    masque = lambda t: re.sub(r"[^\W\d_]", "x", re.sub(r"\d", "9", t)); txt = lambda c: re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", re.sub(r"(?s)<(script|style).*?</\1>", "", c))).strip()
+    def lire(nom, u, **k):
+        b, h, d = voir(nom, u, **k); return (b or b"").decode("utf-8", "replace")
+    print(f"[li] robots {lire('li', 'https://handelsregister.li/robots.txt')[:400]!r}", flush=True)
+    x = lire("li", "https://handelsregister.li/"); t = txt(x)
+    print(f"[li] page {t[:1800]!r}", flush=True)
+    print(f"[li] liens {sorted(set(re.findall(r'href=.([^ >\"\']+)', x)))[:40]} ; boutons {re.findall(r'<button[^>]*(?:id|name)=\"([^\"]+)\"', x)[:20]}", flush=True)
+    for m in re.findall(r'(?s)<select[^>]*(?:id|name)="([^"]*)"[^>]*>(.*?)</select>', x):
+        print(f"[li] liste {m[0]} : {re.findall(r'<option[^>]*value=.([^\"]*).[^>]*>([^<]*)', m[1])[:60]}", flush=True)
+    for u in sorted(set(q for q in re.findall(r'href="([^"]+)"', x) if re.search(r"(?i)nutzung|impress|disclaimer|recht|hilfe|agb|datenschutz", q)))[:5]:
+        print(f"[li] {u} : {txt(lire('li', urllib.parse.urljoin('https://handelsregister.li/', u)))[:3500]!r}", flush=True)
+    for w in ("Nutzung", "Massen", "automatis", "gewerb", "kommerz"):
+        for m in list(re.finditer(w, t))[:2]:
+            print(f"[li] « {w} » : {t[max(0, m.start() - 200):m.start() + 300]!r}", flush=True)
+    M = "https://www.rci.gouv.mc"
+    print(f"[mc] robots {lire('mc', M + '/robots.txt')[:300]!r}", flush=True)
+    x = lire("mc", M + "/"); print(f"[mc] page {txt(x)[:1200]!r} ; liens {sorted(set(re.findall(r'href=.([^ >\"\']+)', x)))[:40]}", flush=True)
+    for u in ("https://documents.gouv.mc/Consulter-ou-acheter-des-informations-du-RCI/informations-legales.html", "https://documents.gouv.mc/robots.txt", "https://documents.gouv.mc/Consulter-ou-acheter-des-informations-du-RCI/", "https://monentreprise.gouv.mc/en/inactive-companies"):
+        x = lire("mc", u); print(f"[mc] {u[-40:]} : {structure(x)[:900]} ; {txt(x)[:3000]!r}", flush=True)
+
+
+PAYS = {"sondes28": sondes28, "sondes27": sondes27, "sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": albanie, "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
         "ee": estonie, "lv": lettonie, "lt": lituanie, "fi": finlande, "cz": tchequie, "monde": gleif, "se": suede, "sk": slovaquie,
         "ro": roumanie, "si": slovenie, "md": moldavie, "ua": ukraine,
         "sg": singapour, "ca": canada, "lts": lituanie_sonde,
