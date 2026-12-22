@@ -3367,25 +3367,16 @@ def liechtenstein():
     ecrire("li", d, {"note": "sociétés inscrites non radiées ; date d'inscription non fournie par la liste"}); L.fini()
 
 
-def sondes32():   # 22.12 : Albanie, forme exacte de la réponse (textes masqués)
-    U = "https://format.qkb.gov.al/kerko-per-subjekt/"; masque = lambda t: re.sub(r"[^\W\d_]", "x", re.sub(r"\d", "9", t))
-    def forme(j, p=0):
-        if isinstance(j, dict):
-            return {k if p != 0 or not k.isdigit() else "n": forme(v, p + 1) for k, v in list(j.items())[:30]}
-        if isinstance(j, list):
-            return [len(j)] + [forme(v, p + 1) for v in j[:1]]
-        return masque(str(j))[:40] if isinstance(j, str) else type(j).__name__
+def sondes32():   # 22.12 : Albanie, noms des variables et des champs de la réponse (jamais une valeur : le journal est public)
+    import collections
+    U = "https://format.qkb.gov.al/kerko-per-subjekt/"
     CH = ("orderColumn", "orderDir", "nipt", "emriISubjektit", "emriTregtar", "statusiIBiznesit", "formeLigjore", "pronesia", "dataNga", "dataNe", "numriId", "administrator", "aksionerOrtak", "sektoriIVeprimtarise", "qarku", "qyteti", "adresa")
-    b, h, d = voir("al", U); ck = (h.get("Set-Cookie") or "").split(";")[0]; print(f"[al] témoin {'oui' if ck else 'non'}", flush=True)
-    for du, au, c in (("02/03/2021", "02/03/2021", 0), ("02/03/2021", "02/03/2021", 1), ("01/03/2021", "31/03/2021", 0), ("01/01/2021", "31/12/2021", 0)):
+    for du, au in (("02/03/2021", "02/03/2021"), ("01/01/2021", "31/12/2021")):
         q = dict.fromkeys(CH, ""); q.update(orderColumn="0", orderDir="asc", dataNga=du, dataNe=au)
-        b, h, d = voir("al", U, data=urllib.parse.urlencode(q).encode(), h={"Cookie": ck} if ck and c else {}, pause=4.0, taille=80000000); x = (b or b"").decode("utf-8", "replace")
-        i = x.find("var response ="); r0 = x[i + 14:].lstrip()
-        try:
-            j = json.JSONDecoder().raw_decode(r0)[0]; n = len(j) if isinstance(j, (list, dict)) else None
-        except Exception as e:
-            j, n = str(e)[:80], None
-        print(f"[al] {du} {au} témoin={c} : {len(x)} car. {d:.1f}s ; statut {re.findall(r'let status[^;]{0,30}', x)[:2]} ; {type(j).__name__} {n} ; {str(forme(j))[:1200]}", flush=True)
+        b, h, d = voir("al", U, data=urllib.parse.urlencode(q).encode(), pause=4.0, taille=80000000); x = (b or b"").decode("utf-8", "replace")
+        v = [(m.group(1), m.start(), x[m.end():m.end() + 1]) for m in re.finditer(r"\b(?:var|let|const)\s+([A-Za-z_]\w{0,30})\s*=\s*", x)]
+        cles = collections.Counter(k for k in re.findall(r'"([A-Za-z_]{2,30})"\s*:', x))
+        print(f"[al] {len(x)} car. {d:.1f}s ; variables (nom, position, premier signe) {v[:40]} ; champs {cles.most_common(40)}", flush=True)
 
 
 PAYS = {"sondes32": sondes32, "li": liechtenstein, "sondes31": sondes31, "sondes30": sondes30, "sondes29": sondes29, "sondes28": sondes28, "sondes27": sondes27, "sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": albanie, "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
