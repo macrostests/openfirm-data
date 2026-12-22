@@ -3066,7 +3066,15 @@ def enfants_hk(p, ref, bisect):
     return r
 
 
-PAYS = {"sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": albanie, "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
+def sondes25():   # 22.12 : Zambie, texte des conditions d'usage (dans le script de la page)
+    Z = "https://search.pacra.org.zm"; x = (voir("zm", Z + "/")[0] or b"").decode("utf-8", "replace")
+    for s in re.findall(r'<script[^>]+src=["\']?([^ >"\']+)', x):
+        y = (voir("zm-js", urllib.parse.urljoin(Z, s), pause=1.0)[0] or b"").decode("utf-8", "replace"); i = y.find('jt.Title,{children:"Terms and Conditions"')
+        if i > 0:
+            print(f"[zm] conditions : {' | '.join(re.findall(r'\"((?:[^\"\\\\]|\\\\.){12,})\"', y[i:i + 14000]))[:9000]}", flush=True)
+
+
+PAYS = {"sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": albanie, "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
         "ee": estonie, "lv": lettonie, "lt": lituanie, "fi": finlande, "cz": tchequie, "monde": gleif, "se": suede, "sk": slovaquie,
         "ro": roumanie, "si": slovenie, "md": moldavie, "ua": ukraine,
         "sg": singapour, "ca": canada, "lts": lituanie_sonde,
