@@ -305,5 +305,10 @@
   "freq": "hebdo",
   "jour": 6,
   "registre": "Belgique, PARTIEL (Flandre) : VKBO, Digitaal Vlaanderen (service ouvert, mis à jour chaque jour) + GLEIF"
+ },
+ "ge": {
+  "freq": "mensuel",
+  "jour": 20,
+  "registre": "Géorgie, Geostat, Business Register (API publique, mise à jour mensuelle, réutilisation libre)"
  }
 }

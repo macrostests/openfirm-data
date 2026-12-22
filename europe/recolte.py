@@ -409,7 +409,7 @@ def gleif():
     # 20.12 (Louis : « TOUS les pays ») : socle mondial. Chaque pays sans registre national récolté reçoit ses entités GLEIF.
     NATIONAUX = {"ch", "gb", "fr", "no", "ie", "ee", "lv", "fi", "cz", "sk", "se", "si", "au", "br", "ca", "sg", "jp", "ar", "pe", "ec",
                  "py", "il", "tw", "cl", "md", "cy", "mt", "mx", "co", "es", "pl", "us", "do",
-                 "de", "lt", "ua", "is", "ro", "mn", "ba", "lu", "al", "hk", "tg", "li", "cm", "gn", "so", "am", "ws", "sb", "uz", "pf", "ne", "cu", "kr", "be"}   # 21.12 : sans eux, la mise à jour GLEIF du samedi écrasait leur registre national
+                 "de", "lt", "ua", "is", "ro", "mn", "ba", "lu", "al", "hk", "tg", "li", "cm", "gn", "so", "am", "ws", "sb", "uz", "pf", "ne", "cu", "kr", "be", "ge"}   # 21.12 : sans eux, la mise à jour GLEIF du samedi écrasait leur registre national
     socle = {}
     for cc, g in d.groupby(d["Entity.LegalAddress.Country"].fillna("").str.lower()):
         if len(cc) != 2 or cc in NATIONAUX:
@@ -5107,6 +5107,52 @@ def sondes75():   # 22.12 (21h45) : Géorgie, conditions d'usage des données de
     print(f"[ge] {len(t)} : {t}", flush=True)
 
 
+def georgie():
+    """22.12 : Géorgie, registre statistique des entreprises de Geostat (br.geostat.ge), complet et à jour chaque mois. Conditions lues le 22.12 : réutilisation libre, commerciale comprise, source à citer.
+    Jamais gardés : numéro personnel, dirigeant, associés, courriel, téléphone, adresse exacte."""
+    A = "https://br-api.geostat.ge/api/documents?lang=en&"; N = 2500; h0 = {"Referer": "https://br.geostat.ge/", "Accept": "application/json"}; L, t0 = {}, time.time()
+    def lire(p):
+        for essai in range(7):
+            time.sleep(3 + 25 * essai)
+            try:
+                with urllib.request.urlopen(urllib.request.Request(f"{A}page={p}&limit={N}", headers=dict(UA, **h0)), timeout=240) as r:
+                    if int(r.headers.get("X-RateLimit-Remaining") or 99) < 20:   # le site compte les demandes : on attend
+                        time.sleep(60)
+                    return json.loads(r.read())
+            except urllib.error.HTTPError as e:
+                if e.code == 403:
+                    raise RuntimeError("ge : le site répond 403, arrêt")
+                if e.code == 429:
+                    time.sleep(120)
+                err = f"HTTP {e.code}"
+            except Exception as e:
+                err = f"{type(e).__name__} {str(e)[:80]}"
+            print(f"[ge] page {p} : {err}", flush=True)
+        raise RuntimeError("ge : le site ne répond plus, rien n'est écrit")
+    p, tot = 1, None
+    while True:
+        j = lire(p); tot = j["pagination"]["total"]
+        for r in j["data"]:
+            c = re.sub(r"\D", "", str(r.get("Legal_Code") or "")); L[r["Stat_ID"]] = (c if 0 < len(c) <= 9 else "", r.get("Full_Name"), r.get("Legal_Form"), r.get("ISActive"), str(r.get("Init_Reg_date") or r.get("Reg_Date") or "")[:10], r.get("Region_name"), r.get("City_name"), r.get("Activity_Name"))
+        if p % 40 == 1:
+            print(f"[ge] page {p}/{j['pagination']['totalPages']}, {len(L)} fiches sur {tot}, {int(time.time() - t0)} s", flush=True)
+        if not j["data"] or p >= j["pagination"]["totalPages"]:
+            break
+        p += 1
+        if time.time() - t0 > 4.6 * 3600:
+            raise RuntimeError("ge : trop long, rien n'est écrit")
+    d = pd.DataFrame([(k, *v) for k, v in L.items()], columns=["sid", "code", "nom", "forme_brute", "act", "date", "region", "commune", "activite_brute"])
+    print(f"[ge] {len(d)} fiches distinctes sur {tot} ; sans nom {int(d['nom'].isna().sum())} ; actives {int(d['act'].eq(1).sum())} ; formes {d['forme_brute'].value_counts().head(20).to_dict()} ; régions {d['region'].value_counts().head(14).to_dict()}", flush=True)
+    if len(d) < 0.98 * tot or tot < 1000000:
+        raise RuntimeError("ge : lecture incomplète, rien n'est écrit")
+    d = d[d["nom"].fillna("").str.strip().ne("")].copy(); d["nom"] = d["nom"].str.replace(r"\s+", " ", regex=True).str.strip(); double = d["code"].duplicated(keep=False) | d["code"].eq("")
+    d["numero"] = d["code"].where(~double, "S" + d["sid"].astype(str)); d["numero_registre"] = d["code"].where(d["code"].ne("")); d["statut"] = d["act"].eq(1).map({True: "actif", False: "autre"}); d["date_debut"] = d["date"].where(d["date"].str.match(r"(?:19|20)\d\d-\d\d-\d\d"))
+    v = d["commune"].fillna("").str.replace(r"(?i)^(the )?city of |\s+municipality$", "", regex=True).str.strip(); d["ville"] = v.where(~d["region"].fillna("").str.contains("Tbilisi"), "Tbilisi").where(d["region"].fillna("Unknown").ne("Unknown")); d.loc[d["ville"].isin(["", "Unknown"]), "ville"] = None
+    d["individuelle"] = d["forme_brute"].fillna("").str.contains("(?i)individual"); d["pays"] = "ge"; d["id"] = "ge:" + d["numero"]; d["source"] = "Geostat, Business Register (br.geostat.ge)"; d["licence"] = "réutilisation libre, commerciale comprise, source à citer (Geostat, Terms of Use)"
+    print(f"[ge] numéros en double ou absents {int(double.sum())} ; villes {d['ville'].value_counts().head(10).to_dict()} ; sans ville {int(d['ville'].isna().sum())}", flush=True)
+    ecrire("ge", avec_gleif("ge", d.reset_index(drop=True)), {"individuelles": int(d["individuelle"].sum()), "note": "actif = en activité selon Geostat ; autre = inscrite, sans activité constatée"})
+
+
 def recent(cc, jours):
     """Récolte longue déjà terminée depuis moins de n jours et aucun parcours en cours : rien à refaire."""
     from botocore.exceptions import ClientError
@@ -5120,7 +5166,7 @@ def recent(cc, jours):
     return ok
 
 
-PAYS = {"sondes75": sondes75, "sondes74": sondes74, "sondes73": sondes73, "sondes72": sondes72, "be": belgique, "sondes71": sondes71, "sondes70": sondes70, "cm-statuts": cm_statuts, "sondes69": sondes69, "sondes68": sondes68, "kr": coree, "sondes67": sondes67, "sondes66": sondes66, "sondes65": sondes65, "cu": cuba, "us-dc": us_dc, "sondes64": sondes64, "sondes63": sondes63, "sondes62": sondes62, "sondes61": sondes61, "ne": niger, "sondes60": sondes60, "pf": polynesie, "sondes59": sondes59, "sondes58": sondes58, "sondes57": sondes57, "tg-corrige": togo_corrige, "uz": ouzbekistan, "sondes56": sondes56, "sondes55": sondes55, "sondes54": sondes54, "ws": samoa, "sb": salomon, "sondes53": sondes53, "sondes52": sondes52, "sondes51": sondes51, "sondes50": sondes50, "am": lambda: recent("am", 25) or armenie(), "sondes49": sondes49, "sondes48": sondes48, "sondes47": sondes47, "sondes46": sondes46, "sondes45": sondes45, "sondes44": sondes44, "so": somalie, "gn": guinee, "sondes43": sondes43, "sondes42": sondes42, "sondes41": sondes41, "sondes40": sondes40, "sondes39": sondes39, "sondes38": sondes38, "sondes37": sondes37, "cm": cameroun, "sondes36": sondes36, "sondes35": sondes35, "sondes34": sondes34, "sondes33": sondes33, "sondes32": sondes32, "li": liechtenstein, "sondes31": sondes31, "sondes30": sondes30, "sondes29": sondes29, "sondes28": sondes28, "sondes27": sondes27, "sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": lambda: recent("al", 25) or albanie(), "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
+PAYS = {"ge": georgie, "sondes75": sondes75, "sondes74": sondes74, "sondes73": sondes73, "sondes72": sondes72, "be": belgique, "sondes71": sondes71, "sondes70": sondes70, "cm-statuts": cm_statuts, "sondes69": sondes69, "sondes68": sondes68, "kr": coree, "sondes67": sondes67, "sondes66": sondes66, "sondes65": sondes65, "cu": cuba, "us-dc": us_dc, "sondes64": sondes64, "sondes63": sondes63, "sondes62": sondes62, "sondes61": sondes61, "ne": niger, "sondes60": sondes60, "pf": polynesie, "sondes59": sondes59, "sondes58": sondes58, "sondes57": sondes57, "tg-corrige": togo_corrige, "uz": ouzbekistan, "sondes56": sondes56, "sondes55": sondes55, "sondes54": sondes54, "ws": samoa, "sb": salomon, "sondes53": sondes53, "sondes52": sondes52, "sondes51": sondes51, "sondes50": sondes50, "am": lambda: recent("am", 25) or armenie(), "sondes49": sondes49, "sondes48": sondes48, "sondes47": sondes47, "sondes46": sondes46, "sondes45": sondes45, "sondes44": sondes44, "so": somalie, "gn": guinee, "sondes43": sondes43, "sondes42": sondes42, "sondes41": sondes41, "sondes40": sondes40, "sondes39": sondes39, "sondes38": sondes38, "sondes37": sondes37, "cm": cameroun, "sondes36": sondes36, "sondes35": sondes35, "sondes34": sondes34, "sondes33": sondes33, "sondes32": sondes32, "li": liechtenstein, "sondes31": sondes31, "sondes30": sondes30, "sondes29": sondes29, "sondes28": sondes28, "sondes27": sondes27, "sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": lambda: recent("al", 25) or albanie(), "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
         "ee": estonie, "lv": lettonie, "lt": lituanie, "fi": finlande, "cz": tchequie, "monde": gleif, "se": suede, "sk": slovaquie,
         "ro": roumanie, "si": slovenie, "md": moldavie, "ua": ukraine,
         "sg": singapour, "ca": canada, "lts": lituanie_sonde,
