@@ -1,0 +1,210 @@
+[
+{
+"forme": "BUSINESS NAMES",
+"libelle": "BUSINESS NAMES",
+"categorie": "AUTRE",
+"elf": null,
+"total": 71715,
+"actives": 0
+},
+{
+"forme": "BUS",
+"libelle": "BUS",
+"categorie": "AUTRE",
+"elf": null,
+"total": 14989,
+"actives": 0
+},
+{
+"forme": "IC",
+"libelle": "IC",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 5433,
+"actives": 0
+},
+{
+"forme": "EXTERNAL COMPANY REGISTER",
+"libelle": "EXTERNAL COMPANY REGISTER",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 1901,
+"actives": 0
+},
+{
+"forme": "CHARITY REGISTER",
+"libelle": "CHARITY REGISTER",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 1334,
+"actives": 0
+},
+{
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 392,
+"actives": 302
+},
+{
+"forme": "EC",
+"libelle": "EC",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 289,
+"actives": 0
+},
+{
+"forme": "NPC",
+"libelle": "NPC",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 220,
+"actives": 0
+},
+{
+"forme": "CH",
+"libelle": "CH",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 211,
+"actives": 0
+},
+{
+"forme": "PHARMACIES REGISTER",
+"libelle": "PHARMACIES REGISTER",
+"categorie": "AUTRE",
+"elf": null,
+"total": 191,
+"actives": 0
+},
+{
+"forme": "EXTERNAL I.B.C. REGISTER",
+"libelle": "EXTERNAL I.B.C. REGISTER",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 152,
+"actives": 0
+},
+{
+"forme": "Exempt Charity",
+"libelle": "Exempt Charity",
+"categorie": "AUTRE",
+"elf": null,
+"total": 150,
+"actives": 0
+},
+{
+"forme": "S",
+"libelle": "S",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 132,
+"actives": 0
+},
+{
+"forme": "NA",
+"libelle": "NA",
+"categorie": "AUTRE",
+"elf": null,
+"total": 69,
+"actives": 0
+},
+{
+"forme": "TRADE UNION REGISTER",
+"libelle": "TRADE UNION REGISTER",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 34,
+"actives": 0
+},
+{
+"forme": "DOMESTIC REGISTER",
+"libelle": "DOMESTIC REGISTER",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 22,
+"actives": 0
+},
+{
+"forme": "EXTERNAL NON-PROFIT REGISTER",
+"libelle": "EXTERNAL NON-PROFIT REGISTER",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 12,
+"actives": 0
+},
+{
+"forme": "INTERNATIONAL BUSINESS COMPANY",
+"libelle": "INTERNATIONAL BUSINESS COMPANY",
+"categorie": "LIMITEE",
+"elf": "Q9Y1",
+"total": 10,
+"actives": 0
+},
+{
+"forme": "OFF-SHORE BANK REGISTER",
+"libelle": "OFF-SHORE BANK REGISTER",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 7,
+"actives": 0
+},
+{
+"forme": "LP",
+"libelle": "LP",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 4,
+"actives": 0
+},
+{
+"forme": "EXEMPT INSURANCE REGISTER",
+"libelle": "EXEMPT INSURANCE REGISTER",
+"categorie": "AUTRE",
+"elf": null,
+"total": 3,
+"actives": 0
+},
+{
+"forme": "EXTERNAL EXEMPT INSURANCE REGISTER",
+"libelle": "EXTERNAL EXEMPT INSURANCE REGISTER",
+"categorie": "AUTRE",
+"elf": null,
+"total": 3,
+"actives": 0
+},
+{
+"forme": "FORMER ACT COMPANIES (NOT CONTINUED)",
+"libelle": "FORMER ACT COMPANIES (NOT CONTINUED)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 2,
+"actives": 0
+},
+{
+"forme": "AMALGAMATION (DOMESTIC) REGISTER",
+"libelle": "AMALGAMATION (DOMESTIC) REGISTER",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "AMALGAMATION (I.B.C.) REGISTER",
+"libelle": "AMALGAMATION (I.B.C.) REGISTER",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "QUALIFYING INSURANCE COMPANY REGISTER",
+"libelle": "QUALIFYING INSURANCE COMPANY REGISTER",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+}
+]
