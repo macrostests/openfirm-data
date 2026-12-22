@@ -1,1 +1,1 @@
-us-tx,us-ak,de,es
+us-pa
