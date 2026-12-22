@@ -2284,7 +2284,31 @@ def sondes10():   # 22.12 : Serbie (API ouverte de l'APR), autres pistes de donn
         print(f"[{nom}] {h.get('Content-Type')} {len(b)} o (taille annoncée {h.get('Content-Length')}) {d:.1f}s ; clés {re.findall(r'\"([A-Za-z_]+)\" *:', m.group(0))[:30] if m else None} ; début {re.sub(r'[^\W\d_]{3,}(?=[^\":]*\")', 'x', x[:200]) if nom in ('rs', 'rs-e') else x[:900]!r}", flush=True)
 
 
-PAYS = {"sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
+def sondes11():   # 22.12 : jeux « Companies and company ownership » (données de grande valeur, règlement UE 2023/138), par pays
+    vus = {}
+    for pg in (1, 2, 3):
+        b, h, d = voir("lu", f"https://data.public.lu/api/1/datasets/?q=HVD%20Annex%205&page_size=50&page={pg}")
+        for r in (json.loads(b)["data"] if b else []):
+            vus[r["title"]] = [(q.get("title"), q.get("format"), q.get("filesize"), q.get("url")) for q in r.get("resources", [])[:4]]
+    for t in sorted(vus):
+        if "deposit" not in t.lower():
+            print(f"[lu] {t} | {vus[t]}", flush=True)
+    print(f"[lu] {len(vus)} jeux ; exemples de dépôts : {[(t, v[0][2]) for t, v in vus.items() if 'deposit' in t.lower()][:3]}", flush=True)
+    Q = """PREFIX dcat: <http://www.w3.org/ns/dcat#> PREFIX dct: <http://purl.org/dc/terms/> PREFIX r5r: <http://data.europa.eu/r5r/>
+SELECT ?c (SAMPLE(STR(?t)) AS ?titre) (SAMPLE(STR(?u)) AS ?url) (SAMPLE(STR(?f)) AS ?fmt) ?d WHERE { ?d r5r:hvdCategory <http://data.europa.eu/bna/c_a9135398> ; dct:title ?t . ?c dcat:dataset ?d .
+OPTIONAL { ?d dcat:distribution ?x . OPTIONAL { ?x dcat:accessURL ?u } OPTIONAL { ?x dct:format ?f } } } GROUP BY ?c ?d LIMIT 1500"""
+    b, h, d = voir("eu", "https://data.europa.eu/sparql?" + urllib.parse.urlencode({"query": Q, "format": "application/sparql-results+json"}))
+    if b:
+        L = json.loads(b)["results"]["bindings"]; par = {}
+        for r in L:
+            par.setdefault(r["c"]["value"].rsplit("/", 1)[-1], []).append((r["titre"]["value"][:90], r.get("url", {}).get("value", "")[:130], r.get("fmt", {}).get("value", "").rsplit("/", 1)[-1]))
+        print(f"[eu] {len(L)} jeux ; catalogues {({k: len(v) for k, v in par.items()})}", flush=True)
+        for k, v in sorted(par.items()):
+            for t in v[:14]:
+                print(f"[eu] {k} | {t}", flush=True)
+
+
+PAYS = {"sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
         "ee": estonie, "lv": lettonie, "lt": lituanie, "fi": finlande, "cz": tchequie, "monde": gleif, "se": suede, "sk": slovaquie,
         "ro": roumanie, "si": slovenie, "md": moldavie, "ua": ukraine,
         "sg": singapour, "ca": canada, "lts": lituanie_sonde,

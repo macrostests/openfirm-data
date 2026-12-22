@@ -25,6 +25,7 @@ def norm(s):
 
 # Ordre important : le premier motif qui correspond gagne (« limited partnership » avant « limited »).
 REGLES = [
+    ("ASSOCIATION", r"non ?profit|not for profit|religious corporation"),   # 22.12 : « Domestic Nonprofit Corporation » n'est pas une société de capitaux
     ("SUCCURSALE", r"succursal|branch|filial|zweignieder|organizacni slozka|odstepn|nuf\b|norskregistrert utenlandsk|utlandsk filial|overseas|foreign company|ulkomaisen|filiaal|podruznic|registered foreign"),
     ("INDIVIDUELLE", r"individu|sole trader|sole propriet|enskild|enkeltperson|fyzick|fyzicka osoba|podnikatel|zivnost|yksityinen elinkeino|toiminimi|samostojn|fuusilisest|ik$|^ik |individualais|empresari[oa] individual|micro ?empreendedor|entrepreneur individuel|^ei$|\bmei\b|kmet|osoba fizyczna|natural person|persona natural|\bind\b"),
     ("PERSONNES", r"limited liability partnership|\bllp\b|limited partnership|\blp\b|kommandit|komandit|commandite|en nom collectif|\bsnc\b|v ?o ?s\b|k ?s\b|handelsbolag|ansvarlig selskap|\bans\b|\bda\b|delt ansvar|avoin yhtio|kommandiittiyhtio|taysuhing|usaldusuhing|pilnsabiedriba|komandit|partnership|sociedade em nome coletivo|sociedade em comandita|societe civile|\bsci\b|\bscp\b|\bscm\b|veřejná obchodní|verejna obchodni|druzba z neomejeno|komanditna|sociedade simples|groupement|indivision|societe en participation|societe de fait"),
@@ -78,6 +79,9 @@ CODES = {
     "us-tx": {"CL": "LIMITEE", "CI": "LIMITEE", "CT": "ACTIONS", "CF": "ACTIONS", "CP": "ACTIONS", "CU": "ACTIONS", "CN": "ASSOCIATION", "CM": "ASSOCIATION",
               "PL": "PERSONNES", "PF": "PERSONNES", "PB": "PERSONNES", "PI": "PERSONNES", "PV": "PERSONNES", "PW": "PERSONNES", "AP": "ASSOCIATION", "AF": "ASSOCIATION",
               "AR": "ASSOCIATION", "AB": "ASSOCIATION", "AC": "ASSOCIATION", "TF": "FIDUCIE", "TI": "FIDUCIE", "TR": "FIDUCIE"},
+    "de": {"GMBH": "LIMITEE", "UG": "LIMITEE", "AG": "ACTIONS", "SE": "ACTIONS", "KGAA": "ACTIONS", "KG": "PERSONNES", "OHG": "PERSONNES", "GMBH & CO. KG": "PERSONNES",
+           "PARTG": "PERSONNES", "GBR": "PERSONNES", "E.K.": "INDIVIDUELLE", "EG": "COOPERATIVE", "E.V.": "ASSOCIATION", "STIFTUNG": "FONDATION"},
+    "ba": {"DOO": "LIMITEE", "DD": "ACTIONS", "KD": "PERSONNES", "DNO": "PERSONNES", "JP": "PUBLIC", "JU": "PUBLIC", "ZZ": "COOPERATIVE"},
     "cl": {"SPA": "ACTIONS", "EIRL": "INDIVIDUELLE", "SRL": "LIMITEE", "SCC": "PERSONNES", "SCA": "PERSONNES", "SCS": "PERSONNES", "SAGR": "ACTIONS"},
 }
 
