@@ -3774,7 +3774,27 @@ def sondes41():   # 22.12 (12h) : Brunei, essai de la recherche publique (compte
             print(f"[bn] conditions {s} : {txt(y[max(0, m.start() - 200):m.start() + 300])!r}", flush=True)
 
 
-PAYS = {"sondes41": sondes41, "sondes40": sondes40, "sondes39": sondes39, "sondes38": sondes38, "sondes37": sondes37, "cm": cameroun, "sondes36": sondes36, "sondes35": sondes35, "sondes34": sondes34, "sondes33": sondes33, "sondes32": sondes32, "li": liechtenstein, "sondes31": sondes31, "sondes30": sondes30, "sondes29": sondes29, "sondes28": sondes28, "sondes27": sondes27, "sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": albanie, "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
+def sondes42():   # 22.12 (12h) : Guinée (colonnes, tri, volume par jour) ; Somalie (réserves du robots.txt, conditions, forme d'une fiche) ; textes masqués
+    import http.cookiejar
+    masque = lambda t: re.sub(r"[^\W\d_]", "x", re.sub(r"\d", "9", t)); txt = lambda c: re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", re.sub(r"(?s)<(script|style)[ >].*?</\1>", "", c))).strip()
+    op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar())); G = "https://synergui.apipguinee.com/annonces-legales"
+    try:
+        x = op.open(urllib.request.Request(G, headers=UA), timeout=60).read().decode("utf-8", "replace"); tk = re.search(r'recherche_annonce_legale\[_token\]"[^>]*value="([^"]*)"', x)
+        lg = re.findall(r"(?s)<tr[^>]*>(.*?)</tr>", x); print(f"[gn] en-tête {[txt(v) for v in re.findall(r'(?s)<th[^>]*>(.*?)</th>', lg[0])]} ; ligne {[masque(txt(v))[:60] for v in re.findall(r'(?s)<td[^>]*>(.*?)</td>', lg[1])]}", flush=True)
+        for du, au, f in (("2025-12-01", "2025-12-31", ""), ("2026-01-01", "2026-01-31", ""), ("2026-02-02", "2026-02-02", ""), ("2026-04-14", "2026-04-14", ""), ("2026-10-13", "2026-10-13", ""), ("2026-10-13", "2026-10-14", ""), ("2026-10-13", "2026-10-14", "1"), ("2026-10-13", "2026-10-14", "3"), ("2026-10-13", "2026-10-14", "4"), ("2026-10-01", "2026-10-31", "6")):
+            time.sleep(3); q = dict(dateDebut=du, dateFin=au, numeroRCCM="", formeJuridique=f, sigle="", denomination="", _token=tk.group(1) if tk else "")
+            y = op.open(urllib.request.Request(G, data=urllib.parse.urlencode({f"recherche_annonce_legale[{k}]": v for k, v in q.items()}).encode(), headers=UA), timeout=120).read().decode("utf-8", "replace")
+            lg = [[txt(v) for v in re.findall(r"(?s)<td[^>]*>(.*?)</td>", l)] for l in re.findall(r"(?s)<tr[^>]*>(.*?)</tr>", y)]; lg = [v for v in lg if len(v) >= 4]
+            print(f"[gn] {du} {au} forme {f or '-'} : {len(lg)} lignes ; dates {pd.Series([v[3] for v in lg]).value_counts().head(3).to_dict() if lg else ''}", flush=True)
+    except Exception as e:
+        print(f"[gn] {type(e).__name__} {str(e)[:120]}", flush=True)
+    b, _, _ = voir("so", "https://ebusiness.gov.so/robots.txt"); r = (b or b"").decode("utf-8", "replace"); print(f"[so] robots {[l for l in r.splitlines() if l.strip() and not l.startswith('#')][:15]}", flush=True)
+    b, _, _ = voir("so", "https://ebusiness.gov.so/sitemap.xml"); x = (b or b"").decode("utf-8", "replace"); l = [u for u in re.findall(r"<loc>([^<]*)", x) if "/businesses/" not in u]; print(f"[so] autres pages {l[:25]}", flush=True)
+    for u in [u for u in l if re.search("term|privacy|polic", u)][:2]:
+        t = txt((voir("so", u)[0] or b"").decode("utf-8", "replace")); print(f"[so] {u} : {[t[max(0, m.start() - 200):m.start() + 250] for m in re.finditer(r'(?i)scrap|automat|bulk|commercial|crawl', t)][:6]}", flush=True)
+
+
+PAYS = {"sondes42": sondes42, "sondes41": sondes41, "sondes40": sondes40, "sondes39": sondes39, "sondes38": sondes38, "sondes37": sondes37, "cm": cameroun, "sondes36": sondes36, "sondes35": sondes35, "sondes34": sondes34, "sondes33": sondes33, "sondes32": sondes32, "li": liechtenstein, "sondes31": sondes31, "sondes30": sondes30, "sondes29": sondes29, "sondes28": sondes28, "sondes27": sondes27, "sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": albanie, "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
         "ee": estonie, "lv": lettonie, "lt": lituanie, "fi": finlande, "cz": tchequie, "monde": gleif, "se": suede, "sk": slovaquie,
         "ro": roumanie, "si": slovenie, "md": moldavie, "ua": ukraine,
         "sg": singapour, "ca": canada, "lts": lituanie_sonde,
