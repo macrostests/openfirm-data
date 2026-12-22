@@ -6453,9 +6453,16 @@ def sondes107():   # 23.12 (0h) : Îles Vierges américaines (logiciel Catalyst)
     if permis(U) and permis("https://www.corporationsandtrademarks.vi.gov/usvi-master/"):
         g.goto(U, wait_until="domcontentloaded", timeout=60000); g.wait_for_timeout(6000); L = g.evaluate("()=>[...document.querySelectorAll('a')].map(a=>[a.textContent.trim().slice(0,50), a.href.slice(0,200)]).filter(a=>a[0])"); print(f"[vi] liens {L[:40]}", flush=True)
         t = propre(re.sub(r"(?s)<(script|style)[ >].*?</\1>", "", g.content())); print(f"[vi] texte {t[:3000]!r}", flush=True)
-        h = [a for a in L if re.search("(?i)search", a[0])]
-        for nom, u in h[:2]:
-            time.sleep(4); g.goto(u, wait_until="domcontentloaded", timeout=60000); g.wait_for_timeout(5000); print(f"[vi] {nom} : {g.url[:120]} ; champs {g.evaluate('()=>[...document.querySelectorAll(`input,select,button`)].filter(e=>e.offsetParent).map(e=>[e.id,e.name,e.className.slice(0,40),(e.options?[...e.options].map(o=>o.text).join(`|`):e.placeholder||e.textContent.trim()).slice(0,200)])')[:20]}", flush=True)
+        for nom in ("Search for an Entity", "Corporation Search"):
+            time.sleep(4); g.goto(U, wait_until="networkidle", timeout=90000); u = g.locator(f"a:has-text('{nom}'), button:has-text('{nom}'), input[value='{nom}']")
+            if not u.count():
+                print(f"[vi] {nom} : bouton absent", flush=True); continue
+            h = u.first.get_attribute("href") or ""; g.goto(h, wait_until="networkidle", timeout=90000) if h.startswith("http") and not h.endswith("#") else u.first.click()
+            try:
+                g.wait_for_selector("#QueryString", timeout=30000)
+            except Exception:
+                pass
+            g.wait_for_timeout(3000); print(f"[vi] {nom} : {g.url[:120]} ; champs {g.evaluate('()=>[...document.querySelectorAll(`input,select,button`)].filter(e=>e.offsetParent).map(e=>[e.id,e.name,e.className.slice(0,40),(e.options?[...e.options].map(o=>o.text).join(`|`):e.placeholder||e.textContent.trim()).slice(0,200)])')[:20]}", flush=True)
             if g.locator("#QueryString").count():
                 for q in ("a", "trading", "1"):
                     time.sleep(4); g.fill("#QueryString", q); g.click("button.appSearchButton"); g.wait_for_timeout(9000); b = g.evaluate("()=>[...document.querySelectorAll('[class*=agerBanner],[class*=appPager],.appSearchResultsCount')].map(e=>e.innerText.replace(/\\s+/g,' ').slice(0,120)).slice(0,4)"); r = g.evaluate("()=>[...document.querySelectorAll('.registerItemSearch-results-page-line')].slice(0,2).map(e=>e.innerText.replace(/\\s+/g,' ').slice(0,300))")
