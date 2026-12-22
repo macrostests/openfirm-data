@@ -640,17 +640,17 @@
  },
  "cm": {
   "formes": 28,
-  "classees_pct": 63.9,
+  "classees_pct": 53.17,
   "elf_trouves": 0,
   "actives_par_categorie": {
-   "LIMITEE": 46035,
-   "AUTRE": 44288,
-   "ASSOCIATION": 22885,
-   "COOPERATIVE": 4188,
+   "AUTRE": 43846,
+   "LIMITEE": 45789,
+   "ASSOCIATION": 22869,
+   "ACTIONS": 1745,
+   "COOPERATIVE": 4178,
    "PUBLIC": 2300,
-   "ACTIONS": 1758,
-   "PERSONNES": 845,
-   "FONDATION": 372
+   "PERSONNES": 838,
+   "FONDATION": 370
   }
  },
  "uz": {
