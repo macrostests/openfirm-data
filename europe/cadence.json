@@ -345,5 +345,15 @@
   "freq": "quotidien",
   "paquets_jour": 4,
   "registre": "Irak, ministère du Commerce, registre des sociétés (recherche publique par catégorie) ; un parcours par mois"
+ },
+ "bb": {
+  "freq": "mensuel",
+  "jour": 6,
+  "registre": "Barbade, Business Barbados (recherche publique par date d'inscription, 4 s entre deux demandes)"
+ },
+ "la": {
+  "freq": "mensuel",
+  "jour": 7,
+  "registre": "Laos, registre des entreprises (ebrs.moic.gov.la, liste publique complète, 3 s entre deux demandes)"
  }
 }
