@@ -3994,7 +3994,7 @@ def armenie():
     B = "https://e-register.moj.am"; txt = lambda c: re.sub(r"\s+", " ", H.unescape(re.sub(r"<[^>]+>", " ", c))).strip(); L = Lente("am", [], 1.2); E = L.e
     AR, LA, CY, DI = "աբգդեզէըթժիլխծկհձղճմյնշոչպջռսվտրցւփքօֆև", "abcdefghijklmnopqrstuvwxyz", "абвгдежзиклмнопрстуфхцчшщэюя", "0123456789"
     def page(u):
-        for essai in range(4):
+        for essai in range(7):
             L.attendre()
             try:
                 return get(B + u, 90).decode("utf-8", "replace")
@@ -4006,7 +4006,7 @@ def armenie():
                 err = f"HTTP {e.code}"
             except Exception as e:
                 err = type(e).__name__
-            E["erreurs"] = E.get("erreurs", 0) + 1; time.sleep(15 * (essai + 1))
+            E["erreurs"] = E.get("erreurs", 0) + 1; time.sleep(30 * (essai + 1))   # 22.12 : une coupure de cinq minutes avait arrêté le 1er passage
         L.stop(f"le site ne répond plus ({err})")
     def cherche(q):
         x = page("/hy/search/companies?" + urllib.parse.urlencode({"query": q}))
@@ -4853,6 +4853,28 @@ def sondes68():   # 22.12 (18h15) : Corée du Sud, comment la page publique tél
                 break
 
 
+def sondes69():   # 22.12 (18h45) : Hongrie, bases publiques de l'administration fiscale (NAV) ; Cameroun, liste officielle des contribuables inactifs ; Corée du Sud, page de téléchargement (nouvel essai)
+    import html as H
+    txt = lambda c: re.sub(r"\s+", " ", H.unescape(re.sub(r"<[^>]+>", " ", re.sub(r"(?s)<(script|style)[ >].*?</\1>", "", c)))).strip()
+    b, h, d = voir("hu", "https://nav.gov.hu/robots.txt"); print(f"[hu] robots {(b or b'')[:600]!r}", flush=True); vus = set()
+    for u in ("https://nav.gov.hu/adatbazisok", "https://nav.gov.hu/adatbazisok/koztartozasmentes", "https://nav.gov.hu/adatbazisok/adatbleker"):
+        b, h, d = voir("hu", u); x = (b or b"").decode("utf-8", "replace")
+        l = sorted(set((H.unescape(a), txt(t)[:70]) for a, t in re.findall(r'(?s)<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>', x) if re.search(r"adatb|letolt|lista|[.](zip|csv|xlsx?|txt)", a, re.I)) - vus); vus |= set(l); print(f"[hu] {u} {len(x)} car. captcha={'captcha' in x.lower()} ; {l[:70]}", flush=True)
+    for u in ("https://www.impots.cm/fr", "https://www.impots.cm/fr/recherche?q=inactifs"):
+        b, h, d = voir("cm", u); x = (b or b"").decode("utf-8", "replace"); print(f"[cm] {u} {len(x)} ; {sorted(set((H.unescape(a), txt(t)[:80]) for a, t in re.findall(r'(?s)<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>', x) if re.search(r'inactif|fichier|contribuable|liste', a + t, re.I)))[:30]}", flush=True)
+    b, h, d = voir("kr", "https://www.data.go.kr/catalog/15083277/fileData.json"); print(f"[kr] {(b or b'').decode('utf-8', 'replace')[:2500]}", flush=True)
+    b, h, d = voir("kr", "https://www.data.go.kr/data/15083277/fileData.do", pause=20); x = (b or b"").decode("utf-8", "replace")
+    print(f"[kr] scripts {sorted(set(re.findall(r'<script[^>]+src=[^ >]+', x)))}", flush=True)
+    for sc in sorted(set(re.findall(r'<script[^>]+src=["\']([^"\']+)', x))):
+        if re.search("(?i)google|jquery|bootstrap|swiper|chart", sc):
+            continue
+        y = (voir("kr", urllib.parse.urljoin("https://www.data.go.kr/", sc))[0] or b"").decode("utf-8", "replace")
+        for m in list(re.finditer(r"function fn_fileDataDown|selectFileDataDownload", y))[:2]:
+            print(f"[kr] {sc} : {re.sub(chr(92) + 's+', ' ', y[max(0, m.start() - 300):m.start() + 1800])}", flush=True)
+    for m in list(re.finditer(r"function fn_fileDataDown|limitAtchFileId|captcha", x))[:6]:
+        print(f"[kr] page : {re.sub(chr(92) + 's+', ' ', x[max(0, m.start() - 200):m.start() + 900])}", flush=True)
+
+
 def recent(cc, jours):
     """Récolte longue déjà terminée depuis moins de n jours et aucun parcours en cours : rien à refaire."""
     from botocore.exceptions import ClientError
@@ -4866,7 +4888,7 @@ def recent(cc, jours):
     return ok
 
 
-PAYS = {"sondes68": sondes68, "kr": coree, "sondes67": sondes67, "sondes66": sondes66, "sondes65": sondes65, "cu": cuba, "us-dc": us_dc, "sondes64": sondes64, "sondes63": sondes63, "sondes62": sondes62, "sondes61": sondes61, "ne": niger, "sondes60": sondes60, "pf": polynesie, "sondes59": sondes59, "sondes58": sondes58, "sondes57": sondes57, "tg-corrige": togo_corrige, "uz": ouzbekistan, "sondes56": sondes56, "sondes55": sondes55, "sondes54": sondes54, "ws": samoa, "sb": salomon, "sondes53": sondes53, "sondes52": sondes52, "sondes51": sondes51, "sondes50": sondes50, "am": lambda: recent("am", 25) or armenie(), "sondes49": sondes49, "sondes48": sondes48, "sondes47": sondes47, "sondes46": sondes46, "sondes45": sondes45, "sondes44": sondes44, "so": somalie, "gn": guinee, "sondes43": sondes43, "sondes42": sondes42, "sondes41": sondes41, "sondes40": sondes40, "sondes39": sondes39, "sondes38": sondes38, "sondes37": sondes37, "cm": cameroun, "sondes36": sondes36, "sondes35": sondes35, "sondes34": sondes34, "sondes33": sondes33, "sondes32": sondes32, "li": liechtenstein, "sondes31": sondes31, "sondes30": sondes30, "sondes29": sondes29, "sondes28": sondes28, "sondes27": sondes27, "sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": lambda: recent("al", 25) or albanie(), "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
+PAYS = {"sondes69": sondes69, "sondes68": sondes68, "kr": coree, "sondes67": sondes67, "sondes66": sondes66, "sondes65": sondes65, "cu": cuba, "us-dc": us_dc, "sondes64": sondes64, "sondes63": sondes63, "sondes62": sondes62, "sondes61": sondes61, "ne": niger, "sondes60": sondes60, "pf": polynesie, "sondes59": sondes59, "sondes58": sondes58, "sondes57": sondes57, "tg-corrige": togo_corrige, "uz": ouzbekistan, "sondes56": sondes56, "sondes55": sondes55, "sondes54": sondes54, "ws": samoa, "sb": salomon, "sondes53": sondes53, "sondes52": sondes52, "sondes51": sondes51, "sondes50": sondes50, "am": lambda: recent("am", 25) or armenie(), "sondes49": sondes49, "sondes48": sondes48, "sondes47": sondes47, "sondes46": sondes46, "sondes45": sondes45, "sondes44": sondes44, "so": somalie, "gn": guinee, "sondes43": sondes43, "sondes42": sondes42, "sondes41": sondes41, "sondes40": sondes40, "sondes39": sondes39, "sondes38": sondes38, "sondes37": sondes37, "cm": cameroun, "sondes36": sondes36, "sondes35": sondes35, "sondes34": sondes34, "sondes33": sondes33, "sondes32": sondes32, "li": liechtenstein, "sondes31": sondes31, "sondes30": sondes30, "sondes29": sondes29, "sondes28": sondes28, "sondes27": sondes27, "sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": lambda: recent("al", 25) or albanie(), "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
         "ee": estonie, "lv": lettonie, "lt": lituanie, "fi": finlande, "cz": tchequie, "monde": gleif, "se": suede, "sk": slovaquie,
         "ro": roumanie, "si": slovenie, "md": moldavie, "ua": ukraine,
         "sg": singapour, "ca": canada, "lts": lituanie_sonde,
