@@ -3027,7 +3027,11 @@ def hong_kong():
     print(f"[hk] fin du passage : {etat['req']} recherches, {etat['pleines']} pleines, {len(vus)} sociétés en vie, reste {len(etat['file'])} + {len(etat['rares'])} rares ; perdues {perdues} ; arrêt du site {arret}", flush=True)
     # 3. base : sociétés de l'API (actives), puis celles des listes absentes de l'API (statut inconnu)
     d = pd.DataFrame([(k, *v) for k, v in vus.items()], columns=["numero", "en", "zh", "adr", "forme_brute", "date_debut"]); d["statut"] = "actif"
-    d["ville"] = d["adr"].fillna("").str.upper().str.extract(r"\b(KOWLOON|NEW TERRITORIES|N\.?T\.?|HONG KONG)\b[^A-Z]*(?:HONG KONG)?[^A-Z]*$")[0].replace({"NT": "NEW TERRITORIES", "N.T.": "NEW TERRITORIES", "N.T": "NEW TERRITORIES"})
+    adr = d["adr"].fillna("").str.upper().str.replace("'", "").str.replace(r"\bT\.?S\.?T\b\.?", "TSIM SHA TSUI", regex=True)
+    region = adr.str.extract(r"\b(KOWLOON|KLN|NEW TERRITORIES|N\.?T\b|HONG KONG|H\.?K\b)(?!.*\b(?:KOWLOON|KLN|NEW TERRITORIES|N\.?T)\b)")[0].replace({"KLN": "KOWLOON", "NT": "NEW TERRITORIES", "N.T": "NEW TERRITORIES", "HK": "HONG KONG", "H.K": "HONG KONG"})
+    Q = ("TSIM SHA TSUI EAST|TSIM SHA TSUI|MONG KOK|MONGKOK|YAU MA TEI|SHAM SHUI PO|CHEUNG SHA WAN|LAI CHI KOK|KWUN TONG|KOWLOON BAY|NGAU TAU KOK|HUNG HOM|SAN PO KONG|KOWLOON CITY|TO KWA WAN|HO MAN TIN|WONG TAI SIN|LAM TIN|YAU TONG|KWAI CHUNG|KWAI FONG|TSUEN WAN|TSING YI|"
+         "SHA TIN|SHATIN|FO TAN|TAI PO|FANLING|SHEUNG SHUI|YUEN LONG|TIN SHUI WAI|TUEN MUN|SAI KUNG|TSEUNG KWAN O|MA ON SHAN|TUNG CHUNG|SHEUNG WAN|SAI YING PUN|KENNEDY TOWN|SAI WAN|ADMIRALTY|WAN ?CHAI|CAUSEWAY BAY|TIN HAU|NORTH POINT|QUARRY BAY|TAIKOO|SHAU KEI WAN|CHAI WAN|WONG CHUK HANG|ABERDEEN|AP LEI CHAU|HAPPY VALLEY|CENTRAL")
+    d["ville"] = adr.str.extract(rf"\b({Q})\b(?!.*\b(?:{Q})\b)")[0].replace({"MONGKOK": "MONG KOK", "SHATIN": "SHA TIN", "WANCHAI": "WAN CHAI", "TSIM SHA TSUI EAST": "TSIM SHA TSUI"}).fillna(region)   # quartier, sinon région
     x = lst.sort_values("semaine").copy(); x["en"] = x["en"].replace("", None); x["zh"] = x["zh"].replace("", None)
     cle = lambda t: [norme(a or b or "") for a, b in zip(t["en"].fillna(""), t["zh"].fillna(""))]
     x["cle"] = cle(x); x = x.drop_duplicates("cle", keep="last"); x = x[~x["cle"].isin(set(cle(d))) & ~x["num"].isin(vus)]; x = x[x["num"].ne("")].drop_duplicates("num", keep="last")

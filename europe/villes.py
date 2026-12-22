@@ -123,7 +123,7 @@ def pays(cli, cc):
     tmp = f"/tmp/{cc}.parquet"
     cli.download_file("openfirm-site", f"_state/europe/{cc}/entreprises.parquet", tmp)
     d = pd.read_parquet(tmp, columns=["statut", "code_postal", "ville"]); os.remove(tmp)
-    if (d["statut"] == "actif").any():
+    if (d["statut"] == "actif").mean() > 0.1:   # 22.12 : Togo, statut connu seulement pour les quelques sociétés ajoutées par GLEIF
         d = d[d["statut"] == "actif"]
     actives = len(d)   # registre sans statut (Argentine) : toutes les sociétés inscrites
     pc = ubigeo_pe() if cc == "pe" else postaux(cc)
@@ -131,6 +131,8 @@ def pays(cli, cc):
         d = d.assign(ville=d["ville"].fillna("").astype(str).str.extract(r"^(.{2}[市縣])", expand=False).str.replace("台", "臺"))
     if cc == "ba":   # « Sarajevo Dio » (partie de Sarajevo) -> Sarajevo, pour la carte seulement
         d = d.assign(ville=d["ville"].fillna("").astype(str).str.replace(r"\s+(Dio|dio|Grad)$", "", regex=True))
+    if cc == "hk":   # région sans quartier -> lieu central, pour la carte seulement
+        d = d.assign(ville=d["ville"].replace({"NEW TERRITORIES": "SHA TIN"}))
     if cc == "mn":   # province (aimag) -> son chef-lieu, pour la carte seulement
         CHEF = {"Архангай": "Цэцэрлэг", "Баян-Өлгий": "Өлгий", "Говь-Алтай": "Алтай", "Говьсүмбэр": "Чойр", "Дархан-Уул": "Дархан", "Дорноговь": "Сайншанд",
                 "Дорнод": "Чойбалсан", "Дундговь": "Мандалговь", "Завхан": "Улиастай", "Орхон": "Эрдэнэт", "Өвөрхангай": "Арвайхээр", "Өмнөговь": "Даланзадгад",
