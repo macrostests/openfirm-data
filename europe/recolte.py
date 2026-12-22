@@ -4705,15 +4705,26 @@ def cuba():
         raise RuntimeError(f"cu : {len(d)} lignes, colonnes {list(d.columns)}, fichier inattendu")
     d = d[d["DESC"].notna() & d["CODIGO"].notna()].drop_duplicates("CODIGO")
     a = [l.split("\t") for l in get("https://download.geonames.org/export/dump/admin2Codes.txt", 120).decode().splitlines() if l.startswith("CU.")]
-    noms = {norme(re.sub(r"(?i)^municipio (de |del )?", "", q[1])): re.sub(r"(?i)^municipio (de |del )?", "", q[1]) for q in a}; noms.pop("", None)
-    adr = " " + d["DIREC"].map(norme) + " "; ville = {}; parts = []
-    for c, g in adr.groupby(d["DPA"].str.strip()):
+    brut = lambda t: re.sub(r"(?i)^municipio (de |del )?", "", t)
+    noms = {}   # province GeoNames -> {nom normalisé: nom}
+    for q in a:
+        noms.setdefault(q[0].split(".")[1], {})[norme(brut(q[1]))] = brut(q[1])
+    adr = " " + d["DIREC"].map(norme) + " "; dpa = d["DPA"].str.strip(); ville, parts, province = {}, [], {}
+    compte = {c: {k: int(g.str.contains(f" {k} ", regex=False).sum()) for k in {k for v in noms.values() for k in v} if k} for c, g in adr.groupby(dpa)}
+    for p in sorted(set(c[:2] for c in compte)):   # la province GeoNames dont les communes couvrent le mieux les codes de cette province (« Martí » ou « Playa » sont aussi des noms de rue)
+        province[p] = max(noms, key=lambda v: sum(max(compte[c].get(k, 0) for k in noms[v]) for c in compte if c[:2] == p))
+    for c, n in compte.items():
         if c.startswith("23"):   # les 15 communes de la province 23 forment la ville de La Havane
             ville[c] = "La Habana"; continue
-        n = sorted(((int(g.str.contains(f" {k} ", regex=False).sum()), k) for k in noms), reverse=True)[:2]
-        if n and n[0][0] >= 5 and n[0][0] >= 2 * n[1][0]:
-            ville[c] = noms[n[0][1]]; parts.append(n[0][0] / len(g))
-    print(f"[cu] fichier {u.split('/')[-1]} ; {len(d)} entités ; {len(noms)} communes GeoNames ; {d['DPA'].nunique()} codes, {len(ville)} reliés à un nom {dict(sorted(ville.items()))} ; part médiane d'adresses qui citent la commune {pd.Series(parts).median():.2f}", flush=True)
+        l = sorted(((n.get(k, 0), k) for k in noms[province[c[:2]]]), reverse=True)[:2]
+        if l[0][0] >= 3 and (len(l) < 2 or l[0][0] >= 1.5 * l[1][0]):
+            ville[c] = noms[province[c[:2]]][l[0][1]]; parts.append(l[0][0] / int((dpa == c).sum()))
+    double = [v for v, k in pd.Series([(c[:2], v) for c, v in ville.items() if c[:2] != "23"]).value_counts().items() if k > 1]
+    for p, v in double:   # deux codes d'une même province ne peuvent pas être la même commune : on garde le plus cité
+        cs = sorted((c for c in ville if c[:2] == p and ville[c] == v), key=lambda c: -compte[c][norme(v)] / int((dpa == c).sum()))
+        for c in cs[1:]:
+            ville.pop(c)
+    print(f"[cu] fichier {u.split('/')[-1]} ; {len(d)} entités ; {len(a)} communes GeoNames ; provinces {province} ; doublons {double} ; {d['DPA'].nunique()} codes, {len(ville)} reliés à un nom {dict(sorted(ville.items()))} ; part médiane d'adresses qui citent la commune {pd.Series(parts).median():.2f}", flush=True)
     o = pd.DataFrame({"pays": "cu", "id": "cu:" + d["CODIGO"].str.strip(), "numero": d["CODIGO"].str.strip(), "nom": d["DESC"].str.replace(r"\s+", " ", regex=True).str.strip(), "forme_brute": d["DESFO"].str.strip(), "statut": "actif", "ville": d["DPA"].str.strip().map(ville), "activite_brute": d.get("DESCRIPCION NAE"),
                       "source": "ONEI (Cuba), DUINE, " + re.sub(r"[_]+", " ", u.split("/")[-1])[6:-5].strip(" 1").lower(), "licence": "publication officielle, licence non précisée", "individuelle": False})
     print(f"[cu] sans ville {int(o['ville'].isna().sum())}", flush=True)
