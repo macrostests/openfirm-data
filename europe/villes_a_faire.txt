@@ -1,1 +1,1 @@
-ro
+es,de,us-tx,us-ak
