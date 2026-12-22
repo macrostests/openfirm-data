@@ -240,5 +240,10 @@
   "freq": "mensuel",
   "jour": 26,
   "registre": "Liechtenstein, Handelsregister, Firmenindex (recherche publique, 1,5 s entre deux demandes)"
+ },
+ "cm": {
+  "freq": "mensuel",
+  "jour": 27,
+  "registre": "Cameroun, DGI, Fichier national des contribuables (personnes morales), recherche publique, 4 s entre deux demandes"
  }
 }
