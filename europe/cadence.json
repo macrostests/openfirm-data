@@ -295,5 +295,10 @@
   "freq": "mensuel",
   "jour": 15,
   "registre": "Cuba, ONEI, DUINE (fichier Excel mensuel)"
+ },
+ "kr": {
+  "freq": "mensuel",
+  "jour": 27,
+  "registre": "Corée du Sud, PARTIEL : établissements affiliés au NPS (data.go.kr, mensuel)"
  }
 }
