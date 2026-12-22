@@ -3725,7 +3725,20 @@ def sondes38():   # 22.12 (11h40) : Brunei (adresse de base et champs de la dema
         print(f"[et] {type(e).__name__} {str(e)[:200]}", flush=True)
 
 
-PAYS = {"sondes38": sondes38, "sondes37": sondes37, "cm": cameroun, "sondes36": sondes36, "sondes35": sondes35, "sondes34": sondes34, "sondes33": sondes33, "sondes32": sondes32, "li": liechtenstein, "sondes31": sondes31, "sondes30": sondes30, "sondes29": sondes29, "sondes28": sondes28, "sondes27": sondes27, "sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": albanie, "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
+def sondes39():   # 22.12 (11h45) : Brunei, vraie page de recherche (eservices.ocp.mofe.gov.bn/public/search) : règles, captcha, forme de la demande
+    dec = lambda b: (b or b"").decode("utf-8", "replace"); E = "https://eservices.ocp.mofe.gov.bn"
+    for h in (E, "https://gw.ocp.mofe.gov.bn", "https://ocp.mofe.gov.bn"):
+        print(f"[bn] robots {h} {dec(voir('bn', h + '/robots.txt')[0])[:300]!r}", flush=True)
+    x = dec(voir("bn", E + "/public/search")[0]); js = re.findall(r'<script[^>]+src=["\']?([^ >"\']+)', x); print(f"[bn] {len(x)} car. ; scripts {js[:15]} ; {x[-900:]!r}", flush=True)
+    for s in js[:10]:
+        if "google" in s:
+            continue
+        y = dec(voir("bn", urllib.parse.urljoin(E + "/public/search", s))[0]); print(f"[bn] {s[-50:]} {len(y)} car. captcha={'captcha' in y.lower()} ; adresses {sorted(set(re.findall(r'[\"\'`]((?:https?://[a-z.]*bn)?/?[a-z0-9_/-]*(?:search|entit)[a-zA-Z0-9_/?=-]*)[\"\'`]', y)))[:40]}", flush=True)
+        for m in list(re.finditer(r"(?i)entity_search|public/search|recaptcha|searchEntit", y))[:6]:
+            print(f"[bn]   {y[max(0, m.start() - 250):m.start() + 350]!r}", flush=True)
+
+
+PAYS = {"sondes39": sondes39, "sondes38": sondes38, "sondes37": sondes37, "cm": cameroun, "sondes36": sondes36, "sondes35": sondes35, "sondes34": sondes34, "sondes33": sondes33, "sondes32": sondes32, "li": liechtenstein, "sondes31": sondes31, "sondes30": sondes30, "sondes29": sondes29, "sondes28": sondes28, "sondes27": sondes27, "sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": albanie, "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
         "ee": estonie, "lv": lettonie, "lt": lituanie, "fi": finlande, "cz": tchequie, "monde": gleif, "se": suede, "sk": slovaquie,
         "ro": roumanie, "si": slovenie, "md": moldavie, "ua": ukraine,
         "sg": singapour, "ca": canada, "lts": lituanie_sonde,
