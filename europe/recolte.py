@@ -409,7 +409,7 @@ def gleif():
     # 20.12 (Louis : « TOUS les pays ») : socle mondial. Chaque pays sans registre national récolté reçoit ses entités GLEIF.
     NATIONAUX = {"ch", "gb", "fr", "no", "ie", "ee", "lv", "fi", "cz", "sk", "se", "si", "au", "br", "ca", "sg", "jp", "ar", "pe", "ec",
                  "py", "il", "tw", "cl", "md", "cy", "mt", "mx", "co", "es", "pl", "us", "do",
-                 "de", "lt", "ua", "is", "ro", "mn", "ba", "lu", "al", "hk", "tg", "li", "cm", "gn", "so", "am", "ws", "sb", "uz", "pf", "ne"}   # 21.12 : sans eux, la mise à jour GLEIF du samedi écrasait leur registre national
+                 "de", "lt", "ua", "is", "ro", "mn", "ba", "lu", "al", "hk", "tg", "li", "cm", "gn", "so", "am", "ws", "sb", "uz", "pf", "ne", "cu"}   # 21.12 : sans eux, la mise à jour GLEIF du samedi écrasait leur registre national
     socle = {}
     for cc, g in d.groupby(d["Entity.LegalAddress.Country"].fillna("").str.lower()):
         if len(cc) != 2 or cc in NATIONAUX:
@@ -4685,6 +4685,32 @@ def sondes64():   # 22.12 (16h30) : Cuba, colonnes du DUINE ; Burkina Faso, fin 
     y, f = lire(B + "/registres/search/advanced/1"); g = re.findall(r"(?s)<form.*?</form>", y); print(f"[bf] avancée {[masque_html(q)[:3000] for q in g if 'earch' in q][:2]}", flush=True)
 
 
+def cuba():
+    """22.12 : ONEI, Directorio de Unidades Institucionales y Establecimientos (DUINE), fichier Excel complet publié chaque mois sur le site officiel. Entités en activité : entreprises d'État, mipymes, coopératives, organismes.
+    La commune n'est donnée que par un code (DPA) : on prend le nom de commune (GeoNames) le plus souvent écrit dans les adresses portant ce code."""
+    import unicodedata
+    norme = lambda t: re.sub(r"[^a-z0-9]+", " ", unicodedata.normalize("NFKD", str(t)).encode("ascii", "ignore").decode().lower()).strip()
+    x = get("https://www.onei.gob.cu/directorio_entidades/", 120).decode("utf-8", "replace"); u = re.search(r'/static/files/DUINE[^ "]+[.]xlsx', x).group(0)
+    d = pd.read_excel(io.BytesIO(get("https://www.onei.gob.cu" + u)), dtype=str); d.columns = [str(c).strip().upper() for c in d.columns]
+    if len(d) < 15000 or not {"CODIGO", "DESC", "DIREC", "DPA", "DESFO"} <= set(d.columns):
+        raise RuntimeError(f"cu : {len(d)} lignes, colonnes {list(d.columns)}, fichier inattendu")
+    d = d[d["DESC"].notna() & d["CODIGO"].notna()].drop_duplicates("CODIGO")
+    a = [l.split("\t") for l in get("https://download.geonames.org/export/dump/admin2Codes.txt", 120).decode().splitlines() if l.startswith("CU.")]
+    noms = {norme(re.sub(r"(?i)^municipio (de |del )?", "", q[1])): re.sub(r"(?i)^municipio (de |del )?", "", q[1]) for q in a}; noms.pop("", None)
+    adr = " " + d["DIREC"].map(norme) + " "; ville = {}; parts = []
+    for c, g in adr.groupby(d["DPA"].str.strip()):
+        if c.startswith("23"):   # les 15 communes de la province 23 forment la ville de La Havane
+            ville[c] = "La Habana"; continue
+        n = sorted(((int(g.str.contains(f" {k} ", regex=False).sum()), k) for k in noms), reverse=True)[:2]
+        if n and n[0][0] >= 5 and n[0][0] >= 2 * n[1][0]:
+            ville[c] = noms[n[0][1]]; parts.append(n[0][0] / len(g))
+    print(f"[cu] fichier {u.split('/')[-1]} ; {len(d)} entités ; {len(noms)} communes GeoNames ; {d['DPA'].nunique()} codes, {len(ville)} reliés à un nom {dict(sorted(ville.items()))} ; part médiane d'adresses qui citent la commune {pd.Series(parts).median():.2f}", flush=True)
+    o = pd.DataFrame({"pays": "cu", "id": "cu:" + d["CODIGO"].str.strip(), "numero": d["CODIGO"].str.strip(), "nom": d["DESC"].str.replace(r"\s+", " ", regex=True).str.strip(), "forme_brute": d["DESFO"].str.strip(), "statut": "actif", "ville": d["DPA"].str.strip().map(ville), "activite_brute": d.get("DESCRIPCION NAE"),
+                      "source": "ONEI (Cuba), DUINE, " + re.sub(r"[_]+", " ", u.split("/")[-1])[6:-5].strip(" 1").lower(), "licence": "publication officielle, licence non précisée", "individuelle": False})
+    print(f"[cu] sans ville {int(o['ville'].isna().sum())}", flush=True)
+    ecrire("cu", avec_gleif("cu", o), {"fichier": u.split("/")[-1], "note": "entités en activité selon l'ONEI ; date de création non fournie ; commune déduite des adresses"})
+
+
 def recent(cc, jours):
     """Récolte longue déjà terminée depuis moins de n jours et aucun parcours en cours : rien à refaire."""
     from botocore.exceptions import ClientError
@@ -4698,7 +4724,7 @@ def recent(cc, jours):
     return ok
 
 
-PAYS = {"us-dc": us_dc, "sondes64": sondes64, "sondes63": sondes63, "sondes62": sondes62, "sondes61": sondes61, "ne": niger, "sondes60": sondes60, "pf": polynesie, "sondes59": sondes59, "sondes58": sondes58, "sondes57": sondes57, "tg-corrige": togo_corrige, "uz": ouzbekistan, "sondes56": sondes56, "sondes55": sondes55, "sondes54": sondes54, "ws": samoa, "sb": salomon, "sondes53": sondes53, "sondes52": sondes52, "sondes51": sondes51, "sondes50": sondes50, "am": lambda: recent("am", 25) or armenie(), "sondes49": sondes49, "sondes48": sondes48, "sondes47": sondes47, "sondes46": sondes46, "sondes45": sondes45, "sondes44": sondes44, "so": somalie, "gn": guinee, "sondes43": sondes43, "sondes42": sondes42, "sondes41": sondes41, "sondes40": sondes40, "sondes39": sondes39, "sondes38": sondes38, "sondes37": sondes37, "cm": cameroun, "sondes36": sondes36, "sondes35": sondes35, "sondes34": sondes34, "sondes33": sondes33, "sondes32": sondes32, "li": liechtenstein, "sondes31": sondes31, "sondes30": sondes30, "sondes29": sondes29, "sondes28": sondes28, "sondes27": sondes27, "sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": lambda: recent("al", 25) or albanie(), "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
+PAYS = {"cu": cuba, "us-dc": us_dc, "sondes64": sondes64, "sondes63": sondes63, "sondes62": sondes62, "sondes61": sondes61, "ne": niger, "sondes60": sondes60, "pf": polynesie, "sondes59": sondes59, "sondes58": sondes58, "sondes57": sondes57, "tg-corrige": togo_corrige, "uz": ouzbekistan, "sondes56": sondes56, "sondes55": sondes55, "sondes54": sondes54, "ws": samoa, "sb": salomon, "sondes53": sondes53, "sondes52": sondes52, "sondes51": sondes51, "sondes50": sondes50, "am": lambda: recent("am", 25) or armenie(), "sondes49": sondes49, "sondes48": sondes48, "sondes47": sondes47, "sondes46": sondes46, "sondes45": sondes45, "sondes44": sondes44, "so": somalie, "gn": guinee, "sondes43": sondes43, "sondes42": sondes42, "sondes41": sondes41, "sondes40": sondes40, "sondes39": sondes39, "sondes38": sondes38, "sondes37": sondes37, "cm": cameroun, "sondes36": sondes36, "sondes35": sondes35, "sondes34": sondes34, "sondes33": sondes33, "sondes32": sondes32, "li": liechtenstein, "sondes31": sondes31, "sondes30": sondes30, "sondes29": sondes29, "sondes28": sondes28, "sondes27": sondes27, "sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": lambda: recent("al", 25) or albanie(), "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
         "ee": estonie, "lv": lettonie, "lt": lituanie, "fi": finlande, "cz": tchequie, "monde": gleif, "se": suede, "sk": slovaquie,
         "ro": roumanie, "si": slovenie, "md": moldavie, "ua": ukraine,
         "sg": singapour, "ca": canada, "lts": lituanie_sonde,

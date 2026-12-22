@@ -285,5 +285,15 @@
   "freq": "mensuel",
   "jour": 24,
   "registre": "Niger, Maison de l'entreprise, annonces légales de création depuis fin 2015 (statut actuel non fourni)"
+ },
+ "us-dc": {
+  "freq": "hebdo",
+  "jour": 3,
+  "registre": "District of Columbia, DLCP, Corporate Registration (Open Data DC, CC BY 4.0, mis à jour chaque jour)"
+ },
+ "cu": {
+  "freq": "mensuel",
+  "jour": 15,
+  "registre": "Cuba, ONEI, DUINE (fichier Excel mensuel)"
  }
 }
