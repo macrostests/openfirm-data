@@ -409,7 +409,7 @@ def gleif():
     # 20.12 (Louis : « TOUS les pays ») : socle mondial. Chaque pays sans registre national récolté reçoit ses entités GLEIF.
     NATIONAUX = {"ch", "gb", "fr", "no", "ie", "ee", "lv", "fi", "cz", "sk", "se", "si", "au", "br", "ca", "sg", "jp", "ar", "pe", "ec",
                  "py", "il", "tw", "cl", "md", "cy", "mt", "mx", "co", "es", "pl", "us", "do",
-                 "de", "lt", "ua", "is", "ro", "mn", "ba"}   # 21.12 : sans eux, la mise à jour GLEIF du samedi écrasait leur registre national
+                 "de", "lt", "ua", "is", "ro", "mn", "ba", "lu"}   # 21.12 : sans eux, la mise à jour GLEIF du samedi écrasait leur registre national
     socle = {}
     for cc, g in d.groupby(d["Entity.LegalAddress.Country"].fillna("").str.lower()):
         if len(cc) != 2 or cc in NATIONAUX:
@@ -2324,7 +2324,56 @@ def sondes12():   # 22.12 : Lituanie par get.data.gov.lt ; Luxembourg, dépôts 
             print(f"[{nom}] {h.get('Content-Type')} {d:.1f}s ; liens {sorted(set(re.findall(r'href=.(/?[^ >\"\']*jar[^ >\"\']*)', x)))[:40]} ; {t[:300] if nom != 'lt-csv' else x.splitlines()[:1]}", flush=True)
 
 
-PAYS = {"sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
+def luxembourg():   # 22.12 : données de grande valeur (UE), annexe 5 : dépôts annuels au RCS de 2012 à aujourd'hui (CC BY) + adresses GLEIF
+    vus = {}
+    for pg in (1, 2):
+        b, _, _ = voir("lu", f"https://data.public.lu/api/1/datasets/?tag=companies-and-company-ownership&page_size=50&page={pg}")
+        for r in (json.loads(b)["data"] if b else []):
+            m = re.search(r"Annual deposits (\d{4})", r["title"])
+            if m and r.get("resources"):
+                vus[m.group(1)] = r["resources"][0]["url"]
+    print(f"[lu] années trouvées : {sorted(vus)}", flush=True)
+    if len(vus) < 14:
+        raise RuntimeError("Luxembourg : il manque des années, rien n'est écrit")
+    soc, dep = {}, {}
+    ent = re.compile(r"RcsNumber : ([A-Z]\d+), LegalUnitName : (.*?), Declarations :"); dat = re.compile(r"RCSDepositDate : (\d{4}-\d\d-\d\d)")
+    for a in sorted(vus):
+        z = "/tmp/lu.json"; time.sleep(2); telecharger(vus[a], z); n = sans = 0
+        with open(z, encoding="utf-8", errors="replace") as f:
+            for l in f:
+                if "RcsNumber" not in l:
+                    continue
+                m = ent.search(l)
+                if not m:
+                    sans += 1; continue
+                n += 1; j = max(dat.findall(l) or [a + "-01-01"]); num = m.group(1)
+                if j >= dep.get(num, ""):
+                    dep[num] = j; soc[num] = m.group(2).replace('\\"', '"').strip()
+        os.remove(z); print(f"[lu] {a} : {n} sociétés avec un nom, {sans} sans dépôt ; total {len(soc)}", flush=True)
+    d = pd.DataFrame({"numero": list(soc), "nom": list(soc.values()), "depot": [dep[k] for k in soc]})
+    r2().download_file("openfirm-site", "_state/europe/monde/lei.parquet", "/tmp/lei.parquet")
+    g = pd.read_parquet("/tmp/lei.parquet"); g = g[g["Entity.LegalAddress.Country"] == "LU"].copy()
+    g["num"] = g["Entity.RegistrationAuthority.RegistrationAuthorityEntityID"].fillna("").str.upper().str.replace(r"[^A-Z0-9]", "", regex=True)
+    rc = g[g["num"].str.fullmatch(r"[A-Z]\d{1,7}")].drop_duplicates("num").set_index("num")
+    m = d["numero"].map(rc["LEI"]); print(f"[lu] GLEIF : {len(g)} entités, {len(rc)} avec un numéro RCS, {int(m.notna().sum())} reliées", flush=True)
+    d["lei"] = m; d["code_postal"] = d["numero"].map(rc["Entity.LegalAddress.PostalCode"]); d["ville"] = d["numero"].map(rc["Entity.LegalAddress.City"])
+    etat = d["numero"].map(rc["Entity.EntityStatus"])
+    limite = f"{int(time.strftime('%Y')) - 2}-01-01"   # pas de radiation dans ces fichiers : un dépôt depuis deux ans = société en vie (estimation)
+    d["statut"] = [("radie" if e == "INACTIVE" else "actif" if e == "ACTIVE" or j >= limite else "autre") for e, j in zip(etat, d["depot"])]
+    d["source"] = "Luxembourg Business Registers, dépôts annuels (data.public.lu)"; d["licence"] = "CC BY 4.0"
+    n = g[~g["num"].isin(set(d["numero"]))]   # entités GLEIF sans dépôt de comptes (fonds, sociétés récentes)
+    n = pd.DataFrame({"numero": [a if re.fullmatch(r"[A-Z]\d{1,7}", a) else b for a, b in zip(n["num"], n["LEI"])], "nom": n["Entity.LegalName"], "lei": n["LEI"], "code_postal": n["Entity.LegalAddress.PostalCode"], "ville": n["Entity.LegalAddress.City"],
+                      "statut": n["Entity.EntityStatus"].map({"ACTIVE": "actif", "INACTIVE": "radie"}).fillna("autre"), "source": "GLEIF, Golden Copy (identifiants LEI)", "licence": "CC0 1.0"}).drop_duplicates("numero")
+    d = pd.concat([d.drop(columns=["depot"]), n], ignore_index=True)
+    d["forme_brute"] = d["nom"].fillna("").str.upper().str.replace(".", "", regex=False).str.replace(r"S À R L|SÀRL|S A R L|SARL-S", "SARL", regex=True).str.extract(r"\b(SARL|SA|SCA|SCSP|SCS|SAS|SE|SCI|ASBL|SENC|SC|SICAV|SICAF)\b(?!.*\b(?:SARL|SA|SCA|SCSP|SCS|SAS|SCI|ASBL|SENC)\b)")[0]
+    d["pays"] = "lu"; d["id"] = "lu:" + d["numero"].astype(str); d["numero_registre"] = d["numero"]
+    print(f"[lu] formes {d['forme_brute'].value_counts().head(10).to_dict()} ; ajoutées par GLEIF {len(n)}", flush=True)
+    if len(d) < 100000:
+        raise RuntimeError(f"Luxembourg : {len(d)} sociétés seulement, rien n'est écrit")
+    ecrire("lu", d, {"note": "sociétés ayant déposé des comptes au RCS depuis 2012 ou ayant un LEI ; actives = dépôt depuis deux ans ou LEI actif (estimation)"})
+
+
+PAYS = {"lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
         "ee": estonie, "lv": lettonie, "lt": lituanie, "fi": finlande, "cz": tchequie, "monde": gleif, "se": suede, "sk": slovaquie,
         "ro": roumanie, "si": slovenie, "md": moldavie, "ua": ukraine,
         "sg": singapour, "ca": canada, "lts": lituanie_sonde,

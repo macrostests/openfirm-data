@@ -215,5 +215,10 @@
   "freq": "mensuel",
   "jour": 21,
   "registre": "Bosnie-Herzégovine (Fédération et Brčko), bizreg.pravosudje.ba, recherche par dates"
+ },
+ "lu": {
+  "freq": "mensuel",
+  "jour": 22,
+  "registre": "Luxembourg, dépôts annuels au RCS (data.public.lu, CC BY) + GLEIF"
  }
 }
