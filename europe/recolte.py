@@ -5832,7 +5832,7 @@ def anguilla():
     subprocess.run([sys.executable, "-m", "pip", "install", "-q", "pdfplumber"], check=True)
     import pdfplumber
     vus, L = [], {}
-    for u in ("https://ird.gov.ai/", "https://ird.gov.ai/Downloads", "https://ird.gov.ai/Home/Downloads", "https://ird.gov.ai/Home/Publications"):
+    for u in ("https://ird.gov.ai/MediaCenter/Documents", "https://ird.gov.ai/"):
         if permis(u):
             b, h, d = voir("ai", u, pause=4); x = (b or b"").decode("utf-8", "replace"); vus.append((u, len(x)))
             for l, n in re.findall(r'(?s)<a[^>]+href=["\']([^"\']+)["\'][^>]*>(.*?)</a>', x):
@@ -5841,7 +5841,6 @@ def anguilla():
                     L[l] = n
             if L:
                 break
-    print(f"[ai] liens de l'accueil {sorted(set(re.findall(r'href=.(/[^ >#]*?)[^a-zA-Z0-9/._ %-]', x)))[:70] if vus else ''}", flush=True)
     print(f"[ai] pages {vus} ; listes {list(L.items())[:20]}", flush=True)
     L.setdefault("https://ird.gov.ai/Content/documents/Business License Register 1 August 2026.pdf", "édition connue")
     def jour(l):
