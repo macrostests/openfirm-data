@@ -2790,7 +2790,51 @@ def sondes22():   # 22.12 (7h) : Zambie (vraie adresse de l'API), Idaho (limite)
         print(f"[{nom}] scripts {sorted(a for a in api if not re.search('w3.org|react|nextjs|mui', a))[:30]}", flush=True)
 
 
-PAYS = {"sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": albanie, "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
+def sondes23():   # 22.12 (7h30) : Zambie (recherche par numéro), Guinée (fenêtres de dates), Somalie (pages), Hong Kong (listes hebdomadaires : adresses et volume)
+    import http.cookiejar, datetime
+    txt = lambda c: re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", c)).strip()
+    X = "https://xatu.pacra.org.zm:8344/api/v1/Search/registrysearch?SortyBy=entity%20name&Direction={}&Searchtext={}"
+    def zm(q, sens="ASC"):
+        b, h, d = voir("zm", X.format(sens, urllib.parse.quote(q)), pause=3.0)
+        return json.loads(b) if b else []
+    n = {}
+    for q in ("AGRO", "MINING", "FARMS", "HOLDINGS", "LUSAKA", "BANK"):
+        for o in zm(q) + zm(q, "DESC"):
+            n[o["entityNumber"]] = o
+    nums = sorted(n); print(f"[zm] {len(nums)} entités lues ; débuts de numéro (5 chiffres) {pd.Series([v[:5] for v in nums]).value_counts().sort_index().to_dict()} ; longueurs {pd.Series([len(v) for v in nums]).value_counts().to_dict()} ; statuts {pd.Series([o['entityStatus'] for o in n.values()]).value_counts().to_dict()} ; types {pd.Series([o['companyType'] for o in n.values()]).value_counts().head(12).to_dict()}", flush=True)
+    a = [v for v in nums if n[v]["entityTypeId"] is not None and v[:3] == "120"][-1:] or nums[-1:]
+    for v in a:
+        for k in (len(v), len(v) - 1, len(v) - 2, len(v) - 3, 7, 5):
+            l = zm(v[:k]); print(f"[zm] numéro de {len(v)} chiffres, début de {k} : {len(l)} réponses, dont {sum(1 for o in l if o['entityNumber'].startswith(v[:k]))} par numéro ; année {n[v]['registrationDate'][-4:]}, début {v[:5]}", flush=True)
+    for q in ("AAA", "ABAC", "BACU", "A B C", "MINING LIMITED", "NING"):
+        l = zm(q); print(f"[zm] « {q} » : {len(l)} ; commence par {sum(1 for o in l if o['entityName'].upper().startswith(q))}, contient {sum(1 for o in l if q in o['entityName'].upper())}", flush=True)
+    op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar())); G = "https://synergui.apipguinee.com/annonces-legales"
+    try:
+        x = op.open(urllib.request.Request(G, headers=UA), timeout=60).read().decode("utf-8", "replace"); tk = re.search(r'recherche_annonce_legale\[_token\]"[^>]*value="([^"]*)"', x)
+        for du, au, f in (("2026-12-01", "2026-12-31", ""), ("2026-12-10", "2026-12-10", ""), ("2026-12-10", "2026-12-11", ""), ("2026-06-01", "2026-06-08", ""), ("2025-06-01", "2025-06-08", ""), ("2024-06-01", "2024-06-30", ""), ("2023-06-01", "2023-12-30", ""), ("2022-01-01", "2022-12-30", "")):
+            time.sleep(3); q = dict(dateDebut=du, dateFin=au, numeroRCCM="", formeJuridique=f, sigle="", denomination="", _token=tk.group(1) if tk else "")
+            y = op.open(urllib.request.Request(G, data=urllib.parse.urlencode({f"recherche_annonce_legale[{k}]": v for k, v in q.items()}).encode(), headers=UA), timeout=120).read().decode("utf-8", "replace")
+            lg = re.findall(r"(?s)<tr[^>]*>(.*?)</tr>", y); dts = [txt(c) for l in lg for c in re.findall(r"(?s)<td[^>]*>(.*?)</td>", l)[3:4]]; ids = [int(v) for v in re.findall(r"visualiser-annonce-legale/(\d+)", y)]
+            print(f"[gn] {du} {au} : {len(lg) - 1} lignes ; dates {dts[:1]} à {dts[-1:]} ; numéros {min(ids or [0])} à {max(ids or [0])}", flush=True)
+        print(f"[gn] formes {re.findall(r'<option[^>]*value=.([^\"\' >]+)[^>]*>([^<]*)', x)}", flush=True)
+    except Exception as e:
+        print(f"[gn] {type(e).__name__} {str(e)[:120]}", flush=True)
+    b, h, d = voir("so-robots", "https://ebusiness.gov.so/robots.txt"); print(f"[so] robots {(b or b'')[-700:]!r}", flush=True)
+    for u in ("https://ebusiness.gov.so/verify/search?q=trading", "https://ebusiness.gov.so/verify/search?q=trading&page=2", "https://ebusiness.gov.so/verify/search?q=a", "https://ebusiness.gov.so/verify/search?q=", "https://ebusiness.gov.so/sitemap.xml"):
+        b, h, d = voir("so", u, pause=4.0); x = (b or b"").decode("utf-8", "replace")
+        if b:
+            t = txt(re.sub(r"(?s)<(script|style).*?</\1>", "", x)); print(f"[so] {u[-25:]} {d:.1f}s {len(x)} car. ; {len(set(re.findall(r'/businesses/(\d+)', x)))} fiches ; pages {sorted(set(re.findall(r'page=(\d+)', x)), key=int)[-3:]} ; {re.findall(r'(?i)(?:showing|found|results?)[^.]{0,60}', t)[:2]}", flush=True)
+    vus = {}
+    for u in ("https://data.gov.hk/en-data/api/3/action/package_search?q=newly+incorporated&rows=30", "https://data.gov.hk/en-data/api/3/action/package_search?q=RNC063&rows=30", "https://data.gov.hk/en-data/api/3/action/package_search?q=list+of+newly+incorporated+registered+companies&rows=30"):
+        b, h, d = voir("hkl", u)
+        for r in (json.loads(b)["result"]["results"] if b else []):
+            for q in r["resources"]:
+                if "wrpt" in (q.get("url") or ""):
+                    vus[q["url"]] = 1
+    l = sorted(vus); ds = sorted(set(re.findall(r"_(\d{8})\.", " ".join(l)))); print(f"[hk] {len(l)} fichiers, {len(ds)} semaines de {ds[:1]} à {ds[-3:]} ; par format {pd.Series([u.rsplit('.', 1)[-1] for u in l]).value_counts().to_dict()} ; par année {pd.Series([v[:4] for v in ds]).value_counts().sort_index().to_dict()}", flush=True)
+
+
+PAYS = {"sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": albanie, "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
         "ee": estonie, "lv": lettonie, "lt": lituanie, "fi": finlande, "cz": tchequie, "monde": gleif, "se": suede, "sk": slovaquie,
         "ro": roumanie, "si": slovenie, "md": moldavie, "ua": ukraine,
         "sg": singapour, "ca": canada, "lts": lituanie_sonde,
