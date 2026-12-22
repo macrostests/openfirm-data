@@ -1,0 +1,82 @@
+[
+{
+"forme": "شركة محدودة",
+"libelle": "شركة محدودة",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 98232,
+"actives": 57195
+},
+{
+"forme": "شركة مؤرشفة",
+"libelle": "شركة مؤرشفة",
+"categorie": "AUTRE",
+"elf": null,
+"total": 5915,
+"actives": 0
+},
+{
+"forme": "شركة اجنبية",
+"libelle": "شركة اجنبية",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 5415,
+"actives": 1872
+},
+{
+"forme": "مشروع فردي",
+"libelle": "مشروع فردي",
+"categorie": "INDIVIDUELLE",
+"elf": null,
+"total": 2471,
+"actives": 2471
+},
+{
+"forme": "شركة بسيطة",
+"libelle": "شركة بسيطة",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 809,
+"actives": 809
+},
+{
+"forme": "شركة تضامنية",
+"libelle": "شركة تضامنية",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 697,
+"actives": 697
+},
+{
+"forme": "شركة مساهمة",
+"libelle": "شركة مساهمة",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 440,
+"actives": 440
+},
+{
+"forme": "شركة عامة",
+"libelle": "شركة عامة",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 126,
+"actives": 112
+},
+{
+"forme": "شركة اجنبية في كوردستان",
+"libelle": "شركة اجنبية في كوردستان",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 121,
+"actives": 121
+},
+{
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 57,
+"actives": 57
+}
+]

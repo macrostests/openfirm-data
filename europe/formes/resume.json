@@ -859,5 +859,19 @@
    "ACTIONS": 51,
    "PERSONNES": 3
   }
+ },
+ "iq": {
+  "formes": 10,
+  "classees_pct": 94.77,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "LIMITEE": 57195,
+   "AUTRE": 57,
+   "SUCCURSALE": 1993,
+   "INDIVIDUELLE": 2471,
+   "PERSONNES": 1506,
+   "ACTIONS": 440,
+   "PUBLIC": 112
+  }
  }
 }
