@@ -2172,16 +2172,59 @@ def mongolie():   # 22.12 : Улсын бүртгэлийн ерөнхий га�
               extra={"note": "ville = ville d'Oulan-Bator ou province (aimag) du siège"})
 
 
-def sondes9():   # 22.12 : Bosnie, comment la page lance-t-elle la recherche ?
-    U = "https://bizreg.pravosudje.ba/pls/apex/"
-    b, h, d = voir("ba", U + "f?p=186:3:0::NO:RP,3:P3_FIRSTTIME,P3_VISIBLE:TRUE,FALSE")
-    x = (b or b"").decode("cp1250", "replace")
-    for sc in re.findall(r"(?s)<script[^>]*>(.*?)</script>", x):
-        if re.search(r"setValue|htmldb_Get|report|region", sc, re.I):
-            sc = re.sub(r"\s+", " ", sc)
-            for i in range(0, min(len(sc), 7000), 1300):
-                print(f"[ba] js {sc[i:i + 1300]}", flush=True)
-    i = x.find("Search Results"); print(f"[ba] résultats : {re.sub(chr(13), '', x[max(0, i - 1200):i + 1500])!r}", flush=True)
+class Bizreg:
+    """Bosnie-Herzégovine, registres des tribunaux (bizreg.pravosudje.ba, APEX) : même déroulé que le bouton « Search » de la page."""
+    U = "https://bizreg.pravosudje.ba/pls/apex/"; REG = "16339113485096783"
+    def __init__(self, pause=2.0):
+        self.pause = pause; self.dernier = 0.0; self.n = 0
+        x = self.lire("f?p=186:3:0::NO:RP,3:P3_FIRSTTIME,P3_VISIBLE:TRUE,FALSE", ouvrir=True)
+        self.ses = re.search(r'name="p_instance" value="(\d+)"', x).group(1)
+        self.sel = {}
+        for i, o in re.findall(r'(?s)<select[^>]*id="(P3_(?:TIP_REGISTRA|OBLIK_ORG|STRANAZEMLJA|KAPITAL_UGOV|KAPITAL_UPL))"[^>]*>(.*?)</select>', x):
+            self.sel[i] = re.findall(r'<option value="([^"]*)"[^>]*>([^<]*)', o)
+
+    def lire(self, u, data=None, ouvrir=False):
+        for essai in range(4):
+            time.sleep(max(0, self.pause - (time.time() - self.dernier))); self.dernier = time.time(); self.n += 1
+            h = dict(UA, **({} if ouvrir else {"Cookie": self.ck}))
+            try:
+                with urllib.request.urlopen(urllib.request.Request(self.U + u, data=urllib.parse.urlencode(data).encode() if data else None, headers=h), timeout=90) as r:
+                    if ouvrir:
+                        self.ck = str(r.headers.get("Set-Cookie")).split(";")[0]
+                    return r.read().decode("cp1250", "replace")
+            except urllib.error.HTTPError as e:
+                if e.code in (403, 429):
+                    raise RuntimeError(f"Bosnie : le site répond {e.code}, arrêt")
+                time.sleep(20 * (essai + 1))
+            except Exception:
+                time.sleep(20 * (essai + 1))
+        raise RuntimeError("Bosnie : le site ne répond plus")
+
+    def processus(self, nom, **x):
+        return self.lire("wwv_flow.show", {"p_flow_id": "186", "p_flow_step_id": "0", "p_instance": self.ses, "p_request": "APPLICATION_PROCESS=" + nom, **x})
+
+    def chercher(self, du, au, forme=None, lignes=500):
+        d = lambda i: (self.sel.get(i) or [("-1", "")])[0][0]
+        self.processus("NAPREDNA_PRETRAGA_PARAMS", x01="", x02=forme or d("P3_OBLIK_ORG"), x03=d("P3_STRANAZEMLJA"), x04="", x05=f"{du:%d/%m/%Y}", x06=f"{au:%d/%m/%Y}",
+                       x07=d("P3_KAPITAL_UGOV"), x08=d("P3_KAPITAL_UPL"), x09="")
+        self.processus("NAPREDNA_PRETRAGA_PARAMS_2", x01="-1", x02="-1", x03="-1")
+        return self.lire(f"f?p=186:3:{self.ses}:FLOW_PPR_OUTPUT_R{self.REG}_pg_R_{self.REG}:NO&pg_max_rows={lignes}&pg_min_row=1&pg_rows_fetched=undefined")
+
+
+def sondes9():   # 22.12 : Bosnie, essai de la recherche par dates (structure seulement : lettres et chiffres masqués)
+    import datetime
+    B = Bizreg(); print(f"[ba] listes {({k: v[:9] for k, v in B.sel.items()})}", flush=True)
+    masque = lambda t: re.sub(r"[^\W\d_]", "x", re.sub(r"\d", "9", t))
+    for du, au in (((2021, 3, 2), (2021, 3, 2)), ((2021, 3, 1), (2021, 3, 31)), ((2021, 1, 1), (2021, 12, 31))):
+        x = B.chercher(datetime.date(*du), datetime.date(*au))
+        lg = re.findall(r"(?s)<tr[^>]*>(.*?)</tr>", x); th = [re.sub(r"<[^>]+>|\s+", " ", t).strip() for t in re.findall(r"(?s)<th[^>]*>(.*?)</th>", x)]
+        plein = [l for l in lg if l.count("<td") >= 4]
+        print(f"[ba] {du}-{au} : {len(x)} car. ; en-têtes {th[:20]} ; {len(lg)} lignes, {len(plein)} pleines ; pagination {[masque(p)[:80] for p in re.findall(r'(?s)class=.(?:pagination|fielddata|t15pagination)[^>]*>(.*?)</', x)[:4]]} ; "
+              f"liens {sorted(set(re.sub(r'[0-9]{4,}', 'N', l) for l in re.findall(r'f.p=[^ >\"\']*', x)))[:8]}", flush=True)
+        for l in plein[1:3]:
+            print(f"[ba]   ligne masquée {[masque(re.sub(r'<[^>]+>|\\s+', ' ', t).strip())[:60] for t in re.findall(r'(?s)<td[^>]*>(.*?)</td>', l)]}", flush=True)
+        if not plein:
+            print(f"[ba]   début {masque(re.sub(r'\s+', ' ', x))[:600]}", flush=True)
 
 
 PAYS = {"mn": mongolie, "sondes9": sondes9, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
