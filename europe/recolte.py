@@ -3653,7 +3653,11 @@ def cameroun():
     d["ville"] = d["v"].str.title().where(d["v"].ne(""), d["centre"].str.upper().map(L.e["centres"])); F = r"(?i)\b(S\.?A\.?R\.?L\.?U?|S\.?A\.?S\.?U?|S\.?A\.?U?|SCI|SCP|SNC|SCS|GIE|GIC|COOP(?:ERATIVE)?|SCOOPS|COOP-?CA|ASSOCIATION|FONDATION|ONG|SYNDICAT|MUTUELLE|EGLISE|LYCEE|ECOLE|COMMUNE|PROJET)\b\.?"
     f = d["nom"].str.findall(F).str[-1].str.upper().str.replace(r"[.\s-]", "", regex=True); d["forme_brute"] = f.where(f.notna(), d["regime"].str.upper().where(d["regime"].str.contains("LUCRATIF", case=False)))
     print(f"[cm] {len(d)} personnes morales ; par année {dict(sorted(L.e['par_an'].items()))} ; régimes {d['regime'].str.upper().value_counts().head(6).to_dict()} ; formes {d['forme_brute'].value_counts(dropna=False).head(16).to_dict()} ; villes {d['ville'].value_counts().head(8).to_dict()} ; sans ville {int(d['ville'].isna().sum())} ; centres inconnus {d.loc[d['ville'].isna(), 'centre'].value_counts().head(8).to_dict()}", flush=True)
-    d["statut"] = "actif"; d["pays"] = "cm"; d["id"] = "cm:" + d["numero"]; d["individuelle"] = False; d["source"] = "Direction générale des impôts du Cameroun, Fichier national des contribuables"; d["licence"] = "consultation publique gratuite"
+    try:   # 22.12 : liste officielle des inactifs
+        ina = cm_inactifs()
+    except Exception as e:
+        print(f"[cm] liste des inactifs non lue ({type(e).__name__} {str(e)[:80]}), ancien statut gardé", flush=True); r2().download_file("openfirm-site", "_state/europe/cm/entreprises.parquet", "/tmp/cm.parquet"); v = pd.read_parquet("/tmp/cm.parquet", columns=["numero", "statut"]); ina = set(v.loc[v["statut"].eq("autre"), "numero"])
+    d["statut"] = d["numero"].isin(ina).map({True: "autre", False: "actif"}); d["pays"] = "cm"; d["id"] = "cm:" + d["numero"]; d["individuelle"] = False; d["source"] = "Direction générale des impôts du Cameroun, Fichier national des contribuables"; d["licence"] = "consultation publique gratuite"
     ecrire("cm", avec_gleif("cm", d), {"note": "personnes morales inscrites au fichier national des contribuables ; actif = inscrite au fichier ; ville = centre des impôts ; date = mois d'immatriculation fiscale"}); L.fini()
 
 
@@ -4791,8 +4795,24 @@ def coree():
     """22.12 : Corée du Sud, PARTIEL. Caisse nationale de pension (NPS), établissements affiliés, fichier mensuel de data.go.kr (la page dit : téléchargeable sans compte).
     Sociétés d'au moins 3 affiliés et établissements individuels d'au moins 10. Numéro d'entreprise coupé à 6 chiffres par la source. Aucun effectif ni montant gardé."""
     import hashlib, html as H
-    j = json.loads(get("https://www.data.go.kr/catalog/15083277/fileData.json", 90)); D = j.get("distribution") or []; D = D if isinstance(D, list) else [D]
-    u = H.unescape(next(q["contentUrl"] for q in D if q.get("contentUrl"))); print(f"[kr] {j.get('name')} ; modifié {j.get('dateModified')} ; licence {j.get('license')} ; {u[:140]}", flush=True)
+    K = "https://www.data.go.kr"
+    def page(u, h=None):
+        for essai in range(5):   # le site coréen ne répond pas à tous les serveurs GitHub : quelques essais espacés
+            try:
+                with urllib.request.urlopen(urllib.request.Request(K + u, headers=dict(UA, **(h or {}))), timeout=90) as r:
+                    return r.read().decode("utf-8", "replace")
+            except urllib.error.HTTPError:
+                raise
+            except Exception as e:
+                print(f"[kr] {type(e).__name__}, essai {essai + 1}", flush=True); time.sleep(20 * (essai + 1))
+        raise RuntimeError("kr : le site ne répond pas à ce serveur")
+    x = page("/data/15083277/fileData.do"); j = {"license": "공공데이터포털, 이용허락범위 : " + (re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", (re.search(r"이용허락범위.{0,400}", x, re.S) or [""])[0]))[6:].strip()[:60])}
+    m = re.search(r"fn_fileDataDown\('15083277',\s*'(uddi:[^']+)'", x); time.sleep(2); y = page("/tcs/dss/selectFileDataDownload.do?" + urllib.parse.urlencode({"publicDataPk": "15083277", "publicDataDetailPk": m.group(1)}), {"Referer": K + "/data/15083277/fileData.do", "X-Requested-With": "XMLHttpRequest"})
+    print(f"[kr] {j} ; réponse du bouton {y[:600]!r}", flush=True)
+    q = json.loads(y); f = next((v for v in [q.get("atchFileId"), (q.get("fileDataRegistVO") or {}).get("atchFileId")] if v), None); n = q.get("fileDetailSn") or (q.get("fileDataRegistVO") or {}).get("fileDetailSn") or "1"
+    if not f:
+        raise RuntimeError("kr : le site ne donne pas le fichier (limite ou captcha ?), arrêt")
+    u = f"{K}/cmm/cmm/fileDownload.do?atchFileId={f}&fileDetailSn={n}&insertDataPrcus=N"
     time.sleep(3); t = telecharger(u, "/tmp/kr.bin"); e = open("/tmp/kr.bin", "rb").read(300)
     if t < 20000000 or e[:1] == b"<":
         raise RuntimeError(f"kr : {t} o reçus, pas le fichier attendu (début {e[:60]!r})")
@@ -4875,6 +4895,27 @@ def sondes69():   # 22.12 (18h45) : Hongrie, bases publiques de l'administration
         print(f"[kr] page : {re.sub(chr(92) + 's+', ' ', x[max(0, m.start() - 200):m.start() + 900])}", flush=True)
 
 
+def cm_inactifs():
+    """22.12 : liste officielle « INACTIFS A PUBLIER » de la DGI du Cameroun (PDF, impots.cm, été 2026) : numéros (NIU) déclarés inactifs. Seuls les numéros M (personnes morales) sont lus."""
+    import subprocess
+    r = (voir("cm", "https://www.impots.cm/robots.txt")[0] or b"").decode("utf-8", "replace"); print(f"[cm] robots {[l for l in r.splitlines() if re.match('(?i)(user-agent|disallow: /(sites|$))', l)][:8]}", flush=True)
+    t = telecharger("https://www.impots.cm/sites/default/files/documents/INACTIFS%20A%20PUBLIER%20_FINAL.pdf", "/tmp/inactifs.pdf")
+    subprocess.run("which pdftotext || sudo apt-get install -y -qq poppler-utils", shell=True, check=True, stdout=subprocess.DEVNULL)
+    x = subprocess.run(["pdftotext", "-layout", "/tmp/inactifs.pdf", "-"], capture_output=True, check=True).stdout.decode("utf-8", "replace")
+    n = set(re.findall(r"\bM\d{11,12}[A-Z]\b", x)); tous = set(re.findall(r"\b[MP]\d{11,12}[A-Z]\b", x)); print(f"[cm] liste des inactifs : {t} o, {len(tous)} numéros, dont {len(n)} de personnes morales", flush=True)
+    if len(tous) < 40000:
+        raise RuntimeError("cm : liste des inactifs mal lue")
+    return n
+
+
+def cm_statuts():   # 22.12 : applique la liste des inactifs à la base déjà récoltée, sans relire le fichier des contribuables
+    r2().download_file("openfirm-site", "_state/europe/cm/entreprises.parquet", "/tmp/cm.parquet"); d = pd.read_parquet("/tmp/cm.parquet"); n = cm_inactifs(); k = d["numero"].isin(n)
+    print(f"[cm] {len(d)} entités, {int(k.sum())} déclarées inactives", flush=True)
+    if k.sum() < 1000:
+        raise RuntimeError("cm : presque aucun numéro commun, rien n'est changé")
+    d.loc[k, "statut"] = "autre"; s = r2_json("cm/stats.json", {}); ecrire("cm", d, {**{c: s[c] for c in ("note",) if c in s}, "declarees_inactives": int(k.sum()), "note_statut": "autre = déclarée inactive par la DGI (liste publiée à l'été 2026)"})
+
+
 def recent(cc, jours):
     """Récolte longue déjà terminée depuis moins de n jours et aucun parcours en cours : rien à refaire."""
     from botocore.exceptions import ClientError
@@ -4888,7 +4929,7 @@ def recent(cc, jours):
     return ok
 
 
-PAYS = {"sondes69": sondes69, "sondes68": sondes68, "kr": coree, "sondes67": sondes67, "sondes66": sondes66, "sondes65": sondes65, "cu": cuba, "us-dc": us_dc, "sondes64": sondes64, "sondes63": sondes63, "sondes62": sondes62, "sondes61": sondes61, "ne": niger, "sondes60": sondes60, "pf": polynesie, "sondes59": sondes59, "sondes58": sondes58, "sondes57": sondes57, "tg-corrige": togo_corrige, "uz": ouzbekistan, "sondes56": sondes56, "sondes55": sondes55, "sondes54": sondes54, "ws": samoa, "sb": salomon, "sondes53": sondes53, "sondes52": sondes52, "sondes51": sondes51, "sondes50": sondes50, "am": lambda: recent("am", 25) or armenie(), "sondes49": sondes49, "sondes48": sondes48, "sondes47": sondes47, "sondes46": sondes46, "sondes45": sondes45, "sondes44": sondes44, "so": somalie, "gn": guinee, "sondes43": sondes43, "sondes42": sondes42, "sondes41": sondes41, "sondes40": sondes40, "sondes39": sondes39, "sondes38": sondes38, "sondes37": sondes37, "cm": cameroun, "sondes36": sondes36, "sondes35": sondes35, "sondes34": sondes34, "sondes33": sondes33, "sondes32": sondes32, "li": liechtenstein, "sondes31": sondes31, "sondes30": sondes30, "sondes29": sondes29, "sondes28": sondes28, "sondes27": sondes27, "sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": lambda: recent("al", 25) or albanie(), "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
+PAYS = {"cm-statuts": cm_statuts, "sondes69": sondes69, "sondes68": sondes68, "kr": coree, "sondes67": sondes67, "sondes66": sondes66, "sondes65": sondes65, "cu": cuba, "us-dc": us_dc, "sondes64": sondes64, "sondes63": sondes63, "sondes62": sondes62, "sondes61": sondes61, "ne": niger, "sondes60": sondes60, "pf": polynesie, "sondes59": sondes59, "sondes58": sondes58, "sondes57": sondes57, "tg-corrige": togo_corrige, "uz": ouzbekistan, "sondes56": sondes56, "sondes55": sondes55, "sondes54": sondes54, "ws": samoa, "sb": salomon, "sondes53": sondes53, "sondes52": sondes52, "sondes51": sondes51, "sondes50": sondes50, "am": lambda: recent("am", 25) or armenie(), "sondes49": sondes49, "sondes48": sondes48, "sondes47": sondes47, "sondes46": sondes46, "sondes45": sondes45, "sondes44": sondes44, "so": somalie, "gn": guinee, "sondes43": sondes43, "sondes42": sondes42, "sondes41": sondes41, "sondes40": sondes40, "sondes39": sondes39, "sondes38": sondes38, "sondes37": sondes37, "cm": cameroun, "sondes36": sondes36, "sondes35": sondes35, "sondes34": sondes34, "sondes33": sondes33, "sondes32": sondes32, "li": liechtenstein, "sondes31": sondes31, "sondes30": sondes30, "sondes29": sondes29, "sondes28": sondes28, "sondes27": sondes27, "sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": lambda: recent("al", 25) or albanie(), "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
         "ee": estonie, "lv": lettonie, "lt": lituanie, "fi": finlande, "cz": tchequie, "monde": gleif, "se": suede, "sk": slovaquie,
         "ro": roumanie, "si": slovenie, "md": moldavie, "ua": ukraine,
         "sg": singapour, "ca": canada, "lts": lituanie_sonde,
