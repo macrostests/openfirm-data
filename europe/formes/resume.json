@@ -139,14 +139,20 @@
   }
  },
  "cl": {
-  "formes": 8,
-  "classees_pct": 100.0,
-  "elf_trouves": 2,
+  "formes": 59,
+  "classees_pct": 99.82,
+  "elf_trouves": 6,
   "actives_par_categorie": {
-   "ACTIONS": 1060847,
-   "INDIVIDUELLE": 370036,
-   "LIMITEE": 251901,
-   "PERSONNES": 65
+   "ACTIONS": 1186052,
+   "LIMITEE": 439210,
+   "INDIVIDUELLE": 340346,
+   "ASSOCIATION": 51598,
+   "PERSONNES": 9066,
+   "SUCCURSALE": 3155,
+   "FONDATION": 8396,
+   "PUBLIC": 2374,
+   "AUTRE": 1635,
+   "COOPERATIVE": 1756
   }
  },
  "fr": {
