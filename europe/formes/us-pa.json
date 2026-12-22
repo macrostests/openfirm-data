@@ -18,7 +18,7 @@
 {
 "forme": "Domestic Nonprofit Corporation",
 "libelle": "Domestic Nonprofit Corporation",
-"categorie": "ACTIONS",
+"categorie": "ASSOCIATION",
 "elf": null,
 "total": 184478,
 "actives": 184478
@@ -50,7 +50,7 @@
 {
 "forme": "Foreign Nonprofit Corporation",
 "libelle": "Foreign Nonprofit Corporation",
-"categorie": "ACTIONS",
+"categorie": "ASSOCIATION",
 "elf": null,
 "total": 5220,
 "actives": 5220
