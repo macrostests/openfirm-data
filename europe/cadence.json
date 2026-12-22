@@ -310,5 +310,15 @@
   "freq": "mensuel",
   "jour": 20,
   "registre": "Géorgie, Geostat, Business Register (API publique, mise à jour mensuelle, réutilisation libre)"
+ },
+ "pr": {
+  "freq": "mensuel",
+  "jour": 23,
+  "registre": "Porto Rico, Department of State, registre complet des sociétés (recherche publique par numéro, 4 s entre deux demandes)"
+ },
+ "bs": {
+  "freq": "mensuel",
+  "jour": 5,
+  "registre": "Bahamas, PARTIEL : Department of Inland Revenue, liste publique des assujettis à la TVA et « TIN only » (Excel, environ un par trimestre)"
  }
 }
