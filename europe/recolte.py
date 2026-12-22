@@ -4249,7 +4249,26 @@ def sondes55():   # 22.12 (15h) : Ouzbékistan, titres des jeux de données ouve
             print(f"[uz] {k} {n[:130]} | {(o.get('orgName') or {}).get('rusText', '')[:50]} | {[f'{a}={str(v)[:12]}' for a, v in o.items() if re.search('(?i)count|date|size', a)][:6]}", flush=True)
 
 
-PAYS = {"sondes55": sondes55, "sondes54": sondes54, "ws": samoa, "sb": salomon, "sondes53": sondes53, "sondes52": sondes52, "sondes51": sondes51, "sondes50": sondes50, "am": armenie, "sondes49": sondes49, "sondes48": sondes48, "sondes47": sondes47, "sondes46": sondes46, "sondes45": sondes45, "sondes44": sondes44, "so": somalie, "gn": guinee, "sondes43": sondes43, "sondes42": sondes42, "sondes41": sondes41, "sondes40": sondes40, "sondes39": sondes39, "sondes38": sondes38, "sondes37": sondes37, "cm": cameroun, "sondes36": sondes36, "sondes35": sondes35, "sondes34": sondes34, "sondes33": sondes33, "sondes32": sondes32, "li": liechtenstein, "sondes31": sondes31, "sondes30": sondes30, "sondes29": sondes29, "sondes28": sondes28, "sondes27": sondes27, "sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": albanie, "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
+def sondes56():   # 22.12 (15h) : Ouzbékistan, « Реестр юридических лиц » et « Реестр плательщиков НДС » (administration fiscale) : taille réelle, colonnes, conditions
+    dec = lambda b: (b or b"").decode("utf-8", "replace"); masque = lambda t: re.sub(r"[^\W\d_]", "x", re.sub(r"\d", "9", t)); A = "https://data.egov.uz/"; J = {"Accept": "application/json", "Content-Type": "application/json"}
+    for i in ("610a74471a64fdd0373a8e20", "610a7a901a64fdd0373a8e3a"):
+        b, h, d = voir("uz", A + f"apiClient/Main/GetMainData?GuidId={i}", data=json.dumps({"guidId": i, "fields": {}, "limit": 3, "offset": 0}).encode(), h=J)
+        try:
+            r = json.loads(b)["result"]; print(f"[uz] {i} : nombre {r.get('count')} ; clés {list(r)[:20]} ; ligne {masque(str(r['data'][0]))[:500]}", flush=True)
+        except Exception as e:
+            print(f"[uz] {i} {type(e).__name__} {masque(dec(b)[:200])}", flush=True)
+        b, h, d = voir("uz", A + f"apiData/MainData/GetFileVersions?id={i}", h=J); print(f"[uz] versions {dec(b)[:700]!r}", flush=True)
+        try:
+            t = telecharger(A + f"apiData/MainData/GetByFile?id={i}&fileType=4&tableType=2", "/tmp/uz.bin"); e = open("/tmp/uz.bin", "rb").read(4000); n = sum(1 for _ in open("/tmp/uz.bin", "rb")); x = dec(e).splitlines()
+            print(f"[uz] fichier {t} o, {n} lignes ; en-tête {x[:1]} ; {[masque(v)[:260] for v in x[1:4]]}", flush=True)
+        except Exception as e:
+            print(f"[uz] fichier {type(e).__name__} {str(e)[:150]}", flush=True)
+    for q in ("Реестр юридических лиц", "ЮРИДИК ШАХСЛАР РЕЕСТРИ", "Yuridik shaxslar reyestri", "Реестр плательщиков"):
+        b, _, _ = voir("uz", A + "apiClient/main/gettable?" + urllib.parse.urlencode({"limit": 40, "offset": 0, "sortType": 2, "text": q}), h=J); r = json.loads(b)["result"]
+        print(f"[uz] « {q} » {r['count']} : {[(o['structId'], (o['dataName'].get('rusText') or '')[:60], o['fullCount'], str(o['lastUpdate'])[:10]) for o in r['data'] if o['fullCount'] > 3000][:12]}", flush=True)
+
+
+PAYS = {"sondes56": sondes56, "sondes55": sondes55, "sondes54": sondes54, "ws": samoa, "sb": salomon, "sondes53": sondes53, "sondes52": sondes52, "sondes51": sondes51, "sondes50": sondes50, "am": armenie, "sondes49": sondes49, "sondes48": sondes48, "sondes47": sondes47, "sondes46": sondes46, "sondes45": sondes45, "sondes44": sondes44, "so": somalie, "gn": guinee, "sondes43": sondes43, "sondes42": sondes42, "sondes41": sondes41, "sondes40": sondes40, "sondes39": sondes39, "sondes38": sondes38, "sondes37": sondes37, "cm": cameroun, "sondes36": sondes36, "sondes35": sondes35, "sondes34": sondes34, "sondes33": sondes33, "sondes32": sondes32, "li": liechtenstein, "sondes31": sondes31, "sondes30": sondes30, "sondes29": sondes29, "sondes28": sondes28, "sondes27": sondes27, "sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": albanie, "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
         "ee": estonie, "lv": lettonie, "lt": lituanie, "fi": finlande, "cz": tchequie, "monde": gleif, "se": suede, "sk": slovaquie,
         "ro": roumanie, "si": slovenie, "md": moldavie, "ua": ukraine,
         "sg": singapour, "ca": canada, "lts": lituanie_sonde,
