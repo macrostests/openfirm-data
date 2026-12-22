@@ -3190,7 +3190,32 @@ def sondes29():   # 22.12 : Monaco (clauses d'usage) ; Liechtenstein : une reche
         m = re.search(r'name="javax\.faces\.ViewState"[^>]*value="([^"]*)"', y); vs = m.group(1) if m else vs
 
 
-PAYS = {"sondes29": sondes29, "sondes28": sondes28, "sondes27": sondes27, "sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": albanie, "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
+def sondes30():   # 22.12 : Liechtenstein, la même recherche dans un vrai navigateur (Chrome du serveur GitHub) : que envoie la page ? (textes masqués)
+    import subprocess, html as H
+    masque = lambda t: re.sub(r"[^\W\d_]", "x", re.sub(r"\d", "9", t)); txt = lambda c: re.sub(r"\s+", " ", H.unescape(re.sub(r"<[^>]+>", " ", re.sub(r"(?s)<(script|style).*?</\1>", "", c)))).strip()
+    subprocess.run([sys.executable, "-m", "pip", "install", "-q", "playwright"], check=True)
+    from playwright.sync_api import sync_playwright
+    with sync_playwright() as p:
+        b = p.chromium.launch(channel="chrome"); pg = b.new_page(user_agent=UA["User-Agent"], locale="de-CH")
+        def note(r):
+            if r.method == "POST":
+                print(f"[li] POST {r.url[:110]} ; en-têtes {sorted(r.headers)} ; corps {re.sub(r'ViewState=[^&]*', 'ViewState=…', r.post_data or '')[:900]}", flush=True)
+        pg.on("request", note); pg.on("response", lambda r: r.request.method == "POST" and print(f"[li] réponse {r.status} {r.headers.get('content-type')}", flush=True))
+        pg.goto("https://handelsregister.li/", wait_until="networkidle"); time.sleep(3)
+        for f in ("Anstalt", "Bank"):
+            try:
+                pg.fill('[id="idSucheForm:idFirma"]', f); time.sleep(1); pg.click('[id="idSucheForm:j_idt140"]'); pg.wait_for_load_state("networkidle"); time.sleep(4)
+                y = pg.content(); i = y.find("<tbody"); lg = re.findall(r"(?s)<tr[^>]*>(.*?)</tr>", y[i:]) if i > 0 else []
+                print(f"[li] « {f} » : {pg.url[-70:]} {len(y)} car. ; en-têtes {[txt(q)[:30] for q in re.findall(r'(?s)<th[^>]*>(.*?)</th>', y)][:12]} ; {len(lg)} lignes ; ligne {masque(txt(lg[0]))[:250] if lg else ''} ; textes {[q.strip()[:120] for q in re.findall(r'>([^<>]*(?:Treffer|Resultat|gefunden|Einträge|maximal)[^<>]*)<', y)][:6]} ; pagination {re.findall(r'(?:rowCount|rows|page):[^,}]{0,20}', y)[:6]}", flush=True)
+                if lg:
+                    print(f"[li] ligne brute {masque(re.sub(r'\s+', ' ', lg[0]))[:1200]}", flush=True)
+                    print(f"[li] champs cachés {re.findall(r'<input[^>]*type=.hidden.[^>]*name=.([^ >\"]+)', y)[:12]} ; choix de lignes par page {re.findall(r'(?s)<select[^>]*rpp[^>]*>(.*?)</select>', y)[:1]}", flush=True)
+            except Exception as e:
+                print(f"[li] {type(e).__name__} {str(e)[:300]}", flush=True)
+        b.close()
+
+
+PAYS = {"sondes30": sondes30, "sondes29": sondes29, "sondes28": sondes28, "sondes27": sondes27, "sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": albanie, "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
         "ee": estonie, "lv": lettonie, "lt": lituanie, "fi": finlande, "cz": tchequie, "monde": gleif, "se": suede, "sk": slovaquie,
         "ro": roumanie, "si": slovenie, "md": moldavie, "ua": ukraine,
         "sg": singapour, "ca": canada, "lts": lituanie_sonde,
