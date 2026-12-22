@@ -2373,7 +2373,33 @@ def luxembourg():   # 22.12 : données de grande valeur (UE), annexe 5 : dépôt
     ecrire("lu", d, {"note": "sociétés ayant déposé des comptes au RCS depuis 2012 ou ayant un LEI ; actives = dépôt depuis deux ans ou LEI actif (estimation)"})
 
 
-PAYS = {"lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
+def sondes13():   # 22.12 : petits registres, y a-t-il une recherche sans captcha et une API ?
+    from concurrent.futures import ThreadPoolExecutor
+    S = [("xk", "https://arbk.rks-gov.net/"), ("me", "https://crps.me/"), ("mk", "https://www.crm.com.mk/"), ("am", "https://www.e-register.am/en/search"), ("al", "https://qkb.gov.al/site/index.php/kerko-per-subjekt/"),
+         ("hu", "https://www.e-cegjegyzek.hu/?cegkereses"), ("je", "https://www.jerseyfsc.org/registry/registry-entities/"), ("mv", "https://business.egov.mv/BusinessRegistry"), ("bt", "https://www.moice.gov.bt/"), ("fj", "https://www.businessnow.gov.fj/"),
+         ("rw", "https://org.rdb.rw/"), ("tz", "https://ors.brela.go.tz/"), ("et", "https://etrade.gov.et/business-license-checker"), ("na", "https://www.bipa.na/"), ("mw", "https://www.registrargeneral.gov.mw/"), ("zw", "https://www.dcip.gov.zw/"),
+         ("cv", "https://portondinosilhas.gov.cv/"), ("fo", "https://www.skraseting.fo/"), ("gl", "https://cvr.dk/"), ("mc", "https://teleservices.gouv.mc/rci/"), ("sm", "https://registroimprese.sm/"), ("ad", "https://www.govern.ad/"), ("mo", "https://www.dsaj.gov.mo/"),
+         ("ps", "https://www.mne.gov.ps/"), ("lb", "http://cr.justice.gov.lb/search/res_list.aspx"), ("iq", "https://tasjeel.mot.gov.iq/"), ("jm", "https://www.orcjamaica.com/"), ("tt", "https://rgd.legalaffairs.gov.tt/"), ("bs", "https://cris.rgd.gov.bs/"), ("bz", "https://obrs.bz/"),
+         ("sv", "https://www.cnr.gob.sv/"), ("ni", "https://www.registropublico.gob.ni/"), ("uy", "https://www.dgi.gub.uy/"), ("tj", "https://andoz.tj/"), ("la", "https://www.ned.moic.gov.la/en/enterprise"), ("mm", "https://www.myco.dica.gov.mm/"), ("af", "https://acbr.gov.af/"),
+         ("tl", "https://www.serve.gov.tl/"), ("ck", "https://registry.justice.gov.ck/"), ("nu", "https://companies.gov.nu/"), ("ki", "https://www.mcic.gov.ki/"), ("mh", "https://www.register-iri.com/"), ("sc", "https://www.fsaseychelles.sc/"), ("gg", "https://portal.guernseyregistry.com/e-commerce/companySearch"),
+         ("az", "https://www.taxes.gov.az/"), ("ru", "https://bo.nalog.gov.ru/"), ("ar-igj", "https://datos.jus.gob.ar/"), ("dz", "https://sidjilcom.cnrc.dz/"), ("ci", "https://www.cepici.gouv.ci/"), ("rdc", "https://guichetunique.cd/"), ("cm", "https://www.mybusiness.cm/")]
+    def une(t):
+        nom, u = t
+        try:
+            with urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=35) as r:
+                x = r.read(1500000).decode("utf-8", "replace"); fin = r.geturl()
+        except urllib.error.HTTPError as e:
+            return f"[{nom}] HTTP {e.code}"
+        except Exception as e:
+            return f"[{nom}] {type(e).__name__} {str(e)[:70]}"
+        ti = re.search(r"(?s)<title[^>]*>(.*?)</title>", x); l = sorted(set(q for q in re.findall(r'(?:href|action|src)=.([^ >\"\']{4,120})', x) if re.search(r"search|kerko|k[ëe]rk|registry|entit|compan|empres|busca|pretraga|opendata|\.csv|\.xlsx?|/api/", q, re.I)))
+        return f"[{nom}] ok {len(x)} car. captcha={'captcha' in x.lower() or 'turnstile' in x.lower()} fin={fin[:70] if fin != u else ''} titre={(ti.group(1).strip()[:60] if ti else '')!r} liens {[q[:70] for q in l[:7]]}"
+    with ThreadPoolExecutor(8) as ex:   # une seule requête par site
+        for o in ex.map(une, S):
+            print(o[:560], flush=True)
+
+
+PAYS = {"sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
         "ee": estonie, "lv": lettonie, "lt": lituanie, "fi": finlande, "cz": tchequie, "monde": gleif, "se": suede, "sk": slovaquie,
         "ro": roumanie, "si": slovenie, "md": moldavie, "ua": ukraine,
         "sg": singapour, "ca": canada, "lts": lituanie_sonde,
