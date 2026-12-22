@@ -1,0 +1,58 @@
+[
+{
+"forme": "Limited",
+"libelle": "Limited",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 40649,
+"actives": 40649
+},
+{
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 9169,
+"actives": 8949
+},
+{
+"forme": "Inc.",
+"libelle": "Inc.",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 3534,
+"actives": 3534
+},
+{
+"forme": "Corporation",
+"libelle": "Corporation",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 1912,
+"actives": 1912
+},
+{
+"forme": "LLC",
+"libelle": "LLC",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 541,
+"actives": 541
+},
+{
+"forme": "Company",
+"libelle": "Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 328,
+"actives": 328
+},
+{
+"forme": "Partnership",
+"libelle": "Partnership",
+"categorie": "PERSONNES",
+"elf": "78QF",
+"total": 62,
+"actives": 62
+}
+]
