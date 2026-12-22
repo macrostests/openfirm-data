@@ -129,6 +129,8 @@ def pays(cli, cc):
     pc = ubigeo_pe() if cc == "pe" else postaux(cc)
     if cc == "tw":   # adresse complète en chinois : la ville ou le comté est au début (« 臺北市大安區… »)
         d = d.assign(ville=d["ville"].fillna("").astype(str).str.extract(r"^(.{2}[市縣])", expand=False).str.replace("台", "臺"))
+    if cc == "ba":   # « Sarajevo Dio » (partie de Sarajevo) -> Sarajevo, pour la carte seulement
+        d = d.assign(ville=d["ville"].fillna("").astype(str).str.replace(r"\s+(Dio|dio|Grad)$", "", regex=True))
     if cc == "mn":   # province (aimag) -> son chef-lieu, pour la carte seulement
         CHEF = {"Архангай": "Цэцэрлэг", "Баян-Өлгий": "Өлгий", "Говь-Алтай": "Алтай", "Говьсүмбэр": "Чойр", "Дархан-Уул": "Дархан", "Дорноговь": "Сайншанд",
                 "Дорнод": "Чойбалсан", "Дундговь": "Мандалговь", "Завхан": "Улиастай", "Орхон": "Эрдэнэт", "Өвөрхангай": "Арвайхээр", "Өмнөговь": "Даланзадгад",
