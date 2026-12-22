@@ -3117,7 +3117,7 @@ def hong_kong():
     x["cle"] = cle(x); x = x.drop_duplicates("cle", keep="last"); x = x[~x["cle"].isin(set(cle(d))) & ~x["num"].isin(vus)]; x = x[x["num"].ne("")].drop_duplicates("num", keep="last")
     x = pd.DataFrame({"numero": x["num"], "en": x["en"], "zh": x["zh"], "date_debut": x["date"], "statut": "autre", "forme_brute": x["semaine"].str.endswith("F").map({True: "Registered Non-Hong Kong Company", False: None})})
     d = pd.concat([d, x], ignore_index=True); d["nom"] = d["en"].fillna("").where(d["en"].fillna("").ne(""), d["zh"])
-    d["date_debut"] = pd.to_datetime(d["date_debut"], format="%d-%m-%Y", errors="coerce").dt.strftime("%Y-%m-%d")
+    j = d["date_debut"].fillna("").astype(str).str.strip(); d["date_debut"] = pd.to_datetime(j, format="%d-%m-%Y", errors="coerce").fillna(pd.to_datetime(j.str[:10], format="%Y-%m-%d", errors="coerce")).fillna(pd.to_datetime(j, format="%d/%m/%Y", errors="coerce")).dt.strftime("%Y-%m-%d")
     d["pays"] = "hk"; d["id"] = "hk:" + d["numero"].astype(str); d["source"] = "Companies Registry, Hong Kong (data.gov.hk)"; d["licence"] = "DATA.GOV.HK, conditions d'utilisation (mention de la source)"
     print(f"[hk] base : {len(d)} dont {len(vus)} vues en vie ; villes {d['ville'].value_counts().head(5).to_dict()} ; dates lues {int(d['date_debut'].notna().sum())}", flush=True)
     if len(d) < 500000:
