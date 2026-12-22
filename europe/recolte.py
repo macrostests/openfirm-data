@@ -3411,7 +3411,46 @@ def sondes32():   # 22.12 : Albanie, noms des variables et des champs de la rép
         print(f"[al] {du} {au} : zone {len(z)} car. ; affectations masquées {aff[:6]} ; champs {cles.most_common(40)} ; accolades {z.count('{')}", flush=True)
 
 
-PAYS = {"sondes32": sondes32, "li": liechtenstein, "sondes31": sondes31, "sondes30": sondes30, "sondes29": sondes29, "sondes28": sondes28, "sondes27": sondes27, "sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": albanie, "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
+def sondes33():   # 22.12 (10h) : Chili (SII, toutes les personnes morales), Republika Srpska (bizreg.esrpska.com), Kazakhstan, Somalie, Panama : règles d'usage et forme (textes masqués)
+    masque = lambda t: re.sub(r"[^\W\d_]", "x", re.sub(r"\d", "9", t)); txt = lambda c: re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", re.sub(r"(?s)<(script|style)[ >].*?</\1>", "", c))).strip()
+    for n in ("PUB_NOMBRES_PJ", "PUB_NOM_DIRECCIONES", "PUB_NOM_ACTECOS", "PUB_EMPRESAS_PJ_2025"):
+        z = f"/tmp/{n}.zip"
+        try:
+            t = telecharger(f"https://www.sii.cl/estadisticas/nominas/{n}.zip", z)
+            with zipfile.ZipFile(z) as q:
+                for i in q.infolist():
+                    with q.open(i) as g:
+                        l = [g.readline() for _ in range(3)]
+                    print(f"[cl] {n} {t} o ; {i.filename} {i.file_size} o ; {l[0][:600]!r} ; {masque(l[1].decode('latin-1'))[:300]!r}", flush=True)
+            os.remove(z)
+        except Exception as e:
+            print(f"[cl] {n} {type(e).__name__} {str(e)[:120]}", flush=True)
+        time.sleep(3)
+    def page(nom, u, **k):
+        b, h, d = voir(nom, u, pause=3.0, **k); x = (b or b"").decode("utf-8", "replace")
+        if b:
+            print(f"[{nom}] {u[-60:]} {d:.1f}s {len(x)} car. captcha={'captcha' in x.lower()} titre={re.findall(r'(?s)<title>(.*?)</title>', x)[:1]} formulaires {re.findall(r'<form[^>]*>', x)[:3]} champs {re.findall(r'<(?:input|select)[^>]*name=.([^ >]+?).[ >]', x)[:30]} scripts {[q for q in re.findall(r'<script[^>]+src=.([^ >]+?).[ >]', x) if 'google' not in q][:10]} liens {sorted(set(re.findall(r'href=.([^ >]+?).[ >]', x)))[:30]}", flush=True)
+        return x
+    for nom, B in (("ba-rs", "https://bizreg.esrpska.com"), ("kz", "https://data.egov.kz"), ("so", "https://ebusiness.gov.so"), ("pa", "https://dgi.mef.gob.pa")):
+        b, _, _ = voir(nom, B + "/robots.txt"); r = (b or b"").decode("utf-8", "replace")
+        print(f"[{nom}] robots {[l for l in r.splitlines() if l.strip() and not l.startswith('#')][:25]}", flush=True)
+    x = page("ba-rs", "https://bizreg.esrpska.com/"); print(f"[ba-rs] texte {txt(x)[:700]!r}", flush=True)
+    x = page("kz", "https://data.egov.kz/datasets/view?index=gbd_ul"); print(f"[kz] texte {txt(x)[:1500]!r} ; appels {re.findall(r'(?:url|href)[^;]{0,20}/datasets/[a-z]+[^;]{0,120}', x)[:8]}", flush=True)
+    x = page("so", "https://ebusiness.gov.so/terms"); i = x.lower().find("scrap"); t = txt(x)
+    print(f"[so] conditions {len(t)} car. ; {[t[max(0, m.start() - 200):m.start() + 250] for m in re.finditer(r'(?i)scrap|automat|robot|bulk|commercial', t)][:6]}", flush=True)
+    b, _, _ = voir("so", "https://ebusiness.gov.so/sitemap.xml"); x = (b or b"").decode("utf-8", "replace"); print(f"[so] plan du site : {len(re.findall('<loc>', x))} adresses, {len(set(re.findall(r'/businesses/([0-9]+)', x)))} fiches, sous-plans {re.findall(r'<loc>([^<]*sitemap[^<]*)', x)[:5]}", flush=True)
+    for u in ("https://dgi.mef.gob.pa/New/news.php?n=289", "https://dgi.mef.gob.pa/Listado/LTL.php"):
+        x = page("pa", u); print(f"[pa] fichiers {sorted(set(re.findall(r'href=.([^>]+?[.](?:pdf|xlsx?|csv|txt|zip))', x)))[:15]} ; {txt(x)[:400]!r}", flush=True)
+    try:
+        import openpyxl
+        w = openpyxl.load_workbook(io.BytesIO(get("https://stat.gov.kz/api/iblock/element/358492/file/ru/", 120)), read_only=True)
+        for f in w.worksheets[:8]:
+            print(f"[kz-xlsx] {f.title} {f.max_row}x{f.max_column} : {[[(str(c) if i < 4 else masque(str(c)))[:40] for c in l if c] for i, l in enumerate(f.iter_rows(min_row=1, max_row=6, values_only=True))]}", flush=True)
+    except Exception as e:
+        print(f"[kz-xlsx] {type(e).__name__} {str(e)[:120]}", flush=True)
+
+
+PAYS = {"sondes33": sondes33, "sondes32": sondes32, "li": liechtenstein, "sondes31": sondes31, "sondes30": sondes30, "sondes29": sondes29, "sondes28": sondes28, "sondes27": sondes27, "sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": albanie, "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
         "ee": estonie, "lv": lettonie, "lt": lituanie, "fi": finlande, "cz": tchequie, "monde": gleif, "se": suede, "sk": slovaquie,
         "ro": roumanie, "si": slovenie, "md": moldavie, "ua": ukraine,
         "sg": singapour, "ca": canada, "lts": lituanie_sonde,
