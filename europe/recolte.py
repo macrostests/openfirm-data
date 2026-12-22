@@ -4620,6 +4620,71 @@ def sondes63():   # 22.12 (16h15) : District de Columbia (couche « Corporate Re
         b, h, d = voir("cu", urllib.parse.urljoin("https://www.onei.gob.cu/", u)); y = (b or b"").decode("utf-8", "replace"); print(f"[cu] {u} : {structure(y)[:900]} ; iframes {re.findall(r'<iframe[^>]+src=.([^ >\"]+)', y)[:4]} ; fichiers {sorted(set(re.findall(r'(?i)href=.([^ >\"]+[.](?:pdf|xlsx?|csv|zip|rar))', y)))[:20]} ; texte {txt(y)[1200:2200]!r}", flush=True)
 
 
+def us_dc():
+    """22.12 : District de Columbia, Department of Licensing and Consumer Protection, couche ouverte « Corporate Registration » (CC BY 4.0). Ni agent (RA_*) ni courriel demandés."""
+    U = "https://maps2.dcgis.dc.gov/dcgis/rest/services/DCGIS_DATA/Business_Licensing_and_Grants_WebMercator/FeatureServer/0/query?"
+    ch = ["OBJECTID", "FILE_NUMBER", "ENTITY_STATUS", "MODELTYPE", "BUSINESS_NAME", "SUFFIX", "BUSINESS_CITY", "BUSINESS_COUNTRY", "ZIPCODE", "EFFECTIVE_DATE", "DCS_LAST_MOD_DTTM"]
+    def lire(**k):
+        for essai in range(5):
+            time.sleep(1.5 + 15 * essai)
+            try:
+                j = json.loads(get(U + urllib.parse.urlencode({"where": "1=1", "f": "json", **k}), 120))
+                if "error" not in j:
+                    return j
+                e = str(j["error"])[:120]
+            except urllib.error.HTTPError as x:
+                if x.code in (403, 429):
+                    raise RuntimeError(f"us-dc : le serveur répond {x.code}, arrêt")
+                e = f"HTTP {x.code}"
+            except Exception as x:
+                e = type(x).__name__
+            print(f"[us-dc] {e}, nouvel essai", flush=True)
+        raise RuntimeError("us-dc : le serveur ne répond pas")
+    n = lire(returnCountOnly="true")["count"]; l, der = [], -1
+    while True:   # par numéro de ligne croissant : aucune page ne se recouvre
+        f = lire(where=f"OBJECTID>{der}", outFields=",".join(ch), orderByFields="OBJECTID", resultRecordCount=2000, returnGeometry="false")["features"]
+        if not f:
+            break
+        l += [q["attributes"] for q in f]; der = f[-1]["attributes"]["OBJECTID"]
+    d = pd.DataFrame(l); print(f"[us-dc] {len(d)} lignes lues sur {n} annoncées ; numéros distincts {d['FILE_NUMBER'].nunique()} ; dernière modification {pd.to_datetime(d['DCS_LAST_MOD_DTTM'], unit='ms').max()}", flush=True)
+    if len(d) < 0.99 * n:
+        raise RuntimeError("us-dc : lecture incomplète")
+    d = d[d["BUSINESS_NAME"].notna()].sort_values("DCS_LAST_MOD_DTTM", ascending=False).drop_duplicates("FILE_NUMBER")
+    sfx = d["SUFFIX"].fillna("").str.strip().replace("NotSet", ""); nom = d["BUSINESS_NAME"].str.strip(); fin = [bool(b) and not a.upper().rstrip(".").endswith(b.upper().rstrip(".")) for a, b in zip(nom, sfx)]
+    t = pd.to_datetime(d["EFFECTIVE_DATE"], unit="ms", errors="coerce"); st = d["ENTITY_STATUS"].fillna("")
+    print(f"[us-dc] suffixes {sfx.value_counts().head(8).to_dict()} ; à ajouter au nom {sum(fin)} ; pays {d['BUSINESS_COUNTRY'].value_counts().head(5).to_dict()} ; sans ville {int(d['BUSINESS_CITY'].isna().sum())}", flush=True)
+    o = pd.DataFrame({"pays": "us-dc", "id": "us-dc:" + d["FILE_NUMBER"], "numero": d["FILE_NUMBER"], "nom": nom.where(~pd.Series(fin, index=d.index), nom + " " + sfx), "forme_brute": d["MODELTYPE"], "statut": ["actif" if q.startswith("Active") else "radie" if q else "autre" for q in st],
+                      "date_debut": t.dt.strftime("%Y-%m-%d").where(t.dt.year.between(1790, 2030)), "code_postal": d["ZIPCODE"].str.extract(r"^(\d{5})", expand=False), "ville": d["BUSINESS_CITY"].str.strip().str.title(), "source": "District of Columbia, DLCP, Corporate Registration (Open Data DC)", "licence": "CC BY 4.0", "individuelle": False})
+    ecrire("us-dc", o)
+
+
+def sondes64():   # 22.12 (16h30) : Cuba, colonnes du DUINE ; Burkina Faso, fin des conditions, recherche avancée et forme d'un résultat. Textes masqués
+    import html as H, http.cookiejar
+    masque = lambda t: re.sub(r"[^\W\d_]", "x", re.sub(r"\d", "9", str(t))); txt = lambda c: re.sub(r"\s+", " ", H.unescape(re.sub(r"<[^>]+>", " ", re.sub(r"(?s)<(script|style)[ >].*?</\1>", "", c)))).strip()
+    b, h, d = voir("cu", "https://www.onei.gob.cu/directorio_entidades/"); x = (b or b"").decode("utf-8", "replace"); u = re.search(r'/static/files/DUINE[^ "]+[.]xlsx', x).group(0)
+    for v in (u, *re.findall(r'(?i)href="([^"]*bolet[^"]*)', x)[:1]):
+        b, h, d = voir("cu", urllib.parse.urljoin("https://www.onei.gob.cu/", v), taille=60000000); print(f"[cu] {v} {len(b or b'')} o {h.get('Last-Modified')} {h.get('Content-Type')}", flush=True)
+        if (b or b"")[:2] == b"PK":
+            for f, t in pd.read_excel(io.BytesIO(b), sheet_name=None, dtype=str, header=None).items():
+                e = next((i for i in range(min(len(t), 25)) if t.iloc[i].notna().sum() >= 4), 0); print(f"[cu] feuille {f} : {t.shape} ; en-tête ligne {e} {[str(c)[:30] for c in t.iloc[e]]} ; {[[masque(c)[:30] for c in t.iloc[min(e + k, len(t) - 1)]] for k in (1, 2)]}", flush=True)
+                for c in t.columns:
+                    w = t[c].iloc[e + 1:].dropna()
+                    if 0 < w.nunique() <= 40:
+                        print(f"[cu]   {t.iloc[e][c]} : {w.value_counts().head(40).to_dict()}", flush=True)
+    op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar())); B = "https://www.fichiernationalrccm.bf"
+    def lire(u, d=None):
+        time.sleep(4)
+        with op.open(urllib.request.Request(u, data=urllib.parse.urlencode(d).encode() if d else None, headers=dict(UA, Referer=B + "/")), timeout=90) as r:
+            return r.read().decode("utf-8", "replace"), r.geturl()
+    t = txt(lire(B + "/cgu")[0]); i = t.find("ARTICLE 4"); print(f"[bf] cgu {t[i + 400:i + 9000]}", flush=True)
+    x, _ = lire(B + "/"); c = {n: H.unescape(v) for n, v in re.findall(r'<input[^>]*type="hidden"[^>]*name="([^"]+)"[^>]*value="([^"]*)"', x)}
+    y, f = lire(B + "/registres/search/reset/1", {**c, "searchQ": "BATIMENT"}); i = y.find("trouv"); z = re.sub(r"\s+", " ", re.sub(r"(?s)<(script|style)[ >].*?</\1>", "", y[i:i + 9000])); print(f"[bf] résultat {re.sub(r'>([^<]+)<', lambda m: '>' + masque(m.group(1)) + '<', z)[:3500]}", flush=True)
+    for m in re.findall(r"(?s)<script(?![^>]+src)[^>]*>(.*?)</script>", y):
+        if re.search("registres|page|scroll", m):
+            print(f"[bf] script {re.sub(chr(10), ' ', re.sub(r' +', ' ', m))[:1800]}", flush=True)
+    y, f = lire(B + "/registres/search/advanced/1"); g = re.findall(r"(?s)<form.*?</form>", y); print(f"[bf] avancée {[masque_html(q)[:3000] for q in g if 'earch' in q][:2]}", flush=True)
+
+
 def recent(cc, jours):
     """Récolte longue déjà terminée depuis moins de n jours et aucun parcours en cours : rien à refaire."""
     from botocore.exceptions import ClientError
@@ -4633,7 +4698,7 @@ def recent(cc, jours):
     return ok
 
 
-PAYS = {"sondes63": sondes63, "sondes62": sondes62, "sondes61": sondes61, "ne": niger, "sondes60": sondes60, "pf": polynesie, "sondes59": sondes59, "sondes58": sondes58, "sondes57": sondes57, "tg-corrige": togo_corrige, "uz": ouzbekistan, "sondes56": sondes56, "sondes55": sondes55, "sondes54": sondes54, "ws": samoa, "sb": salomon, "sondes53": sondes53, "sondes52": sondes52, "sondes51": sondes51, "sondes50": sondes50, "am": lambda: recent("am", 25) or armenie(), "sondes49": sondes49, "sondes48": sondes48, "sondes47": sondes47, "sondes46": sondes46, "sondes45": sondes45, "sondes44": sondes44, "so": somalie, "gn": guinee, "sondes43": sondes43, "sondes42": sondes42, "sondes41": sondes41, "sondes40": sondes40, "sondes39": sondes39, "sondes38": sondes38, "sondes37": sondes37, "cm": cameroun, "sondes36": sondes36, "sondes35": sondes35, "sondes34": sondes34, "sondes33": sondes33, "sondes32": sondes32, "li": liechtenstein, "sondes31": sondes31, "sondes30": sondes30, "sondes29": sondes29, "sondes28": sondes28, "sondes27": sondes27, "sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": lambda: recent("al", 25) or albanie(), "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
+PAYS = {"us-dc": us_dc, "sondes64": sondes64, "sondes63": sondes63, "sondes62": sondes62, "sondes61": sondes61, "ne": niger, "sondes60": sondes60, "pf": polynesie, "sondes59": sondes59, "sondes58": sondes58, "sondes57": sondes57, "tg-corrige": togo_corrige, "uz": ouzbekistan, "sondes56": sondes56, "sondes55": sondes55, "sondes54": sondes54, "ws": samoa, "sb": salomon, "sondes53": sondes53, "sondes52": sondes52, "sondes51": sondes51, "sondes50": sondes50, "am": lambda: recent("am", 25) or armenie(), "sondes49": sondes49, "sondes48": sondes48, "sondes47": sondes47, "sondes46": sondes46, "sondes45": sondes45, "sondes44": sondes44, "so": somalie, "gn": guinee, "sondes43": sondes43, "sondes42": sondes42, "sondes41": sondes41, "sondes40": sondes40, "sondes39": sondes39, "sondes38": sondes38, "sondes37": sondes37, "cm": cameroun, "sondes36": sondes36, "sondes35": sondes35, "sondes34": sondes34, "sondes33": sondes33, "sondes32": sondes32, "li": liechtenstein, "sondes31": sondes31, "sondes30": sondes30, "sondes29": sondes29, "sondes28": sondes28, "sondes27": sondes27, "sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": lambda: recent("al", 25) or albanie(), "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
         "ee": estonie, "lv": lettonie, "lt": lituanie, "fi": finlande, "cz": tchequie, "monde": gleif, "se": suede, "sk": slovaquie,
         "ro": roumanie, "si": slovenie, "md": moldavie, "ua": ukraine,
         "sg": singapour, "ca": canada, "lts": lituanie_sonde,
