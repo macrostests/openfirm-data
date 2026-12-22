@@ -2181,7 +2181,7 @@ class Bizreg:
         self.ses = re.search(r'name="p_instance" value="(\d+)"', x).group(1)
         self.sel = {}
         for i, o in re.findall(r'(?s)<select[^>]*id="(P3_(?:TIP_REGISTRA|OBLIK_ORG|STRANAZEMLJA|KAPITAL_UGOV|KAPITAL_UPL))"[^>]*>(.*?)</select>', x):
-            self.sel[i] = re.findall(r'<option value="([^"]*)"[^>]*>([^<]*)', o)
+            self.sel[i] = re.findall(r'(?i)<option[^>]*?value\s*=\s*["\']?([^"\' >]*)[^>]*>([^<]*)', o)
 
     def lire(self, u, data=None, ouvrir=False):
         for essai in range(4):
@@ -2213,7 +2213,8 @@ class Bizreg:
 
 def sondes9():   # 22.12 : Bosnie, essai de la recherche par dates (structure seulement : lettres et chiffres masqués)
     import datetime
-    B = Bizreg(); print(f"[ba] listes {({k: v[:9] for k, v in B.sel.items()})}", flush=True)
+    B = Bizreg(); x = B.lire("f?p=186:3:" + B.ses + "::NO"); i = x.find('id="P3_OBLIK_ORG"'); print(f"[ba] brut {x[i:i + 700]!r}", flush=True)
+    print(f"[ba] listes {({k: v[:9] for k, v in B.sel.items()})}", flush=True)
     masque = lambda t: re.sub(r"[^\W\d_]", "x", re.sub(r"\d", "9", t))
     for du, au in (((2021, 3, 2), (2021, 3, 2)), ((2021, 3, 1), (2021, 3, 31)), ((2021, 1, 1), (2021, 12, 31))):
         x = B.chercher(datetime.date(*du), datetime.date(*au))
