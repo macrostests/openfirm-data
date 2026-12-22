@@ -1,0 +1,258 @@
+[
+{
+"forme": "Entrepreneur individuel",
+"libelle": "Entrepreneur individuel",
+"categorie": "INDIVIDUELLE",
+"elf": null,
+"total": 116564,
+"actives": 54327
+},
+{
+"forme": "Association",
+"libelle": "Association",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 21419,
+"actives": 21070
+},
+{
+"forme": "Société à responsabilité limitée",
+"libelle": "Société à responsabilité limitée",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 11761,
+"actives": 8163
+},
+{
+"forme": "Société civile",
+"libelle": "Société civile",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 9693,
+"actives": 8961
+},
+{
+"forme": "Indivision",
+"libelle": "Indivision",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 1567,
+"actives": 1003
+},
+{
+"forme": "Société en nom collectif",
+"libelle": "Société en nom collectif",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 1359,
+"actives": 724
+},
+{
+"forme": "Société par actions simplifiée",
+"libelle": "Société par actions simplifiée",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 1204,
+"actives": 1057
+},
+{
+"forme": "Société anonyme",
+"libelle": "Société anonyme",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 560,
+"actives": 269
+},
+{
+"forme": "Syndicat de copropriétaires",
+"libelle": "Syndicat de copropriétaires",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 497,
+"actives": 496
+},
+{
+"forme": "Organisme professionnel",
+"libelle": "Organisme professionnel",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 391,
+"actives": 389
+},
+{
+"forme": "Collectivité territoriale",
+"libelle": "Collectivité territoriale",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 221,
+"actives": 141
+},
+{
+"forme": "Société coopérative commerciale",
+"libelle": "Société coopérative commerciale",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 169,
+"actives": 162
+},
+{
+"forme": "Groupement d'intérêt économique",
+"libelle": "Groupement d'intérêt économique",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 141,
+"actives": 95
+},
+{
+"forme": "Société en participation",
+"libelle": "Société en participation",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 133,
+"actives": 95
+},
+{
+"forme": "Comité d'entreprise",
+"libelle": "Comité d'entreprise",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 95,
+"actives": 93
+},
+{
+"forme": "Établissement public administratif",
+"libelle": "Établissement public administratif",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 76,
+"actives": 68
+},
+{
+"forme": "Autre personne morale de droit privé",
+"libelle": "Autre personne morale de droit privé",
+"categorie": "AUTRE",
+"elf": null,
+"total": 65,
+"actives": 47
+},
+{
+"forme": "Administration de l'État",
+"libelle": "Administration de l'État",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 43,
+"actives": 38
+},
+{
+"forme": "Société coopérative agricole",
+"libelle": "Société coopérative agricole",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 42,
+"actives": 40
+},
+{
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 34,
+"actives": 33
+},
+{
+"forme": "Société anonyme à directoire",
+"libelle": "Société anonyme à directoire",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 27,
+"actives": 21
+},
+{
+"forme": "Établissement public industriel ou commercial",
+"libelle": "Établissement public industriel ou commercial",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 23,
+"actives": 15
+},
+{
+"forme": "Personne morale de droit étranger",
+"libelle": "Personne morale de droit étranger",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 21,
+"actives": 18
+},
+{
+"forme": "Organisme mutualiste",
+"libelle": "Organisme mutualiste",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 10,
+"actives": 7
+},
+{
+"forme": "Fondation",
+"libelle": "Fondation",
+"categorie": "FONDATION",
+"elf": null,
+"total": 7,
+"actives": 6
+},
+{
+"forme": "Société créée de fait",
+"libelle": "Société créée de fait",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 7,
+"actives": 4
+},
+{
+"forme": "Société en commandite",
+"libelle": "Société en commandite",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 6,
+"actives": 3
+},
+{
+"forme": "Autre personne morale de droit public",
+"libelle": "Autre personne morale de droit public",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 5,
+"actives": 5
+},
+{
+"forme": "690",
+"libelle": "690",
+"categorie": "AUTRE",
+"elf": null,
+"total": 2,
+"actives": 2
+},
+{
+"forme": "150",
+"libelle": "150",
+"categorie": "AUTRE",
+"elf": null,
+"total": 2,
+"actives": 2
+},
+{
+"forme": "Organisme de protection sociale",
+"libelle": "Organisme de protection sociale",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 1
+},
+{
+"forme": "Société d'assurance mutuelle",
+"libelle": "Société d'assurance mutuelle",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 1,
+"actives": 1
+}
+]

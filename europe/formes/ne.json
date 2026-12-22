@@ -1,0 +1,98 @@
+[
+{
+"forme": "SARL",
+"libelle": "SARL",
+"categorie": "LIMITEE",
+"elf": "2GEJ",
+"total": 4208,
+"actives": 0
+},
+{
+"forme": "SARLU",
+"libelle": "SARLU",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 3369,
+"actives": 0
+},
+{
+"forme": "SA",
+"libelle": "SA",
+"categorie": "ACTIONS",
+"elf": "9BQH",
+"total": 228,
+"actives": 0
+},
+{
+"forme": "SUCCURSALE",
+"libelle": "SUCCURSALE",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 192,
+"actives": 0
+},
+{
+"forme": "GIE",
+"libelle": "GIE",
+"categorie": "PERSONNES",
+"elf": "2L5O",
+"total": 143,
+"actives": 0
+},
+{
+"forme": "SAS",
+"libelle": "SAS",
+"categorie": "ACTIONS",
+"elf": "EQ7L",
+"total": 57,
+"actives": 0
+},
+{
+"forme": "SAU",
+"libelle": "SAU",
+"categorie": "ACTIONS",
+"elf": "RCGI",
+"total": 43,
+"actives": 0
+},
+{
+"forme": "SASU",
+"libelle": "SASU",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 42,
+"actives": 0
+},
+{
+"forme": "SA/CA",
+"libelle": "SA/CA",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 21,
+"actives": 0
+},
+{
+"forme": "SCP",
+"libelle": "SCP",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 19,
+"actives": 0
+},
+{
+"forme": "SURL",
+"libelle": "SURL",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 13,
+"actives": 0
+},
+{
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 5,
+"actives": 5
+}
+]
