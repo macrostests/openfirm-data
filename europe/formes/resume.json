@@ -587,5 +587,18 @@
    "PERSONNES": 9180,
    "ASSOCIATION": 24
   }
+ },
+ "ba": {
+  "formes": 8,
+  "classees_pct": 92.76,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "LIMITEE": 38911,
+   "AUTRE": 3640,
+   "PUBLIC": 1208,
+   "COOPERATIVE": 389,
+   "ACTIONS": 307,
+   "PERSONNES": 22
+  }
  }
 }

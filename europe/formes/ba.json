@@ -1,0 +1,66 @@
+[
+{
+"forme": "doo",
+"libelle": "doo",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 45464,
+"actives": 38911
+},
+{
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 3721,
+"actives": 3640
+},
+{
+"forme": "ju",
+"libelle": "ju",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 1286,
+"actives": 1199
+},
+{
+"forme": "zz",
+"libelle": "zz",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 490,
+"actives": 389
+},
+{
+"forme": "dd",
+"libelle": "dd",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 371,
+"actives": 307
+},
+{
+"forme": "kd",
+"libelle": "kd",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 19,
+"actives": 18
+},
+{
+"forme": "jp",
+"libelle": "jp",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 9,
+"actives": 9
+},
+{
+"forme": "dno",
+"libelle": "dno",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 4,
+"actives": 4
+}
+]
