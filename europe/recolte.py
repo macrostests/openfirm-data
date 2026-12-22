@@ -3891,7 +3891,30 @@ def somalie():
     ecrire("so", avec_gleif("so", d), {"note": "registre fédéral en ligne, encore peu rempli : toutes les fiches publiques"})
 
 
-PAYS = {"so": somalie, "gn": guinee, "sondes43": sondes43, "sondes42": sondes42, "sondes41": sondes41, "sondes40": sondes40, "sondes39": sondes39, "sondes38": sondes38, "sondes37": sondes37, "cm": cameroun, "sondes36": sondes36, "sondes35": sondes35, "sondes34": sondes34, "sondes33": sondes33, "sondes32": sondes32, "li": liechtenstein, "sondes31": sondes31, "sondes30": sondes30, "sondes29": sondes29, "sondes28": sondes28, "sondes27": sondes27, "sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": albanie, "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
+def sondes44():   # 22.12 (12h30) : Hong Kong, pourquoi les listes CSV ne se lisent pas (en-têtes) et forme des adresses (morceaux fréquents seulement)
+    masque = lambda t: re.sub(r"[^\W\d_]", "x", re.sub(r"\d", "9", t))
+    for y in ("RNC063L_20241230.csv", "RNC063L_20261207.csv", "RNC063L_20220103.csv"):
+        b, h, d = voir("hk", "https://www.cr.gov.hk/docs/wrpt/RNC063/" + y, taille=30000000)
+        if b:
+            print(f"[hk] {y} {len(b)} o ; début {b[:12]!r}", flush=True)
+            for enc in ("utf-8-sig", "utf-16", "big5hkscs"):
+                try:
+                    l = b.decode(enc).splitlines(); print(f"[hk] {enc} : {len(l)} lignes ; {[(v if i < 5 else masque(v))[:260] for i, v in enumerate(l[:8])]}", flush=True); break
+                except Exception as e:
+                    print(f"[hk] {enc} : {type(e).__name__}", flush=True)
+    b, _, _ = voir("hk", "https://www.cr.gov.hk/docs/wrpt/RNC063/wk_new&changednamecoys_20190107.xls", taille=30000000)
+    if b:
+        for n, d in pd.read_excel(io.BytesIO(b), dtype=str, header=None, sheet_name=None).items():
+            print(f"[hk] xls feuille {n} {d.shape} : {[[(str(v) if i < 6 else masque(str(v)))[:50] for v in r] for i, r in enumerate(d.head(9).fillna('').values.tolist())]}", flush=True)
+    r2().download_file("openfirm-site", "_state/europe/hk-avance/vus.parquet", "/tmp/v.parquet"); v = pd.read_parquet("/tmp/v.parquet"); a = v["adr"].fillna("").str.upper()
+    import collections
+    c = collections.Counter(); c1 = collections.Counter()
+    for t in a.sample(20000, random_state=1):
+        w = [q.strip() for q in re.split(r"[,\n]", t) if q.strip()]; c.update(w[-3:-1]); c1.update(w[-1:])
+    print(f"[hk] {len(v)} adresses ; fins {c1.most_common(25)} ; avant {c.most_common(60)} ; longueur moyenne {a.str.len().mean():.0f} ; vides {int(a.eq('').sum())}", flush=True)
+
+
+PAYS = {"sondes44": sondes44, "so": somalie, "gn": guinee, "sondes43": sondes43, "sondes42": sondes42, "sondes41": sondes41, "sondes40": sondes40, "sondes39": sondes39, "sondes38": sondes38, "sondes37": sondes37, "cm": cameroun, "sondes36": sondes36, "sondes35": sondes35, "sondes34": sondes34, "sondes33": sondes33, "sondes32": sondes32, "li": liechtenstein, "sondes31": sondes31, "sondes30": sondes30, "sondes29": sondes29, "sondes28": sondes28, "sondes27": sondes27, "sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": albanie, "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
         "ee": estonie, "lv": lettonie, "lt": lituanie, "fi": finlande, "cz": tchequie, "monde": gleif, "se": suede, "sk": slovaquie,
         "ro": roumanie, "si": slovenie, "md": moldavie, "ua": ukraine,
         "sg": singapour, "ca": canada, "lts": lituanie_sonde,
