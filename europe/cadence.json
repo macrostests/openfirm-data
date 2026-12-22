@@ -1,5 +1,5 @@
 {
- "_note": "Fréquence de récolte par pays, calée sur la mise à jour du registre officiel (20.12.2026). quotidien = chaque nuit ; hebdo = le jour indiqué (0 = lundi) ; mensuel = le jour du mois indiqué.",
+ "_note": "Fréquence de récolte par pays, calée sur la mise à jour du registre officiel (20.12.2026). quotidien = chaque nuit ; hebdo = le jour indiqué (0 = lundi) ; mensuel = le jour du mois indiqué. paquets_jour = jour de la semaine où les paquets de fiches sont refaits (récolte quotidienne, moins d'écritures R2).",
  "no": {
   "freq": "quotidien",
   "registre": "Enhetsregisteret, fichier complet régénéré chaque nuit"
@@ -170,5 +170,25 @@
   "freq": "hebdo",
   "jour": 2,
   "registre": "EDR, ministère de la Justice (data.gov.ua, uo.zip ; fréquence non vérifiée, contrôle hebdomadaire)"
+ },
+ "es": {
+  "freq": "quotidien",
+  "paquets_jour": 0,
+  "registre": "BORME (API ouverte du BOE), jours ouvrés ajoutés puis réassemblage"
+ },
+ "pl": {
+  "freq": "quotidien",
+  "paquets_jour": 1,
+  "registre": "KRS, bulletin quotidien des numéros modifiés (API ouverte)"
+ },
+ "do": {
+  "freq": "hebdo",
+  "jour": 6,
+  "registre": "DGII, RNC (fichier régénéré chaque jour ; contrôle hebdomadaire)"
+ },
+ "de": {
+  "freq": "hebdo",
+  "jour": 6,
+  "registre": "PÉRIMÉ (Handelsregister fin 2018) ; seules les sociétés avec un LEI sont mises à jour (GLEIF, le lendemain de « monde »)"
  }
 }

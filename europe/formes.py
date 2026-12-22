@@ -51,6 +51,11 @@ CATS = sorted(set(c for c, _ in REGLES)) + ["AUTRE"]
 
 # Écritures non latines (chinois, hébreu…) : motifs sur le texte brut, avant la translittération
 REGLES_BRUT = [
+    # Pologne (KRS, 22.12) : le « ł » disparaît à la translittération, donc règles sur le texte brut
+    ("PERSONNES", r"SPÓŁKA (KOMANDYTOW|JAWNA|PARTNERSKA)|ZGRUPOWANIE INTERES"), ("ACTIONS", r"SPÓŁKA AKCYJNA|SPÓŁKA EUROPEJSKA"),
+    ("LIMITEE", r"SPÓŁKA Z OGRANICZON"), ("COOPERATIVE", r"SPÓŁDZIEL"), ("SUCCURSALE", r"ODDZIAŁ|PRZEDSIĘBIORSTWO ZAGRANICZNE"),
+    ("FONDATION", r"FUNDACJA"), ("PUBLIC", r"SAMODZIELNY PUBLICZNY|PRZEDSIĘBIORSTWO PAŃSTWOWE|INSTYTUT BADAWCZY"),
+    ("ASSOCIATION", r"STOWARZYSZE|ZWIĄZ|KÓŁKO ROLNICZE|CECH |IZBA |ZRZESZENIE|ORGANIZACJA|ORGANIZACJĄ|FEDERACJA|KOŚCIEL"),
     ("SUCCURSALE", r"Αλλοδαπή"), ("PERSONNES", r"Συνεταιρισμός"), ("ACTIONS", r"Δημόσια"), ("LIMITEE", r"Ιδιωτική|Εγγυήσεως"),
     ("SUCCURSALE", r"分公司|辦事處|חוץ"), ("ACTIONS", r"股份有限公司|ציבורית|אגח|株式会社"), ("INDIVIDUELLE", r"獨資"),
     ("PERSONNES", r"合夥|無限公司|兩合公司|合名|合資"), ("COOPERATIVE", r"合作社"), ("LIMITEE", r"有限公司|פרטית|有限会社|合同会社"),
@@ -64,6 +69,8 @@ CODES = {
               "GP": "PERSONNES", "DCOOP": "COOPERATIVE"},
     "us-ct": {"LLC": "LIMITEE", "STOCK": "ACTIONS", "NON-STOCK": "ASSOCIATION", "BANK STOCK": "ACTIONS", "INSURANCE STOCK": "ACTIONS",
               "CEMETERY": "ASSOCIATION", "LLP": "PERSONNES", "LP": "PERSONNES", "BENEFIT CORPORATION": "ACTIONS"},
+    "es": {"SL": "LIMITEE", "SLU": "LIMITEE", "SLP": "LIMITEE", "SLL": "LIMITEE", "SLNE": "LIMITEE", "SA": "ACTIONS", "SAU": "ACTIONS", "SAL": "ACTIONS",
+           "AIE": "PERSONNES", "SC": "PERSONNES", "SCOOP": "COOPERATIVE", "SOCIEDAD LIMITADA": "LIMITEE", "SOCIEDAD ANONIMA": "ACTIONS"},
     "cl": {"SPA": "ACTIONS", "EIRL": "INDIVIDUELLE", "SRL": "LIMITEE", "SCC": "PERSONNES", "SCA": "PERSONNES", "SCS": "PERSONNES", "SAGR": "ACTIONS"},
 }
 
@@ -72,6 +79,8 @@ def classer_code(cc, forme, lib):
     f = str(forme or "").strip().upper()
     if cc == "se":
         f = f.split("-")[0]
+    if cc == "es":
+        f = f.replace(".", "").strip()
     if cc in CODES and f in CODES[cc]:
         return CODES[cc][f]
     if cc == "us-co" and f.startswith("F"):
