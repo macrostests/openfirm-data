@@ -18,7 +18,7 @@
 {
 "forme": "e.V.",
 "libelle": "e.V.",
-"categorie": "AUTRE",
+"categorie": "ASSOCIATION",
 "elf": "QZ3L",
 "total": 558580,
 "actives": 432242
@@ -26,7 +26,7 @@
 {
 "forme": "GmbH & Co. KG",
 "libelle": "GmbH & Co. KG",
-"categorie": "LIMITEE",
+"categorie": "PERSONNES",
 "elf": "8Z6G",
 "total": 297265,
 "actives": 170901
@@ -34,7 +34,7 @@
 {
 "forme": "UG",
 "libelle": "UG",
-"categorie": "AUTRE",
+"categorie": "LIMITEE",
 "elf": null,
 "total": 211749,
 "actives": 146150
@@ -42,7 +42,7 @@
 {
 "forme": "e.K.",
 "libelle": "e.K.",
-"categorie": "AUTRE",
+"categorie": "INDIVIDUELLE",
 "elf": "OL20",
 "total": 188551,
 "actives": 102031
@@ -50,7 +50,7 @@
 {
 "forme": "KG",
 "libelle": "KG",
-"categorie": "AUTRE",
+"categorie": "PERSONNES",
 "elf": "8Z6G",
 "total": 127547,
 "actives": 41670
@@ -58,7 +58,7 @@
 {
 "forme": "OHG",
 "libelle": "OHG",
-"categorie": "AUTRE",
+"categorie": "PERSONNES",
 "elf": "40DB",
 "total": 61047,
 "actives": 20284
@@ -82,7 +82,7 @@
 {
 "forme": "eG",
 "libelle": "eG",
-"categorie": "AUTRE",
+"categorie": "COOPERATIVE",
 "elf": "AZFE",
 "total": 19109,
 "actives": 7400
@@ -90,7 +90,7 @@
 {
 "forme": "PartG",
 "libelle": "PartG",
-"categorie": "AUTRE",
+"categorie": "PERSONNES",
 "elf": "8CM0",
 "total": 2225,
 "actives": 2126
@@ -106,7 +106,7 @@
 {
 "forme": "KGaA",
 "libelle": "KGaA",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": "T0YJ",
 "total": 123,
 "actives": 69
@@ -114,7 +114,7 @@
 {
 "forme": "GbR",
 "libelle": "GbR",
-"categorie": "AUTRE",
+"categorie": "PERSONNES",
 "elf": "FR3V",
 "total": 22,
 "actives": 2

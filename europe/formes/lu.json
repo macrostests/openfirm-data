@@ -1,0 +1,114 @@
+[
+{
+"forme": "SARL",
+"libelle": "SARL",
+"categorie": "LIMITEE",
+"elf": "DVXS",
+"total": 102714,
+"actives": 65320
+},
+{
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 54195,
+"actives": 37005
+},
+{
+"forme": "SA",
+"libelle": "SA",
+"categorie": "ACTIONS",
+"elf": "5GGB",
+"total": 39371,
+"actives": 18905
+},
+{
+"forme": "SCSP",
+"libelle": "SCSP",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 5767,
+"actives": 5476
+},
+{
+"forme": "SICAV",
+"libelle": "SICAV",
+"categorie": "ACTIONS",
+"elf": "UDY2",
+"total": 3455,
+"actives": 1633
+},
+{
+"forme": "SCA",
+"libelle": "SCA",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 2953,
+"actives": 2107
+},
+{
+"forme": "SCS",
+"libelle": "SCS",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 1857,
+"actives": 1453
+},
+{
+"forme": "SAS",
+"libelle": "SAS",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 255,
+"actives": 211
+},
+{
+"forme": "SC",
+"libelle": "SC",
+"categorie": "PERSONNES",
+"elf": "V5OS",
+"total": 127,
+"actives": 94
+},
+{
+"forme": "SE",
+"libelle": "SE",
+"categorie": "ACTIONS",
+"elf": "WCEP",
+"total": 68,
+"actives": 46
+},
+{
+"forme": "SENC",
+"libelle": "SENC",
+"categorie": "PERSONNES",
+"elf": "ATQY",
+"total": 54,
+"actives": 13
+},
+{
+"forme": "SCI",
+"libelle": "SCI",
+"categorie": "PERSONNES",
+"elf": "SQ1A",
+"total": 40,
+"actives": 37
+},
+{
+"forme": "ASBL",
+"libelle": "ASBL",
+"categorie": "ASSOCIATION",
+"elf": "2JEI",
+"total": 25,
+"actives": 24
+},
+{
+"forme": "SICAF",
+"libelle": "SICAF",
+"categorie": "ACTIONS",
+"elf": "BEAN",
+"total": 13,
+"actives": 8
+}
+]

@@ -34,7 +34,7 @@
 {
 "forme": "DOMESTIC NONPROFIT CORPORATION",
 "libelle": "DOMESTIC NONPROFIT CORPORATION",
-"categorie": "ACTIONS",
+"categorie": "ASSOCIATION",
 "elf": null,
 "total": 102180,
 "actives": 102180
@@ -58,7 +58,7 @@
 {
 "forme": "FOREIGN NONPROFIT CORPORATION",
 "libelle": "FOREIGN NONPROFIT CORPORATION",
-"categorie": "ACTIONS",
+"categorie": "ASSOCIATION",
 "elf": null,
 "total": 5929,
 "actives": 5929
@@ -114,7 +114,7 @@
 {
 "forme": "DISTRICT IMPROVEMENT NONPROFIT",
 "libelle": "DISTRICT IMPROVEMENT NONPROFIT",
-"categorie": "AUTRE",
+"categorie": "ASSOCIATION",
 "elf": null,
 "total": 393,
 "actives": 393
