@@ -1,0 +1,322 @@
+[
+{
+"forme": "MIPYMES PRIVADAS",
+"libelle": "MIPYMES PRIVADAS",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 12829,
+"actives": 12829
+},
+{
+"forme": "CCS",
+"libelle": "CCS",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 2429,
+"actives": 2429
+},
+{
+"forme": "Unidades Presupuestadas",
+"libelle": "Unidades Presupuestadas",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 2400,
+"actives": 2400
+},
+{
+"forme": "Empresas Estatales",
+"libelle": "Empresas Estatales",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 1944,
+"actives": 1944
+},
+{
+"forme": "UBPC",
+"libelle": "UBPC",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 1376,
+"actives": 1376
+},
+{
+"forme": "CPA",
+"libelle": "CPA",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 839,
+"actives": 839
+},
+{
+"forme": "Cooperativas No Agropecuarias",
+"libelle": "Cooperativas No Agropecuarias",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 491,
+"actives": 491
+},
+{
+"forme": "MIPYMES ESTATAL",
+"libelle": "MIPYMES ESTATAL",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 273,
+"actives": 273
+},
+{
+"forme": "Sociedades Mercantiles",
+"libelle": "Sociedades Mercantiles",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 272,
+"actives": 272
+},
+{
+"forme": "EMPRESA FILIAL ESTATAL",
+"libelle": "EMPRESA FILIAL ESTATAL",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 218,
+"actives": 218
+},
+{
+"forme": "Unidades Presupuestadas con Tratamiento Especial",
+"libelle": "Unidades Presupuestadas con Tratamiento Especial",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 153,
+"actives": 153
+},
+{
+"forme": "MIPYME",
+"libelle": "MIPYME",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 108,
+"actives": 108
+},
+{
+"forme": "Grupos Empresariales",
+"libelle": "Grupos Empresariales",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 72,
+"actives": 72
+},
+{
+"forme": "MERC",
+"libelle": "MERC",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 32,
+"actives": 32
+},
+{
+"forme": "Organizaciones Económicas Estatales tipo Empresa",
+"libelle": "Organizaciones Económicas Estatales tipo Empresa",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 30,
+"actives": 30
+},
+{
+"forme": "EMP",
+"libelle": "EMP",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 26,
+"actives": 26
+},
+{
+"forme": "OACE",
+"libelle": "OACE",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 26,
+"actives": 26
+},
+{
+"forme": "Organizaciones Económicas Estatales tipo UP",
+"libelle": "Organizaciones Económicas Estatales tipo UP",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 24,
+"actives": 24
+},
+{
+"forme": "Organizaciones Políticas y de masas (Según la Constitución)",
+"libelle": "Organizaciones Políticas y de masas (Según la Constitución)",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 18,
+"actives": 18
+},
+{
+"forme": "Filial de Sociedades Mercantiles",
+"libelle": "Filial de Sociedades Mercantiles",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 17,
+"actives": 17
+},
+{
+"forme": "Financieras SA",
+"libelle": "Financieras SA",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 14,
+"actives": 14
+},
+{
+"forme": "EMPRESA ESTATAL",
+"libelle": "EMPRESA ESTATAL",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 14,
+"actives": 14
+},
+{
+"forme": "Uniones Estatales",
+"libelle": "Uniones Estatales",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 6,
+"actives": 6
+},
+{
+"forme": "Asociaciones profesionales",
+"libelle": "Asociaciones profesionales",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 5,
+"actives": 5
+},
+{
+"forme": "Organos",
+"libelle": "Organos",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 5,
+"actives": 5
+},
+{
+"forme": "Entidad Nacional",
+"libelle": "Entidad Nacional",
+"categorie": "AUTRE",
+"elf": null,
+"total": 4,
+"actives": 4
+},
+{
+"forme": "Bancos S.A 100% Cubano",
+"libelle": "Bancos S.A 100% Cubano",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 4,
+"actives": 4
+},
+{
+"forme": "Bancos Estatales",
+"libelle": "Bancos Estatales",
+"categorie": "AUTRE",
+"elf": null,
+"total": 4,
+"actives": 4
+},
+{
+"forme": "MIPYME ESTATAL",
+"libelle": "MIPYME ESTATAL",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 3,
+"actives": 3
+},
+{
+"forme": "Organizaciones de masas",
+"libelle": "Organizaciones de masas",
+"categorie": "AUTRE",
+"elf": null,
+"total": 3,
+"actives": 3
+},
+{
+"forme": "Empresas de seguro S.A",
+"libelle": "Empresas de seguro S.A",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 2,
+"actives": 2
+},
+{
+"forme": "Banco Central",
+"libelle": "Banco Central",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 1
+},
+{
+"forme": "Casas de Cambios",
+"libelle": "Casas de Cambios",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 1
+},
+{
+"forme": "Institucion de Caracter Nacional",
+"libelle": "Institucion de Caracter Nacional",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 1
+},
+{
+"forme": "Empresa de Seguro Estatal",
+"libelle": "Empresa de Seguro Estatal",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 1,
+"actives": 1
+},
+{
+"forme": "Empresas de entidades de Organizaciones Políticas y de Masas",
+"libelle": "Empresas de entidades de Organizaciones Políticas y de Masas",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 1,
+"actives": 1
+},
+{
+"forme": "Organizaciones Sindicales",
+"libelle": "Organizaciones Sindicales",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 1
+},
+{
+"forme": "ORGANIZACIONES DE GESTION COLECTIVA",
+"libelle": "ORGANIZACIONES DE GESTION COLECTIVA",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 1,
+"actives": 1
+},
+{
+"forme": "Sociedades Civiles",
+"libelle": "Sociedades Civiles",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 1
+},
+{
+"forme": "UP",
+"libelle": "UP",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 1,
+"actives": 1
+}
+]
