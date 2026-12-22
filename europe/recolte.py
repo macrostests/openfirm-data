@@ -3114,7 +3114,27 @@ def sondes26():   # 22.12 : portails de données ouvertes pas encore interrogés
                 print(l[:620], flush=True)
 
 
-PAYS = {"sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": albanie, "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
+def sondes27():   # 22.12 : Hongrie, Afrique du Sud, Somalie, Portugal, Gibraltar, Liechtenstein : règles d'usage et forme de la recherche
+    txt = lambda c: re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", re.sub(r"(?s)<(script|style).*?</\1>", "", c))).strip()
+    def lire(nom, u, **k):
+        b, h, d = voir(nom, u, **k); return (b or b"").decode("utf-8", "replace")
+    H = "https://www.e-cegjegyzek.hu"
+    x = lire("hu", H + "/js/occsz/occsz.js"); print(f"[hu] occsz.js {len(x)} car. ; adresses {sorted(set(re.findall(r'[\"\'](/?[A-Za-z0-9_/.?=&-]{5,90})[\"\']', x)))[:40]} ; captcha={'captcha' in x.lower()}", flush=True)
+    for u in ("/?cegkereses", "/index.html", "/IMOnline/", "/?felhasznalasifeltetelek"):
+        x = lire("hu", H + u); print(f"[hu] {u} : {txt(x)[:500]!r} ; cadres {re.findall(r'<i?frame[^>]*src=.([^ >\"]+)', x)[:4]} ; liens {re.findall(r'href=.([^ >\"\']+)', x)[:14]}", flush=True)
+    for u in ("https://www.bizportal.gov.za/", "https://www.bizportal.gov.za/robots.txt", "https://www.bizportal.gov.za/bizprofile.aspx", "https://www.bizportal.gov.za/disclaimer.aspx"):
+        x = lire("za", u); print(f"[za] {u[-22:]} : {structure(x)[:900]} ; mentions {[txt(x)[max(0, m.start() - 120):m.start() + 200] for m in re.finditer(r'(?i)terms|disclaimer|log ?in to', txt(x))][:3]}", flush=True)
+    x = txt(lire("so", "https://ebusiness.gov.so/terms-of-service"))
+    print(f"[so] conditions {[x[max(0, m.start() - 250):m.start() + 300] for m in re.finditer(r'(?i)scrap|automat|bulk|harvest|commercial|robot', x)][:6]} ; début {x[:300]!r}", flush=True)
+    x = lire("so", "https://ebusiness.gov.so/robots.txt"); print(f"[so] règles robots {re.findall(r'(?im)^(?:user-agent|disallow|allow|content-signal|crawl-delay):.*$', x)}", flush=True)
+    for nom, u in (("pt", "https://publicacoes.mj.pt/"), ("pt2", "https://publicacoes.mj.pt/Pesquisa.aspx"), ("pt3", "https://justica.gov.pt/Servicos/Pesquisar-publicacoes-de-atos-societarios-e-de-outras-entidades"), ("gi", "https://www.companieshouse.gi/registry"), ("li", "https://handelsregister.li/"), ("li2", "https://www.gerichte.li/"), ("li3", "https://www.llv.li/de/landesverwaltung/amt-fuer-justiz/handelsregister"),
+                   ("uy", "https://www.gub.uy/ministerio-educacion-cultura/dgr"), ("gu", "https://www.guamtax.com/"), ("bo", "https://miempresa.seprec.gob.bo/"), ("ad", "https://www.e-tramits.ad/"), ("mc", "https://www.rci.gouv.mc/"), ("mc2", "https://journaldemonaco.gouv.mc/robots.txt"), ("mc3", "https://journaldemonaco.gouv.mc/")):
+        x = lire(nom, u)
+        if x:
+            print(f"[{nom}] {structure(x)[:1100] if 'robots' not in u else x[:300]!r}", flush=True)
+
+
+PAYS = {"sondes27": sondes27, "sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": albanie, "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
         "ee": estonie, "lv": lettonie, "lt": lituanie, "fi": finlande, "cz": tchequie, "monde": gleif, "se": suede, "sk": slovaquie,
         "ro": roumanie, "si": slovenie, "md": moldavie, "ua": ukraine,
         "sg": singapour, "ca": canada, "lts": lituanie_sonde,
