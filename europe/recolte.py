@@ -3215,7 +3215,41 @@ def sondes30():   # 22.12 : Liechtenstein, la même recherche dans un vrai navig
         b.close()
 
 
-PAYS = {"sondes30": sondes30, "sondes29": sondes29, "sondes28": sondes28, "sondes27": sondes27, "sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": albanie, "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
+def _chrome():
+    import subprocess
+    subprocess.run([sys.executable, "-m", "pip", "install", "-q", "playwright"], check=True)
+    from playwright.sync_api import sync_playwright
+    p = sync_playwright().start(); b = p.chromium.launch(channel="chrome")
+    return p, b, b.new_page(user_agent=UA["User-Agent"], locale="de-CH")
+
+
+def sondes31():   # 22.12 : Liechtenstein, règles de la recherche (comptes seulement)
+    import html as H
+    txt = lambda c: re.sub(r"\s+", " ", H.unescape(re.sub(r"<[^>]+>", " ", c))).strip()
+    p, b, pg = _chrome(); pg.goto("https://handelsregister.li/", wait_until="networkidle"); time.sleep(2)
+    F = '[id="idSucheForm:idFirma"]'
+    def cherche(f):
+        pg.fill(F, f); time.sleep(1); pg.click('[id="idSucheForm:j_idt140"]'); pg.wait_for_load_state("networkidle"); time.sleep(2.5); y = pg.content()
+        i = y.find("<tbody"); lg = [[txt(c) for c in re.findall(r"(?s)<td[^>]*>(.*?)</td>", l)] for l in re.findall(r"(?s)<tr[^>]*>(.*?)</tr>", y[i:])] if i > 0 else []
+        m = re.search(r"gefundene Firmen:\s*(\d+)", y); ms = [q.strip()[:140] for q in re.findall(r">([^<>]*(?:mehr als|mindestens|verfeinern|Bitte)[^<>]*)<", y)][:3]
+        n = [l[1].upper() for l in lg if len(l) > 3]; w = f.strip("*%").upper()
+        print(f"[li] « {f} » : {m.group(1) if m else None} ; {len(n)} lignes ; commence {sum(x.startswith(w) for x in n)}, mot {sum(bool(re.search(r'\b' + re.escape(w), x)) for x in n)}, contient {sum(w in x for x in n)} ; triées {n == sorted(n)} ; {ms}", flush=True); return y
+    for f in ("Ban", "Bank", "ank", "Bank*", "*bank*", "Xa", "X", "Xa*", "Zu", "Ab c", ""):
+        try:
+            y = cherche(f)
+        except Exception as e:
+            print(f"[li] « {f} » {type(e).__name__} {str(e)[:200]}", flush=True); pg.goto("https://handelsregister.li/", wait_until="networkidle"); time.sleep(3)
+    try:
+        y = cherche("Zu"); print(f"[li] pages : {re.findall(r'<(?:a|span|select)[^>]*paginator[^>]*>', y)[:10]}", flush=True)
+        t = time.time(); pg.click(".ui-paginator-next"); pg.wait_for_load_state("networkidle"); time.sleep(1.5); y = pg.content(); print(f"[li] page 2 : {time.time() - t:.1f}s ; {len(re.findall(r'<tr', y))} lignes ; {re.findall(r'ui-state-active[^>]*>([^<]{1,6})<', y)[:5]}", flush=True)
+        pg.click('a[href="#idSucheForm:panel:tab"], .ui-accordion-header'); time.sleep(1.5); pg.fill('[id="idSucheForm:panel:idSitz_input"]', "V"); time.sleep(2.5); y = pg.content()
+        print(f"[li] sièges proposés {re.findall(r'data-item-label=.([^\"]+)', y)[:60]}", flush=True)
+    except Exception as e:
+        print(f"[li] {type(e).__name__} {str(e)[:400]}", flush=True)
+    b.close(); p.stop()
+
+
+PAYS = {"sondes31": sondes31, "sondes30": sondes30, "sondes29": sondes29, "sondes28": sondes28, "sondes27": sondes27, "sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": albanie, "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
         "ee": estonie, "lv": lettonie, "lt": lituanie, "fi": finlande, "cz": tchequie, "monde": gleif, "se": suede, "sk": slovaquie,
         "ro": roumanie, "si": slovenie, "md": moldavie, "ua": ukraine,
         "sg": singapour, "ca": canada, "lts": lituanie_sonde,
