@@ -616,5 +616,25 @@
    "AUTRE": 4,
    "SUCCURSALE": 3
   }
+ },
+ "ws": {
+  "formes": 4,
+  "classees_pct": 75.01,
+  "elf_trouves": 1,
+  "actives_par_categorie": {
+   "LIMITEE": 1146,
+   "AUTRE": 914,
+   "SUCCURSALE": 39,
+   "PUBLIC": 3
+  }
+ },
+ "sb": {
+  "formes": 3,
+  "classees_pct": 1.36,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 3064,
+   "SUCCURSALE": 53
+  }
  }
 }
