@@ -3935,7 +3935,21 @@ def sondes45():   # 22.12 (12h30) : Hong Kong, adresses des listes et lignes d'e
             print(f"[hk] {w[-50:]} : {b.decode('utf-8-sig', 'replace').splitlines()[:1]}", flush=True)
 
 
-PAYS = {"sondes45": sondes45, "sondes44": sondes44, "so": somalie, "gn": guinee, "sondes43": sondes43, "sondes42": sondes42, "sondes41": sondes41, "sondes40": sondes40, "sondes39": sondes39, "sondes38": sondes38, "sondes37": sondes37, "cm": cameroun, "sondes36": sondes36, "sondes35": sondes35, "sondes34": sondes34, "sondes33": sondes33, "sondes32": sondes32, "li": liechtenstein, "sondes31": sondes31, "sondes30": sondes30, "sondes29": sondes29, "sondes28": sondes28, "sondes27": sondes27, "sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": albanie, "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
+def sondes46():   # 22.12 (13h) : Arménie (nouveau portail e-register.moj.am) : règles, captcha, forme de la recherche
+    dec = lambda b: (b or b"").decode("utf-8", "replace"); txt = lambda c: re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", re.sub(r"(?s)<(script|style)[ >].*?</\1>", "", c))).strip()
+    B = "https://e-register.moj.am"
+    print(f"[am] robots {dec(voir('am', B + '/robots.txt')[0])[:600]!r}", flush=True)
+    x = dec(voir("am", B + "/en/search")[0]); js = [q for q in re.findall(r'<script[^>]+src=["\']?([^ >"\']+)', x) if "google" not in q]
+    print(f"[am] {len(x)} car. captcha={'captcha' in x.lower()} ; {txt(x)[:600]!r} ; formulaires {re.findall(r'<form[^>]*>', x)[:4]} ; champs {re.findall(r'<(?:input|select)[^>]*name=.([^ >]+?).[ >]', x)[:20]} ; scripts {js[:12]} ; conditions {[l for l in re.findall(r'href=.([^ >]+?).[ >]', x) if re.search('(?i)term|polic|cond', l)][:5]}", flush=True)
+    for s in js[:14]:
+        y = dec(voir("am", urllib.parse.urljoin(B, s))[0]); a = sorted(set(re.findall(r'[\"\'`]([^\"\'` ]*(?:api/|/search)[^\"\'` ]*)[\"\'`]', y)))
+        if a or "captcha" in y.lower():
+            print(f"[am] {s[-45:]} {len(y)} car. captcha={'captcha' in y.lower()} ; {a[:30]}", flush=True)
+    for q in ("/en/search?name=bank", "/en/search?search=bank", "/en/search?q=bank"):
+        x = dec(voir("am", B + q, pause=4.0)[0]); print(f"[am] {q} : {len(x)} car. ; fiches {len(set(re.findall(r'/companies?/([0-9a-z-]+)', x)))} ; pages {sorted(set(re.findall(r'page=([0-9]+)', x)), key=int)[-2:]} ; {re.findall(r'(?i)(?:found|results?|total)[^<]{0,60}', txt(x))[:3]}", flush=True)
+
+
+PAYS = {"sondes46": sondes46, "sondes45": sondes45, "sondes44": sondes44, "so": somalie, "gn": guinee, "sondes43": sondes43, "sondes42": sondes42, "sondes41": sondes41, "sondes40": sondes40, "sondes39": sondes39, "sondes38": sondes38, "sondes37": sondes37, "cm": cameroun, "sondes36": sondes36, "sondes35": sondes35, "sondes34": sondes34, "sondes33": sondes33, "sondes32": sondes32, "li": liechtenstein, "sondes31": sondes31, "sondes30": sondes30, "sondes29": sondes29, "sondes28": sondes28, "sondes27": sondes27, "sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": albanie, "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
         "ee": estonie, "lv": lettonie, "lt": lituanie, "fi": finlande, "cz": tchequie, "monde": gleif, "se": suede, "sk": slovaquie,
         "ro": roumanie, "si": slovenie, "md": moldavie, "ua": ukraine,
         "sg": singapour, "ca": canada, "lts": lituanie_sonde,
