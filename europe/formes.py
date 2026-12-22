@@ -125,6 +125,9 @@ CODES = {
 }
 
 
+CODES = {c: {k.upper(): v for k, v in t.items()} for c, t in CODES.items()}   # 22.12 : la forme lue est mise en majuscules ; les clés en minuscules (la, bb, ai, bs, gn, na, pr, mk) n'étaient jamais trouvées
+
+
 def classer_code(cc, forme, lib):
     f = str(forme or "").strip().upper()
     if cc == "se":

@@ -1,1 +1,1 @@
-la
+la,bb,ai,bs,gn
