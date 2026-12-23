@@ -1,0 +1,130 @@
+[
+{
+"forme": "EENMANSZAAK",
+"libelle": "EENMANSZAAK",
+"categorie": "INDIVIDUELLE",
+"elf": "PT6C",
+"total": 28139,
+"actives": 6990
+},
+{
+"forme": "NAAMLOZE VENNOOTSCHAP",
+"libelle": "NAAMLOZE VENNOOTSCHAP",
+"categorie": "ACTIONS",
+"elf": "P65N",
+"total": 14617,
+"actives": 7328
+},
+{
+"forme": "ARUBA VRIJGESTELDE VENNOOTSCHAP",
+"libelle": "ARUBA VRIJGESTELDE VENNOOTSCHAP",
+"categorie": "ACTIONS",
+"elf": "REUP",
+"total": 8814,
+"actives": 16
+},
+{
+"forme": "VENNOOTSCHAP MET BEPERKTE AANSPRAKELIJKHEID",
+"libelle": "VENNOOTSCHAP MET BEPERKTE AANSPRAKELIJKHEID",
+"categorie": "LIMITEE",
+"elf": "V905",
+"total": 7766,
+"actives": 7177
+},
+{
+"forme": "STICHTING",
+"libelle": "STICHTING",
+"categorie": "FONDATION",
+"elf": "CRL9",
+"total": 2208,
+"actives": 1962
+},
+{
+"forme": "<NIET INGEVULD>",
+"libelle": "<NIET INGEVULD>",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1541,
+"actives": 0
+},
+{
+"forme": "VENNOOTSCHAP ONDER FIRMA",
+"libelle": "VENNOOTSCHAP ONDER FIRMA",
+"categorie": "PERSONNES",
+"elf": "CYW2",
+"total": 812,
+"actives": 189
+},
+{
+"forme": "VERENIGING",
+"libelle": "VERENIGING",
+"categorie": "ASSOCIATION",
+"elf": "OLAI",
+"total": 433,
+"actives": 402
+},
+{
+"forme": "VENNOOTSCHAP BUITENLANDS RECHT",
+"libelle": "VENNOOTSCHAP BUITENLANDS RECHT",
+"categorie": "SUCCURSALE",
+"elf": "T5RL",
+"total": 386,
+"actives": 147
+},
+{
+"forme": "BESLOTEN VENNOOTSCHAP",
+"libelle": "BESLOTEN VENNOOTSCHAP",
+"categorie": "LIMITEE",
+"elf": "M27U",
+"total": 122,
+"actives": 18
+},
+{
+"forme": "MAATSCHAP",
+"libelle": "MAATSCHAP",
+"categorie": "PERSONNES",
+"elf": "UV8T",
+"total": 82,
+"actives": 27
+},
+{
+"forme": "COMMANDITAIRE VENNOOTSCHAP (EEN BEHEERDER)",
+"libelle": "COMMANDITAIRE VENNOOTSCHAP (EEN BEHEERDER)",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 63,
+"actives": 17
+},
+{
+"forme": "COÖPERATIE",
+"libelle": "COÖPERATIE",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 37,
+"actives": 23
+},
+{
+"forme": "REUP",
+"libelle": "Aruba vrijgestelde vennootschap",
+"categorie": "AUTRE",
+"elf": "REUP",
+"total": 6,
+"actives": 6
+},
+{
+"forme": "V905",
+"libelle": "Vennootschap met beperkte aansprakelijkheid",
+"categorie": "AUTRE",
+"elf": "V905",
+"total": 4,
+"actives": 3
+},
+{
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 3,
+"actives": 3
+}
+]
