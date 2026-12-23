@@ -8242,55 +8242,6 @@ def sondes131():   # 23.12 (5h) : structure des tableaux des listes officielles 
             print(f"[{cc}] {type(e).__name__} {str(e)[:200]}", flush=True)
 
 
-def philippines():
-    """23.12 : Philippines, registre public des fournisseurs de l'État (PS-PhilGEPS, « Merchant Registry », rubrique Open Data) : nom, forme, date d'inscription, référence. PARTIEL : le registre des sociétés (SEC) n'a pas de liste ouverte.
-    Vingt lignes par page, plusieurs centaines de milliers de lignes : en plusieurs passages, base écrite à chaque passage. Consultants particuliers et noms sans mot de société parmi les entreprises individuelles écartés."""
-    U = "https://philgeps.gov.ph/CmsHomePages/regMerchants?page={}"
-    if not permis(U.format(1)):
-        raise RuntimeError("ph : interdit par robots.txt")
-    L = Lente("ph", [1], 1.05, 4.2 * 3600); V = L.e["vus"]; H = {**UA, "X-Requested-With": "XMLHttpRequest"}; formes = L.e.setdefault("formes", {}); fini = False
-    while time.time() - L.t0 < L.budget:
-        i = L.e["file"][0]; x = None
-        for k in range(4):
-            L.attendre()
-            try:
-                with urllib.request.urlopen(urllib.request.Request(U.format(i), headers=H), timeout=120) as r:
-                    x = r.read().decode("utf-8", "replace")
-                break
-            except urllib.error.HTTPError as e:
-                if e.code == 404:   # au-delà de la dernière page
-                    x = ""; break
-                if e.code in (401, 403, 429):
-                    L.garder(); raise RuntimeError(f"ph : le site répond {e.code} page {i}, arrêt")
-            except Exception as e:
-                print(f"[ph] page {i} : {type(e).__name__}", flush=True)
-            time.sleep(30 * (k + 1))
-        if x is None:
-            L.garder(); raise RuntimeError(f"ph : page {i} sans réponse, avancement gardé")
-        lu = [l for l in _lignes_html(x) if len(l) >= 8]
-        if not lu:
-            if x.strip() and "organization_name" not in x and len(x) > 200:
-                L.garder(); raise RuntimeError(f"ph : page {i} inattendue ({len(x)} car.)")
-            fini = True; break
-        for l in lu:
-            formes[l[1]] = formes.get(l[1], 0) + 1
-            if re.search(r"(?i)individual|consultant", l[1]) or (re.search(r"(?i)sole|single", l[1]) and not SOCIETE.search(l[0])):
-                continue
-            V[l[7]] = [l[0], l[1], l[2], l[4]]
-        L.e["file"] = [i + 1]
-        if i % 500 == 0:
-            print(f"[ph] page {i} : {len(V)} entreprises", flush=True)
-        if time.time() - L.sauve > 900:
-            L.garder()
-    print(f"[ph] {'parcours fini' if fini else 'temps écoulé'} à la page {L.e['file'][0]} : {len(V)} entreprises ; formes {dict(sorted(formes.items(), key=lambda t: -t[1])[:12])}", flush=True); L.garder()
-    d = pd.DataFrame([(k, *v) for k, v in V.items()], columns=["ref", "nom", "forme", "date", "etat"]); d["cle"] = d["nom"].str.upper().str.replace(r"\W+", " ", regex=True) + "|" + d["date"]; d = d.drop_duplicates("cle")
-    o = pd.DataFrame({"numero": "PHILGEPS-" + d["ref"].str.extract(r"^(\d+-\d+)", expand=False).fillna(d["ref"]), "numero_registre": None, "nom": d["nom"], "forme_brute": d["forme"], "statut": "autre", "individuelle": d["forme"].str.contains(r"(?i)sole|single"), "pays": "ph"}).drop_duplicates("numero")
-    o["id"] = "ph:" + o["numero"]; o["source"] = "Philippines, PS-PhilGEPS, Merchant Registry"; o["licence"] = "publication officielle, aucune licence écrite"
-    ecrire("ph", avec_gleif("ph", o.reset_index(drop=True)), {"partiel": True, "parcours_complet": fini, "note": "fournisseurs de l'État inscrits seulement ; numéro PhilGEPS, pas de numéro de registre ; situation au registre non connue"})
-    if fini:
-        L.fini()
-
-
 def banque_mondiale():
     """23.12 : titulaires de contrats financés par la Banque mondiale (search.worldbank.org/api/contractdata ; jeu « Contract Awards », CC BY 4.0), pour les pays qui n'ont encore que les LEI.
     TRÈS PARTIEL. Le pays est celui où le fournisseur est enregistré, selon la Banque. Un nom sans mot de société (consultants particuliers) est écarté."""
@@ -8420,6 +8371,8 @@ def inde_idp():
     for i, f in enumerate(dict.fromkeys(ok)):
         telecharger(f, f"/tmp/in{i}"); d = pd.read_parquet(f"/tmp/in{i}") if f.endswith("parquet") else pd.read_csv(f"/tmp/in{i}", dtype=str, on_bad_lines="skip", low_memory=False, compression="zip" if f.endswith("zip") else "gzip" if f.endswith("gz") else None)
         d.columns = [c.lower().strip() for c in d.columns]; print(f"[in] {f[-60:]} : {len(d)} lignes, {list(d.columns)}", flush=True)
+        if {"llpin", "llp_name"} <= set(d.columns):   # sociétés à responsabilité limitée (LLP) ; jamais les associés
+            d = d.rename(columns={"llpin": "cin", "llp_name": "company_name", "llp_status": "company_status", "incorporation_date": "registration_date"}); d["company_class"] = "Limited Liability Partnership"
         if {"cin", "company_name"} <= set(d.columns):
             P.append(d)
     d = pd.concat(P, ignore_index=True); d["cin"] = d["cin"].str.strip().str.upper(); d = d[d["cin"].str.len().between(7, 21) & d["company_name"].notna()].drop_duplicates("cin", keep="last"); print(f"[in] {len(d)} sociétés ; statuts {d['company_status'].value_counts().head(15).to_dict()} ; classes {d['company_class'].value_counts().head(8).to_dict() if 'company_class' in d else None} ; catégories {d['company_category'].value_counts().head(8).to_dict() if 'company_category' in d else None}", flush=True)
@@ -8521,6 +8474,47 @@ def ohada():
         raise RuntimeError("ohada : aucun pays écrit")
 
 
+def philippines_ouvert():
+    """23.12 : Philippines, portail « PhilGEPS Open Data » (open.philgeps.gov.ph, pas de robots.txt, aucune clause contre la reprise dans les conditions) : fournisseurs inscrits, recherche publique par mot du nom, réponse entière sans plafond.
+    PARTIEL : fournisseurs de l'État seulement. Numéro SEC gardé quand il est affiché. Consultants particuliers et noms sans mot d'entreprise écartés ; permis et attestations fiscales non gardés. (philgeps.gov.ph répond 500 sur robots.txt : non lu.)"""
+    import hashlib, html as H
+    B = "https://open.philgeps.gov.ph"; A = f"{B}/analytics/load/merchantInfo"; U = f"{B}/analytics/merchant/load/"
+    if not (permis(A) and permis(U)):
+        raise RuntimeError("ph : interdit par robots.txt")
+    MOTS = "inc corp company cooperative opc ltd limited partnership foundation association trading enterprise construction builders marketing service general suppl store shop pharma hotel resort center industr printing hospital clinic medical laborator catering restaurant food computer system technolog solution motor auto engineer consult contract develop manufactur transport logistic agri farm water power energy electr security insurance travel tours media design furniture hardware school college universit bank holding international group venture merchandis distribut product equipment dealer garments graphics publishing ".split()
+    V = {}; ech = []; propre = lambda s: re.sub(r"\s+", " ", H.unescape(re.sub(r"<[^>]*>", " ", s))).strip(); debut = time.time()
+    for m in MOTS:
+        for k in range(4):
+            time.sleep(4 if not k else 60 * k)
+            try:
+                t = re.search(r"template:\s*'([^']+)'", get(A, 90).decode("utf-8", "replace")).group(1); time.sleep(1)
+                with urllib.request.urlopen(urllib.request.Request(U, data=urllib.parse.urlencode({"template": t, "keyword": m}).encode(), headers={**UA, "X-Requested-With": "XMLHttpRequest", "Referer": A}), timeout=300) as r:
+                    x = r.read().decode("utf-8", "replace")
+                break
+            except urllib.error.HTTPError as e:
+                if e.code in (401, 403, 429):
+                    raise RuntimeError(f"ph : le site répond {e.code}, arrêt")
+                print(f"[ph] « {m} » : HTTP {e.code}", flush=True)
+            except Exception as e:
+                print(f"[ph] « {m} » : {type(e).__name__}", flush=True)
+        else:
+            ech.append(m); continue
+        n0 = len(V); n = 0
+        for nom, forme, reste in re.findall(r"(?s)<td><a[^>]*>(.*?)</a>(.*?)</td>\s*<th>(.*?)</th>", x):
+            nom, forme, reste = propre(nom), propre(forme), propre(reste); n += 1; s = re.search(r"SEC:\s*([A-Z0-9-]{5,20})", reste); d = re.search(r"Approved Date:\s*(\d{4})/(\d\d)/(\d\d)", reste)
+            V.setdefault((nom.upper(), forme), [nom, forme, s.group(1) if s else None])
+        print(f"[ph] « {m} » : {n} réponses, {len(V) - n0} nouvelles ; cumul {len(V)}", flush=True)
+    print(f"[ph] {len(V)} fournisseurs en {int(time.time() - debut)} s ; mots sans réponse {ech}", flush=True)
+    if len(ech) > 8 or len(V) < 40000:
+        raise RuntimeError("ph : liste jugée incomplète")
+    d = pd.DataFrame(V.values(), columns=["nom", "forme", "sec"]); print(f"[ph] formes {d['forme'].value_counts().head(12).to_dict()}", flush=True)
+    seul = d["forme"].str.contains(r"(?i)sole|single"); d = d[~d["forme"].str.contains(r"(?i)individual|consultant") & (~seul | d["nom"].map(lambda n: bool(SOCIETE.search(n))))]
+    o = pd.DataFrame({"numero": ["PHILGEPS-" + hashlib.sha1((re.sub(r"\W+", "", n.upper()) + "|" + f).encode()).hexdigest()[:12] for n, f in zip(d["nom"], d["forme"])], "numero_registre": d["sec"], "nom": d["nom"], "forme_brute": d["forme"], "statut": "autre", "individuelle": d["forme"].str.contains(r"(?i)sole|single"), "pays": "ph"}).drop_duplicates("numero")
+    print(f"[ph] {len(o)} gardés, dont {int(o['numero_registre'].notna().sum())} avec numéro SEC", flush=True)
+    o["id"] = "ph:" + o["numero"]; o["source"] = "Philippines, PS-PhilGEPS Open Data, Registered Merchants"; o["licence"] = "publication officielle, aucune licence écrite"
+    ecrire("ph", avec_gleif("ph", o.reset_index(drop=True)), {"partiel": True, "note": "fournisseurs de l'État inscrits seulement ; situation au registre non connue"})
+
+
 def recent(cc, jours):
     """Récolte longue déjà terminée depuis moins de n jours et aucun parcours en cours : rien à refaire."""
     from botocore.exceptions import ClientError
@@ -8535,7 +8529,7 @@ def recent(cc, jours):
 
 
 PAYS = {
-    "ohada": ohada,"mw": malawi, "in-idp": inde_idp, "sondes132": sondes132, "banque-mondiale": banque_mondiale, "ph": philippines, "sondes131": sondes131, "bt": bhoutan, "mz": mozambique, "uy": uruguay, "bi": burundi, "ao": angola, "fk": malouines, "ted-1": lambda: ted("at", "dk", "hu", "bg", "hr"), "ted-2": lambda: ted("gr", "nl", "pt", "it"), "ocds-0": lambda: ocds_groupe("ke", "gh", "ng"), "ocds-5": lambda: ocds_groupe("tz", "zm", "za", "bo", "cr", "gt", "hn", "pa"), "ocds-6": lambda: ocds_groupe("id", "in", "th"), "ocds-1": lambda: ocds_groupe("lr", "rw", "tz", "zm", "za", "np"), "ocds-2": lambda: ocds_groupe("bo", "cr", "gt", "hn", "pa"), "ocds-3": lambda: ocds_groupe("kg", "id", "in", "th", "bg", "hr", "gr"), "ocds-4": lambda: ocds_groupe("pt", "nl", "it"), "jm": jamaique,  "zw": zimbabwe, "sondes130": sondes130, "sondes129": sondes129, "ug-ura": ouganda, "ug": lambda: ocds_groupe("ug"),   # 23.12 : ura.go.ug coupe la connexion de GitHub
+    "ohada": ohada,"mw": malawi, "in-idp": inde_idp, "sondes132": sondes132, "banque-mondiale": banque_mondiale, "ph": philippines_ouvert, "sondes131": sondes131, "bt": bhoutan, "mz": mozambique, "uy": uruguay, "bi": burundi, "ao": angola, "fk": malouines, "ted-1": lambda: ted("at", "dk", "hu", "bg", "hr"), "ted-2": lambda: ted("gr", "nl", "pt", "it"), "ocds-0": lambda: ocds_groupe("ke", "gh", "ng"), "ocds-5": lambda: ocds_groupe("tz", "zm", "za", "bo", "cr", "gt", "hn", "pa"), "ocds-6": lambda: ocds_groupe("id", "in", "th"), "ocds-1": lambda: ocds_groupe("lr", "rw", "tz", "zm", "za", "np"), "ocds-2": lambda: ocds_groupe("bo", "cr", "gt", "hn", "pa"), "ocds-3": lambda: ocds_groupe("kg", "id", "in", "th", "bg", "hr", "gr"), "ocds-4": lambda: ocds_groupe("pt", "nl", "it"), "jm": jamaique,  "zw": zimbabwe, "sondes130": sondes130, "sondes129": sondes129, "ug-ura": ouganda, "ug": lambda: ocds_groupe("ug"),   # 23.12 : ura.go.ug coupe la connexion de GitHub
          "sondes128": sondes128, "sondes127": sondes127, "ga": gabon, "ml": mali, "lk": srilanka, "fj": fidji, "to": tonga, "sondes126": sondes126, "sondes125": sondes125, "sondes124": sondes124, "mu": maurice, "sondes123": sondes123, **{f"mo-lot{k}": (lambda k=k: [macao_annee(a) for a in range(2023, 1998, -1) if a % 10 == k]) for k in range(10)}, "sondes122": sondes122, "mo": macao, "sondes121": sondes121, **{f"mo-{a}": (lambda a=a: macao_annee(a)) for a in range(1999, 2025)}, "sondes120": sondes120, "sondes119": sondes119, "sondes118": sondes118, "sondes117": sondes117, "bz": lambda: recent("bz", 25) or belize(), "sondes116": sondes116, "territoires": territoires, "outremer": outremer, "vc": lambda: recent("vc", 25) or saint_vincent(), "sondes115": sondes115, "sondes114": sondes114, "la-corrige": laos_corrige, "sondes113": sondes113, "sondes112": sondes112, "sondes111": sondes111, "sondes110": sondes110, "lc": lambda: recent("lc", 25) or sainte_lucie(), "dm": lambda: recent("dm", 25) or dominique(), "sondes109": sondes109, "sondes108": sondes108, "vi": iles_vierges_us, "sondes107": sondes107, "sondes106": sondes106, "sondes105": sondes105, "cw": lambda: recent("cw", 25) or curacao(), "sondes104": sondes104, "sondes103": sondes103, "bb": barbade, "la": laos, "sondes102": sondes102, "sondes101": sondes101, "sondes100": sondes100, "na": lambda: recent("na", 25) or namibie(), "iq": lambda: recent("iq", 25) or irak(), "iq-refaire": irak, "sondes99": sondes99, "sondes98": sondes98, "sondes97": sondes97, "sondes96": sondes96, "sondes95": sondes95, "sondes94": sondes94, "sondes93": sondes93, "sondes92": sondes92, "ai": anguilla, "it": italie, "sondes90": sondes90, "nu": niue, "sondes89": sondes89, "mk": lambda: recent("mk", 25) or macedoine(), "sondes88": sondes88, "sondes87": sondes87, "pr": lambda: recent("pr", 25) or porto_rico(), "bs": bahamas, "sondes86": sondes86, "sondes85": sondes85, "sondes84": sondes84, "sondes83": sondes83, "sondes82": sondes82, "sondes81": sondes81, "sondes80": sondes80, "sondes79": sondes79, "sondes78": sondes78, "sondes77": sondes77, "sondes76": sondes76, "ge": georgie, "sondes75": sondes75, "sondes74": sondes74, "sondes73": sondes73, "sondes72": sondes72, "be": belgique, "sondes71": sondes71, "sondes70": sondes70, "cm-statuts": cm_statuts, "sondes69": sondes69, "sondes68": sondes68, "kr": coree, "sondes67": sondes67, "sondes66": sondes66, "sondes65": sondes65, "cu": cuba, "us-dc": us_dc, "sondes64": sondes64, "sondes63": sondes63, "sondes62": sondes62, "sondes61": sondes61, "ne": niger, "sondes60": sondes60, "pf": polynesie, "sondes59": sondes59, "sondes58": sondes58, "sondes57": sondes57, "tg-corrige": togo_corrige, "uz": ouzbekistan, "sondes56": sondes56, "sondes55": sondes55, "sondes54": sondes54, "ws": samoa, "sb": salomon, "sondes53": sondes53, "sondes52": sondes52, "sondes51": sondes51, "sondes50": sondes50, "am": lambda: recent("am", 25) or armenie(), "sondes49": sondes49, "sondes48": sondes48, "sondes47": sondes47, "sondes46": sondes46, "sondes45": sondes45, "sondes44": sondes44, "so": somalie, "gn": guinee, "sondes43": sondes43, "sondes42": sondes42, "sondes41": sondes41, "sondes40": sondes40, "sondes39": sondes39, "sondes38": sondes38, "sondes37": sondes37, "cm": cameroun, "sondes36": sondes36, "sondes35": sondes35, "sondes34": sondes34, "sondes33": sondes33, "sondes32": sondes32, "li": liechtenstein, "sondes31": sondes31, "sondes30": sondes30, "sondes29": sondes29, "sondes28": sondes28, "sondes27": sondes27, "sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": lambda: recent("al", 25) or albanie(), "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
         "ee": estonie, "lv": lettonie, "lt": lituanie, "fi": finlande, "cz": tchequie, "monde": gleif, "se": suede, "sk": slovaquie,
         "ro": roumanie, "si": slovenie, "md": moldavie, "ua": ukraine,
