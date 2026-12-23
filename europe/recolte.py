@@ -7562,12 +7562,16 @@ def sondes126():   # 23.12 (3h30) : listes fiscales officielles : Fidji (FRCS), 
             print(f"[{cc}] {u} : {type(e).__name__} {str(e)[:100]}", flush=True)
 
 
-def pdf_tables(u, chemin):
+def pdf_tables(u, chemin, chaine=False):
     """23.12 : lignes des tableaux d'un PDF officiel (pdfplumber : les noms coupés sur deux lignes restent dans leur case)."""
     import subprocess
-    if not permis(u):
+    if not (permis_chaine(u) if chaine else permis(u)):
         raise RuntimeError(f"interdit par robots.txt : {u[-60:]}")
-    telecharger(u, chemin); subprocess.run([sys.executable, "-m", "pip", "install", "-q", "pdfplumber"], check=True); import pdfplumber
+    if chaine:   # serveur qui n'envoie pas son certificat intermédiaire : vérifié avec celui publié par l'autorité
+        open(chemin, "wb").write(urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=180, context=contexte_chaine(urllib.parse.urlsplit(u).hostname)).read())
+    else:
+        telecharger(u, chemin)
+    subprocess.run([sys.executable, "-m", "pip", "install", "-q", "pdfplumber"], check=True); import pdfplumber
     L = []; tete = ""
     with pdfplumber.open(chemin) as p:
         n = len(p.pages); tete = (p.pages[0].extract_text() or "")[:600]
@@ -7586,10 +7590,11 @@ def fidji():
     U = next(iter(re.findall(r'href="(https://(?:www\.)?frcs\.org\.fj/files/20\d\d/\d\d/VAT-Registered-Taxpayers-[^"]+\.pdf)"', p)), "https://frcs.org.fj/files/2026/05/VAT-Registered-Taxpayers-March-2026.pdf")
     L, tete = pdf_tables(U, "/tmp/fj.pdf"); etat = re.search(r"as at\s+(.{6,24}?20\d\d)", tete)
     print(f"[fj] formes de ligne {pd.Series([tuple(re.sub(r'[0-9]', '9', re.sub(r'[^\W\d_]+', 'x', c))[:14] for c in l) for l in L]).value_counts().head(4).to_dict()}", flush=True); R = []
-    for l in L:   # le numéro n'est pas toujours dans la première case
-        l = [c for c in l if c]; i = next((k for k, c in enumerate(l) if re.fullmatch(r"\d{8,11}", re.sub(r"\W", "", c)) and not re.search(r"/", c)), None)
-        if i is not None and len(l) > i + 1:
-            R.append((re.sub(r"\W", "", l[i]), l[i + 1], l[i + 2] if len(l) > i + 2 else None))
+    for l in L:   # une seule case par ligne : « début du nom, numéro, date, fin du nom »
+        t = " ".join(c for c in l if c); m = re.search(r"\b(\d{8,11})\b", t); q = re.search(r"\b(\d\d/\d\d/\d{4})\b", t)
+        if m:
+            n = t.replace(m.group(1), " ", 1)
+            R.append((m.group(1), re.sub(r"\s+", " ", n.replace(q.group(1), " ", 1) if q else n).strip(), q.group(1) if q else None))
     d = pd.DataFrame(R, columns=["tin", "nom", "date"]).drop_duplicates("tin")
     print(f"[fj] {U[-50:]} ; état {etat.group(1) if etat else None} ; {len(d)} numéros ; débuts {d['tin'].str[:2].value_counts().to_dict()} ; avec forme de société {d['nom'].str.contains(r'(?i)limited|\bltd\b|\bpte\b|company|\binc\b').groupby(d['tin'].str[:2]).sum().to_dict()}", flush=True)
     soc = d["nom"].str.contains(r"(?i)\b(?:limited|ltd|pte|inc|llc|company|corporation)\b"); d = d[soc | ~d["tin"].str[:2].isin(["01", "02", "11", "12"])]; soc = soc.reindex(d.index)
@@ -7605,14 +7610,14 @@ def tonga():
     """23.12 : Tonga, liste officielle des inscrits à la taxe à la consommation (Ministry of Revenue & Customs, PDF). PARTIEL : le registre (businessregistries.gov.to) a un captcha.
     Le PDF contient des particuliers avec leur date de naissance : ils sont écartés dès la lecture, rien n'en est gardé."""
     B = "https://www.revenue.gov.to/sites/default/files/inline-files/"
-    L, _ = pdf_tables(B + "existing%20CT%20Registered%20Companies_0.pdf", "/tmp/to1.pdf"); R = []
+    L, _ = pdf_tables(B + "existing%20CT%20Registered%20Companies_0.pdf", "/tmp/to1.pdf", True); R = []
     for l in L:
         i = next((k for k, c in enumerate(l) if re.fullmatch(r"\d{6,8}", c)), None)
         if i is not None and len(l) >= i + 7 and re.search(r"(?i)^non", l[i + 4]) and not re.search(r"(?i)sole trader", l[i + 5]):
             R.append((l[i], l[i + 1], l[i + 2], l[i + 3], l[i + 5], l[i + 6]))
     d = pd.DataFrame(R, columns=["tin", "nom", "ile", "village", "forme", "date"]).drop_duplicates("tin"); nb = sum(any(re.fullmatch(r"\d{6,8}", c) for c in l) for l in L)
     try:   # 2e liste officielle : noms plus complets
-        M, _ = pdf_tables(B + "Registration%20Listing%20by%20Tax%20Type.pdf", "/tmp/to2.pdf"); N = {}
+        M, _ = pdf_tables(B + "Registration%20Listing%20by%20Tax%20Type.pdf", "/tmp/to2.pdf", True); N = {}
         for l in M:
             i = next((k for k, c in enumerate(l) if re.fullmatch(r"\d{6,8}", c)), None)
             if i is not None and len(l) > i + 1:
@@ -8080,6 +8085,31 @@ def malouines():
     ecrire("fk", avec_gleif("fk", o), {"note": "registre complet au jour de la lecture"})
 
 
+def angola():
+    """23.12 : Angola, liste officielle des contribuables au régime général de la TVA (Administração Geral Tributária, PDF). PARTIEL : le registre (GUE) n'a pas de liste. Entreprises seulement (NIF à 10 chiffres) ;
+    les particuliers ont un NIF avec des lettres et ne sont pas gardés."""
+    import subprocess
+    U = "https://www.ucm.minfin.gov.ao/cs/groups/public/documents/document/aw40/mzk2/~edisp/minfin4396502.pdf"
+    if not permis(U):
+        raise RuntimeError("ao : interdit par robots.txt")
+    telecharger(U, "/tmp/ao.pdf"); subprocess.run("which pdftotext || (sudo apt-get update -qq && sudo apt-get install -yqq poppler-utils)", shell=True, stdout=subprocess.DEVNULL)
+    t = subprocess.run(["pdftotext", "-layout", "/tmp/ao.pdf", "-"], capture_output=True, check=True).stdout.decode("utf-8", "replace"); f = re.search(r"CreationDate:\s*(.+)", subprocess.run(["pdfinfo", "/tmp/ao.pdf"], capture_output=True).stdout.decode("utf-8", "replace")); R = []; rate = 0
+    for l in t.replace("\f", "\n").split("\n"):
+        m = re.match(r"^\s*(\d{9,10})\s+(\S.*?)\s+(Regime\s+\S+)\s+(\d\d[/-]\d\d[/-]\d{4})\s*$", l)
+        if m:
+            R.append((m.group(1), re.sub(r"\s+", " ", m.group(2)).lstrip("* ").strip(), m.group(3), m.group(4)))
+        elif re.match(r"^\s*\d{9,10}\b", l):
+            rate += 1
+    d = pd.DataFrame(R, columns=["nif", "nom", "regime", "date"]).drop_duplicates("nif"); der = pd.to_datetime(d["date"].str.replace("-", "/"), format="%d/%m/%Y", errors="coerce").max(); print(f"[ao] PDF du {f.group(1) if f else None} ; dernier début de régime {der} ; {len(R)} lignes, {rate} non lues ; {len(d)} numéros ; régimes {d['regime'].value_counts().head(4).to_dict()} ; premiers chiffres {d['nif'].str[0].value_counts().head(5).to_dict()}", flush=True)
+    if len(d) < 14000 or rate > 1500:
+        raise RuntimeError("ao : liste jugée incomplète")
+    e = der.strftime("%Y-%m-%d"); vieux = (pd.Timestamp.now() - der).days > 400; g = d["nom"]
+    o = pd.DataFrame({"numero": d["nif"], "numero_registre": "NIF " + d["nif"], "nom": g, "statut": "autre" if vieux else "actif", "individuelle": False, "pays": "ao"}); o["forme_brute"] = "(entreprise, forme non précisée)"
+    o.loc[g.str.contains(r"(?i)\b(?:lda|limitada)\b"), "forme_brute"] = "Sociedade por quotas (Lda)"; o.loc[g.str.contains(r"(?i)unipessoal|\(SU\)|sociedade unipessoal"), "forme_brute"] = "Sociedade unipessoal"; o.loc[g.str.contains(r"(?i)\bS\.? ?A\.?\W*$|sociedade an[oó]nima"), "forme_brute"] = "Sociedade anónima (SA)"
+    o["id"] = "ao:" + o["numero"]; o["source"] = f"Angola, Administração Geral Tributária, contribuables au régime général de la TVA (jusqu'au {e})"; o["licence"] = "publication officielle, aucune licence écrite"
+    ecrire("ao", avec_gleif("ao", o.reset_index(drop=True)), {"etat": e, "partiel": True, "note": "assujettis au régime général de la TVA seulement" + (" ; liste ancienne, situation actuelle non connue" if vieux else " ; actif veut dire inscrit à la TVA")})
+
+
 def recent(cc, jours):
     """Récolte longue déjà terminée depuis moins de n jours et aucun parcours en cours : rien à refaire."""
     from botocore.exceptions import ClientError
@@ -8093,7 +8123,7 @@ def recent(cc, jours):
     return ok
 
 
-PAYS = {"fk": malouines, "ted-1": lambda: ted("at", "dk", "hu", "bg", "hr"), "ted-2": lambda: ted("gr", "nl", "pt", "it"), "ocds-0": lambda: ocds_groupe("ke", "gh", "ng"), "ocds-1": lambda: ocds_groupe("lr", "rw", "tz", "zm", "za", "np"), "ocds-2": lambda: ocds_groupe("bo", "cr", "gt", "hn", "pa"), "ocds-3": lambda: ocds_groupe("kg", "id", "in", "th", "bg", "hr", "gr"), "ocds-4": lambda: ocds_groupe("pt", "nl", "it"), "jm": jamaique, "ug-ocds": lambda: fournisseurs("ug", (130,), ("uganda",)), "zw": zimbabwe, "sondes130": sondes130, "sondes129": sondes129, "ug": ouganda, "sondes128": sondes128, "sondes127": sondes127, "ga": gabon, "ml": mali, "lk": srilanka, "fj": fidji, "to": tonga, "sondes126": sondes126, "sondes125": sondes125, "sondes124": sondes124, "mu": maurice, "sondes123": sondes123, **{f"mo-lot{k}": (lambda k=k: [macao_annee(a) for a in range(2023, 1998, -1) if a % 10 == k]) for k in range(10)}, "sondes122": sondes122, "mo": macao, "sondes121": sondes121, **{f"mo-{a}": (lambda a=a: macao_annee(a)) for a in range(1999, 2025)}, "sondes120": sondes120, "sondes119": sondes119, "sondes118": sondes118, "sondes117": sondes117, "bz": lambda: recent("bz", 25) or belize(), "sondes116": sondes116, "territoires": territoires, "outremer": outremer, "vc": lambda: recent("vc", 25) or saint_vincent(), "sondes115": sondes115, "sondes114": sondes114, "la-corrige": laos_corrige, "sondes113": sondes113, "sondes112": sondes112, "sondes111": sondes111, "sondes110": sondes110, "lc": lambda: recent("lc", 25) or sainte_lucie(), "dm": lambda: recent("dm", 25) or dominique(), "sondes109": sondes109, "sondes108": sondes108, "vi": iles_vierges_us, "sondes107": sondes107, "sondes106": sondes106, "sondes105": sondes105, "cw": lambda: recent("cw", 25) or curacao(), "sondes104": sondes104, "sondes103": sondes103, "bb": barbade, "la": laos, "sondes102": sondes102, "sondes101": sondes101, "sondes100": sondes100, "na": lambda: recent("na", 25) or namibie(), "iq": lambda: recent("iq", 25) or irak(), "iq-refaire": irak, "sondes99": sondes99, "sondes98": sondes98, "sondes97": sondes97, "sondes96": sondes96, "sondes95": sondes95, "sondes94": sondes94, "sondes93": sondes93, "sondes92": sondes92, "ai": anguilla, "it": italie, "sondes90": sondes90, "nu": niue, "sondes89": sondes89, "mk": lambda: recent("mk", 25) or macedoine(), "sondes88": sondes88, "sondes87": sondes87, "pr": lambda: recent("pr", 25) or porto_rico(), "bs": bahamas, "sondes86": sondes86, "sondes85": sondes85, "sondes84": sondes84, "sondes83": sondes83, "sondes82": sondes82, "sondes81": sondes81, "sondes80": sondes80, "sondes79": sondes79, "sondes78": sondes78, "sondes77": sondes77, "sondes76": sondes76, "ge": georgie, "sondes75": sondes75, "sondes74": sondes74, "sondes73": sondes73, "sondes72": sondes72, "be": belgique, "sondes71": sondes71, "sondes70": sondes70, "cm-statuts": cm_statuts, "sondes69": sondes69, "sondes68": sondes68, "kr": coree, "sondes67": sondes67, "sondes66": sondes66, "sondes65": sondes65, "cu": cuba, "us-dc": us_dc, "sondes64": sondes64, "sondes63": sondes63, "sondes62": sondes62, "sondes61": sondes61, "ne": niger, "sondes60": sondes60, "pf": polynesie, "sondes59": sondes59, "sondes58": sondes58, "sondes57": sondes57, "tg-corrige": togo_corrige, "uz": ouzbekistan, "sondes56": sondes56, "sondes55": sondes55, "sondes54": sondes54, "ws": samoa, "sb": salomon, "sondes53": sondes53, "sondes52": sondes52, "sondes51": sondes51, "sondes50": sondes50, "am": lambda: recent("am", 25) or armenie(), "sondes49": sondes49, "sondes48": sondes48, "sondes47": sondes47, "sondes46": sondes46, "sondes45": sondes45, "sondes44": sondes44, "so": somalie, "gn": guinee, "sondes43": sondes43, "sondes42": sondes42, "sondes41": sondes41, "sondes40": sondes40, "sondes39": sondes39, "sondes38": sondes38, "sondes37": sondes37, "cm": cameroun, "sondes36": sondes36, "sondes35": sondes35, "sondes34": sondes34, "sondes33": sondes33, "sondes32": sondes32, "li": liechtenstein, "sondes31": sondes31, "sondes30": sondes30, "sondes29": sondes29, "sondes28": sondes28, "sondes27": sondes27, "sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": lambda: recent("al", 25) or albanie(), "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
+PAYS = {"ao": angola, "fk": malouines, "ted-1": lambda: ted("at", "dk", "hu", "bg", "hr"), "ted-2": lambda: ted("gr", "nl", "pt", "it"), "ocds-0": lambda: ocds_groupe("ke", "gh", "ng"), "ocds-1": lambda: ocds_groupe("lr", "rw", "tz", "zm", "za", "np"), "ocds-2": lambda: ocds_groupe("bo", "cr", "gt", "hn", "pa"), "ocds-3": lambda: ocds_groupe("kg", "id", "in", "th", "bg", "hr", "gr"), "ocds-4": lambda: ocds_groupe("pt", "nl", "it"), "jm": jamaique, "ug-ocds": lambda: fournisseurs("ug", (130,), ("uganda",)), "zw": zimbabwe, "sondes130": sondes130, "sondes129": sondes129, "ug": ouganda, "sondes128": sondes128, "sondes127": sondes127, "ga": gabon, "ml": mali, "lk": srilanka, "fj": fidji, "to": tonga, "sondes126": sondes126, "sondes125": sondes125, "sondes124": sondes124, "mu": maurice, "sondes123": sondes123, **{f"mo-lot{k}": (lambda k=k: [macao_annee(a) for a in range(2023, 1998, -1) if a % 10 == k]) for k in range(10)}, "sondes122": sondes122, "mo": macao, "sondes121": sondes121, **{f"mo-{a}": (lambda a=a: macao_annee(a)) for a in range(1999, 2025)}, "sondes120": sondes120, "sondes119": sondes119, "sondes118": sondes118, "sondes117": sondes117, "bz": lambda: recent("bz", 25) or belize(), "sondes116": sondes116, "territoires": territoires, "outremer": outremer, "vc": lambda: recent("vc", 25) or saint_vincent(), "sondes115": sondes115, "sondes114": sondes114, "la-corrige": laos_corrige, "sondes113": sondes113, "sondes112": sondes112, "sondes111": sondes111, "sondes110": sondes110, "lc": lambda: recent("lc", 25) or sainte_lucie(), "dm": lambda: recent("dm", 25) or dominique(), "sondes109": sondes109, "sondes108": sondes108, "vi": iles_vierges_us, "sondes107": sondes107, "sondes106": sondes106, "sondes105": sondes105, "cw": lambda: recent("cw", 25) or curacao(), "sondes104": sondes104, "sondes103": sondes103, "bb": barbade, "la": laos, "sondes102": sondes102, "sondes101": sondes101, "sondes100": sondes100, "na": lambda: recent("na", 25) or namibie(), "iq": lambda: recent("iq", 25) or irak(), "iq-refaire": irak, "sondes99": sondes99, "sondes98": sondes98, "sondes97": sondes97, "sondes96": sondes96, "sondes95": sondes95, "sondes94": sondes94, "sondes93": sondes93, "sondes92": sondes92, "ai": anguilla, "it": italie, "sondes90": sondes90, "nu": niue, "sondes89": sondes89, "mk": lambda: recent("mk", 25) or macedoine(), "sondes88": sondes88, "sondes87": sondes87, "pr": lambda: recent("pr", 25) or porto_rico(), "bs": bahamas, "sondes86": sondes86, "sondes85": sondes85, "sondes84": sondes84, "sondes83": sondes83, "sondes82": sondes82, "sondes81": sondes81, "sondes80": sondes80, "sondes79": sondes79, "sondes78": sondes78, "sondes77": sondes77, "sondes76": sondes76, "ge": georgie, "sondes75": sondes75, "sondes74": sondes74, "sondes73": sondes73, "sondes72": sondes72, "be": belgique, "sondes71": sondes71, "sondes70": sondes70, "cm-statuts": cm_statuts, "sondes69": sondes69, "sondes68": sondes68, "kr": coree, "sondes67": sondes67, "sondes66": sondes66, "sondes65": sondes65, "cu": cuba, "us-dc": us_dc, "sondes64": sondes64, "sondes63": sondes63, "sondes62": sondes62, "sondes61": sondes61, "ne": niger, "sondes60": sondes60, "pf": polynesie, "sondes59": sondes59, "sondes58": sondes58, "sondes57": sondes57, "tg-corrige": togo_corrige, "uz": ouzbekistan, "sondes56": sondes56, "sondes55": sondes55, "sondes54": sondes54, "ws": samoa, "sb": salomon, "sondes53": sondes53, "sondes52": sondes52, "sondes51": sondes51, "sondes50": sondes50, "am": lambda: recent("am", 25) or armenie(), "sondes49": sondes49, "sondes48": sondes48, "sondes47": sondes47, "sondes46": sondes46, "sondes45": sondes45, "sondes44": sondes44, "so": somalie, "gn": guinee, "sondes43": sondes43, "sondes42": sondes42, "sondes41": sondes41, "sondes40": sondes40, "sondes39": sondes39, "sondes38": sondes38, "sondes37": sondes37, "cm": cameroun, "sondes36": sondes36, "sondes35": sondes35, "sondes34": sondes34, "sondes33": sondes33, "sondes32": sondes32, "li": liechtenstein, "sondes31": sondes31, "sondes30": sondes30, "sondes29": sondes29, "sondes28": sondes28, "sondes27": sondes27, "sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": lambda: recent("al", 25) or albanie(), "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
         "ee": estonie, "lv": lettonie, "lt": lituanie, "fi": finlande, "cz": tchequie, "monde": gleif, "se": suede, "sk": slovaquie,
         "ro": roumanie, "si": slovenie, "md": moldavie, "ua": ukraine,
         "sg": singapour, "ca": canada, "lts": lituanie_sonde,
