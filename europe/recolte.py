@@ -8277,17 +8277,21 @@ def banque_mondiale():
     U = "https://search.worldbank.org/api/contractdata?format=json&rows=1000&os={}&fl=supp_name,supplier_countryshortname,suppinfo,contr_sgn_date&srt=contr_sgn_date%20desc,id%20asc"
     if not permis(U.format(0)):
         raise RuntimeError("bm : interdit par robots.txt")
-    PLUS = {"egypt, arab republic of": "eg", "congo, democratic republic of": "cd", "congo, dem. rep.": "cd", "democratic republic of congo": "cd", "congo, republic of": "cg", "congo, rep.": "cg", "republic of congo": "cg", "gambia, the": "gm", "yemen, republic of": "ye", "yemen, rep.": "ye", "cote d'ivoire": "ci", "iran, islamic republic of": "ir", "korea, republic of": "kr", "west bank and gaza": "ps", "lao people's democratic republic": "la", "kyrgyz republic": "kg", "macedonia, former yugoslav republic": "mk", "micronesia, federated states of": "fm", "micronesia, fed. sts.": "fm", "swaziland": "sz", "cape verde": "cv", "turkey": "tr", "turkiye": "tr", "timor-leste": "tl", "vietnam": "vn", "venezuela, republica bolivariana de": "ve", "st. lucia": "lc", "st. vincent and the grenadines": "vc", "st. kitts and nevis": "kn", "russian federation": "ru", "syrian arab republic": "sy", "bahamas, the": "bs", "slovak republic": "sk", "brunei": "bn", "macao sar, china": "mo", "hong kong sar, china": "hk", "czech republic": "cz", "sao tome and principe": "st", "british virgin islands": "vg", "guinea-bissau": "gw", "tanzania": "tz", "moldova": "md", "bolivia": "bo"}
+    PLUS = {"democratic republic of the congo": "cd", "republic of the congo": "cg", "republic of kosovo": "xk", "kosovo": "xk", "north macedonia, republic of": "mk", "state of palestine": "ps", "egypt, arab republic of": "eg", "congo, democratic republic of": "cd", "congo, dem. rep.": "cd", "democratic republic of congo": "cd", "congo, republic of": "cg", "congo, rep.": "cg", "republic of congo": "cg", "gambia, the": "gm", "yemen, republic of": "ye", "yemen, rep.": "ye", "cote d'ivoire": "ci", "iran, islamic republic of": "ir", "korea, republic of": "kr", "west bank and gaza": "ps", "lao people's democratic republic": "la", "kyrgyz republic": "kg", "macedonia, former yugoslav republic": "mk", "micronesia, federated states of": "fm", "micronesia, fed. sts.": "fm", "swaziland": "sz", "cape verde": "cv", "turkey": "tr", "turkiye": "tr", "timor-leste": "tl", "vietnam": "vn", "venezuela, republica bolivariana de": "ve", "st. lucia": "lc", "st. vincent and the grenadines": "vc", "st. kitts and nevis": "kn", "russian federation": "ru", "syrian arab republic": "sy", "bahamas, the": "bs", "slovak republic": "sk", "brunei": "bn", "macao sar, china": "mo", "hong kong sar, china": "hk", "czech republic": "cz", "sao tome and principe": "st", "british virgin islands": "vg", "guinea-bissau": "gw", "tanzania": "tz", "moldova": "md", "bolivia": "bo"}
     plat = lambda s: unicodedata.normalize("NFKD", str(s)).encode("ascii", "ignore").decode().lower().strip(); K = {}; inconnus = {}
-    def code(p):
-        p = plat(p)
+    def code(p, iso=None):
+        p = re.sub(r"\s+", " ", plat(p))
         if p not in K:
-            c = PLUS.get(p)
+            q = re.sub(r"^the ", "", re.sub(r"(?:^|\b)(?:the )?(?:(?:democratic socialist|islamic|federal democratic|federative|bolivarian|plurinational|oriental|co-operative|arab|hashemite|independent|socialist|people's|kingdom|commonwealth|state|union|republic|state) ?)+ of (?:the (?:union of )?)?", "", p)).strip(" ,")
+            c = PLUS.get(p) or (None if p in ("world", "democratic republic of the congo") else PLUS.get(q))
             if not c:
                 try:
                     c = pycountry.countries.lookup(p).alpha_2.lower()
                 except LookupError:
-                    c = None
+                    try:
+                        c = pycountry.countries.lookup(q).alpha_2.lower() if "congo" not in p else None
+                    except LookupError:
+                        x = pycountry.countries.get(alpha_2=str(iso or "").upper()) if p != "world" and len(str(iso or "")) == 2 else None; c = x.alpha_2.lower() if x else None
             K[p] = c
         if not K[p]:
             inconnus[p] = inconnus.get(p, 0) + 1
@@ -8322,7 +8326,7 @@ def banque_mondiale():
                 m = re.sub(r"\s+", " ", str(m or "")).strip(" .,-*")
                 if len(m) < 3 or not p:
                     continue
-                cc = code(p)
+                cc = code(p, s.get("country"))
                 if not cc:
                     continue
                 if not SOCIETE.search(m) and not SOCIETE_AUTRES.search(m) and not re.search(r"(?i)\b(?:ets|etablissements?|bureau|cabinet|soci[eé]t[eé]|ste|sa|sarlu?|suarl|eurl|spa|btp|ong|univers\w+|institut\w*|minist\w+|cent(?:re|er|ro)|office|press|computers?|electronics?|builders?|traders|travaux|b[aâ]timent)\b", m):
@@ -8334,7 +8338,14 @@ def banque_mondiale():
     if n < (total or 0) * 0.9 or not n:
         raise RuntimeError("bm : lecture incomplète")
     ok = {}; passe = []
+    for x in ("ch", "kp"):   # créés par erreur par le premier passage du 23.12 (kp : sociétés du Sud mal classées, probable)
+        if (r2_json(f"{x}/stats.json") or {}).get("bm"):
+            for f in ("entreprises.parquet", "stats.json"):
+                r2().delete_object(Bucket="openfirm-site", Key=f"_state/europe/{x}/{f}")
+            print(f"[bm] fichiers {x} du premier passage retirés", flush=True)
     for cc, D in sorted(R.items()):
+        if cc in ("ch", "us", "kp"):   # la Suisse a sa propre base ; les États-Unis sont lus État par État
+            passe.append(cc); continue
         try:
             a = r2_json(f"{cc}/stats.json") or {}
             if not (str(a.get("source") or "").startswith("GLEIF") or a.get("bm") or not a) or len(D) < 10:   # un vrai registre ou une meilleure liste existe déjà
