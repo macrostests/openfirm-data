@@ -69,7 +69,7 @@ def main():
     listes = re.compile(r"(?i)marchés publics|fournisseurs|soumissionnaires|bâtiment|banque mondiale")
     vrais = {c for k, v in cad.items() if isinstance(v, dict) and not listes.search(v.get("registre", "")) for c in (v.get("donne") or [k[:2]])}
     nationaux -= {c for v in cad.items() if isinstance(v[1], dict) and listes.search(v[1].get("registre", "")) for c in (v[1].get("donne") or [v[0][:2]])} - vrais
-    nationaux -= {c for v in cad.values() if isinstance(v, dict) for c in v.get("partiels", [])}   # Wallis-et-Futuna, Nouvelle-Calédonie : part INSEE seulement
+    nationaux -= {c for v in cad.values() if isinstance(v, dict) for c in v.get("partiels", [])}   # Wallis-et-Futuna : part INSEE seulement
     vres = json.load(open("europe/villes/resume.json")) if os.path.exists("europe/villes/resume.json") else {}
     fres = json.load(open("europe/formes/resume.json")) if os.path.exists("europe/formes/resume.json") else {}
     par = {}
