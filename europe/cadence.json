@@ -543,5 +543,25 @@
   "freq": "mensuel",
   "jour": 18,
   "registre": "Philippines, PhilGEPS Open Data (fournisseurs inscrits), partiel"
+ },
+ "my": {
+  "freq": "mensuel",
+  "jour": 18,
+  "registre": "Malaisie, CIDB (entreprises du bâtiment), partiel"
+ },
+ "zw": {
+  "freq": "mensuel",
+  "jour": 19,
+  "registre": "Zimbabwe, PRAZ (fournisseurs inscrits), partiel"
+ },
+ "mz": {
+  "freq": "mensuel",
+  "jour": 19,
+  "registre": "Mozambique, UFSA (fournisseurs inscrits), partiel"
+ },
+ "ga": {
+  "freq": "mensuel",
+  "jour": 19,
+  "registre": "Gabon, contribuables immatriculés, partiel"
  }
 }
