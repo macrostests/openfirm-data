@@ -271,6 +271,10 @@ def elf_index(elf, cc):
     return idx
 
 
+# 23.12 : territoires dont les sociétés sont inscrites au registre d'un autre pays : mêmes codes de formes
+PARENT = {**dict.fromkeys(("gp", "mq", "gf", "re", "pm", "yt", "bl", "mf"), "fr"), "ax": "fi", "sj": "no", "nf": "au", "cx": "au", "cc": "au"}
+
+
 if __name__ == "__main__":
     cli = boto3.client("s3", endpoint_url=f"https://{os.environ['R2_ACCOUNT_ID']}.r2.cloudflarestorage.com",
                        aws_access_key_id=os.environ["R2_ACCESS_KEY_ID"], aws_secret_access_key=os.environ["R2_SECRET_ACCESS_KEY"],
@@ -297,7 +301,7 @@ if __name__ == "__main__":
                 d.loc[vide & ~ind, "forme_brute"] = "(société, forme non précisée)"
             vc = d.groupby(d["forme_brute"].fillna("(vide)").astype(str)).agg(total=("statut", "size"),
                                                                               actives=("statut", lambda s: int((s == "actif").sum())))
-            idx = elf_index(elf, cc); table = codes.get(cc, {})
+            base = PARENT.get(cc, cc); idx = elf_index(elf, base); table = codes.get(base, {})
             formes = []
             for f, r in vc.sort_values("total", ascending=False).iterrows():
                 lib = table.get(f.strip(), f) if table else f
@@ -305,10 +309,10 @@ if __name__ == "__main__":
                     lib = elf_nom[f.strip()]
                 if f == "(entreprise individuelle)":
                     cat = "INDIVIDUELLE"
-                elif cc == "fr":
+                elif base == "fr":
                     cat = classer_fr(f, table.get(f.strip()))
                 else:
-                    cat = classer_code(cc, f, lib) or classer(lib)
+                    cat = classer_code(base, f, lib) or classer(lib)
                 elf_code = (f.strip() if f.strip() in elf_nom else None) or idx.get(norm(lib)) or idx.get(norm(f))
                 formes.append({"forme": f, "libelle": lib, "categorie": cat, "elf": elf_code, "total": int(r.total), "actives": int(r.actives)})
             tot = sum(x["total"] for x in formes); cl = sum(x["total"] for x in formes if x["categorie"] != "AUTRE")
