@@ -7436,10 +7436,10 @@ def macao():
     for lib, w in (("Sociedade anónima (股份有限公司)", r"(?i)股份有限公司|\bS\.? ?A\.?$|\bS\.A\."), ("Sociedade unipessoal por quotas (一人有限公司)", r"(?i)一人有限公司|unipessoal|sociedade unipessoal"), ("Sociedade por quotas (有限公司)", r"(?i)有限公司|limitada|\blda\b|limited|\bltd\b")):
         m = so & f.str.contains(w, regex=True) & o["forme_brute"].eq("(société, forme non précisée)"); o.loc[m, "forme_brute"] = lib
     o["numero"] = d["type"] + "-" + d["n"].astype(str); o["pays"] = "mo"; o["id"] = "mo:" + o["numero"]; o["licence"] = "publication officielle, aucune licence écrite"
-    o["source"] = "Boletim Oficial da RAEM, listes mensuelles du registo comercial (1999 à octobre 2024)"
+    o["source"] = f"Boletim Oficial da RAEM, listes mensuelles du registo comercial ({min(ans)} à {max(ans)})"
     o = o[o["nom"].str.len() > 1].reset_index(drop=True)
     o.loc[o["statut"].eq("actif"), "statut"] = "autre"   # dernière liste d'octobre 2024, plus de 13 mois : situation actuelle non connue
-    ecrire("mo", avec_gleif("mo", o), {"annees": ans, "note": "situation actuelle non connue ; listes mensuelles jusqu'à octobre 2024 ; ensuite plateforme fermée aux robots ; années numérisées lues par reconnaissance de texte", "partiel": True})
+    ecrire("mo", avec_gleif("mo", o), {"annees": ans, "note": f"situation actuelle non connue ; listes mensuelles jusqu'à {max(ans)} ; après octobre 2024 plateforme fermée aux robots ; années numérisées lues par reconnaissance de texte", "partiel": True})
 
 
 def sondes122():   # 23.12 (2h55) : Palestine, Arabie saoudite, Émirats, Jordanie : pages officielles de données ouvertes (liens de fichiers seulement)
