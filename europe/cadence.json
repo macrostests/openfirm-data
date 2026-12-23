@@ -380,5 +380,32 @@
   "freq": "quotidien",
   "paquets_jour": 1,
   "registre": "Saint-Vincent-et-les-Grenadines, CIPO (recherche publique par morceau de nom, 2,5 s entre deux demandes) ; un parcours par mois"
+ },
+ "territoires": {
+  "freq": "mensuel",
+  "jour": 9,
+  "registre": "Åland, Svalbard et Jan Mayen, îles Norfolk, Christmas et Cocos : extraits de fi, no et au par code postal",
+  "donne": [
+   "ax",
+   "sj",
+   "nf",
+   "cx",
+   "cc"
+  ]
+ },
+ "outremer": {
+  "freq": "mensuel",
+  "jour": 4,
+  "registre": "Outre-mer français : sièges dans l'INSEE Sirene (après la base fr du 3)",
+  "donne": [
+   "gp",
+   "mq",
+   "gf",
+   "re",
+   "pm",
+   "yt",
+   "bl",
+   "mf"
+  ]
  }
 }

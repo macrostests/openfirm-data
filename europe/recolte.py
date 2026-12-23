@@ -409,7 +409,7 @@ def gleif():
     # 20.12 (Louis : « TOUS les pays ») : socle mondial. Chaque pays sans registre national récolté reçoit ses entités GLEIF.
     NATIONAUX = {"ch", "gb", "fr", "no", "ie", "ee", "lv", "fi", "cz", "sk", "se", "si", "au", "br", "ca", "sg", "jp", "ar", "pe", "ec",
                  "py", "il", "tw", "cl", "md", "cy", "mt", "mx", "co", "es", "pl", "us", "do",
-                 "de", "lt", "ua", "is", "ro", "mn", "ba", "lu", "al", "hk", "tg", "li", "cm", "gn", "so", "am", "ws", "sb", "uz", "pf", "ne", "cu", "kr", "be", "ge", "bs", "pr", "mk", "nu", "ai", "na", "iq", "bb", "la", "cw", "vi", "lc", "dm", "vc"}   # 21.12 : sans eux, la mise à jour GLEIF du samedi écrasait leur registre national
+                 "de", "lt", "ua", "is", "ro", "mn", "ba", "lu", "al", "hk", "tg", "li", "cm", "gn", "so", "am", "ws", "sb", "uz", "pf", "ne", "cu", "kr", "be", "ge", "bs", "pr", "mk", "nu", "ai", "na", "iq", "bb", "la", "cw", "vi", "lc", "dm", "vc", "gp", "mq", "gf", "re", "pm", "yt", "bl", "mf", "ax", "sj", "nf", "cx", "cc"}   # 21.12 : sans eux, la mise à jour GLEIF du samedi écrasait leur registre national
     socle = {}
     for cc, g in d.groupby(d["Entity.LegalAddress.Country"].fillna("").str.lower()):
         if len(cc) != 2 or cc in NATIONAUX:
@@ -6973,6 +6973,465 @@ def irak():
     ecrire("iq", avec_gleif("iq", d.reset_index(drop=True)), {"note": "registre fédéral ; actif = ni radiée, ni en liquidation, ni fusionnée ; archives et sociétés étrangères sans activité = autre"}); L.fini()
 
 
+def fidji_session(q):
+    """Une recherche publique du registre des Fidji (roc.digital.gov.fj) : le site garde le mot cherché dans la session, puis rend les réponses par pages."""
+    import http.cookiejar
+    op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar())); U = "https://roc.digital.gov.fj/BuyInformation/"
+    with op.open(urllib.request.Request(U + "Search", headers=UA), timeout=90) as r:
+        x = r.read().decode("utf-8", "replace")
+    t = re.search(r'__RequestVerificationToken[^>]*value="([^"]+)"', x); time.sleep(2)
+    with op.open(urllib.request.Request(U + "Search", data=urllib.parse.urlencode({"SearchNumber": "", "SearchName": q, "__RequestVerificationToken": t.group(1)}).encode(), headers=UA), timeout=120) as r:
+        r.read()
+    def page(skip, n):
+        time.sleep(2)
+        with op.open(urllib.request.Request(U + f"GetSearchResults?take={n}&skip={skip}&page={skip // n + 1}&pageSize={n}&inputFilter=", headers={**UA, "X-Requested-With": "XMLHttpRequest"}), timeout=180) as r:
+            return json.loads(r.read().decode("utf-8", "replace"))
+    return page
+
+
+def sondes116():   # 23.12 (1h30) : Fidji (taille des pages, profondeur, couverture par lettre, conditions) et Belize (pages de 50, profondeur). Comptes et catégories seulement
+    propre = lambda c: re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", re.sub(r"(?s)<(script|style)[ >].*?</\1>", "", c))).strip()
+    print(f"[fj] permis {permis('https://roc.digital.gov.fj/BuyInformation/Search')}", flush=True)
+    for u in ("http://mobile.digital.gov.fj/TermsOfUse/", "https://mobile.digital.gov.fj/TermsOfUse"):
+        b, h, d = voir("fj-cond", u); x = propre((b or b"").decode("utf-8", "replace")); print(f"[fj-cond] {len(x)} car. : {x[:6000]!r}", flush=True)
+        if len(x) > 500:
+            break
+    try:
+        g = fidji_session("A")
+        for sk, n in ((0, 1000), (0, 5000), (100000, 1000), (240000, 1000)):
+            t = time.time(); j = g(sk, n); D = j.get("Data") or []
+            print(f"[fj] A saut {sk} taille {n} : {len(D)} lignes, total {j.get('TotalRecords')}, {time.time() - t:.1f}s ; types {pd.Series([r.get('Type') for r in D]).value_counts().head(12).to_dict()} ; statuts {pd.Series([r.get('Status') for r in D]).value_counts().head(12).to_dict()} ; numéros {sorted({re.sub(r'[0-9]', '9', str(r.get('EntityNumber'))) for r in D})[:15]}", flush=True)
+    except Exception as e:
+        print(f"[fj] {type(e).__name__} {str(e)[:200]}", flush=True)
+    for q in ("E", "I", "O", "U", "Y", "1", " ", "%", "LTD"):
+        try:
+            print(f"[fj] mot {q!r} : {fidji_session(q)(0, 10).get('TotalRecords')}", flush=True)
+        except Exception as e:
+            print(f"[fj] mot {q!r} : {type(e).__name__} {str(e)[:100]}", flush=True)
+    U = "https://obrs.bccar.bz/bereg/searchbusinesspublic"; print(f"[bz] permis {permis(U)} {permis('https://obrs.bccar.bz/bereg/list/public/business.json')}", flush=True)
+    p, n, g = _chrome(); vu = []
+    g.on("response", lambda r: vu.append((r.status, r.url[:120])) if r.request.resource_type in ("xhr", "fetch") else None)
+    try:
+        r = g.goto(U, wait_until="domcontentloaded", timeout=60000); g.wait_for_timeout(8000)
+        print(f"[bz] {r.status} ; appels {vu[:6]} ; texte {propre(g.content())[:700]!r}", flush=True)
+        for pn in (1, 600, 1225):
+            j = g.evaluate("""async ([n, p]) => { const r = await fetch('/bereg/list/public/business.json', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({PageSize: n, PageNumber: p})}); return [r.status, await r.text()]; }""", [50, pn])
+            o = json.loads(j[1]) if j[1][:1] == "{" else {}; R = o.get("Records") or []
+            print(f"[bz] page {pn} : {j[0]} ; {len(R)} lignes sur {o.get('TotalRecordCount')} ; colonnes {o.get('Map')} ; types {[pd.Series([str(x[k]) for x in R]).value_counts().head(8).to_dict() for k in range(len(R[0])) if pd.Series([str(x[k]) for x in R]).nunique() < 9] if R and isinstance(R[0], list) else forme_json(R)[:500]}", flush=True); time.sleep(3)
+    except Exception as e:
+        print(f"[bz] {type(e).__name__} {str(e)[:200]}", flush=True)
+    n.close(); p.stop()
+
+
+# Territoires sans registre propre : leurs entreprises sont inscrites dans le registre national d'un autre pays (23.12.2026)
+TERRITOIRES = {"nf": ("au", "2899"), "cx": ("au", "6798"), "cc": ("au", "6799"), "ax": ("fi", "22"), "sj": ("no", ("9170", "9171", "9173", "9174", "9175", "9176", "9178", "8099"))}
+
+
+def territoires():
+    """Åland (Finlande, codes postaux 22…), Svalbard et Jan Mayen (Norvège), Norfolk, Christmas et Cocos (Australie) : extraits des bases nationales déjà récoltées, par code postal."""
+    for src in ("fi", "no", "au"):
+        r2().download_file("openfirm-site", f"_state/europe/{src}/entreprises.parquet", "/tmp/src.parquet"); d = pd.read_parquet("/tmp/src.parquet"); cp = d["code_postal"].fillna("").astype(str).str.strip()
+        for cc, (s, pre) in TERRITOIRES.items():
+            if s != src:
+                continue
+            x = d[cp.str.startswith(pre) & cp.str.len().eq(5 if src == "fi" else 4)].copy(); print(f"[{cc}] {len(x)} entités dans {src}", flush=True)
+            if not len(x):
+                continue
+            x["pays"] = cc; x["id"] = cc + ":" + x["numero"].astype(str); ecrire(cc, x.reset_index(drop=True), {"note": f"extrait du registre national ({src}), par code postal ; déjà compté dans {src}", "inclus_dans": src})
+        del d
+
+
+OUTREMER = {"971": "gp", "972": "mq", "973": "gf", "974": "re", "975": "pm", "976": "yt", "977": "bl", "978": "mf"}
+
+
+def outremer():
+    """Outre-mer français inscrit à Sirene : siège dans le département ou la collectivité (stock des établissements), noms et statuts pris dans la base « fr » (oppositions déjà respectées)."""
+    import duckdb
+    meta = json.loads(get("https://www.data.gouv.fr/api/1/datasets/5b7ffc618b4c4169d30727e0/")); u = lambda r: (r.get("url", "") + " " + r.get("title", "")).lower().replace(" ", "")
+    url = next(r["url"] for r in meta["resources"] if r.get("url", "").lower().endswith(".parquet") and "stocketablissement" in u(r) and not any(x in u(r) for x in ("liens", "histori", "doublons")))
+    telecharger(url, "/tmp/etab.parquet"); r2().download_file("openfirm-site", "_state/europe/fr/entreprises.parquet", "/tmp/fr.parquet"); c = duckdb.connect(); c.execute("SET memory_limit='10GB'")
+    c.execute("""CREATE TABLE s AS SELECT DISTINCT ON (siren) CAST(siren AS VARCHAR) AS siren, codeCommuneEtablissement AS com, codePostalEtablissement AS cp, libelleCommuneEtablissement AS lib FROM '/tmp/etab.parquet'
+                 WHERE lower(CAST(etablissementSiege AS VARCHAR)) IN ('true', '1') AND substr(codeCommuneEtablissement, 1, 2) = '97'"""); os.remove("/tmp/etab.parquet")
+    d = c.execute("SELECT f.*, s.com, s.cp, s.lib FROM '/tmp/fr.parquet' f JOIN s ON CAST(f.numero AS VARCHAR) = s.siren").df(); d["cc"] = d["com"].str[:3].map(OUTREMER)
+    d.loc[d["com"].isin(["97123"]), "cc"] = "bl"; d.loc[d["com"].isin(["97127"]), "cc"] = "mf"   # anciens codes de Saint-Barthélemy et Saint-Martin
+    print(f"[outremer] {len(d)} sièges ; {d['cc'].value_counts(dropna=False).to_dict()}", flush=True)
+    for cc, x in d[d["cc"].notna()].groupby("cc"):
+        x = x.copy(); x["pays"] = cc; x["id"] = cc + ":" + x["numero"].astype(str); x["code_postal"] = x["cp"]; x["ville"] = x["lib"].str.title(); x["source"] = "INSEE, base Sirene (unités légales et établissements)"
+        ecrire(cc, x.reset_index(drop=True), {"note": "siège dans le territoire ; déjà compté dans fr", "inclus_dans": "fr"})
+
+
+def belize():
+    """23.12 : Belize Companies & Corporate Affairs Registry (obrs.bccar.bz, « Search for a Business Entity »), liste publique complète, sans compte ni captcha ; robots.txt permis.
+    On feuillette la liste avec les boutons de la page, dans un navigateur, sous notre nom. Tout refus (403, 429) ou contrôle anti-robot arrête la récolte.
+    CONSTAT 23.12 (1h30) : contrôle anti-robot Cloudflare dès la 2e page (403, « Just a moment ») : non contourné, NE PAS RELANCER."""
+    U = "https://obrs.bccar.bz/bereg/searchbusinesspublic"; L = Lente("bz", ["pages"], 3.0); E = L.e; E.setdefault("page", 0); E.setdefault("total", 0); E.setdefault("map", [])
+    if not permis(U) or not permis("https://obrs.bccar.bz/bereg/list/public/business.json"):
+        L.stop("interdit par robots.txt")
+    p, n, g = _chrome(); est = lambda r: r.url.split("?")[0].endswith("/list/public/business.json")
+    def lire(r):
+        if r.status != 200:
+            L.stop(f"le site répond {r.status}, arrêt")
+        o = r.json(); E["map"] = o.get("Map") or E["map"]; E["total"] = o.get("TotalRecordCount") or E["total"]; R = o.get("Records") or []
+        for x in R:
+            x = list(x.values()) if isinstance(x, dict) else x; E["vus"][str(x[0])] = x
+        return len(R)
+    try:
+        with g.expect_response(est, timeout=60000) as r:
+            g.goto(U, wait_until="domcontentloaded", timeout=60000)
+        lire(r.value); g.wait_for_timeout(3000)
+        js = "() => [...document.querySelectorAll('[class*=jtable-page],[class*=jtable-goto]')].map(e => e.tagName + '.' + e.className).filter((x, i, t) => t.indexOf(x) === i).slice(0, 20)"
+        print(f"[bz] commandes : {g.evaluate(js)} ; colonnes {E['map']}", flush=True)
+        with g.expect_response(est, timeout=60000) as r:
+            g.locator(".jtable-page-size-change select").select_option("50")
+        lire(r.value); g.wait_for_timeout(1500); k = 1
+        if E["page"] > 1:   # reprise : la liste « Go to page » n'a pas toutes les pages, on prend la plus proche avant
+            v = [int(o) for o in g.evaluate("() => [...document.querySelectorAll('.jtable-goto-page select option')].map(o => o.value)") if o.isdigit() and int(o) <= E["page"]]; k = max(v or [1])
+            if k > 1:
+                with g.expect_response(est, timeout=60000) as r:
+                    g.locator(".jtable-goto-page select").select_option(str(k))
+                lire(r.value)
+        while L.tour():
+            if k * 50 >= E["total"]:
+                E["file"] = []; break
+            L.attendre()
+            with g.expect_response(est, timeout=90000) as r:
+                g.locator(".jtable-page-number-next").first.click()
+            m = lire(r.value); k += 1; E["page"] = k
+            if k in (2, 10, 100) or k % 300 == 0:
+                print(f"[bz] page {k} : {m} lignes ; {len(E['vus'])} entités sur {E['total']}", flush=True)
+            if not m:
+                E["file"] = []
+    except RuntimeError:
+        raise
+    except Exception as e:
+        L.stop(f"page {E['page']} : {type(e).__name__} {str(e)[:150]}")
+    finally:
+        n.close(); p.stop()
+    d = pd.DataFrame(list(E["vus"].values())); m = [str(c) for c in E["map"]]; d.columns = m if len(m) == d.shape[1] else [f"c{i}" for i in range(d.shape[1])]
+    print(f"[bz] {len(d)} entités sur {E['total']} ; colonnes {list(d.columns)} ; catégories {({c: d[c].astype(str).value_counts().head(12).to_dict() for c in d.columns if d[c].astype(str).nunique() < 40})}", flush=True)
+    if len(d) < 0.97 * E["total"]:
+        L.stop("récolte jugée incomplète")
+    t = lambda *w: next((d[c] for c in d.columns if all(re.search(q, c, re.I) for q in w)), pd.Series([None] * len(d)))
+    o = pd.DataFrame({"numero": t("reg", "n(o|um)").astype(str).str.strip(), "nom": t("name").astype(str).str.strip(), "forme_brute": t("type"), "st": t("status").astype(str), "date_debut": pd.to_datetime(t("date"), errors="coerce", dayfirst=True).dt.strftime("%Y-%m-%d")})
+    a = o["st"].str.strip().str.upper(); o["statut"] = "autre"; o.loc[a.str.match(r"(?:ACTIVE|REGISTERED|GOOD STANDING|IN GOOD)"), "statut"] = "actif"; o.loc[a.str.contains("STRUCK|DISSOL|CANCEL|CEASED|TERMINAT|REMOVED|DEREG|INACTIVE"), "statut"] = "radie"
+    if o["statut"].eq("actif").sum() < 1000 or o["nom"].isin(["None", ""]).mean() > 0.2 or o["numero"].duplicated().mean() > 0.05:
+        L.stop("colonnes ou statuts non reconnus")
+    o = o.drop_duplicates("numero"); o["pays"] = "bz"; o["id"] = "bz:" + o["numero"]; o["numero_registre"] = o["numero"]; o["source"] = "Belize Companies & Corporate Affairs Registry (obrs.bccar.bz)"; o["licence"] = "recherche publique, aucune licence écrite"
+    ecrire("bz", avec_gleif("bz", o.reset_index(drop=True)), {"annonce": E["total"], "note": "adresse non fournie"}); L.fini()
+
+
+def sondes117():   # 23.12 (2h) : Macao, bulletin officiel : avis mensuels du registre du commerce (robots.txt : tout permis). Rubriques et comptes seulement
+    import html as H
+    print(f"[mo] permis {permis('https://bo.dsaj.gov.mo/bo/ii/2024/11/conservrca_cn.asp')}", flush=True)
+    for a in (2000, 2003, 2006, 2010, 2015, 2020, 2024, 2026):
+        vu = 0
+        for i in range(5, 16):
+            time.sleep(1)
+            try:
+                with urllib.request.urlopen(urllib.request.Request(f"https://bo.dsaj.gov.mo/bo/ii/{a}/{i:02d}/conservrca_cn.asp", headers=UA), timeout=60) as r:
+                    b = r.read(); ct = r.headers.get("Content-Type"); u = r.geturl()
+            except Exception as e:
+                print(f"[mo] {a}/{i:02d} {type(e).__name__} {str(e)[:60]}", flush=True); continue
+            x = b.decode("utf-8", "replace") if b.count(b"\xef\xbf\xbd") == 0 and "\ufffd" not in b.decode("utf-8", "replace") else b.decode("big5", "replace")
+            t = [re.sub(r"\s+", " ", H.unescape(re.sub(r"<[^>]+>", "", l))).strip() for l in re.split(r"(?i)<br ?/?>|</p>|</div>|</tr>|</td>|</h\d>", x)]; t = [l for l in t if l]
+            tit = pd.Series([l[:150] for l in t if ":" not in l and "：" not in l and re.search(r"(?i)regist|dissolu|altera|encerr|cancel|transfer|fus[aã]o|liquid", l)]).value_counts()
+            et = pd.Series([re.split(r"[:：]", l)[0][:60] for l in t if re.search(r"[:：]", l) and len(re.split(r"[:：]", l)[0]) < 60]).value_counts()
+            print(f"[mo] {a}/{i:02d} : {len(b)} o, {ct}, {len(t)} lignes ; rubriques {tit.head(30).to_dict()} ; étiquettes {et[et > 4].head(30).to_dict()}", flush=True); vu += 1
+            if vu == 1:
+                break
+
+
+def sondes118():   # 23.12 (2h30) : Macao, suite : mois publiés, PDF des années avant 2024, adresses de 2025 et 2026 (comptes seulement)
+    import html as H
+    B = "https://bo.dsaj.gov.mo"
+    def lis(u):
+        time.sleep(1)
+        try:
+            with urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=60) as r:
+                return r.read()
+        except Exception as e:
+            return f"{type(e).__name__} {str(e)[:60]}"
+    for a, i in ((2026, 50), (2026, 46), (2026, 11), (2025, 11), (2025, 50), (2001, 8)):
+        for u in (f"{B}/bo/ii/{a}/{i:02d}/bo{i:02d}_cn.asp",):
+            x = lis(u)
+            if isinstance(x, str):
+                print(f"[mo] {a}/{i} index {x}", flush=True); continue
+            x = x.decode("utf-8", "replace"); l = [(re.sub(r"\s+", " ", H.unescape(re.sub(r"<[^>]+>", " ", t))).strip()[:50], h[:90]) for h, t in re.findall(r'(?is)<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>', x)]
+            print(f"[mo] {a}/{i} index : {len(l)} liens ; {[q for q in l if re.search(r'商業|登記|conserv|registo', q[0] + q[1], re.I)][:15]} ; exemples {l[12:22]}", flush=True)
+    import subprocess, tempfile
+    for a in (2025, 2024, 2023, 2022, 2021, 2020, 2015, 2010, 2005, 2001):
+        pub = []
+        for i in range(1, 54) if a in (2024, 2025) else range(1, 16):
+            x = lis(f"{B}/bo/ii/{a}/{i:02d}/conservrca_cn.asp")
+            if isinstance(x, str):
+                continue
+            x = x.decode("utf-8", "replace"); f = sorted(set(re.findall(r'(?i)href="([^"]+\.pdf)"', x))); pub.append((i, len(x), len(re.findall("登記編號", x)), f[:3]))
+        print(f"[mo] {a} : numéros {pub}", flush=True)
+        f = next((h for _, _, _, q in pub for h in q if "conserv" in h), None)
+        if f:
+            u = f if f.startswith("http") else (B + "/" + f.lstrip("/") if f.startswith("/") else f"{B}/bo/ii/{a}/{next(i for i, _, _, q in pub if f in q):02d}/{f}")
+            b = lis(u)
+            if isinstance(b, str):
+                print(f"[mo] {a} pdf {u[-60:]} {b}", flush=True); continue
+            p = tempfile.mktemp(".pdf"); open(p, "wb").write(b); subprocess.run("which pdftotext || (sudo apt-get update -qq && sudo apt-get install -yqq poppler-utils)", shell=True, stdout=subprocess.DEVNULL)
+            t = subprocess.run(["pdftotext", "-layout", p, "-"], capture_output=True).stdout.decode("utf-8", "replace"); q = [re.sub(r"\s+", " ", z).strip() for z in t.split("\n") if z.strip()]
+            et = pd.Series([re.split(r"[:：]", z)[0][:40] for z in q if re.search(r"[:：]", z)]).value_counts()
+            print(f"[mo] {a} pdf {len(b)} o, {t.count(chr(12))} pages, {len(t)} signes ; étiquettes {et.head(14).to_dict()} ; rubriques {[z[:110] for z in q if re.search(r'(?i)regist[oa] inicial|dissolu|encerramento|altera|constitui|matr[ií]cul', z)][:12]}", flush=True)
+
+
+def sondes119():   # 23.12 (2h40) : Belize, une seule visite pour lire le motif du refus ; Oman, jeux de données ; autres portails (comptes seulement)
+    U = "https://obrs.bccar.bz/bereg/searchbusinesspublic"
+    try:
+        p, n, g = _chrome(); est = lambda r: r.url.split("?")[0].endswith("/list/public/business.json")
+        with g.expect_response(est, timeout=60000) as r:
+            g.goto(U, wait_until="domcontentloaded", timeout=60000)
+        print(f"[bz] 1re réponse {r.value.status}", flush=True); g.wait_for_timeout(8000)
+        with g.expect_response(est, timeout=60000) as r:
+            g.locator(".jtable-page-number-next").first.click()
+        v = r.value; print(f"[bz] page suivante {v.status} ; en-têtes {({k: w[:80] for k, w in v.headers.items() if k in ('server', 'content-type', 'cf-ray', 'x-cache', 'via', 'www-authenticate')})} ; corps {re.sub(r'<[^>]+>|[ \n]+', ' ', v.text())[:500] if v.status != 200 else len(v.text())}", flush=True)
+        n.close(); p.stop()
+    except Exception as e:
+        print(f"[bz] {type(e).__name__} {str(e)[:200]}", flush=True)
+    R = {"om": ["https://opendata.gov.om/api/3/action/package_search?q=commercial&rows=50", "https://opendata.gov.om/data.json", "https://opendata.gov.om/api/explore/v2.1/catalog/datasets?limit=100"],
+         "jo": ["https://opendata.gov.jo/api/3/action/package_search?q=companies&rows=50"], "by": ["https://egr.gov.by/api/v2/egr/getRegNumByState/1", "https://data.gov.by/robots.txt"],
+         "me": ["https://data.gov.me/api/1/datasets/?q=privredn&page_size=20"], "tj": ["https://andoz.tj/robots.txt"], "ae": ["https://www.dubaipulse.gov.ae/robots.txt"], "do": ["https://dgii.gov.do/robots.txt"],
+         "mv": ["https://business.egov.mv/robots.txt"], "kw": ["https://www.moci.gov.kw/robots.txt"], "bd": ["https://app.roc.gov.bd/robots.txt", "http://data.gov.bd/api/3/action/package_search?q=company&rows=20"],
+         "bw": ["https://www.cipa.co.bw/robots.txt"], "ph": ["https://data.gov.ph/robots.txt"], "bm": ["https://www.gov.bm/robots.txt"], "bj": ["https://monentreprise.bj/robots.txt"], "dj": ["https://guichet-unique-djib.com/robots.txt"]}
+    for cc, us in R.items():
+        for u in us:
+            try:
+                if not u.endswith("robots.txt") and not permis(u):
+                    print(f"[{cc}] {u[:80]} interdit par robots.txt", flush=True); continue
+                time.sleep(1)
+                with urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=25) as r:
+                    b = r.read(3_000_000).decode("utf-8", "replace"); s = r.status
+                tt = re.findall(r'"title"\s*:\s*"([^"]{3,90})"', b)
+                print(f"[{cc}] {u[:80]} {s}, {len(b)} signes ; {tt[:40] if tt else re.sub(r'\s+', ' ', b)[:300]}", flush=True)
+            except Exception as e:
+                print(f"[{cc}] {u[:80]} {type(e).__name__} {str(e)[:90]}", flush=True)
+
+
+def sondes120():   # 23.12 (2h45) : Macao, trois questions : pages 1999-2005 en texte ? reconnaissance des PDF numérisés (temps, champs lus) ? plateforme mensuelle depuis 11.2024 (comptes seulement)
+    import subprocess, html as H
+    B = "https://bo.dsaj.gov.mo"
+    def lis(u):
+        time.sleep(1)
+        with urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=90) as r:
+            return r.read()
+    for a, i in ((2001, 2), (2001, 7), (2003, 8), (2004, 8)):
+        try:
+            x = lis(f"{B}/bo/ii/{a}/{i:02d}/conservrca_cn.asp").decode("big5hkscs", "replace"); l = re.findall(r'(?i)(?:href|src)="([^"]+)"', x)
+            print(f"[mo] {a}/{i} : {[q for q in l if not re.search(r'(?i)[.](css|js|gif)|/cn/|online|reader|javascript', q)][:25]}", flush=True)
+        except Exception as e:
+            print(f"[mo] {a}/{i} {type(e).__name__} {str(e)[:80]}", flush=True)
+    try:
+        p, n, g = _chrome(); U = "https://eservice3.rn.dsaj.gov.mo/commercial/platform/monthly/list?lang=pt_PT"; vus = []
+        g.on("response", lambda r: vus.append(f"{r.status} {r.url.split('?')[0][-70:]}") if "month-announcement" in r.url else None)
+        r = g.goto(U, wait_until="domcontentloaded", timeout=60000); g.wait_for_timeout(12000); t = g.inner_text("body")
+        print(f"[mo] plateforme : {r.status} ; {len(t)} signes ; {len(re.findall(r'20[0-9]{2}/[0-9]{2}/[0-9]{2}', t))} listes ; {vus[:6]}", flush=True); n.close(); p.stop()
+    except Exception as e:
+        print(f"[mo] plateforme : {type(e).__name__} {str(e)[:150]}", flush=True)
+    subprocess.run("sudo apt-get update -qq && sudo apt-get install -yqq poppler-utils tesseract-ocr tesseract-ocr-chi-tra tesseract-ocr-por", shell=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    for u in ("2010/03/conservrca-3-2010.pdf", "2023/04/conservrca-4-2023.pdf"):
+        try:
+            open("/tmp/m.pdf", "wb").write(lis("https://images.bo.dsaj.gov.mo//bo/ii/" + u)); i = subprocess.run("pdfinfo /tmp/m.pdf | egrep 'Pages|Page size'; pdfimages -list -f 5 -l 5 /tmp/m.pdf | tail -2", shell=True, capture_output=True).stdout.decode()
+            print(f"[mo] {u} : {re.sub(r'\s+', ' ', i)}", flush=True); subprocess.run("rm -f /tmp/pg*; pdftoppm -r 200 -gray -f 5 -l 6 /tmp/m.pdf /tmp/pg", shell=True)
+            for la in ("por", "chi_tra+por"):
+                for f in sorted(glob_pg())[:2]:
+                    t0 = time.time(); t = subprocess.run(["tesseract", f, "-", "-l", la, "--psm", "4"], capture_output=True).stdout.decode("utf-8", "replace")
+                    print(f"[mo]   {la} {f[-6:]} : {time.time() - t0:.0f} s, {len(t)} signes ; registo {len(re.findall(r'(?i)registo *[:：]?', t))}, n° (SO) {len(re.findall(r'[0-9]{3,6} *[(（] *S[O0]', t))}, português {len(re.findall(r'(?i)portugu', t))}, inglês {len(re.findall(r'(?i)ingl', t))}, sede {len(re.findall(r'(?i)sede', t))}, chinês {len(re.findall(r'(?i)chin[eê]s', t))}", flush=True)
+        except Exception as e:
+            print(f"[mo] {u} {type(e).__name__} {str(e)[:120]}", flush=True)
+
+
+def glob_pg():
+    import glob
+    return glob.glob("/tmp/pg*")
+
+
+MO_SECTIONS = [("radie", r"(?i)extin[cç]|encerramento|cessa[cç]|cancelament|消滅|關閉|結業|註銷"), ("autre", r"(?i)dissolu|解散"),   # dissoute, pas encore éteinte
+               ("actif", r"(?i)registo inicial|首次登記|constitutiv|設立|cria[cç][aã]o|mudan[cç]a|altera[cç]|變更|fus[aã]o|合併|cis[aã]o|分立|transforma|transmiss|轉移|continua|nomea")]
+
+
+def mo_fiches(lignes):
+    """Macao, liste mensuelle du registre (texte du Boletim Oficial ou texte reconnu) -> fiches {num, type, zh, pt, en, ville, statut}. Le numéro est avant ou après le nom selon les années.
+    Les adresses ne sont pas gardées : seulement Macau, Taipa ou Coloane. Une rubrique est une ligne courte, sans « : »."""
+    out, r, sec, lab = [], {}, None, None
+    def clore():
+        nonlocal r, lab
+        if r.get("num") and (r.get("zh") or r.get("pt") or r.get("en")):
+            s = r.pop("sede", ""); r["ville"] = "Taipa" if re.search(r"(?i)氹仔|taipa", s) else ("Coloane" if re.search(r"(?i)路環|coloane", s) else ("Macau" if re.search(r"(?i)澳門|macau", s) else None))
+            r["statut"], r["cree"] = sec or ("actif", False); r.pop("x", None); out.append(r)
+        r, lab = {}, None
+    for l in lignes:
+        l = re.sub(r"\s+", " ", l).strip()
+        if not l:
+            continue
+        n = re.search(r"([0-9][0-9 ]{0,6})\s*[(（\[{]\s*([SC5E])\s*[O0QM]\s*[)）\]}]?", l) if re.search(r"(?i)regist|登記編號|編號|n[º°o*]", l) else None
+        if n:
+            if r.get("num"):
+                clore()
+            r["num"], r["type"] = n.group(1).replace(" ", ""), {"S": "SO", "5": "SO", "C": "CO", "E": "EM"}[n.group(2)]; lab = None; continue
+        if re.search(r"(?i)^\W*(商業名稱|商业名称|.{0,8}\bFirma\b)", l) and not re.search(r"[:：]\s*\S", l):
+            if r.get("num") and (r.get("zh") or r.get("pt") or r.get("en")):
+                clore()
+            lab = None; continue
+        m = re.match(r"(?i)^.{0,14}?(chin[eêéè&]s|portugu[eêéè&]s|ingl[eêéè&]s|domic[ií]lio|sede|capital|romaniza\S*)\s*[:：;.]?\s*(.*)$", l)
+        if m:
+            k = m.group(1).lower(); lab = "zh" if k[:2] == "ch" else "pt" if k[:2] == "po" else "en" if k[:2] == "in" else "sede" if k[:2] in ("do", "se") else "x"; r[lab] = m.group(2).strip(); continue
+        s = next((a for a, w in MO_SECTIONS if re.search(w, l)), None)
+        if s and len(l) < 130 and not re.search(r"[0-9]{3}", l):
+            clore(); sec = (s, bool(re.search(r"(?i)inicial|constitutiv|cria[cç][aã]o|首次|設立", l))); continue
+        if lab and lab != "x" and len(l) < 160 and not re.fullmatch(r"[\W0-9]*", l):   # suite d'une valeur sur la ligne suivante
+            r[lab] = (r[lab] + " " + l).strip()
+    clore(); return out
+
+
+def macao_annee(a):
+    """23.12 : Macao, listes mensuelles du registre du commerce publiées au Boletim Oficial (bo.dsaj.gov.mo, robots.txt : tout permis). Une année par tâche ; pages numérisées lues par
+    reconnaissance de texte (Tesseract). Résultat gardé dans R2 (mo-avance, jamais public) ; macao() assemble ensuite."""
+    import subprocess, html as H, glob, shutil; from concurrent.futures import ThreadPoolExecutor
+    def lis(u, n=4):
+        for e in range(n):
+            time.sleep(1.2 if not e else 20 * e)
+            try:
+                with urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=180) as r:
+                    return r.read()
+            except urllib.error.HTTPError as x:
+                if x.code in (403, 429):
+                    raise RuntimeError(f"le site répond {x.code}, arrêt")
+                if x.code == 404:
+                    return None
+            except Exception:
+                pass
+        raise RuntimeError(f"{u[-60:]} illisible")
+    B = "https://bo.dsaj.gov.mo"
+    if not permis(B + "/bo/ii/2024/11/conservrca_cn.asp"):
+        raise RuntimeError("interdit par robots.txt")
+    num = range(1, 54)   # numéros hebdomadaires de la 2e série ; la liste mensuelle est dans l'un d'eux (les autres répondent 404)
+    ocr = False; rec = []; bilan = {}
+    for i in num:
+        b = lis(f"{B}/bo/ii/{a}/{i:02d}/conservrca_cn.asp")
+        if b is None:
+            continue
+        x = b.decode("big5hkscs", "replace"); pdf = sorted(set(re.findall(r'(?i)href="([^"]+cons[^"/]+\.pdf)"', x))) or list(dict.fromkeys(re.findall(r'(?i)href="([^"]*image\d+\.gif)"', x))); L = []   # 1999-2004 : une image GIF par page
+        if len(x) > 60000 or not pdf:
+            L = [H.unescape(re.sub(r"<[^>]+>", "", l)) for l in re.split(r"(?i)<br ?/?>|</p>|</div>|</tr>|</td>|</h\d>", re.sub(r"(?is)<(script|style).*?</\1>", "", x))]
+        for u in pdf if not L or len(x) < 60000 else []:
+            if not ocr:
+                subprocess.run("sudo apt-get update -qq && sudo apt-get install -yqq poppler-utils tesseract-ocr tesseract-ocr-chi-tra tesseract-ocr-por", shell=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True); ocr = True
+            d = lis(u if u.startswith("http") else f"{B}/{u.lstrip('/')}" if "/" in u else f"{B}/bo/ii/{a}/{i:02d}/{u}")
+            if d is None:
+                bilan[i] = "pdf absent"; continue
+            shutil.rmtree("/tmp/mopg", ignore_errors=True); os.makedirs("/tmp/mopg"); open("/tmp/mo.pdf", "wb").write(d)
+            if u.lower().endswith(".gif"):
+                subprocess.run([sys.executable, "-m", "pip", "install", "-q", "pillow"], check=True) if "PIL" not in sys.modules else None
+                from PIL import Image
+                g = Image.open("/tmp/mo.pdf").convert("L"); k = max(1, round(1650 / g.width))
+                if u == pdf[0]:
+                    print(f"[mo-{a}] n° {i} : images {g.size}, agrandies {k} fois", flush=True)
+                g.resize((g.width * k, g.height * k), Image.LANCZOS).save("/tmp/mopg/p.png")
+            else:
+                subprocess.run(["pdftoppm", "-r", "200", "-gray", "/tmp/mo.pdf", "/tmp/mopg/p"], check=True)
+            lire = lambda f: subprocess.run(["tesseract", f, "-", "-l", "chi_tra+por", "--psm", "4", "-c", "preserve_interword_spaces=0"], capture_output=True, env={**os.environ, "OMP_THREAD_LIMIT": "1"}).stdout.decode("utf-8", "replace")
+            with ThreadPoolExecutor(os.cpu_count() or 4) as ex:
+                for t in ex.map(lire, sorted(glob.glob("/tmp/mopg/*"))):
+                    L += t.split("\n")
+        f = mo_fiches(L); n = sum(bool(re.search(r"(?i)登記編號|n[º°] ?do ?regist", l)) for l in L); bilan[i] = (len(f), n)
+        for r in f:
+            r["date"] = f"{a}-{i:02d}"; r["ocr"] = bool(pdf)
+        rec += f
+        print(f"[mo-{a}] n° {i} : {len(pdf)} pdf, {len(L)} lignes, {n} numéros vus, {len(f)} fiches {pd.Series([r['type'] + ' ' + r['statut'] for r in f]).value_counts().to_dict()}", flush=True)
+    r2().put_object(Bucket="openfirm-site", Key=f"_state/europe/mo-avance/{a}.json", Body=json.dumps(rec, ensure_ascii=False).encode())
+    print(f"[mo-{a}] {len(bilan)} listes mensuelles ; {len(rec)} fiches, {len({(r['num'], r['type']) for r in rec})} numéros différents ; ville {sum(bool(r['ville']) for r in rec)} ; nom latin {sum(bool(r.get('pt') or r.get('en')) for r in rec)}", flush=True)
+
+
+def sondes121():   # 23.12 (2h50) : Macao, titres des rubriques (comptes et titres seulement)
+    import html as H
+    for a, i in ((2024, 1), (2024, 6), (2024, 41)):
+        x = urllib.request.urlopen(urllib.request.Request(f"https://bo.dsaj.gov.mo/bo/ii/{a}/{i:02d}/conservrca_cn.asp", headers=UA), timeout=90).read().decode("big5hkscs", "replace"); n = 0
+        for l in re.split(r"(?i)<br ?/?>|</p>|</div>|</tr>|</td>|</h\d>", x):
+            l = re.sub(r"\s+", " ", H.unescape(re.sub(r"<[^>]+>", "", l))).strip()
+            n += bool(re.search("登記編號", l))
+            if re.search(r"[\u4e00-\u9fff]", l) and re.search(r"[a-zç]{4}", l) and not re.search(r"[:：0-9]", l) and not re.search(r"Firma$", l) and len(l) < 140:
+                print(f"[mo] {a}/{i} après {n} numéros : {l}", flush=True)
+        time.sleep(1.5)
+
+
+def macao():
+    """23.12 : Macao, assemblage des listes mensuelles lues par macao_annee (mo-avance/<année>.json) : état de chaque numéro d'inscription d'après son dernier avis.
+    Garde-fous contre les erreurs de reconnaissance : numéro d'une nouvelle inscription éloigné des autres du même mois = écarté ; avis dont le nom ne ressemble pas au nom connu de ce numéro = ignoré."""
+    import difflib
+    E, ans = [], []
+    for a in range(1999, 2025):
+        x = r2_json(f"mo-avance/{a}.json")
+        if x:
+            E += x; ans.append(a)
+    if len(ans) < 18:
+        raise RuntimeError(f"mo : {len(ans)} années lues seulement ({ans})")
+    from collections import defaultdict
+    par = defaultdict(list); bil = defaultdict(int)
+    for r in E:
+        r["n"] = int(r["num"]); par[(r["date"], r["type"], bool(r.get("cree")))].append(r)
+    ok = []
+    for (d, ty, cree), v in sorted(par.items(), key=lambda k: (k[0][0], not k[0][2])):
+        if cree and len(v) >= 8:
+            med = sorted(r["n"] for r in v)[len(v) // 2]; w = [r for r in v if abs(r["n"] - med) < 4000]; bil["numéro improbable"] += len(v) - len(w); v = w
+        ok += v
+    norme = lambda s: re.sub(r"\W+", "", str(s or "")).upper()
+    pareil = lambda a, b: any(norme(a.get(c)) and norme(b.get(c)) and difflib.SequenceMatcher(None, norme(a[c]), norme(b[c])).ratio() >= 0.6 for c in ("zh", "pt", "en"))
+    S = {}; plus = defaultdict(int)
+    for r in ok:
+        if r.get("cree"):
+            plus[r["type"]] = max(plus[r["type"]], r["n"]) if abs(r["n"] - plus[r["type"]]) < 8000 or not plus[r["type"]] else plus[r["type"]]
+    for r in ok:
+        k = (r["type"], r["n"]); s = S.get(k)
+        if s is None:
+            if r["n"] > plus[r["type"]] + 500 or r["n"] == 0:
+                bil["numéro au-delà du dernier"] += 1; continue
+            S[k] = {**r, "vu": 1}; continue
+        if not pareil(r, s):
+            if s["vu"] == 1 and s.get("ocr") and r.get("cree"):   # la création fait foi sur un avis isolé
+                S[k] = {**r, "vu": 1}
+            bil["nom différent, avis ignoré"] += 1; continue
+        s["vu"] += 1; s["statut"] = r["statut"] if s["statut"] != "radie" else "radie"; s["ville"] = r["ville"] or s["ville"]; s["cree"] = s.get("cree") or r.get("cree")
+        for c in ("zh", "pt", "en"):
+            if r.get(c) and (s.get("ocr") or not r.get("ocr")):
+                s[c] = r[c]
+        s["ocr"] = s.get("ocr") and r.get("ocr")
+    d = pd.DataFrame(S.values()); print(f"[mo] {len(E)} avis, années {ans} ; {len(d)} inscriptions ; {dict(bil)} ; {d.groupby(['type', 'statut']).size().to_dict()} ; création lue {int(d['cree'].fillna(False).astype(bool).sum())}, texte reconnu seul {int(d['ocr'].fillna(False).astype(bool).sum())}", flush=True)
+    for c in ("zh", "pt", "en"):
+        d[c] = d[c].fillna("").str.strip(" .:;-") if c in d else ""
+    o = pd.DataFrame({"numero_registre": d["n"].astype(str) + " (" + d["type"] + ")", "nom": d["pt"].where(d["pt"].str.len() > 2, d["en"].where(d["en"].str.len() > 2, d["zh"])), "statut": d["statut"], "ville": d["ville"], "individuelle": d["type"].eq("CO"),
+                      "forme_brute": d["type"].map({"SO": "(société, forme non précisée)", "CO": "Empresário comercial, pessoa singular (自然人商業企業主)", "EM": "Empresa comercial (商業企業)"})})
+    f = (d["zh"] + " " + d["pt"] + " " + d["en"]); so = d["type"].eq("SO")
+    for lib, w in (("Sociedade anónima (股份有限公司)", r"(?i)股份有限公司|\bS\.? ?A\.?$|\bS\.A\."), ("Sociedade unipessoal por quotas (一人有限公司)", r"(?i)一人有限公司|unipessoal|sociedade unipessoal"), ("Sociedade por quotas (有限公司)", r"(?i)有限公司|limitada|\blda\b|limited|\bltd\b")):
+        m = so & f.str.contains(w, regex=True) & o["forme_brute"].eq("(société, forme non précisée)"); o.loc[m, "forme_brute"] = lib
+    o["numero"] = d["type"] + "-" + d["n"].astype(str); o["pays"] = "mo"; o["id"] = "mo:" + o["numero"]; o["licence"] = "publication officielle, aucune licence écrite"
+    o["source"] = "Boletim Oficial da RAEM, listes mensuelles du registo comercial (1999 à octobre 2024)"
+    o = o[o["nom"].str.len() > 1].reset_index(drop=True)
+    ecrire("mo", avec_gleif("mo", o), {"annees": ans, "note": "listes mensuelles jusqu'à octobre 2024 ; ensuite plateforme fermée aux robots ; années numérisées lues par reconnaissance de texte", "partiel": True})
+
+
+def sondes122():   # 23.12 (2h55) : Palestine, Arabie saoudite, Émirats, Jordanie : pages officielles de données ouvertes (liens de fichiers seulement)
+    import html as H
+    def page(cc, u, motif=r"(?i)csv|xls|zip|json|dataset|download|compan|commercial|شركات|تجاري", n=40):
+        try:
+            r0 = u.split("/")[0] + "//" + u.split("/")[2] + "/robots.txt"
+            if not permis(u):
+                print(f"[{cc}] {u[:90]} : interdit par robots.txt ou illisible", flush=True); return ""
+            time.sleep(1.5)
+            with urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=40) as r:
+                b = r.read(4_000_000).decode("utf-8", "replace"); s = r.status
+            l = [(re.sub(r"\s+", " ", H.unescape(re.sub(r"<[^>]+>", " ", t))).strip()[:60], h[:130]) for h, t in re.findall(r'(?is)<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>', b)]; l = list(dict.fromkeys(q for q in l if re.search(motif, q[0] + q[1])))
+            print(f"[{cc}] {u[:90]} {s}, {len(b)} signes, {len(l)} liens utiles : {l[:n]}", flush=True); return b
+        except Exception as e:
+            print(f"[{cc}] {u[:90]} {type(e).__name__} {str(e)[:90]}", flush=True); return ""
+    page("ps", "https://www.opendata.ps/ar/organization/mne"); page("ps", "https://www.opendata.ps/ar/dataset?tags=companies"); page("ps", "http://www.opendata.ps/")
+    page("sa", "https://mc.gov.sa/en/OpenData/Pages/default.aspx"); page("ae", "https://www.moet.gov.ae/en/open-data"); page("ae", "https://www.moet.gov.ae/en/moec-opendata?delta=40", n=60)
+    page("jo", "https://opendata.gov.jo/en/dataset/commercial-registry-654-2020"); page("jo", "https://www.opendata.gov.jo/dataset/MIGRATED-658-2020")
+
+
 def recent(cc, jours):
     """Récolte longue déjà terminée depuis moins de n jours et aucun parcours en cours : rien à refaire."""
     from botocore.exceptions import ClientError
@@ -6986,7 +7445,7 @@ def recent(cc, jours):
     return ok
 
 
-PAYS = {"vc": lambda: recent("vc", 25) or saint_vincent(), "sondes115": sondes115, "sondes114": sondes114, "la-corrige": laos_corrige, "sondes113": sondes113, "sondes112": sondes112, "sondes111": sondes111, "sondes110": sondes110, "lc": lambda: recent("lc", 25) or sainte_lucie(), "dm": lambda: recent("dm", 25) or dominique(), "sondes109": sondes109, "sondes108": sondes108, "vi": iles_vierges_us, "sondes107": sondes107, "sondes106": sondes106, "sondes105": sondes105, "cw": lambda: recent("cw", 25) or curacao(), "sondes104": sondes104, "sondes103": sondes103, "bb": barbade, "la": laos, "sondes102": sondes102, "sondes101": sondes101, "sondes100": sondes100, "na": lambda: recent("na", 25) or namibie(), "iq": lambda: recent("iq", 25) or irak(), "iq-refaire": irak, "sondes99": sondes99, "sondes98": sondes98, "sondes97": sondes97, "sondes96": sondes96, "sondes95": sondes95, "sondes94": sondes94, "sondes93": sondes93, "sondes92": sondes92, "ai": anguilla, "it": italie, "sondes90": sondes90, "nu": niue, "sondes89": sondes89, "mk": lambda: recent("mk", 25) or macedoine(), "sondes88": sondes88, "sondes87": sondes87, "pr": lambda: recent("pr", 25) or porto_rico(), "bs": bahamas, "sondes86": sondes86, "sondes85": sondes85, "sondes84": sondes84, "sondes83": sondes83, "sondes82": sondes82, "sondes81": sondes81, "sondes80": sondes80, "sondes79": sondes79, "sondes78": sondes78, "sondes77": sondes77, "sondes76": sondes76, "ge": georgie, "sondes75": sondes75, "sondes74": sondes74, "sondes73": sondes73, "sondes72": sondes72, "be": belgique, "sondes71": sondes71, "sondes70": sondes70, "cm-statuts": cm_statuts, "sondes69": sondes69, "sondes68": sondes68, "kr": coree, "sondes67": sondes67, "sondes66": sondes66, "sondes65": sondes65, "cu": cuba, "us-dc": us_dc, "sondes64": sondes64, "sondes63": sondes63, "sondes62": sondes62, "sondes61": sondes61, "ne": niger, "sondes60": sondes60, "pf": polynesie, "sondes59": sondes59, "sondes58": sondes58, "sondes57": sondes57, "tg-corrige": togo_corrige, "uz": ouzbekistan, "sondes56": sondes56, "sondes55": sondes55, "sondes54": sondes54, "ws": samoa, "sb": salomon, "sondes53": sondes53, "sondes52": sondes52, "sondes51": sondes51, "sondes50": sondes50, "am": lambda: recent("am", 25) or armenie(), "sondes49": sondes49, "sondes48": sondes48, "sondes47": sondes47, "sondes46": sondes46, "sondes45": sondes45, "sondes44": sondes44, "so": somalie, "gn": guinee, "sondes43": sondes43, "sondes42": sondes42, "sondes41": sondes41, "sondes40": sondes40, "sondes39": sondes39, "sondes38": sondes38, "sondes37": sondes37, "cm": cameroun, "sondes36": sondes36, "sondes35": sondes35, "sondes34": sondes34, "sondes33": sondes33, "sondes32": sondes32, "li": liechtenstein, "sondes31": sondes31, "sondes30": sondes30, "sondes29": sondes29, "sondes28": sondes28, "sondes27": sondes27, "sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": lambda: recent("al", 25) or albanie(), "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
+PAYS = {"sondes122": sondes122, "mo": macao, "sondes121": sondes121, **{f"mo-{a}": (lambda a=a: macao_annee(a)) for a in range(1999, 2025)}, "sondes120": sondes120, "sondes119": sondes119, "sondes118": sondes118, "sondes117": sondes117, "bz": lambda: recent("bz", 25) or belize(), "sondes116": sondes116, "territoires": territoires, "outremer": outremer, "vc": lambda: recent("vc", 25) or saint_vincent(), "sondes115": sondes115, "sondes114": sondes114, "la-corrige": laos_corrige, "sondes113": sondes113, "sondes112": sondes112, "sondes111": sondes111, "sondes110": sondes110, "lc": lambda: recent("lc", 25) or sainte_lucie(), "dm": lambda: recent("dm", 25) or dominique(), "sondes109": sondes109, "sondes108": sondes108, "vi": iles_vierges_us, "sondes107": sondes107, "sondes106": sondes106, "sondes105": sondes105, "cw": lambda: recent("cw", 25) or curacao(), "sondes104": sondes104, "sondes103": sondes103, "bb": barbade, "la": laos, "sondes102": sondes102, "sondes101": sondes101, "sondes100": sondes100, "na": lambda: recent("na", 25) or namibie(), "iq": lambda: recent("iq", 25) or irak(), "iq-refaire": irak, "sondes99": sondes99, "sondes98": sondes98, "sondes97": sondes97, "sondes96": sondes96, "sondes95": sondes95, "sondes94": sondes94, "sondes93": sondes93, "sondes92": sondes92, "ai": anguilla, "it": italie, "sondes90": sondes90, "nu": niue, "sondes89": sondes89, "mk": lambda: recent("mk", 25) or macedoine(), "sondes88": sondes88, "sondes87": sondes87, "pr": lambda: recent("pr", 25) or porto_rico(), "bs": bahamas, "sondes86": sondes86, "sondes85": sondes85, "sondes84": sondes84, "sondes83": sondes83, "sondes82": sondes82, "sondes81": sondes81, "sondes80": sondes80, "sondes79": sondes79, "sondes78": sondes78, "sondes77": sondes77, "sondes76": sondes76, "ge": georgie, "sondes75": sondes75, "sondes74": sondes74, "sondes73": sondes73, "sondes72": sondes72, "be": belgique, "sondes71": sondes71, "sondes70": sondes70, "cm-statuts": cm_statuts, "sondes69": sondes69, "sondes68": sondes68, "kr": coree, "sondes67": sondes67, "sondes66": sondes66, "sondes65": sondes65, "cu": cuba, "us-dc": us_dc, "sondes64": sondes64, "sondes63": sondes63, "sondes62": sondes62, "sondes61": sondes61, "ne": niger, "sondes60": sondes60, "pf": polynesie, "sondes59": sondes59, "sondes58": sondes58, "sondes57": sondes57, "tg-corrige": togo_corrige, "uz": ouzbekistan, "sondes56": sondes56, "sondes55": sondes55, "sondes54": sondes54, "ws": samoa, "sb": salomon, "sondes53": sondes53, "sondes52": sondes52, "sondes51": sondes51, "sondes50": sondes50, "am": lambda: recent("am", 25) or armenie(), "sondes49": sondes49, "sondes48": sondes48, "sondes47": sondes47, "sondes46": sondes46, "sondes45": sondes45, "sondes44": sondes44, "so": somalie, "gn": guinee, "sondes43": sondes43, "sondes42": sondes42, "sondes41": sondes41, "sondes40": sondes40, "sondes39": sondes39, "sondes38": sondes38, "sondes37": sondes37, "cm": cameroun, "sondes36": sondes36, "sondes35": sondes35, "sondes34": sondes34, "sondes33": sondes33, "sondes32": sondes32, "li": liechtenstein, "sondes31": sondes31, "sondes30": sondes30, "sondes29": sondes29, "sondes28": sondes28, "sondes27": sondes27, "sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": lambda: recent("al", 25) or albanie(), "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
         "ee": estonie, "lv": lettonie, "lt": lituanie, "fi": finlande, "cz": tchequie, "monde": gleif, "se": suede, "sk": slovaquie,
         "ro": roumanie, "si": slovenie, "md": moldavie, "ua": ukraine,
         "sg": singapour, "ca": canada, "lts": lituanie_sonde,

@@ -53,7 +53,9 @@ jobs:
           R2_ACCOUNT_ID: ff81216e3bb191aa13a379e2f9244ab1
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
-        run: python europe/journal.py ${{ matrix.pays }} || echo "::warning::journal non calculé"
+        # 23.12 : une récolte peut donner plusieurs territoires (« donne » dans cadence.json)
+        run: |
+          for c in $(python -c "import json;print(' '.join(json.load(open('europe/cadence.json')).get('${{ matrix.pays }}',{}).get('donne') or ['${{ matrix.pays }}']))"); do python europe/journal.py "$c" || echo "::warning::journal non calculé ($c)"; done
       - name: Envoi vers R2 (_state/europe/)
         env:
           R2_ACCOUNT_ID: ff81216e3bb191aa13a379e2f9244ab1
@@ -79,4 +81,4 @@ jobs:
         # 22.12 : « paquets_jour » dans cadence.json = récolte chaque nuit, mais paquets un seul jour par semaine (moins d'écritures R2)
         run: |
           python -c "import json,sys,datetime;v=json.load(open('europe/cadence.json')).get('${{ matrix.pays }}',{});j=v.get('paquets_jour');sys.exit(0 if j is None or j==datetime.date.today().weekday() else 1)" || { echo "paquets : pas aujourd'hui"; exit 0; }
-          rm -rf sortie && python europe/paquets.py ${{ matrix.pays }}
+          rm -rf sortie && python europe/paquets.py "$(python -c "import json;print(','.join(json.load(open('europe/cadence.json')).get('${{ matrix.pays }}',{}).get('donne') or ['${{ matrix.pays }}']))")"
