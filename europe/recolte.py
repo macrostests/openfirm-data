@@ -8445,6 +8445,82 @@ def malawi():
     ecrire("mw", avec_gleif("mw", o.reset_index(drop=True)), {"etat": "2024-07", "partiel": True, "note": "fournisseurs de l'État inscrits en 2024 seulement ; situation actuelle non connue"})
 
 
+def ohada():
+    """23.12 : fichier régional du registre du commerce (RCCM) de l'OHADA, 17 pays d'Afrique : liste publique des personnes morales et des coopératives (rccm.ohada.org, « mettre à la disposition du public une information officielle » ; pas de robots.txt, aucune condition publiée).
+    On lit ce que la page affiche : dénomination, numéro RCCM, forme, date de saisie, état, commune. Jamais les personnes physiques ni les dirigeants. PARTIEL : chaque pays ne transmet qu'une part de son registre.
+    Les bases existantes (Cameroun, Togo, Niger, Guinée…) sont complétées, jamais remplacées."""
+    import html as H
+    B = "https://rccm.ohada.org/prsCompany/"; U = B + "getAjaxBootGridList"
+    try:
+        get("https://rccm.ohada.org/robots.txt", 60); libre = permis(U)
+    except urllib.error.HTTPError as e:
+        libre = e.code == 404
+    if not libre:
+        raise RuntimeError("ohada : robots.txt interdit ou illisible, rien n'est lu")
+    V = {}; attendu = 0; propre = lambda s: re.sub(r"\s+", " ", H.unescape(re.sub(r"<[^>]*>", " ", str(s or "")))).strip()
+    for t in ("M", "K"):
+        i = 1; total = None
+        while total is None or (i - 1) * 100 < total:
+            c = {"current": i, "rowCount": 100, "searchPhrase": "", "typePrs": t, **{k: "" for k in ("companyShortName", "companyName", "nRccm", "refDos", "active", "ident", "typeLegalForm", "tradeName")}}
+            for k in range(5):
+                time.sleep(1.2 if not k else 40 * k)
+                try:
+                    q = urllib.request.Request(U, data=urllib.parse.urlencode(c).encode(), headers={**UA, "X-Requested-With": "XMLHttpRequest", "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8"})
+                    with urllib.request.urlopen(q, timeout=180) as r:
+                        j = json.loads(r.read())
+                    break
+                except urllib.error.HTTPError as e:
+                    if e.code in (401, 403, 429):
+                        raise RuntimeError(f"ohada : le site répond {e.code}, arrêt")
+                    print(f"[ohada] {t} page {i} : HTTP {e.code}", flush=True)
+                except Exception as e:
+                    print(f"[ohada] {t} page {i} : {type(e).__name__}", flush=True)
+            else:
+                raise RuntimeError(f"ohada : {t} page {i} sans réponse, rien n'est écrit")
+            if total is None:
+                total = int(j["total"]); attendu += total; print(f"[ohada] type {t} : {total} annoncées", flush=True)
+            for l in j["rows"]:
+                V[l["id"]] = [propre(l.get(k)) for k in ("companyName", "nRccm", "typeLegalForm", "dateEntry", "active", "address")] + [t]
+            if not j["rows"]:
+                break
+            if i % 100 == 0:
+                print(f"[ohada] {t} page {i} : {len(V)}", flush=True)
+            i += 1
+    if len(V) < 0.9 * attendu:
+        raise RuntimeError(f"ohada : {len(V)} lues sur {attendu}, incomplet")
+    d = pd.DataFrame([(k, *v) for k, v in V.items()], columns=["ref", "nom", "rccm", "forme", "saisie", "etat", "adresse", "type"])
+    d["cc"] = d["ref"].str[:2].str.lower(); d = d[d["nom"].ne("")]
+    print(f"[ohada] {len(V)} lues sur {attendu} ; pays {d['cc'].value_counts().to_dict()} ; états {d['etat'].str.replace(r'[|0-9(].*', '', regex=True).str.strip().value_counts().head(8).to_dict()} ; formes {d['forme'].value_counts().head(20).to_dict()}", flush=True)
+    s = pd.to_datetime(d["saisie"], format="%d/%m/%y", errors="coerce"); an = d["rccm"].str.extract(r"-((?:19|20)\d\d)-", expand=False)
+    d["debut"] = s.dt.strftime("%Y-%m-%d").where(s.dt.strftime("%Y").eq(an))   # date de saisie = immatriculation seulement si l'année est celle du numéro
+    v = d["adresse"].str.split(",").str[-1].str.strip(); d["ville"] = v.where(~v.str.lower().isin(["null", "", "n/a"]) & v.str.fullmatch(r"[^\d]{2,40}").fillna(False))
+    ex = d["etat"].str.lower(); d["statut"] = "autre"; d.loc[ex.str.startswith("immatricul"), "statut"] = "actif"; d.loc[ex.str.contains("radi|dissou|clôtur"), "statut"] = "radie"
+    cle = lambda x: x.fillna("").str.upper().str.replace(r"[^\w]", "", regex=True); faits = []; pays17 = set("bj bf cm cf km cg ci ga gn gw gq ml ne cd sn td tg".split())
+    for cc, g in d.groupby("cc"):
+        if cc not in pays17:
+            print(f"[ohada] préfixe {cc} inconnu : {len(g)} lignes laissées", flush=True); continue
+        o = pd.DataFrame({"numero": g["rccm"].where(g["rccm"].ne(""), g["ref"]), "nom": g["nom"], "forme_brute": g["forme"], "statut": g["statut"], "date_debut": g["debut"], "ville": g["ville"], "pays": cc, "individuelle": False}).drop_duplicates("numero")
+        o["numero_registre"] = o["numero"]; o["id"] = cc + ":" + o["numero"]; o["source"] = "OHADA, fichier régional du RCCM"; o["licence"] = "publication officielle, aucune licence écrite"
+        try:
+            r2().download_file("openfirm-site", f"_state/europe/{cc}/entreprises.parquet", f"/tmp/a-{cc}.parquet"); a = pd.read_parquet(f"/tmp/a-{cc}.parquet")
+        except Exception as e:
+            if "404" not in str(e):   # base peut-être présente : ne pas risquer de l'écraser
+                print(f"[{cc}] ÉCHEC : base existante illisible ({type(e).__name__}), rien n'est écrit", flush=True); continue
+            a = None
+        if a is not None:
+            a = a[~a["source"].fillna("").str.contains("GLEIF|OHADA")]
+        if a is not None and len(a):   # la base nationale garde ses lignes ; l'OHADA n'ajoute que les sociétés absentes
+            n0 = len(o); o = o[~cle(o["numero"]).isin(set(cle(a["numero"])) | set(cle(a["numero_registre"])) - {""}) & ~cle(o["nom"]).isin(set(cle(a["nom"])))]
+            print(f"[{cc}] base existante {len(a)} lignes, OHADA {n0}, {len(o)} ajoutées", flush=True); o = pd.concat([a.drop(columns=["lei"], errors="ignore"), o], ignore_index=True)
+        try:
+            ecrire(cc, avec_gleif(cc, o.reset_index(drop=True)), {"partiel": True, "note": "fichier régional OHADA : seulement les sociétés transmises par le pays" + (", en plus de la source nationale" if a is not None and len(a) else "")}); faits.append(cc)
+        except Exception as e:
+            print(f"[{cc}] ÉCHEC : {type(e).__name__} {e}", flush=True)
+    print(f"[ohada] écrits : {faits}", flush=True)
+    if not faits:
+        raise RuntimeError("ohada : aucun pays écrit")
+
+
 def recent(cc, jours):
     """Récolte longue déjà terminée depuis moins de n jours et aucun parcours en cours : rien à refaire."""
     from botocore.exceptions import ClientError
@@ -8458,7 +8534,8 @@ def recent(cc, jours):
     return ok
 
 
-PAYS = {"mw": malawi, "in-idp": inde_idp, "sondes132": sondes132, "banque-mondiale": banque_mondiale, "ph": philippines, "sondes131": sondes131, "bt": bhoutan, "mz": mozambique, "uy": uruguay, "bi": burundi, "ao": angola, "fk": malouines, "ted-1": lambda: ted("at", "dk", "hu", "bg", "hr"), "ted-2": lambda: ted("gr", "nl", "pt", "it"), "ocds-0": lambda: ocds_groupe("ke", "gh", "ng"), "ocds-5": lambda: ocds_groupe("tz", "zm", "za", "bo", "cr", "gt", "hn", "pa"), "ocds-6": lambda: ocds_groupe("id", "in", "th"), "ocds-1": lambda: ocds_groupe("lr", "rw", "tz", "zm", "za", "np"), "ocds-2": lambda: ocds_groupe("bo", "cr", "gt", "hn", "pa"), "ocds-3": lambda: ocds_groupe("kg", "id", "in", "th", "bg", "hr", "gr"), "ocds-4": lambda: ocds_groupe("pt", "nl", "it"), "jm": jamaique,  "zw": zimbabwe, "sondes130": sondes130, "sondes129": sondes129, "ug-ura": ouganda, "ug": lambda: ocds_groupe("ug"),   # 23.12 : ura.go.ug coupe la connexion de GitHub
+PAYS = {
+    "ohada": ohada,"mw": malawi, "in-idp": inde_idp, "sondes132": sondes132, "banque-mondiale": banque_mondiale, "ph": philippines, "sondes131": sondes131, "bt": bhoutan, "mz": mozambique, "uy": uruguay, "bi": burundi, "ao": angola, "fk": malouines, "ted-1": lambda: ted("at", "dk", "hu", "bg", "hr"), "ted-2": lambda: ted("gr", "nl", "pt", "it"), "ocds-0": lambda: ocds_groupe("ke", "gh", "ng"), "ocds-5": lambda: ocds_groupe("tz", "zm", "za", "bo", "cr", "gt", "hn", "pa"), "ocds-6": lambda: ocds_groupe("id", "in", "th"), "ocds-1": lambda: ocds_groupe("lr", "rw", "tz", "zm", "za", "np"), "ocds-2": lambda: ocds_groupe("bo", "cr", "gt", "hn", "pa"), "ocds-3": lambda: ocds_groupe("kg", "id", "in", "th", "bg", "hr", "gr"), "ocds-4": lambda: ocds_groupe("pt", "nl", "it"), "jm": jamaique,  "zw": zimbabwe, "sondes130": sondes130, "sondes129": sondes129, "ug-ura": ouganda, "ug": lambda: ocds_groupe("ug"),   # 23.12 : ura.go.ug coupe la connexion de GitHub
          "sondes128": sondes128, "sondes127": sondes127, "ga": gabon, "ml": mali, "lk": srilanka, "fj": fidji, "to": tonga, "sondes126": sondes126, "sondes125": sondes125, "sondes124": sondes124, "mu": maurice, "sondes123": sondes123, **{f"mo-lot{k}": (lambda k=k: [macao_annee(a) for a in range(2023, 1998, -1) if a % 10 == k]) for k in range(10)}, "sondes122": sondes122, "mo": macao, "sondes121": sondes121, **{f"mo-{a}": (lambda a=a: macao_annee(a)) for a in range(1999, 2025)}, "sondes120": sondes120, "sondes119": sondes119, "sondes118": sondes118, "sondes117": sondes117, "bz": lambda: recent("bz", 25) or belize(), "sondes116": sondes116, "territoires": territoires, "outremer": outremer, "vc": lambda: recent("vc", 25) or saint_vincent(), "sondes115": sondes115, "sondes114": sondes114, "la-corrige": laos_corrige, "sondes113": sondes113, "sondes112": sondes112, "sondes111": sondes111, "sondes110": sondes110, "lc": lambda: recent("lc", 25) or sainte_lucie(), "dm": lambda: recent("dm", 25) or dominique(), "sondes109": sondes109, "sondes108": sondes108, "vi": iles_vierges_us, "sondes107": sondes107, "sondes106": sondes106, "sondes105": sondes105, "cw": lambda: recent("cw", 25) or curacao(), "sondes104": sondes104, "sondes103": sondes103, "bb": barbade, "la": laos, "sondes102": sondes102, "sondes101": sondes101, "sondes100": sondes100, "na": lambda: recent("na", 25) or namibie(), "iq": lambda: recent("iq", 25) or irak(), "iq-refaire": irak, "sondes99": sondes99, "sondes98": sondes98, "sondes97": sondes97, "sondes96": sondes96, "sondes95": sondes95, "sondes94": sondes94, "sondes93": sondes93, "sondes92": sondes92, "ai": anguilla, "it": italie, "sondes90": sondes90, "nu": niue, "sondes89": sondes89, "mk": lambda: recent("mk", 25) or macedoine(), "sondes88": sondes88, "sondes87": sondes87, "pr": lambda: recent("pr", 25) or porto_rico(), "bs": bahamas, "sondes86": sondes86, "sondes85": sondes85, "sondes84": sondes84, "sondes83": sondes83, "sondes82": sondes82, "sondes81": sondes81, "sondes80": sondes80, "sondes79": sondes79, "sondes78": sondes78, "sondes77": sondes77, "sondes76": sondes76, "ge": georgie, "sondes75": sondes75, "sondes74": sondes74, "sondes73": sondes73, "sondes72": sondes72, "be": belgique, "sondes71": sondes71, "sondes70": sondes70, "cm-statuts": cm_statuts, "sondes69": sondes69, "sondes68": sondes68, "kr": coree, "sondes67": sondes67, "sondes66": sondes66, "sondes65": sondes65, "cu": cuba, "us-dc": us_dc, "sondes64": sondes64, "sondes63": sondes63, "sondes62": sondes62, "sondes61": sondes61, "ne": niger, "sondes60": sondes60, "pf": polynesie, "sondes59": sondes59, "sondes58": sondes58, "sondes57": sondes57, "tg-corrige": togo_corrige, "uz": ouzbekistan, "sondes56": sondes56, "sondes55": sondes55, "sondes54": sondes54, "ws": samoa, "sb": salomon, "sondes53": sondes53, "sondes52": sondes52, "sondes51": sondes51, "sondes50": sondes50, "am": lambda: recent("am", 25) or armenie(), "sondes49": sondes49, "sondes48": sondes48, "sondes47": sondes47, "sondes46": sondes46, "sondes45": sondes45, "sondes44": sondes44, "so": somalie, "gn": guinee, "sondes43": sondes43, "sondes42": sondes42, "sondes41": sondes41, "sondes40": sondes40, "sondes39": sondes39, "sondes38": sondes38, "sondes37": sondes37, "cm": cameroun, "sondes36": sondes36, "sondes35": sondes35, "sondes34": sondes34, "sondes33": sondes33, "sondes32": sondes32, "li": liechtenstein, "sondes31": sondes31, "sondes30": sondes30, "sondes29": sondes29, "sondes28": sondes28, "sondes27": sondes27, "sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": lambda: recent("al", 25) or albanie(), "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
         "ee": estonie, "lv": lettonie, "lt": lituanie, "fi": finlande, "cz": tchequie, "monde": gleif, "se": suede, "sk": slovaquie,
         "ro": roumanie, "si": slovenie, "md": moldavie, "ua": ukraine,
