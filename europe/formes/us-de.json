@@ -1,0 +1,50 @@
+[
+{
+"forme": "LLC",
+"libelle": "LLC",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 25474,
+"actives": 25474
+},
+{
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 24732,
+"actives": 24732
+},
+{
+"forme": "INC",
+"libelle": "INC",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 14780,
+"actives": 14780
+},
+{
+"forme": "PC",
+"libelle": "PC",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 495,
+"actives": 495
+},
+{
+"forme": "LP",
+"libelle": "LP",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 162,
+"actives": 162
+},
+{
+"forme": "LLP",
+"libelle": "LLP",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 124,
+"actives": 124
+}
+]

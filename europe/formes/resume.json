@@ -1873,11 +1873,17 @@
   }
  },
  "kz": {
-  "formes": 3,
-  "classees_pct": 0.0,
+  "formes": 14,
+  "classees_pct": 96.43,
   "elf_trouves": 1,
   "actives_par_categorie": {
-   "AUTRE": 349
+   "LIMITEE": 6228,
+   "AUTRE": 255,
+   "ACTIONS": 234,
+   "SUCCURSALE": 127,
+   "PERSONNES": 131,
+   "ASSOCIATION": 85,
+   "FONDATION": 31
   }
  },
  "lb": {
@@ -2360,6 +2366,17 @@
    "FIDUCIE": 1,
    "ASSOCIATION": 1,
    "FONDATION": 1
+  }
+ },
+ "us-de": {
+  "formes": 6,
+  "classees_pct": 62.39,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "LIMITEE": 25474,
+   "AUTRE": 24732,
+   "ACTIONS": 15275,
+   "PERSONNES": 286
   }
  }
 }
