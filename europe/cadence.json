@@ -563,5 +563,15 @@
   "freq": "mensuel",
   "jour": 19,
   "registre": "Gabon, contribuables immatriculés, partiel"
+ },
+ "za": {
+  "freq": "mensuel",
+  "jour": 20,
+  "registre": "Afrique du Sud, CIDB (entreprises du bâtiment), partiel"
+ },
+ "jo": {
+  "freq": "mensuel",
+  "jour": 20,
+  "registre": "Jordanie, JCCA (entreprises du bâtiment), partiel"
  }
 }
