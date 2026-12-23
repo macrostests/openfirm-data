@@ -7065,7 +7065,9 @@ def outremer():
     print(f"[outremer] {len(d)} sièges ; {d['cc'].value_counts(dropna=False).to_dict()}", flush=True)
     for cc, x in d[d["cc"].notna()].groupby("cc"):
         x = x.copy(); x["pays"] = cc; x["id"] = cc + ":" + x["numero"].astype(str); x["code_postal"] = x["cp"]; x["ville"] = x["lib"].str.title(); x["source"] = "INSEE, base Sirene (unités légales et établissements)"
-        if cc in ("tf", "wf", "nc"):   # 23.12 : ces territoires ont leur propre répertoire ; Sirene n'en a qu'une part
+        if cc == "nc":   # 23.12 : le répertoire local (RIDET, clé nc-ridet) est lu en entier
+            continue
+        if cc in ("tf", "wf"):   # 23.12 : ces territoires ont leur propre répertoire ; Sirene n'en a qu'une part
             if len(x) >= 10:
                 ecrire(cc, avec_gleif(cc, x.reset_index(drop=True)), {"partiel": True, "note": "très partiel : entreprises du territoire inscrites aussi à l'INSEE (Sirene), et LEI ; répertoire local non lu"})
             continue
@@ -9282,6 +9284,97 @@ def ca_bc():   # Colombie-Britannique : OrgBook BC (interface officielle, licenc
     d["source"] = "OrgBook BC (BC Registries)"; d["licence"] = "Open Government Licence – British Columbia"; ecrire("ca-bc", d); L.fini()
 
 
+def aruba():   # 23.12 : registre de la Chambre de commerce d'Aruba (interface publique du site ; conditions : copie soumise à accord ; lecture autorisée par Louis le 23.12, 9 h 07). Jamais les dirigeants
+    L = Lente("aw", [str(k) for k in range(0, 70000, 100)], 2.0); T = L.e.get("total", 0)
+    while L.tour():
+        k = int(L.e["file"][0])
+        if T and k >= T:
+            L.e["file"].pop(0); continue
+        for essai in range(4):
+            L.attendre()
+            try:
+                j = json.loads(get(f"https://api.arubachamber.com/api/v1/public/bedrijf/search?searchTerm=&includeActief=true&includeInactief=true&take=100&skip={k}", 90)); break
+            except urllib.error.HTTPError as e:
+                if e.code in (401, 403, 429):
+                    L.stop(f"le site répond {e.code}, arrêt")
+            except Exception:
+                pass
+            time.sleep(30 * (essai + 1))
+        else:
+            L.stop("le site ne répond plus")
+        T = L.e["total"] = j["totalRowCount"]
+        for r in j["resultSet"]:
+            a = r.get("vestigingAdres") or {}; L.e["vus"][r["dossiernummerString"]] = [r.get("bedrijfsnaam") or r.get("handelsnaam"), r.get("rechtsvorm"), bool(r.get("isActief")), a.get("plaatsnaam") or a.get("regio"), r.get("bedrijfstype")]
+        L.e["file"].pop(0)
+    d = pd.DataFrame([(k, *v) for k, v in L.e["vus"].items()], columns=["numero", "nom", "forme_brute", "actif", "ville", "type"]); d = d[d["nom"].notna()]
+    print(f"[aw] {len(d)} sur {T} ; formes {d['forme_brute'].value_counts().head(20).to_dict()} ; types {d['type'].value_counts().to_dict()} ; actives {int(d['actif'].sum())} ; régions {d['ville'].value_counts().head(10).to_dict()}", flush=True)
+    if len(d) < 0.95 * T:
+        L.stop("moins de 95 % des entités annoncées")
+    d["statut"] = d["actif"].map({True: "actif", False: "radie"}); d["individuelle"] = d["forme_brute"].fillna("").str.contains("EENMANS"); d["ville"] = d["ville"].str.title(); d["pays"] = "aw"; d["id"] = "aw:" + d["numero"]; d["numero_registre"] = d["numero"]
+    d["source"] = "Kamer van Koophandel en Nijverheid Aruba, handelsregister"; d["licence"] = "consultation publique (zone grise acceptée)"; ecrire("aw", avec_gleif("aw", d.reset_index(drop=True))); L.fini()
+
+
+def ridet():   # 23.12 : Nouvelle-Calédonie, entreprises actives au RIDET (ISEE, data.gouv.nc, Licence Ouverte 2.0 ; robots.txt interdit /api/, lecture autorisée par Louis le 23.12, 9 h 07)
+    D = "https://data.gouv.nc/api/explore/v2.1/catalog/datasets/entreprises-actives-au-ridet"; m = json.loads(get(D, 90)); print(f"[nc] champs {[(f['name'], f['label'][:50]) for f in m['fields']]} ; maj {m['metas']['default'].get('data_processed')} ; licence {m['metas']['default'].get('license')}", flush=True)
+    time.sleep(1.5); telecharger(D + "/exports/csv?delimiter=%3B", "/tmp/nc.csv"); d = pd.read_csv("/tmp/nc.csv", sep=";", dtype=str); print(f"[nc] {len(d)} lignes ; {[(c, int(d[c].notna().sum()), d[c].nunique(), d[c].value_counts().head(6).to_dict() if d[c].nunique() < 60 else '') for c in d.columns]}", flush=True)
+    c = lambda *m: next((x for x in d.columns for y in m if re.fullmatch(y, x)), None)
+    num, nom, forme, com, naf, deb = c("rid7", "rid", "ridet"), c("denomination", "designation", "raison_sociale", "nom.*"), c("formjur", "forme_juridique", "libelle_forme.*", "libelle_formjur", "forme.*"), c("libelle_commune", "commune", "com.*"), c("naf_libelle", "libelle_naf", "code_ape", "ape", "code_naf", "naf.*", "activite.*"), c("date_.*(?:crea|entreprise).*", "date.*")
+    print(f"[nc] choisis : {num} {nom} {forme} {com} {naf} {deb}", flush=True)
+    if not num or not nom:
+        raise RuntimeError("nc : numéro ou nom non reconnu, rien n'est écrit")
+    v = lambda x: d[x] if x else None
+    o = pd.DataFrame({"pays": "nc", "numero": d[num], "nom": d[nom], "forme_brute": v(forme), "statut": "actif", "ville": v(com), "activite_brute": v(naf), "date_debut": v(deb).str[:10] if deb else None}, index=d.index); o = o[o["nom"].notna() & o["numero"].notna()].drop_duplicates("numero")
+    o["individuelle"] = o["forme_brute"].fillna("").str.contains(r"(?i)physique|individuel|affaires? personnel|^1\d*$|patent"); o["id"] = "nc:" + o["numero"]; o["numero_registre"] = o["numero"]; o["source"] = "ISEE Nouvelle-Calédonie, RIDET (entreprises actives)"; o["licence"] = "Licence Ouverte 2.0"
+    print(f"[nc] {len(o)} entreprises, {int(o['individuelle'].sum())} individuelles", flush=True); ecrire("nc", avec_gleif("nc", o.reset_index(drop=True)), {"note": "entreprises actives seulement"})
+
+
+def fidji_registre():   # 23.12 : Fidji, registre des sociétés et des noms commerciaux (roc.digital.gov.fj, recherche publique ; conditions d'utilisation restrictives, lecture autorisée par Louis le 23.12, 9 h 07). Nom, numéro, type, état ; jamais les fiches
+    L = Lente("fj", [f"{q}|0" for q in (*"aeiou", *"y0123456789")], 2.0); Z = L.e.get("taille", 1000); U = "https://roc.digital.gov.fj/BuyInformation/GetSearchResults"; T = {}
+    while L.tour():
+        q, k = L.e["file"][0].split("|"); k = int(k)
+        for essai in range(4):
+            L.attendre()
+            try:
+                j = json.loads(urllib.request.urlopen(urllib.request.Request(f"{U}?take={Z}&skip={k}&page={k // Z + 1}&pageSize={Z}&inputFilter={q}", headers={**UA, "X-Requested-With": "XMLHttpRequest"}), timeout=150).read()); break
+            except urllib.error.HTTPError as e:
+                if e.code in (401, 403, 429):
+                    L.stop(f"le site répond {e.code}, arrêt")
+                print(f"[fj] {q} {k} : HTTP {e.code}", flush=True)
+            except Exception as e:
+                print(f"[fj] {q} {k} : {type(e).__name__}", flush=True)
+            time.sleep(30 * (essai + 1))
+        else:
+            L.stop("le site ne répond plus")
+        l = j.get("Data") or []; n = j.get("TotalRecords") or 0
+        if k == 0:
+            print(f"[fj] « {q} » : {n} annoncées, {len(l)} par page, {len(L.e['vus'])} déjà lues", flush=True)
+            if 0 < len(l) < min(Z, n):
+                Z = L.e["taille"] = len(l)
+        for r in l:
+            if r.get("EntityNumber") and r.get("EntityName"):
+                L.e["vus"][r["EntityNumber"]] = [r["EntityName"], r.get("Type"), r.get("Status")]
+        L.e["file"][0] = f"{q}|{k + len(l)}"
+        if not l or k + len(l) >= n:
+            L.e["file"].pop(0)
+    d = pd.DataFrame([(k, *v) for k, v in L.e["vus"].items()], columns=["numero", "nom", "forme_brute", "etat"]); e = d["etat"].fillna("").str.lower()
+    print(f"[fj] {len(d)} entités ; types {d['forme_brute'].value_counts().head(15).to_dict()} ; états {d['etat'].value_counts().head(20).to_dict()}", flush=True)
+    if len(d) < 200000:
+        L.stop("récolte jugée incomplète")
+    d["statut"] = "autre"; d.loc[e.str.fullmatch(r"active|registered|current|renewed"), "statut"] = "actif"; d.loc[e.str.contains(r"de-?regist|dissol|struck|cancel|ceased|expired|removed|terminat"), "statut"] = "radie"
+    d["individuelle"] = d["forme_brute"].fillna("").str.contains("(?i)business name"); d["nom"] = d["nom"].str.strip(" '-"); d["pays"] = "fj"; d["id"] = "fj:" + d["numero"]; d["numero_registre"] = d["numero"]; d["source"] = "Fiji Registrar of Companies (recherche publique)"; d["licence"] = "consultation publique (zone grise acceptée)"
+    ecrire("fj", avec_gleif("fj", d[d["nom"].ne("")].reset_index(drop=True))); L.fini()
+
+
+def sondes150():   # 23.12 (9h30) : Féroé (recherche des sociétés), Zambie (recherche à deux mots)
+    M = lambda t: re.sub(r"[^\W\d_]", "x", re.sub(r"\d", "9", str(t))); y = get("https://www.skraseting.fo/scripts/all.compiled.js", 60).decode("utf-8", "replace")
+    print(f"[fo] adresses {sorted(set(re.findall(r'(?i)[\"\'`](/?[a-z]+/[a-z0-9/_?=&.-]{3,80})[\"\'`]', y)))[:60]}", flush=True)
+    for m in list(re.finditer(r"(?i)\$http|/api/skraseting|\.ajax", y))[:12]:
+        print(f"[fo] script {re.sub(r'\s+', ' ', y[max(0, m.start() - 120):m.end() + 260])}", flush=True)
+    x = _page("https://www.skraseting.fo/"); print(f"[fo] formulaires {re.findall(r'<form[^>]*>', x)[:4]} ; champs {re.findall(r'<(?:input|select)[^>]*>', x)[:12]} ; liens {sorted(set(re.findall(r'href=.([^ >\"\']+)', x)))[:40]}", flush=True)
+    for q in ("AGRO F", "AGRO FARM", "AGROF", "MWANSA E", "MWANSA ENTERPRISES"):
+        l = [(o["entityName"] or "").upper() for o in json.loads(get("https://xatu.pacra.org.zm:8344/api/v1/Search/registrysearch?SortyBy=entity%20name&Direction=ASC&Searchtext=" + urllib.parse.quote(q), 90))]; print(f"[zm] {q} : {len(l)} ; commence {sum(n.startswith(q) for n in l)}, contient {sum(q in n for n in l)}", flush=True); time.sleep(3)
+
+
 def recent(cc, jours):
     """Récolte longue déjà terminée depuis moins de n jours et aucun parcours en cours : rien à refaire."""
     from botocore.exceptions import ClientError
@@ -9302,7 +9395,7 @@ PAYS = {
     "sondes133": sondes133,
     "etat": etat_monde,
     "ohada": ohada,"mw": malawi, "in-idp": inde_idp, "sondes132": sondes132, "banque-mondiale": banque_mondiale, "ph": philippines_ouvert, "sondes131": sondes131, "bt": bhoutan, "mz": mozambique, "uy": uruguay, "bi": burundi, "ao": angola, "fk": malouines, "ted-1": lambda: ted("at", "dk", "hu", "bg", "hr"), "ted-2": lambda: ted("gr", "nl", "pt", "it"), "ocds-0": lambda: ocds_groupe("ke", "gh", "ng"), "ocds-5": lambda: ocds_groupe("tz", "zm", "bo", "cr", "gt", "hn", "pa"), "ocds-6": lambda: ocds_groupe("id", "in", "th"), "ocds-1": lambda: ocds_groupe("lr"), "ocds-2": lambda: ocds_groupe("bo", "cr", "gt", "hn", "pa"), "ocds-3": lambda: ocds_groupe("kg", "id", "in", "th", "bg", "hr", "gr"), "ocds-4": lambda: ocds_groupe("pt", "nl", "it"), "jm": jamaique,  "zw": zimbabwe, "sondes130": sondes130, "sondes129": sondes129, "ug-ura": ouganda, "ug": lambda: ocds_groupe("ug"),   # 23.12 : ura.go.ug coupe la connexion de GitHub
-         "sondes128": sondes128, "sondes127": sondes127, "ga": gabon, "ml": mali, "lk": srilanka, "fj": fidji, "to": tonga, "sondes126": sondes126, "sondes125": sondes125, "sondes124": sondes124, "mu": maurice, "sondes123": sondes123, "zw-noms": zimbabwe_noms, "sondes135": sondes135, "sondes136": sondes136, "sondes137": sondes137, "ao-gue": angola_gue, "sondes138": sondes138, "sondes139": sondes139, "tl": timor, "sondes140": sondes140, "sondes141": sondes141, "sondes142": sondes142, "sondes143": sondes143, "sondes144": sondes144, "sondes145": sondes145, "sondes146": sondes146, "sondes147": sondes147, "sondes148": sondes148, "sondes149": sondes149, "mo-2024": lambda: macao_annee(2024), **{f"mo-lot{k}": (lambda k=k: [macao_annee(a) for a in range(2023, 1998, -1) if a % 10 == k]) for k in range(10)}, "sondes122": sondes122, "mo": macao, "sondes121": sondes121, **{f"mo-{a}": (lambda a=a: macao_annee(a)) for a in range(1999, 2025)}, "sondes120": sondes120, "sondes119": sondes119, "sondes118": sondes118, "sondes117": sondes117, "bz": lambda: recent("bz", 25) or belize(), "sondes116": sondes116, "territoires": territoires, "outremer": outremer, "vc": lambda: recent("vc", 25) or saint_vincent(), "sondes115": sondes115, "sondes114": sondes114, "la-corrige": laos_corrige, "sondes113": sondes113, "sondes112": sondes112, "sondes111": sondes111, "sondes110": sondes110, "lc": lambda: recent("lc", 25) or sainte_lucie(), "dm": lambda: recent("dm", 25) or dominique(), "sondes109": sondes109, "sondes108": sondes108, "vi": iles_vierges_us, "sondes107": sondes107, "sondes106": sondes106, "sondes105": sondes105, "cw": lambda: recent("cw", 25) or curacao(), "sondes104": sondes104, "sondes103": sondes103, "bb": barbade, "la": laos, "sondes102": sondes102, "sondes101": sondes101, "sondes100": sondes100, "na": lambda: recent("na", 25) or namibie(), "iq": lambda: recent("iq", 25) or irak(), "iq-refaire": irak, "sondes99": sondes99, "sondes98": sondes98, "sondes97": sondes97, "sondes96": sondes96, "sondes95": sondes95, "sondes94": sondes94, "sondes93": sondes93, "sondes92": sondes92, "ai": anguilla, "it": italie, "sondes90": sondes90, "nu": niue, "sondes89": sondes89, "mk": lambda: recent("mk", 25) or macedoine(), "sondes88": sondes88, "sondes87": sondes87, "pr": lambda: recent("pr", 25) or porto_rico(), "bs": bahamas, "sondes86": sondes86, "sondes85": sondes85, "sondes84": sondes84, "sondes83": sondes83, "sondes82": sondes82, "sondes81": sondes81, "sondes80": sondes80, "sondes79": sondes79, "sondes78": sondes78, "sondes77": sondes77, "sondes76": sondes76, "ge": georgie, "sondes75": sondes75, "sondes74": sondes74, "sondes73": sondes73, "sondes72": sondes72, "be": belgique, "sondes71": sondes71, "sondes70": sondes70, "cm-statuts": cm_statuts, "sondes69": sondes69, "sondes68": sondes68, "kr": coree, "sondes67": sondes67, "sondes66": sondes66, "sondes65": sondes65, "cu": cuba, "us-dc": us_dc, "sondes64": sondes64, "sondes63": sondes63, "sondes62": sondes62, "sondes61": sondes61, "ne": niger, "sondes60": sondes60, "pf": polynesie, "sondes59": sondes59, "sondes58": sondes58, "sondes57": sondes57, "tg-corrige": togo_corrige, "uz": ouzbekistan, "sondes56": sondes56, "sondes55": sondes55, "sondes54": sondes54, "ws": samoa, "sb": salomon, "sondes53": sondes53, "sondes52": sondes52, "sondes51": sondes51, "sondes50": sondes50, "am": lambda: recent("am", 25) or armenie(), "sondes49": sondes49, "sondes48": sondes48, "sondes47": sondes47, "sondes46": sondes46, "sondes45": sondes45, "sondes44": sondes44, "so": somalie, "gn": guinee, "sondes43": sondes43, "sondes42": sondes42, "sondes41": sondes41, "sondes40": sondes40, "sondes39": sondes39, "sondes38": sondes38, "sondes37": sondes37, "cm": cameroun, "sondes36": sondes36, "sondes35": sondes35, "sondes34": sondes34, "sondes33": sondes33, "sondes32": sondes32, "li": liechtenstein, "sondes31": sondes31, "sondes30": sondes30, "sondes29": sondes29, "sondes28": sondes28, "sondes27": sondes27, "sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": lambda: recent("al", 25) or albanie(), "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
+         "sondes128": sondes128, "sondes127": sondes127, "ga": gabon, "ml": mali, "lk": srilanka, "fj": fidji, "to": tonga, "sondes126": sondes126, "sondes125": sondes125, "sondes124": sondes124, "mu": maurice, "sondes123": sondes123, "zw-noms": zimbabwe_noms, "sondes135": sondes135, "sondes136": sondes136, "sondes137": sondes137, "ao-gue": angola_gue, "sondes138": sondes138, "sondes139": sondes139, "tl": timor, "sondes140": sondes140, "sondes141": sondes141, "sondes142": sondes142, "sondes143": sondes143, "sondes144": sondes144, "sondes145": sondes145, "sondes146": sondes146, "sondes147": sondes147, "sondes148": sondes148, "sondes149": sondes149, "aw": aruba, "nc-ridet": ridet, "fj-roc": fidji_registre, "sondes150": sondes150, "mo-2024": lambda: macao_annee(2024), **{f"mo-lot{k}": (lambda k=k: [macao_annee(a) for a in range(2023, 1998, -1) if a % 10 == k]) for k in range(10)}, "sondes122": sondes122, "mo": macao, "sondes121": sondes121, **{f"mo-{a}": (lambda a=a: macao_annee(a)) for a in range(1999, 2025)}, "sondes120": sondes120, "sondes119": sondes119, "sondes118": sondes118, "sondes117": sondes117, "bz": lambda: recent("bz", 25) or belize(), "sondes116": sondes116, "territoires": territoires, "outremer": outremer, "vc": lambda: recent("vc", 25) or saint_vincent(), "sondes115": sondes115, "sondes114": sondes114, "la-corrige": laos_corrige, "sondes113": sondes113, "sondes112": sondes112, "sondes111": sondes111, "sondes110": sondes110, "lc": lambda: recent("lc", 25) or sainte_lucie(), "dm": lambda: recent("dm", 25) or dominique(), "sondes109": sondes109, "sondes108": sondes108, "vi": iles_vierges_us, "sondes107": sondes107, "sondes106": sondes106, "sondes105": sondes105, "cw": lambda: recent("cw", 25) or curacao(), "sondes104": sondes104, "sondes103": sondes103, "bb": barbade, "la": laos, "sondes102": sondes102, "sondes101": sondes101, "sondes100": sondes100, "na": lambda: recent("na", 25) or namibie(), "iq": lambda: recent("iq", 25) or irak(), "iq-refaire": irak, "sondes99": sondes99, "sondes98": sondes98, "sondes97": sondes97, "sondes96": sondes96, "sondes95": sondes95, "sondes94": sondes94, "sondes93": sondes93, "sondes92": sondes92, "ai": anguilla, "it": italie, "sondes90": sondes90, "nu": niue, "sondes89": sondes89, "mk": lambda: recent("mk", 25) or macedoine(), "sondes88": sondes88, "sondes87": sondes87, "pr": lambda: recent("pr", 25) or porto_rico(), "bs": bahamas, "sondes86": sondes86, "sondes85": sondes85, "sondes84": sondes84, "sondes83": sondes83, "sondes82": sondes82, "sondes81": sondes81, "sondes80": sondes80, "sondes79": sondes79, "sondes78": sondes78, "sondes77": sondes77, "sondes76": sondes76, "ge": georgie, "sondes75": sondes75, "sondes74": sondes74, "sondes73": sondes73, "sondes72": sondes72, "be": belgique, "sondes71": sondes71, "sondes70": sondes70, "cm-statuts": cm_statuts, "sondes69": sondes69, "sondes68": sondes68, "kr": coree, "sondes67": sondes67, "sondes66": sondes66, "sondes65": sondes65, "cu": cuba, "us-dc": us_dc, "sondes64": sondes64, "sondes63": sondes63, "sondes62": sondes62, "sondes61": sondes61, "ne": niger, "sondes60": sondes60, "pf": polynesie, "sondes59": sondes59, "sondes58": sondes58, "sondes57": sondes57, "tg-corrige": togo_corrige, "uz": ouzbekistan, "sondes56": sondes56, "sondes55": sondes55, "sondes54": sondes54, "ws": samoa, "sb": salomon, "sondes53": sondes53, "sondes52": sondes52, "sondes51": sondes51, "sondes50": sondes50, "am": lambda: recent("am", 25) or armenie(), "sondes49": sondes49, "sondes48": sondes48, "sondes47": sondes47, "sondes46": sondes46, "sondes45": sondes45, "sondes44": sondes44, "so": somalie, "gn": guinee, "sondes43": sondes43, "sondes42": sondes42, "sondes41": sondes41, "sondes40": sondes40, "sondes39": sondes39, "sondes38": sondes38, "sondes37": sondes37, "cm": cameroun, "sondes36": sondes36, "sondes35": sondes35, "sondes34": sondes34, "sondes33": sondes33, "sondes32": sondes32, "li": liechtenstein, "sondes31": sondes31, "sondes30": sondes30, "sondes29": sondes29, "sondes28": sondes28, "sondes27": sondes27, "sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": lambda: recent("al", 25) or albanie(), "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
         "ee": estonie, "lv": lettonie, "lt": lituanie, "fi": finlande, "cz": tchequie, "monde": gleif, "se": suede, "sk": slovaquie,
         "ro": roumanie, "si": slovenie, "md": moldavie, "ua": ukraine,
         "sg": singapour, "ca": canada, "lts": lituanie_sonde,
