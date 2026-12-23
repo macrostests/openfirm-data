@@ -406,10 +406,9 @@
    "yt",
    "bl",
    "mf",
-   "wf",
-   "nc"
+   "wf"
   ],
-  "partiels": ["wf", "nc"]
+  "partiels": ["wf"]
  },
  "mu": {
   "freq": "mensuel",
