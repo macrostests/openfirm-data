@@ -9249,24 +9249,26 @@ def ca_bc():   # Colombie-Britannique : OrgBook BC (interface officielle, licenc
     if L.e.get("version") != 2:
         L.e.update({"version": 2, "file": R, "vus": {}, "morceaux": 0, "lues": 0})
     O = "https://orgbook.gov.bc.ca/api/v4/search/topic?page_size=100"; K = "_state/europe/ca-bc-avance/"; neuf = {}; garder0 = L.garder
+    D = []   # durées et erreurs depuis la dernière sauvegarde
     def garder():
+        v = [x for x in D if not isinstance(x, str)]; print(f"[ca-bc] {len(v)} réponses, {sum(v) / max(1, len(v)):.1f} s en moyenne, {max(v or [0]):.0f} s au plus, erreurs {pd.Series([x for x in D if isinstance(x, str)], dtype=object).value_counts().to_dict()}", flush=True); D.clear()
         if neuf:   # lignes gardées en morceaux, l'état reste léger
             n = L.e["morceaux"] = L.e.get("morceaux", 0) + 1; r2().put_object(Bucket="openfirm-site", Key=f"{K}m{n:05d}.json.gz", Body=gzip.compress(json.dumps(neuf, ensure_ascii=False).encode())); L.e["lues"] = L.e.get("lues", 0) + len(neuf); neuf.clear()
         garder0(); print(f"[ca-bc] {L.e['req']} demandes, {L.e.get('lues', 0)} lignes gardées, reste {len(L.e['file'])} débuts, le premier {L.e['file'][:1]}", flush=True)
     L.garder = garder
     def page(q, n):
         for essai in range(5):
-            L.attendre()
+            L.attendre(); t0 = time.time()
             try:
-                return json.loads(get(f"{O}&page={n}&q={q}", 120))
+                j = json.loads(get(f"{O}&page={n}&q={q}", 40)); D.append(time.time() - t0); return j
             except urllib.error.HTTPError as e:
                 if e.code in (401, 403, 429):
                     L.stop(f"le site répond {e.code}, arrêt")
                 if e.code in (400, 404):
                     print(f"[ca-bc] {q} page {n} : HTTP {e.code}", flush=True)
                     return {"results": [], "total": 0}
-            except Exception:
-                pass
+            except Exception as e:
+                D.append(type(e).__name__)
             time.sleep(20 * (essai + 1))
         L.stop("le site ne répond plus")
     while L.tour():
