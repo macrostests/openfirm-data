@@ -1,0 +1,34 @@
+[
+{
+"forme": "Company",
+"libelle": "Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 30546,
+"actives": 30546
+},
+{
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 4597,
+"actives": 4278
+},
+{
+"forme": "Foundation / Association",
+"libelle": "Foundation / Association",
+"categorie": "FONDATION",
+"elf": null,
+"total": 300,
+"actives": 300
+},
+{
+"forme": "Partnership (Société)",
+"libelle": "Partnership (Société)",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 178,
+"actives": 178
+}
+]

@@ -1,0 +1,50 @@
+[
+{
+"forme": "Single Proprietorship",
+"libelle": "Single Proprietorship",
+"categorie": "AUTRE",
+"elf": null,
+"total": 103808,
+"actives": 0
+},
+{
+"forme": "Corporation",
+"libelle": "Corporation",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 52104,
+"actives": 0
+},
+{
+"forme": "Cooperative",
+"libelle": "Cooperative",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 3146,
+"actives": 0
+},
+{
+"forme": "Partnership",
+"libelle": "Partnership",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 2881,
+"actives": 0
+},
+{
+"forme": "Foreign Company Organization",
+"libelle": "Foreign Company Organization",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 1689,
+"actives": 0
+},
+{
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 609,
+"actives": 604
+}
+]

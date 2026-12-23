@@ -1,0 +1,66 @@
+[
+{
+"forme": "Sociedad de responsabilidad limitada (SRL)",
+"libelle": "Sociedad de responsabilidad limitada (SRL)",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 14060,
+"actives": 7203
+},
+{
+"forme": "Sociedad anónima (SA)",
+"libelle": "Sociedad anónima (SA)",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 12788,
+"actives": 7291
+},
+{
+"forme": "Sociedad por acciones simplificada (SAS)",
+"libelle": "Sociedad por acciones simplificada (SAS)",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 5398,
+"actives": 3651
+},
+{
+"forme": "(entreprise, forme non précisée)",
+"libelle": "(entreprise, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 2124,
+"actives": 1303
+},
+{
+"forme": "Cooperativa",
+"libelle": "Cooperativa",
+"categorie": "COOPERATIVE",
+"elf": "QO9Q",
+"total": 1997,
+"actives": 1085
+},
+{
+"forme": "Asociación",
+"libelle": "Asociación",
+"categorie": "ASSOCIATION",
+"elf": "TMHL",
+"total": 778,
+"actives": 502
+},
+{
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 595,
+"actives": 586
+},
+{
+"forme": "Fundación",
+"libelle": "Fundación",
+"categorie": "FONDATION",
+"elf": "1QNZ",
+"total": 201,
+"actives": 155
+}
+]

@@ -1,0 +1,34 @@
+[
+{
+"forme": "(entreprise, forme non précisée)",
+"libelle": "(entreprise, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 3038,
+"actives": 0
+},
+{
+"forme": "مؤسسة فردية",
+"libelle": "مؤسسة فردية",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1599,
+"actives": 0
+},
+{
+"forme": "شركة ذات مسؤولية محدودة",
+"libelle": "شركة ذات مسؤولية محدودة",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1359,
+"actives": 0
+},
+{
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 181,
+"actives": 179
+}
+]

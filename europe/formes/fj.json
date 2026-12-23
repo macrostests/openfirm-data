@@ -1,0 +1,34 @@
+[
+{
+"forme": "Private company limited (Pte Ltd)",
+"libelle": "Private company limited (Pte Ltd)",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 11784,
+"actives": 11784
+},
+{
+"forme": "(entreprise, forme non précisée)",
+"libelle": "(entreprise, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 4242,
+"actives": 4242
+},
+{
+"forme": "Limited company",
+"libelle": "Limited company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 650,
+"actives": 650
+},
+{
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 12,
+"actives": 12
+}
+]

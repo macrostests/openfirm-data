@@ -1,0 +1,58 @@
+[
+{
+"forme": "Private Limited Shares",
+"libelle": "Private Limited Shares",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 215,
+"actives": 201
+},
+{
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 14,
+"actives": 14
+},
+{
+"forme": "Private Limited Guarantee",
+"libelle": "Private Limited Guarantee",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 13,
+"actives": 13
+},
+{
+"forme": "Public Limited",
+"libelle": "Public Limited",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 7,
+"actives": 7
+},
+{
+"forme": "Other",
+"libelle": "Other",
+"categorie": "AUTRE",
+"elf": null,
+"total": 4,
+"actives": 2
+},
+{
+"forme": "Private Limited",
+"libelle": "Private Limited",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 4,
+"actives": 4
+},
+{
+"forme": "Private Limited Shares Exempt",
+"libelle": "Private Limited Shares Exempt",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 1,
+"actives": 1
+}
+]

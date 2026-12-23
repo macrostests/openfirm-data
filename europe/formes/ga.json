@@ -1,0 +1,154 @@
+[
+{
+"forme": "S.A.R.L.",
+"libelle": "S.A.R.L.",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 21892,
+"actives": 21892
+},
+{
+"forme": "AUTRE TYPE DE SOCIETE",
+"libelle": "AUTRE TYPE DE SOCIETE",
+"categorie": "AUTRE",
+"elf": null,
+"total": 5216,
+"actives": 5216
+},
+{
+"forme": "SOCIETE CIVILE IMMOBILIERE",
+"libelle": "SOCIETE CIVILE IMMOBILIERE",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 3180,
+"actives": 3180
+},
+{
+"forme": "SUARL",
+"libelle": "SUARL",
+"categorie": "AUTRE",
+"elf": null,
+"total": 2714,
+"actives": 2714
+},
+{
+"forme": "SOCIETE ANONYME",
+"libelle": "SOCIETE ANONYME",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 1332,
+"actives": 1332
+},
+{
+"forme": "ETABLISSEMENT OU ORGANISME PUBLIC",
+"libelle": "ETABLISSEMENT OU ORGANISME PUBLIC",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 531,
+"actives": 531
+},
+{
+"forme": "SOCIETE PAR ACTIONS SIMPLIFIEES (SAS)",
+"libelle": "SOCIETE PAR ACTIONS SIMPLIFIEES (SAS)",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 360,
+"actives": 360
+},
+{
+"forme": "SOCIETE /ACTIONS SIMPLIFIEES UNIPERS.(SASU)",
+"libelle": "SOCIETE /ACTIONS SIMPLIFIEES UNIPERS.(SASU)",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 215,
+"actives": 215
+},
+{
+"forme": "SOCIETE COOPERATIVE",
+"libelle": "SOCIETE COOPERATIVE",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 204,
+"actives": 204
+},
+{
+"forme": "ASSOCIATION",
+"libelle": "ASSOCIATION",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 62,
+"actives": 62
+},
+{
+"forme": "SOCIETE DE PERSONNES",
+"libelle": "SOCIETE DE PERSONNES",
+"categorie": "AUTRE",
+"elf": null,
+"total": 53,
+"actives": 53
+},
+{
+"forme": "GROUPEMENT D'INTERET ECONOMIQUE (GIE)",
+"libelle": "GROUPEMENT D'INTERET ECONOMIQUE (GIE)",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 46,
+"actives": 46
+},
+{
+"forme": "SOCIETE CIVILE PROFESSIONNELLE",
+"libelle": "SOCIETE CIVILE PROFESSIONNELLE",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 44,
+"actives": 44
+},
+{
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 12,
+"actives": 12
+},
+{
+"forme": "SOCIETE ANONYME UNIVERSELLE (SAU)",
+"libelle": "SOCIETE ANONYME UNIVERSELLE (SAU)",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 7,
+"actives": 7
+},
+{
+"forme": "SOCIETE D ECONOMIE MIXTE",
+"libelle": "SOCIETE D ECONOMIE MIXTE",
+"categorie": "AUTRE",
+"elf": null,
+"total": 7,
+"actives": 7
+},
+{
+"forme": "PERSONNES PHYSIQUES/SALARIE",
+"libelle": "PERSONNES PHYSIQUES/SALARIE",
+"categorie": "AUTRE",
+"elf": null,
+"total": 5,
+"actives": 5
+},
+{
+"forme": "SOCIETE EN PARTICIPATION",
+"libelle": "SOCIETE EN PARTICIPATION",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 2,
+"actives": 2
+},
+{
+"forme": "SOCIETE EN COMMANDITE SIMPLE",
+"libelle": "SOCIETE EN COMMANDITE SIMPLE",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 2,
+"actives": 2
+}
+]

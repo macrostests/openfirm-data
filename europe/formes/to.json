@@ -1,0 +1,42 @@
+[
+{
+"forme": "Company",
+"libelle": "Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 122,
+"actives": 122
+},
+{
+"forme": "Partnership",
+"libelle": "Partnership",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 6,
+"actives": 6
+},
+{
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 4,
+"actives": 4
+},
+{
+"forme": "Government",
+"libelle": "Government",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 2,
+"actives": 2
+},
+{
+"forme": "Estate / Trust",
+"libelle": "Estate / Trust",
+"categorie": "FIDUCIE",
+"elf": null,
+"total": 1,
+"actives": 1
+}
+]
