@@ -1,2 +1,1 @@
-do
-
+dm,mk,pr,hk,na,cw,cr,li
