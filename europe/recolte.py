@@ -8714,8 +8714,8 @@ def afrique_du_sud():
             b = r.read(); return (gz.decompress(b) if r.headers.get("Content-Encoding") == "gzip" else b).decode("utf-8", "replace")
     def ouvrir():
         import html as H
-        x = lire(A); u = re.search(r'data-get-url="([^"]+)"', x).group(1); l = json.loads(base64.b64decode(H.unescape(re.search(r'data-view-layouts="([^"]+)"', x).group(1))))[0]
-        t = re.search(r'value="([^"]+)"', lire(B + "/_layout/tokenhtml")).group(1); return B + u, l["Base64SecureConfiguration"], t
+        x = lire(A); u = re.search(r'data-get-url="([^"]+)"', x).group(1); l = json.loads(base64.b64decode(H.unescape(re.search(r"""data-view-layouts=["']([^"']+)["']""", x).group(1))))[0]
+        t = re.search(r"""value=["']([^"']+)["']""", lire(B + "/_layout/tokenhtml")).group(1); return B + u, l["Base64SecureConfiguration"], t
     L = Lente("za", [1], 1.5, 4.3 * 3600); V = L.e["vus"]; url, conf, jeton = ouvrir(); fini = False
     while time.time() - L.t0 < L.budget:
         i = L.e["file"][0]; j = None
