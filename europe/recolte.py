@@ -8458,12 +8458,16 @@ def ohada():
     if av.get("jour", "") < (pd.Timestamp.now() - pd.Timedelta(days=3)).strftime("%Y-%m-%d") or av.get("fini"):
         av = {}
     V = av.get("V") or {}; attendu = 0; propre = lambda s: re.sub(r"\s+", " ", H.unescape(re.sub(r"<[^>]*>", " ", str(s or "")))).strip()
-    pages = dict(av.get("pages") or {})
+    pages = dict(av.get("pages") or {}); N = av.get("taille") or 500; sautees = list(av.get("sautees") or []); depart = time.time()   # le site met environ 100 s par demande quelle que soit la page : peu de demandes, plus de lignes
+    garder = lambda: r2().put_object(Bucket="openfirm-site", Key="_state/europe/ohada-avance/etat.json", Body=json.dumps({"jour": time.strftime("%Y-%m-%d"), "taille": N, "pages": pages, "sautees": sautees, "V": V}, ensure_ascii=False).encode())
     for t in ("M", "K"):
         i = (av.get("pages") or {}).get(t, 0) + 1; total = None
-        while total is None or (i - 1) * 100 < total:
-            c = {"current": i, "rowCount": 100, "searchPhrase": "", "typePrs": t, **{k: "" for k in ("companyShortName", "companyName", "nRccm", "refDos", "active", "ident", "typeLegalForm", "tradeName")}}
-            for k in range(5):
+        while total is None or (i - 1) * N < total:
+            if time.time() - depart > 4.5 * 3600:
+                garder(); raise RuntimeError(f"ohada : {len(V)} lues, avancement gardé, à relancer pour la suite")
+            c = {"current": i, "rowCount": N, "searchPhrase": "", "typePrs": t, **{k: "" for k in ("companyShortName", "companyName", "nRccm", "refDos", "active", "ident", "typeLegalForm", "tradeName")}}
+            t0 = time.time()
+            for k in range(4):
                 time.sleep(1.2 if not k else 40 * k)
                 try:
                     q = urllib.request.Request(U, data=urllib.parse.urlencode(c).encode(), headers={**UA, "X-Requested-With": "XMLHttpRequest", "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8"})
@@ -8477,7 +8481,10 @@ def ohada():
                 except Exception as e:
                     print(f"[ohada] {t} page {i} : {type(e).__name__}", flush=True)
             else:
-                raise RuntimeError(f"ohada : {t} page {i} sans réponse, rien n'est écrit")
+                sautees.append([t, i]); print(f"[ohada] {t} page {i} sautée après 4 essais", flush=True)
+                if total is None or sautees[-3:] == [[t, i - 2], [t, i - 1], [t, i]]:   # le site ne répond plus : on garde et on s'arrête
+                    sautees = [q for q in sautees if q[0] != t or q[1] < i - 2]; pages[t] = max(0, i - 3); garder(); raise RuntimeError(f"ohada : {t} page {i} sans réponse, {len(V)} lues gardées, à relancer")
+                pages[t] = i; i += 1; continue
             if total is None:
                 total = int(j["total"]); attendu += total; print(f"[ohada] type {t} : {total} annoncées", flush=True)
             for l in j["rows"]:
@@ -8485,10 +8492,10 @@ def ohada():
             if not j["rows"]:
                 break
             pages[t] = i
-            if i % 40 == 0:
-                r2().put_object(Bucket="openfirm-site", Key="_state/europe/ohada-avance/etat.json", Body=json.dumps({"jour": time.strftime("%Y-%m-%d"), "pages": pages, "V": V}, ensure_ascii=False).encode())
-            if i % 100 == 0:
-                print(f"[ohada] {t} page {i} : {len(V)}", flush=True)
+            if i == 1 and len(j["rows"]) < min(N, total):   # le site limite la taille : on suit la sienne
+                N = len(j["rows"]); print(f"[ohada] taille de page ramenée à {N}", flush=True)
+            if i < 6 or i % 10 == 0:
+                garder(); print(f"[ohada] {t} page {i} : {len(V)} lues, {time.time() - t0:.0f} s la page", flush=True)
             i += 1
     r2().put_object(Bucket="openfirm-site", Key="_state/europe/ohada-avance/etat.json", Body=json.dumps({"jour": time.strftime("%Y-%m-%d"), "fini": True}).encode())
     if len(V) < 0.9 * attendu:
