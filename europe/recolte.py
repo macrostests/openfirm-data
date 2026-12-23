@@ -8430,9 +8430,9 @@ def ohada():
     import html as H
     B = "https://rccm.ohada.org/prsCompany/"; U = B + "getAjaxBootGridList"
     try:
-        get("https://rccm.ohada.org/robots.txt", 60); libre = permis(U)
-    except urllib.error.HTTPError as e:
-        libre = e.code == 404
+        get("https://rccm.ohada.org/robots.txt", 60); libre = permis(U); print(f"[ohada] robots.txt présent, permis : {libre}", flush=True)
+    except urllib.error.HTTPError as e:   # 404 = absent, donc permis
+        libre = e.code == 404; print(f"[ohada] robots.txt : HTTP {e.code} {dict(e.headers).get('Server')} {re.sub(r'<[^>]*>|[ ]{2,}', ' ', e.read(1500).decode('utf-8', 'replace'))[:300]!r}", flush=True)
     if not libre:
         raise RuntimeError("ohada : robots.txt interdit ou illisible, rien n'est lu")
     V = {}; attendu = 0; propre = lambda s: re.sub(r"\s+", " ", H.unescape(re.sub(r"<[^>]*>", " ", str(s or "")))).strip()
