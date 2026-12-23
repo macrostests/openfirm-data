@@ -7626,7 +7626,7 @@ def tonga():
     except Exception as e:
         print(f"[to] 2e liste non lue : {type(e).__name__} {str(e)[:100]}", flush=True)
     print(f"[to] {nb} lignes numérotées, {len(d)} sociétés et organismes ; formes {d['forme'].value_counts().to_dict()} ; îles {d['ile'].value_counts().head(8).to_dict()} ; dates {pd.to_datetime(d['date'], errors='coerce', dayfirst=True).max()}", flush=True)
-    if len(d) < 250:
+    if nb < 600 or len(d) < 100:   # 23.12 : 821 inscrits, dont 131 sociétés et organismes seulement (le reste : indépendants, écartés)
         raise RuntimeError("to : liste jugée incomplète")
     o = pd.DataFrame({"numero": d["tin"], "numero_registre": "TIN " + d["tin"], "nom": d["nom"], "forme_brute": d["forme"].replace("", None), "statut": "actif", "ville": d["village"].str.replace("’", "'"), "individuelle": False, "pays": "to"})
     o["id"] = "to:" + o["numero"]; o["source"] = "Tonga, Ministry of Revenue & Customs, Consumption Tax Registration List"; o["licence"] = "publication officielle, aucune licence écrite"
@@ -8291,6 +8291,86 @@ def philippines():
         L.fini()
 
 
+def banque_mondiale():
+    """23.12 : titulaires de contrats financés par la Banque mondiale (search.worldbank.org/api/contractdata ; jeu « Contract Awards », CC BY 4.0), pour les pays qui n'ont encore que les LEI.
+    TRÈS PARTIEL. Le pays est celui où le fournisseur est enregistré, selon la Banque. Un nom sans mot de société (consultants particuliers) est écarté."""
+    import hashlib, subprocess, unicodedata
+    subprocess.run([sys.executable, "-m", "pip", "install", "-q", "pycountry"], check=True); import pycountry
+    U = "https://search.worldbank.org/api/contractdata?format=json&rows=1000&os={}&fl=supp_name,supplier_countryshortname,suppinfo,contr_sgn_date&srt=contr_sgn_date%20desc,id%20asc"
+    if not permis(U.format(0)):
+        raise RuntimeError("bm : interdit par robots.txt")
+    PLUS = {"egypt, arab republic of": "eg", "congo, democratic republic of": "cd", "congo, dem. rep.": "cd", "democratic republic of congo": "cd", "congo, republic of": "cg", "congo, rep.": "cg", "republic of congo": "cg", "gambia, the": "gm", "yemen, republic of": "ye", "yemen, rep.": "ye", "cote d'ivoire": "ci", "iran, islamic republic of": "ir", "korea, republic of": "kr", "west bank and gaza": "ps", "lao people's democratic republic": "la", "kyrgyz republic": "kg", "macedonia, former yugoslav republic": "mk", "micronesia, federated states of": "fm", "micronesia, fed. sts.": "fm", "swaziland": "sz", "cape verde": "cv", "turkey": "tr", "turkiye": "tr", "timor-leste": "tl", "vietnam": "vn", "venezuela, republica bolivariana de": "ve", "st. lucia": "lc", "st. vincent and the grenadines": "vc", "st. kitts and nevis": "kn", "russian federation": "ru", "syrian arab republic": "sy", "bahamas, the": "bs", "slovak republic": "sk", "brunei": "bn", "macao sar, china": "mo", "hong kong sar, china": "hk", "czech republic": "cz", "sao tome and principe": "st", "british virgin islands": "vg", "guinea-bissau": "gw", "tanzania": "tz", "moldova": "md", "bolivia": "bo"}
+    plat = lambda s: unicodedata.normalize("NFKD", str(s)).encode("ascii", "ignore").decode().lower().strip(); K = {}; inconnus = {}
+    def code(p):
+        p = plat(p)
+        if p not in K:
+            c = PLUS.get(p)
+            if not c:
+                try:
+                    c = pycountry.countries.lookup(p).alpha_2.lower()
+                except LookupError:
+                    c = None
+            K[p] = c
+        if not K[p]:
+            inconnus[p] = inconnus.get(p, 0) + 1
+        return K[p]
+    R = {}; n = 0; total = None; os_ = 0; der = {}; ecartes = 0; vides = 0
+    while total is None or os_ < total:
+        for k in range(4):
+            try:
+                time.sleep(1.1)
+                with urllib.request.urlopen(urllib.request.Request(U.format(os_), headers=UA), timeout=120) as r:
+                    j = json.loads(r.read())
+                break
+            except urllib.error.HTTPError as e:
+                if e.code in (401, 403, 429) or k == 3:
+                    raise
+            except Exception:
+                if k == 3:
+                    raise
+            time.sleep(15 * (k + 1))
+        if total is None:
+            print(f"[bm] forme {forme_json(j)[:900]}", flush=True)
+        total = int(str(j.get("total") or 0).replace(",", "")); C = j.get("contract") or j.get("contracts") or j.get("rows") or j.get("documents") or []
+        C = list(C.values()) if isinstance(C, dict) else C; os_ += 1000; vides = 0 if C else vides + 1
+        if vides > 2:
+            break
+        for c in C:
+            n += 1; S = c.get("suppinfo") or [{"name": c.get("supp_name"), "country": c.get("supplier_countryshortname")}]; S = list(S.values()) if isinstance(S, dict) else S
+            for s in S:
+                if not isinstance(s, dict):
+                    continue
+                m = s.get("name") or s.get("supp_name"); p = s.get("countryname") or s.get("country") or c.get("supplier_countryshortname"); m = m[0] if isinstance(m, list) and m else m; p = p[0] if isinstance(p, list) and p else p
+                m = re.sub(r"\s+", " ", str(m or "")).strip(" .,-*")
+                if len(m) < 3 or not p:
+                    continue
+                cc = code(p)
+                if not cc:
+                    continue
+                if not SOCIETE.search(m) and not SOCIETE_AUTRES.search(m) and not re.search(r"(?i)\b(?:ets|etablissements?|bureau|cabinet|soci[eé]t[eé]|ste|sa|sarlu?|suarl|eurl|spa|btp|ong|univers\w+|institut\w*|minist\w+|cent(?:re|er|ro)|office|press|computers?|electronics?|builders?|traders|travaux|b[aâ]timent)\b", m):
+                    ecartes += 1; continue
+                R.setdefault(cc, {}).setdefault(re.sub(r"\W+", " ", m.upper()).strip(), m); der[cc] = max(der.get(cc, ""), str(c.get("contr_sgn_date") or "")[:10])
+        if os_ % 50000 == 0:
+            print(f"[bm] {n} contrats lus sur {total}", flush=True)
+    print(f"[bm] {n} contrats lus sur {total} ; {len(R)} pays ; {sum(map(len, R.values()))} entreprises ; {ecartes} noms écartés ; pays non reconnus {dict(sorted(inconnus.items(), key=lambda t: -t[1])[:15])}", flush=True)
+    if n < (total or 0) * 0.9 or not n:
+        raise RuntimeError("bm : lecture incomplète")
+    ok = {}; passe = []
+    for cc, D in sorted(R.items()):
+        try:
+            a = r2_json(f"{cc}/stats.json") or {}
+            if not (str(a.get("source") or "").startswith("GLEIF") or a.get("bm") or not a) or len(D) < 10:   # un vrai registre ou une meilleure liste existe déjà
+                passe.append(cc); continue
+            o = pd.DataFrame({"numero": ["BM-" + hashlib.sha1(k.encode()).hexdigest()[:12] for k in D], "numero_registre": None, "nom": list(D.values()), "forme_brute": "(entreprise, forme non précisée)", "statut": "autre", "individuelle": False, "pays": cc})
+            o["id"] = cc + ":" + o["numero"]; o["source"] = "Banque mondiale, titulaires de contrats (Contract Awards)"; o["licence"] = "CC BY 4.0"
+            ecrire(cc, avec_gleif(cc, o), {"partiel": True, "bm": True, "note": "très partiel : entreprises vues dans des contrats financés par la Banque mondiale, et LEI ; numéro interne ; registre non lu"}); ok[cc] = len(D)
+        except Exception as e:
+            print(f"[{cc}] ÉCHEC : {type(e).__name__} {str(e)[:200]}", flush=True)
+    print(f"[bm] écrits : {ok} ; laissés : {passe}", flush=True)
+    if not ok:
+        raise RuntimeError("aucun pays écrit")
+
+
 def recent(cc, jours):
     """Récolte longue déjà terminée depuis moins de n jours et aucun parcours en cours : rien à refaire."""
     from botocore.exceptions import ClientError
@@ -8304,7 +8384,7 @@ def recent(cc, jours):
     return ok
 
 
-PAYS = {"ph": philippines, "sondes131": sondes131, "bt": bhoutan, "mz": mozambique, "uy": uruguay, "bi": burundi, "ao": angola, "fk": malouines, "ted-1": lambda: ted("at", "dk", "hu", "bg", "hr"), "ted-2": lambda: ted("gr", "nl", "pt", "it"), "ocds-0": lambda: ocds_groupe("ke", "gh", "ng"), "ocds-5": lambda: ocds_groupe("tz", "zm", "za", "bo", "cr", "gt", "hn", "pa"), "ocds-6": lambda: ocds_groupe("id", "in", "th"), "ocds-1": lambda: ocds_groupe("lr", "rw", "tz", "zm", "za", "np"), "ocds-2": lambda: ocds_groupe("bo", "cr", "gt", "hn", "pa"), "ocds-3": lambda: ocds_groupe("kg", "id", "in", "th", "bg", "hr", "gr"), "ocds-4": lambda: ocds_groupe("pt", "nl", "it"), "jm": jamaique,  "zw": zimbabwe, "sondes130": sondes130, "sondes129": sondes129, "ug-ura": ouganda, "ug": lambda: ocds_groupe("ug"),   # 23.12 : ura.go.ug coupe la connexion de GitHub
+PAYS = {"banque-mondiale": banque_mondiale, "ph": philippines, "sondes131": sondes131, "bt": bhoutan, "mz": mozambique, "uy": uruguay, "bi": burundi, "ao": angola, "fk": malouines, "ted-1": lambda: ted("at", "dk", "hu", "bg", "hr"), "ted-2": lambda: ted("gr", "nl", "pt", "it"), "ocds-0": lambda: ocds_groupe("ke", "gh", "ng"), "ocds-5": lambda: ocds_groupe("tz", "zm", "za", "bo", "cr", "gt", "hn", "pa"), "ocds-6": lambda: ocds_groupe("id", "in", "th"), "ocds-1": lambda: ocds_groupe("lr", "rw", "tz", "zm", "za", "np"), "ocds-2": lambda: ocds_groupe("bo", "cr", "gt", "hn", "pa"), "ocds-3": lambda: ocds_groupe("kg", "id", "in", "th", "bg", "hr", "gr"), "ocds-4": lambda: ocds_groupe("pt", "nl", "it"), "jm": jamaique,  "zw": zimbabwe, "sondes130": sondes130, "sondes129": sondes129, "ug-ura": ouganda, "ug": lambda: ocds_groupe("ug"),   # 23.12 : ura.go.ug coupe la connexion de GitHub
          "sondes128": sondes128, "sondes127": sondes127, "ga": gabon, "ml": mali, "lk": srilanka, "fj": fidji, "to": tonga, "sondes126": sondes126, "sondes125": sondes125, "sondes124": sondes124, "mu": maurice, "sondes123": sondes123, **{f"mo-lot{k}": (lambda k=k: [macao_annee(a) for a in range(2023, 1998, -1) if a % 10 == k]) for k in range(10)}, "sondes122": sondes122, "mo": macao, "sondes121": sondes121, **{f"mo-{a}": (lambda a=a: macao_annee(a)) for a in range(1999, 2025)}, "sondes120": sondes120, "sondes119": sondes119, "sondes118": sondes118, "sondes117": sondes117, "bz": lambda: recent("bz", 25) or belize(), "sondes116": sondes116, "territoires": territoires, "outremer": outremer, "vc": lambda: recent("vc", 25) or saint_vincent(), "sondes115": sondes115, "sondes114": sondes114, "la-corrige": laos_corrige, "sondes113": sondes113, "sondes112": sondes112, "sondes111": sondes111, "sondes110": sondes110, "lc": lambda: recent("lc", 25) or sainte_lucie(), "dm": lambda: recent("dm", 25) or dominique(), "sondes109": sondes109, "sondes108": sondes108, "vi": iles_vierges_us, "sondes107": sondes107, "sondes106": sondes106, "sondes105": sondes105, "cw": lambda: recent("cw", 25) or curacao(), "sondes104": sondes104, "sondes103": sondes103, "bb": barbade, "la": laos, "sondes102": sondes102, "sondes101": sondes101, "sondes100": sondes100, "na": lambda: recent("na", 25) or namibie(), "iq": lambda: recent("iq", 25) or irak(), "iq-refaire": irak, "sondes99": sondes99, "sondes98": sondes98, "sondes97": sondes97, "sondes96": sondes96, "sondes95": sondes95, "sondes94": sondes94, "sondes93": sondes93, "sondes92": sondes92, "ai": anguilla, "it": italie, "sondes90": sondes90, "nu": niue, "sondes89": sondes89, "mk": lambda: recent("mk", 25) or macedoine(), "sondes88": sondes88, "sondes87": sondes87, "pr": lambda: recent("pr", 25) or porto_rico(), "bs": bahamas, "sondes86": sondes86, "sondes85": sondes85, "sondes84": sondes84, "sondes83": sondes83, "sondes82": sondes82, "sondes81": sondes81, "sondes80": sondes80, "sondes79": sondes79, "sondes78": sondes78, "sondes77": sondes77, "sondes76": sondes76, "ge": georgie, "sondes75": sondes75, "sondes74": sondes74, "sondes73": sondes73, "sondes72": sondes72, "be": belgique, "sondes71": sondes71, "sondes70": sondes70, "cm-statuts": cm_statuts, "sondes69": sondes69, "sondes68": sondes68, "kr": coree, "sondes67": sondes67, "sondes66": sondes66, "sondes65": sondes65, "cu": cuba, "us-dc": us_dc, "sondes64": sondes64, "sondes63": sondes63, "sondes62": sondes62, "sondes61": sondes61, "ne": niger, "sondes60": sondes60, "pf": polynesie, "sondes59": sondes59, "sondes58": sondes58, "sondes57": sondes57, "tg-corrige": togo_corrige, "uz": ouzbekistan, "sondes56": sondes56, "sondes55": sondes55, "sondes54": sondes54, "ws": samoa, "sb": salomon, "sondes53": sondes53, "sondes52": sondes52, "sondes51": sondes51, "sondes50": sondes50, "am": lambda: recent("am", 25) or armenie(), "sondes49": sondes49, "sondes48": sondes48, "sondes47": sondes47, "sondes46": sondes46, "sondes45": sondes45, "sondes44": sondes44, "so": somalie, "gn": guinee, "sondes43": sondes43, "sondes42": sondes42, "sondes41": sondes41, "sondes40": sondes40, "sondes39": sondes39, "sondes38": sondes38, "sondes37": sondes37, "cm": cameroun, "sondes36": sondes36, "sondes35": sondes35, "sondes34": sondes34, "sondes33": sondes33, "sondes32": sondes32, "li": liechtenstein, "sondes31": sondes31, "sondes30": sondes30, "sondes29": sondes29, "sondes28": sondes28, "sondes27": sondes27, "sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": lambda: recent("al", 25) or albanie(), "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
         "ee": estonie, "lv": lettonie, "lt": lituanie, "fi": finlande, "cz": tchequie, "monde": gleif, "se": suede, "sk": slovaquie,
         "ro": roumanie, "si": slovenie, "md": moldavie, "ua": ukraine,
