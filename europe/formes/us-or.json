@@ -4,72 +4,72 @@
 "libelle": "DOMESTIC LIMITED LIABILITY COMPANY",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 911065,
-"actives": 911065
+"total": 909727,
+"actives": 909727
 },
 {
 "forme": "ASSUMED BUSINESS NAME",
 "libelle": "ASSUMED BUSINESS NAME",
 "categorie": "AUTRE",
 "elf": null,
-"total": 236257,
-"actives": 236257
+"total": 235547,
+"actives": 235547
 },
 {
 "forme": "DOMESTIC BUSINESS CORPORATION",
 "libelle": "DOMESTIC BUSINESS CORPORATION",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 137691,
-"actives": 137691
+"total": 137341,
+"actives": 137341
 },
 {
 "forme": "FOREIGN LIMITED LIABILITY COMPANY",
 "libelle": "FOREIGN LIMITED LIABILITY COMPANY",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 103673,
-"actives": 103673
+"total": 103738,
+"actives": 103738
 },
 {
 "forme": "DOMESTIC NONPROFIT CORPORATION",
 "libelle": "DOMESTIC NONPROFIT CORPORATION",
 "categorie": "ASSOCIATION",
 "elf": null,
-"total": 102180,
-"actives": 102180
+"total": 102065,
+"actives": 102065
 },
 {
 "forme": "FOREIGN BUSINESS CORPORATION",
 "libelle": "FOREIGN BUSINESS CORPORATION",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 83001,
-"actives": 83001
+"total": 83016,
+"actives": 83016
 },
 {
 "forme": "DOMESTIC PROFESSIONAL CORPORATION",
 "libelle": "DOMESTIC PROFESSIONAL CORPORATION",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 12578,
-"actives": 12578
+"total": 12559,
+"actives": 12559
 },
 {
 "forme": "FOREIGN NONPROFIT CORPORATION",
 "libelle": "FOREIGN NONPROFIT CORPORATION",
 "categorie": "ASSOCIATION",
 "elf": null,
-"total": 5929,
-"actives": 5929
+"total": 5932,
+"actives": 5932
 },
 {
 "forme": "DOMESTIC LIMITED PARTNERSHIP",
 "libelle": "DOMESTIC LIMITED PARTNERSHIP",
 "categorie": "PERSONNES",
 "elf": null,
-"total": 2510,
-"actives": 2510
+"total": 2504,
+"actives": 2504
 },
 {
 "forme": "FOREIGN PROFESSIONAL CORPORATION",
@@ -84,8 +84,8 @@
 "libelle": "FOREIGN LIMITED PARTNERSHIP",
 "categorie": "PERSONNES",
 "elf": null,
-"total": 1680,
-"actives": 1680
+"total": 1682,
+"actives": 1682
 },
 {
 "forme": "COOPERATIVE",
@@ -100,8 +100,8 @@
 "libelle": "DOMESTIC REGISTERED LIMITED LIABILITY PARTNERSHIP",
 "categorie": "PERSONNES",
 "elf": null,
-"total": 700,
-"actives": 700
+"total": 696,
+"actives": 696
 },
 {
 "forme": "FOREIGN REGISTERED LIMITED LIABILITY PARTNERSHIP",
@@ -116,8 +116,8 @@
 "libelle": "DISTRICT IMPROVEMENT NONPROFIT",
 "categorie": "ASSOCIATION",
 "elf": null,
-"total": 393,
-"actives": 393
+"total": 390,
+"actives": 390
 },
 {
 "forme": "FOREIGN BUSINESS TRUST",
@@ -132,16 +132,16 @@
 "libelle": "DOMESTIC BUSINESS TRUST",
 "categorie": "FIDUCIE",
 "elf": null,
-"total": 82,
-"actives": 82
+"total": 76,
+"actives": 76
 },
 {
 "forme": "RESERVED NAME",
 "libelle": "RESERVED NAME",
 "categorie": "AUTRE",
 "elf": null,
-"total": 26,
-"actives": 26
+"total": 28,
+"actives": 28
 },
 {
 "forme": "ACT OF GOVERNMENT",

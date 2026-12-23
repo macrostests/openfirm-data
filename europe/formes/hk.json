@@ -4,56 +4,56 @@
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 1102466,
-"actives": 2068
+"total": 936000,
+"actives": 2031
 },
 {
 "forme": "Private company limited by shares",
 "libelle": "Private company limited by shares",
 "categorie": "LIMITEE",
 "elf": "254M",
-"total": 574403,
-"actives": 574403
-},
-{
-"forme": "254M",
-"libelle": "Si ren gu fen you xian gong si",
-"categorie": "LIMITEE",
-"elf": "254M",
-"total": 7912,
-"actives": 4972
+"total": 835148,
+"actives": 835148
 },
 {
 "forme": "Company limited by guarantee",
 "libelle": "Company limited by guarantee",
 "categorie": "ASSOCIATION",
 "elf": "S2E3",
-"total": 7405,
-"actives": 7405
+"total": 9482,
+"actives": 9482
 },
 {
 "forme": "Registered Non-Hong Kong Company",
 "libelle": "Registered Non-Hong Kong Company",
 "categorie": "SUCCURSALE",
 "elf": null,
-"total": 6996,
+"total": 6994,
 "actives": 0
+},
+{
+"forme": "254M",
+"libelle": "Si ren gu fen you xian gong si",
+"categorie": "LIMITEE",
+"elf": "254M",
+"total": 6599,
+"actives": 4384
 },
 {
 "forme": "Public company limited by shares",
 "libelle": "Public company limited by shares",
 "categorie": "ACTIONS",
 "elf": "EPG7",
-"total": 428,
-"actives": 428
+"total": 614,
+"actives": 614
 },
 {
 "forme": "EPG7",
 "libelle": "Gong zhong gu fen you xian gong si",
 "categorie": "ACTIONS",
 "elf": "EPG7",
-"total": 319,
-"actives": 251
+"total": 277,
+"actives": 224
 },
 {
 "forme": "2QMJ",
@@ -68,24 +68,24 @@
 "libelle": "gen ju fa li cheng li de shi ti",
 "categorie": "AUTRE",
 "elf": "E1SE",
-"total": 138,
-"actives": 125
+"total": 135,
+"actives": 122
 },
 {
 "forme": "S2E3",
 "libelle": "Dan bao you xian gong si",
 "categorie": "ASSOCIATION",
 "elf": "S2E3",
-"total": 135,
-"actives": 103
+"total": 121,
+"actives": 94
 },
 {
 "forme": "XPE5",
 "libelle": "you xian ze ren he huo",
 "categorie": "AUTRE",
 "elf": "XPE5",
-"total": 57,
-"actives": 42
+"total": 54,
+"actives": 41
 },
 {
 "forme": "85VD",
@@ -112,20 +112,20 @@
 "actives": 4
 },
 {
-"forme": "7AS7",
-"libelle": "Exempted Companies Limited by Shares",
-"categorie": "LIMITEE",
-"elf": "7AS7",
-"total": 3,
-"actives": 0
-},
-{
 "forme": "6EH6",
 "libelle": "company limited by shares",
 "categorie": "LIMITEE",
 "elf": "6EH6",
 "total": 3,
 "actives": 3
+},
+{
+"forme": "MVII",
+"libelle": "Company limited by shares",
+"categorie": "LIMITEE",
+"elf": "MVII",
+"total": 2,
+"actives": 2
 },
 {
 "forme": "UE3G",
@@ -144,20 +144,20 @@
 "actives": 2
 },
 {
-"forme": "MVII",
-"libelle": "Company limited by shares",
-"categorie": "LIMITEE",
-"elf": "MVII",
-"total": 2,
-"actives": 2
-},
-{
 "forme": "7RRP",
 "libelle": "Aktiengesellschaft",
 "categorie": "ACTIONS",
 "elf": "7RRP",
 "total": 2,
 "actives": 1
+},
+{
+"forme": "7AS7",
+"libelle": "Exempted Companies Limited by Shares",
+"categorie": "LIMITEE",
+"elf": "7AS7",
+"total": 2,
+"actives": 0
 },
 {
 "forme": "OSBR",

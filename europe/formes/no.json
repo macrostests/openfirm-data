@@ -4,87 +4,87 @@
 "libelle": "Enkeltpersonforetak",
 "categorie": "INDIVIDUELLE",
 "elf": "EXD7",
-"total": 466726,
-"actives": 466604
+"total": 466668,
+"actives": 466547
 },
 {
 "forme": "AS",
 "libelle": "Aksjeselskap",
 "categorie": "ACTIONS",
 "elf": "YI42",
-"total": 432876,
-"actives": 424951
+"total": 432887,
+"actives": 424955
 },
 {
 "forme": "FLI",
 "libelle": "Forening/lag/innretning",
 "categorie": "ASSOCIATION",
 "elf": null,
-"total": 129798,
-"actives": 129786
+"total": 129811,
+"actives": 129799
 },
 {
 "forme": "ESEK",
 "libelle": "Eierseksjonssameie",
 "categorie": "AUTRE",
 "elf": "ZQ0Q",
-"total": 33688,
-"actives": 33688
+"total": 33690,
+"actives": 33690
 },
 {
 "forme": "UTLA",
 "libelle": "Utenlandsk enhet",
 "categorie": "AUTRE",
 "elf": null,
-"total": 28840,
-"actives": 28840
+"total": 28851,
+"actives": 28851
 },
 {
 "forme": "NUF",
 "libelle": "Norskregistrert utenlandsk foretak",
 "categorie": "SUCCURSALE",
 "elf": "4ZRR",
-"total": 25804,
-"actives": 25794
+"total": 25807,
+"actives": 25797
 },
 {
 "forme": "BRL",
 "libelle": "Borettslag",
 "categorie": "AUTRE",
 "elf": "O0EU",
-"total": 10232,
-"actives": 10199
+"total": 10235,
+"actives": 10203
 },
 {
 "forme": "DA",
 "libelle": "Ansvarlig selskap med delt ansvar",
 "categorie": "PERSONNES",
 "elf": "CF5L",
-"total": 9913,
-"actives": 8983
+"total": 9905,
+"actives": 8973
 },
 {
 "forme": "KBO",
 "libelle": "Konkursbo",
 "categorie": "AUTRE",
 "elf": "PB3V",
-"total": 7870,
-"actives": 7870
+"total": 7865,
+"actives": 7865
 },
 {
 "forme": "SAM",
 "libelle": "Tingsrettslig sameie",
 "categorie": "AUTRE",
 "elf": null,
-"total": 7331,
-"actives": 7331
+"total": 7334,
+"actives": 7334
 },
 {
 "forme": "SA",
 "libelle": "Samvirkeforetak",
 "categorie": "COOPERATIVE",
 "elf": "K5P8",
-"total": 6852,
+"total": 6850,
 "actives": 6759
 },
 {
@@ -92,8 +92,8 @@
 "libelle": "Ansvarlig selskap med solidarisk ansvar",
 "categorie": "PERSONNES",
 "elf": "326Y",
-"total": 6688,
-"actives": 6106
+"total": 6687,
+"actives": 6104
 },
 {
 "forme": "STI",

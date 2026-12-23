@@ -4,47 +4,47 @@
 "libelle": "SL",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 1866187,
-"actives": 1546404
+"total": 1866490,
+"actives": 1546585
 },
 {
 "forme": "SOCIEDAD LIMITADA",
 "libelle": "SOCIEDAD LIMITADA",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 578197,
-"actives": 501805
+"total": 578334,
+"actives": 501909
 },
 {
 "forme": "(société, forme non précisée)",
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 402496,
-"actives": 344680
+"total": 402574,
+"actives": 344730
 },
 {
 "forme": "S.L",
 "libelle": "S.L",
 "categorie": "LIMITEE",
 "elf": "DP3Q",
-"total": 213075,
-"actives": 194115
+"total": 213226,
+"actives": 194239
 },
 {
 "forme": "SA",
 "libelle": "SA",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 97714,
-"actives": 70267
+"total": 97715,
+"actives": 70262
 },
 {
 "forme": "SLP",
 "libelle": "SLP",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 22535,
+"total": 22537,
 "actives": 18825
 },
 {
@@ -52,8 +52,8 @@
 "libelle": "SOCIEDAD ANONIMA",
 "categorie": "ACTIONS",
 "elf": "5RDO",
-"total": 18081,
-"actives": 13555
+"total": 18082,
+"actives": 13556
 },
 {
 "forme": "SLL",
@@ -69,23 +69,23 @@
 "categorie": "PERSONNES",
 "elf": null,
 "total": 5037,
-"actives": 3779
+"actives": 3777
 },
 {
 "forme": "S.L.P",
 "libelle": "S.L.P",
 "categorie": "LIMITEE",
 "elf": "JB2M",
-"total": 3288,
-"actives": 3007
+"total": 3290,
+"actives": 3009
 },
 {
 "forme": "S.A",
 "libelle": "S.A",
 "categorie": "ACTIONS",
 "elf": "5RDO",
-"total": 2540,
-"actives": 2090
+"total": 2542,
+"actives": 2092
 },
 {
 "forme": "SAL",

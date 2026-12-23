@@ -12,8 +12,8 @@
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 22216,
-"actives": 81
+"total": 22176,
+"actives": 41
 },
 {
 "forme": "ՀԿ",
@@ -26,7 +26,7 @@
 {
 "forme": "Ա/Ձ",
 "libelle": "Ա/Ձ",
-"categorie": "AUTRE",
+"categorie": "INDIVIDUELLE",
 "elf": null,
 "total": 3648,
 "actives": 0
@@ -42,7 +42,7 @@
 {
 "forme": "Ա/Կ",
 "libelle": "Ա/Կ",
-"categorie": "AUTRE",
+"categorie": "COOPERATIVE",
 "elf": null,
 "total": 2995,
 "actives": 0
@@ -98,7 +98,7 @@
 {
 "forme": "Լ(Տ)Ը",
 "libelle": "Լ(Տ)Ը",
-"categorie": "AUTRE",
+"categorie": "PERSONNES",
 "elf": null,
 "total": 805,
 "actives": 0
@@ -122,7 +122,7 @@
 {
 "forme": "ՀՄՏ",
 "libelle": "ՀՄՏ",
-"categorie": "AUTRE",
+"categorie": "ASSOCIATION",
 "elf": null,
 "total": 619,
 "actives": 0
@@ -130,7 +130,7 @@
 {
 "forme": "Պ/Ձ",
 "libelle": "Պ/Ձ",
-"categorie": "AUTRE",
+"categorie": "PUBLIC",
 "elf": null,
 "total": 557,
 "actives": 0
@@ -138,7 +138,7 @@
 {
 "forme": "Ս/Կ",
 "libelle": "Ս/Կ",
-"categorie": "AUTRE",
+"categorie": "COOPERATIVE",
 "elf": null,
 "total": 332,
 "actives": 0
@@ -254,5 +254,37 @@
 "elf": null,
 "total": 22,
 "actives": 0
+},
+{
+"forme": "W9K6",
+"libelle": "Pʿak bazhnetirakan enkerutʿyun",
+"categorie": "AUTRE",
+"elf": "W9K6",
+"total": 17,
+"actives": 17
+},
+{
+"forme": "GBI5",
+"libelle": "Sahmanapʿak patasxanatvutʿyan enkerutʿyun",
+"categorie": "AUTRE",
+"elf": "GBI5",
+"total": 14,
+"actives": 14
+},
+{
+"forme": "OLTR",
+"libelle": "Bacʿ bazhnetirakan enkerutʿyun",
+"categorie": "AUTRE",
+"elf": "OLTR",
+"total": 8,
+"actives": 8
+},
+{
+"forme": "S8ZK",
+"libelle": "Lracʿucʿič patasxanatvutʿyan enkerutʿyun",
+"categorie": "AUTRE",
+"elf": "S8ZK",
+"total": 1,
+"actives": 1
 }
 ]

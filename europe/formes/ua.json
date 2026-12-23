@@ -4,24 +4,24 @@
 "libelle": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ",
 "categorie": "AUTRE",
 "elf": null,
-"total": 991516,
-"actives": 815886
+"total": 991919,
+"actives": 816236
 },
 {
 "forme": "ПРИВАТНЕ ПІДПРИЄМСТВО",
 "libelle": "ПРИВАТНЕ ПІДПРИЄМСТВО",
 "categorie": "AUTRE",
 "elf": null,
-"total": 291509,
-"actives": 173261
+"total": 291508,
+"actives": 173230
 },
 {
 "forme": "ГРОМАДСЬКА ОРГАНІЗАЦІЯ",
 "libelle": "ГРОМАДСЬКА ОРГАНІЗАЦІЯ",
 "categorie": "AUTRE",
 "elf": null,
-"total": 126649,
-"actives": 110771
+"total": 126687,
+"actives": 110803
 },
 {
 "forme": "КОМУНАЛЬНА ОРГАНІЗАЦІЯ (УСТАНОВА, ЗАКЛАД)",
@@ -29,47 +29,47 @@
 "categorie": "AUTRE",
 "elf": null,
 "total": 75659,
-"actives": 49240
+"actives": 49232
 },
 {
 "forme": "ФЕРМЕРСЬКЕ ГОСПОДАРСТВО",
 "libelle": "ФЕРМЕРСЬКЕ ГОСПОДАРСТВО",
 "categorie": "AUTRE",
 "elf": null,
-"total": 64015,
-"actives": 46428
+"total": 64023,
+"actives": 46432
 },
 {
 "forme": "ОБ'ЄДНАННЯ СПІВВЛАСНИКІВ БАГАТОКВАРТИРНОГО БУДИНКУ",
 "libelle": "ОБ'ЄДНАННЯ СПІВВЛАСНИКІВ БАГАТОКВАРТИРНОГО БУДИНКУ",
 "categorie": "AUTRE",
 "elf": null,
-"total": 44263,
-"actives": 42703
+"total": 44278,
+"actives": 42717
 },
 {
 "forme": "БЛАГОДІЙНА ОРГАНІЗАЦІЯ",
 "libelle": "БЛАГОДІЙНА ОРГАНІЗАЦІЯ",
 "categorie": "AUTRE",
 "elf": null,
-"total": 37393,
-"actives": 33004
+"total": 37402,
+"actives": 33012
 },
 {
 "forme": "ПРОФСПІЛКА",
 "libelle": "ПРОФСПІЛКА",
 "categorie": "AUTRE",
 "elf": null,
-"total": 35988,
-"actives": 27604
+"total": 35990,
+"actives": 27603
 },
 {
 "forme": "РЕЛІГІЙНА ОРГАНІЗАЦІЯ",
 "libelle": "РЕЛІГІЙНА ОРГАНІЗАЦІЯ",
 "categorie": "AUTRE",
 "elf": null,
-"total": 30654,
-"actives": 29397
+"total": 30668,
+"actives": 29410
 },
 {
 "forme": "ІНШІ ОРГАНІЗАЦІЙНО-ПРАВОВІ ФОРМИ",
@@ -77,15 +77,15 @@
 "categorie": "AUTRE",
 "elf": null,
 "total": 28768,
-"actives": 11699
+"actives": 11698
 },
 {
 "forme": "ОБСЛУГОВУЮЧИЙ КООПЕРАТИВ",
 "libelle": "ОБСЛУГОВУЮЧИЙ КООПЕРАТИВ",
 "categorie": "AUTRE",
 "elf": null,
-"total": 27984,
-"actives": 23572
+"total": 27989,
+"actives": 23577
 },
 {
 "forme": "ДОЧІРНЄ ПІДПРИЄМСТВО",
@@ -93,15 +93,15 @@
 "categorie": "AUTRE",
 "elf": null,
 "total": 22323,
-"actives": 8855
+"actives": 8853
 },
 {
 "forme": "ОРГАН МІСЦЕВОГО САМОВРЯДУВАННЯ",
 "libelle": "ОРГАН МІСЦЕВОГО САМОВРЯДУВАННЯ",
 "categorie": "AUTRE",
 "elf": null,
-"total": 22150,
-"actives": 10465
+"total": 22152,
+"actives": 10467
 },
 {
 "forme": "ДЕРЖАВНА ОРГАНІЗАЦІЯ (УСТАНОВА, ЗАКЛАД)",
@@ -109,15 +109,15 @@
 "categorie": "AUTRE",
 "elf": null,
 "total": 21850,
-"actives": 6811
+"actives": 6802
 },
 {
 "forme": "КОМУНАЛЬНЕ ПІДПРИЄМСТВО",
 "libelle": "КОМУНАЛЬНЕ ПІДПРИЄМСТВО",
 "categorie": "AUTRE",
 "elf": null,
-"total": 19814,
-"actives": 9355
+"total": 19812,
+"actives": 9349
 },
 {
 "forme": "ПОЛІТИЧНА ПАРТІЯ",
@@ -132,8 +132,8 @@
 "libelle": "ОРГАН ДЕРЖАВНОЇ ВЛАДИ",
 "categorie": "AUTRE",
 "elf": null,
-"total": 14307,
-"actives": 3873
+"total": 14308,
+"actives": 3874
 },
 {
 "forme": "КОЛЕКТИВНЕ ПІДПРИЄМСТВО",
@@ -141,7 +141,7 @@
 "categorie": "AUTRE",
 "elf": null,
 "total": 13154,
-"actives": 6657
+"actives": 6655
 },
 {
 "forme": "ЗАКРИТЕ АКЦІОНЕРНЕ ТОВАРИСТВО",
@@ -149,7 +149,7 @@
 "categorie": "AUTRE",
 "elf": null,
 "total": 11468,
-"actives": 3191
+"actives": 3192
 },
 {
 "forme": "ДЕРЖАВНЕ ПІДПРИЄМСТВО",
@@ -157,7 +157,7 @@
 "categorie": "AUTRE",
 "elf": null,
 "total": 6932,
-"actives": 2271
+"actives": 2272
 },
 {
 "forme": "ВІДКРИТЕ АКЦІОНЕРНЕ ТОВАРИСТВО",
@@ -172,8 +172,8 @@
 "libelle": "СПОЖИВЧЕ ТОВАРИСТВО",
 "categorie": "AUTRE",
 "elf": null,
-"total": 6648,
-"actives": 3936
+"total": 6649,
+"actives": 3937
 },
 {
 "forme": "ПРИВАТНЕ АКЦІОНЕРНЕ ТОВАРИСТВО",
@@ -181,7 +181,7 @@
 "categorie": "AUTRE",
 "elf": null,
 "total": 6642,
-"actives": 4698
+"actives": 4696
 },
 {
 "forme": "САДІВНИЧЕ ТОВАРИСТВО",
@@ -205,7 +205,7 @@
 "categorie": "AUTRE",
 "elf": null,
 "total": 4232,
-"actives": 2128
+"actives": 2126
 },
 {
 "forme": "ВИРОБНИЧИЙ КООПЕРАТИВ",
@@ -221,7 +221,7 @@
 "categorie": "AUTRE",
 "elf": null,
 "total": 3655,
-"actives": 3398
+"actives": 3397
 },
 {
 "forme": "(société, forme non précisée)",
@@ -260,8 +260,8 @@
 "libelle": "ОРГАН САМООРГАНІЗАЦІЇ НАСЕЛЕННЯ",
 "categorie": "AUTRE",
 "elf": null,
-"total": 2388,
-"actives": 1982
+"total": 2389,
+"actives": 1983
 },
 {
 "forme": "ЖИТЛОВО-БУДІВЕЛЬНИЙ КООПЕРАТИВ",
@@ -276,8 +276,8 @@
 "libelle": "АДВОКАТСЬКЕ ОБ'ЄДНАННЯ",
 "categorie": "AUTRE",
 "elf": null,
-"total": 2121,
-"actives": 2013
+"total": 2123,
+"actives": 2015
 },
 {
 "forme": "ПІДПРИЄМСТВО СПОЖИВЧОЇ КООПЕРАЦІЇ",
@@ -293,7 +293,7 @@
 "categorie": "AUTRE",
 "elf": null,
 "total": 2019,
-"actives": 1889
+"actives": 1887
 },
 {
 "forme": "ПРИВАТНА ОРГАНІЗАЦІЯ (УСТАНОВА, ЗАКЛАД)",
@@ -324,8 +324,8 @@
 "libelle": "АКЦІОНЕРНЕ ТОВАРИСТВО",
 "categorie": "AUTRE",
 "elf": null,
-"total": 1889,
-"actives": 963
+"total": 1894,
+"actives": 968
 },
 {
 "forme": "ОРГАН ВИКОНАВЧОЇ ВЛАДИ",
@@ -444,8 +444,8 @@
 "libelle": "ОРГАНІЗАЦІЯ РОБОТОДАВЦІВ",
 "categorie": "AUTRE",
 "elf": null,
-"total": 645,
-"actives": 566
+"total": 646,
+"actives": 567
 },
 {
 "forme": "КОМАНДИТНЕ ТОВАРИСТВО",
@@ -500,8 +500,8 @@
 "libelle": "КОНСОРЦІУМ",
 "categorie": "AUTRE",
 "elf": null,
-"total": 337,
-"actives": 289
+"total": 340,
+"actives": 292
 },
 {
 "forme": "ФІЛІЯ (ІНШИЙ ВІДОКРЕМЛЕНИЙ ПІДРОЗДІЛ)",
@@ -548,8 +548,8 @@
 "libelle": "КОМУНАЛЬНА УСТАНОВА",
 "categorie": "AUTRE",
 "elf": null,
-"total": 189,
-"actives": 188
+"total": 192,
+"actives": 191
 },
 {
 "forme": "ОРГАНІЗАЦІЯ ПОКУПЦІВ",
@@ -564,8 +564,8 @@
 "libelle": "СІЛЬСЬКОГОСПОДАРСЬКИЙ КООПЕРАТИВ",
 "categorie": "AUTRE",
 "elf": null,
-"total": 118,
-"actives": 111
+"total": 119,
+"actives": 112
 },
 {
 "forme": "ОРГАНІЗАЦІЇ (УСТАНОВИ, ЗАКЛАДИ)",
@@ -636,8 +636,8 @@
 "libelle": "КОМУНАЛЬНЕ НЕКОМЕРЦІЙНЕ ТОВАРИСТВО",
 "categorie": "AUTRE",
 "elf": null,
-"total": 42,
-"actives": 42
+"total": 43,
+"actives": 43
 },
 {
 "forme": "ОРГАНИ АДВОКАТСЬКОГО САМОВРЯДУВАННЯ",
@@ -684,8 +684,8 @@
 "libelle": "ДЕРЖАВНА УСТАНОВА",
 "categorie": "AUTRE",
 "elf": null,
-"total": 18,
-"actives": 17
+"total": 19,
+"actives": 18
 },
 {
 "forme": "АСОЦІАЦІЇ ОРГАНІВ МІСЦЕВОГО САМОВРЯДУВАННЯ ТА ЇХ ДОБРОВІЛЬНІ ОБЄДНАННЯ",

@@ -1,0 +1,50 @@
+[
+{
+"forme": "(entreprise, forme non précisée)",
+"libelle": "(entreprise, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 284,
+"actives": 0
+},
+{
+"forme": "KHAB",
+"libelle": "Drustvo so ogranicena odgvornost",
+"categorie": "ASSOCIATION",
+"elf": "KHAB",
+"total": 76,
+"actives": 76
+},
+{
+"forme": "DTIU",
+"libelle": "Akcionersko drustvo",
+"categorie": "ASSOCIATION",
+"elf": "DTIU",
+"total": 49,
+"actives": 48
+},
+{
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 45,
+"actives": 43
+},
+{
+"forme": "149O",
+"libelle": "Komanditno drustvo so akcii",
+"categorie": "PERSONNES",
+"elf": "149O",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "JCK1",
+"libelle": "Stopanska interesna zaednica",
+"categorie": "AUTRE",
+"elf": "JCK1",
+"total": 1,
+"actives": 1
+}
+]

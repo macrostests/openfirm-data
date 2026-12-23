@@ -1,0 +1,130 @@
+[
+{
+"forme": "YS16",
+"libelle": "Corporation",
+"categorie": "ACTIONS",
+"elf": "YS16",
+"total": 191,
+"actives": 181
+},
+{
+"forme": "35RF",
+"libelle": "Limited Liability Company",
+"categorie": "LIMITEE",
+"elf": "35RF",
+"total": 184,
+"actives": 171
+},
+{
+"forme": "8888",
+"libelle": "nan",
+"categorie": "AUTRE",
+"elf": "8888",
+"total": 46,
+"actives": 46
+},
+{
+"forme": "I6FV",
+"libelle": "Savings & Credit Cooperative",
+"categorie": "COOPERATIVE",
+"elf": "I6FV",
+"total": 24,
+"actives": 23
+},
+{
+"forme": "GCP3",
+"libelle": "International Financial Entity (LLC)",
+"categorie": "AUTRE",
+"elf": "GCP3",
+"total": 17,
+"actives": 17
+},
+{
+"forme": "JJ1V",
+"libelle": "Trust",
+"categorie": "FIDUCIE",
+"elf": "JJ1V",
+"total": 12,
+"actives": 12
+},
+{
+"forme": "VKSV",
+"libelle": "Insurance Company",
+"categorie": "LIMITEE",
+"elf": "VKSV",
+"total": 8,
+"actives": 8
+},
+{
+"forme": "9999",
+"libelle": "nan",
+"categorie": "AUTRE",
+"elf": "9999",
+"total": 8,
+"actives": 1
+},
+{
+"forme": "TPFL",
+"libelle": "Bank (Corporation)",
+"categorie": "ACTIONS",
+"elf": "TPFL",
+"total": 7,
+"actives": 5
+},
+{
+"forme": "W6NI",
+"libelle": "International Financial Entity (Corporation)",
+"categorie": "ACTIONS",
+"elf": "W6NI",
+"total": 5,
+"actives": 5
+},
+{
+"forme": "D8XQ",
+"libelle": "Municipal Enterprise",
+"categorie": "PUBLIC",
+"elf": "D8XQ",
+"total": 4,
+"actives": 4
+},
+{
+"forme": "GL33",
+"libelle": "International Banking Center (Corporation)",
+"categorie": "ACTIONS",
+"elf": "GL33",
+"total": 4,
+"actives": 4
+},
+{
+"forme": "RA5B",
+"libelle": "International Banking Center (LLC)",
+"categorie": "AUTRE",
+"elf": "RA5B",
+"total": 3,
+"actives": 3
+},
+{
+"forme": "9EGO",
+"libelle": "Bank (LLC)",
+"categorie": "AUTRE",
+"elf": "9EGO",
+"total": 2,
+"actives": 2
+},
+{
+"forme": "DE7H",
+"libelle": "Professional Corporation",
+"categorie": "ACTIONS",
+"elf": "DE7H",
+"total": 2,
+"actives": 2
+},
+{
+"forme": "SDX0",
+"libelle": "Limited Liability Company",
+"categorie": "LIMITEE",
+"elf": "SDX0",
+"total": 1,
+"actives": 1
+}
+]

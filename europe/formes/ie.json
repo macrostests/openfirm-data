@@ -4,8 +4,8 @@
 "libelle": "LTD - Private Company Limited by Shares",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 408946,
-"actives": 283900
+"total": 409132,
+"actives": 284024
 },
 {
 "forme": "Private limited by shares",
@@ -13,7 +13,7 @@
 "categorie": "LIMITEE",
 "elf": null,
 "total": 240139,
-"actives": 50
+"actives": 49
 },
 {
 "forme": "Private",
@@ -36,8 +36,8 @@
 "libelle": "CLG - Company Limited by Guarantee",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 22584,
-"actives": 18319
+"total": 22591,
+"actives": 18329
 },
 {
 "forme": "Unknown",
@@ -52,24 +52,24 @@
 "libelle": "DAC - Designated Activity Company (limited by shares)",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 11310,
-"actives": 7284
+"total": 11312,
+"actives": 7265
 },
 {
 "forme": "ULC - Private Unlimited Company",
 "libelle": "ULC - Private Unlimited Company",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 7992,
-"actives": 5322
+"total": 7987,
+"actives": 5319
 },
 {
 "forme": "External company",
 "libelle": "External company",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 7873,
-"actives": 3643
+"total": 7875,
+"actives": 3648
 },
 {
 "forme": "Private unlimited with share capital",
@@ -108,8 +108,8 @@
 "libelle": "Public limited company with variable capital",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 1678,
-"actives": 237
+"total": 1679,
+"actives": 238
 },
 {
 "forme": "PLC - Public Limited Company",
@@ -117,7 +117,7 @@
 "categorie": "ACTIONS",
 "elf": null,
 "total": 906,
-"actives": 345
+"actives": 344
 },
 {
 "forme": "Public limited company",
@@ -157,7 +157,7 @@
 "categorie": "LIMITEE",
 "elf": null,
 "total": 124,
-"actives": 81
+"actives": 80
 },
 {
 "forme": "Public",
@@ -224,20 +224,20 @@
 "actives": 25
 },
 {
-"forme": "IC - Investment company - Part 24 Companies Act 2014",
-"libelle": "IC - Investment company - Part 24 Companies Act 2014",
-"categorie": "LIMITEE",
-"elf": null,
-"total": 36,
-"actives": 25
-},
-{
 "forme": "DAC-Designated Activity Company (limited by shares) (Licenced Company)",
 "libelle": "DAC-Designated Activity Company (limited by shares) (Licenced Company)",
 "categorie": "LIMITEE",
 "elf": null,
 "total": 35,
 "actives": 27
+},
+{
+"forme": "IC - Investment company - Part 24 Companies Act 2014",
+"libelle": "IC - Investment company - Part 24 Companies Act 2014",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 35,
+"actives": 24
 },
 {
 "forme": "UCITS - Undertaking for Collective Investment in Transferable Securities",

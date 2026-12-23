@@ -4,56 +4,56 @@
 "libelle": "SPÓŁKA Z OGRANICZONĄ ODPOWIEDZIALNOŚCIĄ",
 "categorie": "LIMITEE",
 "elf": "O7XB",
-"total": 676802,
-"actives": 676734
+"total": 677086,
+"actives": 676939
 },
 {
 "forme": "STOWARZYSZENIE",
 "libelle": "STOWARZYSZENIE",
 "categorie": "ASSOCIATION",
 "elf": null,
-"total": 82126,
-"actives": 82123
+"total": 82134,
+"actives": 82126
 },
 {
 "forme": "FUNDACJA",
 "libelle": "FUNDACJA",
 "categorie": "FONDATION",
 "elf": "96XK",
-"total": 45510,
-"actives": 45507
+"total": 45542,
+"actives": 45536
 },
 {
 "forme": "SPÓŁKA KOMANDYTOWA",
 "libelle": "SPÓŁKA KOMANDYTOWA",
 "categorie": "PERSONNES",
 "elf": "BSJT",
-"total": 32011,
-"actives": 32006
+"total": 32019,
+"actives": 31997
 },
 {
 "forme": "SPÓŁKA JAWNA",
 "libelle": "SPÓŁKA JAWNA",
 "categorie": "PERSONNES",
 "elf": "629I",
-"total": 30358,
-"actives": 30346
+"total": 30360,
+"actives": 30342
 },
 {
 "forme": "SPÓŁDZIELNIA",
 "libelle": "SPÓŁDZIELNIA",
 "categorie": "COOPERATIVE",
 "elf": "8TOF",
-"total": 11089,
-"actives": 11087
+"total": 11092,
+"actives": 11090
 },
 {
 "forme": "SPÓŁKA AKCYJNA",
 "libelle": "SPÓŁKA AKCYJNA",
 "categorie": "ACTIONS",
 "elf": "FJ0E",
-"total": 8509,
-"actives": 8506
+"total": 8510,
+"actives": 8505
 },
 {
 "forme": "ZWIĄZEK ZAWODOWY",
@@ -68,8 +68,8 @@
 "libelle": "PROSTA SPÓŁKA AKCYJNA",
 "categorie": "ACTIONS",
 "elf": "B21W",
-"total": 5151,
-"actives": 5151
+"total": 5159,
+"actives": 5159
 },
 {
 "forme": "STOWARZYSZENIE KULTURY FIZYCZNEJ",
@@ -92,7 +92,7 @@
 "libelle": "SPÓŁKA KOMANDYTOWO-AKCYJNA",
 "categorie": "PERSONNES",
 "elf": "OMX0",
-"total": 3392,
+"total": 3393,
 "actives": 3391
 },
 {
@@ -100,7 +100,7 @@
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 2531,
+"total": 2532,
 "actives": 2530
 },
 {
@@ -108,8 +108,8 @@
 "libelle": "SPÓŁKA PARTNERSKA",
 "categorie": "PERSONNES",
 "elf": "3BJG",
-"total": 2410,
-"actives": 2410
+"total": 2411,
+"actives": 2411
 },
 {
 "forme": "SAMODZIELNY PUBLICZNY ZAKŁAD OPIEKI ZDROWOTNEJ",
@@ -157,7 +157,7 @@
 "categorie": "ASSOCIATION",
 "elf": null,
 "total": 428,
-"actives": 428
+"actives": 427
 },
 {
 "forme": "ROLNICZE ZRZESZENIE BRANŻOWE",

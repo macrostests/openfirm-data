@@ -1,19 +1,19 @@
 [
 {
-"forme": "9999",
-"libelle": "nan",
+"forme": "(entreprise, forme non précisée)",
+"libelle": "(entreprise, forme non précisée)",
 "categorie": "AUTRE",
-"elf": "9999",
-"total": 87,
-"actives": 82
+"elf": null,
+"total": 187,
+"actives": 0
 },
 {
-"forme": "8888",
-"libelle": "nan",
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
-"elf": "8888",
-"total": 1,
-"actives": 1
+"elf": null,
+"total": 88,
+"actives": 83
 },
 {
 "forme": "OV32",
@@ -26,7 +26,7 @@
 {
 "forme": "W2SQ",
 "libelle": "anonim şirket",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": "W2SQ",
 "total": 1,
 "actives": 1
