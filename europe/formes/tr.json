@@ -2,7 +2,7 @@
 {
 "forme": "W2SQ",
 "libelle": "anonim şirket",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": "W2SQ",
 "total": 5381,
 "actives": 5215
@@ -42,7 +42,7 @@
 {
 "forme": "RLSQ",
 "libelle": "vakif",
-"categorie": "AUTRE",
+"categorie": "FONDATION",
 "elf": "RLSQ",
 "total": 12,
 "actives": 12
@@ -58,7 +58,7 @@
 {
 "forme": "JMQU",
 "libelle": "kollektif şirket",
-"categorie": "AUTRE",
+"categorie": "PERSONNES",
 "elf": "JMQU",
 "total": 4,
 "actives": 4
@@ -82,7 +82,7 @@
 {
 "forme": "P418",
 "libelle": "Società Per Azioni",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": "P418",
 "total": 2,
 "actives": 2

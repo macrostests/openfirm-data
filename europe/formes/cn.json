@@ -34,7 +34,7 @@
 {
 "forme": "RV48",
 "libelle": "ge ti gong shang hu",
-"categorie": "AUTRE",
+"categorie": "INDIVIDUELLE",
 "elf": "RV48",
 "total": 296,
 "actives": 273
@@ -42,7 +42,7 @@
 {
 "forme": "254M",
 "libelle": "Si ren gu fen you xian gong si",
-"categorie": "AUTRE",
+"categorie": "LIMITEE",
 "elf": "254M",
 "total": 210,
 "actives": 200
@@ -50,7 +50,7 @@
 {
 "forme": "B5UZ",
 "libelle": "shi ye dan wei",
-"categorie": "AUTRE",
+"categorie": "PUBLIC",
 "elf": "B5UZ",
 "total": 66,
 "actives": 59
@@ -58,7 +58,7 @@
 {
 "forme": "UMCR",
 "libelle": "nong min zhuan ye he zuo she",
-"categorie": "AUTRE",
+"categorie": "COOPERATIVE",
 "elf": "UMCR",
 "total": 49,
 "actives": 46
@@ -90,7 +90,7 @@
 {
 "forme": "EPG7",
 "libelle": "Gong zhong gu fen you xian gong si",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": "EPG7",
 "total": 16,
 "actives": 16
@@ -122,7 +122,7 @@
 {
 "forme": "S2E3",
 "libelle": "Dan bao you xian gong si",
-"categorie": "AUTRE",
+"categorie": "ASSOCIATION",
 "elf": "S2E3",
 "total": 8,
 "actives": 8
@@ -290,7 +290,7 @@
 {
 "forme": "5A9K",
 "libelle": "jun dui shi ye dan wei",
-"categorie": "AUTRE",
+"categorie": "PUBLIC",
 "elf": "5A9K",
 "total": 1,
 "actives": 1
