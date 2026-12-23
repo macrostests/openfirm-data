@@ -155,6 +155,10 @@ def pays(cli, cc):
         d = d.assign(ville=d["ville"].replace({"New Providence": "Nassau", "Grand Bahama": "Freeport", "Abaco": "Marsh Harbour", "Eleuthera": "Governor's Harbour", "Exuma": "George Town", "Harbour Island": "Dunmore Town", "Bimini": "Alice Town", "Long Island": "Clarence Town", "San Salvador": "Cockburn Town", "Andros": "Andros Town", "Inagua": "Matthew Town"}))
     if cc == "my":   # district -> sa ville principale, pour la carte seulement
         d = d.assign(ville=d["ville"].replace({"Petaling": "Petaling Jaya", "Kinta": "Ipoh", "Melaka Tengah": "Malacca", "Seberang Perai Tengah": "Bukit Mertajam", "Seberang Perai Utara": "Butterworth", "Seberang Perai Selatan": "Nibong Tebal", "Kuala Langat": "Banting", "Manjung": "Sitiawan", "Barat Daya": "Balik Pulau", "Timur Laut": "George Town", "Gombak": "Batu Caves"}))
+    if cc == "tl":   # quartiers de la capitale -> Dili, pour la carte seulement
+        d = d.assign(ville=d["ville"].replace({q: "Dili" for q in ("Comoro", "Bairro Pite", "Fatuhada", "Becora", "Santa Cruz", "Colmera", "Vila Verde", "Motael")}))
+    if cc == "vc":   # île ou quartier -> lieu principal, pour la carte seulement
+        d = d.assign(ville=d["ville"].replace({"Bequia": "Port Elizabeth", "Union Island": "Clifton", "Arnos Vale": "Kingstown", "Beachmont Kingstown": "Kingstown", "Kingston": "Kingstown"}))
     if cc == "hk":   # région sans quartier -> lieu central, pour la carte seulement
         d = d.assign(ville=d["ville"].replace({"NEW TERRITORIES": "SHA TIN"}))
     if cc == "mn":   # province (aimag) -> son chef-lieu, pour la carte seulement
