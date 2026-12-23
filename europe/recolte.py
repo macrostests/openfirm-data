@@ -2493,6 +2493,29 @@ def sondes15():   # 22.12 : Albanie, recherche par dates d'inscription (structur
                 i = y.find("</form>", y.find("searchForm")); print(f"[al]   après le formulaire : {masque(re.sub(r'\s+', ' ', y[i:i + 1200]))}", flush=True)
 
 
+def js_json(t):
+    """Texte entre guillemets donné à JSON.parse(…) dans une page -> objet. 23.12 : une seule fiche mal écrite (barre oblique inverse isolée) rendait tout un jour illisible (Albanie, 15.01.2018).
+    Lecture stricte d'abord, puis réparation, puis fiche par fiche : les fiches illisibles sont comptées, jamais inventées."""
+    D = {"n": "\n", "r": "\r", "t": "\t", "b": "\b", "f": "\f", "v": " ", "0": ""}
+    def un(m):
+        c = m.group(1); return chr(int(c[1:], 16)) if len(c) > 1 else D.get(c, c)
+    x = re.sub(r"\\(x[0-9a-fA-F]{2}|u[0-9a-fA-F]{4}|(?s:.))", un, t[1:-1])
+    for v in (x, re.sub(r'\\(?!["\\/bfnrtu])|\\u(?![0-9a-fA-F]{4})', r"\\\\", x)):
+        try:
+            return json.loads(v, strict=False), 0
+        except ValueError:
+            pass
+    ok, rate = [], 0
+    for o in re.findall(r"\{[^{}]*\}", x):
+        try:
+            ok.append(json.loads(o, strict=False))
+        except ValueError:
+            rate += 1
+    if not ok:
+        raise ValueError("aucune fiche lisible")
+    return ok, rate
+
+
 def albanie():
     """22.12 : QKB (Centre national des entreprises), recherche publique par dates d'inscription ; ni captcha ni interdiction (robots.txt lu).
     La page rend 50 sujets au plus. Par jour : ordre croissant puis décroissant (100 sujets), et par préfecture si le jour est encore plus chargé.
@@ -2511,7 +2534,9 @@ def albanie():
                     x = r.read().decode("utf-8", "replace")
                 m = re.search(r"response\s*=\s*JSON\.parse\(\s*(?=\")", x)
                 if m:
-                    t = re.match(r'"(?:[^"\\]|\\.)*"', x[m.end():], re.S).group(0).replace("\\'", "'"); j = json.loads(json.loads(t, strict=False), strict=False)
+                    t = re.match(r'"(?:[^"\\]|\\.)*"', x[m.end():], re.S).group(0); j, rate = js_json(t)
+                    if rate:
+                        L.e["fiches_illisibles"] = L.e.get("fiches_illisibles", 0) + rate; print(f"[al] {du} : {rate} fiches illisibles sur {rate + len(j)}", flush=True)
                     return j if isinstance(j, list) else list(j.values())
                 if "var response = null" in x:
                     return []
@@ -2552,11 +2577,15 @@ def albanie():
             return False
         garder(inv); a, b = [o.get("nipti") for o in premier], [o.get("nipti") for o in inv]
         return a[:1] != b[:1] and len(set(a) | set(b)) < 2 * MAX   # ordre inversé pour de vrai, et les deux moitiés se recouvrent
-    vides = 0
+    vides = muets = 0
     while L.tour():
         du, au = (D.fromisoformat(v) for v in L.e["file"][0].split("|")); l = lire(du, au)
-        if l is None:
-            L.stop(f"pas de réponse pour {du}")
+        if l is None:   # 23.12 : une période sans réponse passe à la fin de la file ; trois de suite = panne
+            muets += 1; L.e["file"].append(L.e["file"].pop(0))
+            if muets >= 3:
+                L.stop(f"pas de réponse pour {du}")
+            continue
+        muets = 0
         garder(l); vides = 0 if l else vides + 1
         if vides >= 60:
             L.stop("60 périodes vides de suite, anormal")
