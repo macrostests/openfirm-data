@@ -1,0 +1,154 @@
+[
+{
+"forme": "(entreprise, forme non précisée)",
+"libelle": "(entreprise, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 361897,
+"actives": 106120
+},
+{
+"forme": "Private Company (Pty) Ltd",
+"libelle": "Private Company (Pty) Ltd",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 120074,
+"actives": 3255
+},
+{
+"forme": "Close Corporation (CC)",
+"libelle": "Close Corporation (CC)",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 24587,
+"actives": 336
+},
+{
+"forme": "GQVQ",
+"libelle": "Private Company",
+"categorie": "LIMITEE",
+"elf": "GQVQ",
+"total": 2004,
+"actives": 1835
+},
+{
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1060,
+"actives": 957
+},
+{
+"forme": "XE4Z",
+"libelle": "Public Company",
+"categorie": "PUBLIC",
+"elf": "XE4Z",
+"total": 303,
+"actives": 296
+},
+{
+"forme": "4YUU",
+"libelle": "Close Corporation",
+"categorie": "ACTIONS",
+"elf": "4YUU",
+"total": 71,
+"actives": 66
+},
+{
+"forme": "3QSR",
+"libelle": "pension fund",
+"categorie": "AUTRE",
+"elf": "3QSR",
+"total": 24,
+"actives": 24
+},
+{
+"forme": "U89P",
+"libelle": "Personal Liability Company",
+"categorie": "LIMITEE",
+"elf": "U89P",
+"total": 24,
+"actives": 22
+},
+{
+"forme": "R155",
+"libelle": "State Owned Company",
+"categorie": "PUBLIC",
+"elf": "R155",
+"total": 19,
+"actives": 19
+},
+{
+"forme": "J7L0",
+"libelle": "Non-Profit Company",
+"categorie": "ASSOCIATION",
+"elf": "J7L0",
+"total": 10,
+"actives": 10
+},
+{
+"forme": "54M6",
+"libelle": "besloten vennootschap met beperkte aansprakelijkheid",
+"categorie": "LIMITEE",
+"elf": "54M6",
+"total": 7,
+"actives": 4
+},
+{
+"forme": "MZT6",
+"libelle": "Co-operatives (Primary)",
+"categorie": "AUTRE",
+"elf": "MZT6",
+"total": 3,
+"actives": 3
+},
+{
+"forme": "ECAK",
+"libelle": "qi ye",
+"categorie": "AUTRE",
+"elf": "ECAK",
+"total": 3,
+"actives": 3
+},
+{
+"forme": "B5PM",
+"libelle": "naamloze vennootschap",
+"categorie": "ACTIONS",
+"elf": "B5PM",
+"total": 2,
+"actives": 1
+},
+{
+"forme": "DKUW",
+"libelle": "Osakeyhtiö",
+"categorie": "ACTIONS",
+"elf": "DKUW",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "57V7",
+"libelle": "Private Unlimited",
+"categorie": "LIMITEE",
+"elf": "57V7",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "HZEH",
+"libelle": "Limited Liability Company",
+"categorie": "LIMITEE",
+"elf": "HZEH",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "IWZF",
+"libelle": "Private Company Limited by Shares",
+"categorie": "LIMITEE",
+"elf": "IWZF",
+"total": 1,
+"actives": 1
+}
+]
