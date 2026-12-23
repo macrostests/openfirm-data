@@ -898,5 +898,19 @@
    "AUTRE": 16,
    "ACTIONS": 17
   }
+ },
+ "vi": {
+  "formes": 28,
+  "classees_pct": 64.68,
+  "elf_trouves": 2,
+  "actives_par_categorie": {
+   "AUTRE": 7365,
+   "LIMITEE": 9578,
+   "ACTIONS": 1664,
+   "ASSOCIATION": 3924,
+   "SUCCURSALE": 2213,
+   "PERSONNES": 281,
+   "COOPERATIVE": 1
+  }
  }
 }

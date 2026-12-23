@@ -1,0 +1,226 @@
+[
+{
+"forme": "Trade Name",
+"libelle": "Trade Name",
+"categorie": "AUTRE",
+"elf": null,
+"total": 21655,
+"actives": 7350
+},
+{
+"forme": "Domestic Limited Liability Company, Limited Liability Company",
+"libelle": "Domestic Limited Liability Company, Limited Liability Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 19033,
+"actives": 9079
+},
+{
+"forme": "Domestic Profit Corporation, General For Profit Corporation",
+"libelle": "Domestic Profit Corporation, General For Profit Corporation",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 9731,
+"actives": 1385
+},
+{
+"forme": "Domestic Nonprofit Corporation",
+"libelle": "Domestic Nonprofit Corporation",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 4382,
+"actives": 3919
+},
+{
+"forme": "Foreign Profit Corporation, General For Profit Corporation",
+"libelle": "Foreign Profit Corporation, General For Profit Corporation",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 3546,
+"actives": 801
+},
+{
+"forme": "Foreign Limited Liability Company, Limited Liability Company",
+"libelle": "Foreign Limited Liability Company, Limited Liability Company",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 2179,
+"actives": 1134
+},
+{
+"forme": "Reserved Name",
+"libelle": "Reserved Name",
+"categorie": "AUTRE",
+"elf": null,
+"total": 876,
+"actives": 0
+},
+{
+"forme": "Domestic Limited Liability Company, Exempt Limited Liability Company",
+"libelle": "Domestic Limited Liability Company, Exempt Limited Liability Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 563,
+"actives": 450
+},
+{
+"forme": "Domestic Limited Partnership, Limited Liability Limited Partnership",
+"libelle": "Domestic Limited Partnership, Limited Liability Limited Partnership",
+"categorie": "PERSONNES",
+"elf": "MGUM",
+"total": 319,
+"actives": 125
+},
+{
+"forme": "Domestic Profit Corporation, Professional Corporation",
+"libelle": "Domestic Profit Corporation, Professional Corporation",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 308,
+"actives": 117
+},
+{
+"forme": "Domestic Profit Corporation, Exempt Corporation",
+"libelle": "Domestic Profit Corporation, Exempt Corporation",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 293,
+"actives": 162
+},
+{
+"forme": "Foreign Nonprofit Corporation",
+"libelle": "Foreign Nonprofit Corporation",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 220,
+"actives": 176
+},
+{
+"forme": "Domestic Limited Liability Partnership, Limited Liability Partnership",
+"libelle": "Domestic Limited Liability Partnership, Limited Liability Partnership",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 208,
+"actives": 114
+},
+{
+"forme": "Domestic Limited Partnership, Limited Partnership",
+"libelle": "Domestic Limited Partnership, Limited Partnership",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 202,
+"actives": 42
+},
+{
+"forme": "Domestic Limited Liability Company, Professional Limited Liability Company",
+"libelle": "Domestic Limited Liability Company, Professional Limited Liability Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 86,
+"actives": 49
+},
+{
+"forme": "Foreign Limited Partnership, Limited Partnership",
+"libelle": "Foreign Limited Partnership, Limited Partnership",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 86,
+"actives": 34
+},
+{
+"forme": "Foreign Profit Corporation, Professional Corporation",
+"libelle": "Foreign Profit Corporation, Professional Corporation",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 43,
+"actives": 25
+},
+{
+"forme": "Foreign Limited Liability Partnership, Limited Liability Partnership",
+"libelle": "Foreign Limited Liability Partnership, Limited Liability Partnership",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 40,
+"actives": 22
+},
+{
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 16,
+"actives": 15
+},
+{
+"forme": "Alien Corporation",
+"libelle": "Alien Corporation",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 11,
+"actives": 11
+},
+{
+"forme": "Foreign Limited Liability Company, Professional Limited Liability Company",
+"libelle": "Foreign Limited Liability Company, Professional Limited Liability Company",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 10,
+"actives": 7
+},
+{
+"forme": "Domestic Trade and Labor Corporation",
+"libelle": "Domestic Trade and Labor Corporation",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 6,
+"actives": 5
+},
+{
+"forme": "Domestic Profit Corporation, Virgin Islands Foreign Sales Corporation",
+"libelle": "Domestic Profit Corporation, Virgin Islands Foreign Sales Corporation",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 5,
+"actives": 0
+},
+{
+"forme": "Foreign Limited Partnership, Limited Liability Limited Partnership",
+"libelle": "Foreign Limited Partnership, Limited Liability Limited Partnership",
+"categorie": "SUCCURSALE",
+"elf": "AN8Z",
+"total": 4,
+"actives": 2
+},
+{
+"forme": "Foreign Profit Corporation, Exempt Corporation",
+"libelle": "Foreign Profit Corporation, Exempt Corporation",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 3,
+"actives": 0
+},
+{
+"forme": "Domestic Nonprofit Corporation, ???constraintType.usvi-corporations_ItemSubtypeCORP_D_NP.NULL???",
+"libelle": "Domestic Nonprofit Corporation, ???constraintType.usvi-corporations_ItemSubtypeCORP_D_NP.NULL???",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 2,
+"actives": 0
+},
+{
+"forme": "Domestic Profit Corporation, Cooperative Corporation",
+"libelle": "Domestic Profit Corporation, Cooperative Corporation",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 1,
+"actives": 1
+},
+{
+"forme": "Foreign Profit Corporation, Cooperative Corporation",
+"libelle": "Foreign Profit Corporation, Cooperative Corporation",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 1,
+"actives": 1
+}
+]
