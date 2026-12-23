@@ -18,7 +18,7 @@
 {
 "forme": "K09K",
 "libelle": "Bris̄ʹạthcảkạd",
-"categorie": "AUTRE",
+"categorie": "LIMITEE",
 "elf": "K09K",
 "total": 834,
 "actives": 792
@@ -26,7 +26,7 @@
 {
 "forme": "O0OZ",
 "libelle": "Bris̄ʹạth mh̄āchn cảkạd",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": "O0OZ",
 "total": 154,
 "actives": 150
@@ -50,7 +50,7 @@
 {
 "forme": "FDRT",
 "libelle": "S̄mākhm cdthabeīyn",
-"categorie": "AUTRE",
+"categorie": "ASSOCIATION",
 "elf": "FDRT",
 "total": 2,
 "actives": 2
@@ -98,7 +98,7 @@
 {
 "forme": "D87D",
 "libelle": "Mūlniṭhi cdthabeīyn",
-"categorie": "AUTRE",
+"categorie": "FONDATION",
 "elf": "D87D",
 "total": 1,
 "actives": 1

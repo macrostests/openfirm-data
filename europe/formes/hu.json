@@ -2,7 +2,7 @@
 {
 "forme": "P9F2",
 "libelle": "Korlátolt felelősségű társaság",
-"categorie": "AUTRE",
+"categorie": "LIMITEE",
 "elf": "P9F2",
 "total": 17530,
 "actives": 16721
@@ -10,7 +10,7 @@
 {
 "forme": "BKUX",
 "libelle": "Zártkörűen működő részvénytársaság",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": "BKUX",
 "total": 2917,
 "actives": 2762
@@ -26,7 +26,7 @@
 {
 "forme": "EO9F",
 "libelle": "Részvénytársaság",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": "EO9F",
 "total": 1466,
 "actives": 1340
@@ -50,7 +50,7 @@
 {
 "forme": "S3DA",
 "libelle": "Betéti társaság",
-"categorie": "AUTRE",
+"categorie": "PERSONNES",
 "elf": "S3DA",
 "total": 742,
 "actives": 710
@@ -58,7 +58,7 @@
 {
 "forme": "BMYJ",
 "libelle": "Egyéb alapítvány",
-"categorie": "AUTRE",
+"categorie": "FONDATION",
 "elf": "BMYJ",
 "total": 253,
 "actives": 250
@@ -66,7 +66,7 @@
 {
 "forme": "876R",
 "libelle": "Egyéb egyesület",
-"categorie": "AUTRE",
+"categorie": "ASSOCIATION",
 "elf": "876R",
 "total": 249,
 "actives": 243
@@ -106,7 +106,7 @@
 {
 "forme": "DPY1",
 "libelle": "Egyéb szövetkezet",
-"categorie": "AUTRE",
+"categorie": "COOPERATIVE",
 "elf": "DPY1",
 "total": 97,
 "actives": 82
@@ -122,7 +122,7 @@
 {
 "forme": "8UEG",
 "libelle": "Nyilvánosan működő részvénytársaság",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": "8UEG",
 "total": 54,
 "actives": 50
@@ -210,7 +210,7 @@
 {
 "forme": "J6MO",
 "libelle": "Közkereseti társaság",
-"categorie": "AUTRE",
+"categorie": "PERSONNES",
 "elf": "J6MO",
 "total": 15,
 "actives": 14
@@ -226,7 +226,7 @@
 {
 "forme": "XW5U",
 "libelle": "Európai részvénytársaság",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": "XW5U",
 "total": 8,
 "actives": 7
@@ -298,7 +298,7 @@
 {
 "forme": "X0SX",
 "libelle": "Takarék- és hitelszövetkezet",
-"categorie": "AUTRE",
+"categorie": "COOPERATIVE",
 "elf": "X0SX",
 "total": 2,
 "actives": 1
@@ -314,7 +314,7 @@
 {
 "forme": "2HBR",
 "libelle": "Gesellschaft mit beschränkter Haftung",
-"categorie": "AUTRE",
+"categorie": "LIMITEE",
 "elf": "2HBR",
 "total": 1,
 "actives": 1
@@ -322,7 +322,7 @@
 {
 "forme": "AXSB",
 "libelle": "Gesellschaft mit beschränkter Haftung",
-"categorie": "AUTRE",
+"categorie": "LIMITEE",
 "elf": "AXSB",
 "total": 1,
 "actives": 1
@@ -370,7 +370,7 @@
 {
 "forme": "W2NK",
 "libelle": "Anónimi Etería",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": "W2NK",
 "total": 1,
 "actives": 0

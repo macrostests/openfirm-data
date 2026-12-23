@@ -18,7 +18,7 @@
 {
 "forme": "V44D",
 "libelle": "stichting",
-"categorie": "AUTRE",
+"categorie": "FONDATION",
 "elf": "V44D",
 "total": 10735,
 "actives": 9164
@@ -26,7 +26,7 @@
 {
 "forme": "4QXM",
 "libelle": "eenmanszaak",
-"categorie": "AUTRE",
+"categorie": "INDIVIDUELLE",
 "elf": "4QXM",
 "total": 6460,
 "actives": 4430
@@ -34,7 +34,7 @@
 {
 "forme": "62Y3",
 "libelle": "vennootschap onder firma",
-"categorie": "AUTRE",
+"categorie": "PERSONNES",
 "elf": "62Y3",
 "total": 3139,
 "actives": 2181
@@ -42,7 +42,7 @@
 {
 "forme": "9AAK",
 "libelle": "maatschap",
-"categorie": "AUTRE",
+"categorie": "PERSONNES",
 "elf": "9AAK",
 "total": 2828,
 "actives": 2286
@@ -50,7 +50,7 @@
 {
 "forme": "CODH",
 "libelle": "commanditaire vennootschap",
-"categorie": "AUTRE",
+"categorie": "PERSONNES",
 "elf": "CODH",
 "total": 2423,
 "actives": 1866
@@ -82,7 +82,7 @@
 {
 "forme": "33MN",
 "libelle": "vereniging met volledige rechtsbevoegdheid",
-"categorie": "AUTRE",
+"categorie": "ASSOCIATION",
 "elf": "33MN",
 "total": 1378,
 "actives": 1184
@@ -90,7 +90,7 @@
 {
 "forme": "8VFX",
 "libelle": "vereniging met beperkte rechtsbevoegdheid",
-"categorie": "AUTRE",
+"categorie": "ASSOCIATION",
 "elf": "8VFX",
 "total": 794,
 "actives": 547
@@ -130,7 +130,7 @@
 {
 "forme": "DEO1",
 "libelle": "onderlinge waarborgmaatschappij",
-"categorie": "AUTRE",
+"categorie": "PERSONNES",
 "elf": "DEO1",
 "total": 73,
 "actives": 61
@@ -138,7 +138,7 @@
 {
 "forme": "GNXT",
 "libelle": "vereniging van eigenaars",
-"categorie": "AUTRE",
+"categorie": "ASSOCIATION",
 "elf": "GNXT",
 "total": 60,
 "actives": 60
@@ -186,7 +186,7 @@
 {
 "forme": "2HBR",
 "libelle": "Gesellschaft mit beschränkter Haftung",
-"categorie": "AUTRE",
+"categorie": "LIMITEE",
 "elf": "2HBR",
 "total": 10,
 "actives": 8
@@ -306,7 +306,7 @@
 {
 "forme": "XLWA",
 "libelle": "Anstalt des öffentlichen Rechts",
-"categorie": "AUTRE",
+"categorie": "PUBLIC",
 "elf": "XLWA",
 "total": 3,
 "actives": 3
@@ -330,7 +330,7 @@
 {
 "forme": "AS4W",
 "libelle": "Stichting particulier fonds",
-"categorie": "AUTRE",
+"categorie": "FONDATION",
 "elf": "AS4W",
 "total": 2,
 "actives": 2
@@ -418,7 +418,7 @@
 {
 "forme": "92JZ",
 "libelle": "Stichting",
-"categorie": "AUTRE",
+"categorie": "FONDATION",
 "elf": "92JZ",
 "total": 1,
 "actives": 0
@@ -482,7 +482,7 @@
 {
 "forme": "P418",
 "libelle": "Società Per Azioni",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": "P418",
 "total": 1,
 "actives": 1
@@ -538,7 +538,7 @@
 {
 "forme": "W2NK",
 "libelle": "Anónimi Etería",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": "W2NK",
 "total": 1,
 "actives": 0
@@ -562,7 +562,7 @@
 {
 "forme": "W2SQ",
 "libelle": "anonim şirket",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": "W2SQ",
 "total": 1,
 "actives": 1

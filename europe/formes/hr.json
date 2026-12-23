@@ -34,7 +34,7 @@
 {
 "forme": "9D9U",
 "libelle": "Trgovac pojedinac",
-"categorie": "AUTRE",
+"categorie": "INDIVIDUELLE",
 "elf": "9D9U",
 "total": 33,
 "actives": 31
@@ -66,7 +66,7 @@
 {
 "forme": "274G",
 "libelle": "Udruga",
-"categorie": "AUTRE",
+"categorie": "ASSOCIATION",
 "elf": "274G",
 "total": 8,
 "actives": 8
@@ -82,7 +82,7 @@
 {
 "forme": "ZMY8",
 "libelle": "Zaklada",
-"categorie": "AUTRE",
+"categorie": "FONDATION",
 "elf": "ZMY8",
 "total": 7,
 "actives": 7
@@ -106,7 +106,7 @@
 {
 "forme": "TSA0",
 "libelle": "Tijelo državne uprave",
-"categorie": "AUTRE",
+"categorie": "PUBLIC",
 "elf": "TSA0",
 "total": 3,
 "actives": 3
@@ -146,7 +146,7 @@
 {
 "forme": "SPJ7",
 "libelle": "Vjerska zajednica",
-"categorie": "AUTRE",
+"categorie": "ASSOCIATION",
 "elf": "SPJ7",
 "total": 2,
 "actives": 2
@@ -154,7 +154,7 @@
 {
 "forme": "AXSB",
 "libelle": "Gesellschaft mit beschränkter Haftung",
-"categorie": "AUTRE",
+"categorie": "LIMITEE",
 "elf": "AXSB",
 "total": 1,
 "actives": 1
@@ -162,7 +162,7 @@
 {
 "forme": "EO9F",
 "libelle": "Részvénytársaság",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": "EO9F",
 "total": 1,
 "actives": 1
@@ -178,7 +178,7 @@
 {
 "forme": "W2NK",
 "libelle": "Anónimi Etería",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": "W2NK",
 "total": 1,
 "actives": 0

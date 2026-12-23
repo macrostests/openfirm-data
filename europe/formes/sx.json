@@ -34,7 +34,7 @@
 {
 "forme": "FI9R",
 "libelle": "stichting",
-"categorie": "AUTRE",
+"categorie": "FONDATION",
 "elf": "FI9R",
 "total": 3,
 "actives": 3
@@ -50,7 +50,7 @@
 {
 "forme": "52AV",
 "libelle": "stichting particulier fonds",
-"categorie": "AUTRE",
+"categorie": "FONDATION",
 "elf": "52AV",
 "total": 1,
 "actives": 1

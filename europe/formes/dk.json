@@ -2,7 +2,7 @@
 {
 "forme": "H8VP",
 "libelle": "Anpartsselskab",
-"categorie": "AUTRE",
+"categorie": "LIMITEE",
 "elf": "H8VP",
 "total": 80492,
 "actives": 72867
@@ -18,7 +18,7 @@
 {
 "forme": "FUKI",
 "libelle": "Enkeltmandsvirksomhed",
-"categorie": "AUTRE",
+"categorie": "INDIVIDUELLE",
 "elf": "FUKI",
 "total": 5594,
 "actives": 4639
@@ -34,7 +34,7 @@
 {
 "forme": "599X",
 "libelle": "Fonde og andre selvejende institutioner",
-"categorie": "AUTRE",
+"categorie": "FONDATION",
 "elf": "599X",
 "total": 3602,
 "actives": 2970
@@ -66,7 +66,7 @@
 {
 "forme": "7WRN",
 "libelle": "Interessentskab",
-"categorie": "AUTRE",
+"categorie": "PERSONNES",
 "elf": "7WRN",
 "total": 1169,
 "actives": 880
@@ -106,7 +106,7 @@
 {
 "forme": "5QS7",
 "libelle": "Iværksætterselskab",
-"categorie": "AUTRE",
+"categorie": "LIMITEE",
 "elf": "5QS7",
 "total": 308,
 "actives": 227
@@ -114,7 +114,7 @@
 {
 "forme": "9KSX",
 "libelle": "Partnerselskab",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": "9KSX",
 "total": 252,
 "actives": 224
@@ -122,7 +122,7 @@
 {
 "forme": "PMJW",
 "libelle": "Andelsselskab",
-"categorie": "AUTRE",
+"categorie": "COOPERATIVE",
 "elf": "PMJW",
 "total": 203,
 "actives": 182
@@ -130,7 +130,7 @@
 {
 "forme": "PZ6Y",
 "libelle": "Andelsselskab med begrænset ansvar",
-"categorie": "AUTRE",
+"categorie": "COOPERATIVE",
 "elf": "PZ6Y",
 "total": 177,
 "actives": 154
@@ -170,7 +170,7 @@
 {
 "forme": "FW7S",
 "libelle": "Europæisk andelsselskab",
-"categorie": "AUTRE",
+"categorie": "COOPERATIVE",
 "elf": "FW7S",
 "total": 38,
 "actives": 34
@@ -258,7 +258,7 @@
 {
 "forme": "2HBR",
 "libelle": "Gesellschaft mit beschränkter Haftung",
-"categorie": "AUTRE",
+"categorie": "LIMITEE",
 "elf": "2HBR",
 "total": 1,
 "actives": 1
@@ -354,7 +354,7 @@
 {
 "forme": "V44D",
 "libelle": "stichting",
-"categorie": "AUTRE",
+"categorie": "FONDATION",
 "elf": "V44D",
 "total": 1,
 "actives": 1
@@ -362,7 +362,7 @@
 {
 "forme": "W2NK",
 "libelle": "Anónimi Etería",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": "W2NK",
 "total": 1,
 "actives": 0

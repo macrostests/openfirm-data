@@ -2,7 +2,7 @@
 {
 "forme": "TTE8",
 "libelle": "sharakah dhat maswuwliat mahduda",
-"categorie": "AUTRE",
+"categorie": "LIMITEE",
 "elf": "TTE8",
 "total": 2696,
 "actives": 2661
@@ -10,7 +10,7 @@
 {
 "forme": "B3JS",
 "libelle": "sharikat 'ashkhas",
-"categorie": "AUTRE",
+"categorie": "PERSONNES",
 "elf": "B3JS",
 "total": 1873,
 "actives": 1825
@@ -26,7 +26,7 @@
 {
 "forme": "78VH",
 "libelle": "sharikat musahama",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": "78VH",
 "total": 414,
 "actives": 397
@@ -34,7 +34,7 @@
 {
 "forme": "T2NA",
 "libelle": "sharikat altadamun",
-"categorie": "AUTRE",
+"categorie": "PERSONNES",
 "elf": "T2NA",
 "total": 46,
 "actives": 44
@@ -50,7 +50,7 @@
 {
 "forme": "DW9N",
 "libelle": "sharikat tawsiat bial'ashum",
-"categorie": "AUTRE",
+"categorie": "PERSONNES",
 "elf": "DW9N",
 "total": 38,
 "actives": 37
@@ -74,7 +74,7 @@
 {
 "forme": "WHCI",
 "libelle": "sharakah tawsiat basita",
-"categorie": "AUTRE",
+"categorie": "PERSONNES",
 "elf": "WHCI",
 "total": 8,
 "actives": 8
@@ -106,7 +106,7 @@
 {
 "forme": "P418",
 "libelle": "Società Per Azioni",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": "P418",
 "total": 3,
 "actives": 3
@@ -186,7 +186,7 @@
 {
 "forme": "W2SQ",
 "libelle": "anonim şirket",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": "W2SQ",
 "total": 1,
 "actives": 1
