@@ -7307,17 +7307,12 @@ def macao_annee(a):
     B = "https://bo.dsaj.gov.mo"
     if not permis(B + "/bo/ii/2024/11/conservrca_cn.asp"):
         raise RuntimeError("interdit par robots.txt")
-    dates = {}
-    for q in (1, 2, 3, 4):   # liste officielle des avis « registo comercial »
-        x = (lis(f"https://www.bo.dsaj.gov.mo/cn/news/list/b/?p={q}&d=31") or b"").decode("utf-8", "replace")
-        for y, i, t in re.findall(r"/bo/ii/(\d{4})/(\d+)/bo[^\"']*[\"'][^>]*>(.*?)</a>", x, re.S):
-            m = re.search(r"(\d{4})/(\d{2})/(\d{2})", t); dates[(int(y), int(i))] = "-".join(m.groups()) if m else f"{y}-01-01"
-    num = sorted(i for y, i in dates if y == a); print(f"[mo-{a}] {len(dates)} listes annoncées depuis {min(dates)[0] if dates else '-'} ; {len(num)} cette année", flush=True)
+    num = range(1, 54)   # numéros hebdomadaires de la 2e série ; la liste mensuelle est dans l'un d'eux (les autres répondent 404)
     ocr = False; rec = []; bilan = {}
     for i in num:
         b = lis(f"{B}/bo/ii/{a}/{i:02d}/conservrca_cn.asp")
         if b is None:
-            bilan[i] = "page absente"; continue
+            continue
         x = b.decode("big5hkscs", "replace"); pdf = sorted(set(re.findall(r'(?i)href="([^"]+cons[^"/]+\.pdf)"', x))); L = []
         if len(x) > 60000 or not pdf:
             L = [H.unescape(re.sub(r"<[^>]+>", "", l)) for l in re.split(r"(?i)<br ?/?>|</p>|</div>|</tr>|</td>|</h\d>", re.sub(r"(?is)<(script|style).*?</\1>", "", x))]
@@ -7335,11 +7330,11 @@ def macao_annee(a):
                     L += t.split("\n")
         f = mo_fiches(L); n = sum(bool(re.search(r"(?i)登記編號|n[º°] ?do ?regist", l)) for l in L); bilan[i] = (len(f), n)
         for r in f:
-            r["date"] = dates[(a, i)]; r["ocr"] = bool(pdf)
+            r["date"] = f"{a}-{i:02d}"; r["ocr"] = bool(pdf)
         rec += f
-        print(f"[mo-{a}] n° {i} ({dates[(a, i)]}) : {len(pdf)} pdf, {len(L)} lignes, {n} numéros vus, {len(f)} fiches {pd.Series([r['type'] + ' ' + r['statut'] for r in f]).value_counts().to_dict()}", flush=True)
+        print(f"[mo-{a}] n° {i} : {len(pdf)} pdf, {len(L)} lignes, {n} numéros vus, {len(f)} fiches {pd.Series([r['type'] + ' ' + r['statut'] for r in f]).value_counts().to_dict()}", flush=True)
     r2().put_object(Bucket="openfirm-site", Key=f"_state/europe/mo-avance/{a}.json", Body=json.dumps(rec, ensure_ascii=False).encode())
-    print(f"[mo-{a}] {len(rec)} fiches, {len({(r['num'], r['type']) for r in rec})} numéros différents ; ville {sum(bool(r['ville']) for r in rec)} ; nom latin {sum(bool(r.get('pt') or r.get('en')) for r in rec)}", flush=True)
+    print(f"[mo-{a}] {len(bilan)} listes mensuelles ; {len(rec)} fiches, {len({(r['num'], r['type']) for r in rec})} numéros différents ; ville {sum(bool(r['ville']) for r in rec)} ; nom latin {sum(bool(r.get('pt') or r.get('en')) for r in rec)}", flush=True)
 
 
 def recent(cc, jours):
