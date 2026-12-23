@@ -1,0 +1,58 @@
+[
+{
+"forme": "sp/f",
+"libelle": "sp/f",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 5893,
+"actives": 279
+},
+{
+"forme": "ívf",
+"libelle": "ívf",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1341,
+"actives": 289
+},
+{
+"forme": "p/f",
+"libelle": "p/f",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 950,
+"actives": 11
+},
+{
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 152,
+"actives": 68
+},
+{
+"forme": "09K3",
+"libelle": "Samstarvsfelag við ábyrgd",
+"categorie": "AUTRE",
+"elf": "09K3",
+"total": 3,
+"actives": 3
+},
+{
+"forme": "E0FR",
+"libelle": "Partafelag",
+"categorie": "AUTRE",
+"elf": "E0FR",
+"total": 3,
+"actives": 3
+},
+{
+"forme": "k/f",
+"libelle": "k/f",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 1,
+"actives": 0
+}
+]
