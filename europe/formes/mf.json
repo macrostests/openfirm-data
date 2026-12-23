@@ -1,0 +1,570 @@
+[
+{
+"forme": "1000",
+"libelle": "Entrepreneur individuel",
+"categorie": "INDIVIDUELLE",
+"elf": "ZY9X",
+"total": 11490,
+"actives": 5144
+},
+{
+"forme": "5499",
+"libelle": "Société à responsabilité limitée (sans autre indication)",
+"categorie": "LIMITEE",
+"elf": "V9QP",
+"total": 7148,
+"actives": 3365
+},
+{
+"forme": "5710",
+"libelle": "SAS, société par actions simplifiée",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 2784,
+"actives": 2367
+},
+{
+"forme": "6540",
+"libelle": "Société civile immobilière",
+"categorie": "PERSONNES",
+"elf": "FY0F",
+"total": 2072,
+"actives": 1577
+},
+{
+"forme": "9220",
+"libelle": "Association déclarée",
+"categorie": "ASSOCIATION",
+"elf": "BEWI",
+"total": 1072,
+"actives": 1010
+},
+{
+"forme": "5202",
+"libelle": "Société en nom collectif",
+"categorie": "PERSONNES",
+"elf": "H1U2",
+"total": 951,
+"actives": 294
+},
+{
+"forme": "6541",
+"libelle": "Société civile immobilière de construction-vente",
+"categorie": "PERSONNES",
+"elf": "8R2G",
+"total": 193,
+"actives": 116
+},
+{
+"forme": "6599",
+"libelle": "Autre société civile",
+"categorie": "PERSONNES",
+"elf": "1L24",
+"total": 176,
+"actives": 124
+},
+{
+"forme": "5599",
+"libelle": "SA à conseil d'administration (s.a.i.)",
+"categorie": "ACTIONS",
+"elf": "K65D",
+"total": 68,
+"actives": 24
+},
+{
+"forme": "2210",
+"libelle": "Société créée de fait entre personnes physiques",
+"categorie": "PERSONNES",
+"elf": "1Q16",
+"total": 67,
+"actives": 47
+},
+{
+"forme": "5485",
+"libelle": "Société d'exercice libéral à responsabilité limitée",
+"categorie": "LIMITEE",
+"elf": "J9OZ",
+"total": 57,
+"actives": 44
+},
+{
+"forme": "2900",
+"libelle": "Autre groupement de droit privé non doté de la personnalité morale",
+"categorie": "PERSONNES",
+"elf": "7SZH",
+"total": 48,
+"actives": 48
+},
+{
+"forme": "2110",
+"libelle": "Indivision entre personnes physiques",
+"categorie": "PERSONNES",
+"elf": "Q634",
+"total": 39,
+"actives": 35
+},
+{
+"forme": "2320",
+"libelle": "Société en participation avec personne morale",
+"categorie": "PERSONNES",
+"elf": "XQBA",
+"total": 23,
+"actives": 21
+},
+{
+"forme": "9110",
+"libelle": "Syndicat de copropriété",
+"categorie": "ASSOCIATION",
+"elf": "66JQ",
+"total": 22,
+"actives": 22
+},
+{
+"forme": "6589",
+"libelle": "Société civile de moyens",
+"categorie": "PERSONNES",
+"elf": "M1BJ",
+"total": 20,
+"actives": 14
+},
+{
+"forme": "5785",
+"libelle": "Société d'exercice libéral par action simplifiée",
+"categorie": "ACTIONS",
+"elf": "3FCU",
+"total": 14,
+"actives": 13
+},
+{
+"forme": "6220",
+"libelle": "Groupement d'intérêt économique (GIE)",
+"categorie": "PERSONNES",
+"elf": "R0B6",
+"total": 14,
+"actives": 10
+},
+{
+"forme": "5200",
+"libelle": "5200",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 7,
+"actives": 0
+},
+{
+"forme": "6542",
+"libelle": "Société civile d'attribution",
+"categorie": "PERSONNES",
+"elf": "KQH7",
+"total": 7,
+"actives": 7
+},
+{
+"forme": "6598",
+"libelle": "Exploitation agricole à responsabilité limitée",
+"categorie": "LIMITEE",
+"elf": "BAK2",
+"total": 6,
+"actives": 6
+},
+{
+"forme": "2310",
+"libelle": "Société en participation entre personnes physiques",
+"categorie": "PERSONNES",
+"elf": "9HC8",
+"total": 6,
+"actives": 5
+},
+{
+"forme": "5306",
+"libelle": "Société en commandite simple",
+"categorie": "PERSONNES",
+"elf": "VD7Z",
+"total": 6,
+"actives": 1
+},
+{
+"forme": "9150",
+"libelle": "Association syndicale libre",
+"categorie": "ASSOCIATION",
+"elf": "ZPEZ",
+"total": 6,
+"actives": 6
+},
+{
+"forme": "7331",
+"libelle": "Établissement public local d'enseignement",
+"categorie": "PUBLIC",
+"elf": "487E",
+"total": 6,
+"actives": 5
+},
+{
+"forme": "6500",
+"libelle": "6500",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 5,
+"actives": 0
+},
+{
+"forme": "5770",
+"libelle": "Société de Participations Financières de Profession Libérale Société par actions simplifiée (SPFPL SAS)",
+"categorie": "ACTIONS",
+"elf": "S82R",
+"total": 5,
+"actives": 5
+},
+{
+"forme": "3120",
+"libelle": "Société commerciale étrangère immatriculée au RCS",
+"categorie": "AUTRE",
+"elf": "Q2A1",
+"total": 4,
+"actives": 4
+},
+{
+"forme": "7410",
+"libelle": "Groupement d'intérêt public (GIP)",
+"categorie": "PERSONNES",
+"elf": "Z2FQ",
+"total": 4,
+"actives": 4
+},
+{
+"forme": "5460",
+"libelle": "Autre SARL coopérative",
+"categorie": "COOPERATIVE",
+"elf": "4DZU",
+"total": 4,
+"actives": 2
+},
+{
+"forme": "2200",
+"libelle": "2200",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 3,
+"actives": 0
+},
+{
+"forme": "5470",
+"libelle": "Société de Participations Financières de Profession Libérale Société à responsabilité limitée (SPFPL SARL)",
+"categorie": "LIMITEE",
+"elf": "6DYI",
+"total": 3,
+"actives": 3
+},
+{
+"forme": "4140",
+"libelle": "Établissement public local à caractère industriel ou commercial",
+"categorie": "PUBLIC",
+"elf": "VO18",
+"total": 3,
+"actives": 3
+},
+{
+"forme": "2220",
+"libelle": "Société créée de fait avec personne morale",
+"categorie": "PERSONNES",
+"elf": "RT39",
+"total": 2,
+"actives": 2
+},
+{
+"forme": "2300",
+"libelle": "2300",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 2,
+"actives": 0
+},
+{
+"forme": "7520",
+"libelle": "7520",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 2,
+"actives": 0
+},
+{
+"forme": "4150",
+"libelle": "Régie d'une collectivité locale à caractère industriel ou commercial",
+"categorie": "PUBLIC",
+"elf": "K5KA",
+"total": 2,
+"actives": 2
+},
+{
+"forme": "5515",
+"libelle": "SA d'économie mixte à conseil d'administration",
+"categorie": "ACTIONS",
+"elf": "8VWR",
+"total": 2,
+"actives": 2
+},
+{
+"forme": "3220",
+"libelle": "Société étrangère non immatriculée au RCS",
+"categorie": "AUTRE",
+"elf": "RNSB",
+"total": 2,
+"actives": 1
+},
+{
+"forme": "6597",
+"libelle": "Société civile d'exploitation agricole",
+"categorie": "PERSONNES",
+"elf": "M673",
+"total": 2,
+"actives": 0
+},
+{
+"forme": "7378",
+"libelle": "Régie d'une collectivité locale à caractère administratif",
+"categorie": "PUBLIC",
+"elf": "157O",
+"total": 2,
+"actives": 2
+},
+{
+"forme": "6573",
+"libelle": "SCP d'infirmiers",
+"categorie": "PERSONNES",
+"elf": "BDDP",
+"total": 2,
+"actives": 1
+},
+{
+"forme": "6585",
+"libelle": "Autre société civile professionnelle",
+"categorie": "PERSONNES",
+"elf": "HSYZ",
+"total": 2,
+"actives": 2
+},
+{
+"forme": "6564",
+"libelle": "SCP d'huissiers",
+"categorie": "PERSONNES",
+"elf": "WXNU",
+"total": 2,
+"actives": 2
+},
+{
+"forme": "7179",
+"libelle": "(Autre) Service déconcentré de l'État à compétence territoriale",
+"categorie": "PUBLIC",
+"elf": "8GTU",
+"total": 2,
+"actives": 2
+},
+{
+"forme": "2120",
+"libelle": "Indivision avec personne morale",
+"categorie": "PERSONNES",
+"elf": "PESN",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "6210",
+"libelle": "Groupement européen d'intérêt économique (GEIE)",
+"categorie": "PERSONNES",
+"elf": "6RUE",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "5410",
+"libelle": "SARL nationale",
+"categorie": "LIMITEE",
+"elf": "JR7T",
+"total": 1,
+"actives": 0
+},
+{
+"forme": "3200",
+"libelle": "3200",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "3290",
+"libelle": "Autre personne morale de droit étranger",
+"categorie": "AUTRE",
+"elf": "8WH8",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "5699",
+"libelle": "SA à directoire (s.a.i.)",
+"categorie": "ACTIONS",
+"elf": "5VCF",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "5453",
+"libelle": "SARL coopérative artisanale",
+"categorie": "COOPERATIVE",
+"elf": "VTFS",
+"total": 1,
+"actives": 0
+},
+{
+"forme": "5415",
+"libelle": "SARL d'économie mixte",
+"categorie": "LIMITEE",
+"elf": "VJV5",
+"total": 1,
+"actives": 0
+},
+{
+"forme": "5426",
+"libelle": "SARL immobilière de gestion",
+"categorie": "LIMITEE",
+"elf": "C42J",
+"total": 1,
+"actives": 0
+},
+{
+"forme": "5432",
+"libelle": "SARL d'intérêt collectif agricole (SICA)",
+"categorie": "LIMITEE",
+"elf": "H3ZD",
+"total": 1,
+"actives": 0
+},
+{
+"forme": "6534",
+"libelle": "Groupement foncier agricole",
+"categorie": "PERSONNES",
+"elf": "59F9",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "6511",
+"libelle": "Sociétés Interprofessionnelles de Soins Ambulatoires",
+"categorie": "PERSONNES",
+"elf": "G8LP",
+"total": 1,
+"actives": 0
+},
+{
+"forme": "6543",
+"libelle": "Société civile coopérative de construction",
+"categorie": "PERSONNES",
+"elf": "I0MH",
+"total": 1,
+"actives": 0
+},
+{
+"forme": "6571",
+"libelle": "SCP de médecins",
+"categorie": "PERSONNES",
+"elf": "1B88",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "7361",
+"libelle": "Centre communal d'action sociale",
+"categorie": "PUBLIC",
+"elf": "P3J5",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "7225",
+"libelle": "Collectivité et territoire d'Outre Mer",
+"categorie": "PUBLIC",
+"elf": "7UHA",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "7372",
+"libelle": "Service départemental d'incendie et de secours (SDIS)",
+"categorie": "PUBLIC",
+"elf": "3S6E",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "7362",
+"libelle": "Caisse des écoles",
+"categorie": "PUBLIC",
+"elf": "TGRE",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "7379",
+"libelle": "(Autre) Établissement public administratif local",
+"categorie": "PUBLIC",
+"elf": "NQCT",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "7364",
+"libelle": "Établissement d'hospitalisation",
+"categorie": "PUBLIC",
+"elf": "UZY3",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "7366",
+"libelle": "Établissement public local social et médico-social",
+"categorie": "PUBLIC",
+"elf": "5K0Q",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "9223",
+"libelle": "Groupement d'employeurs",
+"categorie": "PERSONNES",
+"elf": "WGCY",
+"total": 1,
+"actives": 0
+},
+{
+"forme": "9224",
+"libelle": "Association d'avocats à responsabilité professionnelle individuelle",
+"categorie": "INDIVIDUELLE",
+"elf": "Z9K8",
+"total": 1,
+"actives": 0
+},
+{
+"forme": "9230",
+"libelle": "Association déclarée, reconnue d'utilité publique",
+"categorie": "ASSOCIATION",
+"elf": "XH8C",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "9300",
+"libelle": "Fondation",
+"categorie": "FONDATION",
+"elf": "9T5S",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "9900",
+"libelle": "Autre personne morale de droit privé",
+"categorie": "AUTRE",
+"elf": "34QS",
+"total": 1,
+"actives": 1
+}
+]

@@ -294,6 +294,8 @@ if __name__ == "__main__":
             import pyarrow.parquet as pq
             cols = [c for c in ("forme_brute", "statut", "individuelle") if c in pq.ParquetFile("/tmp/f.parquet").schema.names]
             d = pd.read_parquet("/tmp/f.parquet", columns=cols); os.remove("/tmp/f.parquet")
+            if pd.api.types.is_numeric_dtype(d["forme_brute"]):   # 23.12 : outre-mer, codes INSEE lus comme des nombres (5710) -> texte
+                d["forme_brute"] = d["forme_brute"].map(lambda v: None if pd.isna(v) else (str(int(v)) if isinstance(v, (int, float)) else str(v))).astype(object)
             if "individuelle" in d:
                 vide = d["forme_brute"].isna() | (d["forme_brute"].astype(str).str.strip() == "")
                 ind = d["individuelle"].fillna(False).astype(bool)

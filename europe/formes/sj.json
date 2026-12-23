@@ -1,0 +1,106 @@
+[
+{
+"forme": "AS",
+"libelle": "Aksjeselskap",
+"categorie": "ACTIONS",
+"elf": "YI42",
+"total": 293,
+"actives": 287
+},
+{
+"forme": "ENK",
+"libelle": "Enkeltpersonforetak",
+"categorie": "INDIVIDUELLE",
+"elf": "EXD7",
+"total": 236,
+"actives": 236
+},
+{
+"forme": "FLI",
+"libelle": "Forening/lag/innretning",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 99,
+"actives": 99
+},
+{
+"forme": "ESEK",
+"libelle": "Eierseksjonssameie",
+"categorie": "AUTRE",
+"elf": "ZQ0Q",
+"total": 26,
+"actives": 26
+},
+{
+"forme": "STI",
+"libelle": "Stiftelse",
+"categorie": "FONDATION",
+"elf": "3C7U",
+"total": 8,
+"actives": 8
+},
+{
+"forme": "NUF",
+"libelle": "Norskregistrert utenlandsk foretak",
+"categorie": "SUCCURSALE",
+"elf": "4ZRR",
+"total": 6,
+"actives": 6
+},
+{
+"forme": "ORGL",
+"libelle": "Organisasjonsledd",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 4,
+"actives": 4
+},
+{
+"forme": "ANS",
+"libelle": "Ansvarlig selskap med solidarisk ansvar",
+"categorie": "PERSONNES",
+"elf": "326Y",
+"total": 3,
+"actives": 2
+},
+{
+"forme": "DA",
+"libelle": "Ansvarlig selskap med delt ansvar",
+"categorie": "PERSONNES",
+"elf": "CF5L",
+"total": 3,
+"actives": 2
+},
+{
+"forme": "SA",
+"libelle": "Samvirkeforetak",
+"categorie": "COOPERATIVE",
+"elf": "K5P8",
+"total": 3,
+"actives": 3
+},
+{
+"forme": "ANNA",
+"libelle": "Annen juridisk person",
+"categorie": "AUTRE",
+"elf": "GYY6",
+"total": 2,
+"actives": 2
+},
+{
+"forme": "KBO",
+"libelle": "Konkursbo",
+"categorie": "AUTRE",
+"elf": "PB3V",
+"total": 2,
+"actives": 2
+},
+{
+"forme": "KS",
+"libelle": "Kommandittselskap",
+"categorie": "PERSONNES",
+"elf": "M9IQ",
+"total": 1,
+"actives": 1
+}
+]
