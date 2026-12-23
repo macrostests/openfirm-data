@@ -984,5 +984,132 @@
    "AUTRE": 4,
    "PUBLIC": 1
   }
+ },
+ "gp": {
+  "formes": 168,
+  "classees_pct": 99.97,
+  "elf_trouves": 150,
+  "actives_par_categorie": {
+   "INDIVIDUELLE": 59082,
+   "LIMITEE": 23962,
+   "ACTIONS": 20622,
+   "ASSOCIATION": 13309,
+   "PERSONNES": 19021,
+   "PUBLIC": 227,
+   "COOPERATIVE": 257,
+   "AUTRE": 60,
+   "FONDATION": 14
+  }
+ },
+ "mq": {
+  "formes": 172,
+  "classees_pct": 99.95,
+  "elf_trouves": 154,
+  "actives_par_categorie": {
+   "INDIVIDUELLE": 44769,
+   "PERSONNES": 36979,
+   "LIMITEE": 18882,
+   "ACTIONS": 14310,
+   "ASSOCIATION": 11845,
+   "COOPERATIVE": 136,
+   "PUBLIC": 239,
+   "AUTRE": 80,
+   "FONDATION": 11
+  }
+ },
+ "gf": {
+  "formes": 145,
+  "classees_pct": 99.93,
+  "elf_trouves": 132,
+  "actives_par_categorie": {
+   "INDIVIDUELLE": 20635,
+   "ACTIONS": 11881,
+   "LIMITEE": 4056,
+   "ASSOCIATION": 8409,
+   "PERSONNES": 5512,
+   "PUBLIC": 163,
+   "COOPERATIVE": 42,
+   "AUTRE": 52,
+   "FONDATION": 4
+  }
+ },
+ "re": {
+  "formes": 175,
+  "classees_pct": 99.97,
+  "elf_trouves": 159,
+  "actives_par_categorie": {
+   "INDIVIDUELLE": 89939,
+   "LIMITEE": 27281,
+   "ASSOCIATION": 21070,
+   "ACTIONS": 15609,
+   "PERSONNES": 27420,
+   "COOPERATIVE": 277,
+   "PUBLIC": 270,
+   "FONDATION": 35,
+   "AUTRE": 81,
+   "FIDUCIE": 1
+  }
+ },
+ "pm": {
+  "formes": 47,
+  "classees_pct": 99.61,
+  "elf_trouves": 45,
+  "actives_par_categorie": {
+   "INDIVIDUELLE": 339,
+   "ACTIONS": 320,
+   "LIMITEE": 246,
+   "ASSOCIATION": 274,
+   "PERSONNES": 147,
+   "PUBLIC": 23,
+   "COOPERATIVE": 5,
+   "AUTRE": 7,
+   "FONDATION": 1
+  }
+ },
+ "yt": {
+  "formes": 90,
+  "classees_pct": 99.96,
+  "elf_trouves": 89,
+  "actives_par_categorie": {
+   "INDIVIDUELLE": 21332,
+   "LIMITEE": 4810,
+   "ASSOCIATION": 3842,
+   "ACTIONS": 2376,
+   "PERSONNES": 1720,
+   "PUBLIC": 125,
+   "COOPERATIVE": 34,
+   "AUTRE": 16
+  }
+ },
+ "bl": {
+  "formes": 46,
+  "classees_pct": 99.97,
+  "elf_trouves": 42,
+  "actives_par_categorie": {
+   "INDIVIDUELLE": 3635,
+   "ACTIONS": 3372,
+   "LIMITEE": 1261,
+   "PERSONNES": 1174,
+   "ASSOCIATION": 212,
+   "AUTRE": 4,
+   "PUBLIC": 9,
+   "COOPERATIVE": 1
+  }
+ },
+ "mf": {
+  "formes": 71,
+  "classees_pct": 99.97,
+  "elf_trouves": 64,
+  "actives_par_categorie": {
+   "INDIVIDUELLE": 5144,
+   "LIMITEE": 3418,
+   "ACTIONS": 2412,
+   "PERSONNES": 2314,
+   "ASSOCIATION": 1039,
+   "PUBLIC": 21,
+   "AUTRE": 7,
+   "COOPERATIVE": 2,
+   "FONDATION": 1
+  }
  }
 }
