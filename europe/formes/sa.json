@@ -1,11 +1,59 @@
 [
 {
+"forme": "TTE8",
+"libelle": "sharakah dhat maswuwliat mahduda",
+"categorie": "AUTRE",
+"elf": "TTE8",
+"total": 2696,
+"actives": 2661
+},
+{
+"forme": "B3JS",
+"libelle": "sharikat 'ashkhas",
+"categorie": "AUTRE",
+"elf": "B3JS",
+"total": 1873,
+"actives": 1825
+},
+{
 "forme": "(société, forme non précisée)",
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 6201,
-"actives": 6069
+"total": 1041,
+"actives": 1013
+},
+{
+"forme": "78VH",
+"libelle": "sharikat musahama",
+"categorie": "AUTRE",
+"elf": "78VH",
+"total": 414,
+"actives": 397
+},
+{
+"forme": "T2NA",
+"libelle": "sharikat altadamun",
+"categorie": "AUTRE",
+"elf": "T2NA",
+"total": 46,
+"actives": 44
+},
+{
+"forme": "PT6M",
+"libelle": "sharikat 'amwal",
+"categorie": "AUTRE",
+"elf": "PT6M",
+"total": 39,
+"actives": 39
+},
+{
+"forme": "DW9N",
+"libelle": "sharikat tawsiat bial'ashum",
+"categorie": "AUTRE",
+"elf": "DW9N",
+"total": 38,
+"actives": 37
 },
 {
 "forme": "(entreprise, forme non précisée)",
@@ -14,5 +62,141 @@
 "elf": null,
 "total": 37,
 "actives": 0
+},
+{
+"forme": "YVGA",
+"libelle": "sharikat muhasa",
+"categorie": "ACTIONS",
+"elf": "YVGA",
+"total": 18,
+"actives": 18
+},
+{
+"forme": "WHCI",
+"libelle": "sharakah tawsiat basita",
+"categorie": "AUTRE",
+"elf": "WHCI",
+"total": 8,
+"actives": 8
+},
+{
+"forme": "N10C",
+"libelle": "sharikat dhat ras mal qabil liltaghyir",
+"categorie": "AUTRE",
+"elf": "N10C",
+"total": 8,
+"actives": 7
+},
+{
+"forme": "H0PO",
+"libelle": "Private Limited Company",
+"categorie": "LIMITEE",
+"elf": "H0PO",
+"total": 3,
+"actives": 3
+},
+{
+"forme": "K65D",
+"libelle": "SA à conseil d'administration (s.a.i.)",
+"categorie": "ACTIONS",
+"elf": "K65D",
+"total": 3,
+"actives": 3
+},
+{
+"forme": "P418",
+"libelle": "Società Per Azioni",
+"categorie": "AUTRE",
+"elf": "P418",
+"total": 3,
+"actives": 3
+},
+{
+"forme": "54M6",
+"libelle": "besloten vennootschap met beperkte aansprakelijkheid",
+"categorie": "LIMITEE",
+"elf": "54M6",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "62VJ",
+"libelle": "National Bank",
+"categorie": "AUTRE",
+"elf": "62VJ",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "6QQB",
+"libelle": "Aktiengesellschaft",
+"categorie": "ACTIONS",
+"elf": "6QQB",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "BL60",
+"libelle": "alsharika almusahama aleama",
+"categorie": "AUTRE",
+"elf": "BL60",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "Q0M5",
+"libelle": "Unregistered Company",
+"categorie": "LIMITEE",
+"elf": "Q0M5",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "ECAK",
+"libelle": "qi ye",
+"categorie": "AUTRE",
+"elf": "ECAK",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "JGNU",
+"libelle": "Public Joint Stock Company",
+"categorie": "PUBLIC",
+"elf": "JGNU",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "T417",
+"libelle": "kabusikigaisya",
+"categorie": "AUTRE",
+"elf": "T417",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "QZ84",
+"libelle": "Sharikat Almusahama Alaamah",
+"categorie": "AUTRE",
+"elf": "QZ84",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "W2SQ",
+"libelle": "anonim şirket",
+"categorie": "AUTRE",
+"elf": "W2SQ",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "VQV6",
+"libelle": "Public Limited Company (listed)",
+"categorie": "ACTIONS",
+"elf": "VQV6",
+"total": 1,
+"actives": 1
 }
 ]

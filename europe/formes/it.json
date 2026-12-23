@@ -1,18 +1,794 @@
 [
 {
-"forme": "(société, forme non précisée)",
-"libelle": "(société, forme non précisée)",
-"categorie": "AUTRE",
-"elf": null,
-"total": 221415,
-"actives": 201477
+"forme": "OV32",
+"libelle": "Società A Responsabilità Limitata",
+"categorie": "LIMITEE",
+"elf": "OV32",
+"total": 141706,
+"actives": 120666
 },
 {
 "forme": "(entreprise, forme non précisée)",
 "libelle": "(entreprise, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 152140,
+"total": 137219,
 "actives": 0
+},
+{
+"forme": "P418",
+"libelle": "Società Per Azioni",
+"categorie": "AUTRE",
+"elf": "P418",
+"total": 17767,
+"actives": 14457
+},
+{
+"forme": "LHBB",
+"libelle": "Impresa Individuale",
+"categorie": "INDIVIDUELLE",
+"elf": "LHBB",
+"total": 12740,
+"actives": 9853
+},
+{
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 10915,
+"actives": 9682
+},
+{
+"forme": "T2X1",
+"libelle": "Società In Nome Collettivo",
+"categorie": "AUTRE",
+"elf": "T2X1",
+"total": 10664,
+"actives": 9573
+},
+{
+"forme": "CGSO",
+"libelle": "Società in Accomandita Semplice",
+"categorie": "PERSONNES",
+"elf": "CGSO",
+"total": 10615,
+"actives": 9318
+},
+{
+"forme": "2XXH",
+"libelle": "Società Semplice",
+"categorie": "AUTRE",
+"elf": "2XXH",
+"total": 6869,
+"actives": 6573
+},
+{
+"forme": "QRZJ",
+"libelle": "Società Cooperativa",
+"categorie": "COOPERATIVE",
+"elf": "QRZJ",
+"total": 4541,
+"actives": 3209
+},
+{
+"forme": "8GU1",
+"libelle": "Società A Responsabilità Limitata Semplificata",
+"categorie": "LIMITEE",
+"elf": "8GU1",
+"total": 4531,
+"actives": 4234
+},
+{
+"forme": "1TON",
+"libelle": "Associazione",
+"categorie": "AUTRE",
+"elf": "1TON",
+"total": 3975,
+"actives": 3946
+},
+{
+"forme": "B5TO",
+"libelle": "Società a Responsabilità Limitata con Unico Socio",
+"categorie": "LIMITEE",
+"elf": "B5TO",
+"total": 3537,
+"actives": 2111
+},
+{
+"forme": "75WC",
+"libelle": "Fondazione",
+"categorie": "FONDATION",
+"elf": "75WC",
+"total": 2766,
+"actives": 2756
+},
+{
+"forme": "IMHA",
+"libelle": "Ente Ecclesiastico",
+"categorie": "AUTRE",
+"elf": "IMHA",
+"total": 1621,
+"actives": 1615
+},
+{
+"forme": "2HC6",
+"libelle": "pubblica amministrazione",
+"categorie": "AUTRE",
+"elf": "2HC6",
+"total": 899,
+"actives": 892
+},
+{
+"forme": "X32V",
+"libelle": "Società per Azioni con Socio Unico",
+"categorie": "AUTRE",
+"elf": "X32V",
+"total": 460,
+"actives": 202
+},
+{
+"forme": "BL52",
+"libelle": "Società Consortile A Responsabilità Limitata",
+"categorie": "LIMITEE",
+"elf": "BL52",
+"total": 454,
+"actives": 403
+},
+{
+"forme": "HN75",
+"libelle": "Consorzio",
+"categorie": "AUTRE",
+"elf": "HN75",
+"total": 294,
+"actives": 262
+},
+{
+"forme": "CTNS",
+"libelle": "Società Cooperativa a Responsabilità Limitata",
+"categorie": "COOPERATIVE",
+"elf": "CTNS",
+"total": 246,
+"actives": 160
+},
+{
+"forme": "K26L",
+"libelle": "Ente",
+"categorie": "AUTRE",
+"elf": "K26L",
+"total": 239,
+"actives": 231
+},
+{
+"forme": "ADAZ",
+"libelle": "Istituto Religioso",
+"categorie": "ASSOCIATION",
+"elf": "ADAZ",
+"total": 195,
+"actives": 192
+},
+{
+"forme": "OQ8C",
+"libelle": "Fondo Pensione",
+"categorie": "AUTRE",
+"elf": "OQ8C",
+"total": 165,
+"actives": 157
+},
+{
+"forme": "1RI9",
+"libelle": "Ente Ecclesiastico Civilmente Riconosciuto",
+"categorie": "AUTRE",
+"elf": "1RI9",
+"total": 142,
+"actives": 141
+},
+{
+"forme": "2J7Z",
+"libelle": "Consorzio con attività Esterna",
+"categorie": "AUTRE",
+"elf": "2J7Z",
+"total": 113,
+"actives": 104
+},
+{
+"forme": "PHMS",
+"libelle": "Cooperativa Sociale",
+"categorie": "COOPERATIVE",
+"elf": "PHMS",
+"total": 104,
+"actives": 47
+},
+{
+"forme": "LZZD",
+"libelle": "Società Consortile Per Azioni",
+"categorie": "AUTRE",
+"elf": "LZZD",
+"total": 102,
+"actives": 84
+},
+{
+"forme": "VUPE",
+"libelle": "Società Europea",
+"categorie": "AUTRE",
+"elf": "VUPE",
+"total": 68,
+"actives": 68
+},
+{
+"forme": "DLS4",
+"libelle": "Società in Accomandita per Azioni",
+"categorie": "PERSONNES",
+"elf": "DLS4",
+"total": 67,
+"actives": 60
+},
+{
+"forme": "C1IC",
+"libelle": "Società Cooperativa Consortile",
+"categorie": "COOPERATIVE",
+"elf": "C1IC",
+"total": 56,
+"actives": 44
+},
+{
+"forme": "ARJF",
+"libelle": "Ente Morale",
+"categorie": "AUTRE",
+"elf": "ARJF",
+"total": 53,
+"actives": 52
+},
+{
+"forme": "70X0",
+"libelle": "Fondazione Impresa",
+"categorie": "FONDATION",
+"elf": "70X0",
+"total": 45,
+"actives": 43
+},
+{
+"forme": "VA1V",
+"libelle": "Società Di Mutuo Soccorso",
+"categorie": "AUTRE",
+"elf": "VA1V",
+"total": 39,
+"actives": 38
+},
+{
+"forme": "WPED",
+"libelle": "Associazione Impresa",
+"categorie": "ACTIONS",
+"elf": "WPED",
+"total": 37,
+"actives": 35
+},
+{
+"forme": "KCSG",
+"libelle": "Ente Impresa",
+"categorie": "ACTIONS",
+"elf": "KCSG",
+"total": 29,
+"actives": 28
+},
+{
+"forme": "ZG6S",
+"libelle": "Ente Pubblico Economico",
+"categorie": "AUTRE",
+"elf": "ZG6S",
+"total": 25,
+"actives": 24
+},
+{
+"forme": "L1ZJ",
+"libelle": "Azienda Municipale",
+"categorie": "PUBLIC",
+"elf": "L1ZJ",
+"total": 19,
+"actives": 19
+},
+{
+"forme": "K021",
+"libelle": "Contratto Di Rete Dotato Di Soggettivita' Giuridica",
+"categorie": "AUTRE",
+"elf": "K021",
+"total": 17,
+"actives": 17
+},
+{
+"forme": "ZZOG",
+"libelle": "Società Tra Professionisti",
+"categorie": "AUTRE",
+"elf": "ZZOG",
+"total": 14,
+"actives": 13
+},
+{
+"forme": "KCHO",
+"libelle": "Azienda Speciale Di Cui Al Dlgs 267/2000",
+"categorie": "AUTRE",
+"elf": "KCHO",
+"total": 13,
+"actives": 12
+},
+{
+"forme": "H0PO",
+"libelle": "Private Limited Company",
+"categorie": "LIMITEE",
+"elf": "H0PO",
+"total": 13,
+"actives": 11
+},
+{
+"forme": "54M6",
+"libelle": "besloten vennootschap met beperkte aansprakelijkheid",
+"categorie": "LIMITEE",
+"elf": "54M6",
+"total": 12,
+"actives": 9
+},
+{
+"forme": "5GGB",
+"libelle": "Société anonyme",
+"categorie": "ACTIONS",
+"elf": "5GGB",
+"total": 11,
+"actives": 11
+},
+{
+"forme": "K65D",
+"libelle": "SA à conseil d'administration (s.a.i.)",
+"categorie": "ACTIONS",
+"elf": "K65D",
+"total": 10,
+"actives": 9
+},
+{
+"forme": "B5PM",
+"libelle": "naamloze vennootschap",
+"categorie": "ACTIONS",
+"elf": "B5PM",
+"total": 9,
+"actives": 7
+},
+{
+"forme": "5RDO",
+"libelle": "Sociedad Anonima",
+"categorie": "ACTIONS",
+"elf": "5RDO",
+"total": 9,
+"actives": 9
+},
+{
+"forme": "2HBR",
+"libelle": "Gesellschaft mit beschränkter Haftung",
+"categorie": "AUTRE",
+"elf": "2HBR",
+"total": 7,
+"actives": 6
+},
+{
+"forme": "634M",
+"libelle": "Gruppo Europeo Di Interesse Economico",
+"categorie": "AUTRE",
+"elf": "634M",
+"total": 7,
+"actives": 6
+},
+{
+"forme": "NDEW",
+"libelle": "Società Consortile Cooperativa",
+"categorie": "COOPERATIVE",
+"elf": "NDEW",
+"total": 7,
+"actives": 0
+},
+{
+"forme": "KXZT",
+"libelle": "Azienda Speciale",
+"categorie": "AUTRE",
+"elf": "KXZT",
+"total": 6,
+"actives": 6
+},
+{
+"forme": "ZU9S",
+"libelle": "Piccola Società Cooperativa a Responsabilità Limitata",
+"categorie": "COOPERATIVE",
+"elf": "ZU9S",
+"total": 6,
+"actives": 5
+},
+{
+"forme": "MVII",
+"libelle": "Company limited by shares",
+"categorie": "LIMITEE",
+"elf": "MVII",
+"total": 5,
+"actives": 4
+},
+{
+"forme": "6CHY",
+"libelle": "société par actions simplifiée",
+"categorie": "ACTIONS",
+"elf": "6CHY",
+"total": 5,
+"actives": 4
+},
+{
+"forme": "W9SC",
+"libelle": "Mutua Assicurazione",
+"categorie": "AUTRE",
+"elf": "W9SC",
+"total": 5,
+"actives": 5
+},
+{
+"forme": "DVXS",
+"libelle": "Société à responsabilité limitée",
+"categorie": "LIMITEE",
+"elf": "DVXS",
+"total": 5,
+"actives": 4
+},
+{
+"forme": "MNQ7",
+"libelle": "Private Company Limited by Shares",
+"categorie": "LIMITEE",
+"elf": "MNQ7",
+"total": 4,
+"actives": 3
+},
+{
+"forme": "UDY2",
+"libelle": "Société d'investissement à capital variable",
+"categorie": "AUTRE",
+"elf": "UDY2",
+"total": 4,
+"actives": 0
+},
+{
+"forme": "R85P",
+"libelle": "Naamloze vennootschap",
+"categorie": "ACTIONS",
+"elf": "R85P",
+"total": 4,
+"actives": 2
+},
+{
+"forme": "V89C",
+"libelle": "Private Limited Liability Company",
+"categorie": "LIMITEE",
+"elf": "V89C",
+"total": 4,
+"actives": 4
+},
+{
+"forme": "6QQB",
+"libelle": "Aktiengesellschaft",
+"categorie": "ACTIONS",
+"elf": "6QQB",
+"total": 4,
+"actives": 4
+},
+{
+"forme": "2SZI",
+"libelle": "Ente Sociale",
+"categorie": "AUTRE",
+"elf": "2SZI",
+"total": 4,
+"actives": 4
+},
+{
+"forme": "8AXV",
+"libelle": "Società Consortile Cooperativa a Responsabilità Limitata",
+"categorie": "COOPERATIVE",
+"elf": "8AXV",
+"total": 4,
+"actives": 2
+},
+{
+"forme": "SGST",
+"libelle": "Europäische Aktiengesellschaft",
+"categorie": "ACTIONS",
+"elf": "SGST",
+"total": 3,
+"actives": 3
+},
+{
+"forme": "XHN1",
+"libelle": "Societate cu răspundere limitată",
+"categorie": "LIMITEE",
+"elf": "XHN1",
+"total": 3,
+"actives": 3
+},
+{
+"forme": "X62Z",
+"libelle": "Consorzio Di Cui Alla Dlgs 267/2000",
+"categorie": "AUTRE",
+"elf": "X62Z",
+"total": 3,
+"actives": 2
+},
+{
+"forme": "3EKS",
+"libelle": "Limited liability company",
+"categorie": "LIMITEE",
+"elf": "3EKS",
+"total": 2,
+"actives": 1
+},
+{
+"forme": "WRU2",
+"libelle": "Società Consortile in Accomandita Semplice",
+"categorie": "PERSONNES",
+"elf": "WRU2",
+"total": 2,
+"actives": 2
+},
+{
+"forme": "5ODO",
+"libelle": "Ente Diritto Pubblico",
+"categorie": "AUTRE",
+"elf": "5ODO",
+"total": 2,
+"actives": 2
+},
+{
+"forme": "SBQN",
+"libelle": "Consorzio senza Attività Esterna",
+"categorie": "AUTRE",
+"elf": "SBQN",
+"total": 2,
+"actives": 2
+},
+{
+"forme": "B6ES",
+"libelle": "Public Limited Company",
+"categorie": "ACTIONS",
+"elf": "B6ES",
+"total": 2,
+"actives": 2
+},
+{
+"forme": "9KGS",
+"libelle": "Società Cooperativa Europea",
+"categorie": "COOPERATIVE",
+"elf": "9KGS",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "AXSB",
+"libelle": "Gesellschaft mit beschränkter Haftung",
+"categorie": "AUTRE",
+"elf": "AXSB",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "B3RX",
+"libelle": "corporation",
+"categorie": "ACTIONS",
+"elf": "B3RX",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "7T8N",
+"libelle": "Charitable Incorporated Organisation",
+"categorie": "FONDATION",
+"elf": "7T8N",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "7W53",
+"libelle": "Nonstock Corporation",
+"categorie": "ACTIONS",
+"elf": "7W53",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "81G5",
+"libelle": "Société en commandite par actions",
+"categorie": "PERSONNES",
+"elf": "81G5",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "13AV",
+"libelle": "Versicherungsverein auf Gegenseitigkeit",
+"categorie": "AUTRE",
+"elf": "13AV",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "5VCF",
+"libelle": "SA à directoire (s.a.i.)",
+"categorie": "ACTIONS",
+"elf": "5VCF",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "135L",
+"libelle": "Societa' Costituita In Base A Leggi Di Altro Stato",
+"categorie": "AUTRE",
+"elf": "135L",
+"total": 1,
+"actives": 0
+},
+{
+"forme": "6JS5",
+"libelle": "Società a responsabilità limitata",
+"categorie": "LIMITEE",
+"elf": "6JS5",
+"total": 1,
+"actives": 0
+},
+{
+"forme": "7RRP",
+"libelle": "Aktiengesellschaft",
+"categorie": "ACTIONS",
+"elf": "7RRP",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "DFE5",
+"libelle": "Sociedade Anónima",
+"categorie": "ACTIONS",
+"elf": "DFE5",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "H8VP",
+"libelle": "Anpartsselskab",
+"categorie": "AUTRE",
+"elf": "H8VP",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "HZEH",
+"libelle": "Limited Liability Company",
+"categorie": "LIMITEE",
+"elf": "HZEH",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "MQU9",
+"libelle": "Organisme de placement collectif en valeurs mobilières sans personnalité morale",
+"categorie": "AUTRE",
+"elf": "MQU9",
+"total": 1,
+"actives": 0
+},
+{
+"forme": "LGWG",
+"libelle": "Designated Activity Company",
+"categorie": "LIMITEE",
+"elf": "LGWG",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "JC0Y",
+"libelle": "Osaühing",
+"categorie": "LIMITEE",
+"elf": "JC0Y",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "DSSD",
+"libelle": "Azienda Autonoma Statale",
+"categorie": "AUTRE",
+"elf": "DSSD",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "FJG4",
+"libelle": "Trust",
+"categorie": "FIDUCIE",
+"elf": "FJG4",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "EQOV",
+"libelle": "Aktiengesellschaft",
+"categorie": "ACTIONS",
+"elf": "EQOV",
+"total": 1,
+"actives": 0
+},
+{
+"forme": "PJ10",
+"libelle": "Business Corporation",
+"categorie": "ACTIONS",
+"elf": "PJ10",
+"total": 1,
+"actives": 0
+},
+{
+"forme": "R6UT",
+"libelle": "Sociedad Limitada Unipersonal",
+"categorie": "LIMITEE",
+"elf": "R6UT",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "TXVC",
+"libelle": "Limited Proprietary Company",
+"categorie": "LIMITEE",
+"elf": "TXVC",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "UDLA",
+"libelle": "business corporation",
+"categorie": "ACTIONS",
+"elf": "UDLA",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "T417",
+"libelle": "kabusikigaisya",
+"categorie": "AUTRE",
+"elf": "T417",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "W2NK",
+"libelle": "Anónimi Etería",
+"categorie": "AUTRE",
+"elf": "W2NK",
+"total": 1,
+"actives": 0
+},
+{
+"forme": "WCEP",
+"libelle": "société européenne",
+"categorie": "AUTRE",
+"elf": "WCEP",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "XTIQ",
+"libelle": "Corporation",
+"categorie": "ACTIONS",
+"elf": "XTIQ",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "Y8W9",
+"libelle": "Exempt Private Company",
+"categorie": "LIMITEE",
+"elf": "Y8W9",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "ZJTK",
+"libelle": "Domestic Business  Corporation",
+"categorie": "ACTIONS",
+"elf": "ZJTK",
+"total": 1,
+"actives": 1
 }
 ]

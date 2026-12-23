@@ -4,8 +4,24 @@
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 272,
-"actives": 268
+"total": 201,
+"actives": 197
+},
+{
+"forme": "CJO4",
+"libelle": "alsharikat mahdudat almaswuwlia",
+"categorie": "AUTRE",
+"elf": "CJO4",
+"total": 37,
+"actives": 37
+},
+{
+"forme": "HA2W",
+"libelle": "sharikat alshakhs alwahid",
+"categorie": "AUTRE",
+"elf": "HA2W",
+"total": 16,
+"actives": 16
 },
 {
 "forme": "(entreprise, forme non précisée)",
@@ -14,5 +30,21 @@
 "elf": null,
 "total": 12,
 "actives": 0
+},
+{
+"forme": "NG11",
+"libelle": "sharikat almusahamat muqfala",
+"categorie": "AUTRE",
+"elf": "NG11",
+"total": 10,
+"actives": 10
+},
+{
+"forme": "4H8O",
+"libelle": "sharikat almusahamat eamatan",
+"categorie": "AUTRE",
+"elf": "4H8O",
+"total": 8,
+"actives": 8
 }
 ]

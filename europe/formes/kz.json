@@ -4,8 +4,8 @@
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 357,
-"actives": 349
+"total": 356,
+"actives": 348
 },
 {
 "forme": "(entreprise, forme non précisée)",
@@ -14,5 +14,13 @@
 "elf": null,
 "total": 223,
 "actives": 0
+},
+{
+"forme": "ECAK",
+"libelle": "qi ye",
+"categorie": "AUTRE",
+"elf": "ECAK",
+"total": 1,
+"actives": 1
 }
 ]

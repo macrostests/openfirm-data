@@ -12,7 +12,39 @@
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 77,
-"actives": 72
+"total": 44,
+"actives": 41
+},
+{
+"forme": "771I",
+"libelle": "Private Limited Liability Companies",
+"categorie": "LIMITEE",
+"elf": "771I",
+"total": 23,
+"actives": 22
+},
+{
+"forme": "QK1F",
+"libelle": "Public Limited Liability Companies",
+"categorie": "ACTIONS",
+"elf": "QK1F",
+"total": 7,
+"actives": 7
+},
+{
+"forme": "Y2L3",
+"libelle": "Companies limited by Guarantee",
+"categorie": "LIMITEE",
+"elf": "Y2L3",
+"total": 2,
+"actives": 2
+},
+{
+"forme": "E4KB",
+"libelle": "Hlutafélag",
+"categorie": "AUTRE",
+"elf": "E4KB",
+"total": 1,
+"actives": 0
 }
 ]

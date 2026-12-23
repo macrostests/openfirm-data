@@ -1,11 +1,35 @@
 [
 {
+"forme": "7QEH",
+"libelle": "International Business Company - Company Limited by Shares",
+"categorie": "LIMITEE",
+"elf": "7QEH",
+"total": 716,
+"actives": 698
+},
+{
 "forme": "(société, forme non précisée)",
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 2096,
-"actives": 2049
+"total": 676,
+"actives": 656
+},
+{
+"forme": "6MS4",
+"libelle": "Company Limited by Shares",
+"categorie": "LIMITEE",
+"elf": "6MS4",
+"total": 632,
+"actives": 625
+},
+{
+"forme": "3YUS",
+"libelle": "Foundation",
+"categorie": "FONDATION",
+"elf": "3YUS",
+"total": 17,
+"actives": 17
 },
 {
 "forme": "(entreprise, forme non précisée)",
@@ -14,5 +38,109 @@
 "elf": null,
 "total": 14,
 "actives": 0
+},
+{
+"forme": "H35I",
+"libelle": "Public Company",
+"categorie": "PUBLIC",
+"elf": "H35I",
+"total": 14,
+"actives": 13
+},
+{
+"forme": "KGUS",
+"libelle": "International Business Company - Company Limited by Shares and Guarantee",
+"categorie": "LIMITEE",
+"elf": "KGUS",
+"total": 9,
+"actives": 9
+},
+{
+"forme": "VA1X",
+"libelle": "Limited Partnership",
+"categorie": "PERSONNES",
+"elf": "VA1X",
+"total": 6,
+"actives": 5
+},
+{
+"forme": "H987",
+"libelle": "Proprietary Company",
+"categorie": "LIMITEE",
+"elf": "H987",
+"total": 5,
+"actives": 5
+},
+{
+"forme": "BB5Y",
+"libelle": "International Trust",
+"categorie": "FIDUCIE",
+"elf": "BB5Y",
+"total": 4,
+"actives": 4
+},
+{
+"forme": "KOFC",
+"libelle": "International Business Company - Company Limited by Guarantee",
+"categorie": "LIMITEE",
+"elf": "KOFC",
+"total": 4,
+"actives": 4
+},
+{
+"forme": "E3YL",
+"libelle": "Company Limited by Shares and Guarantee",
+"categorie": "LIMITEE",
+"elf": "E3YL",
+"total": 3,
+"actives": 3
+},
+{
+"forme": "CDYY",
+"libelle": "Company Limited by Guarantee",
+"categorie": "LIMITEE",
+"elf": "CDYY",
+"total": 2,
+"actives": 2
+},
+{
+"forme": "G6M8",
+"libelle": "International Business Company - Protected Cell Company",
+"categorie": "LIMITEE",
+"elf": "G6M8",
+"total": 2,
+"actives": 2
+},
+{
+"forme": "Q9VK",
+"libelle": "Protected Cell Company",
+"categorie": "LIMITEE",
+"elf": "Q9VK",
+"total": 2,
+"actives": 2
+},
+{
+"forme": "WKFR",
+"libelle": "International Business Company - Limited Life Company",
+"categorie": "LIMITEE",
+"elf": "WKFR",
+"total": 2,
+"actives": 2
+},
+{
+"forme": "DSII",
+"libelle": "Corporation",
+"categorie": "ACTIONS",
+"elf": "DSII",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "5RDO",
+"libelle": "Sociedad Anonima",
+"categorie": "ACTIONS",
+"elf": "5RDO",
+"total": 1,
+"actives": 1
 }
 ]

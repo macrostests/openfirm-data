@@ -132,8 +132,8 @@
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 85,
-"actives": 82
+"total": 84,
+"actives": 81
 },
 {
 "forme": "Unknown",
@@ -166,5 +166,13 @@
 "elf": null,
 "total": 14,
 "actives": 0
+},
+{
+"forme": "54M6",
+"libelle": "besloten vennootschap met beperkte aansprakelijkheid",
+"categorie": "LIMITEE",
+"elf": "54M6",
+"total": 1,
+"actives": 1
 }
 ]

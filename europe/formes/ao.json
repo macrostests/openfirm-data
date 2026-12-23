@@ -20,7 +20,7 @@
 "libelle": "(entreprise, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 2269,
+"total": 2267,
 "actives": 0
 },
 {
@@ -38,5 +38,21 @@
 "elf": null,
 "total": 48,
 "actives": 47
+},
+{
+"forme": "7AS7",
+"libelle": "Exempted Companies Limited by Shares",
+"categorie": "LIMITEE",
+"elf": "7AS7",
+"total": 1,
+"actives": 0
+},
+{
+"forme": "QVPB",
+"libelle": "Société anonyme",
+"categorie": "ACTIONS",
+"elf": "QVPB",
+"total": 1,
+"actives": 0
 }
 ]

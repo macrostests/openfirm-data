@@ -4,15 +4,47 @@
 "libelle": "(entreprise, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 730,
+"total": 728,
 "actives": 0
+},
+{
+"forme": "5T3W",
+"libelle": "Sociedad Anónima",
+"categorie": "ACTIONS",
+"elf": "5T3W",
+"total": 28,
+"actives": 28
+},
+{
+"forme": "PM48",
+"libelle": "Sociedad de Responsabilidad Limitada.",
+"categorie": "LIMITEE",
+"elf": "PM48",
+"total": 15,
+"actives": 13
 },
 {
 "forme": "(société, forme non précisée)",
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 51,
-"actives": 51
+"total": 8,
+"actives": 8
+},
+{
+"forme": "B6ES",
+"libelle": "Public Limited Company",
+"categorie": "ACTIONS",
+"elf": "B6ES",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "QVPB",
+"libelle": "Société anonyme",
+"categorie": "ACTIONS",
+"elf": "QVPB",
+"total": 1,
+"actives": 1
 }
 ]

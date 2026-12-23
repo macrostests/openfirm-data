@@ -4,15 +4,71 @@
 "libelle": "(entreprise, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 539,
+"total": 537,
 "actives": 0
+},
+{
+"forme": "KIU5",
+"libelle": "Društvo sa ograničenom odgovornošću",
+"categorie": "ASSOCIATION",
+"elf": "KIU5",
+"total": 223,
+"actives": 210
+},
+{
+"forme": "YVPW",
+"libelle": "Akcionarsko društvo",
+"categorie": "ASSOCIATION",
+"elf": "YVPW",
+"total": 69,
+"actives": 62
 },
 {
 "forme": "(société, forme non précisée)",
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 307,
-"actives": 289
+"total": 9,
+"actives": 9
+},
+{
+"forme": "9O67",
+"libelle": "Preduzetnik",
+"categorie": "INDIVIDUELLE",
+"elf": "9O67",
+"total": 4,
+"actives": 4
+},
+{
+"forme": "6UPM",
+"libelle": "Zadružni savez",
+"categorie": "AUTRE",
+"elf": "6UPM",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "6EH6",
+"libelle": "company limited by shares",
+"categorie": "LIMITEE",
+"elf": "6EH6",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "54M6",
+"libelle": "besloten vennootschap met beperkte aansprakelijkheid",
+"categorie": "LIMITEE",
+"elf": "54M6",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "DEF6",
+"libelle": "Javno preduzeće",
+"categorie": "AUTRE",
+"elf": "DEF6",
+"total": 1,
+"actives": 1
 }
 ]

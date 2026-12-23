@@ -1,18 +1,42 @@
 [
 {
-"forme": "(société, forme non précisée)",
-"libelle": "(société, forme non précisée)",
-"categorie": "AUTRE",
-"elf": null,
-"total": 25,
-"actives": 24
-},
-{
 "forme": "(entreprise, forme non précisée)",
 "libelle": "(entreprise, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
 "total": 23,
 "actives": 0
+},
+{
+"forme": "TCVB",
+"libelle": "Naamloze Vennootschap / Limited Company by Shares",
+"categorie": "ACTIONS",
+"elf": "TCVB",
+"total": 15,
+"actives": 15
+},
+{
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 5,
+"actives": 4
+},
+{
+"forme": "8MS6",
+"libelle": "Stichting",
+"categorie": "AUTRE",
+"elf": "8MS6",
+"total": 4,
+"actives": 4
+},
+{
+"forme": "7QKB",
+"libelle": "Commercial Bank",
+"categorie": "AUTRE",
+"elf": "7QKB",
+"total": 1,
+"actives": 1
 }
 ]

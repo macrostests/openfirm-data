@@ -28,7 +28,15 @@
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 12,
-"actives": 12
+"total": 11,
+"actives": 11
+},
+{
+"forme": "7AWY",
+"libelle": "Public Limited Company",
+"categorie": "ACTIONS",
+"elf": "7AWY",
+"total": 1,
+"actives": 1
 }
 ]

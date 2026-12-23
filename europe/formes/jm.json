@@ -8,12 +8,12 @@
 "actives": 0
 },
 {
-"forme": "(société, forme non précisée)",
-"libelle": "(société, forme non précisée)",
-"categorie": "AUTRE",
-"elf": null,
-"total": 50,
-"actives": 49
+"forme": "HCBE",
+"libelle": "company limited by shares",
+"categorie": "LIMITEE",
+"elf": "HCBE",
+"total": 30,
+"actives": 29
 },
 {
 "forme": "(entreprise, forme non précisée)",
@@ -22,5 +22,29 @@
 "elf": null,
 "total": 27,
 "actives": 0
+},
+{
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 18,
+"actives": 18
+},
+{
+"forme": "N97C",
+"libelle": "company limited by guarantee",
+"categorie": "LIMITEE",
+"elf": "N97C",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "WVQN",
+"libelle": "sole trader",
+"categorie": "INDIVIDUELLE",
+"elf": "WVQN",
+"total": 1,
+"actives": 1
 }
 ]

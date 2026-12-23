@@ -88,11 +88,27 @@
 "actives": 0
 },
 {
+"forme": "9BQH",
+"libelle": "Société Anonyme",
+"categorie": "ACTIONS",
+"elf": "9BQH",
+"total": 2,
+"actives": 2
+},
+{
 "forme": "(société, forme non précisée)",
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 5,
-"actives": 5
+"total": 2,
+"actives": 2
+},
+{
+"forme": "T5MB",
+"libelle": "Entreprise individuelle",
+"categorie": "INDIVIDUELLE",
+"elf": "T5MB",
+"total": 1,
+"actives": 1
 }
 ]

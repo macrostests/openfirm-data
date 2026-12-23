@@ -12,7 +12,15 @@
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 183,
-"actives": 183
+"total": 181,
+"actives": 181
+},
+{
+"forme": "BL60",
+"libelle": "alsharika almusahama aleama",
+"categorie": "AUTRE",
+"elf": "BL60",
+"total": 2,
+"actives": 2
 }
 ]

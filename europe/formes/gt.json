@@ -4,15 +4,79 @@
 "libelle": "(entreprise, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 13083,
+"total": 13054,
 "actives": 0
+},
+{
+"forme": "XH5R",
+"libelle": "Sociedad Anónima",
+"categorie": "ACTIONS",
+"elf": "XH5R",
+"total": 151,
+"actives": 121
 },
 {
 "forme": "(société, forme non précisée)",
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 147,
-"actives": 145
+"total": 15,
+"actives": 15
+},
+{
+"forme": "RK88",
+"libelle": "Sociedad de Responsabilidad Limitada",
+"categorie": "LIMITEE",
+"elf": "RK88",
+"total": 4,
+"actives": 3
+},
+{
+"forme": "F0IC",
+"libelle": "Sociedad en Comandita por Acciones",
+"categorie": "ACTIONS",
+"elf": "F0IC",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "DLUP",
+"libelle": "Asociacion civil",
+"categorie": "ASSOCIATION",
+"elf": "DLUP",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "KPHM",
+"libelle": "Organizacion No Gubernamental",
+"categorie": "AUTRE",
+"elf": "KPHM",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "XDZ7",
+"libelle": "Fundacion",
+"categorie": "FONDATION",
+"elf": "XDZ7",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "YMB7",
+"libelle": "Sociedad de Emprendimiento",
+"categorie": "AUTRE",
+"elf": "YMB7",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "YOIW",
+"libelle": "Sociedad Anónima",
+"categorie": "ACTIONS",
+"elf": "YOIW",
+"total": 1,
+"actives": 1
 }
 ]

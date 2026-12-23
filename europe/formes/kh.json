@@ -8,11 +8,27 @@
 "actives": 0
 },
 {
+"forme": "15BP",
+"libelle": "Private Limited Company",
+"categorie": "LIMITEE",
+"elf": "15BP",
+"total": 19,
+"actives": 19
+},
+{
+"forme": "BQ0P",
+"libelle": "Public Limited Company",
+"categorie": "ACTIONS",
+"elf": "BQ0P",
+"total": 16,
+"actives": 16
+},
+{
 "forme": "(société, forme non précisée)",
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 38,
-"actives": 38
+"total": 3,
+"actives": 3
 }
 ]

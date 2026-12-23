@@ -4,15 +4,39 @@
 "libelle": "(entreprise, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 30691,
+"total": 30679,
 "actives": 0
+},
+{
+"forme": "JUDZ",
+"libelle": "Sociedad Anónima",
+"categorie": "ACTIONS",
+"elf": "JUDZ",
+"total": 35,
+"actives": 27
 },
 {
 "forme": "(société, forme non précisée)",
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 67,
-"actives": 66
+"total": 25,
+"actives": 24
+},
+{
+"forme": "12F9",
+"libelle": "Sociedades de Capital Variable",
+"categorie": "AUTRE",
+"elf": "12F9",
+"total": 12,
+"actives": 9
+},
+{
+"forme": "XE7O",
+"libelle": "Sociedad de Responsabilidad Limitada",
+"categorie": "LIMITEE",
+"elf": "XE7O",
+"total": 7,
+"actives": 6
 }
 ]

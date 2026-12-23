@@ -4,8 +4,16 @@
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 322,
-"actives": 308
+"total": 225,
+"actives": 214
+},
+{
+"forme": "JNJI",
+"libelle": "Sharika That Almasuliah Almahduda",
+"categorie": "AUTRE",
+"elf": "JNJI",
+"total": 77,
+"actives": 75
 },
 {
 "forme": "(entreprise, forme non précisée)",
@@ -14,5 +22,93 @@
 "elf": null,
 "total": 12,
 "actives": 0
+},
+{
+"forme": "990B",
+"libelle": "Wasiat alshirakat min qibal sharikat al'ashum",
+"categorie": "AUTRE",
+"elf": "990B",
+"total": 4,
+"actives": 4
+},
+{
+"forme": "BL60",
+"libelle": "alsharika almusahama aleama",
+"categorie": "AUTRE",
+"elf": "BL60",
+"total": 2,
+"actives": 2
+},
+{
+"forme": "78VH",
+"libelle": "sharikat musahama",
+"categorie": "AUTRE",
+"elf": "78VH",
+"total": 2,
+"actives": 2
+},
+{
+"forme": "W2SQ",
+"libelle": "anonim şirket",
+"categorie": "AUTRE",
+"elf": "W2SQ",
+"total": 2,
+"actives": 2
+},
+{
+"forme": "JGNU",
+"libelle": "Public Joint Stock Company",
+"categorie": "PUBLIC",
+"elf": "JGNU",
+"total": 2,
+"actives": 1
+},
+{
+"forme": "VQV6",
+"libelle": "Public Limited Company (listed)",
+"categorie": "ACTIONS",
+"elf": "VQV6",
+"total": 2,
+"actives": 2
+},
+{
+"forme": "SWH1",
+"libelle": "Sharikat tadamun",
+"categorie": "AUTRE",
+"elf": "SWH1",
+"total": 2,
+"actives": 2
+},
+{
+"forme": "62VJ",
+"libelle": "National Bank",
+"categorie": "AUTRE",
+"elf": "62VJ",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "H0PO",
+"libelle": "Private Limited Company",
+"categorie": "LIMITEE",
+"elf": "H0PO",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "QZCG",
+"libelle": "Sharika That Almasuliah Almahduda",
+"categorie": "AUTRE",
+"elf": "QZCG",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "SRQE",
+"libelle": "Sharikat altawsiat albasitat lilshiraka",
+"categorie": "AUTRE",
+"elf": "SRQE",
+"total": 1,
+"actives": 1
 }
 ]

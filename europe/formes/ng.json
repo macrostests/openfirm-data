@@ -4,7 +4,7 @@
 "libelle": "(entreprise, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 10696,
+"total": 10689,
 "actives": 0
 },
 {
@@ -12,7 +12,31 @@
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 995,
-"actives": 975
+"total": 781,
+"actives": 761
+},
+{
+"forme": "FHZY",
+"libelle": "Private company limited by shares",
+"categorie": "LIMITEE",
+"elf": "FHZY",
+"total": 212,
+"actives": 205
+},
+{
+"forme": "PKBG",
+"libelle": "Public company limited by shares",
+"categorie": "LIMITEE",
+"elf": "PKBG",
+"total": 8,
+"actives": 8
+},
+{
+"forme": "RIYP",
+"libelle": "Company limited by guarantee",
+"categorie": "LIMITEE",
+"elf": "RIYP",
+"total": 1,
+"actives": 1
 }
 ]

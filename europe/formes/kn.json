@@ -4,8 +4,56 @@
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 1077,
-"actives": 1048
+"total": 552,
+"actives": 535
+},
+{
+"forme": "2F0A",
+"libelle": "limited liability company",
+"categorie": "LIMITEE",
+"elf": "2F0A",
+"total": 175,
+"actives": 172
+},
+{
+"forme": "WFYL",
+"libelle": "private company",
+"categorie": "LIMITEE",
+"elf": "WFYL",
+"total": 103,
+"actives": 98
+},
+{
+"forme": "HW77",
+"libelle": "International Business Company",
+"categorie": "LIMITEE",
+"elf": "HW77",
+"total": 97,
+"actives": 97
+},
+{
+"forme": "H64R",
+"libelle": "private company",
+"categorie": "LIMITEE",
+"elf": "H64R",
+"total": 78,
+"actives": 77
+},
+{
+"forme": "29OB",
+"libelle": "foundation",
+"categorie": "FONDATION",
+"elf": "29OB",
+"total": 19,
+"actives": 17
+},
+{
+"forme": "4EP1",
+"libelle": "multiform foundation",
+"categorie": "FONDATION",
+"elf": "4EP1",
+"total": 18,
+"actives": 18
 },
 {
 "forme": "(entreprise, forme non précisée)",
@@ -14,5 +62,93 @@
 "elf": null,
 "total": 11,
 "actives": 0
+},
+{
+"forme": "I93O",
+"libelle": "public company",
+"categorie": "PUBLIC",
+"elf": "I93O",
+"total": 10,
+"actives": 10
+},
+{
+"forme": "AHRM",
+"libelle": "limited partnership",
+"categorie": "PERSONNES",
+"elf": "AHRM",
+"total": 7,
+"actives": 7
+},
+{
+"forme": "7Z3M",
+"libelle": "public company",
+"categorie": "PUBLIC",
+"elf": "7Z3M",
+"total": 5,
+"actives": 5
+},
+{
+"forme": "ZJZB",
+"libelle": "exempt private company",
+"categorie": "LIMITEE",
+"elf": "ZJZB",
+"total": 4,
+"actives": 4
+},
+{
+"forme": "I03S",
+"libelle": "international exempt trust",
+"categorie": "FIDUCIE",
+"elf": "I03S",
+"total": 3,
+"actives": 3
+},
+{
+"forme": "BSZ8",
+"libelle": "Stiftung",
+"categorie": "FONDATION",
+"elf": "BSZ8",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "54M6",
+"libelle": "besloten vennootschap met beperkte aansprakelijkheid",
+"categorie": "LIMITEE",
+"elf": "54M6",
+"total": 1,
+"actives": 0
+},
+{
+"forme": "FG2L",
+"libelle": "company",
+"categorie": "LIMITEE",
+"elf": "FG2L",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "EF4Y",
+"libelle": "foundation",
+"categorie": "FONDATION",
+"elf": "EF4Y",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "I8G4",
+"libelle": "exempt private company",
+"categorie": "LIMITEE",
+"elf": "I8G4",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "OTE3",
+"libelle": "exempt limited partnership",
+"categorie": "PERSONNES",
+"elf": "OTE3",
+"total": 1,
+"actives": 1
 }
 ]

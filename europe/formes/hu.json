@@ -1,18 +1,386 @@
 [
 {
-"forme": "(société, forme non précisée)",
-"libelle": "(société, forme non précisée)",
+"forme": "P9F2",
+"libelle": "Korlátolt felelősségű társaság",
 "categorie": "AUTRE",
-"elf": null,
-"total": 26516,
-"actives": 25302
+"elf": "P9F2",
+"total": 17530,
+"actives": 16721
+},
+{
+"forme": "BKUX",
+"libelle": "Zártkörűen működő részvénytársaság",
+"categorie": "AUTRE",
+"elf": "BKUX",
+"total": 2917,
+"actives": 2762
 },
 {
 "forme": "(entreprise, forme non précisée)",
 "libelle": "(entreprise, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 2554,
+"total": 2405,
 "actives": 0
+},
+{
+"forme": "EO9F",
+"libelle": "Részvénytársaság",
+"categorie": "AUTRE",
+"elf": "EO9F",
+"total": 1466,
+"actives": 1340
+},
+{
+"forme": "8VH3",
+"libelle": "Befektetési alap",
+"categorie": "AUTRE",
+"elf": "8VH3",
+"total": 1435,
+"actives": 1271
+},
+{
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1035,
+"actives": 1000
+},
+{
+"forme": "S3DA",
+"libelle": "Betéti társaság",
+"categorie": "AUTRE",
+"elf": "S3DA",
+"total": 742,
+"actives": 710
+},
+{
+"forme": "BMYJ",
+"libelle": "Egyéb alapítvány",
+"categorie": "AUTRE",
+"elf": "BMYJ",
+"total": 253,
+"actives": 250
+},
+{
+"forme": "876R",
+"libelle": "Egyéb egyesület",
+"categorie": "AUTRE",
+"elf": "876R",
+"total": 249,
+"actives": 243
+},
+{
+"forme": "4C5L",
+"libelle": "Ügyvédi Iroda",
+"categorie": "AUTRE",
+"elf": "4C5L",
+"total": 166,
+"actives": 166
+},
+{
+"forme": "ESTU",
+"libelle": "Társasház",
+"categorie": "AUTRE",
+"elf": "ESTU",
+"total": 112,
+"actives": 112
+},
+{
+"forme": "BJ8Q",
+"libelle": "Egyéni vállalkozás",
+"categorie": "AUTRE",
+"elf": "BJ8Q",
+"total": 108,
+"actives": 106
+},
+{
+"forme": "4QRE",
+"libelle": "Önkormányzat",
+"categorie": "AUTRE",
+"elf": "4QRE",
+"total": 106,
+"actives": 106
+},
+{
+"forme": "DPY1",
+"libelle": "Egyéb szövetkezet",
+"categorie": "AUTRE",
+"elf": "DPY1",
+"total": 97,
+"actives": 82
+},
+{
+"forme": "LNY0",
+"libelle": "Egyházi szervezetek",
+"categorie": "AUTRE",
+"elf": "LNY0",
+"total": 69,
+"actives": 69
+},
+{
+"forme": "8UEG",
+"libelle": "Nyilvánosan működő részvénytársaság",
+"categorie": "AUTRE",
+"elf": "8UEG",
+"total": 54,
+"actives": 50
+},
+{
+"forme": "2LB5",
+"libelle": "Munkavállalói Résztulajdonosi Program szervezet",
+"categorie": "AUTRE",
+"elf": "2LB5",
+"total": 46,
+"actives": 45
+},
+{
+"forme": "M1DW",
+"libelle": "Önkéntes kölcsönös biztosítópénztár",
+"categorie": "AUTRE",
+"elf": "M1DW",
+"total": 41,
+"actives": 39
+},
+{
+"forme": "BSK1",
+"libelle": "Oktatási intézmények",
+"categorie": "AUTRE",
+"elf": "BSK1",
+"total": 28,
+"actives": 28
+},
+{
+"forme": "QYV5",
+"libelle": "Költségvetési szerv",
+"categorie": "AUTRE",
+"elf": "QYV5",
+"total": 26,
+"actives": 26
+},
+{
+"forme": "TSVO",
+"libelle": "Szövetség (kivéve sportszövetség)",
+"categorie": "AUTRE",
+"elf": "TSVO",
+"total": 21,
+"actives": 21
+},
+{
+"forme": "4WV7",
+"libelle": "Egyéb köztestület",
+"categorie": "AUTRE",
+"elf": "4WV7",
+"total": 21,
+"actives": 21
+},
+{
+"forme": "2A44",
+"libelle": "Egyéni cég",
+"categorie": "AUTRE",
+"elf": "2A44",
+"total": 20,
+"actives": 20
+},
+{
+"forme": "V3LT",
+"libelle": "Erdőbirtokossági Társulat",
+"categorie": "AUTRE",
+"elf": "V3LT",
+"total": 18,
+"actives": 17
+},
+{
+"forme": "995K",
+"libelle": "Magánnyugdíjpénztár",
+"categorie": "AUTRE",
+"elf": "995K",
+"total": 17,
+"actives": 14
+},
+{
+"forme": "ZQAQ",
+"libelle": "Közjegyzői iroda",
+"categorie": "AUTRE",
+"elf": "ZQAQ",
+"total": 16,
+"actives": 16
+},
+{
+"forme": "J6MO",
+"libelle": "Közkereseti társaság",
+"categorie": "AUTRE",
+"elf": "J6MO",
+"total": 15,
+"actives": 14
+},
+{
+"forme": "OII5",
+"libelle": "Egyéni ügyvéd",
+"categorie": "AUTRE",
+"elf": "OII5",
+"total": 9,
+"actives": 9
+},
+{
+"forme": "XW5U",
+"libelle": "Európai részvénytársaság",
+"categorie": "AUTRE",
+"elf": "XW5U",
+"total": 8,
+"actives": 7
+},
+{
+"forme": "54M6",
+"libelle": "besloten vennootschap met beperkte aansprakelijkheid",
+"categorie": "LIMITEE",
+"elf": "54M6",
+"total": 6,
+"actives": 5
+},
+{
+"forme": "YOMR",
+"libelle": "Őstermelők családi gazdasága ",
+"categorie": "AUTRE",
+"elf": "YOMR",
+"total": 4,
+"actives": 4
+},
+{
+"forme": "HTJD",
+"libelle": "Közhasznú társaság",
+"categorie": "AUTRE",
+"elf": "HTJD",
+"total": 4,
+"actives": 4
+},
+{
+"forme": "C061",
+"libelle": "Public Limited Liability Company",
+"categorie": "ACTIONS",
+"elf": "C061",
+"total": 4,
+"actives": 4
+},
+{
+"forme": "Y64R",
+"libelle": "Országos betétbiztosítási alap",
+"categorie": "AUTRE",
+"elf": "Y64R",
+"total": 3,
+"actives": 3
+},
+{
+"forme": "EQOV",
+"libelle": "Aktiengesellschaft",
+"categorie": "ACTIONS",
+"elf": "EQOV",
+"total": 2,
+"actives": 2
+},
+{
+"forme": "8Z6G",
+"libelle": "Kommanditgesellschaft",
+"categorie": "PERSONNES",
+"elf": "8Z6G",
+"total": 2,
+"actives": 2
+},
+{
+"forme": "R85P",
+"libelle": "Naamloze vennootschap",
+"categorie": "ACTIONS",
+"elf": "R85P",
+"total": 2,
+"actives": 2
+},
+{
+"forme": "X0SX",
+"libelle": "Takarék- és hitelszövetkezet",
+"categorie": "AUTRE",
+"elf": "X0SX",
+"total": 2,
+"actives": 1
+},
+{
+"forme": "JC0Y",
+"libelle": "Osaühing",
+"categorie": "LIMITEE",
+"elf": "JC0Y",
+"total": 2,
+"actives": 2
+},
+{
+"forme": "2HBR",
+"libelle": "Gesellschaft mit beschränkter Haftung",
+"categorie": "AUTRE",
+"elf": "2HBR",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "AXSB",
+"libelle": "Gesellschaft mit beschränkter Haftung",
+"categorie": "AUTRE",
+"elf": "AXSB",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "6CQN",
+"libelle": "Akciová společnost",
+"categorie": "ACTIONS",
+"elf": "6CQN",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "H0PO",
+"libelle": "Private Limited Company",
+"categorie": "LIMITEE",
+"elf": "H0PO",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "DDKQ",
+"libelle": "Public Limited Company",
+"categorie": "ACTIONS",
+"elf": "DDKQ",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "LGWG",
+"libelle": "Designated Activity Company",
+"categorie": "LIMITEE",
+"elf": "LGWG",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "HZEH",
+"libelle": "Limited Liability Company",
+"categorie": "LIMITEE",
+"elf": "HZEH",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "W2NK",
+"libelle": "Anónimi Etería",
+"categorie": "AUTRE",
+"elf": "W2NK",
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Z0EY",
+"libelle": "Limited Liability Partnership",
+"categorie": "PERSONNES",
+"elf": "Z0EY",
+"total": 1,
+"actives": 1
 }
 ]

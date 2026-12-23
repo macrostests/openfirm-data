@@ -1,18 +1,186 @@
 [
 {
+"forme": "P2R9",
+"libelle": "Limited Liability Company",
+"categorie": "LIMITEE",
+"elf": "P2R9",
+"total": 2184,
+"actives": 2076
+},
+{
 "forme": "(société, forme non précisée)",
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 4133,
-"actives": 3953
+"total": 1608,
+"actives": 1539
+},
+{
+"forme": "F7KI",
+"libelle": "Limited Partnership",
+"categorie": "PERSONNES",
+"elf": "F7KI",
+"total": 222,
+"actives": 217
 },
 {
 "forme": "(entreprise, forme non précisée)",
 "libelle": "(entreprise, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 201,
+"total": 197,
 "actives": 0
+},
+{
+"forme": "Q4BE",
+"libelle": "government entity",
+"categorie": "PUBLIC",
+"elf": "Q4BE",
+"total": 51,
+"actives": 51
+},
+{
+"forme": "4LEA",
+"libelle": "Unlimited Liability Company",
+"categorie": "LIMITEE",
+"elf": "4LEA",
+"total": 21,
+"actives": 21
+},
+{
+"forme": "Z6ZU",
+"libelle": "Cooperative Company",
+"categorie": "COOPERATIVE",
+"elf": "Z6ZU",
+"total": 15,
+"actives": 15
+},
+{
+"forme": "TF8L",
+"libelle": "Charitable Trust",
+"categorie": "FIDUCIE",
+"elf": "TF8L",
+"total": 9,
+"actives": 9
+},
+{
+"forme": "3EPR",
+"libelle": "Incorporated Society",
+"categorie": "ACTIONS",
+"elf": "3EPR",
+"total": 7,
+"actives": 7
+},
+{
+"forme": "TXVC",
+"libelle": "Limited Proprietary Company",
+"categorie": "LIMITEE",
+"elf": "TXVC",
+"total": 3,
+"actives": 2
+},
+{
+"forme": "I8Z8",
+"libelle": "Credit union",
+"categorie": "COOPERATIVE",
+"elf": "I8Z8",
+"total": 2,
+"actives": 2
+},
+{
+"forme": "WEIB",
+"libelle": "Partnership",
+"categorie": "PERSONNES",
+"elf": "WEIB",
+"total": 2,
+"actives": 2
+},
+{
+"forme": "R4KK",
+"libelle": "Public Company limited by shares",
+"categorie": "LIMITEE",
+"elf": "R4KK",
+"total": 2,
+"actives": 2
+},
+{
+"forme": "HX4T",
+"libelle": "Building society",
+"categorie": "AUTRE",
+"elf": "HX4T",
+"total": 2,
+"actives": 2
+},
+{
+"forme": "54M6",
+"libelle": "besloten vennootschap met beperkte aansprakelijkheid",
+"categorie": "LIMITEE",
+"elf": "54M6",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "8VZ0",
+"libelle": "Trust",
+"categorie": "FIDUCIE",
+"elf": "8VZ0",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "7TPC",
+"libelle": "Trust",
+"categorie": "FIDUCIE",
+"elf": "7TPC",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "ECAK",
+"libelle": "qi ye",
+"categorie": "AUTRE",
+"elf": "ECAK",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "FCAN",
+"libelle": "Māori Incorporation",
+"categorie": "ACTIONS",
+"elf": "FCAN",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "Q2A1",
+"libelle": "Société commerciale étrangère immatriculée au RCS",
+"categorie": "AUTRE",
+"elf": "Q2A1",
+"total": 1,
+"actives": 0
+},
+{
+"forme": "LFSO",
+"libelle": "Industrial and provident society",
+"categorie": "COOPERATIVE",
+"elf": "LFSO",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "QF8K",
+"libelle": "Sole Trader",
+"categorie": "INDIVIDUELLE",
+"elf": "QF8K",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "XJHM",
+"libelle": "Aktiebolag",
+"categorie": "ACTIONS",
+"elf": "XJHM",
+"total": 1,
+"actives": 1
 }
 ]

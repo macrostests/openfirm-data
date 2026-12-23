@@ -8,11 +8,59 @@
 "actives": 0
 },
 {
+"forme": "56NA",
+"libelle": "Private Limited By Share",
+"categorie": "ACTIONS",
+"elf": "56NA",
+"total": 81,
+"actives": 80
+},
+{
 "forme": "(société, forme non précisée)",
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 141,
-"actives": 138
+"total": 34,
+"actives": 32
+},
+{
+"forme": "VBJW",
+"libelle": "Public Limited Company",
+"categorie": "ACTIONS",
+"elf": "VBJW",
+"total": 17,
+"actives": 17
+},
+{
+"forme": "J5RC",
+"libelle": "Private Limited By Guarantee",
+"categorie": "LIMITEE",
+"elf": "J5RC",
+"total": 4,
+"actives": 4
+},
+{
+"forme": "4HD1",
+"libelle": "Sole Proprietorship",
+"categorie": "INDIVIDUELLE",
+"elf": "4HD1",
+"total": 3,
+"actives": 3
+},
+{
+"forme": "I0X7",
+"libelle": "Private Unlimited By Share",
+"categorie": "ACTIONS",
+"elf": "I0X7",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "PH5T",
+"libelle": "Public Unlimited Company",
+"categorie": "PUBLIC",
+"elf": "PH5T",
+"total": 1,
+"actives": 1
 }
 ]

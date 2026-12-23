@@ -4,7 +4,7 @@
 "libelle": "(entreprise, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 2155,
+"total": 2154,
 "actives": 0
 },
 {
@@ -12,7 +12,47 @@
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 153,
-"actives": 152
+"total": 43,
+"actives": 42
+},
+{
+"forme": "4XMS",
+"libelle": "Private Limited Company (multi member)",
+"categorie": "LIMITEE",
+"elf": "4XMS",
+"total": 40,
+"actives": 40
+},
+{
+"forme": "VQV6",
+"libelle": "Public Limited Company (listed)",
+"categorie": "ACTIONS",
+"elf": "VQV6",
+"total": 36,
+"actives": 35
+},
+{
+"forme": "88OX",
+"libelle": "Private Limited Company (single member)",
+"categorie": "LIMITEE",
+"elf": "88OX",
+"total": 25,
+"actives": 25
+},
+{
+"forme": "RKYF",
+"libelle": "Public Limited Company (unlisted)",
+"categorie": "ACTIONS",
+"elf": "RKYF",
+"total": 8,
+"actives": 8
+},
+{
+"forme": "7IYW",
+"libelle": "Company Limited by Guarantee (having share capital)",
+"categorie": "LIMITEE",
+"elf": "7IYW",
+"total": 2,
+"actives": 2
 }
 ]

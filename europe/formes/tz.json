@@ -4,15 +4,47 @@
 "libelle": "(entreprise, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 1710,
+"total": 1708,
 "actives": 0
+},
+{
+"forme": "7QWA",
+"libelle": "Private Limited Company",
+"categorie": "LIMITEE",
+"elf": "7QWA",
+"total": 39,
+"actives": 37
 },
 {
 "forme": "(société, forme non précisée)",
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 83,
-"actives": 82
+"total": 38,
+"actives": 37
+},
+{
+"forme": "JZED",
+"libelle": "Public Limited Company",
+"categorie": "ACTIONS",
+"elf": "JZED",
+"total": 6,
+"actives": 6
+},
+{
+"forme": "9GXA",
+"libelle": "Profit Corporation",
+"categorie": "ACTIONS",
+"elf": "9GXA",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "ND8M",
+"libelle": "Non-Governmental Organisation ",
+"categorie": "PUBLIC",
+"elf": "ND8M",
+"total": 1,
+"actives": 1
 }
 ]

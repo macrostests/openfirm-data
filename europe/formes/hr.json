@@ -4,15 +4,191 @@
 "libelle": "(entreprise, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 3243,
+"total": 3220,
 "actives": 0
+},
+{
+"forme": "OQWO",
+"libelle": "Društvo s ograničenom odgovornošću (jednostavno društvo s ograničenom odgovornošću)",
+"categorie": "PERSONNES",
+"elf": "OQWO",
+"total": 2109,
+"actives": 1887
+},
+{
+"forme": "LUMA",
+"libelle": "Dioničko društvo",
+"categorie": "ASSOCIATION",
+"elf": "LUMA",
+"total": 640,
+"actives": 535
+},
+{
+"forme": "28RA",
+"libelle": "Fond",
+"categorie": "FONDATION",
+"elf": "28RA",
+"total": 323,
+"actives": 218
+},
+{
+"forme": "9D9U",
+"libelle": "Trgovac pojedinac",
+"categorie": "AUTRE",
+"elf": "9D9U",
+"total": 33,
+"actives": 31
 },
 {
 "forme": "(société, forme non précisée)",
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 3198,
-"actives": 2752
+"total": 30,
+"actives": 11
+},
+{
+"forme": "ZFQS",
+"libelle": "Ustanova",
+"categorie": "FONDATION",
+"elf": "ZFQS",
+"total": 22,
+"actives": 21
+},
+{
+"forme": "EYKU",
+"libelle": "Stečajna masa",
+"categorie": "ACTIONS",
+"elf": "EYKU",
+"total": 11,
+"actives": 2
+},
+{
+"forme": "274G",
+"libelle": "Udruga",
+"categorie": "AUTRE",
+"elf": "274G",
+"total": 8,
+"actives": 8
+},
+{
+"forme": "KP34",
+"libelle": "Javno trgovačko društvo",
+"categorie": "ASSOCIATION",
+"elf": "KP34",
+"total": 7,
+"actives": 6
+},
+{
+"forme": "ZMY8",
+"libelle": "Zaklada",
+"categorie": "AUTRE",
+"elf": "ZMY8",
+"total": 7,
+"actives": 7
+},
+{
+"forme": "XQLW",
+"libelle": "Jedinica lokalne ili područne (regionalne) samouprave",
+"categorie": "PUBLIC",
+"elf": "XQLW",
+"total": 6,
+"actives": 6
+},
+{
+"forme": "G5RH",
+"libelle": "Zadruge",
+"categorie": "COOPERATIVE",
+"elf": "G5RH",
+"total": 5,
+"actives": 2
+},
+{
+"forme": "TSA0",
+"libelle": "Tijelo državne uprave",
+"categorie": "AUTRE",
+"elf": "TSA0",
+"total": 3,
+"actives": 3
+},
+{
+"forme": "6RD2",
+"libelle": "Agencije I druge samostalne pravne osobe s javnim ovlastima",
+"categorie": "AUTRE",
+"elf": "6RD2",
+"total": 3,
+"actives": 3
+},
+{
+"forme": "MF7P",
+"libelle": "Komanditno društvo",
+"categorie": "PERSONNES",
+"elf": "MF7P",
+"total": 3,
+"actives": 2
+},
+{
+"forme": "KBKD",
+"libelle": "družba z omejeno odgovornostjo",
+"categorie": "LIMITEE",
+"elf": "KBKD",
+"total": 2,
+"actives": 2
+},
+{
+"forme": "6Q6D",
+"libelle": "Pravna osoba Katoličke Crkve",
+"categorie": "AUTRE",
+"elf": "6Q6D",
+"total": 2,
+"actives": 2
+},
+{
+"forme": "SPJ7",
+"libelle": "Vjerska zajednica",
+"categorie": "AUTRE",
+"elf": "SPJ7",
+"total": 2,
+"actives": 2
+},
+{
+"forme": "AXSB",
+"libelle": "Gesellschaft mit beschränkter Haftung",
+"categorie": "AUTRE",
+"elf": "AXSB",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "EO9F",
+"libelle": "Részvénytársaság",
+"categorie": "AUTRE",
+"elf": "EO9F",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "E9CM",
+"libelle": "Europsko društvo (Societas Europaea, skraćeno SE)",
+"categorie": "ASSOCIATION",
+"elf": "E9CM",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "W2NK",
+"libelle": "Anónimi Etería",
+"categorie": "AUTRE",
+"elf": "W2NK",
+"total": 1,
+"actives": 0
+},
+{
+"forme": "YA9S",
+"libelle": "Zajednica ustanova",
+"categorie": "FONDATION",
+"elf": "YA9S",
+"total": 1,
+"actives": 1
 }
 ]

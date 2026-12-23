@@ -4,15 +4,143 @@
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 2418,
-"actives": 2350
+"total": 1416,
+"actives": 1388
 },
 {
 "forme": "(entreprise, forme non précisée)",
 "libelle": "(entreprise, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 911,
+"total": 904,
 "actives": 0
+},
+{
+"forme": "K09K",
+"libelle": "Bris̄ʹạthcảkạd",
+"categorie": "AUTRE",
+"elf": "K09K",
+"total": 834,
+"actives": 792
+},
+{
+"forme": "O0OZ",
+"libelle": "Bris̄ʹạth mh̄āchn cảkạd",
+"categorie": "AUTRE",
+"elf": "O0OZ",
+"total": 154,
+"actives": 150
+},
+{
+"forme": "54M6",
+"libelle": "besloten vennootschap met beperkte aansprakelijkheid",
+"categorie": "LIMITEE",
+"elf": "54M6",
+"total": 3,
+"actives": 2
+},
+{
+"forme": "XTIQ",
+"libelle": "Corporation",
+"categorie": "ACTIONS",
+"elf": "XTIQ",
+"total": 3,
+"actives": 3
+},
+{
+"forme": "FDRT",
+"libelle": "S̄mākhm cdthabeīyn",
+"categorie": "AUTRE",
+"elf": "FDRT",
+"total": 2,
+"actives": 2
+},
+{
+"forme": "VSTJ",
+"libelle": "Nitibukhkhl xụ̄̀n thī̀ cạdtậng k̄hụ̂n tām kḍh̄māy phiṣ̄es̄ʹ",
+"categorie": "AUTRE",
+"elf": "VSTJ",
+"total": 2,
+"actives": 2
+},
+{
+"forme": "N8FJ",
+"libelle": "S̄̀wn rāchkār",
+"categorie": "AUTRE",
+"elf": "N8FJ",
+"total": 2,
+"actives": 2
+},
+{
+"forme": "46FG",
+"libelle": "Cạngh̄wạd",
+"categorie": "AUTRE",
+"elf": "46FG",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "EAD0",
+"libelle": "Company Limited by Shares",
+"categorie": "LIMITEE",
+"elf": "EAD0",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "DKUW",
+"libelle": "Osakeyhtiö",
+"categorie": "ACTIONS",
+"elf": "DKUW",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "D87D",
+"libelle": "Mūlniṭhi cdthabeīyn",
+"categorie": "AUTRE",
+"elf": "D87D",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "7OYN",
+"libelle": "Public Limited Company",
+"categorie": "ACTIONS",
+"elf": "7OYN",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "7AS7",
+"libelle": "Exempted Companies Limited by Shares",
+"categorie": "LIMITEE",
+"elf": "7AS7",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "6CHY",
+"libelle": "société par actions simplifiée",
+"categorie": "ACTIONS",
+"elf": "6CHY",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "JUEU",
+"libelle": "H̄̂āngh̄ûns̄̀wncảkạd",
+"categorie": "AUTRE",
+"elf": "JUEU",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "R85P",
+"libelle": "Naamloze vennootschap",
+"categorie": "ACTIONS",
+"elf": "R85P",
+"total": 1,
+"actives": 1
 }
 ]

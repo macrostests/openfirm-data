@@ -4,7 +4,7 @@
 "libelle": "(entreprise, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 3439,
+"total": 3438,
 "actives": 0
 },
 {
@@ -12,7 +12,55 @@
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 385,
-"actives": 381
+"total": 147,
+"actives": 144
+},
+{
+"forme": "0OCP",
+"libelle": "công ty trách nhiệm hữu hạn",
+"categorie": "AUTRE",
+"elf": "0OCP",
+"total": 84,
+"actives": 82
+},
+{
+"forme": "4RXL",
+"libelle": "công ty trách nhiệm hữu hạn một thành viên",
+"categorie": "AUTRE",
+"elf": "4RXL",
+"total": 77,
+"actives": 77
+},
+{
+"forme": "OMP4",
+"libelle": "công ty cổ phần",
+"categorie": "AUTRE",
+"elf": "OMP4",
+"total": 72,
+"actives": 72
+},
+{
+"forme": "S97E",
+"libelle": "Hợp tác xã",
+"categorie": "AUTRE",
+"elf": "S97E",
+"total": 4,
+"actives": 4
+},
+{
+"forme": "CZPI",
+"libelle": "doanh nghiệp nhà nước",
+"categorie": "AUTRE",
+"elf": "CZPI",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "B5PM",
+"libelle": "naamloze vennootschap",
+"categorie": "ACTIONS",
+"elf": "B5PM",
+"total": 1,
+"actives": 1
 }
 ]

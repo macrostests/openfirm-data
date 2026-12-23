@@ -20,8 +20,8 @@
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 11921,
-"actives": 112
+"total": 11919,
+"actives": 110
 },
 {
 "forme": "Sociedade unipessoal por quotas (一人有限公司)",
@@ -38,5 +38,13 @@
 "elf": null,
 "total": 108,
 "actives": 0
+},
+{
+"forme": "ECAK",
+"libelle": "qi ye",
+"categorie": "AUTRE",
+"elf": "ECAK",
+"total": 2,
+"actives": 2
 }
 ]

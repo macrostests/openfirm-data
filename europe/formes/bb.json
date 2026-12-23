@@ -40,20 +40,20 @@
 "actives": 0
 },
 {
-"forme": "(société, forme non précisée)",
-"libelle": "(société, forme non précisée)",
-"categorie": "AUTRE",
-"elf": null,
-"total": 392,
-"actives": 302
-},
-{
 "forme": "EC",
 "libelle": "EC",
 "categorie": "SUCCURSALE",
 "elf": null,
 "total": 289,
 "actives": 0
+},
+{
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 232,
+"actives": 148
 },
 {
 "forme": "NPC",
@@ -112,6 +112,22 @@
 "actives": 0
 },
 {
+"forme": "HTBY",
+"libelle": "company",
+"categorie": "LIMITEE",
+"elf": "HTBY",
+"total": 68,
+"actives": 65
+},
+{
+"forme": "Q9Y1",
+"libelle": "international business company",
+"categorie": "LIMITEE",
+"elf": "Q9Y1",
+"total": 65,
+"actives": 62
+},
+{
 "forme": "TRADE UNION REGISTER",
 "libelle": "TRADE UNION REGISTER",
 "categorie": "ASSOCIATION",
@@ -126,6 +142,14 @@
 "elf": null,
 "total": 22,
 "actives": 0
+},
+{
+"forme": "2T7B",
+"libelle": "society with restricted liability",
+"categorie": "AUTRE",
+"elf": "2T7B",
+"total": 18,
+"actives": 18
 },
 {
 "forme": "EXTERNAL NON-PROFIT REGISTER",
@@ -152,6 +176,14 @@
 "actives": 0
 },
 {
+"forme": "EKJG",
+"libelle": "segregated cell company",
+"categorie": "LIMITEE",
+"elf": "EKJG",
+"total": 4,
+"actives": 4
+},
+{
 "forme": "LP",
 "libelle": "LP",
 "categorie": "PERSONNES",
@@ -174,6 +206,14 @@
 "elf": null,
 "total": 3,
 "actives": 0
+},
+{
+"forme": "X2X1",
+"libelle": "limited partnership",
+"categorie": "PERSONNES",
+"elf": "X2X1",
+"total": 3,
+"actives": 3
 },
 {
 "forme": "FORMER ACT COMPANIES (NOT CONTINUED)",
@@ -200,11 +240,27 @@
 "actives": 0
 },
 {
+"forme": "KYFD",
+"libelle": "non-profit company",
+"categorie": "ASSOCIATION",
+"elf": "KYFD",
+"total": 1,
+"actives": 1
+},
+{
 "forme": "QUALIFYING INSURANCE COMPANY REGISTER",
 "libelle": "QUALIFYING INSURANCE COMPANY REGISTER",
 "categorie": "LIMITEE",
 "elf": null,
 "total": 1,
 "actives": 0
+},
+{
+"forme": "TEPY",
+"libelle": "public company",
+"categorie": "PUBLIC",
+"elf": "TEPY",
+"total": 1,
+"actives": 1
 }
 ]

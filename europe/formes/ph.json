@@ -40,11 +40,147 @@
 "actives": 0
 },
 {
+"forme": "WHGH",
+"libelle": "stock corporation",
+"categorie": "ACTIONS",
+"elf": "WHGH",
+"total": 375,
+"actives": 373
+},
+{
 "forme": "(société, forme non précisée)",
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 609,
-"actives": 604
+"total": 192,
+"actives": 189
+},
+{
+"forme": "SPX9",
+"libelle": "close corporation",
+"categorie": "ACTIONS",
+"elf": "SPX9",
+"total": 10,
+"actives": 10
+},
+{
+"forme": "76ME",
+"libelle": "nonstock corporation",
+"categorie": "ACTIONS",
+"elf": "76ME",
+"total": 10,
+"actives": 10
+},
+{
+"forme": "KJOW",
+"libelle": "one person corporation",
+"categorie": "ACTIONS",
+"elf": "KJOW",
+"total": 5,
+"actives": 5
+},
+{
+"forme": "IWZF",
+"libelle": "Private Company Limited by Shares",
+"categorie": "LIMITEE",
+"elf": "IWZF",
+"total": 4,
+"actives": 4
+},
+{
+"forme": "IODM",
+"libelle": "educational corporation",
+"categorie": "ACTIONS",
+"elf": "IODM",
+"total": 2,
+"actives": 2
+},
+{
+"forme": "ECAK",
+"libelle": "qi ye",
+"categorie": "AUTRE",
+"elf": "ECAK",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "54M6",
+"libelle": "besloten vennootschap met beperkte aansprakelijkheid",
+"categorie": "LIMITEE",
+"elf": "54M6",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "62VJ",
+"libelle": "National Bank",
+"categorie": "AUTRE",
+"elf": "62VJ",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "OSBR",
+"libelle": "company limited by shares",
+"categorie": "LIMITEE",
+"elf": "OSBR",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "MVII",
+"libelle": "Company limited by shares",
+"categorie": "LIMITEE",
+"elf": "MVII",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "GCU5",
+"libelle": "Corporation",
+"categorie": "ACTIONS",
+"elf": "GCU5",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "HZEH",
+"libelle": "Limited Liability Company",
+"categorie": "LIMITEE",
+"elf": "HZEH",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "R0BI",
+"libelle": "For-Profit Corporation",
+"categorie": "ACTIONS",
+"elf": "R0BI",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "TD8P",
+"libelle": "gǔ fèn yǒu xiàn gōng sī",
+"categorie": "AUTRE",
+"elf": "TD8P",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "XTIQ",
+"libelle": "Corporation",
+"categorie": "ACTIONS",
+"elf": "XTIQ",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "YSP9",
+"libelle": "Private Limited Company",
+"categorie": "LIMITEE",
+"elf": "YSP9",
+"total": 1,
+"actives": 1
 }
 ]

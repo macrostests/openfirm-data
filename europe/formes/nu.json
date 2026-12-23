@@ -28,7 +28,15 @@
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 2,
-"actives": 2
+"total": 1,
+"actives": 1
+},
+{
+"forme": "AXSB",
+"libelle": "Gesellschaft mit beschränkter Haftung",
+"categorie": "AUTRE",
+"elf": "AXSB",
+"total": 1,
+"actives": 1
 }
 ]

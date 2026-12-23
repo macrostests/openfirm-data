@@ -8,12 +8,28 @@
 "actives": 30546
 },
 {
+"forme": "G7H0",
+"libelle": "Private Company",
+"categorie": "LIMITEE",
+"elf": "G7H0",
+"total": 2745,
+"actives": 2545
+},
+{
 "forme": "(société, forme non précisée)",
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 4597,
-"actives": 4278
+"total": 1318,
+"actives": 1239
+},
+{
+"forme": "XXCZ",
+"libelle": "Public company limited by shares",
+"categorie": "LIMITEE",
+"elf": "XXCZ",
+"total": 437,
+"actives": 404
 },
 {
 "forme": "Foundation / Association",
@@ -30,5 +46,93 @@
 "elf": null,
 "total": 178,
 "actives": 178
+},
+{
+"forme": "JWWT",
+"libelle": "Foundation",
+"categorie": "FONDATION",
+"elf": "JWWT",
+"total": 25,
+"actives": 25
+},
+{
+"forme": "AOS4",
+"libelle": "Private Company Limited By Guarantee",
+"categorie": "LIMITEE",
+"elf": "AOS4",
+"total": 23,
+"actives": 20
+},
+{
+"forme": "4AJY",
+"libelle": "Business",
+"categorie": "AUTRE",
+"elf": "4AJY",
+"total": 16,
+"actives": 14
+},
+{
+"forme": "J76S",
+"libelle": "Limited Partnership",
+"categorie": "PERSONNES",
+"elf": "J76S",
+"total": 16,
+"actives": 15
+},
+{
+"forme": "O786",
+"libelle": "Société",
+"categorie": "AUTRE",
+"elf": "O786",
+"total": 8,
+"actives": 8
+},
+{
+"forme": "RTVE",
+"libelle": "Limited Liability Partnership",
+"categorie": "PERSONNES",
+"elf": "RTVE",
+"total": 3,
+"actives": 3
+},
+{
+"forme": "RJYT",
+"libelle": "Trade Union",
+"categorie": "ASSOCIATION",
+"elf": "RJYT",
+"total": 2,
+"actives": 2
+},
+{
+"forme": "6EH6",
+"libelle": "company limited by shares",
+"categorie": "LIMITEE",
+"elf": "6EH6",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "2QMJ",
+"libelle": "Trust",
+"categorie": "FIDUCIE",
+"elf": "2QMJ",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "6M6Z",
+"libelle": "Public Company Limited By Guarantee",
+"categorie": "LIMITEE",
+"elf": "6M6Z",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "S2J1",
+"libelle": "Others",
+"categorie": "AUTRE",
+"elf": "S2J1",
+"total": 1,
+"actives": 0
 }
 ]

@@ -1,11 +1,19 @@
 [
 {
+"forme": "JTJE",
+"libelle": "Local Company",
+"categorie": "LIMITEE",
+"elf": "JTJE",
+"total": 66,
+"actives": 63
+},
+{
 "forme": "(société, forme non précisée)",
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 164,
-"actives": 152
+"total": 48,
+"actives": 44
 },
 {
 "forme": "(entreprise, forme non précisée)",
@@ -13,6 +21,22 @@
 "categorie": "AUTRE",
 "elf": null,
 "total": 47,
+"actives": 0
+},
+{
+"forme": "5Q66",
+"libelle": "International Company",
+"categorie": "LIMITEE",
+"elf": "5Q66",
+"total": 47,
+"actives": 45
+},
+{
+"forme": "A35I",
+"libelle": "Overseas Company",
+"categorie": "SUCCURSALE",
+"elf": "A35I",
+"total": 3,
 "actives": 0
 }
 ]

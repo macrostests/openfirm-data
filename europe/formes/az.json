@@ -8,11 +8,67 @@
 "actives": 0
 },
 {
+"forme": "K81Q",
+"libelle": "Açıq səhmdar cəmiyyəti",
+"categorie": "AUTRE",
+"elf": "K81Q",
+"total": 23,
+"actives": 23
+},
+{
+"forme": "6JHZ",
+"libelle": "Məhdud məsuliyyətli cəmiyyəti",
+"categorie": "AUTRE",
+"elf": "6JHZ",
+"total": 21,
+"actives": 21
+},
+{
 "forme": "(société, forme non précisée)",
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 78,
-"actives": 77
+"total": 15,
+"actives": 14
+},
+{
+"forme": "M4LU",
+"libelle": "Qapalı səhmdar cəmiyyəti",
+"categorie": "AUTRE",
+"elf": "M4LU",
+"total": 15,
+"actives": 15
+},
+{
+"forme": "H0PO",
+"libelle": "Private Limited Company",
+"categorie": "LIMITEE",
+"elf": "H0PO",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "SLXJ",
+"libelle": "Asılı təsərrüfat cəmiyyəti",
+"categorie": "AUTRE",
+"elf": "SLXJ",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "U0SP",
+"libelle": "İctimai birliklər",
+"categorie": "AUTRE",
+"elf": "U0SP",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "ZD74",
+"libelle": "Fondlar",
+"categorie": "AUTRE",
+"elf": "ZD74",
+"total": 1,
+"actives": 1
 }
 ]
