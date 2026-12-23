@@ -80,6 +80,8 @@ def garde_fou(cc, total, seuil=0.8):
         return
     a = (r2_json(f"{cc}/stats.json") or {})
     a = a.get("total") or a.get("lignes") or 0
+    if cc == "hr" and a == 14991:   # 23.12 : base à remplacer (elle contenait une publication OCDS sans licence déclarée)
+        return
     if total < seuil * a:
         raise RuntimeError(f"{cc} : {total} lignes contre {a} avant, récolte jugée incomplète, rien n'est écrit")
 
@@ -7953,7 +7955,7 @@ def fournisseurs(cc, pubs, noms_pays=(), base=None):
             raise RuntimeError(f"{cc} : interdit par robots.txt")
         x = _page(f"{B}{pub}"); t = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", re.sub(r"(?is)<(script|style)[ >].*?</\1>", "", x))); m = re.search(r"Publisher.{1,8}s licen[sc]e\s*:?\s*(.{3,160}?)\s*(?:See permissions|Publication policy|Main language|OCID prefix)", t)
         m = m or re.search(r"(?is)licen[sc]e.{0,400}?<(?:a|dd|p|td)[^>]*>\s*([^<]{3,300}?)\s*</", x)
-        if not m or re.search(r"(?i)has not declared a licen", m.group(1)):
+        if not m or re.search(r"(?i)has not declared a licen|without one|cannot assume permission", m.group(1)):
             print(f"[{cc}] publication {pub} : licence {'non déclarée' if m else 'illisible'}, non lue", flush=True); continue
         lic = m.group(1).strip()
         if re.search(r"(?i)\bNC\b|non-?\s?commercial|\bND\b|no-?\s?deriv", lic):
@@ -8604,6 +8606,53 @@ def sondes133():   # 23.12 (3h) : listes fiscales et fournisseurs, pays encore s
     ], 12)
 
 
+def malaisie():
+    """23.12 : Malaisie, registre public des entreprises du bâtiment (CIDB, cims.cidb.gov.my ; robots.txt n'écarte pas cette page, aucun captcha) : nom, État, district, inscription en cours ou expirée. PARTIEL : le registre des sociétés (SSM) est payant.
+    Une page de 1 000 lignes toutes les trois secondes. Téléphone et télécopie jamais gardés ; noms sans mot d'entreprise écartés (peut-être des particuliers)."""
+    U = "https://cims.cidb.gov.my/smis/regcontractor/reglocalsearchcontractor.vbhtml"
+    if not permis(U):
+        raise RuntimeError("my : interdit par robots.txt")
+    V = {}
+    for val, st in (("1", "actif"), ("2", "autre")):
+        i = 1; n = 1; tot = 0; lu = 0
+        while i <= n:
+            c = {"comName": "", "ComState": "", "ComCategoryID": "", "CidbRegno": "", "ComDistrict": "", "ComSpecID": "", "ComGradeID": "", "seltype": "1", "selvalidity": val, "ssmno": "", "btnfilter": "Carian", "hdnpagesize": "1000", "hdnctpage": str(i), "hdntotpage": "0", "hdnsortcol": "ComName", "hdnsortdir": "0", "hdntotalrecs": "0", "hdnexportopts": "", "txtgoto": "", "selpagesize": "1000"}
+            for k in range(5):
+                time.sleep(3 if not k else 45 * k)
+                try:
+                    with urllib.request.urlopen(urllib.request.Request(U, data=urllib.parse.urlencode(c).encode(), headers={**UA, "Referer": U}), timeout=180) as r:
+                        x = r.read().decode("utf-8", "replace")
+                    L = re.findall(r'(?s)<tr>((?:(?!</tr>).)*?data-flag="([0-9a-f-]{36})".*?)</tr>', x)
+                    if L or i == n > 1:
+                        break
+                except urllib.error.HTTPError as e:
+                    if e.code in (401, 403, 429):
+                        raise RuntimeError(f"my : le site répond {e.code}, arrêt")
+                    print(f"[my] page {i} : HTTP {e.code}", flush=True)
+                except Exception as e:
+                    print(f"[my] page {i} : {type(e).__name__}", flush=True)
+            else:
+                raise RuntimeError(f"my : page {i} sans réponse, rien n'est écrit")
+            if i == 1:
+                h = lambda q: int((re.search(rf'<input[^>]*name="{q}"[^>]*value="(\d+)"', x) or re.search(rf'<input[^>]*value="(\d+)"[^>]*name="{q}"', x)).group(1)); n, tot = h("hdntotpage"), h("hdntotalrecs"); print(f"[my] {st} : {tot} annoncées, {n} pages", flush=True)
+            for l, f in L:
+                q = _lignes_html("<tr>" + l + "</tr>")[0]; lu += 1
+                V.setdefault(f, [q[1], q[2], q[3], q[4], st])
+            if i % 50 == 0:
+                print(f"[my] {st} page {i} : {len(V)}", flush=True)
+            i += 1
+        if lu < tot * 0.97:
+            raise RuntimeError(f"my : {lu} lignes lues sur {tot}")
+    d = pd.DataFrame([(k, *v) for k, v in V.items()], columns=["ref", "nom", "grade", "etat", "district", "st"]); d["nom"] = d["nom"].str.replace(r"\s+", " ", regex=True).str.strip()
+    mot = d["nom"].map(lambda n: bool(SOCIETE.search(n) or re.search(r"(?i)\b(?:s\.?/?b|sdn|bhd|plt|resources?|jaya|maju|bina|binaan|empire|works?|karya|perniagaan|pembinaan|kejuruteraan|usaha|usahawan|global|builders?|development|contractors?|kontraktor|electrical|elektrik|elektrikal|mechanical|machinery|maintenance|landscape|renovation|design\w*|decor\w*|interior|aircond\w*|air-cond|cool\w*|power|energy|steel|metal|welding|plumbing|management|marketing|network|synergy|sinar|cahaya|utama|perkasa|gemilang|warisan|niaga|perusahaan|koperasi|syarikat|pertubuhan|concept|creative|creation|legacy|venture|vision|mega|multi\w*|prima|teknik|techni\w*|tech|teknologi|serv[ia]s|sales|hardware|home|land|properties|one|city|projects?|partners?|team|bersatu|sejahtera|bestari|permai|abadi|setia|jati|murni|integrated|dynamic|logistic\w*|tools|rental|hire|glass|aluminium|furniture|kitchen|roof\w*|paint\w*|piling|crane|scaffold\w*|security|solar|water|pump|fire|lift|communications?|telecom\w*|civil|structure|infra\w*|consortium)\b", n)))
+    pers = d["nom"].str.contains(r"(?i)\b(?:bin|binti|bt|a/l|a/p)\b") & ~d["nom"].str.contains(r"(?i)enterprise|sdn|construction|trading"); print(f"[my] {len(d)} entreprises, {int((~mot).sum())} noms sans mot d'entreprise et {int((mot & pers).sum())} noms de personnes écartés ; États {d['etat'].value_counts().head(16).to_dict()} ; inscriptions {d['st'].value_counts().to_dict()}", flush=True); d = d[mot & ~pers]
+    d = d.sort_values("st").assign(k=d["nom"].str.upper().str.replace(r"\W+", "", regex=True) + "|" + d["etat"]).drop_duplicates("k"); print(f"[my] {len(d)} après regroupement des inscriptions répétées", flush=True)
+    f = d["nom"]; o = pd.DataFrame({"numero": "CIDB-" + d["ref"].str.replace("-", "").str[:16], "numero_registre": None, "nom": f, "forme_brute": "(entreprise, forme non précisée)", "statut": d["st"], "ville": d["district"].str.title().where(d["district"].ne("")), "individuelle": None, "pays": "my"})
+    o.loc[f.str.contains(r"(?i)\bSDN\b"), "forme_brute"] = "Sendirian Berhad (Sdn. Bhd.)"; o.loc[f.str.contains(r"(?i)\b(?:BERHAD|BHD)\b") & ~f.str.contains(r"(?i)\bSDN|SENDIRIAN"), "forme_brute"] = "Berhad (Bhd.)"; o.loc[f.str.contains(r"(?i)\bPLT\b"), "forme_brute"] = "Perkongsian Liabiliti Terhad (PLT)"
+    o = o.drop_duplicates("numero"); o["id"] = "my:" + o["numero"]; o["source"] = "Malaisie, CIDB, registre des entreprises du bâtiment"; o["licence"] = "publication officielle, aucune licence écrite"
+    ecrire("my", avec_gleif("my", o.reset_index(drop=True)), {"partiel": True, "note": "entreprises du bâtiment seulement (CIDB) ; actif veut dire inscription CIDB en cours ; la ville est le district"})
+
+
 def recent(cc, jours):
     """Récolte longue déjà terminée depuis moins de n jours et aucun parcours en cours : rien à refaire."""
     from botocore.exceptions import ClientError
@@ -8618,6 +8667,7 @@ def recent(cc, jours):
 
 
 PAYS = {
+    "my": malaisie, "ted-hr": lambda: ted("hr"),
     "sondes133": sondes133,
     "etat": etat_monde,
     "ohada": ohada,"mw": malawi, "in-idp": inde_idp, "sondes132": sondes132, "banque-mondiale": banque_mondiale, "ph": philippines_ouvert, "sondes131": sondes131, "bt": bhoutan, "mz": mozambique, "uy": uruguay, "bi": burundi, "ao": angola, "fk": malouines, "ted-1": lambda: ted("at", "dk", "hu", "bg", "hr"), "ted-2": lambda: ted("gr", "nl", "pt", "it"), "ocds-0": lambda: ocds_groupe("ke", "gh", "ng"), "ocds-5": lambda: ocds_groupe("tz", "zm", "za", "bo", "cr", "gt", "hn", "pa"), "ocds-6": lambda: ocds_groupe("id", "in", "th"), "ocds-1": lambda: ocds_groupe("lr"), "ocds-2": lambda: ocds_groupe("bo", "cr", "gt", "hn", "pa"), "ocds-3": lambda: ocds_groupe("kg", "id", "in", "th", "bg", "hr", "gr"), "ocds-4": lambda: ocds_groupe("pt", "nl", "it"), "jm": jamaique,  "zw": zimbabwe, "sondes130": sondes130, "sondes129": sondes129, "ug-ura": ouganda, "ug": lambda: ocds_groupe("ug"),   # 23.12 : ura.go.ug coupe la connexion de GitHub
