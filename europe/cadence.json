@@ -407,5 +407,174 @@
    "bl",
    "mf"
   ]
- }
+ },
+ "mu": {
+  "freq": "mensuel",
+  "jour": 11,
+  "registre": "Mauritius Revenue Authority, liste des assujettis TVA (trimestrielle), partiel"
+ },
+ "fk": {
+  "freq": "mensuel",
+  "jour": 11,
+  "registre": "Malouines, registre des sociétés (liste officielle complète)"
+ },
+ "lk": {
+  "freq": "mensuel",
+  "jour": 12,
+  "registre": "Sri Lanka, liste officielle, partiel"
+ },
+ "uy": {
+  "freq": "mensuel",
+  "jour": 12,
+  "registre": "Uruguay, RUPE (fournisseurs de l'État), partiel"
+ },
+ "fj": {
+  "freq": "mensuel",
+  "jour": 12,
+  "registre": "Fidji, liste des assujettis TVA, partiel"
+ },
+ "ao": {
+  "freq": "mensuel",
+  "jour": 13,
+  "registre": "Angola, liste des contribuables TVA, partiel"
+ },
+ "bt": {
+  "freq": "mensuel",
+  "jour": 13,
+  "registre": "Bhoutan, soumissionnaires inscrits, partiel"
+ },
+ "jm": {
+  "freq": "mensuel",
+  "jour": 13,
+  "registre": "Jamaïque, fournisseurs inscrits, partiel"
+ },
+ "to": {
+  "freq": "mensuel",
+  "jour": 13,
+  "registre": "Tonga, inscrits à la taxe à la consommation, partiel"
+ },
+ "ocds-0": {
+  "freq": "mensuel",
+  "jour": 14,
+  "registre": "Marchés publics OCDS : Ghana, Nigeria, partiel",
+  "donne": [
+   "gh",
+   "ng"
+  ]
+ },
+ "ocds-1": {
+  "freq": "mensuel",
+  "jour": 14,
+  "registre": "Marchés publics OCDS : Liberia, partiel",
+  "donne": [
+   "lr"
+  ]
+ },
+ "ocds-6": {
+  "freq": "mensuel",
+  "jour": 14,
+  "registre": "Marchés publics OCDS : Indonésie, Thaïlande, partiel",
+  "donne": [
+   "id",
+   "th"
+  ]
+ },
+ "ug": {
+  "freq": "mensuel",
+  "jour": 14,
+  "registre": "Marchés publics OCDS : Ouganda, partiel"
+ },
+ "in-idp": {
+  "freq": "mensuel",
+  "jour": 15,
+  "registre": "Inde, sociétés immatriculées de 2016 à 2023 (India Data Portal), partiel",
+  "donne": [
+   "in"
+  ]
+ },
+ "ted-1": {
+  "freq": "mensuel",
+  "jour": 16,
+  "registre": "Marchés publics européens (TED) : Autriche, Danemark, Hongrie, Bulgarie, Croatie, partiel",
+  "donne": [
+   "at",
+   "dk",
+   "hu",
+   "bg",
+   "hr"
+  ]
+ },
+ "ted-2": {
+  "freq": "mensuel",
+  "jour": 16,
+  "registre": "Marchés publics européens (TED) : Grèce, Pays-Bas, Portugal, Italie, partiel",
+  "donne": [
+   "gr",
+   "nl",
+   "pt",
+   "it"
+  ]
+ },
+ "ohada": {
+  "freq": "mensuel",
+  "jour": 17,
+  "registre": "OHADA, fichier régional du RCCM, partiel",
+  "donne": [
+   "bj",
+   "bf",
+   "cm",
+   "cf",
+   "km",
+   "cg",
+   "ci",
+   "ga",
+   "gn",
+   "gw",
+   "gq",
+   "ml",
+   "ne",
+   "cd",
+   "sn",
+   "td",
+   "tg"
+  ]
+ },
+ "ph": {
+  "freq": "mensuel",
+  "jour": 18,
+  "registre": "Philippines, PhilGEPS Open Data (fournisseurs inscrits), partiel"
+ },
+ "my": {
+  "freq": "mensuel",
+  "jour": 18,
+  "registre": "Malaisie, CIDB (entreprises du bâtiment), partiel"
+ },
+ "zw": {
+  "freq": "mensuel",
+  "jour": 19,
+  "registre": "Zimbabwe, PRAZ (fournisseurs inscrits), partiel"
+ },
+ "mz": {
+  "freq": "mensuel",
+  "jour": 19,
+  "registre": "Mozambique, UFSA (fournisseurs inscrits), partiel"
+ },
+ "ga": {
+  "freq": "mensuel",
+  "jour": 19,
+  "registre": "Gabon, contribuables immatriculés, partiel"
+ },
+ "za": {
+  "freq": "mensuel",
+  "jour": 20,
+  "registre": "Afrique du Sud, CIDB (entreprises du bâtiment), partiel"
+ },
+ "jo": {
+  "freq": "mensuel",
+  "jour": 20,
+  "registre": "Jordanie, JCCA (entreprises du bâtiment), partiel"
+ },
+ "ocds-5": {"freq": "mensuel", "jour": 15, "registre": "Marchés publics OCDS : Zambie, Costa Rica, Guatemala, Honduras, Panama, partiel", "donne": ["zm", "cr", "gt", "hn", "pa"]},
+ "mw": {"freq": "mensuel", "jour": 15, "registre": "Malawi, fournisseurs de l'État, partiel"},
+ "banque-mondiale": {"freq": "mensuel", "jour": 18, "registre": "Contrats financés par la Banque mondiale, très partiel", "donne": ["ae", "af", "az", "bd", "bh", "bi", "bo", "bw", "by", "bz", "cn", "cv", "dj", "dm", "dz", "eg", "er", "et", "fm", "gd", "gm", "gy", "ht", "ir", "ke", "kg", "kh", "ki", "kn", "kw", "kz", "lb", "lc", "ls", "ma", "me", "mg", "mh", "mm", "mr", "mv", "ni", "np", "nz", "om", "pg", "pk", "ps", "rs", "ru", "rw", "sa", "sc", "sd", "sl", "sr", "ss", "st", "sv", "sx", "sz", "tj", "tl", "tn", "tr", "tt", "tv", "tz", "vc", "ve", "vn", "vu", "xk", "ye"]}
 }
