@@ -10,7 +10,7 @@
 {
 "forme": "UD1V",
 "libelle": "Perseroan Terbatas Penanaman Modal Dalam Negeri",
-"categorie": "AUTRE",
+"categorie": "LIMITEE",
 "elf": "UD1V",
 "total": 954,
 "actives": 912
@@ -26,7 +26,7 @@
 {
 "forme": "JAJS",
 "libelle": "Perseroan Terbatas Penanaman Modal Asing",
-"categorie": "AUTRE",
+"categorie": "LIMITEE",
 "elf": "JAJS",
 "total": 195,
 "actives": 191
@@ -34,7 +34,7 @@
 {
 "forme": "AEZW",
 "libelle": "Perseroan Terbuka",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": "AEZW",
 "total": 59,
 "actives": 59
@@ -42,7 +42,7 @@
 {
 "forme": "B8VT",
 "libelle": "Commanditaire Vennootschap",
-"categorie": "AUTRE",
+"categorie": "PERSONNES",
 "elf": "B8VT",
 "total": 16,
 "actives": 13
@@ -50,7 +50,7 @@
 {
 "forme": "BJT3",
 "libelle": "Firma",
-"categorie": "AUTRE",
+"categorie": "PERSONNES",
 "elf": "BJT3",
 "total": 8,
 "actives": 8
@@ -66,7 +66,7 @@
 {
 "forme": "HELT",
 "libelle": "Yayasan",
-"categorie": "AUTRE",
+"categorie": "FONDATION",
 "elf": "HELT",
 "total": 6,
 "actives": 6
@@ -114,7 +114,7 @@
 {
 "forme": "EPG7",
 "libelle": "Gong zhong gu fen you xian gong si",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": "EPG7",
 "total": 1,
 "actives": 1

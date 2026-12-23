@@ -34,7 +34,7 @@
 {
 "forme": "UDY2",
 "libelle": "Société d'investissement à capital variable",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": "UDY2",
 "total": 4646,
 "actives": 3807
@@ -194,7 +194,7 @@
 {
 "forme": "BEAN",
 "libelle": "Société d'investissement à capital fixe",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": "BEAN",
 "total": 27,
 "actives": 22
@@ -266,7 +266,7 @@
 {
 "forme": "9C91",
 "libelle": "Société d’épargne-pension à capital variable",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": "9C91",
 "total": 13,
 "actives": 12
@@ -322,7 +322,7 @@
 {
 "forme": "2HBR",
 "libelle": "Gesellschaft mit beschränkter Haftung",
-"categorie": "AUTRE",
+"categorie": "LIMITEE",
 "elf": "2HBR",
 "total": 5,
 "actives": 4
@@ -346,7 +346,7 @@
 {
 "forme": "P418",
 "libelle": "Società Per Azioni",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": "P418",
 "total": 3,
 "actives": 3
@@ -594,7 +594,7 @@
 {
 "forme": "XLWA",
 "libelle": "Anstalt des öffentlichen Rechts",
-"categorie": "AUTRE",
+"categorie": "PUBLIC",
 "elf": "XLWA",
 "total": 1,
 "actives": 1

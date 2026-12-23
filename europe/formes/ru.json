@@ -2,7 +2,7 @@
 {
 "forme": "17R7",
 "libelle": "Obshchestva s ogranichennoy otvetstvennost'yu",
-"categorie": "AUTRE",
+"categorie": "LIMITEE",
 "elf": "17R7",
 "total": 1038,
 "actives": 899
@@ -18,7 +18,7 @@
 {
 "forme": "R71T",
 "libelle": "Aktsionernyye obshchestva",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": "R71T",
 "total": 292,
 "actives": 223
@@ -50,7 +50,7 @@
 {
 "forme": "MT3A",
 "libelle": "Otkrytoye aktsionernoye obshchestvo",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": "MT3A",
 "total": 26,
 "actives": 22
@@ -90,7 +90,7 @@
 {
 "forme": "4VTZ",
 "libelle": "Assotsiatsii (soyuzy)",
-"categorie": "AUTRE",
+"categorie": "ASSOCIATION",
 "elf": "4VTZ",
 "total": 3,
 "actives": 3

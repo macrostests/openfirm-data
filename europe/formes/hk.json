@@ -18,7 +18,7 @@
 {
 "forme": "254M",
 "libelle": "Si ren gu fen you xian gong si",
-"categorie": "AUTRE",
+"categorie": "LIMITEE",
 "elf": "254M",
 "total": 7912,
 "actives": 4972
@@ -50,7 +50,7 @@
 {
 "forme": "EPG7",
 "libelle": "Gong zhong gu fen you xian gong si",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": "EPG7",
 "total": 319,
 "actives": 251
@@ -74,7 +74,7 @@
 {
 "forme": "S2E3",
 "libelle": "Dan bao you xian gong si",
-"categorie": "AUTRE",
+"categorie": "ASSOCIATION",
 "elf": "S2E3",
 "total": 135,
 "actives": 103
@@ -242,7 +242,7 @@
 {
 "forme": "AXSB",
 "libelle": "Gesellschaft mit beschränkter Haftung",
-"categorie": "AUTRE",
+"categorie": "LIMITEE",
 "elf": "AXSB",
 "total": 1,
 "actives": 0

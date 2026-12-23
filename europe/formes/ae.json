@@ -282,7 +282,7 @@
 {
 "forme": "EPG7",
 "libelle": "Gong zhong gu fen you xian gong si",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": "EPG7",
 "total": 1,
 "actives": 1
@@ -362,7 +362,7 @@
 {
 "forme": "78VH",
 "libelle": "sharikat musahama",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": "78VH",
 "total": 1,
 "actives": 1
@@ -498,7 +498,7 @@
 {
 "forme": "Y1Q4",
 "libelle": "Private stichting",
-"categorie": "AUTRE",
+"categorie": "FONDATION",
 "elf": "Y1Q4",
 "total": 1,
 "actives": 1
