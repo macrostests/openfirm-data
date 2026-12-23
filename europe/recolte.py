@@ -1761,9 +1761,9 @@ def islande():   # 23.12, 9 h 07 : Louis a autorisé cette lecture malgré le ro
             except urllib.error.HTTPError as e:
                 if e.code in (403, 429):
                     L.stop(f"le site répond {e.code}, arrêt")
-                time.sleep(60 * (essai + 1))
-            except Exception:
-                time.sleep(60 * (essai + 1))
+                print(f"[is] HTTP {e.code}", flush=True); time.sleep(60 * (essai + 1))
+            except Exception as e:
+                print(f"[is] {type(e).__name__} {str(e)[:80]}", flush=True); time.sleep(60 * (essai + 1))
         L.stop("le site ne répond plus")
     def controle():   # numéro public connu (la fiche contient « ZZ22 ») : s'il manque, le site nous freine
         return "ZZ22" in page("440822")
@@ -9252,7 +9252,7 @@ def ca_bc():   # Colombie-Britannique : OrgBook BC (interface officielle, licenc
     import gzip
     # au moins 4 caractères par recherche, 1 000 réponses au plus (10 pages de 100)
     R = [f"{p}{n:0{4 - len(p)}d}|0" for p, m in (("BC", 20), ("FM", 13), ("LP", 13), ("CP", 12), ("XP", 12), ("XS", 12), ("XL", 12), ("LL", 12), ("MF", 12), ("GP", 12), ("SP", 12), ("PA", 12), ("QA", 12), ("QB", 12), ("QC", 12), ("QD", 12), ("QE", 12), ("FI", 12), ("A", 140), ("S", 120), ("C", 160)) for n in range(m)] + [f"{p}{n}|0" for p in ("LLC", "XCP", "BEN", "CUL", "ULC", "REG", "LIC") for n in range(10)]
-    L = Lente("ca-bc", R, 1.0)
+    L = Lente("ca-bc", R, 3.0)
     if L.e.get("version") != 2:
         L.e.update({"version": 2, "file": R, "vus": {}, "morceaux": 0, "lues": 0})
     O = "https://orgbook.gov.bc.ca/api/v4/search/topic?page_size=100"; K = "_state/europe/ca-bc-avance/"; neuf = {}; garder0 = L.garder
@@ -9275,7 +9275,7 @@ def ca_bc():   # Colombie-Britannique : OrgBook BC (interface officielle, licenc
                     print(f"[ca-bc] {q} page {n} : HTTP {e.code}", flush=True)
                     return {"results": [], "total": 0}
             except Exception as e:
-                D.append(type(e).__name__)
+                D.append(f"{type(e).__name__} {str(e)[:60]}")
             time.sleep((3, 15, 40, 80, 120)[essai])   # connexion parfois perdue, la reprise passe aussitôt
         L.stop("le site ne répond plus")
     while L.tour():
