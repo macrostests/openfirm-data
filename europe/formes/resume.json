@@ -767,14 +767,14 @@
  },
  "hk": {
   "formes": 5,
-  "classees_pct": 23.71,
+  "classees_pct": 34.65,
   "elf_trouves": 3,
   "actives_par_categorie": {
-   "AUTRE": 8219,
-   "LIMITEE": 376994,
+   "AUTRE": 7762,
+   "LIMITEE": 574403,
+   "ASSOCIATION": 7405,
    "SUCCURSALE": 0,
-   "ASSOCIATION": 5697,
-   "ACTIONS": 280
+   "ACTIONS": 428
   }
  },
  "ge": {
@@ -1110,6 +1110,931 @@
    "AUTRE": 7,
    "COOPERATIVE": 2,
    "FONDATION": 1
+  }
+ },
+ "fk": {
+  "formes": 7,
+  "classees_pct": 93.02,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "ACTIONS": 209,
+   "AUTRE": 16,
+   "LIMITEE": 17
+  }
+ },
+ "mu": {
+  "formes": 4,
+  "classees_pct": 87.09,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "LIMITEE": 30546,
+   "AUTRE": 4278,
+   "FONDATION": 300,
+   "PERSONNES": 178
+  }
+ },
+ "ml": {
+  "formes": 10,
+  "classees_pct": 75.38,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "LIMITEE": 0,
+   "AUTRE": 14,
+   "ACTIONS": 0,
+   "ASSOCIATION": 0,
+   "COOPERATIVE": 0,
+   "PERSONNES": 0
+  }
+ },
+ "lk": {
+  "formes": 4,
+  "classees_pct": 93.58,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "LIMITEE": 0,
+   "AUTRE": 191,
+   "ACTIONS": 0
+  }
+ },
+ "uy": {
+  "formes": 8,
+  "classees_pct": 92.83,
+  "elf_trouves": 3,
+  "actives_par_categorie": {
+   "LIMITEE": 7203,
+   "ACTIONS": 10942,
+   "AUTRE": 1889,
+   "COOPERATIVE": 1085,
+   "ASSOCIATION": 502,
+   "FONDATION": 155
+  }
+ },
+ "fj": {
+  "formes": 4,
+  "classees_pct": 74.51,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "LIMITEE": 12434,
+   "AUTRE": 4254
+  }
+ },
+ "ao": {
+  "formes": 5,
+  "classees_pct": 22.59,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 47,
+   "LIMITEE": 0,
+   "ACTIONS": 0
+  }
+ },
+ "bt": {
+  "formes": 3,
+  "classees_pct": 4.22,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 15,
+   "LIMITEE": 0
+  }
+ },
+ "jm": {
+  "formes": 3,
+  "classees_pct": 94.27,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "LIMITEE": 0,
+   "AUTRE": 49
+  }
+ },
+ "to": {
+  "formes": 5,
+  "classees_pct": 97.04,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "LIMITEE": 122,
+   "PERSONNES": 6,
+   "AUTRE": 4,
+   "PUBLIC": 2,
+   "FIDUCIE": 1
+  }
+ },
+ "ug": {
+  "formes": 2,
+  "classees_pct": 0.0,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 88
+  }
+ },
+ "gh": {
+  "formes": 2,
+  "classees_pct": 0.0,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 138
+  }
+ },
+ "ng": {
+  "formes": 2,
+  "classees_pct": 0.0,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 975
+  }
+ },
+ "lr": {
+  "formes": 2,
+  "classees_pct": 0.0,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 1034
+  }
+ },
+ "id": {
+  "formes": 2,
+  "classees_pct": 0.0,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 1725
+  }
+ },
+ "th": {
+  "formes": 2,
+  "classees_pct": 0.0,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 2350
+  }
+ },
+ "dk": {
+  "formes": 2,
+  "classees_pct": 0.0,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 102083
+  }
+ },
+ "hu": {
+  "formes": 2,
+  "classees_pct": 0.0,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 25302
+  }
+ },
+ "at": {
+  "formes": 2,
+  "classees_pct": 0.0,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 42752
+  }
+ },
+ "bg": {
+  "formes": 2,
+  "classees_pct": 0.0,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 6157
+  }
+ },
+ "hr": {
+  "formes": 2,
+  "classees_pct": 0.0,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 2752
+  }
+ },
+ "gr": {
+  "formes": 2,
+  "classees_pct": 0.0,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 7533
+  }
+ },
+ "pt": {
+  "formes": 2,
+  "classees_pct": 0.0,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 16179
+  }
+ },
+ "nl": {
+  "formes": 2,
+  "classees_pct": 0.0,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 174071
+  }
+ },
+ "it": {
+  "formes": 2,
+  "classees_pct": 0.0,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 201477
+  }
+ },
+ "in": {
+  "formes": 5,
+  "classees_pct": 80.12,
+  "elf_trouves": 2,
+  "actives_par_categorie": {
+   "LIMITEE": 0,
+   "AUTRE": 335454,
+   "PERSONNES": 0,
+   "PUBLIC": 0
+  }
+ },
+ "ph": {
+  "formes": 6,
+  "classees_pct": 36.42,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 604,
+   "ACTIONS": 0,
+   "COOPERATIVE": 0,
+   "PERSONNES": 0,
+   "SUCCURSALE": 0
+  }
+ },
+ "ga": {
+  "formes": 19,
+  "classees_pct": 77.69,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "ACTIONS": 23806,
+   "AUTRE": 8007,
+   "PERSONNES": 3274,
+   "PUBLIC": 531,
+   "COOPERATIVE": 204,
+   "ASSOCIATION": 62
+  }
+ },
+ "mz": {
+  "formes": 5,
+  "classees_pct": 29.14,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 44,
+   "LIMITEE": 0,
+   "ACTIONS": 0
+  }
+ },
+ "mw": {
+  "formes": 3,
+  "classees_pct": 15.57,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 11,
+   "LIMITEE": 0
+  }
+ },
+ "zm": {
+  "formes": 2,
+  "classees_pct": 0.0,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 57
+  }
+ },
+ "cr": {
+  "formes": 2,
+  "classees_pct": 0.0,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 280
+  }
+ },
+ "gt": {
+  "formes": 2,
+  "classees_pct": 0.0,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 145
+  }
+ },
+ "hn": {
+  "formes": 2,
+  "classees_pct": 0.0,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 66
+  }
+ },
+ "pa": {
+  "formes": 2,
+  "classees_pct": 0.0,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 5884
+  }
+ },
+ "jo": {
+  "formes": 4,
+  "classees_pct": 0.0,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 179
+  }
+ },
+ "my": {
+  "formes": 5,
+  "classees_pct": 0.0,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 132339
+  }
+ },
+ "zw": {
+  "formes": 4,
+  "classees_pct": 45.98,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 77,
+   "LIMITEE": 0,
+   "ACTIONS": 0
+  }
+ },
+ "mo": {
+  "formes": 5,
+  "classees_pct": 71.53,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "LIMITEE": 0,
+   "AUTRE": 112,
+   "ACTIONS": 0
+  }
+ },
+ "ae": {
+  "formes": 2,
+  "classees_pct": 0.0,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 9708
+  }
+ },
+ "af": {
+  "formes": 2,
+  "classees_pct": 0.0,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 11
+  }
+ },
+ "az": {
+  "formes": 2,
+  "classees_pct": 0.0,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 77
+  }
+ },
+ "bd": {
+  "formes": 2,
+  "classees_pct": 0.0,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 227
+  }
+ },
+ "bh": {
+  "formes": 2,
+  "classees_pct": 0.0,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 308
+  }
+ },
+ "bi": {
+  "formes": 2,
+  "classees_pct": 0.0,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 5
+  }
+ },
+ "bo": {
+  "formes": 2,
+  "classees_pct": 0.0,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 51
+  }
+ },
+ "bw": {
+  "formes": 2,
+  "classees_pct": 0.0,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 72
+  }
+ },
+ "by": {
+  "formes": 2,
+  "classees_pct": 0.0,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 54
+  }
+ },
+ "bz": {
+  "formes": 2,
+  "classees_pct": 0.0,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 1473
+  }
+ },
+ "cn": {
+  "formes": 2,
+  "classees_pct": 0.0,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 99029
+  }
+ },
+ "cv": {
+  "formes": 2,
+  "classees_pct": 0.0,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 16
+  }
+ },
+ "dj": {
+  "formes": 2,
+  "classees_pct": 0.0,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 15
+  }
+ },
+ "dz": {
+  "formes": 2,
+  "classees_pct": 0.0,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 23
+  }
+ },
+ "eg": {
+  "formes": 2,
+  "classees_pct": 0.0,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 344
+  }
+ },
+ "er": {
+  "formes": 1,
+  "classees_pct": 0.0,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 0
+  }
+ },
+ "et": {
+  "formes": 2,
+  "classees_pct": 0.0,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 16
+  }
+ },
+ "fm": {
+  "formes": 2,
+  "classees_pct": 0.0,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 10
+  }
+ },
+ "gd": {
+  "formes": 2,
+  "classees_pct": 0.0,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 14
+  }
+ },
+ "gm": {
+  "formes": 2,
+  "classees_pct": 0.0,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 7
+  }
+ },
+ "gy": {
+  "formes": 2,
+  "classees_pct": 0.0,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 16
+  }
+ },
+ "ht": {
+  "formes": 2,
+  "classees_pct": 0.0,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 3
+  }
+ },
+ "ir": {
+  "formes": 2,
+  "classees_pct": 0.0,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 8
+  }
+ },
+ "ke": {
+  "formes": 2,
+  "classees_pct": 0.0,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 301
+  }
+ },
+ "kg": {
+  "formes": 2,
+  "classees_pct": 0.0,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 91
+  }
+ },
+ "kh": {
+  "formes": 2,
+  "classees_pct": 0.0,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 38
+  }
+ },
+ "ki": {
+  "formes": 2,
+  "classees_pct": 0.0,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 2
+  }
+ },
+ "kn": {
+  "formes": 2,
+  "classees_pct": 0.0,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 1048
+  }
+ },
+ "kw": {
+  "formes": 2,
+  "classees_pct": 0.0,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 230
+  }
+ },
+ "kz": {
+  "formes": 2,
+  "classees_pct": 0.0,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 349
+  }
+ },
+ "lb": {
+  "formes": 2,
+  "classees_pct": 0.0,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 279
+  }
+ },
+ "ls": {
+  "formes": 2,
+  "classees_pct": 0.0,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 4
+  }
+ },
+ "ma": {
+  "formes": 2,
+  "classees_pct": 0.0,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 211
+  }
+ },
+ "me": {
+  "formes": 2,
+  "classees_pct": 0.0,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 78
+  }
+ },
+ "mg": {
+  "formes": 2,
+  "classees_pct": 0.0,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 17
+  }
+ },
+ "mh": {
+  "formes": 2,
+  "classees_pct": 0.0,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 2892
+  }
+ },
+ "mm": {
+  "formes": 2,
+  "classees_pct": 0.0,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 6
+  }
+ },
+ "mr": {
+  "formes": 2,
+  "classees_pct": 0.0,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 18
+  }
+ },
+ "mv": {
+  "formes": 2,
+  "classees_pct": 0.0,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 43
+  }
+ },
+ "ni": {
+  "formes": 2,
+  "classees_pct": 0.0,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 33
+  }
+ },
+ "np": {
+  "formes": 2,
+  "classees_pct": 0.0,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 42
+  }
+ },
+ "nz": {
+  "formes": 2,
+  "classees_pct": 0.0,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 3953
+  }
+ },
+ "om": {
+  "formes": 2,
+  "classees_pct": 0.0,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 268
+  }
+ },
+ "pg": {
+  "formes": 2,
+  "classees_pct": 0.0,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 19
+  }
+ },
+ "pk": {
+  "formes": 2,
+  "classees_pct": 0.0,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 152
+  }
+ },
+ "ps": {
+  "formes": 2,
+  "classees_pct": 0.0,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 183
+  }
+ },
+ "rs": {
+  "formes": 2,
+  "classees_pct": 0.0,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 289
+  }
+ },
+ "ru": {
+  "formes": 2,
+  "classees_pct": 0.0,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 1607
+  }
+ },
+ "rw": {
+  "formes": 2,
+  "classees_pct": 0.0,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 28
+  }
+ },
+ "sa": {
+  "formes": 2,
+  "classees_pct": 0.0,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 6069
+  }
+ },
+ "sc": {
+  "formes": 2,
+  "classees_pct": 0.0,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 2049
+  }
+ },
+ "sd": {
+  "formes": 2,
+  "classees_pct": 0.0,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 14
+  }
+ },
+ "sl": {
+  "formes": 2,
+  "classees_pct": 0.0,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 13
+  }
+ },
+ "sr": {
+  "formes": 2,
+  "classees_pct": 0.0,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 24
+  }
+ },
+ "ss": {
+  "formes": 2,
+  "classees_pct": 0.0,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 2
+  }
+ },
+ "st": {
+  "formes": 2,
+  "classees_pct": 0.0,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 11
+  }
+ },
+ "sv": {
+  "formes": 2,
+  "classees_pct": 0.0,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 110
+  }
+ },
+ "sx": {
+  "formes": 2,
+  "classees_pct": 0.0,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 23
+  }
+ },
+ "sz": {
+  "formes": 2,
+  "classees_pct": 0.0,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 6
+  }
+ },
+ "tj": {
+  "formes": 2,
+  "classees_pct": 0.0,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 12
+  }
+ },
+ "tl": {
+  "formes": 2,
+  "classees_pct": 0.0,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 9
+  }
+ },
+ "tn": {
+  "formes": 2,
+  "classees_pct": 0.0,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 153
+  }
+ },
+ "tr": {
+  "formes": 2,
+  "classees_pct": 0.0,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 10721
+  }
+ },
+ "tt": {
+  "formes": 2,
+  "classees_pct": 0.0,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 95
+  }
+ },
+ "tv": {
+  "formes": 1,
+  "classees_pct": 0.0,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 0
+  }
+ },
+ "tz": {
+  "formes": 2,
+  "classees_pct": 0.0,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 82
+  }
+ },
+ "ve": {
+  "formes": 2,
+  "classees_pct": 0.0,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 182
+  }
+ },
+ "vn": {
+  "formes": 2,
+  "classees_pct": 0.0,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 381
+  }
+ },
+ "vu": {
+  "formes": 2,
+  "classees_pct": 0.0,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 152
+  }
+ },
+ "xk": {
+  "formes": 2,
+  "classees_pct": 0.0,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 45
+  }
+ },
+ "ye": {
+  "formes": 2,
+  "classees_pct": 0.0,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 26
   }
  }
 }

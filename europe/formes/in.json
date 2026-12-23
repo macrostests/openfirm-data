@@ -1,0 +1,42 @@
+[
+{
+"forme": "Private",
+"libelle": "Private",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 953855,
+"actives": 0
+},
+{
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 338859,
+"actives": 335454
+},
+{
+"forme": "Limited Liability Partnership",
+"libelle": "Limited Liability Partnership",
+"categorie": "PERSONNES",
+"elf": "U5S6",
+"total": 291676,
+"actives": 0
+},
+{
+"forme": "One Person Company",
+"libelle": "One Person Company",
+"categorie": "LIMITEE",
+"elf": "I47Z",
+"total": 98733,
+"actives": 0
+},
+{
+"forme": "Public",
+"libelle": "Public",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 21128,
+"actives": 0
+}
+]

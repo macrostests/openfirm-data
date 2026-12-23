@@ -1,0 +1,26 @@
+[
+{
+"forme": "Limited company",
+"libelle": "Limited company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1266,
+"actives": 0
+},
+{
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 50,
+"actives": 49
+},
+{
+"forme": "(entreprise, forme non précisée)",
+"libelle": "(entreprise, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 27,
+"actives": 0
+}
+]
