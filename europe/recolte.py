@@ -1430,21 +1430,24 @@ def us_ia():   # Iowa Data Hub (CC BY 4.0)
 
 
 def rep_dominicaine():   # DGII, registre des contribuables (RNC)
-    z = "/tmp/do.zip"; ok = False
-    for u in ("https://www.dgii.gov.do/app/WebApps/Consultas/RNC/DGII_RNC.zip", "https://dgii.gov.do/app/WebApps/Consultas/RNC/DGII_RNC.zip",
-              "https://www.dgii.gov.do/app/WebApps/Consultas/RNC/RNC_Contribuyentes_Actualizado.zip"):
+    # 23.12 : les serveurs du site ne donnent pas tous le même fichier (12.12 et 19.12 à quelques minutes d'écart) : on garde le plus récent, et jamais un plus ancien que la base
+    z = "/tmp/do.zip"; vu = ""; avant = (r2_json("do/stats.json") or {}).get("fichier_du") or ""
+    for k, u in enumerate(("https://www.dgii.gov.do/app/WebApps/Consultas/RNC/DGII_RNC.zip", "https://dgii.gov.do/app/WebApps/Consultas/RNC/DGII_RNC.zip") * 3):
         try:
-            telecharger(u, z); tete = open(z, "rb").read(400)
-            print(f"[do] {u} : {os.path.getsize(z)} o ; début {tete[:160]!r}", flush=True)
-            if tete[:2] == b"PK":
-                ok = True; break
-            m = re.search(rb'href="([^"]+\.zip)"', open(z, "rb").read())
-            if m:
-                print(f"[do] lien trouvé dans la page : {m.group(1)[:120]!r}", flush=True)
+            time.sleep(5 if k else 0); telecharger(u, "/tmp/do1.zip")
+            with zipfile.ZipFile("/tmp/do1.zip") as zf:
+                q = "%04d-%02d-%02d" % max(zf.infolist(), key=lambda n: n.file_size).date_time[:3]
+            print(f"[do] {u} : fichier du {q}, {os.path.getsize('/tmp/do1.zip')} o", flush=True)
+            if q > vu:
+                os.replace("/tmp/do1.zip", z); vu = q
+            if vu > avant and (pd.Timestamp.now() - pd.Timestamp(vu)).days <= 6:
+                break
         except Exception as e:
             print(f"[do] {u} : {type(e).__name__} {str(e)[:80]}", flush=True)
-    if not ok:
+    if not vu:
         raise RuntimeError("aucun zip RNC")
+    if vu < avant:
+        raise RuntimeError(f"do : fichier du {vu}, plus ancien que la base ({avant}), rien n'est écrit")
     with zipfile.ZipFile(z) as zf:
         nom = max(zf.namelist(), key=lambda n: zf.getinfo(n).file_size)
         d = pd.read_csv(zf.open(nom), sep="|", header=None, dtype=str, encoding="latin-1", on_bad_lines="skip", quoting=3)
@@ -1465,7 +1468,7 @@ def rep_dominicaine():   # DGII, registre des contribuables (RNC)
               num=("rnc",), nom=("nombre",), forme=("forme_do",), statut=("estado",), debut=("fecha",), act=("categoria",),
               actif=lambda x: "actif" if x.strip().upper() == "ACTIVO" else ("radie" if x.strip().upper() in ("DADO DE BAJA", "ANULADO") else "autre"),
               perso=lambda d: pd.Series([False] * len(d), index=d.index),
-              extra={"note": "personnes morales seulement ; personnes physiques écartées (leur RNC est la cédula)"})
+              extra={"note": "personnes morales seulement ; personnes physiques écartées (leur RNC est la cédula)", "fichier_du": vu})
 
 
 def malte():   # Malta Business Registry, données ouvertes
