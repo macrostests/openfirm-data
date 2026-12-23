@@ -573,5 +573,7 @@
   "freq": "mensuel",
   "jour": 20,
   "registre": "Jordanie, JCCA (entreprises du bâtiment), partiel"
- }
+ },
+ "ocds-5": {"freq": "mensuel", "jour": 15, "registre": "Marchés publics OCDS : Zambie, Costa Rica, Guatemala, Honduras, Panama, partiel", "donne": ["zm", "cr", "gt", "hn", "pa"]},
+ "mw": {"freq": "mensuel", "jour": 15, "registre": "Malawi, fournisseurs de l'État, partiel"}
 }
