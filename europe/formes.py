@@ -286,7 +286,7 @@ def elf_index(elf, cc):
 
 
 # 23.12 : territoires dont les sociétés sont inscrites au registre d'un autre pays : mêmes codes de formes
-PARENT = {**dict.fromkeys(("gp", "mq", "gf", "re", "pm", "yt", "bl", "mf", "wf", "nc"), "fr"), "ax": "fi", "sj": "no", "nf": "au", "cx": "au", "cc": "au"}
+PARENT = {**dict.fromkeys(("gp", "mq", "gf", "re", "pm", "yt", "bl", "mf", "wf"), "fr"), "ax": "fi", "sj": "no", "nf": "au", "cx": "au", "cc": "au"}
 
 
 if __name__ == "__main__":
