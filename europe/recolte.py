@@ -84,8 +84,28 @@ def garde_fou(cc, total, seuil=0.8):
         raise RuntimeError(f"{cc} : {total} lignes contre {a} avant, récolte jugée incomplète, rien n'est écrit")
 
 
+def complement_ohada(cc, df):
+    """23.12 : les bases nationales de Guinée, du Niger, etc. gardent, à chaque mise à jour, les sociétés que seul le fichier régional OHADA donne (partie gardée dans _state/europe/ohada/<cc>.parquet)."""
+    if cc not in OHADA17 or r2() is None or df["source"].fillna("").str.contains("OHADA").any():
+        return df
+    from botocore.exceptions import ClientError
+    try:
+        r2().download_file("openfirm-site", f"_state/europe/ohada/{cc}.parquet", f"/tmp/oh-{cc}.parquet")
+    except ClientError as e:   # seule l'absence est acceptée
+        if e.response["Error"]["Code"] in ("NoSuchKey", "404"):
+            return df
+        raise
+    o = pd.read_parquet(f"/tmp/oh-{cc}.parquet"); cle = lambda x: x.fillna("").astype(str).str.upper().str.replace(r"[^\w]", "", regex=True)
+    df = df.reindex(columns=COLS); vus = (set(cle(df["numero"])) | set(cle(df["numero_registre"]))) - {""}; o = o[~cle(o["numero"]).isin(vus) & ~cle(o["nom"]).isin(set(cle(df["nom"])))]
+    print(f"[{cc}] {len(o)} sociétés ajoutées depuis le fichier régional OHADA", flush=True)
+    return pd.concat([df, o.reindex(columns=COLS)], ignore_index=True)
+
+
+OHADA17 = set("bj bf cm cf km cg ci ga gn gw gq ml ne cd sn td tg".split())
+
+
 def ecrire(cc, df, extra=None):
-    garde_fou(cc, len(df))
+    df = complement_ohada(cc, df); garde_fou(cc, len(df))
     if len(df) and df["nom"].isna().mean() > 0.5:   # 22.12 : la colonne du nom n'a pas été reconnue (Pennsylvanie, 1er essai)
         raise RuntimeError(f"{cc} : plus de la moitié des lignes sans nom, rien n'est écrit")
     os.makedirs(f"{SORTIE}/{cc}", exist_ok=True)
@@ -409,11 +429,15 @@ def gleif():
     # 20.12 (Louis : « TOUS les pays ») : socle mondial. Chaque pays sans registre national récolté reçoit ses entités GLEIF.
     NATIONAUX = {"ch", "gb", "fr", "no", "ie", "ee", "lv", "fi", "cz", "sk", "se", "si", "au", "br", "ca", "sg", "jp", "ar", "pe", "ec",
                  "py", "il", "tw", "cl", "md", "cy", "mt", "mx", "co", "es", "pl", "us", "do",
-                 "de", "lt", "ua", "is", "ro", "mn", "ba", "lu", "al", "hk", "tg", "li", "cm", "gn", "so", "am", "ws", "sb", "uz", "pf", "ne", "cu", "kr", "be", "ge", "bs", "pr", "mk", "nu", "ai", "na", "iq", "bb", "la", "cw", "vi", "lc", "dm", "vc", "gp", "mq", "gf", "re", "pm", "yt", "bl", "mf", "ax", "sj", "nf", "cx", "cc", "mu", "ml"}   # 21.12 : sans eux, la mise à jour GLEIF du samedi écrasait leur registre national
-    socle = {}
+                 "de", "lt", "ua", "is", "ro", "mn", "ba", "lu", "al", "hk", "tg", "li", "cm", "gn", "so", "am", "ws", "sb", "uz", "pf", "ne", "cu", "kr", "be", "ge", "bs", "pr", "mk", "nu", "ai", "na", "iq", "bb", "la", "cw", "vi", "lc", "dm", "vc", "gp", "mq", "gf", "re", "pm", "yt", "bl", "mf", "ax", "sj", "nf", "cx", "cc", "mu", "ml",
+                 "lk", "fk", "uy", "fj", "ao", "bt", "jm", "gh", "ng", "lr", "gr", "pt", "dk", "hu", "hr", "id", "th", "in", "ug", "to"}   # 21.12 : sans eux, la mise à jour GLEIF du samedi écrasait leur registre national
+    socle = {}; proteges = []
     for cc, g in d.groupby(d["Entity.LegalAddress.Country"].fillna("").str.lower()):
         if len(cc) != 2 or cc in NATIONAUX:
             continue
+        a_nous = r2_json(f"{cc}/stats.json")   # 23.12 : une base nationale, même oubliée dans NATIONAUX, n'est jamais remplacée par le socle (une panne R2 arrête la tâche)
+        if a_nous and "GLEIF" not in (a_nous.get("source") or ""):
+            proteges.append(cc); continue
         out = pd.DataFrame({"pays": cc, "numero": g["LEI"], "nom": g["Entity.LegalName"], "forme_brute": g["Entity.LegalForm.EntityLegalFormCode"],
                             "statut": g["Entity.EntityStatus"].map({"ACTIVE": "actif", "INACTIVE": "radie"}).fillna("autre"),
                             "date_debut": g["Registration.InitialRegistrationDate"].str[:10], "date_fin": None,
@@ -427,6 +451,7 @@ def gleif():
               "lu_le": time.strftime("%Y-%m-%d"), "source": "GLEIF (socle mondial, en attendant le registre national)"}
         json.dump(sc, open(f"{SORTIE}/{cc}/stats.json", "w"), ensure_ascii=False)
         socle[cc] = sc["actives"]
+    print(f"[monde] bases nationales gardées hors de la liste : {proteges}", flush=True)
     print(f"[monde] socle GLEIF : {len(socle)} pays sans registre national ; actives : {json.dumps(dict(sorted(socle.items(), key=lambda x: -x[1])))}", flush=True)
     st = {"pays": "monde", "total": int(len(d)), "actives": int((d["Entity.EntityStatus"] == "ACTIVE").sum()),
           "pays_couverts": int(pays.size), "par_pays_actives": {k: int(v) for k, v in actifs.items()},
@@ -8448,12 +8473,13 @@ def ohada():
     d["debut"] = s.dt.strftime("%Y-%m-%d").where(s.dt.strftime("%Y").eq(an))   # date de saisie = immatriculation seulement si l'année est celle du numéro
     v = d["adresse"].str.split(",").str[-1].str.strip(); d["ville"] = v.where(~v.str.lower().isin(["null", "", "n/a"]) & v.str.fullmatch(r"[^\d]{2,40}").fillna(False))
     ex = d["etat"].str.lower(); d["statut"] = "autre"; d.loc[ex.str.startswith("immatricul"), "statut"] = "actif"; d.loc[ex.str.contains("radi|dissou|clôtur"), "statut"] = "radie"
-    cle = lambda x: x.fillna("").str.upper().str.replace(r"[^\w]", "", regex=True); faits = []; pays17 = set("bj bf cm cf km cg ci ga gn gw gq ml ne cd sn td tg".split())
+    cle = lambda x: x.fillna("").str.upper().str.replace(r"[^\w]", "", regex=True); faits = []; pays17 = OHADA17; os.makedirs(f"{SORTIE}/ohada", exist_ok=True)
     for cc, g in d.groupby("cc"):
         if cc not in pays17:
             print(f"[ohada] préfixe {cc} inconnu : {len(g)} lignes laissées", flush=True); continue
         o = pd.DataFrame({"numero": g["rccm"].where(g["rccm"].ne(""), g["ref"]), "nom": g["nom"], "forme_brute": g["forme"], "statut": g["statut"], "date_debut": g["debut"], "ville": g["ville"], "pays": cc, "individuelle": False}).drop_duplicates("numero")
         o["numero_registre"] = o["numero"]; o["id"] = cc + ":" + o["numero"]; o["source"] = "OHADA, fichier régional du RCCM"; o["licence"] = "publication officielle, aucune licence écrite"
+        o.reindex(columns=COLS).to_parquet(f"{SORTIE}/ohada/{cc}.parquet", index=False, compression="zstd")
         try:
             r2().download_file("openfirm-site", f"_state/europe/{cc}/entreprises.parquet", f"/tmp/a-{cc}.parquet"); a = pd.read_parquet(f"/tmp/a-{cc}.parquet")
         except Exception as e:
@@ -8529,7 +8555,7 @@ def recent(cc, jours):
 
 
 PAYS = {
-    "ohada": ohada,"mw": malawi, "in-idp": inde_idp, "sondes132": sondes132, "banque-mondiale": banque_mondiale, "ph": philippines_ouvert, "sondes131": sondes131, "bt": bhoutan, "mz": mozambique, "uy": uruguay, "bi": burundi, "ao": angola, "fk": malouines, "ted-1": lambda: ted("at", "dk", "hu", "bg", "hr"), "ted-2": lambda: ted("gr", "nl", "pt", "it"), "ocds-0": lambda: ocds_groupe("ke", "gh", "ng"), "ocds-5": lambda: ocds_groupe("tz", "zm", "za", "bo", "cr", "gt", "hn", "pa"), "ocds-6": lambda: ocds_groupe("id", "in", "th"), "ocds-1": lambda: ocds_groupe("lr", "rw", "tz", "zm", "za", "np"), "ocds-2": lambda: ocds_groupe("bo", "cr", "gt", "hn", "pa"), "ocds-3": lambda: ocds_groupe("kg", "id", "in", "th", "bg", "hr", "gr"), "ocds-4": lambda: ocds_groupe("pt", "nl", "it"), "jm": jamaique,  "zw": zimbabwe, "sondes130": sondes130, "sondes129": sondes129, "ug-ura": ouganda, "ug": lambda: ocds_groupe("ug"),   # 23.12 : ura.go.ug coupe la connexion de GitHub
+    "ohada": ohada,"mw": malawi, "in-idp": inde_idp, "sondes132": sondes132, "banque-mondiale": banque_mondiale, "ph": philippines_ouvert, "sondes131": sondes131, "bt": bhoutan, "mz": mozambique, "uy": uruguay, "bi": burundi, "ao": angola, "fk": malouines, "ted-1": lambda: ted("at", "dk", "hu", "bg", "hr"), "ted-2": lambda: ted("gr", "nl", "pt", "it"), "ocds-0": lambda: ocds_groupe("ke", "gh", "ng"), "ocds-5": lambda: ocds_groupe("tz", "zm", "za", "bo", "cr", "gt", "hn", "pa"), "ocds-6": lambda: ocds_groupe("id", "in", "th"), "ocds-1": lambda: ocds_groupe("lr"), "ocds-2": lambda: ocds_groupe("bo", "cr", "gt", "hn", "pa"), "ocds-3": lambda: ocds_groupe("kg", "id", "in", "th", "bg", "hr", "gr"), "ocds-4": lambda: ocds_groupe("pt", "nl", "it"), "jm": jamaique,  "zw": zimbabwe, "sondes130": sondes130, "sondes129": sondes129, "ug-ura": ouganda, "ug": lambda: ocds_groupe("ug"),   # 23.12 : ura.go.ug coupe la connexion de GitHub
          "sondes128": sondes128, "sondes127": sondes127, "ga": gabon, "ml": mali, "lk": srilanka, "fj": fidji, "to": tonga, "sondes126": sondes126, "sondes125": sondes125, "sondes124": sondes124, "mu": maurice, "sondes123": sondes123, **{f"mo-lot{k}": (lambda k=k: [macao_annee(a) for a in range(2023, 1998, -1) if a % 10 == k]) for k in range(10)}, "sondes122": sondes122, "mo": macao, "sondes121": sondes121, **{f"mo-{a}": (lambda a=a: macao_annee(a)) for a in range(1999, 2025)}, "sondes120": sondes120, "sondes119": sondes119, "sondes118": sondes118, "sondes117": sondes117, "bz": lambda: recent("bz", 25) or belize(), "sondes116": sondes116, "territoires": territoires, "outremer": outremer, "vc": lambda: recent("vc", 25) or saint_vincent(), "sondes115": sondes115, "sondes114": sondes114, "la-corrige": laos_corrige, "sondes113": sondes113, "sondes112": sondes112, "sondes111": sondes111, "sondes110": sondes110, "lc": lambda: recent("lc", 25) or sainte_lucie(), "dm": lambda: recent("dm", 25) or dominique(), "sondes109": sondes109, "sondes108": sondes108, "vi": iles_vierges_us, "sondes107": sondes107, "sondes106": sondes106, "sondes105": sondes105, "cw": lambda: recent("cw", 25) or curacao(), "sondes104": sondes104, "sondes103": sondes103, "bb": barbade, "la": laos, "sondes102": sondes102, "sondes101": sondes101, "sondes100": sondes100, "na": lambda: recent("na", 25) or namibie(), "iq": lambda: recent("iq", 25) or irak(), "iq-refaire": irak, "sondes99": sondes99, "sondes98": sondes98, "sondes97": sondes97, "sondes96": sondes96, "sondes95": sondes95, "sondes94": sondes94, "sondes93": sondes93, "sondes92": sondes92, "ai": anguilla, "it": italie, "sondes90": sondes90, "nu": niue, "sondes89": sondes89, "mk": lambda: recent("mk", 25) or macedoine(), "sondes88": sondes88, "sondes87": sondes87, "pr": lambda: recent("pr", 25) or porto_rico(), "bs": bahamas, "sondes86": sondes86, "sondes85": sondes85, "sondes84": sondes84, "sondes83": sondes83, "sondes82": sondes82, "sondes81": sondes81, "sondes80": sondes80, "sondes79": sondes79, "sondes78": sondes78, "sondes77": sondes77, "sondes76": sondes76, "ge": georgie, "sondes75": sondes75, "sondes74": sondes74, "sondes73": sondes73, "sondes72": sondes72, "be": belgique, "sondes71": sondes71, "sondes70": sondes70, "cm-statuts": cm_statuts, "sondes69": sondes69, "sondes68": sondes68, "kr": coree, "sondes67": sondes67, "sondes66": sondes66, "sondes65": sondes65, "cu": cuba, "us-dc": us_dc, "sondes64": sondes64, "sondes63": sondes63, "sondes62": sondes62, "sondes61": sondes61, "ne": niger, "sondes60": sondes60, "pf": polynesie, "sondes59": sondes59, "sondes58": sondes58, "sondes57": sondes57, "tg-corrige": togo_corrige, "uz": ouzbekistan, "sondes56": sondes56, "sondes55": sondes55, "sondes54": sondes54, "ws": samoa, "sb": salomon, "sondes53": sondes53, "sondes52": sondes52, "sondes51": sondes51, "sondes50": sondes50, "am": lambda: recent("am", 25) or armenie(), "sondes49": sondes49, "sondes48": sondes48, "sondes47": sondes47, "sondes46": sondes46, "sondes45": sondes45, "sondes44": sondes44, "so": somalie, "gn": guinee, "sondes43": sondes43, "sondes42": sondes42, "sondes41": sondes41, "sondes40": sondes40, "sondes39": sondes39, "sondes38": sondes38, "sondes37": sondes37, "cm": cameroun, "sondes36": sondes36, "sondes35": sondes35, "sondes34": sondes34, "sondes33": sondes33, "sondes32": sondes32, "li": liechtenstein, "sondes31": sondes31, "sondes30": sondes30, "sondes29": sondes29, "sondes28": sondes28, "sondes27": sondes27, "sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": lambda: recent("al", 25) or albanie(), "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
         "ee": estonie, "lv": lettonie, "lt": lituanie, "fi": finlande, "cz": tchequie, "monde": gleif, "se": suede, "sk": slovaquie,
         "ro": roumanie, "si": slovenie, "md": moldavie, "ua": ukraine,
