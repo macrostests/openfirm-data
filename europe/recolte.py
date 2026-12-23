@@ -9267,7 +9267,7 @@ def ca_bc():   # Colombie-Britannique : OrgBook BC (interface officielle, licenc
         for essai in range(5):
             L.attendre(); t0 = time.time()
             try:
-                j = json.loads(get(f"{O}&page={n}&q={q}", 40)); D.append(time.time() - t0); return j
+                j = json.loads(get(f"{O}&page={n}&q={q}", 15)); D.append(time.time() - t0); return j
             except urllib.error.HTTPError as e:
                 if e.code in (401, 403, 429):
                     L.stop(f"le site répond {e.code}, arrêt")
@@ -9276,7 +9276,7 @@ def ca_bc():   # Colombie-Britannique : OrgBook BC (interface officielle, licenc
                     return {"results": [], "total": 0}
             except Exception as e:
                 D.append(type(e).__name__)
-            time.sleep(20 * (essai + 1))
+            time.sleep((3, 15, 40, 80, 120)[essai])   # connexion parfois perdue, la reprise passe aussitôt
         L.stop("le site ne répond plus")
     while L.tour():
         q, n = L.e["file"][0].split("|"); n = int(n) or 1; j = page(q, n); T = j.get("total") or 0; l = j.get("results") or []
@@ -9351,6 +9351,7 @@ def fidji_registre():   # 23.12 : Fidji, registre des sociétés et des noms com
     L = Lente("fj", [f"{q}|0" for q in (*"AEIOUY", *"0123456789")], 2.0); Z = L.e.get("taille", 1000); U = "https://roc.digital.gov.fj/BuyInformation/GetSearchResults"; ici = [None]; prevu = {}
     if not L.e["file"] and not L.e["vus"]:
         L.e["file"] = [f"{q}|0" for q in (*"AEIOUY", *"0123456789")]
+    L.e["file"] = [x for x in L.e["file"] if "&" not in x]
     import http.cookiejar
     nav = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar())); P = "https://roc.digital.gov.fj/BuyInformation/Search"
     def ouvrir(q):   # le site garde la recherche dans la session : on l'envoie d'abord, comme la page
@@ -9384,7 +9385,8 @@ def fidji_registre():   # 23.12 : Fidji, registre des sociétés et des noms com
         if not n and prevu.get(q):   # trop grand pour le site : on précise d'un caractère (contient « A » = contient « AB », « AC »…)
             print(f"[fj] « {q} » : {prevu[q]} annoncées mais non rendues, recherche découpée", flush=True); L.e["file"].pop(0)
             if len(q) < 4:
-                L.e["file"][:0] = [f"{q}{c}|0" for c in "ABCDEFGHIJKLMNOPQRSTUVWXYZ &"]
+                # sans « & » (le site ne rend jamais rien) ; un nom qui contient une lettre déjà finie (A, puis E…) est déjà lu
+                L.e["file"][:0] = [f"{q}{c}|0" for c in "ABCDEFGHIJKLMNOPQRSTUVWXYZ " if c == q[0] or c not in "AEIOUY".partition(q[0])[0]]
             ici[0] = None; continue
         if k == 0:
             print(f"[fj] « {q} » : {n} rendues sur {prevu.get(q)} annoncées, {len(l)} par page, {len(L.e['vus'])} déjà lues", flush=True)
