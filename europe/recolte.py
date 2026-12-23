@@ -9310,7 +9310,7 @@ def aruba():   # 23.12 : registre de la Chambre de commerce d'Aruba (interface p
             L.stop("le site ne répond plus")
         T = L.e["total"] = j["totalRowCount"]
         for r in j["resultSet"]:
-            a = r.get("vestigingAdres") or {}; L.e["vus"][r["dossiernummerString"]] = [r.get("bedrijfsnaam") or r.get("handelsnaam"), r.get("rechtsvorm"), bool(r.get("isActief")), a.get("plaatsnaam") or a.get("regio"), r.get("bedrijfstype")]
+            a = r.get("vestigingAdres") or {}; L.e["vus"][r["dossiernummerString"]] = [r.get("bedrijfsnaam") or r.get("handelsnaam"), (r.get("rechtsvorm") or "").replace("<NIET INGEVULD>", "") or None, bool(r.get("isActief")), a.get("plaatsnaam") or a.get("regio"), r.get("bedrijfstype")]
         L.e["file"].pop(0)
     d = pd.DataFrame([(k, *v) for k, v in L.e["vus"].items()], columns=["numero", "nom", "forme_brute", "actif", "ville", "type"]); d = d[d["nom"].notna()]
     print(f"[aw] {len(d)} sur {T} ; formes {d['forme_brute'].value_counts().head(20).to_dict()} ; types {d['type'].value_counts().to_dict()} ; actives {int(d['actif'].sum())} ; régions {d['ville'].value_counts().head(10).to_dict()}", flush=True)
