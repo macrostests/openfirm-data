@@ -409,7 +409,7 @@ def gleif():
     # 20.12 (Louis : « TOUS les pays ») : socle mondial. Chaque pays sans registre national récolté reçoit ses entités GLEIF.
     NATIONAUX = {"ch", "gb", "fr", "no", "ie", "ee", "lv", "fi", "cz", "sk", "se", "si", "au", "br", "ca", "sg", "jp", "ar", "pe", "ec",
                  "py", "il", "tw", "cl", "md", "cy", "mt", "mx", "co", "es", "pl", "us", "do",
-                 "de", "lt", "ua", "is", "ro", "mn", "ba", "lu", "al", "hk", "tg", "li", "cm", "gn", "so", "am", "ws", "sb", "uz", "pf", "ne", "cu", "kr", "be", "ge", "bs", "pr", "mk", "nu", "ai", "na", "iq", "bb", "la", "cw", "vi", "lc", "dm", "vc", "gp", "mq", "gf", "re", "pm", "yt", "bl", "mf", "ax", "sj", "nf", "cx", "cc"}   # 21.12 : sans eux, la mise à jour GLEIF du samedi écrasait leur registre national
+                 "de", "lt", "ua", "is", "ro", "mn", "ba", "lu", "al", "hk", "tg", "li", "cm", "gn", "so", "am", "ws", "sb", "uz", "pf", "ne", "cu", "kr", "be", "ge", "bs", "pr", "mk", "nu", "ai", "na", "iq", "bb", "la", "cw", "vi", "lc", "dm", "vc", "gp", "mq", "gf", "re", "pm", "yt", "bl", "mf", "ax", "sj", "nf", "cx", "cc", "bz"}   # 21.12 : sans eux, la mise à jour GLEIF du samedi écrasait leur registre national
     socle = {}
     for cc, g in d.groupby(d["Entity.LegalAddress.Country"].fillna("").str.lower()):
         if len(cc) != 2 or cc in NATIONAUX:
@@ -7060,6 +7060,65 @@ def outremer():
         ecrire(cc, x.reset_index(drop=True), {"note": "siège dans le territoire ; déjà compté dans fr", "inclus_dans": "fr"})
 
 
+def belize():
+    """23.12 : Belize Companies & Corporate Affairs Registry (obrs.bccar.bz, « Search for a Business Entity »), liste publique complète, sans compte ni captcha ; robots.txt permis.
+    On feuillette la liste avec les boutons de la page, dans un navigateur, sous notre nom. Tout refus (403, 429) ou contrôle anti-robot arrête la récolte."""
+    U = "https://obrs.bccar.bz/bereg/searchbusinesspublic"; L = Lente("bz", ["pages"], 3.0); E = L.e; E.setdefault("page", 0); E.setdefault("total", 0); E.setdefault("map", [])
+    if not permis(U) or not permis("https://obrs.bccar.bz/bereg/list/public/business.json"):
+        L.stop("interdit par robots.txt")
+    p, n, g = _chrome(); est = lambda r: r.url.split("?")[0].endswith("/list/public/business.json")
+    def lire(r):
+        if r.status != 200:
+            L.stop(f"le site répond {r.status}, arrêt")
+        o = r.json(); E["map"] = o.get("Map") or E["map"]; E["total"] = o.get("TotalRecordCount") or E["total"]; R = o.get("Records") or []
+        for x in R:
+            x = list(x.values()) if isinstance(x, dict) else x; E["vus"][str(x[0])] = x
+        return len(R)
+    try:
+        with g.expect_response(est, timeout=60000) as r:
+            g.goto(U, wait_until="domcontentloaded", timeout=60000)
+        lire(r.value); g.wait_for_timeout(3000)
+        js = "() => [...document.querySelectorAll('[class*=jtable-page],[class*=jtable-goto]')].map(e => e.tagName + '.' + e.className).filter((x, i, t) => t.indexOf(x) === i).slice(0, 20)"
+        print(f"[bz] commandes : {g.evaluate(js)} ; colonnes {E['map']}", flush=True)
+        with g.expect_response(est, timeout=60000) as r:
+            g.locator(".jtable-page-size-change select").select_option("50")
+        lire(r.value); g.wait_for_timeout(1500); k = 1
+        if E["page"] > 1:   # reprise : la liste « Go to page » n'a pas toutes les pages, on prend la plus proche avant
+            v = [int(o) for o in g.evaluate("() => [...document.querySelectorAll('.jtable-goto-page select option')].map(o => o.value)") if o.isdigit() and int(o) <= E["page"]]; k = max(v or [1])
+            if k > 1:
+                with g.expect_response(est, timeout=60000) as r:
+                    g.locator(".jtable-goto-page select").select_option(str(k))
+                lire(r.value)
+        while L.tour():
+            if k * 50 >= E["total"]:
+                E["file"] = []; break
+            L.attendre()
+            with g.expect_response(est, timeout=90000) as r:
+                g.locator(".jtable-page-number-next").first.click()
+            m = lire(r.value); k += 1; E["page"] = k
+            if k in (2, 10, 100) or k % 300 == 0:
+                print(f"[bz] page {k} : {m} lignes ; {len(E['vus'])} entités sur {E['total']}", flush=True)
+            if not m:
+                E["file"] = []
+    except RuntimeError:
+        raise
+    except Exception as e:
+        L.stop(f"page {E['page']} : {type(e).__name__} {str(e)[:150]}")
+    finally:
+        n.close(); p.stop()
+    d = pd.DataFrame(list(E["vus"].values())); m = [str(c) for c in E["map"]]; d.columns = m if len(m) == d.shape[1] else [f"c{i}" for i in range(d.shape[1])]
+    print(f"[bz] {len(d)} entités sur {E['total']} ; colonnes {list(d.columns)} ; catégories {({c: d[c].astype(str).value_counts().head(12).to_dict() for c in d.columns if d[c].astype(str).nunique() < 40})}", flush=True)
+    if len(d) < 0.97 * E["total"]:
+        L.stop("récolte jugée incomplète")
+    t = lambda *w: next((d[c] for c in d.columns if all(re.search(q, c, re.I) for q in w)), pd.Series([None] * len(d)))
+    o = pd.DataFrame({"numero": t("reg", "n(o|um)").astype(str).str.strip(), "nom": t("name").astype(str).str.strip(), "forme_brute": t("type"), "st": t("status").astype(str), "date_debut": pd.to_datetime(t("date"), errors="coerce", dayfirst=True).dt.strftime("%Y-%m-%d")})
+    a = o["st"].str.strip().str.upper(); o["statut"] = "autre"; o.loc[a.str.match(r"(?:ACTIVE|REGISTERED|GOOD STANDING|IN GOOD)"), "statut"] = "actif"; o.loc[a.str.contains("STRUCK|DISSOL|CANCEL|CEASED|TERMINAT|REMOVED|DEREG|INACTIVE"), "statut"] = "radie"
+    if o["statut"].eq("actif").sum() < 1000 or o["nom"].isin(["None", ""]).mean() > 0.2 or o["numero"].duplicated().mean() > 0.05:
+        L.stop("colonnes ou statuts non reconnus")
+    o = o.drop_duplicates("numero"); o["pays"] = "bz"; o["id"] = "bz:" + o["numero"]; o["numero_registre"] = o["numero"]; o["source"] = "Belize Companies & Corporate Affairs Registry (obrs.bccar.bz)"; o["licence"] = "recherche publique, aucune licence écrite"
+    ecrire("bz", avec_gleif("bz", o.reset_index(drop=True)), {"annonce": E["total"], "note": "adresse non fournie"}); L.fini()
+
+
 def recent(cc, jours):
     """Récolte longue déjà terminée depuis moins de n jours et aucun parcours en cours : rien à refaire."""
     from botocore.exceptions import ClientError
@@ -7073,7 +7132,7 @@ def recent(cc, jours):
     return ok
 
 
-PAYS = {"sondes116": sondes116, "territoires": territoires, "outremer": outremer, "vc": lambda: recent("vc", 25) or saint_vincent(), "sondes115": sondes115, "sondes114": sondes114, "la-corrige": laos_corrige, "sondes113": sondes113, "sondes112": sondes112, "sondes111": sondes111, "sondes110": sondes110, "lc": lambda: recent("lc", 25) or sainte_lucie(), "dm": lambda: recent("dm", 25) or dominique(), "sondes109": sondes109, "sondes108": sondes108, "vi": iles_vierges_us, "sondes107": sondes107, "sondes106": sondes106, "sondes105": sondes105, "cw": lambda: recent("cw", 25) or curacao(), "sondes104": sondes104, "sondes103": sondes103, "bb": barbade, "la": laos, "sondes102": sondes102, "sondes101": sondes101, "sondes100": sondes100, "na": lambda: recent("na", 25) or namibie(), "iq": lambda: recent("iq", 25) or irak(), "iq-refaire": irak, "sondes99": sondes99, "sondes98": sondes98, "sondes97": sondes97, "sondes96": sondes96, "sondes95": sondes95, "sondes94": sondes94, "sondes93": sondes93, "sondes92": sondes92, "ai": anguilla, "it": italie, "sondes90": sondes90, "nu": niue, "sondes89": sondes89, "mk": lambda: recent("mk", 25) or macedoine(), "sondes88": sondes88, "sondes87": sondes87, "pr": lambda: recent("pr", 25) or porto_rico(), "bs": bahamas, "sondes86": sondes86, "sondes85": sondes85, "sondes84": sondes84, "sondes83": sondes83, "sondes82": sondes82, "sondes81": sondes81, "sondes80": sondes80, "sondes79": sondes79, "sondes78": sondes78, "sondes77": sondes77, "sondes76": sondes76, "ge": georgie, "sondes75": sondes75, "sondes74": sondes74, "sondes73": sondes73, "sondes72": sondes72, "be": belgique, "sondes71": sondes71, "sondes70": sondes70, "cm-statuts": cm_statuts, "sondes69": sondes69, "sondes68": sondes68, "kr": coree, "sondes67": sondes67, "sondes66": sondes66, "sondes65": sondes65, "cu": cuba, "us-dc": us_dc, "sondes64": sondes64, "sondes63": sondes63, "sondes62": sondes62, "sondes61": sondes61, "ne": niger, "sondes60": sondes60, "pf": polynesie, "sondes59": sondes59, "sondes58": sondes58, "sondes57": sondes57, "tg-corrige": togo_corrige, "uz": ouzbekistan, "sondes56": sondes56, "sondes55": sondes55, "sondes54": sondes54, "ws": samoa, "sb": salomon, "sondes53": sondes53, "sondes52": sondes52, "sondes51": sondes51, "sondes50": sondes50, "am": lambda: recent("am", 25) or armenie(), "sondes49": sondes49, "sondes48": sondes48, "sondes47": sondes47, "sondes46": sondes46, "sondes45": sondes45, "sondes44": sondes44, "so": somalie, "gn": guinee, "sondes43": sondes43, "sondes42": sondes42, "sondes41": sondes41, "sondes40": sondes40, "sondes39": sondes39, "sondes38": sondes38, "sondes37": sondes37, "cm": cameroun, "sondes36": sondes36, "sondes35": sondes35, "sondes34": sondes34, "sondes33": sondes33, "sondes32": sondes32, "li": liechtenstein, "sondes31": sondes31, "sondes30": sondes30, "sondes29": sondes29, "sondes28": sondes28, "sondes27": sondes27, "sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": lambda: recent("al", 25) or albanie(), "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
+PAYS = {"bz": lambda: recent("bz", 25) or belize(), "sondes116": sondes116, "territoires": territoires, "outremer": outremer, "vc": lambda: recent("vc", 25) or saint_vincent(), "sondes115": sondes115, "sondes114": sondes114, "la-corrige": laos_corrige, "sondes113": sondes113, "sondes112": sondes112, "sondes111": sondes111, "sondes110": sondes110, "lc": lambda: recent("lc", 25) or sainte_lucie(), "dm": lambda: recent("dm", 25) or dominique(), "sondes109": sondes109, "sondes108": sondes108, "vi": iles_vierges_us, "sondes107": sondes107, "sondes106": sondes106, "sondes105": sondes105, "cw": lambda: recent("cw", 25) or curacao(), "sondes104": sondes104, "sondes103": sondes103, "bb": barbade, "la": laos, "sondes102": sondes102, "sondes101": sondes101, "sondes100": sondes100, "na": lambda: recent("na", 25) or namibie(), "iq": lambda: recent("iq", 25) or irak(), "iq-refaire": irak, "sondes99": sondes99, "sondes98": sondes98, "sondes97": sondes97, "sondes96": sondes96, "sondes95": sondes95, "sondes94": sondes94, "sondes93": sondes93, "sondes92": sondes92, "ai": anguilla, "it": italie, "sondes90": sondes90, "nu": niue, "sondes89": sondes89, "mk": lambda: recent("mk", 25) or macedoine(), "sondes88": sondes88, "sondes87": sondes87, "pr": lambda: recent("pr", 25) or porto_rico(), "bs": bahamas, "sondes86": sondes86, "sondes85": sondes85, "sondes84": sondes84, "sondes83": sondes83, "sondes82": sondes82, "sondes81": sondes81, "sondes80": sondes80, "sondes79": sondes79, "sondes78": sondes78, "sondes77": sondes77, "sondes76": sondes76, "ge": georgie, "sondes75": sondes75, "sondes74": sondes74, "sondes73": sondes73, "sondes72": sondes72, "be": belgique, "sondes71": sondes71, "sondes70": sondes70, "cm-statuts": cm_statuts, "sondes69": sondes69, "sondes68": sondes68, "kr": coree, "sondes67": sondes67, "sondes66": sondes66, "sondes65": sondes65, "cu": cuba, "us-dc": us_dc, "sondes64": sondes64, "sondes63": sondes63, "sondes62": sondes62, "sondes61": sondes61, "ne": niger, "sondes60": sondes60, "pf": polynesie, "sondes59": sondes59, "sondes58": sondes58, "sondes57": sondes57, "tg-corrige": togo_corrige, "uz": ouzbekistan, "sondes56": sondes56, "sondes55": sondes55, "sondes54": sondes54, "ws": samoa, "sb": salomon, "sondes53": sondes53, "sondes52": sondes52, "sondes51": sondes51, "sondes50": sondes50, "am": lambda: recent("am", 25) or armenie(), "sondes49": sondes49, "sondes48": sondes48, "sondes47": sondes47, "sondes46": sondes46, "sondes45": sondes45, "sondes44": sondes44, "so": somalie, "gn": guinee, "sondes43": sondes43, "sondes42": sondes42, "sondes41": sondes41, "sondes40": sondes40, "sondes39": sondes39, "sondes38": sondes38, "sondes37": sondes37, "cm": cameroun, "sondes36": sondes36, "sondes35": sondes35, "sondes34": sondes34, "sondes33": sondes33, "sondes32": sondes32, "li": liechtenstein, "sondes31": sondes31, "sondes30": sondes30, "sondes29": sondes29, "sondes28": sondes28, "sondes27": sondes27, "sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": lambda: recent("al", 25) or albanie(), "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
         "ee": estonie, "lv": lettonie, "lt": lituanie, "fi": finlande, "cz": tchequie, "monde": gleif, "se": suede, "sk": slovaquie,
         "ro": roumanie, "si": slovenie, "md": moldavie, "ua": ukraine,
         "sg": singapour, "ca": canada, "lts": lituanie_sonde,
