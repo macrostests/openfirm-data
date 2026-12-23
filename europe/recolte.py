@@ -7891,9 +7891,9 @@ def zimbabwe():
             raise RuntimeError("zw : nombre de pages introuvable")
         k = 0
         for l in re.findall(r"(?is)<tr[^>]*>(.*?)</tr>", x):
-            c = _lignes_html("<tr>" + re.sub(r"(?s)<!--.*?-->", "", l) + "</tr>")[0]; v = re.search(r"/egp-([A-Za-z0-9+/=_-]{20,})", l)
-            if len(c) >= 9 and v:
-                s = v.group(1); q = base64.b64decode(s + "=" * (-len(s) % 4)).decode("latin-1").rsplit("/", 1)[-1]
+            c = _lignes_html("<tr>" + re.sub(r"(?s)<!--.*?-->", "", l) + "</tr>")[0]; v = re.search(r"/egp-([A-Za-z0-9+/=_-]{20,})", l); w = re.search(r"view_category/(\d+)", l)   # le lien est codé en base 64 ou en clair
+            if len(c) >= 9 and (v or w):
+                s = v.group(1) if v else ""; q = w.group(1) if w else base64.b64decode(s + "=" * (-len(s) % 4)).decode("latin-1").rsplit("/", 1)[-1]
                 if q.isdigit():
                     R[q] = (c[0], c[2], c[3], c[4], c[5], c[6], c[8][:10]); k += 1
         vides = 0 if k else vides + 1
