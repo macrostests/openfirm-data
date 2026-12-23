@@ -8456,7 +8456,7 @@ def ohada():
     if av.get("jour", "") < (pd.Timestamp.now() - pd.Timedelta(days=3)).strftime("%Y-%m-%d") or av.get("fini"):
         av = {}
     V = av.get("V") or {}; attendu = 0; propre = lambda s: re.sub(r"\s+", " ", H.unescape(re.sub(r"<[^>]*>", " ", str(s or "")))).strip()
-    pages = dict(av.get("pages") or {}); N = av.get("taille") or 500; sautees = list(av.get("sautees") or []); depart = time.time()   # le site met environ 100 s par demande quelle que soit la page : peu de demandes, plus de lignes
+    pages = dict(av.get("pages") or {}); N = av.get("taille") or 100; sautees = list(av.get("sautees") or []); depart = time.time()   # le site met environ 100 s par demande quelle que soit la page : 500 lignes d'un coup ne répondent pas (23.12)
     garder = lambda: r2().put_object(Bucket="openfirm-site", Key="_state/europe/ohada-avance/etat.json", Body=json.dumps({"jour": time.strftime("%Y-%m-%d"), "taille": N, "pages": pages, "sautees": sautees, "V": V}, ensure_ascii=False).encode())
     for t in ("M", "K"):
         i = (av.get("pages") or {}).get(t, 0) + 1; total = None
@@ -8469,7 +8469,7 @@ def ohada():
                 time.sleep(1.2 if not k else 40 * k)
                 try:
                     q = urllib.request.Request(U, data=urllib.parse.urlencode(c).encode(), headers={**UA, "X-Requested-With": "XMLHttpRequest", "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8"})
-                    with urllib.request.urlopen(q, timeout=180) as r:
+                    with urllib.request.urlopen(q, timeout=300) as r:
                         j = json.loads(r.read())
                     break
                 except urllib.error.HTTPError as e:
