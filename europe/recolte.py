@@ -7249,7 +7249,8 @@ def glob_pg():
     return glob.glob("/tmp/pg*")
 
 
-MO_SECTIONS = [("radie", r"(?i)dissolu|extin[cç]|encerramento|cessa[cç]|cancelament|解散|消滅|關閉|結業|註銷"), ("actif", r"(?i)registo inicial|首次登記|altera[cç]|變更|fus[aã]o|合併|cis[aã]o|分立|transforma|組織變更|transmiss|轉移|continua")]
+MO_SECTIONS = [("radie", r"(?i)extin[cç]|encerramento|cessa[cç]|cancelament|消滅|關閉|結業|註銷"), ("autre", r"(?i)dissolu|解散"),   # dissoute, pas encore éteinte
+               ("actif", r"(?i)registo inicial|首次登記|constitutiv|設立|cria[cç][aã]o|mudan[cç]a|altera[cç]|變更|fus[aã]o|合併|cis[aã]o|分立|transforma|transmiss|轉移|continua|nomea")]
 
 
 def mo_fiches(lignes):
@@ -7313,17 +7314,25 @@ def macao_annee(a):
         b = lis(f"{B}/bo/ii/{a}/{i:02d}/conservrca_cn.asp")
         if b is None:
             continue
-        x = b.decode("big5hkscs", "replace"); pdf = sorted(set(re.findall(r'(?i)href="([^"]+cons[^"/]+\.pdf)"', x))); L = []
+        x = b.decode("big5hkscs", "replace"); pdf = sorted(set(re.findall(r'(?i)href="([^"]+cons[^"/]+\.pdf)"', x))) or list(dict.fromkeys(re.findall(r'(?i)href="([^"]*image\d+\.gif)"', x))); L = []   # 1999-2004 : une image GIF par page
         if len(x) > 60000 or not pdf:
             L = [H.unescape(re.sub(r"<[^>]+>", "", l)) for l in re.split(r"(?i)<br ?/?>|</p>|</div>|</tr>|</td>|</h\d>", re.sub(r"(?is)<(script|style).*?</\1>", "", x))]
         for u in pdf if not L or len(x) < 60000 else []:
             if not ocr:
                 subprocess.run("sudo apt-get update -qq && sudo apt-get install -yqq poppler-utils tesseract-ocr tesseract-ocr-chi-tra tesseract-ocr-por", shell=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True); ocr = True
-            d = lis(u if u.startswith("http") else f"{B}/{u.lstrip('/')}")
+            d = lis(u if u.startswith("http") else f"{B}/{u.lstrip('/')}" if "/" in u else f"{B}/bo/ii/{a}/{i:02d}/{u}")
             if d is None:
                 bilan[i] = "pdf absent"; continue
             shutil.rmtree("/tmp/mopg", ignore_errors=True); os.makedirs("/tmp/mopg"); open("/tmp/mo.pdf", "wb").write(d)
-            subprocess.run(["pdftoppm", "-r", "200", "-gray", "/tmp/mo.pdf", "/tmp/mopg/p"], check=True)
+            if u.lower().endswith(".gif"):
+                subprocess.run([sys.executable, "-m", "pip", "install", "-q", "pillow"], check=True) if "PIL" not in sys.modules else None
+                from PIL import Image
+                g = Image.open("/tmp/mo.pdf").convert("L"); k = max(1, round(1650 / g.width))
+                if u == pdf[0]:
+                    print(f"[mo-{a}] n° {i} : images {g.size}, agrandies {k} fois", flush=True)
+                g.resize((g.width * k, g.height * k), Image.LANCZOS).save("/tmp/mopg/p.png")
+            else:
+                subprocess.run(["pdftoppm", "-r", "200", "-gray", "/tmp/mo.pdf", "/tmp/mopg/p"], check=True)
             lire = lambda f: subprocess.run(["tesseract", f, "-", "-l", "chi_tra+por", "--psm", "4", "-c", "preserve_interword_spaces=0"], capture_output=True, env={**os.environ, "OMP_THREAD_LIMIT": "1"}).stdout.decode("utf-8", "replace")
             with ThreadPoolExecutor(os.cpu_count() or 4) as ex:
                 for t in ex.map(lire, sorted(glob.glob("/tmp/mopg/*"))):
