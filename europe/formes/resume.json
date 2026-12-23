@@ -2329,5 +2329,37 @@
    "COOPERATIVE": 41,
    "FONDATION": 7
   }
+ },
+ "aw": {
+  "formes": 16,
+  "classees_pct": 97.61,
+  "elf_trouves": 12,
+  "actives_par_categorie": {
+   "INDIVIDUELLE": 6990,
+   "ACTIONS": 7344,
+   "LIMITEE": 7195,
+   "FONDATION": 1962,
+   "AUTRE": 12,
+   "PERSONNES": 233,
+   "ASSOCIATION": 402,
+   "SUCCURSALE": 147,
+   "COOPERATIVE": 23
+  }
+ },
+ "lc": {
+  "formes": 14,
+  "classees_pct": 96.78,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "INDIVIDUELLE": 17172,
+   "LIMITEE": 8760,
+   "PERSONNES": 4981,
+   "AUTRE": 1179,
+   "SUCCURSALE": 215,
+   "ACTIONS": 33,
+   "FIDUCIE": 1,
+   "ASSOCIATION": 1,
+   "FONDATION": 1
+  }
  }
 }

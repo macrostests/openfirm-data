@@ -1,0 +1,114 @@
+[
+{
+"forme": "Business By Individual",
+"libelle": "Business By Individual",
+"categorie": "INDIVIDUELLE",
+"elf": null,
+"total": 18221,
+"actives": 17172
+},
+{
+"forme": "Private Ordinary Company",
+"libelle": "Private Ordinary Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 13069,
+"actives": 8739
+},
+{
+"forme": "Business By Firm",
+"libelle": "Business By Firm",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 5422,
+"actives": 4951
+},
+{
+"forme": "Business By Corporation",
+"libelle": "Business By Corporation",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1013,
+"actives": 961
+},
+{
+"forme": "Private Ordinary Foreign Company",
+"libelle": "Private Ordinary Foreign Company",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 230,
+"actives": 207
+},
+{
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 219,
+"actives": 218
+},
+{
+"forme": "Public Ordinary Company",
+"libelle": "Public Ordinary Company",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 33,
+"actives": 33
+},
+{
+"forme": "Ordinary Limited Partnership",
+"libelle": "Ordinary Limited Partnership",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 30,
+"actives": 30
+},
+{
+"forme": "Company (CAP 335)",
+"libelle": "Company (CAP 335)",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 20,
+"actives": 16
+},
+{
+"forme": "Public Ordinary Foreign Company",
+"libelle": "Public Ordinary Foreign Company",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 8,
+"actives": 8
+},
+{
+"forme": "Private Exempt Company",
+"libelle": "Private Exempt Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 6,
+"actives": 5
+},
+{
+"forme": "Ordinary Trust",
+"libelle": "Ordinary Trust",
+"categorie": "FIDUCIE",
+"elf": null,
+"total": 2,
+"actives": 1
+},
+{
+"forme": "Friendly society",
+"libelle": "Friendly society",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 1,
+"actives": 1
+},
+{
+"forme": "Ordinary Foundation",
+"libelle": "Ordinary Foundation",
+"categorie": "FONDATION",
+"elf": null,
+"total": 1,
+"actives": 1
+}
+]
