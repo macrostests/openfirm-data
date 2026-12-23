@@ -1,25 +1,113 @@
 [
 {
+"forme": "Private Company",
+"libelle": "Private Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 6456,
+"actives": 6228
+},
+{
 "forme": "(société, forme non précisée)",
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 356,
-"actives": 348
+"total": 262,
+"actives": 254
 },
 {
-"forme": "(entreprise, forme non précisée)",
-"libelle": "(entreprise, forme non précisée)",
-"categorie": "AUTRE",
+"forme": "Private Investment Company",
+"libelle": "Private Investment Company",
+"categorie": "ACTIONS",
 "elf": null,
-"total": 223,
-"actives": 0
+"total": 211,
+"actives": 206
+},
+{
+"forme": "Recognised Company",
+"libelle": "Recognised Company",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 125,
+"actives": 111
+},
+{
+"forme": "Limited Liability Partnership",
+"libelle": "Limited Liability Partnership",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 117,
+"actives": 109
+},
+{
+"forme": "Non-Profit Incorporated Organisation",
+"libelle": "Non-Profit Incorporated Organisation",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 88,
+"actives": 85
+},
+{
+"forme": "Foundation",
+"libelle": "Foundation",
+"categorie": "FONDATION",
+"elf": null,
+"total": 31,
+"actives": 31
+},
+{
+"forme": "Limited Partnership",
+"libelle": "Limited Partnership",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 25,
+"actives": 22
+},
+{
+"forme": "Public Company",
+"libelle": "Public Company",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 19,
+"actives": 18
+},
+{
+"forme": "Public Investment Company",
+"libelle": "Public Investment Company",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 11,
+"actives": 10
+},
+{
+"forme": "Recognised Limited Liability Partnership",
+"libelle": "Recognised Limited Liability Partnership",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 10,
+"actives": 10
+},
+{
+"forme": "Recognised Limited Partnership",
+"libelle": "Recognised Limited Partnership",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 5,
+"actives": 5
 },
 {
 "forme": "ECAK",
 "libelle": "qi ye",
 "categorie": "AUTRE",
 "elf": "ECAK",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "Recognised General Partnership",
+"libelle": "Recognised General Partnership",
+"categorie": "SUCCURSALE",
+"elf": null,
 "total": 1,
 "actives": 1
 }
