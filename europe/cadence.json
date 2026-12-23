@@ -237,9 +237,9 @@
   "registre": "Togo, CFE, annonces légales (statut actuel non fourni)"
  },
  "li": {
-  "freq": "mensuel",
-  "jour": 26,
-  "registre": "Liechtenstein, Handelsregister, Firmenindex (recherche publique, 1,5 s entre deux demandes)"
+  "freq": "quotidien",
+  "paquets_jour": 4,
+  "registre": "Liechtenstein, Handelsregister, Firmenindex (recherche publique, 75 s entre deux demandes, sous la limite du site : 30 par demi-heure) ; plusieurs passages, puis un parcours par mois"
  },
  "cm": {
   "freq": "mensuel",
