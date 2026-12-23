@@ -138,6 +138,9 @@ def classer_code(cc, forme, lib):
         return CODES[cc][f]
     if cc == "us-co" and f.startswith("F"):
         return "SUCCURSALE"   # entité d'un autre État enregistrée au Colorado
+    if cc == "vi":   # Îles Vierges américaines : « Domestic … », « Foreign … »
+        return ("SUCCURSALE" if f.startswith(("FOREIGN", "ALIEN")) else "ASSOCIATION" if "NONPROFIT" in f or "LABOR" in f else "COOPERATIVE" if "COOPERATIVE" in f else "PERSONNES" if "PARTNERSHIP" in f
+                else "LIMITEE" if "LIMITED LIABILITY COMPANY" in f else "ACTIONS" if "CORPORATION" in f else "AUTRE" if f in ("TRADE NAME", "RESERVED NAME") else None)
     if cc == "br":
         c = f
         if c.startswith("1"): return "PUBLIC"
