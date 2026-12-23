@@ -2378,5 +2378,16 @@
    "ACTIONS": 15275,
    "PERSONNES": 286
   }
+ },
+ "fo": {
+  "formes": 7,
+  "classees_pct": 98.11,
+  "elf_trouves": 2,
+  "actives_par_categorie": {
+   "LIMITEE": 568,
+   "ACTIONS": 11,
+   "AUTRE": 74,
+   "PERSONNES": 0
+  }
  }
 }
