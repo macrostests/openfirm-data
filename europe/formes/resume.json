@@ -2303,18 +2303,31 @@
  },
  "wf": {
   "formes": 21,
-  "classees_pct": 0.0,
-  "elf_trouves": 0,
+  "classees_pct": 98.56,
+  "elf_trouves": 19,
   "actives_par_categorie": {
-   "AUTRE": 480
+   "INDIVIDUELLE": 280,
+   "ASSOCIATION": 69,
+   "LIMITEE": 72,
+   "ACTIONS": 21,
+   "PUBLIC": 23,
+   "PERSONNES": 8,
+   "AUTRE": 7
   }
  },
  "nc": {
   "formes": 54,
-  "classees_pct": 0.0,
-  "elf_trouves": 0,
+  "classees_pct": 81.63,
+  "elf_trouves": 52,
   "actives_par_categorie": {
-   "AUTRE": 1812
+   "LIMITEE": 803,
+   "AUTRE": 328,
+   "ASSOCIATION": 232,
+   "INDIVIDUELLE": 137,
+   "ACTIONS": 118,
+   "PUBLIC": 153,
+   "PERSONNES": 37,
+   "COOPERATIVE": 4
   }
  }
 }

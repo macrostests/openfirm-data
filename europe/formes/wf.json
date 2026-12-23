@@ -1,81 +1,81 @@
 [
 {
 "forme": "1000",
-"libelle": "1000",
-"categorie": "AUTRE",
-"elf": null,
+"libelle": "Entrepreneur individuel",
+"categorie": "INDIVIDUELLE",
+"elf": "ZY9X",
 "total": 281,
 "actives": 280
 },
 {
 "forme": "9220",
-"libelle": "9220",
-"categorie": "AUTRE",
-"elf": null,
+"libelle": "Association déclarée",
+"categorie": "ASSOCIATION",
+"elf": "BEWI",
 "total": 69,
 "actives": 69
 },
 {
 "forme": "5499",
-"libelle": "5499",
-"categorie": "AUTRE",
-"elf": null,
+"libelle": "Société à responsabilité limitée (sans autre indication)",
+"categorie": "LIMITEE",
+"elf": "V9QP",
 "total": 65,
 "actives": 64
 },
 {
 "forme": "5599",
-"libelle": "5599",
-"categorie": "AUTRE",
-"elf": null,
+"libelle": "SA à conseil d'administration (s.a.i.)",
+"categorie": "ACTIONS",
+"elf": "K65D",
 "total": 14,
 "actives": 14
 },
 {
 "forme": "5470",
-"libelle": "5470",
-"categorie": "AUTRE",
-"elf": null,
+"libelle": "Société de Participations Financières de Profession Libérale Société à responsabilité limitée (SPFPL SARL)",
+"categorie": "LIMITEE",
+"elf": "6DYI",
 "total": 8,
 "actives": 8
 },
 {
 "forme": "7384",
-"libelle": "7384",
-"categorie": "AUTRE",
-"elf": null,
+"libelle": "Autre établissement public national d'enseignement",
+"categorie": "PUBLIC",
+"elf": "GXL6",
 "total": 8,
 "actives": 8
 },
 {
 "forme": "5710",
-"libelle": "5710",
-"categorie": "AUTRE",
+"libelle": "SAS, société par actions simplifiée",
+"categorie": "ACTIONS",
 "elf": null,
 "total": 7,
 "actives": 7
 },
 {
 "forme": "7179",
-"libelle": "7179",
-"categorie": "AUTRE",
-"elf": null,
+"libelle": "(Autre) Service déconcentré de l'État à compétence territoriale",
+"categorie": "PUBLIC",
+"elf": "8GTU",
 "total": 7,
 "actives": 7
 },
 {
 "forme": "9970",
-"libelle": "9970",
-"categorie": "AUTRE",
-"elf": null,
+"libelle": "Groupement de coopération sanitaire à gestion privée",
+"categorie": "PERSONNES",
+"elf": "Y8WC",
 "total": 4,
 "actives": 3
 },
 {
 "forme": "3220",
-"libelle": "3220",
+"libelle": "Société étrangère non immatriculée au RCS",
 "categorie": "AUTRE",
-"elf": null,
+"elf": "RNSB",
 "total": 3,
 "actives": 3
 },
@@ -89,81 +89,81 @@
 },
 {
 "forme": "7210",
-"libelle": "7210",
-"categorie": "AUTRE",
-"elf": null,
+"libelle": "Commune et commune nouvelle",
+"categorie": "PUBLIC",
+"elf": "FFQL",
 "total": 3,
 "actives": 3
 },
 {
 "forme": "6585",
-"libelle": "6585",
-"categorie": "AUTRE",
-"elf": null,
+"libelle": "Autre société civile professionnelle",
+"categorie": "PERSONNES",
+"elf": "HSYZ",
 "total": 3,
 "actives": 3
 },
 {
 "forme": "7172",
-"libelle": "7172",
-"categorie": "AUTRE",
-"elf": null,
+"libelle": "Service déconcentré de l'État à compétence (inter) départementale",
+"categorie": "PUBLIC",
+"elf": "82QO",
 "total": 2,
 "actives": 0
 },
 {
 "forme": "7379",
-"libelle": "7379",
-"categorie": "AUTRE",
-"elf": null,
+"libelle": "(Autre) Établissement public administratif local",
+"categorie": "PUBLIC",
+"elf": "NQCT",
 "total": 2,
 "actives": 2
 },
 {
 "forme": "6220",
-"libelle": "6220",
-"categorie": "AUTRE",
-"elf": null,
+"libelle": "Groupement d'intérêt économique (GIE)",
+"categorie": "PERSONNES",
+"elf": "R0B6",
 "total": 1,
 "actives": 1
 },
 {
 "forme": "6540",
-"libelle": "6540",
-"categorie": "AUTRE",
-"elf": null,
+"libelle": "Société civile immobilière",
+"categorie": "PERSONNES",
+"elf": "FY0F",
 "total": 1,
 "actives": 1
 },
 {
 "forme": "7225",
-"libelle": "7225",
-"categorie": "AUTRE",
-"elf": null,
+"libelle": "Collectivité et territoire d'Outre Mer",
+"categorie": "PUBLIC",
+"elf": "7UHA",
 "total": 1,
 "actives": 1
 },
 {
 "forme": "7372",
-"libelle": "7372",
-"categorie": "AUTRE",
-"elf": null,
+"libelle": "Service départemental d'incendie et de secours (SDIS)",
+"categorie": "PUBLIC",
+"elf": "3S6E",
 "total": 1,
 "actives": 1
 },
 {
 "forme": "7389",
-"libelle": "7389",
-"categorie": "AUTRE",
-"elf": null,
+"libelle": "Établissement public national à caractère administratif",
+"categorie": "PUBLIC",
+"elf": "KMPN",
 "total": 1,
 "actives": 1
 },
 {
 "forme": "9900",
-"libelle": "9900",
+"libelle": "Autre personne morale de droit privé",
 "categorie": "AUTRE",
-"elf": null,
+"elf": "34QS",
 "total": 1,
 "actives": 1
 }
