@@ -9336,14 +9336,15 @@ def ridet():   # 23.12 : Nouvelle-Calédonie, entreprises actives au RIDET (ISEE
 
 
 def fidji_registre():   # 23.12 : Fidji, registre des sociétés et des noms commerciaux (roc.digital.gov.fj, recherche publique ; conditions d'utilisation restrictives, lecture autorisée par Louis le 23.12, 9 h 07). Nom, numéro, type, état ; jamais les fiches
-    L = Lente("fj", [f"{q}|0" for q in (*"AEIOUYaeiouy", *"0123456789")], 2.0); Z = L.e.get("taille", 1000); U = "https://roc.digital.gov.fj/BuyInformation/GetSearchResults"; ici = [None]
+    L = Lente("fj", [f"{q}|0" for q in (*"AEIOUY", *"0123456789")], 2.0); Z = L.e.get("taille", 1000); U = "https://roc.digital.gov.fj/BuyInformation/GetSearchResults"; ici = [None]; prevu = {}
     if not L.e["file"] and not L.e["vus"]:
-        L.e["file"] = [f"{q}|0" for q in (*"AEIOUYaeiouy", *"0123456789")]
+        L.e["file"] = [f"{q}|0" for q in (*"AEIOUY", *"0123456789")]
     import http.cookiejar
     nav = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar())); P = "https://roc.digital.gov.fj/BuyInformation/Search"
     def ouvrir(q):   # le site garde la recherche dans la session : on l'envoie d'abord, comme la page
         x = nav.open(urllib.request.Request(P, headers=UA), timeout=90).read().decode("utf-8", "replace"); t = re.search(r'__RequestVerificationToken[^>]*value="([^"]+)"', x); L.attendre()
-        nav.open(urllib.request.Request(P, data=urllib.parse.urlencode({"SearchNumber": "", "SearchName": q, "__RequestVerificationToken": t.group(1) if t else ""}).encode(), headers=UA), timeout=90).read(); ici[0] = q; L.attendre()
+        nav_rep = nav.open(urllib.request.Request(P, data=urllib.parse.urlencode({"SearchNumber": "", "SearchName": q, "__RequestVerificationToken": t.group(1) if t else ""}).encode(), headers=UA), timeout=150)
+        m = re.match(rb"\s*(\d+)\s*$", nav_rep.read()); prevu[q] = int(m.group(1)) if m else 0; ici[0] = q; L.attendre()   # la page répond le nombre de résultats
     while L.tour():
         q, k = L.e["file"][0].split("|"); k = int(k)
         for essai in range(4):
@@ -9351,7 +9352,12 @@ def fidji_registre():   # 23.12 : Fidji, registre des sociétés et des noms com
             try:
                 if ici[0] != q:
                     ouvrir(q)
-                j = json.loads(nav.open(urllib.request.Request(f"{U}?take={Z}&skip={k}&page={k // Z + 1}&pageSize={Z}&inputFilter={q}", headers={**UA, "X-Requested-With": "XMLHttpRequest"}), timeout=150).read()); break
+                for attente in (0, 15, 40, 90):   # grande recherche : le site met du temps à la préparer et répond 0 en attendant
+                  time.sleep(attente)
+                  j = json.loads(nav.open(urllib.request.Request(f"{U}?take={Z}&skip={k}&page={k // Z + 1}&pageSize={Z}&inputFilter={urllib.parse.quote(q)}", headers={**UA, "X-Requested-With": "XMLHttpRequest"}), timeout=150).read())
+                  if j.get("TotalRecords") or not prevu.get(q):
+                      break
+                break
             except urllib.error.HTTPError as e:
                 if e.code in (401, 403, 429):
                     L.stop(f"le site répond {e.code}, arrêt")
@@ -9363,10 +9369,13 @@ def fidji_registre():   # 23.12 : Fidji, registre des sociétés et des noms com
         else:
             L.stop("le site ne répond plus")
         l = j.get("Data") or []; n = j.get("TotalRecords") or 0
-        if k == 0 and not n and q in "AEIOaei":
-            L.stop(f"« {q} » ne rend rien : la recherche a changé")
+        if not n and prevu.get(q):   # trop grand pour le site : on précise d'un caractère (contient « A » = contient « AB », « AC »…)
+            print(f"[fj] « {q} » : {prevu[q]} annoncées mais non rendues, recherche découpée", flush=True); L.e["file"].pop(0)
+            if len(q) < 4:
+                L.e["file"][:0] = [f"{q}{c}|0" for c in "ABCDEFGHIJKLMNOPQRSTUVWXYZ &"]
+            ici[0] = None; continue
         if k == 0:
-            print(f"[fj] « {q} » : {n} annoncées, {len(l)} par page, {len(L.e['vus'])} déjà lues", flush=True)
+            print(f"[fj] « {q} » : {n} rendues sur {prevu.get(q)} annoncées, {len(l)} par page, {len(L.e['vus'])} déjà lues", flush=True)
             if 0 < len(l) < min(Z, n):
                 Z = L.e["taille"] = len(l)
         for r in l:
@@ -9376,6 +9385,8 @@ def fidji_registre():   # 23.12 : Fidji, registre des sociétés et des noms com
         if not l or k + len(l) >= n:
             L.e["file"].pop(0)
     d = pd.DataFrame([(k, *v) for k, v in L.e["vus"].items()], columns=["numero", "nom", "forme_brute", "etat"]); e = d["etat"].fillna("").str.lower()
+    if d["etat"].eq("ACTIVE").sum() < 10000:
+        L.stop(f"{int(d['etat'].eq('ACTIVE').sum())} actives seulement, lecture fausse")
     print(f"[fj] {len(d)} entités ; types {d['forme_brute'].value_counts().head(15).to_dict()} ; états {d['etat'].value_counts().head(20).to_dict()}", flush=True)
     if len(d) < 200000:
         L.stop("récolte jugée incomplète")
