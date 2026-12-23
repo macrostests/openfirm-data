@@ -1,0 +1,114 @@
+[
+{
+"forme": "Limited company",
+"libelle": "Limited company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 2508,
+"actives": 2505
+},
+{
+"forme": "Housing corporation",
+"libelle": "Housing corporation",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 517,
+"actives": 517
+},
+{
+"forme": "Partnership",
+"libelle": "Partnership",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 138,
+"actives": 138
+},
+{
+"forme": "Limited partnership",
+"libelle": "Limited partnership",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 48,
+"actives": 48
+},
+{
+"forme": "Cooperative",
+"libelle": "Cooperative",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 29,
+"actives": 29
+},
+{
+"forme": "Mutual real estate limited company",
+"libelle": "Mutual real estate limited company",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 24,
+"actives": 24
+},
+{
+"forme": "Branch",
+"libelle": "Branch",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 8,
+"actives": 8
+},
+{
+"forme": "Non-profit association",
+"libelle": "Non-profit association",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 3,
+"actives": 3
+},
+{
+"forme": "Tenant-owners´ society",
+"libelle": "Tenant-owners´ society",
+"categorie": "AUTRE",
+"elf": null,
+"total": 2,
+"actives": 2
+},
+{
+"forme": "Public limited company",
+"libelle": "Public limited company",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 2,
+"actives": 2
+},
+{
+"forme": "Insurance company",
+"libelle": "Insurance company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 1
+},
+{
+"forme": "Cooperative bank",
+"libelle": "Cooperative bank",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 1,
+"actives": 1
+},
+{
+"forme": "Mutual insurance company",
+"libelle": "Mutual insurance company",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 1,
+"actives": 1
+},
+{
+"forme": "Public insurance company",
+"libelle": "Public insurance company",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 1,
+"actives": 1
+}
+]
