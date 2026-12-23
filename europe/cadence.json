@@ -407,5 +407,10 @@
    "bl",
    "mf"
   ]
+ },
+ "mu": {
+  "freq": "mensuel",
+  "jour": 11,
+  "registre": "Mauritius Revenue Authority, liste des assujettis TVA (trimestrielle), partiel"
  }
 }
