@@ -1,0 +1,130 @@
+[
+{
+"forme": "Individual/Sole Trader",
+"libelle": "Individual/Sole Trader",
+"categorie": "INDIVIDUELLE",
+"elf": null,
+"total": 624,
+"actives": 367
+},
+{
+"forme": "Australian Private Company",
+"libelle": "Australian Private Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 90,
+"actives": 72
+},
+{
+"forme": "Other Incorporated Entity",
+"libelle": "Other Incorporated Entity",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 82,
+"actives": 77
+},
+{
+"forme": "Family Partnership",
+"libelle": "Family Partnership",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 78,
+"actives": 44
+},
+{
+"forme": "Discretionary Trading Trust",
+"libelle": "Discretionary Trading Trust",
+"categorie": "FIDUCIE",
+"elf": null,
+"total": 61,
+"actives": 47
+},
+{
+"forme": "Other Partnership",
+"libelle": "Other Partnership",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 36,
+"actives": 18
+},
+{
+"forme": "ATO Regulated Self-Managed Superannuation Fund",
+"libelle": "ATO Regulated Self-Managed Superannuation Fund",
+"categorie": "AUTRE",
+"elf": null,
+"total": 26,
+"actives": 19
+},
+{
+"forme": "Other Unincorporated Entity",
+"libelle": "Other Unincorporated Entity",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 22,
+"actives": 16
+},
+{
+"forme": "Discretionary Investment Trust",
+"libelle": "Discretionary Investment Trust",
+"categorie": "FIDUCIE",
+"elf": null,
+"total": 11,
+"actives": 9
+},
+{
+"forme": "Other trust",
+"libelle": "Other trust",
+"categorie": "FIDUCIE",
+"elf": null,
+"total": 3,
+"actives": 1
+},
+{
+"forme": "Australian Public Company",
+"libelle": "Australian Public Company",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 2,
+"actives": 2
+},
+{
+"forme": "Discretionary Services Management Trust",
+"libelle": "Discretionary Services Management Trust",
+"categorie": "FIDUCIE",
+"elf": null,
+"total": 2,
+"actives": 2
+},
+{
+"forme": "Limited Partnership",
+"libelle": "Limited Partnership",
+"categorie": "PERSONNES",
+"elf": "J4JC",
+"total": 2,
+"actives": 2
+},
+{
+"forme": "Deceased Estate",
+"libelle": "Deceased Estate",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 1
+},
+{
+"forme": "Fixed Trust",
+"libelle": "Fixed Trust",
+"categorie": "FIDUCIE",
+"elf": null,
+"total": 1,
+"actives": 1
+},
+{
+"forme": "Territory Government Entity",
+"libelle": "Territory Government Entity",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 1,
+"actives": 1
+}
+]

@@ -1,0 +1,114 @@
+[
+{
+"forme": "Individual/Sole Trader",
+"libelle": "Individual/Sole Trader",
+"categorie": "INDIVIDUELLE",
+"elf": null,
+"total": 123,
+"actives": 46
+},
+{
+"forme": "Australian Private Company",
+"libelle": "Australian Private Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 18,
+"actives": 9
+},
+{
+"forme": "Other Incorporated Entity",
+"libelle": "Other Incorporated Entity",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 18,
+"actives": 16
+},
+{
+"forme": "Family Partnership",
+"libelle": "Family Partnership",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 18,
+"actives": 4
+},
+{
+"forme": "Other Partnership",
+"libelle": "Other Partnership",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 12,
+"actives": 1
+},
+{
+"forme": "Discretionary Trading Trust",
+"libelle": "Discretionary Trading Trust",
+"categorie": "FIDUCIE",
+"elf": null,
+"total": 6,
+"actives": 5
+},
+{
+"forme": "ATO Regulated Self-Managed Superannuation Fund",
+"libelle": "ATO Regulated Self-Managed Superannuation Fund",
+"categorie": "AUTRE",
+"elf": null,
+"total": 5,
+"actives": 3
+},
+{
+"forme": "Other Unincorporated Entity",
+"libelle": "Other Unincorporated Entity",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 3,
+"actives": 3
+},
+{
+"forme": "Other trust",
+"libelle": "Other trust",
+"categorie": "FIDUCIE",
+"elf": null,
+"total": 2,
+"actives": 0
+},
+{
+"forme": "Discretionary Investment Trust",
+"libelle": "Discretionary Investment Trust",
+"categorie": "FIDUCIE",
+"elf": null,
+"total": 2,
+"actives": 2
+},
+{
+"forme": "Australian Public Company",
+"libelle": "Australian Public Company",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Local Government Entity",
+"libelle": "Local Government Entity",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 1,
+"actives": 1
+},
+{
+"forme": "Non-Regulated Superannuation Fund",
+"libelle": "Non-Regulated Superannuation Fund",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 1
+},
+{
+"forme": "State Government Entity",
+"libelle": "State Government Entity",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 1,
+"actives": 0
+}
+]
