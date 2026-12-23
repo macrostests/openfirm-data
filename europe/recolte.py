@@ -80,12 +80,34 @@ def garde_fou(cc, total, seuil=0.8):
         return
     a = (r2_json(f"{cc}/stats.json") or {})
     a = a.get("total") or a.get("lignes") or 0
+    if cc == "hr" and a == 14991:   # 23.12 : base à remplacer (elle contenait une publication OCDS sans licence déclarée)
+        return
     if total < seuil * a:
         raise RuntimeError(f"{cc} : {total} lignes contre {a} avant, récolte jugée incomplète, rien n'est écrit")
 
 
+def complement_ohada(cc, df):
+    """23.12 : les bases nationales de Guinée, du Niger, etc. gardent, à chaque mise à jour, les sociétés que seul le fichier régional OHADA donne (partie gardée dans _state/europe/ohada/<cc>.parquet)."""
+    if cc not in OHADA17 or r2() is None or df["source"].fillna("").str.contains("OHADA").any():
+        return df
+    from botocore.exceptions import ClientError
+    try:
+        r2().download_file("openfirm-site", f"_state/europe/ohada/{cc}.parquet", f"/tmp/oh-{cc}.parquet")
+    except ClientError as e:   # seule l'absence est acceptée
+        if e.response["Error"]["Code"] in ("NoSuchKey", "404"):
+            return df
+        raise
+    o = pd.read_parquet(f"/tmp/oh-{cc}.parquet"); cle = lambda x: x.fillna("").astype(str).str.upper().str.replace(r"[^\w]", "", regex=True)
+    df = df.reindex(columns=COLS); vus = (set(cle(df["numero"])) | set(cle(df["numero_registre"]))) - {""}; o = o[~cle(o["numero"]).isin(vus) & ~cle(o["nom"]).isin(set(cle(df["nom"])))]
+    print(f"[{cc}] {len(o)} sociétés ajoutées depuis le fichier régional OHADA", flush=True)
+    return pd.concat([df, o.reindex(columns=COLS)], ignore_index=True)
+
+
+OHADA17 = set("bj bf cm cf km cg ci ga gn gw gq ml ne cd sn td tg".split())
+
+
 def ecrire(cc, df, extra=None):
-    garde_fou(cc, len(df))
+    df = complement_ohada(cc, df); garde_fou(cc, len(df))
     if len(df) and df["nom"].isna().mean() > 0.5:   # 22.12 : la colonne du nom n'a pas été reconnue (Pennsylvanie, 1er essai)
         raise RuntimeError(f"{cc} : plus de la moitié des lignes sans nom, rien n'est écrit")
     os.makedirs(f"{SORTIE}/{cc}", exist_ok=True)
@@ -409,11 +431,15 @@ def gleif():
     # 20.12 (Louis : « TOUS les pays ») : socle mondial. Chaque pays sans registre national récolté reçoit ses entités GLEIF.
     NATIONAUX = {"ch", "gb", "fr", "no", "ie", "ee", "lv", "fi", "cz", "sk", "se", "si", "au", "br", "ca", "sg", "jp", "ar", "pe", "ec",
                  "py", "il", "tw", "cl", "md", "cy", "mt", "mx", "co", "es", "pl", "us", "do",
-                 "de", "lt", "ua", "is", "ro", "mn", "ba", "lu", "al", "hk", "tg", "li", "cm", "gn", "so", "am", "ws", "sb", "uz", "pf", "ne", "cu", "kr", "be", "ge", "bs", "pr", "mk", "nu", "ai", "na", "iq", "bb", "la", "cw", "vi", "lc", "dm", "vc", "gp", "mq", "gf", "re", "pm", "yt", "bl", "mf", "ax", "sj", "nf", "cx", "cc"}   # 21.12 : sans eux, la mise à jour GLEIF du samedi écrasait leur registre national
-    socle = {}
+                 "de", "lt", "ua", "is", "ro", "mn", "ba", "lu", "al", "hk", "tg", "li", "cm", "gn", "so", "am", "ws", "sb", "uz", "pf", "ne", "cu", "kr", "be", "ge", "bs", "pr", "mk", "nu", "ai", "na", "iq", "bb", "la", "cw", "vi", "lc", "dm", "vc", "gp", "mq", "gf", "re", "pm", "yt", "bl", "mf", "ax", "sj", "nf", "cx", "cc", "mu", "ml",
+                 "lk", "fk", "uy", "fj", "ao", "bt", "jm", "gh", "ng", "lr", "gr", "pt", "dk", "hu", "hr", "id", "th", "in", "ug", "to"}   # 21.12 : sans eux, la mise à jour GLEIF du samedi écrasait leur registre national
+    socle = {}; proteges = []
     for cc, g in d.groupby(d["Entity.LegalAddress.Country"].fillna("").str.lower()):
         if len(cc) != 2 or cc in NATIONAUX:
             continue
+        a_nous = r2_json(f"{cc}/stats.json")   # 23.12 : une base nationale, même oubliée dans NATIONAUX, n'est jamais remplacée par le socle (une panne R2 arrête la tâche)
+        if a_nous and "GLEIF" not in (a_nous.get("source") or ""):
+            proteges.append(cc); continue
         out = pd.DataFrame({"pays": cc, "numero": g["LEI"], "nom": g["Entity.LegalName"], "forme_brute": g["Entity.LegalForm.EntityLegalFormCode"],
                             "statut": g["Entity.EntityStatus"].map({"ACTIVE": "actif", "INACTIVE": "radie"}).fillna("autre"),
                             "date_debut": g["Registration.InitialRegistrationDate"].str[:10], "date_fin": None,
@@ -427,6 +453,7 @@ def gleif():
               "lu_le": time.strftime("%Y-%m-%d"), "source": "GLEIF (socle mondial, en attendant le registre national)"}
         json.dump(sc, open(f"{SORTIE}/{cc}/stats.json", "w"), ensure_ascii=False)
         socle[cc] = sc["actives"]
+    print(f"[monde] bases nationales gardées hors de la liste : {proteges}", flush=True)
     print(f"[monde] socle GLEIF : {len(socle)} pays sans registre national ; actives : {json.dumps(dict(sorted(socle.items(), key=lambda x: -x[1])))}", flush=True)
     st = {"pays": "monde", "total": int(len(d)), "actives": int((d["Entity.EntityStatus"] == "ACTIVE").sum()),
           "pays_couverts": int(pays.size), "par_pays_actives": {k: int(v) for k, v in actifs.items()},
@@ -7309,7 +7336,7 @@ def macao_annee(a):
     if not permis(B + "/bo/ii/2024/11/conservrca_cn.asp"):
         raise RuntimeError("interdit par robots.txt")
     num = range(1, 54)   # numéros hebdomadaires de la 2e série ; la liste mensuelle est dans l'un d'eux (les autres répondent 404)
-    ocr = False; rec = []; bilan = {}
+    ocr = False; rec = []; bilan = {}; textes = {}
     for i in num:
         b = lis(f"{B}/bo/ii/{a}/{i:02d}/conservrca_cn.asp")
         if b is None:
@@ -7337,12 +7364,13 @@ def macao_annee(a):
             with ThreadPoolExecutor(os.cpu_count() or 4) as ex:
                 for t in ex.map(lire, sorted(glob.glob("/tmp/mopg/*"))):
                     L += t.split("\n")
-        f = mo_fiches(L); n = sum(bool(re.search(r"(?i)登記編號|n[º°] ?do ?regist", l)) for l in L); bilan[i] = (len(f), n)
+        textes[i] = L; f = mo_fiches(L); n = sum(bool(re.search(r"(?i)登記編號|n[º°] ?do ?regist", l)) for l in L); bilan[i] = (len(f), n)
         for r in f:
             r["date"] = f"{a}-{i:02d}"; r["ocr"] = bool(pdf)
         rec += f
         print(f"[mo-{a}] n° {i} : {len(pdf)} pdf, {len(L)} lignes, {n} numéros vus, {len(f)} fiches {pd.Series([r['type'] + ' ' + r['statut'] for r in f]).value_counts().to_dict()}", flush=True)
     r2().put_object(Bucket="openfirm-site", Key=f"_state/europe/mo-avance/{a}.json", Body=json.dumps(rec, ensure_ascii=False).encode())
+    import gzip; r2().put_object(Bucket="openfirm-site", Key=f"_state/europe/mo-avance/texte-{a}.json.gz", Body=gzip.compress(json.dumps(textes, ensure_ascii=False).encode()))   # pour relire sans refaire la reconnaissance
     print(f"[mo-{a}] {len(bilan)} listes mensuelles ; {len(rec)} fiches, {len({(r['num'], r['type']) for r in rec})} numéros différents ; ville {sum(bool(r['ville']) for r in rec)} ; nom latin {sum(bool(r.get('pt') or r.get('en')) for r in rec)}", flush=True)
 
 
@@ -7408,9 +7436,10 @@ def macao():
     for lib, w in (("Sociedade anónima (股份有限公司)", r"(?i)股份有限公司|\bS\.? ?A\.?$|\bS\.A\."), ("Sociedade unipessoal por quotas (一人有限公司)", r"(?i)一人有限公司|unipessoal|sociedade unipessoal"), ("Sociedade por quotas (有限公司)", r"(?i)有限公司|limitada|\blda\b|limited|\bltd\b")):
         m = so & f.str.contains(w, regex=True) & o["forme_brute"].eq("(société, forme non précisée)"); o.loc[m, "forme_brute"] = lib
     o["numero"] = d["type"] + "-" + d["n"].astype(str); o["pays"] = "mo"; o["id"] = "mo:" + o["numero"]; o["licence"] = "publication officielle, aucune licence écrite"
-    o["source"] = "Boletim Oficial da RAEM, listes mensuelles du registo comercial (1999 à octobre 2024)"
+    o["source"] = f"Boletim Oficial da RAEM, listes mensuelles du registo comercial ({min(ans)} à {max(ans)})"
     o = o[o["nom"].str.len() > 1].reset_index(drop=True)
-    ecrire("mo", avec_gleif("mo", o), {"annees": ans, "note": "listes mensuelles jusqu'à octobre 2024 ; ensuite plateforme fermée aux robots ; années numérisées lues par reconnaissance de texte", "partiel": True})
+    o.loc[o["statut"].eq("actif"), "statut"] = "autre"   # dernière liste d'octobre 2024, plus de 13 mois : situation actuelle non connue
+    ecrire("mo", avec_gleif("mo", o), {"annees": ans, "note": f"situation actuelle non connue ; listes mensuelles jusqu'à {max(ans)} ; après octobre 2024 plateforme fermée aux robots ; années numérisées lues par reconnaissance de texte", "partiel": True})
 
 
 def sondes122():   # 23.12 (2h55) : Palestine, Arabie saoudite, Émirats, Jordanie : pages officielles de données ouvertes (liens de fichiers seulement)
@@ -7432,6 +7461,1350 @@ def sondes122():   # 23.12 (2h55) : Palestine, Arabie saoudite, Émirats, Jordan
     page("jo", "https://opendata.gov.jo/en/dataset/commercial-registry-654-2020"); page("jo", "https://www.opendata.gov.jo/dataset/MIGRATED-658-2020")
 
 
+def sondes123():   # 23.12 (3h) : Maurice (liste TVA de la MRA), Dubaï et Abu Dhabi (licences, portails ouverts) : comptes seulement
+    import subprocess
+    def lis(cc, u, n=60_000_000):
+        if not permis(u):
+            print(f"[{cc}] {u[:100]} : interdit par robots.txt ou illisible", flush=True); return None
+        time.sleep(1.5)
+        try:
+            with urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=60) as r:
+                b = r.read(n); print(f"[{cc}] {u[:100]} : {r.status}, {len(b)} o, {r.headers.get('Content-Type')}, modifié {r.headers.get('Last-Modified')}", flush=True); return b
+        except Exception as e:
+            print(f"[{cc}] {u[:100]} : {type(e).__name__} {str(e)[:90]}", flush=True); return None
+    b = lis("mu", "https://www.mra.mu/download/ListofVATRegPersons.pdf")
+    if b and b[:4] == b"%PDF":
+        open("/tmp/mu.pdf", "wb").write(b); subprocess.run("which pdftotext || (sudo apt-get update -qq && sudo apt-get install -yqq poppler-utils)", shell=True, stdout=subprocess.DEVNULL)
+        t = subprocess.run(["pdftotext", "-layout", "/tmp/mu.pdf", "-"], capture_output=True).stdout.decode("utf-8", "replace"); L = [l for l in t.split("\n") if l.strip()]
+        print(f"[mu] {t.count(chr(12))} pages, {len(L)} lignes ; numéros de TVA {len(set(re.findall(r'(?m)^\s*(\d{7,8})\b', t)))} ; BRN société C {len(set(re.findall(r'\bC\d{6,9}\b', t)))}, particulier I {len(set(re.findall(r'\bI\d{6,9}\b', t)))}, autres {pd.Series(re.findall(r'\b([A-Z])\d{6,9}\b', t)).value_counts().to_dict()} ; en-tête {[re.sub(r'\s+', ' ', l)[:160] for l in L[:6] if not re.search(r'\d{7}', l)]}", flush=True)
+    for u in ("https://www.mra.mu/", "https://www.mra.mu/index.php/taxes-duties/vat"):
+        x = lis("mu", u, 3_000_000)
+        if x:
+            print(f"[mu]   {[h[:120] for h in re.findall(r'href=\"([^\"]+)\"', x.decode('utf-8', 'replace')) if re.search(r'(?i)list|regist.*(pdf|xls)|vat', h)][:25]}", flush=True)
+    for u in ("https://data.bayanat.ae/en_GB/dataset?organization=dubaipulse&groups=business-registration", "https://data.bayanat.ae/en_GB/dataset?res_format=CSV&q=license", "https://addata.gov.ae/dataset/commercial-licenses-emirate-abu-dhabi-2021", "https://data.dubai/robots.txt"):
+        x = lis("ae", u, 3_000_000)
+        if x:
+            x = x.decode("utf-8", "replace"); print(f"[ae]   {list(dict.fromkeys(h[:110] for h in re.findall(r'href=\"([^\"]+)\"', x) if re.search(r'(?i)dataset/|csv|download|resource', h)))[:30]}", flush=True)
+
+
+def maurice():
+    """23.12 : Maurice, liste officielle des assujettis à la TVA (Mauritius Revenue Authority, PDF trimestriel, avec le numéro BRN du registre des entreprises). PARTIEL : le registre lui-même (CBRD) a un captcha et un
+    robots.txt qui interdit tout. Sociétés et organismes seulement ; les particuliers (BRN en « I ») ne sont pas gardés."""
+    import subprocess
+    U = "https://www.mra.mu/download/ListofVATRegPersons.pdf"
+    if not permis(U):
+        raise RuntimeError("mu : interdit par robots.txt")
+    telecharger(U, "/tmp/mu.pdf"); subprocess.run("which pdftotext || (sudo apt-get update -qq && sudo apt-get install -yqq poppler-utils)", shell=True, stdout=subprocess.DEVNULL)
+    t = subprocess.run(["pdftotext", "-layout", "/tmp/mu.pdf", "-"], capture_output=True, check=True).stdout.decode("utf-8", "replace")
+    etat = re.search(r"as at\s+(\d{2}\.\d{2}\.\d{4})", t); L = []; col = None; rate = 0
+    for l in t.replace("\f", "\n").split("\n"):
+        if re.search(r"Trade Name", l):
+            col = None
+        m = re.match(r"^\s*(?:VAT)?(\d{7,8})\s+([A-Z]\d{6,9}[A-Z]?)\s+(\S.*)$", l)
+        if m:
+            p = re.split(r"\s{2,}", m.group(3).strip()); L.append([m.group(1), m.group(2), p[0], p[1] if len(p) > 1 else ""]); continue
+        if re.match(r"^\s*(?:VAT)?\d{7,8}\b", l):
+            rate += 1
+        elif l.strip() and L and not re.search(r"(?i)page|registration|registered|number|trade name", l) and len(l) - len(l.lstrip()) < 70:   # nom coupé sur deux lignes
+            L[-1][2] += " " + re.split(r"\s{2,}", l.strip())[0]
+    d = pd.DataFrame(L, columns=["tva", "brn", "nom", "enseigne"]).drop_duplicates("brn")
+    print(f"[mu] état {etat.group(1) if etat else None} ; {len(d)} numéros BRN, {rate} lignes sans BRN ; types {d['brn'].str[0].value_counts().to_dict()} ; longueur des noms {d['nom'].str.len().describe().round(1).to_dict()} ; avec enseigne {int(d['enseigne'].ne('').sum())}", flush=True)
+    d = d[~d["brn"].str.startswith("I")]; F = {"C": "Company", "F": "Foundation / Association", "P": "Partnership (Société)"}
+    if len(d) < 25000 or rate > 2000 or not etat:
+        raise RuntimeError("mu : liste jugée incomplète")
+    o = pd.DataFrame({"numero": d["brn"], "numero_registre": d["brn"], "nom": d["nom"], "forme_brute": d["brn"].str[0].map(F).fillna("(société, forme non précisée)"), "statut": "actif", "individuelle": False, "pays": "mu"})
+    o["id"] = "mu:" + o["numero"]; o["source"] = f"Mauritius Revenue Authority, List of VAT Registered Persons au {etat.group(1)}"; o["licence"] = "publication officielle, aucune licence écrite"
+    ecrire("mu", avec_gleif("mu", o.reset_index(drop=True)), {"etat": etat.group(1), "partiel": True, "note": "assujettis à la TVA seulement ; actif veut dire inscrit à la TVA ; adresse non fournie"})
+
+
+def sondes124():   # 23.12 (3h10) : Togo, répertoire officiel des contribuables actifs (OTR) ; structure et comptes seulement
+    import html as H
+    def lis(u):
+        if not permis(u):
+            print(f"[tg] {u[:120]} : interdit par robots.txt ou illisible", flush=True); return ""
+        time.sleep(1.5)
+        try:
+            with urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=60) as r:
+                b = r.read(20_000_000); print(f"[tg] {u[:120]} : {r.status}, {len(b)} o, {r.headers.get('Content-Type')}", flush=True); return b.decode("utf-8", "replace")
+        except Exception as e:
+            print(f"[tg] {u[:120]} : {type(e).__name__} {str(e)[:90]}", flush=True); return ""
+    x = lis("https://www.otr.tg/repertoire/index.php/contribuables-actifs/au-31-mai-2026-partie-1-2.html")
+    tr = re.findall(r"(?is)<tr[^>]*>(.*?)</tr>", x); c = [[re.sub(r"\s+", " ", H.unescape(re.sub(r"<[^>]+>", " ", q))).strip() for q in re.findall(r"(?is)<t[dh][^>]*>(.*?)</t[dh]>", l)] for l in tr]
+    masque = lambda s: re.sub(r"\d", "9", re.sub(r"[^\W\d_]", "x", s))[:40]
+    print(f"[tg] {len(tr)} lignes ; en-tête {c[:2] if c else []} ; exemples masqués {[[masque(q) for q in l] for l in c[2:6]]} ; tailles {pd.Series([len(l) for l in c]).value_counts().to_dict()}", flush=True)
+    l = list(dict.fromkeys((re.sub(r"\s+", " ", H.unescape(re.sub(r"<[^>]+>", " ", t))).strip()[:60], h[:120]) for h, t in re.findall(r'(?is)<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>', x) if re.search(r"(?i)repertoire|contribuable|actif|pdf|xls|partie|page|start", h)))
+    print(f"[tg] {len(l)} liens : {l[:45]}", flush=True); print(f"[tg] cadres {re.findall(r'(?i)<(?:iframe|embed|object)[^>]+(?:src|data)=.([^ >]+)', x)[:6]}", flush=True)
+
+
+def sondes125():   # 23.12 (3h20) : Fidji (liste TVA de la FRCS), Togo (OTR), Niger (DGI) : liens de fichiers et comptes seulement
+    import html as H
+    def lis(cc, u, motif=None, n=40):
+        if not permis(u):
+            print(f"[{cc}] {u[:120]} : interdit par robots.txt ou illisible", flush=True); return ""
+        time.sleep(1.5)
+        try:
+            with urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=45) as r:
+                b = r.read(20_000_000); x = b.decode("utf-8", "replace")
+            l = list(dict.fromkeys((re.sub(r"\s+", " ", H.unescape(re.sub(r"<[^>]+>", " ", t))).strip()[:60], h[:140]) for h, t in re.findall(r'(?is)<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>', x) if motif and re.search(motif, h + t)))
+            print(f"[{cc}] {u[:120]} : {r.status}, {len(b)} o, {r.headers.get('Content-Type')} ; {len(l)} liens {l[:n]}", flush=True); return x
+        except Exception as e:
+            print(f"[{cc}] {u[:120]} : {type(e).__name__} {str(e)[:90]}", flush=True); return ""
+    M = r"(?i)vat.?regist|registered.?(tax|vat|person)|taxpayer|active|\.xls|liste|contribuable|repertoire|list-of"
+    for u in ("https://frcs.org.fj/", "https://www.frcs.org.fj/?s=vat+registered+taxpayers", "https://frcs.org.fj/?s=active+vat", "https://www.frcs.org.fj/our-services/taxation/vat/"):
+        lis("fj", u, M)
+    for u in ("https://www.otr.tg/repertoire/", "https://www.otr.tg/repertoire/index.php/contribuables-actifs.html", "https://www.otr.tg/repertoire/index.php/contribuables-actifs", "https://www.otr.tg/index.php/fr/"):
+        lis("tg", u, M + "|actif|partie")
+    for u in ("https://www.impots.gouv.ne/", "https://impots.gouv.ne/", "https://www.dgi.gouv.ne/"):
+        lis("ne", u, M + "|actif")
+
+
+def _pdf_texte(b):
+    import subprocess
+    open("/tmp/x.pdf", "wb").write(b); subprocess.run("which pdftotext || (sudo apt-get update -qq && sudo apt-get install -yqq poppler-utils)", shell=True, stdout=subprocess.DEVNULL)
+    return subprocess.run(["pdftotext", "-layout", "/tmp/x.pdf", "-"], capture_output=True, check=True).stdout.decode("utf-8", "replace")
+
+
+def sondes126():   # 23.12 (3h30) : listes fiscales officielles : Fidji (FRCS), Tonga (MORC), Sri Lanka (IRD) ; structure masquée et comptes
+    masque = lambda s: re.sub(r"\d", "9", re.sub(r"[^\W\d_]", "x", s))[:170]
+    for cc, u in (("fj", "https://frcs.org.fj/files/2026/05/VAT-Registered-Taxpayers-March-2026.pdf"), ("to", "https://www.revenue.gov.to/sites/default/files/inline-files/existing%20CT%20Registered%20Companies_0.pdf"),
+                  ("to", "https://www.revenue.gov.to/sites/default/files/inline-files/Registration%20Listing%20by%20Tax%20Type.pdf"), ("lk", "https://www.ird.gov.lk/en/Type%20of%20Taxes/SVAT_Downloads/SVAT_RIS_20240101.pdf")):
+        if not permis(u):
+            print(f"[{cc}] {u[-70:]} : interdit par robots.txt ou illisible", flush=True); continue
+        time.sleep(1.5)
+        try:
+            with urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=90) as r:
+                b = r.read(); lm = r.headers.get("Last-Modified")
+            t = _pdf_texte(b); L = [l for l in t.split("\n") if l.strip()]
+            print(f"[{cc}] {u[-70:]} : {len(b)} o, modifié {lm}, {t.count(chr(12))} pages, {len(L)} lignes ; commencent par un numéro {sum(bool(re.match(r'\s*[0-9-]{5,}', l)) for l in L)} ; ltd {len(re.findall(r'(?i)\b(?:ltd|limited|pte|pvt)\b', t))}", flush=True)
+            for l in L[:3] + L[50:56]:
+                print(f"[{cc}]    {masque(l) if re.search(r'[0-9]{4}', l) else l[:170]}", flush=True)
+        except Exception as e:
+            print(f"[{cc}] {u[-70:]} : {type(e).__name__} {str(e)[:100]}", flush=True)
+    for cc, u in (("lk", "https://www.ird.gov.lk/"), ("lk", "https://www.ird.gov.lk/en/Type%20of%20Taxes/SitePages/VAT.aspx"), ("to", "https://www.revenue.gov.to/"), ("fj", "https://frcs.org.fj/?s=vat+registered+taxpayers")):
+        try:
+            if not permis(u):
+                print(f"[{cc}] {u} : interdit par robots.txt ou illisible", flush=True); continue
+            x = urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=45).read(4_000_000).decode("utf-8", "replace")
+            print(f"[{cc}] {u} : {len(x)} ; {list(dict.fromkeys(h[:150] for h in re.findall(r'(?i)href=.([^\"\' >]+)', x) if re.search(r'(?i)regist|vat|taxpayer|list|xls', h)))[:30]}", flush=True)
+        except Exception as e:
+            print(f"[{cc}] {u} : {type(e).__name__} {str(e)[:100]}", flush=True)
+
+
+def pdf_tables(u, chemin, chaine=False):
+    """23.12 : lignes des tableaux d'un PDF officiel (pdfplumber : les noms coupés sur deux lignes restent dans leur case)."""
+    import subprocess
+    if not (permis_chaine(u) if chaine else permis(u)):
+        raise RuntimeError(f"interdit par robots.txt : {u[-60:]}")
+    if chaine:   # serveur qui n'envoie pas son certificat intermédiaire : vérifié avec celui publié par l'autorité
+        open(chemin, "wb").write(urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=180, context=contexte_chaine(urllib.parse.urlsplit(u).hostname)).read())
+    else:
+        telecharger(u, chemin)
+    subprocess.run([sys.executable, "-m", "pip", "install", "-q", "pdfplumber"], check=True); import pdfplumber
+    L = []; tete = ""
+    with pdfplumber.open(chemin) as p:
+        n = len(p.pages); tete = (p.pages[0].extract_text() or "")[:600]
+        for g in p.pages:
+            for t in g.extract_tables():
+                L += [[re.sub(r"\s+", " ", str(c or "")).strip() for c in l] for l in t]
+            g.close()
+    print(f"[pdf] {u[-60:]} : {n} pages, {len(L)} lignes de tableau", flush=True)
+    return L, tete
+
+
+def fidji():
+    """23.12 : Fidji, liste officielle des assujettis à la TVA (Fiji Revenue & Customs Service, PDF). PARTIEL : le registre des sociétés (roc.digital.gov.fj) interdit la reproduction sans accord écrit, il n'est pas lu.
+    Les particuliers ne sont pas gardés (numéro fiscal en 01 ou 02)."""
+    p = urllib.request.urlopen(urllib.request.Request("https://frcs.org.fj/?s=vat+registered+taxpayers", headers=UA), timeout=60).read().decode("utf-8", "replace")
+    U = next(iter(re.findall(r'href="(https://(?:www\.)?frcs\.org\.fj/files/20\d\d/\d\d/VAT-Registered-Taxpayers-[^"]+\.pdf)"', p)), "https://frcs.org.fj/files/2026/05/VAT-Registered-Taxpayers-March-2026.pdf")
+    L, tete = pdf_tables(U, "/tmp/fj.pdf"); etat = re.search(r"as at\s+(.{6,24}?20\d\d)", tete)
+    print(f"[fj] formes de ligne {pd.Series([tuple(re.sub(r'[0-9]', '9', re.sub(r'[^\W\d_]+', 'x', c))[:14] for c in l) for l in L]).value_counts().head(4).to_dict()}", flush=True); R = []
+    for l in L:   # une seule case par ligne : « début du nom, numéro, date, fin du nom »
+        t = " ".join(c for c in l if c); m = re.search(r"\b(\d{8,11})\b", t); q = re.search(r"\b(\d\d/\d\d/\d{4})\b", t)
+        if m:
+            n = t.replace(m.group(1), " ", 1)
+            R.append((m.group(1), re.sub(r"\s+", " ", n.replace(q.group(1), " ", 1) if q else n).strip(), q.group(1) if q else None))
+    d = pd.DataFrame(R, columns=["tin", "nom", "date"]).drop_duplicates("tin")
+    print(f"[fj] {U[-50:]} ; état {etat.group(1) if etat else None} ; {len(d)} numéros ; débuts {d['tin'].str[:2].value_counts().to_dict()} ; avec forme de société {d['nom'].str.contains(r'(?i)limited|\bltd\b|\bpte\b|company|\binc\b').groupby(d['tin'].str[:2]).sum().to_dict()}", flush=True)
+    soc = d["nom"].str.contains(r"(?i)\b(?:limited|ltd|pte|inc|llc|company|corporation)\b"); d = d[soc | ~d["tin"].str[:2].isin(["01", "02", "11", "12"])]; soc = soc.reindex(d.index)
+    if len(d) < 8000 or not etat:
+        raise RuntimeError(f"fj : {len(d)} sociétés, liste jugée incomplète")
+    o = pd.DataFrame({"numero": d["tin"], "numero_registre": "TIN " + d["tin"], "nom": d["nom"].str.rstrip(" ."), "statut": "actif", "individuelle": False, "pays": "fj"}); o["forme_brute"] = "(entreprise, forme non précisée)"
+    o.loc[soc, "forme_brute"] = "Limited company"; o.loc[d["nom"].str.contains(r"(?i)\b(?:pte|private)\b"), "forme_brute"] = "Private company limited (Pte Ltd)"
+    o["id"] = "fj:" + o["numero"]; o["source"] = f"Fiji Revenue & Customs Service, VAT Registered Taxpayers ({etat.group(1)})"; o["licence"] = "publication officielle, aucune licence écrite"
+    ecrire("fj", avec_gleif("fj", o.reset_index(drop=True)), {"etat": etat.group(1), "partiel": True, "note": "assujettis à la TVA seulement ; actif veut dire inscrit à la TVA ; adresse non fournie"})
+
+
+def tonga():
+    """23.12 : Tonga, liste officielle des inscrits à la taxe à la consommation (Ministry of Revenue & Customs, PDF). PARTIEL : le registre (businessregistries.gov.to) a un captcha.
+    Le PDF contient des particuliers avec leur date de naissance : ils sont écartés dès la lecture, rien n'en est gardé."""
+    B = "https://www.revenue.gov.to/sites/default/files/inline-files/"
+    L, _ = pdf_tables(B + "existing%20CT%20Registered%20Companies_0.pdf", "/tmp/to1.pdf", True); R = []
+    for l in L:
+        i = next((k for k, c in enumerate(l) if re.fullmatch(r"\d{6,8}", c)), None)
+        if i is not None and len(l) >= i + 7 and re.search(r"(?i)^non", l[i + 4]) and not re.search(r"(?i)sole trader", l[i + 5]):
+            R.append((l[i], l[i + 1], l[i + 2], l[i + 3], l[i + 5], l[i + 6]))
+    d = pd.DataFrame(R, columns=["tin", "nom", "ile", "village", "forme", "date"]).drop_duplicates("tin"); nb = sum(any(re.fullmatch(r"\d{6,8}", c) for c in l) for l in L)
+    try:   # 2e liste officielle : noms plus complets
+        M, _ = pdf_tables(B + "Registration%20Listing%20by%20Tax%20Type.pdf", "/tmp/to2.pdf", True); N = {}
+        for l in M:
+            i = next((k for k, c in enumerate(l) if re.fullmatch(r"\d{6,8}", c)), None)
+            if i is not None and len(l) > i + 1:
+                N[l[i]] = l[i + 1]
+        n2 = d["tin"].map(N); long = n2.fillna("").str.len() > d["nom"].str.len(); d.loc[long, "nom"] = n2[long]; print(f"[to] 2e liste : {len(N)} numéros, {int(long.sum())} noms complétés", flush=True)
+    except Exception as e:
+        print(f"[to] 2e liste non lue : {type(e).__name__} {str(e)[:100]}", flush=True)
+    print(f"[to] {nb} lignes numérotées, {len(d)} sociétés et organismes ; formes {d['forme'].value_counts().to_dict()} ; îles {d['ile'].value_counts().head(8).to_dict()} ; dates {pd.to_datetime(d['date'], errors='coerce', dayfirst=True).max()}", flush=True)
+    if nb < 600 or len(d) < 100:   # 23.12 : 821 inscrits, dont 131 sociétés et organismes seulement (le reste : indépendants, écartés)
+        raise RuntimeError("to : liste jugée incomplète")
+    o = pd.DataFrame({"numero": d["tin"], "numero_registre": "TIN " + d["tin"], "nom": d["nom"], "forme_brute": d["forme"].replace("", None), "statut": "actif", "ville": d["village"].str.replace("’", "'"), "individuelle": False, "pays": "to"})
+    o["id"] = "to:" + o["numero"]; o["source"] = "Tonga, Ministry of Revenue & Customs, Consumption Tax Registration List"; o["licence"] = "publication officielle, aucune licence écrite"
+    ecrire("to", avec_gleif("to", o.reset_index(drop=True)), {"partiel": True, "note": "inscrits à la taxe à la consommation seulement ; actif veut dire inscrit à cette taxe"})
+
+
+def _lignes_html(x):
+    """23.12 : lignes des tableaux d'une page HTML, une liste de cases par ligne."""
+    import html as H
+    return [[re.sub(r"\s+", " ", H.unescape(re.sub(r"<[^>]+>", " ", q))).strip() for q in re.findall(r"(?is)<t[dh][^>]*>(.*?)</t[dh]>", l)] for l in re.findall(r"(?is)<tr[^>]*>(.*?)</tr>", x)]
+
+
+def _page(u, essais=3, ctx=None):
+    """23.12 : une page, essayée de nouveau sur une coupure ; arrêt net sur un refus (403, 429)."""
+    for k in range(essais):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=90, context=ctx) as r:
+                return r.read(60_000_000).decode("utf-8", "replace")
+        except urllib.error.HTTPError as e:
+            if e.code in (401, 403, 405, 429) or k == essais - 1:
+                raise
+        except Exception:
+            if k == essais - 1:
+                raise
+        time.sleep(8 * (k + 1))
+
+
+def gabon():
+    """23.12 : Gabon, répertoire public des contribuables (Direction Générale des Impôts, dgi.ga/contribuables) : NIF, nom, ville, forme, registre de commerce, création, cessation.
+    PARTIEL : contribuables immatriculés seulement. Dirigeants, téléphones et e-mails ne sont pas gardés ; les entreprises individuelles sont écartées."""
+    B = "https://dgi.ga/contribuables/?recherche=&lignes=100&tri=0&ordre=asc&registre_page="
+    if not permis(B + "2"):
+        raise RuntimeError("ga : interdit par robots.txt")
+    R = {}; total = None; i = 0; col = None; copie = None
+    while total is None or i * 100 < total:
+        i += 1; t0 = time.time(); x = _page(B + str(i)); L = _lignes_html(x)
+        if total is None:
+            total = int(re.sub(r"\D", "", re.search(r"sur\s*(?:<[^>]+>)?\s*([\d\s\u00a0\u202f]+)", re.sub(r"&nbsp;|&#8239;|&#160;", " ", x[x.lower().index("<table") - 3000:])).group(1)))
+            col = [re.sub(r"\s*[↑↓↕].*", "", c) for c in next(l for l in L if len(l) > 12)]; copie = re.search(r"récupérée le ([^.<]{6,30}\d{4})", x); print(f"[ga] {total} contribuables annoncés ; colonnes {col}", flush=True)
+        n = 0
+        for l in L:
+            if len(l) == len(col) and l[0].isdigit():
+                R[l[0]] = [None if c in ("—", "-", "") else c for c in l[:14]]; n += 1
+        if n == 0:
+            raise RuntimeError(f"ga : page {i} vide")
+        if i % 60 == 0:
+            print(f"[ga] page {i} : {len(R)} numéros", flush=True)
+        time.sleep(max(0, 1.1 - (time.time() - t0)))
+    d = pd.DataFrame(list(R.values()), columns=col[:14]); print(f"[ga] {len(d)} numéros ; formes {d['Forme juridique'].fillna('(vide)').value_counts().head(25).to_dict()} ; avec cessation {int(d['Date de cessation'].notna().sum())}, mise en sommeil {int(d['Date de mise en sommeil'].notna().sum())}, registre {int(d['Registre de commerce'].notna().sum())}", flush=True)
+    if len(d) < total * 0.98:
+        raise RuntimeError(f"ga : {len(d)} sur {total}")
+    ind = d["Forme juridique"].str.contains(r"(?i)individu|personne physique|affaire personnelle|particulier|profession lib", na=False); d = d[~ind & d["Raison sociale"].notna()]; J = lambda s: pd.to_datetime(s, format="%d/%m/%y", errors="coerce")
+    def jour(s):
+        v = J(s); v = v.where(~(v > pd.Timestamp.now()), v - pd.DateOffset(years=100)); return v.dt.strftime("%Y-%m-%d").where(v.notna(), None)
+    o = pd.DataFrame({"numero": d["NIF"] + d["Clé"].fillna(""), "nom": d["Raison sociale"], "forme_brute": d["Forme juridique"], "ville": d["Ville"], "date_debut": jour(d["Date de création"]), "date_fin": jour(d["Date de cessation"]), "individuelle": False, "pays": "ga"})
+    o["numero_registre"] = d["Registre de commerce"].fillna("NIF " + o["numero"]); o["statut"] = "actif"; o.loc[d["Date de mise en sommeil"].notna(), "statut"] = "autre"; o.loc[d["Date de cessation"].notna(), "statut"] = "radie"
+    o["id"] = "ga:" + o["numero"]; c = copie.group(1) if copie else None; o["source"] = "Gabon, Direction Générale des Impôts, répertoire des contribuables" + (f" (copie du {c})" if c else ""); o["licence"] = "publication officielle, aucune licence écrite"
+    print(f"[ga] {int(ind.sum())} entreprises individuelles écartées ; {len(o)} gardées ; statuts {o['statut'].value_counts().to_dict()} ; villes {o['ville'].value_counts().head(6).to_dict()}", flush=True)
+    ecrire("ga", avec_gleif("ga", o.reset_index(drop=True)), {"etat": c, "partiel": True, "note": "contribuables immatriculés ; actif veut dire sans date de cessation ni de mise en sommeil"})
+
+
+def mali():
+    """23.12 : Mali, liste publique des contribuables au régime réel (Direction Générale des Impôts, dgi.gouv.ml/reel). PARTIEL : assujettis à la TVA. Un nom sans forme ni mot de société est tenu pour un particulier et écarté."""
+    U = "https://www.dgi.gouv.ml/reel/"
+    if not permis(U):
+        raise RuntimeError("ml : interdit par robots.txt")
+    x = _page(U); L = [l for l in _lignes_html(x) if len(l) >= 6 and re.fullmatch(r"\d{6,10}[A-Z]?", l[0])]; maj = re.search(r'(?i)article:modified_time" content="(\d{4}-\d\d-\d\d)', x) or re.search(r'dateModified":"(\d{4}-\d\d-\d\d)', x)
+    d = pd.DataFrame([l[:6] for l in L], columns=["nif", "nom", "impot", "compte", "statut", "centre"]); print(f"[ml] page modifiée le {maj.group(1) if maj else None} ; {len(d)} lignes, {d['nif'].nunique()} numéros ; impôts {d['impot'].value_counts().head(5).to_dict()} ; statuts {d['statut'].value_counts().to_dict()} ; centres {d['centre'].value_counts().head(8).to_dict()}", flush=True)
+    d = d.drop_duplicates("nif"); f = d["nom"].str.replace(".", "", regex=False).str.upper()
+    F = [(r"\bSARL\s?U\b|\bSARLU\b|\bSURL\b", "SARL unipersonnelle"), (r"\bSARL\b", "SARL"), (r"\bSASU?\b", "SAS"), (r"\bSA\b", "SA"), (r"\bGIE\b", "GIE"), (r"\bSCI\b", "SCI"), (r"\bSNC\b", "SNC"), (r"\bCOOPERATIVE|\bCOOP\b|\bSCOOPS?\b", "Coopérative"), (r"\bASSOCIATION\b|\bONG\b", "Association")]; d["forme"] = None
+    for r, n in F:
+        d.loc[d["forme"].isna() & f.str.contains(r), "forme"] = n
+    mot = f.str.contains(r"\b(?:SOCIETE|STE|COMPAGNIE|COMPANY|BANQUE|GROUPE?|AGENCE|OFFICE|CENTRE|CLINIQUE|HOTEL|CABINET|BUREAU|PROJET|MINISTERE|INSTITUT|ECOLE|LTD|LIMITED|INTERNATIONAL|CORPORATION|HOLDING|INDUSTRIES?|MINING|TRADING|SERVICES)\b") & ~d["nom"].str.contains(",")
+    print(f"[ml] avec forme {d['forme'].value_counts().to_dict()} ; avec mot de société {int((mot & d['forme'].isna()).sum())} ; écartés {int((~mot & d['forme'].isna()).sum())}", flush=True); d = d[mot | d["forme"].notna()]
+    if len(d) < 2500:
+        raise RuntimeError(f"ml : {len(d)} sociétés, liste jugée incomplète")
+    o = pd.DataFrame({"numero": d["nif"], "numero_registre": "NIF " + d["nif"], "nom": d["nom"], "forme_brute": d["forme"].fillna("(société, forme non précisée)"), "statut": "autre", "individuelle": False, "pays": "ml"}); j = maj.group(1) if maj else None
+    if j and (pd.Timestamp.now() - pd.Timestamp(j)).days < 400:   # la liste dit « Actif », mais la page peut dater : au-delà de 13 mois, la situation actuelle n'est pas connue
+        o["statut"] = d["statut"].str.lower().map(lambda s: "actif" if s == "actif" else "autre")
+    o["id"] = "ml:" + o["numero"]; o["source"] = "Mali, Direction Générale des Impôts, contribuables au régime réel" + (f" (page du {j})" if j else ""); o["licence"] = "publication officielle, aucune licence écrite"
+    ecrire("ml", avec_gleif("ml", o.reset_index(drop=True)), {"etat": j, "partiel": True, "note": "contribuables au régime réel seulement, tous publiés comme actifs ; la page n'est plus mise à jour, situation actuelle non connue ; adresse non fournie"})
+
+
+def srilanka():
+    """23.12 : Sri Lanka, dernière liste officielle des sociétés inscrites au SVAT (Inland Revenue Department, PDF au 01.01.2024). TRÈS PARTIEL et ancien : statut laissé à « autre » ; le registre (eROC) ne s'interroge qu'avec un jeton interne."""
+    import subprocess
+    U = "https://www.ird.gov.lk/en/Type%20of%20Taxes/SVAT_Downloads/SVAT_RIS_20240101.pdf"
+    if not permis(U):
+        raise RuntimeError("lk : interdit par robots.txt")
+    telecharger(U, "/tmp/lk.pdf"); subprocess.run("which pdftotext || (sudo apt-get update -qq && sudo apt-get install -yqq poppler-utils)", shell=True, stdout=subprocess.DEVNULL)
+    t = subprocess.run(["pdftotext", "-layout", "/tmp/lk.pdf", "-"], capture_output=True, check=True).stdout.decode("utf-8", "replace"); R = []
+    for l in t.replace("\f", "\n").split("\n"):
+        m = re.match(r"^\s*(\d{9})\s+(\S.*?)\s{2,}(\d{3,6})\b", l) or re.match(r"^\s*(\d{9})\s+(\S.*)$", l)
+        if m:
+            R.append((m.group(1), re.sub(r"\s+", " ", m.group(2))))
+    d = pd.DataFrame(R, columns=["tin", "nom"]).drop_duplicates("tin"); soc = d["nom"].str.contains(r"(?i)\b(?:ltd|limited|pte|pvt|plc|company|bank|authority|board|corporation|partnership|university|ministry|holdings?|lanka|group|industries|international)\b"); print(f"[lk] {len(R)} lignes, {len(d)} numéros, {int(soc.sum())} sociétés ou organismes", flush=True); d = d[soc]
+    if len(d) < 3500:
+        raise RuntimeError("lk : liste jugée incomplète")
+    o = pd.DataFrame({"numero": d["tin"], "numero_registre": "TIN " + d["tin"], "nom": d["nom"], "statut": "autre", "individuelle": False, "pays": "lk"}); o["forme_brute"] = "(société, forme non précisée)"
+    o.loc[o["nom"].str.contains(r"(?i)\bltd\b|limited"), "forme_brute"] = "Limited company"; o.loc[o["nom"].str.contains(r"(?i)\b(?:pvt|private|pte)\b"), "forme_brute"] = "Private limited company (Pvt Ltd)"; o.loc[o["nom"].str.contains(r"(?i)\bplc\b"), "forme_brute"] = "Public limited company (PLC)"
+    o["id"] = "lk:" + o["numero"]; o["source"] = "Sri Lanka, Inland Revenue Department, SVAT Registered Identified Suppliers (01.01.2024)"; o["licence"] = "publication officielle, aucune licence écrite"
+    ecrire("lk", avec_gleif("lk", o.reset_index(drop=True)), {"etat": "2024-01-01", "partiel": True, "note": "sociétés inscrites au SVAT au 01.01.2024 ; situation actuelle non connue"})
+
+
+def sondes127():   # 23.12 (3h50) : Tonga : pourquoi robots.txt est illisible ici ; Burundi (quitus fiscal de l'OBR), Angola (listes de contribuables) : structure masquée et comptes
+    masque = lambda s: re.sub(r"\d", "9", re.sub(r"[^\W\d_]", "x", s))[:170]
+    try:
+        with urllib.request.urlopen(urllib.request.Request("https://www.revenue.gov.to/robots.txt", headers=UA), timeout=60) as r:
+            print(f"[to] robots {r.status} {len(r.read())} o", flush=True)
+    except Exception as e:
+        print(f"[to] robots : {type(e).__name__} {str(e)[:200]}", flush=True)
+    u = "https://obr.bi/index.php/quitus-fiscal/2389-quitus-fiscal-20258-2026"; F = ["https://obr.bi/images/pdf/Quitus-fiscal-2024-2025.pdf"]
+    try:
+        if permis(u):
+            x = _page(u); F = [urllib.parse.urljoin(u, h) for h in dict.fromkeys(re.findall(r'(?i)(?:href|src|data)="([^"]+\.(?:pdf|xlsx?))', x))] + F; print(f"[bi] {len(x)} car. ; {F[:12]}", flush=True)
+        else:
+            print("[bi] interdit par robots.txt ou illisible", flush=True)
+    except Exception as e:
+        print(f"[bi] {type(e).__name__} {str(e)[:150]}", flush=True)
+    A = "https://www.ucm.minfin.gov.ao/cs/groups/public/documents/document/"
+    for cc, f in [("bi", f) for f in F[:4]] + [("ao", A + "aw40/mzk2/~edisp/minfin4396502.pdf"), ("ao", A + "aw43/mzqx/~edisp/minfin7341613.pdf"), ("ao", A + "aw43/mzqx/~edisp/minfin7341612.pdf"), ("ao", A + "aw43/mty5/~edisp/minfin7169423.pdf")]:
+        try:
+            if not permis(f):
+                print(f"[{cc}] {f[-60:]} : interdit par robots.txt ou illisible", flush=True); continue
+            time.sleep(1.5)
+            with urllib.request.urlopen(urllib.request.Request(f, headers=UA), timeout=90) as r:
+                b = r.read(); lm = r.headers.get("Last-Modified")
+            t = _pdf_texte(b); L = [l for l in t.split("\n") if l.strip()]
+            print(f"[{cc}] {f[-60:]} : {len(b)} o, modifié {lm}, {t.count(chr(12))} pages, {len(L)} lignes ; avec un numéro long {sum(bool(re.search(r'[0-9]{9,}', l)) for l in L)} ; sociétés {len(re.findall(r'(?i)LDA|LIMITADA|SURL|SPRL|S[.]?A[.]?\b|SOCIETE', t))}", flush=True)
+            for l in L[:4] + L[40:44]:
+                print(f"[{cc}]    {masque(l) if re.search(r'[0-9]{4}', l) else l[:170]}", flush=True)
+        except Exception as e:
+            print(f"[{cc}] {f[-60:]} : {type(e).__name__} {str(e)[:150]}", flush=True)
+
+
+def sondes128():   # 23.12 (4h10) : Bénin (liste TVA de la DGI, serveur sans certificat intermédiaire), Thaïlande (portail national data.go.th, fichiers du DBD) : liens et comptes seulement
+    U = "https://www.impots.finances.gouv.bj/la-dgi-publie-la-liste-des-entreprises-assujetties-a-la-tva/"
+    try:
+        if permis_chaine(U):
+            c = contexte_chaine("www.impots.finances.gouv.bj")
+            x = urllib.request.urlopen(urllib.request.Request(U, headers=UA), timeout=60, context=c).read(5_000_000).decode("utf-8", "replace")
+            F = [urllib.parse.urljoin(U, h) for h in dict.fromkeys(re.findall(r'(?i)(?:href|src|data)="([^"]+\.(?:pdf|xlsx?|csv))', x))]; date = re.search(r'(?i)published_time" content="([^"]+)', x)
+            print(f"[bj] {len(x)} car. ; publié {date.group(1) if date else None} ; {F[:10]}", flush=True)
+            for f in F[:3]:
+                time.sleep(2); b = urllib.request.urlopen(urllib.request.Request(f, headers=UA), timeout=120, context=c).read(60_000_000); print(f"[bj] {f[-60:]} : {len(b)} o, {b[:5]!r}", flush=True)
+                if b[:4] == b"%PDF":
+                    t = _pdf_texte(b); L = [l for l in t.split("\n") if l.strip()]; print(f"[bj] {t.count(chr(12))} pages, {len(L)} lignes, avec IFU {sum(bool(re.search(r'[0-9]{13}', l)) for l in L)}, sociétés {len(re.findall(r'(?i)SARL|S[.]?A[.]?\b|SOCIETE', t))} ; {[re.sub(r'[0-9]', '9', re.sub(r'[^\W\d_]', 'x', l))[:150] for l in L[10:14]]} ; en-tête {L[:4]}"[:1500], flush=True)
+        else:
+            print("[bj] interdit par robots.txt ou illisible", flush=True)
+    except Exception as e:
+        print(f"[bj] {type(e).__name__} {str(e)[:200]}", flush=True)
+    for b in ("https://data.go.th", "https://opendata.data.go.th", "https://opendata.dbd.go.th", "https://gdcatalog.go.th"):
+        u = b + "/api/3/action/package_search?rows=100&q=" + urllib.parse.quote("นิติบุคคล")
+        try:
+            if not permis(u):
+                print(f"[th] {b} : /api/ interdit par robots.txt ou illisible", flush=True); continue
+            j = json.loads(_page(u, 1))["result"]; R = [(p.get("name"), r.get("format"), r.get("url") or "", (r.get("last_modified") or r.get("created") or "")[:10]) for p in j["results"] for r in p.get("resources", [])]
+            V = [r for r in R if re.search(r"(?i)csv|xls", str(r[1]) + r[2])]; print(f"[th] {b} : {j['count']} jeux, {len(V)} tableaux ; serveurs {pd.Series([urllib.parse.urlsplit(r[2]).netloc for r in V]).value_counts().head(6).to_dict()} ; années {pd.Series([r[3][:4] for r in V]).value_counts().to_dict()}", flush=True)
+            for r in sorted(V, key=lambda r: r[3], reverse=True)[:12]:
+                print(f"[th]    {r[3]} {r[0][:50]} {r[2][-90:]}", flush=True)
+        except Exception as e:
+            print(f"[th] {b} : {type(e).__name__} {str(e)[:150]}", flush=True)
+
+
+def ouganda():
+    """23.12 : Ouganda, liste officielle en cours des contribuables dispensés de retenue (Uganda Revenue Authority, semestrielle). TRÈS PARTIEL : le registre (URSB) a un captcha.
+    La page montre un tableau paginé dans un cadre : lu dans un navigateur, une page à la fois."""
+    U = "https://ura.go.ug/en/domestic-taxes/tax-exemption/withholding-tax-exemption-list/"
+    if not permis(U):
+        raise RuntimeError("ug : interdit par robots.txt")
+    p, n, g = _chrome(); g.goto(U, wait_until="domcontentloaded", timeout=90000); g.wait_for_timeout(8000)
+    f = next((f for f in g.frames if f.locator("text=/Total of [0-9]+ records/").count()), None)
+    if not f or not permis(f.url):
+        raise RuntimeError(f"ug : tableau introuvable ou interdit ({[urllib.parse.urlsplit(x.url).netloc for x in g.frames]})")
+    t = f.locator("body").inner_text(); total = int(re.search(r"Total of (\d+) records", t).group(1)); per = re.search(r"Period (\S+) To (\S+)", t, re.I); R = {}; print(f"[ug] {urllib.parse.urlsplit(f.url).netloc} ; {total} lignes annoncées ; période {per.groups() if per else None}", flush=True)
+    for i in range(total // 10 + 5):
+        L = [[re.sub(r"\s+", " ", c).strip() for c in l] for l in f.evaluate("()=>[...document.querySelectorAll('tbody tr')].map(r=>[...r.cells].map(c=>c.innerText))")]; av = len(R)
+        for l in L:
+            if len(l) >= 7 and re.fullmatch(r"\d{10}", l[1]):
+                R[l[1]] = l
+        s = f.locator(".ui-paginator-next").first
+        if "disabled" in (s.get_attribute("class") or "") or len(R) == av:
+            break
+        tete = L[0][1] if L and len(L[0]) > 1 else ""; s.click(); time.sleep(1.2)
+        for _ in range(20):
+            if f.evaluate("()=>{const r=[...document.querySelectorAll('tbody tr')].find(r=>r.cells.length>6);return r?r.cells[1].innerText.trim():''}") != tete:
+                break
+            g.wait_for_timeout(500)
+    n.close(); p.stop(); d = pd.DataFrame([(l[1], l[2]) for l in R.values()], columns=["tin", "nom"]); soc = d["nom"].str.contains(r"(?i)\b(?:limited|ltd|smc|company|bank|plc|authority|university|school|association|foundation|hospital|church|trust|corporation|b\.?v|inc|llc|society|sacco|ngo|international|council|ministry|agency|cooperative|union|uganda|services|fund|board|institute|partners|associates|advocates)\b")
+    print(f"[ug] {len(d)} numéros lus sur {total} ; {int(soc.sum())} sociétés ou organismes, {int((~soc).sum())} noms écartés (peut-être des particuliers)", flush=True)
+    if len(d) < total * 0.95:
+        raise RuntimeError("ug : lecture incomplète")
+    d = d[soc]; o = pd.DataFrame({"numero": d["tin"], "numero_registre": "TIN " + d["tin"], "nom": d["nom"], "statut": "actif", "individuelle": False, "pays": "ug"}); o["forme_brute"] = "(entreprise, forme non précisée)"
+    o.loc[d["nom"].str.contains(r"(?i)\b(?:limited|ltd)\b"), "forme_brute"] = "Limited company"; o.loc[d["nom"].str.contains(r"(?i)\bsmc\b"), "forme_brute"] = "Single member company (SMC)"; o.loc[d["nom"].str.contains(r"(?i)\bplc\b"), "forme_brute"] = "Public limited company (PLC)"
+    o["id"] = "ug:" + o["numero"]; e = per.group(2) if per else None; o["source"] = f"Uganda Revenue Authority, Withholding Tax Exemption List (jusqu'au {e})"; o["licence"] = "publication officielle, aucune licence écrite"
+    ecrire("ug", avec_gleif("ug", o.reset_index(drop=True)), {"etat": e, "partiel": True, "note": "contribuables dispensés de retenue seulement ; actif veut dire inscrit sur la liste en cours"})
+
+
+def sondes129():   # 23.12 (4h40) : registres de fournisseurs de l'État : Uruguay (RUPE, données ouvertes) ; Philippines (BIR, gros retenants) ; structure et comptes seulement
+    D = "https://catalogodatos.gub.uy/dataset/cbe2defd-d214-4e5b-9b52-424f3688b2cf"
+    try:
+        print(f"[uy] robots : page {permis(D)}, fichiers {permis(D + '/resource/x/download/a.csv')}", flush=True); x = _page(D)
+        F = list(dict.fromkeys(re.findall(r'href="([^"]+/download/[^"]+)"', x))); lic = re.search(r'(?is)license.{0,300}?>([^<]{8,80})</a>', x); print(f"[uy] {len(F)} fichiers ; {[f[-45:] for f in F]} ; licence {lic.group(1).strip() if lic else None}", flush=True)
+        for f in ([f for f in F if re.search(r"rupe", f, re.I)] or ["https://catalogodatos.gub.uy/dataset/cbe2defd-d214-4e5b-9b52-424f3688b2cf/resource/d4d44089-2f41-46ef-a8ab-fa5c3e3589c1/download/rupe-agosto-2026.csv"])[:2]:
+            time.sleep(1.5); telecharger(f, "/tmp/uy.csv"); b = open("/tmp/uy.csv", "rb").read(); t = b.decode("utf-8", "replace") if b.count(b"\xc3") else b.decode("latin-1"); s = max(";,|\t", key=t[:2000].count)
+            d = pd.read_csv(io.StringIO(t), sep=s, dtype=str, on_bad_lines="skip"); print(f"[uy] {f[-45:]} : {len(b)} o, {len(d)} lignes ; colonnes { {c: (int(d[c].notna().sum()), int(d[c].nunique())) for c in d.columns} }", flush=True)
+            for c in d.columns:
+                if d[c].nunique() <= 40:
+                    print(f"[uy]    {c} : {d[c].value_counts().head(20).to_dict()}", flush=True)
+                else:
+                    print(f"[uy]    {c} : formes {d[c].dropna().map(lambda v: re.sub('[0-9]', '9', re.sub(r'[^\\W\\d_]+', 'x', v))[:24]).value_counts().head(4).to_dict()}", flush=True)
+    except Exception as e:
+        print(f"[uy] {type(e).__name__} {str(e)[:200]}", flush=True)
+    for u in ("https://www.bir.gov.ph/list-of-top-withholding-agents", "https://www.bir.gov.ph/top-withholding-agents", "https://www.bir.gov.ph/transparency-seal"):
+        try:
+            if permis(u):
+                x = _page(u, 1); print(f"[ph] {u} : {len(x)} ; {list(dict.fromkeys(h[-90:] for h in re.findall(r'(https?:[^\"<> ]+?[.](?:pdf|xlsx?))', x) if re.search('(?i)twa|withhold|agent', h)))[:12]}", flush=True)
+            else:
+                print(f"[ph] {u} : interdit par robots.txt ou illisible", flush=True)
+        except Exception as e:
+            print(f"[ph] {u} : {type(e).__name__} {str(e)[:120]}", flush=True)
+
+
+def sondes130():   # 23.12 (4h50) : registres de fournisseurs de l'État : catalogue OCDS (Open Contracting), Zimbabwe (PRAZ), Malawi (PPDA), Salvador (COMPRASAL) ; structure et comptes seulement
+    B = "https://data.open-contracting.org"; txt = lambda c: re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", c)).strip()
+    try:
+        u = B + "/en/search/"; print(f"[ocds] robots : liste {permis(u)}, fichiers {permis(B + '/en/publication/147/download?name=full.jsonl.gz')}, csv {permis(B + '/en/publication/147/download?name=full.csv.tar.gz')}", flush=True)
+        ids = list(dict.fromkeys(re.findall(r"/en/publication/(\d+)", _page(u)))); print(f"[ocds] {len(ids)} publications", flush=True)
+        for i in ids:
+            time.sleep(1); x = _page(f"{B}/en/publication/{i}", 2); t = re.search(r"(?is)<title>(.*?)</title>", x); lic = re.search(r"(?is)licen[sc]e.{0,400}?<(?:a|dd|p|td)[^>]*>(.*?)</", x); dl = re.findall(r'download\?name=(full\.[a-z.]+)', x); par = re.search(r"(?is)Parties.{0,300}?([\d,]{3,})", x); fin = re.findall(r"20\d\d", txt(x)[:3000])
+            print(f"[ocds] {i} | {txt(t.group(1))[:80] if t else None} | {txt(lic.group(1))[:60] if lic else None} | {sorted(set(dl))} | parties {par.group(1) if par else None} | {max(fin) if fin else None}", flush=True)
+    except Exception as e:
+        print(f"[ocds] {type(e).__name__} {str(e)[:200]}", flush=True)
+    for cc, u in (("zw", "https://egp.praz.org.zw/cms-home-pages/reg-merchants?url=egp-Q21zSG9tZVBhZ2VzL3JlZ19tZXJjaGFudHM%3D&page=1&direction=SupplierRegDetail.id+DESC,SupplierRegDetail.approval_date+DESC"), ("zw", "https://egp.praz.org.zw/egp-Q21zSG9tZVBhZ2VzL3JlZ19tZXJjaGFudHM="), ("sv", "https://unac.gob.sv/comprasalweb/proveedores"), ("mw", "https://ppda.mw/storage/documents/resources/List%20of%20Registered%20Suppliers.pdf"), ("zw", "https://zilslib.co.zw/wp-content/uploads/2026/09/Government-Gazette-Vol.-66-Extraordinary-PRAZ-Approved-List-4.9.26.pdf")):
+        try:
+            if not permis(u):
+                print(f"[{cc}] {u[:90]} : interdit par robots.txt ou illisible", flush=True); continue
+            time.sleep(1.5)
+            with urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=90) as r:
+                b = r.read(80_000_000); lm = r.headers.get("Last-Modified")
+            if b[:4] == b"%PDF":
+                t = _pdf_texte(b); L = [l for l in t.split("\n") if l.strip()]; print(f"[{cc}] {u[-60:]} : {len(b)} o, {lm}, {t.count(chr(12))} pages, {len(L)} lignes ; {L[:5]} ; {[re.sub('[0-9]', '9', re.sub(r'[^\\W\\d_]', 'x', l))[:140] for l in L[30:36]]}"[:1800], flush=True)
+            else:
+                x = b.decode("utf-8", "replace"); L = _lignes_html(x); print(f"[{cc}] {u[:80]} : {len(x)} car., {len(L)} lignes ; en-tête {L[:2]}"[:700] + f" ; {[[re.sub('[0-9]', '9', re.sub(r'[^\\W\\d_]', 'x', c))[:30] for c in l] for l in L[3:5]]} ; pages {sorted({int(q) for q in re.findall(r'page=([0-9]+)', x)})[-3:]} ; {re.findall(r'(?i)(?:showing|total|page)[^<]{0,60}[0-9]+[^<]{0,40}', x)[:4]}"[:900], flush=True)
+        except Exception as e:
+            print(f"[{cc}] {u[:90]} : {type(e).__name__} {str(e)[:150]}", flush=True)
+
+
+def zimbabwe():
+    """23.12 : Zimbabwe, registre public des fournisseurs de l'État (PRAZ, egp.praz.org.zw) : nom, catégorie, ville, date d'inscription. PARTIEL : le registre des sociétés n'a pas de recherche ouverte.
+    Seulement les fournisseurs établis au Zimbabwe ; adresse non gardée."""
+    import base64
+    U = "https://egp.praz.org.zw/cms-home-pages/reg-merchants?url=egp-Q21zSG9tZVBhZ2VzL3JlZ19tZXJjaGFudHM%3D&page={}&direction=SupplierRegDetail.id+DESC%2CSupplierRegDetail.approval_date+DESC"
+    if not permis_chaine(U.format(2)):
+        raise RuntimeError("zw : interdit par robots.txt")
+    ctx = contexte_chaine('egp.praz.org.zw'); R = {}; n = 1; i = 0; total = 0; vides = 0
+    while i < n:
+        i += 1; t0 = time.time(); x = _page(U.format(i), 3, ctx); m = re.search(r"of\s+([\d,]+),\s*showing.{0,80}?out of\s+([\d,]+)", re.sub(r"<[^>]+>", "", x), re.S)
+        if m:
+            n = int(m.group(1).replace(",", "")); total = int(m.group(2).replace(",", ""))
+        elif i == 1:
+            raise RuntimeError("zw : nombre de pages introuvable")
+        k = 0
+        for l in re.findall(r"(?is)<tr[^>]*>(.*?)</tr>", x):
+            c = _lignes_html("<tr>" + re.sub(r"(?s)<!--.*?-->", "", l) + "</tr>")[0]; v = re.search(r"/egp-([A-Za-z0-9+/=_-]{20,})", l); w = re.search(r"view_category/(\d+)", l)   # le lien est codé en base 64 ou en clair
+            if len(c) >= 9 and (v or w):
+                s = v.group(1) if v else ""; q = w.group(1) if w else base64.b64decode(s + "=" * (-len(s) % 4)).decode("latin-1").rsplit("/", 1)[-1]
+                if q.isdigit():
+                    R[q] = (c[0], c[2], c[3], c[4], c[5], c[6], c[8][:10]); k += 1
+        vides = 0 if k else vides + 1
+        if vides >= 3:
+            raise RuntimeError(f"zw : pages vides à partir de {i - 2}")
+        if i % 200 == 0:
+            print(f"[zw] page {i} sur {n} : {len(R)} fournisseurs", flush=True)
+        time.sleep(max(0, 1.1 - (time.time() - t0)))
+    d = pd.DataFrame([(k, *v) for k, v in R.items()], columns=["num", "nom", "cat", "lieu", "etat", "province", "ville", "date"]); print(f"[zw] {len(d)} lus sur {total} ; catégories {d['cat'].value_counts().head(15).to_dict()} ; pays {d['etat'].value_counts().head(6).to_dict()}", flush=True)
+    if len(d) < total * 0.97:
+        raise RuntimeError(f"zw : {len(d)} sur {total}")
+    d = d[d["etat"].eq("Zimbabwe") & ~d["cat"].str.contains(r"(?i)individual|consultant") & d["nom"].str.len().gt(2)]; d = d[d["cat"].ne("") | d["nom"].str.contains(SOCIETE)]; f = d["nom"]   # sans catégorie ni mot de société : peut-être un particulier
+    o = pd.DataFrame({"numero": "PRAZ-" + d["num"], "numero_registre": None, "nom": f, "statut": "autre", "ville": d["ville"].str.title(), "individuelle": False, "pays": "zw"}); o["forme_brute"] = "(entreprise, forme non précisée)"
+    o.loc[f.str.contains(r"(?i)\b(?:pvt|private|p/l|limited|ltd)\b"), "forme_brute"] = "Private limited company (Pvt Ltd)"; o.loc[f.str.contains(r"(?i)\bpbc\b|private business corp"), "forme_brute"] = "Private business corporation (PBC)"
+    o["id"] = "zw:" + o["numero"]; o["source"] = "Zimbabwe, PRAZ, registre public des fournisseurs de l'État"; o["licence"] = "publication officielle, aucune licence écrite"
+    ecrire("zw", avec_gleif("zw", o.reset_index(drop=True)), {"partiel": True, "note": "fournisseurs inscrits auprès de la PRAZ seulement ; numéro d'inscription PRAZ, pas de numéro de registre ; situation au registre des sociétés non connue"})
+
+
+SOCIETE = re.compile(r"(?i)\b(?:limited|ltd|ltda|limitada|lda|llc|llp|inc|incorporated|plc|pte|pvt|pty|private|bhd|corp|corporation|company|compan[ií]a|compagnie|sociedad|societ[eéà]|sociedade|enterprises?|empresa|entreprise|group|groupe|grupo|holdings?|cooperativa?|co-operative|sacco|asociaci[oó]n|association|fundaci[oó]n|foundation|consorcio|consortium|joint venture|industr\w+|international|internacional|services?|servicios|suppl\w+|suministros|traders?|trading|comercial\w*|construc\w+|contract\w+|engineer\w+|ingenier\w+|consult\w+|agenc\w+|investments?|inversiones|solutions?|soluciones|technolog\w+|tecnolog\w+|systems?|sistemas|bank|banco|university|universidad|hospital|cl[ií]nic\w+|hotels?|motors?|farmac\w+|pharma\w*|laborator\w+|distribui?dora?|importadora|transport\w*|insurance|seguros|stores?|ventures?|associates|sarl|sas|gmbh|bv|b\.v|gie|s\.? ?r\.? ?l|s\.a\.|s\.? ?a\.?(?: ?de ?c\.? ?v\.?|\W*$)|s\. ?de ?r\. ?l|e\.?i\.?r\.?l|a\.? ?s\.?|d\.?o\.?o)(?=\W|$)")
+
+SOCIETE_AUTRES = re.compile(r"(?i)\b(?:gmbh|og|kg|ag|aps|a/s|v\.?o\.?f|spa|snc|srls|soc|coop|unipessoal|αε|α\.ε|επε|ικε|οε|εε|еоод|оод|ад|еад|ет|дззд|осоо|ооо|оао|зао|ип|cv|pt|ud|firma|obrt|d\.?o\.?o)(?=\W|$)|εταιρ|ανωνυμ|บริษัท|ห้างหุ้นส่วน|จำกัด|บมจ|ร้าน")   # 23.12 : formes en grec, cyrillique, thaï et indonésien, communes à TED et OCDS
+
+
+def fournisseurs(cc, pubs, noms_pays=(), base=None):
+    """23.12 : fournisseurs de l'État d'un pays, tirés des données officielles d'achats publics au format OCDS (Data Registry d'Open Contracting Partnership, publications des administrations).
+    PARTIEL : seulement les entreprises vues dans un marché public ; ni statut, ni date de création. Un nom sans aucun mot de société est tenu pour un particulier et écarté."""
+    B = "https://data.open-contracting.org/en/publication/"; R = dict(base or {}); vus = 0; pers = 0; hors = 0; licences = []; der = ""
+    cle = lambda n: re.sub(r"\W+", " ", n.upper()).strip()
+    for pub in pubs:
+        u = f"{B}{pub}/download?name=full.jsonl.gz"
+        if not permis(u):
+            raise RuntimeError(f"{cc} : interdit par robots.txt")
+        x = _page(f"{B}{pub}"); t = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", re.sub(r"(?is)<(script|style)[ >].*?</\1>", "", x))); m = re.search(r"Publisher.{1,8}s licen[sc]e\s*:?\s*(.{3,160}?)\s*(?:See permissions|Publication policy|Main language|OCID prefix)", t)
+        m = m or re.search(r"(?is)licen[sc]e.{0,400}?<(?:a|dd|p|td)[^>]*>\s*([^<]{3,300}?)\s*</", x)
+        if not m or re.search(r"(?i)has not declared a licen|without one|cannot assume permission", m.group(1)):
+            print(f"[{cc}] publication {pub} : licence {'non déclarée' if m else 'illisible'}, non lue", flush=True); continue
+        lic = m.group(1).strip()
+        if re.search(r"(?i)\bNC\b|non-?\s?commercial|\bND\b|no-?\s?deriv", lic):
+            print(f"[{cc}] publication {pub} : licence {lic}, usage commercial interdit, non lue", flush=True); continue
+        licences.append(lic[:120])
+        ch = f"/tmp/ocds-{pub}.gz"; telecharger(u, ch)
+        with gzip.open(ch, "rt", encoding="utf-8", errors="replace") as f:
+            for l in f:
+                try:
+                    r = json.loads(l)
+                except Exception:
+                    continue
+                r = r.get("compiledRelease") or r; der = max(der, str(r.get("date") or "")[:10] if str(r.get("date") or "")[:4] <= str(pd.Timestamp.now().year) else ""); P = {str(p.get("id")): p for p in r.get("parties") or []}
+                S = [p for p in P.values() if set(p.get("roles") or []) & {"supplier", "tenderer", "payee"}] + [P.get(str(s.get("id"))) or s for a in r.get("awards") or [] for s in a.get("suppliers") or []]
+                for p in S:
+                    n = re.sub(r"\s+", " ", str(p.get("name") or "")).strip(" .,-")
+                    if len(n) < 3 or not re.search(r"[^\W\d_]{2}", n):
+                        continue
+                    vus += 1; a = p.get("address") or {}; pays = str(a.get("countryName") or "").strip().lower()
+                    if pays and noms_pays and not any(q in pays for q in noms_pays) and pays not in (cc,):
+                        hors += 1; continue
+                    if not SOCIETE.search(n) and not SOCIETE_AUTRES.search(n):
+                        pers += 1; continue
+                    k = cle(n); v = R.setdefault(k, [n, None, None]); i = p.get("identifier") or {}; s = str(i.get("scheme") or "")
+                    if not v[1] and i.get("id") and re.search(r"\d{4}", str(i["id"])) and len(str(i["id"])) < 30:
+                        v[1] = (s + " " + str(i["id"])).strip()
+                    v[2] = v[2] or a.get("locality") or a.get("region")
+        os.remove(ch); print(f"[{cc}] publication {pub} ({licences[-1]}) : cumul {len(R)} entreprises, {vus} mentions, {pers} noms sans mot de société, {hors} d'un autre pays ; dernière date {der}", flush=True)
+    if len(R) < 150:
+        raise RuntimeError(f"{cc} : {len(R)} fournisseurs, trop peu")
+    import hashlib
+    d = pd.DataFrame([(k, *v) for k, v in R.items()], columns=["cle", "nom", "reg", "ville"])
+    o = pd.DataFrame({"numero": "OCDS-" + d["cle"].map(lambda k: hashlib.sha1(k.encode()).hexdigest()[:12]), "numero_registre": d["reg"], "nom": d["nom"], "forme_brute": "(entreprise, forme non précisée)", "statut": "autre", "ville": d["ville"].map(lambda v: str(v)[:60] if v and re.search(r"[^\W\d_]{3}", str(v)) else None), "individuelle": False, "pays": cc})
+    o["id"] = cc + ":" + o["numero"]; o["source"] = " + ".join((["TED, journal officiel des marchés publics de l'UE"] if base else []) + (["Achats publics officiels (OCDS), Open Contracting Data Registry"] if licences else [])); o["licence"] = " ; ".join((["TED : réutilisation autorisée, source à citer"] if base else []) + list(dict.fromkeys(licences))); print(f"[{cc}] avec identifiant {int(d['reg'].notna().sum())}, avec ville {int(o['ville'].notna().sum())}", flush=True)
+    ecrire(cc, avec_gleif(cc, o), {"etat": der, "partiel": True, "note": "entreprises vues dans des marchés publics seulement ; numéro interne ; situation au registre non connue"})
+
+
+def jamaique():
+    """23.12 : Jamaïque, registre public des fournisseurs de l'État (Public Procurement Commission, gojep.gov.jm). TRÈS PARTIEL ; le registre des sociétés (orcjamaica.com) n'est pas lu."""
+    U = "https://www.gojep.gov.jm/epps/ncc/report/registration.do?T01_ps=100&d-16498-p={}"
+    if not permis(U.format(1)):
+        raise RuntimeError("jm : interdit par robots.txt")
+    R = []; total = None; i = 0
+    while total is None or i * 100 < total:
+        i += 1; x = _page(U.format(i)); m = re.search(r"([\d,]+)\s+results in total", re.sub(r"<[^>]+>", " ", x)); total = int(m.group(1).replace(",", "")) if m else total
+        if total is None:
+            raise RuntimeError("jm : total introuvable")
+        R += [l for l in _lignes_html(x) if len(l) >= 5 and l[0].isdigit() and l[2].startswith("PPCREG")]; time.sleep(2)
+    d = pd.DataFrame([l[1:5] for l in R], columns=["nom", "num", "etat", "type"]); print(f"[jm] {len(d)} inscriptions lues sur {total} ; pays {d['etat'].value_counts().head(5).to_dict()}", flush=True)
+    if len(d) < total * 0.97:
+        raise RuntimeError("jm : lecture incomplète")
+    f = d["nom"]; ltd = f.str.contains(r"(?i)\b(?:limited|ltd|company|incorporated|inc|corporation|bank|university|authority)\b"); pers = f.str.contains(r"(?i)\bt[/-]?\s?as?\b"); d = d[d["etat"].eq("Jamaica") & (ltd | (~pers & f.map(lambda n: bool(SOCIETE.search(n)))))]; d = d.assign(k=d["nom"].str.upper().str.replace(r"\W+", " ", regex=True).str.strip()).drop_duplicates("k")
+    o = pd.DataFrame({"numero": d["num"], "numero_registre": None, "nom": d["nom"], "statut": "autre", "individuelle": False, "pays": "jm"}); o["forme_brute"] = "(entreprise, forme non précisée)"; o.loc[o["nom"].str.contains(r"(?i)\b(?:limited|ltd)\b"), "forme_brute"] = "Limited company"
+    o["id"] = "jm:" + o["numero"]; o["source"] = "Jamaïque, Public Procurement Commission, fournisseurs inscrits (GOJEP)"; o["licence"] = "publication officielle, aucune licence écrite"
+    ecrire("jm", avec_gleif("jm", o.reset_index(drop=True)), {"partiel": True, "note": "fournisseurs de l'État inscrits seulement ; situation au registre des sociétés non connue"})
+
+
+# 23.12 : pays sans registre ouvert, lus par leurs marchés publics (numéros des publications officielles du Data Registry ; OpenTender écarté, usage commercial interdit)
+OCDS = {"ug": ((130,), ("uganda",)), "ke": ((147, 13), ("kenya",)), "gh": ((85,), ("ghana",)), "ng": ((64, 102, 103, 104, 105, 106, 107, 116, 118, 125, 127, 163, 86), ("nigeria",)), "lr": ((156,), ("liberia",)), "rw": ((145,), ("rwanda",)), "tz": ((152,), ("tanzania",)), "zm": ((3,), ("zambia",)),
+        "za": ((143,), ("south africa",)), "np": ((36, 35), ("nepal",)), "kg": ((29,), ("kyrgyz", "кыргыз", "киргиз")), "id": ((101,), ("indonesia",)), "in": ((131, 77), ("india",)), "th": ((158,), ("thailand", "ไทย")),
+        "bo": ((20,), ("bolivia",)), "cr": ((16,), ("costa rica",)), "gt": ((142,), ("guatemala",)), "hn": ((122, 25, 123, 113), ("honduras",)), "pa": ((120,), ("panam",)), "pt": ((38,), ("portugal",)), "nl": ((133,), ("nederland", "netherlands", "nld")),
+        "bg": ((162,), ("bulgaria", "българия", "bgr")), "hr": ((80,), ("croatia", "hrvatska", "hrv")), "it": ((117, 28), ("ital", "ita")), "gr": ((161,), ("greece", "ελλ", "grc"))}
+
+
+def ocds_groupe(*codes):
+    """23.12 : plusieurs pays à la suite dans un seul job (peu de places cette nuit) ; un échec n'arrête pas les autres."""
+    ok = []
+    for cc in codes:
+        try:
+            fournisseurs(cc, *OCDS[cc]); ok.append(cc)
+        except Exception as e:
+            print(f"[{cc}] ÉCHEC : {type(e).__name__} {str(e)[:200]}", flush=True)
+    print(f"[ocds] écrits : {ok}", flush=True)
+    if not ok:
+        raise RuntimeError("aucun pays écrit")
+
+
+def ted(*codes):
+    """23.12 : entreprises attributaires de marchés publics de l'UE, par l'interface publique de TED (sans clé), avis depuis novembre 2023 ; pour les pays de l'UE dont le registre demande un compte ou un captcha.
+    PARTIEL, réuni avec les données OCDS du pays quand il y en a. Le LEI complète comme partout."""
+    C3 = {"at": "AUT", "bg": "BGR", "dk": "DNK", "gr": "GRC", "hr": "HRV", "hu": "HUN", "it": "ITA", "nl": "NLD", "pt": "PRT"}; U = "https://api.ted.europa.eu/v3/notices/search"; ok = []
+    if not permis(U):
+        raise RuntimeError("ted : interdit par robots.txt")
+    plat = lambda v: [str(w) for x in v.values() for w in (x if isinstance(x, list) else [x])] if isinstance(v, dict) else [str(w) for w in v] if isinstance(v, list) else [str(v)] if v else []
+    for cc in codes:
+        R = {}; jeton = None; n = 0; total = None; pers = 0; der = ""
+        try:
+            while True:
+                q = {"query": f"winner-country IN ({C3[cc]}) AND publication-date >= 20231101 SORT BY publication-date DESC", "fields": ["publication-date", "winner-name", "winner-identifier", "winner-country", "winner-city"], "limit": 250, "scope": "ALL", "paginationMode": "ITERATION"}
+                if jeton:
+                    q["iterationNextToken"] = jeton
+                for k in range(4):
+                    try:
+                        with urllib.request.urlopen(urllib.request.Request(U, data=json.dumps(q).encode(), headers={**UA, "Content-Type": "application/json", "Accept": "application/json"}), timeout=90) as r:
+                            j = json.loads(r.read())
+                        break
+                    except urllib.error.HTTPError as e:
+                        t = e.read()[:300]
+                        if e.code in (400, 401, 403, 429) or k == 3:
+                            raise RuntimeError(f"HTTP {e.code} {t!r}")
+                    except Exception:
+                        if k == 3:
+                            raise
+                    time.sleep(10 * (k + 1))
+                L = j.get("notices") or []; total = j.get("totalNoticeCount", total); jeton = j.get("iterationNextToken"); n += len(L)
+                if n == len(L):
+                    print(f"[{cc}] TED : {total} avis ; forme {forme_json(L[0])[:500] if L else None}", flush=True)
+                for a in L:
+                    N, P, I, V = (plat(a.get(c)) for c in ("winner-name", "winner-country", "winner-identifier", "winner-city")); der = max(der, str(a.get("publication-date") or "")[:10])
+                    meme = len(N) == len(P)   # un avis peut avoir plusieurs gagnants : on ne relie nom, pays et numéro que si les listes ont la même longueur
+                    if not meme and set(P) != {C3[cc]}:
+                        continue
+                    for i, nom in enumerate(N):
+                        nom = re.sub(r"\s+", " ", nom).strip(" .,-")
+                        if (meme and P[i] != C3[cc]) or len(nom) < 3:
+                            continue
+                        num = I[i] if len(I) == len(N) and re.search(r"\d{4}", I[i]) and len(I[i]) < 30 else None
+                        if not SOCIETE.search(nom) and not re.search(r"(?i)\b(?:gmbh|og|kg|ag|aps|a/s|ivs|k/s|b\.?v\.?|n\.?v\.?|v\.?o\.?f\.?|spa|s\.?p\.?a\.?|snc|sas|srls|soc|coop|kft|zrt|nyrt|bt|unipessoal|αε|α\.ε\.?|επε|ικε|οε|εε|еоод|оод|ад|еад|ет|дззд|obrt|j\.?d\.?o\.?o)(?=\W|$)|εταιρ|ανωνυμ", nom):
+                            pers += 1; continue
+                        v = R.setdefault(re.sub(r"\W+", " ", nom.upper()).strip(), [nom, None, None]); v[1] = v[1] or num; v[2] = v[2] or (V[i] if len(V) == len(N) else None)
+                if not L or not jeton or n >= (total or 0):
+                    break
+                time.sleep(1.1)
+            print(f"[{cc}] TED : {n} avis lus sur {total}, {len(R)} entreprises, {pers} noms sans mot de société écartés ; dernier {der}", flush=True)
+            if total and n < total * 0.85:   # 23.12 : le total compte aussi des avis que l'interface ne rend pas (5 à 10 %)
+                raise RuntimeError("lecture incomplète")
+            p = OCDS.get(cc, ((), ())); fournisseurs(cc, *p, base=R); ok.append(cc)
+        except Exception as e:
+            print(f"[{cc}] ÉCHEC : {type(e).__name__} {str(e)[:400]}", flush=True)
+    print(f"[ted] écrits : {ok}", flush=True)
+    if not ok:
+        raise RuntimeError("aucun pays écrit")
+
+
+def malouines():
+    """23.12 : Îles Malouines, registre officiel des sociétés en ligne (services.registry.gov.fk, accès public gratuit) : COMPLET. robots.txt : « Allow: / », search=yes. Actionnaires et dirigeants jamais gardés."""
+    import html as H
+    B = "https://services.registry.gov.fk/companies"; R = {}; total = None; i = 0
+    if not permis(B + "?page=2"):
+        raise RuntimeError("fk : interdit par robots.txt")
+    while total is None or i * 20 < total:
+        i += 1; x = _page(f"{B}?page={i}"); m = re.search(r"([\d,]+)\s+companies found", re.sub(r"<[^>]+>", " ", x)); total = int(m.group(1).replace(",", "")) if m else total
+        if total is None:
+            raise RuntimeError("fk : total introuvable")
+        for a in re.findall(r'(?s)<a [^>]*href="/companies/[^"?]+"[^>]*>(.*?)</a>', x):
+            t = [H.unescape(re.sub(r"\s+", " ", re.sub(r"(?s)<svg.*?</svg>|<[^>]+>", " ", q))).strip() for q in re.findall(r"(?s)<(?:h3|span)[^>]*>.*?</(?:h3|span)>", a)]
+            if len(t) < 6 or "Registration:" not in t:
+                continue
+            v = lambda k: t[t.index(k) + 1] if k in t and t.index(k) + 1 < len(t) else None
+            R[v("Registration:")] = (t[0], t[1], v("Type:"), v("Incorporated:"), t[-1] if "Falkland" in t[-1] else "")
+        time.sleep(1.5)
+    d = pd.DataFrame([(k, *r) for k, r in R.items()], columns=["num", "nom", "etat", "forme", "date", "adresse"]); print(f"[fk] {len(d)} sociétés lues sur {total} ; statuts {d['etat'].value_counts().to_dict()} ; formes {d['forme'].value_counts().to_dict()}", flush=True)
+    if len(d) < total * 0.97:
+        raise RuntimeError("fk : lecture incomplète")
+    o = pd.DataFrame({"numero": d["num"], "numero_registre": d["num"], "nom": d["nom"], "forme_brute": d["forme"], "statut": d["etat"].map({"Active": "actif", "Inactive": "radie"}).fillna("autre"), "date_debut": pd.to_datetime(d["date"], format="%d %b %Y", errors="coerce").dt.strftime("%Y-%m-%d"), "individuelle": False, "pays": "fk"})
+    o["ville"] = d["adresse"].str.extract(r"(Stanley|Mount Pleasant|Goose Green|Fox Bay)")[0]; o["id"] = "fk:" + o["numero"].str.replace(r"\s+", "-", regex=True); o["source"] = "Falkland Islands Government, Companies Registry"; o["licence"] = "registre public gratuit, aucune licence écrite"
+    ecrire("fk", avec_gleif("fk", o), {"note": "registre complet au jour de la lecture"})
+
+
+def angola():
+    """23.12 : Angola, liste officielle des contribuables au régime général de la TVA (Administração Geral Tributária, PDF). PARTIEL : le registre (GUE) n'a pas de liste. Entreprises seulement (NIF à 10 chiffres) ;
+    les particuliers ont un NIF avec des lettres et ne sont pas gardés."""
+    import subprocess
+    U = "https://www.ucm.minfin.gov.ao/cs/groups/public/documents/document/aw40/mzk2/~edisp/minfin4396502.pdf"
+    if not permis(U):
+        raise RuntimeError("ao : interdit par robots.txt")
+    telecharger(U, "/tmp/ao.pdf"); subprocess.run("which pdftotext || (sudo apt-get update -qq && sudo apt-get install -yqq poppler-utils)", shell=True, stdout=subprocess.DEVNULL)
+    t = subprocess.run(["pdftotext", "-layout", "/tmp/ao.pdf", "-"], capture_output=True, check=True).stdout.decode("utf-8", "replace"); f = re.search(r"CreationDate:\s*(.+)", subprocess.run(["pdfinfo", "/tmp/ao.pdf"], capture_output=True).stdout.decode("utf-8", "replace")); R = []; rate = 0
+    for l in t.replace("\f", "\n").split("\n"):
+        m = re.match(r"^\s*(\d{9,10})\s+(\S.*?)\s+(Regime\s+\S+)\s+(\d\d[/-]\d\d[/-]\d{4})\s*$", l)
+        if m:
+            R.append((m.group(1), re.sub(r"\s+", " ", m.group(2)).lstrip("* ").strip(), m.group(3), m.group(4)))
+        elif re.match(r"^\s*\d{9,10}\b", l):
+            rate += 1
+    d = pd.DataFrame(R, columns=["nif", "nom", "regime", "date"]).drop_duplicates("nif"); der = pd.to_datetime(d["date"].str.replace("-", "/"), format="%d/%m/%Y", errors="coerce").max(); print(f"[ao] PDF du {f.group(1) if f else None} ; dernier début de régime {der} ; {len(R)} lignes, {rate} non lues ; {len(d)} numéros ; régimes {d['regime'].value_counts().head(4).to_dict()} ; premiers chiffres {d['nif'].str[0].value_counts().head(5).to_dict()}", flush=True)
+    if len(d) < 14000 or rate > 1500:
+        raise RuntimeError("ao : liste jugée incomplète")
+    e = der.strftime("%Y-%m-%d"); vieux = (pd.Timestamp.now() - der).days > 400; g = d["nom"]
+    o = pd.DataFrame({"numero": d["nif"], "numero_registre": "NIF " + d["nif"], "nom": g, "statut": "autre" if vieux else "actif", "individuelle": False, "pays": "ao"}); o["forme_brute"] = "(entreprise, forme non précisée)"
+    o.loc[g.str.contains(r"(?i)\b(?:lda|limitada)\b"), "forme_brute"] = "Sociedade por quotas (Lda)"; o.loc[g.str.contains(r"(?i)unipessoal|\(SU\)|sociedade unipessoal"), "forme_brute"] = "Sociedade unipessoal"; o.loc[g.str.contains(r"(?i)\bS\.? ?A\.?\W*$|sociedade an[oó]nima"), "forme_brute"] = "Sociedade anónima (SA)"
+    o["id"] = "ao:" + o["numero"]; o["source"] = f"Angola, Administração Geral Tributária, contribuables au régime général de la TVA (jusqu'au {e})"; o["licence"] = "publication officielle, aucune licence écrite"
+    ecrire("ao", avec_gleif("ao", o.reset_index(drop=True)), {"etat": e, "partiel": True, "note": "assujettis au régime général de la TVA seulement" + (" ; liste ancienne, situation actuelle non connue" if vieux else " ; actif veut dire inscrit à la TVA")})
+
+
+def burundi():
+    """23.12 : Burundi, contribuables en règle (quitus fiscal, Office Burundais des Recettes, PDF annuel). TRÈS PARTIEL. Un nom sans aucun mot de société est tenu pour un particulier et écarté."""
+    U = "https://obr.bi/images/QUITUS_FISCAL_2025-2026_1_copy.pdf"
+    if not permis(U):
+        raise RuntimeError("bi : interdit par robots.txt")
+    with urllib.request.urlopen(urllib.request.Request(U, headers=UA), timeout=120) as r:
+        b = r.read()
+    if b[:4] != b"%PDF":
+        raise RuntimeError(f"bi : le site ne rend pas le PDF à GitHub ({len(b)} o)")
+    R = []; L = _pdf_texte(b).split("\n")
+    for l in L:
+        m = re.match(r"^\s*\d+\s+(\d{9,10})\s+(\S.*?)(?:\s{2,}\S*)?\s*$", l)
+        if m:
+            R.append((m.group(1), re.sub(r"\s+", " ", re.sub(r"\s+\d{4,6}$", "", m.group(2)))))
+    d = pd.DataFrame(R, columns=["nif", "nom"]).drop_duplicates("nif"); soc = d["nom"].map(lambda n: bool(SOCIETE.search(n))) | d["nom"].str.contains(r"(?i)\b(?:ets|etablissements?|s\.?p\.?r\.?l|spru|surl|su|sprl|coop\w*|ong|asbl|projet|office|centre|lyc[eé]e|[eé]cole|brasserie|savonnerie|usine|garage|alimentation|quincaillerie|boutique|burundi)\b")
+    print(f"[bi] {len(L)} lignes, {len(d)} numéros, {int(soc.sum())} sociétés ou organismes, {int((~soc).sum())} noms écartés", flush=True); d = d[soc]
+    if len(d) < 200:
+        raise RuntimeError("bi : liste jugée incomplète")
+    o = pd.DataFrame({"numero": d["nif"], "numero_registre": "NIF " + d["nif"], "nom": d["nom"], "forme_brute": "(entreprise, forme non précisée)", "statut": "actif", "individuelle": False, "pays": "bi"})
+    o["id"] = "bi:" + o["numero"]; o["source"] = "Burundi, Office Burundais des Recettes, quitus fiscal 2025-2026"; o["licence"] = "publication officielle, aucune licence écrite"
+    ecrire("bi", avec_gleif("bi", o.reset_index(drop=True)), {"etat": "2025-2026", "partiel": True, "note": "contribuables ayant le quitus fiscal 2025-2026 seulement ; actif veut dire en règle avec l'impôt"})
+
+
+def uruguay():
+    """23.12 : Uruguay, registre des fournisseurs de l'État (RUPE, catalogodatos.gub.uy, fichier ouvert mensuel) : RUT, dénomination, localité, état. PARTIEL : le registre du commerce (DGR) n'a pas de liste ouverte.
+    « BAJA DGI » = fermée auprès des impôts ; « EN INGRESO » = inscription commencée, statut non affirmé. Les noms sans mot de société (particuliers) et les cédules d'identité sont écartés."""
+    D = "https://catalogodatos.gub.uy/dataset/cbe2defd-d214-4e5b-9b52-424f3688b2cf"
+    if not permis(D) or not permis(D + "/resource/x/download/a.csv"):
+        raise RuntimeError("uy : interdit par robots.txt")
+    x = _page(D); M = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "se[pt]*iembre", "octubre", "noviembre", "diciembre"]; F = []
+    for f in dict.fromkeys(re.findall(r'href="([^"]+/download/[^"]+)"', x)):
+        m = re.search(r"rupe-([a-z]+)-(20\d\d)\.csv", f)
+        if m:
+            F.append((int(m.group(2)) * 100 + next(i + 1 for i, q in enumerate(M) if re.fullmatch(q, m.group(1))), urllib.parse.urljoin(D, f)))
+    mois, f = max(F); telecharger(f, "/tmp/uy.csv"); b = open("/tmp/uy.csv", "rb").read()
+    try:
+        t = b.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        t = b.decode("cp1252", "replace")
+    d = pd.read_csv(io.StringIO(t), sep=max(";,|\t", key=t[:2000].count), dtype=str, on_bad_lines="skip"); lic = re.search(r"(?is)(Licencia[^<]{4,80})<", x); d = d[d["pais_prov"].str.contains("Uruguay", case=False, na=False)]; n0 = len(d)
+    d["rut"] = d["identificacion_prov"].str.replace(r"\D", "", regex=True); soc = d["denominacion_social_prov"].fillna("").map(lambda n: bool(SOCIETE.search(n) or re.search(r"(?i)\b(?:s\.?a\.?s|s\.?h|s\.?c|s\.?g|unipersonal|cooperativa|intendencia|liceo|escuela|club|comisi[oó]n|centro|instituto|iglesia|federaci[oó]n|sindicato)\b\.?", n)))
+    print(f"[uy] fichier {mois} : {n0} fournisseurs uruguayens ; longueurs du numéro {d['rut'].str.len().value_counts().head(5).to_dict()} ; états {d['estado_prov'].value_counts().to_dict()} ; sociétés {int(soc.sum())}, écartés {int((~soc).sum())}", flush=True)
+    d = d[soc & d["rut"].str.len().eq(12)].drop_duplicates("rut")
+    if len(d) < 20000:
+        raise RuntimeError(f"uy : {len(d)} sociétés, trop peu")
+    g = d["denominacion_social_prov"].str.strip(); v = d["localidad_prov"].where(~d["localidad_prov"].str.contains("(?i)sin dato", na=True), d["departamento_prov"])
+    o = pd.DataFrame({"numero": d["rut"], "numero_registre": "RUT " + d["rut"], "nom": g, "statut": d["estado_prov"].map({"ACTIVO": "actif", "BAJA DGI": "radie"}).fillna("autre"), "ville": v.where(~v.str.contains("(?i)sin dato", na=True), None), "individuelle": False, "pays": "uy"}); o["forme_brute"] = "(entreprise, forme non précisée)"
+    for r, k in ((r"(?i)\bs\.? ?a\.?\W*$|sociedad an[oó]nima", "Sociedad anónima (SA)"), (r"(?i)\bs\.? ?r\.? ?l\b|\bltda\b|limitada", "Sociedad de responsabilidad limitada (SRL)"), (r"(?i)\bs\.?a\.?s\b", "Sociedad por acciones simplificada (SAS)"), (r"(?i)cooperativa", "Cooperativa"), (r"(?i)asociaci[oó]n", "Asociación"), (r"(?i)fundaci[oó]n", "Fundación")):
+        o.loc[g.str.contains(r), "forme_brute"] = k
+    o["id"] = "uy:" + o["numero"]; o["source"] = f"Uruguay, ARCE, Registro Único de Proveedores del Estado ({mois // 100}-{mois % 100:02d}), catalogodatos.gub.uy"; o["licence"] = lic.group(1).strip() if lic else "données ouvertes du gouvernement uruguayen"
+    ecrire("uy", avec_gleif("uy", o.reset_index(drop=True)), {"etat": f"{mois // 100}-{mois % 100:02d}", "partiel": True, "note": "fournisseurs de l'État seulement ; radié veut dire fermé auprès des impôts (DGI)"})
+
+
+def mozambique():
+    """23.12 : Mozambique, fournisseurs de l'État inscrits au Cadastro Único (UFSA, recherche publique par province) : NUIT, nom, province, date. PARTIEL : le registre des entités légales n'a pas de recherche ouverte."""
+    B = "https://www.ufsa.gov.mz/query/Busca_inscritoscef.php?"; P = ["CABO DELGADO", "CIDADE DE MAPUTO", "GAZA", "INHAMBANE", "MANICA", "MAPUTO", "NAMPULA", "NIASSA", "SOFALA", "TETE", "ZAMBÉZIA"]; R = {}; plein = []
+    if not permis(B + "provincia=GAZA&dado="):
+        raise RuntimeError("mz : interdit par robots.txt")
+    def lit(p, q):
+        time.sleep(1.5); n = 0
+        for l in _lignes_html(_page(B + urllib.parse.urlencode({"provincia": p, "dado": q}))):
+            if len(l) >= 5 and re.fullmatch(r"20\d\d[A-Z]\d+", l[0]):
+                R[l[0]] = l[1:5]; n += 1
+        return n
+    for p in P:
+        n = lit(p, ""); print(f"[mz] {p} : {n} lignes ; cumul {len(R)}", flush=True)
+        if n >= 9990:   # la recherche s'arrête à 10 000 réponses : on coupe par début de NUIT, d'année, puis par morceau de nom
+            for q in [str(a) for a in range(2016, 2027)] + [f"40{k}" for k in range(10)] + [f"40{k}{j}" for k in (0, 1, 2) for j in range(10)] + ["1", "UNIPESSOAL", "COMERCIAL", "CONSTRU", "SERVI", "CONSULT", "TRANSPORT", "TRADING", "GROUP", "LIMITADA", "SA", "ZA", "VI", "TE", "MO", "XI", "WA", "UN", "SO", "PRO", "RA", "NA", "MA", "TA", "TO"]:
+                av = len(R); k = lit(p, q); plein += [q] if k >= 9990 else []
+                if len(R) != av or k:
+                    print(f"[mz] {p} + « {q} » : {k} réponses, {len(R) - av} nouvelles", flush=True)
+    d = pd.DataFrame([(k, *v) for k, v in R.items()], columns=["cert", "nom", "nuit", "prov", "date"]); d["j"] = pd.to_datetime(d["date"], format="%d/%m/%Y", errors="coerce"); print(f"[mz] {len(d)} inscriptions, {d['nuit'].nunique()} NUIT ; dernière {d['j'].max()} ; coupées à 10 000 : {plein}", flush=True)
+    d = d[d["nuit"].str.fullmatch(r"\d{9}")].sort_values("j").drop_duplicates("nuit", keep="last"); soc = d["nom"].map(lambda n: bool(SOCIETE.search(n))) | d["nuit"].str.startswith("4"); print(f"[mz] {int(soc.sum())} entreprises, {int((~soc).sum())} noms de particuliers écartés ; premiers chiffres {d['nuit'].str[0].value_counts().to_dict()}", flush=True); d = d[soc]
+    if len(d) < 8000:
+        raise RuntimeError("mz : trop peu")
+    g = d["nom"]; o = pd.DataFrame({"numero": d["nuit"], "numero_registre": "NUIT " + d["nuit"], "nom": g, "statut": "autre", "ville": d["prov"].str.title().replace({"Cidade De Maputo": "Maputo"}), "individuelle": False, "pays": "mz"}); o["forme_brute"] = "(entreprise, forme non précisée)"
+    o.loc[g.str.contains(r"(?i)\b(?:lda|limitada)\b"), "forme_brute"] = "Sociedade por quotas (Lda)"; o.loc[g.str.contains(r"(?i)unipessoal"), "forme_brute"] = "Sociedade unipessoal"; o.loc[g.str.contains(r"(?i)\bs\.? ?a\.?\W*$"), "forme_brute"] = "Sociedade anónima (SA)"
+    o["id"] = "mz:" + o["numero"]; o["source"] = "Mozambique, UFSA, Cadastro Único dos fornecedores do Estado"; o["licence"] = "publication officielle, aucune licence écrite"
+    ecrire("mz", avec_gleif("mz", o.reset_index(drop=True)), {"partiel": True, "note": "fournisseurs de l'État inscrits seulement ; situation au registre non connue"})
+
+
+def bhoutan():
+    """23.12 : Bhoutan, liste publique des soumissionnaires inscrits (e-GP, ministère des Finances) : nom de l'entreprise, district, date d'inscription. PARTIEL : le registre des sociétés n'a pas de liste ouverte.
+    Aucun numéro publié : l'identifiant vient du nom. Adresses électroniques jamais gardées ; noms sans mot d'entreprise (particuliers) écartés."""
+    import hashlib
+    U = "https://www.egp.gov.bt/BidderListPublic.jsp"
+    if not permis(U):
+        raise RuntimeError("bt : interdit par robots.txt")
+    time.sleep(2); b = urllib.parse.urlencode({"procurementCategory": "", "type": "", "workCategory": "", "registrationYear": "", "bidderType": "", "dzongkhag": "", "generate": "Generate"}).encode()
+    with urllib.request.urlopen(urllib.request.Request(U, data=b, headers={**UA, "Referer": U}), timeout=280) as r:
+        x = r.read().decode("utf-8", "replace")
+    L = [(l[1], l[3], l[4], l[5]) for l in _lignes_html(x) if len(l) >= 6 and l[0].isdigit()]
+    d = pd.DataFrame(L, columns=["nom", "date", "etat", "district"]); print(f"[bt] {len(d)} inscrits ; pays {d['etat'].value_counts().head(4).to_dict()} ; dernière inscription {d['date'].str[6:10].max() if len(d) else None}", flush=True)
+    d = d[d["etat"].eq("Bhutan") & d["nom"].str.len().gt(3)]; d["nom"] = d["nom"].str.replace(r"\s+", " ", regex=True).str.strip()
+    mot = d["nom"].map(lambda n: bool(SOCIETE.search(n) or re.search(r"(?i)\b(?:builders?|works?|shop|house|furniture|products?|distributors?|dealers?|enterpris\w*|entp|tshongkhang|zorig|unit|centre|center|workshop|automobiles?|electric\w*|hardware|agro|farm|studio|press|printing|designs?|architect\w*|tours|travels?|media|pvt|firm|mart|sales|hiring|machinery|dairy|bakery|restaurant|crafts?|nursery|green|power|infra\w*|developers?|venture|sawmill|timber|wood\w*|steel|computers?|digital|tech|network\w*|creations?|academy|institute|school|college|office|division|mills?|foods?|medicals?|equipments?|books?|stationer\w*|garments?|tailor\w*|textiles?)\b", n)))
+    print(f"[bt] {int(mot.sum())} entreprises, {int((~mot).sum())} noms écartés", flush=True); d = d[mot].copy(); d["cle"] = d["nom"].str.upper().str.replace(r"\W+", "", regex=True) + "|" + d["district"]; d = d.drop_duplicates("cle", keep="last")
+    if len(d) < 3000:
+        raise RuntimeError(f"bt : {len(d)}, trop peu")
+    f = d["nom"]; o = pd.DataFrame({"numero": d["cle"].map(lambda c: "EGP-" + hashlib.sha1(c.encode()).hexdigest()[:12]), "numero_registre": None, "nom": f, "statut": "autre", "ville": d["district"], "individuelle": False, "pays": "bt"}); o["forme_brute"] = "(entreprise, forme non précisée)"
+    o.loc[f.str.contains(r"(?i)\b(?:pvt|private|limited|ltd)\b"), "forme_brute"] = "Private limited company (Pvt Ltd)"
+    o["id"] = "bt:" + o["numero"]; o["source"] = "Bhoutan, ministère des Finances, e-GP, Registered Bidder List"; o["licence"] = "publication officielle, aucune licence écrite"
+    ecrire("bt", avec_gleif("bt", o.reset_index(drop=True)), {"partiel": True, "note": "entreprises inscrites aux marchés publics seulement ; situation au registre non connue"})
+
+
+def sondes131():   # 23.12 (5h) : structure des tableaux des listes officielles du Malawi et du Zimbabwe (en-têtes en clair, lignes masquées), et réponse du robots.txt de la PRAZ
+    import subprocess
+    try:
+        with urllib.request.urlopen(urllib.request.Request("https://egp.praz.org.zw/robots.txt", headers=UA), timeout=60) as r:
+            print(f"[zw] robots : {r.status} {r.headers.get('Content-Type')} {r.geturl()}", flush=True)
+    except Exception as e:
+        print(f"[zw] robots : {type(e).__name__} {str(e)[:200]}", flush=True)
+    subprocess.run([sys.executable, "-m", "pip", "install", "-q", "pdfplumber"], check=True); import pdfplumber
+    m = lambda c: re.sub("[0-9]", "9", re.sub(r"[^\W\d_]", "x", str(c or "")))[:40]
+    for cc, u in (("mw", "https://ppda.mw/storage/documents/resources/List%20of%20Registered%20Suppliers.pdf"), ("zw", "https://zilslib.co.zw/wp-content/uploads/2026/09/Government-Gazette-Vol.-66-Extraordinary-PRAZ-Approved-List-4.9.26.pdf")):
+        try:
+            if not permis(u):
+                print(f"[{cc}] interdit", flush=True); continue
+            telecharger(u, f"/tmp/{cc}.pdf")
+            with pdfplumber.open(f"/tmp/{cc}.pdf") as p:
+                for k in (0, 1, 2, len(p.pages) // 2, len(p.pages) - 1):
+                    g = p.pages[k]; T = g.extract_tables(); t = (g.extract_text() or "").split("\n")
+                    print(f"[{cc}] page {k + 1}/{len(p.pages)} : {len(T)} tableaux {[(len(x), len(x[0]) if x else 0) for x in T][:4]} ; {[[m(c) for c in l] for x in T[:1] for l in x[:5]]} ; texte {len(t)} lignes, {[l[:110] for l in t[:12]] if k == 0 else [m(l) + '|' + str(len(l)) for l in t[:8]]}"[:1900], flush=True)
+                    c = [w["text"] for w in g.extract_words()[:400] if w["text"].isupper() and w["text"].lower() in ("name", "supplier", "category", "address", "registration", "number", "no", "bidder", "code")]; print(f"[{cc}] mots d'en-tête {c[:20]}", flush=True)
+                    g.close()
+                q = "".join((p.pages[i].extract_text() or "") for i in range(0, len(p.pages), 40)); print(f"[{cc}] mots fréquents : {pd.Series(re.findall(r'(?i)[(](?:pvt|private)[)]|limited|ltd|expir[a-z]+|categor[a-z]+|PR[0-9]{3,}|[A-Z]{1,3}[0-9]{3,}', q)).str.replace('[0-9]', '9', regex=True).value_counts().head(20).to_dict()}", flush=True)
+        except Exception as e:
+            print(f"[{cc}] {type(e).__name__} {str(e)[:200]}", flush=True)
+
+
+def banque_mondiale():
+    """23.12 : titulaires de contrats financés par la Banque mondiale (search.worldbank.org/api/contractdata ; jeu « Contract Awards », CC BY 4.0), pour les pays qui n'ont encore que les LEI.
+    TRÈS PARTIEL. Le pays est celui où le fournisseur est enregistré, selon la Banque. Un nom sans mot de société (consultants particuliers) est écarté."""
+    import hashlib, subprocess, unicodedata
+    subprocess.run([sys.executable, "-m", "pip", "install", "-q", "pycountry"], check=True); import pycountry
+    U = "https://search.worldbank.org/api/contractdata?format=json&rows=1000&os={}&fl=supp_name,supplier_countryshortname,suppinfo,contr_sgn_date&srt=contr_sgn_date%20desc,id%20asc"
+    if not permis(U.format(0)):
+        raise RuntimeError("bm : interdit par robots.txt")
+    PLUS = {"democratic republic of the congo": "cd", "republic of the congo": "cg", "republic of kosovo": "xk", "kosovo": "xk", "north macedonia, republic of": "mk", "state of palestine": "ps", "egypt, arab republic of": "eg", "congo, democratic republic of": "cd", "congo, dem. rep.": "cd", "democratic republic of congo": "cd", "congo, republic of": "cg", "congo, rep.": "cg", "republic of congo": "cg", "gambia, the": "gm", "yemen, republic of": "ye", "yemen, rep.": "ye", "cote d'ivoire": "ci", "iran, islamic republic of": "ir", "korea, republic of": "kr", "west bank and gaza": "ps", "lao people's democratic republic": "la", "kyrgyz republic": "kg", "macedonia, former yugoslav republic": "mk", "micronesia, federated states of": "fm", "micronesia, fed. sts.": "fm", "swaziland": "sz", "cape verde": "cv", "turkey": "tr", "turkiye": "tr", "timor-leste": "tl", "vietnam": "vn", "venezuela, republica bolivariana de": "ve", "st. lucia": "lc", "st. vincent and the grenadines": "vc", "st. kitts and nevis": "kn", "russian federation": "ru", "syrian arab republic": "sy", "bahamas, the": "bs", "slovak republic": "sk", "brunei": "bn", "macao sar, china": "mo", "hong kong sar, china": "hk", "czech republic": "cz", "sao tome and principe": "st", "british virgin islands": "vg", "guinea-bissau": "gw", "tanzania": "tz", "moldova": "md", "bolivia": "bo"}
+    plat = lambda s: unicodedata.normalize("NFKD", str(s)).encode("ascii", "ignore").decode().lower().strip(); K = {}; inconnus = {}
+    def code(p, iso=None):
+        p = re.sub(r"\s+", " ", plat(p))
+        if p not in K:
+            q = re.sub(r"^the ", "", re.sub(r"(?:^|\b)(?:the )?(?:(?:democratic socialist|islamic|federal democratic|federative|bolivarian|plurinational|oriental|co-operative|arab|hashemite|independent|socialist|people's|kingdom|commonwealth|state|union|republic|state) ?)+ of (?:the (?:union of )?)?", "", p)).strip(" ,")
+            c = PLUS.get(p) or (None if p in ("world", "democratic republic of the congo") else PLUS.get(q))
+            if not c:
+                try:
+                    c = pycountry.countries.lookup(p).alpha_2.lower()
+                except LookupError:
+                    try:
+                        c = pycountry.countries.lookup(q).alpha_2.lower() if "congo" not in p else None
+                    except LookupError:
+                        x = pycountry.countries.get(alpha_2=str(iso or "").upper()) if p != "world" and len(str(iso or "")) == 2 else None; c = x.alpha_2.lower() if x else None
+            K[p] = c
+        if not K[p]:
+            inconnus[p] = inconnus.get(p, 0) + 1
+        return K[p]
+    R = {}; n = 0; total = None; os_ = 0; der = {}; ecartes = 0; vides = 0
+    while total is None or os_ < total:
+        for k in range(4):
+            try:
+                time.sleep(1.1)
+                with urllib.request.urlopen(urllib.request.Request(U.format(os_), headers=UA), timeout=120) as r:
+                    j = json.loads(r.read())
+                break
+            except urllib.error.HTTPError as e:
+                if e.code in (401, 403, 429) or k == 3:
+                    raise
+            except Exception:
+                if k == 3:
+                    raise
+            time.sleep(15 * (k + 1))
+        if total is None:
+            print(f"[bm] forme {forme_json(j)[:900]}", flush=True)
+        total = int(str(j.get("total") or 0).replace(",", "")); C = j.get("contract") or j.get("contracts") or j.get("rows") or j.get("documents") or []
+        C = list(C.values()) if isinstance(C, dict) else C; os_ += 1000; vides = 0 if C else vides + 1
+        if vides > 2:
+            break
+        for c in C:
+            n += 1; S = c.get("suppinfo") or [{"name": c.get("supp_name"), "country": c.get("supplier_countryshortname")}]; S = list(S.values()) if isinstance(S, dict) else S
+            for s in S:
+                if not isinstance(s, dict):
+                    continue
+                m = s.get("name") or s.get("supp_name"); p = s.get("countryname") or s.get("country") or c.get("supplier_countryshortname"); m = m[0] if isinstance(m, list) and m else m; p = p[0] if isinstance(p, list) and p else p
+                m = re.sub(r"\s+", " ", str(m or "")).strip(" .,-*")
+                if len(m) < 3 or not p:
+                    continue
+                cc = code(p, s.get("country"))
+                if not cc:
+                    continue
+                if not SOCIETE.search(m) and not SOCIETE_AUTRES.search(m) and not re.search(r"(?i)\b(?:ets|etablissements?|bureau|cabinet|soci[eé]t[eé]|ste|sa|sarlu?|suarl|eurl|spa|btp|ong|univers\w+|institut\w*|minist\w+|cent(?:re|er|ro)|office|press|computers?|electronics?|builders?|traders|travaux|b[aâ]timent)\b", m):
+                    ecartes += 1; continue
+                R.setdefault(cc, {}).setdefault(re.sub(r"\W+", " ", m.upper()).strip(), m); der[cc] = max(der.get(cc, ""), str(c.get("contr_sgn_date") or "")[:10])
+        if os_ % 50000 == 0:
+            print(f"[bm] {n} contrats lus sur {total}", flush=True)
+    print(f"[bm] {n} contrats lus sur {total} ; {len(R)} pays ; {sum(map(len, R.values()))} entreprises ; {ecartes} noms écartés ; pays non reconnus {dict(sorted(inconnus.items(), key=lambda t: -t[1])[:15])}", flush=True)
+    if n < (total or 0) * 0.9 or not n:
+        raise RuntimeError("bm : lecture incomplète")
+    ok = {}; passe = []
+    for x in ("ch", "kp"):   # créés par erreur par le premier passage du 23.12 (kp : sociétés du Sud mal classées, probable)
+        if (r2_json(f"{x}/stats.json") or {}).get("bm"):
+            for f in ("entreprises.parquet", "stats.json"):
+                r2().delete_object(Bucket="openfirm-site", Key=f"_state/europe/{x}/{f}")
+            print(f"[bm] fichiers {x} du premier passage retirés", flush=True)
+    for cc, D in sorted(R.items()):
+        if cc in ("ch", "us", "kp"):   # la Suisse a sa propre base ; les États-Unis sont lus État par État
+            passe.append(cc); continue
+        try:
+            a = r2_json(f"{cc}/stats.json") or {}
+            if not (str(a.get("source") or "").startswith("GLEIF") or a.get("bm") or not a) or len(D) < 10:   # un vrai registre ou une meilleure liste existe déjà
+                passe.append(cc); continue
+            o = pd.DataFrame({"numero": ["BM-" + hashlib.sha1(k.encode()).hexdigest()[:12] for k in D], "numero_registre": None, "nom": list(D.values()), "forme_brute": "(entreprise, forme non précisée)", "statut": "autre", "individuelle": False, "pays": cc})
+            o["id"] = cc + ":" + o["numero"]; o["source"] = "Banque mondiale, titulaires de contrats (Contract Awards)"; o["licence"] = "CC BY 4.0"
+            ecrire(cc, avec_gleif(cc, o), {"partiel": True, "bm": True, "note": "très partiel : entreprises vues dans des contrats financés par la Banque mondiale, et LEI ; numéro interne ; registre non lu"}); ok[cc] = len(D)
+        except Exception as e:
+            print(f"[{cc}] ÉCHEC : {type(e).__name__} {str(e)[:200]}", flush=True)
+    print(f"[bm] écrits : {ok} ; laissés : {passe}", flush=True)
+    if not ok:
+        raise RuntimeError("aucun pays écrit")
+
+
+def sondes132():   # 23.12 (5h) : listes publiques de fournisseurs de l'État, pays encore sans source ; structure seulement
+    grouper([
+        ("kz", ["https://goszakup.gov.kz/ru/registry/supplierreg", "https://goszakup.gov.kz/ru/registry/supplierreg?count_record=50&page=2"]),
+        ("rw", ["https://www.umucyo.gov.rw/", "https://www.umucyo.gov.rw/index.do"]),
+        ("et", ["https://production.egp.gov.et/egp/bids/all", "https://egp.ppa.gov.et/", "http://etrade.gov.et/"]),
+        ("zm", ["https://eprocure.zppa.org.zm/epps/ncc/report/registration.do", "https://eprocure.zppa.org.zm/epps/home.do"]),
+        ("by", ["https://goszakupki.by/participants", "https://goszakupki.by/", "https://icetrade.by/"]),
+        ("az", ["https://etender.gov.az/", "https://www.etender.gov.az/main/competition/list"]),
+        ("vn", ["https://muasamcong.mpi.gov.vn/", "https://muasamcong.mpi.gov.vn/web/guest/approved-contractors-list"]),
+        ("kh", ["https://www.gdpp.gov.kh/", "https://www.tax.gov.kh/en/"]),
+        ("tn", ["https://www.tuneps.tn/", "https://www.marchespublics.gov.tn/"]),
+        ("mg", ["https://www.armp.mg/", "https://siigmp.mg/"]),
+        ("sn", ["https://www.marchespublics.sn/", "https://www.arcop.sn/"]),
+        ("bf", ["https://www.dgcmef.gov.bf/", "https://www.arcop.bf/"]),
+        ("cv", ["https://www.ecompras.cv/", "https://www.arap.cv/"]),
+        ("ni", ["http://www.nicaraguacompra.gob.ni/", "https://www.gestion.nicaraguacompra.gob.ni/siscae/portal"]),
+        ("ve", ["http://rncenlinea.snc.gob.ve/", "http://www.snc.gob.ve/"]),
+        ("gy", ["https://npta.gov.gy/", "https://www.npta.gov.gy/prequalified/"]),
+        ("ls", ["https://www.ppa.org.ls/", "https://www.rsl.org.ls/"]),
+        ("sz", ["https://www.esppra.co.sz/", "https://www.esppra.co.sz/sppra/tender.php"]),
+        ("gm", ["https://gppa.gm/", "https://www.gppa.gm/registered-suppliers"]),
+        ("mv", ["https://bandeyri.egov.mv/", "https://www.finance.gov.mv/public-procurement"]),
+        ("tj", ["https://zakupki.gov.tj/", "https://eprocurement.gov.tj/"]),
+        ("tl", ["https://www.mof.gov.tl/", "https://eprocurement.gov.tl/"]),
+        ("bw", ["https://www.ppra.co.bw/", "https://ipms.ppadb.co.bw/"]),
+    ], 8)
+
+
+def inde_idp():
+    """23.12 : Inde, sociétés immatriculées de 2016 à 2023 (ministère des Affaires des sociétés, fichier ouvert repris par India Data Portal, ODC-By). PARTIEL : rien avant 2016 ni après 2023 ; statut à la date du fichier, donc « autre »."""
+    ok = None
+    for B in ("https://ckan.indiadataportal.com", "https://ckandev.indiadataportal.com"):
+        try:
+            a = f"{B}/dataset/company-registrations"; print(f"[in] {B} : page {permis(a)}, fichier {permis(a + '/resource/x/download/y.csv')}, api {permis(B + '/api/3/action/package_show')}", flush=True)
+            if not permis(a):
+                continue
+            x = _page(a); F = [u for u in dict.fromkeys(re.findall(r'href="([^"]+/download/[^"]+)"', x))] or [u for q in dict.fromkeys(re.findall(r'href="(/dataset/[^"]+/resource/[0-9a-f-]{36})"', x)) for u in re.findall(r'href="([^"]+/download/[^"]+)"', _page(B + q))]
+            lic = re.search(r"(?is)license.{0,200}?>([^<]*(?:Open|Creative)[^<]*)<", x); print(f"[in] fichiers {[f[-70:] for f in F]} ; licence {lic.group(1).strip() if lic else None}", flush=True)
+            F = [urllib.parse.urljoin(B, f) for f in F if f.lower().split("?")[0].endswith((".csv", ".zip", ".gz", ".parquet"))]
+            if F and all(permis(f) for f in F):
+                ok = F; break
+        except Exception as e:
+            print(f"[in] {B} : {type(e).__name__} {str(e)[:200]}", flush=True)
+    if not ok:
+        raise RuntimeError("in : fichier introuvable ou interdit")
+    P = []
+    for i, f in enumerate(dict.fromkeys(ok)):
+        telecharger(f, f"/tmp/in{i}"); d = pd.read_parquet(f"/tmp/in{i}") if f.endswith("parquet") else pd.read_csv(f"/tmp/in{i}", dtype=str, on_bad_lines="skip", low_memory=False, compression="zip" if f.endswith("zip") else "gzip" if f.endswith("gz") else None)
+        d.columns = [c.lower().strip() for c in d.columns]; print(f"[in] {f[-60:]} : {len(d)} lignes, {list(d.columns)}", flush=True)
+        if {"llpin", "llp_name"} <= set(d.columns):   # sociétés à responsabilité limitée (LLP) ; jamais les associés
+            d = d.rename(columns={"llpin": "cin", "llp_name": "company_name", "llp_status": "company_status", "incorporation_date": "registration_date"}); d["company_class"] = "Limited Liability Partnership"
+        if {"cin", "company_name"} <= set(d.columns):
+            P.append(d)
+    d = pd.concat(P, ignore_index=True); d["cin"] = d["cin"].str.strip().str.upper(); d = d[d["cin"].str.len().between(7, 21) & d["company_name"].notna()].drop_duplicates("cin", keep="last"); print(f"[in] {len(d)} sociétés ; statuts {d['company_status'].value_counts().head(15).to_dict()} ; classes {d['company_class'].value_counts().head(8).to_dict() if 'company_class' in d else None} ; catégories {d['company_category'].value_counts().head(8).to_dict() if 'company_category' in d else None}", flush=True)
+    if len(d) < 200000:
+        raise RuntimeError(f"in : {len(d)} sociétés, trop peu")
+    deb = pd.to_datetime(d["registration_date"], errors="coerce"); print(f"[in] immatriculées du {deb.min()} au {deb.max()}", flush=True); adr = d.get("company_address", pd.Series(None, index=d.index)).astype(str)
+    st = d["company_status"].fillna("").str.lower(); o = pd.DataFrame({"numero": d["cin"], "numero_registre": d["cin"], "nom": d["company_name"].str.strip(), "forme_brute": d.get("company_class", d.get("company_type")), "statut": st.map(lambda s: "radie" if re.search(r"strike|struck|dissol|amalgam|liquidated", s) else "autre"), "date_debut": deb.dt.strftime("%Y-%m-%d"), "code_postal": adr.str.extract(r"(\d{6})(?!.*\d{6})", expand=False), "ville": d.get("state_name", pd.Series(None, index=d.index)).astype(str).str.title(), "individuelle": False, "pays": "in"})
+    o["id"] = "in:" + o["numero"]; o["source"] = "Inde, Ministry of Corporate Affairs, Company Registrations 2016-2023 (India Data Portal)"; o["licence"] = "Open Data Commons Attribution License (ODC-By)"
+    ecrire("in", avec_gleif("in", o.reset_index(drop=True)), {"etat": str(deb.max())[:10], "partiel": True, "note": "sociétés immatriculées de 2016 à 2023 seulement ; situation actuelle non connue ; la ville est l'État indien"})
+
+
+def malawi():
+    """23.12 : Malawi, liste officielle des fournisseurs inscrits (PPDA, PDF de juillet 2024, inscriptions valables jusqu'en 2025). PARTIEL et ANCIEN : statut « autre ». Noms sans mot d'entreprise écartés ; adresse non gardée, seulement la ville quand elle est reconnue."""
+    import hashlib
+    L, _ = pdf_tables("https://ppda.mw/storage/documents/resources/List%20of%20Registered%20Suppliers.pdf", "/tmp/mw.pdf"); V = "Lilongwe|Blantyre|Mzuzu|Zomba|Limbe|Mangochi|Kasungu|Salima|Karonga|Balaka|Dedza|Mchinji|Ntcheu|Liwonde|Nkhotakota|Mulanje|Thyolo|Rumphi|Mzimba|Chikwawa|Nsanje|Dowa|Ntchisi|Machinga|Phalombe|Chiradzulu|Mwanza|Neno|Luchenza|Nkhata Bay|Chitipa|Likoma"
+    R = [(l[0], l[1], l[2]) for l in L if len(l) >= 3 and re.search(r"\d+/\d+/20\d\d", l[2]) and len(l[0]) > 2]; d = pd.DataFrame(R, columns=["nom", "lieu", "fin"]).drop_duplicates("nom")
+    mot = d["nom"].map(lambda n: bool(SOCIETE.search(n) or re.search(r"(?i)\b(?:builders?|works|shop|house|furniture|products?|distributors?|dealers?|centre|center|workshop|electrical\w*|electronics?|hardware|agro\w*|farm\w*|studios?|press|print\w*|designs?|architects?|tours|travels?|media|mart|sales|hire|machinery|bakery|restaurant|catering|lodge|civil|plumb\w*|garage|auto\w*|motors?|computers?|digital|tech\w*|network\w*|academy|institute|school|college|foods?|medicals?|equipments?|books\w*|stationer\w*|garments?|tailor\w*|textiles?|clean\w*|security|energy|solar|water|drilling|events?|graphics|commodities|merch\w*|general|cars?|spares|fashions?|wear|creations?|properties|estates?|logistics|vision|global|africa|malawi)\b", n)))
+    print(f"[mw] {len(d)} fournisseurs, {int(mot.sum())} entreprises, {int((~mot).sum())} noms écartés", flush=True); d = d[mot]
+    if len(d) < 2000:
+        raise RuntimeError("mw : liste jugée incomplète")
+    f = d["nom"]; o = pd.DataFrame({"numero": f.map(lambda n: "PPDA-" + hashlib.sha1(re.sub(r"\W+", "", n.upper()).encode()).hexdigest()[:12]), "numero_registre": None, "nom": f, "forme_brute": "(entreprise, forme non précisée)", "statut": "autre", "ville": d["lieu"].str.extract(f"(?i)({V})", expand=False).str.title(), "individuelle": False, "pays": "mw"}).drop_duplicates("numero")
+    o.loc[o["nom"].str.contains(r"(?i)\b(?:limited|ltd)\b"), "forme_brute"] = "Limited company"; o["id"] = "mw:" + o["numero"]; o["source"] = "Malawi, PPDA, List of Registered Suppliers (juillet 2024)"; o["licence"] = "publication officielle, aucune licence écrite"
+    ecrire("mw", avec_gleif("mw", o.reset_index(drop=True)), {"etat": "2024-07", "partiel": True, "note": "fournisseurs de l'État inscrits en 2024 seulement ; situation actuelle non connue"})
+
+
+def ohada():
+    """23.12 : fichier régional du registre du commerce (RCCM) de l'OHADA, 17 pays d'Afrique : liste publique des personnes morales et des coopératives (rccm.ohada.org, « mettre à la disposition du public une information officielle » ; pas de robots.txt, aucune condition publiée).
+    On lit ce que la page affiche : dénomination, numéro RCCM, forme, date de saisie, état, commune. Jamais les personnes physiques ni les dirigeants. PARTIEL : chaque pays ne transmet qu'une part de son registre.
+    Les bases existantes (Cameroun, Togo, Niger, Guinée…) sont complétées, jamais remplacées."""
+    import html as H
+    B = "https://rccm.ohada.org/prsCompany/"; U = B + "getAjaxBootGridList"
+    try:
+        get("https://rccm.ohada.org/robots.txt", 60); libre = permis(U); print(f"[ohada] robots.txt présent, permis : {libre}", flush=True)
+    except urllib.error.HTTPError as e:   # 404 = absent, donc permis
+        libre = e.code == 404; print(f"[ohada] robots.txt : HTTP {e.code} {dict(e.headers).get('Server')} {re.sub(r'<[^>]*>|[ ]{2,}', ' ', e.read(1500).decode('utf-8', 'replace'))[:300]!r}", flush=True)
+    if not libre:
+        raise RuntimeError("ohada : robots.txt interdit ou illisible, rien n'est lu")
+    V = {}; attendu = 0; propre = lambda s: re.sub(r"\s+", " ", H.unescape(re.sub(r"<[^>]*>", " ", str(s or "")))).strip()
+    for t in ("M", "K"):
+        i = 1; total = None
+        while total is None or (i - 1) * 100 < total:
+            c = {"current": i, "rowCount": 100, "searchPhrase": "", "typePrs": t, **{k: "" for k in ("companyShortName", "companyName", "nRccm", "refDos", "active", "ident", "typeLegalForm", "tradeName")}}
+            for k in range(5):
+                time.sleep(1.2 if not k else 40 * k)
+                try:
+                    q = urllib.request.Request(U, data=urllib.parse.urlencode(c).encode(), headers={**UA, "X-Requested-With": "XMLHttpRequest", "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8"})
+                    with urllib.request.urlopen(q, timeout=180) as r:
+                        j = json.loads(r.read())
+                    break
+                except urllib.error.HTTPError as e:
+                    if e.code in (401, 403, 429):
+                        raise RuntimeError(f"ohada : le site répond {e.code}, arrêt")
+                    print(f"[ohada] {t} page {i} : HTTP {e.code}", flush=True)
+                except Exception as e:
+                    print(f"[ohada] {t} page {i} : {type(e).__name__}", flush=True)
+            else:
+                raise RuntimeError(f"ohada : {t} page {i} sans réponse, rien n'est écrit")
+            if total is None:
+                total = int(j["total"]); attendu += total; print(f"[ohada] type {t} : {total} annoncées", flush=True)
+            for l in j["rows"]:
+                V[l["id"]] = [propre(l.get(k)) for k in ("companyName", "nRccm", "typeLegalForm", "dateEntry", "active", "address")] + [t]
+            if not j["rows"]:
+                break
+            if i % 100 == 0:
+                print(f"[ohada] {t} page {i} : {len(V)}", flush=True)
+            i += 1
+    if len(V) < 0.9 * attendu:
+        raise RuntimeError(f"ohada : {len(V)} lues sur {attendu}, incomplet")
+    d = pd.DataFrame([(k, *v) for k, v in V.items()], columns=["ref", "nom", "rccm", "forme", "saisie", "etat", "adresse", "type"])
+    d["cc"] = d["ref"].str[:2].str.lower(); d = d[d["nom"].ne("")]
+    print(f"[ohada] {len(V)} lues sur {attendu} ; pays {d['cc'].value_counts().to_dict()} ; états {d['etat'].str.replace(r'[|0-9(].*', '', regex=True).str.strip().value_counts().head(8).to_dict()} ; formes {d['forme'].value_counts().head(20).to_dict()}", flush=True)
+    s = pd.to_datetime(d["saisie"], format="%d/%m/%y", errors="coerce"); an = d["rccm"].str.extract(r"-((?:19|20)\d\d)-", expand=False)
+    d["debut"] = s.dt.strftime("%Y-%m-%d").where(s.dt.strftime("%Y").eq(an))   # date de saisie = immatriculation seulement si l'année est celle du numéro
+    v = d["adresse"].str.split(",").str[-1].str.strip(); d["ville"] = v.where(~v.str.lower().isin(["null", "", "n/a"]) & v.str.fullmatch(r"[^\d]{2,40}").fillna(False))
+    ex = d["etat"].str.lower(); d["statut"] = "autre"; d.loc[ex.str.startswith("immatricul"), "statut"] = "actif"; d.loc[ex.str.contains("radi|dissou|clôtur"), "statut"] = "radie"
+    cle = lambda x: x.fillna("").str.upper().str.replace(r"[^\w]", "", regex=True); faits = []; pays17 = OHADA17; os.makedirs(f"{SORTIE}/ohada", exist_ok=True)
+    for cc, g in d.groupby("cc"):
+        if cc not in pays17:
+            print(f"[ohada] préfixe {cc} inconnu : {len(g)} lignes laissées", flush=True); continue
+        o = pd.DataFrame({"numero": g["rccm"].where(g["rccm"].ne(""), g["ref"]), "nom": g["nom"], "forme_brute": g["forme"], "statut": g["statut"], "date_debut": g["debut"], "ville": g["ville"], "pays": cc, "individuelle": False}).drop_duplicates("numero")
+        o["numero_registre"] = o["numero"]; o["id"] = cc + ":" + o["numero"]; o["source"] = "OHADA, fichier régional du RCCM"; o["licence"] = "publication officielle, aucune licence écrite"
+        o.reindex(columns=COLS).to_parquet(f"{SORTIE}/ohada/{cc}.parquet", index=False, compression="zstd")
+        try:
+            r2().download_file("openfirm-site", f"_state/europe/{cc}/entreprises.parquet", f"/tmp/a-{cc}.parquet"); a = pd.read_parquet(f"/tmp/a-{cc}.parquet")
+        except Exception as e:
+            if "404" not in str(e):   # base peut-être présente : ne pas risquer de l'écraser
+                print(f"[{cc}] ÉCHEC : base existante illisible ({type(e).__name__}), rien n'est écrit", flush=True); continue
+            a = None
+        if a is not None:
+            a = a[~a["source"].fillna("").str.contains("GLEIF|OHADA")]
+        if a is not None and len(a):   # la base nationale garde ses lignes ; l'OHADA n'ajoute que les sociétés absentes
+            n0 = len(o); o = o[~cle(o["numero"]).isin(set(cle(a["numero"])) | set(cle(a["numero_registre"])) - {""}) & ~cle(o["nom"]).isin(set(cle(a["nom"])))]
+            print(f"[{cc}] base existante {len(a)} lignes, OHADA {n0}, {len(o)} ajoutées", flush=True); o = pd.concat([a.drop(columns=["lei"], errors="ignore"), o], ignore_index=True)
+        try:
+            ecrire(cc, avec_gleif(cc, o.reset_index(drop=True)), {"partiel": True, "note": "fichier régional OHADA : seulement les sociétés transmises par le pays" + (", en plus de la source nationale" if a is not None and len(a) else "")}); faits.append(cc)
+        except Exception as e:
+            print(f"[{cc}] ÉCHEC : {type(e).__name__} {e}", flush=True)
+    print(f"[ohada] écrits : {faits}", flush=True)
+    if not faits:
+        raise RuntimeError("ohada : aucun pays écrit")
+
+
+def philippines_ouvert():
+    """23.12 : Philippines, portail « PhilGEPS Open Data » (open.philgeps.gov.ph, pas de robots.txt, aucune clause contre la reprise dans les conditions) : fournisseurs inscrits, recherche publique par mot du nom, réponse entière sans plafond.
+    PARTIEL : fournisseurs de l'État seulement. Numéro SEC gardé quand il est affiché. Consultants particuliers et noms sans mot d'entreprise écartés ; permis et attestations fiscales non gardés. (philgeps.gov.ph répond 500 sur robots.txt : non lu.)"""
+    import hashlib, html as H
+    B = "https://open.philgeps.gov.ph"; A = f"{B}/analytics/load/merchantInfo"; U = f"{B}/analytics/merchant/load/"
+    if not (permis(A) and permis(U)):
+        raise RuntimeError("ph : interdit par robots.txt")
+    MOTS = "inc corp company cooperative opc ltd limited partnership foundation association trading enterprise construction builders marketing service general suppl store shop pharma hotel resort center industr printing hospital clinic medical laborator catering restaurant food computer system technolog solution motor auto engineer consult contract develop manufactur transport logistic agri farm water power energy electr security insurance travel tours media design furniture hardware school college universit bank holding international group venture merchandis distribut product equipment dealer garments graphics publishing ".split()
+    V = {}; ech = []; propre = lambda s: re.sub(r"\s+", " ", H.unescape(re.sub(r"<[^>]*>", " ", s))).strip(); debut = time.time()
+    for m in MOTS:
+        for k in range(4):
+            time.sleep(4 if not k else 60 * k)
+            try:
+                t = re.search(r"template:\s*'([^']+)'", get(A, 90).decode("utf-8", "replace")).group(1); time.sleep(1)
+                with urllib.request.urlopen(urllib.request.Request(U, data=urllib.parse.urlencode({"template": t, "keyword": m}).encode(), headers={**UA, "X-Requested-With": "XMLHttpRequest", "Referer": A}), timeout=300) as r:
+                    x = r.read().decode("utf-8", "replace")
+                break
+            except urllib.error.HTTPError as e:
+                if e.code in (401, 403, 429):
+                    raise RuntimeError(f"ph : le site répond {e.code}, arrêt")
+                print(f"[ph] « {m} » : HTTP {e.code}", flush=True)
+            except Exception as e:
+                print(f"[ph] « {m} » : {type(e).__name__}", flush=True)
+        else:
+            ech.append(m); continue
+        n0 = len(V); n = 0
+        for nom, forme, reste in re.findall(r"(?s)<td><a[^>]*>(.*?)</a>(.*?)</td>\s*<th>(.*?)</th>", x):
+            nom, forme, reste = propre(nom), propre(forme), propre(reste); n += 1; s = re.search(r"SEC:\s*([A-Z0-9-]{5,20})", reste); d = re.search(r"Approved Date:\s*(\d{4})/(\d\d)/(\d\d)", reste)
+            V.setdefault((nom.upper(), forme), [nom, forme, s.group(1) if s else None])
+        print(f"[ph] « {m} » : {n} réponses, {len(V) - n0} nouvelles ; cumul {len(V)}", flush=True)
+    print(f"[ph] {len(V)} fournisseurs en {int(time.time() - debut)} s ; mots sans réponse {ech}", flush=True)
+    if len(ech) > 8 or len(V) < 40000:
+        raise RuntimeError("ph : liste jugée incomplète")
+    d = pd.DataFrame(V.values(), columns=["nom", "forme", "sec"]); print(f"[ph] formes {d['forme'].value_counts().head(12).to_dict()}", flush=True)
+    seul = d["forme"].str.contains(r"(?i)sole|single"); d = d[~d["forme"].str.contains(r"(?i)individual|consultant") & (~seul | d["nom"].map(lambda n: bool(SOCIETE.search(n))))]
+    o = pd.DataFrame({"numero": ["PHILGEPS-" + hashlib.sha1((re.sub(r"\W+", "", n.upper()) + "|" + f).encode()).hexdigest()[:12] for n, f in zip(d["nom"], d["forme"])], "numero_registre": d["sec"], "nom": d["nom"], "forme_brute": d["forme"], "statut": "autre", "individuelle": d["forme"].str.contains(r"(?i)sole|single"), "pays": "ph"}).drop_duplicates("numero")
+    print(f"[ph] {len(o)} gardés, dont {int(o['numero_registre'].notna().sum())} avec numéro SEC", flush=True)
+    o["id"] = "ph:" + o["numero"]; o["source"] = "Philippines, PS-PhilGEPS Open Data, Registered Merchants"; o["licence"] = "publication officielle, aucune licence écrite"
+    ecrire("ph", avec_gleif("ph", o.reset_index(drop=True)), {"partiel": True, "note": "fournisseurs de l'État inscrits seulement ; situation au registre non connue"})
+
+
+def etat_monde():
+    """Lecture seule : total, actives, date et caractère partiel de chaque base (comptes seulement), pour le tableau de suivi. N'écrit rien."""
+    c = r2(); P = []; t = None
+    while True:
+        r = c.list_objects_v2(Bucket="openfirm-site", Prefix="_state/europe/", Delimiter="/", **({"ContinuationToken": t} if t else {}))
+        P += [x["Prefix"].split("/")[-2] for x in r.get("CommonPrefixes", [])]; t = r.get("NextContinuationToken")
+        if not t:
+            break
+    for p in sorted(P):
+        s = r2_json(f"{p}/stats.json")
+        if s:
+            print("ETAT " + json.dumps([p, s.get("total"), s.get("actives"), s.get("lu_le"), "socle" if "GLEIF" in (s.get("source") or "") else "partiel" if s.get("partiel") else "", (s.get("note") or "")[:90]], ensure_ascii=False), flush=True)
+        else:
+            print(f"ETAT-SANS {p}", flush=True)
+
+
+def sondes133():   # 23.12 (3h) : listes fiscales et fournisseurs, pays encore sans source ; structure seulement
+    grouper([
+        ("it", ["https://www.rna.gov.it/open-data/aiuti", "https://www.rna.gov.it/open-data", "https://www.rna.gov.it/"]),
+        ("xk", ["https://opendata.rks-gov.net/", "https://arbk.rks-gov.net/", "https://e-prokurimi.rks-gov.net/"]),
+        ("rs", ["https://data.gov.rs/sr/datasets/?q=privredna", "https://data.gov.rs/api/1/datasets/?q=privredni&page_size=20", "https://jnportal.ujn.gov.rs/"]),
+        ("my", ["https://cims.cidb.gov.my/smis/regcontractor/reglocalsearchcontractor.vbhtml", "https://data.gov.my/data-catalogue", "https://www.cidb.gov.my/"]),
+        ("ke", ["https://tenders.go.ke/suppliers", "https://tenders.go.ke/", "https://egpkenya.go.ke/"]),
+        ("tz", ["https://nest.go.tz/suppliers", "https://nest.go.tz/"]),
+        ("sc", ["https://src.gov.sc/", "https://src.gov.sc/vat-registered-businesses/", "https://www.src.gov.sc/pages/vat.aspx"]),
+        ("ma", ["https://data.gov.ma/data/fr/dataset?q=entreprises", "https://www.marchespublics.gov.ma/"]),
+        ("dz", ["https://sidjilcom.cnrc.dz/", "https://www.cnrc.dz/"]),
+        ("om", ["https://etendering.tenderboard.gov.om/product/publicDash?viewFlag=NewTenders", "https://etendering.tenderboard.gov.om/product/ReportAction?eventFlag=RegisteredVendorsReport"]),
+        ("qa", ["https://monaqasat.mof.gov.qa/", "https://www.data.gov.qa/explore/?q=companies"]),
+        ("bh", ["https://www.tenderboard.gov.bh/", "https://www.data.gov.bh/explore/?q=company"]),
+        ("sa", ["https://open.data.gov.sa/ar/datasets?q=شركات", "https://tenders.etimad.sa/"]),
+        ("tr", ["https://data.tuik.gov.tr/", "https://www.kap.org.tr/tr/bist-sirketler"]),
+        ("eg", ["https://etenders.gov.eg/", "https://www.fra.gov.eg/"]),
+        ("mv", ["https://www.mira.gov.mv/", "https://www.mira.gov.mv/TaxpayerSearch.aspx", "https://business.egov.mv/"]),
+        ("tt", ["https://www.ird.gov.tt/vat-registrants", "https://oprtt.org/", "https://www.ird.gov.tt/"]),
+        ("bw", ["https://www.burs.org.bw/", "https://www.burs.org.bw/index.php/tax/vat"]),
+        ("ls", ["https://www.rsl.org.ls/", "https://www.lra.org.ls/"]),
+        ("sz", ["https://www.ers.org.sz/", "https://www.sra.org.sz/"]),
+        ("zm", ["https://www.zra.org.zm/", "https://www.zppa.org.zm/"]),
+        ("vu", ["https://customsinlandrevenue.gov.vu/", "https://tenders.gov.vu/"]),
+        ("pg", ["https://www.irc.gov.pg/", "https://www.procurement.gov.pg/"]),
+        ("gy", ["https://www.gra.gov.gy/", "https://www.gra.gov.gy/business/vat/registered-vat-businesses/", "https://www.gra.gov.gy/list-of-vat-registrants/"]),
+        ("ag", ["https://ird.gov.ag/", "https://ird.gov.ag/registered-businesses/"]),
+        ("kn", ["https://www.sknird.com/", "https://www.sknird.com/vat-registered-businesses/"]),
+        ("gd", ["https://ird.gd/", "https://ird.gd/vat-registered-businesses/"]),
+        ("bz", ["https://bts.gov.bz/", "https://bts.gov.bz/gst-registered-businesses/"]),
+        ("sr", ["https://belastingdienst.sr/", "https://www.surinamechamber.com/"]),
+        ("aw", ["https://www.impuesto.aw/", "https://www.arubachamber.com/"]),
+        ("cv", ["https://www.dnre.gov.cv/", "https://portondinosilhas.gov.cv/", "https://www.arap.cv/"]),
+        ("st", ["https://gue.gov.st/", "https://impostos.gov.st/", "https://financas.gov.st/"]),
+        ("sl", ["https://www.nra.gov.sl/", "https://www.nra.gov.sl/gst-registered-businesses", "https://www.nppa.gov.sl/"]),
+        ("gm", ["https://www.gra.gm/", "https://www.gra.gm/vat-registered-businesses"]),
+        ("er", ["https://shabait.com/"]), ("dj", ["https://www.odpic.dj/", "https://www.ccd.dj/", "https://guichet-unique.dj/"]),
+        ("mm", ["https://www.dica.gov.mm/", "https://www.ird.gov.mm/"]),
+        ("pk", ["https://www.pec.org.pk/", "https://www.fbr.gov.pk/"]),
+        ("lb", ["https://www.ppa.gov.lb/", "http://www.finance.gov.lb/"]),
+        ("ye", ["https://moit.gov.ye/"]), ("ly", ["https://www.economy.gov.ly/", "https://ltnet.net/"]), ("sd", ["https://www.tax.gov.sd/"]), ("ss", ["https://mojca.gov.ss/", "https://nra.gov.ss/"]),
+        ("ki", ["https://www.mcic.gov.ki/", "https://mfep.gov.ki/"]), ("pw", ["https://www.palaufinance.gov.pw/", "https://www.fic.pw/"]), ("tv", ["https://finance.gov.tv/"]),
+        ("mp", ["https://finance.gov.mp/", "https://commerce.gov.mp/"]), ("as", ["https://www.americansamoa.gov/"]), ("ms", ["https://customs.gov.ms/", "https://www.gov.ms/"]), ("sh", ["https://www.sainthelena.gov.sh/"]), ("tc", ["https://www.gov.tc/"]), ("vg", ["https://www.bvifsc.vg/regulated-entities"]), ("ky", ["https://www.cima.ky/search-entities-cima"]), ("bm", ["https://www.bma.bm/regulated-entities"]),
+        ("je", ["https://www.jerseyfsc.org/industry/regulated-entities/", "https://sts-prod.jerseyfsc.org/"]), ("gg", ["https://www.gfsc.gg/regulated-entities", "https://portal.guernseyregistry.com/"]), ("im", ["https://www.iomfsa.im/register-search/"]), ("gi", ["https://www.fsc.gi/regulated-entities"]),
+    ], 12)
+
+
+def malaisie():
+    """23.12 : Malaisie, registre public des entreprises du bâtiment (CIDB, cims.cidb.gov.my ; robots.txt n'écarte pas cette page, aucun captcha) : nom, État, district, inscription en cours ou expirée. PARTIEL : le registre des sociétés (SSM) est payant.
+    Une page de 1 000 lignes toutes les trois secondes. Téléphone et télécopie jamais gardés ; noms sans mot d'entreprise écartés (peut-être des particuliers)."""
+    U = "https://cims.cidb.gov.my/smis/regcontractor/reglocalsearchcontractor.vbhtml"
+    if not permis(U):
+        raise RuntimeError("my : interdit par robots.txt")
+    V = {}
+    for val, st in (("1", "actif"), ("2", "autre")):
+        i = 1; n = 1; tot = 0; lu = 0
+        while i <= n:
+            c = {"comName": "", "ComState": "", "ComCategoryID": "", "CidbRegno": "", "ComDistrict": "", "ComSpecID": "", "ComGradeID": "", "seltype": "1", "selvalidity": val, "ssmno": "", "btnfilter": "Carian", "hdnpagesize": "1000", "hdnctpage": str(i), "hdntotpage": "0", "hdnsortcol": "ComName", "hdnsortdir": "0", "hdntotalrecs": "0", "hdnexportopts": "", "txtgoto": "", "selpagesize": "1000"}
+            for k in range(5):
+                time.sleep(3 if not k else 45 * k)
+                try:
+                    with urllib.request.urlopen(urllib.request.Request(U, data=urllib.parse.urlencode(c).encode(), headers={**UA, "Referer": U}), timeout=180) as r:
+                        x = r.read().decode("utf-8", "replace")
+                    L = re.findall(r'(?s)<tr>((?:(?!</tr>).)*?data-flag="([0-9a-f-]{36})".*?)</tr>', x)
+                    if L or i == n > 1:
+                        break
+                except urllib.error.HTTPError as e:
+                    if e.code in (401, 403, 429):
+                        raise RuntimeError(f"my : le site répond {e.code}, arrêt")
+                    print(f"[my] page {i} : HTTP {e.code}", flush=True)
+                except Exception as e:
+                    print(f"[my] page {i} : {type(e).__name__}", flush=True)
+            else:
+                raise RuntimeError(f"my : page {i} sans réponse, rien n'est écrit")
+            if i == 1:
+                h = lambda q: int((re.search(rf'<input[^>]*name="{q}"[^>]*value="(\d+)"', x) or re.search(rf'<input[^>]*value="(\d+)"[^>]*name="{q}"', x)).group(1)); n, tot = h("hdntotpage"), h("hdntotalrecs"); print(f"[my] {st} : {tot} annoncées, {n} pages", flush=True)
+            for l, f in L:
+                q = _lignes_html("<tr>" + l + "</tr>")[0]; lu += 1
+                V.setdefault(f, [q[1], q[2], q[3], q[4], st])
+            if i % 50 == 0:
+                print(f"[my] {st} page {i} : {len(V)}", flush=True)
+            i += 1
+        if lu < tot * 0.97:
+            raise RuntimeError(f"my : {lu} lignes lues sur {tot}")
+    d = pd.DataFrame([(k, *v) for k, v in V.items()], columns=["ref", "nom", "grade", "etat", "district", "st"]); d["nom"] = d["nom"].str.replace(r"\s+", " ", regex=True).str.strip()
+    mot = d["nom"].map(lambda n: bool(SOCIETE.search(n) or re.search(r"(?i)\b(?:s\.?/?b|sdn|bhd|plt|resources?|jaya|maju|bina|binaan|empire|works?|karya|perniagaan|pembinaan|kejuruteraan|usaha|usahawan|global|builders?|development|contractors?|kontraktor|electrical|elektrik|elektrikal|mechanical|machinery|maintenance|landscape|renovation|design\w*|decor\w*|interior|aircond\w*|air-cond|cool\w*|power|energy|steel|metal|welding|plumbing|management|marketing|network|synergy|sinar|cahaya|utama|perkasa|gemilang|warisan|niaga|perusahaan|koperasi|syarikat|pertubuhan|concept|creative|creation|legacy|venture|vision|mega|multi\w*|prima|teknik|techni\w*|tech|teknologi|serv[ia]s|sales|hardware|home|land|properties|one|city|projects?|partners?|team|bersatu|sejahtera|bestari|permai|abadi|setia|jati|murni|integrated|dynamic|logistic\w*|tools|rental|hire|glass|aluminium|furniture|kitchen|roof\w*|paint\w*|piling|crane|scaffold\w*|security|solar|water|pump|fire|lift|communications?|telecom\w*|civil|structure|infra\w*|consortium)\b", n)))
+    pers = d["nom"].str.contains(r"(?i)\b(?:bin|binti|bt|a/l|a/p)\b") & ~d["nom"].str.contains(r"(?i)enterprise|sdn|construction|trading"); print(f"[my] {len(d)} entreprises, {int((~mot).sum())} noms sans mot d'entreprise et {int((mot & pers).sum())} noms de personnes écartés ; États {d['etat'].value_counts().head(16).to_dict()} ; inscriptions {d['st'].value_counts().to_dict()}", flush=True); d = d[mot & ~pers]
+    d = d.sort_values("st").assign(k=d["nom"].str.upper().str.replace(r"\W+", "", regex=True) + "|" + d["etat"]).drop_duplicates("k"); print(f"[my] {len(d)} après regroupement des inscriptions répétées", flush=True)
+    f = d["nom"]; o = pd.DataFrame({"numero": "CIDB-" + d["ref"].str.replace("-", "").str[:16], "numero_registre": None, "nom": f, "forme_brute": "(entreprise, forme non précisée)", "statut": d["st"], "ville": d["district"].str.title().where(d["district"].ne("")), "individuelle": None, "pays": "my"})
+    o.loc[f.str.contains(r"(?i)\bSDN\b"), "forme_brute"] = "Sendirian Berhad (Sdn. Bhd.)"; o.loc[f.str.contains(r"(?i)\b(?:BERHAD|BHD)\b") & ~f.str.contains(r"(?i)\bSDN|SENDIRIAN"), "forme_brute"] = "Berhad (Bhd.)"; o.loc[f.str.contains(r"(?i)\bPLT\b"), "forme_brute"] = "Perkongsian Liabiliti Terhad (PLT)"
+    o = o.drop_duplicates("numero"); o["id"] = "my:" + o["numero"]; o["source"] = "Malaisie, CIDB, registre des entreprises du bâtiment"; o["licence"] = "publication officielle, aucune licence écrite"
+    ecrire("my", avec_gleif("my", o.reset_index(drop=True)), {"partiel": True, "note": "entreprises du bâtiment seulement (CIDB) ; actif veut dire inscription CIDB en cours ; la ville est le district"})
+
+
+def sondes134():   # 23.12 (3h20) : registres publics d'entreprises du bâtiment et listes voisines, pays encore sans source ; structure seulement
+    grouper([
+        ("za", ["https://portal.cidb.org.za/RegisterOfContractors/", "https://registers.cidb.org.za/PublicContractors/ContractorSearch", "https://www.cidb.org.za/"]),
+        ("ke", ["https://nca.go.ke/contractors/", "https://nca.go.ke/online-services/search-registered-contractors/", "https://www.nca.go.ke/"]),
+        ("tz", ["https://www.crb.go.tz/contractors", "https://www.crb.go.tz/", "https://nest.go.tz/tenders/awarded-contracts"]),
+        ("vn", ["https://nangluchdxd.gov.vn/Tochuc", "https://nangluchdxd.gov.vn/"]),
+        ("pk", ["https://verification.pec.org.pk/v/constructor", "https://www.pec.org.pk/registration/constructors-operators/", "https://www.pec.org.pk/downloads/"]),
+        ("tr", ["https://yambis.csb.gov.tr/", "https://www.ito.org.tr/tr/bilgi-bankasi/firma-bilgileri"]),
+        ("zm", ["https://www.ncc.org.zm/contractors/", "https://www.ncc.org.zm/"]),
+        ("bw", ["https://www.ppra.co.bw/registered-contractors", "https://www.cipa.co.bw/"]),
+        ("np", ["https://bolpatra.gov.np/egp/", "https://www.dor.gov.np/"]),
+        ("bd", ["https://www.eprocure.gov.bd/resources/common/AllTenders.jsp?h=t", "https://www.eprocure.gov.bd/"]),
+        ("eg", ["https://tasheed.org/", "https://www.tasheed.org/members"]),
+        ("jo", ["https://www.jcca.org.jo/", "https://www.jcca.org.jo/Contractors"]),
+        ("sa", ["https://contractors.sca.sa/", "https://muqawil.org/ar/contractors", "https://muqawil.org/en/contractors"]),
+        ("kw", ["https://capt.gov.kw/en/", "https://capt.gov.kw/en/companies/"]),
+        ("qa", ["https://www.qatarchamber.com/", "https://qatarcid.com/"]),
+        ("ae", ["https://www.dubaichambers.com/", "https://www.moec.gov.ae/en/national-economic-register"]),
+        ("lb", ["https://www.ccib.org.lb/", "https://www.lebanon-industry.gov.lb/"]),
+        ("et", ["https://etrade.gov.et/", "https://www.mot.gov.et/", "https://egp.gov.et/"]),
+        ("rw", ["https://www.rppa.gov.rw/", "https://www.rdb.rw/"]),
+        ("kh", ["https://www.moc.gov.kh/", "https://www.tax.gov.kh/en/gdtnotification"]),
+        ("mm", ["https://www.myco.dica.gov.mm/", "https://www.ird.gov.mm/", "https://www.mpa.gov.mm/"]),
+        ("mg", ["https://www.impots.mg/", "https://edbm.mg/"]),
+        ("mr", ["https://www.guichetunique.mr/", "https://impots.gov.mr/", "https://armp.mr/"]),
+        ("dz", ["https://sidjilcom.cnrc.dz/web/cnrc/recherche-de-base", "https://www.andi.dz/"]),
+        ("tm", ["https://exchange.gov.tm/", "https://www.minfin.gov.tm/"]),
+        ("sm", ["https://www.agency.sm/", "https://www.registroimprese.sm/"]),
+        ("mc", ["https://www.monacochamber.mc/", "https://www.ccaf.mc/"]),
+        ("rs", ["https://pretraga.apr.gov.rs/", "https://data.gov.rs/sr/organizations/agentsija-za-privredne-registre/"]),
+        ("me", ["https://www.cdb.me/", "https://cejn.gov.me/", "https://www.tax.gov.me/"]),
+        ("xk", ["https://arbk.rks-gov.net/", "https://arbk.rks-gov.net/page.aspx?id=1,1", "https://krpp.rks-gov.net/"]),
+        ("by", ["https://kartoteka.by/", "https://portal.nalog.gov.by/grp/", "https://egr.gov.by/api/swagger-ui.html"]),
+        ("kg", ["https://zakupki.gov.kg/popp/view/order/list.xhtml", "https://register.minjust.gov.kg/"]),
+        ("lr", ["https://lbr.gov.lr/"]), ("cv", ["https://www.igae.gov.cv/", "https://kiosk.gov.cv/"]), ("km", ["https://impots.gov.km/", "https://anpi-comores.km/"]),
+        ("ht", ["https://dgi.gouv.ht/", "https://cnmp.gouv.ht/", "https://www.mci.gouv.ht/"]), ("sr", ["https://www.kkf.sr/"]), ("ni", ["https://www.nicaraguacompra.gob.ni/", "https://www.dgi.gob.ni/"]), ("ve", ["http://www.snc.gob.ve/", "http://declaraciones.seniat.gob.ve/"]),
+        ("mv", ["https://mira.gov.mv/", "https://bandeyri.finance.gov.mv/"]), ("bn", ["https://www.mofe.gov.bn/", "https://www.roc.gov.bn/"]), ("ps", ["https://www.pcu.ps/", "https://www.shiraa.gov.ps/", "https://www.moec.gov.ps/"]), ("sy", ["http://www.moct.gov.sy/"]), ("af", ["https://afghanistan.acbr.gov.af/", "https://acbr.gov.af/", "https://ageops.net/"]), ("ir", ["https://rrk.ir/", "https://sajar.mporg.ir/"]),
+        ("nz", ["https://www.nzbn.govt.nz/", "https://www.gets.govt.nz/", "https://catalogue.data.govt.nz/dataset?q=companies"]), ("cn", ["https://jzsc.mohurd.gov.cn/data/company", "http://www.ccgp.gov.cn/"]),
+    ], 12)
+
+
+MOTS_BTP = re.compile(r"(?i)\b(?:cc|pty|npc|\(pty\)|projects?|civils?|build\w*|plumb\w*|works?|general|develop\w*|properties|property|maintenance|electrical\w*|electric|resources?|electro\w*|paint\w*|roof\w*|cleaning|security|catering|enterprises?|logistics?|investments?|tradings?|management|solutions?|roads?|plant|hire|steel|weld\w*|renovat\w*|paving|landscap\w*|environmental|designs?|multi\w*|africa\w*|global|primary|co-?operative|co-op|sa|rsa|jv|sons|bros|brothers|group|fencing|earthworks?|mining|energy|water|power|air|fire|tiling|ceilings?|carpent\w*|cabinet\w*|concrete|structures?|infrastructure|consult\w*|professionals?|technical|tech\w*|network\w*|communications?|telecoms?|installations?|repairs?|refrigeration|cooling|aircon\w*|mechanical|instrumentation|automation|irrigation|drilling|boreholes?|pumps?|pipelines?|surfac\w*|marking|signs?|demolition|waste|refuse|gardens?|horticultur\w*|farming|agri\w*|supplies|supplier|distributors?|sales|events?|travel|transport|motors?|home|homes|housing|house|interiors?|kitchens?|glass|aluminium|furniture|creations?|concepts?|empire|holdings?|industries|industrial|manufactur\w*|fabricat\w*|corporation|business|women|youth|community|trust|partnership|(?:19|20)\d\d)\b|\d")
+
+
+def _btp_garde(n):   # nom d'entreprise du bâtiment ; deux à quatre mots sans aucun mot d'entreprise = peut-être un particulier, écarté
+    return bool(SOCIETE.search(n) or MOTS_BTP.search(n) or not re.fullmatch(r"[A-Za-zÀ-ÿ'.-]+(?: [A-Za-zÀ-ÿ'.-]+){1,3}", n))
+
+
+def afrique_du_sud():
+    """23.12 : Afrique du Sud, registre public des entreprises du bâtiment (CIDB, Register of Contractors, portal.cidb.org.za ; pas de robots.txt, aucun compte, aucun captcha). PARTIEL : le registre des sociétés (CIPC) demande un compte.
+    La page affiche 20 lignes ; on demande la même liste par 500, une demande à la fois, en plusieurs passages si besoin. Numéro CRS, nom, état de l'inscription, province, ville ; aucune personne."""
+    import base64, gzip as gz, http.cookiejar
+    B = "https://portal.cidb.org.za"; A = B + "/RegisterOfContractors/"
+    if not permis(A):
+        raise RuntimeError("za : interdit par robots.txt")
+    op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+    def lire(u, corps=None, h={}):
+        with op.open(urllib.request.Request(u, data=corps, headers={**UA, "Accept-Encoding": "gzip", **h}), timeout=240) as r:
+            b = r.read(); return (gz.decompress(b) if r.headers.get("Content-Encoding") == "gzip" else b).decode("utf-8", "replace")
+    def ouvrir():
+        import html as H
+        x = lire(A); u = re.search(r'data-get-url="([^"]+)"', x).group(1); l = json.loads(base64.b64decode(H.unescape(re.search(r"""data-view-layouts=["']([^"']+)["']""", x).group(1))))[0]
+        t = re.search(r"""value=["']([^"']+)["']""", lire(B + "/_layout/tokenhtml")).group(1); return B + u, l["Base64SecureConfiguration"], t
+    L = Lente("za", [1], 1.5, 4.3 * 3600); V = L.e["vus"]; url, conf, jeton = ouvrir(); fini = False
+    while time.time() - L.t0 < L.budget:
+        i = L.e["file"][0]; j = None
+        for k in range(5):
+            L.attendre()
+            try:
+                j = json.loads(lire(url, json.dumps({"base64SecureConfiguration": conf, "sortExpression": "name ASC", "search": "", "page": i, "pageSize": 500, "pagingCookie": "", "filter": None, "metaFilter": None, "nlSearchFilter": "", "timezoneOffset": 0, "customParameters": []}).encode(), {"Content-Type": "application/json; charset=utf-8", "Accept": "application/json", "__RequestVerificationToken": jeton, "X-Requested-With": "XMLHttpRequest", "Referer": A}))
+                if "Records" in j:
+                    break
+            except urllib.error.HTTPError as e:
+                if e.code == 429:
+                    L.garder(); raise RuntimeError("za : le site limite les demandes (429), avancement gardé")
+                print(f"[za] page {i} : HTTP {e.code}", flush=True)
+            except Exception as e:
+                print(f"[za] page {i} : {type(e).__name__}", flush=True)
+            time.sleep(30 * (k + 1)); url, conf, jeton = ouvrir()
+        if not j or "Records" not in j:
+            L.garder(); raise RuntimeError(f"za : page {i} sans réponse, avancement gardé")
+        for r in j["Records"]:
+            a = {q["Name"]: str(q.get("DisplayValue") or "").strip() for q in r["Attributes"]}
+            V[a.get("nv_crsnumber") or r["Id"]] = [a.get("name", ""), a.get("statuscode", ""), a.get("nv_provinceid", ""), a.get("nv_cityid", "")]
+        L.e["file"] = [i + 1]
+        if i % 50 == 0:
+            print(f"[za] page {i} : {len(V)} entreprises", flush=True)
+        if time.time() - L.sauve > 900:
+            L.garder()
+        if not j.get("MoreRecords"):
+            fini = True; break
+    L.garder(); d = pd.DataFrame([(k, *v) for k, v in V.items()], columns=["crs", "nom", "etat", "province", "ville"]); d["nom"] = d["nom"].str.replace(r"\s+", " ", regex=True).str.strip(); d = d[d["nom"].str.len().gt(1)]; g = d["nom"].map(_btp_garde)
+    print(f"[za] {'liste finie' if fini else 'temps écoulé'} à la page {L.e['file'][0]} : {len(d)} inscrits, {int((~g).sum())} noms sans mot d'entreprise écartés ; états {d['etat'].value_counts().head(6).to_dict()} ; provinces {d['province'].value_counts().head(12).to_dict()}", flush=True); d = d[g]; f = d["nom"]
+    o = pd.DataFrame({"numero": "CRS-" + d["crs"], "numero_registre": f.str.extract(r"\b((?:19|20)\d\d/\d{6}/\d\d)\b", expand=False), "nom": f, "forme_brute": "(entreprise, forme non précisée)", "statut": d["etat"].map({"Active": "actif"}).fillna("autre"), "ville": d["ville"].str.title().where(d["ville"].ne("")), "individuelle": None, "pays": "za"})
+    o.loc[f.str.contains(r"(?i)\b(?:pty|limited|ltd)\b"), "forme_brute"] = "Private Company (Pty) Ltd"; o.loc[f.str.contains(r"(?i)\bCC$"), "forme_brute"] = "Close Corporation (CC)"
+    o["id"] = "za:" + o["numero"]; o["source"] = "Afrique du Sud, CIDB, Register of Contractors"; o["licence"] = "publication officielle, aucune licence écrite"
+    ecrire("za", avec_gleif("za", o.reset_index(drop=True)), {"partiel": True, "parcours_complet": fini, "note": "entreprises du bâtiment seulement (CIDB) ; actif veut dire inscription CIDB en cours"})
+    if fini:
+        L.fini()
+
+
+def jordanie():
+    """23.12 : Jordanie, liste publique de l'Association des entrepreneurs en construction (JCCA, inscription obligatoire par la loi) : nom de l'entreprise, numéro de membre, ville. TRÈS PARTIEL : le registre des sociétés (CCD) reste fermé. Ni dirigeant ni téléphone gardés."""
+    U = "https://backend.jcca.org.jo/api/frontend/contractors/search?page={}"
+    if not permis(U.format(1)):
+        raise RuntimeError("jo : interdit par robots.txt")
+    V = {}; i = n = 1; tot = 0
+    while i <= n:
+        for k in range(4):
+            time.sleep(1.1 if not k else 40 * k)
+            try:
+                j = json.loads(get(U.format(i), 90)); break
+            except urllib.error.HTTPError as e:
+                if e.code in (401, 403, 429):
+                    raise RuntimeError(f"jo : le site répond {e.code}, arrêt")
+            except Exception as e:
+                print(f"[jo] page {i} : {type(e).__name__}", flush=True)
+        else:
+            raise RuntimeError(f"jo : page {i} sans réponse")
+        n = int(j["pagination"]["last_page"]); tot = int(j["pagination"]["total"])
+        for q in j["data"]:
+            V[str(q["membership_number"] or q["id"])] = [re.sub(r"\s+", " ", q.get("company_name") or "").strip(), q.get("city")]
+        i += 1
+    d = pd.DataFrame([(k, *v) for k, v in V.items()], columns=["num", "nom", "ville"]); g = d["nom"].str.contains(r"شرك|مؤسس|مقاول|شركاه|للانشاء|للإنشاء|مجموعة|ائتلاف|فرع|ذ\.?\s?م|[A-Za-z]{4}"); print(f"[jo] {len(d)} inscrits lus sur {tot}, {int((~g).sum())} noms sans mot d'entreprise écartés", flush=True)
+    if len(d) < tot * 0.95:
+        raise RuntimeError("jo : lecture incomplète")
+    d = d[g]; f = d["nom"]; o = pd.DataFrame({"numero": "JCCA-" + d["num"], "numero_registre": None, "nom": f, "forme_brute": "(entreprise, forme non précisée)", "statut": "autre", "ville": d["ville"], "individuelle": f.str.contains("^مؤسسة"), "pays": "jo"})
+    o.loc[f.str.contains(r"ذ\.?\s?م\.?\s?م"), "forme_brute"] = "شركة ذات مسؤولية محدودة"; o.loc[f.str.contains("^مؤسسة"), "forme_brute"] = "مؤسسة فردية"; o["id"] = "jo:" + o["numero"]; o["source"] = "Jordanie, JCCA, entrepreneurs en construction"; o["licence"] = "publication de l'association, aucune licence écrite"
+    ecrire("jo", avec_gleif("jo", o.reset_index(drop=True)), {"partiel": True, "note": "entreprises du bâtiment seulement ; situation au registre non connue"})
+
+
+def zimbabwe_noms():
+    """23.12 : Zimbabwe, une fois : la 1re base ne garde pas la catégorie des inscrits ; un nom sans aucun mot de société est marqué « individuelle », par prudence (peut-être un particulier)."""
+    r2().download_file("openfirm-site", "_state/europe/zw/entreprises.parquet", "/tmp/zw.parquet"); d = pd.read_parquet("/tmp/zw.parquet"); st = r2_json("zw/stats.json")
+    m = ~d["nom"].fillna("").str.contains(SOCIETE) & d["lei"].isna(); print(f"[zw] {len(d)} lignes, {int(m.sum())} noms sans mot de société marqués", flush=True)
+    d["individuelle"] = d["individuelle"].fillna(False).astype(bool) | m
+    ecrire("zw", d, {k: st[k] for k in ("partiel", "note")})
+
+
+
 def recent(cc, jours):
     """Récolte longue déjà terminée depuis moins de n jours et aucun parcours en cours : rien à refaire."""
     from botocore.exceptions import ClientError
@@ -7445,7 +8818,14 @@ def recent(cc, jours):
     return ok
 
 
-PAYS = {"sondes122": sondes122, "mo": macao, "sondes121": sondes121, **{f"mo-{a}": (lambda a=a: macao_annee(a)) for a in range(1999, 2025)}, "sondes120": sondes120, "sondes119": sondes119, "sondes118": sondes118, "sondes117": sondes117, "bz": lambda: recent("bz", 25) or belize(), "sondes116": sondes116, "territoires": territoires, "outremer": outremer, "vc": lambda: recent("vc", 25) or saint_vincent(), "sondes115": sondes115, "sondes114": sondes114, "la-corrige": laos_corrige, "sondes113": sondes113, "sondes112": sondes112, "sondes111": sondes111, "sondes110": sondes110, "lc": lambda: recent("lc", 25) or sainte_lucie(), "dm": lambda: recent("dm", 25) or dominique(), "sondes109": sondes109, "sondes108": sondes108, "vi": iles_vierges_us, "sondes107": sondes107, "sondes106": sondes106, "sondes105": sondes105, "cw": lambda: recent("cw", 25) or curacao(), "sondes104": sondes104, "sondes103": sondes103, "bb": barbade, "la": laos, "sondes102": sondes102, "sondes101": sondes101, "sondes100": sondes100, "na": lambda: recent("na", 25) or namibie(), "iq": lambda: recent("iq", 25) or irak(), "iq-refaire": irak, "sondes99": sondes99, "sondes98": sondes98, "sondes97": sondes97, "sondes96": sondes96, "sondes95": sondes95, "sondes94": sondes94, "sondes93": sondes93, "sondes92": sondes92, "ai": anguilla, "it": italie, "sondes90": sondes90, "nu": niue, "sondes89": sondes89, "mk": lambda: recent("mk", 25) or macedoine(), "sondes88": sondes88, "sondes87": sondes87, "pr": lambda: recent("pr", 25) or porto_rico(), "bs": bahamas, "sondes86": sondes86, "sondes85": sondes85, "sondes84": sondes84, "sondes83": sondes83, "sondes82": sondes82, "sondes81": sondes81, "sondes80": sondes80, "sondes79": sondes79, "sondes78": sondes78, "sondes77": sondes77, "sondes76": sondes76, "ge": georgie, "sondes75": sondes75, "sondes74": sondes74, "sondes73": sondes73, "sondes72": sondes72, "be": belgique, "sondes71": sondes71, "sondes70": sondes70, "cm-statuts": cm_statuts, "sondes69": sondes69, "sondes68": sondes68, "kr": coree, "sondes67": sondes67, "sondes66": sondes66, "sondes65": sondes65, "cu": cuba, "us-dc": us_dc, "sondes64": sondes64, "sondes63": sondes63, "sondes62": sondes62, "sondes61": sondes61, "ne": niger, "sondes60": sondes60, "pf": polynesie, "sondes59": sondes59, "sondes58": sondes58, "sondes57": sondes57, "tg-corrige": togo_corrige, "uz": ouzbekistan, "sondes56": sondes56, "sondes55": sondes55, "sondes54": sondes54, "ws": samoa, "sb": salomon, "sondes53": sondes53, "sondes52": sondes52, "sondes51": sondes51, "sondes50": sondes50, "am": lambda: recent("am", 25) or armenie(), "sondes49": sondes49, "sondes48": sondes48, "sondes47": sondes47, "sondes46": sondes46, "sondes45": sondes45, "sondes44": sondes44, "so": somalie, "gn": guinee, "sondes43": sondes43, "sondes42": sondes42, "sondes41": sondes41, "sondes40": sondes40, "sondes39": sondes39, "sondes38": sondes38, "sondes37": sondes37, "cm": cameroun, "sondes36": sondes36, "sondes35": sondes35, "sondes34": sondes34, "sondes33": sondes33, "sondes32": sondes32, "li": liechtenstein, "sondes31": sondes31, "sondes30": sondes30, "sondes29": sondes29, "sondes28": sondes28, "sondes27": sondes27, "sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": lambda: recent("al", 25) or albanie(), "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
+PAYS = {
+    "za": afrique_du_sud, "jo": jordanie,
+    "sondes134": sondes134,
+    "my": malaisie, "ted-hr": lambda: ted("hr"),
+    "sondes133": sondes133,
+    "etat": etat_monde,
+    "ohada": ohada,"mw": malawi, "in-idp": inde_idp, "sondes132": sondes132, "banque-mondiale": banque_mondiale, "ph": philippines_ouvert, "sondes131": sondes131, "bt": bhoutan, "mz": mozambique, "uy": uruguay, "bi": burundi, "ao": angola, "fk": malouines, "ted-1": lambda: ted("at", "dk", "hu", "bg", "hr"), "ted-2": lambda: ted("gr", "nl", "pt", "it"), "ocds-0": lambda: ocds_groupe("ke", "gh", "ng"), "ocds-5": lambda: ocds_groupe("tz", "zm", "bo", "cr", "gt", "hn", "pa"), "ocds-6": lambda: ocds_groupe("id", "in", "th"), "ocds-1": lambda: ocds_groupe("lr"), "ocds-2": lambda: ocds_groupe("bo", "cr", "gt", "hn", "pa"), "ocds-3": lambda: ocds_groupe("kg", "id", "in", "th", "bg", "hr", "gr"), "ocds-4": lambda: ocds_groupe("pt", "nl", "it"), "jm": jamaique,  "zw": zimbabwe, "sondes130": sondes130, "sondes129": sondes129, "ug-ura": ouganda, "ug": lambda: ocds_groupe("ug"),   # 23.12 : ura.go.ug coupe la connexion de GitHub
+         "sondes128": sondes128, "sondes127": sondes127, "ga": gabon, "ml": mali, "lk": srilanka, "fj": fidji, "to": tonga, "sondes126": sondes126, "sondes125": sondes125, "sondes124": sondes124, "mu": maurice, "sondes123": sondes123, "zw-noms": zimbabwe_noms, "mo-2024": lambda: macao_annee(2024), **{f"mo-lot{k}": (lambda k=k: [macao_annee(a) for a in range(2023, 1998, -1) if a % 10 == k]) for k in range(10)}, "sondes122": sondes122, "mo": macao, "sondes121": sondes121, **{f"mo-{a}": (lambda a=a: macao_annee(a)) for a in range(1999, 2025)}, "sondes120": sondes120, "sondes119": sondes119, "sondes118": sondes118, "sondes117": sondes117, "bz": lambda: recent("bz", 25) or belize(), "sondes116": sondes116, "territoires": territoires, "outremer": outremer, "vc": lambda: recent("vc", 25) or saint_vincent(), "sondes115": sondes115, "sondes114": sondes114, "la-corrige": laos_corrige, "sondes113": sondes113, "sondes112": sondes112, "sondes111": sondes111, "sondes110": sondes110, "lc": lambda: recent("lc", 25) or sainte_lucie(), "dm": lambda: recent("dm", 25) or dominique(), "sondes109": sondes109, "sondes108": sondes108, "vi": iles_vierges_us, "sondes107": sondes107, "sondes106": sondes106, "sondes105": sondes105, "cw": lambda: recent("cw", 25) or curacao(), "sondes104": sondes104, "sondes103": sondes103, "bb": barbade, "la": laos, "sondes102": sondes102, "sondes101": sondes101, "sondes100": sondes100, "na": lambda: recent("na", 25) or namibie(), "iq": lambda: recent("iq", 25) or irak(), "iq-refaire": irak, "sondes99": sondes99, "sondes98": sondes98, "sondes97": sondes97, "sondes96": sondes96, "sondes95": sondes95, "sondes94": sondes94, "sondes93": sondes93, "sondes92": sondes92, "ai": anguilla, "it": italie, "sondes90": sondes90, "nu": niue, "sondes89": sondes89, "mk": lambda: recent("mk", 25) or macedoine(), "sondes88": sondes88, "sondes87": sondes87, "pr": lambda: recent("pr", 25) or porto_rico(), "bs": bahamas, "sondes86": sondes86, "sondes85": sondes85, "sondes84": sondes84, "sondes83": sondes83, "sondes82": sondes82, "sondes81": sondes81, "sondes80": sondes80, "sondes79": sondes79, "sondes78": sondes78, "sondes77": sondes77, "sondes76": sondes76, "ge": georgie, "sondes75": sondes75, "sondes74": sondes74, "sondes73": sondes73, "sondes72": sondes72, "be": belgique, "sondes71": sondes71, "sondes70": sondes70, "cm-statuts": cm_statuts, "sondes69": sondes69, "sondes68": sondes68, "kr": coree, "sondes67": sondes67, "sondes66": sondes66, "sondes65": sondes65, "cu": cuba, "us-dc": us_dc, "sondes64": sondes64, "sondes63": sondes63, "sondes62": sondes62, "sondes61": sondes61, "ne": niger, "sondes60": sondes60, "pf": polynesie, "sondes59": sondes59, "sondes58": sondes58, "sondes57": sondes57, "tg-corrige": togo_corrige, "uz": ouzbekistan, "sondes56": sondes56, "sondes55": sondes55, "sondes54": sondes54, "ws": samoa, "sb": salomon, "sondes53": sondes53, "sondes52": sondes52, "sondes51": sondes51, "sondes50": sondes50, "am": lambda: recent("am", 25) or armenie(), "sondes49": sondes49, "sondes48": sondes48, "sondes47": sondes47, "sondes46": sondes46, "sondes45": sondes45, "sondes44": sondes44, "so": somalie, "gn": guinee, "sondes43": sondes43, "sondes42": sondes42, "sondes41": sondes41, "sondes40": sondes40, "sondes39": sondes39, "sondes38": sondes38, "sondes37": sondes37, "cm": cameroun, "sondes36": sondes36, "sondes35": sondes35, "sondes34": sondes34, "sondes33": sondes33, "sondes32": sondes32, "li": liechtenstein, "sondes31": sondes31, "sondes30": sondes30, "sondes29": sondes29, "sondes28": sondes28, "sondes27": sondes27, "sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": lambda: recent("al", 25) or albanie(), "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
         "ee": estonie, "lv": lettonie, "lt": lituanie, "fi": finlande, "cz": tchequie, "monde": gleif, "se": suede, "sk": slovaquie,
         "ro": roumanie, "si": slovenie, "md": moldavie, "ua": ukraine,
         "sg": singapour, "ca": canada, "lts": lituanie_sonde,

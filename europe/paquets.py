@@ -49,8 +49,12 @@ def faire(cli, cc):
     shutil.rmtree("/tmp/t", ignore_errors=True); os.makedirs("/tmp/t")
     tiroirs = [open(f"/tmp/t/{i:03d}", "w", encoding="utf-8") for i in range(256)]
     vus, actives = set(), 0
-    for lot in pf.iter_batches(batch_size=200000, columns=CHAMPS):
+    # 23.12 : Macao (commerçants) et Zimbabwe (noms sans mot de société) : peut-être des particuliers, aucune fiche
+    sans_ind = cc in ("mo", "zw")
+    for lot in pf.iter_batches(batch_size=200000, columns=CHAMPS + (["individuelle"] if sans_ind else [])):
         for r in lot.to_pylist():
+            if sans_ind and r.pop("individuelle", None):
+                continue
             num = str(r.get("numero") or "").strip()
             if not num or num in vus:
                 continue

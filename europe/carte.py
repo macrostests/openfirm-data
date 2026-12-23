@@ -65,6 +65,10 @@ def main():
     cad = json.load(open("europe/cadence.json"))
     nationaux = {k[:2] for k in cad if not k.startswith("_") and k != "monde"} | {"es", "pl", "do"}
     nationaux |= {c for v in cad.values() if isinstance(v, dict) for c in v.get("donne", [])}   # 23.12 : une récolte peut donner plusieurs territoires
+    # 23.12 : listes de fournisseurs, marchés publics, bâtiment et Banque mondiale : ce n'est pas un registre national, la carte ne doit pas le dire
+    listes = re.compile(r"(?i)marchés publics|fournisseurs|soumissionnaires|bâtiment|banque mondiale")
+    vrais = {c for k, v in cad.items() if isinstance(v, dict) and not listes.search(v.get("registre", "")) for c in (v.get("donne") or [k[:2]])}
+    nationaux -= {c for v in cad.items() if isinstance(v[1], dict) and listes.search(v[1].get("registre", "")) for c in (v[1].get("donne") or [v[0][:2]])} - vrais
     vres = json.load(open("europe/villes/resume.json")) if os.path.exists("europe/villes/resume.json") else {}
     fres = json.load(open("europe/formes/resume.json")) if os.path.exists("europe/formes/resume.json") else {}
     par = {}
