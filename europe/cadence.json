@@ -572,6 +572,7 @@
   "jour": 20,
   "registre": "Jordanie, JCCA (entreprises du bâtiment), partiel"
  },
+ "cr": {"freq": "quotidien", "paquets_jour": 2, "partiels": ["cr"], "registre": "Costa Rica, ministère des Finances (interface publique, une demande par seconde, un numéro à la fois) ; environ 130 passages, puis à revoir ; « partiels » à retirer quand la base est écrite"},
  "ocds-5": {"freq": "mensuel", "jour": 15, "registre": "Marchés publics OCDS : Zambie, Costa Rica, Guatemala, Honduras, Panama, partiel", "donne": ["zm", "cr", "gt", "hn", "pa"]},
  "mw": {"freq": "mensuel", "jour": 15, "registre": "Malawi, fournisseurs de l'État, partiel"},
  "banque-mondiale": {"freq": "mensuel", "jour": 18, "registre": "Contrats financés par la Banque mondiale, très partiel", "donne": ["ae", "af", "az", "bd", "bh", "bi", "bo", "bw", "by", "bz", "cn", "cv", "dj", "dm", "dz", "eg", "er", "et", "fm", "gd", "gm", "gy", "ht", "ir", "ke", "kg", "kh", "ki", "kn", "kw", "kz", "lb", "lc", "ls", "ma", "me", "mg", "mh", "mm", "mr", "mv", "ni", "np", "nz", "om", "pg", "pk", "ps", "rs", "ru", "rw", "sa", "sc", "sd", "sl", "sr", "ss", "st", "sv", "sx", "sz", "tj", "tl", "tn", "tr", "tt", "tv", "tz", "vc", "ve", "vn", "vu", "xk", "ye"]}
