@@ -1457,6 +1457,10 @@ def rep_dominicaine():   # DGII, registre des contribuables (RNC)
     print(f"[do] personnes physiques écartées (cédula) : {int(perso.sum())} ; personnes morales : {int((~perso).sum())}", flush=True)
     d = d[~perso].copy()
     d["forme_do"] = "PERSONA JURIDICA"
+    m = d["nombre"].fillna("").str.upper().str.replace(r"[.,]", " ", regex=True).str.replace(r"\s+", " ", regex=True).str.strip()   # 23.12 : le fichier ne donne pas la forme, on la lit à la fin du nom
+    for r, f in ((r"\bE ?I ?R ?L\b", "EIRL"), (r"\bS ?A ?S\b", "SAS"), (r"\bS ?R ?L\b", "SRL"), (r"\bC ?POR ?A\b|\bCXA\b|\bC X A\b|\bS ?A$|\bS ?A\b(?= |$)(?!.*\bS ?R ?L\b)", "SA"), (r"\b(?:IGLESIA|FUNDACION|FUNDACIÓN)\b", "FUNDACION O IGLESIA"), (r"\bCOOPERATIVA\b|^COOP", "COOPERATIVA"),
+                 (r"^(?:ASOCIACION|ASOCIACIÓN|JUNTA DE|CLUB|SINDICATO|FEDERACION|FEDERACIÓN|CENTRO DE MADRES|ASOC)\b", "ASOCIACION"), (r"^CONDOMINIO\b|^RESIDENCIAL\b|^CONSORCIO\b", "CONDOMINIO O CONSORCIO"), (r"^(?:AYUNTAMIENTO|MINISTERIO|ESCUELA|LICEO|DIRECCION GENERAL|HOSPITAL)\b", "ENTIDAD PUBLICA")):
+        d.loc[d["forme_do"].eq("PERSONA JURIDICA") & m.str.contains(r, regex=True), "forme_do"] = f
     generique("do", d, source="DGII, Registro Nacional de Contribuyentes (RNC)", licence="données publiques DGII",
               num=("rnc",), nom=("nombre",), forme=("forme_do",), statut=("estado",), debut=("fecha",), act=("categoria",),
               actif=lambda x: "actif" if x.strip().upper() == "ACTIVO" else ("radie" if x.strip().upper() in ("DADO DE BAJA", "ANULADO") else "autre"),
