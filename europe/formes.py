@@ -48,6 +48,17 @@ REGLES = [
     ("ACTIONS", r"public limited|\bplc\b|anonym|societe par actions|\bsas\b|\bsasu\b|\bsa\b|aktiebolag|\bab\b|aksjeselskap|\basa?\b|aktieselskab|osakeyhtio|\boyj?\b|akciov|\ba ?s\b|aktsiaselts|akciju sabiedriba|delnisk|d ?d\b|sociedade anonima|s ?a\b|aktiengesellschaft|\bag\b|europaische gesellschaft|societas europaea|\bse\b|naamloze|kabushiki|corporation|incorporated|\binc\b|corp\b|share|actions|unlimited company"),
     ("LIMITEE", r"limited|\bltd\b|responsabilit|s ?r ?o\b|spol s r|osauhing|\bou\b|sabiedriba ar ierobezotu|\bsia\b|d ?o ?o\b|limitada|\bltda\b|\bsarl\b|\beurl\b|gmbh|besloten|\bbv\b|z o o|private company|guarantee|eireli|\bslu\b|unipessoal|company"),
 ]
+# 23.12 : noms des formes de la liste ELF (pays connus par leur LEI) ; lus seulement quand aucune règle ci-dessus ne répond
+REGLES_SUITE = [
+    ("LIMITEE", r"anpartsselskab|ivrkstterselskab|korlatolt felelossegu|beschrankter haftung|periorismenis euthinis|idiotiki kefale|sociedade por quotas|ogranichennoy otvetstvennost|maswuwliat mahduda|trach nhiem huu han|^brisath ?cakad|^si ren gu fen you xian|terbatas"),
+    ("ACTIONS", r"partnerselskab|reszvenytarsasag|aktsionern|anonimi eteria|per azioni|anonim sirket|sharikat musahama|cong ty co phan|brisath mhachn|^gong zhong gu fen|perseroan terbuka|investissement a capital|epargne pension a capital"),
+    ("INDIVIDUELLE", r"enkeltmandsvirksomhed|einzelunternehmer|ednolichen targovets|trgovac pojedinac|eenmanszaak|ge ti gong shang hu|sahis sirketi"),
+    ("PERSONNES", r"interessentskab|beteti tarsasag|kozkereseti|offene gesellschaft|burgerlichen rechts|sabiratelno|eterorithmi|omorithmi|agrupamento|vennootschap onder firma|maatschap|commanditaire|in nome collettivo|in accomandita|societa semplice|kollektif sirket|sharikat ashkhas|altadamun|tawsiat|lv shi shi wu suo|^firma$"),
+    ("COOPERATIVE", r"andelsselskab|genossenschaft|sinetairism|szovetkezet|hop tac xa|he zuo she"),
+    ("FONDATION", r"fonde og andre|alapitvany|fondatsia|zaklada|stichting|vakif|yayasan|mulnithi"),
+    ("ASSOCIATION", r"^verein|egyesulet|sdruzhenie|udruga|vjerska|vereniging|associazione|ente ecclesiastico|dan bao you xian|assotsiatsii|smakhm"),
+    ("PUBLIC", r"offentlichen rechts|drzavne uprave|pubblica amministrazione|shi ye dan wei|javno preduzece|doanh nghiep nha nuoc"),
+]
 CATS = sorted(set(c for c, _ in REGLES)) + ["AUTRE"]
 
 # Écritures non latines (chinois, hébreu…) : motifs sur le texte brut, avant la translittération
@@ -165,6 +176,9 @@ def classer_code(cc, forme, lib):
 def classer(libelle):
     n = norm(libelle)
     for c, motif in REGLES:
+        if re.search(motif, n):
+            return c
+    for c, motif in REGLES_SUITE:
         if re.search(motif, n):
             return c
     return "AUTRE"
