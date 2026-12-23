@@ -1,1 +1,1 @@
-hk,fk,mu,ml,lk,uy,fj,ao,bt,jm,to,ug,gh,ng,lr,id,th,dk,hu,at,bg,hr,gr,pt,nl,it,in,ph,ga,mz,mw,zm,cr,gt,hn,pa,jo,my,zw,mo,ae,af,az,bd,bh,bi,bo,bw,by,bz,cn,cv,dj,dz,eg,er,et,fm,gd,gm,gy,ht,ir,ke,kg,kh,ki,kn,kw,kz,lb,ls,ma,me,mg,mh,mm,mr,mv,ni,np,nz,om,pg,pk,ps,rs,ru,rw,sa,sc,sd,sl,sr,ss,st,sv,sx,sz,tj,tl,tn,tr,tt,tv,tz,ve,vn,vu,xk,ye
+fj,th,my

@@ -153,6 +153,8 @@ def pays(cli, cc):
         d = d.assign(ville=d["ville"].map(lambda v: IQ.get(str(v or "").strip(), v)))
     if cc == "bs":   # la liste donne l'île -> lieu principal de l'île, pour la carte seulement
         d = d.assign(ville=d["ville"].replace({"New Providence": "Nassau", "Grand Bahama": "Freeport", "Abaco": "Marsh Harbour", "Eleuthera": "Governor's Harbour", "Exuma": "George Town", "Harbour Island": "Dunmore Town", "Bimini": "Alice Town", "Long Island": "Clarence Town", "San Salvador": "Cockburn Town", "Andros": "Andros Town", "Inagua": "Matthew Town"}))
+    if cc == "my":   # district -> sa ville principale, pour la carte seulement
+        d = d.assign(ville=d["ville"].replace({"Petaling": "Petaling Jaya", "Kinta": "Ipoh", "Melaka Tengah": "Malacca", "Seberang Perai Tengah": "Bukit Mertajam", "Seberang Perai Utara": "Butterworth", "Seberang Perai Selatan": "Nibong Tebal", "Kuala Langat": "Banting", "Manjung": "Sitiawan", "Barat Daya": "Balik Pulau", "Timur Laut": "George Town", "Gombak": "Batu Caves"}))
     if cc == "hk":   # région sans quartier -> lieu central, pour la carte seulement
         d = d.assign(ville=d["ville"].replace({"NEW TERRITORIES": "SHA TIN"}))
     if cc == "mn":   # province (aimag) -> son chef-lieu, pour la carte seulement
@@ -190,7 +192,8 @@ def pays(cli, cc):
         print(f"[{cc}] codes non trouvés (les plus fréquents) : {cle[~ok.values].value_counts().head(8).to_dict()}", flush=True)
         places = pd.DataFrame(list(m[ok]), columns=["lieu", "lat", "lon"])
         reste = d[~ok.values]
-    if len(reste) and reste["ville"].notna().any():
+    reste = reste[reste["ville"].notna() & ~reste["ville"].astype(str).str.strip().str.lower().isin(["", "nan", "none"])]   # 23.12 : ville absente lue « nan », le code d'aéroport de Nadi (Fidji)
+    if len(reste):
         v = villes_geonames(); v = v[v["pays"] == cc.split("-")[0].upper()].sort_values("pop", ascending=False)
         idx, brut = {}, {}
         for r in v.itertuples():

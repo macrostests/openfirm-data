@@ -287,15 +287,24 @@ if __name__ == "__main__":
     for _, r in elf.iterrows():   # code ELF -> nom (translittéré si possible, pour les règles)
         elf_nom.setdefault(r[ccode], str(r[ctr] if isinstance(r[ctr], str) and r[ctr] else r[cloc]))
     os.makedirs("europe/formes", exist_ok=True)
-    resume = {}
+    resume = {}; lei_formes = None
     for cc in sys.argv[1].split(","):
         try:
             cli.download_file("openfirm-site", f"_state/europe/{cc}/entreprises.parquet", "/tmp/f.parquet")
             import pyarrow.parquet as pq
-            cols = [c for c in ("forme_brute", "statut", "individuelle") if c in pq.ParquetFile("/tmp/f.parquet").schema.names]
+            cols = [c for c in ("forme_brute", "statut", "individuelle", "lei") if c in pq.ParquetFile("/tmp/f.parquet").schema.names]
             d = pd.read_parquet("/tmp/f.parquet", columns=cols); os.remove("/tmp/f.parquet")
             if pd.api.types.is_numeric_dtype(d["forme_brute"]):   # 23.12 : outre-mer, codes INSEE lus comme des nombres (5710) -> texte
                 d["forme_brute"] = d["forme_brute"].map(lambda v: None if pd.isna(v) else (str(int(v)) if isinstance(v, (int, float)) else str(v))).astype(object)
+            if "lei" in d:   # 23.12 : forme absente mais société avec LEI -> code ELF du fichier GLEIF
+                sans = d["lei"].notna() & (d["forme_brute"].isna() | d["forme_brute"].astype(str).str.contains("non précisée"))
+                if sans.any():
+                    if lei_formes is None:
+                        cli.download_file("openfirm-site", "_state/europe/monde/lei.parquet", "/tmp/lei.parquet")
+                        g = pd.read_parquet("/tmp/lei.parquet", columns=["LEI", "Entity.LegalForm.EntityLegalFormCode"]).dropna()
+                        lei_formes = g[~g["Entity.LegalForm.EntityLegalFormCode"].isin(["8888", "9999"])].drop_duplicates("LEI").set_index("LEI")["Entity.LegalForm.EntityLegalFormCode"]
+                    d["forme_brute"] = d["forme_brute"].astype(object); t = d.loc[sans, "lei"].map(lei_formes).astype(object)
+                    d.loc[t[t.notna()].index, "forme_brute"] = t[t.notna()]
             if "individuelle" in d:
                 vide = d["forme_brute"].isna() | (d["forme_brute"].astype(str).str.strip() == "")
                 ind = d["individuelle"].fillna(False).astype(bool)
