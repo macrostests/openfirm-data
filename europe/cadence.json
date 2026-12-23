@@ -221,11 +221,7 @@
   "jour": 22,
   "registre": "Luxembourg, dépôts annuels au RCS (data.public.lu, CC BY) + GLEIF"
  },
- "al": {
-  "freq": "quotidien",
-  "paquets_jour": 6,
-  "registre": "Albanie, QKB, recherche publique par dates (2 s entre deux demandes) ; plusieurs passages, puis un parcours par mois"
- },
+ "al": {"freq": "hebdo", "jour": 6, "registre": "Albanie, QKB, recherche publique par dates (2 s entre deux demandes) ; base complète, puis les nouvelles inscriptions chaque semaine"},
  "hk": {
   "freq": "quotidien",
   "paquets_jour": 3,
