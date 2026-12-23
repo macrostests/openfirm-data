@@ -9318,14 +9318,15 @@ def ridet():   # 23.12 : Nouvelle-Calédonie, entreprises actives au RIDET (ISEE
     D = "https://data.gouv.nc/api/explore/v2.1/catalog/datasets/entreprises-actives-au-ridet"; m = json.loads(get(D, 90)); print(f"[nc] champs {[(f['name'], f['label'][:50]) for f in m['fields']]} ; maj {m['metas']['default'].get('data_processed')} ; licence {m['metas']['default'].get('license')}", flush=True)
     time.sleep(1.5); telecharger(D + "/exports/csv?delimiter=%3B", "/tmp/nc.csv"); d = pd.read_csv("/tmp/nc.csv", sep=";", dtype=str); print(f"[nc] {len(d)} lignes ; {[(c, int(d[c].notna().sum()), d[c].nunique(), d[c].value_counts().head(6).to_dict() if d[c].nunique() < 60 else '') for c in d.columns]}", flush=True)
     c = lambda *m: next((x for x in d.columns for y in m if re.fullmatch(y, x)), None)
-    num, nom, forme, com, naf, deb = c("rid7", "rid", "ridet"), c("denomination", "designation", "raison_sociale", "nom.*"), c("formjur", "forme_juridique", "libelle_forme.*", "libelle_formjur", "forme.*"), c("libelle_commune", "commune", "com.*"), c("naf_libelle", "libelle_naf", "code_ape", "ape", "code_naf", "naf.*", "activite.*"), c("date_.*(?:crea|entreprise).*", "date.*")
+    num, nom, forme, com, naf, deb = c("rid7", "rid", "ridet"), c("denomination", "designation", "raison_sociale", "nom.*"), c("formjur", "forme_juridique", "libelle_forme.*", "libelle_formjur", "forme.*"), c("libelle_commune", "commune", "com.*"), c("naf_libelle", "libelle_naf", "code_ape", "ape", "code_naf", "naf.*", "activite.*"), c("date_.*crea.*")
     print(f"[nc] choisis : {num} {nom} {forme} {com} {naf} {deb}", flush=True)
     if not num or not nom:
         raise RuntimeError("nc : numéro ou nom non reconnu, rien n'est écrit")
     v = lambda x: d[x] if x else None
     o = pd.DataFrame({"pays": "nc", "numero": d[num], "nom": d[nom], "forme_brute": v(forme), "statut": "actif", "ville": v(com), "activite_brute": v(naf), "date_debut": v(deb).str[:10] if deb else None}, index=d.index); o = o[o["nom"].notna() & o["numero"].notna()].drop_duplicates("numero")
     o["individuelle"] = o["forme_brute"].fillna("").str.contains(r"(?i)physique|individuel|affaires? personnel|^1\d*$|patent"); o["id"] = "nc:" + o["numero"]; o["numero_registre"] = o["numero"]; o["source"] = "ISEE Nouvelle-Calédonie, RIDET (entreprises actives)"; o["licence"] = "Licence Ouverte 2.0"
-    print(f"[nc] {len(o)} entreprises, {int(o['individuelle'].sum())} individuelles", flush=True); ecrire("nc", avec_gleif("nc", o.reset_index(drop=True)), {"note": "entreprises actives seulement"})
+    print(f"[nc] formes {o['forme_brute'].value_counts().head(25).to_dict()}", flush=True)
+    print(f"[nc] {len(o)} entreprises, {int(o['individuelle'].sum())} individuelles", flush=True); ecrire("nc", avec_gleif("nc", o.reset_index(drop=True)), {"note": "entreprises actives seulement", "etat": str(d["date_entreprises_actives"].max())[:10]})
 
 
 def fidji_registre():   # 23.12 : Fidji, registre des sociétés et des noms commerciaux (roc.digital.gov.fj, recherche publique ; conditions d'utilisation restrictives, lecture autorisée par Louis le 23.12, 9 h 07). Nom, numéro, type, état ; jamais les fiches
