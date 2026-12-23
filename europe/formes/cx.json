@@ -1,0 +1,130 @@
+[
+{
+"forme": "Individual/Sole Trader",
+"libelle": "Individual/Sole Trader",
+"categorie": "INDIVIDUELLE",
+"elf": null,
+"total": 370,
+"actives": 90
+},
+{
+"forme": "Australian Private Company",
+"libelle": "Australian Private Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 108,
+"actives": 54
+},
+{
+"forme": "Family Partnership",
+"libelle": "Family Partnership",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 64,
+"actives": 22
+},
+{
+"forme": "Other Partnership",
+"libelle": "Other Partnership",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 46,
+"actives": 6
+},
+{
+"forme": "Other Incorporated Entity",
+"libelle": "Other Incorporated Entity",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 23,
+"actives": 23
+},
+{
+"forme": "ATO Regulated Self-Managed Superannuation Fund",
+"libelle": "ATO Regulated Self-Managed Superannuation Fund",
+"categorie": "AUTRE",
+"elf": null,
+"total": 16,
+"actives": 11
+},
+{
+"forme": "Discretionary Investment Trust",
+"libelle": "Discretionary Investment Trust",
+"categorie": "FIDUCIE",
+"elf": null,
+"total": 15,
+"actives": 10
+},
+{
+"forme": "Discretionary Trading Trust",
+"libelle": "Discretionary Trading Trust",
+"categorie": "FIDUCIE",
+"elf": null,
+"total": 14,
+"actives": 6
+},
+{
+"forme": "Other Unincorporated Entity",
+"libelle": "Other Unincorporated Entity",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 12,
+"actives": 11
+},
+{
+"forme": "Fixed Unit Trust",
+"libelle": "Fixed Unit Trust",
+"categorie": "FIDUCIE",
+"elf": null,
+"total": 9,
+"actives": 7
+},
+{
+"forme": "Other trust",
+"libelle": "Other trust",
+"categorie": "FIDUCIE",
+"elf": null,
+"total": 7,
+"actives": 1
+},
+{
+"forme": "Australian Public Company",
+"libelle": "Australian Public Company",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 5,
+"actives": 3
+},
+{
+"forme": "Discretionary Services Management Trust",
+"libelle": "Discretionary Services Management Trust",
+"categorie": "FIDUCIE",
+"elf": null,
+"total": 4,
+"actives": 2
+},
+{
+"forme": "Limited Partnership",
+"libelle": "Limited Partnership",
+"categorie": "PERSONNES",
+"elf": "J4JC",
+"total": 2,
+"actives": 2
+},
+{
+"forme": "Local Government Entity",
+"libelle": "Local Government Entity",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 1,
+"actives": 1
+},
+{
+"forme": "State Government Entity",
+"libelle": "State Government Entity",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 1,
+"actives": 0
+}
+]
