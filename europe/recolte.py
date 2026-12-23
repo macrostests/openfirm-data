@@ -8450,9 +8450,13 @@ def ohada():
         libre = e.code == 404; print(f"[ohada] robots.txt : HTTP {e.code} {dict(e.headers).get('Server')} {re.sub(r'<[^>]*>|[ ]{2,}', ' ', e.read(1500).decode('utf-8', 'replace'))[:300]!r}", flush=True)
     if not libre:
         raise RuntimeError("ohada : robots.txt interdit ou illisible, rien n'est lu")
-    V = {}; attendu = 0; propre = lambda s: re.sub(r"\s+", " ", H.unescape(re.sub(r"<[^>]*>", " ", str(s or "")))).strip()
+    av = r2_json("ohada-avance/etat.json") or {}   # lecture reprise si le passage précédent a été coupé (moins de 3 jours)
+    if av.get("jour", "") < (pd.Timestamp.now() - pd.Timedelta(days=3)).strftime("%Y-%m-%d") or av.get("fini"):
+        av = {}
+    V = av.get("V") or {}; attendu = 0; propre = lambda s: re.sub(r"\s+", " ", H.unescape(re.sub(r"<[^>]*>", " ", str(s or "")))).strip()
+    pages = dict(av.get("pages") or {})
     for t in ("M", "K"):
-        i = 1; total = None
+        i = (av.get("pages") or {}).get(t, 0) + 1; total = None
         while total is None or (i - 1) * 100 < total:
             c = {"current": i, "rowCount": 100, "searchPhrase": "", "typePrs": t, **{k: "" for k in ("companyShortName", "companyName", "nRccm", "refDos", "active", "ident", "typeLegalForm", "tradeName")}}
             for k in range(5):
@@ -8476,9 +8480,13 @@ def ohada():
                 V[l["id"]] = [propre(l.get(k)) for k in ("companyName", "nRccm", "typeLegalForm", "dateEntry", "active", "address")] + [t]
             if not j["rows"]:
                 break
+            pages[t] = i
+            if i % 40 == 0:
+                r2().put_object(Bucket="openfirm-site", Key="_state/europe/ohada-avance/etat.json", Body=json.dumps({"jour": time.strftime("%Y-%m-%d"), "pages": pages, "V": V}, ensure_ascii=False).encode())
             if i % 100 == 0:
                 print(f"[ohada] {t} page {i} : {len(V)}", flush=True)
             i += 1
+    r2().put_object(Bucket="openfirm-site", Key="_state/europe/ohada-avance/etat.json", Body=json.dumps({"jour": time.strftime("%Y-%m-%d"), "fini": True}).encode())
     if len(V) < 0.9 * attendu:
         raise RuntimeError(f"ohada : {len(V)} lues sur {attendu}, incomplet")
     d = pd.DataFrame([(k, *v) for k, v in V.items()], columns=["ref", "nom", "rccm", "forme", "saisie", "etat", "adresse", "type"])
