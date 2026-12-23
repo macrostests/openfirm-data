@@ -8653,6 +8653,47 @@ def malaisie():
     ecrire("my", avec_gleif("my", o.reset_index(drop=True)), {"partiel": True, "note": "entreprises du bâtiment seulement (CIDB) ; actif veut dire inscription CIDB en cours ; la ville est le district"})
 
 
+def sondes134():   # 23.12 (3h20) : registres publics d'entreprises du bâtiment et listes voisines, pays encore sans source ; structure seulement
+    grouper([
+        ("za", ["https://portal.cidb.org.za/RegisterOfContractors/", "https://registers.cidb.org.za/PublicContractors/ContractorSearch", "https://www.cidb.org.za/"]),
+        ("ke", ["https://nca.go.ke/contractors/", "https://nca.go.ke/online-services/search-registered-contractors/", "https://www.nca.go.ke/"]),
+        ("tz", ["https://www.crb.go.tz/contractors", "https://www.crb.go.tz/", "https://nest.go.tz/tenders/awarded-contracts"]),
+        ("vn", ["https://nangluchdxd.gov.vn/Tochuc", "https://nangluchdxd.gov.vn/"]),
+        ("pk", ["https://verification.pec.org.pk/v/constructor", "https://www.pec.org.pk/registration/constructors-operators/", "https://www.pec.org.pk/downloads/"]),
+        ("tr", ["https://yambis.csb.gov.tr/", "https://www.ito.org.tr/tr/bilgi-bankasi/firma-bilgileri"]),
+        ("zm", ["https://www.ncc.org.zm/contractors/", "https://www.ncc.org.zm/"]),
+        ("bw", ["https://www.ppra.co.bw/registered-contractors", "https://www.cipa.co.bw/"]),
+        ("np", ["https://bolpatra.gov.np/egp/", "https://www.dor.gov.np/"]),
+        ("bd", ["https://www.eprocure.gov.bd/resources/common/AllTenders.jsp?h=t", "https://www.eprocure.gov.bd/"]),
+        ("eg", ["https://tasheed.org/", "https://www.tasheed.org/members"]),
+        ("jo", ["https://www.jcca.org.jo/", "https://www.jcca.org.jo/Contractors"]),
+        ("sa", ["https://contractors.sca.sa/", "https://muqawil.org/ar/contractors", "https://muqawil.org/en/contractors"]),
+        ("kw", ["https://capt.gov.kw/en/", "https://capt.gov.kw/en/companies/"]),
+        ("qa", ["https://www.qatarchamber.com/", "https://qatarcid.com/"]),
+        ("ae", ["https://www.dubaichambers.com/", "https://www.moec.gov.ae/en/national-economic-register"]),
+        ("lb", ["https://www.ccib.org.lb/", "https://www.lebanon-industry.gov.lb/"]),
+        ("et", ["https://etrade.gov.et/", "https://www.mot.gov.et/", "https://egp.gov.et/"]),
+        ("rw", ["https://www.rppa.gov.rw/", "https://www.rdb.rw/"]),
+        ("kh", ["https://www.moc.gov.kh/", "https://www.tax.gov.kh/en/gdtnotification"]),
+        ("mm", ["https://www.myco.dica.gov.mm/", "https://www.ird.gov.mm/", "https://www.mpa.gov.mm/"]),
+        ("mg", ["https://www.impots.mg/", "https://edbm.mg/"]),
+        ("mr", ["https://www.guichetunique.mr/", "https://impots.gov.mr/", "https://armp.mr/"]),
+        ("dz", ["https://sidjilcom.cnrc.dz/web/cnrc/recherche-de-base", "https://www.andi.dz/"]),
+        ("tm", ["https://exchange.gov.tm/", "https://www.minfin.gov.tm/"]),
+        ("sm", ["https://www.agency.sm/", "https://www.registroimprese.sm/"]),
+        ("mc", ["https://www.monacochamber.mc/", "https://www.ccaf.mc/"]),
+        ("rs", ["https://pretraga.apr.gov.rs/", "https://data.gov.rs/sr/organizations/agentsija-za-privredne-registre/"]),
+        ("me", ["https://www.cdb.me/", "https://cejn.gov.me/", "https://www.tax.gov.me/"]),
+        ("xk", ["https://arbk.rks-gov.net/", "https://arbk.rks-gov.net/page.aspx?id=1,1", "https://krpp.rks-gov.net/"]),
+        ("by", ["https://kartoteka.by/", "https://portal.nalog.gov.by/grp/", "https://egr.gov.by/api/swagger-ui.html"]),
+        ("kg", ["https://zakupki.gov.kg/popp/view/order/list.xhtml", "https://register.minjust.gov.kg/"]),
+        ("lr", ["https://lbr.gov.lr/"]), ("cv", ["https://www.igae.gov.cv/", "https://kiosk.gov.cv/"]), ("km", ["https://impots.gov.km/", "https://anpi-comores.km/"]),
+        ("ht", ["https://dgi.gouv.ht/", "https://cnmp.gouv.ht/", "https://www.mci.gouv.ht/"]), ("sr", ["https://www.kkf.sr/"]), ("ni", ["https://www.nicaraguacompra.gob.ni/", "https://www.dgi.gob.ni/"]), ("ve", ["http://www.snc.gob.ve/", "http://declaraciones.seniat.gob.ve/"]),
+        ("mv", ["https://mira.gov.mv/", "https://bandeyri.finance.gov.mv/"]), ("bn", ["https://www.mofe.gov.bn/", "https://www.roc.gov.bn/"]), ("ps", ["https://www.pcu.ps/", "https://www.shiraa.gov.ps/", "https://www.moec.gov.ps/"]), ("sy", ["http://www.moct.gov.sy/"]), ("af", ["https://afghanistan.acbr.gov.af/", "https://acbr.gov.af/", "https://ageops.net/"]), ("ir", ["https://rrk.ir/", "https://sajar.mporg.ir/"]),
+        ("nz", ["https://www.nzbn.govt.nz/", "https://www.gets.govt.nz/", "https://catalogue.data.govt.nz/dataset?q=companies"]), ("cn", ["https://jzsc.mohurd.gov.cn/data/company", "http://www.ccgp.gov.cn/"]),
+    ], 12)
+
+
 def recent(cc, jours):
     """Récolte longue déjà terminée depuis moins de n jours et aucun parcours en cours : rien à refaire."""
     from botocore.exceptions import ClientError
@@ -8667,6 +8708,7 @@ def recent(cc, jours):
 
 
 PAYS = {
+    "sondes134": sondes134,
     "my": malaisie, "ted-hr": lambda: ted("hr"),
     "sondes133": sondes133,
     "etat": etat_monde,
