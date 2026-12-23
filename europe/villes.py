@@ -160,6 +160,17 @@ def pays(cli, cc):
                 "Дорнод": "Чойбалсан", "Дундговь": "Мандалговь", "Завхан": "Улиастай", "Орхон": "Эрдэнэт", "Өвөрхангай": "Арвайхээр", "Өмнөговь": "Даланзадгад",
                 "Сүхбаатар": "Баруун-Урт", "Сэлэнгэ": "Сүхбаатар", "Төв": "Зуунмод", "Увс": "Улаангом", "Хөвсгөл": "Мөрөн", "Хэнтий": "Өндөрхаан"}
         d = d.assign(ville=d["ville"].map(lambda v: CHEF.get(str(v or "").strip(), v)))
+    if cc in ("bl", "mf"):   # une seule commune par île -> son chef-lieu, pour la carte seulement
+        d = d.assign(ville=d["ville"].map(lambda v: {"bl": "Gustavia", "mf": "Marigot"}[cc] if re.match(r"(saint|st) (barthelemy|martin)", norm(v)) else v))
+    if cc in ("gp", "mq", "gf", "re", "pm", "yt") and pc is not None:
+        # 23.12 : un même code postal couvre plusieurs communes (97500 : Saint-Pierre et Miquelon ; 97600 : Mamoudzou et Koungou).
+        # Quand la commune est connue, on la place par son nom ; le code postal ne sert que pour les autres.
+        t = villes_geonames(); t = t[t["pays"] == cc.upper()].sort_values("pop", ascending=False)
+        connus = {norm(x) for x in t["nom"]} | {norm(x) for x in t["ascii"]}
+        lieux = {norm(r.lieu): (r.lieu, r.lat, r.lon) for r in pc.itertuples()}
+        nv = d["ville"].map(lambda v: re.sub(r" cedex.*$", "", norm(v)))
+        d = d.assign(ville=[lieux[n][0] if n in lieux and n not in connus else v for n, v in zip(nv, d["ville"])],
+                     code_postal=[None if n in connus else c for n, c in zip(nv, d["code_postal"])])
     places = pd.DataFrame(columns=["lieu", "lat", "lon"])
     reste = d
     if pc is not None and d["code_postal"].notna().any():
