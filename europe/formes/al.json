@@ -1,10 +1,66 @@
 [
 {
-"forme": "(entreprise, forme non précisée)",
-"libelle": "(entreprise, forme non précisée)",
-"categorie": "AUTRE",
+"forme": "Person Fizik",
+"libelle": "Person Fizik",
+"categorie": "INDIVIDUELLE",
 "elf": null,
-"total": 187,
+"total": 321017,
+"actives": 0
+},
+{
+"forme": "SHPK",
+"libelle": "SHPK",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 81299,
+"actives": 0
+},
+{
+"forme": "SHA",
+"libelle": "SHA",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 1807,
+"actives": 0
+},
+{
+"forme": "Dege/Zyre",
+"libelle": "Dege/Zyre",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 1285,
+"actives": 0
+},
+{
+"forme": "Shoqeri kolektive",
+"libelle": "Shoqeri kolektive",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 377,
+"actives": 0
+},
+{
+"forme": "SHBB",
+"libelle": "SHBB",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 177,
+"actives": 0
+},
+{
+"forme": "Shoqeri e Thjeshte",
+"libelle": "Shoqeri e Thjeshte",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 159,
+"actives": 0
+},
+{
+"forme": "SHKK",
+"libelle": "SHKK",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 150,
 "actives": 0
 },
 {
@@ -12,23 +68,31 @@
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 88,
-"actives": 83
-},
-{
-"forme": "OV32",
-"libelle": "Società A Responsabilità Limitata",
-"categorie": "LIMITEE",
-"elf": "OV32",
-"total": 1,
+"total": 133,
 "actives": 0
 },
 {
-"forme": "W2SQ",
-"libelle": "anonim şirket",
+"forme": "Shoqeri komandite",
+"libelle": "Shoqeri komandite",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 130,
+"actives": 0
+},
+{
+"forme": "SHBR",
+"libelle": "SHBR",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 15,
+"actives": 0
+},
+{
+"forme": "SHA me oferte publike",
+"libelle": "SHA me oferte publike",
 "categorie": "ACTIONS",
-"elf": "W2SQ",
-"total": 1,
-"actives": 1
+"elf": null,
+"total": 4,
+"actives": 0
 }
 ]

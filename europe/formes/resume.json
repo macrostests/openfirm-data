@@ -817,13 +817,17 @@
   }
  },
  "al": {
-  "formes": 4,
-  "classees_pct": 0.72,
-  "elf_trouves": 2,
+  "formes": 12,
+  "classees_pct": 99.97,
+  "elf_trouves": 0,
   "actives_par_categorie": {
-   "AUTRE": 83,
+   "INDIVIDUELLE": 0,
    "LIMITEE": 0,
-   "ACTIONS": 1
+   "ACTIONS": 0,
+   "SUCCURSALE": 0,
+   "PERSONNES": 0,
+   "COOPERATIVE": 0,
+   "AUTRE": 0
   }
  },
  "am": {
