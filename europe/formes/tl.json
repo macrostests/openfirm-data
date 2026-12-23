@@ -1,10 +1,42 @@
 [
 {
-"forme": "(entreprise, forme non précisée)",
-"libelle": "(entreprise, forme non précisée)",
+"forme": "Sociedade unipessoal, Lda.",
+"libelle": "Sociedade unipessoal, Lda.",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 12618,
+"actives": 0
+},
+{
+"forme": "Sociedade por quotas (Lda.)",
+"libelle": "Sociedade por quotas (Lda.)",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 5612,
+"actives": 0
+},
+{
+"forme": "Representação permanente",
+"libelle": "Representação permanente",
 "categorie": "AUTRE",
 "elf": null,
-"total": 163,
+"total": 130,
+"actives": 0
+},
+{
+"forme": "Sociedade anónima (S.A.)",
+"libelle": "Sociedade anónima (S.A.)",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 92,
+"actives": 0
+},
+{
+"forme": "Empresa pública (E.P.)",
+"libelle": "Empresa pública (E.P.)",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 7,
 "actives": 0
 },
 {
@@ -12,7 +44,7 @@
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 9,
-"actives": 9
+"total": 7,
+"actives": 7
 }
 ]

@@ -1,0 +1,130 @@
+[
+{
+"forme": "Business By Individual",
+"libelle": "Business By Individual",
+"categorie": "INDIVIDUELLE",
+"elf": null,
+"total": 7883,
+"actives": 7397
+},
+{
+"forme": "Private Ordinary Company",
+"libelle": "Private Ordinary Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 5692,
+"actives": 2140
+},
+{
+"forme": "Business By Firm",
+"libelle": "Business By Firm",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 2843,
+"actives": 2629
+},
+{
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 549,
+"actives": 500
+},
+{
+"forme": "Business By Corporation",
+"libelle": "Business By Corporation",
+"categorie": "AUTRE",
+"elf": null,
+"total": 541,
+"actives": 507
+},
+{
+"forme": "Private Ordinary Foreign Company",
+"libelle": "Private Ordinary Foreign Company",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 356,
+"actives": 232
+},
+{
+"forme": "5EKE",
+"libelle": "international business company - company limited by shares",
+"categorie": "LIMITEE",
+"elf": "5EKE",
+"total": 176,
+"actives": 173
+},
+{
+"forme": "Public Ordinary Company",
+"libelle": "Public Ordinary Company",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 97,
+"actives": 52
+},
+{
+"forme": "FG2L",
+"libelle": "company",
+"categorie": "LIMITEE",
+"elf": "FG2L",
+"total": 60,
+"actives": 59
+},
+{
+"forme": "Public Ordinary Foreign Company",
+"libelle": "Public Ordinary Foreign Company",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 19,
+"actives": 15
+},
+{
+"forme": "3QSG",
+"libelle": "international business company - limited duration company",
+"categorie": "LIMITEE",
+"elf": "3QSG",
+"total": 5,
+"actives": 4
+},
+{
+"forme": "REVF",
+"libelle": "international business company - company limited by guarantee authorised to issue shares",
+"categorie": "LIMITEE",
+"elf": "REVF",
+"total": 3,
+"actives": 3
+},
+{
+"forme": "YN9Y",
+"libelle": "international business company - company limited by shares - segregated cell company",
+"categorie": "LIMITEE",
+"elf": "YN9Y",
+"total": 3,
+"actives": 3
+},
+{
+"forme": "1PWF",
+"libelle": "public company",
+"categorie": "PUBLIC",
+"elf": "1PWF",
+"total": 2,
+"actives": 2
+},
+{
+"forme": "10ST",
+"libelle": "association",
+"categorie": "ASSOCIATION",
+"elf": "10ST",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "LCVA",
+"libelle": "international business company - company limited by guarantee not authorised to issue shares",
+"categorie": "LIMITEE",
+"elf": "LCVA",
+"total": 1,
+"actives": 1
+}
+]
