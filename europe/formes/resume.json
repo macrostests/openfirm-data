@@ -2457,11 +2457,17 @@
   }
  },
  "do": {
-  "formes": 1,
-  "classees_pct": 0.0,
-  "elf_trouves": 0,
+  "formes": 10,
+  "classees_pct": 91.55,
+  "elf_trouves": 2,
   "actives_par_categorie": {
-   "AUTRE": 241954
+   "LIMITEE": 194237,
+   "ACTIONS": 7938,
+   "AUTRE": 16753,
+   "ASSOCIATION": 17263,
+   "PERSONNES": 3292,
+   "COOPERATIVE": 1210,
+   "PUBLIC": 1261
   }
  }
 }

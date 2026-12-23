@@ -1,10 +1,82 @@
 [
 {
+"forme": "SRL",
+"libelle": "SRL",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 311609,
+"actives": 182235
+},
+{
+"forme": "SA",
+"libelle": "SA",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 93645,
+"actives": 6160
+},
+{
 "forme": "PERSONA JURIDICA",
 "libelle": "PERSONA JURIDICA",
 "categorie": "AUTRE",
 "elf": null,
-"total": 508903,
-"actives": 241954
+"total": 43025,
+"actives": 16753
+},
+{
+"forme": "EIRL",
+"libelle": "EIRL",
+"categorie": "LIMITEE",
+"elf": "K4CD",
+"total": 20403,
+"actives": 12002
+},
+{
+"forme": "ASOCIACION",
+"libelle": "ASOCIACION",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 15852,
+"actives": 10881
+},
+{
+"forme": "FUNDACION O IGLESIA",
+"libelle": "FUNDACION O IGLESIA",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 12262,
+"actives": 6382
+},
+{
+"forme": "CONDOMINIO O CONSORCIO",
+"libelle": "CONDOMINIO O CONSORCIO",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 5582,
+"actives": 3292
+},
+{
+"forme": "SAS",
+"libelle": "SAS",
+"categorie": "ACTIONS",
+"elf": "DQAU",
+"total": 2423,
+"actives": 1778
+},
+{
+"forme": "COOPERATIVA",
+"libelle": "COOPERATIVA",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 2344,
+"actives": 1210
+},
+{
+"forme": "ENTIDAD PUBLICA",
+"libelle": "ENTIDAD PUBLICA",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 1758,
+"actives": 1261
 }
 ]
