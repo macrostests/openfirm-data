@@ -8992,9 +8992,9 @@ def timor():
     print(f"[tl] {len(d)} sociétés ; dernière inscription {der} ; sièges {d['sede'].str.split(',').str[-1].str.strip().str.title().value_counts().head(12).to_dict()} ; années {d['date'].str[:4].value_counts().head(12).to_dict()}", flush=True)
     if len(d) < 3000:
         raise RuntimeError(f"tl : {len(d)} sociétés seulement")
-    o = pd.DataFrame({"numero": d["tin"], "numero_registre": "TIN " + d["tin"], "nom": d["nom"], "statut": "autre", "date_debut": d["date"], "ville": d["sede"].str.split(",").str[-1].str.strip().str.title(), "individuelle": False, "pays": "tl", "forme_brute": d["forme"]})
+    o = pd.DataFrame({"numero": d["tin"], "numero_registre": "TIN " + d["tin"], "nom": d["nom"], "statut": "autre", "date_debut": d["date"], "ville": d["sede"].str.replace(r"(?i)[\s,.;-]*\btimor\s*-?\s*l(?:este|orosa['’]?e)\b[\s.]*$", "", regex=True).str.split(",").str[-1].str.strip(" .-").str.title(), "individuelle": False, "pays": "tl", "forme_brute": d["forme"]})
     o["id"] = "tl:" + o["numero"]; o["source"] = "Timor oriental, SERVE, listes des sociétés inscrites"; o["licence"] = "publication officielle, aucune licence écrite"
-    ecrire("tl", avec_gleif("tl", o.reset_index(drop=True)), {"etat": der, "partiel": True, "note": "sociétés inscrites depuis mai 2013, listes de 2020 (unipersonnelles) et 2022 ; sans entrepreneurs individuels ; situation actuelle non connue"})
+    ecrire("tl", avec_gleif("tl", o.reset_index(drop=True)), {"etat": der, "partiel": True, "note": "sociétés inscrites depuis mai 2013, listes officielles jusqu'en décembre 2023 ; sans entrepreneurs individuels ; situation actuelle non connue"})
 
 
 def sondes140():   # 23.12 (8h) : dans un navigateur, forme des réponses : Îles Marshall (registre officiel) et Saint-Martin néerlandais ; textes masqués
