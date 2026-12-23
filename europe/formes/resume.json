@@ -2316,18 +2316,11 @@
   }
  },
  "nc": {
-  "formes": 54,
-  "classees_pct": 81.63,
-  "elf_trouves": 52,
+  "formes": 76,
+  "classees_pct": 0.0,
+  "elf_trouves": 42,
   "actives_par_categorie": {
-   "LIMITEE": 803,
-   "AUTRE": 328,
-   "ASSOCIATION": 232,
-   "INDIVIDUELLE": 137,
-   "ACTIONS": 118,
-   "PUBLIC": 153,
-   "PERSONNES": 37,
-   "COOPERATIVE": 4
+   "AUTRE": 40516
   }
  }
 }
