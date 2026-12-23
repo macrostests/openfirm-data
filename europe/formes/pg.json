@@ -8,11 +8,35 @@
 "actives": 0
 },
 {
+"forme": "6UED",
+"libelle": "Local Company",
+"categorie": "LIMITEE",
+"elf": "6UED",
+"total": 11,
+"actives": 11
+},
+{
 "forme": "(société, forme non précisée)",
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 19,
-"actives": 19
+"total": 6,
+"actives": 6
+},
+{
+"forme": "6TPA",
+"libelle": "Sociedad Anónima",
+"categorie": "ACTIONS",
+"elf": "6TPA",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "ZE1G",
+"libelle": "Overseas Company",
+"categorie": "SUCCURSALE",
+"elf": "ZE1G",
+"total": 1,
+"actives": 1
 }
 ]

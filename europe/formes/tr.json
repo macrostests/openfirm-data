@@ -1,11 +1,27 @@
 [
 {
-"forme": "(société, forme non précisée)",
-"libelle": "(société, forme non précisée)",
+"forme": "W2SQ",
+"libelle": "anonim şirket",
 "categorie": "AUTRE",
-"elf": null,
-"total": 11245,
-"actives": 10721
+"elf": "W2SQ",
+"total": 5381,
+"actives": 5215
+},
+{
+"forme": "5T3H",
+"libelle": "Fonlar",
+"categorie": "AUTRE",
+"elf": "5T3H",
+"total": 3965,
+"actives": 3646
+},
+{
+"forme": "R5UT",
+"libelle": "limited şirket",
+"categorie": "LIMITEE",
+"elf": "R5UT",
+"total": 1824,
+"actives": 1789
 },
 {
 "forme": "(entreprise, forme non précisée)",
@@ -14,5 +30,117 @@
 "elf": null,
 "total": 1370,
 "actives": 0
+},
+{
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 37,
+"actives": 33
+},
+{
+"forme": "RLSQ",
+"libelle": "vakif",
+"categorie": "AUTRE",
+"elf": "RLSQ",
+"total": 12,
+"actives": 12
+},
+{
+"forme": "W8V9",
+"libelle": "şahıs şirketi",
+"categorie": "AUTRE",
+"elf": "W8V9",
+"total": 8,
+"actives": 8
+},
+{
+"forme": "JMQU",
+"libelle": "kollektif şirket",
+"categorie": "AUTRE",
+"elf": "JMQU",
+"total": 4,
+"actives": 4
+},
+{
+"forme": "54M6",
+"libelle": "besloten vennootschap met beperkte aansprakelijkheid",
+"categorie": "LIMITEE",
+"elf": "54M6",
+"total": 3,
+"actives": 3
+},
+{
+"forme": "D4KQ",
+"libelle": "özel mevzuat ile kurulmuş kuruluş",
+"categorie": "AUTRE",
+"elf": "D4KQ",
+"total": 2,
+"actives": 2
+},
+{
+"forme": "P418",
+"libelle": "Società Per Azioni",
+"categorie": "AUTRE",
+"elf": "P418",
+"total": 2,
+"actives": 2
+},
+{
+"forme": "EAD0",
+"libelle": "Company Limited by Shares",
+"categorie": "LIMITEE",
+"elf": "EAD0",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "DP3Q",
+"libelle": "Sociedad de Responsabilidad Limitada",
+"categorie": "LIMITEE",
+"elf": "DP3Q",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "2DY1",
+"libelle": "kamu tüzel kişiliği",
+"categorie": "AUTRE",
+"elf": "2DY1",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "K65D",
+"libelle": "SA à conseil d'administration (s.a.i.)",
+"categorie": "ACTIONS",
+"elf": "K65D",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "LYA0",
+"libelle": "dernek",
+"categorie": "AUTRE",
+"elf": "LYA0",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "TPNT",
+"libelle": "Société européenne",
+"categorie": "AUTRE",
+"elf": "TPNT",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "WVIN",
+"libelle": "Ednolichno druzhestvo s ogranichena otgovornost",
+"categorie": "PERSONNES",
+"elf": "WVIN",
+"total": 1,
+"actives": 1
 }
 ]

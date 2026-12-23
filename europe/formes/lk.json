@@ -20,8 +20,8 @@
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 311,
-"actives": 191
+"total": 310,
+"actives": 190
 },
 {
 "forme": "Public limited company (PLC)",
@@ -30,5 +30,13 @@
 "elf": null,
 "total": 119,
 "actives": 0
+},
+{
+"forme": "6CHY",
+"libelle": "société par actions simplifiée",
+"categorie": "ACTIONS",
+"elf": "6CHY",
+"total": 1,
+"actives": 1
 }
 ]

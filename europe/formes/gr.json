@@ -1,18 +1,274 @@
 [
 {
-"forme": "(société, forme non précisée)",
-"libelle": "(société, forme non précisée)",
-"categorie": "AUTRE",
-"elf": null,
-"total": 7815,
-"actives": 7533
-},
-{
 "forme": "(entreprise, forme non précisée)",
 "libelle": "(entreprise, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 4920,
+"total": 4709,
 "actives": 0
+},
+{
+"forme": "W2NK",
+"libelle": "Anónimi Etería",
+"categorie": "AUTRE",
+"elf": "W2NK",
+"total": 4474,
+"actives": 4116
+},
+{
+"forme": "QCA0",
+"libelle": "Idiotiki kefaleouhiki Eteria",
+"categorie": "AUTRE",
+"elf": "QCA0",
+"total": 1261,
+"actives": 1221
+},
+{
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 750,
+"actives": 714
+},
+{
+"forme": "H6OR",
+"libelle": "Etería Periorisménis Euthínis",
+"categorie": "AUTRE",
+"elf": "H6OR",
+"total": 516,
+"actives": 495
+},
+{
+"forme": "54AL",
+"libelle": "Eterórithmi Etería",
+"categorie": "AUTRE",
+"elf": "54AL",
+"total": 401,
+"actives": 389
+},
+{
+"forme": "TIZ2",
+"libelle": "Omórithmi Etería",
+"categorie": "AUTRE",
+"elf": "TIZ2",
+"total": 333,
+"actives": 324
+},
+{
+"forme": "J3VJ",
+"libelle": "Sinetairismos",
+"categorie": "AUTRE",
+"elf": "J3VJ",
+"total": 93,
+"actives": 91
+},
+{
+"forme": "QSYQ",
+"libelle": "Somatia - Idrimata",
+"categorie": "AUTRE",
+"elf": "QSYQ",
+"total": 87,
+"actives": 87
+},
+{
+"forme": "3RHO",
+"libelle": "Naftiki eteria",
+"categorie": "AUTRE",
+"elf": "3RHO",
+"total": 31,
+"actives": 22
+},
+{
+"forme": "HKVP",
+"libelle": "Astiki (Proswpiki) Eteria",
+"categorie": "AUTRE",
+"elf": "HKVP",
+"total": 23,
+"actives": 23
+},
+{
+"forme": "L6IY",
+"libelle": "Nomika Prosopa Dimosiou Dikeou",
+"categorie": "AUTRE",
+"elf": "L6IY",
+"total": 16,
+"actives": 16
+},
+{
+"forme": "AIR5",
+"libelle": "Fond commun de placement",
+"categorie": "FONDATION",
+"elf": "AIR5",
+"total": 9,
+"actives": 9
+},
+{
+"forme": "L8D6",
+"libelle": "Afanis Eteria",
+"categorie": "AUTRE",
+"elf": "L8D6",
+"total": 4,
+"actives": 4
+},
+{
+"forme": "DSII",
+"libelle": "Corporation",
+"categorie": "ACTIONS",
+"elf": "DSII",
+"total": 4,
+"actives": 4
+},
+{
+"forme": "KUQO",
+"libelle": "Naftiliakí Etaireía Ploíon Anapsychís",
+"categorie": "AUTRE",
+"elf": "KUQO",
+"total": 3,
+"actives": 3
+},
+{
+"forme": "RCPI",
+"libelle": "Idiotiki Etaireia",
+"categorie": "AUTRE",
+"elf": "RCPI",
+"total": 3,
+"actives": 3
+},
+{
+"forme": "JYKN",
+"libelle": "Lipa",
+"categorie": "AUTRE",
+"elf": "JYKN",
+"total": 2,
+"actives": 0
+},
+{
+"forme": "K9L6",
+"libelle": "Idiotiki Etaireia Periorismenis Efthynis me metoches",
+"categorie": "AUTRE",
+"elf": "K9L6",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "EJ06",
+"libelle": "Ednolichno aktsionerno druzhestvo",
+"categorie": "AUTRE",
+"elf": "EJ06",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "BPLS",
+"libelle": "Uždarosios akcinės bendrovės",
+"categorie": "AUTRE",
+"elf": "BPLS",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "4TYO",
+"libelle": "Publichnyye aktsionernyye obshchestva",
+"categorie": "PUBLIC",
+"elf": "4TYO",
+"total": 1,
+"actives": 0
+},
+{
+"forme": "54M6",
+"libelle": "besloten vennootschap met beperkte aansprakelijkheid",
+"categorie": "LIMITEE",
+"elf": "54M6",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "5GGB",
+"libelle": "Société anonyme",
+"categorie": "ACTIONS",
+"elf": "5GGB",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "6TPA",
+"libelle": "Sociedad Anónima",
+"categorie": "ACTIONS",
+"elf": "6TPA",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "AXSB",
+"libelle": "Gesellschaft mit beschränkter Haftung",
+"categorie": "AUTRE",
+"elf": "AXSB",
+"total": 1,
+"actives": 0
+},
+{
+"forme": "QVPB",
+"libelle": "Société anonyme",
+"categorie": "ACTIONS",
+"elf": "QVPB",
+"total": 1,
+"actives": 0
+},
+{
+"forme": "P418",
+"libelle": "Società Per Azioni",
+"categorie": "AUTRE",
+"elf": "P418",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "MCWR",
+"libelle": "Kinopraxia",
+"categorie": "AUTRE",
+"elf": "MCWR",
+"total": 1,
+"actives": 0
+},
+{
+"forme": "RWVW",
+"libelle": "Limited Liability Company",
+"categorie": "LIMITEE",
+"elf": "RWVW",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "UCU5",
+"libelle": "Εterorrythmi kata metoches etaireia",
+"categorie": "AUTRE",
+"elf": "UCU5",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "V89C",
+"libelle": "Private Limited Liability Company",
+"categorie": "LIMITEE",
+"elf": "V89C",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "VKSR",
+"libelle": "Simplioktisia",
+"categorie": "AUTRE",
+"elf": "VKSR",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "WTK4",
+"libelle": "Aktsionerno druzhestvo",
+"categorie": "AUTRE",
+"elf": "WTK4",
+"total": 1,
+"actives": 1
 }
 ]

@@ -12,7 +12,15 @@
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 4,
-"actives": 4
+"total": 2,
+"actives": 2
+},
+{
+"forme": "K6G7",
+"libelle": "Public Company",
+"categorie": "PUBLIC",
+"elf": "K6G7",
+"total": 2,
+"actives": 2
 }
 ]

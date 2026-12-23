@@ -1,11 +1,27 @@
 [
 {
+"forme": "84DD",
+"libelle": "International Business Company",
+"categorie": "LIMITEE",
+"elf": "84DD",
+"total": 728,
+"actives": 722
+},
+{
 "forme": "(société, forme non précisée)",
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 1530,
-"actives": 1473
+"total": 536,
+"actives": 493
+},
+{
+"forme": "EAD0",
+"libelle": "Company Limited by Shares",
+"categorie": "LIMITEE",
+"elf": "EAD0",
+"total": 257,
+"actives": 249
 },
 {
 "forme": "(entreprise, forme non précisée)",
@@ -14,5 +30,29 @@
 "elf": null,
 "total": 92,
 "actives": 0
+},
+{
+"forme": "ZHT0",
+"libelle": "Company Limited by Guarantee",
+"categorie": "LIMITEE",
+"elf": "ZHT0",
+"total": 6,
+"actives": 6
+},
+{
+"forme": "D1SL",
+"libelle": "Partnership",
+"categorie": "PERSONNES",
+"elf": "D1SL",
+"total": 2,
+"actives": 2
+},
+{
+"forme": "53QF",
+"libelle": "Treuhänderschaft",
+"categorie": "AUTRE",
+"elf": "53QF",
+"total": 1,
+"actives": 1
 }
 ]

@@ -16,12 +16,12 @@
 "actives": 6
 },
 {
-"forme": "(société, forme non précisée)",
-"libelle": "(société, forme non précisée)",
-"categorie": "AUTRE",
-"elf": null,
-"total": 4,
-"actives": 4
+"forme": "UZUP",
+"libelle": "Local Company",
+"categorie": "LIMITEE",
+"elf": "UZUP",
+"total": 3,
+"actives": 3
 },
 {
 "forme": "Government",
@@ -36,6 +36,14 @@
 "libelle": "Estate / Trust",
 "categorie": "FIDUCIE",
 "elf": null,
+"total": 1,
+"actives": 1
+},
+{
+"forme": "ZQEN",
+"libelle": "Overseas Company",
+"categorie": "SUCCURSALE",
+"elf": "ZQEN",
 "total": 1,
 "actives": 1
 }

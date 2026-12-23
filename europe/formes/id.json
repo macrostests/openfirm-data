@@ -4,15 +4,159 @@
 "libelle": "(entreprise, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 104373,
+"total": 104329,
 "actives": 0
+},
+{
+"forme": "UD1V",
+"libelle": "Perseroan Terbatas Penanaman Modal Dalam Negeri",
+"categorie": "AUTRE",
+"elf": "UD1V",
+"total": 954,
+"actives": 912
 },
 {
 "forme": "(société, forme non précisée)",
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 1742,
-"actives": 1725
+"total": 519,
+"actives": 507
+},
+{
+"forme": "JAJS",
+"libelle": "Perseroan Terbatas Penanaman Modal Asing",
+"categorie": "AUTRE",
+"elf": "JAJS",
+"total": 195,
+"actives": 191
+},
+{
+"forme": "AEZW",
+"libelle": "Perseroan Terbuka",
+"categorie": "AUTRE",
+"elf": "AEZW",
+"total": 59,
+"actives": 59
+},
+{
+"forme": "B8VT",
+"libelle": "Commanditaire Vennootschap",
+"categorie": "AUTRE",
+"elf": "B8VT",
+"total": 16,
+"actives": 13
+},
+{
+"forme": "BJT3",
+"libelle": "Firma",
+"categorie": "AUTRE",
+"elf": "BJT3",
+"total": 8,
+"actives": 8
+},
+{
+"forme": "F77L",
+"libelle": "Perusahaan Perseroan",
+"categorie": "AUTRE",
+"elf": "F77L",
+"total": 7,
+"actives": 7
+},
+{
+"forme": "HELT",
+"libelle": "Yayasan",
+"categorie": "AUTRE",
+"elf": "HELT",
+"total": 6,
+"actives": 6
+},
+{
+"forme": "2ZB3",
+"libelle": "Perseroan Publik",
+"categorie": "INDIVIDUELLE",
+"elf": "2ZB3",
+"total": 5,
+"actives": 5
+},
+{
+"forme": "V05A",
+"libelle": "Persekutuan Perdata",
+"categorie": "AUTRE",
+"elf": "V05A",
+"total": 5,
+"actives": 5
+},
+{
+"forme": "XFHP",
+"libelle": "Usaha Dagang",
+"categorie": "AUTRE",
+"elf": "XFHP",
+"total": 3,
+"actives": 3
+},
+{
+"forme": "62VJ",
+"libelle": "National Bank",
+"categorie": "AUTRE",
+"elf": "62VJ",
+"total": 2,
+"actives": 2
+},
+{
+"forme": "5AAO",
+"libelle": "Commercial Bank",
+"categorie": "AUTRE",
+"elf": "5AAO",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "EPG7",
+"libelle": "Gong zhong gu fen you xian gong si",
+"categorie": "AUTRE",
+"elf": "EPG7",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "72I6",
+"libelle": "Koperasi",
+"categorie": "AUTRE",
+"elf": "72I6",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "Q0M5",
+"libelle": "Unregistered Company",
+"categorie": "LIMITEE",
+"elf": "Q0M5",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "MVII",
+"libelle": "Company limited by shares",
+"categorie": "LIMITEE",
+"elf": "MVII",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "JC0Y",
+"libelle": "Osaühing",
+"categorie": "LIMITEE",
+"elf": "JC0Y",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "T417",
+"libelle": "kabusikigaisya",
+"categorie": "AUTRE",
+"elf": "T417",
+"total": 1,
+"actives": 1
 }
 ]

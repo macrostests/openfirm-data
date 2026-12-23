@@ -28,8 +28,8 @@
 "libelle": "(entreprise, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 2124,
-"actives": 1303
+"total": 2122,
+"actives": 1301
 },
 {
 "forme": "Cooperativa",
@@ -48,12 +48,20 @@
 "actives": 502
 },
 {
+"forme": "YRMK",
+"libelle": "Sociedad Anónima",
+"categorie": "ACTIONS",
+"elf": "YRMK",
+"total": 285,
+"actives": 284
+},
+{
 "forme": "(société, forme non précisée)",
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 595,
-"actives": 586
+"total": 265,
+"actives": 257
 },
 {
 "forme": "Fundación",
@@ -62,5 +70,77 @@
 "elf": "1QNZ",
 "total": 201,
 "actives": 155
+},
+{
+"forme": "32J9",
+"libelle": "Sociedad por Acciones Simplificada",
+"categorie": "ACTIONS",
+"elf": "32J9",
+"total": 24,
+"actives": 24
+},
+{
+"forme": "FKG5",
+"libelle": "Sociedad de Responsabilidad Limitada",
+"categorie": "LIMITEE",
+"elf": "FKG5",
+"total": 12,
+"actives": 12
+},
+{
+"forme": "DP3Q",
+"libelle": "Sociedad de Responsabilidad Limitada",
+"categorie": "LIMITEE",
+"elf": "DP3Q",
+"total": 4,
+"actives": 4
+},
+{
+"forme": "ETZT",
+"libelle": "Empresa Unipersonal ",
+"categorie": "ACTIONS",
+"elf": "ETZT",
+"total": 2,
+"actives": 2
+},
+{
+"forme": "5GGB",
+"libelle": "Société anonyme",
+"categorie": "ACTIONS",
+"elf": "5GGB",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "54M6",
+"libelle": "besloten vennootschap met beperkte aansprakelijkheid",
+"categorie": "LIMITEE",
+"elf": "54M6",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "TMHL",
+"libelle": "Asociacion",
+"categorie": "ASSOCIATION",
+"elf": "TMHL",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "TRI2",
+"libelle": "Profit Corporation",
+"categorie": "ACTIONS",
+"elf": "TRI2",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "ZYQX",
+"libelle": "Persona Jurídica de Derecho Público No Estatal",
+"categorie": "PUBLIC",
+"elf": "ZYQX",
+"total": 1,
+"actives": 1
 }
 ]

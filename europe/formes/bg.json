@@ -4,15 +4,223 @@
 "libelle": "(entreprise, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 8287,
+"total": 8214,
 "actives": 0
+},
+{
+"forme": "WVIN",
+"libelle": "Ednolichno druzhestvo s ogranichena otgovornost",
+"categorie": "PERSONNES",
+"elf": "WVIN",
+"total": 3034,
+"actives": 2970
+},
+{
+"forme": "VJ3G",
+"libelle": "Druzhestvo s ogranichena otgovornost",
+"categorie": "PERSONNES",
+"elf": "VJ3G",
+"total": 1276,
+"actives": 1226
+},
+{
+"forme": "WTK4",
+"libelle": "Aktsionerno druzhestvo",
+"categorie": "AUTRE",
+"elf": "WTK4",
+"total": 1090,
+"actives": 1038
+},
+{
+"forme": "EJ06",
+"libelle": "Ednolichno aktsionerno druzhestvo",
+"categorie": "AUTRE",
+"elf": "EJ06",
+"total": 373,
+"actives": 350
 },
 {
 "forme": "(société, forme non précisée)",
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 6297,
-"actives": 6157
+"total": 356,
+"actives": 337
+},
+{
+"forme": "PW3Y",
+"libelle": "Aktsionerno druzhestvo sas spetsialna investitsionna tsel",
+"categorie": "ACTIONS",
+"elf": "PW3Y",
+"total": 55,
+"actives": 54
+},
+{
+"forme": "946C",
+"libelle": "Ednolichen targovets",
+"categorie": "AUTRE",
+"elf": "946C",
+"total": 45,
+"actives": 45
+},
+{
+"forme": "CTCH",
+"libelle": "Kooperatsia",
+"categorie": "COOPERATIVE",
+"elf": "CTCH",
+"total": 32,
+"actives": 32
+},
+{
+"forme": "UFG8",
+"libelle": "Fondatsia",
+"categorie": "AUTRE",
+"elf": "UFG8",
+"total": 23,
+"actives": 23
+},
+{
+"forme": "S94S",
+"libelle": "Komanditno druzhestvo",
+"categorie": "PERSONNES",
+"elf": "S94S",
+"total": 20,
+"actives": 19
+},
+{
+"forme": "HN63",
+"libelle": "Komanditno druzhestvo s aktsii",
+"categorie": "PERSONNES",
+"elf": "HN63",
+"total": 13,
+"actives": 13
+},
+{
+"forme": "FPP2",
+"libelle": "Sabiratelno druzhestvo (SD)/Sadruzhie",
+"categorie": "AUTRE",
+"elf": "FPP2",
+"total": 11,
+"actives": 11
+},
+{
+"forme": "3FUP",
+"libelle": "Evropeysko kooperativno druzhestvo s ogranichena otgovornost",
+"categorie": "PERSONNES",
+"elf": "3FUP",
+"total": 9,
+"actives": 8
+},
+{
+"forme": "TCGV",
+"libelle": "Druzhestvo uchredeno po Zakona za zadalzheniyata i dogovorite",
+"categorie": "AUTRE",
+"elf": "TCGV",
+"total": 8,
+"actives": 8
+},
+{
+"forme": "3SHX",
+"libelle": "Sdruzhenie v obshtestvena polza",
+"categorie": "AUTRE",
+"elf": "3SHX",
+"total": 5,
+"actives": 5
+},
+{
+"forme": "LECS",
+"libelle": "Sdruzhenie v chastna polza",
+"categorie": "AUTRE",
+"elf": "LECS",
+"total": 4,
+"actives": 4
+},
+{
+"forme": "QZAU",
+"libelle": "Ednolichno aktsionerno druzhestvo sas spetsialna investitsionna tsel",
+"categorie": "ACTIONS",
+"elf": "QZAU",
+"total": 3,
+"actives": 3
+},
+{
+"forme": "SZW0",
+"libelle": "Evropeysko druzhestvo",
+"categorie": "AUTRE",
+"elf": "SZW0",
+"total": 3,
+"actives": 3
+},
+{
+"forme": "U8LM",
+"libelle": "Evropeysko kooperativno druzhestvo",
+"categorie": "COOPERATIVE",
+"elf": "U8LM",
+"total": 2,
+"actives": 2
+},
+{
+"forme": "EQOV",
+"libelle": "Aktiengesellschaft",
+"categorie": "ACTIONS",
+"elf": "EQOV",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "B5TO",
+"libelle": "Società a Responsabilità Limitata con Unico Socio",
+"categorie": "LIMITEE",
+"elf": "B5TO",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "4QXM",
+"libelle": "eenmanszaak",
+"categorie": "AUTRE",
+"elf": "4QXM",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "54M6",
+"libelle": "besloten vennootschap met beperkte aansprakelijkheid",
+"categorie": "LIMITEE",
+"elf": "54M6",
+"total": 1,
+"actives": 0
+},
+{
+"forme": "2HBR",
+"libelle": "Gesellschaft mit beschränkter Haftung",
+"categorie": "AUTRE",
+"elf": "2HBR",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "MNQ7",
+"libelle": "Private Company Limited by Shares",
+"categorie": "LIMITEE",
+"elf": "MNQ7",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "RYDY",
+"libelle": "Evropeysko obedinenie po ikonomicheski interesi",
+"categorie": "AUTRE",
+"elf": "RYDY",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "W2NK",
+"libelle": "Anónimi Etería",
+"categorie": "AUTRE",
+"elf": "W2NK",
+"total": 1,
+"actives": 0
 }
 ]

@@ -112,20 +112,20 @@
 "actives": 42
 },
 {
-"forme": "Domestic Limited Liability Company, Professional Limited Liability Company",
-"libelle": "Domestic Limited Liability Company, Professional Limited Liability Company",
-"categorie": "LIMITEE",
-"elf": null,
-"total": 86,
-"actives": 49
-},
-{
 "forme": "Foreign Limited Partnership, Limited Partnership",
 "libelle": "Foreign Limited Partnership, Limited Partnership",
 "categorie": "SUCCURSALE",
 "elf": null,
 "total": 86,
 "actives": 34
+},
+{
+"forme": "Domestic Limited Liability Company, Professional Limited Liability Company",
+"libelle": "Domestic Limited Liability Company, Professional Limited Liability Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 86,
+"actives": 49
 },
 {
 "forme": "Foreign Profit Corporation, Professional Corporation",
@@ -142,14 +142,6 @@
 "elf": null,
 "total": 40,
 "actives": 22
-},
-{
-"forme": "(société, forme non précisée)",
-"libelle": "(société, forme non précisée)",
-"categorie": "AUTRE",
-"elf": null,
-"total": 16,
-"actives": 15
 },
 {
 "forme": "Alien Corporation",
@@ -176,12 +168,28 @@
 "actives": 5
 },
 {
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 6,
+"actives": 5
+},
+{
 "forme": "Domestic Profit Corporation, Virgin Islands Foreign Sales Corporation",
 "libelle": "Domestic Profit Corporation, Virgin Islands Foreign Sales Corporation",
 "categorie": "ACTIONS",
 "elf": null,
 "total": 5,
 "actives": 0
+},
+{
+"forme": "6EH6",
+"libelle": "company limited by shares",
+"categorie": "LIMITEE",
+"elf": "6EH6",
+"total": 4,
+"actives": 4
 },
 {
 "forme": "Foreign Limited Partnership, Limited Liability Limited Partnership",
@@ -208,6 +216,14 @@
 "actives": 0
 },
 {
+"forme": "NNLM",
+"libelle": "Domestic Profit Corporation",
+"categorie": "ACTIONS",
+"elf": "NNLM",
+"total": 2,
+"actives": 2
+},
+{
 "forme": "Domestic Profit Corporation, Cooperative Corporation",
 "libelle": "Domestic Profit Corporation, Cooperative Corporation",
 "categorie": "COOPERATIVE",
@@ -216,10 +232,42 @@
 "actives": 1
 },
 {
+"forme": "CHWX",
+"libelle": "Domestic Limited Liability Company",
+"categorie": "LIMITEE",
+"elf": "CHWX",
+"total": 1,
+"actives": 1
+},
+{
 "forme": "Foreign Profit Corporation, Cooperative Corporation",
 "libelle": "Foreign Profit Corporation, Cooperative Corporation",
 "categorie": "SUCCURSALE",
 "elf": null,
+"total": 1,
+"actives": 1
+},
+{
+"forme": "MGUM",
+"libelle": "Domestic Limited Partnership / Limited Liability Limited Partnership",
+"categorie": "PERSONNES",
+"elf": "MGUM",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "SOX5",
+"libelle": "Foreign Limited Liability Company",
+"categorie": "LIMITEE",
+"elf": "SOX5",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "UZ9W",
+"libelle": "Foreign Profit Corporation",
+"categorie": "ACTIONS",
+"elf": "UZ9W",
 "total": 1,
 "actives": 1
 }

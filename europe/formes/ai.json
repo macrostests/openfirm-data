@@ -4,7 +4,7 @@
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 1410,
+"total": 1408,
 "actives": 1373
 },
 {
@@ -46,5 +46,21 @@
 "elf": null,
 "total": 3,
 "actives": 3
+},
+{
+"forme": "254M",
+"libelle": "Si ren gu fen you xian gong si",
+"categorie": "AUTRE",
+"elf": "254M",
+"total": 1,
+"actives": 0
+},
+{
+"forme": "WFYL",
+"libelle": "private company",
+"categorie": "LIMITEE",
+"elf": "WFYL",
+"total": 1,
+"actives": 0
 }
 ]

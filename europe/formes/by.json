@@ -8,11 +8,43 @@
 "actives": 0
 },
 {
+"forme": "AABD",
+"libelle": "Tavarystva z abmezhavanaj adkaznascyu",
+"categorie": "AUTRE",
+"elf": "AABD",
+"total": 20,
+"actives": 20
+},
+{
+"forme": "106J",
+"libelle": "Zakrytae akcyyanernae tavarystva",
+"categorie": "AUTRE",
+"elf": "106J",
+"total": 13,
+"actives": 13
+},
+{
+"forme": "MR85",
+"libelle": "Adkrytae akcyyanernae tavarystva",
+"categorie": "AUTRE",
+"elf": "MR85",
+"total": 12,
+"actives": 12
+},
+{
 "forme": "(société, forme non précisée)",
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 54,
-"actives": 54
+"total": 8,
+"actives": 8
+},
+{
+"forme": "SMCI",
+"libelle": "Ustanova",
+"categorie": "FONDATION",
+"elf": "SMCI",
+"total": 1,
+"actives": 1
 }
 ]

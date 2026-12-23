@@ -12,8 +12,8 @@
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 9169,
-"actives": 8949
+"total": 8102,
+"actives": 7910
 },
 {
 "forme": "Inc.",
@@ -32,6 +32,14 @@
 "actives": 1912
 },
 {
+"forme": "A9N4",
+"libelle": "International Business Company",
+"categorie": "LIMITEE",
+"elf": "A9N4",
+"total": 632,
+"actives": 613
+},
+{
 "forme": "LLC",
 "libelle": "LLC",
 "categorie": "LIMITEE",
@@ -48,11 +56,99 @@
 "actives": 328
 },
 {
+"forme": "HP0B",
+"libelle": "Company Limited both by Shares and by Guarantee",
+"categorie": "LIMITEE",
+"elf": "HP0B",
+"total": 203,
+"actives": 202
+},
+{
+"forme": "98A8",
+"libelle": "Company Limited by Shares",
+"categorie": "LIMITEE",
+"elf": "98A8",
+"total": 140,
+"actives": 132
+},
+{
 "forme": "Partnership",
 "libelle": "Partnership",
 "categorie": "PERSONNES",
 "elf": "78QF",
 "total": 62,
 "actives": 62
+},
+{
+"forme": "SQ8U",
+"libelle": "Exempted Limited Partnership",
+"categorie": "PERSONNES",
+"elf": "SQ8U",
+"total": 39,
+"actives": 39
+},
+{
+"forme": "VVOW",
+"libelle": "Foundation",
+"categorie": "FONDATION",
+"elf": "VVOW",
+"total": 21,
+"actives": 21
+},
+{
+"forme": "78QF",
+"libelle": "Partnership",
+"categorie": "PERSONNES",
+"elf": "78QF",
+"total": 14,
+"actives": 14
+},
+{
+"forme": "NBTW",
+"libelle": "Scottish Partnership",
+"categorie": "PERSONNES",
+"elf": "NBTW",
+"total": 7,
+"actives": 7
+},
+{
+"forme": "XDKS",
+"libelle": "Sole Proprietor",
+"categorie": "INDIVIDUELLE",
+"elf": "XDKS",
+"total": 3,
+"actives": 3
+},
+{
+"forme": "PICJ",
+"libelle": "Non-Profit Company",
+"categorie": "ASSOCIATION",
+"elf": "PICJ",
+"total": 3,
+"actives": 3
+},
+{
+"forme": "1W6I",
+"libelle": "Limited Liability Partnership",
+"categorie": "PERSONNES",
+"elf": "1W6I",
+"total": 2,
+"actives": 2
+},
+{
+"forme": "X0SD",
+"libelle": "Sociedade Anônima",
+"categorie": "ACTIONS",
+"elf": "X0SD",
+"total": 2,
+"actives": 2
+},
+{
+"forme": "PB7W",
+"libelle": "Company Limited by Guarantee",
+"categorie": "LIMITEE",
+"elf": "PB7W",
+"total": 1,
+"actives": 1
 }
 ]

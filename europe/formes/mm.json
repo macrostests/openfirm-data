@@ -12,7 +12,15 @@
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 6,
-"actives": 6
+"total": 5,
+"actives": 5
+},
+{
+"forme": "T3FE",
+"libelle": "1 9 5 0 hkunhait aahtuu kumpane aaatupadayaar a hcu aarr hpyint tar 0 n k ant saathtarr saeet a myarrnhaint masaatsine saeet kumpane",
+"categorie": "AUTRE",
+"elf": "T3FE",
+"total": 1,
+"actives": 1
 }
 ]

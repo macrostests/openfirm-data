@@ -12,7 +12,15 @@
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 18,
-"actives": 18
+"total": 17,
+"actives": 17
+},
+{
+"forme": "XXCZ",
+"libelle": "Public company limited by shares",
+"categorie": "LIMITEE",
+"elf": "XXCZ",
+"total": 1,
+"actives": 1
 }
 ]

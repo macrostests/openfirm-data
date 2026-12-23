@@ -64,14 +64,6 @@
 "actives": 2191
 },
 {
-"forme": "(société, forme non précisée)",
-"libelle": "(société, forme non précisée)",
-"categorie": "AUTRE",
-"elf": null,
-"total": 1976,
-"actives": 1771
-},
-{
 "forme": "사회적협동조합",
 "libelle": "사회적협동조합",
 "categorie": "COOPERATIVE",
@@ -112,12 +104,44 @@
 "actives": 801
 },
 {
+"forme": "5RCH",
+"libelle": "JuSikHoeSa",
+"categorie": "ACTIONS",
+"elf": "5RCH",
+"total": 722,
+"actives": 676
+},
+{
+"forme": "UGVB",
+"libelle": "SinTakHyeong fund",
+"categorie": "AUTRE",
+"elf": "UGVB",
+"total": 694,
+"actives": 599
+},
+{
 "forme": "유한책임회사",
 "libelle": "유한책임회사",
 "categorie": "LIMITEE",
 "elf": null,
 "total": 512,
 "actives": 502
+},
+{
+"forme": "J3U5",
+"libelle": "YuHanHoeSa",
+"categorie": "ACTIONS",
+"elf": "J3U5",
+"total": 319,
+"actives": 286
+},
+{
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 145,
+"actives": 117
 },
 {
 "forme": "합명회사",
@@ -134,6 +158,134 @@
 "elf": null,
 "total": 54,
 "actives": 54
+},
+{
+"forme": "12KO",
+"libelle": "HoeSaHyeong fund",
+"categorie": "AUTRE",
+"elf": "12KO",
+"total": 25,
+"actives": 24
+},
+{
+"forme": "AHJG",
+"libelle": "JoHabHyeong fund",
+"categorie": "AUTRE",
+"elf": "AHJG",
+"total": 15,
+"actives": 15
+},
+{
+"forme": "EO0G",
+"libelle": "ByeonAcBoHeom",
+"categorie": "AUTRE",
+"elf": "EO0G",
+"total": 13,
+"actives": 12
+},
+{
+"forme": "UDJG",
+"libelle": "YuHanChaekImHoeSa",
+"categorie": "ACTIONS",
+"elf": "UDJG",
+"total": 13,
+"actives": 13
+},
+{
+"forme": "BW92",
+"libelle": "HabJaHoeSa",
+"categorie": "ACTIONS",
+"elf": "BW92",
+"total": 6,
+"actives": 6
+},
+{
+"forme": "GF7G",
+"libelle": "GaeInSaEopJa",
+"categorie": "AUTRE",
+"elf": "GF7G",
+"total": 4,
+"actives": 4
+},
+{
+"forme": "254M",
+"libelle": "Si ren gu fen you xian gong si",
+"categorie": "AUTRE",
+"elf": "254M",
+"total": 3,
+"actives": 3
+},
+{
+"forme": "IWZF",
+"libelle": "Private Company Limited by Shares",
+"categorie": "LIMITEE",
+"elf": "IWZF",
+"total": 3,
+"actives": 3
+},
+{
+"forme": "AXEQ",
+"libelle": "HabMyeongHoeSa",
+"categorie": "ACTIONS",
+"elf": "AXEQ",
+"total": 3,
+"actives": 3
+},
+{
+"forme": "W61J",
+"libelle": "Gita beobin",
+"categorie": "AUTRE",
+"elf": "W61J",
+"total": 3,
+"actives": 3
+},
+{
+"forme": "WUJC",
+"libelle": "GongGongDanChe",
+"categorie": "AUTRE",
+"elf": "WUJC",
+"total": 2,
+"actives": 1
+},
+{
+"forme": "VTH4",
+"libelle": "BiYeongRi SaDanBeobIn",
+"categorie": "AUTRE",
+"elf": "VTH4",
+"total": 2,
+"actives": 2
+},
+{
+"forme": "2HBR",
+"libelle": "Gesellschaft mit beschränkter Haftung",
+"categorie": "AUTRE",
+"elf": "2HBR",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "XTIQ",
+"libelle": "Corporation",
+"categorie": "ACTIONS",
+"elf": "XTIQ",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "QU16",
+"libelle": "GukGa(JeoungBu)",
+"categorie": "AUTRE",
+"elf": "QU16",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "DEG4",
+"libelle": "Société en commandite par actions",
+"categorie": "PERSONNES",
+"elf": "DEG4",
+"total": 1,
+"actives": 1
 },
 {
 "forme": "종교법인",

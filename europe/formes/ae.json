@@ -4,15 +4,519 @@
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 9840,
-"actives": 9708
+"total": 4960,
+"actives": 4889
+},
+{
+"forme": "RWVW",
+"libelle": "Limited Liability Company",
+"categorie": "LIMITEE",
+"elf": "RWVW",
+"total": 2751,
+"actives": 2723
+},
+{
+"forme": "70EO",
+"libelle": "Private Company Limited by Shares",
+"categorie": "LIMITEE",
+"elf": "70EO",
+"total": 867,
+"actives": 851
+},
+{
+"forme": "OSE2",
+"libelle": "Private Company Limited by Shares",
+"categorie": "LIMITEE",
+"elf": "OSE2",
+"total": 452,
+"actives": 449
 },
 {
 "forme": "(entreprise, forme non précisée)",
 "libelle": "(entreprise, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 215,
+"total": 213,
 "actives": 0
+},
+{
+"forme": "WR09",
+"libelle": "Private Joint Stock Company",
+"categorie": "LIMITEE",
+"elf": "WR09",
+"total": 116,
+"actives": 114
+},
+{
+"forme": "B13W",
+"libelle": "Restricted Scope Company",
+"categorie": "LIMITEE",
+"elf": "B13W",
+"total": 109,
+"actives": 107
+},
+{
+"forme": "QJVN",
+"libelle": "Company Limited By Shares",
+"categorie": "LIMITEE",
+"elf": "QJVN",
+"total": 107,
+"actives": 102
+},
+{
+"forme": "MV4S",
+"libelle": "Sole Proprietor",
+"categorie": "INDIVIDUELLE",
+"elf": "MV4S",
+"total": 68,
+"actives": 67
+},
+{
+"forme": "375P",
+"libelle": "Foundation",
+"categorie": "FONDATION",
+"elf": "375P",
+"total": 67,
+"actives": 67
+},
+{
+"forme": "JGNU",
+"libelle": "Public Joint Stock Company",
+"categorie": "PUBLIC",
+"elf": "JGNU",
+"total": 55,
+"actives": 53
+},
+{
+"forme": "VKZD",
+"libelle": "Foundation",
+"categorie": "FONDATION",
+"elf": "VKZD",
+"total": 42,
+"actives": 42
+},
+{
+"forme": "UAES",
+"libelle": "RAK Economic Zone Company",
+"categorie": "LIMITEE",
+"elf": "UAES",
+"total": 40,
+"actives": 40
+},
+{
+"forme": "H8MU",
+"libelle": "Limited Partnership",
+"categorie": "PERSONNES",
+"elf": "H8MU",
+"total": 29,
+"actives": 29
+},
+{
+"forme": "V2PA",
+"libelle": "Limited Liability Partnership",
+"categorie": "PERSONNES",
+"elf": "V2PA",
+"total": 28,
+"actives": 28
+},
+{
+"forme": "46QC",
+"libelle": "Public Company Limited by Shares",
+"categorie": "LIMITEE",
+"elf": "46QC",
+"total": 26,
+"actives": 25
+},
+{
+"forme": "GU5E",
+"libelle": "Public Company Limited by Shares",
+"categorie": "LIMITEE",
+"elf": "GU5E",
+"total": 18,
+"actives": 18
+},
+{
+"forme": "H0PO",
+"libelle": "Private Limited Company",
+"categorie": "LIMITEE",
+"elf": "H0PO",
+"total": 12,
+"actives": 12
+},
+{
+"forme": "AIR0",
+"libelle": "Limited Partnership",
+"categorie": "PERSONNES",
+"elf": "AIR0",
+"total": 8,
+"actives": 8
+},
+{
+"forme": "3P03",
+"libelle": "Open Ended Investment Company",
+"categorie": "LIMITEE",
+"elf": "3P03",
+"total": 7,
+"actives": 7
+},
+{
+"forme": "RWX4",
+"libelle": "Protected Cell Company",
+"categorie": "LIMITEE",
+"elf": "RWX4",
+"total": 7,
+"actives": 7
+},
+{
+"forme": "LOL8",
+"libelle": "Simple Commandite Company",
+"categorie": "PERSONNES",
+"elf": "LOL8",
+"total": 7,
+"actives": 7
+},
+{
+"forme": "54M6",
+"libelle": "besloten vennootschap met beperkte aansprakelijkheid",
+"categorie": "LIMITEE",
+"elf": "54M6",
+"total": 6,
+"actives": 6
+},
+{
+"forme": "F8VX",
+"libelle": "Joint Liability Company",
+"categorie": "LIMITEE",
+"elf": "F8VX",
+"total": 5,
+"actives": 5
+},
+{
+"forme": "RLB2",
+"libelle": "General Partnership",
+"categorie": "PERSONNES",
+"elf": "RLB2",
+"total": 4,
+"actives": 4
+},
+{
+"forme": "ECAK",
+"libelle": "qi ye",
+"categorie": "AUTRE",
+"elf": "ECAK",
+"total": 3,
+"actives": 3
+},
+{
+"forme": "F3UE",
+"libelle": "General Partnership",
+"categorie": "PERSONNES",
+"elf": "F3UE",
+"total": 3,
+"actives": 3
+},
+{
+"forme": "K65D",
+"libelle": "SA à conseil d'administration (s.a.i.)",
+"categorie": "ACTIONS",
+"elf": "K65D",
+"total": 3,
+"actives": 3
+},
+{
+"forme": "YSP9",
+"libelle": "Private Limited Company",
+"categorie": "LIMITEE",
+"elf": "YSP9",
+"total": 2,
+"actives": 2
+},
+{
+"forme": "MVII",
+"libelle": "Company limited by shares",
+"categorie": "LIMITEE",
+"elf": "MVII",
+"total": 2,
+"actives": 2
+},
+{
+"forme": "G7H0",
+"libelle": "Private Company",
+"categorie": "LIMITEE",
+"elf": "G7H0",
+"total": 2,
+"actives": 2
+},
+{
+"forme": "6EH6",
+"libelle": "company limited by shares",
+"categorie": "LIMITEE",
+"elf": "6EH6",
+"total": 2,
+"actives": 2
+},
+{
+"forme": "5GGB",
+"libelle": "Société anonyme",
+"categorie": "ACTIONS",
+"elf": "5GGB",
+"total": 2,
+"actives": 2
+},
+{
+"forme": "H1UM",
+"libelle": "For-Profit Corporation General Stock",
+"categorie": "ACTIONS",
+"elf": "H1UM",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "FHRL",
+"libelle": "Segregated Portfolio Company",
+"categorie": "LIMITEE",
+"elf": "FHRL",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "EPG7",
+"libelle": "Gong zhong gu fen you xian gong si",
+"categorie": "AUTRE",
+"elf": "EPG7",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "B5TO",
+"libelle": "Società a Responsabilità Limitata con Unico Socio",
+"categorie": "LIMITEE",
+"elf": "B5TO",
+"total": 1,
+"actives": 0
+},
+{
+"forme": "B6ES",
+"libelle": "Public Limited Company",
+"categorie": "ACTIONS",
+"elf": "B6ES",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "BRO8",
+"libelle": "Business Corporation",
+"categorie": "ACTIONS",
+"elf": "BRO8",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "DDKQ",
+"libelle": "Public Limited Company",
+"categorie": "ACTIONS",
+"elf": "DDKQ",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "DSII",
+"libelle": "Corporation",
+"categorie": "ACTIONS",
+"elf": "DSII",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "4VH5",
+"libelle": "Commercial Bank",
+"categorie": "AUTRE",
+"elf": "4VH5",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "4XMS",
+"libelle": "Private Limited Company (multi member)",
+"categorie": "LIMITEE",
+"elf": "4XMS",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "6TPA",
+"libelle": "Sociedad Anónima",
+"categorie": "ACTIONS",
+"elf": "6TPA",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "6XB7",
+"libelle": "exempted limited partnership",
+"categorie": "PERSONNES",
+"elf": "6XB7",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "78VH",
+"libelle": "sharikat musahama",
+"categorie": "AUTRE",
+"elf": "78VH",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "7AS7",
+"libelle": "Exempted Companies Limited by Shares",
+"categorie": "LIMITEE",
+"elf": "7AS7",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "9AAS",
+"libelle": "Professional Corporation",
+"categorie": "ACTIONS",
+"elf": "9AAS",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "9U6F",
+"libelle": "Limited Liability Partnership",
+"categorie": "PERSONNES",
+"elf": "9U6F",
+"total": 1,
+"actives": 0
+},
+{
+"forme": "QVPB",
+"libelle": "Société anonyme",
+"categorie": "ACTIONS",
+"elf": "QVPB",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "OV32",
+"libelle": "Società A Responsabilità Limitata",
+"categorie": "LIMITEE",
+"elf": "OV32",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "NBCI",
+"libelle": "Banking Company - Others",
+"categorie": "LIMITEE",
+"elf": "NBCI",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "O90R",
+"libelle": "Business corporations (which includes professional corporations)",
+"categorie": "ACTIONS",
+"elf": "O90R",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "IWZF",
+"libelle": "Private Company Limited by Shares",
+"categorie": "LIMITEE",
+"elf": "IWZF",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "ID30",
+"libelle": "Limited Partnership",
+"categorie": "PERSONNES",
+"elf": "ID30",
+"total": 1,
+"actives": 0
+},
+{
+"forme": "HRKG",
+"libelle": "Public Company Limited by Guarantee",
+"categorie": "LIMITEE",
+"elf": "HRKG",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "KAEM",
+"libelle": "Private Company Unlimited with Shares",
+"categorie": "ACTIONS",
+"elf": "KAEM",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "TXVC",
+"libelle": "Limited Proprietary Company",
+"categorie": "LIMITEE",
+"elf": "TXVC",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "SQXV",
+"libelle": "Private Limited Company",
+"categorie": "LIMITEE",
+"elf": "SQXV",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "WBKH",
+"libelle": "Private Limited Company",
+"categorie": "LIMITEE",
+"elf": "WBKH",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "VQV6",
+"libelle": "Public Limited Company (listed)",
+"categorie": "ACTIONS",
+"elf": "VQV6",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "XTIQ",
+"libelle": "Corporation",
+"categorie": "ACTIONS",
+"elf": "XTIQ",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "Y1Q4",
+"libelle": "Private stichting",
+"categorie": "AUTRE",
+"elf": "Y1Q4",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "Z0EY",
+"libelle": "Limited Liability Partnership",
+"categorie": "PERSONNES",
+"elf": "Z0EY",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "ZRPO",
+"libelle": "Aktieselskab",
+"categorie": "ACTIONS",
+"elf": "ZRPO",
+"total": 1,
+"actives": 1
 }
 ]

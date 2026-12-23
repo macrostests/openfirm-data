@@ -4,15 +4,63 @@
 "libelle": "(entreprise, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 1817,
+"total": 1814,
 "actives": 0
+},
+{
+"forme": "YOIW",
+"libelle": "Sociedad Anónima",
+"categorie": "ACTIONS",
+"elf": "YOIW",
+"total": 202,
+"actives": 194
+},
+{
+"forme": "P864",
+"libelle": "Sociedad de Responsabilidad Limitada o Sociedad Limitada",
+"categorie": "LIMITEE",
+"elf": "P864",
+"total": 62,
+"actives": 61
 },
 {
 "forme": "(société, forme non précisée)",
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 288,
-"actives": 280
+"total": 22,
+"actives": 21
+},
+{
+"forme": "YYZO",
+"libelle": "Asociación Cooperativa",
+"categorie": "COOPERATIVE",
+"elf": "YYZO",
+"total": 2,
+"actives": 1
+},
+{
+"forme": "EFE3",
+"libelle": "Municipalidad",
+"categorie": "PUBLIC",
+"elf": "EFE3",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "O4X3",
+"libelle": "Asociación civil, Asociación deportiva, Federación",
+"categorie": "ASSOCIATION",
+"elf": "O4X3",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "YW6W",
+"libelle": "Empresa Individual de Responsabilidad Limitada",
+"categorie": "INDIVIDUELLE",
+"elf": "YW6W",
+"total": 1,
+"actives": 1
 }
 ]

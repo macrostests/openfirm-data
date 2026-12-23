@@ -8,11 +8,51 @@
 "actives": 0
 },
 {
+"forme": "SXX9",
+"libelle": "naamloze vennootschap",
+"categorie": "ACTIONS",
+"elf": "SXX9",
+"total": 13,
+"actives": 13
+},
+{
 "forme": "(société, forme non précisée)",
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 24,
-"actives": 23
+"total": 3,
+"actives": 3
+},
+{
+"forme": "2CC3",
+"libelle": "besloten vennootschap",
+"categorie": "LIMITEE",
+"elf": "2CC3",
+"total": 3,
+"actives": 3
+},
+{
+"forme": "FI9R",
+"libelle": "stichting",
+"categorie": "AUTRE",
+"elf": "FI9R",
+"total": 3,
+"actives": 3
+},
+{
+"forme": "54M6",
+"libelle": "besloten vennootschap met beperkte aansprakelijkheid",
+"categorie": "LIMITEE",
+"elf": "54M6",
+"total": 1,
+"actives": 0
+},
+{
+"forme": "52AV",
+"libelle": "stichting particulier fonds",
+"categorie": "AUTRE",
+"elf": "52AV",
+"total": 1,
+"actives": 1
 }
 ]

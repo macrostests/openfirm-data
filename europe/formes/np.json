@@ -4,7 +4,7 @@
 "libelle": "(entreprise, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 1526,
+"total": 1525,
 "actives": 0
 },
 {
@@ -12,7 +12,39 @@
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 44,
-"actives": 42
+"total": 21,
+"actives": 19
+},
+{
+"forme": "7PC4",
+"libelle": "Public Company",
+"categorie": "PUBLIC",
+"elf": "7PC4",
+"total": 17,
+"actives": 16
+},
+{
+"forme": "MTLX",
+"libelle": "Private company",
+"categorie": "LIMITEE",
+"elf": "MTLX",
+"total": 3,
+"actives": 3
+},
+{
+"forme": "VRSU",
+"libelle": "Private Firm",
+"categorie": "AUTRE",
+"elf": "VRSU",
+"total": 3,
+"actives": 3
+},
+{
+"forme": "UZLR",
+"libelle": "Institution",
+"categorie": "AUTRE",
+"elf": "UZLR",
+"total": 1,
+"actives": 1
 }
 ]

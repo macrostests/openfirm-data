@@ -12,7 +12,15 @@
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 5,
-"actives": 5
+"total": 4,
+"actives": 4
+},
+{
+"forme": "6XB7",
+"libelle": "exempted limited partnership",
+"categorie": "PERSONNES",
+"elf": "6XB7",
+"total": 1,
+"actives": 1
 }
 ]

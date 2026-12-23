@@ -8,11 +8,43 @@
 "actives": 0
 },
 {
+"forme": "D37H",
+"libelle": "Shoqëri me Përgjegjësi të Kufizuar",
+"categorie": "AUTRE",
+"elf": "D37H",
+"total": 24,
+"actives": 24
+},
+{
+"forme": "Q22D",
+"libelle": "Shoqëri aksionare",
+"categorie": "AUTRE",
+"elf": "Q22D",
+"total": 15,
+"actives": 14
+},
+{
 "forme": "(société, forme non précisée)",
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 47,
-"actives": 45
+"total": 6,
+"actives": 5
+},
+{
+"forme": "EQOV",
+"libelle": "Aktiengesellschaft",
+"categorie": "ACTIONS",
+"elf": "EQOV",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "W5H8",
+"libelle": "Ndërmarrjet publike sipas ligjit në fuqi për ndërmarrjet publike",
+"categorie": "AUTRE",
+"elf": "W5H8",
+"total": 1,
+"actives": 1
 }
 ]

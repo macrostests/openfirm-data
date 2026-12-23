@@ -4,8 +4,8 @@
 "libelle": "(entreprise, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 192847,
-"actives": 90509
+"total": 192846,
+"actives": 90508
 },
 {
 "forme": "Sendirian Berhad (Sdn. Bhd.)",
@@ -16,14 +16,6 @@
 "actives": 38884
 },
 {
-"forme": "(société, forme non précisée)",
-"libelle": "(société, forme non précisée)",
-"categorie": "AUTRE",
-"elf": null,
-"total": 2256,
-"actives": 2216
-},
-{
 "forme": "Berhad (Bhd.)",
 "libelle": "Berhad (Bhd.)",
 "categorie": "AUTRE",
@@ -32,11 +24,131 @@
 "actives": 480
 },
 {
+"forme": "XEOV",
+"libelle": "Private Limited Company",
+"categorie": "LIMITEE",
+"elf": "XEOV",
+"total": 907,
+"actives": 897
+},
+{
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 657,
+"actives": 635
+},
+{
 "forme": "Perkongsian Liabiliti Terhad (PLT)",
 "libelle": "Perkongsian Liabiliti Terhad (PLT)",
 "categorie": "AUTRE",
 "elf": null,
 "total": 513,
 "actives": 250
+},
+{
+"forme": "7OYN",
+"libelle": "Public Limited Company",
+"categorie": "ACTIONS",
+"elf": "7OYN",
+"total": 366,
+"actives": 361
+},
+{
+"forme": "ZWYK",
+"libelle": "Labuan Company (Limited By Share)",
+"categorie": "ACTIONS",
+"elf": "ZWYK",
+"total": 231,
+"actives": 228
+},
+{
+"forme": "SV3F",
+"libelle": "Sole Proprietorship",
+"categorie": "INDIVIDUELLE",
+"elf": "SV3F",
+"total": 39,
+"actives": 39
+},
+{
+"forme": "SP51",
+"libelle": "Limited Liability Partnership",
+"categorie": "PERSONNES",
+"elf": "SP51",
+"total": 20,
+"actives": 20
+},
+{
+"forme": "COZR",
+"libelle": "Partnership",
+"categorie": "PERSONNES",
+"elf": "COZR",
+"total": 12,
+"actives": 12
+},
+{
+"forme": "P0LR",
+"libelle": "Labuan Company (Unlimited)",
+"categorie": "LIMITEE",
+"elf": "P0LR",
+"total": 8,
+"actives": 8
+},
+{
+"forme": "QAEW",
+"libelle": "Society / Association",
+"categorie": "ASSOCIATION",
+"elf": "QAEW",
+"total": 5,
+"actives": 5
+},
+{
+"forme": "SP0A",
+"libelle": "Labuan Foundation",
+"categorie": "FONDATION",
+"elf": "SP0A",
+"total": 5,
+"actives": 5
+},
+{
+"forme": "JH78",
+"libelle": "Labuan Company (Limited By Guarantee)",
+"categorie": "LIMITEE",
+"elf": "JH78",
+"total": 2,
+"actives": 2
+},
+{
+"forme": "P0TZ",
+"libelle": "Labuan Limited Liability Partnerships",
+"categorie": "PERSONNES",
+"elf": "P0TZ",
+"total": 2,
+"actives": 2
+},
+{
+"forme": "2QMJ",
+"libelle": "Trust",
+"categorie": "FIDUCIE",
+"elf": "2QMJ",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "MVII",
+"libelle": "Company limited by shares",
+"categorie": "LIMITEE",
+"elf": "MVII",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "XTIQ",
+"libelle": "Corporation",
+"categorie": "ACTIONS",
+"elf": "XTIQ",
+"total": 1,
+"actives": 1
 }
 ]

@@ -1,18 +1,386 @@
 [
 {
-"forme": "(société, forme non précisée)",
-"libelle": "(société, forme non précisée)",
+"forme": "ECAK",
+"libelle": "qi ye",
 "categorie": "AUTRE",
-"elf": null,
-"total": 107286,
-"actives": 99029
+"elf": "ECAK",
+"total": 105198,
+"actives": 97107
 },
 {
 "forme": "(entreprise, forme non précisée)",
 "libelle": "(entreprise, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 6913,
+"total": 6908,
 "actives": 0
+},
+{
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 790,
+"actives": 669
+},
+{
+"forme": "6NSC",
+"libelle": "lv shi zhi ye ji gou",
+"categorie": "AUTRE",
+"elf": "6NSC",
+"total": 498,
+"actives": 498
+},
+{
+"forme": "RV48",
+"libelle": "ge ti gong shang hu",
+"categorie": "AUTRE",
+"elf": "RV48",
+"total": 296,
+"actives": 273
+},
+{
+"forme": "254M",
+"libelle": "Si ren gu fen you xian gong si",
+"categorie": "AUTRE",
+"elf": "254M",
+"total": 210,
+"actives": 200
+},
+{
+"forme": "B5UZ",
+"libelle": "shi ye dan wei",
+"categorie": "AUTRE",
+"elf": "B5UZ",
+"total": 66,
+"actives": 59
+},
+{
+"forme": "UMCR",
+"libelle": "nong min zhuan ye he zuo she",
+"categorie": "AUTRE",
+"elf": "UMCR",
+"total": 49,
+"actives": 46
+},
+{
+"forme": "1IWK",
+"libelle": "wai guo chang zhu xin wen ji gou",
+"categorie": "AUTRE",
+"elf": "1IWK",
+"total": 24,
+"actives": 21
+},
+{
+"forme": "E4FG",
+"libelle": "min ban fei qi ye dan wei",
+"categorie": "AUTRE",
+"elf": "E4FG",
+"total": 18,
+"actives": 18
+},
+{
+"forme": "J7SF",
+"libelle": "youxian hehuo qiye",
+"categorie": "AUTRE",
+"elf": "J7SF",
+"total": 17,
+"actives": 17
+},
+{
+"forme": "EPG7",
+"libelle": "Gong zhong gu fen you xian gong si",
+"categorie": "AUTRE",
+"elf": "EPG7",
+"total": 16,
+"actives": 16
+},
+{
+"forme": "ESZ8",
+"libelle": "qi ta（ nong ye ）",
+"categorie": "AUTRE",
+"elf": "ESZ8",
+"total": 14,
+"actives": 13
+},
+{
+"forme": "GGZ5",
+"libelle": "she hui tuan ti",
+"categorie": "AUTRE",
+"elf": "GGZ5",
+"total": 12,
+"actives": 12
+},
+{
+"forme": "SH05",
+"libelle": "qi ta（ ji gou bian zhi ）",
+"categorie": "AUTRE",
+"elf": "SH05",
+"total": 8,
+"actives": 8
+},
+{
+"forme": "S2E3",
+"libelle": "Dan bao you xian gong si",
+"categorie": "AUTRE",
+"elf": "S2E3",
+"total": 8,
+"actives": 8
+},
+{
+"forme": "E1SE",
+"libelle": "gen ju fa li cheng li de shi ti",
+"categorie": "AUTRE",
+"elf": "E1SE",
+"total": 7,
+"actives": 6
+},
+{
+"forme": "2M6Y",
+"libelle": "ji jin hui",
+"categorie": "AUTRE",
+"elf": "2M6Y",
+"total": 6,
+"actives": 6
+},
+{
+"forme": "I39S",
+"libelle": "ji guan",
+"categorie": "AUTRE",
+"elf": "I39S",
+"total": 5,
+"actives": 5
+},
+{
+"forme": "YXJ5",
+"libelle": "zong jiao huo dong chang suo",
+"categorie": "AUTRE",
+"elf": "YXJ5",
+"total": 4,
+"actives": 3
+},
+{
+"forme": "V816",
+"libelle": "zu ji ji ti jing ji zu zhi",
+"categorie": "AUTRE",
+"elf": "V816",
+"total": 4,
+"actives": 4
+},
+{
+"forme": "OH9O",
+"libelle": "ji ceng gong hui",
+"categorie": "AUTRE",
+"elf": "OH9O",
+"total": 4,
+"actives": 4
+},
+{
+"forme": "BDTI",
+"libelle": "bian ban zhi jie guan li ji gou bian zhi de qun zhong tuan ti",
+"categorie": "AUTRE",
+"elf": "BDTI",
+"total": 3,
+"actives": 3
+},
+{
+"forme": "DLEK",
+"libelle": "xiang zhen ji ji ti jing ji zu zhi",
+"categorie": "AUTRE",
+"elf": "DLEK",
+"total": 3,
+"actives": 3
+},
+{
+"forme": "TD8P",
+"libelle": "gǔ fèn yǒu xiàn gōng sī",
+"categorie": "AUTRE",
+"elf": "TD8P",
+"total": 2,
+"actives": 2
+},
+{
+"forme": "E88S",
+"libelle": "gong zheng chu",
+"categorie": "AUTRE",
+"elf": "E88S",
+"total": 2,
+"actives": 2
+},
+{
+"forme": "GPHT",
+"libelle": "qi ta（ wen hua ）",
+"categorie": "AUTRE",
+"elf": "GPHT",
+"total": 2,
+"actives": 2
+},
+{
+"forme": "T417",
+"libelle": "kabusikigaisya",
+"categorie": "AUTRE",
+"elf": "T417",
+"total": 2,
+"actives": 2
+},
+{
+"forme": "E4YV",
+"libelle": "gang ao tai di qu lv you bu men chang zhu nei di ( da lu ) dai biao ji gou",
+"categorie": "PERSONNES",
+"elf": "E4YV",
+"total": 2,
+"actives": 2
+},
+{
+"forme": "5GXA",
+"libelle": "cun ji ji ti jing ji zu zhi",
+"categorie": "AUTRE",
+"elf": "5GXA",
+"total": 2,
+"actives": 2
+},
+{
+"forme": "6EH6",
+"libelle": "company limited by shares",
+"categorie": "LIMITEE",
+"elf": "6EH6",
+"total": 2,
+"actives": 2
+},
+{
+"forme": "5RCH",
+"libelle": "JuSikHoeSa",
+"categorie": "ACTIONS",
+"elf": "5RCH",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "C38B",
+"libelle": "qi ta（ wai jiao ）",
+"categorie": "AUTRE",
+"elf": "C38B",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "BYQJ",
+"libelle": "Bankaktiebolag",
+"categorie": "ACTIONS",
+"elf": "BYQJ",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "6KC0",
+"libelle": "zong jiao yuan xiao",
+"categorie": "AUTRE",
+"elf": "6KC0",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "7OYN",
+"libelle": "Public Limited Company",
+"categorie": "ACTIONS",
+"elf": "7OYN",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "5A9K",
+"libelle": "jun dui shi ye dan wei",
+"categorie": "AUTRE",
+"elf": "5A9K",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "EQOV",
+"libelle": "Aktiengesellschaft",
+"categorie": "ACTIONS",
+"elf": "EQOV",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "DDKQ",
+"libelle": "Public Limited Company",
+"categorie": "ACTIONS",
+"elf": "DDKQ",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "DKUW",
+"libelle": "Osakeyhtiö",
+"categorie": "ACTIONS",
+"elf": "DKUW",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "IBEM",
+"libelle": "ji ceng fa lv fu wu suo",
+"categorie": "AUTRE",
+"elf": "IBEM",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "LURL",
+"libelle": "qi ta（ shi yong yu wu deng ji ji gou de de qing kuang ）",
+"categorie": "AUTRE",
+"elf": "LURL",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "MPUG",
+"libelle": "limited liability company",
+"categorie": "LIMITEE",
+"elf": "MPUG",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "OMUD",
+"libelle": "qi ta（ lv you ）",
+"categorie": "AUTRE",
+"elf": "OMUD",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "OSBR",
+"libelle": "company limited by shares",
+"categorie": "LIMITEE",
+"elf": "OSBR",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "SQXV",
+"libelle": "Private Limited Company",
+"categorie": "LIMITEE",
+"elf": "SQXV",
+"total": 1,
+"actives": 0
+},
+{
+"forme": "TPNT",
+"libelle": "Société européenne",
+"categorie": "AUTRE",
+"elf": "TPNT",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "XTZG",
+"libelle": "Banking Company - Nationalised Bank",
+"categorie": "LIMITEE",
+"elf": "XTZG",
+"total": 1,
+"actives": 1
 }
 ]

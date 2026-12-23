@@ -12,7 +12,23 @@
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 215,
-"actives": 211
+"total": 213,
+"actives": 210
+},
+{
+"forme": "5RDO",
+"libelle": "Sociedad Anonima",
+"categorie": "ACTIONS",
+"elf": "5RDO",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "OV32",
+"libelle": "Società A Responsabilità Limitata",
+"categorie": "LIMITEE",
+"elf": "OV32",
+"total": 1,
+"actives": 0
 }
 ]

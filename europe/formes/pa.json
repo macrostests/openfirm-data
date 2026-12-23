@@ -1,18 +1,114 @@
 [
 {
-"forme": "(société, forme non précisée)",
-"libelle": "(société, forme non précisée)",
-"categorie": "AUTRE",
-"elf": null,
-"total": 6337,
-"actives": 5884
+"forme": "6TPA",
+"libelle": "Sociedad Anónima",
+"categorie": "ACTIONS",
+"elf": "6TPA",
+"total": 4822,
+"actives": 4543
 },
 {
 "forme": "(entreprise, forme non précisée)",
 "libelle": "(entreprise, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 4651,
+"total": 4631,
 "actives": 0
+},
+{
+"forme": "UNCO",
+"libelle": "Fundación de Interés Privado",
+"categorie": "FONDATION",
+"elf": "UNCO",
+"total": 796,
+"actives": 721
+},
+{
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 634,
+"actives": 521
+},
+{
+"forme": "JS13",
+"libelle": "Sociedad de Responsabilidad Limitada",
+"categorie": "LIMITEE",
+"elf": "JS13",
+"total": 88,
+"actives": 84
+},
+{
+"forme": "6EH6",
+"libelle": "company limited by shares",
+"categorie": "LIMITEE",
+"elf": "6EH6",
+"total": 3,
+"actives": 3
+},
+{
+"forme": "PY5Y",
+"libelle": "Sociedad en Comandita por acciones",
+"categorie": "ACTIONS",
+"elf": "PY5Y",
+"total": 3,
+"actives": 3
+},
+{
+"forme": "BSN7",
+"libelle": "Asociación",
+"categorie": "ASSOCIATION",
+"elf": "BSN7",
+"total": 3,
+"actives": 3
+},
+{
+"forme": "BSZ8",
+"libelle": "Stiftung",
+"categorie": "FONDATION",
+"elf": "BSZ8",
+"total": 2,
+"actives": 0
+},
+{
+"forme": "GDT9",
+"libelle": "Sociedad Civil",
+"categorie": "AUTRE",
+"elf": "GDT9",
+"total": 2,
+"actives": 2
+},
+{
+"forme": "NFYA",
+"libelle": "Consorcio",
+"categorie": "AUTRE",
+"elf": "NFYA",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "ECAK",
+"libelle": "qi ye",
+"categorie": "AUTRE",
+"elf": "ECAK",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "V5VG",
+"libelle": "Sociedad en Comandita simple",
+"categorie": "PERSONNES",
+"elf": "V5VG",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "YOIW",
+"libelle": "Sociedad Anónima",
+"categorie": "ACTIONS",
+"elf": "YOIW",
+"total": 1,
+"actives": 1
 }
 ]

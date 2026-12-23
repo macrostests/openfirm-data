@@ -8,12 +8,28 @@
 "actives": 1146
 },
 {
+"forme": "M6YY",
+"libelle": "Private limited company",
+"categorie": "LIMITEE",
+"elf": "M6YY",
+"total": 429,
+"actives": 429
+},
+{
 "forme": "(société, forme non précisée)",
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 917,
-"actives": 914
+"total": 315,
+"actives": 314
+},
+{
+"forme": "QWFD",
+"libelle": "Overseas company",
+"categorie": "SUCCURSALE",
+"elf": "QWFD",
+"total": 122,
+"actives": 120
 },
 {
 "forme": "Overseas Company",
@@ -24,11 +40,35 @@
 "actives": 39
 },
 {
+"forme": "7WL9",
+"libelle": "Public limited company",
+"categorie": "ACTIONS",
+"elf": "7WL9",
+"total": 29,
+"actives": 29
+},
+{
+"forme": "SXY3",
+"libelle": "Incorporated society",
+"categorie": "ACTIONS",
+"elf": "SXY3",
+"total": 20,
+"actives": 20
+},
+{
 "forme": "Public Company",
 "libelle": "Public Company",
 "categorie": "PUBLIC",
 "elf": null,
 "total": 7,
 "actives": 3
+},
+{
+"forme": "BCM3",
+"libelle": "Credit Union",
+"categorie": "COOPERATIVE",
+"elf": "BCM3",
+"total": 2,
+"actives": 2
 }
 ]

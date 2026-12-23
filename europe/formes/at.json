@@ -1,18 +1,362 @@
 [
 {
+"forme": "AXSB",
+"libelle": "Gesellschaft mit beschränkter Haftung",
+"categorie": "AUTRE",
+"elf": "AXSB",
+"total": 30390,
+"actives": 26944
+},
+{
 "forme": "(société, forme non précisée)",
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 48801,
-"actives": 42752
+"total": 4939,
+"actives": 3163
 },
 {
 "forme": "(entreprise, forme non précisée)",
 "libelle": "(entreprise, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 5809,
+"total": 4667,
+"actives": 0
+},
+{
+"forme": "ONF1",
+"libelle": "Kommanditgesellschaft",
+"categorie": "PERSONNES",
+"elf": "ONF1",
+"total": 3254,
+"actives": 2773
+},
+{
+"forme": "ECWU",
+"libelle": "Einzelunternehmer",
+"categorie": "AUTRE",
+"elf": "ECWU",
+"total": 3167,
+"actives": 2614
+},
+{
+"forme": "5WWO",
+"libelle": "Privatstiftung",
+"categorie": "FONDATION",
+"elf": "5WWO",
+"total": 1942,
+"actives": 1810
+},
+{
+"forme": "DX6Z",
+"libelle": "Verein",
+"categorie": "AUTRE",
+"elf": "DX6Z",
+"total": 1791,
+"actives": 1733
+},
+{
+"forme": "JTAV",
+"libelle": "Offene Gesellschaft",
+"categorie": "AUTRE",
+"elf": "JTAV",
+"total": 1495,
+"actives": 1161
+},
+{
+"forme": "JJYT",
+"libelle": "Körperschaft öffentlichen Rechts",
+"categorie": "AUTRE",
+"elf": "JJYT",
+"total": 1080,
+"actives": 1056
+},
+{
+"forme": "EQOV",
+"libelle": "Aktiengesellschaft",
+"categorie": "ACTIONS",
+"elf": "EQOV",
+"total": 721,
+"actives": 572
+},
+{
+"forme": "NIJH",
+"libelle": "Erwerbs- und Wirtschaftsgenossenschaft",
+"categorie": "AUTRE",
+"elf": "NIJH",
+"total": 626,
+"actives": 418
+},
+{
+"forme": "E9OX",
+"libelle": "Gemeinnützige Stiftung",
+"categorie": "FONDATION",
+"elf": "E9OX",
+"total": 123,
+"actives": 118
+},
+{
+"forme": "UI81",
+"libelle": "Gesellschaft des bürgerlichen Rechts",
+"categorie": "AUTRE",
+"elf": "UI81",
+"total": 119,
+"actives": 114
+},
+{
+"forme": "BCSV",
+"libelle": "Flexible Kapitalgesellschaft",
+"categorie": "AUTRE",
+"elf": "BCSV",
+"total": 99,
+"actives": 99
+},
+{
+"forme": "CAQ1",
+"libelle": "Versicherungsverein auf Gegenseitigkeit",
+"categorie": "AUTRE",
+"elf": "CAQ1",
+"total": 43,
+"actives": 41
+},
+{
+"forme": "1NOX",
+"libelle": "Sonstiger Rechtsträger",
+"categorie": "AUTRE",
+"elf": "1NOX",
+"total": 34,
+"actives": 33
+},
+{
+"forme": "JQOI",
+"libelle": "Sparkasse",
+"categorie": "AUTRE",
+"elf": "JQOI",
+"total": 19,
+"actives": 18
+},
+{
+"forme": "G3R6",
+"libelle": "Einzelkaufmann",
+"categorie": "AUTRE",
+"elf": "G3R6",
+"total": 17,
+"actives": 17
+},
+{
+"forme": "O65B",
+"libelle": "Europäische Gesellschaft (SE)",
+"categorie": "ACTIONS",
+"elf": "O65B",
+"total": 15,
+"actives": 12
+},
+{
+"forme": "54M6",
+"libelle": "besloten vennootschap met beperkte aansprakelijkheid",
+"categorie": "LIMITEE",
+"elf": "54M6",
+"total": 9,
+"actives": 4
+},
+{
+"forme": "8XDW",
+"libelle": "Genossenschaft",
+"categorie": "AUTRE",
+"elf": "8XDW",
+"total": 8,
+"actives": 8
+},
+{
+"forme": "2HBR",
+"libelle": "Gesellschaft mit beschränkter Haftung",
+"categorie": "AUTRE",
+"elf": "2HBR",
+"total": 8,
+"actives": 6
+},
+{
+"forme": "GVPD",
+"libelle": "Offene Handelsgesellschaft",
+"categorie": "AUTRE",
+"elf": "GVPD",
+"total": 7,
+"actives": 5
+},
+{
+"forme": "MVII",
+"libelle": "Company limited by shares",
+"categorie": "LIMITEE",
+"elf": "MVII",
+"total": 5,
+"actives": 5
+},
+{
+"forme": "H0PO",
+"libelle": "Private Limited Company",
+"categorie": "LIMITEE",
+"elf": "H0PO",
+"total": 3,
+"actives": 1
+},
+{
+"forme": "8Z6G",
+"libelle": "Kommanditgesellschaft",
+"categorie": "PERSONNES",
+"elf": "8Z6G",
+"total": 3,
+"actives": 3
+},
+{
+"forme": "AAL7",
+"libelle": "Kommandit-Erwerbsgesellschaft",
+"categorie": "PERSONNES",
+"elf": "AAL7",
+"total": 3,
+"actives": 3
+},
+{
+"forme": "7RRP",
+"libelle": "Aktiengesellschaft",
+"categorie": "ACTIONS",
+"elf": "7RRP",
+"total": 2,
+"actives": 2
+},
+{
+"forme": "3EKS",
+"libelle": "Limited liability company",
+"categorie": "LIMITEE",
+"elf": "3EKS",
+"total": 2,
+"actives": 2
+},
+{
+"forme": "SGST",
+"libelle": "Europäische Aktiengesellschaft",
+"categorie": "ACTIONS",
+"elf": "SGST",
+"total": 2,
+"actives": 2
+},
+{
+"forme": "K65D",
+"libelle": "SA à conseil d'administration (s.a.i.)",
+"categorie": "ACTIONS",
+"elf": "K65D",
+"total": 2,
+"actives": 2
+},
+{
+"forme": "P418",
+"libelle": "Società Per Azioni",
+"categorie": "AUTRE",
+"elf": "P418",
+"total": 2,
+"actives": 2
+},
+{
+"forme": "69H1",
+"libelle": "Europäische Genossenschaft (SCE)",
+"categorie": "AUTRE",
+"elf": "69H1",
+"total": 1,
+"actives": 0
+},
+{
+"forme": "7TPC",
+"libelle": "Trust",
+"categorie": "FIDUCIE",
+"elf": "7TPC",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "B5PM",
+"libelle": "naamloze vennootschap",
+"categorie": "ACTIONS",
+"elf": "B5PM",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "DM88",
+"libelle": "Europäische wirtschaftliche Interessenvereinigung",
+"categorie": "AUTRE",
+"elf": "DM88",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "DP3Q",
+"libelle": "Sociedad de Responsabilidad Limitada",
+"categorie": "LIMITEE",
+"elf": "DP3Q",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "BPLS",
+"libelle": "Uždarosios akcinės bendrovės",
+"categorie": "AUTRE",
+"elf": "BPLS",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "JUHG",
+"libelle": "Offene Erwerbsgesellschaft",
+"categorie": "AUTRE",
+"elf": "JUHG",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "QVPB",
+"libelle": "Société anonyme",
+"categorie": "ACTIONS",
+"elf": "QVPB",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "P9F2",
+"libelle": "Korlátolt felelősségű társaság",
+"categorie": "AUTRE",
+"elf": "P9F2",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "R85P",
+"libelle": "Naamloze vennootschap",
+"categorie": "ACTIONS",
+"elf": "R85P",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "V2YH",
+"libelle": "Stiftung des privaten Rechts",
+"categorie": "FONDATION",
+"elf": "V2YH",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "V44D",
+"libelle": "stichting",
+"categorie": "AUTRE",
+"elf": "V44D",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "W2NK",
+"libelle": "Anónimi Etería",
+"categorie": "AUTRE",
+"elf": "W2NK",
+"total": 1,
 "actives": 0
 }
 ]

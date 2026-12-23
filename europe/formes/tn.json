@@ -8,11 +8,43 @@
 "actives": 0
 },
 {
+"forme": "YVSL",
+"libelle": "Société anonyme",
+"categorie": "ACTIONS",
+"elf": "YVSL",
+"total": 77,
+"actives": 77
+},
+{
+"forme": "WSE1",
+"libelle": "Société à responsabilité limitée",
+"categorie": "LIMITEE",
+"elf": "WSE1",
+"total": 45,
+"actives": 45
+},
+{
 "forme": "(société, forme non précisée)",
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 154,
-"actives": 153
+"total": 22,
+"actives": 21
+},
+{
+"forme": "AF67",
+"libelle": "Société unipersonnelle à responsabilité limitée",
+"categorie": "LIMITEE",
+"elf": "AF67",
+"total": 9,
+"actives": 9
+},
+{
+"forme": "F502",
+"libelle": "Entreprise individuelle",
+"categorie": "INDIVIDUELLE",
+"elf": "F502",
+"total": 1,
+"actives": 1
 }
 ]
