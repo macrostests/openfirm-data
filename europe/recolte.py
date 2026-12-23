@@ -2995,7 +2995,8 @@ def avec_gleif(cc, d):
     g["cle"] = cle(g["Entity.LegalName"]); g = g[g["cle"].ne("")].drop_duplicates("cle"); k = cle(d["nom"]); d = d.copy()
     d["lei"] = k.map(g.set_index("cle")["LEI"]).where(~k.duplicated(keep=False)); n = g[~g["cle"].isin(set(k))]
     a = pd.DataFrame({"pays": cc, "id": cc + ":" + n["LEI"], "numero": n["LEI"], "nom": n["Entity.LegalName"], "lei": n["LEI"], "code_postal": n["Entity.LegalAddress.PostalCode"], "ville": n["Entity.LegalAddress.City"],
-                      "numero_registre": n["Entity.RegistrationAuthority.RegistrationAuthorityEntityID"], "statut": n["Entity.EntityStatus"].map({"ACTIVE": "actif", "INACTIVE": "radie"}).fillna("autre"), "source": "GLEIF, Golden Copy (identifiants LEI)", "licence": "CC0 1.0"})
+                      "numero_registre": n["Entity.RegistrationAuthority.RegistrationAuthorityEntityID"], "statut": n["Entity.EntityStatus"].map({"ACTIVE": "actif", "INACTIVE": "radie"}).fillna("autre"), "source": "GLEIF, Golden Copy (identifiants LEI)", "licence": "CC0 1.0",
+                      "forme_brute": n["Entity.LegalForm.EntityLegalFormCode"].where(~n["Entity.LegalForm.EntityLegalFormCode"].isin(["8888", "9999"]))})   # 23.12 : la forme (code ELF) était perdue
     print(f"[{cc}] GLEIF : {len(g)} entités, {int(d['lei'].notna().sum())} reliées par le nom, {len(a)} ajoutées", flush=True)
     return pd.concat([d, a], ignore_index=True)
 
