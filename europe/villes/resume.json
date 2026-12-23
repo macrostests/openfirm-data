@@ -472,8 +472,8 @@
   "placees": 31507
  },
  "kz": {
-  "actives": 349,
-  "placees": 332
+  "actives": 7091,
+  "placees": 7040
  },
  "la": {
   "actives": 156048,
@@ -902,6 +902,10 @@
  "us-dc": {
   "actives": 122452,
   "placees": 122032
+ },
+ "us-de": {
+  "actives": 65767,
+  "placees": 50694
  },
  "us-ia": {
   "actives": 354369,
