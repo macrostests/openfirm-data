@@ -7079,12 +7079,16 @@ def outremer():
     url = next(r["url"] for r in meta["resources"] if r.get("url", "").lower().endswith(".parquet") and "stocketablissement" in u(r) and not any(x in u(r) for x in ("liens", "histori", "doublons")))
     telecharger(url, "/tmp/etab.parquet"); r2().download_file("openfirm-site", "_state/europe/fr/entreprises.parquet", "/tmp/fr.parquet"); c = duckdb.connect(); c.execute("SET memory_limit='10GB'")
     c.execute("""CREATE TABLE s AS SELECT DISTINCT ON (siren) CAST(siren AS VARCHAR) AS siren, codeCommuneEtablissement AS com, codePostalEtablissement AS cp, libelleCommuneEtablissement AS lib FROM '/tmp/etab.parquet'
-                 WHERE lower(CAST(etablissementSiege AS VARCHAR)) IN ('true', '1') AND substr(codeCommuneEtablissement, 1, 2) = '97'"""); os.remove("/tmp/etab.parquet")
-    d = c.execute("SELECT f.*, s.com, s.cp, s.lib FROM '/tmp/fr.parquet' f JOIN s ON CAST(f.numero AS VARCHAR) = s.siren").df(); d["cc"] = d["com"].str[:3].map(OUTREMER)
+                 WHERE lower(CAST(etablissementSiege AS VARCHAR)) IN ('true', '1') AND (substr(codeCommuneEtablissement, 1, 2) = '97' OR substr(codeCommuneEtablissement, 1, 3) IN ('984', '986', '988'))"""); os.remove("/tmp/etab.parquet")
+    d = c.execute("SELECT f.*, s.com, s.cp, s.lib FROM '/tmp/fr.parquet' f JOIN s ON CAST(f.numero AS VARCHAR) = s.siren").df(); d["cc"] = d["com"].str[:3].map({**OUTREMER, "984": "tf", "986": "wf", "988": "nc"})
     d.loc[d["com"].isin(["97123"]), "cc"] = "bl"; d.loc[d["com"].isin(["97127"]), "cc"] = "mf"   # anciens codes de Saint-Barthélemy et Saint-Martin
     print(f"[outremer] {len(d)} sièges ; {d['cc'].value_counts(dropna=False).to_dict()}", flush=True)
     for cc, x in d[d["cc"].notna()].groupby("cc"):
         x = x.copy(); x["pays"] = cc; x["id"] = cc + ":" + x["numero"].astype(str); x["code_postal"] = x["cp"]; x["ville"] = x["lib"].str.title(); x["source"] = "INSEE, base Sirene (unités légales et établissements)"
+        if cc in ("tf", "wf", "nc"):   # 23.12 : ces territoires ont leur propre répertoire ; Sirene n'en a qu'une part
+            if len(x) >= 10:
+                ecrire(cc, avec_gleif(cc, x.reset_index(drop=True)), {"partiel": True, "note": "très partiel : entreprises du territoire inscrites aussi à l'INSEE (Sirene), et LEI ; répertoire local non lu"})
+            continue
         ecrire(cc, x.reset_index(drop=True), {"note": "siège dans le territoire ; déjà compté dans fr", "inclus_dans": "fr"})
 
 
