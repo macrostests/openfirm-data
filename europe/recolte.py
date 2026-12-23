@@ -7079,12 +7079,16 @@ def outremer():
     url = next(r["url"] for r in meta["resources"] if r.get("url", "").lower().endswith(".parquet") and "stocketablissement" in u(r) and not any(x in u(r) for x in ("liens", "histori", "doublons")))
     telecharger(url, "/tmp/etab.parquet"); r2().download_file("openfirm-site", "_state/europe/fr/entreprises.parquet", "/tmp/fr.parquet"); c = duckdb.connect(); c.execute("SET memory_limit='10GB'")
     c.execute("""CREATE TABLE s AS SELECT DISTINCT ON (siren) CAST(siren AS VARCHAR) AS siren, codeCommuneEtablissement AS com, codePostalEtablissement AS cp, libelleCommuneEtablissement AS lib FROM '/tmp/etab.parquet'
-                 WHERE lower(CAST(etablissementSiege AS VARCHAR)) IN ('true', '1') AND substr(codeCommuneEtablissement, 1, 2) = '97'"""); os.remove("/tmp/etab.parquet")
-    d = c.execute("SELECT f.*, s.com, s.cp, s.lib FROM '/tmp/fr.parquet' f JOIN s ON CAST(f.numero AS VARCHAR) = s.siren").df(); d["cc"] = d["com"].str[:3].map(OUTREMER)
+                 WHERE lower(CAST(etablissementSiege AS VARCHAR)) IN ('true', '1') AND (substr(codeCommuneEtablissement, 1, 2) = '97' OR substr(codeCommuneEtablissement, 1, 3) IN ('984', '986', '988'))"""); os.remove("/tmp/etab.parquet")
+    d = c.execute("SELECT f.*, s.com, s.cp, s.lib FROM '/tmp/fr.parquet' f JOIN s ON CAST(f.numero AS VARCHAR) = s.siren").df(); d["cc"] = d["com"].str[:3].map({**OUTREMER, "984": "tf", "986": "wf", "988": "nc"})
     d.loc[d["com"].isin(["97123"]), "cc"] = "bl"; d.loc[d["com"].isin(["97127"]), "cc"] = "mf"   # anciens codes de Saint-Barthélemy et Saint-Martin
     print(f"[outremer] {len(d)} sièges ; {d['cc'].value_counts(dropna=False).to_dict()}", flush=True)
     for cc, x in d[d["cc"].notna()].groupby("cc"):
         x = x.copy(); x["pays"] = cc; x["id"] = cc + ":" + x["numero"].astype(str); x["code_postal"] = x["cp"]; x["ville"] = x["lib"].str.title(); x["source"] = "INSEE, base Sirene (unités légales et établissements)"
+        if cc in ("tf", "wf", "nc"):   # 23.12 : ces territoires ont leur propre répertoire ; Sirene n'en a qu'une part
+            if len(x) >= 10:
+                ecrire(cc, avec_gleif(cc, x.reset_index(drop=True)), {"partiel": True, "note": "très partiel : entreprises du territoire inscrites aussi à l'INSEE (Sirene), et LEI ; répertoire local non lu"})
+            continue
         ecrire(cc, x.reset_index(drop=True), {"note": "siège dans le territoire ; déjà compté dans fr", "inclus_dans": "fr"})
 
 
@@ -8454,12 +8458,16 @@ def ohada():
     if av.get("jour", "") < (pd.Timestamp.now() - pd.Timedelta(days=3)).strftime("%Y-%m-%d") or av.get("fini"):
         av = {}
     V = av.get("V") or {}; attendu = 0; propre = lambda s: re.sub(r"\s+", " ", H.unescape(re.sub(r"<[^>]*>", " ", str(s or "")))).strip()
-    pages = dict(av.get("pages") or {})
+    pages = dict(av.get("pages") or {}); N = av.get("taille") or 500; sautees = list(av.get("sautees") or []); depart = time.time()   # le site met environ 100 s par demande quelle que soit la page : peu de demandes, plus de lignes
+    garder = lambda: r2().put_object(Bucket="openfirm-site", Key="_state/europe/ohada-avance/etat.json", Body=json.dumps({"jour": time.strftime("%Y-%m-%d"), "taille": N, "pages": pages, "sautees": sautees, "V": V}, ensure_ascii=False).encode())
     for t in ("M", "K"):
         i = (av.get("pages") or {}).get(t, 0) + 1; total = None
-        while total is None or (i - 1) * 100 < total:
-            c = {"current": i, "rowCount": 100, "searchPhrase": "", "typePrs": t, **{k: "" for k in ("companyShortName", "companyName", "nRccm", "refDos", "active", "ident", "typeLegalForm", "tradeName")}}
-            for k in range(5):
+        while total is None or (i - 1) * N < total:
+            if time.time() - depart > 4.5 * 3600:
+                garder(); raise RuntimeError(f"ohada : {len(V)} lues, avancement gardé, à relancer pour la suite")
+            c = {"current": i, "rowCount": N, "searchPhrase": "", "typePrs": t, **{k: "" for k in ("companyShortName", "companyName", "nRccm", "refDos", "active", "ident", "typeLegalForm", "tradeName")}}
+            t0 = time.time()
+            for k in range(4):
                 time.sleep(1.2 if not k else 40 * k)
                 try:
                     q = urllib.request.Request(U, data=urllib.parse.urlencode(c).encode(), headers={**UA, "X-Requested-With": "XMLHttpRequest", "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8"})
@@ -8473,7 +8481,10 @@ def ohada():
                 except Exception as e:
                     print(f"[ohada] {t} page {i} : {type(e).__name__}", flush=True)
             else:
-                raise RuntimeError(f"ohada : {t} page {i} sans réponse, rien n'est écrit")
+                sautees.append([t, i]); print(f"[ohada] {t} page {i} sautée après 4 essais", flush=True)
+                if total is None or sautees[-3:] == [[t, i - 2], [t, i - 1], [t, i]]:   # le site ne répond plus : on garde et on s'arrête
+                    sautees = [q for q in sautees if q[0] != t or q[1] < i - 2]; pages[t] = max(0, i - 3); garder(); raise RuntimeError(f"ohada : {t} page {i} sans réponse, {len(V)} lues gardées, à relancer")
+                pages[t] = i; i += 1; continue
             if total is None:
                 total = int(j["total"]); attendu += total; print(f"[ohada] type {t} : {total} annoncées", flush=True)
             for l in j["rows"]:
@@ -8481,10 +8492,10 @@ def ohada():
             if not j["rows"]:
                 break
             pages[t] = i
-            if i % 40 == 0:
-                r2().put_object(Bucket="openfirm-site", Key="_state/europe/ohada-avance/etat.json", Body=json.dumps({"jour": time.strftime("%Y-%m-%d"), "pages": pages, "V": V}, ensure_ascii=False).encode())
-            if i % 100 == 0:
-                print(f"[ohada] {t} page {i} : {len(V)}", flush=True)
+            if i == 1 and len(j["rows"]) < min(N, total):   # le site limite la taille : on suit la sienne
+                N = len(j["rows"]); print(f"[ohada] taille de page ramenée à {N}", flush=True)
+            if i < 6 or i % 10 == 0:
+                garder(); print(f"[ohada] {t} page {i} : {len(V)} lues, {time.time() - t0:.0f} s la page", flush=True)
             i += 1
     r2().put_object(Bucket="openfirm-site", Key="_state/europe/ohada-avance/etat.json", Body=json.dumps({"jour": time.strftime("%Y-%m-%d"), "fini": True}).encode())
     if len(V) < 0.9 * attendu:
@@ -8814,6 +8825,362 @@ def zimbabwe_noms():
 
 
 
+def sondes135():   # 23.12 (7h45) : pays sans liste trouvée ; pages officielles, structure seulement
+    grouper([
+        ("ph", ["https://www.sec.gov.ph/wp-content/uploads/2023/10/2023Notice_List-of-Corporations-for-Revocation-due-to-Non-Use-of-Corporate-Charter-corrected.pdf", "https://www.sec.gov.ph/wp-content/uploads/2019/12/2015Suspension_2008RegisteredCorporations.pdf", "https://www.sec.gov.ph/?p=26917", "https://sec.gov.ph/category/order-revocation-pr-2023"]),
+        ("hn", ["https://www.sar.gob.hn/wp-content/uploads/2025/11/Bases-de-datos.pdf", "https://www.sar.gob.hn/"]),
+        ("sx", ["https://www.chamberofcommerce.sx/", "https://www.smn-news.com/index.php/st-maarten-st-martin-news/41792-coci-launches-online-registry-search-option.html"]),
+        ("kn", ["https://nia.gov.kn/companies-registry/", "https://www.fsrc.kn/"]),
+        ("mz", ["https://www.portaldogoverno.gov.mz/por/Governo/Legislacao/Boletins-da-Republica", "https://www.inm.gov.mz/"]),
+        ("sl", ["https://oarg.gov.sl/Name_SEARCH/search.php", "https://oarg.gov.sl/"]),
+        ("ao", ["https://gue.gov.ao/portal/", "https://gue.gov.ao/portal/publicacao"]),
+        ("ly", ["https://cr.economy.gov.ly/", "https://www.economy.gov.ly/"]),
+        ("om", ["https://business.gov.om/", "https://www.business.gov.om/ieasy/"]),
+        ("tz", ["https://ors.brela.go.tz/", "https://www.brela.go.tz/"]),
+        ("ps", ["https://www.mne.gov.ps/"]),
+        ("mp", ["https://www.registrar.cnmi.gov/", "https://registrar.cnmi.gov/efs/"]),
+        ("lk", ["https://www.drc.gov.lk/", "https://eroc.drc.gov.lk/"]),
+        ("et", ["https://etrade.gov.et/"]),
+        ("ad", ["https://www.bopa.ad/"]),
+        ("dj", ["https://ccd.dj/"]),
+        ("gy", ["https://dcraguyana.org/"]),
+        ("bg", ["https://portal.registryagency.bg/"]),
+        ("bt", ["https://www.moice.gov.bt/", "https://www.g2c.gov.bt/"]),
+        ("gh", ["https://orc.gov.gh/"]),
+        ("mw", ["https://www.registrargeneral.gov.mw/"]),
+        ("ga", ["https://www.anpigabon.ga/", "https://jo.gouv.ga/"]),
+    ], 8)
+
+
+def sondes136():   # 23.12 (7h50) : Ghana (sociétés dissoutes), Angola (publications), Saint-Martin néerlandais, Sierra Leone : liens et structure seulement
+    import html as H
+    for nom, us in (("gh", ["https://orc.gov.gh/"]), ("ao", ["https://gue.gov.ao/sigue2"]), ("sx", ["https://www.chamberofcommerce.sx/services/business-registry/"])):
+        for u in us:
+            try:
+                b = get(urllib.parse.urljoin(u, "/robots.txt"), 40).decode("utf-8", "replace"); print(f"[{nom}] robots : {re.sub(chr(10), ' | ', chr(10).join(l for l in b.split(chr(10)) if not l.startswith('#')))[:900]}", flush=True)
+                if not permis(u):
+                    print(f"[{nom}] interdit"); continue
+                x = _page(u); L = sorted({(urllib.parse.urljoin(u, H.unescape(l))[:170], re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", n)).strip()[:50]) for l, n in re.findall(r'(?s)<a[^>]+href=["\']([^"\'#]+)["\'][^>]*>(.*?)</a>', x)})
+                L = [q for q in L if re.search(r"(?i)dissol|publica|search|regist|compan|empresa|busca|consult", " ".join(q))]
+                for q in L[:45]:
+                    print(f"[{nom}] {q}", flush=True)
+                print(f"[{nom}] champs {masque_html(' '.join(re.findall(r'(?s)<(?:form|input|select|iframe|script)[^>]*(?:action|name|src)=[^>]*>', x)))[:2500]}", flush=True)
+                M = [q[0] for q in L if (nom == "gh" and "dissol" in q[0].lower()) or (nom == "ao" and "publica" in q[0].lower())][:3]
+                for m in M:
+                    if permis(m):
+                        time.sleep(2); y = _page(m); print(f"[{nom}] {m} : {len(y)} car., {len(re.findall('<tr', y))} lignes, captcha {'captcha' in y.lower()} ; {masque_html(' '.join(re.findall(r'(?s)<(?:form|input|select|th|iframe)[^>]*>', y)))[:900]} ; {[re.sub(r'<[^>]+>', '', t).strip()[:40] for t in re.findall(r'(?s)<th[^>]*>(.*?)</th>', y)][:15]} ; scripts {re.findall(r'(?:url|fetch|ajax)[^\n]{0,140}', y)[:8]} ; pages {sorted(set(re.findall(r'[?&]page=\d+', y)))[-3:]} ; {re.findall(r'(?i)[^<>]{0,60}(?:showing|total|results|resultados|registos)[^<>]{0,60}', y)[:6]}", flush=True)
+            except Exception as e:
+                print(f"[{nom}] {u} {type(e).__name__} {str(e)[:200]}", flush=True)
+
+
+def sondes137():   # 23.12 (7h45) : Angola, publications de sociétés : règles du site, puis forme d'une réponse (texte masqué)
+    b = get("https://gue.gov.ao/robots.txt", 40).decode("utf-8", "replace"); print("[ao] " + re.sub(r"\s*\n\s*#?\s*", " | ", b[:2600]), flush=True)
+    for u in ("https://gue.gov.ao/sigue2/publicacao?empresa=" + q for q in ("comercio", "construcoes")):
+        if not permis(u):
+            print("[ao] interdit"); return
+        time.sleep(3); x = _page(u); c = re.sub(r"(?s)<(script|style)[ >].*?</\1>", "", x); i = max(c.find('name="telefone"'), 0)
+        print(f"[ao] {len(x)} car. ; liens de pages {sorted(set(re.findall(r'[?&](?:amp;)?page=(\d+)', x)), key=int)[-3:]} ; cartes {len(re.findall(r'(?i)class=.[^>]*card', c))} ; {re.findall(r'(?i)[^<>]{0,50}(?:resultad|registo|total)[^<>]{0,50}', c)[:8]}", flush=True)
+        print("[ao] forme " + re.sub(r"\s+", " ", re.sub(r">([^<]*)<", lambda m: ">" + (re.sub(r"[^\W\d_]", "x", re.sub(r"\d", "9", m.group(1))) if not re.search(r"(?i)^\s*(?:nif|data|sede|objec?to|capital|empresa|s[oó]cio|gerente|resumo|local|forma|tipo|ver|detalhe)[^<]{0,25}$", m.group(1)) else m.group(1)) + "<", c[i:i + 14000]))[:3800], flush=True)
+
+
+def angola_gue():
+    """23.12 : Angola, publications officielles des sociétés (Guiché Único da Empresa, gue.gov.ao, recherche publique sans compte ni captcha ; robots.txt « User-agent: * Allow: / », Content-Signal search=yes).
+    On lit seulement la liste des résultats : dénomination, NIF, forme, date. Jamais les fiches, les associés ni les recherches par personne. Lecture en plusieurs passages ; la base est complétée à chaque passage."""
+    import html as H
+    U = "https://gue.gov.ao/sigue2/publicacao?empresa={}&page={}"
+    if not permis(U.format("comercio", 2)):
+        raise RuntimeError("ao : interdit par robots.txt")
+    TERMES = [", lda", "comercio", "(su)", "prestacao", ", s.a", "cooperativa"]
+    L = Lente("ao", [[t, 1] for t in TERMES], 1.2, 4.3 * 3600); V = L.e["vus"]; nb = L.e.setdefault("totaux", {}); coupe = None
+    if not L.e["file"] and nb:   # cycle fini : la liste est dans l'ordre d'arrivée, on reprend seulement à la dernière page lue de chaque mot
+        L.e["file"] = [[t, max(1, nb[t] // 10)] for t in TERMES]
+    def lire(t, n):
+        L.attendre(); x = _page(U.format(urllib.parse.quote(t), n)); m = re.search(r"([\d.,]+)\s*Resultado", x); neuf = lus = 0
+        for l in re.findall(r"(?is)<tr[^>]*>(.*?)</tr>", x):
+            i = re.search(r"/publicacao/ver/[^/\"]+/([A-Za-z0-9+=%]+)", l); c = re.findall(r"(?is)<td[^>]*>(.*?)</td>", l)
+            if not i or len(c) < 4:
+                continue
+            p = re.split(r"(?i)<br\s*/?>", c[1]); q = lambda s: re.sub(r"\s+", " ", H.unescape(re.sub(r"<[^>]+>", " ", s))).strip(); lus += 1; k = i.group(1); neuf += k not in V
+            j = re.search(r"\d{4}-\d\d-\d\d", p[1] if len(p) > 1 else ""); V[k] = [q(p[0]), q(c[2]), q(c[3]), j.group(0) if j else ""]
+        return int(re.sub(r"\D", "", m.group(1))) if m else 0, lus, neuf
+    try:
+        if not nb:
+            for t in TERMES:
+                nb[t] = lire(t, 1)[0]
+            print(f"[ao] totaux annoncés {nb}", flush=True); L.garder()
+        vide = 0
+        while L.tour():
+            t, n = L.e["file"][0]; tot, lus, neuf = lire(t, n)
+            if tot:
+                nb[t] = tot
+            vide = vide + 1 if not lus else 0
+            if vide >= 3 and (n - 1) * 10 < nb[t]:
+                L.stop(f"pages vides à partir de la page {n - 2}")
+            L.e["pages"] = L.e.get("pages", 0) + 1
+            if n % 500 == 0:
+                print(f"[ao] « {t} » page {n} sur {nb[t] // 10 + 1} : {len(V)} publications", flush=True)
+            if n * 10 >= nb[t]:
+                L.e["file"].pop(0); print(f"[ao] « {t} » fini : {len(V)} publications", flush=True)
+            else:
+                L.e["file"][0][1] = n + 1
+    except RuntimeError as e:   # temps écoulé ou refus du site : l'avancement est gardé, la base est quand même complétée
+        coupe = e; L.garder()
+    d = pd.DataFrame([(k, *v) for k, v in V.items()], columns=["ref", "nom", "nif", "forme", "date"]); print(f"[ao] {len(d)} publications ; NIF {d['nif'].str.replace(r'[0-9]', '9', regex=True).str.replace(r'[A-Z]', 'A', regex=True).value_counts().head(6).to_dict()} ; formes {d['forme'].value_counts().head(12).to_dict()} ; années {d['date'].str[:4].value_counts().head(12).to_dict()}", flush=True)
+    d = d[d["nif"].str.fullmatch(r"[5-9]\d{9}") & d["nom"].str.len().gt(2) & ~d["forme"].str.contains(r"(?i)individual")].sort_values("date").drop_duplicates("nif", keep="last"); g = d["nom"] + " " + d["forme"]
+    o = pd.DataFrame({"numero": d["nif"], "numero_registre": "NIF " + d["nif"], "nom": d["nom"], "statut": "autre", "individuelle": False, "pays": "ao"}); o["forme_brute"] = "(entreprise, forme non précisée)"
+    o.loc[g.str.contains(r"(?i)\b(?:lda|limitada)\b"), "forme_brute"] = "Sociedade por quotas (Lda)"; o.loc[g.str.contains(r"(?i)unipessoal|\(SU\)"), "forme_brute"] = "Sociedade unipessoal"; o.loc[g.str.contains(r"(?i)\bS\.? ?A\.?\W*$|sociedade an[oó]nima"), "forme_brute"] = "Sociedade anónima (SA)"
+    o["id"] = "ao:" + o["numero"]; o["source"] = "Angola, Guiché Único da Empresa, publications officielles de sociétés"; o["licence"] = "publication officielle ; robots.txt : recherche permise"
+    r2().download_file("openfirm-site", "_state/europe/ao/entreprises.parquet", "/tmp/ao0.parquet"); a = pd.read_parquet("/tmp/ao0.parquet"); a = a[~a["source"].fillna("").str.contains("Guiché Único")]
+    o = o[~o["numero"].isin(set(a["numero"].astype(str)))]; print(f"[ao] {len(a)} lignes gardées (TVA, LEI), {len(o)} ajoutées", flush=True)
+    ecrire("ao", pd.concat([a, o.reindex(columns=COLS)], ignore_index=True), {"partiel": True, "note": "sociétés publiées par le Guiché Único da Empresa, liste TVA et LEI ; situation actuelle non connue" + ("" if not L.e["file"] else " ; lecture en cours")})
+    print(f"[ao] {'reste ' + str(L.e['file']) + ' ; ' + str(coupe) if L.e['file'] else 'lecture finie'}", flush=True)
+    if not L.e["file"]:
+        L.garder()
+
+
+def sondes138():   # 23.12 (7h50) : Timor oriental (listes PDF), Saint-Martin néerlandais, Îles Marshall : règles et structure seulement
+    import html as H, subprocess
+    try:
+        for u in ("https://serve.gov.tl/listcompaniesregistered/",):
+            print(f"[tl] permis {permis(u)}", flush=True); x = _page(u); L = list(dict.fromkeys((urllib.parse.urljoin(u, H.unescape(l)), re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", n)).strip()[:80]) for l, n in re.findall(r'(?s)<a[^>]+href=["\']([^"\']+)["\'][^>]*>(.*?)</a>', x) if re.search(r"(?i)\.pdf|\.xls|download|drive", l)))
+            print(f"[tl] {len(L)} fichiers {L[:60]}", flush=True)
+            for f, _ in L[:3]:
+                if permis(f):
+                    b = get(f, 180); open("/tmp/tl.pdf", "wb").write(b); subprocess.run("which pdftotext || (sudo apt-get update -qq && sudo apt-get install -yqq poppler-utils)", shell=True, stdout=subprocess.DEVNULL)
+                    t = subprocess.run(["pdftotext", "-layout", "/tmp/tl.pdf", "-"], capture_output=True).stdout.decode("utf-8", "replace"); l = [q for q in t.split("\n") if q.strip()]
+                    print(f"[tl] {f[-60:]} {len(b)} octets, {len(l)} lignes ; forme {[re.sub(r'[^\W\d_]', 'x', re.sub(r'[0-9]', '9', q))[:150] for q in l[3:9]]} ; en-tête {l[:3]}", flush=True)
+    except Exception as e:
+        print(f"[tl] {type(e).__name__} {str(e)[:200]}", flush=True)
+    for nom, u in (("sx", "https://www.chamberofcommerce.sx/?page_id=5476"), ("mh", "https://resources.register-iri.com/CorpEntity/Corporate/Search"), ("mh", "https://www.register-iri.com/corporate/business-entities/entity-search/"), ("mh", "https://www.register-iri.com/terms-of-use/")):
+        try:
+            b = urllib.parse.urlsplit(u); print(f"[{nom}] {u} permis {permis(u)}", flush=True)
+            if not permis(u):
+                continue
+            x = _page(u); i = [m.start() for m in re.finditer(r"(?i)ajax|admin-ajax|CorpEntity|registry", x)][:200]; t = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", re.sub(r"(?s)<(script|style)[ >].*?</\1>", "", x)))
+            print(f"[{nom}] {len(x)} car. captcha {'captcha' in x.lower()} ; {masque_html(x)[:1500]} ; scripts {sorted(set(re.findall(r'<script[^>]+src=.([^\"]+?)[\"\x27]', x)))[-12:]} ; appels {[re.sub(r'\s+', ' ', q)[:220] for q in re.findall(r'(?s)(?:\$\.(?:ajax|get|post)|fetch|ajaxurl|action)\s*[(:=].{0,220}', x)][:8]} ; texte {t[-1800:]!r}", flush=True)
+        except Exception as e:
+            print(f"[{nom}] {u} {type(e).__name__} {str(e)[:200]}", flush=True)
+
+
+def sondes139():   # 23.12 (7h55) : Saint-Martin néerlandais (appel de la recherche), Îles Marshall (forme d'une réponse), Timor (tableaux)
+    x = _page("https://www.chamberofcommerce.sx/?page_id=5476"); n = 0
+    j = _page("https://www.chamberofcommerce.sx/wp-content/uploads/wp-coder/script-1.js?ver=5.0.2_1731150265"); print(f"[sx] script {len(j)} : {re.sub(r'[ ]*\n[ ]*', ' ', j)[:4500]}", flush=True)
+    for q in re.findall(r"(?s)<script(?![^>]*src)[^>]*>(.*?)</script>", x):
+        if re.search(r"(?i)coci|registry|fetch\(", q) and n < 3:
+            n += 1; print(f"[sx] en ligne : {re.sub(r'\s+', ' ', q)[:1200]}", flush=True)
+    for u in ("https://www.register-iri.com/robots.txt", "https://resources.register-iri.com/robots.txt"):
+        try:
+            print(f"[mh] {u} {re.sub(chr(10), ' | ', get(u, 40).decode('utf-8', 'replace'))[:500]}", flush=True)
+        except Exception as e:
+            print(f"[mh] {u} {type(e).__name__} {str(e)[:80]}", flush=True)
+    x = _page("https://www.register-iri.com/corporate/business-entities/entity-search/"); t = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", re.sub(r"(?s)<(script|style)[ >].*?</\1>", "", x))); print(f"[mh] page {t[:200]} … {[t[max(0, m.start() - 200):m.start() + 400] for m in re.finditer(r'(?i)entity search|terms|disclaimer', t)][:5]}", flush=True)
+    x = _page("https://resources.register-iri.com/CorpEntity/Corporate/Search"); t = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", re.sub(r"(?s)<(script|style)[ >].*?</\1>", "", x))); print(f"[mh] texte {t[:2500]}", flush=True)
+
+
+def timor():
+    """23.12 : Timor oriental, listes officielles des sociétés inscrites publiées par le SERVE (PDF, 2020 à 2022). Sociétés seulement : la liste des entrepreneurs individuels (ENIN) n'est pas lue, ni les colonnes des associés et administrateurs."""
+    R = []; der = ""
+    B = "https://serve.gov.tl/wp-content/uploads/"
+    for f, forme in (("2020/11/Data-UNIPESOAL-LDA-september.pdf", "Sociedade unipessoal, Lda."), ("2022/10/Data-LDA-september.pdf", "Sociedade por quotas (Lda.)"), ("2022/10/Data-SA-oct26-Copy.pdf", "Sociedade anónima (S.A.)"), ("2022/10/Data-RP-september.pdf", "Representação permanente"), ("2022/10/Data-EP-LAST.pdf", "Empresa pública (E.P.)")):
+        L, tete = pdf_tables(B + f, "/tmp/tl.pdf"); n = 0; rate = 0; i_n, i_s, i_t = 1, 2, 3; tetes = []
+        for c in L:
+            if any(re.search(r"(?i)nome da firma", q) for q in c):
+                g = lambda m, z: next((i for i, q in enumerate(c) if re.search(m, q)), z); i_n, i_s, i_t = g(r"(?i)nome da firma", 1), g(r"(?i)sede", 2), g(r"(?i)\btin", 3); tetes.append(c); continue
+            m = re.match(r"^(.*?)[\s,(]*\(?\s*(\d{1,2})\s*[-/.]\s*(\d{1,2})\s*[-/.]\s*(\d{4})\s*\)?\s*$", c[i_n]) if len(c) > max(i_n, i_s, i_t) else None
+            t = re.search(r"\d{6,9}", c[i_t]) if len(c) > i_t else None
+            if not m or not (1 <= int(m.group(3)) <= 12 and 1 <= int(m.group(2)) <= 31):
+                nom, d = (c[i_n], None) if len(c) > i_n and t and len(c[i_n]) > 3 else (None, None); rate += 1
+            else:
+                nom, d = m.group(1), f"{m.group(4)}-{int(m.group(3)):02d}-{int(m.group(2)):02d}"
+            if nom and t:
+                R.append((re.sub(r"[\s,(]+$", "", nom), d, c[i_s], t.group(0), forme)); n += 1
+        print(f"[tl] {forme} : {n} sociétés, {rate} dates illisibles ; en-tête {tetes[:1]}", flush=True)
+    d = pd.DataFrame(R, columns=["nom", "date", "sede", "tin", "forme"]).drop_duplicates("tin", keep="last"); der = d["date"].dropna(); der = der[der.between("2013-01-01", "2023-12-31")].max()
+    print(f"[tl] {len(d)} sociétés ; dernière inscription {der} ; sièges {d['sede'].str.split(',').str[-1].str.strip().str.title().value_counts().head(12).to_dict()} ; années {d['date'].str[:4].value_counts().head(12).to_dict()}", flush=True)
+    if len(d) < 3000:
+        raise RuntimeError(f"tl : {len(d)} sociétés seulement")
+    o = pd.DataFrame({"numero": d["tin"], "numero_registre": "TIN " + d["tin"], "nom": d["nom"], "statut": "autre", "date_debut": d["date"], "ville": d["sede"].str.replace(r"(?i)[\s,.;-]*\btimor\s*-?\s*l(?:este|orosa['’]?e)\b[\s.]*$", "", regex=True).str.split(",").str[-1].str.strip(" .-").str.title(), "individuelle": False, "pays": "tl", "forme_brute": d["forme"]})
+    o["id"] = "tl:" + o["numero"]; o["source"] = "Timor oriental, SERVE, listes des sociétés inscrites"; o["licence"] = "publication officielle, aucune licence écrite"
+    ecrire("tl", avec_gleif("tl", o.reset_index(drop=True)), {"etat": der, "partiel": True, "note": "sociétés inscrites depuis mai 2013, listes officielles jusqu'en décembre 2023 ; sans entrepreneurs individuels ; situation actuelle non connue"})
+
+
+def sondes140():   # 23.12 (8h) : dans un navigateur, forme des réponses : Îles Marshall (registre officiel) et Saint-Martin néerlandais ; textes masqués
+    import subprocess
+    subprocess.run([sys.executable, "-m", "pip", "install", "-q", "playwright"], check=True)
+    from playwright.sync_api import sync_playwright
+    M = lambda t: re.sub(r"[^\W\d_]", "x", re.sub(r"\d", "9", t))
+    with sync_playwright() as p:
+        b = p.chromium.launch(channel="chrome"); c = b.new_context(user_agent=UA["User-Agent"])
+        try:
+            g = c.new_page(); R = []; g.on("request", lambda r: R.append((r.method, r.url[:220], (r.post_data or "")[:300])) if r.resource_type in ("xhr", "fetch") else None); g.on("response", lambda r: R.append(("RÉP", r.status, r.url[:120], M((r.text() or "")[:300]))) if r.request.resource_type in ("xhr", "fetch") and "google" not in r.url else None)
+            g.goto("https://www.chamberofcommerce.sx/?page_id=5476", timeout=90000); g.wait_for_timeout(5000)
+            print(f"[sx] cadres {[f.url[:150] for f in g.frames]} ; champs {g.evaluate('[...document.querySelectorAll(`input,button,select`)].map(e=>[e.tagName,e.id,e.name,e.placeholder,(e.innerText||``).slice(0,30)].join(`|`)).slice(0,30)')}", flush=True)
+            for f in g.frames:
+                q = f.locator("input[type=text]:visible, input[type=search]:visible, input:not([type]):visible")
+                if q.count():
+                    q.first.fill("trading"); q.first.press("Enter"); g.wait_for_timeout(1500); s = f.locator("button:visible", has_text=re.compile("search", re.I))
+                    if s.count():
+                        s.first.click()
+                    g.wait_for_timeout(6000); t = f.evaluate("document.body.innerText"); print(f"[sx] cadre {f.url[:100]} ; lignes {f.locator('table tr').count()} ; {re.findall(r'(?i)[^\n]{0,40}(?:showing|results|page|total)[^\n]{0,60}', t)[:6]} ; table {M(' / '.join(f.locator('table tr').all_inner_texts()[:4]))[:500]}", flush=True); break
+            print(f"[sx] appels {R[:14]}", flush=True)
+        except Exception as e:
+            print(f"[sx] {type(e).__name__} {str(e)[:300]}", flush=True)
+        try:
+            g = c.new_page(); g.goto("https://resources.register-iri.com/CorpEntity/Corporate/Search", timeout=90000); g.wait_for_timeout(5000)
+            for nom, contient in (("ship", False), ("holdings", True), ("aaro", False)):
+                g.locator("[id='pt1:r1:0:it6::content']").fill(nom)
+                if contient:
+                    g.locator("[id='pt1:r1:0:sor2:_1']").check()
+                t0 = time.time(); g.get_by_role("button", name="Search", exact=True).first.click(); g.wait_for_timeout(9000); t = g.evaluate("document.body.innerText"); n = g.locator("table tr").count()
+                print(f"[mh] « {nom} » contient {contient} : {time.time() - t0:.0f} s, {n} lignes, texte {len(t)} ; {re.findall(r'(?i)[^\n]{0,60}(?:records?|results?|rows|page|found|more than|maximum)[^\n]{0,80}', t)[:8]} ; début {M(t[600:1500])!r} ; fin {M(t[-500:])!r}", flush=True)
+                print(f"[mh] boutons {g.evaluate('[...document.querySelectorAll(`button,a[role=button],a`)].map(e=>(e.id+`|`+(e.innerText||e.title||``)).slice(0,60)).filter(x=>!/iri.com/.test(x)).slice(0,30)') if nom == 'ship' else ''}", flush=True)
+                r = g.get_by_text(re.compile(r"^\s*(?:Return|Back|New Search|Return to Search)", re.I))
+                if g.locator("[id='pt1:r1:0:it6::content']").count() == 0:
+                    g.goto("https://resources.register-iri.com/CorpEntity/Corporate/Search", timeout=90000); g.wait_for_timeout(4000)
+        except Exception as e:
+            print(f"[mh] {type(e).__name__} {str(e)[:300]}", flush=True)
+        b.close()
+
+
+def sondes141():   # 23.12 (8h) : Sierra Leone (recherche officielle de noms), Honduras (chambre de Tegucigalpa), Uruguay (Diario Oficial) : règles et forme, textes masqués
+    M = lambda t: re.sub(r"[^\W\d_]", "x", re.sub(r"\d", "9", t)); T = lambda x: re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", re.sub(r"(?s)<(script|style)[ >].*?</\1>", "", x)))
+    for u in ("https://www.oarg.gov.sl/Name_SEARCH/search.php", "https://oarg.gov.sl/Name_SEARCH/search.php", "https://www.ccit.hn/registromercantil", "https://ccit.hn/registro-mercantil/", "https://www.impo.com.uy/diariooficial/", "https://www.impo.com.uy/bases/avisos"):
+        try:
+            if not permis(u):
+                print(f"[141] {u} interdit par robots.txt", flush=True); continue
+            x = _page(u); print(f"[141] {u} {len(x)} car. ; captcha {bool(re.search(r'(?i)captcha|turnstile', x))} ; formulaires {re.findall(r'<form[^>]*>', x)[:3]} ; champs {re.findall(r'<(?:input|select)[^>]*name=.([^ >\"]+)', x)[:12]} ; texte {T(x)[:700]!r}", flush=True)
+            print(f"[141] liens {[l for l in re.findall(r'href=.([^\" >]+)', x) if re.search(r'(?i)regist|socied|empresa|pdf|aviso|search', l)][:12]}", flush=True)
+        except Exception as e:
+            print(f"[141] {u} {type(e).__name__} {str(e)[:120]}", flush=True)
+        time.sleep(1)
+
+
+def sondes142():   # 23.12 (8h) : Îles Marshall avec le type de société (exigé par la page), et message d'erreur du registre de Saint-Martin
+    import subprocess
+    M = lambda t: re.sub(r"[^\W\d_]", "x", re.sub(r"\d", "9", t))
+    for k in ({"companyName": "trading", "registryNumber": ""}, {"companyName": "", "registryNumber": "1000"}):
+        try:
+            r = urllib.request.urlopen(urllib.request.Request("https://www.chamberofcommerce.sx/wp-admin/admin-ajax.php", data=urllib.parse.urlencode({"action": "handle_form_submission", **k}).encode(), headers=UA), timeout=60).read().decode("utf-8", "replace"); print(f"[sx] {len(r)} car. ; {re.findall(r'\"error\":\"([^\"]*)', r)[:1] or M(r[:400])}", flush=True)
+        except Exception as e:
+            print(f"[sx] {type(e).__name__} {str(e)[:200]}", flush=True)
+        time.sleep(2)
+    subprocess.run([sys.executable, "-m", "pip", "install", "-q", "playwright"], check=True)
+    from playwright.sync_api import sync_playwright
+    with sync_playwright() as p:
+        b = p.chromium.launch(channel="chrome"); g = b.new_page(user_agent=UA["User-Agent"]); U = "https://resources.register-iri.com/CorpEntity/Corporate/Search"
+        for nom, contient, typ in (("ship", False, "Corporation"), ("holdings", True, "Limited Liability Company")):
+            try:
+                g.goto(U, timeout=90000); g.wait_for_timeout(4000)
+                s = g.locator("select").first; print(f"[mh] choix {s.locator('option').all_inner_texts()} ; id {s.get_attribute('id')}", flush=True)
+                s.select_option(label=typ); g.wait_for_timeout(1500); g.locator("[id='pt1:r1:0:it6::content']").fill(nom)
+                if contient:
+                    g.get_by_label("Contains").check(); g.wait_for_timeout(800)
+                g.get_by_text("Search", exact=True).last.click(); g.wait_for_timeout(12000); t = g.evaluate("document.body.innerText"); y = g.content()
+                print(f"[mh] « {nom} » {typ} : adresse {g.url[-60:]} ; texte {len(t)}, page {len(y)} ; {[q.strip()[:140] for q in re.findall(r'(?i)[^\n]*(?:records?|results|rows|page |found|more than|maximum|required|error|must)[^\n]*', t)][:8]} ; lignes {[M(l)[:160] for l in g.locator('table tr').all_inner_texts() if l.strip()][-6:]} ; ids {[q for q in re.findall(r'id=\"([^\"]+)\"', y) if re.search(r'(?i)next|::nb|_nx|scroller|::db|:t\d', q)][:12]} ; fin {M(t[-300:])!r}", flush=True)
+            except Exception as e:
+                print(f"[mh] {type(e).__name__} {str(e)[:400]}", flush=True)
+        b.close()
+
+
+def sondes143():   # 23.12 (8h) : Îles Marshall (que envoie le bouton ?)
+    import subprocess
+    M = lambda t: re.sub(r"[^\W\d_]", "x", re.sub(r"\d", "9", t))
+    subprocess.run([sys.executable, "-m", "pip", "install", "-q", "playwright"], check=True)
+    from playwright.sync_api import sync_playwright
+    with sync_playwright() as p:
+        b = p.chromium.launch(channel="chrome"); g = b.new_page(user_agent=UA["User-Agent"]); U = "https://resources.register-iri.com/CorpEntity/Corporate/Search"
+        g.on("request", lambda r: r.method == "POST" and "register-iri" in r.url and print(f"[mh] POST {re.sub(r'ViewState=[^&]*', 'ViewState=…', r.post_data or '')[:500]}", flush=True)); g.on("requestfailed", lambda r: print(f"[mh] échec {r.url[:100]} {r.failure}", flush=True)); g.on("console", lambda m: m.type == "error" and print(f"[mh] console {m.text[:200]}", flush=True))
+        g.on("response", lambda r: r.request.method == "POST" and "register-iri" in r.url and print(f"[mh] réponse {r.status} {len(r.text())} car. ; {re.findall(r'(?i)(?:records?|more than|maximum|must|required|error)[^<]{0,100}', r.text())[:5]}", flush=True))
+        try:
+            g.goto(U, timeout=90000); g.wait_for_timeout(5000); y = g.content()
+            print(f"[mh] boutons {[re.sub(r'\s+', ' ', q)[:300] for q in re.findall(r'<(?:a|button|div|span)[^>]*(?:role=.button|onclick)[^>]*>(?:(?!</a>|</button>).){0,120}', y)][:8]}", flush=True)
+            g.locator("[id='pt1:r1:0:docType::content']").select_option(label="Corporation"); g.wait_for_timeout(2000)
+            f = g.locator("[id='pt1:r1:0:it6::content']"); f.click(); f.press_sequentially("ship", delay=60); f.press("Tab"); g.wait_for_timeout(2000)
+            s = g.locator("a:visible, button:visible, [role=button]:visible").filter(has_text=re.compile(r"^\s*Search\s*$")); print(f"[mh] {s.count()} boutons Search ; {s.first.evaluate('e=>e.outerHTML')[:400]}", flush=True)
+            s.first.click(); g.wait_for_timeout(12000); t = g.evaluate("document.body.innerText"); print(f"[mh] après : texte {len(t)} ; {M(t[:300])!r} ; {g.locator('tr').count()} lignes ; {[M(l)[:140] for l in g.locator('tr').all_inner_texts() if l.strip()][8:14]}", flush=True)
+        except Exception as e:
+            print(f"[mh] {type(e).__name__} {str(e)[:400]}", flush=True)
+        b.close()
+
+
+def sondes144():   # 23.12 (8h) : Honduras (recherche publique du registre de Tegucigalpa), Sierra Leone (résultats d'une recherche de nom)
+    M = lambda t: re.sub(r"[^\W\d_]", "x", re.sub(r"\d", "9", t)); T = lambda x: re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", re.sub(r"(?s)<(script|style)[ >].*?</\1>", "", x)))
+    for u in ("https://www.oarg.gov.sl/robots.txt", "https://oarg.gov.sl/robots.txt", "https://rmprd.registrosccit.hn/robots.txt"):
+        try:
+            print(f"[144] {u} {get(u, 40).decode('utf-8', 'replace')[:300]!r}", flush=True)
+        except Exception as e:
+            print(f"[144] {u} {type(e).__name__} {str(e)[:120]}", flush=True)
+    for u in ("https://rmprd.registrosccit.hn/scripts/consultaPublica.php",):
+        try:
+            if permis(u):
+                x = _page(u); print(f"[144] {u} {len(x)} car. ; captcha {bool(re.search(r'(?i)captcha|turnstile', x))} ; formulaires {re.findall(r'<form[^>]*>', x)[:3]} ; champs {re.findall(r'<(?:input|select)[^>]*name=.([^ >\"]+)', x)[:16]} ; texte {T(x)[:900]!r}", flush=True)
+        except Exception as e:
+            print(f"[144] {u} {type(e).__name__} {str(e)[:120]}", flush=True)
+    u = "https://oarg.gov.sl/Name_SEARCH/check.php"
+    try:
+        if permis(u):
+            x = urllib.request.urlopen(urllib.request.Request(u, data=b"name=limited", headers=UA), timeout=60).read().decode("utf-8", "replace"); print(f"[144] Sierra Leone « limited » : {len(x)} car. ; {x.count('<tr')} lignes ; {M(T(x))[:700]!r}", flush=True)
+    except Exception as e:
+        print(f"[144] {u} {type(e).__name__} {str(e)[:120]}", flush=True)
+
+
+def sondes145():   # 23.12 (8h) : Îles Marshall, deuxième recherche dans la même session (la première recharge la page)
+    import subprocess
+    M = lambda t: re.sub(r"[^\W\d_]", "x", re.sub(r"\d", "9", t))
+    subprocess.run([sys.executable, "-m", "pip", "install", "-q", "playwright"], check=True)
+    from playwright.sync_api import sync_playwright
+    with sync_playwright() as p:
+        b = p.chromium.launch(channel="chrome"); g = b.new_page(user_agent=UA["User-Agent"]); R = []
+        g.on("response", lambda r: R.append(r) if r.request.method == "POST" and "event=" in (r.request.post_data or "") else None)
+        g.goto("https://resources.register-iri.com/CorpEntity/Corporate/Search", timeout=90000); g.wait_for_timeout(5000)
+        for essai in (1, 2, 3):
+            try:
+                g.locator("[id='pt1:r1:0:docType::content']").select_option(label="Corporation"); f = g.locator("[id='pt1:r1:0:it6::content']"); f.click(); f.press_sequentially("ship", delay=60); f.press("Tab"); g.wait_for_timeout(1000)
+                g.locator("a[role=button]:visible").filter(has_text=re.compile(r"^\s*Search\s*$")).first.click(); g.wait_for_timeout(2500)
+                for r in R[-1:]:
+                    try:
+                        q = r.text(); print(f"[mh] essai {essai} : réponse {r.status} {r.headers.get('content-type')} {len(q)} car. ; {re.sub(r'\s+', ' ', q)[:500]!r}", flush=True)
+                    except Exception as e:
+                        print(f"[mh] essai {essai} : {r.status} corps illisible ; en-têtes {dict(list(r.headers.items())[:12])}", flush=True)
+                g.wait_for_timeout(9000); t = g.evaluate("document.body.innerText"); print(f"[mh] essai {essai} : texte {len(t)}, {g.locator('tr').count()} lignes, témoins {[c['name'] for c in g.context.cookies()]} ; {M(t[-400:])!r}", flush=True)
+                if len(t) > 1500:
+                    break
+            except Exception as e:
+                print(f"[mh] {type(e).__name__} {str(e)[:300]}", flush=True)
+        b.close()
+
+
+def sondes146():   # 23.12 (8h) : Sainte-Hélène, adresse du registre des sociétés en ligne (annoncé gratuit)
+    for u in ("https://www.sainthelena.gov.sh/public-services/registry", "https://www.sainthelena.gov.sh/public-services/registry/", "https://sthelenaregistry.com/", "https://registry.sainthelena.gov.sh/"):
+        try:
+            if not permis(u):
+                print(f"[sh] {u} interdit", flush=True); continue
+            x = _page(u); t = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", re.sub(r"(?s)<(script|style)[ >].*?</\1>", "", x)))
+            print(f"[sh] {u} {len(x)} car. ; liens {[(l[:120], re.sub(r'<[^>]+>|\s+', ' ', z).strip()[:50]) for l, z in re.findall(r'(?s)<a[^>]*href=.([^\" >]+)[^>]*>(.*?)</a>', x) if re.search(r'(?i)regist|compan|search|parbo', l + z)][:25]} ; {[t[max(0, m.start() - 200):m.start() + 200] for m in re.finditer(r'(?i)accessed online|website maintained', t)][:3]}", flush=True)
+        except Exception as e:
+            print(f"[sh] {u} {type(e).__name__} {str(e)[:120]}", flush=True)
+
+
+def sondes147():   # 23.12 (8h) : Sainte-Hélène, registre des sociétés cr.gov.sh (textes masqués pour les résultats)
+    T = lambda x: re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", re.sub(r"(?s)<(script|style)[ >].*?</\1>", "", x))); vus = set(); file = ["http://cr.gov.sh/robots.txt", "https://cr.gov.sh/", "http://cr.gov.sh/", "http://cr.gov.sh/intro.htm"]
+    while file and len(vus) < 14:
+        u = file.pop(0)
+        if u in vus:
+            continue
+        vus.add(u)
+        try:
+            if not u.endswith("robots.txt") and not permis(u):
+                print(f"[sh] {u} interdit par robots.txt", flush=True); continue
+            x = get(u, 40).decode("utf-8", "replace"); print(f"[sh] {u} {len(x)} car. ; captcha {bool(re.search(r'(?i)captcha|turnstile', x))} ; formulaires {re.findall(r'<form[^>]*>', x)[:3]} ; champs {re.findall(r'(?i)<(?:input|select)[^>]*name=.([^ >\"]+)', x)[:14]} ; liens {re.findall(r'(?i)(?:href|src)=[\"\']?([^\"\' >]+)', x)[:25]} ; texte {T(x)[:900]!r}", flush=True)
+            for l in re.findall(r"(?i)<(?:a|frame|iframe)[^>]*(?:href|src)=[\"\']?([^\"\' >#]+)", x):
+                v = urllib.parse.urljoin(u, l)
+                if urllib.parse.urlsplit(v).hostname in ("cr.gov.sh", "www.cr.gov.sh") and re.search(r"(?i)search|index|compan|terms|condition|menu|main|list|regist", v):
+                    file.append(v)
+        except Exception as e:
+            print(f"[sh] {u} {type(e).__name__} {str(e)[:120]}", flush=True)
+        time.sleep(1)
+
+
 def recent(cc, jours):
     """Récolte longue déjà terminée depuis moins de n jours et aucun parcours en cours : rien à refaire."""
     from botocore.exceptions import ClientError
@@ -8834,7 +9201,7 @@ PAYS = {
     "sondes133": sondes133,
     "etat": etat_monde,
     "ohada": ohada,"mw": malawi, "in-idp": inde_idp, "sondes132": sondes132, "banque-mondiale": banque_mondiale, "ph": philippines_ouvert, "sondes131": sondes131, "bt": bhoutan, "mz": mozambique, "uy": uruguay, "bi": burundi, "ao": angola, "fk": malouines, "ted-1": lambda: ted("at", "dk", "hu", "bg", "hr"), "ted-2": lambda: ted("gr", "nl", "pt", "it"), "ocds-0": lambda: ocds_groupe("ke", "gh", "ng"), "ocds-5": lambda: ocds_groupe("tz", "zm", "bo", "cr", "gt", "hn", "pa"), "ocds-6": lambda: ocds_groupe("id", "in", "th"), "ocds-1": lambda: ocds_groupe("lr"), "ocds-2": lambda: ocds_groupe("bo", "cr", "gt", "hn", "pa"), "ocds-3": lambda: ocds_groupe("kg", "id", "in", "th", "bg", "hr", "gr"), "ocds-4": lambda: ocds_groupe("pt", "nl", "it"), "jm": jamaique,  "zw": zimbabwe, "sondes130": sondes130, "sondes129": sondes129, "ug-ura": ouganda, "ug": lambda: ocds_groupe("ug"),   # 23.12 : ura.go.ug coupe la connexion de GitHub
-         "sondes128": sondes128, "sondes127": sondes127, "ga": gabon, "ml": mali, "lk": srilanka, "fj": fidji, "to": tonga, "sondes126": sondes126, "sondes125": sondes125, "sondes124": sondes124, "mu": maurice, "sondes123": sondes123, "zw-noms": zimbabwe_noms, "mo-2024": lambda: macao_annee(2024), **{f"mo-lot{k}": (lambda k=k: [macao_annee(a) for a in range(2023, 1998, -1) if a % 10 == k]) for k in range(10)}, "sondes122": sondes122, "mo": macao, "sondes121": sondes121, **{f"mo-{a}": (lambda a=a: macao_annee(a)) for a in range(1999, 2025)}, "sondes120": sondes120, "sondes119": sondes119, "sondes118": sondes118, "sondes117": sondes117, "bz": lambda: recent("bz", 25) or belize(), "sondes116": sondes116, "territoires": territoires, "outremer": outremer, "vc": lambda: recent("vc", 25) or saint_vincent(), "sondes115": sondes115, "sondes114": sondes114, "la-corrige": laos_corrige, "sondes113": sondes113, "sondes112": sondes112, "sondes111": sondes111, "sondes110": sondes110, "lc": lambda: recent("lc", 25) or sainte_lucie(), "dm": lambda: recent("dm", 25) or dominique(), "sondes109": sondes109, "sondes108": sondes108, "vi": iles_vierges_us, "sondes107": sondes107, "sondes106": sondes106, "sondes105": sondes105, "cw": lambda: recent("cw", 25) or curacao(), "sondes104": sondes104, "sondes103": sondes103, "bb": barbade, "la": laos, "sondes102": sondes102, "sondes101": sondes101, "sondes100": sondes100, "na": lambda: recent("na", 25) or namibie(), "iq": lambda: recent("iq", 25) or irak(), "iq-refaire": irak, "sondes99": sondes99, "sondes98": sondes98, "sondes97": sondes97, "sondes96": sondes96, "sondes95": sondes95, "sondes94": sondes94, "sondes93": sondes93, "sondes92": sondes92, "ai": anguilla, "it": italie, "sondes90": sondes90, "nu": niue, "sondes89": sondes89, "mk": lambda: recent("mk", 25) or macedoine(), "sondes88": sondes88, "sondes87": sondes87, "pr": lambda: recent("pr", 25) or porto_rico(), "bs": bahamas, "sondes86": sondes86, "sondes85": sondes85, "sondes84": sondes84, "sondes83": sondes83, "sondes82": sondes82, "sondes81": sondes81, "sondes80": sondes80, "sondes79": sondes79, "sondes78": sondes78, "sondes77": sondes77, "sondes76": sondes76, "ge": georgie, "sondes75": sondes75, "sondes74": sondes74, "sondes73": sondes73, "sondes72": sondes72, "be": belgique, "sondes71": sondes71, "sondes70": sondes70, "cm-statuts": cm_statuts, "sondes69": sondes69, "sondes68": sondes68, "kr": coree, "sondes67": sondes67, "sondes66": sondes66, "sondes65": sondes65, "cu": cuba, "us-dc": us_dc, "sondes64": sondes64, "sondes63": sondes63, "sondes62": sondes62, "sondes61": sondes61, "ne": niger, "sondes60": sondes60, "pf": polynesie, "sondes59": sondes59, "sondes58": sondes58, "sondes57": sondes57, "tg-corrige": togo_corrige, "uz": ouzbekistan, "sondes56": sondes56, "sondes55": sondes55, "sondes54": sondes54, "ws": samoa, "sb": salomon, "sondes53": sondes53, "sondes52": sondes52, "sondes51": sondes51, "sondes50": sondes50, "am": lambda: recent("am", 25) or armenie(), "sondes49": sondes49, "sondes48": sondes48, "sondes47": sondes47, "sondes46": sondes46, "sondes45": sondes45, "sondes44": sondes44, "so": somalie, "gn": guinee, "sondes43": sondes43, "sondes42": sondes42, "sondes41": sondes41, "sondes40": sondes40, "sondes39": sondes39, "sondes38": sondes38, "sondes37": sondes37, "cm": cameroun, "sondes36": sondes36, "sondes35": sondes35, "sondes34": sondes34, "sondes33": sondes33, "sondes32": sondes32, "li": liechtenstein, "sondes31": sondes31, "sondes30": sondes30, "sondes29": sondes29, "sondes28": sondes28, "sondes27": sondes27, "sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": lambda: recent("al", 25) or albanie(), "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
+         "sondes128": sondes128, "sondes127": sondes127, "ga": gabon, "ml": mali, "lk": srilanka, "fj": fidji, "to": tonga, "sondes126": sondes126, "sondes125": sondes125, "sondes124": sondes124, "mu": maurice, "sondes123": sondes123, "zw-noms": zimbabwe_noms, "sondes135": sondes135, "sondes136": sondes136, "sondes137": sondes137, "ao-gue": angola_gue, "sondes138": sondes138, "sondes139": sondes139, "tl": timor, "sondes140": sondes140, "sondes141": sondes141, "sondes142": sondes142, "sondes143": sondes143, "sondes144": sondes144, "sondes145": sondes145, "sondes146": sondes146, "sondes147": sondes147, "mo-2024": lambda: macao_annee(2024), **{f"mo-lot{k}": (lambda k=k: [macao_annee(a) for a in range(2023, 1998, -1) if a % 10 == k]) for k in range(10)}, "sondes122": sondes122, "mo": macao, "sondes121": sondes121, **{f"mo-{a}": (lambda a=a: macao_annee(a)) for a in range(1999, 2025)}, "sondes120": sondes120, "sondes119": sondes119, "sondes118": sondes118, "sondes117": sondes117, "bz": lambda: recent("bz", 25) or belize(), "sondes116": sondes116, "territoires": territoires, "outremer": outremer, "vc": lambda: recent("vc", 25) or saint_vincent(), "sondes115": sondes115, "sondes114": sondes114, "la-corrige": laos_corrige, "sondes113": sondes113, "sondes112": sondes112, "sondes111": sondes111, "sondes110": sondes110, "lc": lambda: recent("lc", 25) or sainte_lucie(), "dm": lambda: recent("dm", 25) or dominique(), "sondes109": sondes109, "sondes108": sondes108, "vi": iles_vierges_us, "sondes107": sondes107, "sondes106": sondes106, "sondes105": sondes105, "cw": lambda: recent("cw", 25) or curacao(), "sondes104": sondes104, "sondes103": sondes103, "bb": barbade, "la": laos, "sondes102": sondes102, "sondes101": sondes101, "sondes100": sondes100, "na": lambda: recent("na", 25) or namibie(), "iq": lambda: recent("iq", 25) or irak(), "iq-refaire": irak, "sondes99": sondes99, "sondes98": sondes98, "sondes97": sondes97, "sondes96": sondes96, "sondes95": sondes95, "sondes94": sondes94, "sondes93": sondes93, "sondes92": sondes92, "ai": anguilla, "it": italie, "sondes90": sondes90, "nu": niue, "sondes89": sondes89, "mk": lambda: recent("mk", 25) or macedoine(), "sondes88": sondes88, "sondes87": sondes87, "pr": lambda: recent("pr", 25) or porto_rico(), "bs": bahamas, "sondes86": sondes86, "sondes85": sondes85, "sondes84": sondes84, "sondes83": sondes83, "sondes82": sondes82, "sondes81": sondes81, "sondes80": sondes80, "sondes79": sondes79, "sondes78": sondes78, "sondes77": sondes77, "sondes76": sondes76, "ge": georgie, "sondes75": sondes75, "sondes74": sondes74, "sondes73": sondes73, "sondes72": sondes72, "be": belgique, "sondes71": sondes71, "sondes70": sondes70, "cm-statuts": cm_statuts, "sondes69": sondes69, "sondes68": sondes68, "kr": coree, "sondes67": sondes67, "sondes66": sondes66, "sondes65": sondes65, "cu": cuba, "us-dc": us_dc, "sondes64": sondes64, "sondes63": sondes63, "sondes62": sondes62, "sondes61": sondes61, "ne": niger, "sondes60": sondes60, "pf": polynesie, "sondes59": sondes59, "sondes58": sondes58, "sondes57": sondes57, "tg-corrige": togo_corrige, "uz": ouzbekistan, "sondes56": sondes56, "sondes55": sondes55, "sondes54": sondes54, "ws": samoa, "sb": salomon, "sondes53": sondes53, "sondes52": sondes52, "sondes51": sondes51, "sondes50": sondes50, "am": lambda: recent("am", 25) or armenie(), "sondes49": sondes49, "sondes48": sondes48, "sondes47": sondes47, "sondes46": sondes46, "sondes45": sondes45, "sondes44": sondes44, "so": somalie, "gn": guinee, "sondes43": sondes43, "sondes42": sondes42, "sondes41": sondes41, "sondes40": sondes40, "sondes39": sondes39, "sondes38": sondes38, "sondes37": sondes37, "cm": cameroun, "sondes36": sondes36, "sondes35": sondes35, "sondes34": sondes34, "sondes33": sondes33, "sondes32": sondes32, "li": liechtenstein, "sondes31": sondes31, "sondes30": sondes30, "sondes29": sondes29, "sondes28": sondes28, "sondes27": sondes27, "sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": lambda: recent("al", 25) or albanie(), "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
         "ee": estonie, "lv": lettonie, "lt": lituanie, "fi": finlande, "cz": tchequie, "monde": gleif, "se": suede, "sk": slovaquie,
         "ro": roumanie, "si": slovenie, "md": moldavie, "ua": ukraine,
         "sg": singapour, "ca": canada, "lts": lituanie_sonde,
