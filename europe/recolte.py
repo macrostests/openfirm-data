@@ -9330,23 +9330,35 @@ def ridet():   # 23.12 : Nouvelle-Calédonie, entreprises actives au RIDET (ISEE
 
 
 def fidji_registre():   # 23.12 : Fidji, registre des sociétés et des noms commerciaux (roc.digital.gov.fj, recherche publique ; conditions d'utilisation restrictives, lecture autorisée par Louis le 23.12, 9 h 07). Nom, numéro, type, état ; jamais les fiches
-    L = Lente("fj", [f"{q}|0" for q in (*"aeiou", *"y0123456789")], 2.0); Z = L.e.get("taille", 1000); U = "https://roc.digital.gov.fj/BuyInformation/GetSearchResults"; T = {}
+    L = Lente("fj", [f"{q}|0" for q in (*"aeiou", *"y0123456789")], 2.0); Z = L.e.get("taille", 1000); U = "https://roc.digital.gov.fj/BuyInformation/GetSearchResults"; ici = [None]
+    if not L.e["file"] and not L.e["vus"]:
+        L.e["file"] = [f"{q}|0" for q in (*"aeiou", *"y0123456789")]
+    import http.cookiejar
+    nav = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar())); P = "https://roc.digital.gov.fj/BuyInformation/Search"
+    def ouvrir(q):   # le site garde la recherche dans la session : on l'envoie d'abord, comme la page
+        x = nav.open(urllib.request.Request(P, headers=UA), timeout=90).read().decode("utf-8", "replace"); t = re.search(r'__RequestVerificationToken[^>]*value="([^"]+)"', x); L.attendre()
+        nav.open(urllib.request.Request(P, data=urllib.parse.urlencode({"SearchNumber": "", "SearchName": q, "__RequestVerificationToken": t.group(1) if t else ""}).encode(), headers=UA), timeout=90).read(); ici[0] = q; L.attendre()
     while L.tour():
         q, k = L.e["file"][0].split("|"); k = int(k)
         for essai in range(4):
             L.attendre()
             try:
-                j = json.loads(urllib.request.urlopen(urllib.request.Request(f"{U}?take={Z}&skip={k}&page={k // Z + 1}&pageSize={Z}&inputFilter={q}", headers={**UA, "X-Requested-With": "XMLHttpRequest"}), timeout=150).read()); break
+                if ici[0] != q:
+                    ouvrir(q)
+                j = json.loads(nav.open(urllib.request.Request(f"{U}?take={Z}&skip={k}&page={k // Z + 1}&pageSize={Z}&inputFilter={q}", headers={**UA, "X-Requested-With": "XMLHttpRequest"}), timeout=150).read()); break
             except urllib.error.HTTPError as e:
                 if e.code in (401, 403, 429):
                     L.stop(f"le site répond {e.code}, arrêt")
                 print(f"[fj] {q} {k} : HTTP {e.code}", flush=True)
             except Exception as e:
                 print(f"[fj] {q} {k} : {type(e).__name__}", flush=True)
+            ici[0] = None
             time.sleep(30 * (essai + 1))
         else:
             L.stop("le site ne répond plus")
         l = j.get("Data") or []; n = j.get("TotalRecords") or 0
+        if k == 0 and not n and q in "aeiou":
+            L.stop(f"« {q} » ne rend rien : la recherche a changé")
         if k == 0:
             print(f"[fj] « {q} » : {n} annoncées, {len(l)} par page, {len(L.e['vus'])} déjà lues", flush=True)
             if 0 < len(l) < min(Z, n):
