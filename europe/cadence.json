@@ -405,8 +405,11 @@
    "pm",
    "yt",
    "bl",
-   "mf"
-  ]
+   "mf",
+   "wf",
+   "nc"
+  ],
+  "partiels": ["wf", "nc"]
  },
  "mu": {
   "freq": "mensuel",
@@ -433,11 +436,7 @@
   "jour": 12,
   "registre": "Fidji, liste des assujettis TVA, partiel"
  },
- "ao": {
-  "freq": "mensuel",
-  "jour": 13,
-  "registre": "Angola, liste des contribuables TVA, partiel"
- },
+ "ao-gue": {"freq": "hebdo", "jour": 2, "registre": "Angola, publications du Guiché Único da Empresa (la liste TVA est gardée dans la base), partiel", "donne": ["ao"]},
  "bt": {
   "freq": "mensuel",
   "jour": 13,
