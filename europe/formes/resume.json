@@ -2455,5 +2455,13 @@
    "FIDUCIE": 12,
    "PUBLIC": 4
   }
+ },
+ "do": {
+  "formes": 1,
+  "classees_pct": 0.0,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 241954
+  }
  }
 }
