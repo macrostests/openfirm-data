@@ -1,0 +1,34 @@
+[
+{
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 126,
+"actives": 124
+},
+{
+"forme": "(entreprise, forme non précisée)",
+"libelle": "(entreprise, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 70,
+"actives": 0
+},
+{
+"forme": "6TPA",
+"libelle": "Sociedad Anónima",
+"categorie": "ACTIONS",
+"elf": "6TPA",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "8Z6G",
+"libelle": "Kommanditgesellschaft",
+"categorie": "PERSONNES",
+"elf": "8Z6G",
+"total": 1,
+"actives": 1
+}
+]

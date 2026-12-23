@@ -1,0 +1,186 @@
+[
+{
+"forme": "BSZ8",
+"libelle": "Stiftung",
+"categorie": "FONDATION",
+"elf": "BSZ8",
+"total": 8598,
+"actives": 7158
+},
+{
+"forme": "7RRP",
+"libelle": "Aktiengesellschaft",
+"categorie": "ACTIONS",
+"elf": "7RRP",
+"total": 1978,
+"actives": 1642
+},
+{
+"forme": "TMU1",
+"libelle": "Anstalt",
+"categorie": "AUTRE",
+"elf": "TMU1",
+"total": 1571,
+"actives": 1118
+},
+{
+"forme": "TV8Y",
+"libelle": "Kollektivtreuhänderschaft",
+"categorie": "AUTRE",
+"elf": "TV8Y",
+"total": 871,
+"actives": 518
+},
+{
+"forme": "53QF",
+"libelle": "Treuhänderschaft",
+"categorie": "AUTRE",
+"elf": "53QF",
+"total": 780,
+"actives": 591
+},
+{
+"forme": "8888",
+"libelle": "nan",
+"categorie": "AUTRE",
+"elf": "8888",
+"total": 724,
+"actives": 496
+},
+{
+"forme": "9999",
+"libelle": "nan",
+"categorie": "AUTRE",
+"elf": "9999",
+"total": 513,
+"actives": 475
+},
+{
+"forme": "1DGT",
+"libelle": "Treuunternehmen",
+"categorie": "AUTRE",
+"elf": "1DGT",
+"total": 344,
+"actives": 239
+},
+{
+"forme": "Y8LH",
+"libelle": "Gesellschaft mit beschränkter Haftung",
+"categorie": "LIMITEE",
+"elf": "Y8LH",
+"total": 231,
+"actives": 208
+},
+{
+"forme": "ANSR",
+"libelle": "Kommanditgesellschaft",
+"categorie": "PERSONNES",
+"elf": "ANSR",
+"total": 21,
+"actives": 20
+},
+{
+"forme": "32HC",
+"libelle": "Verein",
+"categorie": "ASSOCIATION",
+"elf": "32HC",
+"total": 17,
+"actives": 17
+},
+{
+"forme": "WAK8",
+"libelle": "Europäische Gesellschaft",
+"categorie": "ACTIONS",
+"elf": "WAK8",
+"total": 11,
+"actives": 10
+},
+{
+"forme": "IF49",
+"libelle": "Genossenschaft",
+"categorie": "COOPERATIVE",
+"elf": "IF49",
+"total": 6,
+"actives": 5
+},
+{
+"forme": "EV7F",
+"libelle": "Einzelfirma",
+"categorie": "AUTRE",
+"elf": "EV7F",
+"total": 6,
+"actives": 6
+},
+{
+"forme": "54M6",
+"libelle": "besloten vennootschap met beperkte aansprakelijkheid",
+"categorie": "LIMITEE",
+"elf": "54M6",
+"total": 5,
+"actives": 5
+},
+{
+"forme": "W6JC",
+"libelle": "Personengesellschaft",
+"categorie": "AUTRE",
+"elf": "W6JC",
+"total": 3,
+"actives": 3
+},
+{
+"forme": "6TPA",
+"libelle": "Sociedad Anónima",
+"categorie": "ACTIONS",
+"elf": "6TPA",
+"total": 2,
+"actives": 2
+},
+{
+"forme": "4RPP",
+"libelle": "Kollektivgesellschaft mit beschränkter Haftung",
+"categorie": "LIMITEE",
+"elf": "4RPP",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "1SOY",
+"libelle": "Europäische Genossenschaft",
+"categorie": "COOPERATIVE",
+"elf": "1SOY",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "FLNB",
+"libelle": "Fund",
+"categorie": "AUTRE",
+"elf": "FLNB",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "DVXS",
+"libelle": "Société à responsabilité limitée",
+"categorie": "LIMITEE",
+"elf": "DVXS",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "NDID",
+"libelle": "Kollektivgesellschaft",
+"categorie": "AUTRE",
+"elf": "NDID",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "H0PO",
+"libelle": "Private Limited Company",
+"categorie": "LIMITEE",
+"elf": "H0PO",
+"total": 1,
+"actives": 1
+}
+]

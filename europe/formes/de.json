@@ -12,8 +12,8 @@
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 1478844,
-"actives": 430497
+"total": 1398644,
+"actives": 353049
 },
 {
 "forme": "e.V.",
@@ -72,6 +72,14 @@
 "actives": 25425
 },
 {
+"forme": "2HBR",
+"libelle": "Gesellschaft mit beschränkter Haftung",
+"categorie": "LIMITEE",
+"elf": "2HBR",
+"total": 58262,
+"actives": 56562
+},
+{
 "forme": "AG",
 "libelle": "AG",
 "categorie": "ACTIONS",
@@ -86,6 +94,30 @@
 "elf": "AZFE",
 "total": 19109,
 "actives": 7400
+},
+{
+"forme": "8Z6G",
+"libelle": "Kommanditgesellschaft",
+"categorie": "PERSONNES",
+"elf": "8Z6G",
+"total": 9868,
+"actives": 9311
+},
+{
+"forme": "63KS",
+"libelle": "Unternehmergesellschaft",
+"categorie": "AUTRE",
+"elf": "63KS",
+"total": 2949,
+"actives": 2886
+},
+{
+"forme": "QZ3L",
+"libelle": "eingetragener Verein",
+"categorie": "AUTRE",
+"elf": "QZ3L",
+"total": 2559,
+"actives": 2529
 },
 {
 "forme": "PartG",
@@ -104,6 +136,94 @@
 "actives": 1328
 },
 {
+"forme": "6QQB",
+"libelle": "Aktiengesellschaft",
+"categorie": "ACTIONS",
+"elf": "6QQB",
+"total": 2088,
+"actives": 1903
+},
+{
+"forme": "PDNU",
+"libelle": "eingetragene Gesellschaft bürgerlichen Rechts",
+"categorie": "PERSONNES",
+"elf": "PDNU",
+"total": 762,
+"actives": 762
+},
+{
+"forme": "FR3V",
+"libelle": "Gesellschaft bürgerlichen Rechts",
+"categorie": "PERSONNES",
+"elf": "FR3V",
+"total": 700,
+"actives": 695
+},
+{
+"forme": "SCE1",
+"libelle": "Gemeinnützige Gesellschaft mit beschränkter Haftung",
+"categorie": "LIMITEE",
+"elf": "SCE1",
+"total": 533,
+"actives": 526
+},
+{
+"forme": "XLWA",
+"libelle": "Anstalt des öffentlichen Rechts",
+"categorie": "PUBLIC",
+"elf": "XLWA",
+"total": 489,
+"actives": 414
+},
+{
+"forme": "AZFE",
+"libelle": "Eingetragene Genossenschaft",
+"categorie": "COOPERATIVE",
+"elf": "AZFE",
+"total": 441,
+"actives": 395
+},
+{
+"forme": "SGST",
+"libelle": "Europäische Aktiengesellschaft",
+"categorie": "ACTIONS",
+"elf": "SGST",
+"total": 320,
+"actives": 313
+},
+{
+"forme": "OL20",
+"libelle": "Einzelunternehmen, eingetragener Kaufmann, eingetragene Kauffrau",
+"categorie": "AUTRE",
+"elf": "OL20",
+"total": 318,
+"actives": 292
+},
+{
+"forme": "40DB",
+"libelle": "Offene Handelsgesellschaft",
+"categorie": "AUTRE",
+"elf": "40DB",
+"total": 184,
+"actives": 177
+},
+{
+"forme": "8CM0",
+"libelle": "Partnerschaftsgesellschaft",
+"categorie": "AUTRE",
+"elf": "8CM0",
+"total": 173,
+"actives": 166
+},
+{
+"forme": "2YZO",
+"libelle": "Partnerschaftsgesellschaft mit beschränkter Berufshaftung",
+"categorie": "AUTRE",
+"elf": "2YZO",
+"total": 166,
+"actives": 158
+},
+{
 "forme": "KGaA",
 "libelle": "KGaA",
 "categorie": "ACTIONS",
@@ -112,11 +232,403 @@
 "actives": 69
 },
 {
+"forme": "T0YJ",
+"libelle": "Kommanditgesellschaft auf Aktien",
+"categorie": "PERSONNES",
+"elf": "T0YJ",
+"total": 117,
+"actives": 115
+},
+{
+"forme": "13AV",
+"libelle": "Versicherungsverein auf Gegenseitigkeit",
+"categorie": "AUTRE",
+"elf": "13AV",
+"total": 85,
+"actives": 79
+},
+{
+"forme": "H0PO",
+"libelle": "Private Limited Company",
+"categorie": "LIMITEE",
+"elf": "H0PO",
+"total": 25,
+"actives": 15
+},
+{
 "forme": "GbR",
 "libelle": "GbR",
 "categorie": "PERSONNES",
 "elf": "FR3V",
 "total": 22,
 "actives": 2
+},
+{
+"forme": "JNDX",
+"libelle": "Europäische wirtschaftliche Interessenvereinigung",
+"categorie": "AUTRE",
+"elf": "JNDX",
+"total": 19,
+"actives": 19
+},
+{
+"forme": "SQKS",
+"libelle": "Körperschaft des öffentlichen Rechts",
+"categorie": "PUBLIC",
+"elf": "SQKS",
+"total": 19,
+"actives": 18
+},
+{
+"forme": "US8E",
+"libelle": "Genossenschaft",
+"categorie": "COOPERATIVE",
+"elf": "US8E",
+"total": 18,
+"actives": 16
+},
+{
+"forme": "5GGB",
+"libelle": "Société anonyme",
+"categorie": "ACTIONS",
+"elf": "5GGB",
+"total": 9,
+"actives": 8
+},
+{
+"forme": "V2YH",
+"libelle": "Stiftung des privaten Rechts",
+"categorie": "FONDATION",
+"elf": "V2YH",
+"total": 8,
+"actives": 8
+},
+{
+"forme": "JMVF",
+"libelle": "Investmentaktiengesellschaft",
+"categorie": "ACTIONS",
+"elf": "JMVF",
+"total": 8,
+"actives": 7
+},
+{
+"forme": "MNQ7",
+"libelle": "Private Company Limited by Shares",
+"categorie": "LIMITEE",
+"elf": "MNQ7",
+"total": 7,
+"actives": 6
+},
+{
+"forme": "B5PM",
+"libelle": "naamloze vennootschap",
+"categorie": "ACTIONS",
+"elf": "B5PM",
+"total": 6,
+"actives": 6
+},
+{
+"forme": "6CHY",
+"libelle": "société par actions simplifiée",
+"categorie": "ACTIONS",
+"elf": "6CHY",
+"total": 6,
+"actives": 6
+},
+{
+"forme": "54M6",
+"libelle": "besloten vennootschap met beperkte aansprakelijkheid",
+"categorie": "LIMITEE",
+"elf": "54M6",
+"total": 5,
+"actives": 5
+},
+{
+"forme": "K65D",
+"libelle": "SA à conseil d'administration (s.a.i.)",
+"categorie": "ACTIONS",
+"elf": "K65D",
+"total": 4,
+"actives": 4
+},
+{
+"forme": "7J3S",
+"libelle": "Wirtschaftlicher Verein",
+"categorie": "AUTRE",
+"elf": "7J3S",
+"total": 3,
+"actives": 3
+},
+{
+"forme": "SUA1",
+"libelle": "Europäische Genossenschaft",
+"categorie": "COOPERATIVE",
+"elf": "SUA1",
+"total": 3,
+"actives": 3
+},
+{
+"forme": "5RDO",
+"libelle": "Sociedad Anonima",
+"categorie": "ACTIONS",
+"elf": "5RDO",
+"total": 3,
+"actives": 3
+},
+{
+"forme": "D40E",
+"libelle": "Verein alten Rechts",
+"categorie": "ASSOCIATION",
+"elf": "D40E",
+"total": 3,
+"actives": 3
+},
+{
+"forme": "DVXS",
+"libelle": "Société à responsabilité limitée",
+"categorie": "LIMITEE",
+"elf": "DVXS",
+"total": 3,
+"actives": 3
+},
+{
+"forme": "QVPB",
+"libelle": "Société anonyme",
+"categorie": "ACTIONS",
+"elf": "QVPB",
+"total": 3,
+"actives": 3
+},
+{
+"forme": "YA01",
+"libelle": "Gemeinnützige Aktiengesellschaft",
+"categorie": "ACTIONS",
+"elf": "YA01",
+"total": 3,
+"actives": 3
+},
+{
+"forme": "AMKW",
+"libelle": "REIT-Aktiengesellschaft",
+"categorie": "ACTIONS",
+"elf": "AMKW",
+"total": 2,
+"actives": 1
+},
+{
+"forme": "DP3Q",
+"libelle": "Sociedad de Responsabilidad Limitada",
+"categorie": "LIMITEE",
+"elf": "DP3Q",
+"total": 2,
+"actives": 2
+},
+{
+"forme": "T417",
+"libelle": "kabusikigaisya",
+"categorie": "AUTRE",
+"elf": "T417",
+"total": 2,
+"actives": 2
+},
+{
+"forme": "4VH5",
+"libelle": "Commercial Bank",
+"categorie": "AUTRE",
+"elf": "4VH5",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "7QEH",
+"libelle": "International Business Company - Company Limited by Shares",
+"categorie": "LIMITEE",
+"elf": "7QEH",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "62VJ",
+"libelle": "National Bank",
+"categorie": "AUTRE",
+"elf": "62VJ",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "B6ES",
+"libelle": "Public Limited Company",
+"categorie": "ACTIONS",
+"elf": "B6ES",
+"total": 1,
+"actives": 0
+},
+{
+"forme": "7RRP",
+"libelle": "Aktiengesellschaft",
+"categorie": "ACTIONS",
+"elf": "7RRP",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "AXSB",
+"libelle": "Gesellschaft mit beschränkter Haftung",
+"categorie": "LIMITEE",
+"elf": "AXSB",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "BPLS",
+"libelle": "Uždarosios akcinės bendrovės",
+"categorie": "AUTRE",
+"elf": "BPLS",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "DEG4",
+"libelle": "Société en commandite par actions",
+"categorie": "PERSONNES",
+"elf": "DEG4",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "DAFV",
+"libelle": "Vakuutusosakeyhtiö",
+"categorie": "ACTIONS",
+"elf": "DAFV",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "MVII",
+"libelle": "Company limited by shares",
+"categorie": "LIMITEE",
+"elf": "MVII",
+"total": 1,
+"actives": 0
+},
+{
+"forme": "KMFX",
+"libelle": "Private Unlimited Company",
+"categorie": "ACTIONS",
+"elf": "KMFX",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "ECAK",
+"libelle": "qi ye",
+"categorie": "AUTRE",
+"elf": "ECAK",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "H8VP",
+"libelle": "Anpartsselskab",
+"categorie": "LIMITEE",
+"elf": "H8VP",
+"total": 1,
+"actives": 0
+},
+{
+"forme": "BYQJ",
+"libelle": "Bankaktiebolag",
+"categorie": "ACTIONS",
+"elf": "BYQJ",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "OJ9I",
+"libelle": "Försäkringsaktiebolag",
+"categorie": "ACTIONS",
+"elf": "OJ9I",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "OMP4",
+"libelle": "công ty cổ phần",
+"categorie": "ACTIONS",
+"elf": "OMP4",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "R4KK",
+"libelle": "Public Company limited by shares",
+"categorie": "LIMITEE",
+"elf": "R4KK",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "RCPI",
+"libelle": "Idiotiki Etaireia",
+"categorie": "AUTRE",
+"elf": "RCPI",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "SDX0",
+"libelle": "Limited Liability Company",
+"categorie": "LIMITEE",
+"elf": "SDX0",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "V9QP",
+"libelle": "Société à responsabilité limitée (sans autre indication)",
+"categorie": "LIMITEE",
+"elf": "V9QP",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "W2NK",
+"libelle": "Anónimi Etería",
+"categorie": "ACTIONS",
+"elf": "W2NK",
+"total": 1,
+"actives": 0
+},
+{
+"forme": "WUJC",
+"libelle": "GongGongDanChe",
+"categorie": "AUTRE",
+"elf": "WUJC",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "XJHM",
+"libelle": "Aktiebolag",
+"categorie": "ACTIONS",
+"elf": "XJHM",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "XTIQ",
+"libelle": "Corporation",
+"categorie": "ACTIONS",
+"elf": "XTIQ",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "ZRPO",
+"libelle": "Aktieselskab",
+"categorie": "ACTIONS",
+"elf": "ZRPO",
+"total": 1,
+"actives": 1
 }
 ]

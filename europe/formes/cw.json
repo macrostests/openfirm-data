@@ -1,0 +1,106 @@
+[
+{
+"forme": "36AO",
+"libelle": "Naamloze Vennootschap",
+"categorie": "ACTIONS",
+"elf": "36AO",
+"total": 349,
+"actives": 319
+},
+{
+"forme": "MZB1",
+"libelle": "Besloten Vennootschap",
+"categorie": "LIMITEE",
+"elf": "MZB1",
+"total": 272,
+"actives": 253
+},
+{
+"forme": "8888",
+"libelle": "nan",
+"categorie": "AUTRE",
+"elf": "8888",
+"total": 122,
+"actives": 106
+},
+{
+"forme": "2J66",
+"libelle": "Stichting Particulier Fonds",
+"categorie": "FONDATION",
+"elf": "2J66",
+"total": 105,
+"actives": 95
+},
+{
+"forme": "9E0Q",
+"libelle": "Commanditaire vennootschap",
+"categorie": "PERSONNES",
+"elf": "9E0Q",
+"total": 93,
+"actives": 89
+},
+{
+"forme": "1T06",
+"libelle": "Stichting",
+"categorie": "FONDATION",
+"elf": "1T06",
+"total": 44,
+"actives": 42
+},
+{
+"forme": "ADF8",
+"libelle": "Coöperatie",
+"categorie": "COOPERATIVE",
+"elf": "ADF8",
+"total": 13,
+"actives": 13
+},
+{
+"forme": "54M6",
+"libelle": "besloten vennootschap met beperkte aansprakelijkheid",
+"categorie": "LIMITEE",
+"elf": "54M6",
+"total": 11,
+"actives": 8
+},
+{
+"forme": "ZKTC",
+"libelle": "Trust",
+"categorie": "FIDUCIE",
+"elf": "ZKTC",
+"total": 8,
+"actives": 8
+},
+{
+"forme": "9999",
+"libelle": "nan",
+"categorie": "AUTRE",
+"elf": "9999",
+"total": 4,
+"actives": 4
+},
+{
+"forme": "CODH",
+"libelle": "commanditaire vennootschap",
+"categorie": "PERSONNES",
+"elf": "CODH",
+"total": 2,
+"actives": 2
+},
+{
+"forme": "2HBR",
+"libelle": "Gesellschaft mit beschränkter Haftung",
+"categorie": "LIMITEE",
+"elf": "2HBR",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "SXX9",
+"libelle": "naamloze vennootschap",
+"categorie": "ACTIONS",
+"elf": "SXX9",
+"total": 1,
+"actives": 1
+}
+]
