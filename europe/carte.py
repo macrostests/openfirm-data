@@ -64,6 +64,7 @@ def points(cc, noms):
 def main():
     cad = json.load(open("europe/cadence.json"))
     nationaux = {k[:2] for k in cad if not k.startswith("_") and k != "monde"} | {"es", "pl", "do"}
+    nationaux |= {c for v in cad.values() if isinstance(v, dict) for c in v.get("donne", [])}   # 23.12 : une récolte peut donner plusieurs territoires
     vres = json.load(open("europe/villes/resume.json")) if os.path.exists("europe/villes/resume.json") else {}
     fres = json.load(open("europe/formes/resume.json")) if os.path.exists("europe/formes/resume.json") else {}
     par = {}

@@ -10,7 +10,8 @@ else:
     jour = [k for k, v in c.items() if not k.startswith("_") and (v["freq"] == "quotidien"
             or (v["freq"] == "hebdo" and d.weekday() == v["jour"]) or (v["freq"] == "mensuel" and d.day == v["jour"]))]
 nationaux = {k for k in c if not k.startswith("_") and k != "monde"}
-out = [k for k in jour if k != "monde"]
+nationaux |= {x for k in nationaux for x in c[k].get("donne", [])}   # 23.12 : une récolte peut donner plusieurs territoires
+out = [x for k in jour if k != "monde" for x in (c.get(k, {}).get("donne") or [k])]
 if "monde" in jour:   # socle LEI : tous les pays qui n'ont pas de registre national récolté
     for f in glob.glob("europe/villes/*.json"):
         n = os.path.basename(f)[:-5]
