@@ -2,7 +2,7 @@
 {
 "forme": "AXSB",
 "libelle": "Gesellschaft mit beschränkter Haftung",
-"categorie": "AUTRE",
+"categorie": "LIMITEE",
 "elf": "AXSB",
 "total": 30390,
 "actives": 26944
@@ -34,7 +34,7 @@
 {
 "forme": "ECWU",
 "libelle": "Einzelunternehmer",
-"categorie": "AUTRE",
+"categorie": "INDIVIDUELLE",
 "elf": "ECWU",
 "total": 3167,
 "actives": 2614
@@ -50,7 +50,7 @@
 {
 "forme": "DX6Z",
 "libelle": "Verein",
-"categorie": "AUTRE",
+"categorie": "ASSOCIATION",
 "elf": "DX6Z",
 "total": 1791,
 "actives": 1733
@@ -58,7 +58,7 @@
 {
 "forme": "JTAV",
 "libelle": "Offene Gesellschaft",
-"categorie": "AUTRE",
+"categorie": "PERSONNES",
 "elf": "JTAV",
 "total": 1495,
 "actives": 1161
@@ -66,7 +66,7 @@
 {
 "forme": "JJYT",
 "libelle": "Körperschaft öffentlichen Rechts",
-"categorie": "AUTRE",
+"categorie": "PUBLIC",
 "elf": "JJYT",
 "total": 1080,
 "actives": 1056
@@ -82,7 +82,7 @@
 {
 "forme": "NIJH",
 "libelle": "Erwerbs- und Wirtschaftsgenossenschaft",
-"categorie": "AUTRE",
+"categorie": "COOPERATIVE",
 "elf": "NIJH",
 "total": 626,
 "actives": 418
@@ -98,7 +98,7 @@
 {
 "forme": "UI81",
 "libelle": "Gesellschaft des bürgerlichen Rechts",
-"categorie": "AUTRE",
+"categorie": "PERSONNES",
 "elf": "UI81",
 "total": 119,
 "actives": 114
@@ -162,7 +162,7 @@
 {
 "forme": "8XDW",
 "libelle": "Genossenschaft",
-"categorie": "AUTRE",
+"categorie": "COOPERATIVE",
 "elf": "8XDW",
 "total": 8,
 "actives": 8
@@ -170,7 +170,7 @@
 {
 "forme": "2HBR",
 "libelle": "Gesellschaft mit beschränkter Haftung",
-"categorie": "AUTRE",
+"categorie": "LIMITEE",
 "elf": "2HBR",
 "total": 8,
 "actives": 6
@@ -250,7 +250,7 @@
 {
 "forme": "P418",
 "libelle": "Società Per Azioni",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": "P418",
 "total": 2,
 "actives": 2
@@ -258,7 +258,7 @@
 {
 "forme": "69H1",
 "libelle": "Europäische Genossenschaft (SCE)",
-"categorie": "AUTRE",
+"categorie": "COOPERATIVE",
 "elf": "69H1",
 "total": 1,
 "actives": 0
@@ -322,7 +322,7 @@
 {
 "forme": "P9F2",
 "libelle": "Korlátolt felelősségű társaság",
-"categorie": "AUTRE",
+"categorie": "LIMITEE",
 "elf": "P9F2",
 "total": 1,
 "actives": 1
@@ -346,7 +346,7 @@
 {
 "forme": "V44D",
 "libelle": "stichting",
-"categorie": "AUTRE",
+"categorie": "FONDATION",
 "elf": "V44D",
 "total": 1,
 "actives": 1
@@ -354,7 +354,7 @@
 {
 "forme": "W2NK",
 "libelle": "Anónimi Etería",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": "W2NK",
 "total": 1,
 "actives": 0

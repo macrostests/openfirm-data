@@ -26,7 +26,7 @@
 {
 "forme": "WTK4",
 "libelle": "Aktsionerno druzhestvo",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": "WTK4",
 "total": 1090,
 "actives": 1038
@@ -34,7 +34,7 @@
 {
 "forme": "EJ06",
 "libelle": "Ednolichno aktsionerno druzhestvo",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": "EJ06",
 "total": 373,
 "actives": 350
@@ -58,7 +58,7 @@
 {
 "forme": "946C",
 "libelle": "Ednolichen targovets",
-"categorie": "AUTRE",
+"categorie": "INDIVIDUELLE",
 "elf": "946C",
 "total": 45,
 "actives": 45
@@ -74,7 +74,7 @@
 {
 "forme": "UFG8",
 "libelle": "Fondatsia",
-"categorie": "AUTRE",
+"categorie": "FONDATION",
 "elf": "UFG8",
 "total": 23,
 "actives": 23
@@ -98,7 +98,7 @@
 {
 "forme": "FPP2",
 "libelle": "Sabiratelno druzhestvo (SD)/Sadruzhie",
-"categorie": "AUTRE",
+"categorie": "PERSONNES",
 "elf": "FPP2",
 "total": 11,
 "actives": 11
@@ -122,7 +122,7 @@
 {
 "forme": "3SHX",
 "libelle": "Sdruzhenie v obshtestvena polza",
-"categorie": "AUTRE",
+"categorie": "ASSOCIATION",
 "elf": "3SHX",
 "total": 5,
 "actives": 5
@@ -130,7 +130,7 @@
 {
 "forme": "LECS",
 "libelle": "Sdruzhenie v chastna polza",
-"categorie": "AUTRE",
+"categorie": "ASSOCIATION",
 "elf": "LECS",
 "total": 4,
 "actives": 4
@@ -178,7 +178,7 @@
 {
 "forme": "4QXM",
 "libelle": "eenmanszaak",
-"categorie": "AUTRE",
+"categorie": "INDIVIDUELLE",
 "elf": "4QXM",
 "total": 1,
 "actives": 1
@@ -194,7 +194,7 @@
 {
 "forme": "2HBR",
 "libelle": "Gesellschaft mit beschränkter Haftung",
-"categorie": "AUTRE",
+"categorie": "LIMITEE",
 "elf": "2HBR",
 "total": 1,
 "actives": 1
@@ -218,7 +218,7 @@
 {
 "forme": "W2NK",
 "libelle": "Anónimi Etería",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": "W2NK",
 "total": 1,
 "actives": 0

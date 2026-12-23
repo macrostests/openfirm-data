@@ -18,7 +18,7 @@
 {
 "forme": "P418",
 "libelle": "Società Per Azioni",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": "P418",
 "total": 17767,
 "actives": 14457
@@ -42,7 +42,7 @@
 {
 "forme": "T2X1",
 "libelle": "Società In Nome Collettivo",
-"categorie": "AUTRE",
+"categorie": "PERSONNES",
 "elf": "T2X1",
 "total": 10664,
 "actives": 9573
@@ -58,7 +58,7 @@
 {
 "forme": "2XXH",
 "libelle": "Società Semplice",
-"categorie": "AUTRE",
+"categorie": "PERSONNES",
 "elf": "2XXH",
 "total": 6869,
 "actives": 6573
@@ -82,7 +82,7 @@
 {
 "forme": "1TON",
 "libelle": "Associazione",
-"categorie": "AUTRE",
+"categorie": "ASSOCIATION",
 "elf": "1TON",
 "total": 3975,
 "actives": 3946
@@ -106,7 +106,7 @@
 {
 "forme": "IMHA",
 "libelle": "Ente Ecclesiastico",
-"categorie": "AUTRE",
+"categorie": "ASSOCIATION",
 "elf": "IMHA",
 "total": 1621,
 "actives": 1615
@@ -114,7 +114,7 @@
 {
 "forme": "2HC6",
 "libelle": "pubblica amministrazione",
-"categorie": "AUTRE",
+"categorie": "PUBLIC",
 "elf": "2HC6",
 "total": 899,
 "actives": 892
@@ -122,7 +122,7 @@
 {
 "forme": "X32V",
 "libelle": "Società per Azioni con Socio Unico",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": "X32V",
 "total": 460,
 "actives": 202
@@ -178,7 +178,7 @@
 {
 "forme": "1RI9",
 "libelle": "Ente Ecclesiastico Civilmente Riconosciuto",
-"categorie": "AUTRE",
+"categorie": "ASSOCIATION",
 "elf": "1RI9",
 "total": 142,
 "actives": 141
@@ -202,7 +202,7 @@
 {
 "forme": "LZZD",
 "libelle": "Società Consortile Per Azioni",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": "LZZD",
 "total": 102,
 "actives": 84
@@ -362,7 +362,7 @@
 {
 "forme": "2HBR",
 "libelle": "Gesellschaft mit beschränkter Haftung",
-"categorie": "AUTRE",
+"categorie": "LIMITEE",
 "elf": "2HBR",
 "total": 7,
 "actives": 6
@@ -442,7 +442,7 @@
 {
 "forme": "UDY2",
 "libelle": "Société d'investissement à capital variable",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": "UDY2",
 "total": 4,
 "actives": 0
@@ -562,7 +562,7 @@
 {
 "forme": "AXSB",
 "libelle": "Gesellschaft mit beschränkter Haftung",
-"categorie": "AUTRE",
+"categorie": "LIMITEE",
 "elf": "AXSB",
 "total": 1,
 "actives": 1
@@ -650,7 +650,7 @@
 {
 "forme": "H8VP",
 "libelle": "Anpartsselskab",
-"categorie": "AUTRE",
+"categorie": "LIMITEE",
 "elf": "H8VP",
 "total": 1,
 "actives": 1
@@ -754,7 +754,7 @@
 {
 "forme": "W2NK",
 "libelle": "Anónimi Etería",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": "W2NK",
 "total": 1,
 "actives": 0

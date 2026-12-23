@@ -10,7 +10,7 @@
 {
 "forme": "W2NK",
 "libelle": "Anónimi Etería",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": "W2NK",
 "total": 4474,
 "actives": 4116
@@ -18,7 +18,7 @@
 {
 "forme": "QCA0",
 "libelle": "Idiotiki kefaleouhiki Eteria",
-"categorie": "AUTRE",
+"categorie": "LIMITEE",
 "elf": "QCA0",
 "total": 1261,
 "actives": 1221
@@ -34,7 +34,7 @@
 {
 "forme": "H6OR",
 "libelle": "Etería Periorisménis Euthínis",
-"categorie": "AUTRE",
+"categorie": "LIMITEE",
 "elf": "H6OR",
 "total": 516,
 "actives": 495
@@ -42,7 +42,7 @@
 {
 "forme": "54AL",
 "libelle": "Eterórithmi Etería",
-"categorie": "AUTRE",
+"categorie": "PERSONNES",
 "elf": "54AL",
 "total": 401,
 "actives": 389
@@ -50,7 +50,7 @@
 {
 "forme": "TIZ2",
 "libelle": "Omórithmi Etería",
-"categorie": "AUTRE",
+"categorie": "PERSONNES",
 "elf": "TIZ2",
 "total": 333,
 "actives": 324
@@ -58,7 +58,7 @@
 {
 "forme": "J3VJ",
 "libelle": "Sinetairismos",
-"categorie": "AUTRE",
+"categorie": "COOPERATIVE",
 "elf": "J3VJ",
 "total": 93,
 "actives": 91
@@ -154,7 +154,7 @@
 {
 "forme": "EJ06",
 "libelle": "Ednolichno aktsionerno druzhestvo",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": "EJ06",
 "total": 1,
 "actives": 1
@@ -202,7 +202,7 @@
 {
 "forme": "AXSB",
 "libelle": "Gesellschaft mit beschränkter Haftung",
-"categorie": "AUTRE",
+"categorie": "LIMITEE",
 "elf": "AXSB",
 "total": 1,
 "actives": 0
@@ -218,7 +218,7 @@
 {
 "forme": "P418",
 "libelle": "Società Per Azioni",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": "P418",
 "total": 1,
 "actives": 1
@@ -266,7 +266,7 @@
 {
 "forme": "WTK4",
 "libelle": "Aktsionerno druzhestvo",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": "WTK4",
 "total": 1,
 "actives": 1
