@@ -4,11 +4,11 @@
   "placees": 503
  },
  "ae": {
-  "actives": 9717,
-  "placees": 8896
+  "actives": 9708,
+  "placees": 8885
  },
  "af": {
-  "actives": 11,
+  "actives": 1172,
   "placees": 11
  },
  "ag": {
@@ -28,8 +28,8 @@
   "placees": 83
  },
  "ao": {
-  "actives": 83,
-  "placees": 83
+  "actives": 17969,
+  "placees": 48
  },
  "ar": {
   "actives": 3094406,
@@ -40,8 +40,8 @@
   "placees": 6
  },
  "at": {
-  "actives": 44086,
-  "placees": 44069
+  "actives": 42752,
+  "placees": 42735
  },
  "au": {
   "actives": 8977180,
@@ -68,8 +68,8 @@
   "placees": 164
  },
  "bd": {
-  "actives": 231,
-  "placees": 231
+  "actives": 2851,
+  "placees": 227
  },
  "be": {
   "actives": 649629,
@@ -80,15 +80,15 @@
   "placees": 17
  },
  "bg": {
-  "actives": 6236,
-  "placees": 5954
+  "actives": 6157,
+  "placees": 5878
  },
  "bh": {
   "actives": 308,
   "placees": 208
  },
  "bi": {
-  "actives": 5,
+  "actives": 254,
   "placees": 4
  },
  "bj": {
@@ -108,8 +108,8 @@
   "placees": 36
  },
  "bo": {
-  "actives": 53,
-  "placees": 53
+  "actives": 781,
+  "placees": 51
  },
  "bq": {
   "actives": 23,
@@ -124,8 +124,8 @@
   "placees": 48983
  },
  "bt": {
-  "actives": 15,
-  "placees": 12
+  "actives": 6781,
+  "placees": 5942
  },
  "bw": {
   "actives": 72,
@@ -136,8 +136,8 @@
   "placees": 54
  },
  "bz": {
-  "actives": 1475,
-  "placees": 1442
+  "actives": 1473,
+  "placees": 1440
  },
  "ca": {
   "actives": 698058,
@@ -176,23 +176,23 @@
   "placees": 119408
  },
  "cn": {
-  "actives": 99048,
-  "placees": 97848
+  "actives": 99029,
+  "placees": 97830
  },
  "co": {
   "actives": 3955707,
   "placees": 3084370
  },
  "cr": {
-  "actives": 283,
-  "placees": 281
+  "actives": 280,
+  "placees": 278
  },
  "cu": {
   "actives": 23650,
   "placees": 22533
  },
  "cv": {
-  "actives": 16,
+  "actives": 164,
   "placees": 13
  },
  "cw": {
@@ -216,12 +216,12 @@
   "placees": 2267533
  },
  "dj": {
-  "actives": 15,
+  "actives": 334,
   "placees": 13
  },
  "dk": {
-  "actives": 103955,
-  "placees": 103931
+  "actives": 102083,
+  "placees": 102059
  },
  "dm": {
   "actives": 127,
@@ -244,32 +244,36 @@
   "placees": 316585
  },
  "eg": {
-  "actives": 345,
-  "placees": 306
+  "actives": 344,
+  "placees": 305
  },
  "eh": {
   "actives": 5,
   "placees": 4
+ },
+ "er": {
+  "actives": 35,
+  "placees": 0
  },
  "es": {
   "actives": 2714288,
   "placees": 2069014
  },
  "et": {
-  "actives": 17,
-  "placees": 12
+  "actives": 4995,
+  "placees": 11
  },
  "fi": {
   "actives": 465275,
   "placees": 455208
  },
  "fj": {
-  "actives": 44,
-  "placees": 41
+  "actives": 16688,
+  "placees": 16688
  },
  "fk": {
-  "actives": 16,
-  "placees": 16
+  "actives": 242,
+  "placees": 224
  },
  "fm": {
   "actives": 10,
@@ -284,8 +288,8 @@
   "sieges_actifs": 15055329
  },
  "ga": {
-  "actives": 17,
-  "placees": 17
+  "actives": 35884,
+  "placees": 35724
  },
  "gb": {
   "actives": 5580181,
@@ -308,8 +312,8 @@
   "placees": 7268
  },
  "gh": {
-  "actives": 138,
-  "placees": 129
+  "actives": 2908,
+  "placees": 2110
  },
  "gi": {
   "actives": 2440,
@@ -320,7 +324,7 @@
   "placees": 97
  },
  "gm": {
-  "actives": 7,
+  "actives": 285,
   "placees": 7
  },
  "gn": {
@@ -336,12 +340,12 @@
   "placees": 11
  },
  "gr": {
-  "actives": 7754,
-  "placees": 6560
+  "actives": 7533,
+  "placees": 6361
  },
  "gt": {
-  "actives": 175,
-  "placees": 174
+  "actives": 13230,
+  "placees": 12090
  },
  "gu": {
   "actives": 29,
@@ -356,28 +360,28 @@
   "placees": 13
  },
  "hk": {
-  "actives": 481409,
-  "placees": 391282
+  "actives": 589998,
+  "placees": 478828
  },
  "hn": {
-  "actives": 89,
-  "placees": 86
+  "actives": 30758,
+  "placees": 853
  },
  "hr": {
-  "actives": 2770,
-  "placees": 2729
+  "actives": 2752,
+  "placees": 2711
  },
  "ht": {
-  "actives": 3,
+  "actives": 330,
   "placees": 3
  },
  "hu": {
-  "actives": 25460,
-  "placees": 25456
+  "actives": 25302,
+  "placees": 25300
  },
  "id": {
-  "actives": 1773,
-  "placees": 1745
+  "actives": 106115,
+  "placees": 1714
  },
  "ie": {
   "actives": 320931,
@@ -392,8 +396,8 @@
   "placees": 3293
  },
  "in": {
-  "actives": 416708,
-  "placees": 415720
+  "actives": 335454,
+  "placees": 334611
  },
  "io": {
   "actives": 5,
@@ -404,7 +408,7 @@
   "placees": 42540
  },
  "ir": {
-  "actives": 8,
+  "actives": 189,
   "placees": 8
  },
  "is": {
@@ -412,27 +416,27 @@
   "placees": 5542
  },
  "it": {
-  "actives": 244487,
-  "placees": 244293
+  "actives": 201477,
+  "placees": 201322
  },
  "je": {
   "actives": 12288,
   "placees": 11771
  },
  "jm": {
-  "actives": 55,
-  "placees": 50
+  "actives": 1343,
+  "placees": 46
  },
  "jo": {
-  "actives": 180,
-  "placees": 166
+  "actives": 6177,
+  "placees": 5832
  },
  "jp": {
   "actives": 5064777,
   "placees": 5050893
  },
  "ke": {
-  "actives": 308,
+  "actives": 4307,
   "placees": 300
  },
  "kg": {
@@ -440,11 +444,11 @@
   "placees": 88
  },
  "kh": {
-  "actives": 38,
+  "actives": 617,
   "placees": 22
  },
  "ki": {
-  "actives": 2,
+  "actives": 43,
   "placees": 2
  },
  "km": {
@@ -476,8 +480,8 @@
   "placees": 153376
  },
  "lb": {
-  "actives": 280,
-  "placees": 221
+  "actives": 279,
+  "placees": 220
  },
  "lc": {
   "actives": 222,
@@ -488,15 +492,15 @@
   "placees": 12519
  },
  "lk": {
-  "actives": 203,
-  "placees": 195
+  "actives": 4846,
+  "placees": 184
  },
  "lr": {
   "actives": 1034,
   "placees": 1016
  },
  "ls": {
-  "actives": 4,
+  "actives": 450,
   "placees": 4
  },
  "lt": {
@@ -536,23 +540,23 @@
   "placees": 14358
  },
  "mg": {
-  "actives": 17,
+  "actives": 1340,
   "placees": 15
  },
  "mh": {
-  "actives": 2896,
-  "placees": 2891
+  "actives": 2892,
+  "placees": 2887
  },
  "mk": {
   "actives": 169,
   "placees": 168
  },
  "ml": {
-  "actives": 17,
-  "placees": 17
+  "actives": 15839,
+  "placees": 14
  },
  "mm": {
-  "actives": 6,
+  "actives": 354,
   "placees": 6
  },
  "mn": {
@@ -560,8 +564,8 @@
   "placees": 275254
  },
  "mo": {
-  "actives": 119,
-  "placees": 117
+  "actives": 92852,
+  "placees": 84703
  },
  "mp": {
   "actives": 1,
@@ -572,36 +576,36 @@
   "placees": 125289
  },
  "mr": {
-  "actives": 19,
-  "placees": 18
+  "actives": 729,
+  "placees": 17
  },
  "mt": {
   "actives": 52510,
   "placees": 50262
  },
  "mu": {
-  "actives": 4433,
-  "placees": 3730
+  "actives": 35302,
+  "placees": 3576
  },
  "mv": {
   "actives": 43,
   "placees": 31
  },
  "mw": {
-  "actives": 11,
-  "placees": 11
+  "actives": 5498,
+  "placees": 1370
  },
  "mx": {
   "actives": 6148247,
   "placees": 6142473
  },
  "my": {
-  "actives": 2267,
-  "placees": 2249
+  "actives": 132339,
+  "placees": 82701
  },
  "mz": {
-  "actives": 48,
-  "placees": 46
+  "actives": 14589,
+  "placees": 12347
  },
  "nc": {
   "actives": 127,
@@ -616,24 +620,24 @@
   "placees": 679
  },
  "ng": {
-  "actives": 1005,
-  "placees": 827
+  "actives": 11691,
+  "placees": 834
  },
  "ni": {
-  "actives": 34,
-  "placees": 33
+  "actives": 713,
+  "placees": 32
  },
  "nl": {
-  "actives": 179864,
-  "placees": 179807
+  "actives": 174071,
+  "placees": 174017
  },
  "no": {
   "actives": 1171576,
   "placees": 1121045
  },
  "np": {
-  "actives": 43,
-  "placees": 41
+  "actives": 1570,
+  "placees": 42
  },
  "nr": {
   "actives": 2,
@@ -644,16 +648,16 @@
   "placees": 55
  },
  "nz": {
-  "actives": 3988,
-  "placees": 3972
+  "actives": 3953,
+  "placees": 3937
  },
  "om": {
   "actives": 268,
   "placees": 206
  },
  "pa": {
-  "actives": 5907,
-  "placees": 5670
+  "actives": 5884,
+  "placees": 5647
  },
  "pe": {
   "actives": 13510869,
@@ -664,15 +668,15 @@
   "placees": 83520
  },
  "pg": {
-  "actives": 19,
+  "actives": 225,
   "placees": 16
  },
  "ph": {
-  "actives": 758,
-  "placees": 752
+  "actives": 164237,
+  "placees": 604
  },
  "pk": {
-  "actives": 153,
+  "actives": 2308,
   "placees": 151
  },
  "pl": {
@@ -692,8 +696,8 @@
   "placees": 150
  },
  "pt": {
-  "actives": 17992,
-  "placees": 17964
+  "actives": 180776,
+  "placees": 21784
  },
  "pw": {
   "actives": 1,
@@ -716,31 +720,31 @@
   "placees": 1505946
  },
  "rs": {
-  "actives": 292,
-  "placees": 275
+  "actives": 289,
+  "placees": 273
  },
  "ru": {
-  "actives": 1610,
-  "placees": 1600
+  "actives": 1607,
+  "placees": 1597
  },
  "rw": {
-  "actives": 29,
+  "actives": 844,
   "placees": 23
  },
  "sa": {
-  "actives": 6079,
-  "placees": 5486
+  "actives": 6069,
+  "placees": 5477
  },
  "sb": {
   "actives": 3117,
   "placees": 1852
  },
  "sc": {
-  "actives": 2050,
-  "placees": 1650
+  "actives": 2049,
+  "placees": 1649
  },
  "sd": {
-  "actives": 14,
+  "actives": 235,
   "placees": 13
  },
  "se": {
@@ -768,7 +772,7 @@
   "placees": 1031884
  },
  "sl": {
-  "actives": 13,
+  "actives": 633,
   "placees": 12
  },
  "sm": {
@@ -788,7 +792,7 @@
   "placees": 23
  },
  "ss": {
-  "actives": 2,
+  "actives": 106,
   "placees": 2
  },
  "st": {
@@ -796,8 +800,8 @@
   "placees": 8
  },
  "sv": {
-  "actives": 113,
-  "placees": 101
+  "actives": 110,
+  "placees": 98
  },
  "sx": {
   "actives": 23,
@@ -808,7 +812,7 @@
   "placees": 1
  },
  "sz": {
-  "actives": 6,
+  "actives": 167,
   "placees": 6
  },
  "tc": {
@@ -828,15 +832,15 @@
   "placees": 10034
  },
  "th": {
-  "actives": 2361,
-  "placees": 2329
+  "actives": 2350,
+  "placees": 2318
  },
  "tj": {
-  "actives": 12,
+  "actives": 596,
   "placees": 11
  },
  "tl": {
-  "actives": 9,
+  "actives": 172,
   "placees": 9
  },
  "tm": {
@@ -848,23 +852,27 @@
   "placees": 133
  },
  "to": {
-  "actives": 4,
-  "placees": 2
+  "actives": 135,
+  "placees": 53
  },
  "tr": {
-  "actives": 10727,
-  "placees": 10696
+  "actives": 10721,
+  "placees": 10690
  },
  "tt": {
   "actives": 95,
   "placees": 70
+ },
+ "tv": {
+  "actives": 19,
+  "placees": 0
  },
  "tw": {
   "actives": 1717222,
   "placees": 1651963
  },
  "tz": {
-  "actives": 84,
+  "actives": 1793,
   "placees": 64
  },
  "ua": {
@@ -872,8 +880,8 @@
   "placees": 0
  },
  "ug": {
-  "actives": 101,
-  "placees": 90
+  "actives": 37101,
+  "placees": 80
  },
  "um": {
   "actives": 3,
@@ -916,8 +924,8 @@
   "placees": 3573733
  },
  "uy": {
-  "actives": 686,
-  "placees": 678
+  "actives": 21776,
+  "placees": 18413
  },
  "uz": {
   "actives": 50879,
@@ -944,12 +952,12 @@
   "placees": 20515
  },
  "vn": {
-  "actives": 383,
-  "placees": 331
+  "actives": 3824,
+  "placees": 332
  },
  "vu": {
-  "actives": 153,
-  "placees": 131
+  "actives": 152,
+  "placees": 130
  },
  "wf": {
   "actives": 4,
@@ -964,7 +972,7 @@
   "placees": 44
  },
  "ye": {
-  "actives": 26,
+  "actives": 360,
   "placees": 23
  },
  "yt": {
@@ -976,11 +984,11 @@
   "placees": 3196
  },
  "zm": {
-  "actives": 66,
-  "placees": 57
+  "actives": 19187,
+  "placees": 18433
  },
  "zw": {
-  "actives": 85,
-  "placees": 84
+  "actives": 32330,
+  "placees": 31533
  }
 }
