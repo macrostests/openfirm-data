@@ -97,7 +97,7 @@
  },
  "bl": {
   "actives": 9668,
-  "placees": 0
+  "placees": 9668
  },
  "bm": {
   "actives": 3831,
@@ -533,7 +533,7 @@
  },
  "mf": {
   "actives": 14358,
-  "placees": 0
+  "placees": 14358
  },
  "mg": {
   "actives": 17,
@@ -709,7 +709,7 @@
  },
  "re": {
   "actives": 181983,
-  "placees": 181974
+  "placees": 181971
  },
  "ro": {
   "actives": 1799659,
