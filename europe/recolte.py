@@ -8557,6 +8557,53 @@ def etat_monde():
             print(f"ETAT-SANS {p}", flush=True)
 
 
+def sondes133():   # 23.12 (3h) : listes fiscales et fournisseurs, pays encore sans source ; structure seulement
+    grouper([
+        ("it", ["https://www.rna.gov.it/open-data/aiuti", "https://www.rna.gov.it/open-data", "https://www.rna.gov.it/"]),
+        ("xk", ["https://opendata.rks-gov.net/", "https://arbk.rks-gov.net/", "https://e-prokurimi.rks-gov.net/"]),
+        ("rs", ["https://data.gov.rs/sr/datasets/?q=privredna", "https://data.gov.rs/api/1/datasets/?q=privredni&page_size=20", "https://jnportal.ujn.gov.rs/"]),
+        ("my", ["https://cims.cidb.gov.my/smis/regcontractor/reglocalsearchcontractor.vbhtml", "https://data.gov.my/data-catalogue", "https://www.cidb.gov.my/"]),
+        ("ke", ["https://tenders.go.ke/suppliers", "https://tenders.go.ke/", "https://egpkenya.go.ke/"]),
+        ("tz", ["https://nest.go.tz/suppliers", "https://nest.go.tz/"]),
+        ("sc", ["https://src.gov.sc/", "https://src.gov.sc/vat-registered-businesses/", "https://www.src.gov.sc/pages/vat.aspx"]),
+        ("ma", ["https://data.gov.ma/data/fr/dataset?q=entreprises", "https://www.marchespublics.gov.ma/"]),
+        ("dz", ["https://sidjilcom.cnrc.dz/", "https://www.cnrc.dz/"]),
+        ("om", ["https://etendering.tenderboard.gov.om/product/publicDash?viewFlag=NewTenders", "https://etendering.tenderboard.gov.om/product/ReportAction?eventFlag=RegisteredVendorsReport"]),
+        ("qa", ["https://monaqasat.mof.gov.qa/", "https://www.data.gov.qa/explore/?q=companies"]),
+        ("bh", ["https://www.tenderboard.gov.bh/", "https://www.data.gov.bh/explore/?q=company"]),
+        ("sa", ["https://open.data.gov.sa/ar/datasets?q=شركات", "https://tenders.etimad.sa/"]),
+        ("tr", ["https://data.tuik.gov.tr/", "https://www.kap.org.tr/tr/bist-sirketler"]),
+        ("eg", ["https://etenders.gov.eg/", "https://www.fra.gov.eg/"]),
+        ("mv", ["https://www.mira.gov.mv/", "https://www.mira.gov.mv/TaxpayerSearch.aspx", "https://business.egov.mv/"]),
+        ("tt", ["https://www.ird.gov.tt/vat-registrants", "https://oprtt.org/", "https://www.ird.gov.tt/"]),
+        ("bw", ["https://www.burs.org.bw/", "https://www.burs.org.bw/index.php/tax/vat"]),
+        ("ls", ["https://www.rsl.org.ls/", "https://www.lra.org.ls/"]),
+        ("sz", ["https://www.ers.org.sz/", "https://www.sra.org.sz/"]),
+        ("zm", ["https://www.zra.org.zm/", "https://www.zppa.org.zm/"]),
+        ("vu", ["https://customsinlandrevenue.gov.vu/", "https://tenders.gov.vu/"]),
+        ("pg", ["https://www.irc.gov.pg/", "https://www.procurement.gov.pg/"]),
+        ("gy", ["https://www.gra.gov.gy/", "https://www.gra.gov.gy/business/vat/registered-vat-businesses/", "https://www.gra.gov.gy/list-of-vat-registrants/"]),
+        ("ag", ["https://ird.gov.ag/", "https://ird.gov.ag/registered-businesses/"]),
+        ("kn", ["https://www.sknird.com/", "https://www.sknird.com/vat-registered-businesses/"]),
+        ("gd", ["https://ird.gd/", "https://ird.gd/vat-registered-businesses/"]),
+        ("bz", ["https://bts.gov.bz/", "https://bts.gov.bz/gst-registered-businesses/"]),
+        ("sr", ["https://belastingdienst.sr/", "https://www.surinamechamber.com/"]),
+        ("aw", ["https://www.impuesto.aw/", "https://www.arubachamber.com/"]),
+        ("cv", ["https://www.dnre.gov.cv/", "https://portondinosilhas.gov.cv/", "https://www.arap.cv/"]),
+        ("st", ["https://gue.gov.st/", "https://impostos.gov.st/", "https://financas.gov.st/"]),
+        ("sl", ["https://www.nra.gov.sl/", "https://www.nra.gov.sl/gst-registered-businesses", "https://www.nppa.gov.sl/"]),
+        ("gm", ["https://www.gra.gm/", "https://www.gra.gm/vat-registered-businesses"]),
+        ("er", ["https://shabait.com/"]), ("dj", ["https://www.odpic.dj/", "https://www.ccd.dj/", "https://guichet-unique.dj/"]),
+        ("mm", ["https://www.dica.gov.mm/", "https://www.ird.gov.mm/"]),
+        ("pk", ["https://www.pec.org.pk/", "https://www.fbr.gov.pk/"]),
+        ("lb", ["https://www.ppa.gov.lb/", "http://www.finance.gov.lb/"]),
+        ("ye", ["https://moit.gov.ye/"]), ("ly", ["https://www.economy.gov.ly/", "https://ltnet.net/"]), ("sd", ["https://www.tax.gov.sd/"]), ("ss", ["https://mojca.gov.ss/", "https://nra.gov.ss/"]),
+        ("ki", ["https://www.mcic.gov.ki/", "https://mfep.gov.ki/"]), ("pw", ["https://www.palaufinance.gov.pw/", "https://www.fic.pw/"]), ("tv", ["https://finance.gov.tv/"]),
+        ("mp", ["https://finance.gov.mp/", "https://commerce.gov.mp/"]), ("as", ["https://www.americansamoa.gov/"]), ("ms", ["https://customs.gov.ms/", "https://www.gov.ms/"]), ("sh", ["https://www.sainthelena.gov.sh/"]), ("tc", ["https://www.gov.tc/"]), ("vg", ["https://www.bvifsc.vg/regulated-entities"]), ("ky", ["https://www.cima.ky/search-entities-cima"]), ("bm", ["https://www.bma.bm/regulated-entities"]),
+        ("je", ["https://www.jerseyfsc.org/industry/regulated-entities/", "https://sts-prod.jerseyfsc.org/"]), ("gg", ["https://www.gfsc.gg/regulated-entities", "https://portal.guernseyregistry.com/"]), ("im", ["https://www.iomfsa.im/register-search/"]), ("gi", ["https://www.fsc.gi/regulated-entities"]),
+    ], 12)
+
+
 def recent(cc, jours):
     """Récolte longue déjà terminée depuis moins de n jours et aucun parcours en cours : rien à refaire."""
     from botocore.exceptions import ClientError
@@ -8571,6 +8618,7 @@ def recent(cc, jours):
 
 
 PAYS = {
+    "sondes133": sondes133,
     "etat": etat_monde,
     "ohada": ohada,"mw": malawi, "in-idp": inde_idp, "sondes132": sondes132, "banque-mondiale": banque_mondiale, "ph": philippines_ouvert, "sondes131": sondes131, "bt": bhoutan, "mz": mozambique, "uy": uruguay, "bi": burundi, "ao": angola, "fk": malouines, "ted-1": lambda: ted("at", "dk", "hu", "bg", "hr"), "ted-2": lambda: ted("gr", "nl", "pt", "it"), "ocds-0": lambda: ocds_groupe("ke", "gh", "ng"), "ocds-5": lambda: ocds_groupe("tz", "zm", "za", "bo", "cr", "gt", "hn", "pa"), "ocds-6": lambda: ocds_groupe("id", "in", "th"), "ocds-1": lambda: ocds_groupe("lr"), "ocds-2": lambda: ocds_groupe("bo", "cr", "gt", "hn", "pa"), "ocds-3": lambda: ocds_groupe("kg", "id", "in", "th", "bg", "hr", "gr"), "ocds-4": lambda: ocds_groupe("pt", "nl", "it"), "jm": jamaique,  "zw": zimbabwe, "sondes130": sondes130, "sondes129": sondes129, "ug-ura": ouganda, "ug": lambda: ocds_groupe("ug"),   # 23.12 : ura.go.ug coupe la connexion de GitHub
          "sondes128": sondes128, "sondes127": sondes127, "ga": gabon, "ml": mali, "lk": srilanka, "fj": fidji, "to": tonga, "sondes126": sondes126, "sondes125": sondes125, "sondes124": sondes124, "mu": maurice, "sondes123": sondes123, **{f"mo-lot{k}": (lambda k=k: [macao_annee(a) for a in range(2023, 1998, -1) if a % 10 == k]) for k in range(10)}, "sondes122": sondes122, "mo": macao, "sondes121": sondes121, **{f"mo-{a}": (lambda a=a: macao_annee(a)) for a in range(1999, 2025)}, "sondes120": sondes120, "sondes119": sondes119, "sondes118": sondes118, "sondes117": sondes117, "bz": lambda: recent("bz", 25) or belize(), "sondes116": sondes116, "territoires": territoires, "outremer": outremer, "vc": lambda: recent("vc", 25) or saint_vincent(), "sondes115": sondes115, "sondes114": sondes114, "la-corrige": laos_corrige, "sondes113": sondes113, "sondes112": sondes112, "sondes111": sondes111, "sondes110": sondes110, "lc": lambda: recent("lc", 25) or sainte_lucie(), "dm": lambda: recent("dm", 25) or dominique(), "sondes109": sondes109, "sondes108": sondes108, "vi": iles_vierges_us, "sondes107": sondes107, "sondes106": sondes106, "sondes105": sondes105, "cw": lambda: recent("cw", 25) or curacao(), "sondes104": sondes104, "sondes103": sondes103, "bb": barbade, "la": laos, "sondes102": sondes102, "sondes101": sondes101, "sondes100": sondes100, "na": lambda: recent("na", 25) or namibie(), "iq": lambda: recent("iq", 25) or irak(), "iq-refaire": irak, "sondes99": sondes99, "sondes98": sondes98, "sondes97": sondes97, "sondes96": sondes96, "sondes95": sondes95, "sondes94": sondes94, "sondes93": sondes93, "sondes92": sondes92, "ai": anguilla, "it": italie, "sondes90": sondes90, "nu": niue, "sondes89": sondes89, "mk": lambda: recent("mk", 25) or macedoine(), "sondes88": sondes88, "sondes87": sondes87, "pr": lambda: recent("pr", 25) or porto_rico(), "bs": bahamas, "sondes86": sondes86, "sondes85": sondes85, "sondes84": sondes84, "sondes83": sondes83, "sondes82": sondes82, "sondes81": sondes81, "sondes80": sondes80, "sondes79": sondes79, "sondes78": sondes78, "sondes77": sondes77, "sondes76": sondes76, "ge": georgie, "sondes75": sondes75, "sondes74": sondes74, "sondes73": sondes73, "sondes72": sondes72, "be": belgique, "sondes71": sondes71, "sondes70": sondes70, "cm-statuts": cm_statuts, "sondes69": sondes69, "sondes68": sondes68, "kr": coree, "sondes67": sondes67, "sondes66": sondes66, "sondes65": sondes65, "cu": cuba, "us-dc": us_dc, "sondes64": sondes64, "sondes63": sondes63, "sondes62": sondes62, "sondes61": sondes61, "ne": niger, "sondes60": sondes60, "pf": polynesie, "sondes59": sondes59, "sondes58": sondes58, "sondes57": sondes57, "tg-corrige": togo_corrige, "uz": ouzbekistan, "sondes56": sondes56, "sondes55": sondes55, "sondes54": sondes54, "ws": samoa, "sb": salomon, "sondes53": sondes53, "sondes52": sondes52, "sondes51": sondes51, "sondes50": sondes50, "am": lambda: recent("am", 25) or armenie(), "sondes49": sondes49, "sondes48": sondes48, "sondes47": sondes47, "sondes46": sondes46, "sondes45": sondes45, "sondes44": sondes44, "so": somalie, "gn": guinee, "sondes43": sondes43, "sondes42": sondes42, "sondes41": sondes41, "sondes40": sondes40, "sondes39": sondes39, "sondes38": sondes38, "sondes37": sondes37, "cm": cameroun, "sondes36": sondes36, "sondes35": sondes35, "sondes34": sondes34, "sondes33": sondes33, "sondes32": sondes32, "li": liechtenstein, "sondes31": sondes31, "sondes30": sondes30, "sondes29": sondes29, "sondes28": sondes28, "sondes27": sondes27, "sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": lambda: recent("al", 25) or albanie(), "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
