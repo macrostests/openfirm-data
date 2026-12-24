@@ -5827,11 +5827,14 @@ def macedoine():
                 if "премногу резултати" in x:
                     return None, 0
                 t = re.search(r"вкупно\s*(\d+)", re.sub(r"<[^>]+>", " ", H.unescape(x))); v = {n: re.sub(r"\s+", " ", H.unescape(re.sub(r"<[^>]+>", " ", t))).strip() for n, t in re.findall(r'(?s)prikazi[?]edb=((?:MK)?[0-9]+)["\'][^>]*>(.*?)</a>', x)}
-                if v and t:
-                    return v, int(t.group(1))
+                if v and (t or len(v) < 10):   # le total manque sur certaines réponses courtes
+                    if not t:
+                        L.e["sans_total"] = L.e.get("sans_total", 0) + 1; print(f"[mk] réponse sans total : {len(v)} lues", flush=True) if L.e["sans_total"] < 20 else None
+                    return v, int(t.group(1)) if t else len(v)
                 if "Не е пронајден" in x:
                     return {}, 0
-                raise ValueError(f"page inattendue ({len(x)} car.)")
+                z = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", re.sub(r"(?s)<(script|style)[ >].*?</\1>", "", x))); k = z.find("Резултати")
+                raise ValueError(f"page inattendue ({len(x)} car., {len(v)} liens, total {bool(t)}) {re.sub(r'[0-9]', '9', z[max(0, k - 200):k + 40]) if k > 0 else 'aucun « Резултати »'!r}")
             except urllib.error.HTTPError as e:
                 if e.code in (403, 429):
                     L.stop(f"le site répond {e.code}, arrêt")
