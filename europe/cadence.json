@@ -92,7 +92,7 @@
   "registre": "Oregon SOS Active Businesses (Socrata)"
  },
  "us-nj": {"freq": "quotidien", "paquets_jour": 6, "registre": "New Jersey, Division of Revenue (recherche publique par début de nom, 2 s entre deux demandes) ; plusieurs jours de lecture, puis un parcours tous les deux mois"},
- "us-id": {"freq": "quotidien", "paquets_jour": 7, "registre": "Idaho, Secretary of State (recherche publique par début de nom, 3 s entre deux demandes) ; plusieurs jours de lecture, puis un parcours tous les deux mois"},
+ "us-id": {"freq": "quotidien", "paquets_jour": 7, "registre": "Idaho, Secretary of State (recherche publique par début de nom, 15 s entre deux demandes) ; plusieurs jours de lecture, puis un parcours tous les deux mois"},
  "us-ct": {
   "freq": "hebdo",
   "jour": 3,

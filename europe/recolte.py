@@ -10690,7 +10690,7 @@ def par_debut(cc, L, C, lire):
                 L.attendre(); T, plein = lire(q, essai > 0); break
             except urllib.error.HTTPError as e:
                 if e.code in (401, 403, 429):
-                    L.stop(f"le site répond {e.code}, arrêt ; {E['lus']} lignes dans les lots")
+                    E["limite"] = time.time(); L.stop(f"le site répond {e.code} (attente demandée : {e.headers.get('Retry-After')}), arrêt après {E['req']} requêtes ; {E['lus']} lignes dans les lots")
                 err = f"HTTP {e.code}"
             except (OSError, ValueError, http.client.HTTPException) as e:
                 err = f"{type(e).__name__} {str(e)[:80]}"
@@ -10770,7 +10770,9 @@ def idaho():
     U = "https://sosbiz.idaho.gov/api/Records/businesssearch"
     if not permis(U):
         raise RuntimeError("us-id : interdit par robots.txt")
-    L = Lente("us-id", [q for a in ALNUM[::-1] for q in suites(a)[::-1]], 3.0)
+    L = Lente("us-id", [q for a in ALNUM[::-1] for q in suites(a)[::-1]], 15.0)   # 24.12 : 429 à 3 s ; à 15 s, arrêt définitif si le site refuse encore
+    if time.time() - L.e.get("limite", 0) < 12 * 3600:
+        L.stop("limite du site atteinte il y a moins de 12 h")
     def une(q, neuf):
         x = urllib.request.urlopen(urllib.request.Request(U, data=json.dumps({"SEARCH_VALUE": q, "STARTS_WITH_YN": "true", "CRA_SEARCH_YN": False, "ACTIVE_ONLY_YN": False}).encode(), headers={**UA, "Content-Type": "application/json", "Accept": "application/json"}), timeout=90).read(); j = json.loads(x); r = j["rows"]
         r = list(r.values()) if isinstance(r, dict) else r or []
