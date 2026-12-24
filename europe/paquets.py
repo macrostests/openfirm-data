@@ -55,6 +55,8 @@ def faire(cli, cc):
         for r in lot.to_pylist():
             if sans_ind and r.pop("individuelle", None):
                 continue
+            if cc == "mk" and r.get("forme_brute") in ("Земјоделец", "Самостојна дејност"):   # 24.12 : agriculteurs et indépendants du fichier fiscal, absents du registre du commerce : aucune fiche
+                continue
             num = str(r.get("numero") or "").strip()
             if not num or num in vus:
                 continue
