@@ -4,16 +4,16 @@
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 85054,
-"actives": 42307
+"total": 85058,
+"actives": 42311
 },
 {
 "forme": "SARL",
 "libelle": "SARL",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 64142,
-"actives": 45339
+"total": 67930,
+"actives": 49127
 },
 {
 "forme": "ORGANISME À BUT NON LUCRATIF",
@@ -32,12 +32,20 @@
 "actives": 4560
 },
 {
+"forme": "SARL unipersonnelle",
+"libelle": "SARL unipersonnelle",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 2532,
+"actives": 2532
+},
+{
 "forme": "SA",
 "libelle": "SA",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 2293,
-"actives": 1305
+"total": 2486,
+"actives": 1498
 },
 {
 "forme": "COOPERATIVE",
@@ -92,8 +100,8 @@
 "libelle": "SAS",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 512,
-"actives": 385
+"total": 557,
+"actives": 430
 },
 {
 "forme": "SARLU",
@@ -108,8 +116,8 @@
 "libelle": "SCOOPS",
 "categorie": "COOPERATIVE",
 "elf": null,
-"total": 496,
-"actives": 435
+"total": 498,
+"actives": 437
 },
 {
 "forme": "FONDATION",
@@ -156,8 +164,32 @@
 "libelle": "GIE",
 "categorie": "PERSONNES",
 "elf": null,
-"total": 85,
-"actives": 30
+"total": 109,
+"actives": 54
+},
+{
+"forme": "SP",
+"libelle": "SP",
+"categorie": "AUTRE",
+"elf": null,
+"total": 99,
+"actives": 99
+},
+{
+"forme": "SCP",
+"libelle": "SCP",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 99,
+"actives": 93
+},
+{
+"forme": "SA unipersonnelle",
+"libelle": "SA unipersonnelle",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 95,
+"actives": 95
 },
 {
 "forme": "SYNDICAT",
@@ -168,20 +200,20 @@
 "actives": 84
 },
 {
+"forme": "AS",
+"libelle": "AS",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 81,
+"actives": 81
+},
+{
 "forme": "SASU",
 "libelle": "SASU",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 64,
-"actives": 54
-},
-{
-"forme": "SCP",
-"libelle": "SCP",
-"categorie": "PERSONNES",
-"elf": null,
-"total": 55,
-"actives": 49
+"total": 79,
+"actives": 69
 },
 {
 "forme": "ONG",
@@ -200,6 +232,14 @@
 "actives": 3
 },
 {
+"forme": "GDPJLSI",
+"libelle": "GDPJLSI",
+"categorie": "AUTRE",
+"elf": null,
+"total": 7,
+"actives": 7
+},
+{
 "forme": "COOPCA",
 "libelle": "COOPCA",
 "categorie": "COOPERATIVE",
@@ -208,19 +248,27 @@
 "actives": 4
 },
 {
+"forme": "SCS",
+"libelle": "SCS",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 4,
+"actives": 4
+},
+{
+"forme": "SCOOP-CA",
+"libelle": "SCOOP-CA",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 3,
+"actives": 3
+},
+{
 "forme": "SAU",
 "libelle": "SAU",
 "categorie": "ACTIONS",
 "elf": null,
 "total": 2,
 "actives": 1
-},
-{
-"forme": "SCS",
-"libelle": "SCS",
-"categorie": "PERSONNES",
-"elf": null,
-"total": 2,
-"actives": 2
 }
 ]

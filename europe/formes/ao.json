@@ -1,18 +1,18 @@
 [
 {
-"forme": "Sociedade por quotas (Lda)",
-"libelle": "Sociedade por quotas (Lda)",
-"categorie": "AUTRE",
-"elf": null,
-"total": 11593,
-"actives": 0
-},
-{
 "forme": "Sociedade unipessoal",
 "libelle": "Sociedade unipessoal",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 2950,
+"total": 88494,
+"actives": 0
+},
+{
+"forme": "Sociedade por quotas (Lda)",
+"libelle": "Sociedade por quotas (Lda)",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 71033,
 "actives": 0
 },
 {
@@ -20,7 +20,7 @@
 "libelle": "(entreprise, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 2267,
+"total": 7156,
 "actives": 0
 },
 {
