@@ -1,41 +1,73 @@
 [
 {
+"forme": "BUSINESS NAME",
+"libelle": "BUSINESS NAME",
+"categorie": "AUTRE",
+"elf": null,
+"total": 262742,
+"actives": 4280
+},
+{
+"forme": "COMPANY",
+"libelle": "COMPANY",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 20639,
+"actives": 1327
+},
+{
 "forme": "Private company limited (Pte Ltd)",
 "libelle": "Private company limited (Pte Ltd)",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 11784,
-"actives": 11784
+"total": 11161,
+"actives": 11161
 },
 {
 "forme": "(entreprise, forme non précisée)",
 "libelle": "(entreprise, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 4242,
-"actives": 4242
+"total": 4187,
+"actives": 4187
 },
 {
 "forme": "Limited company",
 "libelle": "Limited company",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 650,
-"actives": 650
+"total": 637,
+"actives": 637
+},
+{
+"forme": "FOREIGN COMPANY",
+"libelle": "FOREIGN COMPANY",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 107,
+"actives": 20
 },
 {
 "forme": "(société, forme non précisée)",
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 11,
-"actives": 11
+"total": 12,
+"actives": 12
 },
 {
 "forme": "7AWY",
 "libelle": "Public Limited Company",
 "categorie": "ACTIONS",
 "elf": "7AWY",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "IOFN",
+"libelle": "Private Limited Company",
+"categorie": "LIMITEE",
+"elf": "IOFN",
 "total": 1,
 "actives": 1
 }

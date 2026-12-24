@@ -1,0 +1,90 @@
+[
+{
+"forme": "(entreprise, forme non précisée)",
+"libelle": "(entreprise, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1168,
+"actives": 0
+},
+{
+"forme": "SARL unipersonnelle",
+"libelle": "SARL unipersonnelle",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 904,
+"actives": 904
+},
+{
+"forme": "SARL",
+"libelle": "SARL",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 485,
+"actives": 485
+},
+{
+"forme": "SA",
+"libelle": "SA",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 52,
+"actives": 52
+},
+{
+"forme": "SA unipersonnelle",
+"libelle": "SA unipersonnelle",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 37,
+"actives": 37
+},
+{
+"forme": "SAS",
+"libelle": "SAS",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 19,
+"actives": 19
+},
+{
+"forme": "GIE",
+"libelle": "GIE",
+"categorie": "AUTRE",
+"elf": null,
+"total": 11,
+"actives": 11
+},
+{
+"forme": "SP",
+"libelle": "SP",
+"categorie": "AUTRE",
+"elf": null,
+"total": 10,
+"actives": 10
+},
+{
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 6,
+"actives": 6
+},
+{
+"forme": "SASU",
+"libelle": "SASU",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 4,
+"actives": 4
+},
+{
+"forme": "AS",
+"libelle": "AS",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 3,
+"actives": 3
+}
+]

@@ -1,0 +1,122 @@
+[
+{
+"forme": "SARL unipersonnelle",
+"libelle": "SARL unipersonnelle",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 707,
+"actives": 707
+},
+{
+"forme": "SARL",
+"libelle": "SARL",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 544,
+"actives": 544
+},
+{
+"forme": "(entreprise, forme non précisée)",
+"libelle": "(entreprise, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 509,
+"actives": 0
+},
+{
+"forme": "SA",
+"libelle": "SA",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 94,
+"actives": 94
+},
+{
+"forme": "SA unipersonnelle",
+"libelle": "SA unipersonnelle",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 44,
+"actives": 44
+},
+{
+"forme": "SAS",
+"libelle": "SAS",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 37,
+"actives": 37
+},
+{
+"forme": "SP",
+"libelle": "SP",
+"categorie": "AUTRE",
+"elf": null,
+"total": 29,
+"actives": 29
+},
+{
+"forme": "SASU",
+"libelle": "SASU",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 19,
+"actives": 19
+},
+{
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 10,
+"actives": 9
+},
+{
+"forme": "AS",
+"libelle": "AS",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 10,
+"actives": 10
+},
+{
+"forme": "GIE",
+"libelle": "GIE",
+"categorie": "AUTRE",
+"elf": null,
+"total": 6,
+"actives": 6
+},
+{
+"forme": "SCP",
+"libelle": "SCP",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 6,
+"actives": 6
+},
+{
+"forme": "SCOOPS",
+"libelle": "SCOOPS",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 4,
+"actives": 4
+},
+{
+"forme": "SCOOP-CA",
+"libelle": "SCOOP-CA",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 2,
+"actives": 2
+},
+{
+"forme": "SNC",
+"libelle": "SNC",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 1,
+"actives": 1
+}
+]

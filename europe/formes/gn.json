@@ -88,6 +88,22 @@
 "actives": 10
 },
 {
+"forme": "SARL",
+"libelle": "SARL",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 10,
+"actives": 10
+},
+{
+"forme": "SARL unipersonnelle",
+"libelle": "SARL unipersonnelle",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 2,
+"actives": 2
+},
+{
 "forme": "Bureau de Représentation",
 "libelle": "Bureau de Représentation",
 "categorie": "SUCCURSALE",
@@ -102,5 +118,45 @@
 "elf": null,
 "total": 2,
 "actives": 0
+},
+{
+"forme": "AS",
+"libelle": "AS",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 1,
+"actives": 1
+},
+{
+"forme": "SCOOP-CA",
+"libelle": "SCOOP-CA",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 1,
+"actives": 1
+},
+{
+"forme": "SAS",
+"libelle": "SAS",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 1,
+"actives": 1
+},
+{
+"forme": "GIE",
+"libelle": "GIE",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 1
+},
+{
+"forme": "SA unipersonnelle",
+"libelle": "SA unipersonnelle",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 1,
+"actives": 1
 }
 ]
