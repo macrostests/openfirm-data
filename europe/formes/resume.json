@@ -2520,5 +2520,32 @@
    "LIMITEE": 1389,
    "ACTIONS": 115
   }
+ },
+ "mc": {
+  "formes": 25,
+  "classees_pct": 75.14,
+  "elf_trouves": 18,
+  "actives_par_categorie": {
+   "PERSONNES": 11992,
+   "AUTRE": 2590,
+   "LIMITEE": 3677,
+   "ACTIONS": 1458,
+   "ASSOCIATION": 3,
+   "FONDATION": 3,
+   "FIDUCIE": 1
+  }
+ },
+ "gg": {
+  "formes": 31,
+  "classees_pct": 96.33,
+  "elf_trouves": 25,
+  "actives_par_categorie": {
+   "LIMITEE": 17869,
+   "PERSONNES": 3412,
+   "AUTRE": 2852,
+   "ACTIONS": 1075,
+   "FONDATION": 130,
+   "PUBLIC": 3
+  }
  }
 }

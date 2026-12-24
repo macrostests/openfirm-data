@@ -1,0 +1,250 @@
+[
+{
+"forme": "Non Cellular Company",
+"libelle": "Non Cellular Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 73785,
+"actives": 17280
+},
+{
+"forme": "Limited Partnership (no separate legal personality)",
+"libelle": "Limited Partnership (no separate legal personality)",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 3171,
+"actives": 2390
+},
+{
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 3130,
+"actives": 2852
+},
+{
+"forme": "Incorporated Cell",
+"libelle": "Incorporated Cell",
+"categorie": "ACTIONS",
+"elf": "2AUN",
+"total": 1674,
+"actives": 1000
+},
+{
+"forme": "Protected Cell Company",
+"libelle": "Protected Cell Company",
+"categorie": "LIMITEE",
+"elf": "4C0J",
+"total": 982,
+"actives": 438
+},
+{
+"forme": "Limited Partnerships",
+"libelle": "Limited Partnerships",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 853,
+"actives": 0
+},
+{
+"forme": "Incorporated Limited Partnership (with separate legal personality)",
+"libelle": "Incorporated Limited Partnership (with separate legal personality)",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 569,
+"actives": 411
+},
+{
+"forme": "ID30",
+"libelle": "Limited Partnership",
+"categorie": "PERSONNES",
+"elf": "ID30",
+"total": 242,
+"actives": 228
+},
+{
+"forme": "Limited Liability Partnerships",
+"libelle": "Limited Liability Partnerships",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 208,
+"actives": 147
+},
+{
+"forme": "Foundation",
+"libelle": "Foundation",
+"categorie": "FONDATION",
+"elf": "9XFK",
+"total": 197,
+"actives": 126
+},
+{
+"forme": "75XK",
+"libelle": "limited partnership (without separate legal personality)",
+"categorie": "PERSONNES",
+"elf": "75XK",
+"total": 157,
+"actives": 140
+},
+{
+"forme": "E6J3",
+"libelle": "company limited by shares",
+"categorie": "LIMITEE",
+"elf": "E6J3",
+"total": 131,
+"actives": 124
+},
+{
+"forme": "Incorporated Cell Company",
+"libelle": "Incorporated Cell Company",
+"categorie": "ACTIONS",
+"elf": "QJBA",
+"total": 130,
+"actives": 70
+},
+{
+"forme": "MCQP",
+"libelle": "limited partnership (with separate legal personality)",
+"categorie": "PERSONNES",
+"elf": "MCQP",
+"total": 116,
+"actives": 93
+},
+{
+"forme": "NDC3",
+"libelle": "private company",
+"categorie": "LIMITEE",
+"elf": "NDC3",
+"total": 16,
+"actives": 15
+},
+{
+"forme": "9XFK",
+"libelle": "Foundation",
+"categorie": "FONDATION",
+"elf": "9XFK",
+"total": 4,
+"actives": 4
+},
+{
+"forme": "2AUN",
+"libelle": "incorporated cell",
+"categorie": "ACTIONS",
+"elf": "2AUN",
+"total": 4,
+"actives": 4
+},
+{
+"forme": "UO3D",
+"libelle": "Limited Partnership",
+"categorie": "PERSONNES",
+"elf": "UO3D",
+"total": 4,
+"actives": 0
+},
+{
+"forme": "MVII",
+"libelle": "Company limited by shares",
+"categorie": "LIMITEE",
+"elf": "MVII",
+"total": 3,
+"actives": 3
+},
+{
+"forme": "XE4Z",
+"libelle": "Public Company",
+"categorie": "PUBLIC",
+"elf": "XE4Z",
+"total": 3,
+"actives": 3
+},
+{
+"forme": "6EH6",
+"libelle": "company limited by shares",
+"categorie": "LIMITEE",
+"elf": "6EH6",
+"total": 3,
+"actives": 3
+},
+{
+"forme": "BVOE",
+"libelle": "Limited Company",
+"categorie": "LIMITEE",
+"elf": "BVOE",
+"total": 2,
+"actives": 0
+},
+{
+"forme": "4C0J",
+"libelle": "protected cell company",
+"categorie": "LIMITEE",
+"elf": "4C0J",
+"total": 2,
+"actives": 2
+},
+{
+"forme": "4HTX",
+"libelle": "Private Fund Limited Partnership ",
+"categorie": "PERSONNES",
+"elf": "4HTX",
+"total": 2,
+"actives": 2
+},
+{
+"forme": "7QEH",
+"libelle": "International Business Company - Company Limited by Shares",
+"categorie": "LIMITEE",
+"elf": "7QEH",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "1Q2B",
+"libelle": "company limited by guarantee",
+"categorie": "LIMITEE",
+"elf": "1Q2B",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "54M6",
+"libelle": "besloten vennootschap met beperkte aansprakelijkheid",
+"categorie": "LIMITEE",
+"elf": "54M6",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "7MNN",
+"libelle": "Public sector institution",
+"categorie": "PUBLIC",
+"elf": "7MNN",
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Q49K",
+"libelle": "Limited Liability Partnership",
+"categorie": "PERSONNES",
+"elf": "Q49K",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "SQXV",
+"libelle": "Private Limited Company",
+"categorie": "LIMITEE",
+"elf": "SQXV",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "QJBA",
+"libelle": "incorporated cell company",
+"categorie": "ACTIONS",
+"elf": "QJBA",
+"total": 1,
+"actives": 1
+}
+]
