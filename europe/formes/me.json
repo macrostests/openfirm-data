@@ -1,10 +1,10 @@
 [
 {
-"forme": "(entreprise, forme non précisée)",
-"libelle": "(entreprise, forme non précisée)",
-"categorie": "AUTRE",
+"forme": "DOO",
+"libelle": "DOO",
+"categorie": "LIMITEE",
 "elf": null,
-"total": 120,
+"total": 44054,
 "actives": 0
 },
 {
@@ -12,7 +12,55 @@
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 79,
-"actives": 78
+"total": 13132,
+"actives": 53
+},
+{
+"forme": "PREDUZETNIK",
+"libelle": "PREDUZETNIK",
+"categorie": "INDIVIDUELLE",
+"elf": null,
+"total": 4962,
+"actives": 0
+},
+{
+"forme": "OD",
+"libelle": "OD",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 439,
+"actives": 0
+},
+{
+"forme": "UDRUZENJE",
+"libelle": "UDRUZENJE",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 378,
+"actives": 0
+},
+{
+"forme": "JAVNO",
+"libelle": "JAVNO",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 364,
+"actives": 0
+},
+{
+"forme": "AD",
+"libelle": "AD",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 306,
+"actives": 0
+},
+{
+"forme": "DIO STRANOG DRUSTVA",
+"libelle": "DIO STRANOG DRUSTVA",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 157,
+"actives": 0
 }
 ]
