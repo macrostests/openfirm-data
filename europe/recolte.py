@@ -10512,7 +10512,7 @@ def cote_ivoire():   # 24.12 : Côte d'Ivoire, annuaire officiel des entreprises
     S = "assainissement administration assurance securite culture_loisirs communication banque sante education_et_formation mode_beaute h_tellerie_restauration_et_tourisme transport_logistique agriculture industrie services_aux_entreprises b_timent_et_travaux_publiques_btp commerce".split()
     # 24.12, 18 h 30 : le site répète la page 100 au-delà, donc 1 200 fiches au plus par recherche. On découpe : secteur, sous-secteur, puis lettres contenues dans le nom
     # (une lettre de plus tant que la recherche dépasse 1 200), jusqu'à 94 % du nombre annoncé (environ 4 % des lignes annoncées sont des doublons)
-    L = Lente("ci-idu2", ["|||1"] + [f"{x}|||1" for x in S], 9.0); B = "https://annuaireidu.ci/"; TOT = L.e.setdefault("tot", {}); LET = "abcdefghijklmnopqrstuvwxyz0123456789"
+    L = Lente("ci-idu2", [f"{x}|||1" for x in S], 9.0); B = "https://annuaireidu.ci/"; L.e["file"] = [x for x in L.e["file"] if x != "|||1"]; TOT = L.e.setdefault("tot", {}); LET = "abcdefghijklmnopqrstuvwxyz0123456789"
     from collections import Counter
     lus = Counter(v[5] for v in L.e["vus"].values())
     import http.cookiejar, html as H
