@@ -4284,7 +4284,7 @@ def catalyst(cc, u, lien, registres, source, mini, cherches=(*"aeiouy", *"012345
         raise RuntimeError(f"{cc} : {len(manques)} listes incomplètes, rien n'est écrit")
     if len(d) < mini:
         raise RuntimeError(f"{cc} : {len(d)} entités seulement, rien n'est écrit")
-    d["statut"] = d["etat"].fillna("").str.lower().map(lambda x: "actif" if re.match(actifs, x) else ("radie" if re.search("remov|ceased|dereg|struck|cancel|expired|dissol|revoked|withdrawn|terminat|merged|convert", x) else "autre")); d["forme_brute"] = d["type"].fillna(d["registre"])
+    d["statut"] = d["etat"].fillna("").str.lower().map(lambda x: "actif" if re.match(actifs, x) else ("radie" if re.search("remov|ceased|de-?reg|struck|cancel|expired|dissol|revoked|withdrawn|terminat|merged|convert", x) else "autre")); d["forme_brute"] = d["type"].fillna(d["registre"])
     d["date_debut"] = pd.to_datetime(d["date_debut"], errors="coerce", dayfirst=True).dt.strftime("%Y-%m-%d"); d["individuelle"] = d["registre"].eq("Business Names"); d["pays"] = cc; d["id"] = cc + ":" + d["numero"]; d["numero_registre"] = d["numero"]; d["source"] = source; d["licence"] = "consultation publique gratuite"
     m = d["adr"].fillna("").str.split(",").map(lambda v: [w.strip() for w in v if w.strip() and w.strip() not in ("Samoa", "Solomon Islands")]); d["ville"] = m.map(lambda v: (v[-2] if len(v) > 1 else v[0]) if v else None)
     return d
@@ -10363,7 +10363,8 @@ def sondes208():   # 24.12 : Côte d'Ivoire (annuaireidu.ci, après le communiqu
 
 
 def lesotho():   # 24.12 : registre des sociétés du Lesotho (companies.org.ls, recherche gratuite sans compte ni captcha ; robots.txt interdit tout, lecture autorisée par Louis le 24.12, 12 h 27)
-    d = catalyst("ls", "https://www.companies.org.ls/", "Company Search", ["Companies"], "Lesotho Companies Registry (companies.org.ls)", 5000)
+    d = catalyst("ls", "https://www.companies.org.ls/", "Company Search", ["Companies"], "Lesotho Companies Registry (companies.org.ls)", 45000, cherches=(*"aeiouy", "0", "limited"), actifs="active|regist")
+    v = d["adr"].fillna("").str.split(",").map(lambda v: [w.strip() for w in v if re.search(r"[^\W\d_]", w) and not re.search(r"(?i)^lesotho$|refer to registry", w.strip())]); d["ville"] = v.map(lambda v: v[-1] if v else None); d["code_postal"] = d["adr"].fillna("").str.extract(r",\s*(\d{3})\s*(?:,|$)")[0]
     print(f"[ls] villes {d['ville'].value_counts().head(8).to_dict()}", flush=True); ecrire("ls", avec_gleif("ls", d), {"note": "sociétés du registre, recherche publique"})
 
 
@@ -10460,7 +10461,7 @@ def autriche_fb():   # 24.12 : Autriche, registre du commerce (Firmenbuch, reche
 
 def burkina():   # 24.12 : Burkina Faso, fichier national du RCCM (fichiernationalrccm.bf, recherche gratuite sans compte ni captcha ; conditions qui interdisent l'extraction, lecture autorisée par Louis le 24.12, 12 h 27). Par début de numéro, 100 par page. Le promoteur n'est jamais gardé
     O = "OUA BBD KDG OHG FDG TNK BNF BFR DDG KYA GAO ZNR MNG KBR YKO NNA LEO DBG DRI BGD DPG TGN TGD BRM ORD HND BLS KGS DJB GRM KAY KDO FAD TEN BAN DED KUD ZIN MAN YAK NOU DIE DOR BOG DIA TOU BOR HOU BOU KON DJI".split()
-    L = Lente("bf", [f"BF {o}|1" for o in O], 3.0); B = "https://www.fichiernationalrccm.bf"
+    L = Lente("bf", [f"BF {o}|1" for o in O], 15.0); B = "https://www.fichiernationalrccm.bf"
     import http.cookiejar, html as H
     txt = lambda c: re.sub(r"\s+", " ", H.unescape(re.sub(r"<[^>]+>", " ", c))).strip(); s = {}
     def session():
@@ -10480,7 +10481,7 @@ def burkina():   # 24.12 : Burkina Faso, fichier national du RCCM (fichiernation
                 print(f"[bf] {q} page {k} : page sans compte", flush=True)
             except urllib.error.HTTPError as e:
                 if e.code in (401, 403, 429):
-                    L.stop(f"le site répond {e.code}, arrêt")
+                    L.stop(f"le site répond {e.code} (attente demandée : {e.headers.get('Retry-After')}), arrêt")
                 print(f"[bf] {q} page {k} : HTTP {e.code}", flush=True)
             except Exception as e:
                 print(f"[bf] {q} page {k} : {type(e).__name__}", flush=True)
