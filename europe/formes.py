@@ -122,6 +122,7 @@ CODES = {
     "ai": {"Limited": "LIMITEE", "Inc.": "ACTIONS", "LLC": "LIMITEE", "Corporation": "ACTIONS", "Company": "LIMITEE", "Partnership": "PERSONNES"},
     "bs": {"Limited": "LIMITEE", "Inc.": "ACTIONS", "LLC": "LIMITEE", "Corporation": "ACTIONS", "Company": "LIMITEE", "Partnership": "PERSONNES"},
     "gn": {"Société par Action Simplifiée": "ACTIONS", "Société par Action Simplifiée Unipersonnelle": "ACTIONS", "Bureau de Représentation": "SUCCURSALE"},
+    "ls": {"PRIVATE": "LIMITEE", "PUBLIC": "ACTIONS", "EXTERNAL": "SUCCURSALE", "NONPROFIT": "ASSOCIATION"},   # 24.12
     "mc": {"PERSONNE PHYSIQUE": "INDIVIDUELLE", "SOCIÉTÉ ETRANGÈRE": "SUCCURSALE", "X7W6": "INDIVIDUELLE"},   # 24.12
     "gg": {"INCORPORATED CELL": "LIMITEE", "INCORPORATED CELL COMPANY": "LIMITEE", "2AUN": "LIMITEE", "QJBA": "LIMITEE"},   # 24.12 : même famille que « Protected Cell Company »
     "fj": {"BUSINESS NAME": "INDIVIDUELLE", "COMPANY": "LIMITEE", "FOREIGN COMPANY": "SUCCURSALE"},   # 24.12 : comme Sainte-Lucie et la Dominique
