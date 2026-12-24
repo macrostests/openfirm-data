@@ -2,7 +2,7 @@
 {
 "forme": "S.A.R.L.",
 "libelle": "S.A.R.L.",
-"categorie": "ACTIONS",
+"categorie": "LIMITEE",
 "elf": null,
 "total": 21892,
 "actives": 21892
@@ -26,7 +26,7 @@
 {
 "forme": "SUARL",
 "libelle": "SUARL",
-"categorie": "AUTRE",
+"categorie": "LIMITEE",
 "elf": null,
 "total": 2714,
 "actives": 2714
@@ -122,7 +122,7 @@
 {
 "forme": "SP",
 "libelle": "SP",
-"categorie": "AUTRE",
+"categorie": "PERSONNES",
 "elf": null,
 "total": 38,
 "actives": 38
@@ -178,7 +178,7 @@
 {
 "forme": "SOCIETE D ECONOMIE MIXTE",
 "libelle": "SOCIETE D ECONOMIE MIXTE",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": null,
 "total": 7,
 "actives": 7
@@ -186,7 +186,7 @@
 {
 "forme": "PERSONNES PHYSIQUES/SALARIE",
 "libelle": "PERSONNES PHYSIQUES/SALARIE",
-"categorie": "AUTRE",
+"categorie": "INDIVIDUELLE",
 "elf": null,
 "total": 5,
 "actives": 5
