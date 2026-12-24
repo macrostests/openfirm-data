@@ -121,6 +121,8 @@ CODES = {
     "ai": {"Limited": "LIMITEE", "Inc.": "ACTIONS", "LLC": "LIMITEE", "Corporation": "ACTIONS", "Company": "LIMITEE", "Partnership": "PERSONNES"},
     "bs": {"Limited": "LIMITEE", "Inc.": "ACTIONS", "LLC": "LIMITEE", "Corporation": "ACTIONS", "Company": "LIMITEE", "Partnership": "PERSONNES"},
     "gn": {"Société par Action Simplifiée": "ACTIONS", "Société par Action Simplifiée Unipersonnelle": "ACTIONS", "Bureau de Représentation": "SUCCURSALE"},
+    "mc": {"PERSONNE PHYSIQUE": "INDIVIDUELLE", "SOCIÉTÉ ETRANGÈRE": "SUCCURSALE", "X7W6": "INDIVIDUELLE"},   # 24.12
+    "gg": {"INCORPORATED CELL": "LIMITEE", "INCORPORATED CELL COMPANY": "LIMITEE", "2AUN": "LIMITEE", "QJBA": "LIMITEE"},   # 24.12 : même famille que « Protected Cell Company »
     "fj": {"BUSINESS NAME": "INDIVIDUELLE", "COMPANY": "LIMITEE", "FOREIGN COMPANY": "SUCCURSALE"},   # 24.12 : comme Sainte-Lucie et la Dominique
     "ga": {"S.A.R.L.": "LIMITEE", "SUARL": "LIMITEE", "SARL UNIPERSONNELLE": "LIMITEE", "SP": "PERSONNES", "SOCIETE EN PARTICIPATION": "PERSONNES", "SOCIETE D ECONOMIE MIXTE": "ACTIONS", "PERSONNES PHYSIQUES/SALARIE": "INDIVIDUELLE"},   # 24.12 : « S.A.R.L. » était lu « S.A. »
     "ne": {"SARL": "LIMITEE", "SARLU": "LIMITEE", "SURL": "LIMITEE", "SA": "ACTIONS", "SAU": "ACTIONS", "SA/CA": "ACTIONS", "SAS": "ACTIONS", "SASU": "ACTIONS", "GIE": "PERSONNES", "SCP": "PERSONNES", "SUCCURSALE": "SUCCURSALE"},
