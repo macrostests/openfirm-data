@@ -1,11 +1,11 @@
 [
 {
-"forme": "(société, forme non précisée)",
-"libelle": "(société, forme non précisée)",
-"categorie": "AUTRE",
+"forme": "Земјоделец",
+"libelle": "Земјоделец",
+"categorie": "INDIVIDUELLE",
 "elf": null,
-"total": 45547,
-"actives": 456
+"total": 26801,
+"actives": 22
 },
 {
 "forme": "ДООЕЛ",
@@ -14,6 +14,22 @@
 "elf": null,
 "total": 15005,
 "actives": 1525
+},
+{
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 11131,
+"actives": 255
+},
+{
+"forme": "Самостојна дејност",
+"libelle": "Самостојна дејност",
+"categorie": "INDIVIDUELLE",
+"elf": null,
+"total": 7615,
+"actives": 179
 },
 {
 "forme": "ДОО",
