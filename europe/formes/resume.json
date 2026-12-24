@@ -1911,12 +1911,14 @@
   }
  },
  "ls": {
-  "formes": 3,
-  "classees_pct": 0.44,
-  "elf_trouves": 1,
+  "formes": 5,
+  "classees_pct": 99.66,
+  "elf_trouves": 0,
   "actives_par_categorie": {
-   "AUTRE": 2,
-   "PUBLIC": 2
+   "LIMITEE": 39149,
+   "PUBLIC": 676,
+   "AUTRE": 168,
+   "ASSOCIATION": 112
   }
  },
  "ma": {
