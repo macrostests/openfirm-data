@@ -2448,13 +2448,13 @@
   }
  },
  "mk": {
-  "formes": 17,
-  "classees_pct": 33.11,
+  "formes": 19,
+  "classees_pct": 82.3,
   "elf_trouves": 4,
   "actives_par_categorie": {
-   "AUTRE": 500,
+   "INDIVIDUELLE": 458,
    "LIMITEE": 1789,
-   "INDIVIDUELLE": 257,
+   "AUTRE": 299,
    "ASSOCIATION": 122,
    "ACTIONS": 20,
    "FONDATION": 1,
