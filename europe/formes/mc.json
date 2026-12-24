@@ -10,7 +10,7 @@
 {
 "forme": "Personne Physique",
 "libelle": "Personne Physique",
-"categorie": "AUTRE",
+"categorie": "INDIVIDUELLE",
 "elf": null,
 "total": 10146,
 "actives": 2140
@@ -34,7 +34,7 @@
 {
 "forme": "Société Etrangère",
 "libelle": "Société Etrangère",
-"categorie": "AUTRE",
+"categorie": "SUCCURSALE",
 "elf": null,
 "total": 972,
 "actives": 252
@@ -154,7 +154,7 @@
 {
 "forme": "X7W6",
 "libelle": "Entreprise en Nom Personnel",
-"categorie": "AUTRE",
+"categorie": "INDIVIDUELLE",
 "elf": "X7W6",
 "total": 2,
 "actives": 1
