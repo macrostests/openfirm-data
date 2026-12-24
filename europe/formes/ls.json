@@ -1,25 +1,41 @@
 [
 {
-"forme": "(entreprise, forme non précisée)",
-"libelle": "(entreprise, forme non précisée)",
+"forme": "Private",
+"libelle": "Private",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 56193,
+"actives": 39149
+},
+{
+"forme": "Public",
+"libelle": "Public",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 1123,
+"actives": 676
+},
+{
+"forme": "External",
+"libelle": "External",
 "categorie": "AUTRE",
 "elf": null,
-"total": 446,
-"actives": 0
+"total": 196,
+"actives": 166
+},
+{
+"forme": "NonProfit",
+"libelle": "NonProfit",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 150,
+"actives": 112
 },
 {
 "forme": "(société, forme non précisée)",
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 2,
-"actives": 2
-},
-{
-"forme": "K6G7",
-"libelle": "Public Company",
-"categorie": "PUBLIC",
-"elf": "K6G7",
 "total": 2,
 "actives": 2
 }
