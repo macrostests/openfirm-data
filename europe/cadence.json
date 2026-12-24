@@ -587,5 +587,7 @@
  "fo": {"freq": "mensuel", "jour": 17, "registre": "Îles Féroé, Skráseting Føroya (page publique, un numéro à la fois, accord de Louis du 23.12) ; environ 4 h"},
  "ocds-5": {"freq": "mensuel", "jour": 15, "registre": "Marchés publics OCDS : Zambie, Costa Rica, Guatemala, Honduras, Panama, partiel", "donne": ["zm", "cr", "gt", "hn", "pa"]},
  "mw": {"freq": "mensuel", "jour": 15, "registre": "Malawi, fournisseurs de l'État, partiel"},
+ "mc": {"freq": "mensuel", "jour": 19, "registre": "Monaco, Répertoire du commerce et de l'industrie (accord de Louis du 24.12) ; environ 40 min"},
+ "gg": {"freq": "mensuel", "jour": 20, "registre": "Guernesey, Guernsey Registry (accord de Louis du 24.12) ; environ 30 min"},
  "banque-mondiale": {"freq": "mensuel", "jour": 18, "registre": "Contrats financés par la Banque mondiale, très partiel", "donne": ["ae", "af", "az", "bd", "bh", "bi", "bo", "bw", "by", "bz", "cn", "cv", "dj", "dm", "dz", "eg", "er", "et", "fm", "gd", "gm", "gy", "ht", "ir", "ke", "kg", "kh", "ki", "kn", "kw", "kz", "lb", "lc", "ls", "ma", "me", "mg", "mh", "mm", "mr", "mv", "ni", "np", "nz", "om", "pg", "pk", "ps", "rs", "ru", "rw", "sa", "sc", "sd", "sl", "sr", "ss", "st", "sv", "sx", "sz", "tj", "tl", "tn", "tr", "tt", "tv", "tz", "vc", "ve", "vn", "vu", "xk", "ye"]}
 }

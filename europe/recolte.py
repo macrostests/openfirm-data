@@ -432,7 +432,7 @@ def gleif():
     NATIONAUX = {"cg", "ga", "td", "ch", "gb", "fr", "no", "ie", "ee", "lv", "fi", "cz", "sk", "se", "si", "au", "br", "ca", "sg", "jp", "ar", "pe", "ec",
                  "py", "il", "tw", "cl", "md", "cy", "mt", "mx", "co", "es", "pl", "us", "do",
                  "de", "lt", "ua", "is", "ro", "mn", "ba", "lu", "al", "hk", "tg", "li", "cm", "gn", "so", "am", "ws", "sb", "uz", "pf", "ne", "cu", "kr", "be", "ge", "bs", "pr", "mk", "nu", "ai", "na", "iq", "bb", "la", "cw", "vi", "lc", "dm", "vc", "gp", "mq", "gf", "re", "pm", "yt", "bl", "mf", "ax", "sj", "nf", "cx", "cc", "mu", "ml",
-                 "lk", "fk", "uy", "fj", "ao", "bt", "jm", "gh", "ng", "lr", "gr", "pt", "dk", "hu", "hr", "id", "th", "in", "ug", "to", "cr", "kz", "aw", "fo", "me"}   # 21.12 : sans eux, la mise à jour GLEIF du samedi écrasait leur registre national
+                 "lk", "fk", "uy", "fj", "ao", "bt", "jm", "gh", "ng", "lr", "gr", "pt", "dk", "hu", "hr", "id", "th", "in", "ug", "to", "cr", "kz", "aw", "fo", "me", "mc", "gg", "ls", "at", "bf", "ci"}   # 21.12 : sans eux, la mise à jour GLEIF du samedi écrasait leur registre national
     socle = {}; proteges = []
     for cc, g in d.groupby(d["Entity.LegalAddress.Country"].fillna("").str.lower()):
         if len(cc) != 2 or cc in NATIONAUX:
@@ -8080,6 +8080,9 @@ def ted(*codes):
         raise RuntimeError("ted : interdit par robots.txt")
     plat = lambda v: [str(w) for x in v.values() for w in (x if isinstance(x, list) else [x])] if isinstance(v, dict) else [str(w) for w in v] if isinstance(v, list) else [str(v)] if v else []
     for cc in codes:
+        a = r2_json(f"{cc}/stats.json") or {}
+        if a and not a.get("partiel") and "GLEIF" not in str(a.get("source") or ""):   # 24.12 : le registre lui-même est lu (Autriche), les marchés publics ne le remplacent pas
+            print(f"[{cc}] registre déjà lu, marchés publics non repris", flush=True); ok.append(cc); continue
         R = {}; jeton = None; n = 0; total = None; pers = 0; der = ""
         try:
             while True:
