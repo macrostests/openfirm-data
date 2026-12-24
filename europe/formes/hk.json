@@ -4,24 +4,24 @@
 "libelle": "Private company limited by shares",
 "categorie": "LIMITEE",
 "elf": "254M",
-"total": 1017300,
-"actives": 1017300
+"total": 1089842,
+"actives": 1089842
 },
 {
 "forme": "(société, forme non précisée)",
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 827163,
-"actives": 2017
+"total": 789148,
+"actives": 2007
 },
 {
 "forme": "Company limited by guarantee",
 "libelle": "Company limited by guarantee",
 "categorie": "ASSOCIATION",
 "elf": "S2E3",
-"total": 11096,
-"actives": 11096
+"total": 11595,
+"actives": 11595
 },
 {
 "forme": "Registered Non-Hong Kong Company",
@@ -36,24 +36,24 @@
 "libelle": "Si ren gu fen you xian gong si",
 "categorie": "LIMITEE",
 "elf": "254M",
-"total": 5835,
-"actives": 3987
+"total": 5546,
+"actives": 3831
 },
 {
 "forme": "Public company limited by shares",
 "libelle": "Public company limited by shares",
 "categorie": "ACTIONS",
 "elf": "EPG7",
-"total": 729,
-"actives": 729
+"total": 775,
+"actives": 775
 },
 {
 "forme": "EPG7",
 "libelle": "Gong zhong gu fen you xian gong si",
 "categorie": "ACTIONS",
 "elf": "EPG7",
-"total": 254,
-"actives": 212
+"total": 249,
+"actives": 210
 },
 {
 "forme": "2QMJ",
@@ -76,8 +76,8 @@
 "libelle": "Dan bao you xian gong si",
 "categorie": "ASSOCIATION",
 "elf": "S2E3",
-"total": 112,
-"actives": 86
+"total": 107,
+"actives": 84
 },
 {
 "forme": "XPE5",
