@@ -1912,13 +1912,14 @@
  },
  "ls": {
   "formes": 5,
-  "classees_pct": 99.66,
+  "classees_pct": 100.0,
   "elf_trouves": 0,
   "actives_par_categorie": {
    "LIMITEE": 39149,
-   "PUBLIC": 676,
-   "AUTRE": 168,
-   "ASSOCIATION": 112
+   "ACTIONS": 676,
+   "SUCCURSALE": 166,
+   "ASSOCIATION": 112,
+   "AUTRE": 2
   }
  },
  "ma": {
