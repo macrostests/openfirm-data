@@ -4,16 +4,16 @@
 "libelle": "SARL",
 "categorie": "LIMITEE",
 "elf": "2GEJ",
-"total": 8977,
-"actives": 4769
+"total": 8975,
+"actives": 4767
 },
 {
 "forme": "SARL unipersonnelle",
 "libelle": "SARL unipersonnelle",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 4570,
-"actives": 4570
+"total": 4569,
+"actives": 4569
 },
 {
 "forme": "SARLU",
@@ -36,8 +36,8 @@
 "libelle": "SA unipersonnelle",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 321,
-"actives": 321
+"total": 319,
+"actives": 319
 },
 {
 "forme": "GIE",
@@ -132,8 +132,8 @@
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 7,
-"actives": 7
+"total": 9,
+"actives": 9
 },
 {
 "forme": "SCOOP-CA",
@@ -142,6 +142,14 @@
 "elf": null,
 "total": 6,
 "actives": 6
+},
+{
+"forme": "9BQH",
+"libelle": "Société Anonyme",
+"categorie": "ACTIONS",
+"elf": "9BQH",
+"total": 2,
+"actives": 2
 },
 {
 "forme": "SNC",
