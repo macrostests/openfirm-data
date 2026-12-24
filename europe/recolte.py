@@ -10510,15 +10510,21 @@ def burkina():   # 24.12 : Burkina Faso, fichier national du RCCM (fichiernation
 
 def cote_ivoire():   # 24.12 : Côte d'Ivoire, annuaire officiel des entreprises à identifiant unique (annuaireidu.ci, CEPICI ; recherche publique sans compte ni captcha ; conditions qui interdisent l'extraction, lecture autorisée par Louis le 24.12, 12 h 27). Par secteur, 12 par page. L'e-mail n'est jamais gardé
     S = "assainissement administration assurance securite culture_loisirs communication banque sante education_et_formation mode_beaute h_tellerie_restauration_et_tourisme transport_logistique agriculture industrie services_aux_entreprises b_timent_et_travaux_publiques_btp commerce".split()
-    L = Lente("ci-idu", [f"s:{x}|1" for x in S] + [f"n:{x}|1" for x in ("sarl", "sarlu", "sas", "sasu", "ets", "entreprise", "societe", "groupe", "services", "ivoire", "cabinet", "gie", "sci", "cooperative", "international", "holding")], 9.0); B = "https://annuaireidu.ci/"
+    # 24.12, 18 h 30 : le site répète la page 100 au-delà, donc 1 200 fiches au plus par recherche. On découpe : secteur, sous-secteur, puis lettres contenues dans le nom
+    # (une lettre de plus tant que la recherche dépasse 1 200), jusqu'à 94 % du nombre annoncé (environ 4 % des lignes annoncées sont des doublons)
+    L = Lente("ci-idu2", ["|||1"] + [f"{x}|||1" for x in S], 9.0); B = "https://annuaireidu.ci/"; TOT = L.e.setdefault("tot", {}); LET = "abcdefghijklmnopqrstuvwxyz0123456789"
+    from collections import Counter
+    lus = Counter(v[5] for v in L.e["vus"].values())
     import http.cookiejar, html as H
     txt = lambda c: re.sub(r"\s+", " ", H.unescape(H.unescape(re.sub(r"<[^>]+>", " ", c)))).strip(); op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar())); op.open(urllib.request.Request(B + "?entree=1", headers=UA), timeout=90).read()
     while L.tour():
-        q, k = L.e["file"][0].rsplit("|", 1); k = int(k); g, v = q.split(":", 1)
+        q, k = L.e["file"][0].rsplit("|", 1); k = int(k); se, ss, v = q.split("|"); g = f"{se}|{ss}"
+        if v and lus[g] >= 0.94 * TOT.get(g, 1e9):
+            L.e["file"].pop(0); continue
         for essai in range(5):
             L.attendre()
             try:
-                y = op.open(urllib.request.Request(B + "corporate/rechercher_entreprises?" + urllib.parse.urlencode({"nom_sigle": v if g == "n" else "", "numero_idu": "", "secteur": v if g == "s" else "", "sous_secteur": "", "page": k}), headers=dict(UA, Referer=B)), timeout=90).read().decode("utf-8", "replace"); m = re.search(r"([0-9][0-9  .,]*)\s*entreprise\(s\)", txt(y))
+                y = op.open(urllib.request.Request(B + "corporate/rechercher_entreprises?" + urllib.parse.urlencode({"nom_sigle": v, "numero_idu": "", "secteur": se, "sous_secteur": ss, "page": k}), headers=dict(UA, Referer=B)), timeout=90).read().decode("utf-8", "replace"); m = re.search(r"([0-9][0-9  .,]*)\s*entreprise\(s\)", txt(y))
                 if m:
                     break
                 print(f"[ci] {q} page {k} : page sans compte", flush=True)
@@ -10531,24 +10537,33 @@ def cote_ivoire():   # 24.12 : Côte d'Ivoire, annuaire officiel des entreprises
             time.sleep(20 * (essai + 1))
         else:
             L.stop("le site ne répond plus")
-        n = int(re.sub(r"\D", "", m.group(1))); C = y.split('<div class="entreprise-card">')[1:]; av = len(L.e["vus"])
+        n = int(re.sub(r"\D", "", m.group(1))); C = y.split('<div class="entreprise-card">')[1:]
+        if k == 1:
+            if not v:
+                TOT[g] = n
+            if n > 1200 or not se:   # trop grand pour une seule recherche : on la remplace par des recherches plus fines
+                O = [x for x in re.findall(r'<option[^>]*value="([^"]+)"', (re.findall(r'(?s)<select[^>]*name="sous_secteur"(.*?)</select>', y) or [""])[0])] if se and not ss and not v else []
+                E = [f"{se}|{x}||1" for x in O] if O else [f"{se}|{ss}|{c}|1" for c in "aeiou"] if se and not v else [f"{se}|{ss}|{v}{c}|1" for c in LET] if se and len(v) < 6 else []
+                print(f"[ci] « {q} » : {n} annoncées, découpée en {len(E)}", flush=True); L.e["file"][:1] = E
+                continue
         for c in C:
             nom = re.search(r'(?s)class="entreprise-name">(.*?)</h3>', c); si = re.search(r'(?s)class="entreprise-sigle">(.*?)</p>', c); st = re.search(r'(?s)class="status-badge[^>]*>(.*?)</span>', c); P = {a: txt(b) for a, b in re.findall(r'(?s)class="detail-chip" title="([^"]+)">(.*?</span>.*?)</span>', c)}; idu = P.get("Identifiant Unique") or ""
             f = re.search(r"/corporate/([a-z_]+/[^\"?#]+)", c.split('card-footer')[-1])   # une partie des fiches n'affiche pas le numéro : l'adresse de la fiche sert de clé
             if nom and (idu or f):
-                L.e["vus"][idu or "f:" + f.group(1).split("/", 1)[1]] = [txt(nom.group(1)), txt(si.group(1)) if si else None, txt(st.group(1)) if st else None, P.get("Secteur d'activité"), P.get("Adresse")]
+                cle = idu or "f:" + f.group(1).split("/", 1)[1]; lus[g] += cle not in L.e["vus"]; L.e["vus"].setdefault(cle, [txt(nom.group(1)), txt(si.group(1)) if si else None, txt(st.group(1)) if st else None, P.get("Secteur d'activité"), P.get("Adresse"), g])
         if k == 1 or k % 100 == 0:
             print(f"[ci] « {q} » page {k} : {n} annoncées, {len(C)} sur la page, {len(L.e['vus'])} lues", flush=True)
         L.e["file"][0] = f"{q}|{k + 1}"
         if not C or k * 12 >= n:
             L.e["file"].pop(0)
-    d = pd.DataFrame([(k, *v) for k, v in L.e["vus"].items()], columns=["numero", "nom", "sigle", "etat", "secteur", "adr"])
+    L.garder(); d = pd.DataFrame([(k, *v) for k, v in L.e["vus"].items()], columns=["numero", "nom", "sigle", "etat", "secteur", "adr", "liste"])
     print(f"[ci] {len(d)} entreprises, dont {int(d['numero'].str.startswith('f:').sum())} sans numéro ; états {d['etat'].value_counts().to_dict()} ; secteurs {d['secteur'].value_counts().head(20).to_dict()} ; années {d['numero'].str.extract(r'CI-(....)')[0].value_counts().head(12).to_dict()} ; adresses {int(d['adr'].fillna('NEANT').ne('NEANT').sum())}", flush=True)
-    if len(d) < 60000:
+    prevu = sum(n for g, n in TOT.items() if g.split("|")[0] and (g.split("|")[1] or not any(h.startswith(g) and h != g for h in TOT))); print(f"[ci] {prevu} annoncées dans les listes, {TOT.get('|')} en tout ; listes sous 90 % { {g: [lus[g], n] for g, n in TOT.items() if n and g != '|' and lus[g] < 0.9 * n and not (g.endswith('|') and any(h.startswith(g) and h != g for h in TOT))} }", flush=True)
+    if len(d) < 0.85 * max(prevu, TOT.get("|") or 0):
         L.stop("récolte jugée incomplète")
     e = d["etat"].fillna("").str.lower(); d["statut"] = "autre"; d.loc[e.eq("actif"), "statut"] = "actif"; d.loc[e.str.contains("radi|inactif|ferm|cess"), "statut"] = "radie"; d["individuelle"] = False; d["forme_brute"] = d["nom"].str.extract(r"(?i)\b(SARL|SARLU|SA|SAS|SASU|GIE|SCI|SNC|SCS|SURL|SCOOPS?|COOP-?CA)\b\.?\s*$")[0].str.upper()
     d["pays"] = "ci"; d["id"] = "ci:" + d["numero"]; d["numero_registre"] = d["numero"].where(~d["numero"].str.startswith("f:")); d["source"] = "Côte d'Ivoire, annuaire IDU (CEPICI)"; d["licence"] = "consultation publique (zone grise acceptée)"
-    ecrire("ci", avec_gleif("ci", d[d["nom"].ne("")].reset_index(drop=True))); L.fini()
+    d = d.drop(columns="liste"); ecrire("ci", avec_gleif("ci", d[d["nom"].ne("")].reset_index(drop=True))); L.fini()
 
 
 def sondes211():   # 24.12 : Monaco : pourquoi 61 425 annoncées pour 46 983 lues ? Comptes seulement
