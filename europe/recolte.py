@@ -10815,8 +10815,12 @@ def ca_bc_essai():   # 24.12 : quels numéros manquent encore à la Colombie-Bri
             S = [str(r.get("source_id") or "") for r in R]; print("[ca-bc]", k, ":", j.get("total"), "; débuts", pd.Series([re.sub(r"\d.*", "", s) + f"/{len(s)}" for s in S], dtype=object).value_counts().to_dict(), "; types", pd.Series([str(r.get("type")) + "/" + str(next((a.get("value") for a in r.get("attributes") or [] if a.get("type") == "entity_type"), None)) for r in R], dtype=object).value_counts().head(8).to_dict(), "; numéros sans lettres connues", [s for s in S if not re.match(r"(BC|FM|LP|LL|XP|XS|CP|PA|XL|MF)\d{7}$", s)][:4], flush=True)
         except Exception as e:
             print("[ca-bc]", k, type(e).__name__, str(e)[:80], flush=True)
-    for k in (dict(q="S00500"), dict(q="S0050"), dict(q="S005000"), dict(q="A01000"), dict(q="A0100"), dict(q="A010000"), dict(q="A0139888"), dict(q="A013988"), dict(q="C0"), dict(q="C1000"), dict(q="C100000")):
+    for k in ({"q": "*", "category": "entity_type::S"}, {"q": "*", "category": "entity_type::A"}, {"q": "*", "category": "entity_type::C"}, {"q": "*", "category:entity_type": "S"}, {"q": "*", "entity_type": "S"}, {"q": "va", "category": "entity_type::S"}, {"q": "vanc", "category": "entity_type::S"}, {"q": "a", "category": "entity_type::A"}):
         q(**k)
+    try:
+        j = json.loads(get("https://orgbook.gov.bc.ca/api/v4/search/topic/facets?q=*", 40)); print("[ca-bc] facettes", json.dumps(j.get("facets") or j, ensure_ascii=False)[:2500], flush=True)
+    except Exception as e:
+        print("[ca-bc] facettes", type(e).__name__, str(e)[:80], flush=True)
 
 
 def recent(cc, jours):
