@@ -4,32 +4,32 @@
 "libelle": "SPÓŁKA Z OGRANICZONĄ ODPOWIEDZIALNOŚCIĄ",
 "categorie": "LIMITEE",
 "elf": "O7XB",
-"total": 677086,
-"actives": 676939
+"total": 677168,
+"actives": 676995
 },
 {
 "forme": "STOWARZYSZENIE",
 "libelle": "STOWARZYSZENIE",
 "categorie": "ASSOCIATION",
 "elf": null,
-"total": 82134,
-"actives": 82126
+"total": 82137,
+"actives": 82129
 },
 {
 "forme": "FUNDACJA",
 "libelle": "FUNDACJA",
 "categorie": "FONDATION",
 "elf": "96XK",
-"total": 45542,
-"actives": 45536
+"total": 45549,
+"actives": 45543
 },
 {
 "forme": "SPÓŁKA KOMANDYTOWA",
 "libelle": "SPÓŁKA KOMANDYTOWA",
 "categorie": "PERSONNES",
 "elf": "BSJT",
-"total": 32019,
-"actives": 31997
+"total": 32021,
+"actives": 31996
 },
 {
 "forme": "SPÓŁKA JAWNA",
@@ -37,7 +37,7 @@
 "categorie": "PERSONNES",
 "elf": "629I",
 "total": 30360,
-"actives": 30342
+"actives": 30340
 },
 {
 "forme": "SPÓŁDZIELNIA",
@@ -53,7 +53,7 @@
 "categorie": "ACTIONS",
 "elf": "FJ0E",
 "total": 8510,
-"actives": 8505
+"actives": 8504
 },
 {
 "forme": "ZWIĄZEK ZAWODOWY",
@@ -68,8 +68,8 @@
 "libelle": "PROSTA SPÓŁKA AKCYJNA",
 "categorie": "ACTIONS",
 "elf": "B21W",
-"total": 5159,
-"actives": 5159
+"total": 5160,
+"actives": 5160
 },
 {
 "forme": "STOWARZYSZENIE KULTURY FIZYCZNEJ",
@@ -93,7 +93,7 @@
 "categorie": "PERSONNES",
 "elf": "OMX0",
 "total": 3393,
-"actives": 3391
+"actives": 3390
 },
 {
 "forme": "(société, forme non précisée)",

@@ -4,8 +4,8 @@
 "libelle": "Limited company",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 329843,
-"actives": 328186
+"total": 329850,
+"actives": 328200
 },
 {
 "forme": "Housing corporation",
@@ -13,15 +13,15 @@
 "categorie": "ACTIONS",
 "elf": null,
 "total": 91960,
-"actives": 91796
+"actives": 91795
 },
 {
 "forme": "Limited partnership",
 "libelle": "Limited partnership",
 "categorie": "PERSONNES",
 "elf": null,
-"total": 21648,
-"actives": 21504
+"total": 21645,
+"actives": 21501
 },
 {
 "forme": "Mutual real estate limited company",
@@ -29,14 +29,14 @@
 "categorie": "COOPERATIVE",
 "elf": null,
 "total": 10336,
-"actives": 10317
+"actives": 10316
 },
 {
 "forme": "Partnership",
 "libelle": "Partnership",
 "categorie": "PERSONNES",
 "elf": null,
-"total": 7900,
+"total": 7899,
 "actives": 7756
 },
 {
@@ -52,7 +52,7 @@
 "libelle": "Branch",
 "categorie": "SUCCURSALE",
 "elf": null,
-"total": 1323,
+"total": 1324,
 "actives": 1212
 },
 {
@@ -108,8 +108,8 @@
 "libelle": "Taxable grouping",
 "categorie": "AUTRE",
 "elf": null,
-"total": 16,
-"actives": 6
+"total": 15,
+"actives": 5
 },
 {
 "forme": "Tenant-owners´ society",
