@@ -5789,11 +5789,11 @@ def sondes88():   # 22.12 (20h30) : Macédoine du Nord, forme exacte d'une répo
 
 def macedoine_formes(d):
     """24.12 : ville et forme lues dans le nom. Le fichier fiscal ajoute à la fin du nom la qualité (« Земјоделец » = agriculteur, « Дејност » = activité indépendante, souvent coupée) ou la situation (« Ликвидација », « Стечај ») : on l'ôte avant de chercher la ville."""
-    d = d.copy(); q = d["nom"].fillna("").str.upper().str.replace(r"[.\"„“,]", " ", regex=True).str.replace(r"\s+", " ", regex=True).str.strip(); BRUIT = r"(?:[\s-]+(?:И|ВО|ЗЕМЈОДЕЛ\S*|ЗЕМЈОД\S*|САМОСТ\S*|ДОПОЛН\S*|ДЕЈ\S*|ЛИКВИД\S*|СТЕЧАЈ\S*))+$"
-    paysan = q.str.contains(r"\bЗЕМЈОД", regex=True); libre = q.str.contains(r"\b(?:ДОПОЛН\S*|САМОСТ\S*) ?-?ДЕЈ|\bДОПОЛН\S*$|\bДЕЈ(?:НОСТ?|НО|Н)?$", regex=True) & ~paysan
+    d = d.copy(); q = d["nom"].fillna("").str.upper().str.replace(r"[.\"„“,]", " ", regex=True).str.replace(r"\s+", " ", regex=True).str.strip(); BRUIT = r"(?:[\s-]+(?:И|ВО|СО|С|ЗЕМ|ЗЕМЈ\S*|САМОСТ\S*|ДОП\S*|ДЕЈ\S*|ОСНОВНА|ИНД|ИНДИВИД\S*|АДВОКАТ|ТЕЗГА|СВЕШТЕНИК|МУАЛИМ|МУЕЗИН|ОЏА|ЛИКВИД\S*|СТЕЧАЈ\S*))+$"
+    paysan = q.str.contains(r"\bЗЕМ(?:ЈОД\S*|Ј)?\b", regex=True); cinq = d["numero"].str.startswith("5"); print(f"[mk] numéros en 4 : {int((~cinq).sum())}, en 5 (personnes physiques avec une activité) : {int(cinq.sum())}, dont agriculteurs {int((cinq & paysan).sum())} ; agriculteurs en 4 : {int((~cinq & paysan).sum())}", flush=True); libre = cinq & ~paysan
     fin = q.str.replace(BRUIT, "", regex=True).str.extract(r"(\S+)$", expand=False).fillna("").str.strip("-").str.title(); vc = fin.value_counts(); lieux = set(vc[vc >= 40].index) - {"", "Доо", "Дооел", "Ад", "Тп", "Увоз", "Извоз", "Експорт", "Импорт", "Др"}
     COMP = {"Паланка": "Крива Паланка", "Брод": "Македонски Брод", "Николе": "Свети Николе", "Хисар": "Демир Хисар", "Капија": "Демир Капија", "Каменица": "Македонска Каменица"}
-    d["ville"] = fin.where(fin.isin(lieux)).replace(COMP); m = " " + q + " "; d["forme_brute"] = None
+    d["ville"] = fin.where(fin.isin(lieux)).replace(COMP); m = " " + d["nom"].fillna("").str.upper().str.replace(r"[.\"„“]", "", regex=True) + " "; d["forme_brute"] = None
     for r, f in ((r"\bДООЕЛ\b", "ДООЕЛ"), (r"\bДОО\b", "ДОО"), (r"\bАД\b", "АД"), (r"\bТП\b", "ТП"), (r"\bЈТД\b", "ЈТД"), (r"\bКД\b", "КД"), (r"\bПОДРУЖНИЦА\b", "Подружница"), (r"\b(?:ЈП|ЈАВНО ПРЕТПРИЈАТИЕ)\b", "ЈП"), (r"\bЗДРУЖЕНИЕ\b", "Здружение"), (r"\bФОНДАЦИЈА\b", "Фондација"), (r"\bЗАДРУГА\b", "Задруга"), (r"\b(?:ПЗУ|ЈЗУ)\b", "Здравствена установа")):
         d.loc[d["forme_brute"].isna() & m.str.contains(r, regex=True), "forme_brute"] = f
     d.loc[d["forme_brute"].isna() & paysan, "forme_brute"] = "Земјоделец"; d.loc[d["forme_brute"].isna() & libre, "forme_brute"] = "Самостојна дејност"
