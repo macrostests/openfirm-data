@@ -10652,7 +10652,7 @@ def suites(q, noms=()):
     """Débuts de nom à chercher après « q » quand la réponse est pleine. « noms » : réponses reçues (un échantillon : 24.12, New Jersey rend 500 noms choisis par ancienneté, puis triés, donc aucun ordre ne permet de sauter une partie).
     Lettres toujours ; espace, chiffres et ponctuation si l'échantillon en montre après « q », ou si « q » est court. Une espace finale est ignorée par le site : on la fait suivre d'un caractère."""
     n = len(q); vus = {x[n] for x in noms if x.startswith(q) and len(x) > n}; court = n <= 3 or not noms
-    R = [q + c for c in ALNUM[:26]] + ([q + c for c in ALNUM[26:]] if court or vus & set(ALNUM[26:]) else []) + [q + c for c in "&-'.,/!+#(@$" if c in vus or (court and c in "&-'.")]
+    R = [q + c for c in ALNUM[:26]] + ([q + c for c in ALNUM[26:]] if court or vus & set(ALNUM[26:]) else []) + [q + c for c in "&-'.,/!+#(@$" if c in vus or (court and c in "&-'.,")]
     if court or " " in vus:
         ap = {x[n + 1] for x in noms if x.startswith(q + " ") and len(x) > n + 1}; R += [f"{q} {c}" for c in ALNUM] + [f"{q} {c}" for c in "&-'.(#+/@$" if c in ap or c in "&("]
     return R
