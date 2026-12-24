@@ -2523,13 +2523,15 @@
  },
  "mc": {
   "formes": 25,
-  "classees_pct": 75.14,
+  "classees_pct": 99.55,
   "elf_trouves": 18,
   "actives_par_categorie": {
    "PERSONNES": 11992,
-   "AUTRE": 2590,
+   "INDIVIDUELLE": 2141,
    "LIMITEE": 3677,
    "ACTIONS": 1458,
+   "SUCCURSALE": 252,
+   "AUTRE": 197,
    "ASSOCIATION": 3,
    "FONDATION": 3,
    "FIDUCIE": 1
@@ -2540,10 +2542,9 @@
   "classees_pct": 96.33,
   "elf_trouves": 25,
   "actives_par_categorie": {
-   "LIMITEE": 17869,
+   "LIMITEE": 18944,
    "PERSONNES": 3412,
    "AUTRE": 2852,
-   "ACTIONS": 1075,
    "FONDATION": 130,
    "PUBLIC": 3
   }
