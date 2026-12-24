@@ -4,39 +4,39 @@
 "libelle": "LLC",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 851789,
-"actives": 349104
+"total": 852315,
+"actives": 349507
 },
 {
 "forme": "Stock",
 "libelle": "Stock",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 345625,
-"actives": 58180
+"total": 345685,
+"actives": 57317
 },
 {
 "forme": "Non-Stock",
 "libelle": "Non-Stock",
 "categorie": "ASSOCIATION",
 "elf": null,
-"total": 65868,
-"actives": 28153
+"total": 65890,
+"actives": 28167
 },
 {
 "forme": "Limited Partnership",
 "libelle": "Limited Partnership",
 "categorie": "PERSONNES",
 "elf": null,
-"total": 19068,
-"actives": 3057
+"total": 19069,
+"actives": 3031
 },
 {
 "forme": "(société, forme non précisée)",
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 15691,
+"total": 15729,
 "actives": 2
 },
 {
@@ -52,8 +52,8 @@
 "libelle": "LLP",
 "categorie": "PERSONNES",
 "elf": null,
-"total": 4077,
-"actives": 1175
+"total": 4082,
+"actives": 1149
 },
 {
 "forme": "Statutory Trust",
@@ -61,15 +61,15 @@
 "categorie": "FIDUCIE",
 "elf": null,
 "total": 2291,
-"actives": 1123
+"actives": 1122
 },
 {
 "forme": "Special Chartered",
 "libelle": "Special Chartered",
 "categorie": "AUTRE",
 "elf": null,
-"total": 1124,
-"actives": 845
+"total": 1123,
+"actives": 844
 },
 {
 "forme": "Unknown",
@@ -101,7 +101,7 @@
 "categorie": "ACTIONS",
 "elf": null,
 "total": 358,
-"actives": 109
+"actives": 104
 },
 {
 "forme": "Insurance Stock",
@@ -116,8 +116,8 @@
 "libelle": "Non-Stock Specially Chartered",
 "categorie": "AUTRE",
 "elf": null,
-"total": 135,
-"actives": 132
+"total": 136,
+"actives": 133
 },
 {
 "forme": "Bank Stock",

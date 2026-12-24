@@ -4,24 +4,24 @@
 "libelle": "Private company limited by shares",
 "categorie": "LIMITEE",
 "elf": "254M",
-"total": 1089842,
-"actives": 1089842
+"total": 1157282,
+"actives": 1157282
 },
 {
 "forme": "(société, forme non précisée)",
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 789148,
-"actives": 2007
+"total": 748761,
+"actives": 2004
 },
 {
 "forme": "Company limited by guarantee",
 "libelle": "Company limited by guarantee",
 "categorie": "ASSOCIATION",
 "elf": "S2E3",
-"total": 11595,
-"actives": 11595
+"total": 11965,
+"actives": 11965
 },
 {
 "forme": "Registered Non-Hong Kong Company",
@@ -36,24 +36,24 @@
 "libelle": "Si ren gu fen you xian gong si",
 "categorie": "LIMITEE",
 "elf": "254M",
-"total": 5546,
-"actives": 3831
+"total": 5290,
+"actives": 3696
 },
 {
 "forme": "Public company limited by shares",
 "libelle": "Public company limited by shares",
 "categorie": "ACTIONS",
 "elf": "EPG7",
-"total": 775,
-"actives": 775
+"total": 811,
+"actives": 811
 },
 {
 "forme": "EPG7",
 "libelle": "Gong zhong gu fen you xian gong si",
 "categorie": "ACTIONS",
 "elf": "EPG7",
-"total": 249,
-"actives": 210
+"total": 242,
+"actives": 207
 },
 {
 "forme": "2QMJ",
@@ -68,8 +68,8 @@
 "libelle": "gen ju fa li cheng li de shi ti",
 "categorie": "AUTRE",
 "elf": "E1SE",
-"total": 135,
-"actives": 122
+"total": 134,
+"actives": 121
 },
 {
 "forme": "S2E3",

@@ -4,48 +4,48 @@
 "libelle": "Enkeltpersonforetak",
 "categorie": "INDIVIDUELLE",
 "elf": "EXD7",
-"total": 466668,
-"actives": 466547
+"total": 466610,
+"actives": 466490
 },
 {
 "forme": "AS",
 "libelle": "Aksjeselskap",
 "categorie": "ACTIONS",
 "elf": "YI42",
-"total": 432887,
-"actives": 424955
+"total": 432928,
+"actives": 424970
 },
 {
 "forme": "FLI",
 "libelle": "Forening/lag/innretning",
 "categorie": "ASSOCIATION",
 "elf": null,
-"total": 129811,
-"actives": 129799
+"total": 129817,
+"actives": 129805
 },
 {
 "forme": "ESEK",
 "libelle": "Eierseksjonssameie",
 "categorie": "AUTRE",
 "elf": "ZQ0Q",
-"total": 33690,
-"actives": 33690
+"total": 33696,
+"actives": 33696
 },
 {
 "forme": "UTLA",
 "libelle": "Utenlandsk enhet",
 "categorie": "AUTRE",
 "elf": null,
-"total": 28851,
-"actives": 28851
+"total": 28865,
+"actives": 28865
 },
 {
 "forme": "NUF",
 "libelle": "Norskregistrert utenlandsk foretak",
 "categorie": "SUCCURSALE",
 "elf": "4ZRR",
-"total": 25807,
-"actives": 25797
+"total": 25797,
+"actives": 25787
 },
 {
 "forme": "BRL",
@@ -53,23 +53,23 @@
 "categorie": "AUTRE",
 "elf": "O0EU",
 "total": 10235,
-"actives": 10203
+"actives": 10202
 },
 {
 "forme": "DA",
 "libelle": "Ansvarlig selskap med delt ansvar",
 "categorie": "PERSONNES",
 "elf": "CF5L",
-"total": 9905,
-"actives": 8973
+"total": 9893,
+"actives": 8974
 },
 {
 "forme": "KBO",
 "libelle": "Konkursbo",
 "categorie": "AUTRE",
 "elf": "PB3V",
-"total": 7865,
-"actives": 7865
+"total": 7863,
+"actives": 7863
 },
 {
 "forme": "SAM",
@@ -92,7 +92,7 @@
 "libelle": "Ansvarlig selskap med solidarisk ansvar",
 "categorie": "PERSONNES",
 "elf": "326Y",
-"total": 6687,
+"total": 6679,
 "actives": 6104
 },
 {
@@ -100,24 +100,24 @@
 "libelle": "Stiftelse",
 "categorie": "FONDATION",
 "elf": "3C7U",
-"total": 5932,
-"actives": 5928
+"total": 5929,
+"actives": 5925
 },
 {
 "forme": "ANNA",
 "libelle": "Annen juridisk person",
 "categorie": "AUTRE",
 "elf": "GYY6",
-"total": 2968,
-"actives": 2968
+"total": 2969,
+"actives": 2969
 },
 {
 "forme": "ORGL",
 "libelle": "Organisasjonsledd",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 1607,
-"actives": 1607
+"total": 1606,
+"actives": 1606
 },
 {
 "forme": "KIRK",
@@ -196,8 +196,8 @@
 "libelle": "Partrederi",
 "categorie": "AUTRE",
 "elf": "AEV1",
-"total": 93,
-"actives": 93
+"total": 92,
+"actives": 92
 },
 {
 "forme": "PK",
