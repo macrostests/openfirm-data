@@ -4,7 +4,7 @@
 "libelle": "Person Fizik",
 "categorie": "INDIVIDUELLE",
 "elf": null,
-"total": 321017,
+"total": 321288,
 "actives": 0
 },
 {
@@ -12,7 +12,7 @@
 "libelle": "SHPK",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 81299,
+"total": 81369,
 "actives": 0
 },
 {
@@ -36,8 +36,16 @@
 "libelle": "Shoqeri kolektive",
 "categorie": "PERSONNES",
 "elf": null,
-"total": 377,
+"total": 378,
 "actives": 0
+},
+{
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 178,
+"actives": 41
 },
 {
 "forme": "SHBB",
@@ -64,14 +72,6 @@
 "actives": 0
 },
 {
-"forme": "(société, forme non précisée)",
-"libelle": "(société, forme non précisée)",
-"categorie": "AUTRE",
-"elf": null,
-"total": 133,
-"actives": 0
-},
-{
 "forme": "Shoqeri komandite",
 "libelle": "Shoqeri komandite",
 "categorie": "PERSONNES",
@@ -94,5 +94,21 @@
 "elf": null,
 "total": 4,
 "actives": 0
+},
+{
+"forme": "OV32",
+"libelle": "Società A Responsabilità Limitata",
+"categorie": "LIMITEE",
+"elf": "OV32",
+"total": 1,
+"actives": 0
+},
+{
+"forme": "W2SQ",
+"libelle": "anonim şirket",
+"categorie": "ACTIONS",
+"elf": "W2SQ",
+"total": 1,
+"actives": 1
 }
 ]
