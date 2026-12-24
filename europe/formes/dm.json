@@ -1,19 +1,91 @@
 [
 {
+"forme": "IBC Company",
+"libelle": "IBC Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 20042,
+"actives": 6
+},
+{
+"forme": "Business By Individual",
+"libelle": "Business By Individual",
+"categorie": "INDIVIDUELLE",
+"elf": null,
+"total": 10818,
+"actives": 9994
+},
+{
+"forme": "Private Ordinary Company",
+"libelle": "Private Ordinary Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 5413,
+"actives": 2211
+},
+{
+"forme": "Business By Firm",
+"libelle": "Business By Firm",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 2138,
+"actives": 1875
+},
+{
+"forme": "Business By Corporation",
+"libelle": "Business By Corporation",
+"categorie": "AUTRE",
+"elf": null,
+"total": 252,
+"actives": 221
+},
+{
+"forme": "Public Ordinary Company",
+"libelle": "Public Ordinary Company",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 139,
+"actives": 59
+},
+{
+"forme": "Private Ordinary Foreign Company",
+"libelle": "Private Ordinary Foreign Company",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 126,
+"actives": 57
+},
+{
 "forme": "(société, forme non précisée)",
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 126,
-"actives": 124
+"total": 23,
+"actives": 22
 },
 {
-"forme": "(entreprise, forme non précisée)",
-"libelle": "(entreprise, forme non précisée)",
-"categorie": "AUTRE",
+"forme": "Public Ordinary Foreign Company",
+"libelle": "Public Ordinary Foreign Company",
+"categorie": "SUCCURSALE",
 "elf": null,
-"total": 70,
-"actives": 0
+"total": 5,
+"actives": 2
+},
+{
+"forme": "Company (CAP 335)",
+"libelle": "Company (CAP 335)",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 4,
+"actives": 2
+},
+{
+"forme": "8Z6G",
+"libelle": "Kommanditgesellschaft",
+"categorie": "PERSONNES",
+"elf": "8Z6G",
+"total": 1,
+"actives": 1
 },
 {
 "forme": "6TPA",
@@ -24,11 +96,11 @@
 "actives": 1
 },
 {
-"forme": "8Z6G",
-"libelle": "Kommanditgesellschaft",
+"forme": "Ordinary Limited Partnership",
+"libelle": "Ordinary Limited Partnership",
 "categorie": "PERSONNES",
-"elf": "8Z6G",
+"elf": null,
 "total": 1,
-"actives": 1
+"actives": 0
 }
 ]
