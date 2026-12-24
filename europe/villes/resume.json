@@ -28,7 +28,7 @@
   "placees": 82
  },
  "ao": {
-  "actives": 137624,
+  "actives": 167842,
   "placees": 48
  },
  "ar": {
@@ -156,8 +156,8 @@
   "placees": 3
  },
  "cg": {
-  "actives": 10,
-  "placees": 7
+  "actives": 1512,
+  "placees": 1326
  },
  "ci": {
   "actives": 53,
@@ -172,8 +172,8 @@
   "placees": 1988172
  },
  "cm": {
-  "actives": 121935,
-  "placees": 119408
+  "actives": 128869,
+  "placees": 121771
  },
  "cn": {
   "actives": 99029,
@@ -268,8 +268,8 @@
   "placees": 455277
  },
  "fj": {
-  "actives": 16688,
-  "placees": 12
+  "actives": 299487,
+  "placees": 14
  },
  "fk": {
   "actives": 242,
@@ -288,8 +288,8 @@
   "sieges_actifs": 15055329
  },
  "ga": {
-  "actives": 35884,
-  "placees": 35724
+  "actives": 36404,
+  "placees": 36153
  },
  "gb": {
   "actives": 5580181,
@@ -328,8 +328,8 @@
   "placees": 7
  },
  "gn": {
-  "actives": 22794,
-  "placees": 9
+  "actives": 22811,
+  "placees": 23
  },
  "gp": {
   "actives": 136554,
@@ -612,8 +612,8 @@
   "placees": 36933
  },
  "ne": {
-  "actives": 8340,
-  "placees": 5
+  "actives": 10640,
+  "placees": 9448
  },
  "nf": {
   "actives": 679,
@@ -820,16 +820,16 @@
   "placees": 181
  },
  "td": {
-  "actives": 6,
-  "placees": 6
+  "actives": 1531,
+  "placees": 911
  },
  "tf": {
   "actives": 1,
   "placees": 0
  },
  "tg": {
-  "actives": 11418,
-  "placees": 10034
+  "actives": 18424,
+  "placees": 18044
  },
  "th": {
   "actives": 2350,
