@@ -320,7 +320,7 @@
  "mk": {
   "freq": "quotidien",
   "paquets_jour": 2,
-  "registre": "Macédoine du Nord, administration fiscale (ujp.gov.mk), personnes morales, recherche publique par début de numéro (3 s entre deux demandes) ; plusieurs passages, puis un parcours par mois"
+  "registre": "Macédoine du Nord, administration fiscale (ujp.gov.mk), personnes morales (numéros en 4), recherche publique par début de numéro, toutes les pages (3 s entre deux demandes) ; plusieurs passages, puis un parcours par mois"
  },
  "nu": {
   "freq": "mensuel",

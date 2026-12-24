@@ -1,35 +1,139 @@
 [
 {
-"forme": "(entreprise, forme non précisée)",
-"libelle": "(entreprise, forme non précisée)",
-"categorie": "AUTRE",
+"forme": "Земјоделец",
+"libelle": "Земјоделец",
+"categorie": "INDIVIDUELLE",
 "elf": null,
-"total": 284,
-"actives": 0
+"total": 26801,
+"actives": 22
 },
 {
-"forme": "KHAB",
-"libelle": "Drustvo so ogranicena odgvornost",
-"categorie": "ASSOCIATION",
-"elf": "KHAB",
-"total": 76,
-"actives": 76
-},
-{
-"forme": "DTIU",
-"libelle": "Akcionersko drustvo",
-"categorie": "ASSOCIATION",
-"elf": "DTIU",
-"total": 49,
-"actives": 48
+"forme": "ДООЕЛ",
+"libelle": "ДООЕЛ",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 15005,
+"actives": 1525
 },
 {
 "forme": "(société, forme non précisée)",
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 45,
+"total": 11131,
+"actives": 255
+},
+{
+"forme": "Самостојна дејност",
+"libelle": "Самостојна дејност",
+"categorie": "INDIVIDUELLE",
+"elf": null,
+"total": 7615,
+"actives": 179
+},
+{
+"forme": "ДОО",
+"libelle": "ДОО",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 3121,
+"actives": 264
+},
+{
+"forme": "ТП",
+"libelle": "ТП",
+"categorie": "INDIVIDUELLE",
+"elf": null,
+"total": 2388,
+"actives": 257
+},
+{
+"forme": "Здружение",
+"libelle": "Здружение",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 2036,
+"actives": 3
+},
+{
+"forme": "Здравствена установа",
+"libelle": "Здравствена установа",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1253,
 "actives": 43
+},
+{
+"forme": "АД",
+"libelle": "АД",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 225,
+"actives": 20
+},
+{
+"forme": "KHAB",
+"libelle": "Drustvo so ogranicena odgvornost",
+"categorie": "ASSOCIATION",
+"elf": "KHAB",
+"total": 74,
+"actives": 74
+},
+{
+"forme": "Фондација",
+"libelle": "Фондација",
+"categorie": "FONDATION",
+"elf": null,
+"total": 74,
+"actives": 1
+},
+{
+"forme": "ЈТД",
+"libelle": "ЈТД",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 71,
+"actives": 12
+},
+{
+"forme": "Подружница",
+"libelle": "Подружница",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 68,
+"actives": 0
+},
+{
+"forme": "DTIU",
+"libelle": "Akcionersko drustvo",
+"categorie": "ASSOCIATION",
+"elf": "DTIU",
+"total": 46,
+"actives": 45
+},
+{
+"forme": "ЈП",
+"libelle": "ЈП",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 28,
+"actives": 5
+},
+{
+"forme": "Задруга",
+"libelle": "Задруга",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 26,
+"actives": 1
+},
+{
+"forme": "КД",
+"libelle": "КД",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 4,
+"actives": 0
 },
 {
 "forme": "149O",
