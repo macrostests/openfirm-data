@@ -4244,7 +4244,14 @@ def catalyst(cc, u, lien, registres, source, mini, cherches=(*"aeiouy", *"012345
         s = pg.evaluate("()=>{const x=[...document.querySelectorAll('select')].filter(e=>[...e.options].some(o=>o.text=='200'))[0]; if(!x) return null; x.setAttribute('data-taille','1'); return [...x.options].filter(o=>o.text=='200')[0].value}")
         if s is not None:
             pg.select_option("select[data-taille]", s); pause(); l = pg.evaluate(LIRE)
-        tot = pg.evaluate("()=>{const m=document.body.innerText.match(/([0-9][0-9,]*) Results?/); return m?+m[1].replace(/,/g,''):null}")
+        tot = pg.evaluate("()=>{const m=document.body.innerText.match(/([0-9][0-9,]*) Results?/i); return m?+m[1].replace(/,/g,''):null}")
+        taille = 200
+        if s is None:   # 24.12 (Lesotho) : pas de page de 200, on prend la plus grande proposée
+            o = pg.evaluate("()=>{const x=[...document.querySelectorAll('select')].map(e=>[e,[...e.options].filter(o=>/^[0-9]+$/.test(o.text.trim()))]).filter(v=>v[1].length>1&&v[1].length==v[0].options.length)[0]; if(!x) return null; x[0].setAttribute('data-taille','1'); const m=x[1].sort((a,b)=>b.text-a.text)[0]; return [m.value,+m.text]}"); taille = len(l)
+            if o:
+                pg.select_option("select[data-taille]", o[0]); pause(); time.sleep(5); l = pg.evaluate(LIRE); taille = max(len(l), taille)
+            if montre:
+                print(f"[{cc}] taille de page {taille}, choix {o}", flush=True)
         for _ in range(60):   # 22.12 (Îles Vierges) : la page de 200 lignes met plusieurs secondes à remplacer celle de 10
             if tot is None or len(l) >= min(tot, 200) or s is None:
                 break
@@ -4258,7 +4265,7 @@ def catalyst(cc, u, lien, registres, source, mini, cherches=(*"aeiouy", *"012345
                     vus[m.group(2).strip()] = [re.sub(r"\s+", " ", m.group(1)), o["badge"], o["adr"] or next((v for k, v in o.items() if k[0] == "@" and "Principal Office" in k), None)] + [next((v for k, v in o.items() if k[0] == "@" and re.search(c, k, re.I)), None) for c in ("status", "date", "type|sub")]
             if montre and l:
                 print(f"[{cc}] champs {sorted(k for k in l[0])} ; pages {info}", flush=True); montre.clear()
-            if len(l) < 200 or time.time() - t0 > 4 * 3600:
+            if len(l) < taille or (tot and n >= tot) or time.time() - t0 > 4 * 3600:
                 break
             c = pg.evaluate("()=>{const x=[...document.querySelectorAll('a,button')].filter(e=>(/next/i.test(e.textContent)||/next/i.test(e.className+' '+(e.parentElement||{}).className))&&!/assistive|disabled/i.test(e.className+' '+(e.parentElement||{}).className)&&e.offsetParent); if(!x.length) return null; x[0].setAttribute('data-suite','1'); return x[0].className}")
             if c is None:
