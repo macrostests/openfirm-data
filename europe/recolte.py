@@ -5866,7 +5866,7 @@ def macedoine():
         L.stop(f"{len(d)} personnes morales seulement, récolte jugée incomplète")
     d["statut"] = d["tva"].map({True: "actif", False: "autre"}); d["pays"] = "mk"; d["id"] = "mk:" + d["numero"]; d["numero_registre"] = d["numero"]
     d["source"] = "Управа за јавни приходи (ujp.gov.mk), registre public des personnes morales"; d["licence"] = "consultation publique, aucune licence écrite"
-    ecrire("mk", avec_gleif("mk", d.reset_index(drop=True)), {"note": "inscrits au fichier fiscal ; actif = assujetti à la TVA ; autre = statut non fourni"}); L.fini()
+    ecrire("mk", avec_gleif("mk", d.reset_index(drop=True)), {"note": "inscrits au fichier fiscal, toutes les pages lues ; actif = assujetti à la TVA ; autre = statut non fourni"}); L.fini()
 
 
 def navigateur(S):   # sonde dans un vrai navigateur (pages publiques seulement, robots.txt appliqué) : forme, appels, captcha. Textes masqués sauf le texte général de la page
@@ -9990,6 +9990,8 @@ def recent(cc, jours):
     except ClientError:
         pass
     s = r2_json(f"{cc}/stats.json") or {}; ok = "GLEIF" not in (s.get("source") or "") and bool(s.get("lu_le")) and (pd.Timestamp.now() - pd.Timestamp(s["lu_le"])).days < jours
+    if cc == "mk" and "toutes les pages" not in (s.get("note") or ""):   # base du 24.12 lue sans les pages suivantes : à refaire
+        ok = False
     if ok:
         print(f"[{cc}] base complète du {s['lu_le']} : prochain parcours après {jours} jours", flush=True)
     return ok
