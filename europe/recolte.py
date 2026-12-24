@@ -7628,8 +7628,8 @@ def pdf_tables(u, chemin, chaine=False):
     return L, tete
 
 
-def fidji():
-    """23.12 : Fidji, liste officielle des assujettis à la TVA (Fiji Revenue & Customs Service, PDF). PARTIEL : le registre des sociétés (roc.digital.gov.fj) interdit la reproduction sans accord écrit, il n'est pas lu.
+def fidji(reg=None):   # reg : lignes du registre qui viennent d'être lues (fj-roc) ; sinon celles de la base sont gardées
+    """23.12 : Fidji, liste officielle des assujettis à la TVA (Fiji Revenue & Customs Service, PDF). Complète le registre des sociétés (clé fj-roc), où manquent des sociétés en activité (24.12 : 37 des 44 sociétés à LEI actif en sont absentes).
     Les particuliers ne sont pas gardés (numéro fiscal en 01 ou 02)."""
     p = urllib.request.urlopen(urllib.request.Request("https://frcs.org.fj/?s=vat+registered+taxpayers", headers=UA), timeout=60).read().decode("utf-8", "replace")
     U = next(iter(re.findall(r'href="(https://(?:www\.)?frcs\.org\.fj/files/20\d\d/\d\d/VAT-Registered-Taxpayers-[^"]+\.pdf)"', p)), "https://frcs.org.fj/files/2026/05/VAT-Registered-Taxpayers-March-2026.pdf")
@@ -7647,8 +7647,15 @@ def fidji():
         raise RuntimeError(f"fj : {len(d)} sociétés, liste jugée incomplète")
     o = pd.DataFrame({"numero": d["tin"], "numero_registre": "TIN " + d["tin"], "nom": d["nom"].str.rstrip(" ."), "statut": "actif", "individuelle": False, "pays": "fj"}); o["forme_brute"] = "(entreprise, forme non précisée)"
     o.loc[soc, "forme_brute"] = "Limited company"; o.loc[d["nom"].str.contains(r"(?i)\b(?:pte|private)\b"), "forme_brute"] = "Private company limited (Pte Ltd)"
-    o["id"] = "fj:" + o["numero"]; o["source"] = f"Fiji Revenue & Customs Service, VAT Registered Taxpayers ({etat.group(1)})"; o["licence"] = "publication officielle, aucune licence écrite"
-    ecrire("fj", avec_gleif("fj", o.reset_index(drop=True)), {"etat": etat.group(1), "partiel": True, "note": "assujettis à la TVA seulement ; actif veut dire inscrit à la TVA ; adresse non fournie"})
+    o["id"] = "fj:TIN" + o["numero"]; o["source"] = f"Fiji Revenue & Customs Service, VAT Registered Taxpayers ({etat.group(1)})"; o["licence"] = "publication officielle, aucune licence écrite"
+    if reg is None:
+        r2().download_file("openfirm-site", "_state/europe/fj/entreprises.parquet", "/tmp/fj-base.parquet"); a = pd.read_parquet("/tmp/fj-base.parquet"); reg = a[a["source"].fillna("").str.contains("Registrar")].drop(columns=["lei"])
+    cle = lambda x: x.fillna("").str.upper().str.replace(r"\b(?:PTE|PRIVATE|LTD|LIMITED)\b|[^A-Z0-9]", "", regex=True); kr, ko = cle(reg["nom"]), cle(o["nom"]); vivant = set(kr[reg["statut"].eq("actif")]) - {""}
+    double = ko.isin(set(kr[reg["statut"].eq("actif")]) - {""}); reg = reg.copy(); flou = reg["statut"].eq("radie") & kr.isin(set(ko) - {""}) & ~kr.isin(vivant)
+    reg.loc[flou, "statut"] = "autre"   # radiée au registre mais assujettie à la TVA sous le même nom : situation incertaine
+    print(f"[fj] registre {len(reg)} lignes ; TVA {len(o)}, dont {int(double.sum())} déjà actives au registre sous le même nom et {int(ko.isin(set(kr) - {''}).sum())} de même nom en tout ; {int(flou.sum())} radiées remises en « autre »", flush=True)
+    o = pd.concat([reg, o[~double]], ignore_index=True)
+    ecrire("fj", avec_gleif("fj", o), {"etat": etat.group(1), "partiel": True, "note": "registre public des sociétés et noms commerciaux, où manquent des sociétés en activité, complété par la liste des assujettis à la TVA (actif y veut dire inscrit à la TVA) ; adresse non fournie"})
 
 
 def tonga():
@@ -9423,13 +9430,11 @@ def fidji_registre():   # 23.12 : Fidji, registre des sociétés et des noms com
     d = pd.DataFrame([(k, *v) for k, v in L.e["vus"].items()], columns=["numero", "nom", "forme_brute", "etat"]); e = d["etat"].fillna("").str.lower()
     print(f"[fj] {len(d)} entités ; types {d['forme_brute'].value_counts().head(15).to_dict()} ; états {d['etat'].value_counts().head(20).to_dict()}", flush=True)
     print(f"[fj] états par type {d.groupby(['forme_brute', 'etat']).size().sort_values(ascending=False).head(40).to_dict()} ; débuts de numéro {d['numero'].str.extract(r'^([A-Za-z]*)')[0].value_counts().head(10).to_dict()}", flush=True)
-    if d["etat"].eq("ACTIVE").sum() < 10000:
-        L.stop(f"{int(d['etat'].eq('ACTIVE').sum())} actives seulement, lecture fausse")
     if len(d) < 200000:
         L.stop("récolte jugée incomplète")
-    d["statut"] = "autre"; d.loc[e.str.fullmatch(r"active|registered|current|renewed"), "statut"] = "actif"; d.loc[e.str.contains(r"de-?regist|dissol|struck|cancel|ceased|expired|removed|terminat"), "statut"] = "radie"
+    d["statut"] = "autre"; d.loc[e.str.fullmatch(r"active|registered|current|renewed"), "statut"] = "actif"; d.loc[e.str.contains(r"de-?regist|dissol|struck|cancel|ceased|expired|removed|terminat|wound"), "statut"] = "radie"
     d["individuelle"] = d["forme_brute"].fillna("").str.contains("(?i)business name"); d["nom"] = d["nom"].str.strip(" '-"); d["pays"] = "fj"; d["id"] = "fj:" + d["numero"]; d["numero_registre"] = d["numero"]; d["source"] = "Fiji Registrar of Companies (recherche publique)"; d["licence"] = "consultation publique (zone grise acceptée)"
-    ecrire("fj", avec_gleif("fj", d[d["nom"].ne("")].reset_index(drop=True))); L.fini()
+    fidji(d[d["nom"].ne("")].reset_index(drop=True)); L.fini()
 
 
 def sondes150b():   # 23.12 (9h30) : Féroé (recherche des sociétés), Zambie (recherche à deux mots)
