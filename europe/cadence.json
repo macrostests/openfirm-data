@@ -442,7 +442,7 @@
  "fj": {
   "freq": "mensuel",
   "jour": 12,
-  "registre": "Fidji, liste des assujettis TVA, partiel"
+  "registre": "Fidji, liste des assujettis TVA ; les lignes du registre (fj-roc, 12 h de lecture, à relancer à la main) sont gardées, partiel"
  },
  "ao-gue": {"freq": "hebdo", "jour": 2, "registre": "Angola, publications du Guiché Único da Empresa (la liste TVA est gardée dans la base), partiel", "donne": ["ao"]},
  "bt": {
