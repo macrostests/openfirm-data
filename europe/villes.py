@@ -164,7 +164,7 @@ def pays(cli, cc):
     if cc == "aw":   # secteur de recensement -> sa localité, pour la carte seulement ; « Buitenland » = à l'étranger
         d = d.assign(ville=d["ville"].map(lambda v: {"Noord/Tanki Leendert": "Noord", "Buitenland": None}.get(v, re.sub(r" (Oost|West|Zuid|Noord)$", "", v)) if isinstance(v, str) else v))
     if cc == "hk":   # région sans quartier -> lieu central, pour la carte seulement
-        d = d.assign(ville=d["ville"].replace({"NEW TERRITORIES": "SHA TIN"}))
+        d = d.assign(ville=d["ville"].replace({"NEW TERRITORIES": "SHA TIN", "SHEUNG WAN": "HONG KONG", "ADMIRALTY": "HONG KONG", "NORTH POINT": "HONG KONG", "TAIKOO": "HONG KONG", "CHAI WAN": "HONG KONG", "LAI CHI KOK": "KOWLOON", "NGAU TAU KOK": "KOWLOON", "KWAI FONG": "KWAI CHUNG"}))
     if cc == "mn":   # province (aimag) -> son chef-lieu, pour la carte seulement
         CHEF = {"Архангай": "Цэцэрлэг", "Баян-Өлгий": "Өлгий", "Говь-Алтай": "Алтай", "Говьсүмбэр": "Чойр", "Дархан-Уул": "Дархан", "Дорноговь": "Сайншанд",
                 "Дорнод": "Чойбалсан", "Дундговь": "Мандалговь", "Завхан": "Улиастай", "Орхон": "Эрдэнэт", "Өвөрхангай": "Арвайхээр", "Өмнөговь": "Даланзадгад",
