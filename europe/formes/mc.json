@@ -1,0 +1,202 @@
+[
+{
+"forme": "Société Civile",
+"libelle": "Société Civile",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 24510,
+"actives": 11859
+},
+{
+"forme": "Personne Physique",
+"libelle": "Personne Physique",
+"categorie": "AUTRE",
+"elf": null,
+"total": 10146,
+"actives": 2140
+},
+{
+"forme": "Société à Responsabilité Limitée",
+"libelle": "Société à Responsabilité Limitée",
+"categorie": "LIMITEE",
+"elf": "DA06",
+"total": 5162,
+"actives": 3489
+},
+{
+"forme": "Société Anonyme Monégasque",
+"libelle": "Société Anonyme Monégasque",
+"categorie": "ACTIONS",
+"elf": "CWTQ",
+"total": 3054,
+"actives": 1310
+},
+{
+"forme": "Société Etrangère",
+"libelle": "Société Etrangère",
+"categorie": "AUTRE",
+"elf": null,
+"total": 972,
+"actives": 252
+},
+{
+"forme": "Société en Commandite Simple",
+"libelle": "Société en Commandite Simple",
+"categorie": "PERSONNES",
+"elf": "528Z",
+"total": 738,
+"actives": 55
+},
+{
+"forme": "Société en Nom Collectif",
+"libelle": "Société en Nom Collectif",
+"categorie": "PERSONNES",
+"elf": "TU6A",
+"total": 279,
+"actives": 11
+},
+{
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 207,
+"actives": 197
+},
+{
+"forme": "Société Anonyme à Objet civil",
+"libelle": "Société Anonyme à Objet civil",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 195,
+"actives": 124
+},
+{
+"forme": "Société Unipersonnelle à Responsabilité Limitée",
+"libelle": "Société Unipersonnelle à Responsabilité Limitée",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 164,
+"actives": 161
+},
+{
+"forme": "GWZF",
+"libelle": "Société Civile Particulière",
+"categorie": "PERSONNES",
+"elf": "GWZF",
+"total": 66,
+"actives": 59
+},
+{
+"forme": "CWTQ",
+"libelle": "Société Anonyme Monégasque",
+"categorie": "ACTIONS",
+"elf": "CWTQ",
+"total": 23,
+"actives": 22
+},
+{
+"forme": "DA06",
+"libelle": "Société à Responsabilité Limitée",
+"categorie": "LIMITEE",
+"elf": "DA06",
+"total": 22,
+"actives": 22
+},
+{
+"forme": "Groupement d'Intérêt Economique",
+"libelle": "Groupement d'Intérêt Economique",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 6,
+"actives": 6
+},
+{
+"forme": "Société en Commandite par Actions",
+"libelle": "Société en Commandite par Actions",
+"categorie": "PERSONNES",
+"elf": "PIL2",
+"total": 5,
+"actives": 2
+},
+{
+"forme": "KPG6",
+"libelle": "Association",
+"categorie": "ASSOCIATION",
+"elf": "KPG6",
+"total": 3,
+"actives": 3
+},
+{
+"forme": "6EH6",
+"libelle": "company limited by shares",
+"categorie": "LIMITEE",
+"elf": "6EH6",
+"total": 2,
+"actives": 2
+},
+{
+"forme": "UNCO",
+"libelle": "Fundación de Interés Privado",
+"categorie": "FONDATION",
+"elf": "UNCO",
+"total": 2,
+"actives": 2
+},
+{
+"forme": "MVII",
+"libelle": "Company limited by shares",
+"categorie": "LIMITEE",
+"elf": "MVII",
+"total": 2,
+"actives": 2
+},
+{
+"forme": "X7W6",
+"libelle": "Entreprise en Nom Personnel",
+"categorie": "AUTRE",
+"elf": "X7W6",
+"total": 2,
+"actives": 1
+},
+{
+"forme": "FJG4",
+"libelle": "Trust",
+"categorie": "FIDUCIE",
+"elf": "FJG4",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "6QQB",
+"libelle": "Aktiengesellschaft",
+"categorie": "ACTIONS",
+"elf": "6QQB",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "EZL8",
+"libelle": "Limited Liability Company",
+"categorie": "LIMITEE",
+"elf": "EZL8",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "E9BI",
+"libelle": "stiftelse",
+"categorie": "FONDATION",
+"elf": "E9BI",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "DKUW",
+"libelle": "Osakeyhtiö",
+"categorie": "ACTIONS",
+"elf": "DKUW",
+"total": 1,
+"actives": 1
+}
+]
