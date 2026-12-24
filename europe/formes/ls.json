@@ -10,7 +10,7 @@
 {
 "forme": "Public",
 "libelle": "Public",
-"categorie": "PUBLIC",
+"categorie": "ACTIONS",
 "elf": null,
 "total": 1123,
 "actives": 676
@@ -18,7 +18,7 @@
 {
 "forme": "External",
 "libelle": "External",
-"categorie": "AUTRE",
+"categorie": "SUCCURSALE",
 "elf": null,
 "total": 196,
 "actives": 166
