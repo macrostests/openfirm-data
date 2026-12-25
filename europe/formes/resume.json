@@ -1344,19 +1344,19 @@
   }
  },
  "at": {
-  "formes": 45,
-  "classees_pct": 82.0,
-  "elf_trouves": 43,
+  "formes": 47,
+  "classees_pct": 95.41,
+  "elf_trouves": 45,
   "actives_par_categorie": {
-   "LIMITEE": 26964,
-   "AUTRE": 3379,
-   "PERSONNES": 4054,
-   "INDIVIDUELLE": 2614,
-   "FONDATION": 1930,
-   "ASSOCIATION": 1733,
+   "LIMITEE": 206785,
+   "INDIVIDUELLE": 54054,
+   "PERSONNES": 63244,
+   "AUTRE": 14399,
+   "FONDATION": 3265,
+   "ASSOCIATION": 1734,
+   "COOPERATIVE": 1392,
    "PUBLIC": 1056,
-   "ACTIONS": 595,
-   "COOPERATIVE": 426,
+   "ACTIONS": 1065,
    "FIDUCIE": 1
   }
  },

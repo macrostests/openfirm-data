@@ -1,51 +1,67 @@
 [
 {
-"forme": "AXSB",
+"forme": "Gesellschaft mit beschränkter Haftung",
 "libelle": "Gesellschaft mit beschränkter Haftung",
 "categorie": "LIMITEE",
 "elf": "AXSB",
-"total": 30390,
-"actives": 26944
+"total": 200863,
+"actives": 200863
+},
+{
+"forme": "Eingetragener Unternehmer",
+"libelle": "Eingetragener Unternehmer",
+"categorie": "INDIVIDUELLE",
+"elf": null,
+"total": 53568,
+"actives": 53568
+},
+{
+"forme": "Kommanditgesellschaft",
+"libelle": "Kommanditgesellschaft",
+"categorie": "PERSONNES",
+"elf": "ONF1",
+"total": 41549,
+"actives": 41549
+},
+{
+"forme": "Offene Gesellschaft",
+"libelle": "Offene Gesellschaft",
+"categorie": "PERSONNES",
+"elf": "JTAV",
+"total": 21358,
+"actives": 21358
 },
 {
 "forme": "(société, forme non précisée)",
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 4939,
-"actives": 3163
+"total": 16072,
+"actives": 14297
 },
 {
-"forme": "(entreprise, forme non précisée)",
-"libelle": "(entreprise, forme non précisée)",
-"categorie": "AUTRE",
-"elf": null,
-"total": 4667,
-"actives": 0
+"forme": "AXSB",
+"libelle": "Gesellschaft mit beschränkter Haftung",
+"categorie": "LIMITEE",
+"elf": "AXSB",
+"total": 6085,
+"actives": 3770
 },
 {
-"forme": "ONF1",
-"libelle": "Kommanditgesellschaft",
-"categorie": "PERSONNES",
-"elf": "ONF1",
-"total": 3254,
-"actives": 2773
-},
-{
-"forme": "ECWU",
-"libelle": "Einzelunternehmer",
-"categorie": "INDIVIDUELLE",
-"elf": "ECWU",
-"total": 3167,
-"actives": 2614
-},
-{
-"forme": "5WWO",
+"forme": "Privatstiftung",
 "libelle": "Privatstiftung",
 "categorie": "FONDATION",
 "elf": "5WWO",
-"total": 1942,
-"actives": 1810
+"total": 2931,
+"actives": 2931
+},
+{
+"forme": "Flexible Kapitalgesellschaft",
+"libelle": "Flexible Kapitalgesellschaft",
+"categorie": "LIMITEE",
+"elf": "BCSV",
+"total": 2145,
+"actives": 2145
 },
 {
 "forme": "DX6Z",
@@ -53,15 +69,15 @@
 "categorie": "ASSOCIATION",
 "elf": "DX6Z",
 "total": 1791,
-"actives": 1733
+"actives": 1734
 },
 {
-"forme": "JTAV",
-"libelle": "Offene Gesellschaft",
-"categorie": "PERSONNES",
-"elf": "JTAV",
-"total": 1495,
-"actives": 1161
+"forme": "Genossenschaft",
+"libelle": "Genossenschaft",
+"categorie": "COOPERATIVE",
+"elf": "8XDW",
+"total": 1292,
+"actives": 1292
 },
 {
 "forme": "JJYT",
@@ -72,20 +88,52 @@
 "actives": 1056
 },
 {
-"forme": "EQOV",
+"forme": "ECWU",
+"libelle": "Einzelunternehmer",
+"categorie": "INDIVIDUELLE",
+"elf": "ECWU",
+"total": 1034,
+"actives": 486
+},
+{
+"forme": "Aktiengesellschaft",
 "libelle": "Aktiengesellschaft",
 "categorie": "ACTIONS",
 "elf": "EQOV",
-"total": 721,
-"actives": 572
+"total": 1027,
+"actives": 1027
+},
+{
+"forme": "ONF1",
+"libelle": "Kommanditgesellschaft",
+"categorie": "PERSONNES",
+"elf": "ONF1",
+"total": 509,
+"actives": 106
+},
+{
+"forme": "JTAV",
+"libelle": "Offene Gesellschaft",
+"categorie": "PERSONNES",
+"elf": "JTAV",
+"total": 429,
+"actives": 117
+},
+{
+"forme": "5WWO",
+"libelle": "Privatstiftung",
+"categorie": "FONDATION",
+"elf": "5WWO",
+"total": 346,
+"actives": 214
 },
 {
 "forme": "NIJH",
 "libelle": "Erwerbs- und Wirtschaftsgenossenschaft",
 "categorie": "COOPERATIVE",
 "elf": "NIJH",
-"total": 626,
-"actives": 418
+"total": 293,
+"actives": 93
 },
 {
 "forme": "E9OX",
@@ -104,20 +152,20 @@
 "actives": 114
 },
 {
-"forme": "BCSV",
-"libelle": "Flexible Kapitalgesellschaft",
-"categorie": "AUTRE",
-"elf": "BCSV",
-"total": 99,
-"actives": 99
+"forme": "EQOV",
+"libelle": "Aktiengesellschaft",
+"categorie": "ACTIONS",
+"elf": "EQOV",
+"total": 117,
+"actives": 18
 },
 {
 "forme": "CAQ1",
 "libelle": "Versicherungsverein auf Gegenseitigkeit",
 "categorie": "AUTRE",
 "elf": "CAQ1",
-"total": 43,
-"actives": 41
+"total": 39,
+"actives": 37
 },
 {
 "forme": "1NOX",
@@ -136,20 +184,20 @@
 "actives": 18
 },
 {
-"forme": "G3R6",
-"libelle": "Einzelkaufmann",
-"categorie": "AUTRE",
-"elf": "G3R6",
-"total": 17,
-"actives": 17
-},
-{
 "forme": "O65B",
 "libelle": "Europäische Gesellschaft (SE)",
 "categorie": "ACTIONS",
 "elf": "O65B",
-"total": 15,
-"actives": 12
+"total": 14,
+"actives": 11
+},
+{
+"forme": "G3R6",
+"libelle": "Einzelkaufmann",
+"categorie": "AUTRE",
+"elf": "G3R6",
+"total": 10,
+"actives": 10
 },
 {
 "forme": "54M6",
@@ -164,32 +212,8 @@
 "libelle": "Genossenschaft",
 "categorie": "COOPERATIVE",
 "elf": "8XDW",
-"total": 8,
-"actives": 8
-},
-{
-"forme": "2HBR",
-"libelle": "Gesellschaft mit beschränkter Haftung",
-"categorie": "LIMITEE",
-"elf": "2HBR",
-"total": 8,
+"total": 6,
 "actives": 6
-},
-{
-"forme": "GVPD",
-"libelle": "Offene Handelsgesellschaft",
-"categorie": "AUTRE",
-"elf": "GVPD",
-"total": 7,
-"actives": 5
-},
-{
-"forme": "MVII",
-"libelle": "Company limited by shares",
-"categorie": "LIMITEE",
-"elf": "MVII",
-"total": 5,
-"actives": 5
 },
 {
 "forme": "H0PO",
@@ -200,38 +224,6 @@
 "actives": 1
 },
 {
-"forme": "8Z6G",
-"libelle": "Kommanditgesellschaft",
-"categorie": "PERSONNES",
-"elf": "8Z6G",
-"total": 3,
-"actives": 3
-},
-{
-"forme": "AAL7",
-"libelle": "Kommandit-Erwerbsgesellschaft",
-"categorie": "PERSONNES",
-"elf": "AAL7",
-"total": 3,
-"actives": 3
-},
-{
-"forme": "7RRP",
-"libelle": "Aktiengesellschaft",
-"categorie": "ACTIONS",
-"elf": "7RRP",
-"total": 2,
-"actives": 2
-},
-{
-"forme": "3EKS",
-"libelle": "Limited liability company",
-"categorie": "LIMITEE",
-"elf": "3EKS",
-"total": 2,
-"actives": 2
-},
-{
 "forme": "SGST",
 "libelle": "Europäische Aktiengesellschaft",
 "categorie": "ACTIONS",
@@ -240,12 +232,12 @@
 "actives": 2
 },
 {
-"forme": "K65D",
-"libelle": "SA à conseil d'administration (s.a.i.)",
-"categorie": "ACTIONS",
-"elf": "K65D",
+"forme": "2HBR",
+"libelle": "Gesellschaft mit beschränkter Haftung",
+"categorie": "LIMITEE",
+"elf": "2HBR",
 "total": 2,
-"actives": 2
+"actives": 0
 },
 {
 "forme": "P418",
@@ -256,42 +248,26 @@
 "actives": 2
 },
 {
-"forme": "69H1",
-"libelle": "Europäische Genossenschaft (SCE)",
-"categorie": "COOPERATIVE",
-"elf": "69H1",
-"total": 1,
+"forme": "GVPD",
+"libelle": "Offene Handelsgesellschaft",
+"categorie": "AUTRE",
+"elf": "GVPD",
+"total": 2,
 "actives": 0
 },
 {
-"forme": "7TPC",
-"libelle": "Trust",
-"categorie": "FIDUCIE",
-"elf": "7TPC",
-"total": 1,
-"actives": 1
-},
-{
-"forme": "B5PM",
-"libelle": "naamloze vennootschap",
+"forme": "K65D",
+"libelle": "SA à conseil d'administration (s.a.i.)",
 "categorie": "ACTIONS",
-"elf": "B5PM",
-"total": 1,
-"actives": 1
+"elf": "K65D",
+"total": 2,
+"actives": 2
 },
 {
 "forme": "DM88",
 "libelle": "Europäische wirtschaftliche Interessenvereinigung",
 "categorie": "AUTRE",
 "elf": "DM88",
-"total": 1,
-"actives": 1
-},
-{
-"forme": "DP3Q",
-"libelle": "Sociedad de Responsabilidad Limitada",
-"categorie": "LIMITEE",
-"elf": "DP3Q",
 "total": 1,
 "actives": 1
 },
@@ -304,6 +280,38 @@
 "actives": 1
 },
 {
+"forme": "69H1",
+"libelle": "Europäische Genossenschaft (SCE)",
+"categorie": "COOPERATIVE",
+"elf": "69H1",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "7TPC",
+"libelle": "Trust",
+"categorie": "FIDUCIE",
+"elf": "7TPC",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "BCSV",
+"libelle": "Flexible Kapitalgesellschaft",
+"categorie": "AUTRE",
+"elf": "BCSV",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "B5PM",
+"libelle": "naamloze vennootschap",
+"categorie": "ACTIONS",
+"elf": "B5PM",
+"total": 1,
+"actives": 1
+},
+{
 "forme": "JUHG",
 "libelle": "Offene Erwerbsgesellschaft",
 "categorie": "AUTRE",
@@ -312,10 +320,10 @@
 "actives": 1
 },
 {
-"forme": "QVPB",
-"libelle": "Société anonyme",
-"categorie": "ACTIONS",
-"elf": "QVPB",
+"forme": "DP3Q",
+"libelle": "Sociedad de Responsabilidad Limitada",
+"categorie": "LIMITEE",
+"elf": "DP3Q",
 "total": 1,
 "actives": 1
 },
@@ -324,6 +332,14 @@
 "libelle": "Korlátolt felelősségű társaság",
 "categorie": "LIMITEE",
 "elf": "P9F2",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "QVPB",
+"libelle": "Société anonyme",
+"categorie": "ACTIONS",
+"elf": "QVPB",
 "total": 1,
 "actives": 1
 },
