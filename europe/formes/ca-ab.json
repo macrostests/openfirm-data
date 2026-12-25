@@ -1,0 +1,74 @@
+[
+{
+"forme": "Alberta Society",
+"libelle": "Alberta Society",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 55447,
+"actives": 18589
+},
+{
+"forme": "Non-Profit Private Company",
+"libelle": "Non-Profit Private Company",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 5196,
+"actives": 2588
+},
+{
+"forme": "Religious Society",
+"libelle": "Religious Society",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 4212,
+"actives": 3967
+},
+{
+"forme": "Extra-Provincial Non-Profit Corporation",
+"libelle": "Extra-Provincial Non-Profit Corporation",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 3813,
+"actives": 2362
+},
+{
+"forme": "Non-Profit Public Company",
+"libelle": "Non-Profit Public Company",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 1308,
+"actives": 619
+},
+{
+"forme": "Agricultural Society",
+"libelle": "Agricultural Society",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 296,
+"actives": 295
+},
+{
+"forme": "Recreation Public Company",
+"libelle": "Recreation Public Company",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 126,
+"actives": 58
+},
+{
+"forme": "Recreation Private Company",
+"libelle": "Recreation Private Company",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 58,
+"actives": 17
+},
+{
+"forme": "Private Act Non-Profit Corporation",
+"libelle": "Private Act Non-Profit Corporation",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 54,
+"actives": 49
+}
+]
