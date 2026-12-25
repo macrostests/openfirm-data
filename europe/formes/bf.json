@@ -2,7 +2,7 @@
 {
 "forme": "Personne Physique",
 "libelle": "Personne Physique",
-"categorie": "AUTRE",
+"categorie": "INDIVIDUELLE",
 "elf": null,
 "total": 81756,
 "actives": 0
@@ -58,7 +58,7 @@
 {
 "forme": "GIE",
 "libelle": "GIE",
-"categorie": "AUTRE",
+"categorie": "PERSONNES",
 "elf": null,
 "total": 1,
 "actives": 0
@@ -66,7 +66,7 @@
 {
 "forme": "SARLU",
 "libelle": "SARLU",
-"categorie": "AUTRE",
+"categorie": "LIMITEE",
 "elf": null,
 "total": 1,
 "actives": 0
@@ -82,7 +82,7 @@
 {
 "forme": "SURL",
 "libelle": "SURL",
-"categorie": "AUTRE",
+"categorie": "LIMITEE",
 "elf": null,
 "total": 1,
 "actives": 0

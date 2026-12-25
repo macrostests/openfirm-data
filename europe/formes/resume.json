@@ -2554,9 +2554,10 @@
  },
  "bf": {
   "formes": 11,
-  "classees_pct": 0.71,
+  "classees_pct": 58.48,
   "elf_trouves": 0,
   "actives_par_categorie": {
+   "INDIVIDUELLE": 0,
    "AUTRE": 13,
    "LIMITEE": 0,
    "ACTIONS": 0,
