@@ -10435,8 +10435,9 @@ def sondes210():   # 24.12 : Côte d'Ivoire (annuaireidu.ci) : portée et forme 
 
 
 def autriche_fb():   # 24.12 : Autriche, registre du commerce (Firmenbuch, recherche publique de justizonline.gv.at, sans compte ni captcha ; réutilisation soumise à licence, lecture autorisée par Louis le 24.12, 12 h 27). Sociétés inscrites en vigueur, par forme juridique dans le nom, 10 par page
-    M = ["gmbh", "e.u.", "kg", "og", "ag", "gesellschaft", "mbh", "eu", "privatstiftung", "stiftung", "genossenschaft", "aktiengesellschaft", "limited", "ltd", "kommanditgesellschaft", "offene", "keg", "oeg", "ohg", "verein", "sparkasse", "bank", "sagl", "s.r.o.", "zweigniederlassung", "niederlassung", "flexco", "flexkapg", "se", "registrierte", "inhaber", "inh.", "apotheke", "e.gen."]
+    M = ["gmbh", "e.u.", "kg", "og", "ag", "gesellschaft", "eu", "privatstiftung", "stiftung", "genossenschaft", "aktiengesellschaft", "limited", "ltd", "kommanditgesellschaft", "offene", "keg", "oeg", "ohg", "verein", "sparkasse", "bank", "sagl", "s.r.o.", "zweigniederlassung", "niederlassung", "flexco", "flexkapg", "se", "registrierte", "inhaber", "inh.", "apotheke", "e.gen."]
     L = Lente("at-fb", [f"{m}|0" for m in M], 1.5); U = "https://justizonline.gv.at/jop/service/fba/search?"
+    L.e["file"] = [x for x in L.e["file"] if not x.startswith("mbh|")]   # 25.12 : « mbh » redonne les 211 000 « gmbh »
     while L.tour():
         q, k = L.e["file"][0].rsplit("|", 1); k = int(k)
         for essai in range(6):
@@ -10455,11 +10456,15 @@ def autriche_fb():   # 24.12 : Autriche, registre du commerce (Firmenbuch, reche
         D = j.get("companies") or []; n = j.get("numResults") or 0
         if k == 0:
             print(f"[at] « {q} » : {n} annoncées, {len(L.e['vus'])} déjà lues", flush=True)
+        av = len(L.e["vus"])
         for r in D:
             if r.get("fnr") and r.get("name"):
                 L.e["vus"][r["fnr"]] = [r["name"], r.get("domicile"), r.get("status")]
         L.e["file"][0] = f"{q}|{k + 1}"
-        if not D or (k + 1) * 10 >= n:
+        L.e["vide"] = 0 if k == 0 or len(L.e["vus"]) > av else L.e.get("vide", 0) + 1   # soixante pages de suite sans rien de nouveau : recherche suivante
+        if L.e["vide"] >= 60:
+            print(f"[at] « {q} » : arrêt page {k}, plus rien de nouveau", flush=True)
+        if not D or (k + 1) * 10 >= n or L.e["vide"] >= 60:
             L.e["file"].pop(0)
     d = pd.DataFrame([(k, *v) for k, v in L.e["vus"].items()], columns=["numero", "nom", "ville", "etat"]); N = d["nom"].str.strip()
     print(f"[at] {len(d)} sociétés ; états {d['etat'].value_counts().to_dict()} ; sans siège {int(d['ville'].fillna('').eq('').sum())}", flush=True)
