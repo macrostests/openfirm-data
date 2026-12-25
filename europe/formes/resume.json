@@ -19,12 +19,12 @@
   "classees_pct": 92.13,
   "elf_trouves": 27,
   "actives_par_categorie": {
-   "INDIVIDUELLE": 466501,
-   "ACTIONS": 426777,
-   "ASSOCIATION": 131225,
-   "AUTRE": 92967,
-   "SUCCURSALE": 25787,
-   "PERSONNES": 15182,
+   "INDIVIDUELLE": 466489,
+   "ACTIONS": 426912,
+   "ASSOCIATION": 131232,
+   "AUTRE": 92973,
+   "SUCCURSALE": 25785,
+   "PERSONNES": 15176,
    "COOPERATIVE": 6759,
    "FONDATION": 5925,
    "PUBLIC": 387
@@ -44,11 +44,11 @@
  },
  "ca": {
   "formes": 4,
-  "classees_pct": 94.03,
+  "classees_pct": 94.02,
   "elf_trouves": 0,
   "actives_par_categorie": {
-   "ACTIONS": 646462,
-   "AUTRE": 51596
+   "ACTIONS": 646458,
+   "AUTRE": 51618
   }
  },
  "sg": {
@@ -124,8 +124,8 @@
   "classees_pct": 100.0,
   "elf_trouves": 0,
   "actives_par_categorie": {
-   "LIMITEE": 395903,
-   "SUCCURSALE": 3282,
+   "LIMITEE": 396072,
+   "SUCCURSALE": 3276,
    "ACTIONS": 746
   }
  },
@@ -624,10 +624,10 @@
  },
  "ws": {
   "formes": 9,
-  "classees_pct": 91.41,
+  "classees_pct": 91.42,
   "elf_trouves": 6,
   "actives_par_categorie": {
-   "LIMITEE": 1575,
+   "LIMITEE": 1576,
    "AUTRE": 314,
    "SUCCURSALE": 159,
    "ACTIONS": 49,
@@ -640,7 +640,7 @@
   "classees_pct": 99.96,
   "elf_trouves": 0,
   "actives_par_categorie": {
-   "LIMITEE": 3061,
+   "LIMITEE": 3073,
    "SUCCURSALE": 53,
    "AUTRE": 3
   }
@@ -777,14 +777,14 @@
  },
  "hk": {
   "formes": 39,
-  "classees_pct": 68.24,
+  "classees_pct": 70.43,
   "elf_trouves": 37,
   "actives_par_categorie": {
-   "LIMITEE": 1370399,
-   "AUTRE": 2153,
-   "ASSOCIATION": 13633,
+   "LIMITEE": 1446579,
+   "AUTRE": 2146,
+   "ASSOCIATION": 14277,
    "SUCCURSALE": 0,
-   "ACTIONS": 1173,
+   "ACTIONS": 1232,
    "FIDUCIE": 157,
    "PERSONNES": 1
   }
@@ -864,13 +864,14 @@
  },
  "nu": {
   "formes": 5,
-  "classees_pct": 98.63,
+  "classees_pct": 99.32,
   "elf_trouves": 1,
   "actives_par_categorie": {
    "ACTIONS": 49,
    "SUCCURSALE": 5,
    "PUBLIC": 0,
-   "AUTRE": 2
+   "AUTRE": 1,
+   "LIMITEE": 1
   }
  },
  "ai": {
