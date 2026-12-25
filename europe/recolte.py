@@ -11005,8 +11005,9 @@ def alberta():
     import hashlib
     cle = o["numero"].fillna(""); h = (o["nom"].fillna("") + "|" + o["forme_brute"].fillna("") + "|" + dt.fillna("")).map(lambda t: hashlib.sha1(t.encode()).hexdigest()[:12]); o["id"] = "ca-ab:" + cle.where(cle.ne(""), h)
     n = len(o); o = o[o["nom"].fillna("").ne("")].drop_duplicates("id"); print(f"[ca-ab] {n} lignes, {len(o)} gardées", flush=True)
-    o["pays"] = "ca-ab"; o["numero_registre"] = o["numero"]; o["source"] = "Government of Alberta, Alberta Non-Profit Listing"; o["licence"] = "Open Government Licence – Alberta"
-    ecrire("ca-ab", o.reset_index(drop=True), {"note": "organismes sans but lucratif seulement ; les sociétés commerciales de l'Alberta n'ont pas de liste ouverte", "partiel": True})
+    o["pays"] = "ca-ab"; o["numero_registre"] = o["numero"]; o["numero"] = o["id"].str[6:];   # la liste ne donne pas de numéro : identifiant à nous, numero_registre reste vide
+    o["source"] = "Government of Alberta, Alberta Non-Profit Listing"; o["licence"] = "Open Government Licence – Alberta"
+    ecrire("ca-ab", o.reset_index(drop=True), {"note": "organismes sans but lucratif seulement ; les sociétés commerciales de l'Alberta n'ont pas de liste ouverte ; numéro officiel non fourni", "partiel": True})
 
 
 def recent(cc, jours):
