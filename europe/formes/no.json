@@ -4,48 +4,48 @@
 "libelle": "Enkeltpersonforetak",
 "categorie": "INDIVIDUELLE",
 "elf": "EXD7",
-"total": 466610,
-"actives": 466490
+"total": 466598,
+"actives": 466478
 },
 {
 "forme": "AS",
 "libelle": "Aksjeselskap",
 "categorie": "ACTIONS",
 "elf": "YI42",
-"total": 432928,
-"actives": 424970
+"total": 432937,
+"actives": 425105
 },
 {
 "forme": "FLI",
 "libelle": "Forening/lag/innretning",
 "categorie": "ASSOCIATION",
 "elf": null,
-"total": 129817,
-"actives": 129805
+"total": 129824,
+"actives": 129812
 },
 {
 "forme": "ESEK",
 "libelle": "Eierseksjonssameie",
 "categorie": "AUTRE",
 "elf": "ZQ0Q",
-"total": 33696,
-"actives": 33696
+"total": 33699,
+"actives": 33699
 },
 {
 "forme": "UTLA",
 "libelle": "Utenlandsk enhet",
 "categorie": "AUTRE",
 "elf": null,
-"total": 28865,
-"actives": 28865
+"total": 28868,
+"actives": 28868
 },
 {
 "forme": "NUF",
 "libelle": "Norskregistrert utenlandsk foretak",
 "categorie": "SUCCURSALE",
 "elf": "4ZRR",
-"total": 25797,
-"actives": 25787
+"total": 25795,
+"actives": 25785
 },
 {
 "forme": "BRL",
@@ -61,7 +61,7 @@
 "categorie": "PERSONNES",
 "elf": "CF5L",
 "total": 9893,
-"actives": 8974
+"actives": 8969
 },
 {
 "forme": "KBO",
@@ -93,7 +93,7 @@
 "categorie": "PERSONNES",
 "elf": "326Y",
 "total": 6679,
-"actives": 6104
+"actives": 6103
 },
 {
 "forme": "STI",

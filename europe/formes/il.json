@@ -4,8 +4,8 @@
 "libelle": "ישראלית חברה פרטית",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 730310,
-"actives": 395903
+"total": 730591,
+"actives": 396072
 },
 {
 "forme": "חוץ חברה פרטית",
@@ -13,7 +13,7 @@
 "categorie": "SUCCURSALE",
 "elf": null,
 "total": 4147,
-"actives": 3281
+"actives": 3275
 },
 {
 "forme": "ישראלית חברה ציבורית",

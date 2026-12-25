@@ -4,31 +4,31 @@
 "libelle": "Private company limited by shares",
 "categorie": "LIMITEE",
 "elf": "254M",
-"total": 1367192,
-"actives": 1367192
+"total": 1443599,
+"actives": 1443599
 },
 {
 "forme": "(société, forme non précisée)",
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 648377,
-"actives": 1972
+"total": 617136,
+"actives": 1965
 },
 {
 "forme": "Company limited by guarantee",
 "libelle": "Company limited by guarantee",
 "categorie": "ASSOCIATION",
 "elf": "S2E3",
-"total": 13552,
-"actives": 13552
+"total": 14198,
+"actives": 14198
 },
 {
 "forme": "Registered Non-Hong Kong Company",
 "libelle": "Registered Non-Hong Kong Company",
 "categorie": "SUCCURSALE",
 "elf": null,
-"total": 7015,
+"total": 7012,
 "actives": 0
 },
 {
@@ -36,24 +36,24 @@
 "libelle": "Si ren gu fen you xian gong si",
 "categorie": "LIMITEE",
 "elf": "254M",
-"total": 4398,
-"actives": 3195
+"total": 4028,
+"actives": 2968
 },
 {
 "forme": "Public company limited by shares",
 "libelle": "Public company limited by shares",
 "categorie": "ACTIONS",
 "elf": "EPG7",
-"total": 988,
-"actives": 988
+"total": 1057,
+"actives": 1057
 },
 {
 "forme": "EPG7",
 "libelle": "Gong zhong gu fen you xian gong si",
 "categorie": "ACTIONS",
 "elf": "EPG7",
-"total": 203,
-"actives": 180
+"total": 192,
+"actives": 170
 },
 {
 "forme": "2QMJ",
@@ -76,8 +76,8 @@
 "libelle": "Dan bao you xian gong si",
 "categorie": "ASSOCIATION",
 "elf": "S2E3",
-"total": 99,
-"actives": 81
+"total": 96,
+"actives": 79
 },
 {
 "forme": "XPE5",
