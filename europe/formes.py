@@ -122,6 +122,7 @@ CODES = {
     "ai": {"Limited": "LIMITEE", "Inc.": "ACTIONS", "LLC": "LIMITEE", "Corporation": "ACTIONS", "Company": "LIMITEE", "Partnership": "PERSONNES"},
     "bs": {"Limited": "LIMITEE", "Inc.": "ACTIONS", "LLC": "LIMITEE", "Corporation": "ACTIONS", "Company": "LIMITEE", "Partnership": "PERSONNES"},
     "gn": {"Société par Action Simplifiée": "ACTIONS", "Société par Action Simplifiée Unipersonnelle": "ACTIONS", "Bureau de Représentation": "SUCCURSALE"},
+    "at": {"GESELLSCHAFT MIT BESCHRÄNKTER HAFTUNG": "LIMITEE", "FLEXIBLE KAPITALGESELLSCHAFT": "LIMITEE", "AKTIENGESELLSCHAFT": "ACTIONS", "PRIVATSTIFTUNG": "FONDATION", "GENOSSENSCHAFT": "COOPERATIVE", "KOMMANDITGESELLSCHAFT": "PERSONNES", "OFFENE GESELLSCHAFT": "PERSONNES", "EINGETRAGENER UNTERNEHMER": "INDIVIDUELLE"},   # 25.12 : formes lues dans le nom
     "ls": {"PRIVATE": "LIMITEE", "PUBLIC": "ACTIONS", "EXTERNAL": "SUCCURSALE", "NONPROFIT": "ASSOCIATION"},   # 24.12
     "bf": {"PERSONNE PHYSIQUE": "INDIVIDUELLE", "SARLU": "LIMITEE", "SURL": "LIMITEE", "GIE": "PERSONNES"},   # 25.12 : « Personne Morale » = forme non donnée
     "mc": {"PERSONNE PHYSIQUE": "INDIVIDUELLE", "SOCIÉTÉ ETRANGÈRE": "SUCCURSALE", "X7W6": "INDIVIDUELLE"},   # 24.12
