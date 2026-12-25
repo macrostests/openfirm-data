@@ -4,24 +4,24 @@
 "libelle": "Private company limited by shares",
 "categorie": "LIMITEE",
 "elf": "254M",
-"total": 1236952,
-"actives": 1236952
+"total": 1273151,
+"actives": 1273151
 },
 {
 "forme": "(société, forme non précisée)",
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 709056,
-"actives": 1997
+"total": 693255,
+"actives": 1991
 },
 {
 "forme": "Company limited by guarantee",
 "libelle": "Company limited by guarantee",
 "categorie": "ASSOCIATION",
 "elf": "S2E3",
-"total": 12552,
-"actives": 12552
+"total": 12914,
+"actives": 12914
 },
 {
 "forme": "Registered Non-Hong Kong Company",
@@ -36,24 +36,24 @@
 "libelle": "Si ren gu fen you xian gong si",
 "categorie": "LIMITEE",
 "elf": "254M",
-"total": 4934,
-"actives": 3491
+"total": 4770,
+"actives": 3397
 },
 {
 "forme": "Public company limited by shares",
 "libelle": "Public company limited by shares",
 "categorie": "ACTIONS",
 "elf": "EPG7",
-"total": 876,
-"actives": 876
+"total": 901,
+"actives": 901
 },
 {
 "forme": "EPG7",
 "libelle": "Gong zhong gu fen you xian gong si",
 "categorie": "ACTIONS",
 "elf": "EPG7",
-"total": 224,
-"actives": 193
+"total": 219,
+"actives": 190
 },
 {
 "forme": "2QMJ",
@@ -76,7 +76,7 @@
 "libelle": "Dan bao you xian gong si",
 "categorie": "ASSOCIATION",
 "elf": "S2E3",
-"total": 103,
+"total": 102,
 "actives": 83
 },
 {
@@ -84,7 +84,7 @@
 "libelle": "you xian ze ren he huo",
 "categorie": "AUTRE",
 "elf": "XPE5",
-"total": 51,
+"total": 50,
 "actives": 39
 },
 {
@@ -96,18 +96,18 @@
 "actives": 13
 },
 {
-"forme": "UDG6",
-"libelle": "You gu ben de si ren wu xian gong si",
-"categorie": "AUTRE",
-"elf": "UDG6",
-"total": 5,
-"actives": 4
-},
-{
 "forme": "ECAK",
 "libelle": "qi ye",
 "categorie": "AUTRE",
 "elf": "ECAK",
+"total": 5,
+"actives": 4
+},
+{
+"forme": "UDG6",
+"libelle": "You gu ben de si ren wu xian gong si",
+"categorie": "AUTRE",
+"elf": "UDG6",
 "total": 5,
 "actives": 4
 },
@@ -120,10 +120,10 @@
 "actives": 3
 },
 {
-"forme": "MVII",
-"libelle": "Company limited by shares",
-"categorie": "LIMITEE",
-"elf": "MVII",
+"forme": "WUJC",
+"libelle": "GongGongDanChe",
+"categorie": "AUTRE",
+"elf": "WUJC",
 "total": 2,
 "actives": 2
 },
@@ -134,14 +134,6 @@
 "elf": "UE3G",
 "total": 2,
 "actives": 0
-},
-{
-"forme": "WUJC",
-"libelle": "GongGongDanChe",
-"categorie": "AUTRE",
-"elf": "WUJC",
-"total": 2,
-"actives": 2
 },
 {
 "forme": "7RRP",
@@ -168,10 +160,34 @@
 "actives": 2
 },
 {
+"forme": "MVII",
+"libelle": "Company limited by shares",
+"categorie": "LIMITEE",
+"elf": "MVII",
+"total": 2,
+"actives": 2
+},
+{
+"forme": "4VH5",
+"libelle": "Commercial Bank",
+"categorie": "AUTRE",
+"elf": "4VH5",
+"total": 1,
+"actives": 0
+},
+{
 "forme": "1ASH",
 "libelle": "Religious corporations",
 "categorie": "ASSOCIATION",
 "elf": "1ASH",
+"total": 1,
+"actives": 0
+},
+{
+"forme": "5GGB",
+"libelle": "Société anonyme",
+"categorie": "ACTIONS",
+"elf": "5GGB",
 "total": 1,
 "actives": 0
 },
@@ -184,30 +200,6 @@
 "actives": 1
 },
 {
-"forme": "4VH5",
-"libelle": "Commercial Bank",
-"categorie": "AUTRE",
-"elf": "4VH5",
-"total": 1,
-"actives": 0
-},
-{
-"forme": "5RCH",
-"libelle": "JuSikHoeSa",
-"categorie": "ACTIONS",
-"elf": "5RCH",
-"total": 1,
-"actives": 1
-},
-{
-"forme": "5GGB",
-"libelle": "Société anonyme",
-"categorie": "ACTIONS",
-"elf": "5GGB",
-"total": 1,
-"actives": 0
-},
-{
 "forme": "JHK5",
 "libelle": "fonds voor gemene rekening",
 "categorie": "AUTRE",
@@ -216,18 +208,10 @@
 "actives": 1
 },
 {
-"forme": "KSUS",
-"libelle": "fei xiang gang gong si",
-"categorie": "AUTRE",
-"elf": "KSUS",
-"total": 1,
-"actives": 0
-},
-{
-"forme": "84DD",
-"libelle": "International Business Company",
+"forme": "IWZF",
+"libelle": "Private Company Limited by Shares",
 "categorie": "LIMITEE",
-"elf": "84DD",
+"elf": "IWZF",
 "total": 1,
 "actives": 1
 },
@@ -240,6 +224,22 @@
 "actives": 1
 },
 {
+"forme": "5RCH",
+"libelle": "JuSikHoeSa",
+"categorie": "ACTIONS",
+"elf": "5RCH",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "84DD",
+"libelle": "International Business Company",
+"categorie": "LIMITEE",
+"elf": "84DD",
+"total": 1,
+"actives": 1
+},
+{
 "forme": "AXSB",
 "libelle": "Gesellschaft mit beschränkter Haftung",
 "categorie": "LIMITEE",
@@ -248,20 +248,20 @@
 "actives": 0
 },
 {
-"forme": "IWZF",
-"libelle": "Private Company Limited by Shares",
-"categorie": "LIMITEE",
-"elf": "IWZF",
-"total": 1,
-"actives": 1
-},
-{
 "forme": "MPUG",
 "libelle": "limited liability company",
 "categorie": "LIMITEE",
 "elf": "MPUG",
 "total": 1,
 "actives": 1
+},
+{
+"forme": "KSUS",
+"libelle": "fei xiang gang gong si",
+"categorie": "AUTRE",
+"elf": "KSUS",
+"total": 1,
+"actives": 0
 },
 {
 "forme": "TD8P",
@@ -278,14 +278,6 @@
 "elf": "QHW1",
 "total": 1,
 "actives": 0
-},
-{
-"forme": "SXY3",
-"libelle": "Incorporated society",
-"categorie": "ACTIONS",
-"elf": "SXY3",
-"total": 1,
-"actives": 1
 },
 {
 "forme": "WHGH",
