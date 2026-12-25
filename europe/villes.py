@@ -189,7 +189,7 @@ def pays(cli, cc):
         cle = d["code_postal"].fillna("").astype(str).str.upper().str.replace(r"\s+", "", regex=True)
         if cc.startswith("us-"):   # ZIP+4 -> 5 premiers chiffres
             cle = cle.str.replace(r"\D", "", regex=True).str[:5]
-        elif cc not in ("gb", "ca", "ie", "sg", "nl"):   # codes numériques : « LV-1050 », « 110 00 » -> chiffres seulement
+        elif cc.split("-")[0] not in ("gb", "ca", "ie", "sg", "nl"):   # codes numériques : « LV-1050 », « 110 00 » -> chiffres seulement
             cle = cle.str.replace(r"\D", "", regex=True)
             pc = pc.assign(cle=pc["cle"].str.replace(r"\D", "", regex=True)).drop_duplicates("cle")
         if cc == "pe":

@@ -11001,7 +11001,7 @@ def alberta():
     v = lambda k: d[C[k]].str.strip() if C[k] else pd.Series(None, index=d.index, dtype=object)
     e = v("etat").fillna("").str.lower(); o = pd.DataFrame({"nom": v("nom"), "forme_brute": v("forme"), "ville": v("ville"), "code_postal": v("cp"), "numero": v("num")})
     dt = pd.to_datetime(v("date"), errors="coerce").dt.strftime("%Y-%m-%d"); o["date_debut"] = dt
-    import numpy as np; o["statut"] = np.where(e.str.startswith("active"), "actif", np.where(e.str.contains("struck|dissol|cancel|revoked|amalgam|continu|inactive"), "radie", "autre"))
+    import numpy as np; o["statut"] = np.where(e.str.startswith("active"), "actif", np.where(e.str.contains("struck|dissol|cancel|revoked|amalgam|continu|con out|deleted|inactive"), "radie", "autre"))
     import hashlib
     cle = o["numero"].fillna(""); h = (o["nom"].fillna("") + "|" + o["forme_brute"].fillna("") + "|" + dt.fillna("")).map(lambda t: hashlib.sha1(t.encode()).hexdigest()[:12]); o["id"] = "ca-ab:" + cle.where(cle.ne(""), h)
     n = len(o); o = o[o["nom"].fillna("").ne("")].drop_duplicates("id"); print(f"[ca-ab] {n} lignes, {len(o)} gardées", flush=True)
