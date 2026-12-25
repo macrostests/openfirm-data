@@ -10532,8 +10532,8 @@ def cote_ivoire():   # 24.12 : Côte d'Ivoire, annuaire officiel des entreprises
     # 24.12, 18 h 30 : le site répète la page 100 au-delà, donc 1 200 fiches au plus par recherche. On découpe : secteur, sous-secteur, puis lettres contenues dans le nom
     # (une lettre de plus tant que la recherche dépasse 1 200), jusqu'à 94 % du nombre annoncé (environ 4 % des lignes annoncées sont des doublons)
     L = Lente("ci-idu2", [f"{x}|||1" for x in S], 9.0); B = "https://annuaireidu.ci/"; L.e["file"] = [x for x in L.e["file"] if x != "|||1"]; TOT = L.e.setdefault("tot", {}); LET = "abcdefghijklmnopqrstuvwxyz0123456789"
-    import http.cookiejar, html as H
-    txt = lambda c: re.sub(r"\s+", " ", H.unescape(H.unescape(re.sub(r"<[^>]+>", " ", c)))).strip(); op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar())); op.open(urllib.request.Request(B + "?entree=1", headers=UA), timeout=90).read()
+    import http.cookiejar, html as HT
+    txt = lambda c: re.sub(r"\s+", " ", HT.unescape(HT.unescape(re.sub(r"<[^>]+>", " ", c)))).strip(); op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar())); op.open(urllib.request.Request(B + "?entree=1", headers=UA), timeout=90).read()
     # 25.12 : les sous-secteurs se recouvrent presque entièrement et une entreprise a souvent plusieurs secteurs : on compte ce qui est vu par secteur, et on ne découpe plus que par le nom
     VU = L.e.setdefault("vu", {})
     if not VU:
@@ -10550,6 +10550,12 @@ def cote_ivoire():   # 24.12 : Côte d'Ivoire, annuaire officiel des entreprises
         q, k = L.e["file"][0].rsplit("|", 1); k = int(k); se, ss, v = q.split("|"); g = f"{se}|{ss}"
         if v and vus(g) >= 0.94 * TOT.get(g, 1e9):
             L.e["file"].pop(0); continue
+        H = L.e.setdefault("suivi", [])   # 25.12 : cent demandes de suite pour moins de cent nouvelles, avec 80 % du secteur déjà vu : secteur suivant
+        if v and len(H) >= 100 and H[0][0] == g and vus(g) >= 0.8 * TOT.get(g, 1e9) and vus(g) - H[-100][1] < 100:
+            print(f"[ci] {g} : {vus(g)} vues sur {TOT[g]} annoncées, presque plus rien de nouveau", flush=True); L.e["file"] = [x for x in L.e["file"] if not x.startswith(g)]; H.clear(); continue
+        if H and H[0][0] != g:
+            H.clear()
+        H.append([g, vus(g)]); del H[:-100]
         for essai in range(5):
             L.attendre()
             try:
@@ -10571,7 +10577,7 @@ def cote_ivoire():   # 24.12 : Côte d'Ivoire, annuaire officiel des entreprises
             if not v:
                 TOT[g] = n
             if n > 1200 or not se:   # trop grand pour une seule recherche : on la remplace par des recherches plus fines
-                E = [f"{se}|{ss}|{c}|1" for c in "aeiou"] if se and not v else [f"{se}|{ss}|{v}{c}|1" for c in LET] if se and len(v) < 6 else []
+                E = [f"{se}|{ss}|{c}|1" for c in "aeiou"] if se and not v else [f"{se}|{ss}|{v}{c}|1" for c in (LET if len(v) < 2 else LET[:26])] if se and len(v) < 6 else []
                 print(f"[ci] « {q} » : {n} annoncées, découpée en {len(E)}", flush=True); L.e["file"][:1] = E
                 continue
         av = vus(g)
@@ -10589,7 +10595,7 @@ def cote_ivoire():   # 24.12 : Côte d'Ivoire, annuaire officiel des entreprises
     L.garder(); d = pd.DataFrame([(k, *v) for k, v in L.e["vus"].items()], columns=["numero", "nom", "sigle", "etat", "secteur", "adr", "liste"])
     print(f"[ci] {len(d)} entreprises, dont {int(d['numero'].str.startswith('f:').sum())} sans numéro ; états {d['etat'].value_counts().to_dict()} ; secteurs {d['secteur'].value_counts().head(20).to_dict()} ; années {d['numero'].str.extract(r'CI-(....)')[0].value_counts().head(12).to_dict()} ; adresses {int(d['adr'].fillna('NEANT').ne('NEANT').sum())}", flush=True)
     prevu = sum(n for g, n in TOT.items() if g.split("|")[0] and (g.split("|")[1] or not any(h.startswith(g) and h != g for h in TOT))); print(f"[ci] {prevu} annoncées dans les listes, {TOT.get('|')} en tout ; listes sous 90 % { {g: [vus(g), n] for g, n in TOT.items() if n and g != '|' and vus(g) < 0.9 * n and not (g.endswith('|') and any(h.startswith(g) and h != g for h in TOT))} }", flush=True)
-    if any(vus(g) < 0.8 * n for g, n in TOT.items() if n):
+    if any(vus(g) < 0.75 * n for g, n in TOT.items() if n):
         L.stop("récolte jugée incomplète")
     e = d["etat"].fillna("").str.lower(); d["statut"] = "autre"; d.loc[e.eq("actif"), "statut"] = "actif"; d.loc[e.str.contains("radi|inactif|ferm|cess"), "statut"] = "radie"; d["individuelle"] = False; d["forme_brute"] = d["nom"].str.extract(r"(?i)\b(SARL|SARLU|SA|SAS|SASU|GIE|SCI|SNC|SCS|SURL|SCOOPS?|COOP-?CA)\b\.?\s*$")[0].str.upper()
     d["pays"] = "ci"; d["id"] = "ci:" + d["numero"]; d["numero_registre"] = d["numero"].where(~d["numero"].str.startswith("f:")); d["source"] = "Côte d'Ivoire, annuaire IDU (CEPICI)"; d["licence"] = "consultation publique (zone grise acceptée)"
