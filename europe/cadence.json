@@ -324,6 +324,7 @@
   "paquets_jour": 2,
   "registre": "Macédoine du Nord, administration fiscale (ujp.gov.mk), personnes morales (numéros en 4), recherche publique par début de numéro, toutes les pages (3 s entre deux demandes) ; plusieurs passages, puis un parcours par mois"
  },
+ "mk-tp": {"freq": "quotidien", "paquets_jour": 2, "registre": "Macédoine du Nord, commerçants individuels (« ТП », numéros en 5), même recherche, joints à la base mk ; plusieurs passages, puis un parcours par mois", "donne": ["mk"]},
  "nu": {
   "freq": "mensuel",
   "jour": 25,
