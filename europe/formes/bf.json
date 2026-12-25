@@ -1,0 +1,90 @@
+[
+{
+"forme": "Personne Physique",
+"libelle": "Personne Physique",
+"categorie": "AUTRE",
+"elf": null,
+"total": 81756,
+"actives": 0
+},
+{
+"forme": "Personne Morale",
+"libelle": "Personne Morale",
+"categorie": "AUTRE",
+"elf": null,
+"total": 58757,
+"actives": 0
+},
+{
+"forme": "SARL",
+"libelle": "SARL",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 941,
+"actives": 0
+},
+{
+"forme": "SA",
+"libelle": "SA",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 63,
+"actives": 0
+},
+{
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 13,
+"actives": 13
+},
+{
+"forme": "SAS",
+"libelle": "SAS",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 4,
+"actives": 0
+},
+{
+"forme": "SASU",
+"libelle": "SASU",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 2,
+"actives": 0
+},
+{
+"forme": "GIE",
+"libelle": "GIE",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "SARLU",
+"libelle": "SARLU",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "SCI",
+"libelle": "SCI",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "SURL",
+"libelle": "SURL",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 0
+}
+]

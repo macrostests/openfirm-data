@@ -2551,5 +2551,16 @@
    "FONDATION": 130,
    "PUBLIC": 3
   }
+ },
+ "bf": {
+  "formes": 11,
+  "classees_pct": 0.71,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 13,
+   "LIMITEE": 0,
+   "ACTIONS": 0,
+   "PERSONNES": 0
+  }
  }
 }
