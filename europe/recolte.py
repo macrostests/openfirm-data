@@ -10555,6 +10555,7 @@ def cote_ivoire():   # 24.12 : Côte d'Ivoire, annuaire officiel des entreprises
                 E = [f"{se}|{ss}|{c}|1" for c in "aeiou"] if se and not v else [f"{se}|{ss}|{v}{c}|1" for c in LET] if se and len(v) < 6 else []
                 print(f"[ci] « {q} » : {n} annoncées, découpée en {len(E)}", flush=True); L.e["file"][:1] = E
                 continue
+        av = vus(g)
         for c in C:
             nom = re.search(r'(?s)class="entreprise-name">(.*?)</h3>', c); si = re.search(r'(?s)class="entreprise-sigle">(.*?)</p>', c); st = re.search(r'(?s)class="status-badge[^>]*>(.*?)</span>', c); P = {a: txt(b) for a, b in re.findall(r'(?s)class="detail-chip" title="([^"]+)">(.*?</span>.*?)</span>', c)}; idu = P.get("Identifiant Unique") or ""
             f = re.search(r"/corporate/([a-z_]+/[^\"?#]+)", c.split('card-footer')[-1])   # une partie des fiches n'affiche pas le numéro : l'adresse de la fiche sert de clé
@@ -10563,7 +10564,8 @@ def cote_ivoire():   # 24.12 : Côte d'Ivoire, annuaire officiel des entreprises
         if k == 1 or k % 100 == 0:
             print(f"[ci] « {q} » page {k} : {n} annoncées, {len(C)} sur la page, {len(L.e['vus'])} lues", flush=True)
         L.e["file"][0] = f"{q}|{k + 1}"
-        if not C or k * 12 >= n:
+        L.e["vide"] = 0 if vus(g) > av or k == 1 else L.e.get("vide", 0) + 1   # 25.12 : quatre pages de suite sans rien de nouveau, on passe à la recherche suivante
+        if not C or k * 12 >= n or L.e["vide"] >= 4:
             L.e["file"].pop(0)
     L.garder(); d = pd.DataFrame([(k, *v) for k, v in L.e["vus"].items()], columns=["numero", "nom", "sigle", "etat", "secteur", "adr", "liste"])
     print(f"[ci] {len(d)} entreprises, dont {int(d['numero'].str.startswith('f:').sum())} sans numéro ; états {d['etat'].value_counts().to_dict()} ; secteurs {d['secteur'].value_counts().head(20).to_dict()} ; années {d['numero'].str.extract(r'CI-(....)')[0].value_counts().head(12).to_dict()} ; adresses {int(d['adr'].fillna('NEANT').ne('NEANT').sum())}", flush=True)
@@ -10849,6 +10851,7 @@ def ca_bc_plus():   # 24.12 : complète la Colombie-Britannique (même interface
                 err.append(f"{type(e).__name__} {str(e)[:60]}")
             time.sleep((3, 15, 40, 80, 120)[essai])
         L.stop("le site ne répond plus")
+    L.e["file"] = [x for x in L.e["file"] if not x.split("|")[1] or len(x.split("|")[2]) <= 4]   # 25.12 : inutile de découper plus loin « society » ou « british », les autres mots du nom suffisent
     while L.tour():
         i, t, q, n = L.e["file"][0].split("|"); n = int(n); g = f"{i}|{t}"
         if t and lus[g] >= 0.9 * TOT.get(g, 1e9) and L.e.get("vide", 0) >= 60:   # 25.12 : soixante recherches de suite sans rien de nouveau
@@ -10859,8 +10862,10 @@ def ca_bc_plus():   # 24.12 : complète la Colombie-Britannique (même interface
         if t and n == 1 and lus[g] >= 0.995 * TOT[g]:
             L.e["file"].pop(0); continue
         j = page(i, t, q, n); T = j.get("total") or 0; l = j.get("results") or []
-        if n == 1 and T > 1000 and len(q) < (8 if t else 9):   # 1 000 réponses au plus par recherche ; un mot entier trop fréquent n'est pas lu, ses fiches viennent par leurs autres mots
+        if n == 1 and T > 1000 and len(q) < (4 if t else 9):   # 1 000 réponses au plus par recherche ; un mot entier trop fréquent n'est pas lu, ses fiches viennent par leurs autres mots
             L.e["file"][:1] = [f"{i}|{t}|{q}{c}|1" for c in (LET if t else "0123456789")]; continue
+        if t and n == 1 and T > 1000:
+            L.e["file"].pop(0); continue
         for r in l:
             k = str(r.get("source_id") or "")
             if not (k.startswith(t) and k[1:].isdigit() if t else k.upper().startswith(q)):
