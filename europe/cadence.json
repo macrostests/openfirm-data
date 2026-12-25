@@ -586,6 +586,7 @@
  },
  "cr": {"freq": "quotidien", "paquets_jour": 2, "partiels": ["cr"], "registre": "Costa Rica, ministère des Finances (interface publique, une demande par seconde, un numéro à la fois) ; environ 130 passages, puis à revoir ; « partiels » à retirer quand la base est écrite"},
  "kz-aifc": {"freq": "mensuel", "jour": 16, "donne": ["kz"], "partiels": ["kz"], "registre": "Kazakhstan, registre public du centre financier d'Astana (AIFC), partiel"},
+ "ca-ab": {"freq": "mensuel", "jour": 6, "registre": "Alberta, organismes sans but lucratif (open.alberta.ca, Open Government Licence), partiel"},
  "us-de": {"freq": "hebdo", "jour": 3, "registre": "Delaware, licences d'exploitation en cours (data.delaware.gov, mis à jour chaque jour), partiel"},
  "fo": {"freq": "mensuel", "jour": 17, "registre": "Îles Féroé, Skráseting Føroya (page publique, un numéro à la fois, accord de Louis du 23.12) ; environ 4 h"},
  "ocds-5": {"freq": "mensuel", "jour": 15, "registre": "Marchés publics OCDS : Zambie, Costa Rica, Guatemala, Honduras, Panama, partiel", "donne": ["zm", "cr", "gt", "hn", "pa"]},
