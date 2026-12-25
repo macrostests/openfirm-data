@@ -1,138 +1,130 @@
 [
 {
-"forme": "Земјоделец",
-"libelle": "Земјоделец",
-"categorie": "INDIVIDUELLE",
-"elf": null,
-"total": 26801,
-"actives": 22
-},
-{
 "forme": "ДООЕЛ",
 "libelle": "ДООЕЛ",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 15005,
-"actives": 1525
+"total": 67946,
+"actives": 27564
 },
 {
 "forme": "(société, forme non précisée)",
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 11131,
-"actives": 255
-},
-{
-"forme": "Самостојна дејност",
-"libelle": "Самостојна дејност",
-"categorie": "INDIVIDUELLE",
-"elf": null,
-"total": 7615,
-"actives": 179
+"total": 32407,
+"actives": 3094
 },
 {
 "forme": "ДОО",
 "libelle": "ДОО",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 3121,
-"actives": 264
-},
-{
-"forme": "ТП",
-"libelle": "ТП",
-"categorie": "INDIVIDUELLE",
-"elf": null,
-"total": 2388,
-"actives": 257
+"total": 16404,
+"actives": 7182
 },
 {
 "forme": "Здружение",
 "libelle": "Здружение",
 "categorie": "ASSOCIATION",
 "elf": null,
-"total": 2036,
-"actives": 3
+"total": 5067,
+"actives": 29
 },
 {
 "forme": "Здравствена установа",
 "libelle": "Здравствена установа",
 "categorie": "AUTRE",
 "elf": null,
-"total": 1253,
-"actives": 43
+"total": 3474,
+"actives": 409
 },
 {
 "forme": "АД",
 "libelle": "АД",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 225,
-"actives": 20
-},
-{
-"forme": "KHAB",
-"libelle": "Drustvo so ogranicena odgvornost",
-"categorie": "ASSOCIATION",
-"elf": "KHAB",
-"total": 74,
-"actives": 74
-},
-{
-"forme": "Фондација",
-"libelle": "Фондација",
-"categorie": "FONDATION",
-"elf": null,
-"total": 74,
-"actives": 1
-},
-{
-"forme": "ЈТД",
-"libelle": "ЈТД",
-"categorie": "PERSONNES",
-"elf": null,
-"total": 71,
-"actives": 12
+"total": 668,
+"actives": 204
 },
 {
 "forme": "Подружница",
 "libelle": "Подружница",
 "categorie": "SUCCURSALE",
 "elf": null,
-"total": 68,
-"actives": 0
+"total": 268,
+"actives": 50
 },
 {
-"forme": "DTIU",
-"libelle": "Akcionersko drustvo",
-"categorie": "ASSOCIATION",
-"elf": "DTIU",
-"total": 46,
-"actives": 45
+"forme": "Фондација",
+"libelle": "Фондација",
+"categorie": "FONDATION",
+"elf": null,
+"total": 224,
+"actives": 3
+},
+{
+"forme": "ЈТД",
+"libelle": "ЈТД",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 214,
+"actives": 98
+},
+{
+"forme": "Земјоделец",
+"libelle": "Земјоделец",
+"categorie": "INDIVIDUELLE",
+"elf": null,
+"total": 146,
+"actives": 4
 },
 {
 "forme": "ЈП",
 "libelle": "ЈП",
 "categorie": "PUBLIC",
 "elf": null,
-"total": 28,
-"actives": 5
+"total": 119,
+"actives": 61
+},
+{
+"forme": "KHAB",
+"libelle": "Drustvo so ogranicena odgvornost",
+"categorie": "ASSOCIATION",
+"elf": "KHAB",
+"total": 61,
+"actives": 61
 },
 {
 "forme": "Задруга",
 "libelle": "Задруга",
 "categorie": "COOPERATIVE",
 "elf": null,
-"total": 26,
-"actives": 1
+"total": 48,
+"actives": 5
+},
+{
+"forme": "DTIU",
+"libelle": "Akcionersko drustvo",
+"categorie": "ASSOCIATION",
+"elf": "DTIU",
+"total": 39,
+"actives": 38
 },
 {
 "forme": "КД",
 "libelle": "КД",
 "categorie": "PERSONNES",
 "elf": null,
-"total": 4,
+"total": 11,
+"actives": 2
+},
+{
+"forme": "ТП",
+"libelle": "ТП",
+"categorie": "INDIVIDUELLE",
+"elf": null,
+"total": 8,
 "actives": 0
 },
 {
@@ -140,14 +132,6 @@
 "libelle": "Komanditno drustvo so akcii",
 "categorie": "PERSONNES",
 "elf": "149O",
-"total": 1,
-"actives": 1
-},
-{
-"forme": "JCK1",
-"libelle": "Stopanska interesna zaednica",
-"categorie": "AUTRE",
-"elf": "JCK1",
 "total": 1,
 "actives": 1
 }
