@@ -4,7 +4,7 @@
 "libelle": "inactive-or-dissolved-cbca",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 845964,
+"total": 846962,
 "actives": 0
 },
 {
@@ -12,23 +12,23 @@
 "libelle": "active-cbca",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 646462,
-"actives": 646462
+"total": 646458,
+"actives": 646458
 },
 {
 "forme": "active-non-cbca",
 "libelle": "active-non-cbca",
 "categorie": "AUTRE",
 "elf": null,
-"total": 51596,
-"actives": 51596
+"total": 51618,
+"actives": 51618
 },
 {
 "forme": "inactive-or-dissolved-non-cbca",
 "libelle": "inactive-or-dissolved-non-cbca",
 "categorie": "AUTRE",
 "elf": null,
-"total": 43240,
+"total": 43286,
 "actives": 0
 }
 ]
