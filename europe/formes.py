@@ -123,6 +123,7 @@ CODES = {
     "bs": {"Limited": "LIMITEE", "Inc.": "ACTIONS", "LLC": "LIMITEE", "Corporation": "ACTIONS", "Company": "LIMITEE", "Partnership": "PERSONNES"},
     "gn": {"Société par Action Simplifiée": "ACTIONS", "Société par Action Simplifiée Unipersonnelle": "ACTIONS", "Bureau de Représentation": "SUCCURSALE"},
     "at": {"GESELLSCHAFT MIT BESCHRÄNKTER HAFTUNG": "LIMITEE", "FLEXIBLE KAPITALGESELLSCHAFT": "LIMITEE", "AKTIENGESELLSCHAFT": "ACTIONS", "PRIVATSTIFTUNG": "FONDATION", "GENOSSENSCHAFT": "COOPERATIVE", "KOMMANDITGESELLSCHAFT": "PERSONNES", "OFFENE GESELLSCHAFT": "PERSONNES", "EINGETRAGENER UNTERNEHMER": "INDIVIDUELLE"},   # 25.12 : formes lues dans le nom
+    "ca-ab": {"Alberta Society": "ASSOCIATION", "Non-Profit Private Company": "ASSOCIATION", "Religious Society": "ASSOCIATION", "Extra-Provincial Non-Profit Corporation": "ASSOCIATION", "Non-Profit Public Company": "ASSOCIATION", "Agricultural Society": "ASSOCIATION", "Recreation Public Company": "ASSOCIATION", "Recreation Private Company": "ASSOCIATION", "Private Act Non-Profit Corporation": "ASSOCIATION"},   # 25.12
     "ls": {"PRIVATE": "LIMITEE", "PUBLIC": "ACTIONS", "EXTERNAL": "SUCCURSALE", "NONPROFIT": "ASSOCIATION"},   # 24.12
     "bf": {"PERSONNE PHYSIQUE": "INDIVIDUELLE", "SARLU": "LIMITEE", "SURL": "LIMITEE", "GIE": "PERSONNES"},   # 25.12 : « Personne Morale » = forme non donnée
     "mc": {"PERSONNE PHYSIQUE": "INDIVIDUELLE", "SOCIÉTÉ ETRANGÈRE": "SUCCURSALE", "X7W6": "INDIVIDUELLE"},   # 24.12
