@@ -1,1 +1,1 @@
-us-id,us-nj,hk,na,cr,li,mk
+mk-tp,au
