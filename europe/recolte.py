@@ -10673,17 +10673,18 @@ def sondes179():   # 24.12 (14h30) : New Jersey : effet de la ponctuation et des
 ALNUM = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
 
 
-def suites(q, noms=()):
+def suites(q, noms=(), ponct=True):
     """Débuts de nom à chercher après « q » quand la réponse est pleine. « noms » : réponses reçues (un échantillon : 24.12, New Jersey rend 500 noms choisis par ancienneté, puis triés, donc aucun ordre ne permet de sauter une partie).
     Lettres toujours ; espace, chiffres et ponctuation si l'échantillon en montre après « q », ou si « q » est court. Une espace finale est ignorée par le site : on la fait suivre d'un caractère."""
-    n = len(q); vus = {x[n] for x in noms if x.startswith(q) and len(x) > n}; court = n <= 3 or not noms
+    n = len(q); vus = {x[n] for x in noms if x.startswith(q) and len(x) > n}; court = n <= 2 or not noms
     R = [q + c for c in ALNUM[:26]] + ([q + c for c in ALNUM[26:]] if court or vus & set(ALNUM[26:]) else []) + [q + c for c in "&-'.,/!+#(@$" if c in vus or (court and c in "&-'.,")]
+    R = R if ponct else [x for x in R if x[-1] in ALNUM]
     if court or " " in vus:
         ap = {x[n + 1] for x in noms if x.startswith(q + " ") and len(x) > n + 1}; R += [f"{q} {c}" for c in ALNUM] + [f"{q} {c}" for c in "&-'.(#+/@$" if c in ap or c in "&("]
-    return R
+    return R if ponct else [x for x in R if x[-1] in ALNUM]
 
 
-def par_debut(cc, L, C, lire):
+def par_debut(cc, L, C, lire, ponct=True):
     """24.12 : registre lu par début de nom (« lire(q) » rend [[numero, nom, …]], réponse pleine ou non). Réponse pleine : on précise le début. Les lignes lues partent en lots dans R2 ; tout est réuni à la fin."""
     import http.client
     E = L.e; B = "openfirm-site"; CLE = lambda k: f"_state/europe/{cc}-avance/lot-{k:04d}.parquet"
@@ -10709,9 +10710,12 @@ def par_debut(cc, L, C, lire):
         E["file"].pop(); E["vus"].update({r[0]: r[1:] for r in T})
         if plein:
             E["pleines"] += 1
-            if len(q) > 60:
+            N = [r[1].upper().lstrip("\"' ") for r in T]
+            if not ponct:   # site qui ignore la ponctuation : le nom lu des deux façons (retirée, ou remplacée par une espace)
+                N = [re.sub(r"\s+", " ", re.sub(r"[^A-Z0-9 ]", x, n)).strip() for n in N for x in ("", " ")]
+            if len(q) > 60 or not any(n.startswith(q) for n in N):   # 25.12 : aucune réponse ne commence ainsi (« The M… » rendu comme « M… ») : mêmes noms que sous un autre début, déjà couverts
                 E["ecarts"] += 1; continue
-            E["file"] += suites(q, [r[1].upper().lstrip("\"' ") for r in T])[::-1]
+            E["file"] += suites(q, N, ponct)[::-1]
         if len(E["vus"]) >= 20000:
             verser()
     if E["vus"]:
@@ -10779,14 +10783,16 @@ def idaho():
     U = "https://sosbiz.idaho.gov/api/Records/businesssearch"
     if not permis(U):
         raise RuntimeError("us-id : interdit par robots.txt")
-    L = Lente("us-id", [q for a in ALNUM[::-1] for q in suites(a)[::-1]], 15.0)   # 24.12 : 429 à 3 s ; à 15 s, arrêt définitif si le site refuse encore
+    RAC = [q for a in ALNUM[::-1] for q in suites(a, ponct=False)[::-1]]; L = Lente("us-id", RAC, 15.0)   # 24.12 : 429 à 3 s ; à 15 s, arrêt définitif si le site refuse encore
     if time.time() - L.e.get("limite", 0) < 12 * 3600:
         L.stop("limite du site atteinte il y a moins de 12 h")
+    if L.e.get("version") != 2:   # 25.12 : le site ignore la ponctuation : « AA& » rendait « AA », les mêmes réponses tournaient en rond
+        L.e.update({"version": 2, "file": RAC, "pleines": 0, "ecarts": 0})
     def une(q, neuf):
         x = urllib.request.urlopen(urllib.request.Request(U, data=json.dumps({"SEARCH_VALUE": q, "STARTS_WITH_YN": "true", "CRA_SEARCH_YN": False, "ACTIVE_ONLY_YN": False}).encode(), headers={**UA, "Content-Type": "application/json", "Accept": "application/json"}), timeout=90).read(); j = json.loads(x); r = j["rows"]
         r = list(r.values()) if isinstance(r, dict) else r or []
         return [[str(v["RECORD_NUM"]), re.sub(r"\s*\([A-Z]?[0-9]+\)$", "", str(v["TITLE"][0]).strip()), v["TITLE"][1] if len(v["TITLE"]) > 1 else None, v["STATUS"], v["FILING_DATE"]] for v in r], len(r) >= 500
-    d = par_debut("us-id", L, ["numero", "nom", "forme_brute", "etat", "date"], une)
+    d = par_debut("us-id", L, ["numero", "nom", "forme_brute", "etat", "date"], une, ponct=False)
     print(f"[us-id] {len(d)} entités ; types {d['forme_brute'].value_counts().head(30).to_dict()} ; situations {d['etat'].value_counts().head(20).to_dict()} ; écarts {L.e['ecarts']}", flush=True)
     if len(d) < 200000:
         L.stop(f"{len(d)} entités seulement, récolte jugée incomplète")
