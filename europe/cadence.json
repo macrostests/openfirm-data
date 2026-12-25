@@ -592,5 +592,6 @@
  "mc": {"freq": "mensuel", "jour": 19, "registre": "Monaco, Répertoire du commerce et de l'industrie (accord de Louis du 24.12) ; environ 40 min"},
  "gg": {"freq": "mensuel", "jour": 20, "registre": "Guernesey, Guernsey Registry (accord de Louis du 24.12) ; environ 30 min"},
  "ls": {"freq": "mensuel", "jour": 21, "registre": "Lesotho, registre des sociétés (accord de Louis du 24.12) ; environ 1 h 30"},
+ "bf": {"freq": "mensuel", "jour": 22, "registre": "Burkina Faso, fichier national du RCCM (accord de Louis du 24.12 ; 15 s entre deux demandes) ; plusieurs passages, environ 8 h"},
  "banque-mondiale": {"freq": "mensuel", "jour": 18, "registre": "Contrats financés par la Banque mondiale, très partiel", "donne": ["ae", "af", "az", "bd", "bh", "bi", "bo", "bw", "by", "bz", "cn", "cv", "dj", "dm", "dz", "eg", "er", "et", "fm", "gd", "gm", "gy", "ht", "ir", "ke", "kg", "kh", "ki", "kn", "kw", "kz", "lb", "lc", "ls", "ma", "me", "mg", "mh", "mm", "mr", "mv", "ni", "np", "nz", "om", "pg", "pk", "ps", "rs", "ru", "rw", "sa", "sc", "sd", "sl", "sr", "ss", "st", "sv", "sx", "sz", "tj", "tl", "tn", "tr", "tt", "tv", "tz", "vc", "ve", "vn", "vu", "xk", "ye"]}
 }
