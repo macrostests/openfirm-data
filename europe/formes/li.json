@@ -4,110 +4,230 @@
 "libelle": "Stiftung",
 "categorie": "FONDATION",
 "elf": "BSZ8",
-"total": 8598,
-"actives": 7158
+"total": 7608,
+"actives": 6173
 },
 {
-"forme": "7RRP",
+"forme": "Aktiengesellschaft",
 "libelle": "Aktiengesellschaft",
 "categorie": "ACTIONS",
 "elf": "7RRP",
-"total": 1978,
-"actives": 1642
+"total": 3934,
+"actives": 3934
+},
+{
+"forme": "Anstalt",
+"libelle": "Anstalt",
+"categorie": "AUTRE",
+"elf": "TMU1",
+"total": 3083,
+"actives": 3083
+},
+{
+"forme": "Eingetragene Stiftung",
+"libelle": "Eingetragene Stiftung",
+"categorie": "FONDATION",
+"elf": null,
+"total": 1456,
+"actives": 1456
+},
+{
+"forme": "Gesellschaft mit beschränkter Haftung",
+"libelle": "Gesellschaft mit beschränkter Haftung",
+"categorie": "LIMITEE",
+"elf": "Y8LH",
+"total": 1230,
+"actives": 1230
+},
+{
+"forme": "Eingetragene Treuhänderschaft",
+"libelle": "Eingetragene Treuhänderschaft",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1062,
+"actives": 1062
+},
+{
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1032,
+"actives": 743
 },
 {
 "forme": "TMU1",
 "libelle": "Anstalt",
 "categorie": "AUTRE",
 "elf": "TMU1",
-"total": 1571,
-"actives": 1118
+"total": 769,
+"actives": 319
+},
+{
+"forme": "7RRP",
+"libelle": "Aktiengesellschaft",
+"categorie": "ACTIONS",
+"elf": "7RRP",
+"total": 759,
+"actives": 431
 },
 {
 "forme": "TV8Y",
 "libelle": "Kollektivtreuhänderschaft",
 "categorie": "AUTRE",
 "elf": "TV8Y",
-"total": 871,
-"actives": 518
+"total": 583,
+"actives": 232
+},
+{
+"forme": "Einzelfirma",
+"libelle": "Einzelfirma",
+"categorie": "AUTRE",
+"elf": "EV7F",
+"total": 482,
+"actives": 482
 },
 {
 "forme": "53QF",
 "libelle": "Treuhänderschaft",
 "categorie": "AUTRE",
 "elf": "53QF",
-"total": 780,
-"actives": 591
+"total": 401,
+"actives": 216
 },
 {
-"forme": "8888",
-"libelle": "nan",
+"forme": "Eingetragenes Treuunternehmen",
+"libelle": "Eingetragenes Treuunternehmen",
 "categorie": "AUTRE",
-"elf": "8888",
-"total": 724,
-"actives": 496
+"elf": null,
+"total": 362,
+"actives": 362
 },
 {
-"forme": "9999",
-"libelle": "nan",
-"categorie": "AUTRE",
-"elf": "9999",
-"total": 513,
-"actives": 475
+"forme": "Verein",
+"libelle": "Verein",
+"categorie": "ASSOCIATION",
+"elf": "32HC",
+"total": 361,
+"actives": 361
+},
+{
+"forme": "Kollektivtreuhänderschaft (Unit Trust)",
+"libelle": "Kollektivtreuhänderschaft (Unit Trust)",
+"categorie": "FIDUCIE",
+"elf": null,
+"total": 265,
+"actives": 265
 },
 {
 "forme": "1DGT",
 "libelle": "Treuunternehmen",
 "categorie": "AUTRE",
 "elf": "1DGT",
-"total": 344,
-"actives": 239
+"total": 177,
+"actives": 73
+},
+{
+"forme": "Zweigniederlassung einer Unternehmung mit Hauptsitz ausserhalb des EWR",
+"libelle": "Zweigniederlassung einer Unternehmung mit Hauptsitz ausserhalb des EWR",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 172,
+"actives": 172
+},
+{
+"forme": "Investmentfonds",
+"libelle": "Investmentfonds",
+"categorie": "AUTRE",
+"elf": null,
+"total": 155,
+"actives": 155
 },
 {
 "forme": "Y8LH",
 "libelle": "Gesellschaft mit beschränkter Haftung",
 "categorie": "LIMITEE",
 "elf": "Y8LH",
-"total": 231,
-"actives": 208
+"total": 74,
+"actives": 52
+},
+{
+"forme": "Kommanditgesellschaft",
+"libelle": "Kommanditgesellschaft",
+"categorie": "PERSONNES",
+"elf": "ANSR",
+"total": 46,
+"actives": 46
+},
+{
+"forme": "Genossenschaft",
+"libelle": "Genossenschaft",
+"categorie": "COOPERATIVE",
+"elf": "IF49",
+"total": 37,
+"actives": 37
+},
+{
+"forme": "Repräsentanz gem. Art. 240 PGR",
+"libelle": "Repräsentanz gem. Art. 240 PGR",
+"categorie": "AUTRE",
+"elf": null,
+"total": 20,
+"actives": 20
+},
+{
+"forme": "Kollektivgesellschaft",
+"libelle": "Kollektivgesellschaft",
+"categorie": "AUTRE",
+"elf": "NDID",
+"total": 19,
+"actives": 19
+},
+{
+"forme": "Öffentlich-rechtliche Stiftung",
+"libelle": "Öffentlich-rechtliche Stiftung",
+"categorie": "FONDATION",
+"elf": null,
+"total": 12,
+"actives": 12
+},
+{
+"forme": "Europäische Gesellschaft (SE)",
+"libelle": "Europäische Gesellschaft (SE)",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 11,
+"actives": 11
+},
+{
+"forme": "Öffentlich-rechtliche Anstalt",
+"libelle": "Öffentlich-rechtliche Anstalt",
+"categorie": "AUTRE",
+"elf": null,
+"total": 10,
+"actives": 10
 },
 {
 "forme": "ANSR",
 "libelle": "Kommanditgesellschaft",
 "categorie": "PERSONNES",
 "elf": "ANSR",
-"total": 21,
-"actives": 20
+"total": 9,
+"actives": 8
 },
 {
 "forme": "32HC",
 "libelle": "Verein",
 "categorie": "ASSOCIATION",
 "elf": "32HC",
-"total": 17,
-"actives": 17
+"total": 8,
+"actives": 8
 },
 {
-"forme": "WAK8",
-"libelle": "Europäische Gesellschaft",
-"categorie": "ACTIONS",
-"elf": "WAK8",
-"total": 11,
-"actives": 10
-},
-{
-"forme": "IF49",
-"libelle": "Genossenschaft",
-"categorie": "COOPERATIVE",
-"elf": "IF49",
-"total": 6,
-"actives": 5
-},
-{
-"forme": "EV7F",
-"libelle": "Einzelfirma",
-"categorie": "AUTRE",
-"elf": "EV7F",
+"forme": "Zweigniederlassung einer Unternehmung mit Hauptsitz im EWR",
+"libelle": "Zweigniederlassung einer Unternehmung mit Hauptsitz im EWR",
+"categorie": "SUCCURSALE",
+"elf": null,
 "total": 6,
 "actives": 6
 },
@@ -120,10 +240,42 @@
 "actives": 5
 },
 {
-"forme": "W6JC",
-"libelle": "Personengesellschaft",
+"forme": "Kommanditärengesellschaft",
+"libelle": "Kommanditärengesellschaft",
+"categorie": "PERSONNES",
+"elf": "BBB8",
+"total": 5,
+"actives": 5
+},
+{
+"forme": "WAK8",
+"libelle": "Europäische Gesellschaft",
+"categorie": "ACTIONS",
+"elf": "WAK8",
+"total": 5,
+"actives": 4
+},
+{
+"forme": "Europäische Genossenschaft (SCE)",
+"libelle": "Europäische Genossenschaft (SCE)",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 4,
+"actives": 4
+},
+{
+"forme": "EV7F",
+"libelle": "Einzelfirma",
 "categorie": "AUTRE",
-"elf": "W6JC",
+"elf": "EV7F",
+"total": 3,
+"actives": 3
+},
+{
+"forme": "Gemeinwirtschaftliche Unternehmung",
+"libelle": "Gemeinwirtschaftliche Unternehmung",
+"categorie": "AUTRE",
+"elf": null,
 "total": 3,
 "actives": 3
 },
@@ -136,18 +288,26 @@
 "actives": 2
 },
 {
-"forme": "4RPP",
-"libelle": "Kollektivgesellschaft mit beschränkter Haftung",
+"forme": "W6JC",
+"libelle": "Personengesellschaft",
+"categorie": "AUTRE",
+"elf": "W6JC",
+"total": 2,
+"actives": 2
+},
+{
+"forme": "DVXS",
+"libelle": "Société à responsabilité limitée",
 "categorie": "LIMITEE",
-"elf": "4RPP",
+"elf": "DVXS",
 "total": 1,
 "actives": 1
 },
 {
-"forme": "1SOY",
-"libelle": "Europäische Genossenschaft",
+"forme": "IF49",
+"libelle": "Genossenschaft",
 "categorie": "COOPERATIVE",
-"elf": "1SOY",
+"elf": "IF49",
 "total": 1,
 "actives": 1
 },
@@ -160,26 +320,18 @@
 "actives": 1
 },
 {
-"forme": "DVXS",
-"libelle": "Société à responsabilité limitée",
-"categorie": "LIMITEE",
-"elf": "DVXS",
-"total": 1,
-"actives": 1
-},
-{
-"forme": "NDID",
-"libelle": "Kollektivgesellschaft",
+"forme": "Europäische wirtschaftliche Interessenvereinigung (EWIV)",
+"libelle": "Europäische wirtschaftliche Interessenvereinigung (EWIV)",
 "categorie": "AUTRE",
-"elf": "NDID",
+"elf": null,
 "total": 1,
 "actives": 1
 },
 {
-"forme": "H0PO",
-"libelle": "Private Limited Company",
-"categorie": "LIMITEE",
-"elf": "H0PO",
+"forme": "Kommanditaktiengesellschaft",
+"libelle": "Kommanditaktiengesellschaft",
+"categorie": "PERSONNES",
+"elf": "12MV",
 "total": 1,
 "actives": 1
 }
