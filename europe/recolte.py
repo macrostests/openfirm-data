@@ -5688,7 +5688,7 @@ def porto_rico():
     """22.12 : Porto Rico, Department of State, Registry of Corporations and Other Legal Entities : recherche publique, sans compte ni captcha, aucun robots.txt (404).
     La page propose « Register Number, Greater Than » : 250 réponses triées par numéro. On remplit le formulaire public dans un navigateur, du plus petit au plus grand numéro."""
     import math
-    U = "https://rcp.estado.pr.gov/en/search"; L = Lente("pr", ["numéros"], 120.0)   # 24.12 : 429 après une douzaine d'heures à 90 s
+    U = "https://rcp.estado.pr.gov/en/search"; L = Lente("pr", ["numéros"], 200.0)   # 429 après une douzaine d'heures à 90 s (24.12), après 19 h à 120 s (26.12)
     S, R = {}, []
     # 22.12 : le site compte les recherches (429 après une vingtaine, à 5 s d'intervalle). On ne contourne pas cette limite : 90 s entre deux recherches, arrêt au premier 429, rien avant 24 h.
     if time.time() - L.e.get("limite", 1797964800) < 24 * 3600:
