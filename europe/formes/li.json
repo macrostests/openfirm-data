@@ -42,7 +42,7 @@
 {
 "forme": "Eingetragene Treuhänderschaft",
 "libelle": "Eingetragene Treuhänderschaft",
-"categorie": "AUTRE",
+"categorie": "FIDUCIE",
 "elf": null,
 "total": 1062,
 "actives": 1062
@@ -74,7 +74,7 @@
 {
 "forme": "TV8Y",
 "libelle": "Kollektivtreuhänderschaft",
-"categorie": "AUTRE",
+"categorie": "FIDUCIE",
 "elf": "TV8Y",
 "total": 583,
 "actives": 232
@@ -82,7 +82,7 @@
 {
 "forme": "Einzelfirma",
 "libelle": "Einzelfirma",
-"categorie": "AUTRE",
+"categorie": "INDIVIDUELLE",
 "elf": "EV7F",
 "total": 482,
 "actives": 482
@@ -90,7 +90,7 @@
 {
 "forme": "53QF",
 "libelle": "Treuhänderschaft",
-"categorie": "AUTRE",
+"categorie": "FIDUCIE",
 "elf": "53QF",
 "total": 401,
 "actives": 216
@@ -98,7 +98,7 @@
 {
 "forme": "Eingetragenes Treuunternehmen",
 "libelle": "Eingetragenes Treuunternehmen",
-"categorie": "AUTRE",
+"categorie": "FIDUCIE",
 "elf": null,
 "total": 362,
 "actives": 362
@@ -122,7 +122,7 @@
 {
 "forme": "1DGT",
 "libelle": "Treuunternehmen",
-"categorie": "AUTRE",
+"categorie": "FIDUCIE",
 "elf": "1DGT",
 "total": 177,
 "actives": 73
@@ -178,7 +178,7 @@
 {
 "forme": "Kollektivgesellschaft",
 "libelle": "Kollektivgesellschaft",
-"categorie": "AUTRE",
+"categorie": "PERSONNES",
 "elf": "NDID",
 "total": 19,
 "actives": 19

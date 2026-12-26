@@ -2447,17 +2447,18 @@
  },
  "li": {
   "formes": 42,
-  "classees_pct": 66.23,
+  "classees_pct": 78.99,
   "elf_trouves": 27,
   "actives_par_categorie": {
    "FONDATION": 7641,
    "ACTIONS": 4382,
-   "AUTRE": 6786,
+   "AUTRE": 4340,
    "LIMITEE": 1288,
+   "FIDUCIE": 2210,
+   "INDIVIDUELLE": 482,
    "ASSOCIATION": 369,
-   "FIDUCIE": 265,
    "SUCCURSALE": 178,
-   "PERSONNES": 60,
+   "PERSONNES": 79,
    "COOPERATIVE": 42
   }
  },
