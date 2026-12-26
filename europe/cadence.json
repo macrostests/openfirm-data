@@ -311,7 +311,7 @@
  },
  "pr": {
   "freq": "quotidien",
-  "registre": "Porto Rico, Department of State, registre complet des sociétés (recherche publique par numéro, 90 s entre deux demandes, limite du site respectée) ; un parcours par mois",
+  "registre": "Porto Rico, Department of State, registre complet des sociétés (recherche publique par numéro, 200 s entre deux demandes, limite du site respectée) ; un parcours par mois",
   "paquets_jour": 4
  },
  "bs": {
