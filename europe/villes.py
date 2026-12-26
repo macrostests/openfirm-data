@@ -163,6 +163,8 @@ def pays(cli, cc):
         d = d.assign(ville=d["ville"].replace({"Diber": "Peshkopi"}))
     if cc == "aw":   # secteur de recensement -> sa localité, pour la carte seulement ; « Buitenland » = à l'étranger
         d = d.assign(ville=d["ville"].map(lambda v: {"Noord/Tanki Leendert": "Noord", "Buitenland": None}.get(v, re.sub(r" (Oost|West|Zuid|Noord)$", "", v)) if isinstance(v, str) else v))
+    if cc == "li":   # Schaanwald est un village de la commune de Mauren
+        d = d.assign(ville=d["ville"].replace({"Schaanwald": "Mauren"}))
     if cc == "ls":   # district de Berea -> son chef-lieu ; « Maseru 100 » = ville et code postal
         d = d.assign(ville=d["ville"].map(lambda v: "Teyateyaneng" if str(v).strip().lower() == "berea" else re.sub(r"\s+\d+$", "", v) if isinstance(v, str) else v))
     if cc == "hk":   # région sans quartier -> lieu central, pour la carte seulement
