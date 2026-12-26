@@ -10567,11 +10567,15 @@ def cote_ivoire():   # 24.12 : Côte d'Ivoire, annuaire officiel des entreprises
                 if e.code in (401, 403, 429):
                     L.stop(f"le site répond {e.code} (attente demandée : {e.headers.get('Retry-After')} ; {L.e['req']} demandes), arrêt")
                 print(f"[ci] {q} page {k} : HTTP {e.code}", flush=True)
+                if e.code == 500 and v and k == 1 and essai == 1:   # 26.12 : recherche trop lourde pour le site, on la découpe sans insister
+                    m = None; break
             except Exception as e:
                 print(f"[ci] {q} page {k} : {type(e).__name__}", flush=True)
             time.sleep(20 * (essai + 1))
         else:
             L.stop("le site ne répond plus")
+        if not m:
+            L.e["file"][:1] = [f"{se}|{ss}|{v}{c}|1" for c in (LET if len(v) < 2 else LET[:26])] if len(v) < 5 else []; continue
         n = int(re.sub(r"\D", "", m.group(1))); C = y.split('<div class="entreprise-card">')[1:]
         if k == 1:
             if not v:
