@@ -4,56 +4,56 @@
 "libelle": "Limited company",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 329862,
-"actives": 328200
+"total": 329851,
+"actives": 328158
 },
 {
 "forme": "Housing corporation",
 "libelle": "Housing corporation",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 91960,
-"actives": 91795
+"total": 91989,
+"actives": 91824
 },
 {
 "forme": "Limited partnership",
 "libelle": "Limited partnership",
 "categorie": "PERSONNES",
 "elf": null,
-"total": 21645,
-"actives": 21501
+"total": 21656,
+"actives": 21512
 },
 {
 "forme": "Mutual real estate limited company",
 "libelle": "Mutual real estate limited company",
 "categorie": "COOPERATIVE",
 "elf": null,
-"total": 10336,
-"actives": 10316
+"total": 10294,
+"actives": 10274
 },
 {
 "forme": "Partnership",
 "libelle": "Partnership",
 "categorie": "PERSONNES",
 "elf": null,
-"total": 7899,
-"actives": 7756
+"total": 7946,
+"actives": 7803
 },
 {
 "forme": "Cooperative",
 "libelle": "Cooperative",
 "categorie": "COOPERATIVE",
 "elf": null,
-"total": 3170,
-"actives": 3146
+"total": 3162,
+"actives": 3138
 },
 {
 "forme": "Branch",
 "libelle": "Branch",
 "categorie": "SUCCURSALE",
 "elf": null,
-"total": 1324,
-"actives": 1212
+"total": 1325,
+"actives": 1213
 },
 {
 "forme": "Non-profit association",
@@ -68,8 +68,8 @@
 "libelle": "Public limited company",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 272,
-"actives": 270
+"total": 276,
+"actives": 274
 },
 {
 "forme": "Foundation",

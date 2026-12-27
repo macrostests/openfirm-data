@@ -4,7 +4,7 @@
 "libelle": "Person Fizik",
 "categorie": "INDIVIDUELLE",
 "elf": null,
-"total": 321288,
+"total": 321323,
 "actives": 0
 },
 {
@@ -12,7 +12,7 @@
 "libelle": "SHPK",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 81369,
+"total": 81383,
 "actives": 0
 },
 {
@@ -28,7 +28,7 @@
 "libelle": "Dege/Zyre",
 "categorie": "SUCCURSALE",
 "elf": null,
-"total": 1285,
+"total": 1286,
 "actives": 0
 },
 {
@@ -44,8 +44,8 @@
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 178,
-"actives": 41
+"total": 179,
+"actives": 42
 },
 {
 "forme": "SHBB",

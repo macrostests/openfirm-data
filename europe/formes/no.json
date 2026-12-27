@@ -4,16 +4,16 @@
 "libelle": "Enkeltpersonforetak",
 "categorie": "INDIVIDUELLE",
 "elf": "EXD7",
-"total": 466573,
-"actives": 466453
+"total": 466538,
+"actives": 466418
 },
 {
 "forme": "AS",
 "libelle": "Aksjeselskap",
 "categorie": "ACTIONS",
 "elf": "YI42",
-"total": 432937,
-"actives": 425105
+"total": 432939,
+"actives": 425107
 },
 {
 "forme": "FLI",
@@ -28,24 +28,24 @@
 "libelle": "Eierseksjonssameie",
 "categorie": "AUTRE",
 "elf": "ZQ0Q",
-"total": 33699,
-"actives": 33699
+"total": 33700,
+"actives": 33700
 },
 {
 "forme": "UTLA",
 "libelle": "Utenlandsk enhet",
 "categorie": "AUTRE",
 "elf": null,
-"total": 28868,
-"actives": 28868
+"total": 28865,
+"actives": 28865
 },
 {
 "forme": "NUF",
 "libelle": "Norskregistrert utenlandsk foretak",
 "categorie": "SUCCURSALE",
 "elf": "4ZRR",
-"total": 25795,
-"actives": 25785
+"total": 25797,
+"actives": 25787
 },
 {
 "forme": "BRL",
@@ -68,8 +68,8 @@
 "libelle": "Konkursbo",
 "categorie": "AUTRE",
 "elf": "PB3V",
-"total": 7863,
-"actives": 7863
+"total": 7799,
+"actives": 7799
 },
 {
 "forme": "SAM",

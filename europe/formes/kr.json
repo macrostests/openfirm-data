@@ -4,39 +4,39 @@
 "libelle": "주식회사",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 418204,
-"actives": 400911
+"total": 417707,
+"actives": 400042
 },
 {
 "forme": "법인",
 "libelle": "법인",
 "categorie": "AUTRE",
 "elf": null,
-"total": 77193,
-"actives": 75199
+"total": 77631,
+"actives": 75198
 },
 {
 "forme": "개인",
 "libelle": "개인",
 "categorie": "INDIVIDUELLE",
 "elf": null,
-"total": 58632,
-"actives": 44382
+"total": 58336,
+"actives": 44381
 },
 {
 "forme": "유한회사",
 "libelle": "유한회사",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 12381,
-"actives": 11805
+"total": 12344,
+"actives": 11764
 },
 {
 "forme": "사단법인",
 "libelle": "사단법인",
 "categorie": "ASSOCIATION",
 "elf": null,
-"total": 4937,
+"total": 4940,
 "actives": 4890
 },
 {
@@ -44,72 +44,72 @@
 "libelle": "농업회사법인",
 "categorie": "AUTRE",
 "elf": null,
-"total": 3944,
-"actives": 3863
+"total": 3930,
+"actives": 3853
 },
 {
 "forme": "협동조합",
 "libelle": "협동조합",
 "categorie": "COOPERATIVE",
 "elf": null,
-"total": 3578,
-"actives": 3544
+"total": 3579,
+"actives": 3545
 },
 {
 "forme": "재단법인",
 "libelle": "재단법인",
 "categorie": "FONDATION",
 "elf": null,
-"total": 2196,
-"actives": 2191
+"total": 2199,
+"actives": 2180
 },
 {
 "forme": "사회적협동조합",
 "libelle": "사회적협동조합",
 "categorie": "COOPERATIVE",
 "elf": null,
-"total": 1601,
-"actives": 1582
+"total": 1621,
+"actives": 1594
 },
 {
 "forme": "영농조합법인",
 "libelle": "영농조합법인",
 "categorie": "COOPERATIVE",
 "elf": null,
-"total": 1356,
-"actives": 1328
+"total": 1344,
+"actives": 1321
 },
 {
 "forme": "사회복지법인",
 "libelle": "사회복지법인",
 "categorie": "FONDATION",
 "elf": null,
-"total": 1285,
-"actives": 1283
+"total": 1283,
+"actives": 1278
 },
 {
 "forme": "의료법인",
 "libelle": "의료법인",
 "categorie": "FONDATION",
 "elf": null,
-"total": 902,
-"actives": 900
+"total": 899,
+"actives": 899
 },
 {
 "forme": "합자회사",
 "libelle": "합자회사",
 "categorie": "PERSONNES",
 "elf": null,
-"total": 856,
-"actives": 801
+"total": 881,
+"actives": 797
 },
 {
 "forme": "5RCH",
 "libelle": "JuSikHoeSa",
 "categorie": "ACTIONS",
 "elf": "5RCH",
-"total": 722,
-"actives": 676
+"total": 719,
+"actives": 673
 },
 {
 "forme": "UGVB",
@@ -117,15 +117,15 @@
 "categorie": "AUTRE",
 "elf": "UGVB",
 "total": 694,
-"actives": 599
+"actives": 600
 },
 {
 "forme": "유한책임회사",
 "libelle": "유한책임회사",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 512,
-"actives": 502
+"total": 526,
+"actives": 511
 },
 {
 "forme": "J3U5",
@@ -144,17 +144,17 @@
 "actives": 117
 },
 {
-"forme": "합명회사",
-"libelle": "합명회사",
-"categorie": "PERSONNES",
-"elf": null,
-"total": 57,
-"actives": 55
-},
-{
 "forme": "학교법인",
 "libelle": "학교법인",
 "categorie": "FONDATION",
+"elf": null,
+"total": 54,
+"actives": 54
+},
+{
+"forme": "합명회사",
+"libelle": "합명회사",
+"categorie": "PERSONNES",
 "elf": null,
 "total": 54,
 "actives": 54
@@ -164,8 +164,8 @@
 "libelle": "HoeSaHyeong fund",
 "categorie": "AUTRE",
 "elf": "12KO",
-"total": 25,
-"actives": 24
+"total": 26,
+"actives": 25
 },
 {
 "forme": "AHJG",
@@ -210,7 +210,7 @@
 {
 "forme": "254M",
 "libelle": "Si ren gu fen you xian gong si",
-"categorie": "AUTRE",
+"categorie": "LIMITEE",
 "elf": "254M",
 "total": 3,
 "actives": 3
@@ -258,7 +258,7 @@
 {
 "forme": "2HBR",
 "libelle": "Gesellschaft mit beschränkter Haftung",
-"categorie": "AUTRE",
+"categorie": "LIMITEE",
 "elf": "2HBR",
 "total": 1,
 "actives": 1

@@ -4,32 +4,32 @@
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 85058,
-"actives": 42311
+"total": 85144,
+"actives": 42397
 },
 {
 "forme": "SARL",
 "libelle": "SARL",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 67930,
-"actives": 49127
+"total": 68015,
+"actives": 49212
 },
 {
 "forme": "ORGANISME À BUT NON LUCRATIF",
 "libelle": "ORGANISME À BUT NON LUCRATIF",
 "categorie": "ASSOCIATION",
 "elf": null,
-"total": 17881,
-"actives": 17866
+"total": 17928,
+"actives": 17913
 },
 {
 "forme": "ASSOCIATION",
 "libelle": "ASSOCIATION",
 "categorie": "ASSOCIATION",
 "elf": null,
-"total": 4560,
-"actives": 4560
+"total": 4575,
+"actives": 4575
 },
 {
 "forme": "SARL unipersonnelle",
@@ -52,40 +52,40 @@
 "libelle": "COOPERATIVE",
 "categorie": "COOPERATIVE",
 "elf": null,
-"total": 1910,
-"actives": 1906
+"total": 1913,
+"actives": 1909
 },
 {
 "forme": "GIC",
 "libelle": "GIC",
 "categorie": "COOPERATIVE",
 "elf": null,
-"total": 1520,
-"actives": 1473
+"total": 1524,
+"actives": 1477
 },
 {
 "forme": "ECOLE",
 "libelle": "ECOLE",
 "categorie": "AUTRE",
 "elf": null,
-"total": 1395,
-"actives": 1388
+"total": 1400,
+"actives": 1393
 },
 {
 "forme": "COMMUNE",
 "libelle": "COMMUNE",
 "categorie": "PUBLIC",
 "elf": null,
-"total": 1338,
-"actives": 1338
+"total": 1344,
+"actives": 1344
 },
 {
 "forme": "LYCEE",
 "libelle": "LYCEE",
 "categorie": "PUBLIC",
 "elf": null,
-"total": 962,
-"actives": 962
+"total": 963,
+"actives": 963
 },
 {
 "forme": "SCI",
@@ -100,24 +100,24 @@
 "libelle": "SAS",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 557,
-"actives": 430
+"total": 561,
+"actives": 434
 },
 {
 "forme": "SARLU",
 "libelle": "SARLU",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 503,
-"actives": 450
+"total": 502,
+"actives": 449
 },
 {
 "forme": "SCOOPS",
 "libelle": "SCOOPS",
 "categorie": "COOPERATIVE",
 "elf": null,
-"total": 498,
-"actives": 437
+"total": 499,
+"actives": 438
 },
 {
 "forme": "FONDATION",
