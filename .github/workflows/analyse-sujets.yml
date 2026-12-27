@@ -24,7 +24,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Dépendances
-        run: pip install jinja2 markdown pyyaml cryptography
+        run: pip install jinja2 markdown pyyaml cryptography requests
       - name: Données chiffrées (cache)
         uses: actions/cache/restore@v4
         with:
@@ -43,4 +43,4 @@ jobs:
           true
       - name: Analyse (agrégée)
         env: { GH_TOKEN: "${{ github.token }}" }
-        run: python tools/analyse_solaire_reouvertures.py; rm -f keys/openfirm-data.pem
+        run: python tools/analyse_finma.py; rm -f keys/openfirm-data.pem
