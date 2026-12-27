@@ -43,4 +43,4 @@ jobs:
           true
       - name: Analyse (agrégée)
         env: { GH_TOKEN: "${{ github.token }}" }
-        run: python tools/verif_finma.py; rm -f keys/openfirm-data.pem
+        run: python tools/verif_finma2.py; rm -f keys/openfirm-data.pem
