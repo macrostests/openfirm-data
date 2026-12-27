@@ -1,4 +1,4 @@
-# Lecture unique de robots.txt, des conditions et de la page publique « liste d'alerte » de la FINMA (accord de Louis, 27.12.2026).
+# Structure de la liste d'alerte publique de la FINMA : comptes seulement, la liste n'est ni affichée ni republiée (accord de Louis, 27.12.2026).
 name: Essai FINMA
 on:
   push:
@@ -11,10 +11,26 @@ jobs:
     timeout-minutes: 5
     steps:
       - run: |
-          for u in robots.txt en/finma-public/warnungen/warning-list/ en/terms-and-conditions/; do
-            echo "== $u"; curl -sSL -m 40 -w '%{http_code} %{url_effective}\n' "https://www.finma.ch/$u" -o p.html || true; wc -c p.html
-            [ "$u" = robots.txt ] && cat p.html
-            grep -oiE '(data-[a-z-]*|action)="[^"]*(api|search|source)[^"]*"' p.html | sort -u | head -20
-            sed 's/<[^>]*>/ /g' p.html | tr -s ' \r\n\t' ' ' | grep -oiE '.{0,300}(copyright|reproduc|re-use|liability).{0,500}' | head -4
-            sleep 3
-          done
+          cat > e.py <<'P'
+          import re, json, time, requests
+          B="https://www.finma.ch"
+          s=requests.Session()
+          h=s.get(B+"/en/finma-public/warnungen/warning-list/",timeout=40).text
+          i=h.find("data-filter-url")
+          print("ZONE", re.sub(r"\s+"," ",h[max(0,i-1200):i+1800]))
+          print("OPTIONS", re.findall(r'<(?:input|option|select)[^>]*>', h)[:40])
+          g=set(re.findall(r'(?:ds|source|data-[a-z-]*(?:ds|source|id))="?(\{?[0-9A-Fa-f-]{36}\}?)',h))
+          print("GUIDS",g)
+          for ds in list(g)[:4]:
+              time.sleep(2)
+              r=s.post(B+"/en/api/search/getresult",data={"ds":ds},timeout=60)
+              print(ds,r.status_code,len(r.text))
+              try:
+                  j=r.json()
+              except Exception:
+                  continue
+              print({k:(v if not isinstance(v,(list,dict)) else type(v).__name__+str(len(v))) for k,v in j.items()} if isinstance(j,dict) else type(j))
+              L=j.get("Items") or []
+              if L: print("CHAMPS",{k:type(v).__name__ for k,v in L[0].items()})
+          P
+          pip -q install requests; python e.py | cut -c1-5000
