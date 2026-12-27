@@ -11073,14 +11073,16 @@ def sondes185():   # 27.12 : Idaho et New Jersey, lots déjà lus : combien de n
 def tz_essai():   # 27.12 : Tanzanie, recherche gratuite de BRELA (ors.brela.go.tz, sans compte ni captcha) : ouverte à notre serveur ?
     import http.cookiejar
     op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar())); B = "https://ors.brela.go.tz/orsreg/searchbusinesspublic"
-    for b in (None, {"object_type": "ET-BUSINESS", "bn_name": "hotel", "PageSize": 100, "PageNumber": 1}, {"object_type": "ET-COMPANY", "bn_name": "hotel", "PageSize": 100, "PageNumber": 1}):
-        time.sleep(2)
+    op.open(urllib.request.Request(B, headers=UA), timeout=60).read()
+    for k in (dict(object_type="ET-COMPANY", cm_name="hotel"), dict(object_type="ET-COMPANY", bn_name="hotel", cm_name="hotel"), dict(object_type="ET-COMPANY", cm_number="1000"), dict(object_type="ET-BUSINESS", bn_number="4016"), dict(object_type="ET-BUSINESS", bn_number="401675"), dict(object_type="ET-COMPANY", cm_number="100001"), dict(object_type="ET-BUSINESS", bn_name="ab"), dict(object_type="ET-BUSINESS", bn_name="ab", PageNumber=20), dict(object_type="ET-COMPANY", cm_name="limited", PageNumber=3)):
+        time.sleep(2); b = {"PageSize": 100, "PageNumber": 1, **k}; t0 = time.time()
         try:
-            y = op.open(urllib.request.Request(B if b is None else "https://ors.brela.go.tz/orsreg/list/search/businesspublic.json", data=b and json.dumps(b).encode(), headers=dict(UA, **({"Content-Type": "application/json; charset=utf-8", "Referer": B} if b else {}))), timeout=60).read().decode("utf-8", "replace"); print("[tz]", b, len(y), re.sub(r"[\[]\d+,.*", "", y)[:200] if b else "", len(json.loads(y).get("Records") or []) if b else "", {k: v for k, v in json.loads(y).items() if k not in ("Map", "Records")} if b else "", flush=True)
+            j = json.loads(op.open(urllib.request.Request("https://ors.brela.go.tz/orsreg/list/search/businesspublic.json", data=json.dumps(b).encode(), headers=dict(UA, **{"Content-Type": "application/json; charset=utf-8", "Referer": B})), timeout=90).read()); R = j.get("Records") or []; M = j.get("Map") or []
+            print("[tz]", k, f"{time.time() - t0:.0f} s,", len(R), "lignes sur", j.get("TotalRecordCount"), "; numéros", [r[M.index("cert_number")] for r in R][:6], "; états", pd.Series([r[M.index("reg_status_name")] for r in R], dtype=object).value_counts().to_dict(), "; genres", pd.Series([f"{r[M.index('subtype_name')]}/{r[M.index('company_subtype')]}" for r in R], dtype=object).value_counts().head(6).to_dict(), flush=True)
         except urllib.error.HTTPError as e:
-            print("[tz]", b, "HTTP", e.code, dict(e.headers).get("Server"), re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", e.read().decode("utf-8", "replace")))[:200], flush=True)
+            print("[tz]", k, "HTTP", e.code, flush=True)
         except Exception as e:
-            print("[tz]", b, type(e).__name__, str(e)[:90], flush=True)
+            print("[tz]", k, f"{time.time() - t0:.0f} s", type(e).__name__, str(e)[:90], flush=True)
 
 
 def recent(cc, jours):
