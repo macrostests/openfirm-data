@@ -11124,8 +11124,15 @@ def mh_essai():   # 27.12 : Îles Marshall (register-iri.com, sans compte ni cap
     b = [x for x in boite("a, button, div, span") if x[3].strip() == "Search" and x[5] > 300]; print("[mh] bouton", b[-3:], flush=True)
     if b:
         g.mouse.click(b[-1][4] + 15, b[-1][5] + 8)
-    g.wait_for_timeout(12000); x = g.inner_text("body"); print("[mh] réponse", vu, "; résultats", re.findall(r"of [\d,]+ \(\d+-\d+ of [\d,]+ items\)|Please select[ \w]+|No (?:data|results?|records?)[ \w]*|Error", x), "; numéros", len(re.findall(r"(?m)^\d{3,7}\b", x)), "; pagination", g.evaluate("() => [...document.querySelectorAll('[id*=\"::nb_\"]')].map(e => e.tagName + ' ' + e.id).slice(0, 12)"), flush=True)
-
+    g.wait_for_timeout(12000); x = g.inner_text("body"); print("[mh] page", g.url.split("?")[0], re.sub(r"\s+", " ", x)[:500] if not re.search(r"(?m)^\d{3,7}\b", x) else "liste", flush=True); print("[mh] réponse", vu, "; résultats", re.findall(r"of [\d,]+ \(\d+-\d+ of [\d,]+ items\)|Please select[ \w]+|No (?:data|results?|records?)[ \w]*|Error", x), "; numéros", len(re.findall(r"(?m)^\d{3,7}\b", x)), "; pagination", g.evaluate("() => [...document.querySelectorAll('[id*=\"::nb_\"]')].map(e => e.tagName + ' ' + e.id).slice(0, 12)"), flush=True)
+    import requests   # Bolivie (SEPREC, annuaire public des entreprises) : l'adresse répond-elle à notre serveur ?
+    for q in ({"filtro": "hotel", "tipoFiltro": "nombre", "limite": 10, "pagina": 1}, {"filtro": "sa", "tipoFiltro": "nombre", "limite": 100, "pagina": 2}):
+        try:
+            r = requests.get("https://servicios.seprec.gob.bo/api/empresas/buscarEmpresas", params=q, timeout=40); d = r.json() if "json" in r.headers.get("content-type", "") else {}; e = d.get("datos") or {}; f = e.get("filas") or [] if isinstance(e, dict) else e
+            print("[bo]", q["filtro"], r.status_code, r.headers.get("content-type"), len(r.content), list(d), {k: v for k, v in e.items() if not isinstance(v, (list, dict))} if isinstance(e, dict) else "", len(f), sorted(f[0]) if f else re.sub(r"\s+", " ", r.text)[:200], flush=True)
+        except Exception as x:
+            print("[bo]", q["filtro"], type(x).__name__, str(x)[:200], flush=True)
+        time.sleep(3)
 
 def recent(cc, jours):
     """Récolte longue déjà terminée depuis moins de n jours et aucun parcours en cours : rien à refaire."""
