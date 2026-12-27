@@ -11116,17 +11116,15 @@ def tanzanie():   # 27.12 : Tanzanie, recherche gratuite de BRELA (ors.brela.go.
 
 
 def mh_essai():   # 27.12 : Îles Marshall (register-iri.com, sans compte ni captcha ; la forme est obligatoire) : la recherche marche-t-elle dans le navigateur de notre serveur ?
-    p, n, g = _chrome(); U = "https://resources.register-iri.com/CorpEntity/Corporate/Search"; g.goto(U, wait_until="domcontentloaded", timeout=90000); g.wait_for_timeout(6000)
-    for v, mot in (("4", "corp"), ("3", " llc"), ("2", "l.p."), ("1", "part"), ("0", "corp"), ("4", "ltd.")):
-        try:
-            g.locator("input[name$=it6]").fill(mot); g.locator("input[type=radio]").nth(1).check(force=True); g.locator("select[name$=docType]").select_option(v); g.wait_for_timeout(1500); g.get_by_text("Search", exact=True).last.click(); g.wait_for_timeout(8000)
-            x = g.inner_text("body"); m = re.search(r"of ([\d,]+) \((\d+)-(\d+) of ([\d,]+) items\)", x); print(f"[mh] {v} « {mot} » : {m.group(0) if m else re.sub(r'[^\W\d_]{3,}', 'xxx', x[-400:])!r} ; pagination", g.evaluate("() => [...document.querySelectorAll('[id*=\"::nb_\"]')].map(e => e.tagName + ' ' + e.id).slice(0, 12)"), flush=True)
-            b = g.locator("input[id$='::nb_in_pg']")
-            if b.count() and m and mot == "corp":
-                b.first.fill("50"); b.first.press("Enter"); g.wait_for_timeout(5000); x = g.inner_text("body"); print("[mh] page 50 :", re.findall(r"\(\d+-\d+ of [\d,]+ items\)", x), g.evaluate("() => { const t = [...document.querySelectorAll('tr')].filter(r => r.children.length >= 3 && /Active|Annul|Dissol|Transfer/.test(r.innerText)); return [t.length, t.slice(-1).map(r => [...r.children].map(c => c.innerText.length))] }"), flush=True)
-            g.get_by_text("New Search", exact=True).last.click(); g.wait_for_timeout(4000)
-        except Exception as e:
-            print(f"[mh] {v} « {mot} » {type(e).__name__} {str(e)[:200]!r}", flush=True); g.goto(U, wait_until="domcontentloaded", timeout=90000); g.wait_for_timeout(6000)
+    p, n, g = _chrome(); U = "https://resources.register-iri.com/CorpEntity/Corporate/Search"; g.set_viewport_size({"width": 1485, "height": 812}); vu = []
+    g.on("response", lambda r: vu.append(f"{r.request.method} {r.status} {r.url.split('?')[0][-60:]} {r.headers.get('content-type')} {r.headers.get('content-length')}") if r.request.resource_type in ("xhr", "fetch", "document") else None)
+    g.goto(U, wait_until="load", timeout=90000); g.wait_for_timeout(8000); boite = lambda sel: g.evaluate("s => [...document.querySelectorAll(s)].map(e => { const r = e.getBoundingClientRect(); return [e.tagName, e.id.slice(-30), (e.getAttribute('role') || ''), (e.innerText || '').slice(0, 20), Math.round(r.x), Math.round(r.y), Math.round(r.width)] })", sel)
+    print("[mh] champs", boite("input:not([type=hidden]), select, a[role=button], button, [id*=cb]")[:20], flush=True)
+    c = g.locator("input[name$=it6]"); c.click(); g.keyboard.type("marine", delay=80); g.locator("input[type=radio]").nth(1).click(force=True); g.wait_for_timeout(800); g.locator("select[name$=docType]").select_option("4"); g.wait_for_timeout(2500); vu.clear()
+    b = [x for x in boite("a, button, div, span") if x[3].strip() == "Search" and x[5] > 300]; print("[mh] bouton", b[-3:], flush=True)
+    if b:
+        g.mouse.click(b[-1][4] + 15, b[-1][5] + 8)
+    g.wait_for_timeout(12000); x = g.inner_text("body"); print("[mh] réponse", vu, "; résultats", re.findall(r"of [\d,]+ \(\d+-\d+ of [\d,]+ items\)|Please select[ \w]+|No (?:data|results?|records?)[ \w]*|Error", x), "; numéros", len(re.findall(r"(?m)^\d{3,7}\b", x)), "; pagination", g.evaluate("() => [...document.querySelectorAll('[id*=\"::nb_\"]')].map(e => e.tagName + ' ' + e.id).slice(0, 12)"), flush=True)
 
 
 def recent(cc, jours):
