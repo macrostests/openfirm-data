@@ -10705,7 +10705,7 @@ def suites(q, noms=(), ponct=True):
     return R if ponct else [x for x in R if x[-1] in ALNUM]
 
 
-def par_debut(cc, L, C, lire, ponct=True):
+def par_debut(cc, L, C, lire, ponct=True, sauf=None):
     """24.12 : registre lu par début de nom (« lire(q) » rend [[numero, nom, …]], réponse pleine ou non). Réponse pleine : on précise le début. Les lignes lues partent en lots dans R2 ; tout est réuni à la fin."""
     import http.client
     E = L.e; B = "openfirm-site"; CLE = lambda k: f"_state/europe/{cc}-avance/lot-{k:04d}.parquet"
@@ -10716,6 +10716,8 @@ def par_debut(cc, L, C, lire, ponct=True):
         E["lots"] += 1; E["lus"] += len(E["vus"]); E["vus"] = {}; L.garder(); print(f"[{cc}] {E['lus']} lignes dans {E['lots']} lots, {E['req']} requêtes, {E['pleines']} recherches pleines, au début « {E['file'][-1][:2] if E['file'] else 'fin'} »", flush=True)
     while L.tour():
         q = E["file"][-1]
+        if sauf and re.match(sauf, q):   # débuts que le site confond avec d'autres
+            E["file"].pop(); continue
         for essai in range(6):
             try:
                 L.attendre(); T, plein = lire(q, essai > 0); break
@@ -10813,7 +10815,7 @@ def idaho():
         x = urllib.request.urlopen(urllib.request.Request(U, data=json.dumps({"SEARCH_VALUE": q, "STARTS_WITH_YN": "true", "CRA_SEARCH_YN": False, "ACTIVE_ONLY_YN": False}).encode(), headers={**UA, "Content-Type": "application/json", "Accept": "application/json"}), timeout=90).read(); j = json.loads(x); r = j["rows"]
         r = list(r.values()) if isinstance(r, dict) else r or []
         return [[str(v["RECORD_NUM"]), re.sub(r"\s*\([A-Z]?[0-9]+\)$", "", str(v["TITLE"][0]).strip()), v["TITLE"][1] if len(v["TITLE"]) > 1 else None, v["STATUS"], v["FILING_DATE"]] for v in r], len(r) >= 500
-    d = par_debut("us-id", L, ["numero", "nom", "forme_brute", "etat", "date"], une, ponct=False)
+    d = par_debut("us-id", L, ["numero", "nom", "forme_brute", "etat", "date"], une, ponct=False, sauf=r"(?:A|AN|THE) ")   # 27.12 : le site ignore l'article de tête (« A B… » rend « B… ») : tout était relu deux fois
     print(f"[us-id] {len(d)} entités ; types {d['forme_brute'].value_counts().head(30).to_dict()} ; situations {d['etat'].value_counts().head(20).to_dict()} ; écarts {L.e['ecarts']}", flush=True)
     if len(d) < 200000:
         L.stop(f"{len(d)} entités seulement, récolte jugée incomplète")
