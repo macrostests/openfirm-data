@@ -43,4 +43,4 @@ jobs:
           true
       - name: Analyse (agrégée)
         env: { GH_TOKEN: "${{ github.token }}" }
-        run: python tools/analyse_solaire.py; rm -f keys/openfirm-data.pem
+        run: python tools/analyse_solaire_reouvertures.py; rm -f keys/openfirm-data.pem
