@@ -24,6 +24,14 @@
 "actives": 7182
 },
 {
+"forme": "ТП",
+"libelle": "ТП",
+"categorie": "INDIVIDUELLE",
+"elf": null,
+"total": 5511,
+"actives": 798
+},
+{
 "forme": "Здружение",
 "libelle": "Здружение",
 "categorie": "ASSOCIATION",
@@ -118,14 +126,6 @@
 "elf": null,
 "total": 11,
 "actives": 2
-},
-{
-"forme": "ТП",
-"libelle": "ТП",
-"categorie": "INDIVIDUELLE",
-"elf": null,
-"total": 8,
-"actives": 0
 },
 {
 "forme": "149O",
