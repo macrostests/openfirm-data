@@ -3086,6 +3086,22 @@ def hong_kong():
     # 2. API par début de nom, les débuts les plus fréquents d'abord
     norme = lambda n: re.sub(r"\s+", " ", unicodedata.normalize("NFKC", n)).strip().upper()
     ref = sorted({norme(a or b) for a, b in zip(lst["en"], lst["zh"])} - {""})
+    # 27.12 : le parcours complet est fini. Entre deux parcours (90 jours), on ajoute seulement les sociétés des nouvelles listes ; un parcours en cours n'écrit la base qu'à sa fin.
+    st = r2_json("hk/stats.json") or {}; complet = bool(st.get("parcours_complet")); du = st.get("parcours_du") or st.get("lu_le") or "2026-12-27"; NOTE = "actives = sociétés trouvées dans l'API des sociétés en vie au dernier parcours complet ; les autres viennent des listes hebdomadaires de création, statut actuel inconnu"
+    def date_hk(c):
+        j = c.fillna("").astype(str).str.strip(); return pd.to_datetime(j, format="%d-%m-%Y", errors="coerce").fillna(pd.to_datetime(j.str[:10], format="%Y-%m-%d", errors="coerce")).fillna(pd.to_datetime(j, format="%d/%m/%Y", errors="coerce")).dt.strftime("%Y-%m-%d")
+    if complet:
+        S3.download_file("openfirm-site", "_state/europe/hk/entreprises.parquet", "/tmp/hk.parquet"); b = pd.read_parquet("/tmp/hk.parquet"); noms = set(b["nom"].fillna("").map(norme)); nums = set(b["numero"].astype(str))
+        x = lst.sort_values("semaine").copy(); x["nom"] = x["en"].fillna("").where(x["en"].fillna("").ne(""), x["zh"].fillna("")); x["cle"] = x["nom"].map(norme); z = [norme(v or "") for v in x["zh"]]
+        x = x[x["cle"].ne("") & ~x["cle"].isin(noms) & ~pd.Series(z, index=x.index).isin(noms - {""}) & x["num"].fillna("").ne("") & ~x["num"].isin(nums)].drop_duplicates("cle", keep="last").drop_duplicates("num", keep="last")
+        anciennes = x["semaine"].str[:8] < du.replace("-", ""); print(f"[hk] parcours complet du {du} ; {len(x)} sociétés des listes absentes de la base, dont {int(anciennes.sum())} de listes antérieures (changements de nom, déjà connues sous un autre nom : non ajoutées)", flush=True); x = x[~anciennes]
+        if len(x):
+            a = pd.DataFrame({"numero": x["num"], "nom": x["nom"], "date_debut": date_hk(x["date"]), "statut": "autre", "pays": "hk", "id": "hk:" + x["num"].astype(str), "forme_brute": x["semaine"].str.endswith("F").map({True: "Registered Non-Hong Kong Company", False: None}), "source": "Companies Registry, Hong Kong (data.gov.hk)", "licence": "DATA.GOV.HK, conditions d'utilisation (mention de la source)"})
+            ecrire("hk", pd.concat([b, a], ignore_index=True), {"note": NOTE, "parcours_complet": True, "parcours_du": du, "recherches_restantes": 0})
+        if (pd.Timestamp.now() - pd.Timestamp(du)).days < 90:
+            for f in ("etat.json", "vus.parquet"):   # restes d'un parcours relancé trop tôt
+                S3.delete_object(Bucket="openfirm-site", Key=P + f)
+            return
     import bisect
     def compte(p):
         return bisect.bisect_left(ref, p + "\U0010ffff") - bisect.bisect_left(ref, p)
@@ -3150,6 +3166,8 @@ def hong_kong():
                 garder(); sauve = time.time(); print(f"[hk] {etat['req']} recherches ({sum(duree[-200:]) / max(1, len(duree[-200:])):.1f}s en moyenne), {len(vus)} sociétés, reste {len(etat['file'])} + {len(etat['rares'])} rares", flush=True)
     garder(); fini = not etat["file"] and not etat["rares"]
     print(f"[hk] fin du passage : {etat['req']} recherches, {etat['pleines']} pleines, {len(vus)} sociétés en vie, reste {len(etat['file'])} + {len(etat['rares'])} rares ; perdues {perdues} ; arrêt du site {arret}", flush=True)
+    if complet and not fini:
+        print("[hk] nouveau parcours en cours : la base complète reste en place", flush=True); return
     # 3. base : sociétés de l'API (actives), puis celles des listes absentes de l'API (statut inconnu)
     d = pd.DataFrame([(k, *v) for k, v in vus.items()], columns=["numero", "en", "zh", "adr", "forme_brute", "date_debut"]); d["statut"] = "actif"
     adr = d["adr"].fillna("").str.upper().str.replace("'", "").str.replace(r"\bT\.?S\.?T\b\.?", "TSIM SHA TSUI", regex=True)
@@ -3167,7 +3185,7 @@ def hong_kong():
     print(f"[hk] base : {len(d)} dont {len(vus)} vues en vie ; villes {d['ville'].value_counts().head(5).to_dict()} ; dates lues {int(d['date_debut'].notna().sum())}", flush=True)
     if len(d) < 500000:
         raise RuntimeError(f"Hong Kong : {len(d)} sociétés seulement, rien n'est écrit")
-    ecrire("hk", avec_gleif("hk", d), {"note": "actives = sociétés trouvées dans l'API des sociétés en vie ; les autres viennent des listes hebdomadaires de création, statut actuel inconnu", "parcours_complet": fini, "recherches_restantes": len(etat["file"]) + len(etat["rares"])})
+    ecrire("hk", avec_gleif("hk", d), {"note": NOTE, "parcours_complet": fini, **({"parcours_du": time.strftime("%Y-%m-%d")} if fini else {}), "recherches_restantes": len(etat["file"]) + len(etat["rares"])})
     if fini:
         S3.delete_object(Bucket="openfirm-site", Key=P + "etat.json"); S3.delete_object(Bucket="openfirm-site", Key=P + "vus.parquet")
 
