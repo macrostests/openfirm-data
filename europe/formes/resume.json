@@ -2464,17 +2464,17 @@
  },
  "mk": {
   "formes": 17,
-  "classees_pct": 71.77,
+  "classees_pct": 72.94,
   "elf_trouves": 3,
   "actives_par_categorie": {
    "LIMITEE": 34746,
    "AUTRE": 3503,
+   "INDIVIDUELLE": 802,
    "ASSOCIATION": 128,
    "ACTIONS": 204,
    "SUCCURSALE": 50,
    "FONDATION": 3,
    "PERSONNES": 101,
-   "INDIVIDUELLE": 4,
    "PUBLIC": 61,
    "COOPERATIVE": 5
   }
