@@ -10603,6 +10603,15 @@ def cote_ivoire():   # 24.12 : Côte d'Ivoire, annuaire officiel des entreprises
         L.stop("récolte jugée incomplète")
     e = d["etat"].fillna("").str.lower(); d["statut"] = "autre"; d.loc[e.eq("actif"), "statut"] = "actif"; d.loc[e.str.contains("radi|inactif|ferm|cess"), "statut"] = "radie"; d["individuelle"] = False; d["forme_brute"] = d["nom"].str.extract(r"(?i)\b(SARL|SARLU|SA|SAS|SASU|GIE|SCI|SNC|SCS|SURL|SCOOPS?|COOP-?CA)\b\.?\s*$")[0].str.upper()
     d["pays"] = "ci"; d["id"] = "ci:" + d["numero"]; d["numero_registre"] = d["numero"].where(~d["numero"].str.startswith("f:")); d["source"] = "Côte d'Ivoire, annuaire IDU (CEPICI)"; d["licence"] = "consultation publique (zone grise acceptée)"
+    # 27.12 : la ville est cherchée dans l'adresse (villes du pays d'abord, puis communes d'Abidjan)
+    import unicodedata
+    net = lambda x: re.sub(r"[^A-Z]+", " ", unicodedata.normalize("NFD", str(x or "")).encode("ascii", "ignore").decode().upper()).strip()
+    VI = "Yamoussoukro|Bouaké|Daloa|Korhogo|San-Pédro|Man|Gagnoa|Divo|Abengourou|Soubré|Grand-Bassam|Bonoua|Aboisso|Agboville|Adzopé|Dabou|Jacqueville|Dimbokro|Bondoukou|Bouna|Odienné|Séguéla|Ferkessédougou|Boundiali|Tengréla|Katiola|Sassandra|Tabou|Guiglo|Duékoué|Danané|Issia|Sinfra|Bouaflé|Oumé|Toumodi|Tiassalé|Lakota|Bongouanou|Daoukro|Agnibilékrou|Vavoua|Mankono|Touba|Méagui|Grand-Lahou|Bangolo|Tanda|Akoupé|Hiré|Alépé|Zuénoula|Ouangolodougou|Béoumi|Sakassou|Tiébissou|Biankouma|Assinie|Adiaké|Arrah|M'Bahiakro|Buyo".split("|")
+    AB = "Abidjan|Cocody|Yopougon|Abobo|Adjamé|Treichville|Marcory|Koumassi|Port-Bouët|Attécoubé|Bingerville|Anyama|Songon|Riviera|Angré|Zone 4|Deux Plateaux|2 Plateaux|Vridi|Biétry|Palmeraie|Niangon|Williamsville|Gonzagueville|Faya".split("|")
+    KV = [(" " + net(v) + " ", v) for v in VI] + [(" " + net(v) + " ", "Abidjan") for v in AB if net(v) not in ("ZONE", "PLATEAUX")] + [(" DEUX PLATEAUX ", "Abidjan"), (" PLATEAUX ", "Abidjan"), (" LE PLATEAU ", "Abidjan"), (" ABJ ", "Abidjan")]
+    d["ville"] = d["adr"].map(lambda x: next((v for k, v in KV if k in f" {net(x)} "), None)); d["ville"] = d["ville"].where(d["adr"].fillna("NEANT").ne("NEANT"))
+    print(f"[ci] villes {d['ville'].value_counts().head(20).to_dict()} ; adresses sans ville reconnue {int((d['adr'].fillna('NEANT').ne('NEANT') & d['ville'].isna()).sum())}", flush=True)
+    r2().put_object(Bucket="openfirm-site", Key="_state/europe/ci-avance/dernier.json", Body=json.dumps(L.e["vus"], ensure_ascii=False).encode())   # copie gardée : la base se réécrit sans relire le site
     d = d.drop(columns="liste"); ecrire("ci", avec_gleif("ci", d[d["nom"].ne("")].reset_index(drop=True))); L.fini()
 
 
