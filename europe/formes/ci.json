@@ -1,0 +1,82 @@
+[
+{
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 64357,
+"actives": 64357
+},
+{
+"forme": "SARL",
+"libelle": "SARL",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 8284,
+"actives": 8284
+},
+{
+"forme": "SARLU",
+"libelle": "SARLU",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 564,
+"actives": 564
+},
+{
+"forme": "SA",
+"libelle": "SA",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 105,
+"actives": 105
+},
+{
+"forme": "SAS",
+"libelle": "SAS",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 74,
+"actives": 74
+},
+{
+"forme": "SASU",
+"libelle": "SASU",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 11,
+"actives": 11
+},
+{
+"forme": "SCI",
+"libelle": "SCI",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 4,
+"actives": 4
+},
+{
+"forme": "GIE",
+"libelle": "GIE",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 1,
+"actives": 1
+},
+{
+"forme": "SCOOP",
+"libelle": "SCOOP",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 1,
+"actives": 1
+},
+{
+"forme": "SNC",
+"libelle": "SNC",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 1,
+"actives": 1
+}
+]

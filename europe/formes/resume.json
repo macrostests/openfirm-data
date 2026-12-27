@@ -2575,5 +2575,17 @@
   "actives_par_categorie": {
    "ASSOCIATION": 28544
   }
+ },
+ "ci": {
+  "formes": 10,
+  "classees_pct": 12.32,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 64357,
+   "LIMITEE": 8848,
+   "ACTIONS": 190,
+   "PERSONNES": 6,
+   "COOPERATIVE": 1
+  }
  }
 }
