@@ -1,1 +1,1 @@
-li-net,na,us-nj,us-id,cr,mk-tp,hk,au
+cr,us-nj,us-id,hk,na,mk-tp,au
