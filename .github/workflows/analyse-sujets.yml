@@ -1,0 +1,46 @@
+# Choix d un sujet d enquete (27.12.2026) : comptes agreges, aucun nom, aucun IDE. Lance par un push sur cette branche.
+name: Analyse sujets
+on:
+  push:
+    branches: ["claude/project-thread-ea09a4"]
+  workflow_dispatch:
+jobs:
+  analyse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - name: Place disque
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL || true
+      - name: Mémoire d'échange
+        run: |
+          sudo swapoff -a || true
+          sudo fallocate -l 10G /mnt/swapfile && sudo chmod 600 /mnt/swapfile && sudo mkswap /mnt/swapfile && sudo swapon /mnt/swapfile
+      - uses: actions/checkout@v4
+        with:
+          repository: macrostests/openfirm
+          token: ${{ secrets.OPENFIRM_CODE }}
+          ref: claude/project-thread-ea09a4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Dépendances
+        run: pip install jinja2 markdown pyyaml cryptography
+      - name: Données chiffrées (cache)
+        uses: actions/cache/restore@v4
+        with:
+          path: data/national/enc
+          key: enc-${{ github.run_id }}
+          restore-keys: enc-
+      - name: Import des données
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OPENFIRM_DATA_KEY: ${{ secrets.OPENFIRM_DATA_KEY }}
+        run: |
+          mkdir -p keys
+          umask 077
+          printf '%s\n' "$OPENFIRM_DATA_KEY" > keys/openfirm-data.pem
+          python tools/importer.py
+          true
+      - name: Analyse (agrégée)
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: python tools/analyse_sujets.py; rm -f keys/openfirm-data.pem
