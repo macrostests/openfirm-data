@@ -778,14 +778,14 @@
  },
  "hk": {
   "formes": 39,
-  "classees_pct": 77.33,
+  "classees_pct": 77.34,
   "elf_trouves": 37,
   "actives_par_categorie": {
-   "LIMITEE": 1631567,
+   "LIMITEE": 1631868,
    "AUTRE": 2144,
-   "ASSOCIATION": 18319,
+   "ASSOCIATION": 18322,
    "SUCCURSALE": 0,
-   "ACTIONS": 1312,
+   "ACTIONS": 1313,
    "FIDUCIE": 157,
    "PERSONNES": 1
   }

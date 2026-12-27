@@ -4,15 +4,15 @@
 "libelle": "Private company limited by shares",
 "categorie": "LIMITEE",
 "elf": "254M",
-"total": 1628815,
-"actives": 1628815
+"total": 1629118,
+"actives": 1629118
 },
 {
 "forme": "(société, forme non précisée)",
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 486201,
+"total": 486108,
 "actives": 1964
 },
 {
@@ -20,8 +20,8 @@
 "libelle": "Company limited by guarantee",
 "categorie": "ASSOCIATION",
 "elf": "S2E3",
-"total": 18246,
-"actives": 18246
+"total": 18249,
+"actives": 18249
 },
 {
 "forme": "Registered Non-Hong Kong Company",
@@ -36,16 +36,16 @@
 "libelle": "Si ren gu fen you xian gong si",
 "categorie": "LIMITEE",
 "elf": "254M",
-"total": 3652,
-"actives": 2740
+"total": 3650,
+"actives": 2738
 },
 {
 "forme": "Public company limited by shares",
 "libelle": "Public company limited by shares",
 "categorie": "ACTIONS",
 "elf": "EPG7",
-"total": 1150,
-"actives": 1150
+"total": 1151,
+"actives": 1151
 },
 {
 "forme": "EPG7",
