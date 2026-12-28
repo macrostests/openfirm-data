@@ -6,7 +6,7 @@ permissions: { contents: read }
 jobs:
   sonde:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
-      - run: python3 sonde/sonde.py
+      - run: python3 sonde/comptes.py
