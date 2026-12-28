@@ -11610,7 +11610,12 @@ def ids_opaques(cc, depuis_r2=False, voir=False):
                 i |= d["numero"].astype(str).str.fullmatch(motif)
                 if cc == "pe":
                     d["individuelle"] = i
-            i &= d["numero"].notna(); n += len(d); m += int(i.sum()); avant = d.loc[i, "numero"].astype(str).head(20000)
+            i &= d["numero"].notna(); n += len(d); m += int(i.sum()); avant = d.loc[i, "numero"].astype(str); z = [x for x, o, y in zip(avant.index, avant, d.loc[avant.index, "nom"]) if isinstance(y, str) and len(o) >= 6 and o in y]
+            for x in z:   # Colombie : quelques noms contiennent le numéro lui-même
+                d.at[x, "nom"] = re.sub(r"\s+", " ", d.at[x, "nom"].replace(avant[x], " ")).strip(" -()") or None
+            avant = avant.head(20000)
+            if z:
+                print(f"[{cc}] numéro retiré de {len(z)} noms", flush=True)
             d["numero"] = d["numero"].astype(object); d["id"] = d["id"].astype(object); d.loc[i, "numero"] = d.loc[i, "numero"].astype(str).map(code); d.loc[i, "id"] = cc + ":" + d.loc[i, "numero"]
             if "numero_registre" in d:
                 d["numero_registre"] = d["numero_registre"].astype(object); d.loc[i, "numero_registre"] = None
