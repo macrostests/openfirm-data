@@ -2251,13 +2251,15 @@
   }
  },
  "tz": {
-  "formes": 6,
-  "classees_pct": 2.62,
-  "elf_trouves": 4,
+  "formes": 11,
+  "classees_pct": 88.17,
+  "elf_trouves": 2,
   "actives_par_categorie": {
-   "AUTRE": 37,
-   "LIMITEE": 37,
-   "ACTIONS": 7,
+   "INDIVIDUELLE": 180785,
+   "LIMITEE": 126744,
+   "AUTRE": 40664,
+   "ACTIONS": 7710,
+   "SUCCURSALE": 974,
    "PUBLIC": 1
   }
  },
@@ -2282,13 +2284,13 @@
   }
  },
  "vu": {
-  "formes": 5,
-  "classees_pct": 54.98,
-  "elf_trouves": 3,
+  "formes": 7,
+  "classees_pct": 16.28,
+  "elf_trouves": 2,
   "actives_par_categorie": {
-   "LIMITEE": 108,
-   "AUTRE": 44,
-   "SUCCURSALE": 0
+   "AUTRE": 1009,
+   "LIMITEE": 2465,
+   "PUBLIC": 10
   }
  },
  "xk": {
@@ -2587,6 +2589,513 @@
    "ACTIONS": 190,
    "PERSONNES": 6,
    "COOPERATIVE": 1
+  }
+ },
+ "us-al": {
+  "formes": 17,
+  "classees_pct": 57.98,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "LIMITEE": 0,
+   "AUTRE": 22934,
+   "ACTIONS": 0,
+   "ASSOCIATION": 0,
+   "PERSONNES": 0,
+   "COOPERATIVE": 0
+  }
+ },
+ "us-az": {
+  "formes": 19,
+  "classees_pct": 53.02,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "LIMITEE": 0,
+   "AUTRE": 29485,
+   "ACTIONS": 0,
+   "PERSONNES": 0,
+   "ASSOCIATION": 0,
+   "COOPERATIVE": 0
+  }
+ },
+ "us-ar": {
+  "formes": 17,
+  "classees_pct": 58.11,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 14557,
+   "LIMITEE": 0,
+   "ACTIONS": 0,
+   "PERSONNES": 0,
+   "ASSOCIATION": 0,
+   "COOPERATIVE": 0
+  }
+ },
+ "us-ca": {
+  "formes": 21,
+  "classees_pct": 33.38,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 184564,
+   "ACTIONS": 0,
+   "LIMITEE": 0,
+   "PERSONNES": 0,
+   "ASSOCIATION": 0,
+   "COOPERATIVE": 0
+  }
+ },
+ "us-fl": {
+  "formes": 20,
+  "classees_pct": 60.38,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "ACTIONS": 0,
+   "LIMITEE": 0,
+   "AUTRE": 104906,
+   "ASSOCIATION": 0,
+   "PERSONNES": 0,
+   "COOPERATIVE": 0
+  }
+ },
+ "us-ga": {
+  "formes": 20,
+  "classees_pct": 58.26,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "LIMITEE": 0,
+   "AUTRE": 56344,
+   "ACTIONS": 0,
+   "ASSOCIATION": 0,
+   "PERSONNES": 0,
+   "COOPERATIVE": 0
+  }
+ },
+ "us-hi": {
+  "formes": 17,
+  "classees_pct": 57.44,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 9174,
+   "LIMITEE": 0,
+   "ACTIONS": 0,
+   "PERSONNES": 0,
+   "ASSOCIATION": 0,
+   "COOPERATIVE": 0
+  }
+ },
+ "us-il": {
+  "formes": 20,
+  "classees_pct": 44.76,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 62008,
+   "ACTIONS": 0,
+   "LIMITEE": 0,
+   "ASSOCIATION": 0,
+   "PERSONNES": 0,
+   "COOPERATIVE": 0
+  }
+ },
+ "us-in": {
+  "formes": 18,
+  "classees_pct": 54.8,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 35783,
+   "LIMITEE": 0,
+   "ACTIONS": 0,
+   "ASSOCIATION": 0,
+   "PERSONNES": 0,
+   "COOPERATIVE": 0
+  }
+ },
+ "us-ks": {
+  "formes": 19,
+  "classees_pct": 60.0,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "LIMITEE": 0,
+   "AUTRE": 15957,
+   "ACTIONS": 0,
+   "ASSOCIATION": 0,
+   "PERSONNES": 0,
+   "COOPERATIVE": 0
+  }
+ },
+ "us-ky": {
+  "formes": 18,
+  "classees_pct": 55.62,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 19660,
+   "LIMITEE": 0,
+   "ACTIONS": 0,
+   "ASSOCIATION": 0,
+   "PERSONNES": 0,
+   "COOPERATIVE": 0
+  }
+ },
+ "us-la": {
+  "formes": 18,
+  "classees_pct": 43.22,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 21250,
+   "LIMITEE": 0,
+   "ACTIONS": 0,
+   "ASSOCIATION": 0,
+   "PERSONNES": 0,
+   "COOPERATIVE": 0
+  }
+ },
+ "us-me": {
+  "formes": 17,
+  "classees_pct": 55.98,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 9206,
+   "LIMITEE": 0,
+   "ACTIONS": 0,
+   "ASSOCIATION": 0,
+   "PERSONNES": 0,
+   "COOPERATIVE": 0
+  }
+ },
+ "us-md": {
+  "formes": 19,
+  "classees_pct": 51.11,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 39133,
+   "LIMITEE": 0,
+   "ACTIONS": 0,
+   "ASSOCIATION": 0,
+   "PERSONNES": 0,
+   "COOPERATIVE": 0
+  }
+ },
+ "us-ma": {
+  "formes": 21,
+  "classees_pct": 57.21,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "ACTIONS": 0,
+   "AUTRE": 40204,
+   "LIMITEE": 0,
+   "ASSOCIATION": 0,
+   "PERSONNES": 0,
+   "COOPERATIVE": 0
+  }
+ },
+ "us-mi": {
+  "formes": 17,
+  "classees_pct": 55.34,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 48618,
+   "LIMITEE": 0,
+   "ACTIONS": 0,
+   "ASSOCIATION": 0,
+   "PERSONNES": 0,
+   "COOPERATIVE": 0
+  }
+ },
+ "us-mn": {
+  "formes": 20,
+  "classees_pct": 58.26,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 34514,
+   "LIMITEE": 0,
+   "ACTIONS": 0,
+   "ASSOCIATION": 0,
+   "PERSONNES": 0,
+   "COOPERATIVE": 0
+  }
+ },
+ "us-ms": {
+  "formes": 17,
+  "classees_pct": 61.63,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "LIMITEE": 0,
+   "AUTRE": 12382,
+   "ACTIONS": 0,
+   "ASSOCIATION": 0,
+   "PERSONNES": 0,
+   "COOPERATIVE": 0
+  }
+ },
+ "us-mo": {
+  "formes": 19,
+  "classees_pct": 55.99,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "LIMITEE": 0,
+   "AUTRE": 37152,
+   "ACTIONS": 0,
+   "ASSOCIATION": 0,
+   "PERSONNES": 0,
+   "COOPERATIVE": 0
+  }
+ },
+ "us-mt": {
+  "formes": 18,
+  "classees_pct": 57.88,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 9660,
+   "LIMITEE": 0,
+   "ACTIONS": 0,
+   "PERSONNES": 0,
+   "ASSOCIATION": 0,
+   "COOPERATIVE": 0
+  }
+ },
+ "us-ne": {
+  "formes": 19,
+  "classees_pct": 63.33,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "LIMITEE": 0,
+   "AUTRE": 11410,
+   "ACTIONS": 0,
+   "ASSOCIATION": 0,
+   "PERSONNES": 0,
+   "COOPERATIVE": 0
+  }
+ },
+ "us-nv": {
+  "formes": 18,
+  "classees_pct": 55.1,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "LIMITEE": 0,
+   "AUTRE": 12917,
+   "ACTIONS": 0,
+   "PERSONNES": 0,
+   "ASSOCIATION": 0,
+   "COOPERATIVE": 0
+  }
+ },
+ "us-nh": {
+  "formes": 18,
+  "classees_pct": 58.33,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "LIMITEE": 0,
+   "AUTRE": 8465,
+   "ACTIONS": 0,
+   "PERSONNES": 0,
+   "ASSOCIATION": 0,
+   "COOPERATIVE": 0
+  }
+ },
+ "us-nm": {
+  "formes": 19,
+  "classees_pct": 50.32,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 10227,
+   "LIMITEE": 0,
+   "ACTIONS": 0,
+   "ASSOCIATION": 0,
+   "PERSONNES": 0,
+   "COOPERATIVE": 0
+  }
+ },
+ "us-nc": {
+  "formes": 18,
+  "classees_pct": 52.66,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 53215,
+   "ACTIONS": 0,
+   "LIMITEE": 0,
+   "ASSOCIATION": 0,
+   "PERSONNES": 0,
+   "COOPERATIVE": 0
+  }
+ },
+ "us-nd": {
+  "formes": 17,
+  "classees_pct": 61.69,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 5673,
+   "LIMITEE": 0,
+   "ACTIONS": 0,
+   "PERSONNES": 0,
+   "ASSOCIATION": 0,
+   "COOPERATIVE": 0
+  }
+ },
+ "us-oh": {
+  "formes": 20,
+  "classees_pct": 53.79,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 62808,
+   "LIMITEE": 0,
+   "ACTIONS": 0,
+   "ASSOCIATION": 0,
+   "PERSONNES": 0,
+   "COOPERATIVE": 0
+  }
+ },
+ "us-ok": {
+  "formes": 19,
+  "classees_pct": 60.43,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "LIMITEE": 0,
+   "AUTRE": 19110,
+   "ACTIONS": 0,
+   "ASSOCIATION": 0,
+   "PERSONNES": 0,
+   "COOPERATIVE": 0
+  }
+ },
+ "us-ri": {
+  "formes": 16,
+  "classees_pct": 58.45,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 6204,
+   "ACTIONS": 0,
+   "LIMITEE": 0,
+   "ASSOCIATION": 0,
+   "PERSONNES": 0,
+   "COOPERATIVE": 0
+  }
+ },
+ "us-sc": {
+  "formes": 18,
+  "classees_pct": 56.05,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "LIMITEE": 0,
+   "AUTRE": 25240,
+   "ACTIONS": 0,
+   "ASSOCIATION": 0,
+   "PERSONNES": 0,
+   "COOPERATIVE": 0
+  }
+ },
+ "us-sd": {
+  "formes": 18,
+  "classees_pct": 62.65,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 6311,
+   "LIMITEE": 0,
+   "ACTIONS": 0,
+   "PERSONNES": 0,
+   "ASSOCIATION": 0,
+   "COOPERATIVE": 0
+  }
+ },
+ "us-tn": {
+  "formes": 17,
+  "classees_pct": 53.24,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 31775,
+   "LIMITEE": 0,
+   "ACTIONS": 0,
+   "ASSOCIATION": 0,
+   "PERSONNES": 0,
+   "COOPERATIVE": 0
+  }
+ },
+ "us-ut": {
+  "formes": 18,
+  "classees_pct": 65.83,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "LIMITEE": 0,
+   "ACTIONS": 0,
+   "AUTRE": 11834,
+   "PERSONNES": 0,
+   "ASSOCIATION": 0,
+   "COOPERATIVE": 0
+  }
+ },
+ "us-vt": {
+  "formes": 18,
+  "classees_pct": 54.11,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 6032,
+   "LIMITEE": 0,
+   "ACTIONS": 0,
+   "ASSOCIATION": 0,
+   "PERSONNES": 0,
+   "COOPERATIVE": 0
+  }
+ },
+ "us-va": {
+  "formes": 19,
+  "classees_pct": 53.45,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 47328,
+   "LIMITEE": 0,
+   "ACTIONS": 0,
+   "ASSOCIATION": 0,
+   "PERSONNES": 0,
+   "COOPERATIVE": 0
+  }
+ },
+ "us-wa": {
+  "formes": 19,
+  "classees_pct": 47.51,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 38280,
+   "LIMITEE": 0,
+   "ACTIONS": 0,
+   "ASSOCIATION": 0,
+   "PERSONNES": 0,
+   "COOPERATIVE": 0
+  }
+ },
+ "us-wv": {
+  "formes": 18,
+  "classees_pct": 49.64,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 9799,
+   "LIMITEE": 0,
+   "ACTIONS": 0,
+   "ASSOCIATION": 0,
+   "PERSONNES": 0,
+   "COOPERATIVE": 0
+  }
+ },
+ "us-wi": {
+  "formes": 19,
+  "classees_pct": 59.84,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "LIMITEE": 0,
+   "AUTRE": 31939,
+   "ACTIONS": 0,
+   "ASSOCIATION": 0,
+   "PERSONNES": 0,
+   "COOPERATIVE": 0
+  }
+ },
+ "us-wy": {
+  "formes": 16,
+  "classees_pct": 57.72,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 5271,
+   "LIMITEE": 0,
+   "ACTIONS": 0,
+   "PERSONNES": 0,
+   "ASSOCIATION": 0,
+   "COOPERATIVE": 0
   }
  }
 }
