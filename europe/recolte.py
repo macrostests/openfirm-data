@@ -11608,6 +11608,13 @@ def tunisie():   # 28.12 : Tunisie, Registre national des entreprises (registre-
                 if x.code in (401, 403, 429):
                     L.stop(f"le site répond {x.code}, arrêt")
                 echecs += 1; time.sleep(20 * echecs); j = None
+            except json.JSONDecodeError as x:   # 28.12 : le bureau 100 rend toujours une page vide, le reste du site marche : on passe, le parcours général de la fin comptera ce qui manque
+                echecs += 1; time.sleep(10); j = None
+                if echecs >= 3 and b:
+                    L.e.setdefault("vides", []).append(L.e["file"].pop(0)); print(f"[tn] {e} / {J.get(b)} : réponse vide trois fois, passé", flush=True); echecs = 0
+                    if len(L.e["vides"]) > 8:
+                        L.e["file"] = L.e.pop("vides") + L.e["file"]; L.stop("trop de réponses vides")
+                    continue
             except Exception as x:
                 print(f"[tn] {type(x).__name__} {str(x)[:80]}", flush=True); echecs += 1; time.sleep(20 * echecs); j = None
             if j is None:
