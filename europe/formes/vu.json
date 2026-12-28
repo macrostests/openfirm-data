@@ -1,42 +1,58 @@
 [
 {
-"forme": "JTJE",
-"libelle": "Local Company",
+"forme": "International Companies",
+"libelle": "International Companies",
 "categorie": "LIMITEE",
-"elf": "JTJE",
-"total": 66,
-"actives": 63
+"elf": null,
+"total": 20436,
+"actives": 958
+},
+{
+"forme": "Private",
+"libelle": "Private",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 4703,
+"actives": 2455
 },
 {
 "forme": "(société, forme non précisée)",
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 48,
-"actives": 44
+"total": 3941,
+"actives": 43
 },
 {
-"forme": "(entreprise, forme non précisée)",
-"libelle": "(entreprise, forme non précisée)",
+"forme": "Public",
+"libelle": "Public",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 30,
+"actives": 10
+},
+{
+"forme": "Community",
+"libelle": "Community",
 "categorie": "AUTRE",
 "elf": null,
-"total": 47,
-"actives": 0
+"total": 15,
+"actives": 8
+},
+{
+"forme": "JTJE",
+"libelle": "Local Company",
+"categorie": "LIMITEE",
+"elf": "JTJE",
+"total": 7,
+"actives": 7
 },
 {
 "forme": "5Q66",
 "libelle": "International Company",
 "categorie": "LIMITEE",
 "elf": "5Q66",
-"total": 47,
-"actives": 45
-},
-{
-"forme": "A35I",
-"libelle": "Overseas Company",
-"categorie": "SUCCURSALE",
-"elf": "A35I",
 "total": 3,
-"actives": 0
+"actives": 3
 }
 ]

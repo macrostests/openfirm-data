@@ -105,6 +105,7 @@ CODES = {
     "lc": {"Business By Corporation": "AUTRE", "Public Ordinary Foreign Company": "SUCCURSALE", "Ordinary Limited Partnership": "PERSONNES", "Company (CAP 335)": "LIMITEE", "Private Exempt Company": "LIMITEE", "Friendly society": "ASSOCIATION", "Ordinary Foundation": "FONDATION", "Business By Firm": "PERSONNES", "Business By Individual": "INDIVIDUELLE", "Private Ordinary Company": "LIMITEE", "Public Ordinary Company": "ACTIONS", "IBC Company": "LIMITEE", "Private Ordinary Foreign Company": "SUCCURSALE", "Non-Profit Company": "ASSOCIATION"},
     "dm": {"Business By Corporation": "AUTRE", "Public Ordinary Foreign Company": "SUCCURSALE", "Ordinary Limited Partnership": "PERSONNES", "Company (CAP 335)": "LIMITEE", "Business By Firm": "PERSONNES", "Business By Individual": "INDIVIDUELLE", "Private Ordinary Company": "LIMITEE", "Public Ordinary Company": "ACTIONS", "IBC Company": "LIMITEE", "Private Ordinary Foreign Company": "SUCCURSALE", "Non-Profit Company": "ASSOCIATION"},
     "vc": {"Business By Corporation": "AUTRE", "Business By Firm": "PERSONNES", "Business By Individual": "INDIVIDUELLE", "Private Ordinary Company": "LIMITEE", "Public Ordinary Company": "ACTIONS", "IBC Company": "LIMITEE", "Private Ordinary Foreign Company": "SUCCURSALE", "Non-Profit Company": "ASSOCIATION"},
+    "vu": {"International Companies": "LIMITEE", "Public": "ACTIONS"}, "tz": {"Partners": "PERSONNES"},
     "us-de": {"LLC": "LIMITEE", "LLP": "PERSONNES", "LP": "PERSONNES", "PC": "ACTIONS", "INC": "ACTIONS"},
     "kz": {"Private Company": "LIMITEE", "Public Company": "ACTIONS", "Private Investment Company": "ACTIONS", "Public Investment Company": "ACTIONS", "Non-Profit Incorporated Organisation": "ASSOCIATION", "Limited Liability Partnership": "PERSONNES", "General Partnership": "PERSONNES", "Limited Partnership": "PERSONNES",
            "Recognised Company": "SUCCURSALE", "Recognised Limited Liability Partnership": "SUCCURSALE", "Recognised General Partnership": "SUCCURSALE", "Recognised Limited Partnership": "SUCCURSALE", "Foundation": "FONDATION"},
@@ -171,6 +172,10 @@ def classer_code(cc, forme, lib):
         f = f.replace(".", "").strip()
     if cc in CODES and f in CODES[cc]:
         return CODES[cc][f]
+    if cc.startswith("us-"):   # 28.12 : listes fédérales (IRS, SBA)
+        k = {"EXEMPT ORGANIZATION": "ASSOCIATION", "SINGLE MEMBER LLC": "LIMITEE", "HOUSING CO-OP": "COOPERATIVE", "PROFESSIONAL CORPORATION": "ACTIONS"}.get(f)
+        if k:
+            return k
     if cc == "us-co" and f.startswith("F"):
         return "SUCCURSALE"   # entité d'un autre État enregistrée au Colorado
     if cc == "vi":   # Îles Vierges américaines : « Domestic … », « Foreign … »

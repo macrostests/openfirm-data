@@ -1,0 +1,154 @@
+[
+{
+"forme": "Exempt organization",
+"libelle": "Exempt organization",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 39133,
+"actives": 39133
+},
+{
+"forme": "Limited Liability Company(LLC)",
+"libelle": "Limited Liability Company(LLC)",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 31105,
+"actives": 0
+},
+{
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 29185,
+"actives": 0
+},
+{
+"forme": "Corporation",
+"libelle": "Corporation",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 25902,
+"actives": 0
+},
+{
+"forme": "Subchapter S Corporation",
+"libelle": "Subchapter S Corporation",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 12327,
+"actives": 0
+},
+{
+"forme": "Non-Profit Organization",
+"libelle": "Non-Profit Organization",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 1234,
+"actives": 0
+},
+{
+"forme": "Partnership",
+"libelle": "Partnership",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 660,
+"actives": 0
+},
+{
+"forme": "Single Member LLC",
+"libelle": "Single Member LLC",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 629,
+"actives": 0
+},
+{
+"forme": "Limited Liability Partnership",
+"libelle": "Limited Liability Partnership",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 452,
+"actives": 0
+},
+{
+"forme": "Professional Association",
+"libelle": "Professional Association",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 273,
+"actives": 0
+},
+{
+"forme": "501(c)3 � Non Profit",
+"libelle": "501(c)3 � Non Profit",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 71,
+"actives": 0
+},
+{
+"forme": "Cooperative",
+"libelle": "Cooperative",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 67,
+"actives": 0
+},
+{
+"forme": "Joint Venture",
+"libelle": "Joint Venture",
+"categorie": "AUTRE",
+"elf": null,
+"total": 20,
+"actives": 0
+},
+{
+"forme": "Non-Profit Childcare Center",
+"libelle": "Non-Profit Childcare Center",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 10,
+"actives": 0
+},
+{
+"forme": "501(c)6 � Non Profit Membership",
+"libelle": "501(c)6 � Non Profit Membership",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 8,
+"actives": 0
+},
+{
+"forme": "Qualified Joint-Venture (spouses)",
+"libelle": "Qualified Joint-Venture (spouses)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 8,
+"actives": 0
+},
+{
+"forme": "Employee Stock Ownership Plan(ESOP)",
+"libelle": "Employee Stock Ownership Plan(ESOP)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 8,
+"actives": 0
+},
+{
+"forme": "501(c)19 � Non Profit Veterans",
+"libelle": "501(c)19 � Non Profit Veterans",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Housing Co-op",
+"libelle": "Housing Co-op",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 1,
+"actives": 0
+}
+]

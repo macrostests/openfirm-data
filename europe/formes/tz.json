@@ -1,35 +1,67 @@
 [
 {
-"forme": "(entreprise, forme non précisée)",
-"libelle": "(entreprise, forme non précisée)",
-"categorie": "AUTRE",
+"forme": "Individual ",
+"libelle": "Individual ",
+"categorie": "INDIVIDUELLE",
 "elf": null,
-"total": 1708,
-"actives": 0
+"total": 188241,
+"actives": 180785
 },
 {
-"forme": "7QWA",
-"libelle": "Private Limited Company",
+"forme": "Private company Limited by shares",
+"libelle": "Private company Limited by shares",
 "categorie": "LIMITEE",
-"elf": "7QWA",
-"total": 39,
-"actives": 37
+"elf": null,
+"total": 126714,
+"actives": 125892
+},
+{
+"forme": "Partners",
+"libelle": "Partners",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 43570,
+"actives": 40652
+},
+{
+"forme": "Corporation",
+"libelle": "Corporation",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 8040,
+"actives": 7709
+},
+{
+"forme": "Foreign company",
+"libelle": "Foreign company",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 1004,
+"actives": 974
+},
+{
+"forme": "Private company Limited by guarantee ",
+"libelle": "Private company Limited by guarantee ",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 748,
+"actives": 731
+},
+{
+"forme": "Public company Limited by shares",
+"libelle": "Public company Limited by shares",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 120,
+"actives": 120
 },
 {
 "forme": "(société, forme non précisée)",
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 38,
-"actives": 37
-},
-{
-"forme": "JZED",
-"libelle": "Public Limited Company",
-"categorie": "ACTIONS",
-"elf": "JZED",
-"total": 6,
-"actives": 6
+"total": 13,
+"actives": 12
 },
 {
 "forme": "9GXA",
@@ -44,6 +76,14 @@
 "libelle": "Non-Governmental Organisation ",
 "categorie": "PUBLIC",
 "elf": "ND8M",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "Unlimited Private company",
+"libelle": "Unlimited Private company",
+"categorie": "LIMITEE",
+"elf": null,
 "total": 1,
 "actives": 1
 }

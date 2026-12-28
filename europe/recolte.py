@@ -4358,6 +4358,8 @@ def catalyst(cc, u, lien, registres, source, mini, cherches=(*"aeiouy", *"012345
     d["statut"] = d["etat"].fillna("").str.lower().map(lambda x: "actif" if re.match(actifs, x) else ("radie" if re.search("remov|ceased|de-?reg|struck|cancel|expired|dissol|revoked|withdrawn|terminat|merged|convert", x) else "autre")); d["forme_brute"] = d["type"].fillna(d["registre"])
     d["date_debut"] = pd.to_datetime(d["date_debut"], errors="coerce", dayfirst=True).dt.strftime("%Y-%m-%d"); d["individuelle"] = d["registre"].eq("Business Names"); d["pays"] = cc; d["id"] = cc + ":" + d["numero"]; d["numero_registre"] = d["numero"]; d["source"] = source; d["licence"] = "consultation publique gratuite"
     m = d["adr"].fillna("").str.split(",").map(lambda v: [w.strip() for w in v if w.strip() and w.strip() not in ("Samoa", "Solomon Islands", "Vanuatu")]); d["ville"] = m.map(lambda v: (v[-2] if len(v) > 1 else v[0]) if v else None)
+    if cc == "vu":   # 28.12 : l'avant-dernière partie est la rue ; ville connue cherchée dans toute l'adresse, sinon dernière partie
+        k = d["adr"].fillna("").str.extract(r"(?i)\b(port[ -]?vila|luganville|santo|lenakel|isangel|lakatoro|norsup|saratamata|sola)\b")[0].str.lower().str.replace("-", " "); d["ville"] = k.map(lambda v: None if pd.isna(v) else {"santo": "Luganville", "port vila": "Port Vila", "portvila": "Port Vila"}.get(v, v.title())).fillna(m.map(lambda v: v[-1] if v and "not provided" not in v[-1].lower() else None))
     return d
 
 
@@ -11297,7 +11299,11 @@ def us_federal():   # 28.12 : États américains sans registre gratuit. Trois li
         except Exception as x:
             print(f"[us] {src} non lu : {type(x).__name__} {str(x)[:200]}", flush=True)
         time.sleep(2)
-    t = pd.concat(morceaux, ignore_index=True).drop_duplicates("cle"); print(f"[us] {len(t)} organisations distinctes", flush=True)
+    t = pd.concat(morceaux, ignore_index=True).drop_duplicates("cle"); vide = t["forme_brute"].isna(); N = t["nom"].str.upper().str.replace(".", "", regex=False).str.strip(" ,")   # 28.12 : forme absente : mention juridique lue à la fin du nom
+    t["forme_brute"] = t["forme_brute"].astype(object)
+    for motif, forme in ((r"\b(?:LLC|L L C|PLLC|LIMITED LIABILITY COMPANY)$", "Limited Liability Company(LLC)"), (r"\bL?LLP$", "Limited Liability Partnership"), (r"\b(?:LP|LIMITED PARTNERSHIP)$", "Limited Partnership"), (r"\b(?:PC|PROFESSIONAL CORPORATION)$", "Professional Corporation"), (r"\b(?:INC|INCORPORATED|CORP|CORPORATION)$", "Corporation")):
+        o = vide & N.str.contains(motif, regex=True); t.loc[o, "forme_brute"] = forme; vide &= ~o
+    print(f"[us] {int(vide.sum())} sans forme ; {len(t)} organisations distinctes", flush=True)
     if len(t) < 1000000:
         raise RuntimeError("trop peu de lignes, rien n'est écrit")
     for e, g in t.groupby("etat"):
