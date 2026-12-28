@@ -1,0 +1,30 @@
+name: Europe (dirigeants, Espagne, stockage privé)
+# 28.12.2026 : administrateurs lus dans le BORME, par trimestre, vers R2 (_state/europe/es/). Rien n'est servi par le site.
+# Un trimestre déjà lu en entier est sauté. Le journal ne montre que des totaux.
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/project-thread-nrm8wl]
+    paths: ["europe/dirigeants_es.py", ".github/workflows/europe-dirigeants-es.yml"]
+permissions: { contents: read }
+concurrency: { group: europe-dirigeants-es, cancel-in-progress: false }
+jobs:
+  lire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        trimestre: [2026-4, 2012-2]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: sudo apt-get install -y -q poppler-utils >/dev/null && pip install -q duckdb boto3 pandas pyarrow
+      - name: Lire
+        env:
+          R2_ACCOUNT_ID: ff81216e3bb191aa13a379e2f9244ab1
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: python europe/dirigeants_es.py lire ${{ matrix.trimestre }}
