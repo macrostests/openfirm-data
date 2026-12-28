@@ -511,6 +511,8 @@ def suede():
         raise RuntimeError("fichier incomplet")
     if not zipfile.is_zipfile(z):
         tete = open(z, "rb").read(300)
+        if tete.lstrip()[:1] == b"<":   # 28.12 : page « Request Rejected » du pare-feu à la place du fichier : on n'insiste pas
+            raise RuntimeError("le site a refusé la demande (page HTML à la place du fichier) ; base non touchée")
         print(f"[se] pas un zip ({os.path.getsize(z)} octets), début : {tete[:300]!r}", flush=True)
         import struct, zlib
         z2 = "/tmp/se.txt"
@@ -5706,7 +5708,7 @@ def porto_rico():
     """22.12 : Porto Rico, Department of State, Registry of Corporations and Other Legal Entities : recherche publique, sans compte ni captcha, aucun robots.txt (404).
     La page propose « Register Number, Greater Than » : 250 réponses triées par numéro. On remplit le formulaire public dans un navigateur, du plus petit au plus grand numéro."""
     import math
-    U = "https://rcp.estado.pr.gov/en/search"; L = Lente("pr", ["numéros"], 200.0)   # 429 après une douzaine d'heures à 90 s (24.12), après 19 h à 120 s (26.12)
+    U = "https://rcp.estado.pr.gov/en/search"; L = Lente("pr", ["numéros"], 300.0)   # 429 après une douzaine d'heures à 90 s (24.12), après 19 h à 120 s (26.12), après environ un jour à 200 s (28.12)
     S, R = {}, []
     # 22.12 : le site compte les recherches (429 après une vingtaine, à 5 s d'intervalle). On ne contourne pas cette limite : 90 s entre deux recherches, arrêt au premier 429, rien avant 24 h.
     if time.time() - L.e.get("limite", 1797964800) < 24 * 3600:
