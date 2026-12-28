@@ -429,7 +429,7 @@ def gleif():
     actifs = d[d["Entity.EntityStatus"] == "ACTIVE"]["Entity.LegalAddress.Country"].value_counts()
     ch = d[d["Entity.LegalAddress.Country"] == "CH"]
     # 20.12 (Louis : « TOUS les pays ») : socle mondial. Chaque pays sans registre national récolté reçoit ses entités GLEIF.
-    NATIONAUX = {"tz", "mh", "tn", "vu", "cg", "ga", "td", "ch", "gb", "fr", "no", "ie", "ee", "lv", "fi", "cz", "sk", "se", "si", "au", "br", "ca", "sg", "jp", "ar", "pe", "ec",
+    NATIONAUX = {"tz", "tn", "vu", "cg", "ga", "td", "ch", "gb", "fr", "no", "ie", "ee", "lv", "fi", "cz", "sk", "se", "si", "au", "br", "ca", "sg", "jp", "ar", "pe", "ec",
                  "py", "il", "tw", "cl", "md", "cy", "mt", "mx", "co", "es", "pl", "us", "do",
                  "de", "lt", "ua", "is", "ro", "mn", "ba", "lu", "al", "hk", "tg", "li", "cm", "gn", "so", "am", "ws", "sb", "uz", "pf", "ne", "cu", "kr", "be", "ge", "bs", "pr", "mk", "nu", "ai", "na", "iq", "bb", "la", "cw", "vi", "lc", "dm", "vc", "gp", "mq", "gf", "re", "pm", "yt", "bl", "mf", "ax", "sj", "nf", "cx", "cc", "mu", "ml",
                  "lk", "fk", "uy", "fj", "ao", "bt", "jm", "gh", "ng", "lr", "gr", "pt", "dk", "hu", "hr", "id", "th", "in", "ug", "to", "cr", "kz", "aw", "fo", "me", "mc", "gg", "ls", "at", "bf", "ci"}   # 21.12 : sans eux, la mise à jour GLEIF du samedi écrasait leur registre national
@@ -11334,7 +11334,8 @@ def tunisie():   # 28.12 : Tunisie, Registre national des entreprises (registre-
             else:
                 L.e["file"][0] = f"{e}|{b}|{d}"
     except RuntimeError:
-        if len(L.e["vus"]) > 40000:   # fin de passage : la base s'écrit avec ce qui est déjà lu
+        a = r2_json("tn/stats.json") or {}
+        if len(L.e["vus"]) > 40000 and (a.get("partiel") or "GLEIF" in (a.get("source") or "") or (a.get("total") or 0) < 40000):   # fin de passage du premier parcours : la base s'écrit avec ce qui est déjà lu ; une base complète n'est jamais remplacée par une partie
             tunisie_ecrire(L.e, True)
         raise
     L.garder(); tunisie_ecrire(L.e, False); L.fini()
