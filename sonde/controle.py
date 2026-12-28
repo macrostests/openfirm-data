@@ -1,42 +1,35 @@
-"""Sonde des comptes de Norvège et du Danemark : formats, débit, conditions. Sociétés prises dans la base, aucun nom ni numéro affiché."""
-import json, sys, time, urllib.request, urllib.error, duckdb
+"""Sonde du Danemark : volumes par an, éléments XBRL des comptes récents, conditions d'usage. Totaux et noms d'éléments seulement."""
+import collections, gzip, json, re, sys, time, urllib.request
+import xml.etree.ElementTree as ET
 sys.path.insert(0, "europe")
-from comptes import r2, SEAU, RACINE, UA
+from comptes import UA
+U = "http://distribution.virk.dk/offentliggoerelser/_search"
 
 
-def lire(url, corps=None, n=None):
-    r = urllib.request.Request(url, data=json.dumps(corps).encode() if corps else None, headers={**UA, "Accept": "application/json", **({"Content-Type": "application/json"} if corps else {})})
-    with urllib.request.urlopen(r, timeout=60) as x: return dict(x.headers), x.read(n)
+def lire(url, corps=None):
+    r = urllib.request.Request(url, data=json.dumps(corps).encode() if corps else None, headers={**UA, **({"Content-Type": "application/json"} if corps else {})})
+    with urllib.request.urlopen(r, timeout=90) as x: b = x.read()
+    return gzip.decompress(b) if b[:2] == b"\x1f\x8b" else b
 
 
-def cles(o, p=""):
-    if isinstance(o, dict): return [k for a, v in o.items() for k in cles(v, f"{p}.{a}")]
-    if isinstance(o, list): return cles(o[0], p + "[]") if o else [p + "[]"]
-    return [p]
-
-
-for u in ("https://data.brreg.no/robots.txt", "https://data.brreg.no/regnskapsregisteret/regnskap/v3/api-docs", "http://distribution.virk.dk/robots.txt"):
-    try: h, b = lire(u); print("##", u, len(b), b[:600].decode("utf8", "replace").replace("\n", " | "))
+for a in ("2026-07-01", "2026-01-01", "2025-07-01", "2025-01-01", "2024-01-01"):
+    d = json.loads(lire(U, {"size": 0, "track_total_hits": True, "query": {"bool": {"must": [{"range": {"offentliggoerelsesTidspunkt": {"gte": a}}}, {"match": {"dokumenter.dokumentMimeType": "xml"}}]}}}))
+    print("## depuis", a, d["hits"]["total"], flush=True)
+for u in ("https://datacvr.virk.dk/artikel/vilkaar-og-betingelser", "https://datacvr.virk.dk/artikel/system-til-system-adgang-til-regnskabsdata"):
+    try: t = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", re.sub(r"(?s)<(script|style).*?</\1>", " ", lire(u).decode("utf8", "replace")))); print("##", u, len(t), t[:6000])
     except Exception as e: print("##", u, repr(e))
-
-r2().download_file(SEAU, f"{RACINE}no/entreprises.parquet", "/tmp/no.parquet")
-c = duckdb.connect()
-print("colonnes :", [x[0] for x in c.execute("DESCRIBE SELECT * FROM '/tmp/no.parquet'").fetchall()])
-forme = "forme" if "forme" in [x[0] for x in c.execute("DESCRIBE SELECT * FROM '/tmp/no.parquet'").fetchall()] else None
-if forme: print(c.execute("SELECT forme, count(*) FROM '/tmp/no.parquet' GROUP BY 1 ORDER BY 2 DESC LIMIT 12").fetchall())
-L = [x[0] for x in c.execute(f"SELECT numero FROM '/tmp/no.parquet' WHERE {'forme IN (SELECT DISTINCT forme FROM ' + chr(39) + '/tmp/no.parquet' + chr(39) + ' WHERE forme ILIKE ' + chr(39) + '%AS%' + chr(39) + ')' if forme else 'true'} USING SAMPLE 60 ROWS").fetchall()]
-t, etats, exemple = time.time(), {}, None
-for n in L:
-    try: h, b = lire(f"https://data.brreg.no/regnskapsregisteret/regnskap/{n}"); e = 200; exemple = exemple or json.loads(b); nb = len(json.loads(b)); etats[f"exercices {nb}"] = etats.get(f"exercices {nb}", 0) + 1
-    except urllib.error.HTTPError as x: e = x.code
-    except Exception as x: e = type(x).__name__
-    etats[e] = etats.get(e, 0) + 1
-print("Norvège :", etats, f"{len(L) / (time.time() - t):.1f} appels/s"); print(sorted(set(cles(exemple))) if exemple else "")
-
-try:
-    h, b = lire("http://distribution.virk.dk/offentliggoerelser/_search", {"size": 1, "track_total_hits": True, "query": {"match_all": {}}, "sort": [{"offentliggoerelsesTidspunkt": "desc"}]})
-    d = json.loads(b); print("Danemark :", d["hits"]["total"], cles(d["hits"]["hits"][0]))
-    docs = d["hits"]["hits"][0]["_source"].get("dokumenter", []); print([(x.get("dokumentMimeType"), x.get("dokumentType")) for x in docs])
-    x = [x for x in docs if "xml" in (x.get("dokumentMimeType") or "")]
-    if x: h, b = lire(x[0]["dokumentUrl"]); print("XBRL :", len(b), h.get("Content-Encoding"), h.get("Content-Type"), b[:60])
-except Exception as e: print("Danemark :", repr(e), e.read()[:300] if hasattr(e, "read") else "")
+n, types, mimes, dims, unites, t0 = collections.Counter(), collections.Counter(), collections.Counter(), collections.Counter(), collections.Counter(), time.time()
+d = json.loads(lire(U, {"size": 120, "query": {"range": {"offentliggoerelsesTidspunkt": {"gte": "2026-06-01", "lte": "2026-07-15"}}}, "_source": ["dokumenter", "offentliggoerelsestype"]}))
+lus = 0
+for h in d["hits"]["hits"]:
+    types[h["_source"].get("offentliggoerelsestype")] += 1
+    for x in h["_source"]["dokumenter"]: mimes[(x["dokumentMimeType"], x["dokumentType"])] += 1
+    x = [x for x in h["_source"]["dokumenter"] if x["dokumentMimeType"] == "application/xml"]
+    if not x or lus >= 60: continue
+    r = ET.fromstring(lire(x[0]["dokumentUrl"])); lus += 1
+    for e in {e.tag.split("}")[-1] for e in r if e.get("contextRef")}: n[e] += 1
+    for e in r.iter():
+        if e.tag.endswith("explicitMember"): dims[(e.get("dimension") or "").split(":")[-1]] += 1
+        if e.tag.endswith("}measure"): unites[e.text] += 1
+print("## lus", lus, f"{lus / (time.time() - t0):.1f}/s", types, mimes); print("## dimensions", dims.most_common(12)); print("## unités", unites.most_common(8))
+print("## éléments", [k for k in n.most_common(400) if re.search(r"^(Revenue|ProfitLoss|Assets|Equity|Cash|AverageNumber|GrossProfit|GrossResult|ProfitLossFromOrd|IdentificationNumber|ReportingPeriod|Liabilit)", k[0])])
