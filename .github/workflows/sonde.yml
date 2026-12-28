@@ -17,4 +17,4 @@ jobs:
           R2_ACCOUNT_ID: ff81216e3bb191aa13a379e2f9244ab1
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
-        run: python sonde/enrichir.py
+        run: python sonde/controle.py
