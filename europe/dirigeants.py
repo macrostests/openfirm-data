@@ -169,7 +169,8 @@ def colombie(c):
     print("pièces :", c.execute("SELECT clase_identificacion_rl, count(*) FROM s GROUP BY 1 ORDER BY 2 DESC LIMIT 12").fetchall(), flush=True)
     c.execute("""CREATE TABLE t AS SELECT 'co' pays, numero_identificacion numero, CASE WHEN upper(clase_identificacion_rl) LIKE '%NIT%' THEN 'societe' ELSE 'personne' END AS type,
         trim(regexp_replace(representante_legal, '\\s+', ' ', 'g')) nom, NULL::VARCHAR numero_lie, 'Representante legal' role_brut, NULL::DATE depuis,
-        'Confecámaras, Registro Único Empresarial y Social (datos.gov.co)' AS source, 'CC BY-SA 4.0' licence FROM s""")
+        'Confecámaras, Registro Único Empresarial y Social (datos.gov.co)' AS source, 'CC BY-SA 4.0' licence FROM s
+        WHERE coalesce(clase_identificacion_rl, '') NOT IN ('TARJETA DE IDENTIDAD', 'REGISTRO CIVIL DE NACIMIENTO')""")   # pièces d'identité de mineurs
 
 
 def tchequie(c):
@@ -273,17 +274,23 @@ def finir(c, cc):
     s3 = r2()
     un = lambda q: c.execute(q).fetchone()
     s3.download_file(SEAU, f"{RACINE}{cc}/entreprises.parquet", "/tmp/base.parquet")
-    c.execute("""CREATE TABLE b AS SELECT DISTINCT ON (numero) CAST(numero AS VARCHAR) numero, statut, coalesce(TRY_CAST(individuelle AS BOOLEAN), false) ind
+    cols = {x[0] for x in c.execute("DESCRIBE SELECT * FROM read_parquet('/tmp/base.parquet')").fetchall()}
+    print("colonnes de la base :", sorted(cols), flush=True)
+    ind = "coalesce(TRY_CAST(individuelle AS BOOLEAN), false)" if "individuelle" in cols else "false"
+    c.execute(f"""CREATE TABLE b AS SELECT DISTINCT ON (numero) CAST(numero AS VARCHAR) numero, {"statut" if "statut" in cols else "'actif' statut"}, {ind} ind
         FROM read_parquet('/tmp/base.parquet')""")
     # Contacts, teneurs de registre et agents de réception : ce ne sont pas des dirigeants
     c.execute("""DELETE FROM t WHERE role_brut IN ('Kontaktisik', 'Osade registripidaja', 'Aktsiaraamatu pidaja',
-        'Menetlusdokumentide kättesaamiseks pädev isik', 'Kõrgemalseisev asutus')""")
+        'Menetlusdokumentide kättesaamiseks pädev isik', 'Kõrgemalseisev asutus', '訴訟代理人及非訴訟代理人')""")
+    # Associés mineurs ou sous protection, dits par le registre lui-même (Brésil) : jamais gardés
+    proteges = un("SELECT count(*) FROM t WHERE regexp_matches(role_brut, 'Menor|Incapaz')")[0]
+    c.execute("DELETE FROM t WHERE regexp_matches(role_brut, 'Menor|Incapaz')")
     lus = un("SELECT count(*) FROM t")[0]
     # Un nom de personne avec une longue suite de chiffres contient sans doute un numéro personnel : la ligne n'est pas gardée
     chiffres = un("SELECT count(*) FROM t WHERE type = 'personne' AND regexp_matches(nom, '[0-9]{5}')")[0]
     c.execute(f"""CREATE TABLE f AS SELECT DISTINCT t.pays || ':' || t.numero AS id, t.*, b.statut FROM t JOIN b USING (numero)
         WHERE NOT b.ind AND coalesce(nom, '') <> '' AND NOT (type = 'personne' AND regexp_matches(nom, '[0-9]{{5}}'))""")
-    st = {"pays": cc, "lu_le": time.strftime("%Y-%m-%d"), "lignes_lues": lus, "noms_avec_numero_ecartes": chiffres,
+    st = {"pays": cc, "lu_le": time.strftime("%Y-%m-%d"), "lignes_lues": lus, "mineurs_ou_proteges_ecartes": proteges, "noms_avec_numero_ecartes": chiffres,
           "sans_fiche": un("SELECT count(*) FROM t ANTI JOIN b USING (numero)")[0],
           "entreprises_individuelles_ecartees": un("SELECT count(*) FROM t JOIN b USING (numero) WHERE ind")[0]}
     st["lignes"], st["societes"], st["societes_actives"], st["personnes_lignes"], st["societes_liees_lignes"] = un("""SELECT count(*),
