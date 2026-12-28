@@ -5,9 +5,9 @@ dirigeants_stats.json (jamais servis par le Worker). Le journal (dépôt public)
 Gardé : nom, fonction, date d'entrée. Jamais lu ni gardé : numéro personnel (même masqué), naissance, tranche d'âge, adresse, contact.
 Écartés : mineurs quand le registre permet de les voir, entreprises individuelles (la fiche est déjà une personne).
 Deux personnes du même nom ne sont pas rapprochées.
-Usage : python europe/dirigeants.py ee|br|cz|co|us-ny|us-ct|tw|gb|us-pa
+Usage : python europe/dirigeants.py ee|br|cz|co|us-ny|us-ct|ar|tw|gb|us-pa
 """
-import base64, json, os, subprocess, sys, time, urllib.error, urllib.request, zipfile
+import base64, json, os, shutil, subprocess, sys, time, urllib.error, urllib.request, zipfile
 import duckdb
 from comptes import RACINE, SEAU, UA, r2, telecharger
 
@@ -270,6 +270,46 @@ def royaume_uni(c):
         columns={'a':'VARCHAR','b':'VARCHAR','d':'VARCHAR','e':'VARCHAR'})""")
 
 
+def argentine(c):
+    """IGJ, sociétés inscrites à Buenos Aires (CC BY 4.0) : le dernier lot semestriel. Le numéro du document et le genre ne sont pas lus.
+    Le lien avec la fiche passe par le CUIT de la société, donné dans la table des entités."""
+    p = json.loads(urllib.request.urlopen(urllib.request.Request("https://datos.jus.gob.ar/api/3/action/package_show"
+        "?id=entidades-constituidas-en-la-inspeccion-general-de-justicia-igj", headers=UA), timeout=200).read())["result"]
+    lot = max((x for x in p["resources"] if x["format"].upper() == "ZIP" and "semestre" in x["name"]), key=lambda x: x["name"])
+    print("lot :", lot["name"], flush=True)
+    telecharger(lot["url"], "/tmp/ar.zip")
+    trouves = {}
+
+    def fouiller(chemin, n=0):
+        with zipfile.ZipFile(chemin) as z:
+            for i in sorted(z.infolist(), key=lambda i: i.filename):
+                bas = i.filename.lower()
+                if bas.endswith(".zip") and n < 3:
+                    f = f"/tmp/ar-{n}-{len(trouves)}.zip"
+                    with z.open(i) as a, open(f, "wb") as b:
+                        shutil.copyfileobj(a, b)
+                    fouiller(f, n + 1); os.remove(f)
+                elif bas.endswith(".csv"):
+                    with z.open(i) as a:
+                        tete = a.readline().decode("utf-8-sig", "replace").lower()
+                    genre = "autorites" if "apellido_nombre" in tete else ("entites" if "cuit" in tete and "numero_correlativo" in tete else None)
+                    print("  ", i.filename, i.file_size // 1_000_000, "Mo", genre, flush=True)
+                    if genre:   # le dernier dans l'ordre des noms (mois le plus récent)
+                        with z.open(i) as a, open(f"/tmp/ar-{genre}.csv", "wb") as b:
+                            shutil.copyfileobj(a, b)
+                        trouves[genre] = i.filename
+    fouiller("/tmp/ar.zip")
+    if len(trouves) != 2:
+        raise RuntimeError(f"tables trouvées : {trouves}")
+    lire = lambda g: f"read_csv('/tmp/ar-{g}.csv', header=true, all_varchar=true, delim=',', quote='\"', escape='\"', normalize_names=true, ignore_errors=true)"
+    print("fonctions :", c.execute(f"SELECT descripcion_tipo_administrador, count(*) FROM {lire('autorites')} GROUP BY 1 ORDER BY 2 DESC LIMIT 25").fetchall(), flush=True)
+    print("radiation :", c.execute(f"SELECT dada_de_baja, count(*), count(nullif(cuit, '')) FROM {lire('entites')} GROUP BY 1").fetchall(), flush=True)
+    c.execute(f"""CREATE TABLE t AS SELECT 'ar' pays, e.cuit numero, 'personne' AS type, trim(a.apellido_nombre) nom, NULL::VARCHAR numero_lie,
+        trim(a.descripcion_tipo_administrador) role_brut, NULL::DATE depuis, 'Inspección General de Justicia (datos.jus.gob.ar)' AS source, 'CC BY 4.0' licence
+        FROM {lire('autorites')} a JOIN (SELECT DISTINCT numero_correlativo, regexp_replace(cuit, '[^0-9]', '', 'g') cuit FROM {lire('entites')}) e
+        USING (numero_correlativo) WHERE length(e.cuit) = 11""")
+
+
 def finir(c, cc):
     s3 = r2()
     un = lambda q: c.execute(q).fetchone()
@@ -317,5 +357,5 @@ if __name__ == "__main__":
     cc = sys.argv[1]
     con = duckdb.connect("/tmp/dirigeants.duckdb")
     con.execute("SET memory_limit='10GB'")
-    {"ee": estonie, "br": bresil, "cz": tchequie, "co": colombie, "us-ny": new_york, "us-ct": connecticut, "tw": taiwan, "gb": royaume_uni, "us-pa": pennsylvanie}[cc](con)
+    {"ee": estonie, "br": bresil, "cz": tchequie, "co": colombie, "us-ny": new_york, "us-ct": connecticut, "ar": argentine, "tw": taiwan, "gb": royaume_uni, "us-pa": pennsylvanie}[cc](con)
     finir(con, cc)
