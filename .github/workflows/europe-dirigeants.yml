@@ -1,0 +1,27 @@
+name: Europe (dirigeants, stockage privé)
+# 28.12.2026 : dirigeants publiés par les registres (Estonie, Brésil) vers R2, _state/europe/<cc>/dirigeants.parquet. Rien n'est servi par le site.
+# Le journal ne montre que des totaux.
+on:
+  workflow_dispatch:
+  push:
+    branches: [europe, claude/project-thread-nrm8wl]
+    paths: ["europe/dirigeants.py", ".github/workflows/europe-dirigeants.yml"]
+permissions: { contents: read }
+jobs:
+  dirigeants:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    concurrency: { group: "europe-dirigeants-${{ matrix.pays }}", cancel-in-progress: false }
+    strategy: { fail-fast: false, matrix: { pays: [ee, br] } }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ github.event_name == 'push' && github.ref || 'europe' }}" }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -q duckdb boto3 ijson
+      - name: Dirigeants
+        env:
+          R2_ACCOUNT_ID: ff81216e3bb191aa13a379e2f9244ab1
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: python europe/dirigeants.py ${{ matrix.pays }}
