@@ -14,7 +14,7 @@ jobs:
     timeout-minutes: 350
     strategy:
       max-parallel: 1
-      matrix: { minutes: [10, 320, 321] }
+      matrix: { minutes: [325, 326] }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

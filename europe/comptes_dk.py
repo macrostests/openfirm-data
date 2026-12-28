@@ -134,9 +134,13 @@ def main(minutes):
                 c.execute("COPY lot TO '/tmp/t.parquet' (FORMAT parquet, COMPRESSION zstd)"); c.execute("INSERT INTO brut SELECT * FROM lot")
                 s3.upload_file("/tmp/t.parquet", SEAU, f"{BRUT}{time.strftime('%Y%m%d-%H%M%S')}.parquet")
     print("documents lus :", faits, "; échecs :", echecs, "; sans chiffres :", c.execute("SELECT count(*) FROM brut WHERE fin IS NULL").fetchone()[0], flush=True)
-    c.execute("""CREATE TABLE t AS SELECT 'dk' pays, numero, debut, fin, consolide, devise, chiffre_affaires, resultat_net, NULL::DOUBLE ebitda, ebit, total_actif,
+    # La base danoise vient du LEI : son « numero » est le LEI, le numéro CVR est dans « numero_registre »
+    s3.download_file(SEAU, f"{RACINE}dk/entreprises.parquet", "/tmp/dk.parquet")
+    c.execute("""CREATE TABLE lien AS SELECT lpad(CAST(numero_registre AS VARCHAR), 8, '0') cvr, min(CAST(numero AS VARCHAR)) fiche
+        FROM '/tmp/dk.parquet' WHERE regexp_full_match(CAST(numero_registre AS VARCHAR), '[0-9]{7,8}') GROUP BY 1 HAVING count(DISTINCT numero) = 1""")
+    c.execute("""CREATE TABLE t AS SELECT 'dk' pays, coalesce(fiche, numero) numero, debut, fin, consolide, devise, chiffre_affaires, resultat_net, NULL::DOUBLE ebitda, ebit, total_actif,
         capitaux_propres, tresorerie, effectif, NULL::DOUBLE endettement_pct, false resultat_confidentiel, depose_le,
-        'Erhvervsstyrelsen, comptes publiés (XBRL)' AS source, 'à confirmer' licence FROM brut WHERE fin IS NOT NULL""")
+        'Erhvervsstyrelsen, comptes publiés (XBRL)' AS source, 'à confirmer' licence FROM brut LEFT JOIN lien ON cvr = numero WHERE fin IS NOT NULL""")
     # Notre base danoise est partielle (le registre complet demande un compte) : les comptes sans fiche sont gardés, jamais affichables seuls
     finir(c, "dk", part_reliee=0.05, formes_individuelles=("FUKI", "Enkeltmandsvirksomhed"))
 

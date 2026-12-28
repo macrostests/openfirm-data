@@ -34,6 +34,12 @@ def lignes(numero, comptes, jour):
     return r or [(numero,) + (None,) * 10 + (jour,)]
 
 
+def refusees_ok(refusees, nouvelles, jour):
+    for n in refusees:
+        nouvelles += lignes(n, [], jour)
+    return []
+
+
 def main(minutes):
     s3, c, jour = r2(), duckdb.connect(), datetime.date.today().isoformat()
     s3.download_file(SEAU, f"{RACINE}no/entreprises.parquet", "/tmp/no.parquet")
@@ -50,7 +56,7 @@ def main(minutes):
     print("formes :", formes, "; restent à lire :", len(suite), flush=True)
     if not suite and not fichiers:
         raise RuntimeError("aucune société à lire : forme juridique non reconnue")
-    fin, nouvelles, etats, erreurs = time.time() + minutes * 60, [], {}, 0
+    fin, nouvelles, etats, erreurs, refusees = time.time() + minutes * 60, [], {}, 0, []
     for n in suite:
         if time.time() > fin:
             break
@@ -58,7 +64,7 @@ def main(minutes):
         try:
             with urllib.request.urlopen(urllib.request.Request(URL + n, headers={**UA, "Accept": "application/json"}), timeout=60) as r:
                 nouvelles += lignes(n, json.loads(r.read()), jour); e = 200
-            erreurs = 0
+            erreurs, refusees = 0, refusees_ok(refusees, nouvelles, jour)
         except urllib.error.HTTPError as x:
             e = x.code
             if e == 404:
@@ -66,12 +72,13 @@ def main(minutes):
             elif e == 429:
                 print("limite atteinte : arrêt", flush=True); etats[e] = 1; break
             else:
-                erreurs += 1
+                # Le registre répond toujours 500 pour certaines sociétés (les banques et assurances ne sont pas dans cette API) : gardées vides si l'appel suivant marche
+                erreurs += 1; refusees += [n] if e == 500 else []
         except (OSError, ValueError) as x:
             e, erreurs = type(x).__name__, erreurs + 1
         etats[e] = etats.get(e, 0) + 1
-        if erreurs >= 10:
-            print("dix échecs de suite : arrêt", flush=True); break
+        if erreurs >= 30:
+            print("trente échecs de suite : arrêt", flush=True); break
         time.sleep(max(0, PAUSE - (time.time() - t)))
     print("appels :", etats, flush=True)
     if nouvelles:
