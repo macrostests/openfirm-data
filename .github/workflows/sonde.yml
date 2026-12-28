@@ -6,7 +6,11 @@ permissions: { contents: read }
 jobs:
   sonde:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 4
+    strategy:
+      fail-fast: false
+      matrix:
+        source: [sec gleif isin, uk_comptes, uk_psc, fr ofac onu seco, lv, esef, sk fi, ee ted wikidata, ue icij, sbti fts, cordis eprtr]
     steps:
       - uses: actions/checkout@v4
-      - run: python3 sonde/comptes.py
+      - run: python3 sonde/comptes.py ${{ matrix.source }}

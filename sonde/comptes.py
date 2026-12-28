@@ -27,7 +27,7 @@ def index(url): return zipfile.ZipFile(Distant(url)).namelist()
 def sec(): return f"{len(index('https://www.sec.gov/Archives/edgar/daily-index/xbrl/companyfacts.zip'))} sociétés avec comptes XBRL"
 def uk_comptes():
     b = "https://download.companieshouse.gov.uk/"
-    z = re.findall(r'href="(Accounts_Monthly_Data[^"]+\.zip)"', lire(b + "en_monthlyaccountsdata.html").decode())
+    z = re.findall(r'href="(Accounts_Monthly_Data[^"]+\.zip)"', lire(b + "en_monthlyaccountsdata.html").decode())[:2]
     def n(u):
         try: return {x.split("_")[2] for x in index(b + u) if x.count("_") >= 3}
         except Exception as e: return set()
@@ -117,5 +117,5 @@ T = [sec, uk_comptes, uk_psc, isin, gleif, fr, lv, esef, sk, fi, ee, ofac, onu, 
 def go(f):
     try: return f"{f.__name__} : {f()}"
     except Exception as e: return f"{f.__name__} ECHEC {type(e).__name__} {str(e)[:200]}"
-with cf.ThreadPoolExecutor(12) as p:
-    for x in cf.as_completed([p.submit(go, f) for f in T]): print(x.result()[:1800], flush=True)
+for f in T:
+    if f.__name__ in sys.argv[1:]: print(go(f)[:1800], flush=True)
