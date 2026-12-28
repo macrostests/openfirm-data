@@ -227,7 +227,7 @@
  "hk": {
   "freq": "quotidien",
   "paquets_jour": 3,
-  "registre": "Hong Kong, Companies Registry (API ouverte des sociétés en vie + listes hebdomadaires) ; récolte en plusieurs passages"
+  "registre": "Hong Kong, Companies Registry (API ouverte des sociétés en vie + listes hebdomadaires) ; nouvelles listes chaque nuit, parcours complet tous les 90 jours"
  },
  "tg": {
   "freq": "mensuel",
