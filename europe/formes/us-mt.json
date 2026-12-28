@@ -2,7 +2,7 @@
 {
 "forme": "Exempt organization",
 "libelle": "Exempt organization",
-"categorie": "AUTRE",
+"categorie": "ASSOCIATION",
 "elf": null,
 "total": 9660,
 "actives": 9660
@@ -50,7 +50,7 @@
 {
 "forme": "Single Member LLC",
 "libelle": "Single Member LLC",
-"categorie": "AUTRE",
+"categorie": "LIMITEE",
 "elf": null,
 "total": 264,
 "actives": 0

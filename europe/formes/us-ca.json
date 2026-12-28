@@ -18,7 +18,7 @@
 {
 "forme": "Exempt organization",
 "libelle": "Exempt organization",
-"categorie": "AUTRE",
+"categorie": "ASSOCIATION",
 "elf": null,
 "total": 184564,
 "actives": 184564
@@ -82,7 +82,7 @@
 {
 "forme": "Single Member LLC",
 "libelle": "Single Member LLC",
-"categorie": "AUTRE",
+"categorie": "LIMITEE",
 "elf": null,
 "total": 749,
 "actives": 0
@@ -154,7 +154,7 @@
 {
 "forme": "Housing Co-op",
 "libelle": "Housing Co-op",
-"categorie": "AUTRE",
+"categorie": "COOPERATIVE",
 "elf": null,
 "total": 2,
 "actives": 0
