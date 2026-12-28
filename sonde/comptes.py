@@ -27,12 +27,13 @@ def index(url): return zipfile.ZipFile(Distant(url)).namelist()
 def sec(): return f"{len(index('https://www.sec.gov/Archives/edgar/daily-index/xbrl/companyfacts.zip'))} sociétés avec comptes XBRL"
 def uk_comptes():
     b = "https://download.companieshouse.gov.uk/"
-    z = re.findall(r'href="(Accounts_Monthly_Data[^"]+\.zip)"', lire(b + "en_monthlyaccountsdata.html").decode())[:2]
-    def n(u):
-        try: return {x.split("_")[2] for x in index(b + u) if x.count("_") >= 3}
-        except Exception as e: return set()
-    with cf.ThreadPoolExecutor(4) as p: r = list(p.map(n, z))
-    return f"{len(z)} mois listés, {len(set().union(*r))} sociétés distinctes, par mois {[(u[-16:-4], len(x)) for u, x in zip(z, r)]}"
+    t = lire(b + "en_monthlyaccountsdata.html").decode("utf-8", "replace")
+    z = re.findall(r'href="([^"]+\.zip)"', t)
+    x = {}
+    for u in z[:2] + z[-1:]:
+        n = index(u if u.startswith("http") else b + u)
+        x[u] = (len(n), len({i.split("_")[2] for i in n if i.count("_") >= 3}))
+    return f"{len(z)} fichiers ; {x}"
 def uk_psc():
     b = "https://download.companieshouse.gov.uk/"
     z = sorted(set(re.findall(r'href="(psc-snapshot[^"]+\.zip)"', lire(b + "en_pscdata.html").decode())))
@@ -111,9 +112,15 @@ def wikidata():
         q = "PREFIX wdt: <http://www.wikidata.org/prop/direct/> SELECT (COUNT(DISTINCT ?s) AS ?n) WHERE { %s }" % m
         r[n] = json.loads(lire("https://qlever.dev/api/wikidata?query=" + urllib.parse.quote(q), h={"Accept": "application/sparql-results+json"}))["results"]["bindings"][0]["n"]["value"]
     return str(r)
+def ee_comptes():
+    f = zipfile.ZipFile(io.BytesIO(lire("https://avaandmed.ariregister.rik.ee/sites/default/files/1.aruannete_yldandmed_kuni_30112026_0.zip", t=100)))
+    t = io.TextIOWrapper(f.open(f.namelist()[0]), encoding="utf-8-sig", errors="replace"); r = csv.reader(t, delimiter=";"); e = next(r)
+    i = e.index("registrikood"); s = set(); n = 0
+    for l in r: n += 1; s.add(l[i])
+    return f"{n} rapports, {len(s)} sociétés, colonnes {e}"
 def eprtr(): r = ouvrir("https://industry.eea.europa.eu/download"); return str(r.status)
 
-T = [sec, uk_comptes, uk_psc, isin, gleif, fr, lv, esef, sk, fi, ee, ofac, onu, ue, seco, icij, ted, sbti, fts, cordis, wikidata, eprtr]
+T = [sec, uk_comptes, uk_psc, isin, gleif, fr, lv, esef, sk, fi, ee, ofac, onu, ue, seco, icij, ted, sbti, fts, cordis, wikidata, eprtr, ee_comptes]
 def go(f):
     try: return f"{f.__name__} : {f()}"
     except Exception as e: return f"{f.__name__} ECHEC {type(e).__name__} {str(e)[:200]}"

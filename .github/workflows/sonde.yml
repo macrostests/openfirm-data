@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        source: [sec gleif isin, uk_comptes, uk_psc, fr ofac onu seco, lv, esef, sk fi, ee ted wikidata, ue icij, sbti fts, cordis eprtr]
+        source: [uk_comptes, esef, ee_comptes, isin, sec, icij, ue, sk]
     steps:
       - uses: actions/checkout@v4
       - run: python3 sonde/comptes.py ${{ matrix.source }}
