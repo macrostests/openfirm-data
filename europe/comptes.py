@@ -121,7 +121,7 @@ def estonie(c):
         FROM g JOIN q USING (report_id)""")
 
 
-def finir(c, cc):
+def finir(c, cc, part_reliee=0.5, formes_individuelles=()):
     s3 = r2()
     c.execute(f"""CREATE TABLE f AS SELECT pays || ':' || numero AS id, * FROM t WHERE numero IS NOT NULL AND fin IS NOT NULL
         AND fin BETWEEN DATE '1990-01-01' AND current_date
@@ -138,7 +138,10 @@ def finir(c, cc):
     print("résultats à 0 avec un chiffre d'affaires :", zeros, "; comptes suspects :", un("SELECT count(*) FROM f WHERE suspect")[0], flush=True)
     lus, (gardes, societes) = un("SELECT count(*) FROM t")[0], un("SELECT count(*), count(DISTINCT numero) FROM f")
     s3.download_file(SEAU, f"{RACINE}{cc}/entreprises.parquet", "/tmp/base.parquet")
-    c.execute("CREATE TABLE b AS SELECT DISTINCT ON (id) CAST(numero AS VARCHAR) numero, statut, coalesce(individuelle, false) ind FROM read_parquet('/tmp/base.parquet')")
+    # Norvège et Danemark : la colonne « individuelle » est vide, la forme juridique la remplace
+    forme = "OR forme_brute IN (" + ", ".join(f"'{x}'" for x in formes_individuelles) + ")" if formes_individuelles else ""
+    c.execute(f"""CREATE TABLE b AS SELECT DISTINCT ON (id) CAST(numero AS VARCHAR) numero, statut,
+        coalesce(coalesce(TRY_CAST(individuelle AS BOOLEAN), false) {forme}, false) ind FROM read_parquet('/tmp/base.parquet')""")
     # Une entreprise individuelle est une personne : ses comptes ne sont pas gardés
     individuelles = un("SELECT count(DISTINCT numero) FROM f JOIN b USING (numero) WHERE ind")[0]
     c.execute("DELETE FROM f WHERE numero IN (SELECT numero FROM b WHERE ind)")
@@ -159,7 +162,7 @@ def finir(c, cc):
         if e.response["Error"]["Code"] not in ("NoSuchKey", "404"):
             raise
         avant = 0
-    if st["comptes"] < 0.8 * avant or reliees < 0.5 * st["societes"]:
+    if st["comptes"] < 0.8 * avant or reliees < part_reliee * st["societes"]:
         raise RuntimeError(f"{cc} : {st['comptes']} comptes contre {avant} avant, {reliees} sociétés reliées ; rien n'est écrit")
     c.execute(f"COPY (SELECT {', '.join(COLONNES)} FROM f ORDER BY numero, fin) TO '/tmp/comptes.parquet' (FORMAT parquet, COMPRESSION zstd)")
     s3.upload_file("/tmp/comptes.parquet", SEAU, f"{RACINE}{cc}/comptes.parquet")

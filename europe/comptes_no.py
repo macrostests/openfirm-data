@@ -43,7 +43,7 @@ def main(minutes):
         s3.download_file(SEAU, k, "/tmp/k.parquet")
         c.execute("INSERT INTO brut BY NAME SELECT * FROM '/tmp/k.parquet'")
     # Sociétés tenues de déposer (AS, ASA et sociétés européennes) d'abord ; relues après onze mois
-    suite = [x[0] for x in c.execute("""SELECT CAST(numero AS VARCHAR) n FROM '/tmp/no.parquet' WHERE statut = 'actif' AND NOT coalesce(individuelle, false)
+    suite = [x[0] for x in c.execute("""SELECT CAST(numero AS VARCHAR) n FROM '/tmp/no.parquet' WHERE statut = 'actif' 
         AND forme_brute IN ('ASA', 'AS', 'SE') AND n NOT IN (SELECT numero FROM brut WHERE lu_le > current_date - 330)
         ORDER BY forme_brute = 'AS', hash(n)""").fetchall()]
     formes = c.execute("SELECT forme_brute, count(*) FROM '/tmp/no.parquet' WHERE statut = 'actif' GROUP BY 1 ORDER BY 2 DESC LIMIT 6").fetchall()
@@ -83,7 +83,7 @@ def main(minutes):
     c.execute("""CREATE TABLE t AS SELECT 'no' pays, numero, debut, fin, consolide, devise, chiffre_affaires, resultat_net, NULL::DOUBLE ebitda, ebit, total_actif,
         capitaux_propres, tresorerie, NULL::DOUBLE effectif, NULL::DOUBLE endettement_pct, false resultat_confidentiel, NULL::DATE depose_le,
         'Regnskapsregisteret (Brønnøysundregistrene)' AS source, 'NLOD 2.0' licence FROM brut WHERE fin IS NOT NULL""")
-    finir(c, "no")
+    finir(c, "no", formes_individuelles=("ENK",))
 
 
 if __name__ == "__main__":
