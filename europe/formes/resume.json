@@ -19,7 +19,7 @@
   "classees_pct": 92.13,
   "elf_trouves": 27,
   "actives_par_categorie": {
-   "INDIVIDUELLE": 466429,
+   "INDIVIDUELLE": 466389,
    "ACTIONS": 426914,
    "ASSOCIATION": 131232,
    "AUTRE": 92907,
@@ -131,11 +131,11 @@
  },
  "pe": {
   "formes": 2,
-  "classees_pct": 84.09,
+  "classees_pct": 87.13,
   "elf_trouves": 0,
   "actives_par_categorie": {
-   "INDIVIDUELLE": 12196869,
-   "AUTRE": 1322664
+   "INDIVIDUELLE": 12619051,
+   "AUTRE": 900482
   }
  },
  "cl": {
@@ -488,10 +488,10 @@
   "classees_pct": 87.54,
   "elf_trouves": 10,
   "actives_par_categorie": {
-   "LIMITEE": 2279421,
-   "AUTRE": 344769,
-   "ACTIONS": 86980,
-   "PERSONNES": 4060,
+   "LIMITEE": 2279648,
+   "AUTRE": 344787,
+   "ACTIONS": 86976,
+   "PERSONNES": 4059,
    "COOPERATIVE": 3
   }
  },
@@ -501,7 +501,7 @@
   "elf_trouves": 16,
   "actives_par_categorie": {
    "LIMITEE": 676996,
-   "ASSOCIATION": 101918,
+   "ASSOCIATION": 101919,
    "FONDATION": 45543,
    "PERSONNES": 68143,
    "COOPERATIVE": 11116,
@@ -548,12 +548,12 @@
   "classees_pct": 100.0,
   "elf_trouves": 0,
   "actives_par_categorie": {
-   "LIMITEE": 2610469,
-   "ACTIONS": 540047,
-   "ASSOCIATION": 269210,
-   "PERSONNES": 154643,
-   "FIDUCIE": 4645,
-   "AUTRE": 111
+   "LIMITEE": 2618209,
+   "ACTIONS": 540541,
+   "ASSOCIATION": 269636,
+   "PERSONNES": 154555,
+   "FIDUCIE": 4643,
+   "AUTRE": 110
   }
  },
  "us-pa": {
@@ -614,12 +614,12 @@
  },
  "so": {
   "formes": 5,
-  "classees_pct": 99.06,
+  "classees_pct": 99.18,
   "elf_trouves": 0,
   "actives_par_categorie": {
-   "LIMITEE": 418,
+   "LIMITEE": 477,
    "AUTRE": 4,
-   "SUCCURSALE": 3
+   "SUCCURSALE": 4
   }
  },
  "ws": {
@@ -2684,16 +2684,12 @@
   }
  },
  "us-il": {
-  "formes": 20,
-  "classees_pct": 61.96,
+  "formes": 2,
+  "classees_pct": 100.0,
   "elf_trouves": 0,
   "actives_par_categorie": {
-   "AUTRE": 0,
-   "ACTIONS": 0,
-   "ASSOCIATION": 62008,
-   "LIMITEE": 0,
-   "PERSONNES": 0,
-   "COOPERATIVE": 0
+   "ACTIONS": 488030,
+   "LIMITEE": 568274
   }
  },
  "us-in": {

@@ -4,7 +4,7 @@
 "libelle": "Entreprise Individuelle",
 "categorie": "INDIVIDUELLE",
 "elf": null,
-"total": 10120,
+"total": 10194,
 "actives": 0
 },
 {
@@ -12,7 +12,7 @@
 "libelle": "Société à Responsabilité Limitée Unipersonnelle",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 6503,
+"total": 6561,
 "actives": 0
 },
 {
@@ -20,7 +20,7 @@
 "libelle": "Société à Responsabilité Limitée",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 5159,
+"total": 5195,
 "actives": 0
 },
 {
@@ -36,7 +36,7 @@
 "libelle": "Société par Action Simplifiée Unipersonnelle",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 183,
+"total": 184,
 "actives": 0
 },
 {
@@ -44,7 +44,7 @@
 "libelle": "Succursale",
 "categorie": "SUCCURSALE",
 "elf": null,
-"total": 171,
+"total": 172,
 "actives": 0
 },
 {
@@ -68,7 +68,7 @@
 "libelle": "Groupement d'Intèrêt Economique",
 "categorie": "PERSONNES",
 "elf": null,
-"total": 85,
+"total": 86,
 "actives": 0
 },
 {
