@@ -11177,13 +11177,23 @@ def us_federal():   # 28.12 : États américains sans registre gratuit. Trois li
         garder(pd.DataFrame({"numero": "EIN-" + d["EIN"], "nom": d["NAME"], "ville": d["CITY"], "etat": d["STATE"], "code_postal": d["ZIP"].str[:5], "forme_brute": "Exempt organization", "statut": "actif"}), "IRS, Exempt Organizations Business Master File", False)
     # 2. FMCSA : transporteurs
     try:
-        telecharger("https://data.transportation.gov/resource/az4n-8mr2.csv?$limit=50000000", "/tmp/fm.csv"); col = {re.sub(r"\W+", "_", c.strip().lower()): c for c in pd.read_csv("/tmp/fm.csv", nrows=0).columns}
-        print(f"[us] colonnes FMCSA : {sorted(col)[:160]}", flush=True)
-        c = {k: next((col[x] for x in v if x in col), None) for k, v in {"numero": ["dot_number"], "nom": ["legal_name"], "ville": ["phy_city"], "etat": ["phy_state"], "code_postal": ["phy_zip"]}.items()}; f = col.get("business_org_desc")
-        for d in pd.read_csv("/tmp/fm.csv", dtype=str, usecols=[x for x in [*c.values(), f] if x], chunksize=500000, on_bad_lines="skip", encoding_errors="replace"):
+        B = "https://data.transportation.gov/resource/az4n-8mr2"; L1 = json.loads(get(B + ".json?$limit=50", 120)); dispo = sorted({k for r in L1 for k in r}); print(f"[us] colonnes FMCSA : {dispo}", flush=True)
+        c = {"numero": "dot_number", "nom": "legal_name", "ville": "phy_city", "etat": "phy_state", "code_postal": "phy_zip"}; f = "business_org_desc" if "business_org_desc" in dispo else None; pas = 200000
+        for k in range(60):   # par pages : l'export entier répond 503
+            for essai in range(4):
+                try:
+                    telecharger(B + ".csv?" + urllib.parse.urlencode({"$select": ",".join([*c.values(), *([f] if f else [])]), "$order": "dot_number", "$limit": pas, "$offset": k * pas}), "/tmp/fm.csv"); break
+                except Exception as e:
+                    if essai == 3:
+                        raise
+                    time.sleep(30 * (essai + 1))
+            d = pd.read_csv("/tmp/fm.csv", dtype=str, on_bad_lines="skip", encoding_errors="replace"); fini = len(d) < pas
             if f:
                 d = d[~d[f].fillna("").str.contains("individual|sole", case=False)]
-            garder(pd.DataFrame({k: d[v] for k, v in c.items()}).assign(numero=lambda x: "DOT-" + x["numero"], code_postal=lambda x: x["code_postal"].str[:5], forme_brute=d[f] if f else None, statut="autre"), "FMCSA, Company Census File", True)
+            garder(pd.DataFrame({x: d[v] for x, v in c.items()}).assign(numero=lambda x: "DOT-" + x["numero"], code_postal=lambda x: x["code_postal"].str[:5], forme_brute=d[f] if f else None, statut="autre"), "FMCSA, Company Census File", True)
+            if fini:
+                break
+            time.sleep(1)
         os.remove("/tmp/fm.csv")
     except Exception as e:
         print(f"[us] FMCSA non lu : {type(e).__name__} {str(e)[:200]}", flush=True)
