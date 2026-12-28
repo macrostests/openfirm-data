@@ -1039,6 +1039,40 @@ def us_ny():
             ville=("dos process city", "city"))
 
 
+def us_ny_tout():   # 28.12 : New York, sociétés dissoutes ou fermées comprises : la liste des actives (chaque semaine) + tous les dépôts depuis l'origine (63wc-4exh, 21 M de lignes). Une entité absente de la liste des actives n'est plus active
+    import duckdb
+    os.environ["OF_FORCER"] = "1"
+    try:
+        us_ny()
+    finally:
+        os.environ.pop("OF_FORCER", None)
+    A = f"{SORTIE}/us-ny/entreprises.parquet"; a = pd.read_parquet(A); print(f"[us-ny] {len(a)} actives", flush=True)
+    if len(a) < 4000000:
+        raise RuntimeError("us-ny : liste des actives incomplète")
+    B = "https://data.ny.gov/resource/63wc-4exh.csv?"; pas = 1000000; os.makedirs("/tmp/ny", exist_ok=True); n = 0
+    tot = int(json.loads(get("https://data.ny.gov/resource/63wc-4exh.json?$select=count(*)", 120))[0]["count"])
+    for k in range(60):
+        f = f"/tmp/ny/{k:03d}.csv"
+        for essai in range(5):
+            try:
+                telecharger(B + urllib.parse.urlencode({"$select": "corpid_num,date_filed,dis_eff_date,entitytype,documenttype,corp_name,juris", "$order": ":id", "$limit": pas, "$offset": k * pas}), f); break
+            except Exception as e:
+                if essai == 4:
+                    raise
+                print(f"[us-ny] page {k} : {type(e).__name__} {str(e)[:80]}, nouvel essai", flush=True); time.sleep(30 * (essai + 1))
+        d = pd.read_csv(f, dtype=str, on_bad_lines="skip", encoding_errors="replace"); os.remove(f); d.to_parquet(f.replace(".csv", ".parquet"), index=False); n += len(d); print(f"[us-ny] dépôts : {n} sur {tot}", flush=True)
+        if len(d) < pas:
+            break
+        time.sleep(1)
+    if n < 0.99 * tot:
+        raise RuntimeError(f"us-ny : {n} dépôts lus sur {tot}, rien n'est écrit")
+    d = duckdb.connect().execute("""select ltrim(corpid_num, '0') as numero, arg_max(corp_name, date_filed) filter (corp_name is not null and trim(corp_name) <> '') as nom, arg_max(entitytype, date_filed) filter (entitytype is not null) as forme_brute,
+        min(date_filed)[:10] as date_debut, max(coalesce(dis_eff_date, date_filed)) filter (regexp_matches(upper(documenttype), 'DISSOL|ANNUL|CANCEL|TERMINAT|SURRENDER|MERGE|CONSOLIDAT'))[:10] as date_fin from '/tmp/ny/*.parquet' where corpid_num is not null group by 1""").df()
+    vus = set(a["numero"].astype(str).str.lstrip("0")); d = d[d["nom"].notna() & ~d["numero"].isin(vus)].copy(); print(f"[us-ny] {len(d)} entités qui ne sont plus dans la liste des actives, dont {int(d['date_fin'].notna().sum())} avec une date de fin ; formes {d['forme_brute'].value_counts().head(8).to_dict()}", flush=True)
+    d["statut"] = "radie"; d["pays"] = "us-ny"; d["id"] = "us-ny:" + d["numero"]; d["source"] = "New York Department of State (Corporations and Other Entities: All Filings, data.ny.gov)"; d["licence"] = "données publiques de l'État de New York"
+    ecrire("us-ny", pd.concat([a, d], ignore_index=True).drop_duplicates("id"), {"note": "entités absentes de la liste des actives : comptées radiées ; date de fin connue pour une partie"})
+
+
 def us_co():
     socrata("us-co", "data.colorado.gov", "4ykn-tg5h", source="Colorado Secretary of State (Business Entities, data.colorado.gov)",
             licence="données publiques de l'État du Colorado", num=("entityid", "entity id"), nom=("entityname", "entity name"),
@@ -11395,7 +11429,7 @@ PAYS = {
         "ro": roumanie, "si": slovenie, "md": moldavie, "ua": ukraine,
         "sg": singapour, "ca": canada, "lts": lituanie_sonde,
         "brs": bresil_sonde, "aus": australie_sonde, "au": australie, "br": bresil,
-        "us-ny": us_ny, "us-co": us_co, "us-or": us_or, "us-ct": us_ct,
+        "us-ny": us_ny_tout, "us-co": us_co, "us-or": us_or, "us-ct": us_ct,
         "pe": perou, "ar": argentine, "il": israel, "cl": chili,
         "tw": taiwan, "ec": equateur, "jp": japon, "cy": chypre,
         "py": paraguay, "mx": mexique, "in": inde,
