@@ -11555,20 +11555,20 @@ def illinois():   # 28.12 : Illinois, accord de Louis (carte du 28.12, 21 h 16).
     for n, mst, nam, arp, an in (("llc", "llcallmst.csv", "llcallnam.csv", "llcallarp.csv", "cur_year_due"), ("corporate", "cdxallmst.csv", "cdxallnam.csv", "cdxallarp.csv", "cr_paid_batch_yr")):
         telecharger(f"https://github.com/fgregg/il-corporate-filings/releases/download/nightly/{n}.zip", "/tmp/il.zip"); z = zipfile.ZipFile("/tmp/il.zip"); llc = n == "llc"
         lire = lambda f, c: pd.read_csv(z.open(f), dtype=str, usecols=c, on_bad_lines="skip", encoding_errors="replace").drop_duplicates("file_number")
-        a = lire(mst, ["file_number", "status_code", "organized_date", "dissolution_date", "records_off_city", "records_off_zip"] if llc else ["file_number", "incorp_date", "status"])
+        a = lire(mst, ["file_number", "status_code", "organized_date", "status_date", "records_off_city", "records_off_zip"] if llc else ["file_number", "incorp_date", "status"])
         d = lire(nam, ["file_number", "name"]).merge(a, on="file_number", how="left").merge(lire(arp, ["file_number", an]), on="file_number", how="left"); z.close(); os.remove("/tmp/il.zip")
         d["code"] = d["status_code" if llc else "status"].fillna("?"); rec = d[an].fillna("").isin(["2022", "2023", "2024"])
-        t = pd.DataFrame({"c": d["code"], "r": rec, "f": d["dissolution_date"].fillna("0000").str[:4].ne("0000") if llc else False}).groupby("c").agg(n=("r", "size"), recent=("r", "mean"), dissous=("f", "mean")).round(3)
-        vifs = set(t.index[(t["recent"] >= 0.8) & (t["n"] >= 1000)]); morts = set(t.index[t["recent"] < 0.2])   # la situation n'est pas expliquée dans les fichiers : déduite des rapports annuels récents
+        t = pd.DataFrame({"c": d["code"], "r": rec}).groupby("c").agg(n=("r", "size"), recent=("r", "mean")).round(3)
+        vifs = set(t.index[(t["recent"] >= 0.8) & (t["n"] >= 1000)]); morts = set(t.index[t["recent"] < 0.3])   # la situation n'est pas expliquée dans les fichiers : déduite des rapports annuels récents
         print(f"[il] {n} : {len(d)} noms ; codes {t.to_dict('index')} ; en activité {sorted(vifs)}, fermées {sorted(morts)}", flush=True)
-        o = pd.DataFrame({"numero": ("LLC-" if llc else "CORP-") + d["file_number"], "numero_registre": d["file_number"], "nom": d["name"].str.strip(), "forme_brute": "Limited liability company" if llc else "Corporation", "statut": d["code"].map(lambda c: "actif" if c in vifs else ("radie" if c in morts else "autre")), "date_debut": d["organized_date" if llc else "incorp_date"], "date_fin": d["dissolution_date"] if llc else None})
+        o = pd.DataFrame({"numero": ("LLC-" if llc else "CORP-") + d["file_number"], "numero_registre": d["file_number"], "nom": d["name"].str.strip(), "forme_brute": "Limited liability company" if llc else "Corporation", "statut": d["code"].map(lambda c: "actif" if c in vifs else ("radie" if c in morts else "autre")), "date_debut": d["organized_date" if llc else "incorp_date"], "date_fin": None})
         if llc:
-            o.loc[o["date_fin"].fillna("0000").str[:4].ne("0000"), "statut"] = "radie"; o["ville"] = d["records_off_city"].str.strip(); o["code_postal"] = d["records_off_zip"].str[:5]
+            o["date_fin"] = d["status_date"].where(o["statut"].eq("radie")); o["ville"] = d["records_off_city"].str.strip(); o["code_postal"] = d["records_off_zip"].str[:5]
         M.append(o)
     d = pd.concat(M, ignore_index=True); d = d[d["nom"].fillna("").str.len().gt(1)].copy()
     for c in ("date_debut", "date_fin"):
         d[c] = d[c].where(d[c].fillna("").str.match(r"(?:1[6-9]|20)[0-9]{2}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])$"))
-    d["pays"] = "us-il"; d["id"] = "us-il:" + d["numero"]; d["source"] = "Illinois Secretary of State, fichiers publics du 15.11.2023 (copie du projet il-corporate-filings)"; d["licence"] = "registre public de l'État, licence de la copie non précisée"
+    d["pays"] = "us-il"; d["id"] = "us-il:" + d["numero"]; d["date_fin"] = d["date_fin"].where(d["date_fin"].fillna("") <= "2023-11-15"); d["source"] = "Illinois Secretary of State, fichiers publics du 15.11.2023 (copie du projet il-corporate-filings)"; d["licence"] = "registre public de l'État, licence de la copie non précisée"
     print(f"[il] {len(d)} entités ; {d['statut'].value_counts().to_dict()}", flush=True)
     ecrire("us-il", d.reset_index(drop=True), {"registre": True, "partiel": True, "note": "registre de l'État au 15 novembre 2023, situation déduite des rapports annuels ; rien de plus récent n'est accessible gratuitement"})
 
