@@ -5,7 +5,7 @@ dirigeants_stats.json (jamais servis par le Worker). Le journal (dépôt public)
 Gardé : nom, fonction, date d'entrée. Jamais lu ni gardé : numéro personnel (même masqué), naissance, tranche d'âge, adresse, contact.
 Écartés : mineurs quand le registre permet de les voir, entreprises individuelles (la fiche est déjà une personne).
 Deux personnes du même nom ne sont pas rapprochées.
-Usage : python europe/dirigeants.py ee|br|cz|co|us-ny|us-ct|ar|tw|gb|us-pa
+Usage : python europe/dirigeants.py ee|br|cz|co|us-ny|us-ct|ar|ec|tw|gb|us-pa
 """
 import base64, json, os, shutil, subprocess, sys, time, urllib.error, urllib.request, zipfile
 import duckdb
@@ -311,6 +311,35 @@ def argentine(c):
         AND coalesce(a.descripcion_tipo_administrador, '') <> 'SOCIO'""")   # associés : loi pas encore lue pour eux
 
 
+def equateur(c):
+    """Superintendencia de Compañías, annuaire des sociétés : le représentant légal et sa fonction. Rue et téléphone ne sont pas gardés."""
+    import csv, unicodedata, openpyxl
+    telecharger("https://mercadodevalores.supercias.gob.ec/reportes/excel/directorio_companias.xlsx", "/tmp/ec.xlsx")
+    norme = lambda x: unicodedata.normalize("NFD", str(x or "")).encode("ascii", "ignore").decode().strip().upper()
+    f = openpyxl.load_workbook("/tmp/ec.xlsx", read_only=True, data_only=True).worksheets[0]
+    pos, n = None, 0
+    with open("/tmp/ec.csv", "w", newline="", encoding="utf-8") as s:
+        w = csv.writer(s, quoting=csv.QUOTE_ALL)
+        for ligne in f.iter_rows(values_only=True):
+            if pos is None:
+                t = [norme(x) for x in ligne]
+                if "RUC" in t and "REPRESENTANTE" in t:
+                    pos = [t.index("RUC"), t.index("REPRESENTANTE"), t.index("CARGO") if "CARGO" in t else None]
+                    print("colonnes :", [x for x in t if x], flush=True)
+                continue
+            v = [" ".join(str(ligne[i]).split()) if i is not None and i < len(ligne) and ligne[i] is not None else "" for i in pos]
+            n += 1
+            if v[1]:
+                w.writerow(v)
+    if pos is None:
+        raise RuntimeError("en-tête non trouvé")
+    print(n, "lignes", flush=True)
+    c.execute("""CREATE TABLE t AS SELECT 'ec' pays, CASE WHEN length(a) = 12 THEN '0' || a ELSE a END numero, 'personne' AS type, b nom, NULL::VARCHAR numero_lie,
+        coalesce(nullif(d, ''), 'Representante legal') role_brut, NULL::DATE depuis,
+        'Superintendencia de Compañías, Valores y Seguros (directorio de compañías)' AS source, 'à confirmer' licence
+        FROM read_csv('/tmp/ec.csv', header=false, auto_detect=false, delim=',', quote='"', escape='"', columns={'a':'VARCHAR','b':'VARCHAR','d':'VARCHAR'})""")
+
+
 def finir(c, cc):
     s3 = r2()
     un = lambda q: c.execute(q).fetchone()
@@ -358,5 +387,5 @@ if __name__ == "__main__":
     cc = sys.argv[1]
     con = duckdb.connect("/tmp/dirigeants.duckdb")
     con.execute("SET memory_limit='10GB'")
-    {"ee": estonie, "br": bresil, "cz": tchequie, "co": colombie, "us-ny": new_york, "us-ct": connecticut, "ar": argentine, "tw": taiwan, "gb": royaume_uni, "us-pa": pennsylvanie}[cc](con)
+    {"ee": estonie, "br": bresil, "cz": tchequie, "co": colombie, "us-ny": new_york, "us-ct": connecticut, "ec": equateur, "ar": argentine, "tw": taiwan, "gb": royaume_uni, "us-pa": pennsylvanie}[cc](con)
     finir(con, cc)

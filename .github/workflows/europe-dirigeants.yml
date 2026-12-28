@@ -13,13 +13,13 @@ jobs:
     timeout-minutes: 180
     concurrency: { group: "europe-dirigeants-${{ matrix.pays }}", cancel-in-progress: false }
     # À chaque envoi de code : seulement les pays ajoutés ; tous les pays au lancement à la main
-    strategy: { fail-fast: false, matrix: { pays: "${{ fromJSON(github.event_name == 'push' && '[\"ar\"]' || '[\"ee\",\"br\",\"cz\",\"co\",\"us-ny\",\"us-ct\",\"us-pa\",\"ar\",\"tw\",\"gb\"]') }}" } }
+    strategy: { fail-fast: false, matrix: { pays: "${{ fromJSON(github.event_name == 'push' && '[\"ar\",\"ec\"]' || '[\"ee\",\"br\",\"cz\",\"co\",\"us-ny\",\"us-ct\",\"us-pa\",\"ec\",\"ar\",\"tw\",\"gb\"]') }}" } }
     steps:
       - uses: actions/checkout@v4
         with: { ref: "${{ github.event_name == 'push' && github.ref || 'europe' }}" }
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
-      - run: pip install -q duckdb boto3 ijson
+      - run: pip install -q duckdb boto3 ijson openpyxl
       - name: Dirigeants
         env:
           R2_ACCOUNT_ID: ff81216e3bb191aa13a379e2f9244ab1
