@@ -1,0 +1,25 @@
+name: Europe (comptes annuels des sociétés)
+# 28.12.2026 : comptes ouverts (France, Lettonie, Estonie) vers R2, _state/europe/<cc>/comptes.parquet. Rien n'est servi par le site.
+# Le journal ne montre que des totaux.
+on:
+  push:
+    branches: [europe, claude/project-thread-nrm8wl]
+    paths: ["europe/comptes.py", ".github/workflows/europe-comptes.yml"]
+permissions: { contents: read }
+jobs:
+  comptes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    concurrency: { group: "europe-comptes-${{ matrix.pays }}", cancel-in-progress: false }
+    strategy: { fail-fast: false, matrix: { pays: [fr, lv, ee] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -q duckdb boto3
+      - name: Comptes
+        env:
+          R2_ACCOUNT_ID: ff81216e3bb191aa13a379e2f9244ab1
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: python europe/comptes.py ${{ matrix.pays }}
