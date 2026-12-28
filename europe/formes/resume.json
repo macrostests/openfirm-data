@@ -2684,16 +2684,12 @@
   }
  },
  "us-il": {
-  "formes": 20,
-  "classees_pct": 61.96,
+  "formes": 2,
+  "classees_pct": 100.0,
   "elf_trouves": 0,
   "actives_par_categorie": {
-   "AUTRE": 0,
-   "ACTIONS": 0,
-   "ASSOCIATION": 62008,
-   "LIMITEE": 0,
-   "PERSONNES": 0,
-   "COOPERATIVE": 0
+   "ACTIONS": 488030,
+   "LIMITEE": 568274
   }
  },
  "us-in": {
