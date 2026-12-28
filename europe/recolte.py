@@ -515,6 +515,9 @@ def suede():
                     f.write(b)
         except Exception as e:
             print(f"[se] coupure ({type(e).__name__}), reprise", flush=True)
+            if essai >= 2 and not (os.path.exists(z) and os.path.getsize(z)):   # 28.12 : le site ne répond pas du tout : on n'insiste pas
+                raise RuntimeError("le site ne répond pas ; base non touchée")
+            time.sleep(30)
         if attendu and os.path.getsize(z) >= attendu:
             break
     print(f"[se] reçu {os.path.getsize(z)} octets sur {attendu}", flush=True)
