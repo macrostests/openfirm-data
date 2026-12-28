@@ -317,6 +317,7 @@ def equateur(c):
     telecharger("https://mercadodevalores.supercias.gob.ec/reportes/excel/directorio_companias.xlsx", "/tmp/ec.xlsx")
     norme = lambda x: unicodedata.normalize("NFD", str(x or "")).encode("ascii", "ignore").decode().strip().upper()
     f = openpyxl.load_workbook("/tmp/ec.xlsx", read_only=True, data_only=True).worksheets[0]
+    f.reset_dimensions()   # la taille écrite dans le fichier peut être fausse
     pos, n = None, 0
     with open("/tmp/ec.csv", "w", newline="", encoding="utf-8") as s:
         w = csv.writer(s, quoting=csv.QUOTE_ALL)
@@ -325,7 +326,7 @@ def equateur(c):
                 t = [norme(x) for x in ligne]
                 if "RUC" in t and "REPRESENTANTE" in t:
                     pos = [t.index("RUC"), t.index("REPRESENTANTE"), t.index("CARGO") if "CARGO" in t else None]
-                    print("colonnes :", [x for x in t if x], flush=True)
+                    print(len(t), "colonnes, en-tête trouvé", flush=True)
                 continue
             v = [" ".join(str(ligne[i]).split()) if i is not None and i < len(ligne) and ligne[i] is not None else "" for i in pos]
             n += 1
