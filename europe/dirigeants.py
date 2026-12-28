@@ -5,7 +5,7 @@ dirigeants_stats.json (jamais servis par le Worker). Le journal (dépôt public)
 Gardé : nom, fonction, date d'entrée. Jamais lu ni gardé : numéro personnel (même masqué), naissance, tranche d'âge, adresse, contact.
 Écartés : mineurs quand le registre permet de les voir, entreprises individuelles (la fiche est déjà une personne).
 Deux personnes du même nom ne sont pas rapprochées.
-Usage : python europe/dirigeants.py ee|br
+Usage : python europe/dirigeants.py ee|br|cz|co|us-ny|us-ct|us-or|us-pa
 """
 import base64, json, os, subprocess, sys, time, urllib.error, urllib.request, zipfile
 import duckdb
@@ -117,13 +117,136 @@ def bresil(c):
         FROM s LEFT JOIN q ON TRY_CAST(q.code AS INT) = TRY_CAST(s.code AS INT)""")
 
 
+def socrata(c, domaine, ident, colonnes, table="s", ou=None):
+    """Export d'un jeu Socrata : seulement les colonnes demandées (jamais une adresse ni un numéro personnel)."""
+    import urllib.parse
+    q = {"$select": ",".join(colonnes), "$limit": "50000000"} | ({"$where": ou} if ou else {})
+    telecharger(f"https://{domaine}/resource/{ident}.csv?" + urllib.parse.urlencode(q), "/tmp/s.csv")
+    lignes = ", ".join(f"'{x}': 'VARCHAR'" for x in colonnes)
+    c.execute(f"""CREATE TABLE {table} AS SELECT * FROM read_csv('/tmp/s.csv', header=true, auto_detect=false, delim=',', quote='"', escape='"',
+        columns={{{lignes}}}, max_line_size=10000000)""")
+    os.remove("/tmp/s.csv")
+    n = c.execute(f"SELECT count(*) FROM {table}").fetchone()[0]
+    print(f"{ident} : {n} lignes", flush=True)
+    if n >= 50000000:
+        raise RuntimeError("limite de lignes atteinte")
+
+
+def new_york(c):
+    """Department of State, sociétés actives : le jeu ne nomme que le directeur général (chairman_name)."""
+    socrata(c, "data.ny.gov", "n9v6-gdp6", ["dos_id", "chairman_name"], ou="chairman_name IS NOT NULL")
+    c.execute("""CREATE TABLE t AS SELECT 'us-ny' pays, dos_id numero, 'personne' AS type, trim(chairman_name) nom, NULL::VARCHAR numero_lie,
+        'Chief Executive Officer' role_brut, NULL::DATE depuis, 'New York Department of State (Active Corporations, data.ny.gov)' AS source,
+        'données publiques de l''État de New York' licence FROM s""")
+
+
+def connecticut(c):
+    """Secretary of the State, table Principals (domaine public) : l'adresse du domicile y figure, elle n'est pas demandée."""
+    socrata(c, "data.ct.gov", "ka36-64k6", ["business_id", "name__c", "firstname", "middlename", "lastname", "suffix", "designation"])
+    socrata(c, "data.ct.gov", "n7gp-d28j", ["id", "accountnumber"], "m")
+    print("lignes sans société :", c.execute("SELECT count(*) FROM s ANTI JOIN m ON m.id = s.business_id").fetchone()[0], flush=True)
+    c.execute("""CREATE TABLE t AS SELECT 'us-ct' pays, m.accountnumber numero, CASE WHEN coalesce(lastname, '') = '' THEN 'societe' ELSE 'personne' END AS type,
+        CASE WHEN coalesce(lastname, '') = '' THEN trim(name__c) ELSE concat_ws(' ', nullif(trim(firstname), ''), nullif(trim(middlename), ''),
+            trim(lastname), nullif(trim(suffix), '')) END nom, NULL::VARCHAR numero_lie, designation role_brut, NULL::DATE depuis,
+        'Connecticut Secretary of the State (Business Registry, Principals, data.ct.gov)' AS source, 'domaine public' licence
+        FROM s JOIN m ON m.id = s.business_id""")
+
+
+def oregon(c):
+    """Secretary of State, entreprises actives : une ligne par nom associé. Les noms commerciaux déclarés sont souvent des indépendants : écartés."""
+    socrata(c, "data.oregon.gov", "tckn-sxa6", ["registry_number", "entity_type", "associated_name_type", "first_name", "middle_name", "last_name", "suffix",
+                                                "not_of_record_entity", "entity_of_record_reg_number", "entity_of_record_name"])
+    print("types de noms :", c.execute("SELECT associated_name_type, count(*) FROM s GROUP BY 1 ORDER BY 2 DESC").fetchall(), flush=True)
+    c.execute("""CREATE TABLE t AS SELECT 'us-or' pays, registry_number numero, CASE WHEN coalesce(last_name, '') = '' THEN 'societe' ELSE 'personne' END AS type,
+        CASE WHEN coalesce(last_name, '') = '' THEN trim(coalesce(entity_of_record_name, not_of_record_entity)) ELSE concat_ws(' ', nullif(trim(first_name), ''),
+            nullif(trim(middle_name), ''), trim(last_name), nullif(trim(suffix), '')) END nom, entity_of_record_reg_number numero_lie,
+        associated_name_type role_brut, NULL::DATE depuis, 'Oregon Secretary of State (Active Businesses, data.oregon.gov)' AS source,
+        'données publiques de l''État de l''Oregon' licence FROM s
+        WHERE upper(entity_type) NOT LIKE '%ASSUMED%' AND upper(associated_name_type) NOT IN ('MAILING ADDRESS', 'PRINCIPAL PLACE OF BUSINESS',
+            'REGISTERED AGENT', 'AUTHORIZED REPRESENTATIVE', 'RECORDS OFFICE', 'CORRESPONDENT')""")
+
+
+def pennsylvanie(c):
+    """Department of State (US Government Works) : une ligne par personne liée à l'entreprise. Les noms fictifs sont souvent des indépendants : écartés."""
+    socrata(c, "data.pa.gov", "xvd7-5r2c", ["filing_number", "typeofbusinessregistration", "party_type", "first_name", "middle_name", "last_name"])
+    print("rôles :", c.execute("SELECT party_type, count(*) FROM s GROUP BY 1 ORDER BY 2 DESC LIMIT 30").fetchall(), flush=True)
+    c.execute("""CREATE TABLE t AS SELECT 'us-pa' pays, filing_number numero, CASE WHEN coalesce(first_name, '') = '' THEN 'societe' ELSE 'personne' END AS type,
+        concat_ws(' ', nullif(trim(first_name), ''), nullif(trim(middle_name), ''), nullif(trim(last_name), '')) nom, NULL::VARCHAR numero_lie,
+        party_type role_brut, NULL::DATE depuis, 'Pennsylvania Department of State (Registered Businesses in PA, data.pa.gov)' AS source,
+        'données publiques (US Government Works)' licence FROM s WHERE upper(coalesce(typeofbusinessregistration, '')) NOT LIKE '%FICTITIOUS%'""")
+
+
+def colombie(c):
+    """RUES (Confecámaras) : le représentant légal des sociétés. Son numéro d'identité n'est pas demandé."""
+    socrata(c, "www.datos.gov.co", "c82u-588k", ["numero_identificacion", "clase_identificacion_rl", "representante_legal"],
+            ou="representante_legal IS NOT NULL AND organizacion_juridica NOT LIKE '%NATURAL%'")
+    print("pièces :", c.execute("SELECT clase_identificacion_rl, count(*) FROM s GROUP BY 1 ORDER BY 2 DESC LIMIT 12").fetchall(), flush=True)
+    c.execute("""CREATE TABLE t AS SELECT 'co' pays, numero_identificacion numero, CASE WHEN upper(clase_identificacion_rl) LIKE '%NIT%' THEN 'societe' ELSE 'personne' END AS type,
+        trim(regexp_replace(representante_legal, '\\s+', ' ', 'g')) nom, NULL::VARCHAR numero_lie, 'Representante legal' role_brut, NULL::DATE depuis,
+        'Confecámaras, Registro Único Empresarial y Social (datos.gov.co)' AS source, 'CC BY-SA 4.0' licence FROM s""")
+
+
+def tchequie(c):
+    """Ministère de la Justice, registre public (dataor.justice.cz), état actuel de la dernière année. Fonctions d'organe seulement, pas les associés.
+    La date de naissance et l'adresse sont dans le fichier : elles ne sont pas lues."""
+    import csv, gzip
+    import xml.etree.ElementTree as ET
+    formes = {"as", "sro", "ks", "vos", "dr", "evrspol", "evrdrspol", "evrhzs", "sp", "np", "oz"}
+    roles = {"STATUTARNI_ORGAN_CLEN", "PROKURA_OSOBA", "LIKVIDATOR_OSOBA", "DOZORCI_RADA_CLEN", "OZ_VEDOUCI"}
+    jeux = json.loads(urllib.request.urlopen(urllib.request.Request("https://dataor.justice.cz/api/3/action/package_list", headers=UA), timeout=120).read())["result"]
+    an = max(x.rsplit("-", 1)[-1] for x in jeux)
+    jeux = sorted(x for x in jeux if "-actual-" in x and x.endswith("-" + an) and x.split("-")[0] in formes)
+    print(f"année {an}, {len(jeux)} fichiers", flush=True)
+    sujets = 0
+    with open("/tmp/cz.csv", "w", newline="", encoding="utf-8") as s:
+        w = csv.writer(s, quoting=csv.QUOTE_ALL)
+        for x in jeux:
+            for essai in range(4):
+                try:
+                    telecharger(f"https://dataor.justice.cz/api/file/{x}.xml.gz", "/tmp/cz.xml.gz"); break
+                except (OSError, RuntimeError) as e:
+                    if essai == 3:
+                        raise RuntimeError(f"{x} : {type(e).__name__}")
+                    time.sleep(10)
+            with gzip.open("/tmp/cz.xml.gz") as f:
+                racine = None
+                for ev, e in ET.iterparse(f, events=("start", "end")):
+                    if racine is None:
+                        racine = e
+                    if ev == "start" or e.tag != "Subjekt":
+                        continue
+                    ico = e.findtext("ico")
+                    if ico and not e.findtext("vymazDatum"):
+                        sujets += 1
+                        for u in e.iter("Udaj"):
+                            code = u.findtext("udajTyp/kod")
+                            o = u.find("osoba")
+                            if code not in roles or o is None or u.findtext("vymazDatum"):
+                                continue
+                            soc = not o.findtext("prijmeni")
+                            nom = o.findtext("nazev") if soc else " ".join(v for v in (o.findtext("jmeno"), o.findtext("prijmeni")) if v)
+                            w.writerow([ico, "societe" if soc else "personne", " ".join((nom or "").split()), (o.findtext("ico") or "") if soc else "",
+                                        u.findtext("udajTyp/nazev") if not u.findtext("funkce") else f"{u.findtext('udajTyp/nazev')} : {u.findtext('funkce')}",
+                                        u.findtext("clenstviOd") or u.findtext("funkceOd") or u.findtext("zapisDatum") or ""])
+                    racine.clear()
+            os.remove("/tmp/cz.xml.gz")
+    print(f"{sujets} sociétés inscrites lues", flush=True)
+    c.execute("""CREATE TABLE t AS SELECT 'cz' pays, lpad(a, 8, '0') numero, b AS type, d nom, nullif(e, '') numero_lie, g role_brut,
+        TRY_CAST(h[1:10] AS DATE) depuis, 'Ministerstvo spravedlnosti, veřejný rejstřík (dataor.justice.cz)' AS source,
+        'à confirmer' licence FROM read_csv('/tmp/cz.csv', header=false, auto_detect=false, delim=',', quote='"', escape='"',
+        columns={'a':'VARCHAR','b':'VARCHAR','d':'VARCHAR','e':'VARCHAR','g':'VARCHAR','h':'VARCHAR'})""")
+
+
 def finir(c, cc):
     s3 = r2()
     un = lambda q: c.execute(q).fetchone()
-    lus = un("SELECT count(*) FROM t")[0]
     s3.download_file(SEAU, f"{RACINE}{cc}/entreprises.parquet", "/tmp/base.parquet")
     c.execute("""CREATE TABLE b AS SELECT DISTINCT ON (numero) CAST(numero AS VARCHAR) numero, statut, coalesce(TRY_CAST(individuelle AS BOOLEAN), false) ind
         FROM read_parquet('/tmp/base.parquet')""")
+    # Contacts, teneurs de registre et agents de réception : ce ne sont pas des dirigeants
+    c.execute("""DELETE FROM t WHERE role_brut IN ('Kontaktisik', 'Osade registripidaja', 'Aktsiaraamatu pidaja',
+        'Menetlusdokumentide kättesaamiseks pädev isik', 'Kõrgemalseisev asutus')""")
+    lus = un("SELECT count(*) FROM t")[0]
     # Un nom de personne avec une longue suite de chiffres contient sans doute un numéro personnel : la ligne n'est pas gardée
     chiffres = un("SELECT count(*) FROM t WHERE type = 'personne' AND regexp_matches(nom, '[0-9]{5}')")[0]
     c.execute(f"""CREATE TABLE f AS SELECT DISTINCT t.pays || ':' || t.numero AS id, t.*, b.statut FROM t JOIN b USING (numero)
@@ -155,5 +278,5 @@ if __name__ == "__main__":
     cc = sys.argv[1]
     con = duckdb.connect("/tmp/dirigeants.duckdb")
     con.execute("SET memory_limit='10GB'")
-    {"ee": estonie, "br": bresil}[cc](con)
+    {"ee": estonie, "br": bresil, "cz": tchequie, "co": colombie, "us-ny": new_york, "us-ct": connecticut, "us-or": oregon, "us-pa": pennsylvanie}[cc](con)
     finir(con, cc)
