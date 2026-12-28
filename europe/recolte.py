@@ -11577,7 +11577,7 @@ def tunisie():   # 28.12 : Tunisie, Registre national des entreprises (registre-
         with urllib.request.urlopen(urllib.request.Request(B + u, headers=dict(UA, Accept="application/json")), timeout=60) as r:
             return json.loads(r.read())
     J = {str(x["codeJuridiction"]): x.get("libelleJuridictionFr") for x in lire("juridictions/collection")["juridictionsCollection"]}
-    L = Lente("tn", [f"{e}|{b}|" for e in ("Actif", "Non Actif") for b in J] + ["Actif||", "Non Actif||"], 1.0); echecs = 0; L.e.setdefault("tot", {}); L.e["bureaux"] = J
+    L = Lente("tn", [f"{e}|{b}|" for e in ("Actif", "Non Actif") for b in J] + ["Actif||", "Non Actif||"], 2.5); echecs = 0; L.e.setdefault("tot", {}); L.e["bureaux"] = J
     try:
         while L.tour():
             e, b, ap = L.e["file"][0].split("|"); cle = f"{e}|{b}"
@@ -11597,7 +11597,7 @@ def tunisie():   # 28.12 : Tunisie, Registre national des entreprises (registre-
                     L.stop(f"le site répond {x.code}, arrêt")
                 echecs += 1; time.sleep(20 * echecs); j = None
             except Exception as x:
-                echecs += 1; time.sleep(20 * echecs); j = None
+                print(f"[tn] {type(x).__name__} {str(x)[:80]}", flush=True); echecs += 1; time.sleep(20 * echecs); j = None
             if j is None:
                 if echecs >= 8:
                     L.stop("le site ne répond plus")
