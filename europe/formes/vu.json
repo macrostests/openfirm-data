@@ -2,7 +2,7 @@
 {
 "forme": "International Companies",
 "libelle": "International Companies",
-"categorie": "AUTRE",
+"categorie": "LIMITEE",
 "elf": null,
 "total": 20436,
 "actives": 958
@@ -26,7 +26,7 @@
 {
 "forme": "Public",
 "libelle": "Public",
-"categorie": "PUBLIC",
+"categorie": "ACTIONS",
 "elf": null,
 "total": 30,
 "actives": 10

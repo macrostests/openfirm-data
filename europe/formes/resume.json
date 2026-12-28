@@ -2286,12 +2286,12 @@
  },
  "vu": {
   "formes": 7,
-  "classees_pct": 16.28,
+  "classees_pct": 86.42,
   "elf_trouves": 2,
   "actives_par_categorie": {
-   "AUTRE": 1009,
-   "LIMITEE": 2465,
-   "PUBLIC": 10
+   "LIMITEE": 3423,
+   "AUTRE": 51,
+   "ACTIONS": 10
   }
  },
  "xk": {
