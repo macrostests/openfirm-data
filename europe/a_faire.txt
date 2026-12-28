@@ -1,1 +1,1 @@
-na,pr,au
+cr,us-nj,us-id,na,pr,au
