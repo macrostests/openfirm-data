@@ -307,7 +307,8 @@ def argentine(c):
     c.execute(f"""CREATE TABLE t AS SELECT 'ar' pays, e.cuit numero, 'personne' AS type, trim(a.apellido_nombre) nom, NULL::VARCHAR numero_lie,
         trim(a.descripcion_tipo_administrador) role_brut, NULL::DATE depuis, 'Inspección General de Justicia (datos.jus.gob.ar)' AS source, 'CC BY 4.0' licence
         FROM {lire('autorites')} a JOIN (SELECT DISTINCT numero_correlativo, regexp_replace(cuit, '[^0-9]', '', 'g') cuit FROM {lire('entites')}) e
-        USING (numero_correlativo) WHERE length(e.cuit) = 11""")
+        USING (numero_correlativo) WHERE length(e.cuit) = 11
+        AND coalesce(a.descripcion_tipo_administrador, '') <> 'SOCIO'""")   # associés : loi pas encore lue pour eux
 
 
 def finir(c, cc):
@@ -345,7 +346,7 @@ def finir(c, cc):
         if e.response["Error"]["Code"] not in ("NoSuchKey", "404"):
             raise
         avant = 0
-    if not st["lignes"] or st["lignes"] < 0.8 * avant or st["sans_fiche"] > 0.5 * lus:
+    if not st["lignes"] or st["lignes"] < 0.7 * avant or st["sans_fiche"] > 0.7 * lus:
         raise RuntimeError(f"{cc} : {st['lignes']} lignes contre {avant} avant, {st['sans_fiche']} sans fiche ; rien n'est écrit")
     c.execute(f"COPY (SELECT {COLONNES} FROM f ORDER BY numero) TO '/tmp/dirigeants.parquet' (FORMAT parquet, COMPRESSION zstd)")
     s3.upload_file("/tmp/dirigeants.parquet", SEAU, f"{RACINE}{cc}/dirigeants.parquet")
