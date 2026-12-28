@@ -20,7 +20,7 @@ def ouvrir(u):
 
 
 def numero_gb(n):
-    n = re.sub(r"[^A-Z0-9]", "", (n or "").upper())
+    n = re.sub(r"[^A-Z0-9]", "", n.upper()) if isinstance(n, str) else ""   # absent : NaN dans pandas
     return n.zfill(8) if n.isdigit() and len(n) <= 8 else (n if re.fullmatch(r"[A-Z]{2}\d{6}", n) else None)
 
 
