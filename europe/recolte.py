@@ -11605,10 +11605,20 @@ def ids_opaques(cc, depuis_r2=False, voir=False):
     q = pq.ParquetFile(f); w = None; n = m = 0; t = f + ".tmp"
     try:
         for b in q.iter_batches(batch_size=500000):
-            d = b.to_pandas(); i = d["individuelle"].fillna(False).astype(bool) & d["numero"].notna(); n += len(d); m += int(i.sum())
+            d = b.to_pandas(); i = d["individuelle"].fillna(False).astype(bool)
+            if motif:   # le numéro a la forme d'un numéro de personne (Pérou : tout RUC en 1…, 565 477 lignes non marquées le 28.12)
+                i |= d["numero"].astype(str).str.fullmatch(motif)
+                if cc == "pe":
+                    d["individuelle"] = i
+            i &= d["numero"].notna(); n += len(d); m += int(i.sum()); avant = d.loc[i, "numero"].astype(str).head(20000)
             d["numero"] = d["numero"].astype(object); d["id"] = d["id"].astype(object); d.loc[i, "numero"] = d.loc[i, "numero"].astype(str).map(code); d.loc[i, "id"] = cc + ":" + d.loc[i, "numero"]
             if "numero_registre" in d:
                 d["numero_registre"] = d["numero_registre"].astype(object); d.loc[i, "numero_registre"] = None
+            for k in d.columns:   # le numéro ne doit rester dans aucune autre colonne
+                if k not in ("numero", "id", "individuelle") and len(avant):
+                    v = d.loc[avant.index, k]; reste = sum(1 for o, y in zip(avant, v) if isinstance(y, str) and len(o) >= 7 and not re.fullmatch(r"p[0-9a-f]{16}", o) and o in y)
+                    if reste:
+                        raise RuntimeError(f"{cc} : le numéro est aussi dans la colonne {k} ({reste} fois)")
             x = pa.Table.from_pandas(d, schema=q.schema_arrow, preserve_index=False); w = w or pq.ParquetWriter(t, x.schema, compression="zstd"); w.write_table(x)
         if w:
             w.close()
