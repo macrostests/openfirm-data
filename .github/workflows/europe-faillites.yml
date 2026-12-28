@@ -1,0 +1,26 @@
+name: Europe (faillites des sociétés, France)
+# 28.12.2026 : procédures collectives des sociétés (BODACC) vers R2. Aucune entreprise individuelle. Journal : totaux seulement.
+on:
+  schedule:
+    - cron: "20 6 * * 2-6"
+  workflow_dispatch:
+  push:
+    branches: [europe, claude/project-thread-nrm8wl]
+    paths: ["europe/faillites_fr.py", ".github/workflows/europe-faillites.yml"]
+permissions: { contents: read }
+jobs:
+  fr:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    concurrency: { group: europe-faillites, cancel-in-progress: false }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ github.event_name == 'push' && github.ref || 'europe' }}" }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -q duckdb boto3 pandas
+      - env:
+          R2_ACCOUNT_ID: ff81216e3bb191aa13a379e2f9244ab1
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: python europe/faillites_fr.py
