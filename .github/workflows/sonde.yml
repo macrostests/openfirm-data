@@ -2,7 +2,7 @@ name: Sonde des compléments par pays
 on:
   push:
     branches: [claude/project-thread-nrm8wl]
-    paths: ["sonde/**"]
+    paths: ["sonde/enrichir.py", "sonde/controle.py"]
 permissions: { contents: read }
 jobs:
   controle:
