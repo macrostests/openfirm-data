@@ -1,6 +1,9 @@
 name: Europe (qui contrôle qui, Royaume-Uni)
 # 28.12.2026 : sociétés contrôlées par une autre société (Companies House, PSC) vers R2. Aucune personne. Journal : totaux seulement.
 on:
+  schedule:
+    - cron: "50 5 * * 0"
+  workflow_dispatch:
   push:
     branches: [europe, claude/project-thread-nrm8wl]
     paths: ["europe/detentions_gb.py", ".github/workflows/europe-detentions.yml"]
@@ -12,6 +15,7 @@ jobs:
     concurrency: { group: europe-detentions, cancel-in-progress: false }
     steps:
       - uses: actions/checkout@v4
+        with: { ref: "${{ github.event_name == 'push' && github.ref || 'europe' }}" }
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: pip install -q duckdb boto3 pandas

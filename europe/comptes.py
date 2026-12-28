@@ -12,7 +12,7 @@ import duckdb, boto3
 UA = {"User-Agent": "OpenFirm/1.0 (+https://openfirm.ch; contact@openfirm.ch)"}
 SEAU, RACINE = "openfirm-site", "_state/europe/"
 COLONNES = ["id", "pays", "numero", "debut", "fin", "consolide", "devise", "chiffre_affaires", "resultat_net", "ebitda", "ebit",
-            "total_actif", "capitaux_propres", "tresorerie", "effectif", "endettement_pct", "resultat_confidentiel", "depose_le",
+            "total_actif", "capitaux_propres", "tresorerie", "effectif", "endettement_pct", "resultat_confidentiel", "suspect", "depose_le",
             "source", "licence"]
 
 
@@ -112,6 +112,7 @@ def estonie(c):
     c.execute(f"""CREATE TABLE q AS SELECT report_id, {val('Revenue', 'TotalRevenue')} ca, {val('TotalAnnualPeriodProfitLoss', 'NetSurplusDeficitForPeriod')} rn,
         {val('TotalProfitLoss')} ebit, {val('Assets')} actif, {val('Equity', 'NetAssets')} cp, {val('CashAndCashEquivalents')} tr,
         {val('AverageNumberOfEmployeesInFullTimeEquivalentUnits')} eff FROM p GROUP BY report_id""")
+    print("rapports sans éléments :", c.execute("SELECT count(*), count(DISTINCT registrikood) FROM g ANTI JOIN q USING (report_id)").fetchone(), flush=True)
     c.execute("""CREATE TABLE t AS SELECT 'ee' pays, registrikood numero, TRY_CAST(try_strptime(period_start, '%d.%m.%Y') AS DATE) debut,
         TRY_CAST(try_strptime(period_end, '%d.%m.%Y') AS DATE) fin, false consolide, 'EUR' devise,
         ca chiffre_affaires, rn resultat_net, NULL::DOUBLE ebitda, q.ebit, actif total_actif, cp capitaux_propres, tr tresorerie, eff effectif,
@@ -126,6 +127,15 @@ def finir(c, cc):
         AND fin BETWEEN DATE '1990-01-01' AND current_date
         QUALIFY row_number() OVER (PARTITION BY numero, fin, consolide ORDER BY depose_le DESC NULLS LAST, chiffre_affaires IS NULL, resultat_confidentiel) = 1""")
     un = lambda q: c.execute(q).fetchone()
+    # Un résultat de 0 avec un chiffre d'affaires veut dire « absent » dans les fichiers français : la valeur est retirée
+    zeros = un("SELECT count(*) FROM f WHERE resultat_net = 0 AND chiffre_affaires <> 0")[0]
+    c.execute("UPDATE f SET resultat_net = NULL WHERE resultat_net = 0 AND chiffre_affaires <> 0 AND pays = 'fr'")
+    # Montant plus de 500 fois inférieur au plus grand de la même société : erreur d'unité possible, à ne pas afficher
+    c.execute("""CREATE OR REPLACE TABLE f AS SELECT *, coalesce(
+        (max(abs(chiffre_affaires)) OVER w >= 1e7 AND chiffre_affaires <> 0 AND abs(chiffre_affaires) < max(abs(chiffre_affaires)) OVER w / 500)
+        OR (max(abs(resultat_net)) OVER w >= 1e8 AND resultat_net <> 0 AND abs(resultat_net) < max(abs(resultat_net)) OVER w / 500), false) suspect
+        FROM f WINDOW w AS (PARTITION BY numero, consolide)""")
+    print("résultats à 0 avec un chiffre d'affaires :", zeros, "; comptes suspects :", un("SELECT count(*) FROM f WHERE suspect")[0], flush=True)
     lus, (gardes, societes) = un("SELECT count(*) FROM t")[0], un("SELECT count(*), count(DISTINCT numero) FROM f")
     s3.download_file(SEAU, f"{RACINE}{cc}/entreprises.parquet", "/tmp/base.parquet")
     c.execute("CREATE TABLE b AS SELECT DISTINCT ON (id) CAST(numero AS VARCHAR) numero, statut, coalesce(individuelle, false) ind FROM read_parquet('/tmp/base.parquet')")

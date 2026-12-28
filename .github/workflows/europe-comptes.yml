@@ -2,6 +2,9 @@ name: Europe (comptes annuels des sociétés)
 # 28.12.2026 : comptes ouverts (France, Lettonie, Estonie) vers R2, _state/europe/<cc>/comptes.parquet. Rien n'est servi par le site.
 # Le journal ne montre que des totaux.
 on:
+  schedule:
+    - cron: "20 5 * * 0"
+  workflow_dispatch:
   push:
     branches: [europe, claude/project-thread-nrm8wl]
     paths: ["europe/comptes.py", ".github/workflows/europe-comptes.yml"]
@@ -14,6 +17,7 @@ jobs:
     strategy: { fail-fast: false, matrix: { pays: [fr, lv, ee] } }
     steps:
       - uses: actions/checkout@v4
+        with: { ref: "${{ github.event_name == 'push' && github.ref || 'europe' }}" }
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: pip install -q duckdb boto3
