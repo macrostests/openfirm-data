@@ -2,15 +2,13 @@ name: Sonde des sources ouvertes (accès seulement)
 on:
   push:
     branches: [claude/project-thread-nrm8wl]
+    paths: ["sonde/**"]
 permissions: { contents: read }
 jobs:
   sonde:
     runs-on: ubuntu-latest
     timeout-minutes: 4
-    strategy:
-      fail-fast: false
-      matrix:
-        source: [uk_comptes, esef, ee_comptes, isin, sec, icij, ue, sk]
+    strategy: { fail-fast: false, matrix: { source: [fr, ee, lv] } }
     steps:
       - uses: actions/checkout@v4
-      - run: python3 sonde/comptes.py ${{ matrix.source }}
+      - run: python3 sonde/formats.py ${{ matrix.source }}
