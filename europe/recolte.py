@@ -106,12 +106,23 @@ def complement_ohada(cc, df):
 OHADA17 = set("bj bf cm cf km cg ci ga gn gw gq ml ne cd sn td tg".split())
 
 
+def marquer_individuelles(cc, df):
+    """28.12 : quand la récolte ne dit rien des entreprises individuelles (Norvège, Danemark…), la forme juridique tranche, d'après europe/formes/<cc>.json. Chili et Ouzbékistan exceptés : leurs « individuelles » sont des sociétés."""
+    f = os.path.join(os.path.dirname(os.path.abspath(__file__)), "formes", f"{cc}.json")
+    if cc in ("cl", "uz") or not df["individuelle"].isna().all() or not os.path.exists(f):
+        return df
+    F = {x["forme"] for x in json.load(open(f)) if x["categorie"] == "INDIVIDUELLE"}; m = df["forme_brute"].fillna("").astype(str).isin(F) if F else None
+    if m is not None and m.any():
+        df["individuelle"] = m.astype(bool); print(f"[{cc}] {int(m.sum())} entreprises individuelles marquées d'après la forme", flush=True)
+    return df
+
+
 def ecrire(cc, df, extra=None):
     df = complement_ohada(cc, df); garde_fou(cc, len(df))
     if len(df) and df["nom"].isna().mean() > 0.5:   # 22.12 : la colonne du nom n'a pas été reconnue (Pennsylvanie, 1er essai)
         raise RuntimeError(f"{cc} : plus de la moitié des lignes sans nom, rien n'est écrit")
     os.makedirs(f"{SORTIE}/{cc}", exist_ok=True)
-    df = df.reindex(columns=COLS)
+    df = marquer_individuelles(cc, df.reindex(columns=COLS))
     df.to_parquet(f"{SORTIE}/{cc}/entreprises.parquet", index=False, compression="zstd")
     st = {"pays": cc, "total": int(len(df)), "actives": int((df["statut"] == "actif").sum()),
           "radiees": int((df["statut"] == "radie").sum()), "lu_le": time.strftime("%Y-%m-%d")}
