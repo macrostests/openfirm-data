@@ -11177,7 +11177,7 @@ def us_federal():   # 28.12 : États américains sans registre gratuit. Trois li
         garder(pd.DataFrame({"numero": "EIN-" + d["EIN"], "nom": d["NAME"], "ville": d["CITY"], "etat": d["STATE"], "code_postal": d["ZIP"].str[:5], "forme_brute": "Exempt organization", "statut": "actif"}), "IRS, Exempt Organizations Business Master File", False)
     # 2. FMCSA : transporteurs
     try:
-        telecharger("https://data.transportation.gov/api/v3/views/az4n-8mr2/export.csv?accessType=DOWNLOAD", "/tmp/fm.csv"); col = {re.sub(r"\W+", "_", c.strip().lower()): c for c in pd.read_csv("/tmp/fm.csv", nrows=0).columns}
+        telecharger("https://data.transportation.gov/resource/az4n-8mr2.csv?$limit=50000000", "/tmp/fm.csv"); col = {re.sub(r"\W+", "_", c.strip().lower()): c for c in pd.read_csv("/tmp/fm.csv", nrows=0).columns}
         print(f"[us] colonnes FMCSA : {sorted(col)[:160]}", flush=True)
         c = {k: next((col[x] for x in v if x in col), None) for k, v in {"numero": ["dot_number"], "nom": ["legal_name"], "ville": ["phy_city"], "etat": ["phy_state"], "code_postal": ["phy_zip"]}.items()}; f = col.get("business_org_desc")
         for d in pd.read_csv("/tmp/fm.csv", dtype=str, usecols=[x for x in [*c.values(), f] if x], chunksize=500000, on_bad_lines="skip", encoding_errors="replace"):
