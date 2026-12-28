@@ -3337,7 +3337,7 @@ def sondes28():   # 22.12 : Liechtenstein (handelsregister.li) et Monaco (rci.go
 
 
 def sondes29():   # 22.12 : Monaco (clauses d'usage) ; Liechtenstein : une recherche, forme du résultat (textes masqués)
-    import http.cookiejar, html as H
+    import collections, http.cookiejar, html as H
     masque = lambda t: re.sub(r"[^\W\d_]", "x", re.sub(r"\d", "9", t)); txt = lambda c: re.sub(r"\s+", " ", H.unescape(re.sub(r"<[^>]+>", " ", re.sub(r"(?s)<(script|style).*?</\1>", "", c)))).strip()
     x = "" and txt((voir("mc", "https://documents.gouv.mc/Consulter-ou-acheter-des-informations-du-RCI/informations-legales.html")[0] or b"").decode("utf-8", "replace"))
     vus = -1
@@ -3704,7 +3704,7 @@ def cameroun():
     """22.12 : Direction générale des impôts, « Fichier national des contribuables », consultation publique et gratuite, sans captcha ni compte (robots.txt absent).
     Recherche par début de numéro : M + mois + année d'immatriculation = personnes morales. Les personnes physiques (P…) ne sont ni demandées ni gardées.
     Le site annonce le nombre de réponses : une page dont le compte ne correspond pas est relue."""
-    import http.cookiejar, html as H
+    import collections, http.cookiejar, html as H
     U = "https://teledeclaration-dgi.cm/modules/immatriculation/Consultation/listecontribuable.aspx"; P = "TabContainer3$TabPanelCard$"; S = {}
     txt = lambda c: re.sub(r"\s+", " ", H.unescape(re.sub(r"<[^>]+>", " ", c)).replace("\xa0", " ")).strip()
     L = Lente("cm", [f"M{m:02d}{a:02d}" for a in [*range(int(time.strftime("%y")), -1, -1), *range(99, 59, -1)] for m in range(12, 0, -1)] + [f"M01{a:02d}" for a in range(59, 26, -1)] + ["M00"], 4.0)
@@ -4206,7 +4206,7 @@ def sondes50():   # 22.12 (13h45) : Ouzbékistan (portail de données ouvertes),
 
 
 def sondes51():   # 22.12 (14h) : Samoa, Salomon, Niue (même logiciel) : recherche publique de sociétés ; Ouzbékistan : jeux sur les personnes morales ; textes masqués
-    import http.cookiejar, html as H
+    import collections, http.cookiejar, html as H
     dec = lambda b: (b or b"").decode("utf-8", "replace"); masque = lambda t: re.sub(r"[^\W\d_]", "x", re.sub(r"\d", "9", t)); txt = lambda c: re.sub(r"\s+", " ", H.unescape(re.sub(r"<[^>]+>", " ", re.sub(r"(?s)<(script|style|svg)[ >].*?</\1>", "", c)))).strip()
     for nom, h in (("ws", "https://www.businessregistries.gov.ws"), ("sb", "https://www.solomonbusinessregistry.gov.sb"), ("nu", "https://www.companies.gov.nu")):
         op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
@@ -4902,7 +4902,7 @@ def sondes65():   # 22.12 (17h) : catalogue ArcGIS Hub (registres d'États), tit
 
 def sondes66():   # 22.12 (17h30) : Corée du Sud (fichiers ouverts de data.go.kr, sans compte), Jordanie, provinces du Canada, Guernesey, Mali : robots.txt et forme seulement
     from concurrent.futures import ThreadPoolExecutor
-    import http.cookiejar, html as H
+    import collections, http.cookiejar, html as H
     txt = lambda c: re.sub(r"\s+", " ", H.unescape(re.sub(r"<[^>]+>", " ", re.sub(r"(?s)<(script|style)[ >].*?</\1>", "", c)))).strip()
     S = [("kr", ["https://www.data.go.kr/data/15083277/fileData.do", "https://www.data.go.kr/tcs/dss/selectDataSetList.do?dType=FILE&keyword=%EA%B5%AD%EB%AF%BC%EC%97%B0%EA%B8%88+%EA%B0%80%EC%9E%85+%EC%82%AC%EC%97%85%EC%9E%A5", "https://www.data.go.kr/tcs/dss/selectDataSetList.do?dType=FILE&keyword=%EB%B2%95%EC%9D%B8+%EC%82%AC%EC%97%85%EC%9E%90%EB%93%B1%EB%A1%9D%EB%B2%88%ED%98%B8&perPage=40"]),
          ("jo", ["https://opendata.gov.jo/en/"]), ("ca-nl", ["https://cado.eservices.gov.nl.ca/CADOInternet/Main.aspx", "https://cado.eservices.gov.nl.ca/CADOInternet/Company/CompanyMain.aspx"]), ("ca-pe", ["https://www.princeedwardisland.ca/en/feature/pei-business-corporate-registry-original"]), ("ca-yt", ["https://ycor-reey.gov.yk.ca/search"]), ("ca-nt", ["https://www.justice.gov.nt.ca/app/cros-rsel/search"]),
@@ -5306,7 +5306,7 @@ def georgie():
 
 def sondes76():   # 22.12 (16h) : Wallonie et Bruxelles (services géographiques), Ouzbékistan (registr.stat.uz), Bolivie, Azerbaïdjan, Curaçao, Bhoutan, Palestine, Tchad, Costa Rica : robots.txt puis forme. Textes masqués
     from concurrent.futures import ThreadPoolExecutor
-    import http.cookiejar, html as H
+    import collections, http.cookiejar, html as H
     txt = lambda c: re.sub(r"\s+", " ", H.unescape(re.sub(r"<[^>]+>", " ", re.sub(r"(?s)<(script|style)[ >].*?</\1>", "", c)))).strip()
     S = [("be-wal", ["https://geoservices.wallonie.be/arcgis/rest/services/ECONOMIE?f=json", "https://geoservices.wallonie.be/arcgis/rest/services?f=json"]), ("be-odwb", ["https://www.odwb.be/robots.txt"]), ("be-stat", ["https://statbel.fgov.be/robots.txt"]),
          ("uz", ["https://registr.stat.uz/", "https://registr.stat.uz/ru"]), ("bo", ["https://miempresa.seprec.gob.bo/", "https://www.seprec.gob.bo/"]), ("az", ["https://new.e-taxes.gov.az/"]), ("cw", ["https://curacao-chamber.cw/"]), ("sx", ["https://www.chamberofcommerce.sx/business-registry/"]), ("bt", ["https://www.citizenservices.gov.bt/"]), ("ps", ["https://www.mne.gov.ps/robots.txt"]),
@@ -5518,7 +5518,7 @@ def permis(u, regles={}):
 
 def grouper(S, n=10):   # sonde groupée : robots.txt d'abord, puis la page ; formes seulement (liens de fichiers, champs, texte général de la page)
     from concurrent.futures import ThreadPoolExecutor
-    import http.cookiejar, html as H
+    import collections, http.cookiejar, html as H
     txt = lambda c: re.sub(r"\s+", " ", H.unescape(re.sub(r"<[^>]+>", " ", re.sub(r"(?s)<(script|style)[ >].*?</\1>", "", c)))).strip()
     def une(t):
         nom, us = t; out = []; op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar())); vus = set()
@@ -10263,7 +10263,7 @@ def sondes205():   # 24.12 : Monaco, Burkina Faso, portée de la recherche publi
         except Exception as e:
             print(f"[mc] {q!r} : {type(e).__name__} {str(e)[:100]}", flush=True)
         time.sleep(3)
-    import http.cookiejar, html as H
+    import collections, http.cookiejar, html as H
     masque = lambda t: re.sub(r"[^\W\d_]", "x", re.sub(r"\d", "9", t)); txt = lambda c: re.sub(r"\s+", " ", H.unescape(re.sub(r"<[^>]+>", " ", re.sub(r"(?s)<(script|style)[ >].*?</\1>", "", c)))).strip()
     op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar())); B = "https://www.fichiernationalrccm.bf"
     def lire(u, d=None):
@@ -10372,7 +10372,7 @@ def sondes207():   # 24.12 : Autriche (taille des pages, profondeur, terme) et B
         except Exception as e:
             print(f"[at] {q!r} : {type(e).__name__} {str(e)[:100]}", flush=True)
         time.sleep(3)
-    import http.cookiejar, html as H
+    import collections, http.cookiejar, html as H
     masque = lambda t: re.sub(r"[^\W\d_]", "x", re.sub(r"\d", "9", t)); txt = lambda c: re.sub(r"\s+", " ", H.unescape(re.sub(r"<[^>]+>", " ", re.sub(r"(?s)<(script|style)[ >].*?</\1>", "", c)))).strip()
     op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar())); B = "https://www.fichiernationalrccm.bf"
     def lire(u, d=None):
@@ -10450,7 +10450,7 @@ def sondes209():   # 24.12 : Autriche (profondeur, radiées, deux mots) et Burki
         except Exception as e:
             print(f"[at] {q!r} : {type(e).__name__} {str(e)[:100]}", flush=True)
         time.sleep(1.5)
-    import http.cookiejar, html as H
+    import collections, http.cookiejar, html as H
     txt = lambda c: re.sub(r"\s+", " ", H.unescape(re.sub(r"<[^>]+>", " ", c))).strip()
     op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar())); B = "https://www.fichiernationalrccm.bf"
     def lire(u, d=None):
@@ -10468,7 +10468,7 @@ def sondes209():   # 24.12 : Autriche (profondeur, radiées, deux mots) et Burki
 
 
 def sondes210():   # 24.12 : Côte d'Ivoire (annuaireidu.ci) : portée et forme d'une page de résultats. Textes masqués
-    import http.cookiejar, html as H
+    import collections, http.cookiejar, html as H
     masque = lambda t: re.sub(r"[^\W\d_]", "x", re.sub(r"\d", "9", t)); txt = lambda c: re.sub(r"\s+", " ", H.unescape(re.sub(r"<[^>]+>", " ", re.sub(r"(?s)<(script|style)[ >].*?</\1>", "", c)))).strip()
     op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar())); B = "https://annuaireidu.ci/"
     def lire(u):
@@ -10537,7 +10537,7 @@ def autriche_fb():   # 24.12 : Autriche, registre du commerce (Firmenbuch, reche
 def burkina():   # 24.12 : Burkina Faso, fichier national du RCCM (fichiernationalrccm.bf, recherche gratuite sans compte ni captcha ; conditions qui interdisent l'extraction, lecture autorisée par Louis le 24.12, 12 h 27). Par début de numéro, 100 par page. Le promoteur n'est jamais gardé
     O = "OUA BBD KDG OHG FDG TNK BNF BFR DDG KYA GAO ZNR MNG KBR YKO NNA LEO DBG DRI BGD DPG TGN TGD BRM ORD HND BLS KGS DJB GRM KAY KDO FAD TEN BAN DED KUD ZIN MAN YAK NOU DIE DOR BOG DIA TOU BOR HOU BOU KON DJI".split()
     L = Lente("bf", [f"BF {o}|1" for o in O], 15.0); B = "https://www.fichiernationalrccm.bf"
-    import http.cookiejar, html as H
+    import collections, http.cookiejar, html as H
     txt = lambda c: re.sub(r"\s+", " ", H.unescape(re.sub(r"<[^>]+>", " ", c))).strip(); s = {}
     def session():
         s["op"] = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar())); jeton(s["op"].open(urllib.request.Request(B + "/registres/search/advanced/1", headers=UA), timeout=120).read().decode("utf-8", "replace")); L.attendre()
@@ -10701,7 +10701,7 @@ def sondes177():   # 24.12 (14h) : New Jersey, Terre-Neuve, Nunavut, Territoires
 
 
 def sondes178():   # 24.12 (14h15) : New Jersey et Terre-Neuve : conditions écrites, forme d'une demande sans navigateur, ordre et plafond des réponses. Comptes et formes masquées
-    import http.cookiejar, html as H
+    import collections, http.cookiejar, html as H
     op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar())); propre = lambda c: re.sub(r"\s+", " ", H.unescape(re.sub(r"<[^>]+>", " ", re.sub(r"(?s)<(script|style)[ >].*?</\1>", "", c)))).strip(); masque = lambda t: re.sub(r"[^\W\d_]", "x", re.sub(r"\d", "9", t))
     def lire(u, d=None):
         time.sleep(2.5)
@@ -10735,7 +10735,7 @@ def sondes178():   # 24.12 (14h15) : New Jersey et Terre-Neuve : conditions écr
 
 
 def nj_page(etat={}):   # New Jersey, Division of Revenue : une recherche par début de nom, 500 réponses au plus. Rend (lignes, plafond atteint)
-    import http.cookiejar, html as H
+    import collections, http.cookiejar, html as H
     U = "https://www.njportal.com/DOR/BusinessNameSearch/Search/BusinessName"; propre = lambda c: re.sub(r"\s+", " ", H.unescape(re.sub(r"<[^>]+>", " ", c))).strip()
     def ouvrir(d=None):
         with etat["op"].open(urllib.request.Request(U, data=urllib.parse.urlencode(d).encode() if d else None, headers=dict(UA, Referer=U)), timeout=90) as r:
@@ -11194,6 +11194,7 @@ ETATS_US = "al az ar ca fl ga hi il in ks ky la me md ma mi mn ms mo mt ne nv nh
 
 def us_federal():   # 28.12 : États américains sans registre gratuit. Trois listes fédérales du domaine public : organisations exonérées (IRS, EO BMF), prêts PPP 2020-2021 (SBA, FOIA), transporteurs immatriculés (FMCSA). Ce n'est PAS le registre de l'État : liste partielle, situation inconnue sauf IRS. Seuls les noms de sociétés sont gardés (mention juridique ou mot d'organisation dans le nom) ; jamais les indépendants, ni les personnes de contact
     E = set(ETATS_US); assert not E & ETATS_REGISTRE
+    E = {e for e in E if not (r2_json(f"us-{e}/stats.json") or {}).get("registre")}   # un État dont le vrai registre a été lu garde sa base
     soc = r"\b(?:L\.?L\.?C|INC|INCORPORATED|CORP|CORPORATION|LTD|LIMITED|L\.?L\.?P|L\.?L\.?L\.?P|L\.?P|P\.?L\.?L\.?C|P\.?C|P\.?A|P\.?S|COMPANY|ASSOCIATION|ASSOCIATES|FOUNDATION|CHURCH|MINISTRIES|SCHOOL|ACADEMY|UNIVERSITY|COLLEGE|SOCIETY|CLUB|COOPERATIVE|CO-OP|PARTNERSHIP|ENTERPRISES|HOLDINGS|GROUP|SERVICES)\b\.?"
     propre = lambda s: s.fillna("").str.replace(r"\s+", " ", regex=True).str.strip()
     morceaux = []
@@ -11314,6 +11315,97 @@ def sondes225():   # 28.12 : Kentucky : recherches courtes, par numéro, page su
     print("[pe] champs", {k: v[:40] for k, v in c.items()}, re.findall(r'<option value="([^"]*)"', f), flush=True); a, h = ouvrir(V, c); x = re.sub(r"\s+", " ", re.sub(r"<script.*?</script>|<style.*?</style>|<[^>]+>", " ", h, flags=re.S)); i = x.lower().find("results"); print("[pe]", a[:160], len(h), h.count("<tr"), "captcha" in h.lower(), x[max(0, i - 200):i + 900], [l for l in re.findall(r'href="([^"]*page[^"]*)"', h)][:5], flush=True)
 
 
+def kentucky():   # 28.12 : Kentucky, registre du Secretary of State (recherche publique sosbes.sos.ky.gov, robots.txt ouvert, sans captcha). Recherche par début de nom (4 lettres au moins), 50 par page, toutes les pages. Débuts essayés : ceux des noms déjà connus au Kentucky et dans nos plus grandes bases américaines
+    import collections, http.cookiejar, html as H
+    U = "https://sosbes.sos.ky.gov/BusSearchNProfile/Search.aspx"; M = "ctl00$MainContent$"; plat = lambda s: re.sub(r"\W", "", s.upper())
+    def debut(n):
+        n = re.sub(r"\s+", " ", n.upper()).strip(); k = 4
+        while k < len(n) and n[k - 1] == " ":
+            k += 1
+        return n[:k] if len(n) >= 4 else None
+    file = []
+    if not r2_json("us-ky-avance/etat.json"):
+        c = collections.Counter(); kyo = set()
+        for cc in ("us-ky", "us-ny", "us-oh", "us-tx", "us-co", "us-fl"):
+            r2().download_file("openfirm-site", f"_state/europe/{cc}/entreprises.parquet", "/tmp/n.parquet"); s = pd.read_parquet("/tmp/n.parquet", columns=["nom"])["nom"].dropna().sample(frac=1, random_state=1).head(600000).map(debut).dropna(); c.update(s.value_counts().to_dict())
+            if cc == "us-ky":
+                kyo = set(s)
+        file = [k for k, v in c.most_common() if k in kyo or v >= 5]; print(f"[ky] {len(c)} débuts vus, {len(file)} gardés, {len(kyo)} du Kentucky ; couverture {sum(c[k] for k in file) / sum(c.values()):.4f}", flush=True)
+    L = Lente("us-ky", file, 1.5); S = {"op": None, "n": 0}
+    def ouvrir(corps=None):
+        L.attendre()
+        with S["op"].open(U, data=urllib.parse.urlencode(corps).encode() if corps is not None else None, timeout=120) as r:
+            return r.read().decode("utf-8", "replace")
+    cach = lambda t: {n: H.unescape(v) for n, v in re.findall(r'<input[^>]*type="hidden"[^>]*name="([^"]+)"[^>]*value="([^"]*)"', t)}
+    def neuve():
+        S["op"] = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar())); S["op"].addheaders = list(UA.items()); S["t"] = ouvrir(); S["n"] = 0
+    def lire(t):
+        m = re.search(r"([\d,]+) Results found \((\d+) Results shown; Page (\d+) of (\d+)\)", t)
+        R = [[H.unescape(re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", c))).strip() for c in re.findall(r"<td[^>]*>(.*?)</td>", l, re.S)] for l in re.findall(r'<tr class="[A-Za-z]*bg"[^>]*>(.*?)</tr>', t, re.S)]
+        return (int(m.group(1).replace(",", "")), int(m.group(3)), int(m.group(4))) if m else None, [r for r in R if len(r) >= 4 and re.fullmatch(r"\d{3,9}", r[1])]
+    def chercher(q):
+        """Une page de résultats sûre : le compte est lu et les noms commencent bien par la recherche."""
+        for essai in range(4):
+            try:
+                if S["op"] is None or S["n"] >= 40 or essai:
+                    neuve()
+                c = cach(S["t"]); c.update({M + "ddlSearchBy": "Business Name or Organization Number", M + "txtSearch": q, M + "BSearch": "Search"}); t = ouvrir(c); S["n"] += 1; k, R = lire(t)
+                if k and (k[0] == 0 or (R and all(plat(r[0]).startswith(plat(q)[:3]) for r in R[:3]))):
+                    S["t"] = t; return t, k, R
+                if k is None and essai >= 1:   # ni compte ni liste, deux fois en session neuve : rien
+                    S["op"] = None; return t, (0, 1, 1), []
+            except urllib.error.HTTPError as x:
+                if x.code in (401, 403, 429):
+                    L.stop(f"le site répond {x.code}, arrêt")
+                S["err"] = x.code; time.sleep(20 * (essai + 1))
+            except RuntimeError:
+                raise
+            except Exception as x:
+                S["err"] = type(x).__name__; time.sleep(20 * (essai + 1))
+        return None, None, []
+    def garder(R):
+        for r in R:
+            L.e["vus"][r[1]] = [r[0], r[2][:1], r[3]]
+    vides = rates = 0
+    if not L.e.get("controle"):
+        t, k, R = chercher("LAKE"); print(f"[ky] contrôle LAKE : {k}", flush=True)
+        if not k or k[0] < 2000:
+            L.stop("contrôle LAKE anormal")
+        L.e["controle"] = k[0]
+    while L.tour():
+        q = L.e["file"][0]; t, k, R = chercher(q)
+        if k is None:
+            rates += 1; L.e.setdefault("rates", []).append(q); L.e["file"].pop(0)
+            if rates >= 5:
+                L.stop(f"cinq recherches de suite sans réponse sûre ({S.get('err')})")
+            continue
+        rates = 0; garder(R); vides += k[0] == 0; p, der = 1, k[2]
+        while p < der:
+            if time.time() - L.t0 > L.budget + 900:
+                L.stop("temps du passage écoulé")
+            c = cach(t); c.update({"__EVENTTARGET": M + "LbNext", "__EVENTARGUMENT": "", M + "ddlSearchBy": "Business Name or Organization Number", M + "txtSearch": q}); ok = False
+            for essai in range(3):
+                try:
+                    h = ouvrir(c); k2, R = lire(h)
+                    if k2 and k2[1] == p + 1 and R:
+                        ok = True; break
+                except urllib.error.HTTPError as x:
+                    if x.code in (401, 403, 429):
+                        L.stop(f"le site répond {x.code}, arrêt")
+                except Exception:
+                    pass
+                time.sleep(10 * (essai + 1))
+            if not ok:
+                L.e.setdefault("coupes", []).append([q, p, der]); print(f"[ky] page {p + 1} sur {der} non lue", flush=True); S["op"] = None; break
+            t = h; S["t"] = h; garder(R); p += 1
+        if L.e["req"] < 400 or k[0] > 3000:
+            print(f"[ky] {len(q)} signes : {k[0]} résultats, {p} pages, {len(L.e['vus'])} lues", flush=True)
+        L.e["file"].pop(0)
+    L.garder(); d = pd.DataFrame([(n, *v) for n, v in L.e["vus"].items()], columns=["numero", "nom", "etat", "forme_brute"]); print(f"[ky] {len(d)} entités ; {d['etat'].value_counts().to_dict()} ; {len(L.e.get('rates', []))} ratées, {len(L.e.get('coupes', []))} coupées", flush=True)
+    d["statut"] = d["etat"].map({"A": "actif", "I": "radie"}).fillna("autre"); d["pays"] = "us-ky"; d["id"] = "us-ky:" + d["numero"]; d["numero_registre"] = d["numero"]; d["source"] = "Kentucky Secretary of State (recherche publique)"; d["licence"] = "registre public"
+    ecrire("us-ky", d, {"registre": True, "note": "registre de l'État, lu par début de nom"}); L.fini()
+
+
 def canada_provinces():   # 28.12 : provinces canadiennes sans registre gratuit : Open Database of Businesses (Statistique Canada, 2023, Licence du gouvernement ouvert). Partiel : licences et inscriptions municipales ou provinciales, pas le registre de la province. Seulement les noms qui désignent une société ou une organisation
     telecharger("https://www150.statcan.gc.ca/n1/pub/21-26-0003/2023001/ODBus_2023.zip", "/tmp/odb.zip"); z = zipfile.ZipFile("/tmp/odb.zip"); n = max((i for i in z.infolist() if i.filename.lower().endswith(".csv")), key=lambda i: i.file_size).filename
     with z.open(n) as f:
@@ -11430,7 +11522,7 @@ PAYS = {
     "sondes133": sondes133,
     "etat": etat_monde,
     "ohada": ohada,"mw": malawi, "in-idp": inde_idp, "sondes132": sondes132, "banque-mondiale": banque_mondiale, "ph": philippines_ouvert, "sondes131": sondes131, "bt": bhoutan, "mz": mozambique, "uy": uruguay, "bi": burundi, "ao": angola, "fk": malouines, "ted-1": lambda: ted("at", "dk", "hu", "bg", "hr"), "ted-2": lambda: ted("gr", "nl", "pt", "it"), "ocds-0": lambda: ocds_groupe("ke", "gh", "ng"), "ocds-5": lambda: ocds_groupe("tz", "zm", "bo", "cr", "gt", "hn", "pa"), "ocds-6": lambda: ocds_groupe("id", "in", "th"), "ocds-1": lambda: ocds_groupe("lr"), "ocds-2": lambda: ocds_groupe("bo", "cr", "gt", "hn", "pa"), "ocds-3": lambda: ocds_groupe("kg", "id", "in", "th", "bg", "hr", "gr"), "ocds-4": lambda: ocds_groupe("pt", "nl", "it"), "jm": jamaique,  "zw": zimbabwe, "sondes130": sondes130, "sondes129": sondes129, "ug-ura": ouganda, "ug": lambda: ocds_groupe("ug"),   # 23.12 : ura.go.ug coupe la connexion de GitHub
-         "cr": costa_rica, "sondes128": sondes128, "sondes127": sondes127, "ga": gabon, "ml": mali, "lk": srilanka, "fj": fidji, "to": tonga, "sondes126": sondes126, "sondes125": sondes125, "sondes124": sondes124, "mu": maurice, "sondes123": sondes123, "zw-noms": zimbabwe_noms, "sondes135": sondes135, "sondes136": sondes136, "sondes137": sondes137, "ao-gue": angola_gue, "sondes138": sondes138, "sondes139": sondes139, "tl": timor, "sondes140": sondes140, "sondes141": sondes141, "sondes142": sondes142, "sondes143": sondes143, "sondes144": sondes144, "sondes145": sondes145, "sondes146": sondes146, "sondes147": sondes147, "sondes148": sondes148, "sondes149": sondes149, "aw": aruba, "nc-ridet": ridet, "fj-roc": fidji_registre, "sondes150": sondes150, "sondes160": sondes160, "sondes161": sondes161, "sondes162": sondes162, "sondes163": sondes163, "sondes164": sondes164, "sondes165": sondes165, "sondes166": sondes166, "sondes167": sondes167, "sondes168": sondes168, "sondes169": sondes169, "sondes170": sondes170, "sondes171": sondes171, "sondes172": sondes172, "sondes173": sondes173, "sondes174": sondes174, "sondes175": sondes175, "sondes176": sondes176, "sondes177": sondes177, "sondes178": sondes178, "sondes179": sondes179, "us-nj": new_jersey, "us-id": idaho, "sondes180": sondes180, "sondes181": sondes181, "sondes182": sondes182, "sondes183": sondes183, "sondes184": sondes184, "sondes185": sondes185, "ca-ab": alberta, "mk-corrige": macedoine_corrige, "me": montenegro, "kz-aifc": kazakhstan_aifc, "us-de": us_de, "sondes151": sondes151, "sondes152": sondes152, "sondes153": sondes153, "sondes154": sondes154, "fo": feroe, "sondes155": sondes155, "fo-statut": fo_statut, "sondes156": sondes156, "sondes157": sondes157, "fj_controle": fj_controle, "sondes201": sondes201, "sondes202": sondes202, "sondes203": sondes203, "sondes204": sondes204, "sondes205": sondes205, "sondes206": sondes206, "sondes207": sondes207, "mc": monaco, "gg": guernesey, "sondes208": sondes208, "ls": lesotho, "sondes209": sondes209, "sondes210": sondes210, "at-fb": autriche_fb, "bf": burkina, "ci": cote_ivoire, "sondes211": sondes211, "ci_essai": ci_essai, "ca-bc-plus": ca_bc_plus, "bf-net": burkina_net, "at-net": autriche_net, "tz": lambda: recent("tz", 25) or tanzanie(), "tz-base": tanzanie_provisoire, "comptes": comptes, "ca-odb": canada_provinces, "sondes225": sondes225, "us-fed": us_federal, "tn": lambda: recent("tn", 25) or tunisie(), "tn-base": lambda: tunisie_ecrire(r2_json("tn-avance/etat.json"), True), "vu": vanuatu, "mo-2024": lambda: macao_annee(2024), **{f"mo-lot{k}": (lambda k=k: [macao_annee(a) for a in range(2023, 1998, -1) if a % 10 == k]) for k in range(10)}, "sondes122": sondes122, "mo": macao, "sondes121": sondes121, **{f"mo-{a}": (lambda a=a: macao_annee(a)) for a in range(1999, 2025)}, "sondes120": sondes120, "sondes119": sondes119, "sondes118": sondes118, "sondes117": sondes117, "bz": lambda: recent("bz", 25) or belize(), "sondes116": sondes116, "territoires": territoires, "outremer": outremer, "vc": lambda: recent("vc", 25) or saint_vincent(), "sondes115": sondes115, "sondes114": sondes114, "la-corrige": laos_corrige, "sondes113": sondes113, "sondes112": sondes112, "sondes111": sondes111, "sondes110": sondes110, "lc": lambda: recent("lc", 25) or sainte_lucie(), "dm": lambda: recent("dm", 25) or dominique(), "sondes109": sondes109, "sondes108": sondes108, "vi": iles_vierges_us, "sondes107": sondes107, "sondes106": sondes106, "sondes105": sondes105, "cw": lambda: recent("cw", 25) or curacao(), "sondes104": sondes104, "sondes103": sondes103, "bb": barbade, "la": laos, "sondes102": sondes102, "sondes101": sondes101, "sondes100": sondes100, "na": lambda: recent("na", 25) or namibie(), "iq": lambda: recent("iq", 25) or irak(), "iq-refaire": irak, "sondes99": sondes99, "sondes98": sondes98, "sondes97": sondes97, "sondes96": sondes96, "sondes95": sondes95, "sondes94": sondes94, "sondes93": sondes93, "sondes92": sondes92, "ai": anguilla, "it": italie, "sondes90": sondes90, "nu": niue, "sondes89": sondes89, "mk": lambda: recent("mk", 25) or macedoine(), "mk-tp": lambda: recent("mk-tp", 25) or macedoine(True), "sondes88": sondes88, "sondes87": sondes87, "pr": lambda: recent("pr", 25) or porto_rico(), "bs": bahamas, "sondes86": sondes86, "sondes85": sondes85, "sondes84": sondes84, "sondes83": sondes83, "sondes82": sondes82, "sondes81": sondes81, "sondes80": sondes80, "sondes79": sondes79, "sondes78": sondes78, "sondes77": sondes77, "sondes76": sondes76, "ge": georgie, "sondes75": sondes75, "sondes74": sondes74, "sondes73": sondes73, "sondes72": sondes72, "be": belgique, "sondes71": sondes71, "sondes70": sondes70, "cm-statuts": cm_statuts, "sondes69": sondes69, "sondes68": sondes68, "kr": coree, "sondes67": sondes67, "sondes66": sondes66, "sondes65": sondes65, "cu": cuba, "us-dc": us_dc, "sondes64": sondes64, "sondes63": sondes63, "sondes62": sondes62, "sondes61": sondes61, "ne": niger, "sondes60": sondes60, "pf": polynesie, "sondes59": sondes59, "sondes58": sondes58, "sondes57": sondes57, "tg-corrige": togo_corrige, "uz": ouzbekistan, "sondes56": sondes56, "sondes55": sondes55, "sondes54": sondes54, "ws": samoa, "sb": salomon, "sondes53": sondes53, "sondes52": sondes52, "sondes51": sondes51, "sondes50": sondes50, "am": lambda: recent("am", 25) or armenie(), "sondes49": sondes49, "sondes48": sondes48, "sondes47": sondes47, "sondes46": sondes46, "sondes45": sondes45, "sondes44": sondes44, "so": somalie, "gn": guinee, "sondes43": sondes43, "sondes42": sondes42, "sondes41": sondes41, "sondes40": sondes40, "sondes39": sondes39, "sondes38": sondes38, "sondes37": sondes37, "cm": cameroun, "sondes36": sondes36, "sondes35": sondes35, "sondes34": sondes34, "sondes33": sondes33, "sondes32": sondes32, "li": lambda: recent("li", 25) or liechtenstein(), "li-net": li_net, "sondes31": sondes31, "sondes30": sondes30, "sondes29": sondes29, "sondes28": sondes28, "sondes27": sondes27, "sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": lambda: albanie_suite() if (r2_json("al/stats.json") or {}).get("total", 0) > 300000 else albanie(), "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
+         "cr": costa_rica, "sondes128": sondes128, "sondes127": sondes127, "ga": gabon, "ml": mali, "lk": srilanka, "fj": fidji, "to": tonga, "sondes126": sondes126, "sondes125": sondes125, "sondes124": sondes124, "mu": maurice, "sondes123": sondes123, "zw-noms": zimbabwe_noms, "sondes135": sondes135, "sondes136": sondes136, "sondes137": sondes137, "ao-gue": angola_gue, "sondes138": sondes138, "sondes139": sondes139, "tl": timor, "sondes140": sondes140, "sondes141": sondes141, "sondes142": sondes142, "sondes143": sondes143, "sondes144": sondes144, "sondes145": sondes145, "sondes146": sondes146, "sondes147": sondes147, "sondes148": sondes148, "sondes149": sondes149, "aw": aruba, "nc-ridet": ridet, "fj-roc": fidji_registre, "sondes150": sondes150, "sondes160": sondes160, "sondes161": sondes161, "sondes162": sondes162, "sondes163": sondes163, "sondes164": sondes164, "sondes165": sondes165, "sondes166": sondes166, "sondes167": sondes167, "sondes168": sondes168, "sondes169": sondes169, "sondes170": sondes170, "sondes171": sondes171, "sondes172": sondes172, "sondes173": sondes173, "sondes174": sondes174, "sondes175": sondes175, "sondes176": sondes176, "sondes177": sondes177, "sondes178": sondes178, "sondes179": sondes179, "us-nj": new_jersey, "us-id": idaho, "sondes180": sondes180, "sondes181": sondes181, "sondes182": sondes182, "sondes183": sondes183, "sondes184": sondes184, "sondes185": sondes185, "ca-ab": alberta, "mk-corrige": macedoine_corrige, "me": montenegro, "kz-aifc": kazakhstan_aifc, "us-de": us_de, "sondes151": sondes151, "sondes152": sondes152, "sondes153": sondes153, "sondes154": sondes154, "fo": feroe, "sondes155": sondes155, "fo-statut": fo_statut, "sondes156": sondes156, "sondes157": sondes157, "fj_controle": fj_controle, "sondes201": sondes201, "sondes202": sondes202, "sondes203": sondes203, "sondes204": sondes204, "sondes205": sondes205, "sondes206": sondes206, "sondes207": sondes207, "mc": monaco, "gg": guernesey, "sondes208": sondes208, "ls": lesotho, "sondes209": sondes209, "sondes210": sondes210, "at-fb": autriche_fb, "bf": burkina, "ci": cote_ivoire, "sondes211": sondes211, "ci_essai": ci_essai, "ca-bc-plus": ca_bc_plus, "bf-net": burkina_net, "at-net": autriche_net, "tz": lambda: recent("tz", 25) or tanzanie(), "tz-base": tanzanie_provisoire, "comptes": comptes, "ca-odb": canada_provinces, "sondes225": sondes225, "us-fed": us_federal, "us-ky": kentucky, "tn": lambda: recent("tn", 25) or tunisie(), "tn-base": lambda: tunisie_ecrire(r2_json("tn-avance/etat.json"), True), "vu": vanuatu, "mo-2024": lambda: macao_annee(2024), **{f"mo-lot{k}": (lambda k=k: [macao_annee(a) for a in range(2023, 1998, -1) if a % 10 == k]) for k in range(10)}, "sondes122": sondes122, "mo": macao, "sondes121": sondes121, **{f"mo-{a}": (lambda a=a: macao_annee(a)) for a in range(1999, 2025)}, "sondes120": sondes120, "sondes119": sondes119, "sondes118": sondes118, "sondes117": sondes117, "bz": lambda: recent("bz", 25) or belize(), "sondes116": sondes116, "territoires": territoires, "outremer": outremer, "vc": lambda: recent("vc", 25) or saint_vincent(), "sondes115": sondes115, "sondes114": sondes114, "la-corrige": laos_corrige, "sondes113": sondes113, "sondes112": sondes112, "sondes111": sondes111, "sondes110": sondes110, "lc": lambda: recent("lc", 25) or sainte_lucie(), "dm": lambda: recent("dm", 25) or dominique(), "sondes109": sondes109, "sondes108": sondes108, "vi": iles_vierges_us, "sondes107": sondes107, "sondes106": sondes106, "sondes105": sondes105, "cw": lambda: recent("cw", 25) or curacao(), "sondes104": sondes104, "sondes103": sondes103, "bb": barbade, "la": laos, "sondes102": sondes102, "sondes101": sondes101, "sondes100": sondes100, "na": lambda: recent("na", 25) or namibie(), "iq": lambda: recent("iq", 25) or irak(), "iq-refaire": irak, "sondes99": sondes99, "sondes98": sondes98, "sondes97": sondes97, "sondes96": sondes96, "sondes95": sondes95, "sondes94": sondes94, "sondes93": sondes93, "sondes92": sondes92, "ai": anguilla, "it": italie, "sondes90": sondes90, "nu": niue, "sondes89": sondes89, "mk": lambda: recent("mk", 25) or macedoine(), "mk-tp": lambda: recent("mk-tp", 25) or macedoine(True), "sondes88": sondes88, "sondes87": sondes87, "pr": lambda: recent("pr", 25) or porto_rico(), "bs": bahamas, "sondes86": sondes86, "sondes85": sondes85, "sondes84": sondes84, "sondes83": sondes83, "sondes82": sondes82, "sondes81": sondes81, "sondes80": sondes80, "sondes79": sondes79, "sondes78": sondes78, "sondes77": sondes77, "sondes76": sondes76, "ge": georgie, "sondes75": sondes75, "sondes74": sondes74, "sondes73": sondes73, "sondes72": sondes72, "be": belgique, "sondes71": sondes71, "sondes70": sondes70, "cm-statuts": cm_statuts, "sondes69": sondes69, "sondes68": sondes68, "kr": coree, "sondes67": sondes67, "sondes66": sondes66, "sondes65": sondes65, "cu": cuba, "us-dc": us_dc, "sondes64": sondes64, "sondes63": sondes63, "sondes62": sondes62, "sondes61": sondes61, "ne": niger, "sondes60": sondes60, "pf": polynesie, "sondes59": sondes59, "sondes58": sondes58, "sondes57": sondes57, "tg-corrige": togo_corrige, "uz": ouzbekistan, "sondes56": sondes56, "sondes55": sondes55, "sondes54": sondes54, "ws": samoa, "sb": salomon, "sondes53": sondes53, "sondes52": sondes52, "sondes51": sondes51, "sondes50": sondes50, "am": lambda: recent("am", 25) or armenie(), "sondes49": sondes49, "sondes48": sondes48, "sondes47": sondes47, "sondes46": sondes46, "sondes45": sondes45, "sondes44": sondes44, "so": somalie, "gn": guinee, "sondes43": sondes43, "sondes42": sondes42, "sondes41": sondes41, "sondes40": sondes40, "sondes39": sondes39, "sondes38": sondes38, "sondes37": sondes37, "cm": cameroun, "sondes36": sondes36, "sondes35": sondes35, "sondes34": sondes34, "sondes33": sondes33, "sondes32": sondes32, "li": lambda: recent("li", 25) or liechtenstein(), "li-net": li_net, "sondes31": sondes31, "sondes30": sondes30, "sondes29": sondes29, "sondes28": sondes28, "sondes27": sondes27, "sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": lambda: albanie_suite() if (r2_json("al/stats.json") or {}).get("total", 0) > 300000 else albanie(), "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
         "ee": estonie, "lv": lettonie, "lt": lituanie, "fi": finlande, "cz": tchequie, "monde": gleif, "se": suede, "sk": slovaquie,
         "ro": roumanie, "si": slovenie, "md": moldavie, "ua": ukraine,
         "sg": singapour, "ca": canada, "lts": lituanie_sonde,
