@@ -3094,5 +3094,22 @@
    "PERSONNES": 0,
    "COOPERATIVE": 0
   }
+ },
+ "ca-on": {
+  "formes": 12,
+  "classees_pct": 1.29,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 99,
+   "PUBLIC": 0
+  }
+ },
+ "ca-nt": {
+  "formes": 1,
+  "classees_pct": 0.0,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 0
+  }
  }
 }
