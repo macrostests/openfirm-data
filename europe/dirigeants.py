@@ -11,6 +11,17 @@ import base64, json, os, subprocess, sys, time, urllib.error, urllib.request, zi
 import duckdb
 from comptes import RACINE, SEAU, UA, r2, telecharger
 
+
+def erreur_sans_donnees(genre, e, trace):
+    """Le message d'une erreur de lecture peut citer une ligne du fichier, donc un nom : le journal public n'en montre que le type et l'endroit."""
+    import traceback
+    for x in traceback.extract_tb(trace):
+        print(f"  {os.path.basename(x.filename)}:{x.lineno} {x.name}", file=sys.stderr)
+    # Nos propres messages (RuntimeError) ne contiennent que des totaux
+    print(f"{genre.__name__}{' : ' + str(e) if genre is RuntimeError else ''}", file=sys.stderr, flush=True)
+
+
+sys.excepthook = erreur_sans_donnees
 COLONNES = "id, pays, numero, type, nom, numero_lie, role_brut, depuis, source, licence"
 
 
@@ -20,7 +31,7 @@ def estonie(c):
     telecharger("https://avaandmed.ariregister.rik.ee/sites/default/files/avaandmed/ettevotja_rekvisiidid__kaardile_kantud_isikud.json.zip", "/tmp/ee.zip")
     champs, types, n = {}, {}, 0
     with zipfile.ZipFile("/tmp/ee.zip") as z, open("/tmp/ee.csv", "w", newline="", encoding="utf-8") as s:
-        w = csv.writer(s)
+        w = csv.writer(s, quoting=csv.QUOTE_ALL)
         with z.open([x for x in z.namelist() if x.endswith(".json")][0]) as f:
             for e in ijson.items(f, "item"):
                 for p in e.get("kaardile_kantud_isikud") or []:
@@ -31,14 +42,14 @@ def estonie(c):
                     if p.get("lopp_kpv"):
                         continue
                     soc = p.get("isiku_tyyp") == "J"
-                    nom = " ".join(x.strip() for x in ((None if soc else p.get("eesnimi")), p.get("nimi_arinimi")) if x and x.strip())
+                    nom = " ".join(" ".join(x.split()) for x in ((None if soc else p.get("eesnimi")), p.get("nimi_arinimi")) if x and x.strip())
                     w.writerow([e.get("ariregistri_kood"), "societe" if soc else "personne", nom,
                                 p.get("isikukood_registrikood") if soc else None, p.get("isiku_roll_tekstina"), p.get("algus_kpv")])
     print(f"{n} inscriptions ; types {types} ; champs {sorted(champs)}", flush=True)
     c.execute("""CREATE TABLE t AS SELECT 'ee' pays, a numero, b AS type, d nom, nullif(e, '') numero_lie, g role_brut,
         coalesce(TRY_CAST(try_strptime(h, '%d.%m.%Y') AS DATE), TRY_CAST(h AS DATE)) depuis,
         'e-Äriregister (RIK), personnes inscrites' AS source, 'CC BY 4.0' licence
-        FROM read_csv('/tmp/ee.csv', header=false, all_varchar=true, columns={'a':'VARCHAR','b':'VARCHAR','d':'VARCHAR','e':'VARCHAR','g':'VARCHAR','h':'VARCHAR'})""")
+        FROM read_csv('/tmp/ee.csv', header=false, auto_detect=false, delim=',', quote='"', escape='"', columns={'a':'VARCHAR','b':'VARCHAR','d':'VARCHAR','e':'VARCHAR','g':'VARCHAR','h':'VARCHAR'})""")
 
 
 def bresil(c):
