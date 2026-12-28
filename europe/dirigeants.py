@@ -5,7 +5,7 @@ dirigeants_stats.json (jamais servis par le Worker). Le journal (dépôt public)
 Gardé : nom, fonction, date d'entrée. Jamais lu ni gardé : numéro personnel (même masqué), naissance, tranche d'âge, adresse, contact.
 Écartés : mineurs quand le registre permet de les voir, entreprises individuelles (la fiche est déjà une personne).
 Deux personnes du même nom ne sont pas rapprochées.
-Usage : python europe/dirigeants.py ee|br|cz|co|us-ny|us-ct|us-or|us-pa
+Usage : python europe/dirigeants.py ee|br|cz|co|us-ny|us-ct|tw|gb|us-pa
 """
 import base64, json, os, subprocess, sys, time, urllib.error, urllib.request, zipfile
 import duckdb
@@ -152,20 +152,6 @@ def connecticut(c):
         FROM s JOIN m ON m.id = s.business_id""")
 
 
-def oregon(c):
-    """Secretary of State, entreprises actives : une ligne par nom associé. Les noms commerciaux déclarés sont souvent des indépendants : écartés."""
-    socrata(c, "data.oregon.gov", "tckn-sxa6", ["registry_number", "entity_type", "associated_name_type", "first_name", "middle_name", "last_name", "suffix",
-                                                "not_of_record_entity", "entity_of_record_reg_number", "entity_of_record_name"])
-    print("types de noms :", c.execute("SELECT associated_name_type, count(*) FROM s GROUP BY 1 ORDER BY 2 DESC").fetchall(), flush=True)
-    c.execute("""CREATE TABLE t AS SELECT 'us-or' pays, registry_number numero, CASE WHEN coalesce(last_name, '') = '' THEN 'societe' ELSE 'personne' END AS type,
-        CASE WHEN coalesce(last_name, '') = '' THEN trim(coalesce(entity_of_record_name, not_of_record_entity)) ELSE concat_ws(' ', nullif(trim(first_name), ''),
-            nullif(trim(middle_name), ''), trim(last_name), nullif(trim(suffix), '')) END nom, entity_of_record_reg_number numero_lie,
-        associated_name_type role_brut, NULL::DATE depuis, 'Oregon Secretary of State (Active Businesses, data.oregon.gov)' AS source,
-        'données publiques de l''État de l''Oregon' licence FROM s
-        WHERE upper(entity_type) NOT LIKE '%ASSUMED%' AND upper(associated_name_type) NOT IN ('MAILING ADDRESS', 'PRINCIPAL PLACE OF BUSINESS',
-            'REGISTERED AGENT', 'AUTHORIZED REPRESENTATIVE', 'RECORDS OFFICE', 'CORRESPONDENT')""")
-
-
 def pennsylvanie(c):
     """Department of State (US Government Works) : une ligne par personne liée à l'entreprise. Les noms fictifs sont souvent des indépendants : écartés."""
     socrata(c, "data.pa.gov", "xvd7-5r2c", ["filing_number", "typeofbusinessregistration", "party_type", "first_name", "middle_name", "last_name"])
@@ -237,6 +223,52 @@ def tchequie(c):
         columns={'a':'VARCHAR','b':'VARCHAR','d':'VARCHAR','e':'VARCHAR','g':'VARCHAR','h':'VARCHAR'})""")
 
 
+def taiwan(c):
+    """Ministère de l'Économie, administrateurs et surveillants (licence ouverte v1). Le nombre d'actions d'une personne n'est pas gardé."""
+    telecharger("https://data.gcis.nat.gov.tw/od/file?oid=7E5201D9-CAD2-494E-8920-5319D66F66A1", "/tmp/tw.csv")
+    c.execute("CREATE TABLE s AS SELECT * FROM read_csv('/tmp/tw.csv', header=true, all_varchar=true, delim=',', quote='\"', escape='\"', null_padding=true, ignore_errors=true)")
+    cols = [x[0] for x in c.execute("DESCRIBE s").fetchall()]
+    manque = {"統一編號", "職稱", "姓名"} - set(cols)
+    if manque:
+        raise RuntimeError(f"colonnes absentes : {sorted(manque)}")
+    c.execute("""CREATE TABLE t AS SELECT 'tw' pays, lpad(trim("統一編號"), 8, '0') numero, 'personne' AS type, trim("姓名") nom, NULL::VARCHAR numero_lie,
+        trim("職稱") role_brut, NULL::DATE depuis, '經濟部商業發展署 (董監事資料集, data.gov.tw)' AS source, 'Open Government Data License v1 (Taïwan)' licence FROM s""")
+
+
+def royaume_uni(c):
+    """Companies House, registre PSC : les personnes qui contrôlent une société, contrôle en cours. La loi lue permet le nom, pas l'adresse ni la naissance.
+    L'année de naissance sert seulement à écarter les moins de 18 ans, elle n'est pas gardée."""
+    import csv, io, re
+    base, an = "https://download.companieshouse.gov.uk/", time.gmtime().tm_year
+    lire = lambda u: urllib.request.urlopen(urllib.request.Request(base + u, headers=UA), timeout=300).read()
+    liens = sorted(set(re.findall(r'href="(psc-snapshot-[^"]+_\d+of(\d+)\.zip)"', lire("en_pscdata.html").decode())))
+    if not liens or len(liens) != int(liens[0][1]):
+        raise RuntimeError(f"{len(liens)} parties trouvées, liste incomplète")
+    jeunes = sans_age = 0
+    with open("/tmp/gb.csv", "w", newline="", encoding="utf-8") as s:
+        w = csv.writer(s, quoting=csv.QUOTE_ALL)
+        for u, _ in liens:
+            with zipfile.ZipFile(io.BytesIO(lire(u))) as z, z.open(z.namelist()[0]) as f:
+                for l in f:
+                    if b'"individual-person-with-significant-control"' not in l:
+                        continue
+                    r = json.loads(l); d = r["data"]
+                    if d.get("kind") != "individual-person-with-significant-control" or d.get("ceased_on"):
+                        continue
+                    a = (d.get("date_of_birth") or {}).get("year")
+                    if a and an - int(a) <= 18:
+                        jeunes += 1; continue
+                    sans_age += not a
+                    n = d.get("name_elements") or {}
+                    nom = " ".join(x for x in (n.get("forename"), n.get("middle_name"), n.get("surname")) if x) or d.get("name") or ""
+                    w.writerow([r.get("company_number"), " ".join(nom.split()), ";".join(d.get("natures_of_control") or []), d.get("notified_on") or ""])
+    print(f"moins de 18 ans écartés : {jeunes} ; année de naissance absente : {sans_age}", flush=True)
+    c.execute("""CREATE TABLE t AS SELECT 'gb' pays, a numero, 'personne' AS type, b nom, NULL::VARCHAR numero_lie, 'PSC : ' || d role_brut,
+        TRY_CAST(e AS DATE) depuis, 'Companies House, PSC' AS source, 'Open Government Licence v3.0' licence
+        FROM read_csv('/tmp/gb.csv', header=false, auto_detect=false, delim=',', quote='"', escape='"',
+        columns={'a':'VARCHAR','b':'VARCHAR','d':'VARCHAR','e':'VARCHAR'})""")
+
+
 def finir(c, cc):
     s3 = r2()
     un = lambda q: c.execute(q).fetchone()
@@ -278,5 +310,5 @@ if __name__ == "__main__":
     cc = sys.argv[1]
     con = duckdb.connect("/tmp/dirigeants.duckdb")
     con.execute("SET memory_limit='10GB'")
-    {"ee": estonie, "br": bresil, "cz": tchequie, "co": colombie, "us-ny": new_york, "us-ct": connecticut, "us-or": oregon, "us-pa": pennsylvanie}[cc](con)
+    {"ee": estonie, "br": bresil, "cz": tchequie, "co": colombie, "us-ny": new_york, "us-ct": connecticut, "tw": taiwan, "gb": royaume_uni, "us-pa": pennsylvanie}[cc](con)
     finir(con, cc)

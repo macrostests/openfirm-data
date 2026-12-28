@@ -1,5 +1,5 @@
 name: Europe (dirigeants, stockage privé)
-# 28.12.2026 : dirigeants publiés par les registres (Estonie, Brésil, Tchéquie, Colombie, quatre États américains) vers R2, _state/europe/<cc>/dirigeants.parquet. Rien n'est servi par le site.
+# 28.12.2026 : dirigeants publiés par les registres (Estonie, Brésil, Tchéquie, Colombie, trois États américains, Taïwan, Royaume-Uni) vers R2, _state/europe/<cc>/dirigeants.parquet. Rien n'est servi par le site.
 # Le journal ne montre que des totaux.
 on:
   workflow_dispatch:
@@ -12,7 +12,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 180
     concurrency: { group: "europe-dirigeants-${{ matrix.pays }}", cancel-in-progress: false }
-    strategy: { fail-fast: false, matrix: { pays: [ee, br, cz, co, us-ny, us-ct, us-or, us-pa] } }
+    # À chaque envoi de code : seulement les pays ajoutés ; tous les pays au lancement à la main
+    strategy: { fail-fast: false, matrix: { pays: "${{ fromJSON(github.event_name == 'push' && '[\"tw\",\"gb\"]' || '[\"ee\",\"br\",\"cz\",\"co\",\"us-ny\",\"us-ct\",\"us-pa\",\"tw\",\"gb\"]') }}" } }
     steps:
       - uses: actions/checkout@v4
         with: { ref: "${{ github.event_name == 'push' && github.ref || 'europe' }}" }
