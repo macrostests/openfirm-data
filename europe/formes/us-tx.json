@@ -4,144 +4,144 @@
 "libelle": "CL",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 2358923,
-"actives": 2358923
+"total": 2366188,
+"actives": 2366188
 },
 {
 "forme": "CT",
 "libelle": "CT",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 335937,
-"actives": 335937
+"total": 336160,
+"actives": 336160
 },
 {
 "forme": "CI",
 "libelle": "CI",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 251478,
-"actives": 251478
+"total": 251953,
+"actives": 251953
 },
 {
 "forme": "CN",
 "libelle": "CN",
 "categorie": "ASSOCIATION",
 "elf": null,
-"total": 210906,
-"actives": 210906
+"total": 211302,
+"actives": 211302
 },
 {
 "forme": "CF",
 "libelle": "CF",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 184693,
-"actives": 184693
+"total": 184952,
+"actives": 184952
 },
 {
 "forme": "PL",
 "libelle": "PL",
 "categorie": "PERSONNES",
 "elf": null,
-"total": 119208,
-"actives": 119208
+"total": 119092,
+"actives": 119092
 },
 {
 "forme": "PF",
 "libelle": "PF",
 "categorie": "PERSONNES",
 "elf": null,
-"total": 22960,
-"actives": 22960
+"total": 22985,
+"actives": 22985
 },
 {
 "forme": "AR",
 "libelle": "AR",
 "categorie": "ASSOCIATION",
 "elf": null,
-"total": 20342,
-"actives": 20342
+"total": 20344,
+"actives": 20344
 },
 {
 "forme": "CM",
 "libelle": "CM",
 "categorie": "ASSOCIATION",
 "elf": null,
-"total": 17537,
-"actives": 17537
+"total": 17562,
+"actives": 17562
 },
 {
 "forme": "CP",
 "libelle": "CP",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 15759,
-"actives": 15759
+"total": 15764,
+"actives": 15764
 },
 {
 "forme": "AP",
 "libelle": "AP",
 "categorie": "ASSOCIATION",
 "elf": null,
-"total": 15045,
-"actives": 15045
+"total": 15034,
+"actives": 15034
 },
 {
 "forme": "PB",
 "libelle": "PB",
 "categorie": "PERSONNES",
 "elf": null,
-"total": 9684,
-"actives": 9684
+"total": 9682,
+"actives": 9682
 },
 {
 "forme": "AF",
 "libelle": "AF",
 "categorie": "ASSOCIATION",
 "elf": null,
-"total": 4905,
-"actives": 4905
+"total": 4919,
+"actives": 4919
 },
 {
 "forme": "TR",
 "libelle": "TR",
 "categorie": "FIDUCIE",
 "elf": null,
-"total": 3799,
-"actives": 3799
+"total": 3796,
+"actives": 3796
 },
 {
 "forme": "CU",
 "libelle": "CU",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 3525,
-"actives": 3525
+"total": 3532,
+"actives": 3532
 },
 {
 "forme": "PI",
 "libelle": "PI",
 "categorie": "PERSONNES",
 "elf": null,
-"total": 1302,
-"actives": 1302
+"total": 1304,
+"actives": 1304
 },
 {
 "forme": "PV",
 "libelle": "PV",
 "categorie": "PERSONNES",
 "elf": null,
-"total": 1149,
-"actives": 1149
+"total": 1152,
+"actives": 1152
 },
 {
 "forme": "TF",
 "libelle": "TF",
 "categorie": "FIDUCIE",
 "elf": null,
-"total": 725,
-"actives": 725
+"total": 726,
+"actives": 726
 },
 {
 "forme": "PW",
@@ -188,8 +188,8 @@
 "libelle": "HF",
 "categorie": "AUTRE",
 "elf": null,
-"total": 67,
-"actives": 67
+"total": 66,
+"actives": 66
 },
 {
 "forme": "CL ",

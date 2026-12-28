@@ -4,16 +4,16 @@
 "libelle": "Private Limited Company",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 371,
-"actives": 371
+"total": 426,
+"actives": 426
 },
 {
 "forme": "Limited Liability Private Company",
 "libelle": "Limited Liability Private Company",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 45,
-"actives": 45
+"total": 48,
+"actives": 48
 },
 {
 "forme": "(société, forme non précisée)",
@@ -28,15 +28,15 @@
 "libelle": "Foreign Company",
 "categorie": "SUCCURSALE",
 "elf": null,
-"total": 3,
-"actives": 3
+"total": 4,
+"actives": 4
 },
 {
 "forme": "Unlimited Private Company",
 "libelle": "Unlimited Private Company",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 2,
-"actives": 2
+"total": 3,
+"actives": 3
 }
 ]
