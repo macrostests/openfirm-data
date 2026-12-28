@@ -1,0 +1,22 @@
+name: Europe (qui contrôle qui, Royaume-Uni)
+# 28.12.2026 : sociétés contrôlées par une autre société (Companies House, PSC) vers R2. Aucune personne. Journal : totaux seulement.
+on:
+  push:
+    branches: [europe, claude/project-thread-nrm8wl]
+    paths: ["europe/detentions_gb.py", ".github/workflows/europe-detentions.yml"]
+permissions: { contents: read }
+jobs:
+  gb:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    concurrency: { group: europe-detentions, cancel-in-progress: false }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -q duckdb boto3 pandas
+      - env:
+          R2_ACCOUNT_ID: ff81216e3bb191aa13a379e2f9244ab1
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: python europe/detentions_gb.py
