@@ -4252,7 +4252,7 @@ def catalyst(cc, u, lien, registres, source, mini, cherches=(*"aeiouy", *"012345
             if l and l[0]["nom"] != avant:
                 time.sleep(2.5); return pg.evaluate(LIRE)
         return pg.evaluate(LIRE)
-    pg.goto(u, wait_until="networkidle", timeout=90000); h = pg.evaluate("(t)=>[...document.querySelectorAll('a')].filter(a=>a.textContent.trim()==t).map(a=>a.href)[0]", lien); time.sleep(3)
+    pg.goto(u, wait_until="networkidle", timeout=90000); h = pg.evaluate("(t)=>[...document.querySelectorAll('a')].filter(a=>a.textContent.trim()==t).map(a=>a.href)[0]", lien) if not lien.startswith("http") else lien; time.sleep(3)
     for q in cherches:
         if h:
             pg.goto(h, wait_until="networkidle", timeout=90000)
@@ -4306,7 +4306,7 @@ def catalyst(cc, u, lien, registres, source, mini, cherches=(*"aeiouy", *"012345
         raise RuntimeError(f"{cc} : {len(d)} entités seulement, rien n'est écrit")
     d["statut"] = d["etat"].fillna("").str.lower().map(lambda x: "actif" if re.match(actifs, x) else ("radie" if re.search("remov|ceased|de-?reg|struck|cancel|expired|dissol|revoked|withdrawn|terminat|merged|convert", x) else "autre")); d["forme_brute"] = d["type"].fillna(d["registre"])
     d["date_debut"] = pd.to_datetime(d["date_debut"], errors="coerce", dayfirst=True).dt.strftime("%Y-%m-%d"); d["individuelle"] = d["registre"].eq("Business Names"); d["pays"] = cc; d["id"] = cc + ":" + d["numero"]; d["numero_registre"] = d["numero"]; d["source"] = source; d["licence"] = "consultation publique gratuite"
-    m = d["adr"].fillna("").str.split(",").map(lambda v: [w.strip() for w in v if w.strip() and w.strip() not in ("Samoa", "Solomon Islands")]); d["ville"] = m.map(lambda v: (v[-2] if len(v) > 1 else v[0]) if v else None)
+    m = d["adr"].fillna("").str.split(",").map(lambda v: [w.strip() for w in v if w.strip() and w.strip() not in ("Samoa", "Solomon Islands", "Vanuatu")]); d["ville"] = m.map(lambda v: (v[-2] if len(v) > 1 else v[0]) if v else None)
     return d
 
 
@@ -11144,8 +11144,12 @@ def tanzanie_provisoire():   # 28.12 : la base s'écrit avec ce qui est déjà l
 
 
 def vanuatu():   # 28.12 : Vanuatu (registry.vfsc.vu, même logiciel que Samoa et les Îles Salomon) : recherche publique et gratuite, robots.txt ouvert, sans captcha vu dans Chrome
-    d = catalyst("vu", "https://www.vfsc.vu/entity-search/", "Register Search", ["Companies"], "Vanuatu Financial Services Commission (VFSC)", 1000)
-    ecrire("vu", avec_gleif("vu", d), {"note": "sociétés locales et étrangères du registre, recherche publique"})
+    T = []
+    for app, reg, mini in (("vanuatu-companies", "Companies", 500), ("vanuatu-international-companies", "International Companies", 100)):
+        u = "https://registry.vfsc.vu/vanuatu-master/relay.html?url=" + urllib.parse.quote(f"https://registry.vfsc.vu/vanuatu-master/service/create.html?targetAppCode=vanuatu-master&targetRegisterAppCode={app}&service=registerItemSearch", safe="") + "&target=vanuatu-master"
+        T.append(catalyst("vu", "https://www.vfsc.vu/entity-search/", u, [reg, reg.rstrip("s"), reg[:-3] + "y"], "Vanuatu Financial Services Commission (VFSC)", mini))
+    d = pd.concat(T, ignore_index=True).drop_duplicates("id"); print(f"[vu] villes {d['ville'].value_counts().head(8).to_dict()}", flush=True)
+    ecrire("vu", avec_gleif("vu", d), {"note": "sociétés locales, étrangères et internationales du registre, recherche publique ; noms commerciaux et associations non repris"})
 
 
 def sondes212():   # 28.12 : Thaïlande (fichiers mensuels du DBD), Tadjikistan, Biélorussie, Kirghizistan, Vanuatu : les sources répondent-elles à notre serveur ? Structure seulement
