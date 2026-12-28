@@ -110,8 +110,10 @@ def bresil(c):
         os.remove(s)
         print(f"lot {i} : {c.execute('SELECT count(*) FROM s').fetchone()[0]} lignes", flush=True)
     print("moins de 21 ans écartés :", mineurs, "; genres :", c.execute("SELECT genre, count(*) FROM s GROUP BY 1 ORDER BY 1").fetchall(), flush=True)
+    # Un entrepreneur individuel associé d'une société porte souvent son numéro fiscal personnel (11 chiffres) dans son nom : retiré
+    print("noms avec un numéro à 11 chiffres :", c.execute("SELECT genre, count(*) FROM s WHERE regexp_matches(nom, '(^|[^0-9])[0-9]{3}[.]?[0-9]{3}[.]?[0-9]{3}[-]?[0-9]{2}($|[^0-9])') GROUP BY 1").fetchall(), flush=True)
     c.execute(f"""CREATE TABLE t AS SELECT 'br' pays, numero, CASE WHEN genre = '1' THEN 'societe' ELSE 'personne' END AS type,
-        trim(nom) nom, lie numero_lie, coalesce(q.libelle, 'código ' || s.code) role_brut,
+        trim(regexp_replace(nom, '(^|[^0-9])[0-9]{{3}}[.]?[0-9]{{3}}[.]?[0-9]{{3}}[-]?[0-9]{{2}}($|[^0-9])', ' ', 'g')) nom, lie numero_lie, coalesce(q.libelle, 'código ' || s.code) role_brut,
         TRY_CAST(try_strptime(depuis, '%Y%m%d') AS DATE) depuis,
         'Receita Federal do Brasil (dados abertos CNPJ, {mois})' AS source, 'ODbL (dados.gov.br)' licence
         FROM s LEFT JOIN q ON TRY_CAST(q.code AS INT) = TRY_CAST(s.code AS INT)""")
