@@ -1,0 +1,12 @@
+name: Sonde des sources ouvertes (accès seulement)
+on:
+  push:
+    branches: [claude/project-thread-nrm8wl]
+permissions: { contents: read }
+jobs:
+  sonde:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 sonde/sonde.py
