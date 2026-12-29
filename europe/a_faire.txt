@@ -1,2 +1,1 @@
-us-nj,us-id,pr,se,au
-
+cr,na,pr,us-ak,se,au
