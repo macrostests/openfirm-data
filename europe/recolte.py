@@ -11754,7 +11754,7 @@ def tunisie():   # 28.12 : Tunisie, Registre national des entreprises (registre-
                 echecs += 1; time.sleep(10); j = None
                 if echecs >= 3 and b:
                     L.e.setdefault("vides", []).append(L.e["file"].pop(0)); print(f"[tn] {e} / {J.get(b)} : réponse vide trois fois, passé", flush=True); echecs = 0
-                    if len(L.e["vides"]) > 8:
+                    if len(L.e["vides"]) > 8 and len(L.e["vus"]) < 300000:   # 29.12 : une fois presque tout lu, les bureaux vides (en ligne, auto-entrepreneurs…) ne bloquent plus la fin
                         L.e["file"] = L.e.pop("vides") + L.e["file"]; L.stop("trop de réponses vides")
                     continue
             except Exception as x:
