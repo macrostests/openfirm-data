@@ -3115,11 +3115,16 @@
  },
  "ca-bc": {
   "formes": 21,
-  "classees_pct": 0.61,
+  "classees_pct": 99.84,
   "elf_trouves": 0,
   "actives_par_categorie": {
-   "AUTRE": 1612360,
-   "PERSONNES": 12598
+   "ACTIONS": 598227,
+   "INDIVIDUELLE": 793158,
+   "PERSONNES": 152844,
+   "SUCCURSALE": 46950,
+   "ASSOCIATION": 32665,
+   "AUTRE": 295,
+   "COOPERATIVE": 819
   }
  }
 }

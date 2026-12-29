@@ -2,7 +2,7 @@
 {
 "forme": "BC",
 "libelle": "BC",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": null,
 "total": 1552530,
 "actives": 586822
@@ -10,7 +10,7 @@
 {
 "forme": "SP",
 "libelle": "SP",
-"categorie": "AUTRE",
+"categorie": "INDIVIDUELLE",
 "elf": null,
 "total": 842640,
 "actives": 793158
@@ -18,7 +18,7 @@
 {
 "forme": "GP",
 "libelle": "GP",
-"categorie": "AUTRE",
+"categorie": "PERSONNES",
 "elf": null,
 "total": 148718,
 "actives": 137360
@@ -26,7 +26,7 @@
 {
 "forme": "A",
 "libelle": "A",
-"categorie": "AUTRE",
+"categorie": "SUCCURSALE",
 "elf": null,
 "total": 133089,
 "actives": 42630
@@ -34,7 +34,7 @@
 {
 "forme": "S",
 "libelle": "S",
-"categorie": "AUTRE",
+"categorie": "ASSOCIATION",
 "elf": null,
 "total": 83488,
 "actives": 32665
@@ -50,7 +50,7 @@
 {
 "forme": "C",
 "libelle": "C",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": null,
 "total": 14917,
 "actives": 5609
@@ -58,7 +58,7 @@
 {
 "forme": "ULC",
 "libelle": "ULC",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": null,
 "total": 7901,
 "actives": 4755
@@ -66,7 +66,7 @@
 {
 "forme": "XP",
 "libelle": "XP",
-"categorie": "AUTRE",
+"categorie": "SUCCURSALE",
 "elf": null,
 "total": 4268,
 "actives": 2675
@@ -74,7 +74,7 @@
 {
 "forme": "LL",
 "libelle": "LL",
-"categorie": "AUTRE",
+"categorie": "PERSONNES",
 "elf": null,
 "total": 3450,
 "actives": 2886
@@ -90,7 +90,7 @@
 {
 "forme": "XS",
 "libelle": "XS",
-"categorie": "AUTRE",
+"categorie": "SUCCURSALE",
 "elf": null,
 "total": 2718,
 "actives": 1497
@@ -98,7 +98,7 @@
 {
 "forme": "CP",
 "libelle": "CP",
-"categorie": "AUTRE",
+"categorie": "COOPERATIVE",
 "elf": null,
 "total": 2502,
 "actives": 792
@@ -106,7 +106,7 @@
 {
 "forme": "BEN",
 "libelle": "BEN",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": null,
 "total": 1205,
 "actives": 980
@@ -130,7 +130,7 @@
 {
 "forme": "XL",
 "libelle": "XL",
-"categorie": "AUTRE",
+"categorie": "SUCCURSALE",
 "elf": null,
 "total": 176,
 "actives": 148
@@ -138,7 +138,7 @@
 {
 "forme": "FI",
 "libelle": "FI",
-"categorie": "AUTRE",
+"categorie": "COOPERATIVE",
 "elf": null,
 "total": 144,
 "actives": 27
@@ -146,7 +146,7 @@
 {
 "forme": "CC",
 "libelle": "CC",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": null,
 "total": 131,
 "actives": 61
