@@ -1,0 +1,17 @@
+name: Estimations – recherche des tableaux OFS et AFC
+on:
+  push:
+    branches: [claude/project-thread-srf8tx]
+    paths: [estimations/sources.py, .github/workflows/estimations-sources.yml]
+permissions:
+  contents: read
+jobs:
+  d:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q requests openpyxl xlrd && python estimations/sources.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: sources, path: out}
