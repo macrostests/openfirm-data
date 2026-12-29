@@ -2212,13 +2212,16 @@
   }
  },
  "tn": {
-  "formes": 6,
-  "classees_pct": 20.62,
-  "elf_trouves": 4,
+  "formes": 12,
+  "classees_pct": 3.52,
+  "elf_trouves": 7,
   "actives_par_categorie": {
-   "AUTRE": 21,
-   "ACTIONS": 77,
-   "LIMITEE": 54,
+   "AUTRE": 237107,
+   "LIMITEE": 3787,
+   "ASSOCIATION": 4806,
+   "ACTIONS": 535,
+   "COOPERATIVE": 122,
+   "PERSONNES": 83,
    "INDIVIDUELLE": 1
   }
  },

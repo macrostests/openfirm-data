@@ -1,35 +1,83 @@
 [
 {
-"forme": "(entreprise, forme non précisée)",
-"libelle": "(entreprise, forme non précisée)",
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 486,
-"actives": 0
+"total": 322374,
+"actives": 235816
+},
+{
+"forme": "SARL",
+"libelle": "SARL",
+"categorie": "LIMITEE",
+"elf": "WSE1",
+"total": 5743,
+"actives": 3737
+},
+{
+"forme": "Association",
+"libelle": "Association",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 5033,
+"actives": 4806
+},
+{
+"forme": "SUARL",
+"libelle": "SUARL",
+"categorie": "AUTRE",
+"elf": "AF67",
+"total": 2044,
+"actives": 1291
+},
+{
+"forme": "SA",
+"libelle": "SA",
+"categorie": "ACTIONS",
+"elf": "YVSL",
+"total": 657,
+"actives": 464
+},
+{
+"forme": "Société mutuelle ou coopérative",
+"libelle": "Société mutuelle ou coopérative",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 174,
+"actives": 122
+},
+{
+"forme": "Groupement d'intérêt économique",
+"libelle": "Groupement d'intérêt économique",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 85,
+"actives": 67
 },
 {
 "forme": "YVSL",
 "libelle": "Société anonyme",
 "categorie": "ACTIONS",
 "elf": "YVSL",
-"total": 77,
-"actives": 77
+"total": 73,
+"actives": 71
 },
 {
 "forme": "WSE1",
 "libelle": "Société à responsabilité limitée",
 "categorie": "LIMITEE",
 "elf": "WSE1",
-"total": 45,
-"actives": 45
+"total": 42,
+"actives": 41
 },
 {
-"forme": "(société, forme non précisée)",
-"libelle": "(société, forme non précisée)",
-"categorie": "AUTRE",
+"forme": "SNC",
+"libelle": "SNC",
+"categorie": "PERSONNES",
 "elf": null,
 "total": 22,
-"actives": 21
+"actives": 16
 },
 {
 "forme": "AF67",
