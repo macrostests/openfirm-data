@@ -9438,8 +9438,10 @@ def ca_bc():   # Colombie-Britannique : OrgBook BC (interface officielle, licenc
     d["statut"] = d["etat"].map({"ACT": "actif", "HIS": "radie"}).fillna("autre"); d["individuelle"] = d["forme_brute"].eq("SP"); d["pays"] = "ca-bc"; d["id"] = "ca-bc:" + d["numero"]; d["numero_registre"] = d["numero"]
     d["source"] = "OrgBook BC (BC Registries)"; d["licence"] = "Open Government Licence – British Columbia"; f = r2_json("ca-bc/stats.json")
     if f:   # 29.12 : les associations, les sociétés d'autres provinces et les fermées (ca-bc-plus) restent dans la base ; une active de la même série de numéros qui a disparu est fermée
-        r2().download_file("openfirm-site", "_state/europe/ca-bc/entreprises.parquet", "/tmp/ca-bc-base.parquet"); a = pd.read_parquet("/tmp/ca-bc-base.parquet"); a = a[~a["numero"].isin(set(d["numero"]))].copy()
-        serie = lambda x: x.str.extract(r"^([A-Z]*)")[0]; v = serie(d["numero"]).value_counts(); m = a["statut"].eq("actif") & serie(a["numero"]).isin(set(v.index[v >= 100]))
+        r2().download_file("openfirm-site", "_state/europe/ca-bc/entreprises.parquet", "/tmp/ca-bc-base.parquet"); a = pd.read_parquet("/tmp/ca-bc-base.parquet")
+        serie = lambda x: x.str.extract(r"^([A-Z]*)")[0]; v = serie(d["numero"]).value_counts(); act = serie(a.loc[a["statut"].eq("actif"), "numero"]).value_counts()
+        lues = {k for k, n in v.items() if n >= 100 and n >= 0.9 * act.get(k, 0)}   # séries relues en entier seulement : A, C et S ne se cherchent pas par le début, leurs actives absentes ne sont pas fermées pour autant
+        a = a[~a["numero"].isin(set(d["numero"]))].copy(); m = a["statut"].eq("actif") & serie(a["numero"]).isin(lues)
         print(f"[ca-bc] {len(a)} lignes gardées de la base, dont {int(m.sum())} actives disparues, marquées fermées", flush=True)
         if m.sum() > 0.1 * len(d):
             L.stop("trop d'actives disparues, base non touchée")
