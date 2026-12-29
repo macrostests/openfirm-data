@@ -3112,5 +3112,14 @@
   "actives_par_categorie": {
    "AUTRE": 0
   }
+ },
+ "ca-bc": {
+  "formes": 21,
+  "classees_pct": 0.61,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "AUTRE": 1612360,
+   "PERSONNES": 12598
+  }
  }
 }
