@@ -16,6 +16,7 @@ import random
 import re
 import sys
 import time
+import zlib
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from cc_sites import derniere_collecte, fichiers_index, get  # noqa: E402
@@ -52,14 +53,14 @@ def main():
     a.add_argument("--partie", type=int)
     a.add_argument("--parties", type=int)
     a.add_argument("--minutes", type=int, default=60)
-    a.add_argument("--pages", type=int, default=6, help="pages au plus par site")
+    a.add_argument("--pages", type=int, default=9, help="pages au plus par site")
     a = a.parse_args()
     import duckdb
     ici = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     doms = [x.strip() for x in open(a.domaines) if x.strip()]
     print("domaines", len(doms), flush=True)
     crawl = derniere_collecte()
-    fich = fichiers_index(crawl)[a.partie::a.parties]
+    fich = fichiers_index(crawl)   # l'index est trié par adresse : les .ch tiennent dans quelques fichiers, lus par toutes les machines
     json.dump([{"d": x} for x in doms], open("/tmp/doms.json", "w"))
 
     def index(f, n=[0]):
@@ -85,13 +86,14 @@ def main():
     with cf.ThreadPoolExecutor(4) as ex:
         for rows in ex.map(index, fich):
             for r in rows:
-                par[r[1]].append(r)
+                if zlib.crc32(r[1].encode()) % a.parties == a.partie:   # chaque machine garde un site sur dix
+                    par[r[1]].append(r)
     cand = [r[:5] for v in par.values() for r in sorted(v, key=lambda r: r[5])[:a.pages]]
     random.Random(3).shuffle(cand)
     print("index lu en %d s, sites %d, pages retenues %d" % (time.time() - t0, len(par), len(cand)), flush=True)
     fin = time.time() + a.minutes * 60
     res, lus, err = [], 0, 0
-    ex = cf.ThreadPoolExecutor(12)
+    ex = cf.ThreadPoolExecutor(10)
     futs = [ex.submit(lire, r) for r in cand]
     for f in cf.as_completed(futs):
         try:
