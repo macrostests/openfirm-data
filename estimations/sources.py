@@ -13,7 +13,3 @@ def a(i):
     except Exception as e: return i, repr(e)[:100]
 with cf.ThreadPoolExecutor(5) as ex:
     for r in ex.map(a, IDS): print(r)
-    for r in ex.map(px, [t for t in T]):
-        if r: print(r)
-with cf.ThreadPoolExecutor(5) as ex:
-    for r in ex.map(a, IDS): print(r)
