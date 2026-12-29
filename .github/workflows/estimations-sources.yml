@@ -1,8 +1,8 @@
-name: Estimations – recherche des tableaux OFS et AFC
+name: Estimations – tableaux publics (OFS, Eurostat)
 on:
   push:
     branches: [claude/project-thread-srf8tx]
-    paths: [estimations/sources.py, .github/workflows/estimations-sources.yml]
+    paths: [estimations/eurostat.py]
 permissions:
   contents: write
 jobs:
@@ -11,8 +11,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - run: sudo apt-get install -y -q poppler-utils > /dev/null; pip install -q requests openpyxl xlrd && python estimations/sources.py
+      - run: pip install -q requests && python estimations/eurostat.py
       - run: |
           git config user.name OpenFirm && git config user.email contact@openfirm.ch
-          mkdir -p estimations/sources && cp out/* estimations/sources/
-          git add estimations/sources && git commit -qm "Estimations : tableaux publics OFS et AFC" && git push -q
+          mkdir -p estimations/sources && gzip -9 out/* && cp out/* estimations/sources/
+          git add estimations/sources && git commit -qm "Estimations : tableaux publics Eurostat" && git push -q
