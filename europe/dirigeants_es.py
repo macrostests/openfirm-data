@@ -52,7 +52,7 @@ def mouvements(corps):
 
 
 def get(u):
-    for i in range(5):
+    for i in range(9):   # le BOE s'est tu environ 25 minutes le 28.12 au soir
         try:
             with urllib.request.urlopen(urllib.request.Request(u, headers={**UA, "Accept": "application/json, application/pdf"}), timeout=120) as r:
                 return r.read()
@@ -61,7 +61,7 @@ def get(u):
                 return None
         except OSError:
             pass
-        time.sleep(5 * (i + 1))
+        time.sleep(min(600, 10 * 2 ** i))
     raise RuntimeError("BOE sans réponse")
 
 
