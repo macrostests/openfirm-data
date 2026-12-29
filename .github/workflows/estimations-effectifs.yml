@@ -1,0 +1,40 @@
+name: Estimations – effectifs publiés sur les sites (Common Crawl)
+on:
+  push:
+    branches: [claude/project-thread-srf8tx]
+    paths: [estimations/effectifs_cc.py]
+permissions:
+  contents: write
+jobs:
+  lecture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        partie: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: macrostests/openfirm
+          token: ${{ secrets.OPENFIRM_CODE }}
+          path: prive
+          sparse-checkout: data/sites_web.json
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - run: pip install -q duckdb cryptography requests lxml
+      - name: Lecture
+        run: |
+          python - <<'P'
+          import json, re
+          d = json.load(open("prive/data/sites_web.json", encoding="utf-8"))
+          s = {re.sub(r"^(?:https?://)?(?:www\.)?", "", w).split("/")[0].lower() for u, w in d.items() if u.startswith("CHE")}
+          open("/tmp/domaines.txt", "w").write("\n".join(sorted(s)))
+          P
+          rm -rf prive
+          python -u estimations/effectifs_cc.py --domaines /tmp/domaines.txt --partie ${{ matrix.partie }} --parties 10 --minutes 70
+      - name: Envoi (chiffré)
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: gh release upload sites out/*.enc --clobber
