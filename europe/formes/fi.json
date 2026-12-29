@@ -4,8 +4,8 @@
 "libelle": "Limited company",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 329879,
-"actives": 328158
+"total": 329928,
+"actives": 328228
 },
 {
 "forme": "Housing corporation",
@@ -13,7 +13,7 @@
 "categorie": "ACTIONS",
 "elf": null,
 "total": 91989,
-"actives": 91824
+"actives": 91828
 },
 {
 "forme": "Limited partnership",
@@ -29,7 +29,7 @@
 "categorie": "COOPERATIVE",
 "elf": null,
 "total": 10294,
-"actives": 10274
+"actives": 10276
 },
 {
 "forme": "Partnership",
@@ -52,7 +52,7 @@
 "libelle": "Branch",
 "categorie": "SUCCURSALE",
 "elf": null,
-"total": 1325,
+"total": 1326,
 "actives": 1213
 },
 {
@@ -104,20 +104,20 @@
 "actives": 31
 },
 {
-"forme": "Taxable grouping",
-"libelle": "Taxable grouping",
-"categorie": "AUTRE",
-"elf": null,
-"total": 15,
-"actives": 5
-},
-{
 "forme": "Tenant-owners´ society",
 "libelle": "Tenant-owners´ society",
 "categorie": "AUTRE",
 "elf": null,
 "total": 15,
 "actives": 15
+},
+{
+"forme": "Taxable grouping",
+"libelle": "Taxable grouping",
+"categorie": "AUTRE",
+"elf": null,
+"total": 14,
+"actives": 4
 },
 {
 "forme": "Insurance company",
