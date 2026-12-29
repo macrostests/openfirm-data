@@ -1,0 +1,1184 @@
+06 Industrie und Dienstleistungen                                                                                                  Neuchâtel, November 2024
+
+
+
+
+Statistik der Unternehmensgruppen (STAGRE)
+
+Portrait der Unternehmensgruppen
+in der Schweiz 2014–2023
+
+Mit der Statistik der Unternehmensgruppen stellt das Bun-                           Ansicht des BFS können diese Ergebnisse interessante Hinweise
+desamt für Statistik (BFS) detaillierte Zahlen zu Schweizer                         dazu liefern, wie die multinationalen Unternehmen in der Schweiz
+Unternehmen, die Teil einer Unternehmensgruppe sind, zur                            Wertschöpfung erzielen.
+Verfügung. Die Bedeutung der Unternehmensgruppen ist                                   Eine erste Reihe von Analysen wurde bereits in den früheren
+im beobachteten Zeitabschnitt leicht gestiegen und bei den                          Publikationen zu den Ergebnissen der STAGRE veröffentlicht.2 Die
+Sitzländern der ausländisch kontrollierten multinationalen                          vorliegende Publikation aktualisiert die bisherigen Analysen und
+Unternehmen gab es einige Verschiebungen.                                           erweitert sie mit den jüngsten methodischen Änderungen. Die
+                                                                                    aktuell verfügbaren Daten beziehen sich auf die Referenzjahre
+                                                                                    2014 bis 20233 und ermöglichen somit – unter Vorbehalt der eher
+1      Einleitung                                                                   kurzen Zeitspanne – eine Einschätzung von Tendenzen.
+
+Mit der Statistik der Unternehmensgruppen (STAGRE) ergänzt
+das BFS das Angebot an Ergebnissen zur Struktur des Schweizer                       2      Begriffe, Definitionen und Quellen
+Produktionsapparats. Die STAGRE stellt insbesondere Informa-
+tionen zur Anzahl Einheiten und Beschäftigten zur Verfügung, mit                    Im Zentrum der STAGRE steht naturgemäss der Begriff der Un-
+denen die Aktivitäten und die Bedeutung von ausländisch kontrol-                    ternehmensgruppe. Von einer solchen wird gesprochen, wenn
+lierten Unternehmen in der Schweiz beziffert werden können. Da                      eine Einheit (das Gruppenoberhaupt) eine oder mehrere andere
+sie nebst den ausländischen Unternehmensgruppen auch jene                           Einheiten (Tochterunternehmen) kontrolliert. Weitergehende
+unter inländischer Kontrolle erfasst, lässt sich anhand der Ergeb-                  Informationen dazu sowie Ausführungen zur Unterscheidung
+nisse zudem der Stellenwert der multinationalen Unternehmen                         der verschiedenen Arten von Unternehmensgruppen finden
+und der Unternehmensgruppen für die Schweizer Unternehmens-                         sich im Kasten «Statistik der Unternehmensgruppen (STAGRE)
+landschaft abschätzen. Weitere Analysemöglichkeiten ergeben                         – Überblick». Die zur Erstellung von Statistiken zu Unterneh-
+sich dadurch, dass die STAGRE monetäre Variablen wie Umsatz                         mensgruppen gebräuchlichen Konzepte und Definitionen sind
+oder Import und Export von Waren beinhaltet. Jüngst hat das BFS                     international harmonisiert. Die STAGRE entspricht namentlich
+im Rahmen seiner Innovationsprojekte die Bruttowertschöpfung                        den Vorgaben von Eurostat im Bereich der «Foreign AffiliaTes
+(BWS) der Unternehmensgruppen mittels Methoden der Klein-                           Statistics» (FATS).4
+gebietsschätzungen entwickelt.1 Die entsprechenden Ergebnisse
+dieser experimentellen Statistik werden in einem gesonderten                        2
+                                                                                        letztmals in Portrait der Unternehmensgruppen in der Schweiz 2014–2022, Bun-
+Kapitel am Ende der Publikation analysiert, um sie klar von den                         desamt für Statistik, Neuchâtel, November 2023
+
+traditionellen Informationen der STAGRE zu unterscheiden. Nach                      3
+                                                                                        Die Jahre 2021 und 2022 wurden im November 2024 angepasst, um neue Da-
+                                                                                        ten einzubeziehen. Für das jüngste Referenzjahr 2023 sind noch keine Daten
+1
+    Nähere Informationen zu diesem Innovationsprojekt sind auf der BFS-                 zu den Umsätzen und zur Bruttowertschöpfung verfügbar.
+    Microsite «Experimentelle Statistiken» zu finden : https ://www.experimental.   4
+                                                                                        siehe «European business statistics compilers’ manual for foreign affiliate
+    bfs.admin.ch/expstat/de/home/projekte/sae-ws/vab-stagre.html                        statistics – 2024 edition», Eurostat, Luxemburg
+
+
+
+
+Espace de l’Europe 10   CH-2010 Neuchâtel     www.statistik.ch
+                                                                                                                                        BFS AKTUELL
+
+
+
+
+    Statistik der Unternehmensgruppen (STAGRE) –                      Derzeit verfügbare Daten
+    Überblick                                                         Die Tätigkeit der Unternehmensgruppen kann unter verschie-
+                                                                      denen Gesichtspunkten betrachtet werden. Zurzeit sind Daten
+    Datenquellen                                                      zu den Beschäftigten und der Anzahl Unternehmen für die
+    Die STAGRE liefert strukturelle und monetäre Informationen zu     Jahre 2014 bis 2023 verfügbar. Eine kürzere Zeitspanne um-
+    den rechtlichen Einheiten in der Schweiz, die Unternehmens-       fassen die monetären Daten (Umsatz und Bruttowertschöp-
+    gruppen angehören. Wichtigste Datenquellen für die strukturel-    fung : 2014 bis 2022 ; Warenhandel, d. h. Importe und Exporte,
+    len Informationen sind die Statistik der Unternehmensstruktur     inkl. Edelmetalle : 2016 bis 20231). Diese Daten werden jährlich
+    (STATENT) und das Betriebs- und Unternehmensregister              produziert.
+    (BUR). Die Informationen über die Kontrollbeziehungen zwi-           Zur Erstellung der Daten des jüngsten verfügbaren Re-
+    schen den Einheiten stammen hauptsächlich von externen            ferenzjahres 2023 sind die Quellen STATENT und WS noch
+    Datenlieferanten. Sie wurden in Zusammenarbeit mit weiteren       nicht verfügbar. Die Informationen zu Beschäftigten und Wirt-
+    Partnern, namentlich der Schweizerischen Nationalbank (SNB)       schaftstätigkeit der Unternehmen werden deshalb dem BUR
+    sowie dem europäischen Register für multinationale Unterneh-      entnommen. Zudem sind einige der für die Kontrollbeziehun-
+    mensgruppen (EuroGroups Register, EGR), vervollständigt. Für      gen verwendeten Quellen für die letzten Referenzjahre nicht
+    Einheiten, die in den obengenannten Quellen nicht erfasst sind,   verfügbar, weshalb Informationen hierzu teilweise aus den
+    wurden Administrativdaten (MWST- und AHV-Gruppen) sowie           Vorjahren übernommen wurden. Es könnte daher sein, dass
+    öffentlich verfügbare Quellen (Handelsregister, Geschäftsbe-      die Ergebnisse der Referenzjahre 2022 und 2023 anlässlich
+    richte der börsenkotierten Gruppen) herangezogen.                 der nächsten Publikation (2025) revidiert werden müssen.
+       Einige monetäre Variablen (Umsatz und Bruttowertschöp-
+    fung) basieren auf einer statistischen Modellierung, die sich     Experimentelle Statistiken
+    auf die Wertschöpfungsstatistik (WS) des BFS sowie auf die        Das BFS ist bestrebt, das Datenangebot zu Unternehmens-
+    Umsätze gemäss MWST-Register der Eidgenössischen Steu-            gruppen in der Schweiz mithilfe von Verknüpfungen mit
+    erverwaltung (ESTV) stützt. Für bestimmte Wirtschaftstätig-       verschiedenen Datenquellen und innovativen Methoden aus-
+    keiten, die durch die WS nicht abgedeckt sind (insbesondere       zubauen. In diesem Sinne wurden im Mai 2024 in der STAGRE
+    der Primärsektor, der Finanzsektor und das Gesundheitswe-         erstmals Kennzahlen zum Bruttoproduktionswert (BPW), zur
+    sen), können diese Variablen deshalb nicht ausgewiesen wer-       Bruttowertschöpfung (BWS) und zu den Vorleistungen (VL)2
+    den. Zudem werden sie – ebenfalls in Übereinstimmung mit          veröffentlicht.3 Diese Variablen sind jedoch experimentell,
+    der WS – nur für Einheiten mit mindestens drei Beschäftigten      das heisst, sie können aus methodischer Sicht noch Verbes-
+    berechnet.                                                        serungspotenzial aufweisen und müssen unter Umständen
+                                                                      verfeinert werden, bevor sie in die reguläre Statistikproduktion
+    Referenzperiode und -zeitpunkt                                    aufgenommen werden können. Die Ergebnisse aus solchen
+    Die Ergebnisse beziehen sich auf den Stand der Quellen am         experimentellen Statistiken werden daher in den Publikationen
+    31. Dezember des betrachteten Jahres.                             des BFS mit einem leicht erkennbaren Logo gekennzeichnet.
+                                                                      Wenn sich die Ergebnisse solcher innovativen Methoden als
+    Definitionen
+                                                                      aussagekräftig und zuverlässig erweisen, können in den kom-
+    Von einer Unternehmensgruppe wird gesprochen, wenn eine
+                                                                      menden Jahren andere Variablen4 (z. B. zu den Aktivitäten im
+    Einheit eine oder mehrere andere Einheiten (Tochterunterneh-
+                                                                      Bereich Forschung und Entwicklung) in Folgepaketen veröf-
+    men) kontrolliert. Das Gruppenoberhaupt oder – synonym
+                                                                      fentlicht werden.
+    verwendet – die in letzter Instanz kontrollierende Einheit un-
+    tersteht selber keiner anderen Einheit. Es bestimmt in letzter
+    Instanz die strategische und wirtschaftliche Ausrichtung der      1
+                                                                          Die Daten zu Warenimporten und -exporten wurden vom Bundesamt für
+                                                                          Zoll und Grenzsicherheit (BAZG) bereits vor 2016 erhoben. Die Angabe der
+    Gruppe, im Normalfall indem es direkt oder indirekt die Mehr-         Unternehmens-Identifikationsnummer (UID), die die Verknüpfung von Zoll-
+    heit der Stimmrechtsanteile der anderen Mitglieder hält. Man          und Unternehmensdaten erleichtert, ist in den Zolldeklarationen jedoch
+    spricht von einer ausländischen multinationalen Unterneh-             erst seit 2016 obligatorisch.
+                                                                      2
+                                                                          Diese Variablen beziehen sich auf die Konzepte der Volkswirtschaftlichen
+    mensgruppe, wenn eine oder mehrere Einheiten in der Schweiz
+                                                                          Gesamtrechnung. Weitere Informationen : https ://www.bfs.admin.ch/bfs/
+    in letzter Instanz von einer im Ausland ansässigen Einheit kon-       de/home/statistiken/volkswirtschaft/volkswirtschaftliche-gesamtrech-
+    trolliert werden. In diesem Fall bezeichnet das Sitzland das          nung/produktionskonto.html
+
+    Land der Ansässigkeit der in letzter Instanz kontrollierenden
+                                                                      3
+                                                                          für detaillierte Informationen zum Projekt «Modellgestützte Schätzung
+                                                                          der Bruttowertschöpfung in der Statistik der Unternehmensgruppen (VAB-
+    Einheit. Liegt diese in der Schweiz, spricht man von einer in-        STAGRE)», siehe https ://www.experimental.bfs.admin.ch/expstat/de/
+    ländischen (oder Schweizer) Unternehmensgruppe. Letztere              home/projekte/sae-ws/vab-stagre.html
+    wiederum kann multinational (mindestens eine kontrollierte        4
+                                                                          für detaillierte Informationen zum Projekt «Schätzung der Wertschöpfung
+                                                                          sowie anderer ökonomischer Indikatoren mittels Kleingebietschätzungen
+    Einheit im Ausland) oder rein inländisch (Gruppenmitglieder           (SAE_WS)», siehe https ://www.experimental.bfs.admin.ch/expstat/de/
+    ausschliesslich im Inland) sein.                                      home/projekte/sae-ws.html
+
+
+
+
+2
+BFS AKTUELL
+
+
+
+
+   Gegenstand der STAGRE sind die Aktivitäten der in der                            aller in der Schweiz anwesenden Gruppen abgebildet. Anschlies-
+Schweiz ansässigen Einheiten von Unternehmensgruppen.5 Die                          send werden sie aufgeteilt in drei Gruppenarten: rein inländische
+Tätigkeiten von im Ausland angesiedelten Unternehmen, die Teil                      Gruppen, Multinationale unter inländischer Kontrolle und Multi-
+einer Schweizer Unternehmensgruppe sind, gehören hingegen                           nationale unter ausländischer Kontrolle.
+nicht zum Erfassungsbereich dieser Statistik. Informationen zu                           Im Referenzjahr 2022 – dem aktuellsten Jahr, für das Ver-
+solchen Einheiten werden von der Schweizerischen Nationalbank                       gleichsdaten aus der Statistik der Unternehmensstruktur
+(SNB) erhoben und stehen unter dem Titel «Schweizerische Toch-                      ­(STATENT) verfügbar sind – gehörten über 60 000 Unternehmen
+terunternehmen im Ausland» auf dem Datenportal der SNB zur                           einer Gruppe an. Sie beschäftigten insgesamt 2 065 000 Perso-
+Verfügung.6 Die STAGRE steht in engem Zusammenhang mit der                           nen. Zum Vergleich: In der Schweiz waren 2022 gemäss STATENT
+Statistik der Unternehmensstruktur (STATENT). Wie die STATENT                        4 758 000 Personen in insgesamt 620 000 marktwirtschaftlichen
+wird die STAGRE einmal jährlich erstellt, wobei die Daten sowohl                     Unternehmen tätig.8 Betrachtet man die Anzahl der Beschäftig-
+auf Ebene der Unternehmen als auch derer Arbeitsstätten ver-                         ten, kommt den als Gruppe organisierten Unternehmen somit
+fügbar sind.                                                                         eine deutlich grössere Bedeutung zu, als wenn lediglich auf die
+   Die STAGRE entspricht allerdings nicht einfach der Unter-                         Anzahl der Unternehmenseinheiten als Indikator abgestützt
+menge der in der STATENT geführten Einheiten, die einer Unter-                       würde : Mehr als 40% aller Beschäftigten des marktwirtschaft-
+nehmensgruppe angegliedert sind. Vielmehr umfasst sie auch                           lichen Sektors arbeiten in einem solchen Unternehmen. Dieses
+Einheiten, die keine Personen beschäftigen und somit nicht zur                       Resultat lässt sich darauf zurückführen, dass Unternehmen in
+Grundgesamtheit der STATENT gehören.7 Dies ist dem Umstand                           Gruppen im Mittel mehr Personen beschäftigten als Unterneh-
+geschuldet, dass für eine umfassendere Analyse der Struktur und                      men, die keiner Gruppe angegliedert sind. So ist in Unterneh-
+der Aktivität von Unternehmensgruppen auch Einheiten ohne                            mensgruppen der Anteil der Grossunternehmen, d. h. Einheiten
+Beschäftigte (wie Holding- und Statusgesellschaften) relevant                        mit mindestens 250 Beschäftigten, mit 4,1% deutlich grösser als
+sind. Solche Einheiten üben innerhalb von Unternehmensgruppen                        im Businesssektor (0,3%).9
+oft bedeutende Funktionen im Bereich von Finanzierungs- oder                             Die inländischen Multinationalen sind über den gesamten Zeit-
+Verwaltungstätigkeiten aus und müssen deshalb berücksichtigt                         raum hinweg die beschäftigungsstärkste der drei Gruppen. 2023
+werden, um ein aussagekräftiges Bild einer Gruppe zeichnen zu                        beschäftigten sie rund 1 001 000 Personen, was – wie schon
+können.                                                                              in den Vorjahren – rund der Hälfte aller Beschäftigten in Unter-
+   Um den vorliegenden Text möglichst lesbar zu gestalten,                           nehmensgruppen entsprach. Demgegenüber war die Anzahl der
+werden der Einfachheit halber und wo sinnvoll für einige Begriffe                    Beschäftigten bei den rein inländischen Gruppen gegenüber 2022
+Kurzformen verwendet :                                                               rückläufig, lag aber immer noch leicht über einer halben Million.
+– Unternehmen wird synonym mit rechtliche Einheit verwen-                           Die Umsätze fallen deutlich volatiler aus als die beiden anderen
+   det, wenn von in der Schweiz ansässigen Einheiten die Rede                        Kennzahlen, mit jährlichen Wachstumsraten oftmals im zweistel-
+   ist.                                                                              ligen positiven oder negativen Prozentbereich. Zudem fällt auf,
+– Gruppe steht synonym für Unternehmensgruppe.                                      dass die ausländischen Multinationalen durchwegs deutlich mehr
+–	Gruppe unter inländischer bzw. ausländischer Kontrolle                            als die Hälfte des Umsatzvolumens aller Unternehmensgruppen
+   wird gelegentlich mit inländische Gruppe bzw. ausländische                        erwirtschaften. Im Verlauf des achtjährigen Intervalls von 2014
+   Gruppe abgekürzt.                                                                 bis 2022 erhöhten sich die drei Kennzahlen bei allen Gruppen. Die
+                                                                                     Anzahl Unternehmen stieg mit +4,3% im jährlichen Mittel markan-
+                                                                                     ter als die Zahl der Beschäftigten (+1,8%). Mit Wachstumsraten
+3      Ergebnisse                                                                    zwischen +1,7% bzw. +6,7% nahm die Zahl der Unternehmen in
+                                                                                     allen Beobachtungsjahren relativ kräftig zu. Die Beschäftigten-
+Bedeutung der Unternehmensgruppen im Zeitverlauf                                     zahl hingegen erhöhte sich deutlich weniger stark. Ihre Zunahme
+weitgehend stabil                                                                    blieb stabil zwischen +0,8% (2020) und +3,5% (2022).
+                                                                                         Eine Gegenüberstellung mit den Daten des marktwirtschaft-
+Tabelle T 1 und Grafik G1 fassen die Eckdaten der Entwicklung                        lichen Sektors zeigt, dass die Zahl der Unternehmen in der
+der Unternehmensgruppen im Zeitraum 2014–2023 zusammen.                              STAGRE mit +4,3% stärker gewachsen ist als in der STATENT
+Dargestellt sind jeweils drei Kennzahlen: die Anzahl der Unter-                      (+0,9%). Die Beschäftigung in den Unternehmensgruppen nahm
+nehmen, die Teil einer Unternehmensgruppe sind, die Anzahl der                       um 1,8% zu und somit ebenfalls stärker als im Businesssektor
+von diesen Unternehmen beschäftigten Personen sowie deren                            (+1,1%), allerdings ist der Unterschied hier kleiner. Wenn die Mess-
+Umsatz. Diese Kennzahlen werden zunächst für die Gesamtheit                          grösse «Anzahl Unternehmen» betrachtet wird, entwickelten
+                                                                                     sich Unternehmensgruppen somit dynamischer als der Rest
+5
+    Gemäss FATS-Richtlinien können nicht nur rechtliche Einheiten, sondern auch
+                                                                                     der Gesamtwirtschaft. Diese grössere Dynamik zeigt sich auch
+    natürliche Personen Gruppenoberhaupt sein. Die korrekte Erfassung solcher
+    Fälle ist insbesondere wichtig, um das Land identifizieren zu können, in dem     in der Anzahl der Beschäftigten, allerdings etwas weniger aus-
+    die Unternehmensgruppe ansässig ist. Die STAGRE trägt diesem Umstand             geprägt.
+    Rechnung.
+    Da die Statistik ausschliesslich die Aktivitäten der rechtlichen Einheiten
+    (Unternehmen) einer Gruppe erfasst, werden die Begriffe «rechtliche Einheit»,
+    «Unternehmen» und «Mitglied einer Unternehmensgruppe» in der vorliegen-         8
+                                                                                        Von den 62 000 Unternehmen der STAGRE beschäftigten 32 000 eine oder
+    den Publikation weitgehend synonym verwendet.                                       mehrere Personen. Somit waren 5,2% aller beschäftigenden marktwirtschaft-
+6
+    siehe https ://data.snb.ch/de/topics/aube/cube/opanmuauspbs                         lichen Unternehmen einer Gruppe angeschlossen.
+7
+    Die STATENT umfasst ausschliesslich Einheiten, die für mindestens eine          9
+                                                                                        Diese Quoten beziehen sich auf marktwirtschaftliche Unternehmen, die eine
+    beschäftigte Person (inkl. Selbständigerwerbende) AHV-Beiträge bezahlen.            oder mehrere Personen beschäftigen.
+
+
+                                                                                                                                                                    3
+                                                                                                                                                                                           BFS AKTUELL
+
+
+
+
+Anzahl Unternehmen, Beschäftigte und Umsatz der Unternehmensgruppen nach Art
+der Unternehmensgruppe, 2014–2023                                                                                                                                                                   T1
+
+                      Unternehmensgruppen Total                      Davon :
+
+                                                                     rein inländische                               multinationale :                             multinationale :
+                                                                                                                    inländisch kontrolliert                      ausländisch kontrolliert
+
+                        Anzahl          Anzahl           Umsatz,       Anzahl         Anzahl          Umsatz,         Anzahl          Anzahl       Umsatz,         Anzahl       Anzahl         Umsatz,
+                         Unter-        Beschäf-        in Mio. Fr.      Unter-       Beschäf-       in Mio. Fr.        Unter-        Beschäf-    in Mio. Fr.        Unter-     Beschäf-      in Mio. Fr.
+                       nehmen             tigte                       nehmen            tigte                        nehmen             tigte                     nehmen          tigte
+
+
+    2014                  44 164      1 795 609        2 173 344       18 067         451 144           126 819        13 164        873 299       610 606         12 933       471 166      1 435 919
+
+    2015                  46 034      1 814 357        1 845 300       18 532        442 341            105 726          14 151      898 607       576 528         13 351       473 409      1 163 046
+
+    2016                  48 053      1 845 430        1 820 677       19 782         485 933           129 487        14 402        881 216       587 645         13 869       478 281      1 103 545
+
+    2017                  49 584      1 869 317        2 090 810       19 908         484 165            98 058        15 372        893 701       632 284         14 304       491 451      1 360 468
+
+    2018                  52 885      1 907 706        2 389 924       21 013         478 508            96 707        16 550        922 208       710 358         15 322       506 990      1 582 858
+
+    2019                  54 972      1 926 129        2 325 026       21 626         465 431            98 846        16 966        936 924       677 449         16 380       523 774      1 548 731
+
+    2020                  58 380      1 941 973        1 973 761       23 096         472 723            92 864        17 995        943 421       621 462         17 289       525 829      1 259 435
+
+    2021                  60 799      1 996 061        2 482 180       23 763         496 506            94 277        18 790        953 400       772 295         18 246       546 155      1 615 607
+
+    2022                  62 061      2 065 016        3 040 692       24 184         511 289           103 507        19 366        977 264       933 786         18 511       576 463      2 003 399
+
+    2023                  63 125      2 082 654                 …      24 905         507 820                …         19 727      1 001 461                 …     18 493       573 373               …
+
+    Mittlere jährliche Wachstumsraten, in %
+
+    2014–2022                4,3               1,8            4,3            3,7           1,6             –2,5             4,9           1,4            5,5           4,6           2,6            4,3
+
+    2014–2023                4,0               1,7              …            3,6           1,3               …              4,6           1,5                …         4,1           2,2              …
+
+... Zahl unbekannt, weil (noch) nicht erhoben oder berechnet
+
+
+Quelle : BFS – Statistik der Unternehmensgruppen (STAGRE)                                                                                                                                    © BFS 2024
+
+
+
+
+Unternehmensgruppen: Entwicklung der Anzahl                                                                 Unternehmensgruppen: Entwicklung der Anzahl
+Unternehmen nach Art der Gruppe, 2014–2023                                                  G1a             Beschäftigter nach Art der Gruppe, 2014–2023                                          G1b
+jährliche Wachstumsraten, in %                                                                              jährliche Wachstumsraten, in %
+
+         Rein inländische          Multinationale: inländisch kontrolliert                                        Rein inländische        Multinationale: inländisch kontrolliert
+
+         Multinationale: ausländisch kontrolliert           Unternehmensgruppen total                             Multinationale: ausländisch kontrolliert        Unternehmensgruppen total
+
+
+10%                                                                                                         12%
+
+    8%
+                                                                                                             8%
+    6%
+
+    4%                                                                                                       4%
+                                                                                                 3,0                                                                                                 2,5
+    2%                                                                                           1,9                                                                                                 0,9
+                                                                                                 1,7         0%                                                                                      -0,5
+    0%                                                                                           -0,1                                                                                                -0,7
+
+−2%                                                                                                         −4%
+         2015      2016      2017       2018         2019    2020      2021        2022    2023                   2015      2016      2017      2018     2019       2020      2021    2022       2023
+
+Datenstand: 21.11.2024                                                                gr-d-06.06.06         Datenstand: 21.11.2024                                                          gr-d-06.06.07
+Quelle: BFS – Statistik der Unternehmensgruppen (STAGRE)                               © BFS 2024           Quelle: BFS – Statistik der Unternehmensgruppen (STAGRE)                         © BFS 2024
+
+
+
+
+4
+BFS AKTUELL
+
+
+
+
+Unternehmensgruppen: Entwicklung des Umsatzes                                                          Ein Grossteil des Umsatzes entfällt auf ausländische
+nach Art der Gruppe, 2014–2022              G1c                                                        Multinationale
+
+in Mio. Fr., jährliche Wachstumsraten, in %
+                                                                                                       In diesem Kapitel werden die drei zuvor genannten Indikatoren
+    Rein inländische          Multinationale: inländisch kontrolliert                                  nach Umsatzgrössenklasse der Gruppe analysiert.10 2022 brach-
+    Multinationale: ausländisch kontrolliert          Unternehmensgruppen total                        ten es die Gruppen auf einen Gesamtumsatz von über 3000 Mil-
+                                                                                                       liarden Franken. Der Löwenanteil wurde von ausländischen
+ 30%                                                                                        24,0       Multinationalen erwirtschaftet (2003 Milliarden Franken) und
+                                                                                            22,5
+ 20%
+                                                                                            20,9
+                                                                                                       ein Drittel von Schweizer Multinationalen. Die rein inländischen
+ 10%                                                                                        9,8
+                                                                                                       Gruppen hatten einen Anteil von lediglich 3,4%.
+                                                                                                           Die Gliederung der Gruppen nach ihrer umsatzmässigen Be-
+  0%
+                                                                                                       deutung liefert interessante Erkenntnisse. Wie Tabelle T 2 zeigt,
+−10%                                                                                                   konnten 389 Unternehmensgruppen (1,2% aller Gruppen) in der
+−20%                                                                                                   Schweiz einen Umsatz von 750 Millionen Franken oder mehr
+                                                                                                       ausweisen. Über 60% dieser Teilpopulation sind ausländische
+−30%
+       2015      2016        2017       2018        2019       2020        2021       2022             Gruppen. Sie erzielten trotz ihrer geringen Anzahl 90% des Ge-
+                                                                                                       samtumsatzes sämtlicher ausländischen Multinationalen. Der
+Datenstand: 21.11.2024                                                            gr-d-06.06.08
+Quelle: BFS – Statistik der Unternehmensgruppen (STAGRE)                           © BFS 2024          Umsatz konzentriert sich somit auf eine sehr begrenzte Anzahl
+                                                                                                       Einheiten.
+
+
+
+Unternehmensgruppen nach Grössenklasse gemäss Umsatz der Gruppe, 2022                                                                                                                   T2
+
+                                          Unternehmensgruppen Total               Davon :
+
+                                                                                  rein inländische                     multinationale :                    multinationale :
+                                                                                                                       inländisch kontrolliert             ausländisch kontrolliert
+
+                                                 Anzahl              Anzahl             Anzahl               Anzahl          Anzahl             Anzahl           Anzahl            Anzahl
+                                                Gruppen        ­Beschäftigte           Gruppen         ­Beschäftigte        Gruppen       ­Beschäftigte         Gruppen      ­Beschäftigte
+
+ Total                                            33 187         2 065 016                   8 986          511 289           11 462             977 264          12 739          576 463
+
+ Kein Umsatz gemäss
+ ­STAGRE-Kriterien                                19 559            138 923                 3 489             87 601           7 448              31 327           8 622              19 995
+
+ bis 10 Mio. Franken                                8 210           198 846                  3 982            90 338            2 210             68 103           2 018              40 405
+
+ bis 100 Mio. Franken                               3 997           508 360                  1 338           205 603            1 317            193 197           1 342          109 560
+
+ bis 750 Mio. Franken                               1 032           511 066                   165            110 353             350             183 730             517          216 983
+
+ 750 Mio. Franken oder mehr                           389           707 821                       12          17 394              137            500 907             240          189 520
+
+
+                                          Unternehmensgruppen Total               Davon :
+
+                                                                                  rein inländische                     multinationale :                    multinationale :
+                                                                                                                       inländisch kontrolliert             ausländisch kontrolliert
+
+                                          Umsatz, in Mio. Franken                 Umsatz, in Mio. Franken              Umsatz, in Mio. Franken             Umsatz, in Mio. Franken
+
+                                                                     ohne                                    ohne                               ohne                               ohne
+                                                               Grosshandel                             Grosshandel                        Grosshandel                        Grosshandel
+
+ Total                                         3 040 692         1 040 134              103 507               84 856         933 786             538 183       2 003 399          417 094
+
+ Kein Umsatz gemäss
+ ­STAGRE-Kriterien                                       …                  …                      …               …                …                 …                …                  …
+
+ bis 10 Mio. Franken                              25 147                21 002              10 765             9 801            7 199              6 133           7 184               5 068
+
+ bis 100 Mio. Franken                            130 802            103 385                 42 088            36 459          44 055              35 240          44 659              31 686
+
+ bis 750 Mio. Franken                            268 913            183 560                 35 514            26 636          91 058              68 228         142 342              88 696
+
+ 750 Mio. Franken oder mehr                    2 615 830              732 187               15 140            11 961         791 476             428 582       1 809 214          291 645
+
+... Zahl unbekannt, weil (noch) nicht erhoben oder berechnet
+
+
+Quelle : BFS – Statistik der Unternehmensgruppen (STAGRE)                                                                                                                       © BFS 2024
+
+
+
+                                                                                                       10
+                                                                                                            Nicht abgedeckt ist der Umsatz von Unternehmen mit weniger als drei
+                                                                                                            Beschäftigten sowie von bestimmten Wirtschaftstätigkeiten (Primärsektor,
+                                                                                                            Finanz- und Gesundheitswesen).
+
+
+
+
+                                                                                                                                                                                               5
+                                                                                                                                                                    BFS AKTUELL
+
+
+
+
+    Ein ähnliche «Polarisierung» ist auch bei den inländischen Mul-                          Umsatz der Unternehmensgruppen nach
+tinationalen festzustellen, allerdings bei einer kleineren Anzahl                            Grössenklasse gemäss Umsatz der Gruppe,
+Gruppen und bei tieferem Umsatz. Diese machen 35% aller Grup-                                2022                                                                            G 2b
+pen mit einem Umsatz von mindestens 750 Millionen Franken
+                                                                                             in Millionen Franken
+und 85% des Gesamtumsatzes der Schweizer Multinationalen
+aus.                                                                                           bis 10 Mio. Franken         bis 100 Mio. Franken    bis 750 Mio. Franken
+    In den unteren Grössenklassen sind die Werte zwischen den                                  750 Mio. Franken oder mehr
+in- und ausländischen Multinationalen eher miteinander ver-
+                                                                                                                                0                  1 000 000               2 000 000
+gleichbar. Umgekehrt generieren die rein inländischen Gruppen
+                                                                                                      ohne Tätigkeiten des
+ein deutlich geringeres Umsatzvolumen, was daran liegt, dass nur                                             Grosshandels
+wenige die Umsatzschwelle von 100 Millionen Franken erreichen.                                            Rein inländische
+                                                                                                Multinationale: inländisch
+    In Bezug auf die Beschäftigung sind in den inländisch kont-                                                  kontrolliert
+rollierten Multinationalen der obersten Grössenklasse (750 Mio.                                Multinationale: ausländisch
+                                                                                                                 kontrolliert
+Franken oder mehr) die meisten Personen angestellt. Sie machen                                          mit Tätigkeiten des
+rund 25% der Gesamtbeschäftigung aller Gruppen und über 50%                                                  Grosshandels
+                                                                                                          Rein inländische
+der Beschäftigung der Schweizer Multinationalen aus. Die aus-                                   Multinationale: inländisch
+ländischen Multinationalen der gleichen Grössenklasse beschäf-                                                   kontrolliert
+                                                                                               Multinationale: ausländisch
+tigen dreimal weniger Personen, obschon sie mehr als doppelt so                                                  kontrolliert
+viel Umsatz generieren.
+                                                                                                bis 10 Mio. Franken         bis 100 Mio. Franken    bis 750 Mio. Franken
+    Wird der Umsatz aus dem Grosshandel ausgeklammert, ergibt
+sich ein komplett anderes Bild (siehe Grafik G 2). Dann stehen                                  750 Mio. Franken oder mehr
+die inländischen Multinationalen mit über 50% des Gesamtum-
+                                                                                             Datenstand: 21.11.2024                                                   gr-d-06.06.13
+satzes an erster Stelle. Sowohl bei den inländisch als auch bei                              Quelle: BFS – Statistik der Unternehmensgruppen (STAGRE)                  © BFS 2024
+den ausländisch kontrollierten Multinationalen ist auch hier die
+Grössenklasse der Gruppen mit einem Umsatz von mindestens
+750 Millionen Franken am stärksten vertreten.                                                 Aussenhandel fast vollständig in der Hand von
+                                                                                             ­Unternehmensgruppen
+
+Anzahl Beschäftigte der Unternehmensgruppen                                                  Die Rolle der Unternehmensgruppen in den globalisierten Wert-
+nach Grössenklasse gemäss Umsatz der Gruppe,                                                 schöpfungsketten lässt sich anhand der Warenimporte und
+2022                                         G 2a                                            -exporte analysieren. Diese Daten basieren auf Angaben der
+                                                                                             Zolldeklarationen von Unternehmen und werden vom Bundesamt
+    kein Umsatz gemäss STAGRE-Kriterien          bis 10 Mio. Franken
+                                                                                             für Zoll und Grenzsicherheit (BAZG) erhoben. Somit werden hier
+    bis 100 Mio. Franken        bis 750 Mio. Franken     750 Mio. Franken oder mehr
+                                                                                             ausschliesslich Waren, nicht aber Dienstleistungen erfasst.
+                                    0     250 000      500 000     750 000     1 000 000         Tabelle T 3 stellt die Importe und Exporte von Waren nach
+                                                                                             der Art der Unternehmen und nach deren Branchengruppe dar.
+               Rein inländische
+     Multinationale: inländisch                                                              Sie zeigt, dass viermal so viele Unternehmen Waren importieren
+                     kontrolliert                                                            (198 000) als exportieren (47 000). Exportunternehmen sind so-
+    Multinationale: ausländisch
+                     kontrolliert                                                            mit zahlenmässig deutlich weniger stark vertreten, sorgen aber
+                                                                                             dafür, dass die Schweiz einen beachtlichen Überschuss in der
+Datenstand: 21.11.2024                                                       gr-d-06.06.12
+Quelle: BFS – Statistik der Unternehmensgruppen (STAGRE)                      © BFS 2024
+                                                                                             Warenbilanz erzielt (45 Milliarden Franken). Der Grund dafür liegt
+                                                                                             darin, dass das durchschnittliche Exportvolumen pro Export-
+                                                                                             unternehmen die entsprechende Kennzahl auf Importseite um
+                                                                                             ein Vielfaches übersteigt (8,0 Mio. Franken gegenüber 1,7 Mio.
+                                                                                             Franken).
+                                                                                                 Die in einer multinationalen Unternehmensgruppe organisier-
+                                                                                             ten Einheiten sind im internationalen Warenhandel zahlenmässig
+                                                                                             deutlich in der Minderheit : Nur jeder elfte Importeur und nur jeder
+                                                                                             fünfte Exporteur gehören einer Multinationalen an. Ein komplett
+                                                                                             anderes Bild zeigt sich bei den Handelsströmen: 85% der Importe
+                                                                                             und 92% der Exporte werden von Unternehmen in multinationa-
+                                                                                             len Unternehmensgruppen abgewickelt. Bei den Importen bewäl-
+                                                                                             tigen die ausländisch kontrollierten Unternehmen ein grösseres
+                                                                                             Volumen als inländisch kontrollierte, bei den Exporten ist die
+                                                                                             Situation genau umgekehrt. Grafik G 3 veranschaulicht die Vor-
+                                                                                             machtstellung der Multinationalen im Warenaussenhandel. Diese
+                                                                                             ist umso bemerkenswerter, weil Unternehmensgruppen (inkl. rein
+
+
+
+
+6
+BFS AKTUELL
+
+
+
+
+Importe und Exporte von Waren nach Branchengruppe, 2022                                                                                                                                       T3
+
+                                                         Importe                                                                Exporte
+
+                                                         Anzahl              Gesamtwert                                         Anzahl              Gesamtwert
+                                                         importierender                                                         exportierender
+                                                         Unternehmen              in Mio.     pro imp. Unt.,       in % des     Unternehmen               in Mio.     pro exp. Unt.,     in % des
+                                                                                 Franken         in tausend      jeweiligen                              Franken        in tausend     jeweiligen
+                                                                                                    Franken           Totals                                               Franken          Totals
+
+    Nach Art der Gruppe
+
+    Total1                                                       198 329         330 910               1 668          100,0               46 868        376 378               8 031        100,0
+
+    Alle Multinationalen                                           17 501        280 005              15 999            84,6               8 998        346 211              38 476          92,0
+
+      inländisch kontrolliert                                       7 073        125 234              17 706            37,8               4 137         199 391             48 197          53,0
+
+      ausländisch kontrolliert                                     10 428         154 771             14 842            46,8               4 861         146 821             30 204          39,0
+
+    Rest : rein inländische Gruppen
+    und ­eigenständige Unternehmen                               180 828           50 905                282            15,4              37 870          30 166                797           8,0
+
+    Nach Branchengruppe des Unternehmens (nur Multinationale)
+
+      Alle Multinationalen
+
+      Total                                                        17 501        280 005              15 999          100,0                8 998        346 211              38 476        100,0
+
+      Primärsektor, Energie, Wasser und Bau                         1 322           7 262              5 493             2,6                 511           2 875              5 626           0,8
+
+      Metalle, Instrumente, Elektro und
+      Maschinen                                                     3 150        100 559              31 924            35,9               1 982         157 310             79 369          45,4
+
+      Verarbeitendes Gewerbe : Rest                                 2 386          65 429             27 422            23,4               1 282         133 491            104 127          38,6
+
+      Handel                                                        5 593          73 975             13 226            26,4               3 272          30 580              9 346           8,8
+
+      Verkehr, Gastgewerbe, Information und
+      Kommunikation                                                 1 675           2 773              1 656             1,0                 638              624               978           0,2
+
+      Finanz- und Versicherungs-
+      dienstleistungen                                                902          27 170             30 122             9,7                 255          16 960             66 511           4,9
+
+      Tertiärsektor : Rest                                          2 473           2 836              1 147             1,0               1 058           4 371              4 132           1,3
+
+    inländisch kontrolliert
+
+      Total                                                         7 073        125 234              17 706          100,0                4 137        199 391              48 197        100,0
+
+      Primärsektor, Energie, Wasser und Bau                          544            6 147             11 300             4,9                 266           2 506              9 421           1,3
+
+      Metalle, Instrumente, Elektro und
+      Maschinen                                                     1 376          37 596             27 323            30,0               1 077          73 565             68 306          36,9
+
+      Verarbeitendes Gewerbe : Rest                                 1 098          47 236            43 020             37,7                 738          99 902           135 368           50,1
+
+      Handel                                                        1 592          21 194             13 313            16,9               1 072           8 782              8 192           4,4
+
+      Verkehr, Gastgewerbe, Information und
+      Kommunikation                                                   790             932              1 180             0,7                 310              331             1 068           0,2
+
+      Finanz- und Versicherungs-
+      dienstleistungen                                                498          11 331             22 753             9,0                 128          13 264           103 628            6,7
+
+      Tertiärsektor : Rest                                          1 175             799                680             0,6                 546           1 041              1 906           0,5
+
+    ausländisch kontrolliert
+
+      Total                                                        10 428        154 771              14 842          100,0                4 861        146 821              30 204        100,0
+
+      Primärsektor, Energie, Wasser und Bau                           778            1 115             1 434             0,7                 245             369              1 505           0,3
+
+      Metalle, Instrumente, Elektro und
+      Maschinen                                                     1 774          62 963             35 492            40,7                 905          83 745             92 535          57,0
+
+      Verarbeitendes Gewerbe : Rest                                 1 288          18 194             14 125            11,8                 544          33 589             61 745          22,9
+
+      Handel                                                        4 001          52 781             13 192            34,1               2 200          21 798              9 908          14,8
+
+      Verkehr, Gastgewerbe, Information und
+      Kommunikation                                                   885           1 841              2 081             1,2                 328             293                893           0,2
+
+      Finanz- und Versicherungs-
+      dienstleistungen                                               404           15 839             39 205            10,2                 127           3 696             29 101           2,5
+
+      Tertiärsektor : Rest                                          1 298           2 038              1 570             1,3                 512           3 331              6 506           2,3
+
+1
+     Diese Zahlen unterscheiden sich von jenen des BAZG, da sie die Aktivitäten der privaten Haushalte (NOGA 97-98) und der internationalen Organisationen (NOGA 99) nicht erfassen.
+
+
+Quelle : BFS – Statistik der Unternehmensgruppen (STAGRE) ; BAZG                                                                                                                       © BFS 2024
+
+
+
+
+                                                                                                                                                                                                     7
+                                                                                                                                                            BFS AKTUELL
+
+
+
+
+inländische) weniger als die Hälfte aller in der Schweiz erwerbstä-                                      Interessant ist schliesslich, dass für inländisch kontrollierte
+tigen Personen beschäftigen. Somit scheint es für Unternehmen,                                       Multinationale die Handelsbranche deutlich weniger Gewicht
+die im grenzüberschreitenden Warenhandel tätig sein möchten,                                         hat (17% der Importe und 4% der Exporte) als das verarbeitende
+von Vorteil zu sein, sich als multinationale Unternehmensgruppe                                      Gewerbe (68% bzw. 87% ; siehe Tabelle T 3). Etwas anders sieht
+zu organisieren. Dies trifft insbesondere dann zu, wenn hohe                                         es in den ausländisch kontrollierten Unternehmensgruppen aus.
+Handelsvolumina im Spiel sind. Exportunternehmen, die Mitglied                                       Hier wickeln Einheiten mit der Branchenklassifizierung «Handel»
+einer Multinationalen sind, haben im Schnitt einen 48-mal höhe-                                      34% der Importe und immerhin 15% der Exporte ab.
+ren Exporterlös als andere Exporteure. Bei den Importeuren ist                                           Somit sind nur wenige Multinationale im internationalen Han-
+das entsprechende Grössenverhältnis ähnlich markant.                                                 del tätig. Sie importieren und exportieren im Schnitt – gemessen
+                                                                                                     in Franken pro Unternehmen – jedoch bedeutend grössere Men-
+                                                                                                     gen. Multinationale Unternehmensgruppen spielen im internatio-
+Anteile der Arten von Gruppen am Gesamtwert der                                                      nalen Warenhandel daher eine gewichtige Rolle. Die Importe und
+Importe und der Exporte von Waren, 2022       G 3a                                                   Exporte werden naturgemäss vom verarbeitenden Gewerbe und
+                                                                                                     von der Handelsbranche dominiert.
+    inländisch kontrollierte Multinationale         ausländisch kontrollierte Multinationale
+    Rest: rein inländische Gruppen und eigenständige Unternehmen
+
+
+             0%            20%                40%             60%              80%          100%
+
+Importe
+Exporte
+
+
+Datenstand: 21.11.2024                                                               gr-d-06.06.15
+Quelle: BFS – Statistik der Unternehmensgruppen (STAGRE);                             © BFS 2024
+BAZG
+
+
+
+
+Anteile der Branchengruppen am Gesamtwert der
+Importe und der Exporte von Waren, 2022, nur
+Multinationale                                G 3b
+    Primärsektor, Energie, Wasser und Bau
+    Metalle, Instrumente, Elektro und Maschinen           Verarbeitendes Gewerbe: Rest
+    Handel        Verkehr, Gastgewerbe, Information und Kommunikation
+    Finanz- und Versicherungsdienstleistungen            Tertiärsektor: Rest
+
+
+             0%            20%                40%             60%              80%          100%
+
+Importe
+Exporte
+
+
+Datenstand: 21.11.2024                                                               gr-d-06.06.16
+Quelle: BFS – Statistik der Unternehmensgruppen (STAGRE);                             © BFS 2024
+BAZG
+
+
+
+
+    Die Aufgliederung der Importe und Exporte von multinationa-
+len Unternehmensgruppen nach Branchengruppe zeigt, dass bei
+den Einfuhren wie auch bei den Ausfuhren rund 90% des Aufkom-
+mens auf das Konto des verarbeitenden Gewerbes (Branchen-
+gruppen «Metalle, Instrumente, Elektro und Maschinen» sowie
+«Verarbeitendes Gewerbe : Rest») und des Handels gehen. Dies
+überrascht insofern nicht, als die Herstellung und der Handel von
+physischen Gütern das Kerngeschäft dieser Branchengruppen
+bilden. Erstaunlicher ist, dass Unternehmen des Finanzbereichs
+einen nicht unbedeutenden Anteil der Importe und Exporte
+(27 bzw. 17 Mrd. Franken) tätigen. Die Erklärung dafür liegt im
+grenzüberschreitenden Handel mit Goldbarren und anderen
+Edelmetallen.
+
+
+
+
+8
+BFS AKTUELL
+
+
+
+
+4	Experimentelle Statistiken: Blick auf die                                                   Zwischen 2014 und 2022 hat die BWS der Unternehmensgruppen
+   Wertschöpfung der Unternehmensgruppen                                                       im jährlichen Mittel um starke 4,9% zugelegt. Im Referenzjahr
+                                                                                               2022 erwirtschafteten die ausländischen Multinationalen den
+In diesem Kapitel wird näher auf die Bruttowertschöpfung (BWS)                                 grössten Anteil der BWS. Von ihnen stammte fast die Hälfte
+der Unternehmensgruppen eingegangen. Dabei wird die BWS                                        (48,6%) der Wertschöpfung aller Unternehmensgruppen. An zwei-
+nach verschiedenen strukturellen Aspekten der STAGRE unter-                                    ter und dritter Stelle folgen die Schweizer Multinationalen und die
+sucht und ihre Entwicklung in den Jahren 2014 bis 2022 mit jener                               rein inländischen Gruppen mit 42,0% bzw. 9,4%. Diese Verteilung
+der Anzahl Unternehmen und Beschäftigten verglichen11. Da es                                   hat sich im Laufe der Zeit verändert. Seit 2014 gewinnen die
+sich bei der BWS um experimentelle Werte handelt, werden sie                                   Multinationalen unter ausländischer Kontrolle immer mehr an
+separat von Kapitel 3 dargestellt. Interessierte finden die gesamte                            Bedeutung. Ihr durchschnittliches jährliches Wachstum liegt bei
+Dokumentation zur Berechnung der BWS auf der Microsite zu den                                  robusten 7,0%, gegenüber 4,0% bei den inländisch kontrollierten
+experimentellen Statistiken des BFS.12                                                         multinationalen Gruppen.
+
+
+
+Die BWS der ausländischen Multinationalen gewinnt                                              Die aussereuropäischen Gruppen sind dynamischer
+an Bedeutung                                                                                   als die europäischen
+
+Bruttowertschöpfung der Unternehmensgruppen                                                    Die in vorangehenden Abschnitt beschriebene Dynamik der
+nach Art der Unternehmensgruppe, 2014–2022                                              T4    ausländischen Unternehmensgruppen lässt sich vertieft anhand
+                                                                                               einer Aufschlüsselung nach Sitzland analysieren. Mit Sitzland ist
+                   Unterneh-         Davon :                                                   jenes Land gemeint, in dem die in letzter Instanz kontrollierende
+                   mensgruppen                                                                 Einheit ansässig ist. Aus Tabelle T 5 ist die Zahl der Unterneh-
+                   Total             rein               multi-               multi-
+                                     i­nländische       nationale :          nationale :       men, die Zahl der Beschäftigten und die BWS der bedeutsamsten
+                                                        inländisch           ausländisch       fünfzehn Sitzländer ersichtlich. Zehn befinden sich in Europa und
+                                                        kontrolliert         kontrolliert
+                                                                                               fünf ausserhalb Europas. Als bedeutsam eingestuft wurden jene
+                           BWS,              BWS,                BWS,                BWS,      Sitzländer, die Nachbarländer der Schweiz sind oder deren Un-
+                       in Mio. Fr.       in Mio. Fr.         in Mio. Fr.         in Mio. Fr.
+                                                                                               ternehmensgruppen im Jahr 2022 in der Schweiz mindestens
+     2014                266 550               36 172          119 846             110 531
+
+     2015                263 775               35 497          118 162             110 116
+
+     2016                281 710               38 363         120 009              123 338     Veränderung der Anzahl Beschäftigter in
+     2017                298 973               36 204         119 866             142 903      Unternehmensgruppen unter ausländischer Kontrolle,
+     2018                316 121               34 605         128 020              153 496     nach Sitzland (Auswahl), 2014–2022             G4
+     2019                326 593               33 840         130 959              161 794                           −2 000    10 000 20 000 30 000 40 000 50 000 60 000
+
+     2020                323 470               32 202         130 662             160 606                 Total Europa    61 411
+     2021                360 775               35 263         150 324              175 188             Europa: diverse    240
+                                                                                                            Österreich          5 959
+     2022                390 557               36 827         164 094              189 636
+                                                                                                          Deutschland                 10 105
+     Mittlere jährliche Wachstumsraten, in %                                                                Dänemark          3 003
+                                                                                                            Frankreich    13 911
+     2014–2022                4,9                 0,2                  4,0              7,0
+                                                                                                 Vereinigtes Königreich               8 914
+                                                                                                                Italien       2 073
+Quelle : BFS – Statistik der Unternehmensgruppen (STAGRE)                        © BFS 2024
+                                                                                                         Liechtenstein        3 212
+                                                                                                            Luxemburg     9 248
+                                                                                                           Niederlande    −1 751
+                                                                                                            Schweden             6 497
+                                                                                                    Total Rest der Welt   43 886
+                                                                                                 Rest der Welt: diverse       2 191
+11
+       Die vorliegenden Ergebnisse können nicht ohne Weiteres mit jenen der
+                                                                                                             Australien       2 750
+       Volkswirtschaftlichen Gesamtrechnung (VGR) verglichen werden. Als Syn-
+                                                                                                                 China           6 508
+       thesestatistik wird die VGR nicht auf der Basis einer einzelnen Quelle wie der
+       Wertschöpfungsstatistik (WS), der die hier präsentierten Ergebnisse zugrunde                             Japan             7 462
+       liegen, erstellt, sondern unter Berücksichtigung weiterer Quellen ergänzt und                 Vereinigte Staaten   22 869
+       plausibilisiert. Somit werden die hochgerechneten Ergebnisse der WS bei                               Südafrika        2 106
+       Bedarf korrigiert, bevor sie Eingang in das Produktionskonto der VGR finden.
+12
+       siehe dazu : https ://www.experimental.bfs.admin.ch/expstat/de/home/                    Datenstand: 21.11.2024                                              gr-d-06.06.09
+       projekte/sae-ws/vab-stagre.html                                                         Quelle: BFS – Statistik der Unternehmensgruppen (STAGRE)             © BFS 2024
+
+
+
+
+                                                                                                                                                                              9
+                                                                                                                                                                    BFS AKTUELL
+
+
+
+
+5000 Personen beschäftigten. Die nicht in dieser Auswahl ent-                                        Unternehmen mit mehr als zwei Dritteln (393 000) der Beschäf-
+haltenen Sitzländer werden, separat für Europa und den Rest der                                      tigten noch immer eine bedeutende Rolle spielen, wuchsen sie im
+Welt, in der Kategorie «Diverse» zusammengefasst.                                                    Beobachtungszeitraum langsamer als die aussereuropäischen
+   Wie sich zeigt, kam es zwischen den Sitzländern zu Verschie-                                      Gruppen (2,1% gegenüber 3,5%).
+bungen, die sich über alle drei Kennzahlen hinweg bemerkbar                                              Noch ausgeprägter ist die schwindende Bedeutung der
+machen. Grafik G 4 verdeutlicht die Entwicklung der Anzahl Be-                                       europäischen Länder bei der BWS. 2014 waren über 50% der
+schäftigten nach Sitzland zwischen 2014 und 2022. Von allen                                          Wertschöpfung der ausländischen Gruppen Multinationalen
+anderen berücksichtigten Ländern hebt sich China deutlich ab.                                        unter europäischer Kontrolle zuzurechnen. 2022 verlor Europa
+Die chinesischen Unternehmensgruppen beschäftigten Ende                                              seine Vormachtstellung an die aussereuropäischen Gruppen, die
+2022 nahezu 8400 Personen in der Schweiz. Das sind fünfmal                                           knapp 60% der BWS generierten. Ihre BWS wuchs mit durch-
+so viele wie sieben Jahre zuvor. Auch bezüglich der Entwicklung                                      schnittlich 9,8% pro Jahr mehr als zweimal schneller als jene der
+der Anzahl Unternehmen übertrifft China die anderen Länder,                                          europäischen Gruppen (4,0%). Am stärksten zulegen konnten Un-
+was darauf zurückzuführen ist, dass im Referenzzeitraum                                              ternehmen mit Sitz in Japan oder China. Relativ gesehen liegen
+einige sehr beschäftigungsstarke Einheiten von chinesischen                                          aber weiterhin die amerikanischen Multinationalen mit grossem
+Gruppen übernommen wurden. Diese Fälle fanden in Medien                                              Abstand an erster Stelle. Sie produzieren 45% der gesamten BWS
+und Politik grosse Beachtung. Umgekehrt lässt sich in den von                                        aller ausländisch kontrollierten Gruppen.
+holländischen Gruppen kontrollierten Unternehmen ein deutlicher
+Rückgang um mehr als 1800 Beschäftigte feststellen, was im
+jährlichen Mittel –0,8% entspricht. Geprägt von einem moderaten
+Wachstum steht Deutschland mit zuletzt 127 000 Beschäftigten
+unverändert an der Spitze aller Sitzländer. Obwohl europäische
+
+
+
+Unternehmensgruppen unter ausländischer Kontrolle nach Sitzland (Auswahl): 2014 und 2022                                                                                        T5
+
+                                    2014                                                2022                                          Mittlere jährliche Wachstumsrate
+                                                                                                                                      2014–2022, in %
+
+                                          Anzahl           Anzahl             BWS,            Anzahl         Anzahl         BWS,           Anzahl        Anzahl              BWS,
+                                           Unter-         Beschäf-        in Mio. Fr.          Unter-       Beschäf-    in Mio. Fr.         Unter-      Beschäf-         in Mio. Fr.
+                                         nehmen              tigte                           nehmen            tigte                      nehmen           tigte
+
+ Total                                     12 933            471 166        110 531               18 511     576 463     189 636               4,6           2,6                7,0
+
+ Europe
+
+ Total                                      9 934            332 048         58 896               14 251     393 459       80 768              4,6            2,1               4,0
+
+ Europa : diverse                             979             18 671           7 061               1 286      18 911        7 612              3,5            0,2               0,9
+
+ Österreich                                   634             11 202           1 648               1 111      17 161        2 313              7,3            5,5               4,3
+
+ Deutschland                                3 291            117 348         18 461                5 046     127 453       21 138              5,5            1,0               1,7
+
+ Dänemark                                     174             15 818           3 120                240       18 821        3 458              4,1            2,2               1,3
+
+ Frankreich                                 1 530             72 966         10 693                1 901      86 877       14 342              2,8            2,2               3,7
+
+ Vereinigtes Königreich                     1 264             28 727           5 492               1 530      37 641        9 392              2,4            3,4               6,9
+
+ Italien                                      535             15 519           1 763               1 303      17 592        1 990             11,8            1,6               1,5
+
+ Liechtenstein                                226              4 980             377                358        8 192        2 903              5,9            6,4              29,1
+
+ Luxemburg                                    408              4 990             791                533       14 238        1 989              3,4          14,0               12,2
+
+ Niederlande                                  675             29 081           7 647                575       27 330       11 989            –2,0           –0,8                5,8
+
+ Schweden                                     218             12 746           1 841                368       19 243        3 643              6,8            5,3               8,9
+
+ Rest der Welt
+
+ Total                                      2 999            139 118         51 635               4 260      183 004     108 868               4,5           3,5                9,8
+
+ Rest der Welt : diverse                      817             22 535               X              1 099       24 726       11 723              3,8            1,2                 X
+
+ Australien                                    35              2 765               X                 92        5 515        1 576             12,8            9,0                 X
+
+ China                                         33              1 848             359                140        8 356        2 916             19,8          20,8               29,9
+
+ Japan                                        220              9 499           2 705                306       16 961        7 459              4,2            7,5              13,5
+
+ Vereinigte Staaten                         1 855             92 306         44 384                2 573     115 175       85 025              4,2            2,8               8,5
+
+ Südafrika                                     39             10 165             166                 50       12 271          171              3,2            2,4               0,4
+
+Aus Datenschutzgründen kann die Bruttowertschöpfung für einige Länder nicht dargestellt werden.
+
+
+Quelle : BFS – Statistik der Unternehmensgruppen (STAGRE)                                                                                                                © BFS 2024
+
+
+
+
+10
+BFS AKTUELL
+
+
+
+
+Fast ein Drittel der BWS der multinationalen
+­Unternehmensgruppen stammt aus dem Grosshandel
+
+Es stellt sich die Frage, ob sich die vorgängig beschriebenen                          Bruttowertschöpfung von multinationalen
+Tendenzen auf Ebene einzelner Branchengruppen, in denen                                Unternehmensgruppen nach Branchengruppe,
+multinationale Unternehmensgruppen tätig sind, bestätigen.13                           2022                                                                                     G5
+Um dies herauszufinden, wurden die drei Kennzahlen für die                             in Mio. CHF
+Jahre 2014 und 2022 acht Branchengruppen zugeordnet. Diese
+                                                                                             Multinationale: inländisch kontrolliert     Multinationale: ausländisch kontrolliert
+acht Gruppen ergeben sie wie folgt aus den drei «klassischen»
+Wirtschaftssektoren: Die Bereiche «Metalle, Instrumente, Elektro                                                                  0    20 000   40 000   60 000     80 000 100 000
+und Maschinen» (NOGA 22–28) sowie der «Rest des verarbei-                                            Energie, Wasser und Bau
+tenden Gewerbes» (NOGA 10–21 und 29–33) wurden aus dem                                               (NOGA 05 – 09, 35 – 43)
+                                                                                               Verarbeitendes Gewerbe: Rest
+sekundären Sektor herausgelöst. Somit zählt die exportstarke                                         (NOGA 10 – 21, 29 – 33)
+                                                                                            Metalle, Instrumente, Elektro und
+Chemie- und Pharmabranche (NOGA 20 und 21) zum «Rest des                                                            Maschinen
+verarbeitenden Gewerbes». Das Aggregat «Primärsektor, Energie,                                                 (NOGA 22 – 28)
+                                                                                                   Handel ohne Grosshandel
+Wasser und Bau» fasst den Primärsektor und die anderen Bran-                                                     (NOGA 45, 47)
+chen des sekundären Sektors zusammen, da ersterer im Kontext                                                       Grosshandel
+                                                                                                                     (NOGA 46)
+der Unternehmensgruppen keine bedeutende Rolle spielt. Im                                              Verkehr, Gastgewerbe,
+                                                                                            Information und Kommunikation
+Tertiärsektor erfolgt eine Aufteilung in fünf Branchengruppen:                                                 (NOGA 49 – 63)
+«Handel ohne Grosshandel» (NOGA 45–47), «Grosshandel»                                                       Tertiärsektor: Rest
+                                                                                                          (NOGA 68-85, 87-96)
+(NOGA 46)14, «Verkehr, Gastgewerbe, Information und Kommu-
+nikation» (NOGA 49–63), «Finanz- und Versicherungsdienstleis-                          Datenstand: 21.11.2024                                                     gr-d-06.06-EXP-02-A
+                                                                                       Quelle: BFS – Statistik der Unternehmensgruppen (STAGRE)                           © BFS 2024
+tungen» (NOGA 64–66) sowie der «Rest des tertiären Sektors»
+(NOGA 68–96).
+    Wird die Entwicklung der Anzahl Unternehmen in den einzel-
+nen Branchengruppen verglichen, fällt auf, dass im Primär- und                             Die BWS der ausländischen Multinationalen nahm in fast allen
+im Sekundärsektor die Zahl der Einheiten unter ausländischer                           Branchengruppen stärker oder praktisch gleich stark zu wie bei
+Kontrolle stärker gewachsen ist als jene unter inländischer Kont-                      den inländischen Multinationalen. Einzige Ausnahme war die
+rolle. Das Gleiche gilt für den «Handel ohne Grosshandel». In den                      Gruppe «Metalle, Instrumente, Elektro und Maschinen»15. Zu den
+verbleibenden Branchen des Dienstleistungssektors hingegen                             dynamischsten Gruppen gehörten der Grosshandel, der Rest des
+zeigten sich die inländischen Multinationalen tendenziell dyna-                        verarbeitenden Gewerbes sowie der Rest des tertiären Sektors.
+mischer.                                                                               Wie Grafik G5 veranschaulicht, generieren die Multinationalen vor
+    In Bezug auf die Beschäftigten fallen die Resultate differen-                      allem in den Branchengruppen «Grosshandel» und «Rest des ver-
+zierter aus. Zunächst lässt sich gesamthaft (in der Summe aller                        arbeitenden Gewerbes» Wertschöpfung (27,5% bzw. 19,7%). In der
+Branchengruppen) bei den ausländischen Multinationalen eine                            ersten Branchengruppe dominieren die im Ausland ansässigen
+etwas höhere Beschäftigungsdynamik (+2,6% im jährlichen Mit-                           Multinationalen mit 80% der BWS klar, während in der zweiten
+tel) feststellen als bei den inländischen Multinationalen (+1,4%).                     die Multinationalen mit Sitz in der Schweiz führen, wenn auch
+Dieser Unterschied zeigt sich hingegen nicht in allen Branchen-                        weniger deutlich. Inländische Unternehmen überwiegen in Bezug
+gruppen. In den Gruppen «Metalle, Instrumente, Elektro und                             auf die BWS eher in den Branchengruppen «Metalle, Instrumente,
+Maschinen», «Grosshandel» sowie «Finanz- und Versicherungs-                            Elektro und Maschinen» (66,0%) sowie «Handel ohne Grosshan-
+dienstleistungen» stieg die Zahl der Beschäftigten in ausländisch                      del» (69,0%).
+kontrollierten Einheiten nur sehr schwach oder ging sogar leicht
+zurück. Bei den inländischen Multinationalen war sie hingegen
+positiv. Am dynamischsten zeigte sich die Beschäftigungsent-
+wicklung beim «Rest des Tertiärsektors» (+5,2%), gefolgt vom
+«Primärsektor, Energie, Wasser und Bau» (+3,0%).
+
+
+
+
+13
+     In diesem Abschnitt werden ausschliesslich Multinationale (sowohl unter
+     inländischer als auch unter ausländischer Kontrolle) analysiert. Wie Tabelle T4
+     verdeutlicht, spielen rein inländische Einheiten in diesem Bereich nur eine
+     unwesentliche Rolle.
+14
+     Da diese Branche für Multinationale von grosser Bedeutung ist, wird sie vom       15
+                                                                                              Die BWS des Primärsektors (NOGA 01 bis 03) sowie der «Finanz- und Versi-
+     restlichen Handel getrennt.                                                              cherungsdienstleistungen» (NOGA 64 bis 66) wurden nicht modelliert.
+
+
+
+
+                                                                                                                                                                                    11
+                                                                                                                                                                             BFS AKTUELL
+
+
+
+
+Multinationale Unternehmensgruppen nach Branchengruppen: 2014 und 2022                                                                                                                  T6
+
+    Branchengruppe                     2014                                               2022                                               Mittlere jährliche Wachstumsrate
+                                                                                                                                             2014–2022, in %
+
+                                             Anzahl            Anzahl           BWS,           Anzahl          Anzahl              BWS,           Anzahl          Anzahl             BWS,
+                                              Unter-          Beschäf-     in Mio. Fr.1         Unter-        Beschäf-        in Mio. Fr.1         Unter-        Beschäf-        in Mio. Fr.
+                                            nehmen               tigte                        nehmen             tigte                           nehmen             tigte
+
+    Alle Branchengruppen
+
+    Alle Multinationalen                      26 097         1 344 465       230 377             37 877      1 553 727          353 730                4,8             1,8              5,5
+
+      inländisch kontrolliert                 13 164          873 299        119 846             19 366        977 264          164 094                4,9             1,4              4,0
+
+      ausländisch kontrolliert                12 933          471 166        110 531             18 511        576 463          189 636                4,6             2,6              7,0
+
+    Primärsektor, Energie, Wasser und Bau (NOGA 01–09, 35–43)
+
+    Alle Multinationalen                       1 294            56 598          8 910             2 195         71 663            13 231               6,8             3,0              5,1
+
+      inländisch kontrolliert                    587            42 139          6 838              979          52 376            10 226               6,6             2,8              5,2
+
+      ausländisch kontrolliert                   707           14 459           2 071             1 216         19 287             3 005               7,0             3,7              4,8
+
+    Verarbeitendes Gewerbe : Rest (NOGA 10–21, 29–33)
+
+    Alle Multinationalen                       1 332          155 708         40 593              2 321        176 950           69 573                7,2             1,6              7,0
+
+      inländisch kontrolliert                    634          105 779          23 174              955         119 256           36 566                5,3             1,5              5,9
+
+      ausländisch kontrolliert                   698           49 929          17 419             1 366         57 694           33 007                8,8             1,8              8,3
+
+    Metalle, Instrumente, Elektro und Maschinen (NOGA 22–28)
+
+    Alle Multinationalen                       1 977          225 357          39 694             3 005        242 473           51 836                5,4             0,9              3,4
+
+      inländisch kontrolliert                    966          145 230          24 689             1 175        160 708           34 446                2,5             1,3              4,3
+
+      ausländisch kontrolliert                 1 011           80 127          15 005             1 830         81 765           17 390                7,7             0,3              1,9
+
+    Handel ohne Grosshandel (NOGA 45, 47)
+
+    Alle Multinationalen                       1 227          193 039          16 606             2 152        193 485            17 774               7,3             0,0              0,9
+
+      inländisch kontrolliert                    426          150 007          12 628              720         137 001            12 296               6,8            –1,1             –0,3
+
+      ausländisch kontrolliert                   801           43 032           3 978             1 432         56 484             5 478               7,5             3,5              4,1
+
+    Grosshandel (NOGA 46)
+
+    Alle Multinationalen                       4 985          121 451          55 373             5 987        126 811           97 369                2,3             0,5              7,3
+
+      inländisch kontrolliert                  1 676           43 737          15 151             2 118         46 883            19 379               3,0             0,9              3,1
+
+      ausländisch kontrolliert                 3 309           77 714         40 222              3 869         79 928           77 990                2,0             0,4              8,6
+
+    Verkehr, Gastgewerbe, Information und Kommunikation (NOGA 49–63)
+
+    Alle Multinationalen                       2 493          219 850          33 867             4 325       260 854            43 434                7,1             2,2              3,2
+
+      inländisch kontrolliert                  1 094          156 670         20 203              2 085        173 198           24 067                8,4             1,3              2,2
+
+      ausländisch kontrolliert                 1 399           63 180          13 665             2 240         87 656            19 367               6,1             4,2              4,5
+
+    Finanz- und Versicherungsdienstleistungen (NOGA 64–66)
+
+    Alle Multinationalen                       6 336          163 973                …            7 971        167 908                  …              2,9             0,3                …
+
+      inländisch kontrolliert                  4 138          127 500                …            5 666        133 551                  …              4,0             0,6                …
+
+      ausländisch kontrolliert                 2 198           36 473                …            2 305         34 357                  …              0,6           –0,7                 …
+
+    Tertiärsektor : Rest (NOGA 68–96)
+
+    Alle Multinationalen                       6 453          208 489          35 335             9 921        313 583            60 513               5,5             5,2              7,0
+
+      inländisch kontrolliert                  3 643          102 237          17 164             5 668        154 291            27 115               5,7             5,3              5,9
+
+      ausländisch kontrolliert                 2 810          106 252          18 171             4 253        159 292           33 398                5,3             5,2              7,9
+
+1
+    Die BWS des Primärsektors (NOGA 01 bis 03) sowie der «Finanz- und Versicherungsdienstleistungen» (NOGA 64 bis 66) und des «Gesundheitswesens» (NOGA 86) werden nicht modelliert.
+... Zahl unbekannt, weil (noch) nicht erhoben oder berechnet
+
+
+Quelle : BFS – Statistik der Unternehmensgruppen (STAGRE)                                                                                                                        © BFS 2024
+
+
+
+
+12
+BFS AKTUELL
+
+
+
+
+Die BWS wird mehrheitlich von einer kleinen Anzahl                                              Anzahl Unternehmensgruppen nach Art der Gruppe
+sehr grosser Gruppen erzeugt                                                                    und Grössenklasse der Gruppe, 2022           G6a
+                                                                                                  Rein inländische       Multinationale: inländisch kontrolliert
+In diesem Abschnitt werden die Unternehmensgruppen erst-
+                                                                                                  Multinationale: ausländisch kontrolliert
+mals nach deren Grössenklasse gemäss Anzahl Beschäftigter
+betrachtet. In der STAGRE 2022 beschäftigen nur sehr wenige                                                                      0   2 000 4 000 6 000 8 000 10 000                    14 000
+Gruppen mindestens 1000 Personen (1,0%). Da sie aber über die
+                                                                                                                0 Beschäftigte
+Hälfte (52,4%) der BWS aller Gruppen produzieren, haben sie ein                                           1 bis 9 Beschäftigte
+                                                                                                       10 bis 49 Beschäftigte
+entsprechend grosses Gewicht. Innerhalb dieser Grossunterneh-                                         50 bis 249 Beschäftigte
+men sind Schweizer Multinationale mit einem Anteil von 56,1% an                                      250 bis 999 Beschäftigte
+                                                                                                  1000 und mehr Beschäftigte
+der BWS einflussreicher als solche unter ausländischer Kontrolle
+(40,9%). In den fünf anderen Grössenklassen sind hingegen die                                   Datenstand: 21.11.2024                                                         gr-d-06.06.17
+ausländischen Gruppen deutlich führend. Ihre Anteile übertreffen                                Quelle: BFS – Statistik der Unternehmensgruppen (STAGRE)                        © BFS 2024
+
+jene der inländischen Gruppen um jeweils mindestens 20 Pro-
+zentpunkte. Weiter zeigen die Ergebnisse, dass rund 96% der
+Gruppen KMU-Grösse haben, das heisst höchstens 250 Personen
+beschäftigen16. In dieser Teilpopulation verteilen sich die Gruppen
+zahlenmässig relativ gleichmässig auf die drei Gruppenarten. Die
+ausländischen Multinationalen sind mit 38,5% nur leicht stärker                                 Bruttowertschöpfung von Unternehmensgruppen
+vertreten als die Schweizer Multinationalen (34,5%) und die rein                                nach Art der Gruppe und Grössenklasse der Gruppe,
+inländischen Gruppen (27,0%). Die BWS ist hingegen unterschied-                                 2022                                           G6b
+licher verteilt. Die ausländischen Gruppen erwirtschaften mit                                   in Mio. CHF
+59,2% den grössten Teil der BWS, die Schweizer Multinationalen
+                                                                                                  Rein inländische       Multinationale: inländisch kontrolliert
+folgen mit 22,7%, die rein inländischen Gruppen mit 18,1%.
+                                                                                                  Multinationale: ausländisch kontrolliert
+
+
+                                                                                                                                 0                     100 000               200 000
+
+                                                                                                          1 bis 9 Beschäftigte
+                                                                                                       10 bis 49 Beschäftigte
+                                                                                                      50 bis 249 Beschäftigte
+                                                                                                     250 bis 999 Beschäftigte
+                                                                                                  1000 und mehr Beschäftigte
+
+
+                                                                                                Datenstand: 21.11.2024                                                     gr-d-06.06-EXP-03
+                                                                                                Quelle: BFS – Statistik der Unternehmensgruppen (STAGRE)                         © BFS 2024
+
+
+
+
+Anzahl Unternehmen und Bruttowertschöpfung von Unternehmensgruppen nach Art der Gruppe
+und ­Grössenklasse der Gruppe, 2022                                                                                                                                                     T7
+
+     Grössenklasse (der Gruppe)           2022
+
+                                          Unternehmensgruppen Total          Davon :
+
+                                                                             rein inländische                    multinationale :                        multinationale :
+                                                                                                                 inländisch kontrolliert                 ausländisch kontrolliert
+
+                                                  Anzahl           BWS,            Anzahl              BWS,            Anzahl               BWS,                  Anzahl            BWS,
+                                                 Gruppen       in Mio. Fr.        Gruppen          in Mio. Fr.        Gruppen           in Mio. Fr.              Gruppen        in Mio. Fr.
+
+     Total                                        33 187        390 557                8 986          36 827            11 462               164 094              12 739          189 636
+
+     0 Beschäftigte                               12 752                …              1 545                …             4 629                   …                6 578                  …
+
+     1 bis 9 Beschäftigte                         10 710           5 787               3 424           1 019              3 973                1 313               3 313             3 456
+
+     10 bis 49 Beschäftigte                         5 519         26 586               2 470           5 654              1 530                7 521               1 519            13 411
+
+     50 bis 249 Beschäftigte                        2 934         73 001               1 172          12 413                879               15 120                883             45 469
+
+     250 bis 999 Beschäftigte                         950        80 640                 301           11 663                319               25 354                330             43 623
+
+     1000 und mehr Beschäftigte                       322       204 543                  74            6 079                132              114 786                 116            83 678
+
+... Zahl unbekannt, weil (noch) nicht erhoben oder berechnet
+
+
+Quelle : BFS – Statistik der Unternehmensgruppen (STAGRE)                                                                                                                       © BFS 2024
+
+
+
+
+16
+       unter Berücksichtigung sämtlicher Tochterunternehmen der Gruppe
+
+
+
+
+                                                                                                                                                                                           13
+                                                                    BFS AKTUELL
+
+
+
+
+5     Zusammenfassung und Fazit
+
+Die in der Schweiz ansässigen Unternehmensgruppen entwi-
+ckelten sich über den Zeitraum 2014 bis 2022 dynamisch. Die
+Anzahl der einer Gruppe angeschlossenen Unternehmen nahm
+im jährlichen Mittel um 4,3% zu. Weniger markant, aber nach
+wie vor über dem Durchschnitt der Gesamtwirtschaft, fiel der
+Anstieg der Beschäftigten in diesen Unternehmen aus (+1,8%).
+Schliesslich war beim Umsatz ein durchschnittliches jährliches
+Wachstum von 4,3% zu verzeichnen. In der Summe waren die
+von Unternehmensgruppen ausgehenden Impulse auf die Ent-
+wicklung der Gesamtwirtschaft somit positiv.
+    Nur wenige Gruppen erwirtschaften einen Umsatz von min-
+destens 750 Millionen Franken. Diejenigen, die diesen Schwel-
+lenwert erreichten, erzielten jedoch die überwiegende Mehrheit
+des Gesamtumsatzes : 90% des Umsatzes der in der Schweiz tä-
+tigen ausländischen Multinationalen entfielen auf Gruppen dieser
+Grössenklasse. Ein ähnlicher Befund gilt auch für die Schweizer
+Multinationalen.
+    Die Zahlen zum grenzüberschreitenden Warenhandel zeigen
+zudem, dass die einer multinationalen Gruppe angeschlossenen
+Unternehmen durchschnittlich ein um ein Vielfaches höheres
+Handelsvolumen generieren als Unternehmen oder Unterneh-
+mensgruppen mit rein inländischer Präsenz. 85% der Importe und
+gar 92% der Exporte werden von Unternehmen abgewickelt, die
+Teil einer multinationalen Unternehmensgruppe sind.
+    Bezüglich der Sitzländer, d. h. dem Land der Ansässigkeit
+des Gruppenoberhaupts, kam es zu einigen Veränderungen. So
+beschäftigten chinesisch kontrollierte Unternehmen Ende 2022
+knapp 8400 Personen in der Schweiz, fast fünfmal so viele wie
+noch acht Jahre zuvor. Generell übertraf das Wachstum der
+Beschäftigung und der BWS der ausserhalb Europas beheima-
+teten Unternehmensgruppen jenes der europäischen Gruppen.
+Dennoch behielten die in europäischen Ländern ansässigen
+Unternehmen mit über zwei Dritteln aller Beschäftigten eine
+starke Position. In Bezug auf die BWS liegen die amerikanischen
+Multinationalen jedoch weiterhin mit grossem Abstand an der
+Spitze. Sie produzieren 45% der BWS aller ausländisch kontrol-
+lierten Gruppen.
+    Die BWS der ausländischen Multinationalen nahm in praktisch
+allen Branchengruppen gleich stark oder stärker zu als bei den
+Unternehmensgruppen mit Sitz in der Schweiz, ausser im Bereich
+«Metalle, Instrumente, Elektro und Maschinen». Ein wesentlicher
+Teil der BWS der Multinationalen stammt aus dem «Grosshan-
+del» (27,5%) und aus dem «Rest des verarbeitenden Gewerbes»
+(19,7%). Ausländische Gruppen dominieren im Grosshandel mit
+80% der BWS, inländische Multinationale hingegen im verarbei-
+tenden Gewerbe, wenn auch weniger deutlich.
+    Schliesslich entsteht die Mehrheit der BWS in einer sehr
+kleinen Anzahl Gruppen mit mindestens 1000 Beschäftigten. In
+dieser Grössenklasse sind die in der Schweiz angesiedelten Mul-
+tinationalen in der Mehrheit. In den KMU-Gruppen entfällt der Lö-
+wenanteil der BWS auf die ausländischen Unternehmensgruppen.
+
+
+
+
+14
+Herausgeber:     Bundesamt für Statistik (BFS)
+Auskunft:        Patrick Helbling, BFS, Tel. +41 58 466 88 36,
+                 stagre@bfs.admin.ch
+Redaktion:       Patrick Helbling, BFS
+Reihe:           Statistik der Schweiz
+Themenbereich:   06 Industrie und Dienstleistungen
+Originaltext:    Französisch
+Übersetzung:     Sprachdienste BFS
+Layout:          Publishing und Diffusion PUB, BFS
+Grafiken:        Publishing und Diffusion PUB, BFS
+Online:          www.statistik.ch
+Print:           www.statistik.ch
+                 Bundesamt für Statistik, CH-2010 Neuchâtel,
+                 order@bfs.admin.ch, Tel. +41 58 463 60 60
+                 Druck in der Schweiz
+Copyright:       BFS, Neuchâtel 2024
+                 Wiedergabe unter Angabe der Quelle
+                 für nichtkommerzielle Nutzung gestattet
+BFS-Nummer:      1844-2300
+
+
+
+
+Die Informationen in dieser Publikation tragen zur Messung
+der Ziele für nachhaltige Entwicklung (SDG) bei.
+
+                 Indikatorensystem MONET 2030
+                 www.statistik.ch → Nachhaltige Entwicklung
+                 → Das MONET 2030-Indikatorensystem
+

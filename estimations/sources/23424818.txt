@@ -1,0 +1,75 @@
+Fiche signalétique – Enquêtes, sources
+
+Statistique de la production et de la valeur ajoutée (WS)
+
+Description                   La statistique de la production et de la valeur ajoutée permet d'observer, au moyen de
+                              résultats comptables, la structure et l'évolution des activités des entreprises dans un
+                              secteur d'activité économique donné. Elle permet tout d'abord de calculer des données
+                              structurelles et des ratios micro-économiques au niveau des branches, d'estimer les
+                              principaux agrégats macro-économiques pour les comptes nationaux et de comparer les
+                              données économiques pertinentes à un niveau national et international.
+
+                              L’univers de base comprend les entreprises établies en Suisse occupant 3 personnes au
+                              minimum (y compris les propriétaires de l'entreprise).
+
+                              Les entreprises peuvent répondre au questionnaire papier, ou par internet. Elles ont aussi
+                              la possibilité d'envoyer une copie de leurs comptes annuels.
+
+                              Les résultats sont publiés selon la Nomenclature générale des activités (NOGA 2008)
+                              environ 9 mois après la fin de l’enquête.
+
+                              Caractères relevés:
+                              Résultats comptables, comprenant: bilan, compte de pertes et profits, variation de stocks,
+                              immobilisations corporelles
+
+
+Méthodologie                  La statistique de la production et de la valeur ajoutée est élaborée sur la base d’une
+                              enquête par échantillonage. Elle couvre la quasi-totalité des entreprises des secteurs
+                              secondaire et tertiaire, mais ne tient pas compte des banques, des assurances et de la
+                              santé.
+
+                              Stratification: Le cadre de sondage a été stratifié en prenant en compte la branche d’acti-
+                              vité (NOGA 2008 au deuxième niveau), le nombre de personnes occupées et des données
+                              relatives à la taxe sur la valeur ajoutée.
+
+                              Degré de régionalisation: Suisse
+
+                              Périodicité: Annuelle
+
+                              Période de référence:
+                              Exercice comptable bouclé entre le 1er mai de l'année de référence et le 30 avril de
+                              l'année suivante.
+
+                              Qualité des données statistiques:
+                              L'échantillon brut compte environ 22'000 entreprises. Le taux de réponse est environ de
+                              90% pour les grandes entreprises, de 70% pour les moyennes et de 55% pour les petites.
+
+                              Les résultats détaillés ne sont pas publiés si:
+                                   -    Le nombre d'entreprises dans une branche est inférieur à cinq.
+                                   -    Le chiffre d'affaires d'une entreprise est égal ou supérieur à 50% du total de la
+                                        branche.
+                                   -    Les données ne sont pas suffisamment fiables d'un point de vue statistique.
+
+                              Révision:
+                              La statistique a été révisée en 2021.
+
+
+
+Bases légales                 La loi du 9 octobre 1992 sur la statistique fédérale et l'ordonnance du 30 juin 1993
+                              concernant l'exécution des relevés statistiques fédéraux.
+Fiche signalétique – Enquêtes, sources
+
+
+
+
+ Organisation                            Office fédéral de la statistique (OFS), Section MON
+
+                                         Veronica Roth
+                                         +41 58 46 36814
+                                         veronica.roth@bfs.admin.ch
+
+
+
+
+Statistique de la production et de la valeur ajoutée (WS)
+

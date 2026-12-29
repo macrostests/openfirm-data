@@ -1,0 +1,1148 @@
+06 Industrie et services                                                                                                      Neuchâtel, décembre 2024
+
+
+
+
+Statistique de la démographie des entreprises (UDEMO)
+
+Analyses sur les données 2013 à 2022
+
+Avec la statistique de la démographie des entreprises, l’Office              2	Aspects méthodologiques et informations
+fédéral de la statistique (OFS) fournit des chiffres détaillés sur              disponibles
+les principaux événements démographiques qui impactent
+l’évolution de la population des entreprises actives en Suisse.              La production de données sur la démographie des entreprises
+Outre les créations «ex nihilo» et les cessations «réelles» (ou              basée sur l’univers de la STATENT a débuté avec l’année de
+définitives) d’entreprises, des données sur les taux de survie               référence 2013. A la base de toutes les statistiques UDEMO,
+des nouvelles entreprises, les entreprises à forte croissance                on retrouve la population des entreprises actives. Celle-ci recense
+et les gazelles1 complètent l’offre d’informations statistiques              toutes les unités qui sont actives à un moment donné au cours
+et fournissent des indications importantes sur le dynamisme                  d’une année de référence. Comme la STATENT, la population
+à court et moyen terme de l’appareil productif suisse.                       des entreprises actives de l’UDEMO s’intéresse aux unités
+                                                                             qui exercent une activité économique en Suisse. Toutefois,
+                                                                             les deux statistiques se différencient sur la période de référence
+1      Introduction                                                          et la couverture.
+                                                                                 La population des entreprises actives recense les unités qui
+Depuis plusieurs décennies, le contexte économique mondial                   ont été actives durant toute une année ou durant une partie
+est marqué par la globalisation, la forte concurrence sur les                d’une année, alors que la STATENT s’intéresse actuellement uni-
+marchés et la numérisation. Des données statistiques permet-                 quement aux unités actives au mois de décembre. Cet horizon
+tant d’analyser la structure et l’évolution de l’appareil productif          temporel différent a des conséquences sur le calcul de l’emploi.
+d’une économie donnée sont de plus en plus demandées, tant                   La STATENT prend en considération les emplois du mois de
+au niveau politique qu‘économique. Elles permettent d’avoir une              décembre, tandis que les statistiques UDEMO font référence à la
+image du dynamisme des entreprises et d’une économie natio-                  notion d’emploi moyen au cours de la période d’activité.
+nale. La statistique de la démographie des entreprises (UDEMO)                   La couverture économique des statistiques UDEMO est plus
+permet de répondre à ces besoins, en mettant à disposition des               limitée que celle de la STATENT. L’UDEMO ne couvre en effet
+informations de qualité, basées sur une méthodologie commune                 que les unités qui exercent une activité économique marchande
+et donc comparables au niveau international. La Suisse a suivi               dans les secteurs secondaire et tertiaire (à l’exclusion des socié-
+et participé aux travaux dans ce domaine dès le départ. La mise              tés holding), que ces unités soient actives dans le secteur privé
+sur pied en 2013 de la statistique structurelle des entreprises              ou public. Les unités du secteur primaire, les administrations
+(STATENT), avec 2011 comme première année de référence, a                    publiques et les institutions sans but lucratif au service des
+donné un nouvel élan à l’UDEMO, ouvrant des perspectives d’ana-              ménages (ISBLSM2) sont dès lors exclues du cadre d’analyse de
+lyses élargies du tissu économique suisse.                                   l’UDEMO, alors qu’elles sont intégrées dans celui de la STATENT.
+
+1
+    Les différents «événements démographiques» considérés dans le cadre de
+    l’UDEMO sont définis et explicités dans l’encadré en page 3.             2
+                                                                                 Il s’agit par exemple des églises, des syndicats ou des clubs sportifs.
+
+
+
+
+Espace de l’Europe 10   CH-2010 Neuchâtel   www.statistique.ch
+                                                                                                                                                                                ACTUALITÉS OFS
+
+
+
+
+Statistique de la démographie des entreprises (UDEMO): vue d’ensemble des informations disponibles                                                                                          T1a
+
+                                            Entreprises
+
+                                                  2013           2014           2015             2016            2017            2018             2019           2020          2021         2022
+
+    Population des entreprises actives         518 853        536 764        545 287        550 223         555 718         556 849             567 254       564 787       574 258      587 137
+    Créations ­d ’entreprises                   36 997         41 866         40 811         39 064             39 594          39 435           42 606        40 188        43 037       46 987
+    Cessations ­d ’entreprises                  32 140         35 409         36 553         36 126             37 442          36 197           40 238        35 771           n.d.         n.d.
+    Entreprises à forte croissance                  n.d.         4 599         4 307             4 094           4 152           4 442            4 803         4 314         4 398        4 882
+    Gazelles                                        n.d.           n.d.            n.d.           n.d.            n.d.            204              243            212           218          234
+
+                                            Emplois
+
+                                                  2013           2014           2015             2016            2017            2018             2019           2020          2021         2022
+
+    Population des entreprises actives       4 207 604      4 261 789      4 298 056      4 321 870       4 368 405        4 414 553        4 480 650        4 429 088     4 486 354    4 626 338
+    Créations ­d ’entreprises                   50 357         55 694         55 333         52 707             53 839          53 696           57 067        56 410        59 559       64 806
+    Cessations ­d ’entreprises                  44 896         47 969         50 237         48 630          50 809             50 193           53 784        48 592           n.d.         n.d.
+    Entreprises à forte croissance                  n.d.      227 549        202 212        216 267         223 603         257 784             267 678       220 106       241 331      286 691
+    Gazelles                                        n.d.           n.d.            n.d.           n.d.            n.d.           8 792          10 850          8 414         7 981        9 937
+
+n.d. = non disponible
+
+
+Source : OFS – Statistique de la démographie des entreprises (UDEMO)                                                                                                                   © OFS 2024
+
+
+
+
+Statistique de la démographie des entreprises (UDEMO): vue d’ensemble des informations disponibles                                                                                          T1b
+
+                                                                        Cohortes de nouvelles entreprises
+
+                                                                            2013          2014           2015            2016        2017            2018          2019         2020        2021
+
+    Taux de survie des nouvelles entreprises après 1 an (en %)              83,4          82,3           83,0            83,6            82,8         83,7          81,9        84,4        84,4
+
+    Taux de survie des nouvelles entreprises après 2 ans (en %)             70,7          68,9           70,8            70,6            70,5         70,3         70,5         72,7         n.d.
+
+    Taux de survie des nouvelles entreprises après 3 ans (en %)             61,7          59,7           61,5            62,3            61,2         62,0          62,3         n.d.        n.d.
+
+    Taux de survie des nouvelles entreprises après 4 ans (en %)             54,7          52,8           55,2            55,1            55,1         55,7          n.d.         n.d.        n.d.
+
+    Taux de survie des nouvelles entreprises après 5 ans (en %)             49,2          47,8           49,2            50,1            50,1         n.d.          n.d.         n.d.        n.d.
+
+n.d.= non disponible
+
+
+Source : OFS – Statistique de la démographie des entreprises (UDEMO)                                                                                                                   © OFS 2024
+
+
+
+
+    Les indicateurs qui reflètent les principales phases de la vie                                  population des entreprises actives et sur les créations d’entre-
+d’une entreprise reposent sur des critères standardisés au niveau                                   prises «ex nihilo» sont disponibles pour toutes les années de
+européen. Par conséquent, les résultats de l’UDEMO diffusés au                                      référence sous revue, il n’en va pas de même pour les autres
+niveau national sont comparables à ceux de nos principaux                                           indicateurs de la démographie des entreprises. Pour ceux-ci, la
+partenaires économiques.                                                                            disponibilité dépend en grande partie de la méthodologie, expli-
+    Dans un souci de décharger au maximum les entreprises,                                          quée ci-après dans l’encadré. Ainsi, les données sur les cessa-
+l’OFS fait un recours accru aux sources administratives dispo-                                      tions définitives d’entreprises couvrent la période 2013 à 2020 et
+nibles pour produire les données UDEMO, ce qui a toutefois pour                                     celles sur les entreprises à forte croissance la période 2014 à
+conséquence que les données sont diffusées avec un décalage                                         2022. Les données sur les taux de survie se réfèrent aux années
+temporel. Les données actuellement disponibles portent ainsi sur                                    2014 à 2022 pour toutes les cohortes de nouvelles entreprises
+les années de référence 2013 à 2022. Dans cette publication,                                        créées à partir de 2013. Les gazelles sont le dernier indicateur
+l’accent est surtout mis sur les données produites dans                                             développé dans le cadre de l’UDEMO et sont disponibles unique-
+le cadre de la dernière collecte de données, à savoir les données                                   ment dès l’année de référence 2018.
+2022 (2020 pour les cessations). Si les séries de données sur la
+
+
+
+
+2
+ACTUALITÉS OFS
+
+
+
+
+  Statistique de la démographie des entreprises (UDEMO)               événement. Par conséquent, les entreprises disparues à la
+  – Définitions                                                       suite d’une fusion, d’une reprise, d’une scission ou d’une res-
+                                                                      tructuration d’entreprises préexistantes ne sont pas considé-
+  Créations «ex nihilo» d’entreprises                                 rées. La statistique inclut par contre les unités dormantes qui
+  La statistique sur les nouvelles entreprises ne considère que       ne sont pas réactivées dans un délai de deux ans. Symétrique-
+  les entreprises véritablement nouvelles, créées «ex nihilo»,        ment aux créations d’entreprises, l’application de la règle des
+  et exerçant une activité économique marchande. Une nais-            deux ans pour les réactivations nécessite de s’assurer qu’une
+  sance d’entreprise «ex nihilo» consiste dans la création d’une      entreprise qui a cessé son activité dans l’année t ne réapparaît
+  nouvelle combinaison de facteurs de production – avec la            pas dans la population des entreprises actives des années t+1
+  restriction qu’aucune autre entreprise ne soit directement          et/ou t+2. Dans ce cas, c’est-à-dire lorsqu’une entreprise n’est
+  impliquée dans cet événement. Par conséquent, les entre-            pas réactivée au terme de deux ans de cessation d’activité,
+  prises issues d’une fusion, d’une reprise, d’une scission ou        elle est considérée comme une cessation définitive pour la
+  d’une restructuration d’entreprises préexistantes ne sont pas       statistique. Cette règle implique donc que, pour une année
+  considérées. La statistique inclut par contre les unités qui sont   de référence déterminée, les données définitives sur les
+  inactives durant plus de deux ans (entreprises «dormantes») et      cessations d’entreprises sont mises à disposition avec un
+  qui sont réactivées par la suite. Cette période de deux ans est     décalage temporel par rapport aux autres données UDEMO.
+  celle qui est utilisée comme «borne» au niveau international.       Il faut en effet vérifier le «statut» de l’unité sur deux années
+                                                                      consécutives pour pouvoir déterminer si on a, ou non, une
+  Survie des nouvelles entreprises                                    réelle cessation d’activité.
+  La survie des nouvelles entreprises est un indicateur relatif. Il
+  est défini comme le pourcentage des entreprises créées «ex          Entreprises à forte croissance
+  nihilo» encore actives entre 1 et jusqu’à 5 ans après leur créa-    Les entreprises à forte croissance se définissent comme
+  tion. Ainsi, les nouvelles entreprises d’une année de référence t   des unités qui, à partir d’une taille minimale de 10 emplois,
+  forment une cohorte qui est suivie au fil des années comprises      connaissent une croissance de leurs effectifs supérieure
+  entre t+1 et t+5. Dans cette cohorte, les entreprises sont          à 10% en moyenne annuelle sur une période de trois ans.
+  considérées comme survivantes si elles apparaissent dans la         Toutefois, si la croissance du nombre d’emplois est due à
+  population des entreprises actives des années subséquentes.         des fusions ou des reprises, l’entreprise en question n’est
+  Des cas particuliers peuvent se présenter lorsqu’une entreprise     pas considérée comme une entreprise à forte croissance, à
+  A disparaît de la population d’entreprises suite à la cessation     moins qu’elle ait dépassé le seuil de 10% même après avoir
+  de son activité. Si cette activité est reprise par une nouvelle     pris en compte l’impact de ces fusions ou reprises en termes
+  unité créée spécifiquement pour reprendre les facteurs de           d’emplois. La méthodologie harmonisée exclut les créations
+  production de A, on parle de survie par reprise et on continue      «ex nihilo» lors de la première année d’observation de la crois-
+  de suivre la nouvelle unité. Si, par contre, une entreprise B       sance.
+  disparaît pour cause de fusion ou de reprise par une entreprise
+  déjà existante, elle n’est pas considérée comme survivante. Il      Gazelles
+  faut également noter que dès qu’une unité n’est plus active, elle   Les gazelles sont un sous-ensemble des entreprises à forte
+  «sort» de la cohorte et ne peut plus y revenir. La population       croissance. Il s’agit de toutes les entreprises à forte crois-
+  de référence pour les taux de survie porte ainsi uniquement         sance qui ont moins de 5 ans d’existence. Par conséquent,
+  sur les unités nouvellement créées qui ont été actives sans         les gazelles se limitent aux nouvelles entreprises créées «ex
+  interruption durant la période d’observation considérée (1          nihilo», avec au moins 10 emplois au début de la période
+  à 5 ans).                                                           d’observation ou le cas échéant à celles dont l’emploi a crû
+                                                                      immédiatement pour atteindre ce seuil au bout d’une ou deux
+  Cessations d’entreprises                                            années. Concrètement, vu que la méthodologie harmonisée
+  Une cessation d’entreprise correspond à la dissolution d’une        exclut les créations lors de la première année d’observation
+  combinaison de facteurs de production – avec la restric-            de la croissance (t-3), les gazelles doivent avoir vu le jour en
+  tion qu’aucune autre entreprise ne soit impliquée dans cet          t-4 ou t-5.
+
+
+
+
+                                                                                                                                         3
+                                                                                                                                           ACTUALITÉS OFS
+
+
+
+
+3	Évolution des indicateurs UDEMO                                          Les données sur les entreprises à forte croissance, qui
+   sur la période 2013-2022                                             reposent sur une période de 3 ans, confirment le bon dynamisme
+                                                                        de l’économie suisse en 2022. En effet, on compte 286 691
+En 2022, l’économie Suisse a compté 587 137 entreprises actives         emplois dans 4882 sociétés de ce type. Ceci représente un solde
+et 4 626 338 emplois, soit une augmentation de respectivement           positif de 117 703 emplois entre l’année de départ et l’année d’ar-
+2,2% et 3,1% par rapport à l’année précédente. Depuis 2013, le          rivée. Jamais de telles valeurs n’avaient été enregistrées depuis
+nombre d’entreprises actives et d’emplois n’a pratiquement              la création de cette statistique. Elles sont calculées à partir des
+jamais cessé de croître. Avec l’avènement de la pandémie de             bornes 2019 et 2022. Les données pour 2020 et 2021, période
+Covid-19, 2020 est la seule année de renversement de cette              pendant laquelle la pandémie de Covid-19 a le plus impacté les
+tendance à la hausse. En effet, malgré la pandémie toujours             activités économiques, ne sont donc pas considérées dans ce
+présente, la croissance avait déjà repris en 2021. La variation de      calcul. En 2020 et 20213, le nombre d’entreprises à forte crois-
+l’emploi entre 2020 et 2021 fait l’objet d’une analyse plus fine        sance et de leurs emplois, et surtout l’excédent d’emplois entre
+dans le chapitre 8 grâce à la décomposition des sources de créa-        la borne d’arrivée et de départ, ont été inférieurs par rapport aux
+tions et de disparitions d’emplois.                                     deux années prépandémiques et à 2022. Fort de ce constat, on
+   En Suisse, 46 987 entreprises ont été créées «ex nihilo» en          peut supposer que la crise sanitaire a eu un certain impact sur
+2022. Il s’agit d’un chiffre record, supérieur de 3950 unités par       la propension des entreprises existantes en 2020 et 2021 à créer
+rapport au précédent sommet atteint en 2021. Depuis 2019 le             des emplois.
+nombre de nouvelles entreprises se situe systématiquement                   En 2022, la part des entreprises à forte croissance (7,8%)
+au-dessus de 40 000, alors que cette barre n’avait été dépassée         a égalisé la plus haute valeur de la série, tandis que la part
+que deux fois entre 2013 et 2018.                                       des emplois de cette catégorie d’entreprises (6,2%) est la plus
+   Les données les plus récentes sur les cessations d’activité          élevée sur la période considérée.
+font état d’une nette inversion de tendance. Après de longues
+années de relative stabilité, le nombre de cessations d’entreprises
+avait connu une forte hausse en 2019, dépassant pour la pre-            4       Créations «ex nihilo» d’entreprises
+mière fois le seuil de 40 000 sociétés définitivement fermées.
+En 2020, par contre, ce ne sont que 35 771 entreprises qui ont          Le record de créations d’entreprises à nouveau battu
+connu ce sort, soit une baisse de 11,1% par rapport à l’année
+précédente. Le nombre de fermetures n’avait plus été aussi bas          En 2022, 46 987 entreprises ont été créées «ex nihilo». Elles ont
+depuis 2014. Toutefois, l’année 2020 étant fortement impactée           permis de générer 64 806 emplois. Ces chiffres, en progression
+par les répercussions économiques du Covid-19, cette baisse             de respectivement 9,2% et 8,8% par rapport à 2021, constituent
+spectaculaire s’explique en partie par les mesures de soutien           un record absolu depuis l’introduction de la statistique. Comme
+mises en place par les autorités afin de maintenir les relations        dans les années précédentes, la grande majorité des nouvelles
+de travail et d’éviter une vague de faillites. Ainsi, de nombreux       entreprises (87,1%) et des emplois (84,9%) a été créée dans le
+emplois ont pu être pérennisés grâce par exemple aux indemnités         secteur tertiaire. Ce résultat n’est pas surprenant au vu de la forte
+en cas de réduction d’horaire de travail (RHT) ou aux moratoires        tertiarisation de l’économie et de la plus grande flexibilité du sec-
+sur les procédures de faillites. Les cessations d’entreprises ont       teur des services par rapport aux activités industrielles. En effet,
+donc été plus que compensées par les nouvelles entreprises. Le          pour un entrepreneur qui souhaite lancer une société, les activités
+solde positif entre créations «ex nihilo» et disparitions définitives   industrielles nécessitent des investissements en infrastructure et
+d’entreprises est d’ailleurs une constante tout au long de la série     en ressources humaines généralement plus importants que les
+de données disponibles. Cela est également valable pour les             activités de services.
+emplois associés à ces deux évènements démographiques.                     Au niveau des branches d’activités, les nouvelles entreprises
+   Conséquence directe de la forte hausse du nombre de nou-             se concentrent historiquement dans les «activités spécialisées
+velles entreprises, leur part dans le nombre total d’entreprises        et scientifiques» 4 (21,0% du total en 2022), la «santé et action
+actives a atteint 8,0% en 2022. Elle s’était située dans une            sociale» (12,2%) et le «commerce et réparations» (9,8%). En
+fourchette allant de 7,1% à 7,8% entre 2013 et 2021. Le taux de         termes de création d’emplois, presqu’une place de travail sur cinq
+cessation, qui est la part des cessations définitives d’entreprises     est générée dans les «activités spécialisées et scientifiques»
+dans le total des entreprises actives, a été particulièrement bas       (18,8% du total des emplois créés). Les autres branches qui ont
+en 2020 (6,3%), se rapprochant ainsi de la valeur la plus faible        dépassé le seuil de 10% sont la «santé et action sociale» (10,8%),
+observée en 2013 (6,2%). C’est en 2019, lorsque 7,1% des entre-         les «activités immobilières et de services» (10,6%) ainsi que la
+prises actives avait définitivement mis la clé sous le paillasson,
+que ce taux a été le plus élevé. Du point de vue des emplois, les       3
+                                                                            Les entreprises à forte croissance 2020 ont été calculées en prenant en
+parts relatives des nouvelles places de travail générées par les            compte les emplois en 2017 et en 2020. Les entreprises à forte croissance
+créations «ex nihilo» et des emplois disparus suite aux cessations          2021 ont été calculées en prenant en compte les emplois en 2018 et en 2021.
+                                                                            Dans ces cas, les emplois de départ se réfèrent donc à une date antérieure à
+d’activités par rapport au total des emplois de la population des           l’apparition du Covid-19, tandis que les emplois d’arrivée se réfèrent aux deux
+entreprises actives se sont révélées relativement faibles et parti-         années les plus frappées par les effets du Covid-19 sur les activités écono-
+                                                                            miques.
+culièrement constantes (entre 1,2% et 1,4% pour les créations et
+                                                                        4
+                                                                            À titre d’exemple, cette branche regroupe notamment les activités juridiques
+entre 1,1% et 1,2% pour les cessations).                                    et comptables, les activités d’architecture et d’ingénierie, la publicité et les
+                                                                            analyses de marché, ainsi que les activités de recherche-développement.
+
+
+
+
+4
+ACTUALITÉS OFS
+
+
+
+
+«construction» (10,1%). Pour la première fois, le «commerce et                             7,9 et 6,7 entreprises créées pour 1000 habitants. La région dans
+réparations» tombe sous la barre des 10% tant en termes d’em-                              laquelle le nombre de nouvelles entreprises par 1000 habitants
+plois (9,7%) que de nouvelles entreprises (9,8%).                                          est le plus faible est l’Espace Mittelland (4,2), qui se caractérise
+                                                                                           par un score bien inférieur à la valeur suisse (5,3), tout en étant
+                                                                                           la grande région avec le plus d’habitants.
+Créations d’entreprises et d’emplois par branche
+­économique, en 2022                                                               T2
+                                                                                           Créations d'entreprises et d'emplois par grande
+    Branches économiques                Nouvelles             Emplois            Taille    région, en 2022                                                                     G1
+                                       entreprises         créés dans     moyenne des
+                                                         les nouvelles       nouvelles       Nouvelles entreprises       Emplois créés dans les nouvelles entreprises
+                                                           entreprises     entreprises
+                                                                                                                     0           4 000          8 000          12 000         16 000
+    Secteur secondaire                        6 040               9 776             1,6
+
+    Industrie et énergies                     2 201               3 248             1,5         Région lémanique
+
+    Construction                              3 839               6 528             1,7
+                                                                                                Espace Mittelland
+
+    Secteur tertiaire                       40 947              55 030              1,3
+                                                                                             Suisse du Nord-Ouest
+    Commerce et réparations                   4 612               6 290             1,4
+
+    Transports et entreposage                 1 300               2 124             1,6                     Zurich
+
+    Hébergement et restauration               1 523               3 183             2,1
+                                                                                                  Suisse orientale
+    Information et communication              2 884               4 032             1,4
+                                                                                                   Suisse centrale
+    Activités financières
+    et ­assurances                            1 332               2 134             1,6
+                                                                                                            Tessin
+    Activités immobilières
+    et de ­services                           4 125               6 857             1,7
+                                                                                           État des données: 02.12.2024                                            gr-f-06.02.02.08
+    Activités spécialisées
+                                                                                           Source: OFS – Statistique de la démographie des entreprises                  © OFS 2024
+    et ­scientifiques                         9 880             12 169              1,2
+                                                                                           (UDEMO)
+    Enseignement                              2 377               2 751             1,2
+
+    Santé et action sociale                   5 731               7 010             1,2
+
+    Arts et activités récréatives             2 728               3 555             1,3
+                                                                                           Nombre de créations «ex nihilo» d’entreprises par
+                                                                                           1 000 habitants par grande région, en 2022        G2
+    Autres activités de services              4 455               4 925             1,1
+
+    Total                                   46 987              64 806              1,4                                                                   Suisse
+
+                                                                                                Région lémanique
+Source : OFS – Statistique de la démographie des entreprises (UDEMO)         © OFS 2024
+                                                                                                Espace Mittelland
+                                                                                             Suisse du Nord-Ouest
+                                                                                                            Zurich
+Tessin et Suisse centrale: les régions les plus                                                   Suisse orientale
+performantes en termes de créations d’entreprises                                                  Suisse centrale
+
+par 1000 habitants                                                                                          Tessin
+
+                                                                                                                     0     1       2       3       4      5        6      7       8
+Au niveau régional, la répartition des créations d’entreprises est                         État des données: 02.12.2024                                            gr-f-06.02.02.19
+influencée par des facteurs tels que la taille ou le poids écono-                          Source: OFS – Statistique de la démographie des entreprises                  © OFS 2024
+                                                                                           (UDEMO)
+mique des grandes régions. Dans ce sens, il n’est pas surprenant
+de constater par exemple que les trois grandes régions les plus
+peuplées du pays concentrent plus de la moitié des nouvelles
+entreprises et des nouveaux emplois : il s’agit de la Région léma-                         Taux de création: le secteur tertiaire
+nique (11 017; 15 160), la grande région de Zurich (8350 ; 11 796)                         plus dynamique par rapport au secondaire
+et l’Espace Mittelland (8082 ; 10 773). Afin d’atténuer le biais
+implicite de la taille inégale des régions, on peut toutefois recou-                       Les 46 987 entreprises créées «ex nihilo» en Suisse en 2022
+rir à l’indicateur du nombre d’entreprises nouvellement créées par                         représentent 8,0% de toutes les entreprises actives au cours de
+1000 habitants5. Sous cet angle, les grandes régions avec les                              l’année. Les branches du secteur tertiaire affichent généralement
+valeurs absolues plus élevées ne sont pas nécessairement celles                            des taux de création supérieurs (8,3% pour l’ensemble du sec-
+qui obtiennent les meilleurs scores. En effet, le Tessin et la Suisse                      teur) par rapport à celles du secondaire (6,4%), ce qui confirme
+centrale, dont le nombre de créations était parmi les plus faibles,                        le dynamisme du secteur des services déjà mis en évidence par
+affichent finalement les meilleurs résultats avec respectivement                           l’analyse du nombre absolu de nouvelles entreprises.
+
+5
+      selon le critère de la population résidante permanente
+
+
+
+
+                                                                                                                                                                                   5
+                                                                                                                                                                    ACTUALITÉS OFS
+
+
+
+
+    Au niveau des branches, pour la troisième année consécutive,                                      La part de l’emploi des nouvelles entreprises est traditionnel-
+le taux de création a été le plus élevé dans l’«information et com-                               lement très faible et ne bouge pratiquement pas d’une année à
+munication» (10,6%). Juste derrière on retrouve les «arts et acti-                                l’autre. En 2022, les nouveaux emplois générés ont représenté
+vités récréatives» avec un taux de 10,2%, qui fait suite à deux                                   1,4% de l’emploi total de la population des entreprises actives.
+années où la dynamique s’était légèrement estompée (7,8% en                                       Comme pour les unités, le taux pour l’emploi du secteur tertiaire
+2020 et 8,0% en 2021). Avec un taux de 9,9%, l’«enseignement»                                     (1,6%) a été supérieur à celui du secteur secondaire (0,9%). Les
+complète le podium, mais n’occupe plus l’une des deux premières                                   branches dans lesquelles les créations d’entreprises ont le
+places du classement comme c’était le cas depuis 2014. À l’in-                                    plus contribué à l’emploi se trouvent toutes dans les services,
+verse, l’«hébergement et restauration» se caractérise par le taux                                 notamment les branches «autres activités de services»6 (4,6%),
+le plus bas (5,0%). Le faible taux de création dans cette branche,                                «arts et activités récréatives» (3,7%) et «activités spécialisées et
+qui est un phénomène constant depuis l’existence de la série                                      scientifiques» (2,8%), qui sont largement au-dessus de la valeur
+statistique, est probablement lié au fait qu’il s’agit d’une activité                             suisse. À l’inverse, l’importance relative des emplois générés par
+où d’autres formes de constitution d’une société (par exemple la                                  les nouvelles entreprises était la plus faible dans les branches de
+reprise d’activités existantes) sont davantage la coutume que la                                  l’«industrie et énergies» (0,4%), des «transports et entreposage»
+création «ex nihilo». Les deux branches qui constituent le secteur                                (0,8%) et des «activités financières et assurances» (0,8%). La
+secondaire affichent des taux de création inférieurs à la valeur                                  branche de l’«hébergement et restauration» mérite un commen-
+suisse, notamment l’«industrie et énergies» (5,1%), qui obtient le                                taire à part, car en dépit du faible taux de création d’entreprises,
+deuxième moins bon résultat toutes branches confondues.                                           les nouvelles entreprises contribuent à hauteur de 1,2% à l’emploi
+                                                                                                  total, une valeur relativement proche de la valeur suisse. Cela
+                                                                                                  signifie donc que les entreprises créées dans ce secteur d’activité
+Taux de création d'entreprises¹ et part des emplois                                               sont comparativement plus grandes. Il s’agit d’ailleurs de la seule
+créés par branche économique, en 2022               G3                                            branche dans laquelle la taille moyenne des nouvelles entreprises
+                                                                                                  atteint les deux emplois (2,1).
+    Taux de création d'entreprises         Part des emplois créés dans l'emploi total
+
+
+                                      0%      2%       4%       6%        8%       10%    12%
+                                                                                                  5       Cessations d’entreprises
+                             Total
+
+                                                                                                  Les cessations d’entreprises ont fortement baissé en 2020
+              Secteur secondaire
+
+
+             Industrie et énergies                                                                En Suisse, 35 771 entreprises ont définitivement cessé leur acti-
+                                                                                                  vité en 20207, provoquant la disparition de 48 592 emplois. Ces
+                     Construction                                                                 chiffres reflètent une baisse spectaculaire de respectivement
+                                                                                                  11,1% et 9,7% par rapport à l’année précédente. Les mesures de
+                 Secteur tertiaire
+                                                                                                  soutien mises en place par les autorités dans le but d’éviter une
+        Commerce et réparations                                                                   vague de faillites durant la crise du Covid-19 jouent certainement
+                                                                                                  un rôle dans l’explication de ce résultat. Le nombre de cessations
+       Transports et entreposage                                                                  d’entreprises, qui n’était plus aussi bas depuis 2014, a atteint un
+                                                                                                  niveau bien inférieur à celui des créations «ex nihilo» en 2020
+     Hébergement et restauration
+                                                                                                  (40 188). Les emplois disparus suite aux fermetures d’entre-
+    Information et communication                                                                  prises ont également été plus que compensés par ceux créés
+                                                                                                  par les nouvelles entreprises (+7818). Il s’agit du solde le plus
+           Activités financières et
+                        assurances                                                                important depuis le début de la série. Il est d’ailleurs intéressant
+      Activités immobilières et de                                                                de constater que, sur toute la période pour laquelle les chiffres
+                         services                                                                 sur les cessations sont disponibles, le solde entre créations et
+         Activités spécialisées et                                                                cessations est toujours positif, tant pour les entreprises que pour
+                     scientifiques
+                                                                                                  les emplois.
+                   Enseignement
+
+
+           Santé et action sociale
+
+
+      Arts et activités récréatives                                                               6
+                                                                                                      Cette branche regroupe notamment les activités suivantes : activités des orga-
+                                                                                                      nisations associatives, économiques, patronales et professionnelles ; répara-
+      Autres activités de services                                                                    tion d'ordinateurs et d'équipements de communication ; réparation de biens
+                                                                                                      personnels et domestiques comme par exemple appareils électroménagers,
+                                                                                                      équipement pour la maison et le jardin, articles d'horlogerie et de bijouterie,
+¹ part des nouvelles entreprises «ex nihilo» dans le total des entreprises actives                    chaussures et articles en cuir ; services personnels tels que blanchisserie, ins-
+                                                                                                      tituts de beauté, salons de coiffure, saunas, solariums ou services funéraires.
+État des données: 02.12.2024                                                   gr-f-06.02.02.20   7
+                                                                                                      Pour mémoire, les chiffres sur les cessations d’entreprises portent sur l’année
+Source: OFS – Statistique de la démographie des entreprises                         © OFS 2024
+                                                                                                      2020 (et non 2022) à cause du délai de réactivation de deux ans qui doit être
+(UDEMO)
+                                                                                                      considéré (cf. encadré en page 3).
+
+
+
+
+6
+ACTUALITÉS OFS
+
+
+
+
+Cessations d'entreprises et disparitions d'emplois par branche économique, en 2020                                                                                    T3
+
+ Branches économiques                                                   Cessations d'entreprises          Emplois disparus suite aux                 Taille moyenne
+                                                                                                            cessations d'entreprises        des entreprises fermées
+
+ Secteur secondaire                                                                          4 956                             8 419                               1,7
+ Industrie et énergies                                                                       2 011                             3 576                               1,8
+ Construction                                                                                2 945                             4 843                               1,6
+
+ Secteur tertiaire                                                                         30 815                            40 173                                1,3
+ Commerce et réparations                                                                     4 591                             6 376                               1,4
+ Transports et entreposage                                                                   1 086                             1 605                               1,5
+ Hébergement et restauration                                                                 1 547                             2 910                               1,9
+ Information et communication                                                                1 916                             2 400                               1,3
+ Activités financières et assurances                                                         1 209                             1 638                               1,4
+ Activités immobilières et de services                                                       3 059                             4 211                               1,4
+ Activités spécialisées et scientifiques                                                     7 280                             8 823                               1,2
+ Enseignement                                                                                1 724                             1 994                               1,2
+
+ Santé et action sociale                                                                     3 811                             4 755                               1,2
+ Arts et activités récréatives                                                               1 707                             2 192                               1,3
+
+ Autres activités de services                                                                2 885                             3 269                               1,1
+
+ Total                                                                                     35 771                            48 592                                1,4
+
+Source : OFS – Statistique de la démographie des entreprises (UDEMO)                                                                                        © OFS 2024
+
+
+
+
+   En 2020, 86,1% des entreprises qui cessent leur activité et                   Une conclusion saute immédiatement aux yeux lors de la
+82,7% des emplois disparus proviennent du secteur tertiaire. Ces              comparaison de ces valeurs avec celles du nombre de créations
+pourcentages élevés peuvent s’expliquer par les éléments mis en               par 1000 habitants8 (cf. chapitre 4) : les deux indicateurs vont
+avant dans le chapitre sur les nouvelles entreprises (tertiarisation          dans la même direction; ils sont soit les deux élevés, soit les
+de l’économie, davantage de flexibilité par rapport au secondaire,            deux faibles. Autrement dit, plus une région est dynamique avec
+etc.). Comme les années précédentes, les branches les plus tou-               une valeur élevée du nombre de créations par 1000 habitants,
+chées ont été les «activités spécialisées et scientifiques»
+(7280 cessations; 8823 emplois disparus) et le «commerce et
+réparations» (4591; 6376). Inversement, c’est dans les «trans-               Cessations d'entreprises et disparitions d'emplois par
+ports et entreposage» (1086 ; 1605) et les «activités financières            grande région, en 2020                              G4
+et assurances» (1209 ; 1638) que le nombre de cessations et de
+                                                                                  Cessations d'entreprises       Emplois disparus suite aux cessations d'entreprises
+disparitions d’emplois a été le plus faible.
+                                                                                                          0         2 000      4 000        6 000       8 000    10 000
+
+
+L’Espace Mittelland et la Suisse du Nord-Ouest                                       Région lémanique
+
+proportionnellement plus robustes                                                    Espace Mittelland
+
+
+Les régions qui ont connu le plus de cessations d’entreprises et                  Suisse du Nord-Ouest
+de disparitions d’emplois en 2020 sont la Région lémanique
+                                                                                                Zurich
+(7426 ; 9964), l’Espace Mittelland (6622 ; 8757) et Zurich (6503 ;
+8992). Comme pour les nouvelles entreprises, il est toutefois plus
+                                                                                       Suisse orientale
+pertinent de mettre ces chiffres en relation avec ceux de la popu-
+lation résidante permanente. Il convient de noter ici qu’un nombre                     Suisse centrale
+faible de cessations par 1000 habitants indique un résultat «posi-
+tif», tandis qu’un nombre élevé de cessations par 1000 habitants                                Tessin
+
+indique une performance moins bonne. On constate ainsi que
+l’Espace Mittelland et la Suisse du Nord-Ouest sont les régions              État des données: 02.12.2024                                               gr-f-06.02.02.10
+                                                                             Source: OFS – Statistique de la démographie des entreprises                     © OFS 2024
+où le nombre de cessations par 1000 habitants est le plus faible             (UDEMO)
+(3,5), tandis que le Tessin et la Suisse centrale affichent le moins
+bon résultat avec respectivement 6,2 et 5,0 entreprises disparues
+pour 1000 habitants.
+                                                                              8
+                                                                                   Même si les données sur les créations et les cessations d’entreprises ne se
+                                                                                   réfèrent pas à la même année de référence, une comparaison des valeurs
+                                                                                   peut toutefois faire sens au niveau des régions dans la mesure où leur poids
+                                                                                   dans les statistiques structurelles reste relativement stable dans le temps.
+
+
+
+
+                                                                                                                                                                         7
+                                                                                                                                                                   ACTUALITÉS OFS
+
+
+
+
+moins elle est performante en termes de cessations avec égale-                            générés par les nouvelles entreprises. Ces deux indicateurs se
+ment une valeur élevée du nombre de cessations par 1000 habi-                             situent généralement dans la même fourchette et s’inscrivent
+tants. Ce résultat, à première vue surprenant, s’explique par le fait                     dans des dynamiques similaires : si l’un de ces deux taux est bas,
+qu’à l’intérieur de chaque région, le nombre absolu de créations                          alors l’autre le sera aussi, et vice-versa. Ainsi, comme pour les
+et de cessations est relativement proche.                                                 taux de création d’emplois, on retrouve les branches «autres
+                                                                                          activités de services» (3,2%), «arts et activités récréatives» (2,5%)
+                                                                                          et «activités spécialisées et scientifiques» (2,1%) avec les plus
+Nombre de cessations définitives d’entreprises par                                        hauts taux de disparitions d’emplois entrainées par les cessa-
+1 000 habitants par grande région, en 2020         G5                                     tions d’entreprises. De même, l’«industrie et énergies» (0,5%), les
+                                                                                          «activités financières et assurances» (0,6%) ainsi que les «trans-
+                                                          Suisse                          ports et entreposage» (0,7%) sont les branches qui ont la plus
+       Région lémanique                                                                   faible part d’emplois disparus.
+       Espace Mittelland
+    Suisse du Nord-Ouest
+                  Zurich
+         Suisse orientale                                                                 Taux de cessation d'entreprises¹ et part des emplois
+         Suisse centrale                                                                  perdus par branche économique, en 2020             G6
+                  Tessin
+                                                                                             Taux de cessation d'entreprises        Part des emplois perdus dans l'emploi total
+                            0    1        2        3          4    5         6       7
+
+État des données: 02.12.2024                                           gr-f-06.02.02.22                                        0%          2%            4%            6%          8%
+Source: OFS – Statistique de la démographie des entreprises                 © OFS 2024
+(UDEMO)                                                                                                               Total
+
+
+                                                                                                       Secteur secondaire
+
+
+Les taux de création et de cessation                                                                  Industrie et énergies
+sont étroitement corrélés
+                                                                                                              Construction
+
+En 2020, 35 771 entreprises ont été contraintes de mettre la
+                                                                                                          Secteur tertiaire
+clé sous la porte, ce qui correspond à 6,3% des entreprises
+actives au cours de cette année. Au niveau sectoriel, le taux a                                  Commerce et réparations
+été supérieur dans le tertiaire (6,5%) par rapport au secondaire
+(5,3%). Les branches «activités financières et assurances» et                                   Transports et entreposage
+
+«transports et entreposage» ont présenté le taux de cessation le
+                                                                                              Hébergement et restauration
+plus élevé (7,8%), suivies par l’«enseignement» et l’«information et
+communication» (7,6%). Si le résultat des «activités financières et                         Information et communication
+assurances» et de l’«information et communication» ne surprend
+                                                                                                    Activités financières et
+pas, dans le sens que – à la seule exception de 2019 – elles ont                                                 assurances
+dans le passé toujours été les deux branches avec les taux les                                 Activités immobilières et de
+plus élevés, il est intéressant de constater que les branches des                                                 services
+
+«transports et entreposage» et de l’«enseignement» confirment                                     Activités spécialisées et
+                                                                                                              scientifiques
+le résultat de 2019, alors qu’avant cette date, elles avaient tou-
+jours affiché un taux de cessation comparativement moins élevé.                                              Enseignement
+
+Comme l’année précédente, le «meilleur» résultat a été réalisé
+                                                                                                    Santé et action sociale
+par la branche «industrie et énergies», où la part des entreprises
+ayant définitivement fermé leurs portes a atteint seulement 4,7%.                              Arts et activités récréatives
+Les branches «hébergement et restauration» et «santé et action
+sociale» se démarquent aussi par des taux de cessation faibles                                 Autres activités de services
+
+(5,2% ; 5.3%). Depuis le début de la série statistique, ces trois
+branches ont toujours connu les trois taux les plus bas toutes                            ¹ part des cessations définitives d'entreprises dans le total des entreprises actives
+
+branches confondues. En définitive, la corrélation entre ouver-                           État des données: 02.12.2024                                                 gr-f-06.02.02.23
+tures et cessations d’entreprises est presque toujours valable                            Source: OFS – Statistique de la démographie des entreprises                       © OFS 2024
+                                                                                          (UDEMO)
+en termes de parts relatives sur le nombre total, si bien que les
+branches avec un taux de création élevé ont également tendance
+à connaître un taux de cessation important.
+    En 2020, les cessations définitives d’activité ont provoqué la
+disparition de 48 592 emplois. Équivalent à 1,1% du total des
+emplois des entreprises actives au cours de l’année, la quote-part
+des emplois disparus conserve un lien fort avec celle des emplois
+
+
+
+
+8
+ACTUALITÉS OFS
+
+
+
+
+6        Taux de survie des nouvelles entreprises                                        Taux de survie des nouvelles entreprises après 1, 2, 3,
+                                                                                         4 et 5 ans                                          G7
+Survie des nouvelles entreprises: une lutte continue
+                                                                                            Taux de survie des nouvelles entreprises après 1 an
+                                                                                            Taux de survie des nouvelles entreprises après 2 ans
+Au niveau suisse, les taux de survie sont relativement similaires
+                                                                                            Taux de survie des nouvelles entreprises après 3 ans
+pour toutes les cohortes de nouvelles entreprises. Après un
+                                                                                            Taux de survie des nouvelles entreprises après 4 ans
+an, plus de quatre entreprises sur cinq sont toujours actives.
+                                                                                            Taux de survie des nouvelles entreprises après 5 ans
+Le passage du cap de la première année de vie n’est pas pour
+autant une garantie de succès. Après 3 ans, par exemple, les                             100%
+taux de survie tombent généralement à un peu plus de 60%. La
+lutte pour la survie continue à plus long terme, puisqu’environ une
+                                                                                           80%
+entreprise sur deux a disparu après 5 ans. Avec un taux de survie
+de 50,1%, les nouvelles entreprises des cohortes 2016 et 2017 se
+sont montrées les plus robustes sur un quinquennat. Le nombre
+                                                                                           60%
+d’entreprises encore en activité dépasse en effet celui des entre-
+prises disparues. Pour les trois autres cohortes disponibles, le
+taux est inférieur à 50%.                                                                  40%
+    Si l’on s’intéresse plus en détail aux taux de survie en 2022,
+on peut remarquer qu’ils sont très élevés. Après 2 et 4 ans ils
+                                                                                           20%
+reflètent le meilleur résultat de toute la série, tandis que les taux
+après 1, 3 et 5 ans l’égalisent. Cette tendance à une plus forte
+résistance pourrait dans ce cas aussi s’expliquer, du moins
+                                                                                            0%
+partiellement, par la volonté des autorités de maintenir en vie                                  2013     2014      2015     2016      2017       2018          2019    2020      2021
+                                                                                                                     Cohortes de nouvelles entreprises
+les entreprises pendant la crise liée au Covid-19. Toutefois, il est
+                                                                                         État des données: 02.12.2024                                                   gr-f-06.02.02.12
+difficile de tirer des conclusions irréfutables, d’autant plus que les                   Source: OFS – Statistique de la démographie des entreprises                         © OFS 2024
+                                                                                         (UDEMO)
+taux en survie en 2022 n’ont pas été sensiblement plus élevés par
+rapport à ceux des années précédant la pandémie.
+
+
+
+Taux de survie des nouvelles entreprises par branche économique, en 2022, en %                                                                                                      T4
+
+ Branches économiques                                                       Après 1 an      Après 2 ans             Après 3 ans             Après 4 ans                   Après 5 ans
+                                                                        (cohorte 2021)   (cohorte 2020)          (cohorte 2019)          (cohorte 2018)                (cohorte 2017)
+
+ Secteur secondaire                                                              85,8              73,8                     63,3                     57,6                          49,7
+ Industrie et énergies                                                            83,7             72,2                     62,4                         59,2                      50,9
+ Construction                                                                     87,0             74,7                     63,9                         56,7                      49,0
+
+ Secteur tertiaire                                                               84,2              72,5                     62,1                     55,4                          50,2
+ Commerce et réparations                                                          80,6             66,7                     58,8                         50,0                      43,1
+ Transports et entreposage                                                        85,8             71,5                     56,9                         51,0                      46,2
+ Hébergement et restauration                                                      80,9             65,8                     51,0                         43,4                      39,8
+ Information et communication                                                     84,6             71,2                     59,1                         51,5                      48,3
+ Activités financières et assurances                                              84,3             71,8                     60,4                         52,3                      47,2
+ Activités immobilières et de services                                            84,7             72,5                     62,4                         56,6                      50,8
+ Activités spécialisées et scientifiques                                          84,7             73,0                     62,3                         55,6                      50,4
+ Enseignement                                                                     83,5             73,2                     61,4                         55,5                      50,0
+ Santé et action sociale                                                          88,2             80,1                     71,0                         67,0                      62,6
+ Arts et activités récréatives                                                    80,3             70,0                     57,8                         51,3                      47,3
+ Autres activités de services                                                     84,5             73,1                     64,9                         57,5                      50,7
+
+ Total                                                                           84,4              72,7                     62,3                     55,7                          50,1
+
+Source : OFS – Statistique de la démographie des entreprises (UDEMO)                                                                                                          © OFS 2024
+
+
+
+
+                                                                                                                                                                                          9
+                                                                                                                                             ACTUALITÉS OFS
+
+
+
+
+Les entreprises dans le domaine de la «santé                                            La robustesse des nouvelles entreprises créées dans la «santé
+et action sociale» championnes de la survie                                             et action sociale» n’est absolument pas un phénomène propre
+                                                                                        à l’année 2022, vu qu’on retrouve la même configuration pour
+Les taux de survie varient énormément en fonction de l’activité                         toutes les autres années de survie observées.
+économique exercée par les entreprises. Si l’on prend en consi-                             La «construction» est particulièrement résistante en termes
+dération les taux de survie en 2022 des différentes cohortes de                         de survie à très court terme. Les taux de survie après 1 et 2 ans
+nouvelles entreprises, la branche «santé et action sociale» se                          (87,0% ; 74,7%) représentent le deuxième meilleur score toutes
+démarque avec des taux très élevés et affiche toujours et de                            branches confondues. Le taux de survie après 5 ans (49,0%) est
+loin le meilleur résultat. À titre d’exemple, 62,6% des entreprises                     par contre inférieur à la valeur suisse (50,1%).
+créées en 2017 étaient encore actives en 2022, alors qu’au                                  L’«industrie et énergies» se caractérise par une dynamique
+niveau de l’ensemble de l’économie seule une entreprise sur deux                        inverse, c’est-à-dire des taux de survie relativement bas à court
+avait survécu. Pour cette branche, toutes les autres cohortes                           terme, mais une meilleure survie à long terme, avec notamment
+présentent également des valeurs bien au-dessus de la valeur                            le taux le plus élevé après la «santé et action sociale» lors de la
+nationale (1 an: 88,2% ; 2 ans : 80,1% ; 3 ans : 71,0% ; 4 ans : 67,0%).                quatrième (59,2%) et la cinquième année de survie (50,9%).
+                                                                                            La branche dans laquelle les nouvelles entreprises sont les
+                                                                                        plus fragiles est l’«hébergement et restauration». En effet, à l’ex-
+Taux de survie des nouvelles entreprises par grande                                     ception de la survie après 1 an, le taux de survie est toujours
+région, en 2022                                   G8                                    le plus bas. Dans ce secteur d’activité, presque la moitié des
+                                                                                        entreprises avait disparu après 3 ans déjà. Après 5 ans, seules
+     après 1 an (cohorte 2021)    après 2 ans (cohorte 2020)
+                                                                                        39,8% des entreprises nouvellement créées en 2017 exerçaient
+     après 3 ans (cohorte 2019)    après 4 ans (cohorte 2018)
+                                                                                        encore leur activité. Il est à noter que cette branche affiche his-
+     après 5 ans (cohorte 2017)
+                                                                                        toriquement des taux de survie très faibles, quelle que soit la
+                            0%     20%          40%            60%   80%       100%     cohorte considérée, et les résultats de 2022 ne s’expliquent donc
+                                                                                        pas forcément en raison des difficultés connues par le secteur
+                                                                                        suite à la pandémie de Covid-19.
+       Région lémanique
+
+
+
+                                                                                        Plus grande solidité des nouvelles entreprises
+                                                                                        créées au Tessin
+        Espace Mittelland
+                                                                                        Comme pour les branches économiques, les taux de survie va-
+                                                                                        rient entre les différentes grandes régions. Le Tessin présente
+                                                                                        le taux de survie le plus élevé pour toutes les périodes de survie
+                                                                                        (1 an: 87,7%; 2 ans: 77,4%; 3 ans: 66,4%; 4 ans: 59,1%; 5 ans:
+  Suisse du Nord-Ouest
+                                                                                        52,2%). Zurich et la Suisse du Nord-Ouest affichent également
+                                                                                        des taux de survie supérieurs à la valeur nationale pour toutes
+                                                                                        les cohortes observées. De l’autre côté de l’échelle, on retrouve
+                                                                                        notamment la Suisse orientale, qui affiche le taux le plus bas
+                   Zurich                                                               après 1, 2, 3 et 4 ans (82,3%; 70,0%; 59,1%; 53,0%), et l’Espace
+                                                                                        Mittelland, où le pourcentage de nouvelles entreprises survi-
+                                                                                        vantes après 5 ans est le plus faible (47,2%).
+
+
+         Suisse orientale
+                                                                                        7     Entreprises à forte croissance et gazelles
+
+                                                                                        «Information et communication» et «activités
+                                                                                        immobilières et de service», des branches
+          Suisse centrale                                                               à haut potentiel de croissance
+
+                                                                                        En 2022, la Suisse a comptabilisé le chiffre record de 4882 socié-
+                                                                                        tés considérées comme des entreprises à forte croissance, soit
+                  Tessin                                                                une augmentation notable de près de 500 unités (+11,0%) par
+                                                                                        rapport à l’année précédente. Ces firmes particulièrement dyna-
+                                                                                        miques, dont les trois quarts sont actives dans le secteur tertiaire,
+                                                                                        ont représenté 7,8% de la totalité des entreprises avec au moins
+État des données: 02.12.2024                                         gr-f-06.02.02.14
+Source: OFS – Statistique de la démographie des entreprises               © OFS 2024    10 emplois. Depuis le début des observations, les meilleures per-
+(UDEMO)                                                                                 formances du secteur tertiaire en matière d’entreprises à forte
+
+
+
+
+10
+ACTUALITÉS OFS
+
+
+
+
+Entreprises à forte croissance et emplois par branche économique, sur la période de 2019 à 2022                                                                                                 T5
+
+    Branches économiques                             Entreprises actives        Entreprises à forte         Emplois 20191        Emplois 20221        Taux d’entreprises              Croissance
+                                                       en 2022 avec au                 croissance                                                     à forte croissance        moyenne annua-
+                                                      moins 10 emplois                2019 à 2022                                                                 (en %)2        lisée de l’emploi
+                                                                                                                                                                              2019 à 2022 (en %)
+
+    Secteur secondaire                                             17 855                      1 088                  32 857                51 177                     6,1                     15,9
+
+    Industrie et énergies                                            9 958                       551                  22 252                34 691                     5,5                     16,0
+    Construction                                                     7 897                       537                  10 605                16 486                     6,8                     15,8
+
+    Secteur tertiaire                                              44 932                      3 794                 136 131               235 514                     8,4                     20,0
+    Commerce et réparations                                          9 472                       604                  18 009                29 921                     6,4                     18,4
+    Transports et entreposage                                        2 157                       201                   8 292                13 659                     9,3                     18,1
+
+    Hébergement et restauration                                      5 744                       343                   7 839                13 710                     6,0                     20,5
+
+    Information et communication                                     2 817                       405                  18 364                30 150                  14,4                       18,0
+    Activités financières et assurances                              2 219                       182                   5 173                 9 105                     8,2                     20,7
+    Activités immobilières et de services                            4 897                       495                  33 400                62 501                  10,1                       23,2
+    Activités spécialisées et scientifiques                          7 219                       667                  19 196                33 213                     9,2                     20,1
+    Enseignement                                                     1 760                       162                   3 889                 6 276                     9,2                     17,3
+    Santé et action sociale                                          6 120                       527                  16 360                27 846                     8,6                     19,4
+    Arts et activités récréatives                                    1 496                       148                   3 676                 5 964                     9,9                     17,5
+    Autres activités de services                                     1 031                         60                  1 933                 3 169                     5,8                     17,9
+
+    Total                                                          62 787                      4 882                 168 988               286 691                     7,8                     19,3
+
+1
+     nombre d’emplois moyens au cours de la période d’activité dans les entreprises à forte croissance
+2
+     nombre d’entreprises à forte croissance sur le nombre total d’entreprises actives avec au moins 10 emplois
+
+
+Source : OFS – Statistique de la démographie des entreprises (UDEMO)                                                                                                                      © OFS 2024
+
+
+
+
+croissance sont une caractéristique constante. Pour l’année                                             Taux d'entreprises à forte croissance sur la période de
+2022, le secteur tertiaire affichait un écart positif de 2,3 points                                     2019 à 2022 par grande région                       G9
+de pourcentage par rapport au secteur secondaire.
+    Le taux d’entreprises à forte croissance varie énormément                                                                                                                       Suisse
+
+d’une branche à une autre, atteignant presque un facteur de trois.                                             Région lémanique
+Dans le domaine de l’«information et communication», 14,4% des                                                    Espace Mittelland
+                                                                                                            Suisse du Nord-Ouest
+entreprises sont à forte croissance. Les «activités immobilières
+                                                                                                                             Zurich
+et de services» (10,1%) ainsi que les «arts et activités récréatives»                                              Suisse orientale
+(9,9%), ont également connu un taux élevé d’entreprises à forte                                                     Suisse centrale
+
+croissance. Ces résultats sont en ligne avec ceux des années                                                                Tessin
+
+précédentes. Inversement, c’est dans les branches «industrie et                                                                       0%    1%   2%   3%    4%    5%     6%    7%     8%     9% 10%
+énergies» (5,5%) et «autres activités de services» (5,8%) que ce                                        État des données: 02.12.2024                                                 gr-f-06.02.02.26
+ratio a été le plus faible. Si le faible taux d’entreprises à forte                                     Source: OFS – Statistique de la démographie des entreprises                       © OFS 2024
+                                                                                                        (UDEMO)
+croissance dans l’«industrie et énergies» est plutôt une constante
+dans le temps, il s’agit par contre d’une première dans les «autres
+activités de services».
+    Le contraste est également marqué au niveau des régions                                             Création d’emplois par les entreprises à forte
+avec toutefois des écarts moins prononcés par rapport à la                                              croissance: la tendance à la hausse se poursuit
+valeur suisse. La Région lémanique, avec un taux de 9,2%, a
+affiché le meilleur résultat en 2022. Zurich (8,8%) et le Tessin                                        En 2022, le nombre d’emplois dans les entreprises à forte crois-
+(8,4%) ont également un taux supérieur à la valeur nationale.                                           sance a atteint 286 691, soit 6,2% de l’emploi total de la popula-
+La valeur la plus basse a été observée dans l’Espace Mittelland                                         tion des entreprises actives9. Cette part des emplois des entre-
+(6,6%). Ces résultats par région sont conformes à ceux de l’année                                       prises à forte croissance fluctue fortement entre les différentes
+précédente.
+                                                                                                        9
+                                                                                                             Contrairement au taux d’entreprises à forte croissance qui est calculé sur la
+                                                                                                             base d’une population restreinte, composée du nombre d’entreprises actives
+                                                                                                             avec au moins 10 emplois, le nombre de places de travail dans les entreprises
+                                                                                                             à forte croissance est mis en relation avec les emplois totaux de l’ensemble
+                                                                                                             de la population des entreprises actives. Ceci permet de refléter l’importance
+                                                                                                             de cette catégorie d’entreprises pour l’ensemble de l’économie marchande.
+
+
+
+
+                                                                                                                                                                                                  11
+                                                                                                                                                              ACTUALITÉS OFS
+
+
+
+
+branches économiques. Dans l’«information et communication»,                               de la période des 3 ans d’observation. Ainsi, pour être considérée
+ce sont 14,8% des emplois qui peuvent être associés à une entre-                           comme gazelle, une entreprise doit être créée «ex nihilo» avec
+prise à forte croissance. La branche «activités immobilières et                            déjà 10 emplois ou le cas échéant croître immédiatement pour
+de services» se démarque aussi avec une part similaire (14,2%).                            atteindre ce seuil au bout d’une ou deux années. Or, dans la réa-
+Inversement, les entreprises à forte croissance n’ont regroupé                             lité, ces deux constellations sont plutôt rares.
+que 3,0% respectivement 3,4% des emplois des branches «autres                                  En 2022, plus de quatre gazelles sur cinq ont été enregistrées
+activités de services» et «activités financières et assurances».                           dans le secteur tertiaire, où le pourcentage de gazelles sur le total
+   De 2019 à 2022, les entreprises à forte croissance ont généré                           des entreprises à forte croissance a atteint 5,2% (contre 3,2%
+117 703 emplois (cf. Tableau T 5). Cela représente une croissance                          dans le secondaire). Au niveau régional, Zurich est la grande
+moyenne annualisée de 19,3% sur la période. Après la baisse de                             région comptant le plus de gazelles (64), suivi de près par la
+2020, ce solde confirme la reprise vigoureuse de la tendance                               Région lémanique avec 62 gazelles. Ce sont également les deux
+positive amorcée en 2021, au point que le nombre d’emplois                                 régions dans lesquelles le pourcentage de gazelles sur le total
+générés par les entreprises à forte croissance sur la période de                           des entreprises à forte croissance est le plus haut (Zurich: 6,2% ;
+2019 à 2022 est supérieur à celui enregistré sur la période de                             Région lémanique : 6,1%). Toujours en termes relatifs, le Tessin
+2016 à 2019 avant la pandémie de Covid-19.                                                 suit avec un taux de gazelles de 5,9%, mais doit encaisser un fort
+                                                                                           recul par rapport à 2021, quand 8,1% des entreprises à forte crois-
+                                                                                           sance avaient été identifiées comme gazelles. De l’autre côté de
+Part des emplois des entreprises à forte croissance                                        l’échelle, les gazelles n’ont représenté que 2,7% des entreprises à
+par branche économique, en 2022                   G10                                      forte croissance dans la Suisse orientale.
+
+     Emplois dans les entreprises à forte croissance
+     Reste des emplois de la population des entreprises actives
+                                                                                           Part des gazelles dans les entreprises à forte
+                                       0%    20%        40%       60%     80%     100%     croissance par secteur économique et par grande
+                              Total                                                        région, en 2022                                 G11
+               Secteur secondaire
+                                                                                                                      0%   1%       2%       3%          4%   5%        6%     7%
+              Industrie et énergies
+                      Construction                                                                         Suisse
+                  Secteur tertiaire                                                            Secteur secondaire
+         Commerce et réparations                                                                  Secteur tertiaire
+        Transports et entreposage
+     Hébergement et restauration                                                                Région lémanique
+  Information et communication                                                                  Espace Mittelland
+          Activités financières et                                                           Suisse du Nord-Ouest
+                       assurances
+                                                                                                            Zurich
+     Activités immobilières et de
+                          services                                                                Suisse orientale
+        Activités spécialisées et                                                                  Suisse centrale
+                     scientifiques                                                                          Tessin
+                   Enseignement
+           Santé et action sociale
+                                                                                           État des données: 02.12.2024                                            gr-f-06.02.02.28
+       Arts et activités récréatives                                                       Source: OFS – Statistique de la démographie des entreprises                  © OFS 2024
+       Autres activités de services                                                        (UDEMO)
+
+
+État des données: 02.12.2024                                            gr-f-06.02.02.27
+Source: OFS – Statistique de la démographie des entreprises                  © OFS 2024
+(UDEMO)                                                                                    8       Décomposition de la variation de l’emploi
+
+                                                                                           Les chapitres précédents ont porté sur les événements démo-
+Stabilité du nombre de gazelles                                                            graphiques fondamentaux (créations, fermetures) dans le cycle
+                                                                                           de vie d’une entreprise, ainsi que sur les indicateurs (survie, forte
+Grâce à une méthodologie harmonisée sur les statistiques démo-                             croissance) qui permettent de suivre leur évolution et leur impact
+graphiques des entreprises, il est possible de faire ressortir, parmi                      sur l’économie. Toutefois, ces éléments seuls ne suffisent pas
+les entreprises à forte croissance, un sous-ensemble d’entités                             pour expliquer la croissance de l’emploi d’une année à l’autre. Il
+encore plus dynamiques, dénommées «gazelles». Il s’agit de                                 faut pour cela considérer d’autres facteurs, organisationnels ou
+toutes les entreprises à forte croissance, dont l’année de création                        économiques, qui peuvent affecter la manière de laquelle la main
+«ex nihilo» remonte à moins de 5 ans.                                                      d’œuvre évolue dans une économie ou dans un secteur d’acti-
+   Sur les 4882 entreprises à forte croissance recensées en                                vité. Dans ce contexte, l’Office fédéral de la statistique propose,
+2022, 234 sont considérées comme des gazelles. Ce chiffre,                                 pour la première fois, d’analyser les facteurs déterminants de la
+relativement stable dans le temps, correspond à 4,8% du nombre                             variation de l’emploi entre une année t-1 et une année t. Cette
+total d’entreprises à forte croissance. Le nombre de gazelles est                          analyse est rendue possible par la décomposition de la variation
+relativement faible car – par définition – ce type de société à                            de l’emploi en quatre dynamiques différentes: démographiques,
+croissance très rapide doit avoir au moins 10 emplois au début                             organisationnelles, conjoncturelles et structurelles.
+
+
+
+
+12
+ACTUALITÉS OFS
+
+
+
+
+     Les dynamiques démographiques comprennent les créations                            Contribution à la croissance de l'emploi entre 2020 et
+d’emplois générés par les nouvelles entreprises «ex nihilo» et les                      2021 pour l'ensemble de l'économie                 G12
+disparitions d’emplois suite aux cessations définitives d’entre-
+                                                                                                                        −20%      0%      20%         40%   60%   80% 100%
+prises, sur lesquelles nous avons mis l’accent dans les chapitres
+4 et 5. Toutefois elles n’expliquent qu’une partie de la variation de                                 Variation endogène
+
+l’emploi. D’autres évènements démographiques que les créations                                   Solde des changements
+                                                                                                             structurels
+«ex nihilo» et les fermetures définitives d’entreprises conduisent
+                                                                                                 Solde des évènements
+à des fluctuations de l’emploi. Ce sont par exemple les fusions,                          démographiques fondamentaux
+les scissions et autres restructurations internes aux groupes                                    Solde des changements
+d’entreprises, les changements de forme juridique, les change-                                          organisationnels
+
+ments de propriété et les entrées / sorties de l’univers UDEMO10.                       État des données: 02.12.2024                                          gr-f-06.02.02.29
+Ces situations, qui conduisent à des apparitions ou disparitions                        Source: OFS – Statistique de la démographie des entreprises                © OFS 2024
+                                                                                        (UDEMO)
+d’entreprises, ne sont pas considérées comme des événements
+démographiques fondamentaux (au sens de la méthodologie des
+créations «ex nihilo» et des fermetures définitives). En l’état actuel,
+il n’est pas possible de traiter individuellement ces mutations. Par                        Au niveau des branches l’évolution endogène est généra-
+simplification et pour plus de clarté, elles sont considérées dans                      lement, à l’instar l’ensemble de l’économie, le facteur le plus
+leur globalité sous l’intitulé «changements organisationnels».                          déterminant de la variation de l’emploi. En absolu, les variations
+     Au niveau d’une branche économique, deux autres caractéris-                        structurelles ont été conséquentes dans la branche «industrie et
+tiques économiques peuvent expliquer l’évolution de l’emploi par                        énergie» (solde de +3475 emplois) ainsi que dans les «activités
+rapport à l’année précédente. La première est conjoncturelle ou                         spécialisées et scientifiques» (solde de –1455 emplois). Cette
+endogène, lorsque les entreprises créent ou perdent des emplois                         dernière branche est celle qui a le solde démographique le plus
+au sein de la même branche. La seconde est structurelle, lorsque                        élevé en niveau (+2501 emplois), mais la contribution démo-
+la variation de l’emploi est expliquée par des changements d’ac-                        graphique la plus importante à la variation de l’emploi total par
+tivité (départs respectivement arrivées d’entreprises dans la                           branche a été enregistrée dans la «construction».
+branche).                                                                                   Après cette première vue d’ensemble, il est possible de creuser
+     Les données les plus récentes sur les cessations définitives                       davantage certains phénomènes. En effet, selon les dynamiques
+se référant à l’année de référence 2020, il est possible de produire                    ou catégories considérées, il est possible que les mêmes emplois
+une décomposition complète de la variation de l’emploi entre                            soient comptabilisés simultanément dans les augmentations et
+2020 et 2021 (cf. tableau T6). Par contre, pour l’évolution entre                       les diminutions. Ce paradoxe concerne principalement les chan-
+2021 et 2022, l’information sur les disparitions d’emplois est                          gements organisationnels, car ils impliquent généralement plu-
+moins détaillée, dans la mesure où il n’est pas encore possible,                        sieurs entreprises. Par exemple, dans le cas d’un simple change-
+méthodologiquement, de distinguer les fermetures définitives                            ment de forme juridique, un «chevauchement» des emplois peut
+d’entreprises d’une part des changements organisationnels                               avoir lieu, car il concerne deux entreprises. En effet, une unité est
+conduisant à la suppression d'une entreprise d’autre part. Cette                        radiée dans le registre du commerce et une seconde est créée
+distinction ne pourra être réalisée qu’avec la production des don-                      en parallèle. Même si la plupart des postes restent occupées
+nées sur les cessations d’entreprises 2021.                                             par les mêmes personnes, la statistique doit refléter ce type de
+     En 2021, l’économie a comptabilisé 57 266 emplois supplé-                          situation. Ainsi, suite à ce type de changement organisationnel,
+mentaires (+1,3%). Cette évolution repose essentiellement sur les                       les emplois se retrouvent en augmentation (société nouvellement
+entreprises présentes dans la même branche en 2020 et 2021                              créée) et en diminution (radiation de l’ancienne). Ce phénomène
+(variation endogène). Près de 9 emplois sur 10 ont été créés de                         est visible dans le tableau T6 lorsque, dans la branche «santé
+manière endogène. Le second facteur qui explique ce résultat                            et action sociale», une seule grande unité a changé de forme
+n’est autre que le solde démographique, c’est-à-dire les créations                      juridique. Ce faisant, elle est responsable pour presque la moitié
+d’emplois «ex nihilo» moins les disparitions d’emplois suite à des                      des 15 339 emplois créés et pour un peu plus d’un tiers des
+fermetures définitives. En troisième position se trouve la variation                    17 222 disparus suite à des changements organisationnels. Dans
+suite à des changements organisationnels. Ce facteur pèse sur                           l’ensemble, ces mouvements, qui se sont soldés par un recul de
+la dynamique de l’emploi, avec une disparition nette d’environ                          1883 emplois, ont eu un impact relativement faible sur l’évolu-
+7000 places de travail. Enfin, les changements structurels ont                          tion de l’emploi de la branche. En effet, la variation totale est
+peu influencé l’évolution de l’emploi, puisque les gains d’emplois                      très positive (+15 279), soutenue essentiellement par la variation
+ont globalement compensé les pertes.                                                    endogène (+15 740) et dans une moindre mesure par le solde
+                                                                                        démographique (+1662).
+
+
+
+
+10
+     Cela arrive notamment lorsqu’une unité non marchande devient marchande
+     (p.ex. une association sportive se transforme, entièrement ou partiellement,
+     en SA) ou vice versa (p.ex. une activité gérée par une entité privée est reprise
+     par l’état).
+
+
+
+
+                                                                                                                                                                           13
+                                                                                                                                                                 ACTUALITÉS OFS
+
+
+
+
+Décomposition de la variation de l’emploi entre 2020 et 2021 par branche économique                                                                                         T6
+
+                                                                        Augmentation de l'emploi suite à…                      Diminution de l'emploi suite à…
+
+ Branches écono-                Emplois       Emplois      Variation    Variation      Change-    Créations         Change-    Variation    Change-    Fermetures      Change-
+ miques                           2020          2021          totale       endo-        ments        d'entre-   ments orga-       endo-       ments     définitives      ments
+                                                                            gène    structurels   prises «ex    nisationnels       gène     structu-      d'entre-    organisa-
+                                                                                                      nihilo»                                   rels        prises     tionnels
+
+ Industrie et énergies          745 358       744 179        –1 179       26 834          5 176       2 984           7 820      28 467        1 701         3 576       10 249
+
+ Construction                   361 519       363 528          2 009      20 567           863        5 986           5 480      18 608          919         4 843        6 517
+ Commerce et répa-
+ rations                        657 813       659 827          2 014      33 276          2 899       6 686           8 765      28 125        2 269         6 376       12 842
+
+ Transports et entre-
+ posage                         240 563       242 224          1 661      13 823           304        1 455           7 524      17 124          311         1 605        2 405
+ Hébergement et
+ restauration                   240 797       232 209        –8 588       14 898          1 487       2 901          10 119      24 023          870         2 910      10 190
+ Information et com-
+ munication                     188 298       193 863          5 565      14 917           805        3 918           2 552       7 239        1 819         2 400        5 169
+ Activités financières
+ et assurances                  258 250       262 415          4 165      11 225           591        2 055           2 282       6 727          891         1 638        2 732
+ Activités immobilières
+ et de services                 393 369       414 461         21 092      38 365          1 816       6 033           6 924      19 781        1 775         4 211        6 279
+ Activités spécialisées
+ et scientifiques               411 661       419 419          7 758      26 869          2 279      11 324           7 315      19 212        3 734         8 823        8 260
+ Enseignement                   112 892       115 904          3 012        6 255          334        2 552           2 581       4 154          201         1 994        2 361
+ Santé et action
+ sociale                        631 581       646 860         15 279      30 481           476        6 417          15 339      14 741          716         4 755       17 222
+ Arts et activités
+ récréatives                     86 181        88 526          2 345        6 831          296        2 786           2 008       5 212          338         2 192        1 834
+ Autres activités de
+ services                       100 806       102 939          2 133       5 470           358        4 462           2 232       4 689          390         3 269        2 041
+
+ Total                       4 429 088      4 486 354        57 266      249 811        17 684       59 559          80 941     198 102      15 934         48 592      88 101
+
+Source : OFS – Statistique de la démographie des entreprises (UDEMO)                                                                                                  © OFS 2024
+
+
+
+
+    En 2021, l’«hébergement et restauration» est l’une des deux                                  À l’inverse des branches citées plus haut, les variations dues
+seules branches en recul (–3,6%). Elle se démarque ainsi de la                                à des changements organisationnels (croissance ou perte d’em-
+tendance de l’économie marchande. Cette branche reçoit bien                                   plois) peuvent impacter la variation totale et aller de pair avec un
+quelques emplois (solde de +617) provenant d’autres branches,                                 mouvement d’emplois dans le facteur endogène. C’est notam-
+mais au final, elle enregistre le solde le plus faible de l’économie                          ment le cas lors de réaffectation d’emploi dans des unités au sein
+pour les deux autres facteurs. On peut toutefois relever que les                              d’un groupe d’entreprises qui réorganise ses activités. Dans le
+changements organisationnels ont impliqué des mouvements                                      tableau T6, on voit que les entreprises actives dans la branche
+d’emplois relativement importants (un peu plus de 10 000 tant                                 «transports et entreposage» ont connu, entre 2020 et 2021, une
+à la hausse qu’à la baisse). Dans ce domaine d’activité, la reprise                           variation totale positive de l’emploi (+1661). Toutefois, cette crois-
+d’établissements par des nouveaux propriétaires est fréquente.                                sance ne peut pas être expliquée par la variation de l’emploi des
+Force est de constater que l’évolution négative de l’emploi                                   unités existantes les deux années (–3301). Il convient également
+(–8588) dans cette branche est encore plus fortement impactée                                 de considérer les changements organisationnels au sein de la
+par la variation endogène (–9125) dans les entreprises existantes.                            branche (+5119). La restructuration d’une très grande société, qui
+On peut supposer que les difficultés connues par l’«hébergement                               a réaffecté un grand nombre d’emplois sur des unités nouvelle-
+et restauration» en relation à la période Covid-19 constituent une                            ment créées (mais pas «ex nihilo»), est en partie responsable de
+clé de lecture de cette évolution.                                                            ces évolutions. Par conséquent, au niveau statistique, on observe
+                                                                                              une baisse endogène dans la branche, en même temps qu’une
+                                                                                              forte augmentation des emplois qui ont été dispatchés par la
+                                                                                              maison mère (changements organisationnels).
+
+
+
+
+14
+ACTUALITÉS OFS
+
+
+
+
+Décomposition de la variation de l'emploi entre 2020                                     9     Conclusion
+et 2021 par branche économique                    G13
+                                                                                         En 2022, la Suisse comptait 587 137 entreprises actives
+ Variation totale       Variation endogène     Solde des changements structurels
+                                                                                         et 4 626 338 emplois. Parmi les entreprises, on a recensé
+  Solde des événements démographiques fondamentaux
+                                                                                         46 987 créations «ex nihilo», qui ont généré 64 806 emplois. Ces
+  Solde des changements organisationnels
+                                                                                         chiffres constituent un record absolu depuis le début de la série.
+                                −10 000       0          10 000      20 000   30 000     En pourcentage, cela représente respectivement 8,0% et 1,4% du
+                                                                                         total des entreprises actives et des emplois.
+            Industrie et énergies
+                    Construction                                                             Très rapidement après leur création, les nouvelles sociétés
+       Commerce et réparations                                                           sont contraintes de lutter pour leur survie. En 2022, l’analyse
+      Transports et entreposage                                                          des entreprises créées lors des cinq années précédentes montre
+   Hébergement et restauration
+                                                                                         qu’un an après la création, presque deux entreprises sur dix
+  Information et communication
+          Activités financières et                                                       ne sont déjà plus actives. Les taux de survie baissent ensuite
+                       assurances
+                                                                                         d’année en année. Environ sept entreprises sur dix passent le
+     Activités immobilières et de
+                          services                                                       cap de la deuxième année. Elles ne sont plus que six sur dix à
+        Activités spécialisées et
+                     scientifiques
+                                                                                         franchir la troisième année. Au bout de 5 ans, environ la moitié
+                   Enseignement                                                          des nouvelles entreprises n’a pas réussi à survivre et a dû fermer
+          Santé et action sociale                                                        ses portes.
+     Arts et activités récréatives
+                                                                                             Les données sur les cessations d’entreprises, qui se réfèrent à
+     Autres activités de services
+                                                                                         l’année 2020, font état de 35 771 cessations définitives (6,3% du
+État des données: 02.12.2024                                          gr-f-06.02.02.30   total). Ces cessations d’activité ont provoqué la perte de 48 592
+Source: OFS – Statistique de la démographie des entreprises                © OFS 2024    emplois (1,1% du total). Leur nombre n’avait plus été aussi bas
+(UDEMO)
+                                                                                         depuis 2014 et a été sensiblement inférieur à celui des créations
+                                                                                         «ex nihilo» en 2020.
+                                                                                             Le nombre d’entreprises à forte croissance s’est élevé à 4882
+                                                                                         en 2022, ce qui représente le 7,8% du total des entreprises actives
+                                                                                         avec au moins 10 emplois. Par définition, les entreprises à forte
+                                                                                         croissance génèrent des emplois. En 2022, six emplois sur cent
+                                                                                         étaient localisés dans une entreprise de ce type. Presque une
+                                                                                         entreprise à forte croissance sur vingt s’est avérée être en même
+                                                                                         temps une gazelle, c.-à-d. une unité dont la création remonte à
+                                                                                         moins de 5 ans.
+
+
+
+
+                                                                                                                                                          15
+Éditeur:           Office fédéral de la statistique (OFS)
+Renseignements:    Andrea Grossi, OFS, tél. +41 58 463 66 40
+Rédaction:         Andrea Grossi, OFS
+Série:             Statistique de la Suisse
+Domaine:           06 Industrie et services
+Langue du texte
+original:          français
+Mise en page:      Publishing et diffusion PUB, OFS
+Graphiques:        Publishing et diffusion PUB, OFS
+En ligne:          www.statistique.ch
+Imprimés:          www.statistique.ch
+                   Office fédéral de la statistique, CH-2010 Neuchâtel,
+                   order@bfs.admin.ch, tél. +41 58 463 60 60
+                   Impression réalisée en Suisse
+Copyright:         OFS, Neuchâtel 2024
+                   La reproduction est autorisée, sauf à des fins commerciales,
+                   si la source est mentionnée.
+Numéro OFS:        1784-2200
+
+
+
+
+Les informations publiées ici contribuent à mesurer
+la réalisation des objectifs de développement durable (ODD).
+
+                  Système d'indicateurs MONET 2030
+                  www.statistique.ch → Statistiques → Développement du-
+                  rable → Système d'indicateurs MONET 2030
+

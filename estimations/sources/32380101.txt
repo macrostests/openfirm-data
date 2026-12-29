@@ -1,0 +1,1025 @@
+06 Industrie und Dienstleistungen                                                                        Neuchâtel, Oktober 2024
+
+
+
+
+Porträt der Schweizer KMU, 2011–2022
+
+Kleine und mittlere Unternehmen (KMU) erhalten die Schwei-
+zer Wirtschaft am Leben. Sie generieren zwei Drittel der            Definitionen
+Gesamtbeschäftigung und machen mehr als 99% aller markt-            Da viele Unternehmen die behördlichen Unterstützungs-
+wirtschaftlichen Unternehmen aus. Die Statistik der Unter-          massnahmen zum Schutz der Arbeitsplätze in Anspruch
+nehmensstruktur (STATENT) des Bundesamtes für Statistik             genommen haben und dank der Kurzarbeitsentschädigung
+(BFS) zeichnet ein detailliertes und aussagekräftiges Porträt       (KAE) die Stellen erhalten werden konnten, sind die Auswir-
+der Schweizer KMU. Anteil und Struktur der KMU variieren            kungen der Covid-19-Pandemie in der STATENT nur teilweise
+je nach Wirtschaftszweig und Region stark. Zwischen 2011            sichtbar. Ein auf Einschränkungen der Produktionstätigkeit
+und 2022 blieben das wirtschaftliche Gewicht und die räumli-        (z. B. Ausübungsverbot) zurückzuführender Rückgang der
+che Verteilung der KMU stabil, wobei sich der Anteil der Unter-     wirtschaftlichen Aktivität wird in der STATENT, die auf den
+nehmen mit weniger als zehn Beschäftigten jedoch erhöht hat.        Arbeitsverträgen mit AHV-Beitragspflicht beruht, nicht zwin-
+Die sehr kleinen KMU legten zahlenmässig zu, insbesondere           gend abgebildet. Eine Verringerung der Anzahl Arbeitsplätze
+in den städtischen Zentren. Zudem steigt der Frauenanteil in        ergibt sich in der STATENT ausschliesslich aus Auflösungen
+den KMU stetig an. Bei der Einbindung der KMU in die globalen       der Arbeitsverhältnisse.
+Wertschöpfungsketten spielen die Unternehmensgrösse und
+die Zugehörigkeit zu einer multinationalen Unternehmens-
+gruppe eine wichtige Rolle.
+                                                                      Die vorliegende Ausgabe enthält darüber hinaus neu ein Kapi-
+                                                                  tel zum Beschäftigungsanteil von Frauen in den KMU.
+Einleitung
+
+Seit dem Referenzjahr 2014 erscheint jährlich eine Publikation    Terminologie
+zu den kleinen und mittleren Unternehmen (KMU). Die vorlie-
+gende Analyse basiert auf den Ergebnissen der Statistik der       Die Volkswirtschaftliche Gesamtrechnung bildet den Referenz-
+Unternehmensstruktur (STATENT) und bezieht sich auf die           rahmen für die vorliegende Analyse. Sie definiert auch die Termi-
+Referenzjahre 2011 bis 2022. In den letzten Jahren der Reihe      nologie, nach der die Einheiten der Schweizer Unternehmensland-
+waren die Wirtschaft und der Arbeitsmarkt der Schweiz von der     schaft in Kategorien eingeteilt werden. Eine Einheit ist entweder
+Covid-19-Pandemie beeinflusst. Die Zahlen zu diesem Zeitraum      «marktwirtschaftlich» oder «nicht marktwirtschaftlich» und zählt
+zeigen, inwiefern die KMU von der Krise betroffen waren, welche   entweder zum «privaten» oder zum «öffentlichen» Sektor. Im Fol-
+KMU-Typen den «Schock» am besten verkraften konnten und           genden werden diese Aspekte kurz erläutert.
+welche Auswirkungen auf die Beschäftigung festzustellen waren.
+
+
+
+
+Espace de l’Europe 10   CH-2010 Neuchâtel   www.statistik.ch
+                                                                                                                                                                BFS AKTUELL
+
+
+
+
+–	Als marktwirtschaftlich gelten Einheiten, die Güter und/                                   Tabelle T 1 liefert eine Übersicht über die möglichen Zuordnun-
+   oder Dienstleistungen auf dem Markt zu weitgehend kosten­                              gen der Einheiten. KMU gehören zur Kategorie der marktwirt-
+   deckenden Preisen anbieten. Nicht marktwirtschaftlich ist eine                         schaftlichen Unternehmen. Diese Kategorie (in der Tabelle T 1
+   Produktion, die gratis oder zu nicht kostendeckenden Preisen                           oben grau hinterlegt) grenzt den Analysebereich der vorliegenden
+   erfolgt. Allgemein gelten Preise als nicht kostendeckend, wenn                         Publikation ab.
+   der Verkaufserlös weniger als 50% der Herstellungskosten                                   Die vorliegende Analyse mit Fokus auf den marktwirtschaft-
+   ausmacht.                                                                              lichen Einheiten deckt die grosse Mehrheit der Einheiten (97,3%)
+–	Eine Einheit zählt zum öffentlichen Sektor, wenn sie von der                           und Beschäftigten (85,6%) in der Schweiz ab.
+   ­öffentlichen Hand kontrolliert wird. Diese Kontrolle besteht                              Die marktwirtschaftlichen Einheiten können je nach Anzahl
+    meist in einer massgeblichen Beteiligung am Aktienkapital,                            Beschäftigte in verschiedene Grössenklassen unterteilt werden.
+    kann aber auch auf andere Arten erfolgen. Hier ist hervorzu-                          Anhand dieser Gliederung lassen sich die KMU von den Gross­
+    heben, dass eine öffentliche Einheit auf einem Wettbewerbs-                           unternehmen unterscheiden. Gemäss Definition des BFS ist ein
+    markt tätig sein kann und in diesem Fall als marktwirtschaft-                         KMU ein marktwirtschaftliches Unternehmen mit weniger als
+    lich gilt1.                                                                           250 Beschäftigten2. Zu den KMU gehören Mikrounternehmen
+                                                                                          sowie kleine und mittlere Unternehmen (siehe Tabelle T 3).
+
+
+
+Marktwirtschaftliche und nicht marktwirtschaftliche Einheiten nach Sektor                                                                                                T1
+
+    Sektor                                         Definition                                           Beispiele
+
+                                   Privat          Private Unternehmen                                  Privatunternehmen tätig im Einzelhandel
+    Marktwirtschaftlich
+                                   Öffentlich      Öffentliche Unternehmen                              Schweizerische Nationalbank, Kantonalbanken, Unfallversicherung
+
+                                   Privat          Private Organisationen ohne Erwerbszweck (POoE)      Politische Parteien, Gewerkschaften, Verbraucherverbände,
+    Nicht marktwirtschaftlich                                                                           ­Kirchgemeinden und religiöse Vereinigungen
+
+                                   Öffentlich      Öffentliche Verwaltung                               Bundes-/kantonale und kommunale Verwaltungen, Polizei
+
+Quelle : BFS – Statistik der Unternehmensstruktur (STATENT)                                                                                                        © BFS 2024
+
+
+
+
+Anzahl Einheiten und Beschäftigte nach Sektor, 2022                                                                                                                      T2
+
+    Sektor                                         Einheiten                                                        Beschäftigte
+
+                                                                             Abs.                         In %                           Abs.                           In %
+
+                                   Privat                             619 217                             97,2                     4 508 015                            81,1
+    Marktwirtschaftlich
+                                   Öffentlich                                729                           0,1                       250 245                              4,5
+
+                                   Privat                                12 679                            2,0                       207 780                              3,7
+    Nicht marktwirtschaftlich
+                                   Öffentlich                               4 408                          0,7                       595 061                            10,7
+
+Quelle : BFS – Statistik der Unternehmensstruktur (STATENT)                                                                                                        © BFS 2024
+
+
+
+
+Definition der KMU-Grössenklassen                                                                                                                                        T3
+
+    KMU-Grössenklassen                                                                   Definition
+
+    Kleine und mittlere Unternehmen (KMU)                                                1 bis 249 Beschäftigte
+
+      Mikrounternehmen                                                                        weniger als 10 Beschäftigte
+
+      Kleine Unternehmen                                                                      10 bis 49 Beschäftigte
+
+      Mittlere Unternehmen                                                                    50 bis 249 Beschäftigte
+
+    Grossunternehmen                                                                     ab 250 Beschäftigte
+
+                                                                                                                                                                   © BFS 2024
+
+
+
+1
+      Es gilt zu präzisieren, dass die Einheiten anhand ihrer Rechtsform unterschie-
+      den werden. Dabei handelt es sich um ein Proxy, mit dem der Anteil der öffent­      2
+                                                                                                 Die Definition von KMU kann sich auch nach anderen Kriterien richten.
+      lichen Verwaltung am Aktienkapital der verschiedenen Unternehmen beziffert                 Die ­Europäische Union (EU) verwendet zusätzlich zur Beschäftigtenzahl wahl-
+      wird, weil geeignete und vollständige Daten dafür fehlen. Marktwirtschaftliche             weise zwei weitere Kriterien : den Jahresumsatz (höchstens 50 Millionen Euro)
+      Unternehmen des öffentlichen Sektors können folgende Rechtsformen                          und die Bilanzsumme (höchstens 43 Millionen Euro). Weitere Informationen
+      haben : Institut des öffentlichen Rechts, öffentliches Unternehmen des Kan-                zur Definition von KMU in der EU sind unter folgendem Link zu finden :
+      tons, öffentliches Unternehmen des Bezirks, öffentliches Unternehmen der                   https ://single-market-economy.ec.europa.eu/smes/sme-fundamentals/
+      ­Gemeinde und öffentliches Unternehmen einer Körperschaft.                                 sme-definition_en
+
+
+
+
+2
+BFS AKTUELL
+
+
+
+
+Anzahl Unternehmen und Beschäftigte nach Grössenklassen, 2022                                                                                                                 T4
+
+                                      Unternehmen                                                              Beschäftigte
+
+                                      2011                     2021                   2022                     2011                   2021                   2022
+
+                                             Abs.      In %           Abs.     In %          Abs.       In %          Abs.     In %           Abs.    In %          Abs.      In %
+
+ Total                                  546 912      100,0       609 518      100,0     619 946        100,0    4 215 501     100,0     4 633 528    100,0    4 758 260      100,0
+
+    Kleine und mittlere
+     Unternehmen (KMU)                  545 400        99,7      607 820       99,7     618 170         99,7    2 873 193      68,2     3 099 937     66,9    3 159 855       66,4
+
+      – Mikrounternehmen                489 179        89,4      547 074       89,8     556 360         89,7    1 117 158      26,5     1 182 353     25,5    1 191 596       25,0
+
+      – Kleine Unternehmen                47 758        8,7       51 412        8,4      52 191          8,4      917 778      21,8       989 490     21,4    1 008 744       21,2
+
+      – Mittlere Unternehmen               8 463        1,6           9 334     1,5          9 619       1,6      838 257      19,9       928 094     20,0      959 515       20,2
+
+    Grossunternehmen                       1 512        0,3           1 698     0,3          1 776       0,3    1 342 308      31,8     1 533 591     33,1    1 598 405       33,6
+
+Quelle : BFS – Statistik der Unternehmensstruktur (STATENT)                                                                                                            © BFS 2024
+
+
+
+
+Beschäftigung in der Schweiz: Rekordwachstum                                                   Entwicklung der durchschnittlichen
+                                                                                               Unternehmensgrösse nach Grössenklassen
+2022 gab es in der Schweiz knapp 620 000 marktwirtschaftliche                                  (2011=100)                                                                      G1
+Unternehmen mit rund 4,75 Millionen Beschäftigten. 2022 stieg
+                                                                                                      Mikrounternehmen        Kleine Unternehmen      Mittlere Unternehmen
+die Zahl der Beschäftigten (+124 732) sowie der Unternehmen
+                                                                                                      Grossunternehmen
+(+10 428) an, nachdem bereits 2021 ein starkes Wachstum
+festzustellen war. Der Anstieg betrifft die Grossunternehmen                                    102
+(+4,6% Unternehmen; +4,2% Beschäftigte) stärker als die KMU                                                                                                                   101,4
+                                                                                                                                                                              100,7
+(+1,7% Unternehmen; +1,9% Beschäftigte).
+                                                                                                                                                                              100,6
+                                                                                                100
+    99,7% der Unternehmen haben weniger als 250 Beschäftigte
+und gelten somit als KMU. Zwei Drittel aller Beschäftigten in der
+Schweiz (66,4%) sind in einem KMU tätig. Die Anteile blieben                                     98
+zwischen 2011 und 2022 relativ stabil (siehe Tabelle T4). Ein Blick
+auf die Grössenklassen der KMU zeigt, dass der Anteil der Be-
+                                                                                                 96
+schäftigung in den Mikrounternehmen zwischen 2021 und 2022
+leicht abgenommen hat (–0,49 Prozentpunkte).
+    Im Zeitraum 2011–2022 war bei den Mikrounternehmen (mit                                      94
+                                                                                                                                                                              93,8
+Ausnahme von 2020) ein Rückgang der durchschnittlichen
+­Unternehmensgrösse zu verzeichnen, während sie in den ande-
+                                                                                                 92
+ ren Grössenklassen insgesamt stabil blieb. Die Durchschnitts­
+                                                                                                      2011 2012 2013 2014 2015 2016 2017 2018 2019 2020 2021 2022
+ grösse der Grossunternehmen nahm allerdings 2020 zu und
+ stabilisierte sich 2021. Grafik G1 zeigt die unterschiedliche Ent-                            Datenstand: 31.10.2024                                               gr-d-06.02.01.05
+                                                                                               Quelle: BFS – Statistik der Unternehmensstruktur                          © BFS 2024
+ wicklung der Durchschnittsgrösse in den einzelnen Grössenklas-                                (STATENT)
+ sen der Unternehmen.
+    Nach diesem ersten Überblick wird näher auf die Entwicklung
+ der KMU und ihren Beitrag zum Wachstum der Anzahl Unterneh-                                   lässt sich dadurch erklären, dass Grossunternehmen einen nicht
+ men und Beschäftigten eingegangen. Grafik G 2 gliedert den                                    unerheblichen Anteil an der Gesamtbeschäftigung ausmachen
+ Wachstumsbeitrag nach Anzahl Unternehmen (oberer Bereich)                                     (2019 : 32,9%) und stärker wachsen als Unternehmen in den an-
+ und Beschäftigten (unterer Bereich) pro Grössenklasse.                                        deren Grössenklassen.
+    Im Zeitraum 2011–2019 entwickelte sich die Zahl der Unter-                                      Zwischen 2019 und 2020 sank die Anzahl der Unternehmen
+ nehmen und der Beschäftigten positiv. Der Unternehmenszu-                                     und der Beschäftigten (ausser in den Mikrounternehmen) in
+ wachs war fast ausschliesslich den Mikrounternehmen zu ver-                                   ­allen Grössenklassen drastisch, allerdings nur über einen kurzen
+ danken, während sich das Beschäftigungswachstum homogener                                      Zeitraum hinweg. 2021 und 2022 war in allen Grössenklassen
+ auf die KMU und Grossunternehmen verteilte. Seit 2016 ist bei                                  das stärkste Beschäftigungswachstum seit 2011 zu verzeichnen.
+ der Anzahl Grossunternehmen ein zunehmendes Wachstum zu                                        2022 stiegen die Beschäftigung (+4,2%) und die Anzahl Unterneh-
+ beobachten. Diese Dynamik hat aufgrund des kleinen Anteils der                                 men (+4,6%) in den Grossunternehmen am stärksten an. Der Auf-
+ Grossunternehmen in der Schweizer Wirtschaft nur einen gerin-                                  schwung von 2021 setzte sich somit auch im Folgejahr fort.
+ gen Einfluss auf den Unternehmensbestand, während sie sich
+ auf das Beschäftigungswachstum deutlich stärker auswirkt. Dies
+
+
+
+
+                                                                                                                                                                                     3
+                                                                                                                                                                        BFS AKTUELL
+
+
+
+
+Beitrag zum Wachstum der Anzahl marktwirtschaftlicher                                     Sekundärsektor trotzt der Deindustrialisierung
+Unternehmen und Beschäftigter nach Grössenklassen,
+2012–2022                                             G2                                  Nachfolgend wird näher auf die Entwicklung der Unternehmens­
+Beitrag zum Wachstum                       Jährliche Wachstumsrate                        tätigkeiten von KMU in den verschiedenen Wirtschaftssektoren
+    Mikrounternehmen                            Mikrounternehmen                          eingegangen.
+    Kleine Unternehmen                          Kleine Unternehmen                             Zwischen 2011 und 2022 (siehe Grafik G 3) stieg die Zahl der
+    Mittlere Unternehmen                        Mittlere Unternehmen
+                                                                                          Beschäftigten in den KMU und den Grossunternehmen des
+    Grossunternehmen                            Grossunternehmen
+                                                                                          ­Tertiärsektors um 297 402 bzw. 224 665 an. Im Dienstleistungs-
+                                                Total
+                                                                                           sektor kamen somit mehr als 520 000 Beschäftigte hinzu.
+Marktwirtschaftliche Unternehmen                                                           Im ­Se­kundärsektor wurde im gleichen Zeitraum mit rund
+5%
+                                                                                           33 062 zu­sätzlichen Beschäftigten ein moderaterer Anstieg ver-
+                                                                                           zeichnet. Die positive Entwicklung in diesem Sektor ist jedoch
+4%
+                                                                                           genauer zu betrachten, da lediglich 5% dieses Wachstums
+3%                                                                                         (+1650 Beschäftigte) auf das Konto der KMU gehen, während
+                                                                                           die Grossunternehmen den Löwenanteil (95%) verbuchen
+2%                                                                                         (+31 412 Beschäftigte). Vergleicht man die Beschäftigungsent-
+                                                                                           wicklung der KMU des Sekundärsektors vor und nach der Pan-
+1%
+                                                                                           demie, ergibt sich für den Zeitraum von 2011 bis 2019 ein rück-
+                                                                                           läufiges Wachstum (–0,15% im jährlichen Mittel), für 2019 bis
+0%
+                                                                                           2022 hingegen ein Zuwachs (+0,47%). Insgesamt hat die Be-
+-1%                                                                                        schäftigung in den KMU des Sekundärsektors zwischen 2019
+                                                                                           und 2022 somit um 10 635 Stellen zugenommen. Dieses Ergeb-
+-2%                                                                                        nis vermag den Verlust des Zeitraums 2011–2019 innerhalb von
+                                                                                           lediglich drei Jahren vollständig zu kompensieren und zeugt von
+-3%                                                                                        der Erholung der Industrie in den letzten Jahren. Im Primärsektor
+                                                                                           ist der Trend mit rund 12 400 gestrichenen Arbeitsplätzen zwi-
+-4%
+      2012 2013    2014    2015   2016   2017    2018   2019   2020    2021   2022         schen 2011 und 2022 rückläufig. Dieser Rückgang ist aus-
+                                                                                           schliesslich den kleinen Einheiten mit weniger als 250 Beschäf-
+Beschäftigte                                                                               tigten zuzuschreiben.
+5%
+
+
+4%
+                                                                                          Entwicklung und Verteilung der Beschäftigung nach
+3%                                                                                        Wirtschaftssektoren und Grössenklassen, 2011 und
+                                                                                          2022                                             G3
+2%
+                                                                                          In Millionen
+                                                                                             2011         2022
+1%
+
+                                                                                                                    0           0,5             1          1,5           2          2,5
+0%
+                                                                                                         Sektor 1
+-1%
+                                                                                                                         0,17
+                                                                                                            KMU
+                                                                                                                         0,15
+-2%
+                                                                                                         Sektor 2
+-3%
+                                                                                                                                      0,77
+                                                                                                            KMU
+                                                                                                                                      0,77
+-4%
+      2012 2013    2014    2015   2016   2017    2018   2019   2020    2021   2022                                      0,32
+                                                                                            Grossunternehmen
+                                                                                                                         0,36
+Datenstand: 31.10.2024                                                 gr-d-06.02.01.02
+Quelle: BFS – Statistik der Unternehmensstruktur (STATENT)                  © BFS 2024                   Sektor 3
+
+                                                                                                                                                                 1,94
+                                                                                                            KMU
+                                                                                                                                                                             2,24
+                                                                                                                                             1,02
+                                                                                            Grossunternehmen
+                                                                                                                                                    1,24
+
+
+                                                                                          Bemerkung: Zwecks besserer Lesbarkeit fehlt die Kategorie der Grossunternehmen des
+                                                                                          primären Sektors (weniger als 400 Beschäftigte).
+
+                                                                                          Datenstand: 31.10.2024                                                    gr-d-06.02.01.06
+                                                                                          Quelle: BFS – Statistik der Unternehmensstruktur                               © BFS 2024
+                                                                                          (STATENT)
+
+
+
+
+4
+BFS AKTUELL
+
+
+
+
+   Zwischen 2011 und 2022 nahm die Beschäftigung in den KMU                     Verteilung der Beschäftigten nach
+stärker zu als in den Grossunternehmen. Im Unterschied zu den                   Wirtschaftsabschnitt und Grössenklasse, 2011 und
+Grossunternehmen beschränkte sich das Beschäftigungswachs-                      2022                                             G4
+tum bei den KMU jedoch fast ausschliesslich auf den Tertiär-
+                                                                                In Tausend
+sektor. Die Grossunternehmen legten hingegen in allen drei Wirt-
+                                                                                  2011 KMU         2011 Grossunternehmen            2022 KMU
+schaftssektoren zu. Es ist also eine Tertiärisierung der Wirtschaft
+                                                                                  2022 Grossunternehmen
+zu beobachten, die in den KMU insgesamt ausgeprägter ist.
+   Eine detailliertere Analyse auf Ebene der Wirtschaftszweige3                                                        0           200         400    600        800
+gibt genauer Aufschluss über die oben beschriebenen sektoriel-                                         A Land- und
+                                                                                          Forstwirtschaft, Fischerei
+len Entwicklungen.
+                                                                                                         B Bergbau
+
+
+Gesundheits- und Sozialwesen überholt Handel                                             C Verarbeitendes Gewerbe
+
+
+                                                                                              D Energieversorgung
+2011 waren im verarbeitenden Gewerbe und im Handel am meis-
+ten Beschäftigte tätig. Wie Grafik G 4 zeigt, wurde der Handel                    E Wasser, Abfallentsorgung, usw.
+
+(657 857) im Jahr 2022 vom Gesundheits- und Sozialwesen
+                                                                                                F Baugewerbe/Bau
+(659 901) überholt. In der Folge liegt das Gesundheits- und Sozial­
+wesen schweizweit an zweiter Stelle und verbuchte zwischen                               G Handel; Motorfahrzeuge
+2011 und 2022 mit 167 000 zusätzlichen Stellen den stärksten
+                                                                                             H Verkehr und Lagerei
+absoluten Beschäftigungsanstieg. Zu dieser Dynamik trugen
+sowohl die KMU (+76 201 Stellen) als auch die Grossunterneh-                      I Beherbergung und Gastronomie
+men (+91 014 Stellen) bei. Mit einem Anteil von 13,9% schliesst
+das Gesundheits- und Sozialwesen immer näher zum verarbei-                       J Information und Kommunikation
+
+tenden Gewerbe auf und könnte bei anhaltendem Trend in den
+                                                                                        K Finanz und Versicherung
+nächsten Jahren zum grössten Arbeitgeber der Schweiz werden.
+    Die Beschäftigungszunahme im Gesundheits- und Sozial-                                         L Grundstücks-
+                                                                                             und Wohnungswesen
+wesen war 2022 hauptsächlich auf das Gesundheitswesen
+(NOGA 86 ; +8173) zurückzuführen. Die Hälfte dieses Anstiegs                      M Freiberufliche Dienstleistungen
+ist den KMU zuzuschreiben, insbesondere jenen im Bereich Ge-
+                                                                                         N Sonstige wirtschaftliche
+sundheitswesen a. n. g4 (NOGA 8690 ; +3603). Demgegenüber                                         Dienstleistungen
+verzeichneten die Grossunternehmen vor allem bei den Kranken-
+häusern (NOGA 8610 ; +4067) und Pflegeheimen (NOGA 8710 ;                               P Erziehung und Unterricht
+
++4814) mehr Stellen. Diese Werte untermauern eine erhöhte
+                                                                                  Q Gesundheits- und Sozialwesen
+Dynamik im Gesundheitswesen, zu der sowohl die KMU als auch
+die Grossunternehmen in ihren jeweiligen Tätigkeitsgebieten bei-                             R Kunst, Unterhaltung
+                                                                                                     und Erholung
+tragen.
+    Seit 2011 zeigt sich bei der Entwicklung im verarbeitenden                         S Sonstige Dienstleistungen
+Gewerbe ein besonders heterogenes Bild : In der Herstellung von
+elektrischen Ausrüstungen (NOGA 27; –8246 Stellen) und der
+                                                                                Datenstand: 31.10.2024                                               gr-d-06.02.01.07
+Herstellung von Druckerzeugnissen; Vervielfältigung von be-                     Quelle: BFS – Statistik der Unternehmensstruktur                          © BFS 2024
+spielten Ton-, Bild- und Datenträgern (NOGA 18 ; –10 154) gingen                (STATENT)
+zahlreiche Stellen verloren, während die Beschäftigtenzahl in der
+Herstellung von Datenverarbeitungsgeräten, elektronischen und
+optischen Erzeugnissen (NOGA 26) um fast 7000 Stellen an-                          Dennoch verbuchten einige Wirtschaftszweige auch in den
+stieg, trotz eines Rückgangs von rund 4550 Stellen in den KMU.                  KMU einen Beschäftigungsanstieg. In der Herstellung von
+Zu diesem Wirtschaftszweig zählt namentlich die Herstellung von                 Nahrungs- und Futtermitteln (NOGA 10) wurden 7500 Arbeits-
+Uhren (NOGA 2652), in der die KMU 1428 Stellen weniger und die                  plätze geschaffen, davon 4959 in KMU. In der Herstellung von
+Grossunternehmen 8048 Stellen mehr verzeichneten.                               pharmazeutischen Erzeugnissen (NOGA 21) schliesslich wurden
+                                                                                zwischen 2011 und 2022 rund 11 276 Arbeitsplätze geschaffen,
+                                                                                1952 davon in KMU.
+                                                                                   Es gilt jedoch anzumerken, dass die KMU des Sekundärsek-
+3
+    Die Wirtschaftszweige sind in der Allgemeinen Systematik der Wirtschafts-
+    zweige (NOGA) beschrieben. Für nähere Informationen zu den Klassifikatio-   tors ohne die seit 2011 besonders dynamischen Wirtschafts-
+    nen und verwendeten Codes siehe : https ://www.kubb-tool.bfs.admin.ch/de    zweige des Lebensmittel- und des Pharmawesens für den
+    Zu dieser NOGA-Kategorie gehören namentlich die sonstigen Aktivitäten der   gesamten Zeitraum eine negative Beschäftigungsentwicklung
+4
+
+
+    nicht-ärztlichen Medizinalberufe (NOGA 869005 ; +790 Beschäftigte), die
+    Physiotherapie (NOGA 869002 ; +988 Beschäftigte) sowie die Psychotherapie   aufweisen würden.
+    und Psychologie (NOGA 869001; +993 Beschäftigte).
+
+
+
+
+                                                                                                                                                                   5
+                                                                                                                                                               BFS AKTUELL
+
+
+
+
+    In den KMU des Wirtschaftszweigs Handel ist die Be-                         Der Wirtschaftszweig Gastgewerbe/Beherbergung und Gastrono-
+schäftigung rückläufig, hauptsächlich aufgrund des Wegfalls                     mie (NOGA 55 und 56) verzeichnete im gleichen Zeitraum einen
+von über 11 000 Stellen im Detailhandel (NOGA 47) und im                        Rückgang (–4,4 Prozentpunkte).
+Grosshandel (NOGA 46) zwischen 2011 und 2022. Betroffen                            Der Frauenanteil variiert auch je nach Wirtschaftsabschnitt.
+waren in erster Linie die Bereiche Detailhandel mit Bekleidung                  2022 waren in den KMU im Gesundheits- und Sozialwesen 8
+(NOGA 4771), ­Detailhandel mit Geräten der Unterhaltungselek­                   von 10 Stellen von Frauen besetzt ; in den Grossunternehmen
+tronik (NOGA 4743) sowie Detailhandel mit Möbeln, Einrichtungs-                 belief sich der Anteil auf 75%. Damit handelt es sich um den Wirt-
+gegenständen und sonstigem Hausrat (NOGA 4759). Daraus ist                      schaftsabschnitt mit dem höchsten Frauenanteil. Am anderen
+zu schliessen, dass kleine Nahversorgungsläden zunehmend                        Ende der Skala ist der Wirtschaftsabschnitt Baugewerbe/Bau
+verschwinden.                                                                   mit einem Frauenanteil von 12,8% bei den KMU und 9,7% bei den
+    Die in den Bereichen Grosshandel (NOGA 46 ; +9687 Stellen)                  Grossunternehmen zu finden.
+und Handel mit Motorfahrzeugen; Instandhaltung und Reparatur                       In zwei Wirtschaftsabschnitten unterscheiden sich die
+von Motorfahrzeugen (NOGA 45; +2488 Stellen) tätigen Grossun-                   Frauenanteile deutlich, je nachdem, ob man die KMU oder die
+ternehmen verzeichneten indessen im gesamten Untersuchungs-                     Grossunternehmen betrachtet : Im Wirtschaftsabschnitt «Handel;
+zeitraum positive Entwicklungen.                                                Motorfahrzeuge» liegt der Frauenanteil in den KMU 10,9 Pro-
+    Nachdem die Beschäftigung im Wirtschaftszweig Gastge-                       zentpunkte unter jenem in Grossunternehmen, in der «Land- und
+werbe/Beherbergung und Gastronomie (NOGA 55 und 56) im                          Forstwirtschaft, Fischerei» hingegen 14,3 Prozentpunkte darüber.
+Jahr 2020 stark zurückgegangen war (–25 560 Beschäftigte),                         Somit nimmt der Frauenanteil im marktwirtschaftlichen Sek-
+nahm sie 2021 wieder zu (+10 582). Die Zunahme intensivierte                    tor der Schweiz seit 2011 zu, wobei diese Entwicklung nach Wirt-
+sich 2022, indem wieder deutlich mehr Arbeitskräfte eingestellt                 schaftszweig und Unternehmensgrösse unterschiedlich ausfällt.
+wurden (+17 689 Beschäftigte). Diese Zunahme entspricht der po-
+sitivsten Beschäftigungsentwicklung seit 2011 (+7,6%). Die Wirt-
+schaftszweige Luftfahrt (NOGA 51) und Reisebüros, Reiseveran-                   Anteil der von Frauen besetzten Stellen, 2022                                              G5
+stalter und Erbringung sonstiger Reservierungsdienstleistungen
+                                                                                ⬤ KMU ⬤ Grossunternehmen
+(NOGA 79) verzeichneten zwei Jahre in Folge (2020 und 2021)
+einen Beschäftigungsrückgang, bevor sie sich 2022 erholten und                                                      0,0%     15,0% 30,0%        50,0%      70,0%      90,0%
+einen deutlichen Anstieg von 9,5% (Reisebüros) bzw. von 3,8%                         A Land- und Forstwirtschaft,
+                                                                                                                                              +14,3%
+                                                                                                       Fischerei
+(Luftfahrt) verbuchten. Damit pendelte sich die Situation vergli-                                      B Bergbau    −15,0%
+chen mit den meisten anderen Wirtschaftszweigen erst ein Jahr                          C Verarbeitendes Gewerbe                            +0,1%
+                                                                                             D Energieversorgung                      +2,1%
+später wieder ein.
+                                                                                 E Wasser, Abfallentsorgung, usw.                  +1,5%
+    Dass sich nicht alle Wirtschaftszweige gleichzeitig erholten,                             F Baugewerbe/Bau                  +3,1%
+hängt vermutlich mit den unterschiedlichen pandemiebedingten                           G Handel; Motorfahrzeuge                        −10,9%
+Einschränkungen zusammen.                                                                  H Verkehr und Lagerei        −7,5%
+                                                                                 I Beherbergung und Gastronomie                                        +4,2%
+                                                                                                J Information und
+                                                                                                                              −1,4%
+                                                                                                  Kommunikation
+
+Immer mehr Frauen in KMU tätig                                                         K Finanz und Versicherung                      −3,3%
+                                                                                              L Grundstücks- und
+                                                                                                                                           −5,6%
+                                                                                                Wohnungswesen
+Eine kürzlich erschienene Publikation des BFS zur Umsetzung                     M Freiberufliche Dienstleistungen                                  +2,3%
+                                                                                       N Sonstige wirtschaftliche
+der Strategie Nachhaltige Entwicklung 20305 zeigt, dass die                                     Dienstleistungen
+                                                                                                                                      −6,5%
+
+Erwerbsquote der Frauen seit Ende der 1990er-Jahre allgemein                           P Erziehung und Unterricht                                          +1,9%
+steigt. Gestützt auf die Daten der STATENT (verfügbar für den                    Q Gesundheits- und Sozialwesen                                                       +6,4%
+                                                                                        R Kunst, Unterhaltung und
+Zeitraum 2011–2022) wird dieser Trend nachfolgend detaillierter                                          Erholung
+                                                                                                                                        −3,8%
+
+analysiert.                                                                           S Sonstige Dienstleistungen                                                 +12,8%
+
+   Insgesamt ist der Frauenanteil an den Beschäftigten zwischen                 Der Wert gibt die absolute Differenz zwischen KMU und Grossunternehmen wieder.
+2011 und 2022 leicht gestiegen (von 43,19% auf 43,75%). In den
+                                                                                Datenstand: 31.10.2024                                                         gr-d-06.02.01.08
+KMU ist die Zunahme höher (+0,6 Prozentpunkte) als in den                       Quelle: BFS – Statistik der Unternehmensstruktur                                    © BFS 2024
+Grossunternehmen (+0,2 Prozentpunkte). Der stärkste Anstieg                     (STATENT)
+
+der Beschäftigtenquote von Frauen wurde zwischen 2011 und
+2022 bei den KMU in den Wirtschaftszweigen Erziehung und
+Unterricht (NOGA 85 ; +1,9 Prozentpunkte) sowie Grundstücks-
+und Wohnungswesen (NOGA 68 ; +1,9 Prozentpunkte) verbucht.
+
+
+
+
+5
+    «Statistischer Anhang zum Zwischenbericht zur Umsetzung der Strategie
+    Nachhaltige Entwicklung 2030», BFS, 2024, siehe : https ://www.bfs.admin.
+    ch/bfs/de/home/statistiken/kataloge-datenbanken/publikationen.assetde-
+    tail.28725642.html
+
+
+
+
+6
+BFS AKTUELL
+
+
+
+
+Verteilung der Beschäftigten nach Grössenklasse, 2022                                                                                                               G6
+
+                                                                                                                                 Anzahl Beschäftigte
+                                                                           SH
+                                             BS                                 ZH                                                               957 027
+                                                                AG
+                                                                                                TG                                               500 000
+                                                                                                                                                 200 000
+                                                          BL
+                                    JU                                                               AR                                            50 000
+                                                                                                     AI
+                                                                                           SG
+                                                                                                                                 CH: 4 758 260
+                                                SO             LU         ZG
+
+                         NE                                                                                                      Grössenklasse
+                                                                                          GL
+                                                     BE
+                                                                          NW         SZ                                                Grossunternehmen
+                                                                                                                                       CH: 1 598 405 (33,6%)
+                                                                     OW
+                                                                                UR
+                                                                                                                                       mittlere Unternehmen
+                                  FR                                                                                                   CH: 959 515 (20,2%)
+                                                                                                          GR
+                    VD                                                                                                                 kleine Unternehmen
+                                                                                                                                       CH: 1 008 744 (21,2%)
+                                                                                                                                       Mikrounternehmen
+                                                                                                                                       CH: 1191596 (25,0%)
+                                                                                     TI
+                                                                                                                                 Anmerkung:
+                                                  VS                                                                             Die Beschäftigten werden
+           GE
+                                                                                                                                 geograﬁsch gemäss dem
+                                                                                                                                 Standort der Arbeitsstätten
+                                                                                                                                 verteilt.
+
+
+                                                                                                                                 0      25       50 km
+
+                                                                                                                                 Raumgliederung: Kantone
+
+
+Quelle: BFS – Statistik der Unternehmensstruktur (STATENT)                                                                                                     © BFS 2024
+
+
+
+
+Städtische Zentren besonders dynamisch                                                         Zentren zwischen 2011 und 2022 um 2,1 Prozentpunkte, während
+                                                                                               derjenige der übrigen Unternehmenstypen unverändert blieb oder
+Im folgenden Abschnitt wird die geografische Verteilung der KMU                                zurückging.
+und ihrer Beschäftigten analysiert. Der juristische Sitz jedes KMU                                Mit steigender Unternehmensgrösse verlagert sich die Be-
+ist an einem geografischen Ort registriert. Zur Ausübung seiner                                schäftigung zunehmend in städtisch geprägte Gemeinden.
+Tätigkeit kann ein KMU aber über mehrere Arbeitsstätten verfü-                                 86% der Arbeitsplätze von Grossunternehmen sind in städti-
+gen, die an verschiedenen Orten in der Schweiz ansässig sein                                   schen Zentren zu finden. Bei den KMU beläuft sich dieser Anteil
+können. Bei der vorliegenden Untersuchung wird der effektive                                   auf 68%. Darüber hinaus nahm die Beschäftigung der Grossun-
+Arbeitsort der Personen betrachtet. Dieser kann vom juristischen                               ternehmen in den städtischen Zentren zwischen 2011 und 2022
+Sitz des Unternehmens abweichen.                                                               anteilsmässig um 1,3 Prozentpunkte zu, was von einer zuneh-
+    Der Anteil der KMU ist in allen Kantonen sehr hoch und es sind                             menden Konzentration der Beschäftigung der Einheiten dieses
+kaum kantonale Unterschiede festzustellen. Auf Ebene der Be-                                   Typs in den städtischen Zentren zeugt.
+schäftigung zeigt sich jedoch ein differenzierteres Bild (vgl. Gra-                               Die steigende Anzahl Mikrounternehmen und die wachsende
+fik G 6).                                                                                      Beschäftigung in Grossunternehmen zeigen, dass städtische
+    Zwischen städtisch geprägten Kantonen (z. B. Basel-Stadt                                   Zentren äusserst attraktiv sind.
+oder Genf) und ländlichen Kantonen (z. B. Appenzell Innerrho-
+den oder Schwyz) bestehen deutliche strukturelle Unterschiede.
+Erstere weisen einen hohen Anteil an Beschäftigten in Grossun-                                 Güteraussenhandel in der Hand von Unter­
+ternehmen auf, deren Sitz nicht unbedingt im gleichen Kanton an-                               nehmen mit mehr als zehn Beschäftigten
+gesiedelt ist. Zweitere verfügen hauptsächlich über Beschäftigte
+in Mikro- und Kleinunternehmen, deren Sitz sich in der Regel im                                Als kleines Land im Herzen Europas ist die Schweiz mit globa-
+gleichen Kanton befindet.                                                                      len Wertschöpfungsketten konfrontiert. Sie profitiert von einer
+    Wird die Entwicklung der KMU-Struktur nach Gemeindetyp                                     prosperierenden Wirtschaft, die sich durch eine starke Dynamik
+betrachtet (siehe Tabelle T 5), lässt sich ein steigendes Interesse                            auf den internationalen Märkten auszeichnet und eine traditionell
+der Mikrounternehmen für städtisch geprägte Gemeinden6 beob-                                   positive Handelsbilanz ausweist. In diesem Umfeld spielen die
+achten. Der Anteil der Mikrounternehmen stieg in den städtischen                               multinationalen Unternehmensgruppen aufgrund ihrer grenz-
+                                                                                               übergreifenden Strukturen eine zentrale Rolle. Wie verhält es
+6
+    Die Definition einer städtisch geprägten Gemeinde stützt sich auf die                      sich mit den Schweizer KMU ? In diesem Kapitel wird zunächst
+    Gemeinde­t ypologie des BFS. Weitere Informationen sind unter folgender
+    Adresse verfügbar : https ://www.bfs.admin.ch/bfs/de/home/statistiken/
+                                                                                               auf die Grösse der im Güteraussenhandel tätigen Unternehmen
+    raum-umwelt/nomenklaturen/gemtyp.assetdetail.415705.html
+
+
+
+
+                                                                                                                                                                       7
+                                                                                                                                                             BFS AKTUELL
+
+
+
+
+Entwicklung der Beschäftigung und der Unternehmen nach Grössenklasse und Art der Gemeinde, 2011 und 2022 T 5
+
+    Grössenklasse                    Art der Gemeinde                                                 Unternehmen                      Beschäftigung
+
+                                                                                                                 2011         2022              2011                2022
+
+                                     Städtisch                                                                  60,1%         62,0%            46,4%                45,5%
+
+    KMU                              Ländlich                                                                   18,5%         18,3%            12,4%                12,0%
+
+                                     Intermediär (dichter periurbaner Raum und ländliche Zentren)               16,8%         15,8%             9,4%                 8,9%
+
+                                     Städtisch                                                                  51,0%         53,1%            16,2%                15,7%
+
+     Mikrounternehmen                Ländlich                                                                   16,3%         16,2%             5,3%                 4,9%
+
+                                     Intermediär (dichter periurbaner Raum und ländliche Zentren)               15,3%         14,4%             5,0%                 4,4%
+
+                                     Städtisch                                                                   6,7%          6,4%            15,2%                14,9%
+
+     Kleine Unternehmen              Ländlich                                                                    1,7%          1,6%             4,0%                 3,8%
+
+                                     Intermediär (dichter periurbaner Raum und ländliche Zentren)                1,2%          1,1%             2,6%                 2,5%
+
+                                     Städtisch                                                                   2,4%          2,5%            15,0%                14,9%
+
+     Mittlere Unternehmen            Ländlich                                                                    0,5%          0,5%             3,1%                 3,3%
+
+                                     Intermediär (dichter periurbaner Raum und ländliche Zentren)                0,3%          0,3%             1,8%                 2,0%
+
+                                     Städtisch                                                                   3,5%          3,1%            27,5%                28,8%
+
+    Grossunternehmen                 Ländlich                                                                    0,7%          0,5%             3,0%                 3,3%
+
+                                     Intermediär (dichter periurbaner Raum und ländliche Zentren)                0,4%          0,3%             1,3%                 1,5%
+
+                                                                                                                100%          100%             100%                 100%
+
+Quelle : BFS – Statistik der Unternehmensstruktur (STATENT)                                                                                                     © BFS 2024
+
+
+
+
+eingegangen. Zu diesem Zweck werden die Daten des Bundes-                                 Anteil des Export- und Importwertes von Waren
+amtes für Zoll und Grenzsicherheit (BAZG) einbezogen, die die                             nach Grössenklassen, 2022                                                   G7
+Export- und Importunternehmen sowie die Transaktionsbeträge
+abbilden.                                                                                              2% 5%                                           Mikrounternehmen
+    Grafik G7 gibt Aufschluss über den Beitrag der Grossunter-                                                                    6%
+                                                                                                                                       10%
+                                                                                                                                                       Kleine Unternehmen
+
+nehmen zum Güteraussenhandel. Mehr als die Hälfte des Werts                                                     21%                                    Mittlere Unternehmen
+                                                                                                                                                       Grossunternehmen
+(in Schweizer Franken) des Güterhandels zwischen der Schweiz                                                            58%              26%
+und dem Ausland wird von Grossunternehmen erwirtschaftet : Sie                                  72%
+
+generieren 72% des Exports und 58% des Imports. Demgegen-
+über sind die KMU, alle Grössen zusammengenommen, für
+                                                                                                      Exporte                  Importe
+über 40% des Importvolumens und rund 28% der Exporte verant-
+wortlich. Diese Werte zeigen, dass die KMU eine nicht vernach-                            Datenstand: 31.10.2024                                            gr-d-06.02.01.09
+lässigbare Rolle im Güteraussenhandel spielen. Ihre Beteiligung                           Quelle: BFS – STATENT, BAZG                                            © BFS 2024
+
+hängt jedoch von der Beschäftigtenzahl ab. Die mittleren Unter-
+nehmen verbuchen die grössten Anteile (21% der Exporte
+und 26% der Importe), gefolgt von den Klein- und schliesslich den                            Grafik G 8 verdeutlicht, dass zwischen der Unternehmens-
+Mikrounternehmen. Somit besteht ein Zusammenhang zwischen                                 grösse und der direkten Teilnahme am Güteraussenhandel ein
+der Unternehmensgrösse und dem Wert der Importe und Exporte                               positiver Zusammenhang besteht. Ein Viertel aller Schweizer
+von Gütern. Der Güteraussenhandel ist hauptsächlich in der Hand                           Unternehmen (25,3%) ist im Aussenhandel tätig und exportiert
+von Unternehmen mit mehr als zehn Beschäftigten.                                          bzw. importiert Güter. Diese Unternehmen machen jedoch mehr
+    Für eine detaillierte Analyse der Rolle der KMU beim Handel                           als zwei Drittel (69,3%) der Beschäftigten im marktwirtschaftli-
+mit dem Ausland müssen auch die Merkmale der Import- und                                  chen Sektor aus.
+Exportunternehmen, unabhängig von den absoluten Transak­
+tionsbeträgen, berücksichtigt werden. Grafik G 8 unterscheidet
+dazu zwischen Unternehmen, die mindestens ein Gut exportieren
+oder importieren und jenen, die dies nicht tun.
+
+
+
+
+8
+BFS AKTUELL
+
+
+
+
+Aussenhandel mit Waren, Verteilung der Unternehmen                                                         Art der Unternehmensgruppen                                               T6
+und Beschäftigten nach Grössenklassen, 2022     G8
+                                                                                                            Art                                  Definition
+    Nein      Ja
+                                                                                                            Eigenständig                         Unternehmen, das nicht Teil einer
+                                                                                                                                                 Gruppe ist
+               Unternehmen mit
+    Importen/Exporten von Waren                                                                             Mitglied einer Unternehmensgruppe    Unternehmen, das Teil einer
+                           Total         74,7                           25,3                                                                     ­Unternehmensgruppe ist
+                             KMU         74,9                           25,1
+               Mikrounternehmen         79,1                                   20,9                            Ausländisch kontrollierte          Gruppe mit mindestens einem
+              Kleine Unternehmen                      39,7                            60,3                      ­multinationale Unternehmens-       Mitglied in der Schweiz und
+                                                                                                                 gruppe                             ­Gruppenoberhaupt im Ausland
+             Mittlere Unternehmen                    20,8                                    79,2
+               Grossunternehmen                             8,2                                 91,8           Inländisch kontrollierte           Gruppe mit mindestens einem
+    Beschäftigte von Unternehmen                                                                                ­multi­nationale Unternehmens-      Mitglied im Ausland und
+       mit Importen/Exporten von
+                                                                                                                 gruppe                             ­Gruppenoberhaupt in der Schweiz
+                           Waren
+                             Total                      30,7                            69,3
+                                                                                                               Rein inländische                   Gruppe, bei der alle Mitglieder
+                             KMU                     44,2                         55,8                          ­Unternehmensgruppe                 in der Schweiz ansässig sind
+               Mikrounternehmen           71,1                          28,9
+              Kleine Unternehmen                       36,1                           63,9                 Quelle : BFS – STATENT, STAGRE                                      © BFS 2024
+
+             Mittlere Unternehmen                    19,2                                    80,8
+               Grossunternehmen                              4,1                                    95,9
+
+                                 100%          50%                 0%                 50%           100%       Zur Beantwortung dieser Fragen werden die ab 2014 verfüg-
+Datenstand: 31.10.2024                                                            gr-d-06.02.01.10
+                                                                                                           baren Daten der Statistik der Unternehmensgruppen (STAGRE)
+Quelle: BFS – STATENT, BAZG                                                            © BFS 2024          zu Struktur und Umfang der Unternehmensgruppen in die Ana-
+                                                                                                           lyse einbezogen. So lassen sich die KMU in einem umfassende-
+                                                                                                           ren Rahmen betrachten und gemäss einer spezifischen Termi­
+    In allen Grössenklassen ab zehn Beschäftigten sind direkt7 im                                          nologie (Tabelle T6) entsprechend ihrer Gruppenzugehörigkeit
+Güteraussenhandel tätige Unternehmen in der Mehrheit. Nahezu                                               sowie nach Gruppentyp klassieren.
+alle Grossunternehmen (91,8% der Einheiten und 95,9% der Be-                                                   Die Verteilung der Unternehmen und Beschäftigten nach Grup-
+schäftigten) sind im Güterexport und -import tätig.                                                        penzugehörigkeit (vgl. Tabelle T 7) zeigt, dass es sich bei den
+    Je grösser ein Unternehmen, desto höher die Wahrscheinlich-                                            Schweizer Unternehmen mehrheitlich um eigenständige KMU
+keit, dass es im Güteraussenhandel tätig ist. Die Grössenklasse                                            handelt (94,7%). Nur rund jedes zwanzigste KMU gehört zu einer
+ist somit ein wesentlicher Faktor für den Handel mit dem Ausland.                                          Unternehmensgruppe. Wird die Anzahl Beschäftigte der einer
+                                                                                                           Gruppe angehörenden KMU untersucht, präsentiert sich ein an-
+                                                                                                           deres Bild : Nahezu jede sechste beschäftigte Person (16%) ist in
+Zu einer multinationalen Gruppe gehörende                                                                  einem solchen Unternehmen tätig. Die Entwicklung seit 2014 fällt
+KMU handeln häufiger mit dem Ausland                                                                       allerdings je nach Art der Gruppe, zu der ein KMU gehört, sehr
+                                                                                                           unterschiedlich aus. Bei KMU, die zu einer rein inländischen
+Nachdem die Unternehmensgrösse als wesentliches Merkmal                                                    ­Unternehmensgruppe gehören, ist die Beschäftigung stabil (+1%),
+von im Güteraussenhandel tätigen Unternehmen nachgewiesen                                                   während sie bei KMU, die Teil einer multinationalen Schweizer
+wurde, wird die Gruppenzugehörigkeit näher beleuchtet. Gemäss                                               Unternehmensgruppe sind, deutlich angestiegen ist (+29%).
+einer kürzlich erschienenen Publikation des BFS zum Verhalten                                               70% dieses Anstiegs sind exogen bedingt und beispielsweise auf
+der Unternehmensgruppen8 werden rund 90% der Transaktionen                                                  die Übernahme eines eigenständigen KMU durch eine multina­
+im Güteraussenhandel (in Schweizer Franken) von Unternehmen                                                 tionale Schweizer Unternehmensgruppe zurückzuführen.
+durchgeführt, die zu einer Gruppe gehören. Wie gross ist der An-                                               Mit zwei Dritteln des Handelsvolumens dominieren Grossun-
+teil der zu einer multinationalen Gruppe gehörenden Schweizer                                              ternehmen den Güteraussenhandel. Beim übrigen Drittel, das von
+KMU ? Und wie stark ist deren Einfluss auf den Güteraussenhan-                                             den KMU generiert wird, sind nahezu 8 von 10 Franken den einer
+del im Vergleich zu anderen KMU ?                                                                          Gruppe zugehörigen KMU zuzuschreiben. Eigenständige KMU
+                                                                                                           spielen hier nur eine geringe Rolle (6,6% des Handelsvolumens),
+                                                                                                           obwohl auf sie nahezu 95% der Unternehmen und die Hälfte der
+                                                                                                           Beschäftigten (50,4%) entfallen.
+
+
+
+7
+     Natürlich können auch Unternehmen, die keine Güter importieren oder ex-
+     portieren, einen indirekten Bezug zum Güteraussenhandel haben. Sie können
+     beispielsweise Unterstützungsaufgaben übernehmen oder Waren für direkt
+     im Güteraussenhandel tätige Unternehmen bereitstellen. Für diese Publikation
+     gelten solche Unternehmen als Unternehmen ohne Güterimport- und -export-
+     tätigkeiten.
+8
+     «Portrait der Unternehmensgruppen in der Schweiz 2014–2022», BFS, 2023,
+     siehe : https ://www.bfs.admin.ch/bfs/de/home/statistiken/kataloge-daten-
+     banken/publikationen.assetdetail.29025312.html
+
+
+
+
+                                                                                                                                                                                        9
+                                                                                                                                                                             BFS AKTUELL
+
+
+
+
+Import-/Exportvolumen sowie Anzahl der Unternehmen und Beschäftigten nach Art
+der Unternehmensgruppe, 2022                                                                                                                                                           T7
+
+ Art                                     Unternehmen                                                     Beschäftigte                           Durchschnittliche   Volumen
+                                                                                                                                                Beschäftigung       Importe/Exporte
+
+                                                 Abs.                 In %       Veränderung                   Abs.      In %   Veränderung                            In Mio.         In %
+                                                                                    seit 2014,                                     seit 2014,                         Franken
+                                                                                          in %                                           in %
+
+ Total marktwirtschaftliche
+ Unternehmen                              619 946                    100,0                     +7,7       4 758 260     100,0           +9,0                  7,7     643 661         100,0
+
+ KMU :                                     618 170                    99,7                     +7,7       3 159 855      66,4           +6,5                  5,1     222 165          34,5
+
+ – Eigenständig                            587 333                    94,7                     +6,9       2 399 705      50,4           +4,6                  4,1      42 205           6,6
+
+ – Mitglied einer rein
+   inländischen
+   Unternehmensgruppe                       12 260                     2,0                 +18,8            258 213       5,4           +1,0                 21,1      13 771           2,1
+
+ – Mitglied einer inländischen
+   multinationalen
+   Unternehmensgruppe                       10 141                     1,6                 +49,2            275 875       5,8          +29,0                 27,2      48 112           7,5
+
+ –Mitglied einer ausländischen
+    multinationalen Unternehmens-
+    gruppe                                   8 436                     1,4                 +15,0            226 062       4,8          +12,2                 26,8     118 078          18,3
+
+ Grossunternehmen                            1 776                     0,3                 +13,7          1 598 405      33,6          +14,3                900,0     421 496          65,5
+
+Quelle : BFS – STATENT, STAGRE, BAZG                                                                                                                                            © BFS 2024
+
+
+
+
+Anteil der am Aussenhandel mit Gütern beteiligten                                                                  Grafik G 9 vergleicht den Anteil der Unternehmen, die am Aus­
+Unternehmen und Beschäftigten nach                                                                             senhandel teilnehmen, nach Gruppenzugehörigkeit, und zeigt den
+Unternehmenstypen, 2022                           G9                                                           Kontrast zwischen eigenständigen und einer Gruppe angehören-
+                                                                                                               den KMU noch deutlicher auf. Nur 23,5% der eigenständigen
+     Nein      Ja
+                                                                                                               KMU beteiligen sich am internationalen Warenhandel. Bei den
+                                                                                                               KMU, die Teil einer Gruppe sind, ist dieser Anteil mindestens
+                Unternehmen mit                                                                                zweimal so hoch.
+     Importen/Exporten von Waren
+                            Total         74,7                            25,3                                     Der Vergleich zwischen den Unternehmen, die Teil einer
+                              KMU         74,9                            25,1                                 Schweizer Multinationalen sind, und jenen, die einer ausländisch
+             Eigenständige KMU            76,5                         23,5                                    kontrollierten Gruppe angehören, führt zu einem interessanten
+   KMU in einer rein inländischen
+           Unternehmensgruppe
+                                                  50,0                           50,0                          Ergebnis : Es gibt 20% mehr Unternehmen, die Teil einer Schwei-
+      KMU in einer inländischen                                                                                zer Multinationalen sind. Die durchschnittliche Anzahl Beschäf-
+                  multinationalen                   44,0                           56,0
+           Unternehmensgruppe                                                                                  tigte ist bei KMU in Schweizer Multinationalen (27,2 Beschäftigte)
+     KMU in einer ausländischen                                                                                und KMU in ausländischen Multinationalen (26,8 Beschäftigte)
+                  multinationalen                        33,7                           66,3
+           Unternehmensgruppe                                                                                  vergleichbar. Das Handelsvolumen der zu Schweizer Multinatio-
+             Grossunternehmen                              8,2                                   91,8
+                                                                                                               nalen gehörenden KMU ist dagegen 59% tiefer. Über die Hälfte
+  Beschäftigte von Unternehmen
+     mit Importen/Exporten von                                                                                 des Aussenhandels von KMU wird von Unternehmen getätigt, die
+                           Waren
+                                                                                                               Teil einer ausländischen multinationalen Gruppe sind.
+                             Total                       30,7                           69,3
+                              KMU                   44,2                           55,8                            Schweizer KMU werden somit eher selten von einer Gruppe
+               Eigenständige KMU                  52,9                           47,1                          kontrolliert und wenn doch, handelt es sich in der Regel um grös­
+     KMU in einer rein inländischen
+             Unternehmensgruppe
+                                                           24,1                           75,9                 sere KMU mit stärkerem Einfluss auf den Güteraussenhandel.
+        KMU in einer inländischen                                                                              In diesem Sinne spielt die Gruppenzugehörigkeit für KMU eine
+                    multinationalen                     15,5                                   84,5
+             Unternehmensgruppe                                                                                entscheidende Rolle. Besonders markant ist das grosse Volumen
+       KMU in einer ausländischen                                                                              im internationalen Güteraussenhandel von KMU, die zu einer aus-
+                    multinationalen                        9,5                                  90,5
+             Unternehmensgruppe                                                                                ländischen multinationalen Gruppe gehören.
+               Grossunternehmen                                4,1                                95,9             In den vorangehenden Abschnitten wurde der Aussenhandel
+                                  100%       50%                     0%             50%           100%         der Schweizer KMU untersucht. Aus dieser Analyse geht her-
+                                                                                                               vor, dass nicht nur die Unternehmensgrösse, sondern auch die
+Datenstand: 31.10.2024                                                             gr-d-06.02.01.11
+Quelle: BFS – STATENT, STAGRE, BAZG                                                     © BFS 2024             Gruppenzugehörigkeit eine wichtige Rolle für den internationalen
+                                                                                                               Warenhandel spielt. Neben diesen beiden wichtigen Faktoren
+                                                                                                               können zahlreiche andere Gründe ein Unternehmen veranlassen,
+                                                                                                               im Güteraussenhandel tätig zu werden.
+
+
+
+
+10
+BFS AKTUELL
+
+
+
+
+Verteilung der Unternehmen nach Grössenklasse in ausgewählten Ländern, 2022                                                                                           T8
+
+ Länder                         Mikrounternehmen             Kleine Unternehmen   Mittlere Unternehmen               KMU      Grossunternehmen       Anzahl Unternehmen
+
+ Griechenland                                  94,4%                      5,0%                     0,5%              99,9%                   0,1%                 757 825
+
+ Portugal                                      95,4%                       3,9%                    0,6%              99,9%                   0,1%               1 019 630
+
+ Italien                                       94,3%                      5,0%                     0,6%              99,9%                   0,1%               3 737 105
+
+ Slowakei                                      97,2%                       2,2%                    0,5%              99,9%                   0,1%                 548 439
+
+ Ungarn                                        95,4%                       3,9%                    0,6%              99,9%                   0,1%                 764 082
+
+ Niederlande                                   96,2%                       3,1%                    0,6%              99,9%                   0,1%               1 499 001
+
+ Frankreich                                    95,1%                       4,2%                    0,6%              99,9%                   0,1%               3 508 194
+
+ Spanien                                       94,2%                      5,0%                     0,7%              99,9%                   0,1%               2 705 092
+
+ Belgien                                       95,9%                       3,4%                    0,6%              99,9%                   0,1%                 724 648
+
+ Türkei                                        94,0%                      5,0%                     0,8%              99,8%                   0,2%               3 472 557
+
+ Polen                                         95,2%                       3,9%                    0,7%              99,8%                   0,2%               2 164 959
+
+ Slowenien                                     94,4%                       4,6%                    0,8%              99,8%                   0,2%                 160 897
+
+ Lettland                                      91,2%                       7,3%                    1,3%              99,8%                   0,2%                 107 254
+
+ Finnland                                      94,2%                       4,7%                    0,9%              99,8%                   0,2%                 340 290
+
+ Kroatien                                      92,2%                       6,6%                    1,0%              99,8%                   0,2%                 195 142
+
+ Norwegen                                      91,8%                       6,9%                    1,1%              99,8%                   0,2%                 324 721
+
+ Österreich                                    89,2%                       9,1%                    1,4%              99,7%                   0,3%                 416 986
+
+ Dänemark                                      89,4%                       8,6%                    1,7%              99,7%                   0,3%                 246 939
+
+ Schweiz                                       86,9%                     10,9%                     1,9%             99,7%                    0,3%                 383 290
+
+ Deutschland                                   83,6%                     13,8%                     2,2%              99,6%                   0,4%               2 571 460
+
+ Luxemburg                                     86,5%                     10,8%                     2,2%              99,5%                   0,5%                  35 006
+
+Quelle : OECD – SDBS (Structural Business Statistics) ; BFS – STATENT                                                                                           © BFS 2024
+
+
+
+
+    Eine Untersuchung der Struktur der Export-/Importeinheiten                            Schweizer KMU im internationalen Vergleich
+nach Wirtschaftszweig zeigt, dass in gewissen Zweigen ein be-                             deutlich grösser
+deutender Anteil der eigenständigen KMU Güterhandel mit dem
+Ausland betreibt. Das Kriterium der Zugehörigkeit zu einer Gruppe                         Auf internationaler Ebene9 bilden KMU die grosse Mehrheit der
+ist deshalb nicht als Grundvoraussetzung zu betrachten. Es fällt                          Unternehmen. 2022 betrug der Anteil der KMU im marktwirt-
+jedoch auf, dass diese eigenständigen, im Import/Export tätigen                           schaftlichen Sektor in allen untersuchten Ländern mindes-
+KMU durchschnittlich grösser sind als eigenständige KMU ohne                              tens 99,5%10 (siehe Tabelle T 8). Allerdings bestehen strukturelle
+internationalen Warenhandel.                                                              Unterschiede nach Grössenklasse der KMU. Mit 86,9% Mikro­
+    Einer der im Güteraussenhandel stark vertretenen Wirt-                                unternehmen zählt die Schweiz zusammen mit Deutschland
+schaftszweige ist der Grosshandel (NOGA 46). Er umfasst rund                              (83,6%) und Luxemburg (86,5%) zu den Ländern mit dem nied-
+16 850 eigenständige KMU, von denen zwei Drittel (66,1%) Waren                            rigsten Anteil an Mikrounternehmen. Dafür ist in der Schweiz die
+importieren oder exportieren.                                                             Zahl der kleinen und mittleren Unternehmen grösser.
+    Einige Wirtschaftszweige weisen dasselbe Profil auf wie der
+Grosshandel, mit einem hohen Anteil eigenständiger, relativ gros­
+ser warenimportierender und -exportierender KMU. Dies trifft                              9
+                                                                                               Die Daten stammen aus der OECD-Datenbank zur Statistik der Unternehmens-
+hauptsächlich auf die «Herstellung von Datenverarbeitungsge-                                   struktur (Dataset : SDBS Structural Business Statistics [ISIC Rev. 4]).
+räten, elektronischen und optischen Erzeugnissen» (NOGA 26),                              10
+                                                                                               Hierzu ist anzumerken, dass sich die in den OECD-Datenbanken zu struk-
+insbesondere die «Herstellung von Uhren» (NOGA 2652), den                                      turellen Statistiken verwendete Definition des Businesssektors stark von
+                                                                                               der in den vorangegangenen Kapiteln verwendeten Definition unterscheidet.
+«Maschinenbau» (NOGA 28), die «Herstellung von chemischen                                      Während der marktwirtschaftliche Sektor in der Schweiz lediglich die öffent­
+Erzeugnissen» (NOGA 20) oder den «Detailhandel» (NOGA 47) zu.                                  liche Verwaltung und private Organisationen ohne Erwerbszweck (POoE)
+    Beim internationalen Warenhandel hängt die Bedeutung der                                   ausschliesst, geht die OECD mit ihrer Unterteilung noch weiter : Neben den
+                                                                                               öffentlichen Verwaltungen und POoE klammert der Konsolidierungsperimeter
+Gruppenzugehörigkeit sowie der Unternehmensgrösse vom                                          der OECD auch die Landwirtschaft, die Finanzintermediation (Banken und
+Wirtschaftssektor des Unternehmens ab. Demnach können auch                                     Versicherungen), die staatsnahen Wirtschaftszweige (Bildung, Gesundheit
+                                                                                               und Sozialwesen) sowie Tätigkeiten betreffend Kunst, Erholung und sonstige
+eigenständige KMU im Warenhandel sehr aktiv sein.                                              Dienstleistungen aus. Die Zahlen der Schweiz wurden daher so angepasst,
+                                                                                               dass sie dem Referenzanalyserahmen der OECD entsprechen.
+
+
+
+
+                                                                                                                                                                         11
+                                                                                                                                                              BFS AKTUELL
+
+
+
+
+    Da die Schweiz einen vergleichsweise hohen Anteil an Unter-       Verteilung der Beschäftigten nach Grössenklasse im
+nehmen mit mindestens zehn Beschäftigten aufweist, verfügt sie        internationalen Vergleich (Auswahl), 2022       G10
+im internationalen Vergleich über verhältnismässig grosse KMU.
+                                                                        Mikrounternehmen             Kleine Unternehmen               Mittlere Unternehmen
+Dieser Anteil sorgt auch für eine relative Homogenität bei der Ver-
+                                                                        Grossunternehmen
+teilung der Beschäftigten auf die einzelnen Grössenklassen und
+einen im Ländervergleich überdurchschnittlichen Stellenanteil in
+KMU mit 10 bis 249 Beschäftigten (vgl. Grafik G10).                     Griechenland        47%                                      25%                      13%       15%
+                                                                               Portugal     40%                             20%                         17%             23%
+                                                                               Lettland     28%                    26%                                  23%             23%
+                                                                                 Italien    41%                                21%                     14%              24%
+Zusammenfassung                                                            Slowenien        35%                          20%                        19%                 26%
+                                                                                Türkiye     37%                           19%                      17%                  27%
+Mit mehr als 99% der Einheiten und knapp zwei Dritteln der Be-                 Slowakei     43%                                 15%                15%                  27%
+                                                                                Ungarn      38%                            18%                    15%                   29%
+schäftigung des marktwirtschaftlichen Sektors sind die KMU der
+                                                                               Kroatien     32%                      21%                          18%                   29%
+Grundpfeiler der Schweizer Wirtschaft. Zwischen 2011 und 2022             Luxemburg         19%          27%                                     23%                    31%
+verlief die Entwicklung zunächst fast linear, gefolgt von ausserge-            Schweiz      23%              24%                              21%                       32%
+wöhnlichen Schwankungen in den Jahren 2019 bis 2022. Nach                  Norwegen         22%              26%                              20%                       32%
+                                                                               Spanien      33%                       20%                    14%                        33%
+einem starken Beschäftigungsrückgang im Jahr 2020 erholten
+                                                                                 Polen      35%                          16%                 15%                        34%
+sich die KMU im Folgejahr und setzten ihr Wachstum 2022 fort.              Österreich       25%                23%                           18%                        34%
+   Tendenziell ist eine starke Tertiärisierung festzustellen. Nach       Niederlande        29%                    19%                       18%                        34%
+mehreren durchzogenen Jahren fand auch die Beschäftigung in                Dänemark         20%          24%                                 22%                        34%
+                                                                                Belgien     33%                       16%                   15%                         36%
+den KMU des Sekundärsektors zu ihrem Niveau von 2011 zurück.
+                                                                               Finnland     21%           22%                              20%                          37%
+Sowohl 2021 als auch 2022 wurde gesamtwirtschaftlich bei den            Deutschland         19%          22%                          17%                               42%
+KMU ein starkes Beschäftigungswachstum verzeichnet, das dem                Frankreich       27%                 16%               12%                                   45%
+
+stärksten Anstieg innerhalb eines Zeitraums von zwei Jahren                                0%          20%               40%                60%               80%       100%
+seit 2011 entspricht.
+                                                                      Datenstand: 31.10.2024                                                                  gr-d-06.02.01.12
+   Auch 2022 war die Wirtschaft noch von der Pandemie beein-          Quelle: OECD – SDBS (Structural Business Statistics); BFS –                                  © BFS 2024
+flusst, vor allem im Wirtschaftszweig «Gesundheits- und Sozial-       STATENT
+
+wesen», der schweizweit an zweiter Stelle lag. Hier verzeichneten
+die Grossunternehmen hauptsächlich bei den «Krankenhäusern
+und Pflegeheimen» mehr Stellen, während die KMU insbesondere
+bei den «sonstigen Tätigkeiten im Gesundheitswesen» wie der
+Pflege zu Hause, den medizinischen Labors, der Psychotherapie
+oder der Psychologie mehr Beschäftigte registrierten. Die ande-
+ren von der Covid-19-Pandemie beeinträchtigten Branchen, allen
+voran die Tourismusbranche, weisen nach und nach wieder ein
+ähnliches bzw. sogar leicht höheres Beschäftigungsniveau auf          Herausgeber:              Bundesamt für Statistik (BFS)
+
+als vor der Pandemie.                                                 Auskunft:                 statent@bfs.admin.ch, Tel. +41 58 463 62 66
+
+   Die vorliegende Publikation zeigt vier Trends auf : den bedeu-     Redaktion:                Nicolas Vallon, BFS
+
+tenden Frauenanteil in KMU, die zunehmende Bedeutung der sehr         Reihe:                    Statistik der Schweiz
+kleinen Unternehmen, eine verstärkte Konzentration in den städ-       Themenbereich:            06 Industrie und Dienstleistungen
+tischen Gemeinden und einen relativ grossen Beitrag der KMU           Originaltext:             Französisch
+zum Güteraussenhandel. Beim vierten Punkt sind die Unterneh-          Übersetzung:              Sprachdienste BFS
+mensgrösse und die Zugehörigkeit zu einer Unternehmensgruppe          Layout:                   Publishing und Diffusion PUB, BFS
+massgebende Faktoren.                                                 Grafiken, Karten:         Publishing und Diffusion PUB, BFS
+   Im internationalen Vergleich zeichnet sich die Schweiz durch       Online:                   www.statistik.ch
+eine homogenere Unternehmenslandschaft in Bezug auf die
+                                                                      Print:                    www.statistik.ch
+Grössenklassen sowie einen höheren Beschäftigtenanteil in den                                   Bundesamt für Statistik, CH-2010 Neuchâtel,
+KMU aus.                                                                                        order@bfs.admin.ch, Tel. +41 58 463 60 60
+                                                                                                Druck in der Schweiz
+                                                                      Copyright:                BFS, Neuchâtel 2024
+                                                                                                Wiedergabe unter Angabe der Quelle
+                                                                                                für nichtkommerzielle Nutzung gestattet
+                                                                      BFS-Nummer:               1661-2200
+
+
+
+
+                                                                      Die Informationen in dieser Publikation tragen zur Messung
+                                                                      der Ziele für nachhaltige Entwicklung (SDG) bei.
+
+                                                                                                Indikatorensystem MONET 2030
+                                                                                                www.statistik.ch → Statistiken → Nachhaltige Entwicklung
+                                                                                                → Das MONET 2030-Indikatorensystem
+
+12
+

@@ -1,0 +1,46 @@
+Répartition des emplois par classe de taille, en 2023
+                                                                                                             Nombre d'emplois
+                                                                         SH
+                                          BS
+                                                                                                                                971 392
+                                                                              ZH
+                                                                                              TG                                 500 000
+                                                              AG
+                                                                                                                                 200 000
+                                                      BL
+                                     JU                                                            AR                             50 000
+                                                                                                   AI
+                                                                                         SG
+                                                                                                             CH: 4 818383
+                                            SO               LU         ZG
+
+                        NE                                                                                   Classe de taille
+                                                                                        GL
+                                                 BE                                                                Grandes entreprises
+                                                                        NW         SZ
+                                                                                                                   CH: 1 633 276 (33,9%)
+                                                                   OW
+                                                                              UR
+                                                                                                                   Moyennes entreprises
+                                FR                                                                                 CH: 978 425 (20,3%)
+                                                                                                        GR
+                   VD                                                                                              Petites entreprises
+                                                                                                                   CH: 1 015 392 (21,1%)
+                                                                                                                   Microentreprises
+                                                                                                                   CH: 1191 290 (24,7%)
+                                                                                   TI
+                                                                                                             Les emplois sont répartis
+                                               VS                                                            géographiquement selon la
+                                                                                                             localisation des établissements.
+          GE
+
+
+
+
+                                                                                                             0       25         50 km
+
+                                                                                                             Niveau géographique: cantons
+
+État des données: 21.08.2025                                                                                                            ma-f-06.02.01
+Source: OFS – Statistique structurelle des entreprises (STATENT)                                                                         © OFS 2025
+
