@@ -12,7 +12,7 @@
 "libelle": "Limited Liability Company(LLC)",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 4064,
+"total": 5234,
 "actives": 0
 },
 {
@@ -20,15 +20,7 @@
 "libelle": "Corporation",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 3349,
-"actives": 0
-},
-{
-"forme": "(société, forme non précisée)",
-"libelle": "(société, forme non précisée)",
-"categorie": "AUTRE",
-"elf": null,
-"total": 2271,
+"total": 3891,
 "actives": 0
 },
 {
@@ -40,11 +32,27 @@
 "actives": 0
 },
 {
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 312,
+"actives": 0
+},
+{
 "forme": "Non-Profit Organization",
 "libelle": "Non-Profit Organization",
 "categorie": "ASSOCIATION",
 "elf": null,
 "total": 269,
+"actives": 0
+},
+{
+"forme": "Professional Corporation",
+"libelle": "Professional Corporation",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 227,
 "actives": 0
 },
 {
@@ -68,7 +76,7 @@
 "libelle": "Limited Liability Partnership",
 "categorie": "PERSONNES",
 "elf": null,
-"total": 106,
+"total": 120,
 "actives": 0
 },
 {
@@ -112,16 +120,24 @@
 "actives": 0
 },
 {
-"forme": "501(c)19 � Non Profit Veterans",
-"libelle": "501(c)19 � Non Profit Veterans",
+"forme": "Limited Partnership",
+"libelle": "Limited Partnership",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 6,
+"actives": 0
+},
+{
+"forme": "501(c)6 � Non Profit Membership",
+"libelle": "501(c)6 � Non Profit Membership",
 "categorie": "ASSOCIATION",
 "elf": null,
 "total": 3,
 "actives": 0
 },
 {
-"forme": "501(c)6 � Non Profit Membership",
-"libelle": "501(c)6 � Non Profit Membership",
+"forme": "501(c)19 � Non Profit Veterans",
+"libelle": "501(c)19 � Non Profit Veterans",
 "categorie": "ASSOCIATION",
 "elf": null,
 "total": 3,

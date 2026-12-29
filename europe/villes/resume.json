@@ -147,6 +147,18 @@
   "actives": 28544,
   "placees": 28206
  },
+ "ca-bc": {
+  "actives": 1624958,
+  "placees": 0
+ },
+ "ca-nt": {
+  "actives": 739,
+  "placees": 739
+ },
+ "ca-on": {
+  "actives": 34570,
+  "placees": 33501
+ },
  "cc": {
   "actives": 91,
   "placees": 91
@@ -876,8 +888,8 @@
   "placees": 1651963
  },
  "tz": {
-  "actives": 356878,
-  "placees": 318399
+  "actives": 356944,
+  "placees": 318456
  },
  "ua": {
   "actives": 1484023,
@@ -988,8 +1000,8 @@
   "placees": 37151
  },
  "us-ms": {
-  "actives": 12382,
-  "placees": 12382
+  "actives": 392822,
+  "placees": 378067
  },
  "us-mt": {
   "actives": 9660,

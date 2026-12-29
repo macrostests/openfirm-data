@@ -515,6 +515,9 @@ def suede():
                     f.write(b)
         except Exception as e:
             print(f"[se] coupure ({type(e).__name__}), reprise", flush=True)
+            if essai >= 2 and not (os.path.exists(z) and os.path.getsize(z)):   # 28.12 : le site ne répond pas du tout : on n'insiste pas
+                raise RuntimeError("le site ne répond pas ; base non touchée")
+            time.sleep(30)
         if attendu and os.path.getsize(z) >= attendu:
             break
     print(f"[se] reçu {os.path.getsize(z)} octets sur {attendu}", flush=True)
@@ -9433,7 +9436,15 @@ def ca_bc():   # Colombie-Britannique : OrgBook BC (interface officielle, licenc
     if len(d) < 0.8 * T:
         L.stop("moins de 80 % des entités annoncées")
     d["statut"] = d["etat"].map({"ACT": "actif", "HIS": "radie"}).fillna("autre"); d["individuelle"] = d["forme_brute"].eq("SP"); d["pays"] = "ca-bc"; d["id"] = "ca-bc:" + d["numero"]; d["numero_registre"] = d["numero"]
-    d["source"] = "OrgBook BC (BC Registries)"; d["licence"] = "Open Government Licence – British Columbia"; ecrire("ca-bc", d); L.fini()
+    d["source"] = "OrgBook BC (BC Registries)"; d["licence"] = "Open Government Licence – British Columbia"; f = r2_json("ca-bc/stats.json")
+    if f:   # 29.12 : les associations, les sociétés d'autres provinces et les fermées (ca-bc-plus) restent dans la base ; une active de la même série de numéros qui a disparu est fermée
+        r2().download_file("openfirm-site", "_state/europe/ca-bc/entreprises.parquet", "/tmp/ca-bc-base.parquet"); a = pd.read_parquet("/tmp/ca-bc-base.parquet"); a = a[~a["numero"].isin(set(d["numero"]))].copy()
+        serie = lambda x: x.str.extract(r"^([A-Z]*)")[0]; v = serie(d["numero"]).value_counts(); m = a["statut"].eq("actif") & serie(a["numero"]).isin(set(v.index[v >= 100]))
+        print(f"[ca-bc] {len(a)} lignes gardées de la base, dont {int(m.sum())} actives disparues, marquées fermées", flush=True)
+        if m.sum() > 0.1 * len(d):
+            L.stop("trop d'actives disparues, base non touchée")
+        a.loc[m, "statut"] = "radie"; d = pd.concat([a, d.reindex(columns=a.columns)], ignore_index=True)
+    ecrire("ca-bc", d); L.fini()
 
 
 def aruba():   # 23.12 : registre de la Chambre de commerce d'Aruba (interface publique du site ; conditions : copie soumise à accord ; lecture autorisée par Louis le 23.12, 9 h 07). Jamais les dirigeants
@@ -11811,7 +11822,7 @@ PAYS = {
         "pe": perou, "ar": argentine, "il": israel, "cl": chili,
         "tw": taiwan, "ec": equateur, "jp": japon, "cy": chypre,
         "py": paraguay, "mx": mexique, "in": inde,
-        "co": colombie, "us-ia": us_ia, "ca-bc": ca_bc, "do": rep_dominicaine, "mt": malte, "md": moldavie2, "jo": jordanie, "sondes": sondes_monde, "th": thailande, "de": allemagne_lei, "de-socle": allemagne, "es": espagne, "pl": pologne, "sondes5": sondes5, "sondes2": sondes2, "sondes3": sondes3, "is": islande, "sondes4": sondes4}
+        "co": colombie, "us-ia": us_ia, "ca-bc": lambda: recent("ca-bc", 25) or ca_bc(), "do": rep_dominicaine, "mt": malte, "md": moldavie2, "jo": jordanie, "sondes": sondes_monde, "th": thailande, "de": allemagne_lei, "de-socle": allemagne, "es": espagne, "pl": pologne, "sondes5": sondes5, "sondes2": sondes2, "sondes3": sondes3, "is": islande, "sondes4": sondes4}
 
 if __name__ == "__main__":
     choix = (sys.argv[1] if len(sys.argv) > 1 else "gb,no,ie,fr").split(",")

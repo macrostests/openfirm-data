@@ -4,15 +4,15 @@
 "libelle": "Limited Liability Company(LLC)",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 17428,
+"total": 25960,
 "actives": 0
 },
 {
-"forme": "(société, forme non précisée)",
-"libelle": "(société, forme non précisée)",
-"categorie": "AUTRE",
+"forme": "Corporation",
+"libelle": "Corporation",
+"categorie": "ACTIONS",
 "elf": null,
-"total": 14519,
+"total": 13900,
 "actives": 0
 },
 {
@@ -24,14 +24,6 @@
 "actives": 12917
 },
 {
-"forme": "Corporation",
-"libelle": "Corporation",
-"categorie": "ACTIONS",
-"elf": null,
-"total": 10944,
-"actives": 0
-},
-{
 "forme": "Subchapter S Corporation",
 "libelle": "Subchapter S Corporation",
 "categorie": "ACTIONS",
@@ -40,11 +32,27 @@
 "actives": 0
 },
 {
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1955,
+"actives": 0
+},
+{
+"forme": "Professional Corporation",
+"libelle": "Professional Corporation",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 960,
+"actives": 0
+},
+{
 "forme": "Limited Liability Partnership",
 "libelle": "Limited Liability Partnership",
 "categorie": "PERSONNES",
 "elf": null,
-"total": 322,
+"total": 406,
 "actives": 0
 },
 {
@@ -77,6 +85,14 @@
 "categorie": "ASSOCIATION",
 "elf": null,
 "total": 91,
+"actives": 0
+},
+{
+"forme": "Limited Partnership",
+"libelle": "Limited Partnership",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 32,
 "actives": 0
 },
 {
@@ -128,17 +144,17 @@
 "actives": 0
 },
 {
-"forme": "Housing Co-op",
-"libelle": "Housing Co-op",
-"categorie": "COOPERATIVE",
+"forme": "501(c)6 � Non Profit Membership",
+"libelle": "501(c)6 � Non Profit Membership",
+"categorie": "ASSOCIATION",
 "elf": null,
 "total": 1,
 "actives": 0
 },
 {
-"forme": "501(c)6 � Non Profit Membership",
-"libelle": "501(c)6 � Non Profit Membership",
-"categorie": "ASSOCIATION",
+"forme": "Housing Co-op",
+"libelle": "Housing Co-op",
+"categorie": "COOPERATIVE",
 "elf": null,
 "total": 1,
 "actives": 0

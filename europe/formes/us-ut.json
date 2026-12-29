@@ -4,7 +4,7 @@
 "libelle": "Limited Liability Company(LLC)",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 20952,
+"total": 26994,
 "actives": 0
 },
 {
@@ -12,7 +12,7 @@
 "libelle": "Corporation",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 12794,
+"total": 15324,
 "actives": 0
 },
 {
@@ -24,19 +24,27 @@
 "actives": 11834
 },
 {
-"forme": "(société, forme non précisée)",
-"libelle": "(société, forme non précisée)",
-"categorie": "AUTRE",
-"elf": null,
-"total": 10718,
-"actives": 0
-},
-{
 "forme": "Subchapter S Corporation",
 "libelle": "Subchapter S Corporation",
 "categorie": "ACTIONS",
 "elf": null,
 "total": 9002,
+"actives": 0
+},
+{
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1120,
+"actives": 0
+},
+{
+"forme": "Professional Corporation",
+"libelle": "Professional Corporation",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 960,
 "actives": 0
 },
 {
@@ -52,7 +60,7 @@
 "libelle": "Limited Liability Partnership",
 "categorie": "PERSONNES",
 "elf": null,
-"total": 333,
+"total": 373,
 "actives": 0
 },
 {
@@ -88,6 +96,14 @@
 "actives": 0
 },
 {
+"forme": "Limited Partnership",
+"libelle": "Limited Partnership",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 26,
+"actives": 0
+},
+{
 "forme": "501(c)3 � Non Profit",
 "libelle": "501(c)3 � Non Profit",
 "categorie": "ASSOCIATION",
@@ -96,16 +112,16 @@
 "actives": 0
 },
 {
-"forme": "Joint Venture",
-"libelle": "Joint Venture",
+"forme": "Tribal Concerns",
+"libelle": "Tribal Concerns",
 "categorie": "AUTRE",
 "elf": null,
 "total": 8,
 "actives": 0
 },
 {
-"forme": "Tribal Concerns",
-"libelle": "Tribal Concerns",
+"forme": "Joint Venture",
+"libelle": "Joint Venture",
 "categorie": "AUTRE",
 "elf": null,
 "total": 8,

@@ -1,0 +1,170 @@
+[
+{
+"forme": "BC",
+"libelle": "BC",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 1552530,
+"actives": 586822
+},
+{
+"forme": "SP",
+"libelle": "SP",
+"categorie": "INDIVIDUELLE",
+"elf": null,
+"total": 842640,
+"actives": 793158
+},
+{
+"forme": "GP",
+"libelle": "GP",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 148718,
+"actives": 137360
+},
+{
+"forme": "A",
+"libelle": "A",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 133089,
+"actives": 42630
+},
+{
+"forme": "S",
+"libelle": "S",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 83488,
+"actives": 32665
+},
+{
+"forme": "LP",
+"libelle": "LP",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 17238,
+"actives": 12598
+},
+{
+"forme": "C",
+"libelle": "C",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 14917,
+"actives": 5609
+},
+{
+"forme": "ULC",
+"libelle": "ULC",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 7901,
+"actives": 4755
+},
+{
+"forme": "XP",
+"libelle": "XP",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 4268,
+"actives": 2675
+},
+{
+"forme": "LL",
+"libelle": "LL",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 3450,
+"actives": 2886
+},
+{
+"forme": "QE",
+"libelle": "QE",
+"categorie": "AUTRE",
+"elf": null,
+"total": 3138,
+"actives": 3
+},
+{
+"forme": "XS",
+"libelle": "XS",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 2718,
+"actives": 1497
+},
+{
+"forme": "CP",
+"libelle": "CP",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 2502,
+"actives": 792
+},
+{
+"forme": "BEN",
+"libelle": "BEN",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 1205,
+"actives": 980
+},
+{
+"forme": "QD",
+"libelle": "QD",
+"categorie": "AUTRE",
+"elf": null,
+"total": 848,
+"actives": 1
+},
+{
+"forme": "PA",
+"libelle": "PA",
+"categorie": "AUTRE",
+"elf": null,
+"total": 461,
+"actives": 244
+},
+{
+"forme": "XL",
+"libelle": "XL",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 176,
+"actives": 148
+},
+{
+"forme": "FI",
+"libelle": "FI",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 144,
+"actives": 27
+},
+{
+"forme": "CC",
+"libelle": "CC",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 131,
+"actives": 61
+},
+{
+"forme": "QA",
+"libelle": "QA",
+"categorie": "AUTRE",
+"elf": null,
+"total": 65,
+"actives": 1
+},
+{
+"forme": "MF",
+"libelle": "MF",
+"categorie": "AUTRE",
+"elf": null,
+"total": 61,
+"actives": 46
+}
+]

@@ -4,7 +4,7 @@
 "libelle": "Limited Liability Company(LLC)",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 10718,
+"total": 13918,
 "actives": 0
 },
 {
@@ -20,15 +20,7 @@
 "libelle": "Corporation",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 5797,
-"actives": 0
-},
-{
-"forme": "(société, forme non précisée)",
-"libelle": "(société, forme non précisée)",
-"categorie": "AUTRE",
-"elf": null,
-"total": 5333,
+"total": 6862,
 "actives": 0
 },
 {
@@ -37,6 +29,14 @@
 "categorie": "ACTIONS",
 "elf": null,
 "total": 2108,
+"actives": 0
+},
+{
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 816,
 "actives": 0
 },
 {
@@ -56,6 +56,14 @@
 "actives": 0
 },
 {
+"forme": "Professional Corporation",
+"libelle": "Professional Corporation",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 227,
+"actives": 0
+},
+{
 "forme": "Single Member LLC",
 "libelle": "Single Member LLC",
 "categorie": "LIMITEE",
@@ -68,7 +76,7 @@
 "libelle": "Limited Liability Partnership",
 "categorie": "PERSONNES",
 "elf": null,
-"total": 174,
+"total": 188,
 "actives": 0
 },
 {
@@ -85,6 +93,14 @@
 "categorie": "ASSOCIATION",
 "elf": null,
 "total": 15,
+"actives": 0
+},
+{
+"forme": "Limited Partnership",
+"libelle": "Limited Partnership",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 11,
 "actives": 0
 },
 {

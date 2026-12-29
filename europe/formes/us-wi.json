@@ -4,7 +4,7 @@
 "libelle": "Limited Liability Company(LLC)",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 36604,
+"total": 45337,
 "actives": 0
 },
 {
@@ -20,15 +20,7 @@
 "libelle": "Corporation",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 21062,
-"actives": 0
-},
-{
-"forme": "(société, forme non précisée)",
-"libelle": "(société, forme non précisée)",
-"categorie": "AUTRE",
-"elf": null,
-"total": 15267,
+"total": 24998,
 "actives": 0
 },
 {
@@ -37,6 +29,14 @@
 "categorie": "ACTIONS",
 "elf": null,
 "total": 12156,
+"actives": 0
+},
+{
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 2430,
 "actives": 0
 },
 {
@@ -68,7 +68,7 @@
 "libelle": "Limited Liability Partnership",
 "categorie": "PERSONNES",
 "elf": null,
-"total": 543,
+"total": 617,
 "actives": 0
 },
 {
@@ -96,6 +96,14 @@
 "actives": 0
 },
 {
+"forme": "Professional Corporation",
+"libelle": "Professional Corporation",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 61,
+"actives": 0
+},
+{
 "forme": "501(c)6 � Non Profit Membership",
 "libelle": "501(c)6 � Non Profit Membership",
 "categorie": "ASSOCIATION",
@@ -107,6 +115,14 @@
 "forme": "Qualified Joint-Venture (spouses)",
 "libelle": "Qualified Joint-Venture (spouses)",
 "categorie": "AUTRE",
+"elf": null,
+"total": 33,
+"actives": 0
+},
+{
+"forme": "Limited Partnership",
+"libelle": "Limited Partnership",
+"categorie": "PERSONNES",
 "elf": null,
 "total": 33,
 "actives": 0

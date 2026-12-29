@@ -589,6 +589,7 @@
  "kz-aifc": {"freq": "mensuel", "jour": 16, "donne": ["kz"], "partiels": ["kz"], "registre": "Kazakhstan, registre public du centre financier d'Astana (AIFC), partiel"},
  "ca-odb": {"freq": "mensuel", "jour": 6, "registre": "Statistique Canada, Open Database of Businesses 2023 (Licence du gouvernement ouvert), partiel", "donne": ["ca-on", "ca-qc", "ca-ns", "ca-nb", "ca-nl", "ca-pe", "ca-mb", "ca-sk", "ca-yk", "ca-nt"], "partiels": ["ca-on", "ca-qc", "ca-ns", "ca-nb", "ca-nl", "ca-pe", "ca-mb", "ca-sk", "ca-yk", "ca-nt"]},
  "ca-nu": {"freq": "mensuel", "jour": 6, "registre": "Nunavut, entreprises inuites inscrites (NNI) et licences réunies par Statistique Canada, partiel"},
+ "ca-bc": {"freq": "quotidien", "paquets_jour": 1, "registre": "Colombie-Britannique, OrgBook BC (recherche publique) ; plusieurs passages, puis un parcours par mois ; les fermées et les associations restent dans la base"},
  "ca-ab": {"freq": "mensuel", "jour": 6, "registre": "Alberta, organismes sans but lucratif (open.alberta.ca, Open Government Licence), partiel"},
  "us-de": {"freq": "hebdo", "jour": 3, "registre": "Delaware, licences d'exploitation en cours (data.delaware.gov, mis à jour chaque jour), partiel"},
  "fo": {"freq": "mensuel", "jour": 17, "registre": "Îles Féroé, Skráseting Føroya (page publique, un numéro à la fois, accord de Louis du 23.12) ; environ 4 h"},

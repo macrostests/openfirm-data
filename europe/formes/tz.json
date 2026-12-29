@@ -4,8 +4,8 @@
 "libelle": "Individual ",
 "categorie": "INDIVIDUELLE",
 "elf": null,
-"total": 188241,
-"actives": 180785
+"total": 188283,
+"actives": 180825
 },
 {
 "forme": "Private company Limited by shares",
@@ -20,16 +20,16 @@
 "libelle": "Partners",
 "categorie": "PERSONNES",
 "elf": null,
-"total": 43570,
-"actives": 40652
+"total": 43598,
+"actives": 40679
 },
 {
 "forme": "Corporation",
 "libelle": "Corporation",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 8040,
-"actives": 7709
+"total": 8039,
+"actives": 7708
 },
 {
 "forme": "Foreign company",

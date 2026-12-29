@@ -1,0 +1,98 @@
+[
+{
+"forme": "..",
+"libelle": "..",
+"categorie": "AUTRE",
+"elf": null,
+"total": 32796,
+"actives": 99
+},
+{
+"forme": "Eating Establishment",
+"libelle": "Eating Establishment",
+"categorie": "AUTRE",
+"elf": null,
+"total": 895,
+"actives": 0
+},
+{
+"forme": "Public Garage",
+"libelle": "Public Garage",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 427,
+"actives": 0
+},
+{
+"forme": "Food Shop",
+"libelle": "Food Shop",
+"categorie": "AUTRE",
+"elf": null,
+"total": 322,
+"actives": 0
+},
+{
+"forme": "Residential Care Facility (11 Or More )",
+"libelle": "Residential Care Facility (11 Or More )",
+"categorie": "AUTRE",
+"elf": null,
+"total": 44,
+"actives": 0
+},
+{
+"forme": "Second Hand Shop",
+"libelle": "Second Hand Shop",
+"categorie": "AUTRE",
+"elf": null,
+"total": 22,
+"actives": 0
+},
+{
+"forme": "Public Halls",
+"libelle": "Public Halls",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 18,
+"actives": 0
+},
+{
+"forme": "Salvage Yard",
+"libelle": "Salvage Yard",
+"categorie": "AUTRE",
+"elf": null,
+"total": 14,
+"actives": 0
+},
+{
+"forme": "Places Of Amusement",
+"libelle": "Places Of Amusement",
+"categorie": "AUTRE",
+"elf": null,
+"total": 11,
+"actives": 0
+},
+{
+"forme": "Residential Care Facility (4-10 Res.)",
+"libelle": "Residential Care Facility (4-10 Res.)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 10,
+"actives": 0
+},
+{
+"forme": "Lodging House",
+"libelle": "Lodging House",
+"categorie": "AUTRE",
+"elf": null,
+"total": 9,
+"actives": 0
+},
+{
+"forme": "Kennels And Pet Shops",
+"libelle": "Kennels And Pet Shops",
+"categorie": "AUTRE",
+"elf": null,
+"total": 2,
+"actives": 0
+}
+]
