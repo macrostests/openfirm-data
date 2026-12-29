@@ -1,2 +1,1 @@
-na,cr,us-nj,us-id,se,au
-
+tn-corrige
