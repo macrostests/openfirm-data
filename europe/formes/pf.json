@@ -4,32 +4,32 @@
 "libelle": "Entrepreneur individuel",
 "categorie": "INDIVIDUELLE",
 "elf": null,
-"total": 116574,
-"actives": 54324
+"total": 116608,
+"actives": 54346
 },
 {
 "forme": "Association",
 "libelle": "Association",
 "categorie": "ASSOCIATION",
 "elf": null,
-"total": 21420,
-"actives": 21071
+"total": 21431,
+"actives": 21082
 },
 {
 "forme": "Société à responsabilité limitée",
 "libelle": "Société à responsabilité limitée",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 11764,
-"actives": 8164
+"total": 11767,
+"actives": 8166
 },
 {
 "forme": "Société civile",
 "libelle": "Société civile",
 "categorie": "PERSONNES",
 "elf": null,
-"total": 9694,
-"actives": 8962
+"total": 9696,
+"actives": 8964
 },
 {
 "forme": "Indivision",
@@ -52,8 +52,8 @@
 "libelle": "Société par actions simplifiée",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 1204,
-"actives": 1056
+"total": 1208,
+"actives": 1060
 },
 {
 "forme": "Société anonyme",
@@ -92,8 +92,8 @@
 "libelle": "Société coopérative commerciale",
 "categorie": "COOPERATIVE",
 "elf": null,
-"total": 169,
-"actives": 162
+"total": 170,
+"actives": 163
 },
 {
 "forme": "Groupement d'intérêt économique",
