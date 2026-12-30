@@ -1541,10 +1541,13 @@ def colombie():   # RUES (Confecámaras), datos.gov.co, CC BY-SA 4.0
 
 def us_ia():   # Iowa Data Hub (CC BY 4.0)
     z = "/tmp/ia.csv"; telecharger("https://idh-be.iowa.gov/api/v1/datasets/554/rows.csv", z)
-    d = pd.read_csv(z, dtype=str, low_memory=False, on_bad_lines="skip", encoding="latin-1", index_col=False); os.remove(z)   # 30.12 : index_col=False, sinon toutes les colonnes glissent d'un rang
+    src = z
+    if zipfile.is_zipfile(z):   # 30.12 : le fichier est un zip non compressé, il était lu tel quel
+        zf = zipfile.ZipFile(z); src = zf.open(max(zf.namelist(), key=lambda n: zf.getinfo(n).file_size))
+    d = pd.read_csv(src, dtype=str, low_memory=False, on_bad_lines="skip", encoding="latin-1", index_col=False); os.remove(z)   # 30.12 : index_col=False, sinon toutes les colonnes glissent d'un rang
     generique("us-ia", d, source="Iowa Secretary of State (Active Business Entities, Iowa Data Hub)", licence="CC BY 4.0",
               num=("corp number", "number", "corp_number"), nom=("legal name", "name"), forme=("corporation type", "type"),
-              debut=("effective date", "date"), cp=("zip",), ville=("city",))
+              debut=("effective date", "date"), cp=("ho zip", "zip"), ville=("ho city", "city"))
 
 
 def rep_dominicaine():   # DGII, registre des contribuables (RNC)
