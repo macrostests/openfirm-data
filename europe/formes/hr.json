@@ -1,27 +1,27 @@
 [
 {
-"forme": "(société, forme non précisée)",
-"libelle": "(société, forme non précisée)",
-"categorie": "AUTRE",
-"elf": null,
-"total": 96822,
-"actives": 96803
-},
-{
 "forme": "d.o.o.",
 "libelle": "d.o.o.",
 "categorie": "LIMITEE",
 "elf": "OQWO",
-"total": 68512,
-"actives": 67981
+"total": 133478,
+"actives": 132947
 },
 {
 "forme": "j.d.o.o.",
 "libelle": "j.d.o.o.",
 "categorie": "LIMITEE",
 "elf": "OQWO",
-"total": 20581,
-"actives": 20550
+"total": 43171,
+"actives": 43140
+},
+{
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 8756,
+"actives": 8737
 },
 {
 "forme": "OQWO",
@@ -30,6 +30,14 @@
 "elf": "OQWO",
 "total": 2108,
 "actives": 1904
+},
+{
+"forme": "d.d.",
+"libelle": "d.d.",
+"categorie": "ACTIONS",
+"elf": "LUMA",
+"total": 706,
+"actives": 705
 },
 {
 "forme": "LUMA",
@@ -54,14 +62,6 @@
 "elf": null,
 "total": 272,
 "actives": 0
-},
-{
-"forme": "d.d.",
-"libelle": "d.d.",
-"categorie": "ACTIONS",
-"elf": "LUMA",
-"total": 196,
-"actives": 195
 },
 {
 "forme": "9D9U",

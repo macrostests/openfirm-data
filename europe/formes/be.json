@@ -4,8 +4,16 @@
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 1918518,
-"actives": 1869721
+"total": 1148244,
+"actives": 1099447
+},
+{
+"forme": "(entreprise individuelle)",
+"libelle": "(entreprise individuelle)",
+"categorie": "INDIVIDUELLE",
+"elf": null,
+"total": 770328,
+"actives": 770328
 },
 {
 "forme": "3W7E",
@@ -20,8 +28,8 @@
 "libelle": "Besloten Vennootschap",
 "categorie": "LIMITEE",
 "elf": "3W7E",
-"total": 29440,
-"actives": 27280
+"total": 29437,
+"actives": 27277
 },
 {
 "forme": "R85P",
@@ -52,8 +60,8 @@
 "libelle": "Naamloze Vennootschap",
 "categorie": "ACTIONS",
 "elf": "R85P",
-"total": 5698,
-"actives": 5353
+"total": 5648,
+"actives": 5303
 },
 {
 "forme": "W3WH",
@@ -156,8 +164,8 @@
 "libelle": "Coöperatieve Vennootschap",
 "categorie": "COOPERATIVE",
 "elf": "28FE",
-"total": 349,
-"actives": 325
+"total": 348,
+"actives": 324
 },
 {
 "forme": "Y1Q4",

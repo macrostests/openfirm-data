@@ -4,8 +4,8 @@
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 1193740,
-"actives": 701039
+"total": 1193744,
+"actives": 701043
 },
 {
 "forme": "ΟΕ",
@@ -20,24 +20,24 @@
 "libelle": "ΙΚΕ",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 131100,
-"actives": 107853
+"total": 131096,
+"actives": 107849
 },
 {
 "forme": "ΕΕ",
 "libelle": "ΕΕ",
 "categorie": "PERSONNES",
 "elf": null,
-"total": 119567,
-"actives": 89852
+"total": 119570,
+"actives": 89855
 },
 {
 "forme": "ΑΕ",
 "libelle": "ΑΕ",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 53258,
-"actives": 41070
+"total": 53257,
+"actives": 41067
 },
 {
 "forme": "ΕΠΕ",
@@ -76,7 +76,7 @@
 "libelle": "(entreprise, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 677,
+"total": 675,
 "actives": 0
 },
 {
