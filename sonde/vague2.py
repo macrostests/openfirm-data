@@ -31,27 +31,46 @@ def datagouv(i):
     return j.get("license"), [(r["title"][:80], r["format"], (r.get("filesize") or 0) // 1_000_000, r["url"]) for r in j["resources"]][:25]
 
 
+def parquet(u):
+    import duckdb
+    c = duckdb.connect(); c.execute("INSTALL httpfs; LOAD httpfs")
+    return [f"{x[0]}:{x[1]}" for x in c.execute(f"DESCRIBE SELECT * FROM read_parquet('{u}')").fetchall()]
+
+
+def gz1(u):
+    import gzip
+    return gzip.open(ouvrir(u)).read(60000)
+
+
+def cles(b, n=0):
+    """Noms des champs JSON seulement."""
+    return sorted(set(re.findall(rb'"([A-Za-z_]{2,40})"\s*:', b)))
+
+
+V = "https://vardefulla-datamangder.bolagsverket.se/"
 T = {
-    "fr-annuaire": lambda: datagouv("667ebdd4547ab9bd6e4682d3"),
-    "fr-sirene": lambda: datagouv("5b7ffc618b4c4169d30727e0"),
-    "fi-vero": lambda: liens("https://vero.fi/tietoa-verohallinnosta/verohallinnon_esittely/tietosuoja-ja-julkisuus/verotuksen_julkiset_tiedo/yhteisoasiakkaan_tuloverotuksen_julkise/", r"csv|xls|zip|contentassets"),
-    "fi-avoindata": lambda: ckan("https://www.avoindata.fi/data", "yhteisojen+tuloverotuksen+julkiset"),
-    "se-bolagsverket": lambda: liens("https://bolagsverket.se/apierochoppnadata/hamtaforetagsinformation/vardefulladatamangder.5528.html", r"zip|bulk|vardefull|nedladd"),
-    "se-bulk": lambda: liens("https://vardefulladatamangder.bolagsverket.se/arsredovisningar-bulkfiler/", r"."),
-    "gb-mois": lambda: liens("https://download.companieshouse.gov.uk/en_monthlyaccountsdata.html", r"zip"),
-    "gb-archives": lambda: liens("https://download.companieshouse.gov.uk/historicmonthlyaccountsdata.html", r"zip"),
+    "fr-annuaire-ul": lambda: parquet(next(r["url"] for r in json.loads(ouvrir("https://www.data.gouv.fr/api/1/datasets/667ebdd4547ab9bd6e4682d3/").read())["resources"] if r["title"].startswith("unites-legales") and r["format"] == "parquet")),
+    "fr-annuaire-licence": lambda: json.loads(ouvrir("https://www.data.gouv.fr/api/1/datasets/667ebdd4547ab9bd6e4682d3/").read())["description"][:1500],
+    "lv-stat": lambda: entete("https://data.gov.lv/dati/dataset/b3d1d9aa-bf90-4787-8ee6-d6f2d060363d/resource/54b94af1-a98e-4812-8959-74dcbfd8dc1b/download/legal_entities_statistics_previous_year.csv"),
+    "lv-invest": lambda: entete("https://data.gov.lv/dati/dataset/b3d1d9aa-bf90-4787-8ee6-d6f2d060363d/resource/1bf295fa-524b-411d-b6a8-6597941d67f5/download/legal_entities_investments_last_year.csv"),
+    "no-roles": lambda: cles(gz1("https://data.brreg.no/enhetsregisteret/api/roller/totalbestand")),
+    "no-unites": lambda: gz1("https://data.brreg.no/enhetsregisteret/api/enheter/lastned/csv").split(b"\n", 1)[0][:2500],
+    "gb-mois": lambda: sorted(set(re.findall(r"[\w/.-]*Accounts_[\w-]+\.zip", ouvrir("https://download.companieshouse.gov.uk/en_monthlyaccountsdata.html").read().decode()))),
+    "gb-archives": lambda: sorted(set(re.findall(r"[\w/.-]*Accounts_[\w-]+\.zip", ouvrir("https://download.companieshouse.gov.uk/historicmonthlyaccountsdata.html").read().decode()))),
+    "se-racine": lambda: liens(V, r"."),
+    "se-arsred": lambda: liens(V + "arsredovisningar-bulkfiler", r"."),
+    "se-arsred2": lambda: liens(V + "arsredovisningar", r"."),
+    "se-page": lambda: re.findall(r"https?://[^\"'<> ]*vardefulla[^\"'<> ]*", ouvrir("https://bolagsverket.se/apierochoppnadata/hamtaforetagsinformation/vardefulladatamangder.5528.html").read().decode("utf-8", "replace"))[:30],
+    "fi-vero": lambda: liens("https://www.vero.fi/avoindata", r"avoin|yhteis|contentassets|globalassets|csv"),
+    "fi-vero2": lambda: [x for x in liens("https://vero.fi/tietoa-verohallinnosta/verohallinnon_esittely/tietosuoja-ja-julkisuus/verotuksen_julkiset_tiedo/yhteisoasiakkaan_tuloverotuksen_julkise/", r"20[12]\d|asset|tiedost")],
     "au-ato": lambda: ckan("https://data.gov.au/data", "corporate+tax+transparency"),
-    "md-societes": lambda: ckan("https://dataset.gov.md", "unitati+de+drept"),
-    "md-comptes": lambda: ckan("https://dataset.gov.md", "situatii+financiare"),
-    "ua-comptes": lambda: ckan("https://data.gov.ua", "фінансова+звітність".encode().hex() and "%D1%84%D1%96%D0%BD%D0%B0%D0%BD%D1%81%D0%BE%D0%B2%D0%B0+%D0%B7%D0%B2%D1%96%D1%82%D0%BD%D1%96%D1%81%D1%82%D1%8C"),
-    "sk-api": lambda: ouvrir("https://www.registeruz.sk/cruz-public/home/api").read(3000).decode("utf-8", "replace")[:200],
-    "ec-portail": lambda: liens("https://mercadodevalores.supercias.gob.ec/reportes/", r"xls|zip|jsf|txt"),
-    "co-super": lambda: [(x["resource"]["name"], x["resource"]["id"], x["resource"]["columns_field_name"][:30]) for x in json.loads(ouvrir("https://api.us.socrata.com/api/catalog/v1?domains=www.datos.gov.co&q=supersociedades%20estados%20financieros&limit=8").read())["results"]],
-    "co-empresas": lambda: [(x["resource"]["name"], x["resource"]["id"], x["resource"]["columns_field_name"][:30]) for x in json.loads(ouvrir("https://api.us.socrata.com/api/catalog/v1?domains=www.datos.gov.co&q=10.000%20empresas%20mas%20grandes&limit=5").read())["results"]],
-    "no-roles": lambda: entete("https://data.brreg.no/enhetsregisteret/api/roller/totalbestand"),
-    "no-unites": lambda: entete("https://data.brreg.no/enhetsregisteret/api/enheter/lastned/csv"),
-    "xbrl-europe": lambda: json.loads(ouvrir("https://filings.xbrl.org/api/filings?page%5Bsize%5D=1").read())["meta"],
-    "lv-jeux": lambda: ckan("https://data.gov.lv/dati", "uz%C5%86%C4%93mumu+re%C4%A3istrs"),
+    "xbrl-europe": lambda: json.loads(ouvrir("https://filings.xbrl.org/api/filings?page%5Bsize%5D=2").read()).keys(),
+    "sk-api": lambda: ouvrir("https://www.registeruz.sk/cruz-public/api/uctovna-jednotka?id=1", 100).read(300)[:20],
+    "co-resultat": lambda: [(x["concepto"], x["n"]) for x in json.loads(ouvrir("https://www.datos.gov.co/resource/prwj-nzxa.json?$select=concepto,count(*)%20as%20n&$group=concepto&$order=n%20desc&$limit=25").read())],
+    "co-bilan": lambda: [(x["concepto"], x["n"]) for x in json.loads(ouvrir("https://www.datos.gov.co/resource/pfdp-zks5.json?$select=concepto,count(*)%20as%20n&$group=concepto&$order=n%20desc&$limit=40").read())],
+    "co-annees": lambda: json.loads(ouvrir("https://www.datos.gov.co/resource/6cat-2gcs.json?$select=a_o_de_corte,count(*)%20as%20n&$group=a_o_de_corte").read()),
+    "co-periodes": lambda: json.loads(ouvrir("https://www.datos.gov.co/resource/pfdp-zks5.json?$select=periodo,punto_entrada,count(*)%20as%20n&$group=periodo,punto_entrada").read()),
+    "ec-etats": lambda: liens("https://mercadodevalores.supercias.gob.ec/reportes/balancesConsolidadosMv.jsf", r"xls|zip|txt|bal"),
 }
 
 
