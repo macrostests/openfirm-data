@@ -52,7 +52,12 @@ def lire_csv(c, table, chemin, **o):
     """CSV tout en texte. Le nombre de lignes refusées est montré, jamais leur contenu ; plus de 1 % : la lecture s'arrête."""
     opt = ", ".join(f"{k}={v!r}" if isinstance(v, str) else f"{k}={str(v).lower()}" for k, v in {"header": True, **o}.items() if k != "ignore_errors")
     enc = encodage(chemin)
-    c.execute(f"CREATE OR REPLACE TABLE {table} AS SELECT * FROM read_csv('{chemin}', all_varchar=true, encoding='{enc}', store_rejects=true, rejects_table='rj', rejects_scan='rs', {opt})")
+    if enc != "utf-8":    # DuckDB refuse certains octets de Windows-1252 : le fichier est d'abord réécrit en UTF-8
+        with open(chemin, encoding="cp1252", errors="replace", newline="") as f, open(chemin + ".u", "w", encoding="utf-8", newline="") as g:
+            while b := f.read(1 << 22):
+                g.write(b)
+        os.replace(chemin + ".u", chemin)
+    c.execute(f"CREATE OR REPLACE TABLE {table} AS SELECT * FROM read_csv('{chemin}', all_varchar=true, store_rejects=true, rejects_table='rj', rejects_scan='rs', {opt})")
     rejets, n = c.execute("SELECT (SELECT count(*) FROM rj), count(*) FROM " + table).fetchone()
     c.execute("DROP TABLE rj; DROP TABLE rs")
     print(f"{table} : {n} lignes, {rejets} refusées, {enc}, colonnes {colonnes(c, table)}", flush=True)
