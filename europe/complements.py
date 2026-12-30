@@ -357,7 +357,7 @@ def monde_ted(c):
             print(cc, n, "pas de base"); continue
         base(c, "/tmp/b.parquet")
         cle = {"fr": "CASE WHEN length(k) = 14 THEN left(k, 9) WHEN k LIKE 'FR%' THEN ltrim(right(k, 9), '0') ELSE k END"}.get(b, f"CASE WHEN k LIKE '{cc.upper()}%' THEN ltrim(substr(k, 3), '0') ELSE k END")
-        c.execute(f"""INSERT INTO t SELECT '{b}:' || b.numero, b.numero, '{b}', count(DISTINCT avis), sum(valeur), max(le) FROM (SELECT *, {cle} kk FROM e WHERE cc = '{cc}') x JOIN b ON b.k = x.kk
+        c.execute(f"""INSERT INTO t SELECT '{b}:' || b.numero, b.numero, '{b}', count(DISTINCT avis), sum(valeur) FILTER (valeur < 5e9), max(le) FROM (SELECT *, {cle} kk FROM e WHERE cc = '{cc}') x JOIN b ON b.k = x.kk
             WHERE NOT b.ind GROUP BY ALL""")
         print(cc, n, "attributions avec numéro ;", c.execute("SELECT count(*), sum(avis) FROM t WHERE pays = ?", [b]).fetchone(), "sociétés reliées", flush=True)
 

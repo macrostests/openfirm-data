@@ -22,6 +22,8 @@ def erreur_sans_donnees(genre, e, trace):
 
 
 sys.excepthook = erreur_sans_donnees
+# Dans un nom de personne : quatre chiffres de suite, une date ou une adresse de courriel ne sont pas un nom
+SUSPECT = "[0-9]{4}|[0-9]{1,2}[./-][0-9]{1,2}[./-][0-9]{2}|@"
 COLONNES = "id, pays, numero, type, nom, numero_lie, role_brut, depuis, source, licence"
 
 
@@ -495,9 +497,9 @@ def finir(c, cc):
     c.execute("DELETE FROM t WHERE regexp_matches(role_brut, 'Menor|Incapaz')")
     lus = un("SELECT count(*) FROM t")[0]
     # Un nom de personne avec une longue suite de chiffres contient sans doute un numéro personnel : la ligne n'est pas gardée
-    chiffres = un("SELECT count(*) FROM t WHERE type = 'personne' AND regexp_matches(nom, '[0-9]{5}')")[0]
+    chiffres = un(f"SELECT count(*) FROM t WHERE type = 'personne' AND regexp_matches(nom, '{SUSPECT}')")[0]
     c.execute(f"""CREATE TABLE f AS SELECT DISTINCT t.pays || ':' || t.numero AS id, t.*, b.statut FROM t JOIN b USING (numero)
-        WHERE NOT b.ind AND coalesce(nom, '') <> '' AND NOT (type = 'personne' AND regexp_matches(nom, '[0-9]{{5}}'))""")
+        WHERE NOT b.ind AND coalesce(nom, '') <> '' AND NOT (type = 'personne' AND regexp_matches(nom, '{SUSPECT}'))""")
     st = {"pays": cc, "lu_le": time.strftime("%Y-%m-%d"), "lignes_lues": lus, "mineurs_ou_proteges_ecartes": proteges, "noms_avec_numero_ecartes": chiffres,
           "sans_fiche": un("SELECT count(*) FROM t ANTI JOIN b USING (numero)")[0],
           "entreprises_individuelles_ecartees": un("SELECT count(*) FROM t JOIN b USING (numero) WHERE ind")[0]}
