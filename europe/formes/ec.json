@@ -4,87 +4,87 @@
 "libelle": "PERSONA NATURAL",
 "categorie": "INDIVIDUELLE",
 "elf": null,
-"total": 7122654,
-"actives": 3083057
-},
-{
-"forme": "SOCIEDAD ANONIMA",
-"libelle": "SOCIEDAD ANONIMA",
-"categorie": "ACTIONS",
-"elf": null,
-"total": 228568,
-"actives": 130737
+"total": 6126547,
+"actives": 2423755
 },
 {
 "forme": "SOCIEDAD",
 "libelle": "SOCIEDAD",
 "categorie": "AUTRE",
 "elf": null,
-"total": 212548,
-"actives": 88739
+"total": 160813,
+"actives": 56598
+},
+{
+"forme": "SOCIEDAD ANONIMA",
+"libelle": "SOCIEDAD ANONIMA",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 141181,
+"actives": 65200
 },
 {
 "forme": "COMPAÑIA DE RESPONSABILIDAD LIMITADA",
 "libelle": "COMPAÑIA DE RESPONSABILIDAD LIMITADA",
 "categorie": "LIMITEE",
 "elf": "XOAD",
-"total": 101449,
-"actives": 56015
+"total": 68960,
+"actives": 31114
 },
 {
 "forme": "SOCIEDAD POR ACCIONES SIMPLIFICADA",
 "libelle": "SOCIEDAD POR ACCIONES SIMPLIFICADA",
 "categorie": "ACTIONS",
 "elf": "GKUL",
-"total": 74328,
-"actives": 69341
+"total": 63862,
+"actives": 59108
 },
 {
 "forme": "ASOCIACION",
 "libelle": "ASOCIACION",
 "categorie": "ASSOCIATION",
 "elf": null,
-"total": 58810,
-"actives": 29020
+"total": 54594,
+"actives": 25841
 },
 {
 "forme": "FUNDACION",
 "libelle": "FUNDACION",
 "categorie": "FONDATION",
 "elf": "ZUDG",
-"total": 15693,
-"actives": 8996
+"total": 12649,
+"actives": 6436
 },
 {
 "forme": "COOPERATIVA",
 "libelle": "COOPERATIVA",
 "categorie": "COOPERATIVE",
 "elf": "AVFT",
-"total": 12852,
-"actives": 8422
+"total": 7055,
+"actives": 3285
 },
 {
 "forme": "PUBLIC",
 "libelle": "PUBLIC",
 "categorie": "PUBLIC",
 "elf": null,
-"total": 8057,
-"actives": 7390
+"total": 1824,
+"actives": 1471
 },
 {
 "forme": "EMPRESA PUBLICA",
 "libelle": "EMPRESA PUBLICA",
 "categorie": "PUBLIC",
 "elf": null,
-"total": 2432,
-"actives": 2183
+"total": 550,
+"actives": 402
 },
 {
 "forme": "EMPRESA UNIPERSONAL LIMITADA",
 "libelle": "EMPRESA UNIPERSONAL LIMITADA",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 18,
-"actives": 7
+"total": 17,
+"actives": 6
 }
 ]

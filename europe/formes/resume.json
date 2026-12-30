@@ -374,17 +374,17 @@
  },
  "ec": {
   "formes": 11,
-  "classees_pct": 97.29,
+  "classees_pct": 97.58,
   "elf_trouves": 4,
   "actives_par_categorie": {
-   "INDIVIDUELLE": 3083057,
-   "ACTIONS": 200085,
-   "AUTRE": 88739,
-   "LIMITEE": 56015,
-   "ASSOCIATION": 29020,
-   "FONDATION": 8996,
-   "COOPERATIVE": 8422,
-   "PUBLIC": 9573
+   "INDIVIDUELLE": 2423755,
+   "AUTRE": 56598,
+   "ACTIONS": 124314,
+   "LIMITEE": 31114,
+   "ASSOCIATION": 25841,
+   "FONDATION": 6436,
+   "COOPERATIVE": 3285,
+   "PUBLIC": 1873
   }
  },
  "co": {
