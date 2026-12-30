@@ -5,7 +5,7 @@ br   : CVM, « DFP » des sociétés cotées du Brésil (données ouvertes, ODbL
 Montants seulement, jamais un nom de personne. Sorties R2 : _state/europe/monde/comptes_lei.parquet ; _state/europe/br/comptes.parquet.
 Usage : python europe/comptes_cotees.py esef|br
 """
-import collections, concurrent.futures as cf, datetime, json, os, re, sys, time, urllib.request, zipfile
+import collections, concurrent.futures as cf, datetime, gzip, json, os, re, sys, time, urllib.request, zipfile
 import duckdb
 from comptes import RACINE, SEAU, UA, finir, r2, telecharger
 
@@ -23,8 +23,10 @@ refus = collections.Counter()
 def lire(u, t=180):
     for i in range(6):
         try:
-            return urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=t).read()
-        except OSError as e:
+            with urllib.request.urlopen(urllib.request.Request(u, headers={**UA, "Accept-Encoding": "gzip"}), timeout=t) as r:    # 17 fois moins d'octets à demander au site
+                b = r.read()
+                return gzip.decompress(b) if r.headers.get("Content-Encoding") == "gzip" else b
+        except (OSError, EOFError) as e:
             refus[getattr(e, "code", type(e).__name__)] += 1
             if i == 5 or getattr(e, "code", 500) in (403, 404):
                 raise

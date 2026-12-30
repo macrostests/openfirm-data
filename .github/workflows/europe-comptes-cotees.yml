@@ -15,8 +15,8 @@ jobs:
   comptes:
     runs-on: ubuntu-latest
     timeout-minutes: 350
-    # Le site des rapports est lent : trois passages à la suite, chacun reprend où le précédent s'est arrêté
-    strategy: { fail-fast: false, max-parallel: 1, matrix: { lot: [esef, br], tour: [1, 2, 3], exclude: [{ lot: br, tour: 2 }, { lot: br, tour: 3 }] } }
+    # Le site des rapports est lent : cinq passages à la suite, chacun reprend où le précédent s'est arrêté
+    strategy: { fail-fast: false, max-parallel: 1, matrix: { lot: [esef, br], tour: [1, 2, 3, 4, 5], exclude: [{ lot: br, tour: 2 }, { lot: br, tour: 3 }, { lot: br, tour: 4 }, { lot: br, tour: 5 }] } }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
