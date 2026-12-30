@@ -20,4 +20,4 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: pip install -q duckdb boto3
-      - run: python europe/controle.py ${{ matrix.lot }} 6
+      - run: JEUX='^(us|ca|ru|mx)/|gb-associations|fr-cessions|(cz|sk|ee|lv|br)/detentions|^fi/comptes' python europe/controle.py ${{ matrix.lot }} 6

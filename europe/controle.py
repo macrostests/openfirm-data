@@ -15,7 +15,7 @@ def main(i, n):
     for p in s3.get_paginator("list_objects_v2").paginate(Bucket=SEAU, Prefix=RACINE):
         for o in p.get("Contents", []):
             m = re.fullmatch(re.escape(RACINE) + r"([\w-]+)/((?:dirigeants(?:_a_decider)?|comptes|comptes_lei|faillites|detentions|controle|complements/[\w-]+)\.parquet)", o["Key"])
-            if m:
+            if m and re.search(os.environ.get("JEUX") or ".", f"{m[1]}/{m[2]}"):
                 objets.setdefault(m[1], []).append((m[2], o["Size"], o["LastModified"].strftime("%d.%m")))
     pays = sorted(objets)
     if i == 0:
