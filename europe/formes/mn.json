@@ -4,39 +4,39 @@
 "libelle": "ХХК",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 259979,
-"actives": 208696
+"total": 260326,
+"actives": 209030
 },
 {
 "forme": "НҮТББ",
 "libelle": "НҮТББ",
 "categorie": "ASSOCIATION",
 "elf": null,
-"total": 30348,
-"actives": 20086
+"total": 30374,
+"actives": 20110
 },
 {
 "forme": "Хоршоо",
 "libelle": "Хоршоо",
 "categorie": "COOPERATIVE",
 "elf": null,
-"total": 16552,
-"actives": 14837
+"total": 16561,
+"actives": 14845
 },
 {
 "forme": "ХХК /ГХО/",
 "libelle": "ХХК /ГХО/",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 13519,
-"actives": 9669
+"total": 13538,
+"actives": 9688
 },
 {
 "forme": "(société, forme non précisée)",
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 6340,
+"total": 6349,
 "actives": 0
 },
 {
@@ -44,16 +44,16 @@
 "libelle": "ГҮТББ",
 "categorie": "ASSOCIATION",
 "elf": null,
-"total": 4686,
-"actives": 3303
+"total": 4689,
+"actives": 3305
 },
 {
 "forme": "Нөхөрлөл /ЗБН/",
 "libelle": "Нөхөрлөл /ЗБН/",
 "categorie": "PERSONNES",
 "elf": null,
-"total": 4053,
-"actives": 2777
+"total": 4054,
+"actives": 2778
 },
 {
 "forme": "ТБАГ",
@@ -76,16 +76,16 @@
 "libelle": "Сан",
 "categorie": "FONDATION",
 "elf": null,
-"total": 2281,
-"actives": 1464
+"total": 2282,
+"actives": 1463
 },
 {
 "forme": "Үйлдвэрчний эвлэлийн холбоо",
 "libelle": "Үйлдвэрчний эвлэлийн холбоо",
 "categorie": "ASSOCIATION",
 "elf": null,
-"total": 1963,
-"actives": 1618
+"total": 1965,
+"actives": 1619
 },
 {
 "forme": "ХМБ",
@@ -108,8 +108,8 @@
 "libelle": "ТГ",
 "categorie": "AUTRE",
 "elf": null,
-"total": 838,
-"actives": 775
+"total": 839,
+"actives": 776
 },
 {
 "forme": "ХХК /ББСБ/",
@@ -196,8 +196,8 @@
 "libelle": "Үйлдвэрчний эвлэлийн хороо",
 "categorie": "AUTRE",
 "elf": null,
-"total": 268,
-"actives": 243
+"total": 269,
+"actives": 244
 },
 {
 "forme": "ХК",
@@ -220,8 +220,8 @@
 "libelle": "ХХК /Аудит/",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 173,
-"actives": 162
+"total": 172,
+"actives": 161
 },
 {
 "forme": "Алтанбулаг чөлөөт бүс",
@@ -261,7 +261,7 @@
 "categorie": "LIMITEE",
 "elf": null,
 "total": 52,
-"actives": 49
+"actives": 48
 },
 {
 "forme": "Замын-Үүд чөлөөт бүс",
