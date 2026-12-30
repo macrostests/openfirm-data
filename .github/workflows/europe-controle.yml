@@ -1,0 +1,23 @@
+name: Europe (second contrôle des fichiers)
+# 30.12.2026 : relit personnes, comptes et compléments et les confronte aux bases. Journal : totaux seulement.
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/project-thread-nrm8wl]
+    paths: ["europe/controle.py", ".github/workflows/europe-controle.yml"]
+permissions: { contents: read }
+env:
+  R2_ACCOUNT_ID: ff81216e3bb191aa13a379e2f9244ab1
+  R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+  R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+jobs:
+  controle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy: { fail-fast: false, matrix: { lot: [0, 1, 2, 3, 4, 5] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -q duckdb boto3
+      - run: python europe/controle.py ${{ matrix.lot }} 6
