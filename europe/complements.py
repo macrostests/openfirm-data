@@ -613,7 +613,7 @@ def nz_associations(c):
     jour = lambda x: f"CASE WHEN {x} LIKE '/Date(%' THEN CAST(epoch_ms(CAST(regexp_extract({x}, '-?[0-9]+') AS BIGINT)) AS DATE) ELSE TRY_CAST({x}[1:10] AS DATE) END"
     nb = lambda x: f"TRY_CAST({x} AS DOUBLE)"
     c.execute(f"""CREATE TABLE t AS SELECT trim(NZBNNumber) numero, Name nom, CharityRegistrationNumber numero_association, CompaniesOfficeNumber numero_registre, {jour('DateRegistered')} inscrite_le, {jour('YearEnded')} exercice,
-        {nb('TotalGrossIncome')} recettes_nzd, {nb('TotalExpenditure')} depenses_nzd, {nb('TotalAssets')} actif_nzd, {nb('TotalLiabilities')} dettes_nzd, {nb('NumberOfFulltimeEmployees')} temps_plein, {nb('NumberOfParttimeEmployees')} temps_partiel
+        {nb('TotalGrossIncome')} recettes_nzd, {nb('TotalExpenditure')} depenses_nzd, {nb('TotalAssets')} actif_nzd, {nb('TotalLiabilities')} dettes_nzd, CASE WHEN {nb('NumberOfFulltimeEmployees')} < 1e5 THEN {nb('NumberOfFulltimeEmployees')} END temps_plein, CASE WHEN {nb('NumberOfParttimeEmployees')} < 1e5 THEN {nb('NumberOfParttimeEmployees')} END temps_partiel
         FROM Organisations JOIN AnnualReturn USING (OrganisationId) WHERE regexp_full_match(trim(NZBNNumber), '[0-9]{{13}}') AND coalesce(DeregistrationDate, '') = ''""")
     print("exercices :", c.execute("SELECT year(exercice), count(*) FROM t GROUP BY 1 ORDER BY 1 DESC LIMIT 8").fetchall(), flush=True)
 
