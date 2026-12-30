@@ -6,7 +6,7 @@ Sortie brute, reprise possible : _state/europe/fi/comptes_brut/<lot>.parquet. Jo
 import collections, concurrent.futures as cf, datetime, json, re, time, urllib.request
 import xml.etree.ElementTree as ET
 import duckdb
-from comptes import RACINE, SEAU, UA, r2
+from comptes import RACINE, SEAU, UA, finir, r2
 
 B, BRUT = "https://avoindata.prh.fi/opendata-xbrl-api/v3/", f"{RACINE}fi/comptes_brut/"
 COLS = {"numero": "VARCHAR", "cloture": "DATE", "depose": "DATE", "element": "VARCHAR", "membre": "VARCHAR", "autres": "VARCHAR", "debut": "DATE", "fin": "DATE", "unite": "VARCHAR", "valeur": "DOUBLE"}
@@ -82,3 +82,21 @@ with cf.ThreadPoolExecutor(4) as pool:
         print(f"lus {min(i + 500, len(suite))}, ratés {rates}, reprises {dict(refus)}, {(time.time() - debut) / 60:.0f} min", flush=True)
         if rates > 0.3 * (i + 500):
             raise RuntimeError("trop d'échecs")
+
+# Sens des codes, retrouvé sur un compte public complet et vérifié par les additions (30.12.2026) : actif = passif (x360 = x481),
+# actif circulant x435 = créances + titres + trésorerie x399, capitaux propres x376 + dettes x424 = passif, résultat x740 = compte de résultat = résultat au bilan x2895.
+E = {"chiffre_affaires": "x673", "ebit": "x689", "resultat_net": "x740", "total_actif": "x360", "capitaux_propres": "x376", "tresorerie": "x399"}
+d = duckdb.connect("/tmp/comptes.duckdb")
+for i, o in enumerate(o for p in s3.get_paginator("list_objects_v2").paginate(Bucket=SEAU, Prefix=BRUT) for o in p.get("Contents", [])):
+    s3.download_file(SEAU, o["Key"], "/tmp/k.parquet")
+    d.execute(("CREATE TABLE b AS " if not i else "INSERT INTO b ") + "SELECT * FROM '/tmp/k.parquet'")
+v = lambda k: f"CASE WHEN count(DISTINCT valeur) FILTER (membre = '{k}') = 1 THEN max(valeur) FILTER (membre = '{k}') END"
+d.execute(f"""CREATE TABLE a AS SELECT numero, cloture, CASE WHEN autres IS NULL THEN false ELSE true END precedent, max(depose) depose, min(debut) debut, max(fin) FILTER (debut IS NOT NULL) fin_p, any_value(unite) unite,
+    {", ".join(f"{v(k)} {n}" for n, k in E.items())}, {v("x481")} passif FROM b WHERE (autres IS NULL OR autres IN ('REF=x4', 'REF=x53')) GROUP BY ALL""")
+print("actif et passif égaux :", d.execute("SELECT count(*) FILTER (abs(total_actif - passif) < 2), count(*) FILTER (total_actif IS NOT NULL AND passif IS NOT NULL) FROM a").fetchone(),
+      "; unités :", d.execute("SELECT unite, count(*) FROM a GROUP BY 1").fetchall(), flush=True)
+# L'exercice précédent est pris dans le dépôt suivant, daté un an plus tôt ; le dépôt de l'année elle-même prime dans finir (date de dépôt)
+d.execute(f"""CREATE TABLE t AS SELECT 'fi' pays, numero, CASE WHEN NOT precedent THEN debut END debut, CASE WHEN precedent THEN CAST(cloture - INTERVAL 1 YEAR AS DATE) ELSE cloture END fin, false consolide, 'EUR' devise,
+    {", ".join(E)}, NULL::DOUBLE ebitda, NULL::DOUBLE effectif, NULL::DOUBLE endettement_pct, false resultat_confidentiel, CASE WHEN NOT precedent THEN depose END depose_le,
+    'PRH, tilinpäätökset (avoindata.prh.fi)' AS source, 'CC BY 4.0' licence FROM a WHERE unite LIKE '%EUR%' AND total_actif IS NOT NULL""")
+finir(d, "fi")
