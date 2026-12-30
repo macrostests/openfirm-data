@@ -12076,7 +12076,7 @@ def normaliser_tout(pays=None):   # 30.12 : accord de Louis (carte de 9h59) : la
 
 def finales():   # 30.12 : fins de nom les plus fréquentes quand la forme manque (mots vus au moins 40 fois et comptes seulement)
     import duckdb
-    for cc in "mx de cz es za hk pt it my id pe py cm ci lu ug bf cw mk am uz hn nl tn us-ca us-fl us-de ng vu lk cn us mu cg zw zm gt jo in".split():
+    for cc in "za be tn lu cw bf cm mk nl ml me bg hr gr hu tr pa vn th cr bo ni sv ru rs kg tj lr rw sl af kh lb mr mg td ps eg bt et sa vi ca-on us-de jo uz id ae kn kz az by ge md ba si sk cy al xk do cu ht sr gy bw na mz ao sz ls gm gn gw ne tg bj sn ga gq cd cf dj km so sd ss ly dz ma il ir iq sy ye kw qa bh om la mm bn mv lv".split():
         try:
             r2().download_file("openfirm-site", f"_state/europe/{cc}/entreprises.parquet", "/tmp/fi.parquet"); m = "(forme_brute IS NULL OR forme_brute LIKE '%non précisée%') AND NOT coalesce(try_cast(individuelle AS BOOLEAN), false) AND nom IS NOT NULL"
             con = duckdb.connect(); con.execute(f"CREATE TABLE t AS SELECT string_split(trim(regexp_replace(replace(upper(nom), '.', ''), '[^\\p{{L}}\\p{{N}}]+', ' ', 'g')), ' ') AS w FROM '/tmp/fi.parquet' WHERE {m}"); n = con.execute("SELECT count(*) FROM t").fetchone()[0]
