@@ -50,12 +50,14 @@ def faire(cli, cc):
     tiroirs = [open(f"/tmp/t/{i:03d}", "w", encoding="utf-8") for i in range(256)]
     vus, actives = set(), 0
     # 23.12 : Macao (commerçants) et Zimbabwe (noms sans mot de société) : peut-être des particuliers, aucune fiche
-    sans_ind = cc in ("mo", "zw")
+    sans_ind = cc in ("mo", "zw", "be")   # 30.12 : Belgique, personnes physiques marquées dans recolte.py
     for lot in pf.iter_batches(batch_size=200000, columns=CHAMPS + (["individuelle"] if sans_ind else [])):
         for r in lot.to_pylist():
             if sans_ind and r.pop("individuelle", None):
                 continue
             if cc == "mk" and r.get("forme_brute") in ("Земјоделец", "Самостојна дејност"):   # 24.12 : agriculteurs et indépendants du fichier fiscal, absents du registre du commerce : aucune fiche
+                continue
+            if cc == "gr" and (r.get("forme_brute") or "").strip().lower() in ("", "non précisée", "none", "nan"):   # 30.12 : le registre mêle sociétés et personnes physiques : fiche seulement si le nom porte une forme de société
                 continue
             num = str(r.get("numero") or "").strip()
             if not num or num in vus:
@@ -102,8 +104,6 @@ if __name__ == "__main__":
         man = {}
     faits = {}
     for cc in sys.argv[1].split(","):
-        if cc == "gr":   # 30.12 : ce registre mêle sociétés et personnes physiques sans les distinguer : aucune fiche tant qu'on ne sait pas les séparer
-            print(f"[{cc}] pas de fiches : entreprises individuelles non séparées", flush=True); continue
         try:
             faits[cc] = faire(cli, cc)
             cli.put_object(Bucket="openfirm-site", Key=f"_state/europe/paquets/{cc}/manifeste.json", Body=json.dumps(faits[cc]).encode(),
