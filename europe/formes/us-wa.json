@@ -4,7 +4,7 @@
 "libelle": "Limited Liability Company(LLC)",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 80966,
+"total": 158910,
 "actives": 0
 },
 {
@@ -12,7 +12,7 @@
 "libelle": "Corporation",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 41726,
+"total": 58326,
 "actives": 0
 },
 {
@@ -28,7 +28,7 @@
 "libelle": "Subchapter S Corporation",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 14593,
+"total": 13050,
 "actives": 0
 },
 {
@@ -36,7 +36,7 @@
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 5637,
+"total": 9900,
 "actives": 0
 },
 {
@@ -44,7 +44,7 @@
 "libelle": "Limited Liability Partnership",
 "categorie": "PERSONNES",
 "elf": null,
-"total": 879,
+"total": 1209,
 "actives": 0
 },
 {
@@ -52,7 +52,7 @@
 "libelle": "Non-Profit Organization",
 "categorie": "ASSOCIATION",
 "elf": null,
-"total": 855,
+"total": 837,
 "actives": 0
 },
 {
@@ -60,7 +60,7 @@
 "libelle": "Partnership",
 "categorie": "PERSONNES",
 "elf": null,
-"total": 779,
+"total": 723,
 "actives": 0
 },
 {
@@ -68,7 +68,7 @@
 "libelle": "Professional Corporation",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 711,
+"total": 710,
 "actives": 0
 },
 {
@@ -76,7 +76,7 @@
 "libelle": "Single Member LLC",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 544,
+"total": 497,
 "actives": 0
 },
 {
@@ -84,7 +84,7 @@
 "libelle": "Professional Association",
 "categorie": "ASSOCIATION",
 "elf": null,
-"total": 244,
+"total": 241,
 "actives": 0
 },
 {
@@ -92,7 +92,7 @@
 "libelle": "Limited Partnership",
 "categorie": "PERSONNES",
 "elf": null,
-"total": 169,
+"total": 235,
 "actives": 0
 },
 {
@@ -100,7 +100,7 @@
 "libelle": "Cooperative",
 "categorie": "COOPERATIVE",
 "elf": null,
-"total": 80,
+"total": 65,
 "actives": 0
 },
 {
@@ -112,17 +112,17 @@
 "actives": 0
 },
 {
-"forme": "Employee Stock Ownership Plan(ESOP)",
-"libelle": "Employee Stock Ownership Plan(ESOP)",
-"categorie": "AUTRE",
-"elf": null,
-"total": 16,
-"actives": 0
-},
-{
 "forme": "501(c)6 � Non Profit Membership",
 "libelle": "501(c)6 � Non Profit Membership",
 "categorie": "ASSOCIATION",
+"elf": null,
+"total": 15,
+"actives": 0
+},
+{
+"forme": "Employee Stock Ownership Plan(ESOP)",
+"libelle": "Employee Stock Ownership Plan(ESOP)",
+"categorie": "AUTRE",
 "elf": null,
 "total": 15,
 "actives": 0
@@ -140,7 +140,7 @@
 "libelle": "Joint Venture",
 "categorie": "AUTRE",
 "elf": null,
-"total": 11,
+"total": 9,
 "actives": 0
 },
 {

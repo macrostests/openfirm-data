@@ -4,7 +4,7 @@
 "libelle": "Limited Liability Company(LLC)",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 26994,
+"total": 35183,
 "actives": 0
 },
 {
@@ -12,7 +12,7 @@
 "libelle": "Corporation",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 15324,
+"total": 19155,
 "actives": 0
 },
 {
@@ -28,7 +28,7 @@
 "libelle": "Subchapter S Corporation",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 9002,
+"total": 8161,
 "actives": 0
 },
 {
@@ -36,7 +36,7 @@
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 1120,
+"total": 1628,
 "actives": 0
 },
 {
@@ -44,7 +44,7 @@
 "libelle": "Professional Corporation",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 960,
+"total": 959,
 "actives": 0
 },
 {
@@ -52,7 +52,7 @@
 "libelle": "Partnership",
 "categorie": "PERSONNES",
 "elf": null,
-"total": 393,
+"total": 377,
 "actives": 0
 },
 {
@@ -60,7 +60,7 @@
 "libelle": "Limited Liability Partnership",
 "categorie": "PERSONNES",
 "elf": null,
-"total": 373,
+"total": 374,
 "actives": 0
 },
 {
@@ -68,7 +68,7 @@
 "libelle": "Non-Profit Organization",
 "categorie": "ASSOCIATION",
 "elf": null,
-"total": 192,
+"total": 187,
 "actives": 0
 },
 {
@@ -76,7 +76,7 @@
 "libelle": "Single Member LLC",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 155,
+"total": 145,
 "actives": 0
 },
 {
@@ -84,15 +84,7 @@
 "libelle": "Professional Association",
 "categorie": "ASSOCIATION",
 "elf": null,
-"total": 55,
-"actives": 0
-},
-{
-"forme": "Cooperative",
-"libelle": "Cooperative",
-"categorie": "COOPERATIVE",
-"elf": null,
-"total": 30,
+"total": 52,
 "actives": 0
 },
 {
@@ -100,7 +92,15 @@
 "libelle": "Limited Partnership",
 "categorie": "PERSONNES",
 "elf": null,
-"total": 26,
+"total": 37,
+"actives": 0
+},
+{
+"forme": "Cooperative",
+"libelle": "Cooperative",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 27,
 "actives": 0
 },
 {
@@ -108,15 +108,7 @@
 "libelle": "501(c)3 � Non Profit",
 "categorie": "ASSOCIATION",
 "elf": null,
-"total": 15,
-"actives": 0
-},
-{
-"forme": "Tribal Concerns",
-"libelle": "Tribal Concerns",
-"categorie": "AUTRE",
-"elf": null,
-"total": 8,
+"total": 14,
 "actives": 0
 },
 {
@@ -125,6 +117,14 @@
 "categorie": "AUTRE",
 "elf": null,
 "total": 8,
+"actives": 0
+},
+{
+"forme": "Tribal Concerns",
+"libelle": "Tribal Concerns",
+"categorie": "AUTRE",
+"elf": null,
+"total": 7,
 "actives": 0
 },
 {
