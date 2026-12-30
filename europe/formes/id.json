@@ -1,10 +1,26 @@
 [
 {
+"forme": "Persekutuan Komanditer (CV)",
+"libelle": "Persekutuan Komanditer (CV)",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 61430,
+"actives": 0
+},
+{
+"forme": "Perseroan Terbatas",
+"libelle": "Perseroan Terbatas",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 24375,
+"actives": 0
+},
+{
 "forme": "(entreprise, forme non précisée)",
 "libelle": "(entreprise, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 104329,
+"total": 18521,
 "actives": 0
 },
 {
@@ -72,6 +88,14 @@
 "actives": 6
 },
 {
+"forme": "V05A",
+"libelle": "Persekutuan Perdata",
+"categorie": "AUTRE",
+"elf": "V05A",
+"total": 5,
+"actives": 5
+},
+{
 "forme": "2ZB3",
 "libelle": "Perseroan Publik",
 "categorie": "INDIVIDUELLE",
@@ -80,12 +104,12 @@
 "actives": 5
 },
 {
-"forme": "V05A",
-"libelle": "Persekutuan Perdata",
-"categorie": "AUTRE",
-"elf": "V05A",
-"total": 5,
-"actives": 5
+"forme": "Koperasi",
+"libelle": "Koperasi",
+"categorie": "COOPERATIVE",
+"elf": "72I6",
+"total": 3,
+"actives": 0
 },
 {
 "forme": "XFHP",
@@ -112,14 +136,6 @@
 "actives": 1
 },
 {
-"forme": "EPG7",
-"libelle": "Gong zhong gu fen you xian gong si",
-"categorie": "ACTIONS",
-"elf": "EPG7",
-"total": 1,
-"actives": 1
-},
-{
 "forme": "72I6",
 "libelle": "Koperasi",
 "categorie": "AUTRE",
@@ -128,10 +144,18 @@
 "actives": 1
 },
 {
-"forme": "Q0M5",
-"libelle": "Unregistered Company",
+"forme": "EPG7",
+"libelle": "Gong zhong gu fen you xian gong si",
+"categorie": "ACTIONS",
+"elf": "EPG7",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "JC0Y",
+"libelle": "Osaühing",
 "categorie": "LIMITEE",
-"elf": "Q0M5",
+"elf": "JC0Y",
 "total": 1,
 "actives": 1
 },
@@ -144,10 +168,10 @@
 "actives": 1
 },
 {
-"forme": "JC0Y",
-"libelle": "Osaühing",
+"forme": "Q0M5",
+"libelle": "Unregistered Company",
 "categorie": "LIMITEE",
-"elf": "JC0Y",
+"elf": "Q0M5",
 "total": 1,
 "actives": 1
 },

@@ -1,0 +1,42 @@
+[
+{
+"forme": "(entreprise, forme non précisée)",
+"libelle": "(entreprise, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 955,
+"actives": 0
+},
+{
+"forme": "SARL",
+"libelle": "SARL",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 419,
+"actives": 0
+},
+{
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 36,
+"actives": 34
+},
+{
+"forme": "SA",
+"libelle": "SA",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 13,
+"actives": 0
+},
+{
+"forme": "SAS",
+"libelle": "SAS",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 5,
+"actives": 0
+}
+]

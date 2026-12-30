@@ -1,10 +1,18 @@
 [
 {
+"forme": "Limited Company",
+"libelle": "Limited Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 119,
+"actives": 0
+},
+{
 "forme": "(entreprise, forme non précisée)",
 "libelle": "(entreprise, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 179,
+"total": 53,
 "actives": 0
 },
 {
@@ -14,5 +22,21 @@
 "elf": null,
 "total": 44,
 "actives": 43
+},
+{
+"forme": "Limited Liability Partnership",
+"libelle": "Limited Liability Partnership",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 5,
+"actives": 0
+},
+{
+"forme": "Public Limited Company",
+"libelle": "Public Limited Company",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 2,
+"actives": 0
 }
 ]

@@ -12,7 +12,7 @@
 "libelle": "SARL",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 544,
+"total": 580,
 "actives": 544
 },
 {
@@ -20,7 +20,7 @@
 "libelle": "(entreprise, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 509,
+"total": 460,
 "actives": 0
 },
 {
@@ -28,7 +28,7 @@
 "libelle": "SA",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 94,
+"total": 107,
 "actives": 94
 },
 {

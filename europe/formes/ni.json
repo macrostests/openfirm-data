@@ -1,10 +1,18 @@
 [
 {
+"forme": "Sociedad Anónima",
+"libelle": "Sociedad Anónima",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 367,
+"actives": 0
+},
+{
 "forme": "(entreprise, forme non précisée)",
 "libelle": "(entreprise, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 680,
+"total": 283,
 "actives": 0
 },
 {
@@ -14,5 +22,13 @@
 "elf": null,
 "total": 33,
 "actives": 33
+},
+{
+"forme": "Sociedad de Responsabilidad Limitada",
+"libelle": "Sociedad de Responsabilidad Limitada",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 30,
+"actives": 0
 }
 ]

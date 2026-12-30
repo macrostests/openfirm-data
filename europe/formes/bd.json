@@ -4,7 +4,15 @@
 "libelle": "(entreprise, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 2624,
+"total": 1653,
+"actives": 0
+},
+{
+"forme": "Limited Company",
+"libelle": "Limited Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 966,
 "actives": 0
 },
 {
@@ -14,6 +22,22 @@
 "elf": null,
 "total": 226,
 "actives": 226
+},
+{
+"forme": "Public Limited Company",
+"libelle": "Public Limited Company",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 4,
+"actives": 0
+},
+{
+"forme": "Limited Liability Company",
+"libelle": "Limited Liability Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
 },
 {
 "forme": "VQV6",

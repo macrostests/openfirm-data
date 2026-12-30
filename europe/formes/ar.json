@@ -4,7 +4,7 @@
 "libelle": "SOCIEDAD DE RESPONSABILIDAD LIMITADA",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 466883,
+"total": 473305,
 "actives": 0
 },
 {
@@ -12,7 +12,7 @@
 "libelle": "SOCIEDAD ANONIMA",
 "categorie": "ACTIONS",
 "elf": "F0A6",
-"total": 387471,
+"total": 390387,
 "actives": 0
 },
 {
@@ -20,7 +20,7 @@
 "libelle": "ASOCIACION CIVIL",
 "categorie": "ASSOCIATION",
 "elf": "RDD3",
-"total": 125752,
+"total": 127167,
 "actives": 0
 },
 {
@@ -28,7 +28,7 @@
 "libelle": "SOCIEDAD POR ACCION SIMPLIFICADA",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 91794,
+"total": 101602,
 "actives": 0
 },
 {
@@ -36,7 +36,7 @@
 "libelle": "COOPERATIVA",
 "categorie": "COOPERATIVE",
 "elf": null,
-"total": 45541,
+"total": 45879,
 "actives": 0
 },
 {
@@ -44,7 +44,7 @@
 "libelle": "SOCIEDAD LEY 19550 CAPITULO I SECCION IV",
 "categorie": "PERSONNES",
 "elf": null,
-"total": 31652,
+"total": 32462,
 "actives": 0
 },
 {
@@ -52,7 +52,7 @@
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 24869,
+"total": 24810,
 "actives": 0
 },
 {
@@ -60,7 +60,7 @@
 "libelle": "FUNDACION",
 "categorie": "FONDATION",
 "elf": "LVJZ",
-"total": 22457,
+"total": 22832,
 "actives": 0
 },
 {
@@ -68,7 +68,7 @@
 "libelle": "ASOCIACION COOPERADORA",
 "categorie": "COOPERATIVE",
 "elf": null,
-"total": 12136,
+"total": 12479,
 "actives": 0
 },
 {
@@ -76,7 +76,7 @@
 "libelle": "COOPERATIVA EFECTORA",
 "categorie": "COOPERATIVE",
 "elf": null,
-"total": 8483,
+"total": 8480,
 "actives": 0
 },
 {
@@ -84,7 +84,7 @@
 "libelle": "SOCIEDAD EXTRANJERA",
 "categorie": "SUCCURSALE",
 "elf": null,
-"total": 7283,
+"total": 7641,
 "actives": 0
 },
 {
@@ -92,7 +92,7 @@
 "libelle": "SOCIEDAD EN COMANDITA POR ACCIONES",
 "categorie": "ACTIONS",
 "elf": "PLZ6",
-"total": 6641,
+"total": 6629,
 "actives": 0
 },
 {
@@ -100,7 +100,7 @@
 "libelle": "SOCIEDAD EN COMANDITA SIMPLE",
 "categorie": "PERSONNES",
 "elf": "H70T",
-"total": 6335,
+"total": 6428,
 "actives": 0
 },
 {
@@ -108,7 +108,7 @@
 "libelle": "SOCIEDAD COLECTIVA",
 "categorie": "PERSONNES",
 "elf": "6M8Y",
-"total": 5799,
+"total": 5802,
 "actives": 0
 },
 {
@@ -116,7 +116,7 @@
 "libelle": "SUCURSAL EMPRESA EXTRANJERA",
 "categorie": "SUCCURSALE",
 "elf": null,
-"total": 5539,
+"total": 5553,
 "actives": 0
 },
 {
@@ -124,7 +124,7 @@
 "libelle": "ASOCIACION MUTUAL",
 "categorie": "COOPERATIVE",
 "elf": null,
-"total": 4484,
+"total": 4522,
 "actives": 0
 },
 {
@@ -132,7 +132,7 @@
 "libelle": "SIMPLE ASOCIACION",
 "categorie": "ASSOCIATION",
 "elf": null,
-"total": 2522,
+"total": 2634,
 "actives": 0
 },
 {
@@ -140,7 +140,7 @@
 "libelle": "SOCIEDAD ANONIMA UNIPERSONAL",
 "categorie": "ACTIONS",
 "elf": "WUAZ",
-"total": 1601,
+"total": 1734,
 "actives": 0
 },
 {
@@ -148,7 +148,7 @@
 "libelle": "INSTITUTO DE VIDA CONSAGRADA",
 "categorie": "AUTRE",
 "elf": null,
-"total": 852,
+"total": 868,
 "actives": 0
 },
 {
@@ -156,7 +156,7 @@
 "libelle": "SOCIEDAD DEL ESTADO",
 "categorie": "PUBLIC",
 "elf": "5AWN",
-"total": 350,
+"total": 347,
 "actives": 0
 },
 {
@@ -172,7 +172,7 @@
 "libelle": "SOCIEDAD ANONIMA CON PARTICIPACION ESTATAL MAYORITARIA",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 122,
+"total": 125,
 "actives": 0
 },
 {
@@ -188,7 +188,7 @@
 "libelle": "ASOCIACION CIVIL EXTRANJERA",
 "categorie": "SUCCURSALE",
 "elf": null,
-"total": 72,
+"total": 75,
 "actives": 0
 },
 {
@@ -196,7 +196,7 @@
 "libelle": "ECONOMIA MIXTA",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 50,
+"total": 49,
 "actives": 0
 },
 {

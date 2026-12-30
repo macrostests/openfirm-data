@@ -1,10 +1,26 @@
 [
 {
+"forme": "Sociedade por Quotas",
+"libelle": "Sociedade por Quotas",
+"categorie": "LIMITEE",
+"elf": "USOG",
+"total": 117250,
+"actives": 0
+},
+{
+"forme": "Sociedade Anónima",
+"libelle": "Sociedade Anónima",
+"categorie": "ACTIONS",
+"elf": "DFE5",
+"total": 30437,
+"actives": 0
+},
+{
 "forme": "(entreprise, forme non précisée)",
 "libelle": "(entreprise, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 162202,
+"total": 13750,
 "actives": 0
 },
 {
@@ -12,16 +28,16 @@
 "libelle": "Sociedade por Quotas",
 "categorie": "LIMITEE",
 "elf": "USOG",
-"total": 11867,
-"actives": 10345
+"total": 11868,
+"actives": 10346
 },
 {
 "forme": "DFE5",
 "libelle": "Sociedade Anónima",
 "categorie": "ACTIONS",
 "elf": "DFE5",
-"total": 3860,
-"actives": 3295
+"total": 3859,
+"actives": 3294
 },
 {
 "forme": "(société, forme non précisée)",
@@ -30,6 +46,14 @@
 "elf": null,
 "total": 1221,
 "actives": 1094
+},
+{
+"forme": "Cooperativa",
+"libelle": "Cooperativa",
+"categorie": "COOPERATIVE",
+"elf": "1HGD",
+"total": 765,
+"actives": 0
 },
 {
 "forme": "6L6P",
@@ -192,6 +216,14 @@
 "actives": 4
 },
 {
+"forme": "XJHM",
+"libelle": "Aktiebolag",
+"categorie": "ACTIONS",
+"elf": "XJHM",
+"total": 4,
+"actives": 3
+},
+{
 "forme": "KUUV",
 "libelle": "Organismo da Administração Pública",
 "categorie": "PERSONNES",
@@ -208,20 +240,20 @@
 "actives": 3
 },
 {
-"forme": "XJHM",
-"libelle": "Aktiebolag",
-"categorie": "ACTIONS",
-"elf": "XJHM",
-"total": 4,
-"actives": 3
-},
-{
 "forme": "IKBN",
 "libelle": "Trust",
 "categorie": "FIDUCIE",
 "elf": "IKBN",
 "total": 3,
 "actives": 3
+},
+{
+"forme": "99JD",
+"libelle": "Agrupamento Europeu de Interesse Económico",
+"categorie": "PERSONNES",
+"elf": "99JD",
+"total": 3,
+"actives": 1
 },
 {
 "forme": "6IK8",
@@ -240,18 +272,10 @@
 "actives": 3
 },
 {
-"forme": "99JD",
-"libelle": "Agrupamento Europeu de Interesse Económico",
-"categorie": "PERSONNES",
-"elf": "99JD",
-"total": 3,
-"actives": 1
-},
-{
-"forme": "QFXD",
-"libelle": "Pessoa Coletiva Internacional",
-"categorie": "AUTRE",
-"elf": "QFXD",
+"forme": "IX01",
+"libelle": "Empresa Intermunicipal",
+"categorie": "PUBLIC",
+"elf": "IX01",
 "total": 2,
 "actives": 2
 },
@@ -264,18 +288,18 @@
 "actives": 2
 },
 {
-"forme": "5GGB",
-"libelle": "Société anonyme",
-"categorie": "ACTIONS",
-"elf": "5GGB",
-"total": 2,
-"actives": 2
-},
-{
 "forme": "2HBR",
 "libelle": "Gesellschaft mit beschränkter Haftung",
 "categorie": "LIMITEE",
 "elf": "2HBR",
+"total": 2,
+"actives": 2
+},
+{
+"forme": "5GGB",
+"libelle": "Société anonyme",
+"categorie": "ACTIONS",
+"elf": "5GGB",
 "total": 2,
 "actives": 2
 },
@@ -288,28 +312,20 @@
 "actives": 2
 },
 {
+"forme": "QFXD",
+"libelle": "Pessoa Coletiva Internacional",
+"categorie": "AUTRE",
+"elf": "QFXD",
+"total": 2,
+"actives": 2
+},
+{
 "forme": "K65D",
 "libelle": "SA à conseil d'administration (s.a.i.)",
 "categorie": "ACTIONS",
 "elf": "K65D",
 "total": 2,
 "actives": 2
-},
-{
-"forme": "IX01",
-"libelle": "Empresa Intermunicipal",
-"categorie": "PUBLIC",
-"elf": "IX01",
-"total": 2,
-"actives": 2
-},
-{
-"forme": "5KVH",
-"libelle": "Cooperativa de 2º Grau",
-"categorie": "COOPERATIVE",
-"elf": "5KVH",
-"total": 1,
-"actives": 1
 },
 {
 "forme": "5VCF",
@@ -320,10 +336,10 @@
 "actives": 1
 },
 {
-"forme": "BPLS",
-"libelle": "Uždarosios akcinės bendrovės",
-"categorie": "AUTRE",
-"elf": "BPLS",
+"forme": "5KVH",
+"libelle": "Cooperativa de 2º Grau",
+"categorie": "COOPERATIVE",
+"elf": "5KVH",
 "total": 1,
 "actives": 1
 },
@@ -332,6 +348,14 @@
 "libelle": "Société à responsabilité limitée",
 "categorie": "LIMITEE",
 "elf": "DVXS",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "BPLS",
+"libelle": "Uždarosios akcinės bendrovės",
+"categorie": "AUTRE",
+"elf": "BPLS",
 "total": 1,
 "actives": 1
 },
@@ -352,10 +376,18 @@
 "actives": 1
 },
 {
-"forme": "P418",
-"libelle": "Società Per Azioni",
+"forme": "R85P",
+"libelle": "Naamloze vennootschap",
 "categorie": "ACTIONS",
-"elf": "P418",
+"elf": "R85P",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "QSI2",
+"libelle": "Cooperative",
+"categorie": "COOPERATIVE",
+"elf": "QSI2",
 "total": 1,
 "actives": 1
 },
@@ -368,18 +400,10 @@
 "actives": 1
 },
 {
-"forme": "R85P",
-"libelle": "Naamloze vennootschap",
+"forme": "P418",
+"libelle": "Società Per Azioni",
 "categorie": "ACTIONS",
-"elf": "R85P",
-"total": 1,
-"actives": 1
-},
-{
-"forme": "V44D",
-"libelle": "stichting",
-"categorie": "FONDATION",
-"elf": "V44D",
+"elf": "P418",
 "total": 1,
 "actives": 1
 },
@@ -392,10 +416,10 @@
 "actives": 0
 },
 {
-"forme": "QSI2",
-"libelle": "Cooperative",
-"categorie": "COOPERATIVE",
-"elf": "QSI2",
+"forme": "V44D",
+"libelle": "stichting",
+"categorie": "FONDATION",
+"elf": "V44D",
 "total": 1,
 "actives": 1
 },

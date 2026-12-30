@@ -1,19 +1,35 @@
 [
 {
-"forme": "(entreprise, forme non précisée)",
-"libelle": "(entreprise, forme non précisée)",
-"categorie": "AUTRE",
-"elf": null,
-"total": 266,
-"actives": 0
-},
-{
 "forme": "(société, forme non précisée)",
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
 "total": 213,
 "actives": 210
+},
+{
+"forme": "(entreprise, forme non précisée)",
+"libelle": "(entreprise, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 189,
+"actives": 0
+},
+{
+"forme": "SARL",
+"libelle": "SARL",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 61,
+"actives": 0
+},
+{
+"forme": "SA",
+"libelle": "SA",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 15,
+"actives": 0
 },
 {
 "forme": "5RDO",
@@ -28,6 +44,14 @@
 "libelle": "Società A Responsabilità Limitata",
 "categorie": "LIMITEE",
 "elf": "OV32",
+"total": 1,
+"actives": 0
+},
+{
+"forme": "SAS",
+"libelle": "SAS",
+"categorie": "ACTIONS",
+"elf": null,
 "total": 1,
 "actives": 0
 }

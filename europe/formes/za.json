@@ -4,8 +4,8 @@
 "libelle": "(entreprise, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 361897,
-"actives": 106120
+"total": 343343,
+"actives": 106101
 },
 {
 "forme": "Private Company (Pty) Ltd",
@@ -18,10 +18,18 @@
 {
 "forme": "Close Corporation (CC)",
 "libelle": "Close Corporation (CC)",
-"categorie": "ACTIONS",
+"categorie": "LIMITEE",
 "elf": null,
 "total": 24587,
 "actives": 336
+},
+{
+"forme": "Close Corporation",
+"libelle": "Close Corporation",
+"categorie": "LIMITEE",
+"elf": "4YUU",
+"total": 18522,
+"actives": 19
 },
 {
 "forme": "GQVQ",
@@ -54,6 +62,14 @@
 "elf": "4YUU",
 "total": 71,
 "actives": 66
+},
+{
+"forme": "Non-Profit Company",
+"libelle": "Non-Profit Company",
+"categorie": "ASSOCIATION",
+"elf": "J7L0",
+"total": 30,
+"actives": 0
 },
 {
 "forme": "3QSR",
@@ -112,19 +128,19 @@
 "actives": 3
 },
 {
+"forme": "Public Limited Company",
+"libelle": "Public Limited Company",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 2,
+"actives": 0
+},
+{
 "forme": "B5PM",
 "libelle": "naamloze vennootschap",
 "categorie": "ACTIONS",
 "elf": "B5PM",
 "total": 2,
-"actives": 1
-},
-{
-"forme": "DKUW",
-"libelle": "Osakeyhtiö",
-"categorie": "ACTIONS",
-"elf": "DKUW",
-"total": 1,
 "actives": 1
 },
 {
@@ -136,18 +152,26 @@
 "actives": 1
 },
 {
-"forme": "HZEH",
-"libelle": "Limited Liability Company",
-"categorie": "LIMITEE",
-"elf": "HZEH",
-"total": 1,
-"actives": 1
-},
-{
 "forme": "IWZF",
 "libelle": "Private Company Limited by Shares",
 "categorie": "LIMITEE",
 "elf": "IWZF",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "DKUW",
+"libelle": "Osakeyhtiö",
+"categorie": "ACTIONS",
+"elf": "DKUW",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "HZEH",
+"libelle": "Limited Liability Company",
+"categorie": "LIMITEE",
+"elf": "HZEH",
 "total": 1,
 "actives": 1
 }

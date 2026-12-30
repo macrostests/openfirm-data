@@ -1,10 +1,18 @@
 [
 {
+"forme": "Limited Company",
+"libelle": "Limited Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 114820,
+"actives": 0
+},
+{
 "forme": "(société, forme non précisée)",
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 119086,
+"total": 4376,
 "actives": 1539
 },
 {
@@ -28,7 +36,7 @@
 "libelle": "(entreprise, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 197,
+"total": 69,
 "actives": 0
 },
 {
@@ -56,6 +64,14 @@
 "actives": 15
 },
 {
+"forme": "Limited Partnership",
+"libelle": "Limited Partnership",
+"categorie": "PERSONNES",
+"elf": "F7KI",
+"total": 13,
+"actives": 0
+},
+{
 "forme": "TF8L",
 "libelle": "Charitable Trust",
 "categorie": "FIDUCIE",
@@ -72,6 +88,14 @@
 "actives": 7
 },
 {
+"forme": "Limited Liability Company",
+"libelle": "Limited Liability Company",
+"categorie": "LIMITEE",
+"elf": "P2R9",
+"total": 5,
+"actives": 0
+},
+{
 "forme": "TXVC",
 "libelle": "Limited Proprietary Company",
 "categorie": "LIMITEE",
@@ -80,18 +104,18 @@
 "actives": 2
 },
 {
-"forme": "I8Z8",
-"libelle": "Credit union",
-"categorie": "COOPERATIVE",
-"elf": "I8Z8",
-"total": 2,
-"actives": 2
-},
-{
 "forme": "WEIB",
 "libelle": "Partnership",
 "categorie": "PERSONNES",
 "elf": "WEIB",
+"total": 2,
+"actives": 2
+},
+{
+"forme": "I8Z8",
+"libelle": "Credit union",
+"categorie": "COOPERATIVE",
+"elf": "I8Z8",
 "total": 2,
 "actives": 2
 },
@@ -120,18 +144,10 @@
 "actives": 1
 },
 {
-"forme": "8VZ0",
-"libelle": "Trust",
-"categorie": "FIDUCIE",
-"elf": "8VZ0",
-"total": 1,
-"actives": 1
-},
-{
-"forme": "7TPC",
-"libelle": "Trust",
-"categorie": "FIDUCIE",
-"elf": "7TPC",
+"forme": "FCAN",
+"libelle": "Māori Incorporation",
+"categorie": "ACTIONS",
+"elf": "FCAN",
 "total": 1,
 "actives": 1
 },
@@ -144,10 +160,18 @@
 "actives": 1
 },
 {
-"forme": "FCAN",
-"libelle": "Māori Incorporation",
-"categorie": "ACTIONS",
-"elf": "FCAN",
+"forme": "8VZ0",
+"libelle": "Trust",
+"categorie": "FIDUCIE",
+"elf": "8VZ0",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "7TPC",
+"libelle": "Trust",
+"categorie": "FIDUCIE",
+"elf": "7TPC",
 "total": 1,
 "actives": 1
 },

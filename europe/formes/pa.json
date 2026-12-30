@@ -8,11 +8,11 @@
 "actives": 4543
 },
 {
-"forme": "(entreprise, forme non précisée)",
-"libelle": "(entreprise, forme non précisée)",
-"categorie": "AUTRE",
-"elf": null,
-"total": 4631,
+"forme": "Sociedad Anónima",
+"libelle": "Sociedad Anónima",
+"categorie": "ACTIONS",
+"elf": "6TPA",
+"total": 4101,
 "actives": 0
 },
 {
@@ -32,12 +32,36 @@
 "actives": 521
 },
 {
+"forme": "(entreprise, forme non précisée)",
+"libelle": "(entreprise, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 511,
+"actives": 0
+},
+{
 "forme": "JS13",
 "libelle": "Sociedad de Responsabilidad Limitada",
 "categorie": "LIMITEE",
 "elf": "JS13",
 "total": 88,
 "actives": 84
+},
+{
+"forme": "Sociedad de Responsabilidad Limitada",
+"libelle": "Sociedad de Responsabilidad Limitada",
+"categorie": "LIMITEE",
+"elf": "JS13",
+"total": 15,
+"actives": 0
+},
+{
+"forme": "Fundación",
+"libelle": "Fundación",
+"categorie": "FONDATION",
+"elf": null,
+"total": 4,
+"actives": 0
 },
 {
 "forme": "6EH6",
@@ -80,18 +104,18 @@
 "actives": 2
 },
 {
-"forme": "NFYA",
-"libelle": "Consorcio",
-"categorie": "AUTRE",
-"elf": "NFYA",
-"total": 1,
-"actives": 1
-},
-{
 "forme": "ECAK",
 "libelle": "qi ye",
 "categorie": "AUTRE",
 "elf": "ECAK",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "NFYA",
+"libelle": "Consorcio",
+"categorie": "AUTRE",
+"elf": "NFYA",
 "total": 1,
 "actives": 1
 },

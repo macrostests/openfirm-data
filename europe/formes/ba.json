@@ -12,8 +12,8 @@
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 3721,
-"actives": 3640
+"total": 2469,
+"actives": 2389
 },
 {
 "forme": "ju",
@@ -22,6 +22,14 @@
 "elf": null,
 "total": 1286,
 "actives": 1199
+},
+{
+"forme": "s.p.",
+"libelle": "s.p.",
+"categorie": "INDIVIDUELLE",
+"elf": null,
+"total": 1248,
+"actives": 1248
 },
 {
 "forme": "zz",
@@ -62,5 +70,21 @@
 "elf": null,
 "total": 4,
 "actives": 4
+},
+{
+"forme": "d.o.o.",
+"libelle": "d.o.o.",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 3,
+"actives": 2
+},
+{
+"forme": "d.d.",
+"libelle": "d.d.",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 1,
+"actives": 1
 }
 ]

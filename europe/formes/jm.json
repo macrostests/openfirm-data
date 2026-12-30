@@ -20,7 +20,7 @@
 "libelle": "(entreprise, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 27,
+"total": 25,
 "actives": 0
 },
 {
@@ -30,6 +30,14 @@
 "elf": null,
 "total": 18,
 "actives": 18
+},
+{
+"forme": "Limited Liability Company",
+"libelle": "Limited Liability Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 2,
+"actives": 0
 },
 {
 "forme": "N97C",

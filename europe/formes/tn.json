@@ -4,8 +4,8 @@
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 322374,
-"actives": 235816
+"total": 322336,
+"actives": 235792
 },
 {
 "forme": "SARL",
@@ -72,6 +72,14 @@
 "actives": 41
 },
 {
+"forme": "SAS",
+"libelle": "SAS",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 37,
+"actives": 23
+},
+{
 "forme": "SNC",
 "libelle": "SNC",
 "categorie": "PERSONNES",
@@ -92,6 +100,14 @@
 "libelle": "Entreprise individuelle",
 "categorie": "INDIVIDUELLE",
 "elf": "F502",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "SCOOPS",
+"libelle": "SCOOPS",
+"categorie": "COOPERATIVE",
+"elf": null,
 "total": 1,
 "actives": 1
 }

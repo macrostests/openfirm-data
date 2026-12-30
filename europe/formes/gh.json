@@ -1,10 +1,18 @@
 [
 {
+"forme": "Limited Company",
+"libelle": "Limited Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1653,
+"actives": 0
+},
+{
 "forme": "(entreprise, forme non précisée)",
 "libelle": "(entreprise, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 2767,
+"total": 1112,
 "actives": 0
 },
 {
@@ -46,6 +54,14 @@
 "elf": "4HD1",
 "total": 3,
 "actives": 3
+},
+{
+"forme": "Public Limited Company",
+"libelle": "Public Limited Company",
+"categorie": "ACTIONS",
+"elf": "VBJW",
+"total": 2,
+"actives": 0
 },
 {
 "forme": "I0X7",

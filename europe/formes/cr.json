@@ -1,10 +1,10 @@
 [
 {
-"forme": "(entreprise, forme non précisée)",
-"libelle": "(entreprise, forme non précisée)",
-"categorie": "AUTRE",
-"elf": null,
-"total": 1814,
+"forme": "Sociedad Anónima",
+"libelle": "Sociedad Anónima",
+"categorie": "ACTIONS",
+"elf": "YOIW",
+"total": 1594,
 "actives": 0
 },
 {
@@ -14,6 +14,22 @@
 "elf": "YOIW",
 "total": 202,
 "actives": 194
+},
+{
+"forme": "Sociedad de Responsabilidad Limitada",
+"libelle": "Sociedad de Responsabilidad Limitada",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 158,
+"actives": 0
+},
+{
+"forme": "(entreprise, forme non précisée)",
+"libelle": "(entreprise, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 62,
+"actives": 0
 },
 {
 "forme": "P864",
@@ -40,18 +56,18 @@
 "actives": 1
 },
 {
-"forme": "EFE3",
-"libelle": "Municipalidad",
-"categorie": "PUBLIC",
-"elf": "EFE3",
-"total": 1,
-"actives": 1
-},
-{
 "forme": "O4X3",
 "libelle": "Asociación civil, Asociación deportiva, Federación",
 "categorie": "ASSOCIATION",
 "elf": "O4X3",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "EFE3",
+"libelle": "Municipalidad",
+"categorie": "PUBLIC",
+"elf": "EFE3",
 "total": 1,
 "actives": 1
 },

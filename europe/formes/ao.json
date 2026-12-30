@@ -16,11 +16,19 @@
 "actives": 0
 },
 {
+"forme": "Cooperativa",
+"libelle": "Cooperativa",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 4785,
+"actives": 0
+},
+{
 "forme": "(entreprise, forme non précisée)",
 "libelle": "(entreprise, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 7156,
+"total": 2166,
 "actives": 0
 },
 {
@@ -32,6 +40,22 @@
 "actives": 0
 },
 {
+"forme": "Sociedade Anónima",
+"libelle": "Sociedade Anónima",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 137,
+"actives": 0
+},
+{
+"forme": "Sociedade por Quotas",
+"libelle": "Sociedade por Quotas",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 68,
+"actives": 0
+},
+{
 "forme": "(société, forme non précisée)",
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
@@ -40,18 +64,18 @@
 "actives": 47
 },
 {
-"forme": "7AS7",
-"libelle": "Exempted Companies Limited by Shares",
-"categorie": "LIMITEE",
-"elf": "7AS7",
-"total": 1,
-"actives": 0
-},
-{
 "forme": "QVPB",
 "libelle": "Société anonyme",
 "categorie": "ACTIONS",
 "elf": "QVPB",
+"total": 1,
+"actives": 0
+},
+{
+"forme": "7AS7",
+"libelle": "Exempted Companies Limited by Shares",
+"categorie": "LIMITEE",
+"elf": "7AS7",
 "total": 1,
 "actives": 0
 }

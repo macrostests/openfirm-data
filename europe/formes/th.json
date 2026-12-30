@@ -8,14 +8,6 @@
 "actives": 1388
 },
 {
-"forme": "(entreprise, forme non précisée)",
-"libelle": "(entreprise, forme non précisée)",
-"categorie": "AUTRE",
-"elf": null,
-"total": 904,
-"actives": 0
-},
-{
 "forme": "K09K",
 "libelle": "Bris̄ʹạthcảkạd",
 "categorie": "LIMITEE",
@@ -24,12 +16,44 @@
 "actives": 792
 },
 {
+"forme": "บริษัทจำกัด",
+"libelle": "บริษัทจำกัด",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 668,
+"actives": 0
+},
+{
 "forme": "O0OZ",
 "libelle": "Bris̄ʹạth mh̄āchn cảkạd",
 "categorie": "ACTIONS",
 "elf": "O0OZ",
 "total": 154,
 "actives": 150
+},
+{
+"forme": "ห้างหุ้นส่วนจำกัด",
+"libelle": "ห้างหุ้นส่วนจำกัด",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 144,
+"actives": 0
+},
+{
+"forme": "(entreprise, forme non précisée)",
+"libelle": "(entreprise, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 85,
+"actives": 0
+},
+{
+"forme": "บริษัทมหาชนจำกัด",
+"libelle": "บริษัทมหาชนจำกัด",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 7,
+"actives": 0
 },
 {
 "forme": "54M6",
@@ -48,18 +72,18 @@
 "actives": 3
 },
 {
-"forme": "FDRT",
-"libelle": "S̄mākhm cdthabeīyn",
-"categorie": "ASSOCIATION",
-"elf": "FDRT",
-"total": 2,
-"actives": 2
-},
-{
 "forme": "VSTJ",
 "libelle": "Nitibukhkhl xụ̄̀n thī̀ cạdtậng k̄hụ̂n tām kḍh̄māy phiṣ̄es̄ʹ",
 "categorie": "AUTRE",
 "elf": "VSTJ",
+"total": 2,
+"actives": 2
+},
+{
+"forme": "FDRT",
+"libelle": "S̄mākhm cdthabeīyn",
+"categorie": "ASSOCIATION",
+"elf": "FDRT",
 "total": 2,
 "actives": 2
 },
@@ -80,6 +104,14 @@
 "actives": 1
 },
 {
+"forme": "6CHY",
+"libelle": "société par actions simplifiée",
+"categorie": "ACTIONS",
+"elf": "6CHY",
+"total": 1,
+"actives": 1
+},
+{
 "forme": "EAD0",
 "libelle": "Company Limited by Shares",
 "categorie": "LIMITEE",
@@ -88,18 +120,18 @@
 "actives": 1
 },
 {
-"forme": "DKUW",
-"libelle": "Osakeyhtiö",
-"categorie": "ACTIONS",
-"elf": "DKUW",
+"forme": "JUEU",
+"libelle": "H̄̂āngh̄ûns̄̀wncảkạd",
+"categorie": "AUTRE",
+"elf": "JUEU",
 "total": 1,
 "actives": 1
 },
 {
-"forme": "D87D",
-"libelle": "Mūlniṭhi cdthabeīyn",
-"categorie": "FONDATION",
-"elf": "D87D",
+"forme": "DKUW",
+"libelle": "Osakeyhtiö",
+"categorie": "ACTIONS",
+"elf": "DKUW",
 "total": 1,
 "actives": 1
 },
@@ -120,18 +152,10 @@
 "actives": 1
 },
 {
-"forme": "6CHY",
-"libelle": "société par actions simplifiée",
-"categorie": "ACTIONS",
-"elf": "6CHY",
-"total": 1,
-"actives": 1
-},
-{
-"forme": "JUEU",
-"libelle": "H̄̂āngh̄ûns̄̀wncảkạd",
-"categorie": "AUTRE",
-"elf": "JUEU",
+"forme": "D87D",
+"libelle": "Mūlniṭhi cdthabeīyn",
+"categorie": "FONDATION",
+"elf": "D87D",
 "total": 1,
 "actives": 1
 },

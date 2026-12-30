@@ -4,7 +4,23 @@
 "libelle": "(entreprise, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 30679,
+"total": 14453,
+"actives": 0
+},
+{
+"forme": "Sociedad de Responsabilidad Limitada",
+"libelle": "Sociedad de Responsabilidad Limitada",
+"categorie": "LIMITEE",
+"elf": "XE7O",
+"total": 10368,
+"actives": 0
+},
+{
+"forme": "Sociedad Anónima",
+"libelle": "Sociedad Anónima",
+"categorie": "ACTIONS",
+"elf": "JUDZ",
+"total": 5849,
 "actives": 0
 },
 {
@@ -30,6 +46,14 @@
 "elf": "12F9",
 "total": 12,
 "actives": 9
+},
+{
+"forme": "Sociedad por Acciones Simplificada",
+"libelle": "Sociedad por Acciones Simplificada",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 9,
+"actives": 0
 },
 {
 "forme": "XE7O",

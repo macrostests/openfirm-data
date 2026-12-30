@@ -16,12 +16,20 @@
 "actives": 2455
 },
 {
+"forme": "Limited Company",
+"libelle": "Limited Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 3872,
+"actives": 22
+},
+{
 "forme": "(société, forme non précisée)",
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 3941,
-"actives": 43
+"total": 64,
+"actives": 17
 },
 {
 "forme": "Public",
@@ -46,6 +54,14 @@
 "elf": "JTJE",
 "total": 7,
 "actives": 7
+},
+{
+"forme": "Limited Liability Company",
+"libelle": "Limited Liability Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 5,
+"actives": 4
 },
 {
 "forme": "5Q66",

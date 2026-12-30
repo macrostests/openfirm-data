@@ -8,11 +8,51 @@
 "actives": 12619051
 },
 {
+"forme": "Sociedad Anónima Cerrada",
+"libelle": "Sociedad Anónima Cerrada",
+"categorie": "ACTIONS",
+"elf": "CHX6",
+"total": 973464,
+"actives": 418366
+},
+{
+"forme": "Empresa Individual de Responsabilidad Limitada",
+"libelle": "Empresa Individual de Responsabilidad Limitada",
+"categorie": "LIMITEE",
+"elf": "H8G2",
+"total": 730629,
+"actives": 299089
+},
+{
 "forme": "(société, forme non précisée)",
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 2394742,
-"actives": 900482
+"total": 338334,
+"actives": 113091
+},
+{
+"forme": "Sociedad de Responsabilidad Limitada",
+"libelle": "Sociedad de Responsabilidad Limitada",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 260206,
+"actives": 57136
+},
+{
+"forme": "Sociedad Anónima",
+"libelle": "Sociedad Anónima",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 91805,
+"actives": 12670
+},
+{
+"forme": "Sociedad Anónima Abierta",
+"libelle": "Sociedad Anónima Abierta",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 304,
+"actives": 130
 }
 ]

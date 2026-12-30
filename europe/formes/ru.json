@@ -12,7 +12,7 @@
 "libelle": "(entreprise, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 699,
+"total": 578,
 "actives": 0
 },
 {
@@ -40,6 +40,14 @@
 "actives": 144
 },
 {
+"forme": "ООО",
+"libelle": "ООО",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 112,
+"actives": 0
+},
+{
 "forme": "(société, forme non précisée)",
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
@@ -62,6 +70,14 @@
 "elf": "P9CF",
 "total": 12,
 "actives": 10
+},
+{
+"forme": "АО",
+"libelle": "АО",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 9,
+"actives": 0
 },
 {
 "forme": "QFGM",
@@ -112,18 +128,10 @@
 "actives": 1
 },
 {
-"forme": "JPMQ",
-"libelle": "Organizatsionno-pravovyye formy organizatsiy, sozdannykh bez prav yuridicheskogo litsa",
-"categorie": "ACTIONS",
-"elf": "JPMQ",
-"total": 1,
-"actives": 1
-},
-{
-"forme": "E0VI",
-"libelle": "Gosudarstvennyye korporatsii",
+"forme": "9M15",
+"libelle": "Central'nyj bank",
 "categorie": "AUTRE",
-"elf": "E0VI",
+"elf": "9M15",
 "total": 1,
 "actives": 1
 },
@@ -144,10 +152,18 @@
 "actives": 1
 },
 {
-"forme": "9M15",
-"libelle": "Central'nyj bank",
+"forme": "E0VI",
+"libelle": "Gosudarstvennyye korporatsii",
 "categorie": "AUTRE",
-"elf": "9M15",
+"elf": "E0VI",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "JPMQ",
+"libelle": "Organizatsionno-pravovyye formy organizatsiy, sozdannykh bez prav yuridicheskogo litsa",
+"categorie": "ACTIONS",
+"elf": "JPMQ",
 "total": 1,
 "actives": 1
 },
@@ -160,18 +176,18 @@
 "actives": 1
 },
 {
-"forme": "TMIG",
-"libelle": "Federal'nyye gosudarstvennyye kazennyye uchrezhdeniya",
-"categorie": "PUBLIC",
-"elf": "TMIG",
-"total": 1,
-"actives": 1
-},
-{
 "forme": "YA7H",
 "libelle": "Chastnyye uchrezhdeniya",
 "categorie": "AUTRE",
 "elf": "YA7H",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "TMIG",
+"libelle": "Federal'nyye gosudarstvennyye kazennyye uchrezhdeniya",
+"categorie": "PUBLIC",
+"elf": "TMIG",
 "total": 1,
 "actives": 1
 }

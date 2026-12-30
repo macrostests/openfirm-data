@@ -5,7 +5,7 @@ Sortie : sortie/<cc>/entreprises.parquet + sortie/<cc>/stats.json. Le journal (d
 Modèle commun : id (pays:numéro), pays, numero, nom, forme_brute, statut (actif|radie|autre), date_debut, date_fin,
 code_postal, ville, activite_brute, source, licence.
 """
-import gzip, io, json, os, re, sys, time, zipfile, urllib.request, urllib.parse
+import gzip, io, json, os, re, sys, time, unicodedata, zipfile, urllib.request, urllib.parse
 import pandas as pd
 
 SORTIE = os.environ.get("OF_EU_SORTIE", "sortie")
@@ -86,6 +86,7 @@ def garde_fou(cc, total, seuil=0.8):
         raise RuntimeError(f"{cc} : {total} lignes contre {a} avant, récolte jugée incomplète, rien n'est écrit")
 
 
+cols_x = lambda *D: COLS + list(dict.fromkeys(c for d in D for c in d.columns if str(c).startswith("x_")))   # colonnes communes et détails (x_adresse, x_capital…)
 PEPPOL_PAYS = ("be", "nz", "nl", "dk", "ae", "my", "is", "it", "om")
 
 
@@ -120,7 +121,7 @@ def complement_peppol(cc, df):
         return df
     if not os.path.exists("/tmp/peppol.parquet"):
         r2().download_file("openfirm-site", "_state/europe/relais/peppol.parquet", "/tmp/peppol.parquet")
-    df = df.reindex(columns=COLS); df = df[~df["source"].fillna("").str.startswith("Annuaire Peppol")]; q = pd.read_parquet("/tmp/peppol.parquet", filters=[("pays", "==", cc)]).copy()
+    df = df.reindex(columns=cols_x(df)); df = df[~df["source"].fillna("").str.startswith("Annuaire Peppol")]; q = pd.read_parquet("/tmp/peppol.parquet", filters=[("pays", "==", cc)]).copy()
     q["numero"] = peppol_numeros(cc, q); q["nom"] = q["nom"].fillna("").str.replace(r"\s+", " ", regex=True).str.strip(); t = len(q); q = q[q["numero"].ne("") & q["nom"].str.len().gt(1)].drop_duplicates("numero")
     cle = lambda x: x.fillna("").astype(str).str.upper().str.replace(r"[^\w]", "", regex=True); num = lambda x: x.fillna("").astype(str).str.upper().str.replace(r"^(?:IT|DK|NL)?[- ]*(?:[A-Z]{2} )?|[^0-9A-Z]", "", regex=True)
     vus = (set(cle(df["numero"])) | set(cle(df["numero_registre"])) | set(num(df["numero_registre"]))) - {""}; noms = set(cle(df["nom"])) - {""}
@@ -155,7 +156,7 @@ def complement_ohada(cc, df):
             return df
         raise
     o = pd.read_parquet(f"/tmp/oh-{cc}.parquet"); cle = lambda x: x.fillna("").astype(str).str.upper().str.replace(r"[^\w]", "", regex=True)
-    df = df.reindex(columns=COLS); vus = (set(cle(df["numero"])) | set(cle(df["numero_registre"]))) - {""}; o = o[~cle(o["numero"]).isin(vus) & ~cle(o["nom"]).isin(set(cle(df["nom"])))]
+    df = df.reindex(columns=cols_x(df)); vus = (set(cle(df["numero"])) | set(cle(df["numero_registre"]))) - {""}; o = o[~cle(o["numero"]).isin(vus) & ~cle(o["nom"]).isin(set(cle(df["nom"])))]
     print(f"[{cc}] {len(o)} sociétés ajoutées depuis le fichier régional OHADA", flush=True)
     return pd.concat([df, o.reindex(columns=COLS)], ignore_index=True)
 
@@ -174,13 +175,85 @@ def marquer_individuelles(cc, df):
     return df
 
 
+# 30.12 (Louis : « On doit avoir toutes les informations extractables et après on choisit ce qu'on met ») : champs utiles que la base commune ne garde pas, dans <pays>/details.parquet.
+# Sociétés seulement : jamais une entreprise individuelle, ni dirigeant, agent, téléphone ou adresse électronique. Plusieurs colonnes pour un champ : réunies dans l'ordre.
+CHAMPS = {
+    "ar": {"adresse": ["dom legal calle", "dom legal numero", "dom legal piso", "dom legal departamento"], "region": ["dom legal provincia"], "adresse_fiscale": ["dom fiscal calle", "dom fiscal numero", "dom fiscal cp", "dom fiscal localidad", "dom fiscal provincia"], "activite_libelle": ["actividad descripcion"], "numero_inscription": ["numero inscripcion"], "maj": ["fecha hora actualizacion"]},
+    "do": {"nom_commercial": ["comercial"], "regime": ["regimen"]},
+    "il": {"nom_en": ["שם באנגלית"], "adresse": ["שם רחוב", "מספר בית"], "pays_adresse": ["מדינה"], "objet": ["מטרת החברה"], "description": ["תאור חברה"], "dernier_rapport": ["שנה אחרונה של דוח שנתי שהוגש"], "limites": ["מגבלות"], "infraction": ["מפרה"], "sous_statut": ["תת סטטוס"], "publique": ["חברה ממשלתית"]},
+    "mn": {"region": ["province"]},
+    "co": {"sigle": ["sigla"], "chambre": ["camara comercio"], "matricule": ["matricula"], "activites": ["cod ciiu act econ sec", "ciiu3", "ciiu4"], "renouvele_le": ["fecha renovacion"], "derniere_annee": ["ultimo ano renovado"], "categorie": ["categoria matricula"]},
+    "us-co": {"adresse": ["principaladdress1", "principaladdress2"], "region": ["principalstate"], "adresse_postale": ["mailingaddress1", "mailingaddress2", "mailingcity", "mailingstate", "mailingzipcode"], "juridiction": ["jurisdictonofformation"]},
+    "us-ct": {"adresse": ["business street", "business unit"], "region": ["business state"], "juridiction": ["state or territory formation"], "rapport_attendu": ["annual report due date"], "debut_activite": ["began transacting in ct"], "sous_statut": ["sub status"], "naics": ["naics code"], "naics_sous": ["naics sub code"]},
+    "us-ia": {"adresse": ["ho address 1", "ho address 2"], "region": ["ho state"], "lat": ["ho latitude"], "lon": ["ho longitude"]},
+    "us-or": {"adresse": ["address", "address continued"], "region": ["state"], "juridiction": ["jurisdiction"]},
+    "us-tx": {"adresse": ["taxpayer address"], "region": ["taxpayer state"], "comte": ["taxpayer county code"], "numero_sos": ["secretary of state sos or coa file number"], "sos_charte": ["sos charter date"], "naics": ["naics code"], "droit_activite": ["right to transact business code"]},
+    "us-ny": {"adresse": ["location address 1", "location address 2"], "region": ["location state"], "comte": ["county"], "juridiction": ["jurisdiction"], "adresse_postale": ["dos process address 1", "dos process address 2", "dos process city", "dos process state", "dos process zip"]},
+    "md": {"adresse": ["adresa"], "activites": ["genuri de activitate nelicentiate"], "activites_licenciees": ["genuri de activitate licentiate"], "code_lieu": ["codul unitatii administrativ teritoriale cuatm", "codul unităţii administrativ-teritoriale (cuatm)"]},
+    "cy": {"adresse": ["adr cy"], "statut_du": ["organisation status date"]},
+    "lv": {"adresse": ["address"], "region": ["region"], "registre": ["regtype text"], "code_lieu": ["atvk"]},
+    "ee": {"adresse": ["ads normaliseeritud taisaadress"], "tva": ["kmkr nr"], "region": ["asukoha ehak tekstina"], "lien": ["teabesysteemi link"]},
+    "si": {"adresse": ["ulica", "hišna št", "hišna št  dodatek"], "lieu": ["naselje"], "registre": ["registrski organ"]},
+    "cz": {"adresse": ["textadr"], "rue": ["ulice text", "cdom", "cor"], "effectif": ["katpo"], "secteur": ["ciss2010"], "commune": ["iczuj"]},
+    "jp": {"adresse": ["pref", "city", "street"], "nom_en": ["en name"], "nom_kana": ["furigana"], "adresse_en": ["en addr", "en pref"], "cause_fin": ["close cause"], "successeur": ["successor"], "maj": ["update"]},
+    "tw": {"adresse": ["營業地址"], "capital": ["資本額"], "siege": ["總機構統一編號"], "activite_libelle": ["名稱"], "activites": ["行業代號1", "行業代號2", "行業代號3"]},
+    "mx": {"enseigne": ["nom estab"], "adresse": ["tipo vial", "nom vial", "numero ext", "letra ext"], "quartier": ["nomb asent"], "region": ["entidad"], "effectif": ["per ocu"], "activite_libelle": ["nombre act"], "site": ["www"], "lat": ["latitud"], "lon": ["longitud"]},
+    "pe": {"adresse": ["tipo de via", "nombre de via", "numero", "interior", "lote", "manzana", "kilometro"], "zone": ["tipo de zona", "codigo de zona"], "condition": ["condicion de domicilio"]},
+    "ec": {"nom_commercial": ["nombre fantasia comercial"], "ciiu": ["codigo ciiu"], "region": ["descripcion provincia est"], "lieu": ["descripcion parroquia est"], "maj": ["fecha actualizacion"], "reprise": ["fecha reinicio actividades"], "adresse": ["x adresse"], "capital": ["x capital"]},
+    "in": {"adresse": ["company address"], "region": ["state name"], "capital_autorise": ["authorized capital"], "capital_verse": ["paidup capital"], "activite_code": ["industrial classification", "company activity code"], "activite_libelle": ["principal business activity", "company activity description", "industrial description"], "situation": ["company status"], "bureau": ["registrar of companies", "roc code"], "categorie": ["company category", "company sub category"]},
+    "gb": {"adresse": ["regaddress addressline1", "regaddress addressline2"], "region": ["regaddress county"], "pays_adresse": ["regaddress country"], "origine": ["countryoforigin"], "activites": ["siccode sictext 2", "siccode sictext 3", "siccode sictext 4"], "comptes": ["accounts accountcategory"], "comptes_du": ["accounts lastmadeupdate"], "ancien_nom": ["previousname 1 companyname"], "hypotheques": ["mortgages nummortoutstanding"], "situation": ["companystatus"]},
+    "ie": {"adresse": ["company address 1", "company address 2", "company address 3", "company address 4"], "objet": ["princ object code"], "situation": ["company status"], "dernier_rapport": ["last ar date"], "derniers_comptes": ["last accounts date"], "rapport_attendu": ["nard"]},
+    "sg": {"adresse": ["reg street name"], "agence": ["issuance agency desc"]},
+}
+
+
+def plus(cc, out, d):
+    """Ajoute à `out` les champs de CHAMPS lus dans `d` (même index). Le journal ne dit que la part remplie."""
+    n = lambda c: re.sub(r"[^\w]+|_", " ", unicodedata.normalize("NFKC", str(c)).lower()).strip()
+    sa = lambda c: "".join(x for x in unicodedata.normalize("NFD", c) if not unicodedata.combining(x))
+    ici = {}
+    for c in d.columns:
+        ici.setdefault(re.sub(r"\s+", " ", sa(n(c))), c)
+    bilan = {}
+    for k, cs in CHAMPS.get(cc, {}).items():
+        t = [d[ici[x]] for x in (re.sub(r"\s+", " ", sa(n(c))) for c in cs) if x in ici]
+        if not t:
+            bilan[k] = "absent"; continue
+        v = t[0].fillna("").astype(str).str.strip()
+        for y in t[1:]:
+            v = (v + " " + y.fillna("").astype(str).str.strip()).str.strip()
+        v = v.str.replace(r"\s+", " ", regex=True).str.strip(" -"); v = v.where(~v.str.lower().isin(["", "nan", "none", "null", "ninguno", "- -"]))
+        out["x_" + k] = v.astype(object); bilan[k] = f"{100 * v.notna().mean():.0f} %"
+    if bilan:
+        print(f"[{cc}] champs en plus : {bilan}", flush=True)
+    return out
+
+
+def ecrire_details(cc, df):
+    X = [c for c in df.columns if c.startswith("x_")]
+    if not X:
+        return
+    t = df[~df["individuelle"].fillna(False).astype(bool) & df[X].notna().any(axis=1)]
+    t = t.assign(_a=t["statut"] != "actif").sort_values("_a", kind="stable").drop_duplicates("id")[["id"] + X].astype({c: "string" for c in X}).rename(columns=lambda c: c[2:] if c.startswith("x_") else c)
+    f = f"{SORTIE}/{cc}/details.parquet"; t.to_parquet(f, index=False, compression="zstd")
+    print(f"[{cc}] détails : {len(t)} sociétés, {len(X)} champs, {os.path.getsize(f) / 1e6:.1f} Mo", flush=True)
+
+
 def ecrire(cc, df, extra=None):
     df = complement_ouvert(cc, complement_peppol(cc, complement_ohada(cc, df))); garde_fou(cc, len(df))
     if len(df) and df["nom"].isna().mean() > 0.5:   # 22.12 : la colonne du nom n'a pas été reconnue (Pennsylvanie, 1er essai)
         raise RuntimeError(f"{cc} : plus de la moitié des lignes sans nom, rien n'est écrit")
     os.makedirs(f"{SORTIE}/{cc}", exist_ok=True)
-    df = marquer_individuelles(cc, df.reindex(columns=COLS))
-    df.to_parquet(f"{SORTIE}/{cc}/entreprises.parquet", index=False, compression="zstd")
+    x = df[[c for c in df.columns if str(c).startswith("x_")]]; df = marquer_individuelles(cc, df.reindex(columns=COLS))
+    if x.shape[1]:
+        try:
+            t = df[["id", "statut", "individuelle"]].reset_index(drop=True); x = x.reset_index(drop=True)
+            for c in x.columns:
+                t[c] = x[c]
+            ecrire_details(cc, t); del t
+        except Exception as e:   # la base reste valable sans les détails
+            print(f"[{cc}] détails non écrits : {type(e).__name__} {str(e)[:150]}", flush=True)
+    del x; df.to_parquet(f"{SORTIE}/{cc}/entreprises.parquet", index=False, compression="zstd")
     st = {"pays": cc, "total": int(len(df)), "actives": int((df["statut"] == "actif").sum()),
           "radiees": int((df["statut"] == "radie").sum()), "lu_le": time.strftime("%Y-%m-%d")}
     st.update(extra or {})
@@ -200,7 +273,8 @@ def royaume_uni():
         with zf.open(nom_csv) as f:
             d = pd.read_csv(f, dtype=str, usecols=lambda c: c.strip() in {
                 "CompanyName", "CompanyNumber", "RegAddress.PostTown", "RegAddress.PostCode", "CompanyCategory",
-                "CompanyStatus", "IncorporationDate", "DissolutionDate", "SICCode.SicText_1"})
+                "CompanyStatus", "IncorporationDate", "DissolutionDate", "SICCode.SicText_1", "RegAddress.AddressLine1", "RegAddress.AddressLine2", "RegAddress.County", "RegAddress.Country", "CountryOfOrigin",
+                "SICCode.SicText_2", "SICCode.SicText_3", "SICCode.SicText_4", "Accounts.AccountCategory", "Accounts.LastMadeUpDate", "PreviousName_1.CompanyName", "Mortgages.NumMortOutstanding"})
     d.columns = [c.strip() for c in d.columns]
     st = d["CompanyStatus"].fillna("").str.lower()
     out = pd.DataFrame({
@@ -212,7 +286,7 @@ def royaume_uni():
         "source": "Companies House, " + m.group(1), "licence": "Open Government Licence v3.0"})
     out["id"] = "gb:" + out["numero"].astype(str)
     os.remove(z)
-    ecrire("gb", out, {"fichier": m.group(1)})
+    out = plus("gb", out, d); ecrire("gb", out, {"fichier": m.group(1)})
 
 
 # ---------------------------------------------------------------- Norvège (Brønnøysund, NLOD, sans inscription)
@@ -234,6 +308,9 @@ def norvege():
                      "date_debut": e.get("stiftelsesdato") or e.get("registreringsdatoEnhetsregisteret"), "date_fin": fin,
                      "code_postal": adr.get("postnummer"), "ville": adr.get("poststed"),
                      "activite_brute": (e.get("naeringskode1") or {}).get("kode"),
+                     "x_adresse": ", ".join(x for x in adr.get("adresse") or [] if x) or None, "x_effectif": e.get("antallAnsatte"), "x_site": e.get("hjemmeside"), "x_capital": (e.get("kapital") or {}).get("belop"), "x_monnaie": (e.get("kapital") or {}).get("valuta"),
+                     "x_societe_mere": e.get("overordnetEnhet"), "x_objet": " ".join(e.get("vedtektsfestetFormaal") or e.get("aktivitet") or []) or None, "x_activites": " ".join(filter(None, ((e.get(f"naeringskode{i}") or {}).get("kode") for i in (2, 3)))) or None,
+                     "x_tva": e.get("registrertIMvaregisteret"), "x_derniers_comptes": e.get("sisteInnsendteAarsregnskap"), "x_faillite": e.get("konkurs"), "x_liquidation": e.get("underAvvikling"), "x_groupe": e.get("erIKonsern"),
                      "source": "Brønnøysundregistrene, Enhetsregisteret", "licence": "NLOD 2.0"})
     out = pd.DataFrame(rows); out["id"] = "no:" + out["numero"].astype(str)
     os.remove(z)
@@ -267,10 +344,20 @@ def irlande():
                         "source": "Companies Registration Office (data.gov.ie)", "licence": "CC BY 4.0"})
     out["id"] = "ie:" + out["numero"].astype(str)
     os.remove(z)
-    ecrire("ie", out, {"colonnes_source": len(d.columns)})
+    out = plus("ie", out, d); ecrire("ie", out, {"colonnes_source": len(d.columns)})
 
 
 # ---------------------------------------------------------------- France (INSEE Sirene, Licence Ouverte 2.0)
+def details_fr(z, noms):   # 30.12 : champs en plus, sociétés seulement (29 M de lignes : lu par DuckDB)
+    import duckdb
+    ch = {"sigle": "sigleUniteLegale", "effectif": "trancheEffectifsUniteLegale", "effectif_annee": "anneeEffectifsUniteLegale", "categorie": "categorieEntreprise", "employeur": "caractereEmployeurUniteLegale", "ess": "economieSocialeSolidaireUniteLegale", "mission": "societeMissionUniteLegale",
+          "siege_nic": "nicSiegeUniteLegale", "naf25": "activitePrincipaleNAF25UniteLegale", "nom_usuel": "denominationUsuelle1UniteLegale", "rna": "identifiantAssociationUniteLegale"}
+    os.makedirs(f"{SORTIE}/fr", exist_ok=True); f = f"{SORTIE}/fr/details.parquet"
+    v = {k: f"nullif(trim(CAST({c} AS VARCHAR)), '')" for k, c in ch.items() if c in noms}; nn = " OR ".join(f"{x} IS NOT NULL" for k, x in v.items() if k != "siege_nic")
+    con = duckdb.connect(); con.execute("COPY (SELECT 'fr:' || siren AS id, " + ", ".join(f"{x} AS {k}" for k, x in v.items()) + f" FROM '{z}' WHERE denominationUniteLegale IS NOT NULL AND ({nn})) TO '{f}' (FORMAT parquet, COMPRESSION zstd)")
+    print(f"[fr] détails : {con.execute(f'SELECT count(*) FROM {chr(39)}{f}{chr(39)}').fetchone()[0]} sociétés, champs {list(v)}, {os.path.getsize(f) / 1e6:.1f} Mo", flush=True)
+
+
 def france():
     meta = json.loads(get("https://www.data.gouv.fr/api/1/datasets/5b7ffc618b4c4169d30727e0/"))
     res = [r for r in meta["resources"] if "unitelegale" in (r.get("title", "") + r.get("url", "")).lower().replace(" ", "")
@@ -301,6 +388,10 @@ def france():
                         "activite_brute": d["activitePrincipaleUniteLegale"], "source": "INSEE, base Sirene (stock unités légales)",
                         "licence": "Licence Ouverte 2.0"})
     out["id"] = "fr:" + out["numero"].astype(str)
+    try:
+        details_fr(z, pq.ParquetFile(z).schema.names)
+    except Exception as e:
+        print(f"[fr] détails non écrits : {type(e).__name__} {str(e)[:150]}", flush=True)
     os.remove(z)
     print(f"[fr] entreprises individuelles avec un nom : {int((personne & out['nom'].notna()).sum())}", flush=True)
     ecrire("fr", out, {"individuelles": int(personne.sum()), "individuelles_opposees_sans_nom": int((personne & oppose).sum())})
@@ -352,7 +443,7 @@ def estonie():
                         "activite_brute": None, "source": "Registrite ja Infosüsteemide Keskus (e-äriregister, avaandmed)",
                         "licence": "CC BY 4.0"})
     out["id"] = "ee:" + out["numero"].astype(str); os.remove(z)
-    ecrire("ee", out, {"individuelles": int(personne.sum()), "note": "fichier = entités inscrites seulement (radiées absentes)"})
+    out = plus("ee", out, d); ecrire("ee", out, {"individuelles": int(personne.sum()), "note": "fichier = entités inscrites seulement (radiées absentes)"})
 
 
 # ---------------------------------------------------------------- Lettonie (Uzņēmumu reģistrs, data.gov.lv, CC0)
@@ -367,7 +458,7 @@ def lettonie():
                         "date_debut": col(d, "registered"), "date_fin": col(d, "terminated"),
                         "code_postal": col(d, "index"), "ville": col(d, "city", "region"), "activite_brute": None,
                         "source": "Uzņēmumu reģistrs (data.gov.lv)", "licence": "CC0 1.0"})
-    out["id"] = "lv:" + out["numero"].astype(str); os.remove(z); ecrire("lv", out, {"individuelles": int(personne.sum())})
+    out["id"] = "lv:" + out["numero"].astype(str); os.remove(z); out = plus("lv", out, d); ecrire("lv", out, {"individuelles": int(personne.sum())})
 
 
 # ---------------------------------------------------------------- Lituanie (Registrų centras, JAR, données ouvertes)
@@ -454,6 +545,8 @@ def finlande():
                      "statut": "radie" if e.get("endDate") else ("actif" if sts == "2" else "autre"),
                      "date_debut": e.get("registrationDate"), "date_fin": e.get("endDate"), "code_postal": cp, "ville": ville,
                      "activite_brute": (e.get("mainBusinessLine") or {}).get("type"),
+                     "x_adresse": next((" ".join(str(x) for x in (a.get("street"), a.get("buildingNumber"), a.get("entrance"), a.get("apartmentNumber")) if x) for a in e.get("addresses") or []), None) or None, "x_site": (e.get("website") or {}).get("url") if isinstance(e.get("website"), dict) else None,
+                     "x_autres_noms": " | ".join(dict.fromkeys(str(n.get("name")) for n in (e.get("names") or []) if n.get("name") and str(n.get("name")) != nom_actuel(e)))[:500] or None, "x_situations": ",".join(sorted({str(x.get("type")) for x in e.get("companySituations") or []})) or None, "x_euid": (e.get("euId") or {}).get("value") if isinstance(e.get("euId"), dict) else None,
                      "source": "Patentti- ja rekisterihallitus (YTJ, avoindata)", "licence": "CC BY 4.0"})
     fs = pd.Series([r["forme_brute"] for r in rows]).fillna("(vide)").astype(str).str[:40].value_counts()
     print(f"[fi] formes : {fs.head(20).to_dict()}", flush=True)
@@ -476,7 +569,7 @@ def tchequie():
                         "activite_brute": col(d, "nace"), "source": "Český statistický úřad (Registr ekonomických subjektů)",
                         "licence": "CC BY 4.0"})
     out["id"] = "cz:" + out["numero"].astype(str); os.remove(z)
-    ecrire("cz", out, {"individuelles": int(personne.sum())})
+    out = plus("cz", out, d); ecrire("cz", out, {"individuelles": int(personne.sum())})
 
 
 # ---------------------------------------------------------------- Monde : GLEIF (identifiants LEI, CC0) + liens mère-fille
@@ -650,6 +743,18 @@ def _suede_suite(d, z):
 
 
 # ---------------------------------------------------------------- Slovaquie (RPO, export JSON du ministère de l'Intérieur) : sonde
+def capital_sk(x):   # capital social actuel « valeur monnaie », sans apporteur
+    x = [q for q in x or [] if isinstance(q, dict)]; q = ([q for q in x if not q.get("validTo")] or x or [{}])[-1]; m = q.get("currency"); m = (m.get("value") or m.get("code")) if isinstance(m, dict) else m
+    return f"{q['value']} {m or ''}".strip() if isinstance(q.get("value"), (int, float, str)) else None
+
+
+def source_sk(x):
+    x = x.get("value", x) if isinstance(x, dict) else x; x = x.get("value", x) if isinstance(x, dict) else x
+    if isinstance(x, list):
+        x = next((q.get("value") for q in x if isinstance(q, dict) and not q.get("validTo")), None); x = x.get("value") if isinstance(x, dict) else x
+    return x if isinstance(x, str) else None
+
+
 def slovaquie():
     base = "https://frkqbrydxwdp.compat.objectstorage.eu-frankfurt-1.oraclecloud.com/susr-rpo/"
     x = get(base).decode("utf-8", "replace")
@@ -710,7 +815,9 @@ def slovaquie():
                          "code_postal": (cp[0] if isinstance(cp, list) and cp else cp),
                          "ville": (mun.get("value") if isinstance(mun, dict) else mun),
                          "activite_brute": None, "source": "Ministerstvo vnútra SR (RPO, export complet)", "licence": "CC BY 4.0 (à confirmer)",
-                         "_perso": perso})
+                         "x_adresse": " ".join(str(x) for x in (adr.get("street"), adr.get("regNumber") or None, adr.get("buildingNumber")) if x) or None if isinstance(adr, dict) else None, "x_pays_adresse": v(adr.get("country")) if isinstance(adr, dict) else None,
+                         "x_activite": v((e.get("statisticalCodes") or {}).get("mainActivity")) if isinstance(e.get("statisticalCodes"), dict) else None, "x_secteur": code((e.get("statisticalCodes") or {}).get("esa2010")) if isinstance(e.get("statisticalCodes"), dict) else None,
+                         "x_capital": capital_sk(e.get("equities")), "x_registre": source_sk(e.get("sourceRegister")), "_perso": perso})
         print(f"[sk] {k} : {len(rows)} entités cumulées", flush=True)
     out = pd.DataFrame(rows); perso = int(out.pop("_perso").sum())
     print(f"[sk] formes : {out['forme_brute'].fillna('(vide)').astype(str).str[:45].value_counts().head(15).to_dict()}", flush=True)
@@ -772,7 +879,7 @@ def slovenie():
                         "code_postal": col(d, "poštna št"), "ville": col(d, "pošta", "naselje"), "activite_brute": None,
                         "source": "AJPES, Poslovni register Slovenije (podatki.gov.si)", "licence": "CC BY 4.0"})
     out["id"] = "si:" + out["numero"].astype(str); os.remove(z)
-    ecrire("si", out, {"individuelles": int(perso.sum()), "note": "liste des entités inscrites (actives) seulement"})
+    out = plus("si", out, d); ecrire("si", out, {"individuelles": int(perso.sum()), "note": "liste des entités inscrites (actives) seulement"})
 
 
 def ukraine():   # 21.12 soir : EDR du ministère de la Justice (CC BY), personnes morales seulement (uo.zip), pas les entrepreneurs individuels
@@ -804,11 +911,11 @@ def ukraine():   # 21.12 soir : EDR du ministère de la Justice (CC BY), personn
                     cp = re.search(r"\b(\d{5})\b", adr); v = re.search(r"(?:місто|м\.|село|селище міського типу|селище|смт)\s+([^,]+)", adr)
                     if n and num:
                         lignes.append((num, n, r.get("OPF"), st, cp.group(1) if cp else None, v.group(1).strip() if v else None,
-                                       (r.get("REGISTRATION") or "").split(";")[0].strip()[:10] or None))
+                                       (r.get("REGISTRATION") or "").split(";")[0].strip()[:10] or None, adr or None, r.get("SHORT_NAME") or None, r.get("AUTHORIZED_CAPITAL") or None, r.get("PURPOSE") or None))
                     el.clear(); pile[0].clear()
     os.remove(z)
     print(f"[ua] balises : {sorted(tags.items(), key=lambda x: -x[1])[:40]} ; statuts : {sorted(statuts.items(), key=lambda x: -x[1])[:8]}", flush=True)
-    d = pd.DataFrame(lignes, columns=["numero", "nom", "forme_brute", "st", "code_postal", "ville", "date_debut"]).drop_duplicates("numero")
+    d = pd.DataFrame(lignes, columns=["numero", "nom", "forme_brute", "st", "code_postal", "ville", "date_debut", "x_adresse", "x_nom_court", "x_capital", "x_objet"]).drop_duplicates("numero")
     if len(d) < 500000:
         raise RuntimeError(f"[ua] {len(d)} lignes seulement, structure à revoir, rien n'est écrit")
     d["statut"] = d["st"].str.lower().map(lambda x: "actif" if x.startswith("зареєстровано") else ("radie" if x.startswith("припинено") else "autre"))
@@ -841,7 +948,10 @@ def moldavie():
                         "date_debut": d[cdate] if cdate else None, "date_fin": None, "code_postal": None,
                         "ville": d[cadr].fillna("").str.split(",").str[0] if cadr else None, "activite_brute": None,
                         "source": "Agenția Servicii Publice (Registrul de stat al unităților de drept)", "licence": "non précisée (portail de données ouvertes)"})
-    out["id"] = "md:" + out["numero"].astype(str); ecrire("md", out)
+    out["id"] = "md:" + out["numero"].astype(str); out["x_adresse"] = d[cadr] if cadr else None
+    for x in [q for q in c if "activit" in q or "genuri" in q][:2]:
+        out["x_" + ("activites_licenciees" if "licen" in x else "activites")] = d[x].astype(str).str[:1000].where(d[x].notna())
+    ecrire("md", out)
 
 
 # ---------------------------------------------------------------- Singapour (ACRA, data.gov.sg, Singapore Open Data Licence)
@@ -863,7 +973,7 @@ def singapour():
                         "statut": st.map(lambda x: "actif" if x in ("registered", "live") else ("radie" if x else "autre")),
                         "date_debut": col(d, "uen_issue_date"), "date_fin": None, "code_postal": col(d, "reg_postal_code"), "ville": "Singapore",
                         "activite_brute": None, "source": "ACRA (data.gov.sg)", "licence": "Singapore Open Data Licence"})
-    out["id"] = "sg:" + out["numero"].astype(str); ecrire("sg", out)
+    out["id"] = "sg:" + out["numero"].astype(str); out = plus("sg", out, d); ecrire("sg", out)
 
 
 def canada():
@@ -925,7 +1035,7 @@ def australie():
              "635fcb95-7864-4509-9fa7-a62a6e32b62d/download/public_split_11_20.zip"]
     os.makedirs(f"{SORTIE}/au", exist_ok=True)
     schema = pa.schema([(c, pa.bool_() if c == "individuelle" else pa.string()) for c in COLS])
-    w = pq.ParquetWriter(f"{SORTIE}/au/entreprises.parquet", schema, compression="zstd")
+    w = pq.ParquetWriter(f"{SORTIE}/au/entreprises.parquet", schema, compression="zstd"); sx = pa.schema([(c, pa.string()) for c in ("id", "asic", "tva", "tva_du", "autres_noms", "dons_deductibles", "statut_du")]); wx = pq.ParquetWriter(f"{SORTIE}/au/details.parquet", sx, compression="zstd"); lx = []
     tot = act = perso = 0; types = {}
     for part in parts:
         z = "/tmp/au.zip"; telecharger(base + part, z)
@@ -956,6 +1066,11 @@ def australie():
                                 "code_postal": adr.findtext("Postcode") if adr is not None else None,
                                 "ville": adr.findtext("State") if adr is not None else None, "activite_brute": None,
                                 "source": "Australian Business Register (ABN Bulk Extract, data.gov.au)", "licence": "CC BY 3.0 AU"})
+                    if not est_perso:   # 30.12 : champs en plus, sociétés seulement
+                        gst = el.find("GST"); dgr = el.find("DGR"); aut = [q.text for q in el.findall("OtherEntity/NonIndividualName/NonIndividualNameText") if q.text]
+                        lx.append({"id": lot[-1]["id"], "asic": el.findtext("ASICNumber") or None, "tva": gst.get("status") if gst is not None else None, "tva_du": gst.get("GSTStatusFromDate") if gst is not None else None, "autres_noms": " | ".join(dict.fromkeys(aut))[:500] or None, "dons_deductibles": dgr.get("DGRStatusFromDate") if dgr is not None else None, "statut_du": abn.get("ABNStatusFromDate") if abn is not None else None})
+                        if len(lx) >= 200000:
+                            wx.write_table(pa.Table.from_pylist(lx, schema=sx)); lx = []
                     tot += 1; act += st == "ACT"; perso += est_perso; types[txt[:40]] = types.get(txt[:40], 0) + 1
                     el.clear()
                     if len(lot) >= 200000:
@@ -964,7 +1079,7 @@ def australie():
                     w.write_table(pa.Table.from_pylist(lot, schema=schema))
                 print(f"[au] {nom} : {tot} entrées cumulées", flush=True)
         os.remove(z)
-    w.close()
+    w.close(); wx.write_table(pa.Table.from_pylist(lx, schema=sx)); wx.close()
     st = {"pays": "au", "total": tot, "actives": act, "radiees": None, "individuelles": perso, "lu_le": time.strftime("%Y-%m-%d"),
           "note": "ville = État (adresse publique limitée à l'État et au code postal)"}
     json.dump(st, open(f"{SORTIE}/au/stats.json", "w"), ensure_ascii=False, indent=1)
@@ -1029,9 +1144,12 @@ def bresil():
     for i in range(10):
         c = csv_utf8(f"Empresas{i}.zip")
         con.execute(f"INSERT INTO emp SELECT column0, column1, column2 FROM read_csv('{c}', delim=';', header=false, quote='\"', all_varchar=true, ignore_errors=true)")
+        lx = "delim=';', header=false, quote='\"', all_varchar=true, ignore_errors=true"   # 30.12 : champs en plus, réunis à la fin pour les sociétés seulement
+        con.execute(f"COPY (SELECT column0 AS cnpj, column4 AS capital, column5 AS taille FROM read_csv('{c}', {lx}) WHERE column2 <> '2135' AND column2 NOT LIKE '4%') TO '/tmp/br/de{i}.parquet' (FORMAT parquet, COMPRESSION zstd)")
         os.remove(c)
         c = csv_utf8(f"Estabelecimentos{i}.zip")
         con.execute(f"INSERT INTO est SELECT column00, column05, column06, column10, column18, column19, column20, column11 FROM read_csv('{c}', delim=';', header=false, quote='\"', all_varchar=true, ignore_errors=true) WHERE column03 = '1'")
+        con.execute(f"COPY (SELECT column00 AS cnpj, nullif(column04, '') AS nom_commercial, nullif(trim(concat_ws(' ', column13, column14, column15, column16)), '') AS adresse, nullif(column17, '') AS quartier, column19 AS region, nullif(column12, '') AS activites, column07 AS motif, column06 AS situation_du FROM read_csv('{c}', {lx}) WHERE column03 = '1') TO '/tmp/br/ds{i}.parquet' (FORMAT parquet, COMPRESSION zstd)")
         os.remove(c)
         print(f"[br] lot {i} : {con.execute('SELECT count(*) FROM emp').fetchone()[0]} sociétés, {con.execute('SELECT count(*) FROM est').fetchone()[0]} sièges", flush=True)
     print(f"[br] natures : {con.execute('SELECT nat, count(*) n FROM emp GROUP BY 1 ORDER BY 2 DESC LIMIT 12').fetchall()}", flush=True)
@@ -1050,6 +1168,13 @@ def bresil():
     if q:
         os.remove(f"{SORTIE}/br/entreprises.parquet")
         raise RuntimeError("br : des numéros personnels restent dans les noms, rien n'est envoyé")
+    try:
+        n = con.execute(f"COPY (SELECT 'br:' || e.cnpj AS id, s.nom_commercial, s.adresse, s.quartier, s.region, e.capital, e.taille, s.activites, s.motif, s.situation_du FROM '/tmp/br/de*.parquet' e LEFT JOIN '/tmp/br/ds*.parquet' s USING (cnpj)) TO '{SORTIE}/br/details.parquet' (FORMAT parquet, COMPRESSION zstd)").fetchone()
+        print(f"[br] détails : {n} sociétés, {os.path.getsize(f'{SORTIE}/br/details.parquet') / 1e6:.0f} Mo", flush=True)
+    except Exception as e:   # la base reste valable sans les détails
+        print(f"[br] détails non écrits : {type(e).__name__} {str(e)[:200]}", flush=True)
+        if os.path.exists(f"{SORTIE}/br/details.parquet"):
+            os.remove(f"{SORTIE}/br/details.parquet")
     st = {"pays": "br", "total": int(r[0]), "actives": int(r[1]), "radiees": int(r[2]), "individuelles": int(r[3]), "mois": mois,
           "lu_le": time.strftime("%Y-%m-%d")}
     json.dump(st, open(f"{SORTIE}/br/stats.json", "w"), ensure_ascii=False, indent=1)
@@ -1088,7 +1213,12 @@ def generique(cc, d, source, licence, num=(), nom=(), forme=(), statut=(), debut
     out = pd.DataFrame({"pays": cc, "numero": g(cnum), "nom": g(cnom), "forme_brute": g(cfor), "statut": statut_s,
                         "date_debut": g(cdeb), "date_fin": g(cfin), "code_postal": g(ccp), "ville": g(cvil), "activite_brute": g(cact),
                         "source": source, "licence": licence, "individuelle": ind})
-    out["id"] = cc + ":" + out["numero"].astype(str)
+    out["id"] = cc + ":" + out["numero"].astype(str); out = plus(cc, out, d)
+    if "_sans_details" in d:   # établissement tenu par une personne : rien de plus que la base
+        out.loc[d["_sans_details"], [c for c in out.columns if c.startswith("x_")]] = None
+    enseigne = out["forme_brute"].fillna("").astype(str).str.contains(r"assumed business name|trade name|fictitious", case=False)   # nom commercial, souvent d'une personne
+    if enseigne.any():
+        out.loc[enseigne, [c for c in out.columns if c.startswith("x_")]] = None
     ecrire(cc, out, extra)
 
 
@@ -1198,7 +1328,7 @@ def argentine():
            and "asociaciones" not in (r.get("name") or "").lower()]
     for r in res[:12]:
         print(f"[ar] ressource : {r.get('name')} | {r.get('format')} | {r.get('created','')[:10]}", flush=True)
-    r = sorted(res, key=lambda r: r.get("created") or "")[-1]
+    r = sorted(res, key=lambda r: (r.get("last_modified") or r.get("created") or "", r.get("created") or ""))[-1]   # 30.12 : la ressource « 2026 » est remplacée chaque mois sans changer de date de création
     z = "/tmp/ar.bin"; telecharger(r["url"], z)
     d = lire_csv(z, sep=None, enc="utf-8"); os.remove(z)
     d["_statut"] = "inconnu"   # le fichier ne donne pas l'état (en activité ou non)
@@ -1300,9 +1430,14 @@ def chili():
     print(f"[cl] successions et indivisions écartées : {int(famille.sum())}", flush=True); d = d[~famille & d["RAZON_SOCIAL"].ne("")].drop_duplicates("numero", keep="last")
     iso = lambda c: pd.to_datetime(c, errors="coerce", format="mixed", dayfirst=not c[c.ne("")].head(50).str.match(r"\d{4}-").all()).dt.strftime("%Y-%m-%d")
     d["date_debut"] = iso(d["FECHA_INICIO_VIG"]); d["date_fin"] = iso(d["FECHA_TG_VIG"]); d["nom"] = d["RAZON_SOCIAL"]
-    q = lot("PUB_NOM_DIRECCIONES"); a = txt(q, next(n for n in q.namelist() if "DOMICILIO" in n.upper()), ("RUT", "VIGENCIA", "FECHA", "COMUNA"))
-    a["RUT"] = propre(a["RUT"]).str.lstrip("0"); a = a[propre(a["COMUNA"]).ne("")].sort_values(["VIGENCIA", "FECHA"]).drop_duplicates("RUT", keep="last"); d["ville"] = d["RUT"].str.lstrip("0").map(a.set_index("RUT")["COMUNA"].str.strip().str.title()); del a
-    q = lot("PUB_NOM_ACTECOS"); a = txt(q, q.namelist()[0], ("RUT", "CODIGO ACTIVIDAD", "DESC. ACTIVIDAD ECONOMICA")); a["RUT"] = propre(a["RUT"]).str.lstrip("0"); a = a.drop_duplicates("RUT")
+    q = lot("PUB_NOM_DIRECCIONES"); a = txt(q, next(n for n in q.namelist() if "DOMICILIO" in n.upper()), ("RUT", "VIGENCIA", "FECHA", "COMUNA", "CALLE", "NUMERO", "BLOQUE", "DEPARTAMENTO", "VILLA_POBLACION", "CIUDAD", "REGION"))
+    a["RUT"] = propre(a["RUT"]).str.lstrip("0"); a = a[propre(a["COMUNA"]).ne("")].sort_values(["VIGENCIA", "FECHA"]).drop_duplicates("RUT", keep="last"); d["ville"] = d["RUT"].str.lstrip("0").map(a.set_index("RUT")["COMUNA"].str.strip().str.title()); ad = a.set_index("RUT"); print(f"[cl] adresse, colonnes : {list(a.columns)}", flush=True)
+    if "CALLE" in ad:
+        cs = [x for x in ("CALLE", "NUMERO", "BLOQUE", "DEPARTAMENTO", "VILLA_POBLACION") if x in ad]; d["x_adresse"] = d["RUT"].str.lstrip("0").map(ad[cs].fillna("").agg(" ".join, axis=1).str.replace(r"\s+", " ", regex=True).str.strip())
+    if "REGION" in ad:
+        d["x_region"] = d["RUT"].str.lstrip("0").map(ad["REGION"])
+    del a, ad
+    q = lot("PUB_NOM_ACTECOS"); a = txt(q, q.namelist()[0], ("RUT", "CODIGO ACTIVIDAD", "DESC. ACTIVIDAD ECONOMICA")); a["RUT"] = propre(a["RUT"]).str.lstrip("0"); d["x_activites"] = d["RUT"].str.lstrip("0").map(a.dropna(subset=["CODIGO ACTIVIDAD"]).drop_duplicates(["RUT", "CODIGO ACTIVIDAD"]).groupby("RUT")["CODIGO ACTIVIDAD"].agg(" ".join)); a = a.drop_duplicates("RUT")
     d["activite_brute"] = d["RUT"].str.lstrip("0").map(a.set_index("RUT")["DESC. ACTIVIDAD ECONOMICA"].str.strip()); del a
     if len(d) < 2000000:
         raise RuntimeError(f"Chili : {len(d)} personnes morales seulement, rien n'est écrit")
@@ -1350,12 +1485,12 @@ def equateur():
         z = "/tmp/ec.csv"; ok = False
         for v in VARIANTES.get(pr, [pr]):
             try:
-                telecharger(f"https://descargas.sri.gob.ec/download/datosAbiertos/SRI_RUC_{v}.csv", z)
+                telecharger(f"https://descargas.sri.gob.ec/download/datosAbiertos/SRI_RUC_{v}.zip", z)   # 30.12 : les .zip suivent le mois en cours, les .csv sont figés au 6.1.2025
                 parts.append(lire_csv(z, sep="|", enc="latin-1")); os.remove(z); ok = True; break
             except Exception as e:
                 last = f"{type(e).__name__} {str(e)[:60]}"
         if not ok:
-            print(f"[ec] {pr} : {last}", flush=True)
+            print(f"[ec] {pr} : {last}", flush=True); raise RuntimeError(f"Équateur : fichier de la province {pr} absent, base non touchée")
     d = pd.concat(parts, ignore_index=True)
     # 20.12 : le SRI ne dit que « PERSONA NATURAL » ou « SOCIEDAD ». Pour les sociétés, la forme se lit à la fin
     # de la raison sociale (S.A., CIA. LTDA., S.A.S., fondation…), ce que la loi impose d'y écrire.
@@ -1374,12 +1509,32 @@ def equateur():
             if re.search(motif, n): return f
         return "SOCIEDAD"
     d["forme_ec"] = [f_ec(str(t).upper(), n) for t, n in zip(d[ct].fillna(""), nomu)]
+    # 30.12 : annuaire officiel des sociétés (Superintendencia de Compañías, refait chaque jour) : forme exacte, dissolutions, sociétés absentes du SRI. Représentant, téléphone et fonction ne sont pas lus
+    try:
+        telecharger("https://mercadodevalores.supercias.gob.ec/reportes/excel/directorio_companias.xlsx", "/tmp/sc.xlsx")
+        c = pd.read_excel("/tmp/sc.xlsx", header=4, dtype=str, usecols=lambda c: c in ("EXPEDIENTE", "RUC", "NOMBRE", "SITUACIÓN LEGAL", "FECHA_CONSTITUCION", "TIPO", "CANTÓN", "CIIU NIVEL 6") or re.search(r"^(CALLE|N[ÚU]MERO|INTERSECCI|BARRIO)|CAPITAL", str(c)) is not None); os.remove("/tmp/sc.xlsx")
+        if len(c) < 150000:
+            raise RuntimeError(f"annuaire trop court ({len(c)})")
+        c = c[~c["SITUACIÓN LEGAL"].fillna("").str.contains("DUPLICIDAD")]; c["RUC"] = c["RUC"].fillna("").str.strip(); c["TIPO"] = c["TIPO"].fillna("").str.replace(r"\s+", " ", regex=True).str.strip(); k = c[c["RUC"].str.fullmatch(r"\d{13}")].drop_duplicates("RUC").set_index("RUC")
+        cr, cs = trouve(d, "numero ruc", "ruc"), trouve(d, "estado contribuyente"); num = d[cr].fillna("").astype(str).str.strip(); print(f"[ec] annuaire, colonnes : {list(c.columns)}", flush=True)
+        for y, m in (("x_adresse", r"^(CALLE|N[ÚU]MERO|INTERSECCI|BARRIO)"), ("x_capital", r"CAPITAL")):
+            cx = [x for x in k.columns if re.search(m, x)]
+            if cx:
+                d[y] = num.map(k[cx].fillna("").agg(" ".join, axis=1).str.replace(r"\s+", " ", regex=True).str.strip())
+        t = num.map(k["TIPO"]); d["forme_ec"] = t.where(t.fillna("").ne(""), d["forme_ec"])
+        l = num.map(k["SITUACIÓN LEGAL"]).fillna(""); fin = l.str.startswith(("DISOLUCI", "CANCELACI")) & d[cs].fillna("").str.strip().str.upper().eq("ACTIVO"); d.loc[fin, cs] = "EN DISOLUCION"
+        n = c[~c["RUC"].isin(set(num))]; ajout = pd.DataFrame({cr: n["RUC"].where(n["RUC"].str.fullmatch(r"\d{13}"), "EXP-" + n["EXPEDIENTE"].fillna("").str.strip()), cn: n["NOMBRE"], ct: "SOCIEDAD", "forme_ec": n["TIPO"],
+            cs: n["SITUACIÓN LEGAL"].fillna("").map(lambda x: "ACTIVO" if x == "ACTIVA" else "EN DISOLUCION"), trouve(d, "fecha inicio actividades"): pd.to_datetime(n["FECHA_CONSTITUCION"], dayfirst=True, errors="coerce").dt.strftime("%Y-%m-%d"), trouve(d, "descripcion canton", "canton"): n["CANTÓN"], trouve(d, "actividad economica"): n["CIIU NIVEL 6"]})
+        print(f"[ec] annuaire des sociétés : {len(c)} lignes, {len(k)} avec un RUC, {int(t.notna().sum())} lignes du SRI reliées, {int(fin.sum())} en dissolution, {len(ajout)} ajoutées ; dates de constitution lues {round(100 * ajout[trouve(d, 'fecha inicio actividades')].notna().mean(), 1)} %", flush=True)
+        d = pd.concat([d, ajout], ignore_index=True)
+    except Exception as e:   # sans l'annuaire, la base du SRI suffit
+        print(f"[ec] annuaire des sociétés non lu : {type(e).__name__} {str(e)[:150]}", flush=True)
     print(f"[ec] formes : {d['forme_ec'].value_counts().head(12).to_dict()}", flush=True)
     generique("ec", d, source="Servicio de Rentas Internas (catastro RUC, datos abiertos)", licence="CC BY",
               num=("numero ruc", "ruc"), nom=("razon social",), forme=("forme_ec",), statut=("estado contribuyente",),
               debut=("fecha inicio actividades",), fin=("fecha suspension definitiva",), ville=("descripcion canton", "canton"),
               act=("actividad economica",),
-              actif=lambda x: "actif" if x.strip().upper() == "ACTIVO" else ("radie" if x.strip() else "autre"),
+              actif=lambda x: "actif" if x.strip().upper() == "ACTIVO" else ("radie" if x.strip() and not x.startswith("EN DISOL") else "autre"),
               perso=lambda d: d[trouve(d, "tipo contribuyente") or d.columns[0]].fillna("").str.upper().str.contains("NATURAL"))
 
 
@@ -1504,6 +1659,7 @@ def mexique():
     rs = d[crs].fillna("").astype(str).str.strip() if crs else pd.Series([""] * len(d), index=d.index)
     d["nom_mx"] = rs.where(rs != "", d[cne].fillna("").astype(str).str.strip() if cne else "")
     print(f"[mx] raison sociale vide : {int((rs == '').sum())} sur {len(d)}", flush=True)
+    d["_sans_details"] = rs.eq("")
     generique("mx", d, source="INEGI, Directorio Estadístico Nacional de Unidades Económicas (DENUE)", licence="Términos de libre uso INEGI",
               num=("id",), nom=("nom_mx",), forme=("__sans_forme__",), debut=("fecha_alta",), cp=("cod_postal",),
               ville=("municipio",), act=("codigo_act",),
@@ -1614,7 +1770,6 @@ def moldavie2():   # Agenția Servicii Publice, registre d'État des personnes m
     # 20.12 : la ville est dans l'adresse (« MD-2001, mun. Chişinău, str. … ») : on prend le nom après mun./or./s./com.
     ca = trouve(d, "adresa", "adres")
     if ca:
-        ad = d[ca].fillna("").astype(str)
         print(f"[md] adresses (exemples) : {ad.head(5).tolist()}", flush=True)
         loc = ad.str.extract(r"(?:\bmun\.|\bor\.|\bs\.|\bcom\.|\bsat\b|\boraşul\b|\bmunicipiul\b)\s*([^,;]+)", expand=False)
         d["ville_md"] = loc.fillna(ad.str.split(",").str[1]).str.strip()
@@ -5089,6 +5244,7 @@ def coree():
     fj = fj.where(d[forme].ne("2"), "개인").fillna("법인"); print(f"[kr] formes lues dans le nom {fj.value_counts().to_dict()}", flush=True)
     o = pd.DataFrame({"pays": "kr", "numero": n + "-" + pd.Series(h, index=d.index), "nom": d[nom].str.strip(), "forme_brute": fj, "statut": d[etat].map({"1": "actif", "2": "radie"}).fillna("autre"), "date_debut": dt(d["i"]), "date_fin": dt(d[fin].fillna("").str.replace(r"\D", "", regex=True)) if fin else None,
                       "code_postal": d[cp].str.strip().str.zfill(5), "ville": v, "activite_brute": d[act], "source": "국민연금공단 (NPS), établissements affiliés (data.go.kr)", "licence": "이용허락범위 제한 없음 (data.go.kr)" if "제한 없음" in j["license"] else "data.go.kr, à vérifier", "individuelle": d[forme].eq("2")})
+    o["individuelle"] = d[forme].eq("2"); o["x_adresse"] = d[adr]; o["x_effectif"] = d[c("가입자수")]
     o["id"] = "kr:" + o["numero"]; o = o.drop_duplicates("id"); print(f"[kr] {len(o)} entreprises ; villes {o['ville'].value_counts().head(10).to_dict()} ; sans ville {int(o['ville'].isna().sum())}", flush=True)
     ecrire("kr", avec_gleif("kr", o), {"note": "partiel : établissements affiliés à la caisse de pension (sociétés de 3 affiliés et plus, individuels de 10 et plus) ; date = affiliation ; numéro coupé par la source", "mois": str(d[mois].max())})
 
@@ -5893,10 +6049,12 @@ def porto_rico():
                 if S and "msg=429" in S["g"].url:
                     L.e["limite"] = time.time(); L.stop("limite de recherches du site (429), arrêt")
                 try:   # 22.12 : pourquoi la page ne répond pas ? (appels, états et messages seulement)
-                    t = re.sub(r"\s+", " ", S["g"].locator("body").inner_text()); m = re.findall(r"(?i)[^.]{0,60}(?:error|unavailable|required|invalid|must|too many|blocked)[^.]{0,60}", t)[:3]; f = S["g"].locator("#registry_number_txt"); m = [S["g"].url[-25:], f.input_value() if f.count() else None] + m
+                    t = re.sub(r"\s+", " ", S["g"].locator("body").inner_text()); m = re.findall(r"(?i)[^.]{0,60}(?:error|unavailable|required|invalid|must|too many|blocked)[^.]{0,60}", t)[:3]; f = S["g"].locator("#registry_number_txt"); m = [S["g"].url[:170], f.input_value() if f.count() else None] + m
                 except Exception:
                     m = []
                 print(f"[pr] > {N} : {type(e).__name__} {str(e)[:100]} ; {V[-8:]} ; {m}", flush=True); time.sleep(60 * (essai + 1))
+        if any("ÉCHEC" in v and "corporation/search" in v for v in V):   # 30.12 : la recherche est coupée trois fois de suite : comme une limite, rien avant 24 h
+            L.e["limite"] = time.time()
         L.stop("le site ne répond plus")
     while L.tour():
         r, tot = lire(L.e["n"]); a = [v["registrationNumber"] for v in r]
@@ -8624,6 +8782,7 @@ def inde_idp():
     deb = pd.to_datetime(d["registration_date"], errors="coerce"); print(f"[in] immatriculées du {deb.min()} au {deb.max()}", flush=True); adr = d.get("company_address", pd.Series(None, index=d.index)).astype(str)
     st = d["company_status"].fillna("").str.lower(); o = pd.DataFrame({"numero": d["cin"], "numero_registre": d["cin"], "nom": d["company_name"].str.strip(), "forme_brute": d.get("company_class", d.get("company_type")), "statut": st.map(lambda s: "radie" if re.search(r"strike|struck|dissol|amalgam|liquidated", s) else "autre"), "date_debut": deb.dt.strftime("%Y-%m-%d"), "code_postal": adr.str.extract(r"(\d{6})(?!.*\d{6})", expand=False), "ville": d.get("state_name", pd.Series(None, index=d.index)).astype(str).str.title(), "individuelle": False, "pays": "in"})
     o["id"] = "in:" + o["numero"]; o["source"] = "Inde, Ministry of Corporate Affairs, Company Registrations 2016-2023 (India Data Portal)"; o["licence"] = "Open Data Commons Attribution License (ODC-By)"
+    o = plus("in", o, d)
     ecrire("in", avec_gleif("in", o.reset_index(drop=True)), {"etat": str(deb.max())[:10], "partiel": True, "note": "sociétés immatriculées de 2016 à 2023 seulement ; situation actuelle non connue ; la ville est l'État indien"})
 
 
@@ -11640,10 +11799,10 @@ def ouverts(codes=None):   # 30.12 : Inde, Philippines, Zambie : registres repub
         try:
             d = ouvert_lire(cc)
             if cc == "in":
-                st = d["status"].str.lower(); o = pd.DataFrame({"numero": d["reg_number_raw"].str.strip().str.upper(), "nom": d["legal_name_norm"], "statut": st.map({k: "radie" if re.search(r"strike off$|awaiting|amalgam|converted|dissol|vanished", k) else ("actif" if k == "active" or "dormant" in k else "autre") for k in st.unique()}), "ville": d["addr_city"].str.title()})
+                st = d["status"].str.lower(); o = pd.DataFrame({"numero": d["reg_number_raw"].str.strip().str.upper(), "nom": d["legal_name_norm"], "statut": st.map({k: "radie" if re.search(r"strike off$|awaiting|amalgam|converted|dissol|vanished", k) else ("actif" if k == "active" or "dormant" in k else "autre") for k in st.unique()}), "ville": d["addr_city"].str.title(), "x_region": d["addr_region"].replace("", None), "x_situation": d["status"]})
                 o["forme_brute"] = o["numero"].str[-9:-6].map({"PTC": "Private Limited Company", "PLC": "Public Limited Company", "OPC": "One Person Company", "NPL": "Not For Profit", "GOI": "Government of India Company", "SGC": "State Government Company", "FTC": "Foreign Company Subsidiary", "FLC": "Financial Lease Company", "GAP": "General Association Public", "GAT": "General Association Private", "ULL": "Unlimited Public", "ULT": "Unlimited Private"}).fillna("Company"); src, lic, mini = "Inde, Ministry of Corporate Affairs, Company Master Data (data.gov.in, via companies.directory)", "Government Open Data License India ; compilation CC BY 4.0", 3000000
             elif cc == "ph":
-                o = pd.DataFrame({"numero": d["sec_no"].str.strip().str.upper(), "nom": d["name"], "forme_brute": d["company_type"], "statut": "autre", "code_postal": d["address"].str.extract(r"(?<!\d)(\d{4})(?!\d)\D*$")[0], "ville": d["address"].str.extract(r"([A-Za-zÀ-ÿ.' -]*City[A-Za-z ]*?)\s*(?:,|$|\d)")[0].str.strip()}); src, lic, mini = "Philippines, Securities and Exchange Commission (via The Company Atlas)", "CC BY 4.0, The Company Atlas (thecompanyatlas.com)", 300000
+                o = pd.DataFrame({"numero": d["sec_no"].str.strip().str.upper(), "nom": d["name"], "x_adresse": d["address"].replace("", None), "x_annee_creation": d["year"].replace("", None), "forme_brute": d["company_type"], "statut": "autre", "code_postal": d["address"].str.extract(r"(?<!\d)(\d{4})(?!\d)\D*$")[0], "ville": d["address"].str.extract(r"([A-Za-zÀ-ÿ.' -]*City[A-Za-z ]*?)\s*(?:,|$|\d)")[0].str.strip()}); src, lic, mini = "Philippines, Securities and Exchange Commission (via The Company Atlas)", "CC BY 4.0, The Company Atlas (thecompanyatlas.com)", 300000
             elif cc in ("be", "nz", "gr", "hr"):   # accord de Louis, 30.12 à 15h53 : en privé ; Danemark laissé (redistribution interdite)
                 n = d["reg_number_raw"].str.replace(r"\D", "", regex=True); st = d["status"]; sel = n.ne("")
                 if cc == "be":   # les numéros en 2.xxx sont des établissements, pas des entreprises ; le fichier KBO ne donne que les entités en activité
@@ -11654,14 +11813,14 @@ def ouverts(codes=None):   # 30.12 : Inde, Philippines, Zambie : registres repub
                     n = n.str.zfill(12); stat = st.map(lambda x: "actif" if x == "Ενεργή" else "radie" if x.startswith("Διαγραφή") else "autre"); src = "Grèce, registre GEMI (via companies.directory)"; mini = 1600000
                 else:
                     n = n.str.zfill(11); stat = st.map(lambda x: "actif" if x == "1" else "autre"); src = "Croatie, Sudski registar (via companies.directory)"; mini = 170000
-                et = lambda c: d[c].where(d["addr_country"].eq(cc.upper())); o = pd.DataFrame({"numero": n, "nom": d["legal_name_norm"], "statut": stat, "code_postal": et("addr_zip"), "ville": et("addr_city").str.title()})[sel]; lic = "compilation CC BY 4.0 (companies.directory) ; droits du registre d'origine à vérifier avant tout affichage"
+                et = lambda c: d[c].where(d["addr_country"].eq(cc.upper())); o = pd.DataFrame({"numero": n, "nom": d["legal_name_norm"], "statut": stat, "code_postal": et("addr_zip"), "ville": et("addr_city").str.title(), "x_region": d["addr_region"].replace("", None), "x_situation": st.replace("", None)})[sel]; lic = "compilation CC BY 4.0 (companies.directory) ; droits du registre d'origine à vérifier avant tout affichage"
             elif cc == "me":   # comptes déposés de 2015 à 2025 (administration fiscale, CRPS) : une ligne par société, la plus récente
                 print("[me]", len(d), list(d.columns), {c: d[c].value_counts().head(12).to_dict() for c in d.columns if "status" in c or "form" in c}, flush=True); d = d.sort_values("year").drop_duplicates("pib", keep="last"); cs = next((c for c in d.columns if "status" in c), None); ca = next((c for c in d.columns if "nace" in c or "activity" in c), None); ls = d[cs].str.lower() if cs else pd.Series("", index=d.index)
-                fin = ls.str.contains(r"brisan|delet|dissol|struck|closed|inactive|neakt|ste[cč]aj|bankrupt|likvid|liquid"); o = pd.DataFrame({"numero": d["pib"].str.replace(r"\.0$", "", regex=True).str.zfill(8), "nom": d["company_name"], "statut": "autre", "ville": d["municipality"], "activite_brute": d[ca] if ca else None}); o["statut"] = o["statut"].mask(d["year"].str[:4].eq("2025") & ~fin, "actif").mask(ls.str.contains(r"brisan|delet|dissol|struck|closed"), "radie"); src, lic, mini = "Monténégro, comptes annuels déposés (administration fiscale et CRPS, via BizStats.me)", "CC BY 4.0, BizStats.me", 35000
+                fin = ls.str.contains(r"brisan|delet|dissol|struck|closed|inactive|neakt|ste[cč]aj|bankrupt|likvid|liquid"); o = pd.DataFrame({"numero": d["pib"].str.replace(r"\.0$", "", regex=True).str.zfill(8), "nom": d["company_name"], "forme_brute": d["legal_status"], "x_effectif": d["employees"].replace("", None), "x_recettes_eur": d["revenue_eur"].replace("", None), "x_resultat_eur": d["net_profit_eur"].replace("", None), "x_annee_comptes": d["year"], "statut": "autre", "ville": d["municipality"], "activite_brute": d[ca] if ca else None}); o["statut"] = o["statut"].mask(d["year"].str[:4].eq("2025") & ~fin, "actif").mask(ls.str.contains(r"brisan|delet|dissol|struck|closed"), "radie"); src, lic, mini = "Monténégro, comptes annuels déposés (administration fiscale et CRPS, via BizStats.me)", "CC BY 4.0, BizStats.me", 35000
             else:
                 n = d["entityNumber"].str.strip(); print("[zm] numéros", n.str[:20].str.replace(r"[A-Za-z]", "A", regex=True).str.replace(r"\d", "9", regex=True).value_counts().head(6).to_dict(), "types", d["companyType"].value_counts().head(15).to_dict(), "années", d["year"].min(), d["year"].max(), flush=True)
-                o = pd.DataFrame({"numero": n, "nom": d["entityName"], "forme_brute": d["companyType"], "statut": "autre", "activite_brute": d["isicClasification"], "individuelle": d["companyType"].str.contains(r"(?i)business name|sole")}); src, lic, mini = "Zambie, PACRA, registre des sociétés et noms commerciaux (via The Company Atlas)", "CC BY 4.0, The Company Atlas (thecompanyatlas.com)", 500000
-            o["nom"] = o["nom"].str.replace(r"\s+", " ", regex=True).str.strip(); o = o[o["numero"].ne("") & o["nom"].str.len().gt(1)].drop_duplicates("numero"); o["numero_registre"] = o["numero"]; o["pays"] = cc; o["id"] = cc + ":" + o["numero"]; o["source"] = src; o["licence"] = lic; o = o.reindex(columns=COLS)
+                o = pd.DataFrame({"numero": n, "nom": d["entityName"], "x_annee_creation": d["year"].replace("", None), "forme_brute": d["companyType"], "statut": "autre", "activite_brute": d["isicClasification"], "individuelle": d["companyType"].str.contains(r"(?i)business name|sole")}); src, lic, mini = "Zambie, PACRA, registre des sociétés et noms commerciaux (via The Company Atlas)", "CC BY 4.0, The Company Atlas (thecompanyatlas.com)", 500000
+            o["nom"] = o["nom"].str.replace(r"\s+", " ", regex=True).str.strip(); o = o[o["numero"].ne("") & o["nom"].str.len().gt(1)].drop_duplicates("numero"); o["numero_registre"] = o["numero"]; o["pays"] = cc; o["id"] = cc + ":" + o["numero"]; o["source"] = src; o["licence"] = lic; o = o.reindex(columns=cols_x(o))
             if len(o) < mini:
                 raise RuntimeError(f"{len(o)} lignes, trop peu")
             z = f"/tmp/ouvert-{cc}.parquet"; o.to_parquet(z, index=False, compression="zstd"); r2().upload_file(z, "openfirm-site", f"_state/europe/relais/ouvert-{cc}.parquet")
@@ -11687,17 +11846,17 @@ def complement_ouvert(cc, df):
             if e.response["Error"]["Code"] in ("NoSuchKey", "404"):
                 return df
             raise
-    o = pd.read_parquet(z).drop_duplicates("numero").set_index("numero", drop=False); df = df.reindex(columns=COLS); df = df[~df["source"].isin(set(o["source"].unique())) | df["lei"].notna() | df["date_debut"].notna()].copy()
+    o = pd.read_parquet(z).drop_duplicates("numero").set_index("numero", drop=False); df = df.reindex(columns=cols_x(df)); df = df[~df["source"].isin(set(o["source"].unique())) | df["lei"].notna() | df["date_debut"].notna()].copy()
     cle = lambda x: x.fillna("").astype(str).str.upper().str.replace(r"[^\w]", "", regex=True); par = dict(zip(cle(o["numero"]), o["numero"])); v = cle(df["numero"]).map(par); v = v.where(v.notna(), cle(df["numero_registre"]).map(par))
     if cc not in ("in", "be"):   # autre numérotation : même nom, une seule fois dans chaque liste
         n = cle(o["nom"]); u = ~n.duplicated(keep=False); pn = dict(zip(n[u], o["numero"][u])); m = cle(df["nom"]); v = v.where(v.notna(), m.where(~m.duplicated(keep=False)).map(pn))
     c = df[v.notna()].copy(); c["_o"] = v[v.notna()]; c["_l"] = c["lei"].isna(); c = c.sort_values("_l").drop_duplicates("_o").set_index("_o")
-    for k in ("date_debut", "date_fin", "code_postal", "ville", "activite_brute", "lei"):
+    for k in ["date_debut", "date_fin", "code_postal", "ville", "activite_brute", "lei"] + [k for k in df.columns if k.startswith("x_")]:
         if c[k].notna().any():
-            x = c[k].reindex(o.index); a = o[k].astype(object).where(o[k].notna() & o[k].astype(str).ne(""), None); o[k] = a.where(a.notna(), x)
+            o[k] = o[k] if k in o else None; x = c[k].reindex(o.index); a = o[k].astype(object).where(o[k].notna() & o[k].astype(str).ne(""), None); o[k] = a.where(a.notna(), x)
     k = c.loc[c["statut"].isin(["actif"]) & c["lei"].notna(), "statut"].reindex(o.index); o["statut"] = o["statut"].where(~(o["statut"].eq("autre") & k.notna()), k)
     r = df[v.isna()]; print(f"[{cc}] registre ouvert : {len(o)} sociétés, {len(c)} complétées par la base d'avant, {len(r)} autres gardées", flush=True)
-    return pd.concat([o.reset_index(drop=True), r], ignore_index=True).reindex(columns=COLS)
+    return pd.concat([o.reset_index(drop=True), r], ignore_index=True).reindex(columns=cols_x(o, r))
 
 
 def sondes249():   # 30.12 : sources américaines de la collection ; autres jeux de registres par mot-clé et par étiquette
@@ -11732,7 +11891,7 @@ def russie():   # 30.12 : sociétés russes nommées par les données ouvertes d
         telecharger("https://huggingface.co/datasets/irlspbru/RFSD/resolve/main/" + f, "/tmp/r.parquet"); d = pd.read_parquet("/tmp/r.parquet", columns=["inn", "ogrn", "creation_date", "dissolution_date", "okved", "region", "okopf"]).astype(str).replace({"None": None, "nan": None, "NaT": None, "<NA>": None}); d["an"] = f.split("year=")[1][:4]; R.append(d); print("[ru]", f, len(d), flush=True)
     d = pd.concat(R, ignore_index=True).sort_values("an"); d["inn"] = d["inn"].str.replace(r"\.0$", "", regex=True).str.zfill(10); d = d.drop_duplicates("inn", keep="last").set_index("inn"); print("[ru] RFSD", len(d), "régions", d["region"].value_counts().head(5).to_dict(), "fin", int(d["dissolution_date"].notna().sum()), "okopf", d["okopf"].value_counts().head(8).to_dict(), flush=True)
     x = d.reindex(c["inn"]); v = lambda k: x[k].values; FO = {"12300": "ООО", "12200": "АО", "12267": "НПАО", "12247": "ПАО", "65243": "МУП", "75403": "МБУ"}
-    o = pd.DataFrame({"numero": c["inn"].values, "nom": c[cn].values, "forme_brute": pd.Series(v("okopf")).str.replace(r"\.0$", "", regex=True).map(lambda z: FO.get(z, z)), "date_debut": pd.Series(v("creation_date")).str[:10], "date_fin": pd.Series(v("dissolution_date")).str[:10], "activite_brute": v("okved"), "numero_registre": pd.Series(v("ogrn")).str.replace(r"\.0$", "", regex=True)})
+    o = pd.DataFrame({"numero": c["inn"].values, "nom": c[cn].values, "forme_brute": pd.Series(v("okopf")).str.replace(r"\.0$", "", regex=True).map(lambda z: FO.get(z, z)), "date_debut": pd.Series(v("creation_date")).str[:10], "date_fin": pd.Series(v("dissolution_date")).str[:10], "activite_brute": v("okved"), "x_region": v("region"), "numero_registre": pd.Series(v("ogrn")).str.replace(r"\.0$", "", regex=True)})
     auj = time.strftime("%Y-%m-%d"); connu = pd.Series(v("an")).notna(); o["statut"] = "autre"; o["statut"] = o["statut"].mask(connu & o["date_fin"].isna(), "actif").mask(o["date_fin"].notna() & (o["date_fin"] <= auj), "radie"); o["numero_registre"] = o["numero_registre"].fillna(o["numero"]); o["pays"] = "ru"; o["id"] = "ru:" + o["numero"]; o["individuelle"] = False
     o["source"] = "Russie, Service fédéral des impôts (données ouvertes) et Russian Financial Statements Database"; o["licence"] = "données ouvertes FNS ; RFSD CC BY 4.0"; print(f"[ru] {len(o)} sociétés, {int(connu.sum())} trouvées dans RFSD ; statuts {o['statut'].value_counts().to_dict()}", flush=True)
     if len(o) < 2000000:
@@ -12205,6 +12364,58 @@ def repare_nom(x):   # 30.12 : « &amp; », « SociÃ©tÃ© » ; ce qui est dé
     return re.sub(r"\s+", " ", y).strip() or None
 
 
+# 30.12 : forme juridique écrite à la fin du nom (« … S.A. de C.V. », « … GmbH ») quand la source ne la donne pas. Nom en majuscules, points retirés, ponctuation remplacée par des espaces ; le premier motif trouvé gagne
+_EN = [(r" (PLC|PUBLIC LIMITED COMPANY) $", "Public Limited Company"), (r" LLP $", "Limited Liability Partnership"), (r" (LP|LIMITED PARTNERSHIP) $", "Limited Partnership"), (r" (L ?L ?C|LIMITED LIABILITY COMPANY) $", "Limited Liability Company"), (r"( LIMITED| LTD|COLTD|NIGLTD) $", "Limited Company")]
+_US = _EN[:-1] + [(r" (INC|INCORPORATED|CORP|CORPORATION) $", "Corporation"), _EN[-1]]
+_AF = [(r" (SARL ?U|SUARL|SARL|SURL) $", "SARL"), (r" (SAS|SASU) $", "SAS"), (r" SA $", "SA"), (r" GIE $", "GIE"), (r" (SCOOPS|COOP CA) $", "SCOOPS")]
+_ES = [(r" (EIRL|EIRLTDA|E I R L|EMPRESA INDIVIDUAL DE RESPONSABILIDAD LIMITADA) $", "Empresa Individual de Responsabilidad Limitada"), (r" (SRL|SRLTDA|SCRL|SCRLTDA|S R L|S R LTDA|S C R L|S DE RL|SDE RL|S DE R L|LTDA|RESPONSABILIDAD LIMITADA|SOCIEDAD LIMITADA|LIMITADA) $", "Sociedad de Responsabilidad Limitada")]
+_CV = [(r" SPR (DE )?R[LI]( DE CV)? $", "Sociedad de Producción Rural"), (r" SC (DE )?R[LS]( DE CV)?( DE CV)? $", "Sociedad Cooperativa"), (r" (S ?DE ?R ?L|R ?L|RESPONSABILIDAD LIMITADA)( MI)?( DE C ?V| DE CAPITAL VARIABLE)?( MI)?( CM| MIPYME)? $| SRL $", "Sociedad de Responsabilidad Limitada"),
+       (r" SAS( DE CV)? $", "Sociedad por Acciones Simplificada"), (r" (SAPI|SAB|S ?A|SOCIEDAD ANONIMA|SOCIEDAD ANÓNIMA)( DE C ?V| DE CAPITAL VARIABLE| CV)?( SOFOM.*)?( CM| MIPYME)? $", "Sociedad Anónima")]
+FORME_NOM = {
+    "mx": _CV + [(r" S ?C $", "Sociedad Civil"), (r" (A ?C|IAP|ABP) $", "Asociación Civil"), (r" A ?R $", "Asociación Religiosa")], "hn": _CV,
+    "gt": [(r" (SOCIEDAD AN[OÓ]NIMA|S ?A) $", "Sociedad Anónima"), _ES[1]],
+    "pe": [_ES[0], (r" (S ?A ?C|SACS|AN[OÓ]NIMA CERRADA)( EN LIQUIDACI[OÓ]N)? $", "Sociedad Anónima Cerrada"), (r" (S ?A ?A|SOCIEDAD AN[OÓ]NIMA ABIERTA) $", "Sociedad Anónima Abierta"), (_ES[1][0].replace(" $", "( EN LIQUIDACI[OÓ]N)? $"), _ES[1][1]), (r" (S ?A|SOCIEDAD AN[OÓ]NIMA)( EN LIQUIDACI[OÓ]N)? $", "Sociedad Anónima")],
+    "py": [(r" E ?A ?S( UNIPERSONAL)? $", "Empresa por Acciones Simplificadas"), _ES[0], _ES[1], (r" (S ?A|SAECA|SACI|SACEI|SOCIEDAD AN[OÓ]NIMA) $", "Sociedad Anónima")],
+    "es": [(r" (S ?L ?P|LIMITADA PROFESIONAL)( EN LIQUIDACION)?( R ?M .*)? $", "SLP"), (r" (S ?L ?L|LIMITADA LABORAL)( EN LIQUIDACION)?( R ?M .*)? $", "SLL"), (r" SLNE( EN LIQUIDACION)?( R ?M .*)? $", "SLNE"), (r" (S ?L ?U|S ?L|S ?R ?L|SOCIEDAD LIMITADA|RESPONSABILIDAD LIMITADA|LIMITADA)( EN LIQUIDACION)?( R ?M .*)? $", "SL"),
+           (r" (S ?A ?U|S ?A|SOCIEDAD ANONIMA)( EN LIQUIDACION)?( R ?M .*)? $", "SA"), (r" (S ?A ?L|ANONIMA LABORAL)( EN LIQUIDACION)?( R ?M .*)? $", "SAL"), (r" AIE( EN LIQUIDACION)?( R ?M .*)? $", "AIE")],
+    "de": [(r"( KGAA|KOMMANDITGESELLSCHAFT AUF AKTIEN) $", "KGaA"), (r"(PARTG ?MBB|PARTNERSCHAFT(SGESELLSCHAFT)?( MBB| MIT BESCHRÄNKTER BERUFSHAFTUNG)?| MBB|PARTG) $", "PartG"), (r"( KG|KOMMANDITGESELLSCHAFT) $", "KG"), (r"HAFTUNGSBESCHRÄNKT|UNTERNEHMERGESELLSCHAFT| UG $", "UG"), (r"GENOSSENSCHAFT( MIT .*HAFTPFLICHT)? $| EG $", "eG"), (r"(MBH|BESCHRÄNKTER HAFTUNG) $", "GmbH"),
+           (r"(AKTIENGESELLSCHAFT| AG) $", "AG"), (r" (E ?V|EINGETRAGENER VEREIN|VEREIN) $", "e.V."), (r" (E ?K|E ?KFM|E ?KFR|KFM|KFR) $", "e.K."), (r"( OHG|OFFENE HANDELSGESELLSCHAFT) $", "OHG"), (r" GBR $", "GbR"), _EN[-1]],
+    "it": [(r"COOPERATIV[AE]| COOP |^ COOP", "Società Cooperativa"), (r" (S ?R ?L ?S|S ?R ?L|(RESPONSABILIT[AÀ]|RESP) LIMITATA( SEMPLIFICATA)?)( UNIPERSONALE| A SOCIO UNICO| SOCIET[AÀ] BENEFIT| CON SOCIO UNICO| STP| IN LIQUIDAZIONE| MANDANTE)* $", "Società a Responsabilità Limitata"), (r" (S ?P ?A|PER AZIONI)( SOCIET[AÀ] BENEFIT| A SOCIO UNICO| CON SOCIO UNICO| UNIPERSONALE| IN LIQUIDAZIONE| MANDANTE)* $", "Società per Azioni"),
+           (r" (S ?N ?C|IN NOME COLLETTIVO)( IN LIQUIDAZIONE)? $", "Società in Nome Collettivo"), (r" (S ?A ?S|IN ACCOMANDITA SEMPLICE)( IN LIQUIDAZIONE)? $", "Società in Accomandita Semplice"), (r" (S ?S|SOCIET[AÀ] SEMPLICE)( AGRICOLA)? $", "Società Semplice"), (r"^ FONDAZIONE ", "Fondazione"), (r"^ ASSOCIAZIONE | (ONLUS|ODV|APS|ASD) $", "Associazione")],
+    "pt": [(r" (CRL|COOPERATIVA) |^ COOPERATIVA ", "Cooperativa"), (r" (LDA|LDª|LIMITADA|UNIPESSOAL)( EM LIQUIDAÇÃO)? $", "Sociedade por Quotas"), (r" (S ?A|SOCIEDADE AN[OÓ]NIMA)( EM LIQUIDAÇÃO)? $", "Sociedade Anónima")],
+    "nl": [(r"^ STICHTING | STICHTING $", "Stichting"), (r"^ VERENIGING ", "Vereniging"), (r" (B ?V|BESLOTEN VENNOOTSCHAP)( IN LIQUIDATIE| I ?L)? $", "Besloten Vennootschap"), (r" (N ?V|NAAMLOZE VENNOOTSCHAP)( IN LIQUIDATIE)? $", "Naamloze Vennootschap"), (r" V ?O ?F $", "Vennootschap Onder Firma"), (r" (U ?A|B ?A) $|^ COOPERATI[EV]|^ COÖPERATI[EV]", "Coöperatie"), (r" C ?V $", "Commanditaire Vennootschap")],
+    "be": [(r" (S ?R ?L|S ?P ?R ?L|S ?P ?R ?L ?U|B ?V|B ?V ?B ?A|E ?B ?V ?B ?A) $", "Besloten Vennootschap"), (r" (S ?A|N ?V) $", "Naamloze Vennootschap"), (r" (A ?S ?B ?L|V ?Z ?W) $", "Vereniging Zonder Winstoogmerk"), (r" (S ?C|S ?C ?R ?L|C ?V|C ?V ?B ?A) $", "Coöperatieve Vennootschap"), (r" (S ?N ?C|V ?O ?F) $", "Vennootschap Onder Firma"), (r" (SCOMM|COMMV|COMM V|S ?C ?S|GCV) $", "Commanditaire Vennootschap")],
+    "dk": [(r" APS $", "Anpartsselskab"), (r" A S $", "Aktieselskab"), (r" I S $", "Interessentskab"), (r" K S $", "Kommanditselskab"), (r" IVS $", "Iværksætterselskab"), (r" A ?M ?B ?A $", "Andelsselskab")],
+    "is": [(r" EHF $", "Einkahlutafélag"), (r" (HF|OHF) $", "Hlutafélag"), (r" (SF|SLF|SLHF) $", "Sameignarfélag"), (r" SVF $", "Samvinnufélag"), (r" SES $", "Sjálfseignarstofnun")],
+    "my": [(r" (SDN|SENDIRIAN) (BHD|BERHAD) $", "Sendirian Berhad (Sdn. Bhd.)"), (r" (BHD|BERHAD) $", "Berhad (Bhd.)"), (r" (PLT|LLP) $", "Perkongsian Liabiliti Terhad (PLT)")],
+    "id": [(r"^ KOPERASI ", "Koperasi"), (r"^ PT | PT $", "Perseroan Terbatas"), (r"^ CV | CV $", "Persekutuan Komanditer (CV)")],
+    "za": [(r" CC $", "Close Corporation"), (r" (NPC|NPO) $", "Non-Profit Company"), (r" PTY LTD $", "Private Company"), _EN[0], _EN[-1]],
+    "hk": [(r" LPF $", "Limited Partnership Fund"), (r" OFC $", "Open-ended Fund Company"), _EN[2], (r"( LIMITED| LTD|有限公司) $", "Limited Company")],
+    "cn": [(r"股份有限公司 $", "股份有限公司"), (r"有限(责任)?公司 $", "有限责任公司"), (r"合伙(企业)? $", "合伙企业")] + _US,
+    "mk": [(r"ДООЕЛ", "ДООЕЛ"), (r" ДОО|ДОО[А-Ш]", "ДОО"), (r" АД $", "АД")], "am": [(r" Ա ?Ձ $", "ԱՁ"), (r" ՍՊԸ $", "ՍՊԸ"), (r" ՓԲԸ $", "ՓԲԸ"), (r" ՀԿ $", "ՀԿ")],
+    "uz": [(r" (Ф ?Х|F ?X) $", "FERMER XO'JALIGI"), (r" (Х ?К|X ?K) $", "XUSUSIY KORXONA"), (r" (О ?К|O ?K) $", "OILAVIY KORXONA"), (r" (МЧЖ|MCHJ) $", "MCHJ")],
+    "ae": [(r" (FZE|FZCO|FZC|FZ ?LLC|DMCC|LLC FZ|م ?م ?ح) $", "Free Zone Company")] + _EN, "tn": _AF, "ci": _AF, "cg": _AF, "cm": _AF + _EN, "us-fl": [(r" P ?A $", "Professional Corporation")] + _US, "us-ca": [(r" APC $", "Professional Corporation")] + _US, "us": _US,
+    "bg": [(r" (ЕООД|EOOD) $", "ЕООД"), (r" (ООД|OOD) $", "ООД"), (r" (ЕАД|EAD) $", "ЕАД"), (r" (АД|АДСИЦ|AD) $", "АД"), (r" ДЗЗД $", "ДЗЗД"), (r" (СД|КД) $", "СД")],
+    "hr": [(r" (J ?DOO|JEDNOSTAVNO DRUŠTVO S OGRANIČENOM ODGOVORNOŠĆU)( |$)", "j.d.o.o."), (r" (D ?O ?O|DRUŠTVO S OGRANIČENOM ODGOVORNOŠĆU)( |$)", "d.o.o."), (r" (D ?D|DIONIČKO DRUŠTVO)( |$)", "d.d.")],
+    "rs": [(r" (D ?O ?O|ДОО)( |$)", "DOO"), (r" (A ?D|АД)( |$)", "AD")], "ba": [(r" (D ?O ?O|ДОО)( |$)", "d.o.o."), (r" (D ?D|ДД)( |$)", "d.d."), (r" S ?P $", "s.p.")], "me": [(r" D ?O ?O( |$)", "DOO"), (r" A ?D( |$)", "AD")],
+    "gr": [(r" (ΜΟΝΟΠΡΟΣΩΠΗ )?(ΙΚΕ|IKE|ΙΔΙΩΤΙΚΗ ΚΕΦΑΛΑΙΟΥΧΙΚΗ ΕΤΑΙΡΕΙΑ)( |$)", "ΙΚΕ"), (r" (ΕΠΕ|EPE|ΠΕΡΙΟΡΙΣΜΕΝΗΣ ΕΥΘΥΝΗΣ)( |$)", "ΕΠΕ"), (r" (ΑΕ|AE|SA|ΑΕΒΕ|ΑΒΕΕ|ΑΤΕ|ΑΝΩΝΥΜΗ .*ΕΤΑΙΡΕΙΑ|ΑΝΩΝΥΜΟΣ ΕΤΑΙΡΕΙΑ)( |$)", "ΑΕ"), (r" (ΟΕ|OE|ΟΜΟΡΡΥΘΜΗ .*ΕΤΑΙΡΕΙΑ|ΟΜΟΡΡΥΘΜΟΣ ΕΤΑΙΡΕΙΑ)( |$)", "ΟΕ"), (r" (ΕΕ|EE|ΕΤΕΡΟΡΡΥΘΜΗ .*ΕΤΑΙΡΕΙΑ)( |$)", "ΕΕ"), (r" (ΣΥΝΠΕ|ΣΥΝΕΤΑΙΡΙΣΜΟΣ)( |$)", "ΣΥΝΕΤΑΙΡΙΣΜΟΣ")],
+    "hu": [(r" (KFT|KORLÁTOLT FELELŐ?O?SS[ÉE]G[ŰUÜ] TÁRSASÁG)( |$)", "Korlátolt Felelősségű Társaság"), (r" (ZRT|NYRT|RT|RÉSZVÉNYTÁRSASÁG)( |$)", "Részvénytársaság"), (r" (BT|BETÉTI TÁRSASÁG)( |$)", "Betéti Társaság"), (r" (KKT|KÖZKERESETI TÁRSASÁG)( |$)", "Közkereseti Társaság"), (r" ÜGYVÉDI IRODA ", "Ügyvédi Iroda"), (r" ALAPÍTVÁNY ", "Alapítvány"), (r" EGYESÜLET ", "Egyesület"), (r" SZÖVETKEZET ", "Szövetkezet")],
+    "tr": [(r" L[İI]?M?[İI]?TE?D? ?(Ş|S)(T[İI]|[İI]RKET[İI]) $", "Limited Şirketi"), (r" (AN[OÖ]N[İI]M (Ş|S)[İI]RKET[İI]|A ?Ş|AS) $", "Anonim Şirketi")],
+    "pa": [(r" (S DE RL|S ?R ?L) $", "Sociedad de Responsabilidad Limitada"), (r" (S ?A|SOCIEDAD AN[OÓ]NIMA|INC|CORP|CORPORATION) $", "Sociedad Anónima"), (r"( FOUNDATION|STIFTUNG) $|^ FUNDACI[OÓ]N ", "Fundación")],
+    **{c: [_ES[1], (r" (S ?A|SOCIEDAD AN[OÓ]NIMA)( DE C ?V| DE CAPITAL VARIABLE)? $", "Sociedad Anónima")] for c in ("cr", "bo", "ni")}, "sv": [(r" (S DE RL|LTDA|S ?R ?L)( DE C ?V)? $", "Sociedad de Responsabilidad Limitada"), (r" (S ?A S|S ?A)( DE C ?V| DE CAPITAL VARIABLE)? $", "Sociedad Anónima")],
+    "vn": [(r" (JSC|JOINT STOCK COMPANY|STOCK (COMPANY|CO)|CP|CÔNG TY CỔ PHẦN.*) $|^ CÔNG TY CỔ PHẦN ", "Công ty cổ phần"), (r"^ (CÔNG TY )?TNHH | (TNHH|LTD|COLTD|COMPANY LIMITED|CO LIMITED|LLC) $", "Công ty trách nhiệm hữu hạn")],
+    "th": [(r"มหาชน", "บริษัทมหาชนจำกัด"), (r"บร ษ ท.*จำก ด|^ บจก|(COMPANY LIMITED|CO LTD|CO LIMITED) $", "บริษัทจำกัด"), (r"ห างห นส วน|^ หจก", "ห้างหุ้นส่วนจำกัด")],
+    "ru": [(r" (ООО|ОГРАНИЧЕННОЙ ОТВЕТСТВЕННОСТЬЮ|LLC|OOO) ", "ООО"), (r" (АО|ПАО|ОАО|ЗАО|АКЦИОНЕРНОЕ ОБЩЕСТВО|JSC|PJSC) ", "АО")],
+    "ao": [(r" COOPERATIVA ", "Cooperativa"), (r" (SARL|LDA|LIMITADA|LTDA) $", "Sociedade por Quotas"), (r" S ?A $", "Sociedade Anónima")], "mz": [(r" (LDA|LIMITADA) $", "Sociedade por quotas (Lda)"), (r" E ?I $", "Empresa Individual"), (r" S ?A $", "Sociedade Anónima")], "gw": _AF,
+    "et": [(r" (PLC|PRIVATE LIMITED COMPANY|P ?L ?C) $", "Private Limited Company"), (r" (SHARE COMPANY|S C) $", "Share Company")], "eg": [(r" S ?A ?E $", "Joint Stock Company"), (r" L ?L ?C $", "Limited Liability Company")],
+    "sa": [(r" (EST|ESTABLISHMENT) $", "Establishment"), _EN[3], (r" (CO|COMPANY) (LTD|LIMITED) $| LTD $", "Limited Liability Company"), (r" (JSC|JOINT STOCK COMPANY) $", "Joint Stock Company")], "lb": [(r" S ?A ?L( OFFSHORE| HOLDING)? $", "SAL"), (r" S ?A ?R ?L $", "SARL")],
+    "bh": [(r" W ?L ?L $|ذ ?م ?م", "W.L.L."), (r" (BSC|B S C)( C)? $", "B.S.C.")],
+    **{c: _EN[:-1] + [(r" (INC|INCORPORATED|CORP|CORPORATION|S ?A) $", "Corporation"), _EN[-1]] for c in ("lr", "kn", "us-de")},
+    **{c: _AF for c in ("ml", "mr", "mg", "td", "bj", "sn", "cd", "cf", "dj", "ma", "tg", "ne", "gn", "ga", "km", "ht", "dz")},
+    **{c: _EN for c in ("rw", "sl", "af", "kh", "kg", "tj", "az", "mm", "mv", "bt", "bw", "gm", "sz", "ls", "ss", "sd", "gy", "ye", "kw", "iq", "ps", "ai", "ly")},
+    **{c: _EN for c in ("nz", "ug", "ng", "zm", "zw", "vu", "lk", "mu", "in", "gh", "ke", "tz", "om", "bd", "pk", "np", "mw", "sg", "ie", "jm", "tt", "bz", "sc")}}
+
+
 def normaliser(cc, dossier=None):
     """30.12 (contrôle demandé par Louis) : même présentation pour toutes les bases, juste après la récolte. Dates en AAAA-MM-JJ (ou AAAA-MM), dates impossibles vidées, noms « None » vidés, caractères abîmés réparés, une seule ligne par numéro.
     La ligne gardée est l'active, sinon la première du fichier source ; les autres (établissements, anciennes chambres) restent à part dans doublons.parquet, sociétés seulement. Rend le nombre de lignes changées."""
@@ -12244,6 +12455,14 @@ def normaliser(cc, dossier=None):
         k, z = q(f"SELECT count(*) FILTER ({abime.format(c=c)}), count(*) FILTER (regexp_full_match(trim({c}), 'nan|None|null|NULL|')) FROM '{f}'")[0]
         if k or z:
             rempl[c] = f"CASE WHEN regexp_full_match(trim({c}), 'nan|None|null|NULL|') THEN NULL WHEN {abime.format(c=c)} THEN repare_nom({c}) ELSE {c} END"; note[c] = {"réparés": k, "vidés": z}
+    if cc in FORME_NOM and {"nom", "forme_brute"} <= set(cols):
+        N = "' ' || trim(regexp_replace(replace(upper(CAST(nom AS VARCHAR)), '.', ''), '[^\\p{L}\\p{N}]+', ' ', 'g')) || ' '"; manque = "(nullif(trim(CAST(forme_brute AS VARCHAR)), '') IS NULL OR CAST(forme_brute AS VARCHAR) LIKE '%non précisée%')" + (" AND lei IS NULL" if "lei" in cols else "") + " AND nom IS NOT NULL" + (" AND NOT coalesce(try_cast(individuelle AS BOOLEAN), false)" if "individuelle" in cols else "")
+        cas = "CASE " + " ".join(f"WHEN regexp_matches({N}, '{m}') THEN '" + f.replace("'", "''") + "'" for m, f in FORME_NOM[cc]) + " END"
+        lues = q(f"SELECT fo, count(*) FROM (SELECT {cas} AS fo FROM '{f}' WHERE {manque}) GROUP BY 1 ORDER BY 2 DESC"); k = sum(x[1] for x in lues if x[0])
+        if k:
+            rempl["forme_brute"] = f"CASE WHEN {manque} THEN coalesce({cas}, CAST(forme_brute AS VARCHAR)) ELSE {rempl.get('forme_brute', 'CAST(forme_brute AS VARCHAR)')} END"; note["formes lues dans le nom"] = {str(x[0] or "(aucune)"): x[1] for x in lues}
+            if cc == "am" and "individuelle" in cols:   # entrepreneurs individuels (« Ա/Ձ ») rangés parmi les sociétés
+                rempl["individuelle"] = f"coalesce(try_cast(individuelle AS BOOLEAN), false) OR ({manque} AND regexp_matches({N}, ' Ա ?Ձ $'))"
     # numéros répétés
     num = "nullif(nullif(nullif(trim(CAST(numero AS VARCHAR)), ''), 'None'), 'nan')"; src = f"read_parquet('{f}', file_row_number=true)"
     con.execute(f"CREATE TEMP TABLE rep AS SELECT {num} AS num, count(*) AS k, count(DISTINCT nom) AS dn FROM '{f}' WHERE {num} IS NOT NULL GROUP BY 1 HAVING count(*) > 1")
@@ -12300,6 +12519,18 @@ def normaliser_tout(pays=None):   # 30.12 : accord de Louis (carte de 9h59) : la
         for x in os.listdir(dos):
             os.remove(f"{dos}/{x}")
     print(f"[norm] {len(bases)} bases vues, {len(fait)} corrigées, originaux gardés : {','.join(fait)}", flush=True)
+
+
+def finales():   # 30.12 : fins de nom les plus fréquentes quand la forme manque (mots vus au moins 40 fois et comptes seulement)
+    import duckdb
+    for cc in "za be tn lu cw bf cm mk nl ml me bg hr gr hu tr pa vn th cr bo ni sv ru rs kg tj lr rw sl af kh lb mr mg td ps eg bt et sa vi ca-on us-de jo uz id ae kn kz az by ge md ba si sk cy al xk do cu ht sr gy bw na mz ao sz ls gm gn gw ne tg bj sn ga gq cd cf dj km so sd ss ly dz ma il ir iq sy ye kw qa bh om la mm bn mv lv".split():
+        try:
+            r2().download_file("openfirm-site", f"_state/europe/{cc}/entreprises.parquet", "/tmp/fi.parquet"); m = "(forme_brute IS NULL OR forme_brute LIKE '%non précisée%') AND NOT coalesce(try_cast(individuelle AS BOOLEAN), false) AND nom IS NOT NULL"
+            con = duckdb.connect(); con.execute(f"CREATE TABLE t AS SELECT string_split(trim(regexp_replace(replace(upper(nom), '.', ''), '[^\\p{{L}}\\p{{N}}]+', ' ', 'g')), ' ') AS w FROM '/tmp/fi.parquet' WHERE {m}"); n = con.execute("SELECT count(*) FROM t").fetchone()[0]
+            L = [con.execute(f"SELECT array_to_string(w[-{k}:], ' ') f, count(*) c FROM t WHERE len(w) > {k} GROUP BY 1 HAVING count(*) >= 40 ORDER BY 2 DESC LIMIT {z}").fetchall() for k, z in ((1, 28), (2, 14))]; con.close()
+            print(f"[fin] {cc} {n} sans forme | " + " | ".join(", ".join(f"{a}={b}" for a, b in x) for x in L), flush=True)
+        except Exception as x:
+            print(f"[fin] {cc} {type(x).__name__} {str(x)[:120]}", flush=True)
 
 
 def diagnostic():   # 30.12 : formes des dates (chiffres remplacés par 9) et doublons, bases signalées par le contrôle ; colonnes des sources à plusieurs lignes par société. Comptes seulement
@@ -12680,7 +12911,7 @@ PAYS = {"peppol-pays": peppol_pays, "sondes240": sondes240, "sondes239": sondes2
     "sondes133": sondes133,
     "etat": etat_monde,
     "ohada": ohada,"mw": malawi, "in-idp": inde_idp, "sondes132": sondes132, "banque-mondiale": banque_mondiale, "ph": philippines_ouvert, "sondes131": sondes131, "bt": bhoutan, "mz": mozambique, "uy": uruguay, "bi": burundi, "ao": angola, "fk": malouines, "ted-1": lambda: ted("at", "dk", "hu", "bg", "hr"), "ted-2": lambda: ted("gr", "nl", "pt", "it"), "ocds-0": lambda: ocds_groupe("ke", "gh", "ng"), "ocds-5": lambda: ocds_groupe("tz", "zm", "bo", "cr", "gt", "hn", "pa"), "ocds-6": lambda: ocds_groupe("id", "in", "th"), "ocds-1": lambda: ocds_groupe("lr"), "ocds-2": lambda: ocds_groupe("bo", "cr", "gt", "hn", "pa"), "ocds-3": lambda: ocds_groupe("kg", "id", "in", "th", "bg", "hr", "gr"), "ocds-4": lambda: ocds_groupe("pt", "nl", "it"), "jm": jamaique,  "zw": zimbabwe, "sondes130": sondes130, "sondes129": sondes129, "ug-ura": ouganda, "ug": lambda: ocds_groupe("ug"),   # 23.12 : ura.go.ug coupe la connexion de GitHub
-         "cr": costa_rica, "sondes128": sondes128, "sondes127": sondes127, "ga": gabon, "ml": mali, "lk": srilanka, "fj": fidji, "to": tonga, "sondes126": sondes126, "sondes125": sondes125, "sondes124": sondes124, "mu": maurice, "sondes123": sondes123, "zw-noms": zimbabwe_noms, "sondes135": sondes135, "sondes136": sondes136, "sondes137": sondes137, "ao-gue": angola_gue, "sondes138": sondes138, "sondes139": sondes139, "tl": timor, "sondes140": sondes140, "sondes141": sondes141, "sondes142": sondes142, "sondes143": sondes143, "sondes144": sondes144, "sondes145": sondes145, "sondes146": sondes146, "sondes147": sondes147, "sondes148": sondes148, "sondes149": sondes149, "aw": aruba, "nc-ridet": ridet, "fj-roc": fidji_registre, "sondes150": sondes150, "sondes160": sondes160, "sondes161": sondes161, "sondes162": sondes162, "sondes163": sondes163, "sondes164": sondes164, "sondes165": sondes165, "sondes166": sondes166, "sondes167": sondes167, "sondes168": sondes168, "sondes169": sondes169, "sondes170": sondes170, "sondes171": sondes171, "sondes172": sondes172, "sondes173": sondes173, "sondes174": sondes174, "sondes175": sondes175, "sondes176": sondes176, "sondes177": sondes177, "sondes178": sondes178, "sondes179": sondes179, "us-nj": new_jersey, "us-id": idaho, "sondes180": sondes180, "sondes181": sondes181, "sondes182": sondes182, "sondes183": sondes183, "sondes184": sondes184, "sondes185": sondes185, "ca-ab": alberta, "mk-corrige": macedoine_corrige, "me": montenegro, "kz-aifc": kazakhstan_aifc, "us-de": us_de, "sondes151": sondes151, "sondes152": sondes152, "sondes153": sondes153, "sondes154": sondes154, "fo": feroe, "sondes155": sondes155, "fo-statut": fo_statut, "sondes156": sondes156, "sondes157": sondes157, "fj_controle": fj_controle, "sondes201": sondes201, "sondes202": sondes202, "sondes203": sondes203, "sondes204": sondes204, "sondes205": sondes205, "sondes206": sondes206, "sondes207": sondes207, "mc": monaco, "gg": guernesey, "sondes208": sondes208, "ls": lesotho, "sondes209": sondes209, "sondes210": sondes210, "at-fb": autriche_fb, "bf": burkina, "ci": cote_ivoire, "sondes211": sondes211, "ci_essai": ci_essai, "ca-bc-plus": ca_bc_plus, "bf-net": burkina_net, "at-net": autriche_net, "tz": lambda: recent("tz", 25) or tanzanie(), "tz-base": tanzanie_provisoire, "comptes": comptes, "ca-odb": canada_provinces, "sondes225": sondes225, "us-fed": us_federal, "us-ky": lambda: recent("us-ky", 25) or kentucky(), "sondes241": sondes241, "sondes242": sondes242, "sondes243": sondes243, "sondes244": sondes244, "sondes245": sondes245, "sondes246": sondes246, "sondes247": sondes247, "sondes248": sondes248, "ouverts": ouverts, "ouverts-2": lambda: ouverts(["be", "nz", "gr", "hr"]), "ouverts-me": lambda: ouverts(["me"]), "sondes249": sondes249, "sondes250": sondes250, "ru": russie, "sondes251": sondes251, "sondes252": sondes252, "us-ky-base": lambda: kentucky_ecrire(r2_json("us-ky-avance/etat.json"), True), **{f"ids-{c}": (lambda c=c: ids_opaques(c, True)) for c in ID_PERSO}, **{f"ids-voir-{c}": (lambda c=c: ids_opaques(c, True, True)) for c in ID_PERSO}, "us-il": illinois, "us-ms": mississippi, "controle": controle, "diagnostic": diagnostic, "propre": normaliser_tout, "mh": marshall, "us-fl": floride, "sondes235": sondes235, "sondes234": sondes234, "sondes233": sondes233, "sondes232": sondes232, "sondes231": sondes231, "sondes230": sondes230, "ca-nu": nunavut, "sondes229": sondes229, "sondes228": sondes228, "sondes227": sondes227, "sondes226": sondes226, "tn": lambda: recent("tn", 25) or tunisie(), "tn-corrige": tunisie_corrige, "tn-base": lambda: tunisie_ecrire(r2_json("tn-avance/etat.json"), True), "vu": vanuatu, "mo-2024": lambda: macao_annee(2024), **{f"mo-lot{k}": (lambda k=k: [macao_annee(a) for a in range(2023, 1998, -1) if a % 10 == k]) for k in range(10)}, "sondes122": sondes122, "mo": macao, "sondes121": sondes121, **{f"mo-{a}": (lambda a=a: macao_annee(a)) for a in range(1999, 2025)}, "sondes120": sondes120, "sondes119": sondes119, "sondes118": sondes118, "sondes117": sondes117, "bz": lambda: recent("bz", 25) or belize(), "sondes116": sondes116, "territoires": territoires, "outremer": outremer, "vc": lambda: recent("vc", 25) or saint_vincent(), "sondes115": sondes115, "sondes114": sondes114, "la-corrige": laos_corrige, "sondes113": sondes113, "sondes112": sondes112, "sondes111": sondes111, "sondes110": sondes110, "lc": lambda: recent("lc", 25) or sainte_lucie(), "dm": lambda: recent("dm", 25) or dominique(), "sondes109": sondes109, "sondes108": sondes108, "vi": iles_vierges_us, "sondes107": sondes107, "sondes106": sondes106, "sondes105": sondes105, "cw": lambda: recent("cw", 25) or curacao(), "sondes104": sondes104, "sondes103": sondes103, "bb": barbade, "la": laos, "sondes102": sondes102, "sondes101": sondes101, "sondes100": sondes100, "na": lambda: recent("na", 25) or namibie(), "iq": lambda: recent("iq", 25) or irak(), "iq-refaire": irak, "sondes99": sondes99, "sondes98": sondes98, "sondes97": sondes97, "sondes96": sondes96, "sondes95": sondes95, "sondes94": sondes94, "sondes93": sondes93, "sondes92": sondes92, "ai": anguilla, "it": italie, "sondes90": sondes90, "nu": niue, "sondes89": sondes89, "mk": lambda: recent("mk", 25) or macedoine(), "mk-tp": lambda: recent("mk-tp", 25) or macedoine(True), "sondes88": sondes88, "sondes87": sondes87, "pr": lambda: recent("pr", 25) or porto_rico(), "bs": bahamas, "sondes86": sondes86, "sondes85": sondes85, "sondes84": sondes84, "sondes83": sondes83, "sondes82": sondes82, "sondes81": sondes81, "sondes80": sondes80, "sondes79": sondes79, "sondes78": sondes78, "sondes77": sondes77, "sondes76": sondes76, "ge": georgie, "sondes75": sondes75, "sondes74": sondes74, "sondes73": sondes73, "sondes72": sondes72, "be": belgique, "sondes71": sondes71, "sondes70": sondes70, "cm-statuts": cm_statuts, "sondes69": sondes69, "sondes68": sondes68, "kr": coree, "sondes67": sondes67, "sondes66": sondes66, "sondes65": sondes65, "cu": cuba, "us-dc": us_dc, "sondes64": sondes64, "sondes63": sondes63, "sondes62": sondes62, "sondes61": sondes61, "ne": niger, "sondes60": sondes60, "pf": polynesie, "sondes59": sondes59, "sondes58": sondes58, "sondes57": sondes57, "tg-corrige": togo_corrige, "uz": ouzbekistan, "sondes56": sondes56, "sondes55": sondes55, "sondes54": sondes54, "ws": samoa, "sb": salomon, "sondes53": sondes53, "sondes52": sondes52, "sondes51": sondes51, "sondes50": sondes50, "am": lambda: recent("am", 25) or armenie(), "sondes49": sondes49, "sondes48": sondes48, "sondes47": sondes47, "sondes46": sondes46, "sondes45": sondes45, "sondes44": sondes44, "so": somalie, "gn": guinee, "sondes43": sondes43, "sondes42": sondes42, "sondes41": sondes41, "sondes40": sondes40, "sondes39": sondes39, "sondes38": sondes38, "sondes37": sondes37, "cm": cameroun, "sondes36": sondes36, "sondes35": sondes35, "sondes34": sondes34, "sondes33": sondes33, "sondes32": sondes32, "li": lambda: recent("li", 25) or liechtenstein(), "li-net": li_net, "sondes31": sondes31, "sondes30": sondes30, "sondes29": sondes29, "sondes28": sondes28, "sondes27": sondes27, "sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": lambda: albanie_suite() if (r2_json("al/stats.json") or {}).get("total", 0) > 300000 else albanie(), "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
+         "cr": costa_rica, "formes-nom": lambda: normaliser_tout("bg hr rs ba me gr hu tr pa cr bo ni sv vn th ru ao mz gw et eg sa lb bh lr kn us-de ml mr mg td bj sn cd cf dj ma tg ne gn ga km ht dz rw sl af kh kg tj az mm mv bt bw gm sz ls ss sd gy ye kw iq ps ai ly".split()), "finales": finales, "sondes128": sondes128, "sondes127": sondes127, "ga": gabon, "ml": mali, "lk": srilanka, "fj": fidji, "to": tonga, "sondes126": sondes126, "sondes125": sondes125, "sondes124": sondes124, "mu": maurice, "sondes123": sondes123, "zw-noms": zimbabwe_noms, "sondes135": sondes135, "sondes136": sondes136, "sondes137": sondes137, "ao-gue": angola_gue, "sondes138": sondes138, "sondes139": sondes139, "tl": timor, "sondes140": sondes140, "sondes141": sondes141, "sondes142": sondes142, "sondes143": sondes143, "sondes144": sondes144, "sondes145": sondes145, "sondes146": sondes146, "sondes147": sondes147, "sondes148": sondes148, "sondes149": sondes149, "aw": aruba, "nc-ridet": ridet, "fj-roc": fidji_registre, "sondes150": sondes150, "sondes160": sondes160, "sondes161": sondes161, "sondes162": sondes162, "sondes163": sondes163, "sondes164": sondes164, "sondes165": sondes165, "sondes166": sondes166, "sondes167": sondes167, "sondes168": sondes168, "sondes169": sondes169, "sondes170": sondes170, "sondes171": sondes171, "sondes172": sondes172, "sondes173": sondes173, "sondes174": sondes174, "sondes175": sondes175, "sondes176": sondes176, "sondes177": sondes177, "sondes178": sondes178, "sondes179": sondes179, "us-nj": new_jersey, "us-id": idaho, "sondes180": sondes180, "sondes181": sondes181, "sondes182": sondes182, "sondes183": sondes183, "sondes184": sondes184, "sondes185": sondes185, "ca-ab": alberta, "mk-corrige": macedoine_corrige, "me": montenegro, "kz-aifc": kazakhstan_aifc, "us-de": us_de, "sondes151": sondes151, "sondes152": sondes152, "sondes153": sondes153, "sondes154": sondes154, "fo": feroe, "sondes155": sondes155, "fo-statut": fo_statut, "sondes156": sondes156, "sondes157": sondes157, "fj_controle": fj_controle, "sondes201": sondes201, "sondes202": sondes202, "sondes203": sondes203, "sondes204": sondes204, "sondes205": sondes205, "sondes206": sondes206, "sondes207": sondes207, "mc": monaco, "gg": guernesey, "sondes208": sondes208, "ls": lesotho, "sondes209": sondes209, "sondes210": sondes210, "at-fb": autriche_fb, "bf": burkina, "ci": cote_ivoire, "sondes211": sondes211, "ci_essai": ci_essai, "ca-bc-plus": ca_bc_plus, "bf-net": burkina_net, "at-net": autriche_net, "tz": lambda: recent("tz", 25) or tanzanie(), "tz-base": tanzanie_provisoire, "comptes": comptes, "ca-odb": canada_provinces, "sondes225": sondes225, "us-fed": us_federal, "us-ky": lambda: recent("us-ky", 25) or kentucky(), "sondes241": sondes241, "sondes242": sondes242, "sondes243": sondes243, "sondes244": sondes244, "sondes245": sondes245, "sondes246": sondes246, "sondes247": sondes247, "sondes248": sondes248, "ouverts": ouverts, "ouverts-2": lambda: ouverts(["be", "nz", "gr", "hr"]), "ouverts-me": lambda: ouverts(["me"]), "sondes249": sondes249, "sondes250": sondes250, "ru": russie, "sondes251": sondes251, "sondes252": sondes252, "us-ky-base": lambda: kentucky_ecrire(r2_json("us-ky-avance/etat.json"), True), **{f"ids-{c}": (lambda c=c: ids_opaques(c, True)) for c in ID_PERSO}, **{f"ids-voir-{c}": (lambda c=c: ids_opaques(c, True, True)) for c in ID_PERSO}, "us-il": illinois, "us-ms": mississippi, "controle": controle, "diagnostic": diagnostic, "propre": normaliser_tout, "mh": marshall, "us-fl": floride, "sondes235": sondes235, "sondes234": sondes234, "sondes233": sondes233, "sondes232": sondes232, "sondes231": sondes231, "sondes230": sondes230, "ca-nu": nunavut, "sondes229": sondes229, "sondes228": sondes228, "sondes227": sondes227, "sondes226": sondes226, "tn": lambda: recent("tn", 25) or tunisie(), "tn-corrige": tunisie_corrige, "tn-base": lambda: tunisie_ecrire(r2_json("tn-avance/etat.json"), True), "vu": vanuatu, "mo-2024": lambda: macao_annee(2024), **{f"mo-lot{k}": (lambda k=k: [macao_annee(a) for a in range(2023, 1998, -1) if a % 10 == k]) for k in range(10)}, "sondes122": sondes122, "mo": macao, "sondes121": sondes121, **{f"mo-{a}": (lambda a=a: macao_annee(a)) for a in range(1999, 2025)}, "sondes120": sondes120, "sondes119": sondes119, "sondes118": sondes118, "sondes117": sondes117, "bz": lambda: recent("bz", 25) or belize(), "sondes116": sondes116, "territoires": territoires, "outremer": outremer, "vc": lambda: recent("vc", 25) or saint_vincent(), "sondes115": sondes115, "sondes114": sondes114, "la-corrige": laos_corrige, "sondes113": sondes113, "sondes112": sondes112, "sondes111": sondes111, "sondes110": sondes110, "lc": lambda: recent("lc", 25) or sainte_lucie(), "dm": lambda: recent("dm", 25) or dominique(), "sondes109": sondes109, "sondes108": sondes108, "vi": iles_vierges_us, "sondes107": sondes107, "sondes106": sondes106, "sondes105": sondes105, "cw": lambda: recent("cw", 25) or curacao(), "sondes104": sondes104, "sondes103": sondes103, "bb": barbade, "la": laos, "sondes102": sondes102, "sondes101": sondes101, "sondes100": sondes100, "na": lambda: recent("na", 25) or namibie(), "iq": lambda: recent("iq", 25) or irak(), "iq-refaire": irak, "sondes99": sondes99, "sondes98": sondes98, "sondes97": sondes97, "sondes96": sondes96, "sondes95": sondes95, "sondes94": sondes94, "sondes93": sondes93, "sondes92": sondes92, "ai": anguilla, "it": italie, "sondes90": sondes90, "nu": niue, "sondes89": sondes89, "mk": lambda: recent("mk", 25) or macedoine(), "mk-tp": lambda: recent("mk-tp", 25) or macedoine(True), "sondes88": sondes88, "sondes87": sondes87, "pr": lambda: recent("pr", 25) or porto_rico(), "bs": bahamas, "sondes86": sondes86, "sondes85": sondes85, "sondes84": sondes84, "sondes83": sondes83, "sondes82": sondes82, "sondes81": sondes81, "sondes80": sondes80, "sondes79": sondes79, "sondes78": sondes78, "sondes77": sondes77, "sondes76": sondes76, "ge": georgie, "sondes75": sondes75, "sondes74": sondes74, "sondes73": sondes73, "sondes72": sondes72, "be": belgique, "sondes71": sondes71, "sondes70": sondes70, "cm-statuts": cm_statuts, "sondes69": sondes69, "sondes68": sondes68, "kr": coree, "sondes67": sondes67, "sondes66": sondes66, "sondes65": sondes65, "cu": cuba, "us-dc": us_dc, "sondes64": sondes64, "sondes63": sondes63, "sondes62": sondes62, "sondes61": sondes61, "ne": niger, "sondes60": sondes60, "pf": polynesie, "sondes59": sondes59, "sondes58": sondes58, "sondes57": sondes57, "tg-corrige": togo_corrige, "uz": ouzbekistan, "sondes56": sondes56, "sondes55": sondes55, "sondes54": sondes54, "ws": samoa, "sb": salomon, "sondes53": sondes53, "sondes52": sondes52, "sondes51": sondes51, "sondes50": sondes50, "am": lambda: recent("am", 25) or armenie(), "sondes49": sondes49, "sondes48": sondes48, "sondes47": sondes47, "sondes46": sondes46, "sondes45": sondes45, "sondes44": sondes44, "so": somalie, "gn": guinee, "sondes43": sondes43, "sondes42": sondes42, "sondes41": sondes41, "sondes40": sondes40, "sondes39": sondes39, "sondes38": sondes38, "sondes37": sondes37, "cm": cameroun, "sondes36": sondes36, "sondes35": sondes35, "sondes34": sondes34, "sondes33": sondes33, "sondes32": sondes32, "li": lambda: recent("li", 25) or liechtenstein(), "li-net": li_net, "sondes31": sondes31, "sondes30": sondes30, "sondes29": sondes29, "sondes28": sondes28, "sondes27": sondes27, "sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": lambda: albanie_suite() if (r2_json("al/stats.json") or {}).get("total", 0) > 300000 else albanie(), "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
         "ee": estonie, "lv": lettonie, "lt": lituanie, "fi": finlande, "cz": tchequie, "monde": gleif, "se": suede, "sk": slovaquie,
         "ro": roumanie, "si": slovenie, "md": moldavie, "ua": ukraine,
         "sg": singapour, "ca": canada, "lts": lituanie_sonde,

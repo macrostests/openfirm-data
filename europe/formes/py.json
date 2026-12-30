@@ -8,11 +8,43 @@
 "actives": 805810
 },
 {
+"forme": "Sociedad Anónima",
+"libelle": "Sociedad Anónima",
+"categorie": "ACTIONS",
+"elf": "IJAO",
+"total": 58053,
+"actives": 35430
+},
+{
 "forme": "(société, forme non précisée)",
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 177813,
-"actives": 101869
+"total": 56666,
+"actives": 26995
+},
+{
+"forme": "Empresa por Acciones Simplificadas",
+"libelle": "Empresa por Acciones Simplificadas",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 32848,
+"actives": 28219
+},
+{
+"forme": "Sociedad de Responsabilidad Limitada",
+"libelle": "Sociedad de Responsabilidad Limitada",
+"categorie": "LIMITEE",
+"elf": "K08V",
+"total": 29563,
+"actives": 10984
+},
+{
+"forme": "Empresa Individual de Responsabilidad Limitada",
+"libelle": "Empresa Individual de Responsabilidad Limitada",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 683,
+"actives": 241
 }
 ]

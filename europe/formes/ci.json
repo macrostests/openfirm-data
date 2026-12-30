@@ -4,16 +4,16 @@
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 64357,
-"actives": 64357
+"total": 64068,
+"actives": 64068
 },
 {
 "forme": "SARL",
 "libelle": "SARL",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 8284,
-"actives": 8284
+"total": 8545,
+"actives": 8545
 },
 {
 "forme": "SARLU",
@@ -28,16 +28,16 @@
 "libelle": "SA",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 105,
-"actives": 105
+"total": 130,
+"actives": 130
 },
 {
 "forme": "SAS",
 "libelle": "SAS",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 74,
-"actives": 74
+"total": 77,
+"actives": 77
 },
 {
 "forme": "SASU",

@@ -4,87 +4,151 @@
 "libelle": "PERSONA NATURAL",
 "categorie": "INDIVIDUELLE",
 "elf": null,
-"total": 6126547,
-"actives": 2423755
+"total": 6626691,
+"actives": 2796572
 },
 {
 "forme": "SOCIEDAD",
 "libelle": "SOCIEDAD",
 "categorie": "AUTRE",
 "elf": null,
-"total": 160813,
-"actives": 56598
-},
-{
-"forme": "SOCIEDAD ANONIMA",
-"libelle": "SOCIEDAD ANONIMA",
-"categorie": "ACTIONS",
-"elf": null,
-"total": 141181,
-"actives": 65200
-},
-{
-"forme": "COMPAÑIA DE RESPONSABILIDAD LIMITADA",
-"libelle": "COMPAÑIA DE RESPONSABILIDAD LIMITADA",
-"categorie": "LIMITEE",
-"elf": "XOAD",
-"total": 68960,
-"actives": 31114
+"total": 161043,
+"actives": 56773
 },
 {
 "forme": "SOCIEDAD POR ACCIONES SIMPLIFICADA",
 "libelle": "SOCIEDAD POR ACCIONES SIMPLIFICADA",
 "categorie": "ACTIONS",
 "elf": "GKUL",
-"total": 63862,
-"actives": 59108
+"total": 108043,
+"actives": 95010
+},
+{
+"forme": "ANÓNIMA",
+"libelle": "ANÓNIMA",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 91435,
+"actives": 63242
+},
+{
+"forme": "SOCIEDAD ANONIMA",
+"libelle": "SOCIEDAD ANONIMA",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 65754,
+"actives": 3381
 },
 {
 "forme": "ASOCIACION",
 "libelle": "ASOCIACION",
 "categorie": "ASSOCIATION",
 "elf": null,
-"total": 54594,
-"actives": 25841
+"total": 56894,
+"actives": 28271
+},
+{
+"forme": "RESPONSABILIDAD LIMITADA",
+"libelle": "RESPONSABILIDAD LIMITADA",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 38364,
+"actives": 26782
+},
+{
+"forme": "COMPAÑIA DE RESPONSABILIDAD LIMITADA",
+"libelle": "COMPAÑIA DE RESPONSABILIDAD LIMITADA",
+"categorie": "LIMITEE",
+"elf": "XOAD",
+"total": 36161,
+"actives": 1915
 },
 {
 "forme": "FUNDACION",
 "libelle": "FUNDACION",
 "categorie": "FONDATION",
 "elf": "ZUDG",
-"total": 12649,
-"actives": 6436
+"total": 14003,
+"actives": 7839
 },
 {
 "forme": "COOPERATIVA",
 "libelle": "COOPERATIVA",
 "categorie": "COOPERATIVE",
 "elf": "AVFT",
-"total": 7055,
-"actives": 3285
+"total": 7148,
+"actives": 3300
 },
 {
 "forme": "PUBLIC",
 "libelle": "PUBLIC",
 "categorie": "PUBLIC",
 "elf": null,
-"total": 1824,
-"actives": 1471
+"total": 1919,
+"actives": 1524
+},
+{
+"forme": "SUCURSAL EXTRANJERA",
+"libelle": "SUCURSAL EXTRANJERA",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 1251,
+"actives": 707
 },
 {
 "forme": "EMPRESA PUBLICA",
 "libelle": "EMPRESA PUBLICA",
 "categorie": "PUBLIC",
 "elf": null,
-"total": 550,
-"actives": 402
+"total": 576,
+"actives": 414
+},
+{
+"forme": "ASOCIACIÓN O CONSORCIO",
+"libelle": "ASOCIACIÓN O CONSORCIO",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 158,
+"actives": 61
+},
+{
+"forme": "ECONOMÍA MIXTA",
+"libelle": "ECONOMÍA MIXTA",
+"categorie": "AUTRE",
+"elf": null,
+"total": 53,
+"actives": 21
+},
+{
+"forme": "ANÓNIMA EN PREDIOS RÚSTICOS",
+"libelle": "ANÓNIMA EN PREDIOS RÚSTICOS",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 51,
+"actives": 8
 },
 {
 "forme": "EMPRESA UNIPERSONAL LIMITADA",
 "libelle": "EMPRESA UNIPERSONAL LIMITADA",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 17,
-"actives": 6
+"total": 14,
+"actives": 1
+},
+{
+"forme": "ANÓNIMA MULTINACIONAL ANDINA",
+"libelle": "ANÓNIMA MULTINACIONAL ANDINA",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 7,
+"actives": 4
+},
+{
+"forme": "COMANDITA POR ACCIONES",
+"libelle": "COMANDITA POR ACCIONES",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 3,
+"actives": 1
 }
 ]

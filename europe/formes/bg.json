@@ -1,10 +1,10 @@
 [
 {
-"forme": "(entreprise, forme non précisée)",
-"libelle": "(entreprise, forme non précisée)",
-"categorie": "AUTRE",
+"forme": "ЕООД",
+"libelle": "ЕООД",
+"categorie": "LIMITEE",
 "elf": null,
-"total": 8214,
+"total": 4590,
 "actives": 0
 },
 {
@@ -12,16 +12,24 @@
 "libelle": "Ednolichno druzhestvo s ogranichena otgovornost",
 "categorie": "PERSONNES",
 "elf": "WVIN",
-"total": 3034,
-"actives": 2970
+"total": 3032,
+"actives": 2968
+},
+{
+"forme": "ООД",
+"libelle": "ООД",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 2283,
+"actives": 0
 },
 {
 "forme": "VJ3G",
 "libelle": "Druzhestvo s ogranichena otgovornost",
 "categorie": "PERSONNES",
 "elf": "VJ3G",
-"total": 1276,
-"actives": 1226
+"total": 1278,
+"actives": 1228
 },
 {
 "forme": "WTK4",
@@ -30,6 +38,22 @@
 "elf": "WTK4",
 "total": 1090,
 "actives": 1038
+},
+{
+"forme": "(entreprise, forme non précisée)",
+"libelle": "(entreprise, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 615,
+"actives": 0
+},
+{
+"forme": "АД",
+"libelle": "АД",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 423,
+"actives": 0
 },
 {
 "forme": "EJ06",
@@ -46,6 +70,22 @@
 "elf": null,
 "total": 356,
 "actives": 337
+},
+{
+"forme": "ЕАД",
+"libelle": "ЕАД",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 201,
+"actives": 0
+},
+{
+"forme": "ДЗЗД",
+"libelle": "ДЗЗД",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 102,
+"actives": 0
 },
 {
 "forme": "PW3Y",
@@ -160,26 +200,18 @@
 "actives": 2
 },
 {
+"forme": "MNQ7",
+"libelle": "Private Company Limited by Shares",
+"categorie": "LIMITEE",
+"elf": "MNQ7",
+"total": 1,
+"actives": 1
+},
+{
 "forme": "EQOV",
 "libelle": "Aktiengesellschaft",
 "categorie": "ACTIONS",
 "elf": "EQOV",
-"total": 1,
-"actives": 1
-},
-{
-"forme": "B5TO",
-"libelle": "Società a Responsabilità Limitata con Unico Socio",
-"categorie": "LIMITEE",
-"elf": "B5TO",
-"total": 1,
-"actives": 1
-},
-{
-"forme": "4QXM",
-"libelle": "eenmanszaak",
-"categorie": "INDIVIDUELLE",
-"elf": "4QXM",
 "total": 1,
 "actives": 1
 },
@@ -192,6 +224,14 @@
 "actives": 0
 },
 {
+"forme": "B5TO",
+"libelle": "Società a Responsabilità Limitata con Unico Socio",
+"categorie": "LIMITEE",
+"elf": "B5TO",
+"total": 1,
+"actives": 1
+},
+{
 "forme": "2HBR",
 "libelle": "Gesellschaft mit beschränkter Haftung",
 "categorie": "LIMITEE",
@@ -200,10 +240,10 @@
 "actives": 1
 },
 {
-"forme": "MNQ7",
-"libelle": "Private Company Limited by Shares",
-"categorie": "LIMITEE",
-"elf": "MNQ7",
+"forme": "4QXM",
+"libelle": "eenmanszaak",
+"categorie": "INDIVIDUELLE",
+"elf": "4QXM",
 "total": 1,
 "actives": 1
 },

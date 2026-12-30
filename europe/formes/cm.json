@@ -4,16 +4,16 @@
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 85144,
-"actives": 42397
+"total": 74605,
+"actives": 35776
 },
 {
 "forme": "SARL",
 "libelle": "SARL",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 68015,
-"actives": 49212
+"total": 68821,
+"actives": 49558
 },
 {
 "forme": "ORGANISME À BUT NON LUCRATIF",
@@ -24,6 +24,14 @@
 "actives": 17913
 },
 {
+"forme": "Limited Company",
+"libelle": "Limited Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 8714,
+"actives": 5913
+},
+{
 "forme": "ASSOCIATION",
 "libelle": "ASSOCIATION",
 "categorie": "ASSOCIATION",
@@ -32,20 +40,20 @@
 "actives": 4575
 },
 {
+"forme": "SA",
+"libelle": "SA",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 2772,
+"actives": 1498
+},
+{
 "forme": "SARL unipersonnelle",
 "libelle": "SARL unipersonnelle",
 "categorie": "LIMITEE",
 "elf": null,
 "total": 2532,
 "actives": 2532
-},
-{
-"forme": "SA",
-"libelle": "SA",
-"categorie": "ACTIONS",
-"elf": null,
-"total": 2486,
-"actives": 1498
 },
 {
 "forme": "COOPERATIVE",
@@ -96,11 +104,19 @@
 "actives": 754
 },
 {
+"forme": "SCOOPS",
+"libelle": "SCOOPS",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 654,
+"actives": 438
+},
+{
 "forme": "SAS",
 "libelle": "SAS",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 561,
+"total": 582,
 "actives": 434
 },
 {
@@ -110,14 +126,6 @@
 "elf": null,
 "total": 502,
 "actives": 449
-},
-{
-"forme": "SCOOPS",
-"libelle": "SCOOPS",
-"categorie": "COOPERATIVE",
-"elf": null,
-"total": 499,
-"actives": 438
 },
 {
 "forme": "FONDATION",
@@ -136,12 +144,28 @@
 "actives": 360
 },
 {
+"forme": "Public Limited Company",
+"libelle": "Public Limited Company",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 345,
+"actives": 202
+},
+{
 "forme": "MUTUELLE",
 "libelle": "MUTUELLE",
 "categorie": "ASSOCIATION",
 "elf": null,
 "total": 211,
 "actives": 211
+},
+{
+"forme": "Limited Liability Company",
+"libelle": "Limited Liability Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 204,
+"actives": 158
 },
 {
 "forme": "PROJET",
@@ -164,8 +188,8 @@
 "libelle": "GIE",
 "categorie": "PERSONNES",
 "elf": null,
-"total": 109,
-"actives": 54
+"total": 115,
+"actives": 56
 },
 {
 "forme": "SP",
@@ -262,6 +286,14 @@
 "elf": null,
 "total": 3,
 "actives": 3
+},
+{
+"forme": "Limited Liability Partnership",
+"libelle": "Limited Liability Partnership",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 2,
+"actives": 0
 },
 {
 "forme": "SAU",

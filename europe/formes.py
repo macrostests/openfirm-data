@@ -181,6 +181,14 @@ REGLES_PAYS = {
     "co": [("LIMITEE", r"^EMPRESAS UNIPERSONALES"), ("ASSOCIATION", r"^CORPORACIONES$"), ("COOPERATIVE", r"^FONDO DE EMPLEADOS")],
     "ar": [("PERSONNES", r"CAPITULO I SECCION IV"), ("ACTIONS", r"^ECONOMIA MIXTA")],
     "au": [("FIDUCIE", r"Superannuation Fund|APRA Fund|Approved Deposit"), ("ASSOCIATION", r"^Strata"), ("COOPERATIVE", r"^Co-operative")],
+    "ba": [("INDIVIDUELLE", r"^s\.p\.$")], "bg": [("LIMITEE", r"^Е?ООД$"), ("ACTIONS", r"^Е?АД$"), ("PERSONNES", r"^(СД|ДЗЗД)$")], "gr": [("LIMITEE", r"^(ΙΚΕ|ΕΠΕ)$|^Idiotiki Etaireia"), ("ACTIONS", r"^ΑΕ$"), ("PERSONNES", r"^(ΟΕ|ΕΕ)$|^Astiki"), ("COOPERATIVE", r"^ΣΥΝΕΤ"), ("PUBLIC", r"^Nomika Prosopa Dim")],
+    "hu": [("LIMITEE", r"^Korlátolt"), ("ACTIONS", r"^Részvény"), ("PERSONNES", r"^(Betéti|Közkereseti)|gyvédi Iroda"), ("INDIVIDUELLE", r"^Egyéni"), ("PUBLIC", r"^Önkormányzat")], "tr": [("LIMITEE", r"^Limited Şirketi"), ("ACTIONS", r"^Anonim Şirketi")],
+    "vn": [("ACTIONS", r"^Công ty cổ phần"), ("LIMITEE", r"^Công ty trách")], "th": [("ACTIONS", r"มหาชน"), ("PERSONNES", r"^ห้าง"), ("LIMITEE", r"^บริษัทจำกัด")], "ru": [("LIMITEE", r"^ООО"), ("ACTIONS", r"^АО")],
+    "jo": [("INDIVIDUELLE", r"مؤسسة فردية"), ("LIMITEE", r"مسؤولية محدودة|almasuwliat almahduda"), ("ACTIONS", r"musahama"), ("PERSONNES", r"altawsia|altadamun")], "mz": [("LIMITEE", r"^Sociedade por quotas"), ("INDIVIDUELLE", r"^Empresa Individual")],
+    "sa": [("INDIVIDUELLE", r"^Establishment$")], "et": [("LIMITEE", r"^Private Limited")], "lb": [("ACTIONS", r"^SAL$")], "bh": [("LIMITEE", r"^W\.L\.L"), ("ACTIONS", r"^B\.S\.C")], "eg": [("ACTIONS", r"^Joint Stock")], "us-ia": [("ACTIONS", r"^1[0-3] - "), ("COOPERATIVE", r"CO-OP")],
+    "id": [("LIMITEE", r"^Perseroan Terbatas"), ("PERSONNES", r"^Persekutuan"), ("COOPERATIVE", r"^Koperasi")], "is": [("LIMITEE", r"^Einkahluta"), ("ACTIONS", r"^Hluta"), ("PERSONNES", r"^Sameignar"), ("COOPERATIVE", r"^Samvinnu"), ("FONDATION", r"^Sjálfseignar")],
+    "pe": [("LIMITEE", r"^Empresa Individual")], "py": [("LIMITEE", r"^Empresa Individual")], "gt": [("LIMITEE", r"^Empresa Individual")], "za": [("LIMITEE", r"^(Close Corp|Private Comp)"), ("ASSOCIATION", r"^Non-Profit")], "cn": [("PERSONNES", r"合伙"), ("LIMITEE", r"有限责任公司")],
+    "mx": [("PERSONNES", r"^Sociedad (Civil|de Producción)")], "it": [("ACTIONS", r"^Società per Azioni")], "dk": [("LIMITEE", r"^Iværks")],
     "ph": [("INDIVIDUELLE", r"^Single Propriet")], "mo": [("INDIVIDUELLE", r"pessoa singular")], "tn": [("LIMITEE", r"^SUARL$")],
 }
 
@@ -188,7 +196,7 @@ REGLES_PAYS = {
 def classer_code(cc, forme, lib):
     f = str(forme or "").strip().upper()
     for k, motif in REGLES_PAYS.get(cc, ()):
-        if re.search(motif, str(forme or "").strip()):
+        if re.search(motif, str(forme or "").strip()) or (len(str(forme or "").strip()) == 4 and re.search(motif, str(lib or "").strip())):   # code ELF : règle lue aussi sur son nom
             return k
     if cc == "se":
         f = f.split("-")[0]

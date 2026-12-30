@@ -4,7 +4,15 @@
 "libelle": "(entreprise, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 319,
+"total": 268,
+"actives": 0
+},
+{
+"forme": "SARL",
+"libelle": "SARL",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 49,
 "actives": 0
 },
 {
@@ -14,6 +22,14 @@
 "elf": null,
 "total": 14,
 "actives": 14
+},
+{
+"forme": "SAS",
+"libelle": "SAS",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 2,
+"actives": 0
 },
 {
 "forme": "8Z6G",
