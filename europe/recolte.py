@@ -11474,26 +11474,17 @@ def kentucky_ecrire(e, provisoire=False):   # 30.12 : la base s'écrit aussi ava
     d = pd.DataFrame([(n, *v) for n, v in e["vus"].items()], columns=["numero", "nom", "etat", "forme_brute"]); print(f"[ky] {len(d)} entités ; {d['etat'].value_counts().to_dict()} ; {len(e.get('rates', []))} ratées, {len(e.get('coupes', []))} coupées ; {len(e['file'])} recherches restantes", flush=True)
     x = d["numero"].astype(int); g = (x // 50000).value_counts().sort_index(); print("[ky] part des numéros lus, par tranche de 50 000 :", {int(k) * 50000: round(v / 50000, 2) for k, v in g.items()}, "plus grand", int(x.max()), flush=True)
     d["statut"] = d["etat"].map({"A": "actif", "I": "radie"}).fillna("autre"); d["pays"] = "us-ky"; d["id"] = "us-ky:" + d["numero"]; d["numero_registre"] = d["numero"]; d["source"] = "Kentucky Secretary of State (recherche publique)"; d["licence"] = "registre public"
-    ecrire("us-ky", d, {"registre": True, "note": "registre de l'État, lu par début de nom" + (" ; lecture encore en cours" if provisoire else "")})
+    ecrire("us-ky", d, {"registre": True, "note": "registre de l'État, recherche publique" + (" ; lecture encore en cours" if provisoire else "")})
 
 
 def kentucky():   # 28.12 : Kentucky, registre du Secretary of State (recherche publique sosbes.sos.ky.gov, robots.txt ouvert, sans captcha). Recherche par début de nom (4 lettres au moins), 50 par page, toutes les pages. Débuts essayés : ceux des noms déjà connus au Kentucky et dans nos plus grandes bases américaines
     import collections, http.cookiejar, html as H
     U = "https://sosbes.sos.ky.gov/BusSearchNProfile/Search.aspx"; M = "ctl00$MainContent$"; plat = lambda s: re.sub(r"\W", "", s.upper())
-    def debut(n):
-        n = re.sub(r"\s+", " ", n.upper()).strip(); k = 4
-        while k < len(n) and n[k - 1] == " ":
-            k += 1
-        return n[:k] if len(n) >= 4 else None
-    file = []
-    if not r2_json("us-ky-avance/etat.json"):
-        c = collections.Counter(); kyo = set()
-        for cc in ("us-ky", "us-ny", "us-oh", "us-tx", "us-co", "us-fl"):
-            r2().download_file("openfirm-site", f"_state/europe/{cc}/entreprises.parquet", "/tmp/n.parquet"); s = pd.read_parquet("/tmp/n.parquet", columns=["nom"])["nom"].dropna().sample(frac=1, random_state=1).head(600000).map(debut).dropna(); c.update(s.value_counts().to_dict())
-            if cc == "us-ky":
-                kyo = set(s)
-        file = [k for k, v in c.most_common() if k in kyo or v >= 5]; print(f"[ky] {len(c)} débuts vus, {len(file)} gardés, {len(kyo)} du Kentucky ; couverture {sum(c[k] for k in file) / sum(c.values()):.4f}", flush=True)
+    # 30.12 : « THE » est ignoré par le site : « THE C » rend tous les noms en C (1 519 305 au total le 30.12). On lit donc « THE » suivi de deux signes, toutes les pages
+    A = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"; file = ["THE " + x + y for x in A for y in A]
     L = Lente("us-ky", file, 1.5); S = {"op": None, "n": 0}
+    if not L.e.get("lettres"):   # ancien parcours, par début de nom : remplacé, les sociétés déjà lues restent
+        L.e.update(lettres=1, file=file, rates=[], coupes=[], comptes={})
     def ouvrir(corps=None):
         L.attendre()
         with S["op"].open(U, data=urllib.parse.urlencode(corps).encode() if corps is not None else None, timeout=120) as r:
@@ -11512,7 +11503,7 @@ def kentucky():   # 28.12 : Kentucky, registre du Secretary of State (recherche 
                 if S["op"] is None or S["n"] >= 40 or essai:
                     neuve()
                 c = cach(S["t"]); c.update({M + "ddlSearchBy": "Business Name or Organization Number", M + "txtSearch": q, M + "BSearch": "Search"}); t = ouvrir(c); S["n"] += 1; k, R = lire(t)
-                if k and (k[0] == 0 or (R and all(plat(r[0]).startswith(plat(q)[:3]) for r in R[:3]))):
+                if k and (k[0] == 0 or (R and (q.startswith("THE ") or all(plat(r[0]).startswith(plat(q)[:3]) for r in R[:3])))):
                     S["t"] = t; return t, k, R
                 if k is None and essai >= 1:   # ni compte ni liste, deux fois en session neuve : rien
                     S["op"] = None; return t, (0, 1, 1), []
@@ -11529,11 +11520,17 @@ def kentucky():   # 28.12 : Kentucky, registre du Secretary of State (recherche 
         for r in R:
             L.e["vus"][r[1]] = [r[0], r[2][:1], r[3]]
     vides = rates = 0
-    if not L.e.get("controle"):
+    if not L.e.get("totaux"):
         t, k, R = chercher("LAKE"); print(f"[ky] contrôle LAKE : {k}", flush=True)
         if not k or k[0] < 2000:
             L.stop("contrôle LAKE anormal")
         L.e["controle"] = k[0]
+        T = {}
+        for x in A:
+            t, k, R = chercher("THE " + x); T[x] = k[0] if k else None
+            if k:
+                garder(R)
+        L.e["totaux"] = T; print(f"[ky] totaux par premier signe : {T} ; somme {sum(v or 0 for v in T.values())}", flush=True)
     while L.tour():
         q = L.e["file"][0]; t, k, R = chercher(q)
         if k is None:
@@ -11541,7 +11538,7 @@ def kentucky():   # 28.12 : Kentucky, registre du Secretary of State (recherche 
             if rates >= 5:
                 L.stop(f"cinq recherches de suite sans réponse sûre ({S.get('err')})")
             continue
-        rates = 0; garder(R); vides += k[0] == 0; p, der = 1, k[2]
+        rates = 0; garder(R); L.e["comptes"][q] = k[0]; vides += k[0] == 0; p, der = 1, k[2]
         while p < der:
             if time.time() - L.t0 > L.budget + 900:
                 L.stop("temps du passage écoulé")
@@ -11558,11 +11555,12 @@ def kentucky():   # 28.12 : Kentucky, registre du Secretary of State (recherche 
                     pass
                 time.sleep(10 * (essai + 1))
             if not ok:
-                L.e.setdefault("coupes", []).append([q, p, der]); print(f"[ky] page {p + 1} sur {der} non lue", flush=True); S["op"] = None; break
+                L.e.setdefault("coupes", []).append([q, p, der]); L.e["file"].extend(q + x for x in A if len(q) < 7); print(f"[ky] page {p + 1} sur {der} non lue", flush=True); S["op"] = None; break
             t = h; S["t"] = h; garder(R); p += 1
-        if L.e["req"] < 400 or k[0] > 3000:
+        if k[0] > 5000:
             print(f"[ky] {len(q)} signes : {k[0]} résultats, {p} pages, {len(L.e['vus'])} lues", flush=True)
         L.e["file"].pop(0)
+    C = {x: sum(v for q, v in L.e["comptes"].items() if len(q) == 6 and q[4] == x) for x in A}; print(f"[ky] contrôle : attendus {sum(v or 0 for v in L.e['totaux'].values())}, annoncés par deux signes {sum(C.values())} ; écarts {({x: (L.e['totaux'][x], C[x]) for x in A if (L.e['totaux'][x] or 0) != C[x]})}", flush=True)
     L.garder(); kentucky_ecrire(L.e); L.fini()
 
 
