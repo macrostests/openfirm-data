@@ -375,6 +375,7 @@ def extraire(url, motif, sortie, lecture=telecharger):
 
 # États-Unis : un nom sans forme de société peut être celui d'une personne ; il n'est gardé que si la source dit qu'il s'agit d'une organisation
 FORME_US = r"(?i)(^|[^A-Z])(INC|INCORPORATED|LLC|L ?L ?C|CORP|CORPORATION|CO|COMPANY|LTD|LIMITED|LP|L ?P|LLP|LLLP|PLLC|PLC|PC|P ?C|PA|P ?A|SC|NA|BANK|GROUP|HOLDINGS?|ASSOCIATION|ASSOC|FOUNDATION|TRUST|UNIVERSITY|COLLEGE|SCHOOLS?|HOSPITAL|CITY|COUNTY|CHURCH|UNION|PARTNERS|PARTNERSHIP|INDUSTRIES|SERVICES|ENTERPRISES)([^A-Z]|$)"
+FORME_STRICTE = r"(^|[^A-Z])(INC|INCORPORATED|L ?L ?C|CORP|CORPORATION|COMPANY|CO|LTD|LIMITED|LLP|LLLP|L ?P|PLLC)[^A-Z]*$"
 ein = lambda x: f"CASE WHEN length(regexp_replace({x}, '[^0-9]', '', 'g')) BETWEEN 7 AND 9 AND NOT regexp_matches(regexp_replace({x}, '[^0-9]', '', 'g'), '^(0+|1+|9+|123456789)$') THEN lpad(regexp_replace({x}, '[^0-9]', '', 'g'), 9, '0') END"
 
 
@@ -449,7 +450,8 @@ def us_transport(c):
     telecharger("https://data.transportation.gov/resource/az4n-8mr2.csv?" + q, "/tmp/a.csv"); lire_csv(c, "s", "/tmp/a.csv", delim=",", quote='"', escape='"')
     print("formes :", c.execute("SELECT business_org_desc, status_code, count(*) FROM s GROUP BY ALL ORDER BY 3 DESC LIMIT 20").fetchall(), flush=True)
     c.execute(f"""CREATE TABLE t AS SELECT dot_number numero, legal_name nom, business_org_desc forme, phy_state etat, TRY_CAST(power_units AS INT) vehicules, TRY_CAST(total_drivers AS INT) chauffeurs, add_date inscrit_le,
-        mcs150_mileage miles, mcs150_mileage_year miles_annee, status_code statut FROM s WHERE coalesce(business_org_desc, '') <> 'INDIVIDUAL' AND regexp_matches(upper(legal_name), '{FORME_US}')""")
+        mcs150_mileage miles, mcs150_mileage_year miles_annee, status_code statut FROM s WHERE regexp_matches(upper(legal_name), '{FORME_STRICTE}')
+        OR (regexp_matches(coalesce(business_org_desc, ''), 'CORP|PARTN') AND regexp_matches(upper(legal_name), '{FORME_US}'))""")
 
 
 def us_prets(c):
@@ -460,6 +462,60 @@ def us_prets(c):
     c.execute(f"""CREATE TABLE t AS SELECT LoanNumber numero, upper(BorrowerName) nom, BorrowerState etat, NAICSCode naics, BusinessType forme, DateApproved accorde_le, TRY_CAST(JobsReported AS INT) emplois_declares,
         TRY_CAST(CurrentApprovalAmount AS DOUBLE) montant_usd, TRY_CAST(ForgivenessAmount AS DOUBLE) remis_usd, LoanStatus statut FROM s
         WHERE NOT regexp_matches(coalesce(BusinessType, ''), '(?i)sole|self|independent|individual') AND regexp_matches(upper(BorrowerName), '{FORME_US}')""")
+
+
+def ru_comptes(c):
+    """Service fiscal russe, données ouvertes : recettes et dépenses, effectif moyen, impôts payés. Personnes morales seulement (numéro fiscal à 10 chiffres)."""
+    import xml.etree.ElementTree as ET, csv
+    def lire(jeu, genre):
+        p = page(f"https://www.nalog.gov.ru/opendata/7707329152-{jeu}/").decode("utf-8", "replace")
+        L = {}
+        for u in sorted(set(re.findall(r'https?://[^"\s<>]+/data-20\d{6}-[^"\s<>]+[.]zip', p))):
+            L[re.search(r"/data-(20\d\d)", u)[1]] = u    # le dernier fichier de chaque année
+        print(jeu, sorted(L), flush=True)
+        for an, u in sorted(L.items()):
+            try:
+                telecharger(u, "/tmp/r.zip")
+            except urllib.error.HTTPError as e:
+                print(an, "absent", e.code); continue
+            n = 0
+            with zipfile.ZipFile("/tmp/r.zip") as z, open("/tmp/r.csv", "w", newline="", encoding="utf-8") as g:
+                w = csv.writer(g, quoting=csv.QUOTE_ALL)
+                for m in z.namelist():
+                    if not m.endswith(".xml"):
+                        continue
+                    for d in ET.fromstring(z.read(m)).iter("Документ"):
+                        x = d.find("СведНП")
+                        if x is None or len(x.get("ИННЮЛ") or "") != 10:
+                            continue
+                        a = d.find("СведДохРасх"); b = d.find("СведССЧР"); n += 1
+                        if genre == "impots":
+                            v = (sum(float(y.get("СумУплНал") or 0) for y in d.iter("СвУплСумНал")), None)
+                        else:
+                            v = (a.get("СумДоход"), a.get("СумРасход")) if a is not None else (b.get("КолРаб") if b is not None else None, None)
+                        w.writerow([genre, x.get("ИННЮЛ"), x.get("НаимОрг"), d.get("ДатаСост"), *("" if y is None else y for y in v)])
+            c.execute("INSERT INTO d SELECT * FROM read_csv('/tmp/r.csv', header=false, all_varchar=true, delim=',', quote='\"', escape='\"')")
+            print(jeu, an, n, "lignes", flush=True)
+    c.execute("CREATE TABLE d (genre VARCHAR, numero VARCHAR, nom VARCHAR, le VARCHAR, a VARCHAR, b VARCHAR)")
+    lire("revexp", "comptes"); lire("sshr2019", "effectif"); lire("paytax", "impots")
+    print("dates d'état :", c.execute("SELECT genre, right(le, 4), count(*) FROM d GROUP BY ALL ORDER BY 1, 2").fetchall(), flush=True)
+    m = lambda g, k: f"max(TRY_CAST({k} AS DOUBLE)) FILTER (genre = '{g}')"
+    c.execute(f"""CREATE TABLE t AS SELECT numero, max(nom) nom, right(le, 4) annee_etat, {m('comptes', 'a')} recettes_rub, {m('comptes', 'b')} depenses_rub, {m('effectif', 'a')} effectif, {m('impots', 'a')} impots_payes_rub
+        FROM d GROUP BY numero, right(le, 4)""")
+
+
+def mx_effectifs(c):
+    """INEGI, DENUE (conditions de libre usage) : tranche d'effectif de chaque établissement de la base. Nom de la personne, adresse et contacts non gardés."""
+    for i, x in enumerate("11 21 22 23 31-33 43 46111 46112-46311 46321-46531 46591-46911 48-49 51 52 53 54 55 56 61 62 71 72_1 72_2 81_1 81_2 93".split()):
+        try:
+            extraire(f"https://www.inegi.org.mx/contenidos/masiva/denue/denue_00_{x}_csv.zip", r"conjunto_de_datos/.*[.]csv$", "/tmp/a.csv")
+        except urllib.error.HTTPError as e:
+            print(x, "absent", e.code); continue
+        lire_csv(c, "s", "/tmp/a.csv", delim=",", quote='"', escape='"'); k = {y.upper(): y for y in colonnes(c, "s")}
+        existe = c.execute("SELECT count(*) FROM duckdb_tables() WHERE table_name = 't'").fetchone()[0]
+        c.execute(("INSERT INTO t " if existe else "CREATE TABLE t AS ") + f"""SELECT "{k['ID']}" numero, "{k['CLEE']}" etablissement, "{k['PER_OCU']}" tranche_effectif, "{k['FECHA_ALTA']}" inscrit_le FROM s WHERE coalesce("{k['RAZ_SOCIAL']}", '') <> ''""")
+        os.remove("/tmp/a.csv")
+    print("tranches :", c.execute("SELECT tranche_effectif, count(*) FROM t GROUP BY 1 ORDER BY 2 DESC").fetchall(), flush=True)
 
 
 def ca_associations(c):
@@ -531,7 +587,7 @@ def base(c, f):
         FROM '{f}' WHERE numero IS NOT NULL GROUP BY 1 HAVING count(DISTINCT numero) = 1""")
 
 
-SANS_BASE = {"monde", "us", "ca"}    # numéro d’une autre famille que nos fiches : rangé tel quel
+SANS_BASE = {"monde", "us", "ca", "ru"}    # numéro d’une autre famille que nos fiches : rangé tel quel
 
 
 def finir(c, jeu):

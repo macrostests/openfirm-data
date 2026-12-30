@@ -1,27 +1,27 @@
-"""Sonde : bases et formulaires. Structure seulement."""
-import io, json, re, sys, urllib.request
-sys.path.insert(0, "europe")
-import duckdb
-from comptes import r2, SEAU, RACINE
+"""Sonde : structure d'un compte finlandais (nombre et formes des éléments, sans valeur)."""
+import json, re, time, urllib.request, collections
+import xml.etree.ElementTree as ET
 UA = {"User-Agent": "Mozilla/5.0 (compatible; open-data-reader)"}
-def o(u, n=None, t=90):
+B = "https://avoindata.prh.fi/opendata-xbrl-api/v3/"
+def o(u):
     try:
-        with urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=t) as r:
-            return r.status, r.headers.get("Content-Length"), r.read(n) if n else r.read()
+        with urllib.request.urlopen(urllib.request.Request(B + u, headers=UA), timeout=60) as r:
+            return r.status, dict(r.headers), r.read()
     except Exception as e:
-        return getattr(e, "code", type(e).__name__), None, b""
-s3, c = r2(), duckdb.connect()
-for cc in ("jp", "fi", "mx", "ru"):
-    for _ in range(3):
-        try:
-            s3.download_file(SEAU, f"{RACINE}{cc}/entreprises.parquet", "/tmp/b.parquet"); break
-        except Exception as e:
-            print(cc, type(e).__name__)
-    print("## base", cc, [x[:2] for x in c.execute("DESCRIBE SELECT * FROM '/tmp/b.parquet'").fetchall()],
-          c.execute("SELECT regexp_replace(CAST(numero AS VARCHAR), '[0-9]', '9', 'g') m, count(*) FROM '/tmp/b.parquet' GROUP BY 1 ORDER BY 2 DESC LIMIT 4").fetchall(), c.execute("SELECT any_value(source) FROM '/tmp/b.parquet'").fetchall() if "source" in str(c.execute("DESCRIBE SELECT * FROM '/tmp/b.parquet'").fetchall()) else "", flush=True)
-t = o("https://info.gbiz.go.jp/hojin/DownloadTop")[2].decode()
-i = t.index('id="down"'); print("## jp", re.sub(r"\s+", " ", re.sub(r"<(?!input|button|select|option)[^>]*>", " ", t[i:]))[:200], [re.sub(r"\s+", " ", x)[:260] for x in re.findall(r"<(?:input|button|select|option)[^>]*>", t[i:]) if "hidden" not in x or "own" in x][:45])
-i = t.index("Kihonjoho_UTF-8.zip"); print("## jp2", re.sub(r"\s+", " ", t[i - 1500:i + 400]))
-for a, b in (("2024-01-01", "2024-01-31"), ("2025-06-01", "2025-06-30"), ("2026-06-01", "2026-06-30")):
-    r = o(f"https://avoindata.prh.fi/opendata-xbrl-api/v3/all_financial_statements?registeredDateStart={a}&registeredDateEnd={b}")
-    print("## fi", a, r[0], r[2][:40], len(r[2]))
+        return getattr(e, "code", type(e).__name__), {}, b""
+s, h, b = o("all_financial_statements?registeredDateStart=2026-06-01&registeredDateEnd=2026-06-30"); L = json.loads(b)["financials"]
+print("## liste", s, len(L), sorted(L[0]), {k: v for k, v in h.items() if re.search("(?i)rate|limit|type", k)})
+for x in L[:3]:
+    s, h, b = o(f"financial?businessId={x['businessId']}&financialDate={x['financialDate']}")
+    print("## compte", s, len(b), h.get("Content-Type"), b[:60])
+    try:
+        r = ET.fromstring(b); ctx = {}
+        for e in r.iter():
+            if e.tag.endswith("}context"):
+                d = [(m.get("dimension"), (m.text or "").strip()) for m in e.iter() if m.tag.endswith("Member")]
+                p = [(m.tag.split("}")[1], (m.text or "")[:10]) for m in e.iter() if m.tag.split("}")[1] in ("startDate", "endDate", "instant")]
+                ctx[e.get("id")] = (d, [a for a, _ in p])
+        print("## faits", [(e.tag.split("}")[1], ctx.get(e.get("contextRef")), e.get("unitRef")) for e in r if e.get("contextRef")][:45])
+    except ET.ParseError:
+        print("## pas du XML")
+    time.sleep(1)
