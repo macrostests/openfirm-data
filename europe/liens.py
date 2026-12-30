@@ -226,12 +226,18 @@ def main(cc):
     c.execute(f"""CREATE TABLE l AS SELECT DISTINCT {', '.join(f"nullif({k}, '') {k}" for k in CHAMPS)} FROM read_csv('/tmp/l.csv', header=false, auto_detect=false,
         delim=',', quote='"', escape='"', columns={{{', '.join(f"'{k}':'VARCHAR'" for k in CHAMPS)}}})""")
     accord = "true" if national else f"jaro_winkler_similarity({norme('l.detenteur')}, {norme('d.nom')}) > 0.85"
+    # Ukraine : deux à quatre mots simples, sans guillemets ni forme juridique, qui ne sont pas le nom de la fiche du même numéro : peut-être une personne, non gardé
+    doute = "false"
+    if cc == "ua":
+        doute = f"""(regexp_full_match(l.detenteur, '[\\p{{L}}''’ʼ`-]+( [\\p{{L}}''’ʼ`-]+){{1,3}}')
+            AND NOT regexp_matches(upper(l.detenteur), 'ТОВ|АКЦІОН|ПІДПРИЄМ|КОМПАН|ФОНД|РАД[АИ]|МІНІСТ|УПРАВЛ|ОРГАНІЗ|СПІЛК|КООПЕР|БАНК|LTD|LLC|LIMITED')
+            AND coalesce(jaro_winkler_similarity(upper(l.detenteur), upper(d.nom)), 0) < 0.9)"""
     # Propriétaire inscrit comme entreprise individuelle : c'est une personne, la ligne n'est pas gardée
     c.execute(f"""CREATE TABLE f AS SELECT '{cc}:' || l.societe AS id, l.detenteur, CASE WHEN d.numero IS NOT NULL AND {accord} THEN '{cc}:' || d.numero END detenteur_id,
         l.numero detenteur_numero_brut, l.pays_brut detenteur_pays_brut, l.forme detenteur_forme, l.nature, l.part, TRY_CAST(left(l.depuis, 10) AS DATE) depuis, NULL::DATE fin,
         '{source}' AS source, '{licence}' licence
         FROM l JOIN b ON b.numero = l.societe LEFT JOIN b d ON d.numero = l.numero AND l.numero <> l.societe
-        WHERE NOT b.ind AND NOT coalesce(d.ind, false) AND l.detenteur IS NOT NULL AND NOT regexp_matches(l.detenteur, '@|(^|[^0-9])[0-9]{{11}}($|[^0-9])')""")
+        WHERE NOT b.ind AND NOT coalesce(d.ind, false) AND NOT {doute} AND l.detenteur IS NOT NULL AND NOT regexp_matches(l.detenteur, '@|(^|[^0-9])[0-9]{{11}}($|[^0-9])')""")
     st = {"pays": cc, "lu_le": time.strftime("%Y-%m-%d"), "lignes_lues": lues, "distinctes": un("SELECT count(*) FROM l")[0],
           "sans_fiche": un("SELECT count(*) FROM l ANTI JOIN b ON b.numero = l.societe")[0]}
     st["liens"], st["societes_detenues"], st["deux_fiches_reliees"], st["proprietaires_relies"], st["avec_numero"], st["avec_part"] = un(
