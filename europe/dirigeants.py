@@ -7,7 +7,7 @@ Gardé : nom, fonction, date d'entrée. Jamais lu ni gardé : numéro personnel 
 Deux personnes du même nom ne sont pas rapprochées.
 Usage : python europe/dirigeants.py ee|br|cz|co|us-ny|us-ct|ar|ec|tw|gb|us-pa
 """
-import base64, json, os, shutil, subprocess, sys, time, urllib.error, urllib.request, zipfile
+import base64, json, os, re, shutil, subprocess, sys, time, urllib.error, urllib.request, zipfile
 import duckdb
 from comptes import RACINE, SEAU, UA, r2, telecharger
 
@@ -343,13 +343,147 @@ def equateur(c):
         FROM read_csv('/tmp/ec.csv', header=false, auto_detect=false, delim=',', quote='"', escape='"', columns={'a':'VARCHAR','b':'VARCHAR','d':'VARCHAR'})""")
 
 
+# Pays rangés à part : aucun affichage avant une vérification du droit local (dirigeants_a_decider.parquet, jamais lu par le site).
+A_DECIDER = {"no", "sk", "cy", "ua"}
+
+
+def ecrire_csv(c, lignes, cc, source, licence):
+    """lignes : (numéro, type, nom, numéro lié, fonction, depuis)."""
+    import csv
+    n = 0
+    with open("/tmp/z.csv", "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f, quoting=csv.QUOTE_ALL)
+        for x in lignes:
+            w.writerow(x); n += 1
+    print("lignes extraites :", n, flush=True)
+    c.execute(f"""CREATE TABLE t AS SELECT '{cc}' pays, a numero, b AS type, trim(regexp_replace(d, '\\s+', ' ', 'g')) nom, nullif(e, '') numero_lie, g role_brut, TRY_CAST(left(h, 10) AS DATE) depuis,
+        '{source}' AS source, '{licence}' licence
+        FROM read_csv('/tmp/z.csv', header=false, auto_detect=false, delim=',', quote='"', escape='"', columns={{'a':'VARCHAR','b':'VARCHAR','d':'VARCHAR','e':'VARCHAR','g':'VARCHAR','h':'VARCHAR'}})""")
+
+
+def norvege(c):
+    """Brønnøysund, rôles inscrits. La date de naissance est dans le fichier : elle n'est pas gardée. Direction, conseil et réviseur ; ni propriétaires ni contacts."""
+    import gzip, ijson
+    telecharger("https://data.brreg.no/enhetsregisteret/api/roller/totalbestand", "/tmp/no.gz")
+    garde, vus = {"DAGL", "LEDE", "NEST", "MEDL", "VARA", "OBS", "BOBE", "REVI", "REGN"}, {}
+
+    def lignes():
+        with gzip.open("/tmp/no.gz") as f:
+            for e in ijson.items(f, "item"):
+                num = e.get("organisasjonsnummer") or (re.search(r"/enheter/(\d{9})", json.dumps(e.get("_links") or {})) or [None, None])[1]
+                for g in e.get("rollegrupper") or []:
+                    for r in g.get("roller") or []:
+                        k = (r.get("type") or {}).get("kode"); vus[k] = vus.get(k, 0) + 1
+                        if k not in garde or r.get("fratraadt") or r.get("avregistrert") or not num:
+                            continue
+                        p, u = r.get("person"), r.get("enhet")
+                        if p and not p.get("erDoed"):
+                            n = p.get("navn") or {}
+                            yield num, "personne", " ".join(x for x in (n.get("fornavn"), n.get("mellomnavn"), n.get("etternavn")) if x), None, r["type"].get("beskrivelse"), None
+                        elif u and not u.get("erSlettet"):
+                            n = u.get("navn")
+                            yield num, "societe", " ".join(x for x in n if x) if isinstance(n, list) else n, u.get("organisasjonsnummer"), r["type"].get("beskrivelse"), None
+    ecrire_csv(c, lignes(), "no", "Brønnøysundregistrene, roller", "NLOD 2.0, conditions propres aux personnes")
+    print("rôles :", vus, flush=True)
+
+
+def slovaquie(c):
+    """Registre des personnes morales (RPO) : organes statutaires en fonction. Ni adresse, ni associés."""
+    import gzip
+    base = "https://frkqbrydxwdp.compat.objectstorage.eu-frankfurt-1.oraclecloud.com/susr-rpo/"
+    lire = lambda u: urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=600).read()
+    cles = re.findall(r"<Key>(batch-init/init_[^<]+\.json\.gz)</Key>", lire(base).decode("utf-8", "replace"))
+    der = max(k.split("_")[1] for k in cles); champs = {}
+
+    def valeur(x):
+        x = [e for e in x or [] if isinstance(e, dict) and not e.get("validTo")] if isinstance(x, list) else [x] if x else []
+        x = x[-1] if x else None
+        return x.get("value") if isinstance(x, dict) else x
+
+    def lignes():
+        for k in sorted(k for k in cles if k.split("_")[1] == der):
+            b = gzip.decompress(lire(base + k))
+            try:
+                d = json.loads(b)
+            except ValueError:
+                d = [json.loads(l) for l in b.splitlines() if l.strip()]
+            if isinstance(d, dict):
+                d = next(v for v in d.values() if isinstance(v, list))
+            for e in d:
+                num = valeur(e.get("identifiers"))
+                for m in e.get("statutoryBodies") or []:
+                    for x in m:
+                        champs[x] = champs.get(x, 0) + 1
+                    if m.get("validTo") or not num:
+                        continue
+                    p, soc = m.get("personName") or {}, m.get("fullName")
+                    nom = p.get("formatedName") or " ".join([*(p.get("givenNames") or []), *(p.get("familyNames") or [])])
+                    role = m.get("statutoryBodyMember") or m.get("stakeholderType") or {}
+                    yield num, "personne" if nom else "societe", nom or soc, None, role.get("value") if isinstance(role, dict) else role, m.get("validFrom")
+    ecrire_csv(c, lignes(), "sk", "Štatistický úrad SR, RPO", "CC BY 4.0, conditions propres aux personnes")
+    print("champs des organes :", champs, flush=True)
+
+
+def chypre(c):
+    """Registrar of Companies (data.gov.cy) : fichier des responsables."""
+    m = json.dumps(json.loads(urllib.request.urlopen(urllib.request.Request("https://data.gov.cy/el/dataset/1026/dcat-ap-2.0/json", headers=UA), timeout=120).read()))
+    u = sorted(x for x in set(re.findall(r'https?://[^"\s]+\.csv', m)) if "official" in x.lower())
+    print("fichiers :", [x.rsplit("/", 1)[-1] for x in u], flush=True)
+    telecharger(u[-1], "/tmp/cy.csv")
+    c.execute("CREATE TABLE s AS SELECT * FROM read_csv('/tmp/cy.csv', header=true, all_varchar=true, delim=',', quote='\"', escape='\"', strict_mode=false, normalize_names=true)")
+    k = [x[0] for x in c.execute("DESCRIBE s").fetchall()]; f = lambda *m: next(x for x in k if any(y in x for y in m))
+    print("colonnes :", k, flush=True)
+    r2().download_file(SEAU, f"{RACINE}cy/entreprises.parquet", "/tmp/b0.parquet")
+    print("numéros de la base, formes :", c.execute("SELECT regexp_replace(CAST(numero AS VARCHAR), '[0-9]', '9', 'g') m, count(*) FROM '/tmp/b0.parquet' GROUP BY 1 ORDER BY 2 DESC LIMIT 8").fetchall(),
+          "; du fichier :", c.execute(f"SELECT regexp_replace({f('registration_no')}, '[0-9]', '9', 'g') m, {f('type_code', 'type')}, count(*) FROM s GROUP BY ALL ORDER BY 3 DESC LIMIT 12").fetchall(), flush=True)
+    c.execute(f"""CREATE TABLE t AS SELECT 'cy' pays, {f('registration_no')} numero, CASE WHEN regexp_matches({f('person')}, '(?i)(ltd|limited|λτδ|λιμιτεδ|λιμιτεντ|secretarial|services|nominees|corp|s\\.a\\.|llc|inc\\.?$)') THEN 'societe' ELSE 'personne' END AS type,
+        trim({f('person')}) nom, NULL::VARCHAR numero_lie, {f('position')} role_brut, NULL::DATE depuis, 'Registrar of Companies (data.gov.cy)' AS source, 'à confirmer' licence FROM s""")
+
+
+def ukraine(c):
+    """Ministère de la Justice, EDR (personnes morales) : signataires avec leur fonction. Ni fondateurs, ni bénéficiaires, ni adresse."""
+    import xml.etree.ElementTree as ET
+    j = json.loads(urllib.request.urlopen(urllib.request.Request("https://data.gov.ua/api/3/action/package_show?id=03cc1239-3988-4451-aa0d-aadb77448714", headers=UA), timeout=180).read())["result"]
+    telecharger(next(r["url"] for r in j["resources"] if r["url"].lower().endswith("/uo.zip")), "/tmp/ua.zip")
+    formes, n = {}, [0]
+
+    def lignes():
+        with zipfile.ZipFile("/tmp/ua.zip") as z:
+            for m in [x for x in z.namelist() if x.lower().endswith(".xml")]:
+                with z.open(m) as f:
+                    pile = []
+                    for ev, el in ET.iterparse(f, events=("start", "end")):
+                        if ev == "start":
+                            pile.append(el); continue
+                        pile.pop()
+                        if len(pile) != 1:
+                            continue
+                        num = el.findtext("EDRPOU")
+                        for s in el.iter():
+                            if s.tag.upper() not in ("SIGNER", "BOSS") or not num:
+                                continue
+                            t = " ".join((s.text or "").split())
+                            if n[0] < 200000:    # forme du texte, lettres masquées
+                                g = re.sub(r"\w+", "x", t)[:40]; formes[g] = formes.get(g, 0) + 1; n[0] += 1
+                            x = re.match(r"([^\d,;()]{5,80}?)\s*(?:\s[-–—]\s|,|;|\(|\d|$)\s*(.*)", t)
+                            if x and 2 <= len(x[1].split()) <= 5:
+                                role = "керівник" if "керівник" in x[2].lower() else "підписант"
+                                yield num, "personne", x[1].strip(), None, role, None
+                        el.clear(); pile[0].clear()
+    ecrire_csv(c, lignes(), "ua", "Єдиний державний реєстр (data.gov.ua)", "CC BY, conditions propres aux personnes")
+    print("formes :", sorted(formes.items(), key=lambda t: -t[1])[:12], flush=True)
+
+
 def finir(c, cc):
     s3 = r2()
+    fichier = "dirigeants_a_decider" if cc in A_DECIDER else "dirigeants"
     un = lambda q: c.execute(q).fetchone()
     s3.download_file(SEAU, f"{RACINE}{cc}/entreprises.parquet", "/tmp/base.parquet")
     cols = {x[0] for x in c.execute("DESCRIBE SELECT * FROM read_parquet('/tmp/base.parquet')").fetchall()}
     print("colonnes de la base :", sorted(cols), flush=True)
     ind = "coalesce(TRY_CAST(individuelle AS BOOLEAN), false)" if "individuelle" in cols else "false"
+    if "forme_brute" in cols:    # Norvège : « individuelle » est vide, la forme ENK la remplace
+        ind = f"({ind} OR coalesce(forme_brute, '') = 'ENK')"
     c.execute(f"""CREATE TABLE b AS SELECT DISTINCT ON (numero) CAST(numero AS VARCHAR) numero, {"statut" if "statut" in cols else "'actif' statut"}, {ind} ind
         FROM read_parquet('/tmp/base.parquet')""")
     # Contacts, teneurs de registre et agents de réception : ce ne sont pas des dirigeants
@@ -373,7 +507,7 @@ def finir(c, cc):
     print(json.dumps(st, ensure_ascii=False, indent=1), flush=True)
     from botocore.exceptions import ClientError
     try:
-        avant = json.loads(s3.get_object(Bucket=SEAU, Key=f"{RACINE}{cc}/dirigeants_stats.json")["Body"].read())["lignes"]
+        avant = json.loads(s3.get_object(Bucket=SEAU, Key=f"{RACINE}{cc}/{fichier}_stats.json")["Body"].read())["lignes"]
     except ClientError as e:
         if e.response["Error"]["Code"] not in ("NoSuchKey", "404"):
             raise
@@ -381,14 +515,14 @@ def finir(c, cc):
     if not st["lignes"] or st["lignes"] < 0.7 * avant or st["sans_fiche"] > 0.7 * lus:
         raise RuntimeError(f"{cc} : {st['lignes']} lignes contre {avant} avant, {st['sans_fiche']} sans fiche ; rien n'est écrit")
     c.execute(f"COPY (SELECT {COLONNES} FROM f ORDER BY numero) TO '/tmp/dirigeants.parquet' (FORMAT parquet, COMPRESSION zstd)")
-    s3.upload_file("/tmp/dirigeants.parquet", SEAU, f"{RACINE}{cc}/dirigeants.parquet")
-    s3.put_object(Bucket=SEAU, Key=f"{RACINE}{cc}/dirigeants_stats.json", Body=json.dumps(st, ensure_ascii=False).encode())
-    print(f"écrit : {RACINE}{cc}/dirigeants.parquet, {os.path.getsize('/tmp/dirigeants.parquet') / 1e6:.0f} Mo", flush=True)
+    s3.upload_file("/tmp/dirigeants.parquet", SEAU, f"{RACINE}{cc}/{fichier}.parquet")
+    s3.put_object(Bucket=SEAU, Key=f"{RACINE}{cc}/{fichier}_stats.json", Body=json.dumps(st, ensure_ascii=False).encode())
+    print(f"écrit : {RACINE}{cc}/{fichier}.parquet, {os.path.getsize('/tmp/dirigeants.parquet') / 1e6:.0f} Mo", flush=True)
 
 
 if __name__ == "__main__":
     cc = sys.argv[1]
     con = duckdb.connect("/tmp/dirigeants.duckdb")
     con.execute("SET memory_limit='10GB'")
-    {"ee": estonie, "br": bresil, "cz": tchequie, "co": colombie, "us-ny": new_york, "us-ct": connecticut, "ec": equateur, "ar": argentine, "tw": taiwan, "gb": royaume_uni, "us-pa": pennsylvanie}[cc](con)
+    {"ee": estonie, "br": bresil, "cz": tchequie, "co": colombie, "us-ny": new_york, "us-ct": connecticut, "ec": equateur, "ar": argentine, "tw": taiwan, "gb": royaume_uni, "us-pa": pennsylvanie, "no": norvege, "sk": slovaquie, "cy": chypre, "ua": ukraine}[cc](con)
     finir(con, cc)
