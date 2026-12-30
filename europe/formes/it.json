@@ -4,8 +4,8 @@
 "libelle": "Società A Responsabilità Limitata",
 "categorie": "LIMITEE",
 "elf": "OV32",
-"total": 141706,
-"actives": 120666
+"total": 141724,
+"actives": 120681
 },
 {
 "forme": "(entreprise, forme non précisée)",
@@ -16,12 +16,20 @@
 "actives": 0
 },
 {
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 20545,
+"actives": 9681
+},
+{
 "forme": "P418",
 "libelle": "Società Per Azioni",
 "categorie": "ACTIONS",
 "elf": "P418",
-"total": 17767,
-"actives": 14457
+"total": 17758,
+"actives": 14449
 },
 {
 "forme": "LHBB",
@@ -32,28 +40,20 @@
 "actives": 9853
 },
 {
-"forme": "(société, forme non précisée)",
-"libelle": "(société, forme non précisée)",
-"categorie": "AUTRE",
-"elf": null,
-"total": 10915,
-"actives": 9682
-},
-{
 "forme": "T2X1",
 "libelle": "Società In Nome Collettivo",
 "categorie": "PERSONNES",
 "elf": "T2X1",
-"total": 10664,
-"actives": 9573
+"total": 10661,
+"actives": 9570
 },
 {
 "forme": "CGSO",
 "libelle": "Società in Accomandita Semplice",
 "categorie": "PERSONNES",
 "elf": "CGSO",
-"total": 10615,
-"actives": 9318
+"total": 10616,
+"actives": 9319
 },
 {
 "forme": "2XXH",
@@ -68,16 +68,16 @@
 "libelle": "Società Cooperativa",
 "categorie": "COOPERATIVE",
 "elf": "QRZJ",
-"total": 4541,
-"actives": 3209
+"total": 4539,
+"actives": 3208
 },
 {
 "forme": "8GU1",
 "libelle": "Società A Responsabilità Limitata Semplificata",
 "categorie": "LIMITEE",
 "elf": "8GU1",
-"total": 4531,
-"actives": 4234
+"total": 4528,
+"actives": 4231
 },
 {
 "forme": "1TON",
@@ -92,7 +92,7 @@
 "libelle": "Società a Responsabilità Limitata con Unico Socio",
 "categorie": "LIMITEE",
 "elf": "B5TO",
-"total": 3537,
+"total": 3536,
 "actives": 2111
 },
 {
@@ -108,8 +108,8 @@
 "libelle": "Ente Ecclesiastico",
 "categorie": "ASSOCIATION",
 "elf": "IMHA",
-"total": 1621,
-"actives": 1615
+"total": 1622,
+"actives": 1616
 },
 {
 "forme": "2HC6",
@@ -296,18 +296,18 @@
 "actives": 17
 },
 {
-"forme": "ZZOG",
-"libelle": "Società Tra Professionisti",
-"categorie": "AUTRE",
-"elf": "ZZOG",
-"total": 14,
-"actives": 13
-},
-{
 "forme": "KCHO",
 "libelle": "Azienda Speciale Di Cui Al Dlgs 267/2000",
 "categorie": "AUTRE",
 "elf": "KCHO",
+"total": 13,
+"actives": 12
+},
+{
+"forme": "ZZOG",
+"libelle": "Società Tra Professionisti",
+"categorie": "AUTRE",
+"elf": "ZZOG",
 "total": 13,
 "actives": 12
 },

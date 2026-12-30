@@ -42,7 +42,7 @@
 {
 "forme": "SOCIEDAD LEY 19550 CAPITULO I SECCION IV",
 "libelle": "SOCIEDAD LEY 19550 CAPITULO I SECCION IV",
-"categorie": "AUTRE",
+"categorie": "PERSONNES",
 "elf": null,
 "total": 81510,
 "actives": 0
@@ -186,7 +186,7 @@
 {
 "forme": "ECONOMIA MIXTA",
 "libelle": "ECONOMIA MIXTA",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": null,
 "total": 140,
 "actives": 0

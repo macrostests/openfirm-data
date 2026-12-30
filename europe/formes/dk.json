@@ -4,16 +4,24 @@
 "libelle": "Anpartsselskab",
 "categorie": "LIMITEE",
 "elf": "H8VP",
-"total": 80492,
-"actives": 72867
+"total": 80493,
+"actives": 72868
+},
+{
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 20691,
+"actives": 3751
 },
 {
 "forme": "ZRPO",
 "libelle": "Aktieselskab",
 "categorie": "ACTIONS",
 "elf": "ZRPO",
-"total": 11110,
-"actives": 9116
+"total": 11109,
+"actives": 9115
 },
 {
 "forme": "FUKI",
@@ -24,20 +32,12 @@
 "actives": 4639
 },
 {
-"forme": "(société, forme non précisée)",
-"libelle": "(société, forme non précisée)",
-"categorie": "AUTRE",
-"elf": null,
-"total": 4471,
-"actives": 3751
-},
-{
 "forme": "599X",
 "libelle": "Fonde og andre selvejende institutioner",
 "categorie": "FONDATION",
 "elf": "599X",
-"total": 3602,
-"actives": 2970
+"total": 3608,
+"actives": 2976
 },
 {
 "forme": "40R4",
@@ -84,8 +84,8 @@
 "libelle": "Fond",
 "categorie": "FONDATION",
 "elf": "1MWR",
-"total": 667,
-"actives": 462
+"total": 661,
+"actives": 456
 },
 {
 "forme": "PIOI",

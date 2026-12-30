@@ -1,5 +1,13 @@
 [
 {
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 746186,
+"actives": 0
+},
+{
 "forme": "Besloten Vennootschap",
 "libelle": "Besloten Vennootschap",
 "categorie": "LIMITEE",

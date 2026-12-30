@@ -10,7 +10,7 @@
 {
 "forme": "Zemnieku saimniecība",
 "libelle": "Zemnieku saimniecība",
-"categorie": "AUTRE",
+"categorie": "INDIVIDUELLE",
 "elf": null,
 "total": 38962,
 "actives": 23247
@@ -66,7 +66,7 @@
 {
 "forme": "Ārvalsts komersanta pārstāvniecība",
 "libelle": "Ārvalsts komersanta pārstāvniecība",
-"categorie": "AUTRE",
+"categorie": "SUCCURSALE",
 "elf": null,
 "total": 2345,
 "actives": 136
@@ -74,7 +74,7 @@
 {
 "forme": "Sabiedriskā organizācija",
 "libelle": "Sabiedriskā organizācija",
-"categorie": "AUTRE",
+"categorie": "ASSOCIATION",
 "elf": null,
 "total": 2238,
 "actives": 0
@@ -114,7 +114,7 @@
 {
 "forme": "Valsts uzņēmums",
 "libelle": "Valsts uzņēmums",
-"categorie": "AUTRE",
+"categorie": "PUBLIC",
 "elf": null,
 "total": 1153,
 "actives": 1
@@ -138,7 +138,7 @@
 {
 "forme": "Draudze",
 "libelle": "Draudze",
-"categorie": "AUTRE",
+"categorie": "ASSOCIATION",
 "elf": null,
 "total": 1032,
 "actives": 944
@@ -250,7 +250,7 @@
 {
 "forme": "Ārvalsts organizācijas pārstāvniecība",
 "libelle": "Ārvalsts organizācijas pārstāvniecība",
-"categorie": "AUTRE",
+"categorie": "SUCCURSALE",
 "elf": null,
 "total": 83,
 "actives": 23

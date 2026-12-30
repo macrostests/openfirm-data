@@ -165,8 +165,31 @@ CODES = {
 CODES = {c: {k.upper(): v for k, v in t.items()} for c, t in CODES.items()}   # 22.12 : la forme lue est mise en majuscules ; les clés en minuscules (la, bb, ai, bs, gn, na, pr, mk) n'étaient jamais trouvées
 
 
+# 30.12 : formes restées « autre » au contrôle de toutes les bases ; motifs sur le texte brut, pays par pays (Lituanie, Ukraine… n'étaient presque pas classées)
+REGLES_PAYS = {
+    "ro": [("PUBLIC", r"^RA$"), ("LIMITEE", r"^SRL"), ("ACTIONS", r"^SA$"), ("INDIVIDUELLE", r"^(PFA|PF|II)$"), ("PERSONNES", r"^(AF|IF|SNC|SCS)$"), ("COOPERATIVE", r"^(CA|OC[A-Z]?)$")],
+    "my": [("LIMITEE", r"Sendirian Berhad"), ("ACTIONS", r"^Berhad"), ("PERSONNES", r"Perkongsian")],
+    "lt": [("SUCCURSALE", r"(?i)filial|atstovybė"), ("LIMITEE", r"(?i)uždaroji akcinė|mažoji bendrija"), ("ACTIONS", r"(?i)akcinė bendrovė"), ("PUBLIC", r"(?i)biudžetinė|valstybės įmonė|savivaldybės įmonė"), ("FONDATION", r"(?i)fondas"), ("ASSOCIATION", r"(?i)viešoji įstaiga|^bendrija|asociacija|profesinė sąjunga|sodininkų|religin"), ("INDIVIDUELLE", r"(?i)individuali įmonė"), ("COOPERATIVE", r"(?i)kooperat"), ("PERSONNES", r"(?i)ūkinė bendrija")],
+    "ua": [("LIMITEE", r"ОБМЕЖЕНОЮ|ДОДАТКОВОЮ"), ("ACTIONS", r"АКЦІОНЕРН"), ("COOPERATIVE", r"КООПЕРАТ|СПОЖИВЧЕ ТОВАРИСТВО"), ("PERSONNES", r"ПОВНЕ ТОВАРИСТВО|КОМАНДИТНЕ"), ("SUCCURSALE", r"ФІЛІЯ|ПРЕДСТАВНИЦТВО"), ("PUBLIC", r"КОМУНАЛЬН|ДЕРЖАВН|КАЗЕНН|МІСЦЕВОГО САМОВРЯДУВАННЯ"), ("FONDATION", r"БЛАГОДІЙН|^ФОНД"),
+           ("ASSOCIATION", r"ГРОМАДСЬК|СПІВВЛАСНИКІВ|ПРОФСПІЛКА|РЕЛІГІЙНА|ПОЛІТИЧНА|САДІВНИЧЕ|АСОЦІАЦІЯ|САМООРГАНІЗАЦІЇ|СПІЛКА")],   # « приватне підприємство » et « фермерське господарство » n'ont pas d'équivalent : restent en « autre »
+    "sk": [("INDIVIDUELLE", r"roľník"), ("ASSOCIATION", r"Spoločenstv|Poľovníck|Cirkevn"), ("PUBLIC", r"Rozpočtov|Príspevkov")],
+    "ee": [("ASSOCIATION", r"Korteriühistu|Ametiühing"), ("PERSONNES", r"Täisühing"), ("PUBLIC", r"(?<!siht)asutus|Avalik-õiguslik")],
+    "lv": [("INDIVIDUELLE", r"Zemnieku saimniecība"), ("SUCCURSALE", r"pārstāvniecība"), ("ASSOCIATION", r"Sabiedriskā organizācija|Draudze"), ("PUBLIC", r"Valsts uzņēmums")],
+    "si": [("SUCCURSALE", r"Poslovna enota"), ("PUBLIC", r"Javni zavod"), ("ASSOCIATION", r"Sindikat|Verska skupnost"), ("INDIVIDUELLE", r"sobodajal")],
+    "cz": [("ASSOCIATION", r"^(145|707|722|761)$"), ("PUBLIC", r"^331$"), ("ACTIONS", r"^932$")],
+    "no": [("ASSOCIATION", r"^ESEK$"), ("SUCCURSALE", r"^UTLA$"), ("COOPERATIVE", r"^BRL$"), ("PERSONNES", r"^SAM$"), ("LIMITEE", r"^BA$")],
+    "co": [("LIMITEE", r"^EMPRESAS UNIPERSONALES"), ("ASSOCIATION", r"^CORPORACIONES$"), ("COOPERATIVE", r"^FONDO DE EMPLEADOS")],
+    "ar": [("PERSONNES", r"CAPITULO I SECCION IV"), ("ACTIONS", r"^ECONOMIA MIXTA")],
+    "au": [("FIDUCIE", r"Superannuation Fund|APRA Fund|Approved Deposit"), ("ASSOCIATION", r"^Strata"), ("COOPERATIVE", r"^Co-operative")],
+    "ph": [("INDIVIDUELLE", r"^Single Propriet")], "mo": [("INDIVIDUELLE", r"pessoa singular")], "tn": [("LIMITEE", r"^SUARL$")],
+}
+
+
 def classer_code(cc, forme, lib):
     f = str(forme or "").strip().upper()
+    for k, motif in REGLES_PAYS.get(cc, ()):
+        if re.search(motif, str(forme or "").strip()):
+            return k
     if cc == "se":
         f = f.split("-")[0]
     if cc == "es":

@@ -4,32 +4,32 @@
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 4960,
-"actives": 4889
+"total": 57934,
+"actives": 4886
 },
 {
 "forme": "RWVW",
 "libelle": "Limited Liability Company",
 "categorie": "LIMITEE",
 "elf": "RWVW",
-"total": 2751,
-"actives": 2723
+"total": 2752,
+"actives": 2724
 },
 {
 "forme": "70EO",
 "libelle": "Private Company Limited by Shares",
 "categorie": "LIMITEE",
 "elf": "70EO",
-"total": 867,
-"actives": 851
+"total": 868,
+"actives": 852
 },
 {
 "forme": "OSE2",
 "libelle": "Private Company Limited by Shares",
 "categorie": "LIMITEE",
 "elf": "OSE2",
-"total": 452,
-"actives": 449
+"total": 453,
+"actives": 450
 },
 {
 "forme": "(entreprise, forme non précisée)",

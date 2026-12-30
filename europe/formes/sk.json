@@ -34,7 +34,7 @@
 {
 "forme": "Samostatne hospodáriaci roľník nezapísaný v obchodnom registri",
 "libelle": "Samostatne hospodáriaci roľník nezapísaný v obchodnom registri",
-"categorie": "AUTRE",
+"categorie": "INDIVIDUELLE",
 "elf": "6R72",
 "total": 22205,
 "actives": 8460
@@ -66,7 +66,7 @@
 {
 "forme": "Spoločenstvo vlastníkov bytov a nebytových priestorov",
 "libelle": "Spoločenstvo vlastníkov bytov a nebytových priestorov",
-"categorie": "AUTRE",
+"categorie": "ASSOCIATION",
 "elf": null,
 "total": 7125,
 "actives": 6610
@@ -74,7 +74,7 @@
 {
 "forme": "Spoločenstvá vlastníkov pozemkov, bytov a pod.",
 "libelle": "Spoločenstvá vlastníkov pozemkov, bytov a pod.",
-"categorie": "AUTRE",
+"categorie": "ASSOCIATION",
 "elf": "ZG2I",
 "total": 5066,
 "actives": 4299
@@ -98,7 +98,7 @@
 {
 "forme": "Poľovnícka organizácia",
 "libelle": "Poľovnícka organizácia",
-"categorie": "AUTRE",
+"categorie": "ASSOCIATION",
 "elf": null,
 "total": 3924,
 "actives": 3502
@@ -106,7 +106,7 @@
 {
 "forme": "Rozpočtová organizácia",
 "libelle": "Rozpočtová organizácia",
-"categorie": "AUTRE",
+"categorie": "PUBLIC",
 "elf": "1HEP",
 "total": 3836,
 "actives": 3250
@@ -122,7 +122,7 @@
 {
 "forme": "Cirkevná organizácia",
 "libelle": "Cirkevná organizácia",
-"categorie": "AUTRE",
+"categorie": "ASSOCIATION",
 "elf": "GY5R",
 "total": 3068,
 "actives": 2980
@@ -202,7 +202,7 @@
 {
 "forme": "Príspevková organizácia",
 "libelle": "Príspevková organizácia",
-"categorie": "AUTRE",
+"categorie": "PUBLIC",
 "elf": "43MZ",
 "total": 841,
 "actives": 658
@@ -434,7 +434,7 @@
 {
 "forme": "Rozpočtové a príspevkové organizácie",
 "libelle": "Rozpočtové a príspevkové organizácie",
-"categorie": "AUTRE",
+"categorie": "PUBLIC",
 "elf": "14NU",
 "total": 2,
 "actives": 0

@@ -10,7 +10,7 @@
 {
 "forme": "Korteriühistu",
 "libelle": "Korteriühistu",
-"categorie": "AUTRE",
+"categorie": "ASSOCIATION",
 "elf": "8ZQE",
 "total": 25746,
 "actives": 25694
@@ -58,7 +58,7 @@
 {
 "forme": "Kohaliku omavalitsuse asutus",
 "libelle": "Kohaliku omavalitsuse asutus",
-"categorie": "AUTRE",
+"categorie": "PUBLIC",
 "elf": null,
 "total": 1522,
 "actives": 1522
@@ -66,7 +66,7 @@
 {
 "forme": "Täisühing",
 "libelle": "Täisühing",
-"categorie": "AUTRE",
+"categorie": "PERSONNES",
 "elf": "I1UP",
 "total": 1114,
 "actives": 1031
@@ -74,7 +74,7 @@
 {
 "forme": "Sihtasutus",
 "libelle": "Sihtasutus",
-"categorie": "FONDATION",
+"categorie": "PUBLIC",
 "elf": "1NKP",
 "total": 781,
 "actives": 729
@@ -90,7 +90,7 @@
 {
 "forme": "Ametiühing",
 "libelle": "Ametiühing",
-"categorie": "AUTRE",
+"categorie": "ASSOCIATION",
 "elf": "J34T",
 "total": 159,
 "actives": 132
@@ -98,7 +98,7 @@
 {
 "forme": "Täidesaatva riigivõimu asutus või riigi muu institutsioon",
 "libelle": "Täidesaatva riigivõimu asutus või riigi muu institutsioon",
-"categorie": "AUTRE",
+"categorie": "PUBLIC",
 "elf": null,
 "total": 141,
 "actives": 141
@@ -114,7 +114,7 @@
 {
 "forme": "Avalik-õiguslik juriidiline isik, põhiseaduslik institutsioon või nende asutus",
 "libelle": "Avalik-õiguslik juriidiline isik, põhiseaduslik institutsioon või nende asutus",
-"categorie": "AUTRE",
+"categorie": "PUBLIC",
 "elf": null,
 "total": 39,
 "actives": 39
