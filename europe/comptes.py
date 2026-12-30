@@ -22,13 +22,29 @@ def r2():
                         region_name="auto")
 
 
-def telecharger(url, chemin):
+def telecharger(url, chemin, essais=4):
+    for i in range(essais):
+        try:
+            return _telecharger(url, chemin)
+        except (OSError, RuntimeError) as e:
+            print(f"téléchargement {i + 1} : {type(e).__name__} {getattr(e, 'code', '')}", flush=True)
+            if i == essais - 1:
+                raise
+            time.sleep(15 * (i + 1))
+
+
+def _telecharger(url, chemin):
     with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=600) as r, open(chemin, "wb") as f:
         attendu, recu = r.headers.get("Content-Length"), 0
         while b := r.read(1 << 22):
             f.write(b); recu += len(b)
     if attendu and recu != int(attendu):
         raise RuntimeError(f"téléchargement coupé : {recu} octets sur {attendu}")
+    if chemin.endswith(".parquet"):
+        with open(chemin, "rb") as f:
+            f.seek(-4, 2)
+            if f.read() != b"PAR1":
+                raise RuntimeError("fichier parquet incomplet")
     print(f"téléchargé : {recu / 1e6:.0f} Mo", flush=True)
 
 

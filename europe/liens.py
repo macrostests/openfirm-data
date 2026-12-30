@@ -186,12 +186,14 @@ def bresil():
     """Associés qui sont des sociétés, déjà lus dans le fichier de la Receita Federal : relus depuis notre stockage."""
     r2().download_file(SEAU, f"{RACINE}br/dirigeants.parquet", "/tmp/br.parquet")
     c = duckdb.connect()
-    q = c.execute("""SELECT numero, nom, numero_lie, role_brut, depuis FROM '/tmp/br.parquet' WHERE type = 'societe'
+    print("numéros liés, formes :", c.execute("SELECT type, regexp_replace(numero_lie, '[0-9]', '9', 'g') m, count(*) FROM '/tmp/br.parquet' WHERE type = 'societe' GROUP BY ALL ORDER BY 3 DESC LIMIT 8").fetchall(),
+          c.execute("SELECT count(*), max(length(CAST(numero AS VARCHAR))) FROM '/tmp/br.parquet'").fetchall(), flush=True)
+    q = c.execute("""SELECT numero, nom, numero_lie, role_brut, depuis FROM '/tmp/br.parquet' WHERE type = 'societe' AND NOT contains(role_brut, 'Pessoa Física')
         AND regexp_matches(role_brut, '(?i)s[óo]ci|acionista|titular|cotista|quotista|participante')""")
     while lot := q.fetchmany(100000):
         for num, nom, lie, role, d in lot:
             compter("rôles", role)
-            lie = re.sub(r"\D", "", lie or "")
+            lie = re.sub(r"\D", "", lie or ""); compter("longueur du numéro", len(lie))
             yield num, nom, lie[:8] if len(lie) == 14 else None, "BR" if len(lie) == 14 else None, None, role, None, str(d) if d else None
 
 
