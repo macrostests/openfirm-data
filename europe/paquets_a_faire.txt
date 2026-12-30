@@ -1,1 +1,1 @@
-us-mo,us-al
+md,sk,cy,do
