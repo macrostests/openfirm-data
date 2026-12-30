@@ -12,7 +12,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
-      - run: pip install -q duckdb boto3
+      - run: pip install -q duckdb boto3 paramiko
       - env:
           R2_ACCOUNT_ID: ff81216e3bb191aa13a379e2f9244ab1
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
