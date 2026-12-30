@@ -11606,7 +11606,7 @@ def sondes247():   # 30.12 : conditions exactes de la collection companies-direc
             print("[cd]", u, type(x).__name__, str(x)[:100], flush=True)
 
 
-OUVERTS = {"in": ("companies-directory/india-companies-official", "in-companies-official.csv.gz"), "ph": ("TheCompanyAtlas/philippines-sec-companies", "data/philippines.parquet"), "zm": ("TheCompanyAtlas/zambia-pacra-companies", ""), "me": ("stevyhacker/montenegro-companies-financials", "montenegro_companies_financials_2015_2025.parquet")}
+OUVERTS = {**{c: (f"companies-directory/{n}-companies-official", f"{c}-companies-official.csv.gz") for c, n in (("be", "belgium"), ("nz", "new-zealand"), ("gr", "greece"), ("hr", "croatia"))}, "in": ("companies-directory/india-companies-official", "in-companies-official.csv.gz"), "ph": ("TheCompanyAtlas/philippines-sec-companies", "data/philippines.parquet"), "zm": ("TheCompanyAtlas/zambia-pacra-companies", ""), "me": ("stevyhacker/montenegro-companies-financials", "montenegro_companies_financials_2015_2025.parquet")}
 
 
 def ouvert_lire(cc):   # 30.12 : fichiers de registres republiés sous CC BY 4.0 sur Hugging Face
@@ -11620,12 +11620,12 @@ def ouvert_lire(cc):   # 30.12 : fichiers de registres republiés sous CC BY 4.0
 
 def sondes248():   # structure seulement
     forme = lambda s: s.str[:24].str.replace(r"[A-Za-z]", "A", regex=True).str.replace(r"\d", "9", regex=True).value_counts().head(8).to_dict()
-    for cc in ("ph", "zm"):
+    for cc in ("be", "nz", "gr", "hr"):
         try:
             d = ouvert_lire(cc); print(f"[{cc}] {len(d)} lignes ; {({c: round(float((d[c] != '').mean()), 3) for c in d.columns})}", flush=True)
             n = next(c for c in d.columns if c in ("reg_number_raw", "sec_no") or "no" == c or "number" in c); print(f"[{cc}] numéros {n} : {forme(d[n])} ; uniques {d[n].nunique()}", flush=True)
             for c in d.columns:
-                if d[c].nunique() < 60:
+                if d[c].nunique() < 80:
                     print(f"[{cc}] {c} : {d[c].value_counts().head(20).to_dict()}", flush=True)
             r2().download_file("openfirm-site", f"_state/europe/{cc}/entreprises.parquet", "/tmp/b.parquet"); b = pd.read_parquet("/tmp/b.parquet"); print(f"[{cc}] base {len(b)} ; numéros {forme(b['numero'].astype(str))} ; communs {b['numero'].astype(str).isin(set(d[n])).sum()} ; sources {b['source'].str[:60].value_counts().head(5).to_dict()} ; statuts {b['statut'].value_counts().to_dict()}", flush=True)
             if cc == "zm":
@@ -11731,7 +11731,7 @@ def russie():   # 30.12 : sociétés russes nommées par les données ouvertes d
 
 def sondes251():   # 30.12 : Hawaï, registre des entreprises publié par Honolulu (déclaré dépassé) : colonnes, dates, situations
     u = "https://data.honolulu.gov/api/views/9k54-ztb8/rows.csv?accessType=DOWNLOAD"; print("[hi] robots", permis(u), flush=True)
-    m = json.loads(get("https://data.honolulu.gov/api/views/9k54-ztb8.json")); print("[hi]", m.get("name"), m.get("description", "")[:300], m.get("license"), m.get("licenseId"), time.strftime("%Y-%m-%d", time.gmtime(m.get("rowsUpdatedAt", 0))), [c["fieldName"] for c in m["columns"]], flush=True)
+    m = json.loads(get("https://data.honolulu.gov/api/views/metadata/v1/9k54-ztb8")); print("[hi]", m.get("name"), m.get("description", "")[:300], m.get("license"), m.get("licenseId"), time.strftime("%Y-%m-%d", time.gmtime(m.get("rowsUpdatedAt", 0))), [c["fieldName"] for c in m["columns"]], flush=True)
     if permis(u):
         telecharger(u, "/tmp/hi.csv"); d = pd.read_csv("/tmp/hi.csv", dtype=str, on_bad_lines="skip"); print("[hi]", len(d), {c: round(float(d[c].notna().mean()), 2) for c in d.columns}, flush=True)
         for c in d.columns:
