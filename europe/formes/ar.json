@@ -4,7 +4,7 @@
 "libelle": "SOCIEDAD DE RESPONSABILIDAD LIMITADA",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 1184160,
+"total": 466883,
 "actives": 0
 },
 {
@@ -12,15 +12,7 @@
 "libelle": "SOCIEDAD ANONIMA",
 "categorie": "ACTIONS",
 "elf": "F0A6",
-"total": 1093374,
-"actives": 0
-},
-{
-"forme": "SOCIEDAD POR ACCION SIMPLIFICADA",
-"libelle": "SOCIEDAD POR ACCION SIMPLIFICADA",
-"categorie": "ACTIONS",
-"elf": null,
-"total": 236780,
+"total": 387471,
 "actives": 0
 },
 {
@@ -28,7 +20,15 @@
 "libelle": "ASOCIACION CIVIL",
 "categorie": "ASSOCIATION",
 "elf": "RDD3",
-"total": 202288,
+"total": 125752,
+"actives": 0
+},
+{
+"forme": "SOCIEDAD POR ACCION SIMPLIFICADA",
+"libelle": "SOCIEDAD POR ACCION SIMPLIFICADA",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 91794,
 "actives": 0
 },
 {
@@ -36,7 +36,7 @@
 "libelle": "COOPERATIVA",
 "categorie": "COOPERATIVE",
 "elf": null,
-"total": 116547,
+"total": 45541,
 "actives": 0
 },
 {
@@ -44,15 +44,7 @@
 "libelle": "SOCIEDAD LEY 19550 CAPITULO I SECCION IV",
 "categorie": "PERSONNES",
 "elf": null,
-"total": 81510,
-"actives": 0
-},
-{
-"forme": "FUNDACION",
-"libelle": "FUNDACION",
-"categorie": "FONDATION",
-"elf": "LVJZ",
-"total": 36596,
+"total": 31652,
 "actives": 0
 },
 {
@@ -64,11 +56,19 @@
 "actives": 0
 },
 {
+"forme": "FUNDACION",
+"libelle": "FUNDACION",
+"categorie": "FONDATION",
+"elf": "LVJZ",
+"total": 22457,
+"actives": 0
+},
+{
 "forme": "ASOCIACION COOPERADORA",
 "libelle": "ASOCIACION COOPERADORA",
 "categorie": "COOPERATIVE",
 "elf": null,
-"total": 19424,
+"total": 12136,
 "actives": 0
 },
 {
@@ -76,47 +76,7 @@
 "libelle": "COOPERATIVA EFECTORA",
 "categorie": "COOPERATIVE",
 "elf": null,
-"total": 18392,
-"actives": 0
-},
-{
-"forme": "SOCIEDAD EN COMANDITA SIMPLE",
-"libelle": "SOCIEDAD EN COMANDITA SIMPLE",
-"categorie": "PERSONNES",
-"elf": "H70T",
-"total": 14204,
-"actives": 0
-},
-{
-"forme": "SOCIEDAD EN COMANDITA POR ACCIONES",
-"libelle": "SOCIEDAD EN COMANDITA POR ACCIONES",
-"categorie": "ACTIONS",
-"elf": "PLZ6",
-"total": 13078,
-"actives": 0
-},
-{
-"forme": "SOCIEDAD COLECTIVA",
-"libelle": "SOCIEDAD COLECTIVA",
-"categorie": "PERSONNES",
-"elf": "6M8Y",
-"total": 11171,
-"actives": 0
-},
-{
-"forme": "SUCURSAL EMPRESA EXTRANJERA",
-"libelle": "SUCURSAL EMPRESA EXTRANJERA",
-"categorie": "SUCCURSALE",
-"elf": null,
-"total": 10610,
-"actives": 0
-},
-{
-"forme": "ASOCIACION MUTUAL",
-"libelle": "ASOCIACION MUTUAL",
-"categorie": "COOPERATIVE",
-"elf": null,
-"total": 10577,
+"total": 8483,
 "actives": 0
 },
 {
@@ -124,15 +84,47 @@
 "libelle": "SOCIEDAD EXTRANJERA",
 "categorie": "SUCCURSALE",
 "elf": null,
-"total": 7403,
+"total": 7283,
 "actives": 0
 },
 {
-"forme": "SOCIEDAD ANONIMA UNIPERSONAL",
-"libelle": "SOCIEDAD ANONIMA UNIPERSONAL",
+"forme": "SOCIEDAD EN COMANDITA POR ACCIONES",
+"libelle": "SOCIEDAD EN COMANDITA POR ACCIONES",
 "categorie": "ACTIONS",
-"elf": "WUAZ",
-"total": 5127,
+"elf": "PLZ6",
+"total": 6641,
+"actives": 0
+},
+{
+"forme": "SOCIEDAD EN COMANDITA SIMPLE",
+"libelle": "SOCIEDAD EN COMANDITA SIMPLE",
+"categorie": "PERSONNES",
+"elf": "H70T",
+"total": 6335,
+"actives": 0
+},
+{
+"forme": "SOCIEDAD COLECTIVA",
+"libelle": "SOCIEDAD COLECTIVA",
+"categorie": "PERSONNES",
+"elf": "6M8Y",
+"total": 5799,
+"actives": 0
+},
+{
+"forme": "SUCURSAL EMPRESA EXTRANJERA",
+"libelle": "SUCURSAL EMPRESA EXTRANJERA",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 5539,
+"actives": 0
+},
+{
+"forme": "ASOCIACION MUTUAL",
+"libelle": "ASOCIACION MUTUAL",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 4484,
 "actives": 0
 },
 {
@@ -140,7 +132,15 @@
 "libelle": "SIMPLE ASOCIACION",
 "categorie": "ASSOCIATION",
 "elf": null,
-"total": 3853,
+"total": 2522,
+"actives": 0
+},
+{
+"forme": "SOCIEDAD ANONIMA UNIPERSONAL",
+"libelle": "SOCIEDAD ANONIMA UNIPERSONAL",
+"categorie": "ACTIONS",
+"elf": "WUAZ",
+"total": 1601,
 "actives": 0
 },
 {
@@ -148,7 +148,7 @@
 "libelle": "INSTITUTO DE VIDA CONSAGRADA",
 "categorie": "AUTRE",
 "elf": null,
-"total": 2250,
+"total": 852,
 "actives": 0
 },
 {
@@ -156,7 +156,7 @@
 "libelle": "SOCIEDAD DEL ESTADO",
 "categorie": "PUBLIC",
 "elf": "5AWN",
-"total": 866,
+"total": 350,
 "actives": 0
 },
 {
@@ -164,7 +164,7 @@
 "libelle": "CAPITAL E INDUSTRIA",
 "categorie": "PERSONNES",
 "elf": null,
-"total": 471,
+"total": 302,
 "actives": 0
 },
 {
@@ -172,7 +172,7 @@
 "libelle": "SOCIEDAD ANONIMA CON PARTICIPACION ESTATAL MAYORITARIA",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 422,
+"total": 122,
 "actives": 0
 },
 {
@@ -180,15 +180,7 @@
 "libelle": "GARANTIA RECIPROCA",
 "categorie": "AUTRE",
 "elf": null,
-"total": 186,
-"actives": 0
-},
-{
-"forme": "ECONOMIA MIXTA",
-"libelle": "ECONOMIA MIXTA",
-"categorie": "ACTIONS",
-"elf": null,
-"total": 140,
+"total": 76,
 "actives": 0
 },
 {
@@ -196,7 +188,15 @@
 "libelle": "ASOCIACION CIVIL EXTRANJERA",
 "categorie": "SUCCURSALE",
 "elf": null,
-"total": 95,
+"total": 72,
+"actives": 0
+},
+{
+"forme": "ECONOMIA MIXTA",
+"libelle": "ECONOMIA MIXTA",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 50,
 "actives": 0
 },
 {
@@ -204,7 +204,7 @@
 "libelle": "SOCIEDAD BINACIONAL FUERA DE JURISDICCION",
 "categorie": "AUTRE",
 "elf": null,
-"total": 13,
+"total": 10,
 "actives": 0
 }
 ]

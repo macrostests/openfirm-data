@@ -4,167 +4,167 @@
 "libelle": "DOMESTIC LIMITED LIABILITY COMPANY",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 909727,
-"actives": 909727
+"total": 302950,
+"actives": 302950
 },
 {
 "forme": "ASSUMED BUSINESS NAME",
 "libelle": "ASSUMED BUSINESS NAME",
 "categorie": "AUTRE",
 "elf": null,
-"total": 235547,
-"actives": 235547
+"total": 117137,
+"actives": 117137
 },
 {
 "forme": "DOMESTIC BUSINESS CORPORATION",
 "libelle": "DOMESTIC BUSINESS CORPORATION",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 137341,
-"actives": 137341
-},
-{
-"forme": "FOREIGN LIMITED LIABILITY COMPANY",
-"libelle": "FOREIGN LIMITED LIABILITY COMPANY",
-"categorie": "LIMITEE",
-"elf": null,
-"total": 103738,
-"actives": 103738
+"total": 45685,
+"actives": 45685
 },
 {
 "forme": "DOMESTIC NONPROFIT CORPORATION",
 "libelle": "DOMESTIC NONPROFIT CORPORATION",
 "categorie": "ASSOCIATION",
 "elf": null,
-"total": 102065,
-"actives": 102065
+"total": 34781,
+"actives": 34781
+},
+{
+"forme": "FOREIGN LIMITED LIABILITY COMPANY",
+"libelle": "FOREIGN LIMITED LIABILITY COMPANY",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 34573,
+"actives": 34573
 },
 {
 "forme": "FOREIGN BUSINESS CORPORATION",
 "libelle": "FOREIGN BUSINESS CORPORATION",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 83016,
-"actives": 83016
+"total": 27657,
+"actives": 27657
 },
 {
 "forme": "DOMESTIC PROFESSIONAL CORPORATION",
 "libelle": "DOMESTIC PROFESSIONAL CORPORATION",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 12559,
-"actives": 12559
+"total": 4177,
+"actives": 4177
 },
 {
 "forme": "FOREIGN NONPROFIT CORPORATION",
 "libelle": "FOREIGN NONPROFIT CORPORATION",
 "categorie": "ASSOCIATION",
 "elf": null,
-"total": 5932,
-"actives": 5932
+"total": 1978,
+"actives": 1978
 },
 {
 "forme": "DOMESTIC LIMITED PARTNERSHIP",
 "libelle": "DOMESTIC LIMITED PARTNERSHIP",
 "categorie": "PERSONNES",
 "elf": null,
-"total": 2504,
-"actives": 2504
-},
-{
-"forme": "FOREIGN PROFESSIONAL CORPORATION",
-"libelle": "FOREIGN PROFESSIONAL CORPORATION",
-"categorie": "ACTIONS",
-"elf": null,
-"total": 2365,
-"actives": 2365
+"total": 1242,
+"actives": 1242
 },
 {
 "forme": "FOREIGN LIMITED PARTNERSHIP",
 "libelle": "FOREIGN LIMITED PARTNERSHIP",
 "categorie": "PERSONNES",
 "elf": null,
-"total": 1682,
-"actives": 1682
+"total": 836,
+"actives": 836
 },
 {
-"forme": "COOPERATIVE",
-"libelle": "COOPERATIVE",
-"categorie": "COOPERATIVE",
+"forme": "FOREIGN PROFESSIONAL CORPORATION",
+"libelle": "FOREIGN PROFESSIONAL CORPORATION",
+"categorie": "ACTIONS",
 "elf": null,
-"total": 827,
-"actives": 827
+"total": 789,
+"actives": 789
 },
 {
 "forme": "DOMESTIC REGISTERED LIMITED LIABILITY PARTNERSHIP",
 "libelle": "DOMESTIC REGISTERED LIMITED LIABILITY PARTNERSHIP",
 "categorie": "PERSONNES",
 "elf": null,
-"total": 696,
-"actives": 696
+"total": 349,
+"actives": 349
+},
+{
+"forme": "COOPERATIVE",
+"libelle": "COOPERATIVE",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 276,
+"actives": 276
 },
 {
 "forme": "FOREIGN REGISTERED LIMITED LIABILITY PARTNERSHIP",
 "libelle": "FOREIGN REGISTERED LIMITED LIABILITY PARTNERSHIP",
 "categorie": "PERSONNES",
 "elf": null,
-"total": 459,
-"actives": 459
+"total": 231,
+"actives": 231
 },
 {
 "forme": "DISTRICT IMPROVEMENT NONPROFIT",
 "libelle": "DISTRICT IMPROVEMENT NONPROFIT",
 "categorie": "ASSOCIATION",
 "elf": null,
-"total": 390,
-"actives": 390
+"total": 130,
+"actives": 130
 },
 {
 "forme": "FOREIGN BUSINESS TRUST",
 "libelle": "FOREIGN BUSINESS TRUST",
 "categorie": "FIDUCIE",
 "elf": null,
-"total": 220,
-"actives": 220
-},
-{
-"forme": "DOMESTIC BUSINESS TRUST",
-"libelle": "DOMESTIC BUSINESS TRUST",
-"categorie": "FIDUCIE",
-"elf": null,
-"total": 76,
-"actives": 76
+"total": 73,
+"actives": 73
 },
 {
 "forme": "RESERVED NAME",
 "libelle": "RESERVED NAME",
 "categorie": "AUTRE",
 "elf": null,
-"total": 28,
-"actives": 28
+"total": 29,
+"actives": 29
+},
+{
+"forme": "DOMESTIC BUSINESS TRUST",
+"libelle": "DOMESTIC BUSINESS TRUST",
+"categorie": "FIDUCIE",
+"elf": null,
+"total": 25,
+"actives": 25
 },
 {
 "forme": "ACT OF GOVERNMENT",
 "libelle": "ACT OF GOVERNMENT",
 "categorie": "PUBLIC",
 "elf": null,
-"total": 15,
-"actives": 15
-},
-{
-"forme": "DISTRICT IMPROVEMENT PROFIT",
-"libelle": "DISTRICT IMPROVEMENT PROFIT",
-"categorie": "AUTRE",
-"elf": null,
-"total": 6,
-"actives": 6
+"total": 8,
+"actives": 8
 },
 {
 "forme": "REGISTERED NAME",
 "libelle": "REGISTERED NAME",
 "categorie": "AUTRE",
 "elf": null,
-"total": 6,
-"actives": 6
+"total": 7,
+"actives": 7
+},
+{
+"forme": "DISTRICT IMPROVEMENT PROFIT",
+"libelle": "DISTRICT IMPROVEMENT PROFIT",
+"categorie": "AUTRE",
+"elf": null,
+"total": 2,
+"actives": 2
 }
 ]

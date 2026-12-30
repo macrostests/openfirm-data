@@ -4,87 +4,87 @@
 "libelle": "Podnikateľ-fyzická osoba-nezapísaný v obchodnom registri",
 "categorie": "INDIVIDUELLE",
 "elf": "C4PZ",
-"total": 1445995,
-"actives": 478015
+"total": 1408530,
+"actives": 475515
 },
 {
 "forme": "Spoločnosť s ručením obmedzeným",
 "libelle": "Spoločnosť s ručením obmedzeným",
 "categorie": "LIMITEE",
 "elf": "VSZS",
-"total": 510957,
-"actives": 387034
+"total": 510797,
+"actives": 386996
 },
 {
 "forme": "Slobodné povolanie-fyzická osoba podnikajúca na základe iného ako živnostenského zákona",
 "libelle": "Slobodné povolanie-fyzická osoba podnikajúca na základe iného ako živnostenského zákona",
 "categorie": "INDIVIDUELLE",
 "elf": "95MS",
-"total": 142169,
-"actives": 45425
+"total": 87099,
+"actives": 28141
 },
 {
 "forme": "Združenie (zväz, spolok, spoločnosť, klub ai.)",
 "libelle": "Združenie (zväz, spolok, spoločnosť, klub ai.)",
 "categorie": "ASSOCIATION",
 "elf": "RF3D",
-"total": 78412,
-"actives": 71768
+"total": 77594,
+"actives": 71748
 },
 {
 "forme": "Samostatne hospodáriaci roľník nezapísaný v obchodnom registri",
 "libelle": "Samostatne hospodáriaci roľník nezapísaný v obchodnom registri",
 "categorie": "INDIVIDUELLE",
 "elf": "6R72",
-"total": 22205,
-"actives": 8460
-},
-{
-"forme": "Nešpecifikovaná právna forma",
-"libelle": "Nešpecifikovaná právna forma",
-"categorie": "AUTRE",
-"elf": "O0Y2",
-"total": 16558,
-"actives": 1282
+"total": 15466,
+"actives": 4955
 },
 {
 "forme": "Akciová spoločnosť",
 "libelle": "Akciová spoločnosť",
 "categorie": "ACTIONS",
 "elf": "2EEG",
-"total": 13313,
+"total": 13293,
 "actives": 6665
-},
-{
-"forme": "Podnikateľ-fyzická osoba-zapísaný v obchodnom registri",
-"libelle": "Podnikateľ-fyzická osoba-zapísaný v obchodnom registri",
-"categorie": "INDIVIDUELLE",
-"elf": "SPIE",
-"total": 9999,
-"actives": 2
 },
 {
 "forme": "Spoločenstvo vlastníkov bytov a nebytových priestorov",
 "libelle": "Spoločenstvo vlastníkov bytov a nebytových priestorov",
 "categorie": "ASSOCIATION",
 "elf": null,
-"total": 7125,
+"total": 7113,
 "actives": 6610
+},
+{
+"forme": "Podnikateľ-fyzická osoba-zapísaný v obchodnom registri",
+"libelle": "Podnikateľ-fyzická osoba-zapísaný v obchodnom registri",
+"categorie": "INDIVIDUELLE",
+"elf": "SPIE",
+"total": 5736,
+"actives": 1
 },
 {
 "forme": "Spoločenstvá vlastníkov pozemkov, bytov a pod.",
 "libelle": "Spoločenstvá vlastníkov pozemkov, bytov a pod.",
 "categorie": "ASSOCIATION",
 "elf": "ZG2I",
-"total": 5066,
+"total": 5047,
 "actives": 4299
+},
+{
+"forme": "Nešpecifikovaná právna forma",
+"libelle": "Nešpecifikovaná právna forma",
+"categorie": "AUTRE",
+"elf": "O0Y2",
+"total": 4928,
+"actives": 1280
 },
 {
 "forme": "Nezisková organizácia poskytujúca všeobecne prospešné služby",
 "libelle": "Nezisková organizácia poskytujúca všeobecne prospešné služby",
 "categorie": "FONDATION",
 "elf": "VRJP",
-"total": 4443,
+"total": 4427,
 "actives": 3684
 },
 {
@@ -92,7 +92,7 @@
 "libelle": "Družstvo",
 "categorie": "COOPERATIVE",
 "elf": "I7AS",
-"total": 4212,
+"total": 4196,
 "actives": 2110
 },
 {
@@ -100,40 +100,32 @@
 "libelle": "Poľovnícka organizácia",
 "categorie": "ASSOCIATION",
 "elf": null,
-"total": 3924,
-"actives": 3502
+"total": 3907,
+"actives": 3500
 },
 {
 "forme": "Rozpočtová organizácia",
 "libelle": "Rozpočtová organizácia",
 "categorie": "PUBLIC",
 "elf": "1HEP",
-"total": 3836,
+"total": 3813,
 "actives": 3250
-},
-{
-"forme": "Samostatne podnikajúca fyzická osoba",
-"libelle": "Samostatne podnikajúca fyzická osoba",
-"categorie": "INDIVIDUELLE",
-"elf": "N5MX",
-"total": 3430,
-"actives": 1
 },
 {
 "forme": "Cirkevná organizácia",
 "libelle": "Cirkevná organizácia",
 "categorie": "ASSOCIATION",
 "elf": "GY5R",
-"total": 3068,
-"actives": 2980
+"total": 3066,
+"actives": 2978
 },
 {
 "forme": "Obec (obecný úrad), mesto (mestský úrad)",
 "libelle": "Obec (obecný úrad), mesto (mestský úrad)",
 "categorie": "PUBLIC",
 "elf": "L9WT",
-"total": 2926,
-"actives": 2926
+"total": 2924,
+"actives": 2924
 },
 {
 "forme": "Pozemkové spoločenstvo",
@@ -148,15 +140,15 @@
 "libelle": "Štátny podnik",
 "categorie": "INDIVIDUELLE",
 "elf": "Y1X5",
-"total": 2428,
-"actives": 72
+"total": 2342,
+"actives": 71
 },
 {
 "forme": "Verejná obchodná spoločnosť",
 "libelle": "Verejná obchodná spoločnosť",
 "categorie": "AUTRE",
 "elf": "5J5Y",
-"total": 2166,
+"total": 2157,
 "actives": 769
 },
 {
@@ -164,8 +156,16 @@
 "libelle": "Záujmové združenie právnických osôb",
 "categorie": "ASSOCIATION",
 "elf": "SIRY",
-"total": 2063,
-"actives": 1756
+"total": 2042,
+"actives": 1752
+},
+{
+"forme": "Samostatne podnikajúca fyzická osoba",
+"libelle": "Samostatne podnikajúca fyzická osoba",
+"categorie": "INDIVIDUELLE",
+"elf": "N5MX",
+"total": 2041,
+"actives": 1
 },
 {
 "forme": "Komanditná spoločnosť",
@@ -180,32 +180,32 @@
 "libelle": "Nezisková organizácia",
 "categorie": "AUTRE",
 "elf": "YRIU",
-"total": 1313,
-"actives": 1002
-},
-{
-"forme": "Nadácia",
-"libelle": "Nadácia",
-"categorie": "FONDATION",
-"elf": "U7QK",
-"total": 1213,
-"actives": 825
+"total": 1305,
+"actives": 998
 },
 {
 "forme": "Podnik zahraničnej osoby (organizačná zložka podniku zahraničnej osoby)",
 "libelle": "Podnik zahraničnej osoby (organizačná zložka podniku zahraničnej osoby)",
 "categorie": "AUTRE",
 "elf": "J8DW",
-"total": 1185,
+"total": 1157,
 "actives": 10
+},
+{
+"forme": "Nadácia",
+"libelle": "Nadácia",
+"categorie": "FONDATION",
+"elf": "U7QK",
+"total": 1082,
+"actives": 825
 },
 {
 "forme": "Príspevková organizácia",
 "libelle": "Príspevková organizácia",
 "categorie": "PUBLIC",
 "elf": "43MZ",
-"total": 841,
-"actives": 658
+"total": 814,
+"actives": 657
 },
 {
 "forme": "Neinvestičný fond",
@@ -236,7 +236,7 @@
 "libelle": "Organizačná zložka podniku",
 "categorie": "AUTRE",
 "elf": "YGN4",
-"total": 595,
+"total": 580,
 "actives": 8
 },
 {
@@ -244,16 +244,8 @@
 "libelle": "Zahraničná osoba, právnická osoba so sídlom mimo územia SR",
 "categorie": "AUTRE",
 "elf": "1K73",
-"total": 585,
+"total": 567,
 "actives": 55
-},
-{
-"forme": "Národný výbor",
-"libelle": "Národný výbor",
-"categorie": "AUTRE",
-"elf": "4GX1",
-"total": 395,
-"actives": 0
 },
 {
 "forme": "Európska spoločnosť",
@@ -268,15 +260,23 @@
 "libelle": "Verejnoprávna inštitúcia",
 "categorie": "AUTRE",
 "elf": "YF99",
-"total": 352,
-"actives": 350
+"total": 350,
+"actives": 349
+},
+{
+"forme": "Národný výbor",
+"libelle": "Národný výbor",
+"categorie": "AUTRE",
+"elf": "4GX1",
+"total": 311,
+"actives": 0
 },
 {
 "forme": "Obecný podnik",
 "libelle": "Obecný podnik",
 "categorie": "INDIVIDUELLE",
 "elf": "1CSW",
-"total": 312,
+"total": 292,
 "actives": 2
 },
 {
@@ -284,7 +284,7 @@
 "libelle": "Politická strana, politické hnutie",
 "categorie": "ASSOCIATION",
 "elf": "XLXU",
-"total": 274,
+"total": 273,
 "actives": 168
 },
 {
@@ -308,8 +308,8 @@
 "libelle": "Verejná výskumná inštitúcia",
 "categorie": "AUTRE",
 "elf": null,
-"total": 48,
-"actives": 48
+"total": 47,
+"actives": 47
 },
 {
 "forme": "Komora (s výnimkou profesných komôr)",
@@ -324,7 +324,7 @@
 "libelle": "Stavovská organizácia - profesná komora",
 "categorie": "AUTRE",
 "elf": "5YBL",
-"total": 30,
+"total": 29,
 "actives": 29
 },
 {
@@ -332,32 +332,24 @@
 "libelle": "Slobodné povolanie-fyzická osoba podnikajúca na základe iného ako živnostenského zákona zapísaná v obchodnom registri",
 "categorie": "INDIVIDUELLE",
 "elf": "MSGT",
-"total": 28,
-"actives": 26
-},
-{
-"forme": "Obecný úrad",
-"libelle": "Obecný úrad",
-"categorie": "AUTRE",
-"elf": "OKAZ",
-"total": 24,
-"actives": 0
+"total": 20,
+"actives": 20
 },
 {
 "forme": "Iná právnicka osoba",
 "libelle": "Iná právnicka osoba",
 "categorie": "AUTRE",
 "elf": "PX29",
-"total": 21,
+"total": 19,
 "actives": 0
 },
 {
-"forme": "Podnikateľ-fyzická osoba-nezapís.v OR-podnikajúca súčasne ako osoba so slobodným povolaním",
-"libelle": "Podnikateľ-fyzická osoba-nezapís.v OR-podnikajúca súčasne ako osoba so slobodným povolaním",
-"categorie": "INDIVIDUELLE",
-"elf": "SQ4I",
-"total": 14,
-"actives": 10
+"forme": "Obecný úrad",
+"libelle": "Obecný úrad",
+"categorie": "AUTRE",
+"elf": "OKAZ",
+"total": 18,
+"actives": 0
 },
 {
 "forme": "Európske zoskupenie hospodárskych záujmov",
@@ -366,6 +358,14 @@
 "elf": "YVE8",
 "total": 14,
 "actives": 10
+},
+{
+"forme": "Podnikateľ-fyzická osoba-nezapís.v OR-podnikajúca súčasne ako osoba so slobodným povolaním",
+"libelle": "Podnikateľ-fyzická osoba-nezapís.v OR-podnikajúca súčasne ako osoba so slobodným povolaním",
+"categorie": "INDIVIDUELLE",
+"elf": "SQ4I",
+"total": 13,
+"actives": 9
 },
 {
 "forme": "Európske družstvo",
@@ -384,12 +384,12 @@
 "actives": 8
 },
 {
-"forme": "Fondy",
-"libelle": "Fondy",
+"forme": "Európske zoskupenie územnej spolupráce",
+"libelle": "Európske zoskupenie územnej spolupráce",
 "categorie": "AUTRE",
-"elf": "7EG2",
-"total": 6,
-"actives": 3
+"elf": "VATN",
+"total": 5,
+"actives": 5
 },
 {
 "forme": "Iná organizácia verejnej správy",
@@ -400,36 +400,20 @@
 "actives": 5
 },
 {
-"forme": "Európske zoskupenie územnej spolupráce",
-"libelle": "Európske zoskupenie územnej spolupráce",
+"forme": "Fondy",
+"libelle": "Fondy",
 "categorie": "AUTRE",
-"elf": "VATN",
-"total": 5,
-"actives": 5
-},
-{
-"forme": "Podnikateľ-fyzická osoba-nezapís.v OR-podnikajúca súčasne ako sam.hosp.roľník",
-"libelle": "Podnikateľ-fyzická osoba-nezapís.v OR-podnikajúca súčasne ako sam.hosp.roľník",
-"categorie": "INDIVIDUELLE",
-"elf": "TG3X",
-"total": 5,
-"actives": 5
+"elf": "7EG2",
+"total": 3,
+"actives": 3
 },
 {
 "forme": "Fyzická osoba-príležitostne činná-zapísaná v registri daňového informačného systému",
 "libelle": "Fyzická osoba-príležitostne činná-zapísaná v registri daňového informačného systému",
 "categorie": "INDIVIDUELLE",
 "elf": "FDVU",
-"total": 4,
-"actives": 1
-},
-{
-"forme": "Zahraničné kultúrne, informačné stredisko, rozhlasová, tlačová a televízna agentúra",
-"libelle": "Zahraničné kultúrne, informačné stredisko, rozhlasová, tlačová a televízna agentúra",
-"categorie": "AUTRE",
-"elf": "VSC1",
 "total": 2,
-"actives": 2
+"actives": 0
 },
 {
 "forme": "Rozpočtové a príspevkové organizácie",
@@ -440,12 +424,20 @@
 "actives": 0
 },
 {
-"forme": "Zahraničná osoba, fyzická osoba s bydliskom mimo územia SR",
-"libelle": "Zahraničná osoba, fyzická osoba s bydliskom mimo územia SR",
+"forme": "Podnikateľ-fyzická osoba-nezapís.v OR-podnikajúca súčasne ako sam.hosp.roľník",
+"libelle": "Podnikateľ-fyzická osoba-nezapís.v OR-podnikajúca súčasne ako sam.hosp.roľník",
 "categorie": "INDIVIDUELLE",
-"elf": "E9SH",
+"elf": "TG3X",
 "total": 2,
-"actives": 1
+"actives": 2
+},
+{
+"forme": "Zahraničné kultúrne, informačné stredisko, rozhlasová, tlačová a televízna agentúra",
+"libelle": "Zahraničné kultúrne, informačné stredisko, rozhlasová, tlačová a televízna agentúra",
+"categorie": "AUTRE",
+"elf": "VSC1",
+"total": 2,
+"actives": 2
 },
 {
 "forme": "Národná banka Slovenska",
@@ -456,10 +448,10 @@
 "actives": 1
 },
 {
-"forme": "Podnikateľ-fyzická osoba-zapís.v OR-podnikajúca súčasne ako sam.hosp.roľník",
-"libelle": "Podnikateľ-fyzická osoba-zapís.v OR-podnikajúca súčasne ako sam.hosp.roľník",
+"forme": "Zahraničná osoba, fyzická osoba s bydliskom mimo územia SR",
+"libelle": "Zahraničná osoba, fyzická osoba s bydliskom mimo územia SR",
 "categorie": "INDIVIDUELLE",
-"elf": "93WZ",
+"elf": "E9SH",
 "total": 1,
 "actives": 1
 },

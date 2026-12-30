@@ -12,8 +12,8 @@
 "libelle": "E-ORGFO",
 "categorie": "INDIVIDUELLE",
 "elf": null,
-"total": 1041753,
-"actives": 227769
+"total": 932048,
+"actives": 221586
 },
 {
 "forme": "HB-ORGFO",
@@ -60,15 +60,15 @@
 "libelle": "I-ORGFO",
 "categorie": "ASSOCIATION",
 "elf": null,
-"total": 2338,
-"actives": 1028
+"total": 2305,
+"actives": 1027
 },
 {
 "forme": "S-ORGFO",
 "libelle": "S-ORGFO",
 "categorie": "FONDATION",
 "elf": null,
-"total": 395,
+"total": 393,
 "actives": 0
 },
 {
