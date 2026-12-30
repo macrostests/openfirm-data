@@ -181,6 +181,9 @@ REGLES_PAYS = {
     "co": [("LIMITEE", r"^EMPRESAS UNIPERSONALES"), ("ASSOCIATION", r"^CORPORACIONES$"), ("COOPERATIVE", r"^FONDO DE EMPLEADOS")],
     "ar": [("PERSONNES", r"CAPITULO I SECCION IV"), ("ACTIONS", r"^ECONOMIA MIXTA")],
     "au": [("FIDUCIE", r"Superannuation Fund|APRA Fund|Approved Deposit"), ("ASSOCIATION", r"^Strata"), ("COOPERATIVE", r"^Co-operative")],
+    "id": [("LIMITEE", r"^Perseroan Terbatas"), ("PERSONNES", r"^Persekutuan"), ("COOPERATIVE", r"^Koperasi")], "is": [("LIMITEE", r"^Einkahluta"), ("ACTIONS", r"^Hluta"), ("PERSONNES", r"^Sameignar"), ("COOPERATIVE", r"^Samvinnu"), ("FONDATION", r"^Sjálfseignar")],
+    "pe": [("LIMITEE", r"^Empresa Individual")], "py": [("LIMITEE", r"^Empresa Individual")], "gt": [("LIMITEE", r"^Empresa Individual")], "za": [("LIMITEE", r"^(Close Corp|Private Comp)"), ("ASSOCIATION", r"^Non-Profit")], "cn": [("PERSONNES", r"合伙"), ("LIMITEE", r"有限责任公司")],
+    "mx": [("PERSONNES", r"^Sociedad (Civil|de Producción)")], "it": [("ACTIONS", r"^Società per Azioni")], "dk": [("LIMITEE", r"^Iværks")],
     "ph": [("INDIVIDUELLE", r"^Single Propriet")], "mo": [("INDIVIDUELLE", r"pessoa singular")], "tn": [("LIMITEE", r"^SUARL$")],
 }
 
