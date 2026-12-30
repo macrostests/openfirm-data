@@ -862,7 +862,14 @@ def pl_impots(c):
         R = [(re.sub(r"\D", "", str(int(r[K[0]]) if isinstance(r[K[0]], float) else r[K[0]] or "")).zfill(10), str(r[nom]), int(an), liste, *(nb(r[k]) if k is not None else None for k in K[1:])) for r in L[e + 1:]]
         R = [r for r in R if len(r[0]) == 10 and r[0] != "0" * 10]
         c.executemany("INSERT INTO d VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)", R); print(an, liste, len(R), "sociétés", flush=True)
-    c.execute("CREATE TABLE t AS SELECT nip numero, * EXCLUDE (nip) FROM d")    # notre base polonaise n'a pas le numéro NIP : rangé à part, sans lien
+    # Notre base polonaise n'a pas le numéro NIP : relié seulement si le nom légal complet, forme comprise, est identique et unique des deux côtés
+    s3 = r2(); s3.download_file(SEAU, f"{RACINE}pl/entreprises.parquet", "/tmp/b0.parquet")
+    n = lambda x: f"""regexp_replace(replace(replace(replace(replace(regexp_replace(strip_accents(upper({x})), '\\s+', ' ', 'g'), 'Ł', 'L'), 'SP. Z O.O.', 'SPOLKA Z OGRANICZONA ODPOWIEDZIALNOSCIA'), 'SP. Z O. O.', 'SPOLKA Z OGRANICZONA ODPOWIEDZIALNOSCIA'), 'S.A.', 'SPOLKA AKCYJNA'), '[^0-9A-Z]', '', 'g')"""
+    c.execute(f"CREATE TABLE bn AS SELECT {n('nom')} x, any_value(CAST(numero AS VARCHAR)) numero_fiche FROM '/tmp/b0.parquet' GROUP BY 1 HAVING count(*) = 1 AND length(x) > 6")
+    c.execute(f"CREATE TABLE dn AS SELECT x, any_value(nip) nip FROM (SELECT DISTINCT nip, {n('nom')} x FROM d) GROUP BY 1 HAVING count(DISTINCT nip) = 1")
+    c.execute("CREATE TABLE l AS SELECT nip, any_value(numero_fiche) numero_fiche FROM dn JOIN bn USING (x) GROUP BY 1 HAVING count(DISTINCT numero_fiche) = 1")
+    print("base :", c.execute("SELECT count(*), count(DISTINCT source), any_value(regexp_replace(CAST(numero AS VARCHAR), '[0-9]', '9', 'g')) FROM '/tmp/b0.parquet'").fetchone(), "; NIP reliés :", c.execute("SELECT count(*), count(DISTINCT numero_fiche) FROM l").fetchone(), flush=True)
+    c.execute("CREATE TABLE t AS SELECT d.nip numero, l.numero_fiche, d.* EXCLUDE (nip) FROM d LEFT JOIN l USING (nip)")
 
 
 def base(c, f):
