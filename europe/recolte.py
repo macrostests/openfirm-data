@@ -1374,12 +1374,27 @@ def equateur():
             if re.search(motif, n): return f
         return "SOCIEDAD"
     d["forme_ec"] = [f_ec(str(t).upper(), n) for t, n in zip(d[ct].fillna(""), nomu)]
+    # 30.12 : annuaire officiel des sociétés (Superintendencia de Compañías, refait chaque jour) : forme exacte, dissolutions, sociétés absentes du SRI. Représentant, téléphone et fonction ne sont pas lus
+    try:
+        telecharger("https://mercadodevalores.supercias.gob.ec/reportes/excel/directorio_companias.xlsx", "/tmp/sc.xlsx")
+        c = pd.read_excel("/tmp/sc.xlsx", header=4, dtype=str, usecols=["EXPEDIENTE", "RUC", "NOMBRE", "SITUACIÓN LEGAL", "FECHA_CONSTITUCION", "TIPO", "CANTÓN", "CIIU NIVEL 6"]); os.remove("/tmp/sc.xlsx")
+        if len(c) < 150000:
+            raise RuntimeError(f"annuaire trop court ({len(c)})")
+        c = c[~c["SITUACIÓN LEGAL"].fillna("").str.contains("DUPLICIDAD")]; c["RUC"] = c["RUC"].fillna("").str.strip(); c["TIPO"] = c["TIPO"].fillna("").str.replace(r"\s+", " ", regex=True).str.strip(); k = c[c["RUC"].str.fullmatch(r"\d{13}")].drop_duplicates("RUC").set_index("RUC")
+        cr, cs = trouve(d, "numero ruc", "ruc"), trouve(d, "estado contribuyente"); num = d[cr].fillna("").astype(str).str.strip(); t = num.map(k["TIPO"]); d["forme_ec"] = t.where(t.fillna("").ne(""), d["forme_ec"])
+        l = num.map(k["SITUACIÓN LEGAL"]).fillna(""); fin = l.str.startswith(("DISOLUCI", "CANCELACI")) & d[cs].fillna("").str.strip().str.upper().eq("ACTIVO"); d.loc[fin, cs] = "EN DISOLUCION"
+        n = c[~c["RUC"].isin(set(num))]; ajout = pd.DataFrame({cr: n["RUC"].where(n["RUC"].str.fullmatch(r"\d{13}"), "EXP-" + n["EXPEDIENTE"].fillna("").str.strip()), cn: n["NOMBRE"], ct: "SOCIEDAD", "forme_ec": n["TIPO"],
+            cs: n["SITUACIÓN LEGAL"].fillna("").map(lambda x: "ACTIVO" if x == "ACTIVA" else "EN DISOLUCION"), trouve(d, "fecha inicio actividades"): pd.to_datetime(n["FECHA_CONSTITUCION"], dayfirst=True, errors="coerce").dt.strftime("%Y-%m-%d"), trouve(d, "descripcion canton", "canton"): n["CANTÓN"], trouve(d, "actividad economica"): n["CIIU NIVEL 6"]})
+        print(f"[ec] annuaire des sociétés : {len(c)} lignes, {len(k)} avec un RUC, {int(t.notna().sum())} lignes du SRI reliées, {int(fin.sum())} en dissolution, {len(ajout)} ajoutées ; dates de constitution lues {round(100 * ajout[trouve(d, 'fecha inicio actividades')].notna().mean(), 1)} %", flush=True)
+        d = pd.concat([d, ajout], ignore_index=True)
+    except Exception as e:   # sans l'annuaire, la base du SRI suffit
+        print(f"[ec] annuaire des sociétés non lu : {type(e).__name__} {str(e)[:150]}", flush=True)
     print(f"[ec] formes : {d['forme_ec'].value_counts().head(12).to_dict()}", flush=True)
     generique("ec", d, source="Servicio de Rentas Internas (catastro RUC, datos abiertos)", licence="CC BY",
               num=("numero ruc", "ruc"), nom=("razon social",), forme=("forme_ec",), statut=("estado contribuyente",),
               debut=("fecha inicio actividades",), fin=("fecha suspension definitiva",), ville=("descripcion canton", "canton"),
               act=("actividad economica",),
-              actif=lambda x: "actif" if x.strip().upper() == "ACTIVO" else ("radie" if x.strip() else "autre"),
+              actif=lambda x: "actif" if x.strip().upper() == "ACTIVO" else ("radie" if x.strip() and not x.startswith("EN DISOL") else "autre"),
               perso=lambda d: d[trouve(d, "tipo contribuyente") or d.columns[0]].fillna("").str.upper().str.contains("NATURAL"))
 
 
