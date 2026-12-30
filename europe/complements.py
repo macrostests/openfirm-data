@@ -682,7 +682,7 @@ def br_dettes(c):
     c.execute("CREATE TABLE d (numero VARCHAR, genre VARCHAR, inscriptions BIGINT, montant DOUBLE, ajuizado DOUBLE, premiere DATE, derniere DATE)")
     import shutil
     for x in z:
-        telecharger(f"{b}{t}/{x}", "/tmp/z.zip"); genre = "FGTS" if "FGTS" in x.upper() else "sociale" if "NAO" not in x.upper() else "fiscale"
+        telecharger(f"{b}{t}/{x}", "/tmp/z.zip"); genre = "FGTS" if "FGTS" in x.upper() else "fiscale" if "SIDA" in x.upper() or "NAO" in x.upper() else "sociale"
         with zipfile.ZipFile("/tmp/z.zip") as f:
             for m in f.namelist():
                 with f.open(m) as a, open("/tmp/a.csv", "wb") as g:
