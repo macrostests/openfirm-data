@@ -607,5 +607,6 @@
  "tn": {"freq": "quotidien", "paquets_jour": 5, "registre": "Tunisie, Registre national des entreprises (recherche publique), personnes morales ; plusieurs passages, puis un parcours par mois"},
  "vu": {"freq": "mensuel", "jour": 12, "registre": "Vanuatu, VFSC (recherche publique)"},
  "peppol": {"freq": "hebdo", "jour": 0, "registre": "Annuaire Peppol (OpenPeppol), export public ; complète neuf pays incomplets", "donne": ["be", "nz", "nl", "dk", "ae", "my", "is", "it", "om"]},
- "peppol-pays": {"freq": "jamais", "registre": "les mêmes pays, depuis le dernier export", "donne": ["be", "nz", "nl", "dk", "ae", "my", "is", "it", "om"]}
+ "peppol-pays": {"freq": "jamais", "registre": "les mêmes pays, depuis le dernier export", "donne": ["be", "nz", "nl", "dk", "ae", "my", "is", "it", "om"]},
+ "mh": {"freq": "jamais", "registre": "Îles Marshall, International Registries, Inc. : lu dans un navigateur du 28 au 30.12.2026 ; à refaire dans un navigateur"}
 }
