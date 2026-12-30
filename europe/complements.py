@@ -50,15 +50,41 @@ def encodage(chemin):
 
 def lire_csv(c, table, chemin, **o):
     """CSV tout en texte. Le nombre de lignes refusées est montré, jamais leur contenu ; plus de 1 % : la lecture s'arrête."""
-    opt = ", ".join(f"{k}={v!r}" if isinstance(v, str) else f"{k}={str(v).lower()}" for k, v in {"header": True, **o}.items() if k != "ignore_errors")
     enc = encodage(chemin)
-    if enc != "utf-8":    # DuckDB refuse certains octets de Windows-1252 : le fichier est d'abord réécrit en UTF-8
-        with open(chemin, encoding="cp1252", errors="replace", newline="") as f, open(chemin + ".u", "w", encoding="utf-8", newline="") as g:
+    if enc != "utf-8":    # réécrit en UTF-8 : presque tout en UTF-8 avec quelques octets abîmés, ou Windows-1252
+        with open(chemin, "rb") as f:
+            debut = f.read(1 << 20).decode("utf-8", "replace")
+        abime = debut.count("\ufffd") < 0.2 * sum(x > "\x7f" for x in debut)
+        with open(chemin, encoding="utf-8" if abime else "cp1252", errors="replace", newline="") as f, open(chemin + ".u", "w", encoding="utf-8", newline="") as g:
             while b := f.read(1 << 22):
                 g.write(b)
-        os.replace(chemin + ".u", chemin)
-    c.execute(f"CREATE OR REPLACE TABLE {table} AS SELECT * FROM read_csv('{chemin}', all_varchar=true, store_rejects=true, rejects_table='rj', rejects_scan='rs', {opt})")
-    rejets, n = c.execute("SELECT (SELECT count(*) FROM rj), count(*) FROM " + table).fetchone()
+        os.replace(chemin + ".u", chemin); enc = "utf-8 abîmé" if abime else "cp1252"
+    refus = 0
+    for essai in (0, 1):
+        opt = ", ".join(f"{k}={v!r}" if isinstance(v, str) else f"{k}={str(v).lower()}" for k, v in {"header": True, **o}.items() if k != "ignore_errors")
+        try:
+            c.execute(f"CREATE OR REPLACE TABLE {table} AS SELECT * FROM read_csv('{chemin}', all_varchar=true, store_rejects=true, rejects_table='rj', rejects_scan='rs', {opt})")
+            break
+        except duckdb.InvalidInputException:
+            if essai:
+                raise
+            # DuckDB ne reconnaît pas le format : relu avec le lecteur CSV de Python, lignes de longueur différente écartées et comptées
+            import csv
+            for x in ("rj", "rs"):
+                c.execute(f"DROP TABLE IF EXISTS {x}")
+            with open(chemin, encoding="utf-8", newline="") as f, open(chemin + ".p", "w", encoding="utf-8", newline="") as g:
+                r = csv.reader(f, delimiter=o.get("delim", ","), quotechar=o.get("quote") or None, quoting=csv.QUOTE_MINIMAL if o.get("quote") else csv.QUOTE_NONE)
+                w = csv.writer(g, quoting=csv.QUOTE_ALL); e = [x.strip() for x in next(r)]; w.writerow(e); L = {}
+                for l in r:
+                    L[len(l)] = L.get(len(l), 0) + 1
+                    l = l[:-1] if len(l) == len(e) + 1 and not l[-1] else l
+                    if len(l) == len(e):
+                        w.writerow(l)
+                    elif l:
+                        refus += 1
+            print("lecteur Python ; colonnes de l'en-tête", len(e), "; lignes par nombre de colonnes", L, flush=True)
+            os.replace(chemin + ".p", chemin); o = {"delim": ",", "quote": '"', "escape": '"'}
+    rejets, n = c.execute("SELECT (SELECT count(*) FROM rj), count(*) FROM " + table).fetchone(); rejets += refus
     c.execute("DROP TABLE rj; DROP TABLE rs")
     print(f"{table} : {n} lignes, {rejets} refusées, {enc}, colonnes {colonnes(c, table)}", flush=True)
     if rejets > 0.01 * max(n, 1):
