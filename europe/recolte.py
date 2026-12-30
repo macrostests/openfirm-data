@@ -11667,6 +11667,7 @@ def illinois():   # 28.12 : Illinois, accord de Louis (carte du 28.12, 21 h 16).
     ecrire("us-il", d.reset_index(drop=True), {"registre": True, "partiel": True, "note": "registre de l'État au 15 novembre 2023, situation déduite des rapports annuels ; rien de plus récent n'est accessible gratuitement"})
 
 
+MOTIF_PERSO = {"pe": "^1[0-9]{10}$", "ec": "^[0-9]{2}[0-5][0-9]{7}001$", "se": "^(16|18|19|20)?[0-9]{2}[01][0-9]{7}$", "py": "^[1-7]?[0-9]{1,6}(-[0-9])?$"}
 ID_PERSO = ("pe", "ec", "se", "co", "py")   # 28.12 : le numéro d'une entreprise individuelle y est (ou contient) le numéro d'identité de la personne
 
 
@@ -11798,6 +11799,185 @@ def canada_provinces():   # 28.12 : provinces canadiennes sans registre gratuit 
             ecrire(cc, g, {"partiel": True, "note": "licences et inscriptions publiques réunies par Statistique Canada en 2023, pas le registre de la province"})
         except Exception as x:
             print(f"[{cc}] ÉCHEC : {type(x).__name__} {str(x)[:150]}", flush=True)
+
+
+def controle():   # 30.12 : second contrôle de toutes les bases (demande de Louis) : comptes seulement. Rien n'est changé dans R2, sauf le résultat (_state/europe/controle.json)
+    import duckdb
+    s = r2(); ici = os.path.dirname(os.path.abspath(__file__)); cad = json.load(open(f"{ici}/cadence.json")); man = r2_json("paquets/manifeste.json") or {}
+    donne = {x: k for k, v in cad.items() if isinstance(v, dict) for x in (v.get("donne") or [])}; bases = []; T = {}; C = [c for c in COLS if c not in ("id", "pays")]
+    for p in s.get_paginator("list_objects_v2").paginate(Bucket="openfirm-site", Prefix="_state/europe/", Delimiter="/"):
+        bases += [c["Prefix"].split("/")[-2] for c in p.get("CommonPrefixes", [])]
+    bases = [b for b in bases if re.fullmatch(r"[a-z]{2}(-[a-z]{2})?", b)]; print(f"[ctl] {len(bases)} dossiers", flush=True)
+    for cc in sorted(bases):
+        f = "/tmp/ctl.parquet"; st = r2_json(f"{cc}/stats.json") or {}
+        try:
+            s.download_file("openfirm-site", f"_state/europe/{cc}/entreprises.parquet", f)
+        except Exception as x:
+            print(f"[ctl] {cc} : pas de base ({type(x).__name__})", flush=True); continue
+        try:
+            con = duckdb.connect(); con.execute("SET memory_limit='10GB'; SET temp_directory='/tmp/duck'; SET threads=4"); cols = {r[0] for r in con.execute(f"DESCRIBE SELECT * FROM '{f}'").fetchall()}
+            t = lambda c: f"nullif(trim(CAST({c} AS VARCHAR)), '')"; d8 = lambda c: f"try_cast(substr({t(c)}, 1, 10) AS DATE)"
+            q = ["count(*) AS n", "count(DISTINCT hash(id)) AS ids", "count(DISTINCT source) AS nsrc", "min(source) AS src"] + [f"count({t(c)}) AS p_{c}" for c in C if c in cols]
+            q += [f"count(*) FILTER (statut = '{v}') AS s_{v}" for v in ("actif", "radie", "autre")] + ["count(*) FILTER (statut IS NULL OR statut NOT IN ('actif','radie','autre')) AS s_inconnu", "count(*) FILTER (regexp_matches(CAST(nom AS VARCHAR), '[0-9]{9}')) AS nom_9chiffres", "count(*) FILTER (contains(CAST(nom AS VARCHAR), '@') AND regexp_matches(CAST(nom AS VARCHAR), '[^ ]@[^ ]+[.][a-z]')) AS nom_courriel",
+                  "count(*) FILTER (regexp_matches(CAST(nom AS VARCHAR), '&[a-z]+;|&#[0-9]+;|\ufffd|Ã[©¨]')) AS nom_abime", "count(*) FILTER (regexp_matches(CAST(nom AS VARCHAR), '^(nan|None|null|NULL)$')) AS nom_nul"]
+            for c in ("date_debut", "date_fin"):
+                if c in cols:
+                    q += [f"count(*) FILTER ({t(c)} IS NOT NULL AND {d8(c)} IS NULL) AS {c}_illisible", f"count(*) FILTER ({d8(c)} > current_date + {31 if c == 'date_debut' else 366}) AS {c}_futur", f"count(*) FILTER ({d8(c)} < DATE '1600-01-01') AS {c}_ancien", f"CAST(max({d8(c)}) FILTER ({d8(c)} <= current_date) AS VARCHAR) AS {c}_max"]
+            r = con.execute(f"SELECT {', '.join(q)} FROM '{f}'").fetchdf().iloc[0].to_dict(); con.close()
+        except Exception as x:
+            print(f"[ctl] {cc} ÉCHEC {type(x).__name__} {str(x)[:200]}", flush=True); os.remove(f); continue
+        os.remove(f); r = {k: (v.item() if hasattr(v, "item") else v) for k, v in r.items()}; n = max(1, r["n"]); A = []; pc = lambda k: round(100 * r.get(k, 0) / n, 1)
+        fo = f"{ici}/formes/{cc}.json"; F = json.load(open(fo)) if os.path.exists(fo) else None; ft = sum(x["total"] for x in F) if F else 0; fc = round(100 * sum(x["total"] for x in F if x["categorie"] != "AUTRE") / max(1, ft), 1) if F else None
+        vi = f"{ici}/villes/{cc}.json"; V = json.load(open(vi)) if os.path.exists(vi) else None; pq_ = (man.get(cc) or {}).get("total"); tot = st.get("total") or st.get("lignes"); age = (pd.Timestamp.now() - pd.Timestamp(st["lu_le"])).days if st.get("lu_le") else None; k = cc if cc in cad else donne.get(cc); gl = "GLEIF" in str(r["src"]) and r["nsrc"] == 1
+        for cond, txt in ((tot != r["n"], f"stats.json dit {tot}"), (r["ids"] < r["n"] * 0.9999, f"{r['n'] - r['ids']} identifiants en double"), (pc("p_nom") < 99, f"nom {pc('p_nom')} %"), (r["s_inconnu"], f"{r['s_inconnu']} statuts inconnus"), (r["s_actif"] == 0, "aucune active"), (r["nom_9chiffres"] > 0, f"{r['nom_9chiffres']} noms avec 9 chiffres"),
+                          (r["nom_courriel"] > 0, f"{r['nom_courriel']} noms avec courriel"), (r["nom_abime"] > 0.0005 * n, f"{r['nom_abime']} noms abîmés"), (r["nom_nul"] > 5, f"{r['nom_nul']} noms « nan »"), (r.get("date_debut_illisible", 0) > 0.001 * n, f"{r.get('date_debut_illisible')} dates de début illisibles"), (r.get("date_debut_futur", 0) > 0.0005 * n, f"{r.get('date_debut_futur')} débuts futurs"),
+                          (r.get("date_fin_illisible", 0) > 0.001 * n, f"{r.get('date_fin_illisible')} dates de fin illisibles"), (F is None, "formes absentes"), (F is not None and abs(ft - r["n"]) > 0.02 * n, f"formes calculées sur {ft}"), (fc is not None and fc < 70, f"formes classées {fc} %"), (V is None, "villes absentes"), (V is not None and not V, "aucune ville placée"),
+                          (pq_ is None, "fiches absentes"), (pq_ is not None and abs(pq_ - r["n"]) > 0.01 * n, f"fiches {pq_}"), (k is None and not gl, "pas de mise à jour planifiée"), (age is not None and age > 35, f"lue il y a {age} jours")):
+            if cond:
+                A.append(txt)
+        T[cc] = {**r, "lu_le": st.get("lu_le"), "partiel": bool(st.get("partiel")), "gleif": gl, "formes": fc, "fiches": pq_, "anomalies": A}
+        print(f"[ctl] {cc} {r['n']}{' LEI' if gl else ' P' if st.get('partiel') else ''} act {r['s_actif']} | " + " ".join(f"{a}={pc('p_' + c)}" for a, c in (("forme", "forme_brute"), ("deb", "date_debut"), ("fin", "date_fin"), ("cp", "code_postal"), ("ville", "ville"), ("naf", "activite_brute"), ("lei", "lei"))) + f" | max {r.get('date_debut_max')} | " + " ; ".join(A), flush=True)
+    s.put_object(Bucket="openfirm-site", Key="_state/europe/controle.json", Body=json.dumps(T, ensure_ascii=False, default=str).encode(), ContentType="application/json")
+    print(f"[ctl] fin : {len(T)} bases, {sum(v['n'] for v in T.values())} lignes, {sum(1 for v in T.values() if v['anomalies'])} avec une anomalie", flush=True)
+
+
+def repare_nom(x):   # 30.12 : « &amp; », « SociÃ©tÃ© » ; ce qui est déjà perdu (caractère de remplacement) reste tel quel
+    import html
+    y = html.unescape(html.unescape(x))
+    if re.search(r"[ÃÂ][\u0080-\u00bf\u0152-\u2122]", y):
+        for enc in ("cp1252", "latin-1"):
+            try:
+                y = y.encode(enc).decode("utf-8"); break
+            except (UnicodeEncodeError, UnicodeDecodeError):
+                pass
+    return re.sub(r"\s+", " ", y).strip() or None
+
+
+def normaliser(cc, dossier=None):
+    """30.12 (contrôle demandé par Louis) : même présentation pour toutes les bases, juste après la récolte. Dates en AAAA-MM-JJ (ou AAAA-MM), dates impossibles vidées, noms « None » vidés, caractères abîmés réparés, une seule ligne par numéro.
+    La ligne gardée est l'active, sinon la première du fichier source ; les autres (établissements, anciennes chambres) restent à part dans doublons.parquet, sociétés seulement. Rend le nombre de lignes changées."""
+    import duckdb, shutil
+    neuf = f"/tmp/neuf-{cc}.parquet"; dos = dossier or f"{SORTIE}/{cc}"; f = f"{dos}/entreprises.parquet"
+    if not os.path.exists(f):
+        return 0
+    con = duckdb.connect(); con.execute("SET memory_limit='9GB'; SET temp_directory='/tmp/duck'; SET threads=4; SET preserve_insertion_order=true"); q = lambda x: con.execute(x).fetchall()
+    cols = {r[0]: r[1] for r in q(f"DESCRIBE SELECT * FROM '{f}'")}; n0 = q(f"SELECT count(*) FROM '{f}'")[0][0]; rempl, note = {}, {}
+    for c in ("date_debut", "date_fin"):
+        if c not in cols:
+            continue
+        v = f"nullif(trim(CAST({c} AS VARCHAR)), '')"; iso = rf"regexp_full_match({v}, '[0-9]{{4}}-[0-9]{{2}}(-[0-9]{{2}})?') AND {v} BETWEEN '1500' AND '2100'"
+        autres = q(f"SELECT count({v}), count(*) FILTER ({v} IS NOT NULL AND NOT ({iso})), count(*) FILTER (CAST({c} AS VARCHAR) = '') FROM '{f}'")[0]
+        if not autres[1] and not autres[2]:
+            continue
+        # jour ou mois en premier : c'est le fichier qui le dit (une valeur au-dessus de 12), source par source
+        jm = rf"'^([0-9]{{1,2}})[/.-]([0-9]{{1,2}})[/.-]([0-9]{{4}})'"; a, b = f"try_cast(regexp_extract({v}, {jm}, 1) AS INT)", f"try_cast(regexp_extract({v}, {jm}, 2) AS INT)"
+        sens = q(f"SELECT source, count(*) FILTER ({a} > 12), count(*) FILTER ({b} > 12) FROM '{f}' WHERE regexp_matches({v}, {jm}) GROUP BY 1"); mois = [x[0] for x in sens if x[2] > x[1]]; flou = [x for x in sens if min(x[1], x[2]) > 0.01 * max(x[1], x[2]) or x[1] == x[2] == 0]
+        if flou:
+            print(f"[{cc}] {c} : ordre jour/mois incertain {[(x[1], x[2]) for x in flou]}, colonne laissée telle quelle", flush=True); continue
+        m1 = "source IN (" + ", ".join("'" + str(x).replace("'", "''") + "'" for x in mois) + ")" if mois else "false"
+        y = f"regexp_extract({v}, {jm}, 3)"; p2 = lambda e: f"lpad(CAST({e} AS VARCHAR), 2, '0')"
+        brut = f"CASE WHEN regexp_matches({v}, '^[0-9]{{4}}-[0-9]{{2}}-[0-9]{{2}}') THEN substr({v}, 1, 10) WHEN regexp_full_match({v}, '[0-9]{{4}}[- /][0-9]{{2}}') THEN substr({v}, 1, 4) || '-' || substr({v}, 6, 2) || '-01' WHEN regexp_full_match({v}, '[0-9]{{8}}') THEN substr({v}, 1, 4) || '-' || substr({v}, 5, 2) || '-' || substr({v}, 7, 2)"
+        if cc == "tw":   # calendrier de Taïwan : année + 1911
+            brut += f" WHEN regexp_full_match({v}, '[0-9]{{7}}') AND substr({v}, 1, 3) <> '000' THEN CAST(CAST(substr({v}, 1, 3) AS INT) + 1911 AS VARCHAR) || '-' || substr({v}, 4, 2) || '-' || substr({v}, 6, 2)"
+        brut += f" WHEN regexp_matches({v}, '^[0-9]{{4}} [A-Z][a-z]{{2}} [0-9]{{2}}') THEN CAST(CAST(try_strptime(substr({v}, 1, 11), '%Y %b %d') AS DATE) AS VARCHAR) WHEN regexp_matches({v}, {jm}) THEN {y} || '-' || CASE WHEN {m1} THEN {p2(a)} || '-' || {p2(b)} ELSE {p2(b)} || '-' || {p2(a)} END END"
+        propre = f"CASE WHEN year(try_cast({brut} AS DATE)) BETWEEN 1500 AND 2100 THEN CASE WHEN regexp_full_match({v}, '[0-9]{{4}}[- /][0-9]{{2}}') THEN substr({brut}, 1, 7) ELSE {brut} END END"
+        perdues, exemples = q(f"SELECT count(*), list(DISTINCT regexp_replace(regexp_replace(substr({v}, 1, 12), '[0-9]', '9', 'g'), '[[:alpha:]]', 'x', 'g'))[1:5] FROM '{f}' WHERE {v} IS NOT NULL AND ({propre}) IS NULL AND NOT regexp_matches({v}, '^[0 /.-]*([ T].*)?$')")[0]
+        if perdues > 0.02 * max(1, autres[0]) and perdues > 50:
+            print(f"[{cc}] {c} : {perdues} dates sur {autres[0]} non comprises {exemples}, colonne laissée telle quelle", flush=True); continue
+        rempl[c] = propre; note[c] = {"mises au format": autres[1], "vidées": perdues}
+    abime = "regexp_matches({c}, '&[a-zA-Z]+;|&#[0-9]+;|[ÃÂ][\u0080-\u00bf\u0152-\u2122]')"; con.create_function("repare_nom", repare_nom, ["VARCHAR"], "VARCHAR", null_handling="special")
+    for c in ("nom", "ville", "forme_brute"):
+        if not str(cols.get(c)).startswith("VARCHAR"):
+            continue
+        k, z = q(f"SELECT count(*) FILTER ({abime.format(c=c)}), count(*) FILTER (regexp_full_match(trim({c}), 'nan|None|null|NULL|')) FROM '{f}'")[0]
+        if k or z:
+            rempl[c] = f"CASE WHEN regexp_full_match(trim({c}), 'nan|None|null|NULL|') THEN NULL WHEN {abime.format(c=c)} THEN repare_nom({c}) ELSE {c} END"; note[c] = {"réparés": k, "vidés": z}
+    # numéros répétés
+    num = "nullif(nullif(nullif(trim(CAST(numero AS VARCHAR)), ''), 'None'), 'nan')"; src = f"read_parquet('{f}', file_row_number=true)"
+    con.execute(f"CREATE TEMP TABLE rep AS SELECT {num} AS num, count(*) AS k, count(DISTINCT nom) AS dn FROM '{f}' WHERE {num} IS NOT NULL GROUP BY 1 HAVING count(*) > 1")
+    con.execute("CREATE TEMP TABLE faux AS SELECT num FROM rep WHERE regexp_full_match(num, '0+') OR (k > 50 AND dn > 0.5 * k)")   # « 0 », « 99999 » : ce n'est pas un numéro, ces lignes sont des sociétés différentes
+    con.execute(f"CREATE TEMP TABLE perdus AS SELECT i FROM (SELECT file_row_number AS i, row_number() OVER (PARTITION BY {num} ORDER BY CASE statut WHEN 'actif' THEN 0 WHEN 'autre' THEN 1 ELSE 2 END, (nom IS NULL)::INT, file_row_number) AS rg FROM {src} WHERE {num} IN (SELECT num FROM rep) AND {num} NOT IN (SELECT num FROM faux)) WHERE rg > 1")
+    nd = q("SELECT count(*) FROM perdus")[0][0]; nf = q(f"SELECT count(*) FROM '{f}' WHERE {num} IN (SELECT num FROM faux)")[0][0]; ns = q(f"SELECT count(*) FROM '{f}' WHERE {num} IS NULL AND numero IS NOT NULL")[0][0]
+    if nd:
+        note["lignes en double mises à part"] = nd
+    if nf or ns:
+        note["numéros vides ou factices"] = nf + ns; faux = f"({num} IS NULL OR {num} IN (SELECT num FROM faux))"; rempl["numero"] = f"CASE WHEN {faux} THEN NULL ELSE CAST(numero AS VARCHAR) END"
+        rempl["id"] = f"CASE WHEN {faux} THEN '{cc}:~' || substr(md5(concat_ws('|', nom, ville, CAST(date_debut AS VARCHAR), forme_brute, CAST(file_row_number AS VARCHAR))), 1, 16) ELSE id END"
+    if not note:
+        con.close(); return 0
+    if nd:
+        motif = MOTIF_PERSO.get(cc); perso = "NOT coalesce(try_cast(individuelle AS BOOLEAN), false)" + (f" AND NOT regexp_matches({num}, '{motif}')" if motif else "")
+        con.execute(f"COPY (SELECT * EXCLUDE (file_row_number) FROM {src} WHERE file_row_number IN (SELECT i FROM perdus) AND {perso}) TO '{dos}/doublons.parquet' (FORMAT parquet, COMPRESSION zstd)")
+    rep = f" REPLACE ({', '.join(f'{e} AS {c}' for c, e in rempl.items())})" if rempl else ""
+    con.execute(f"COPY (SELECT * EXCLUDE (file_row_number){rep} FROM {src} WHERE file_row_number NOT IN (SELECT i FROM perdus)) TO '{neuf}' (FORMAT parquet, COMPRESSION zstd)")
+    n, act, rad = q(f"SELECT count(*), count(*) FILTER (statut = 'actif'), count(*) FILTER (statut = 'radie') FROM '{neuf}'")[0]; con.close()
+    if n != n0 - nd:
+        os.remove(neuf); raise RuntimeError(f"{cc} : {n} lignes après mise au propre, {n0 - nd} attendues, base laissée telle quelle")
+    shutil.move(neuf, f); j = f"{dos}/stats.json"; st = json.load(open(j)) if os.path.exists(j) else {}
+    st.update({"total": n, "actives": act, "radiees": rad, "propre": time.strftime("%Y-%m-%d")}); st.update({"lignes_source": n0} if nd else {}); json.dump(st, open(j, "w"), ensure_ascii=False, indent=1)
+    print(f"[{cc}] mise au propre : {n0} lignes lues, {n} gardées ; {json.dumps(note, ensure_ascii=False)}", flush=True)
+    return max(1, nd)
+
+
+def normaliser_essai(pays=None):   # 30.12 : essai à blanc sur les bases déjà écrites : on compte ce qui changerait, rien n'est remplacé
+    s = r2(); bases = pays or []
+    if not pays:
+        for p in s.get_paginator("list_objects_v2").paginate(Bucket="openfirm-site", Prefix="_state/europe/", Delimiter="/"):
+            bases += [c["Prefix"].split("/")[-2] for c in p.get("CommonPrefixes", [])]
+        bases = [b for b in bases if re.fullmatch(r"[a-z]{2}(-[a-z]{2})?", b)]
+    fait = []
+    for cc in bases:
+        dos = f"/tmp/norm/{cc}"; os.makedirs(dos, exist_ok=True)
+        try:
+            for x in ("entreprises.parquet", "stats.json"):
+                s.download_file("openfirm-site", f"_state/europe/{cc}/{x}", f"{dos}/{x}")
+            avant = s.head_object(Bucket="openfirm-site", Key=f"_state/europe/{cc}/entreprises.parquet")["ETag"]
+            if normaliser(cc, dos):
+                if s.head_object(Bucket="openfirm-site", Key=f"_state/europe/{cc}/entreprises.parquet")["ETag"] != avant:
+                    raise RuntimeError("base réécrite pendant la mise au propre, rien n'est envoyé")
+                pass   # essai à blanc : rien n'est envoyé dans R2
+                fait.append(cc)
+        except Exception as x:
+            print(f"[{cc}] mise au propre impossible : {type(x).__name__} {str(x)[:200]}", flush=True)
+        for x in os.listdir(dos):
+            os.remove(f"{dos}/{x}")
+    print(f"[norm] {len(bases)} bases vues, {len(fait)} à corriger (essai, rien n'est envoyé) : {','.join(fait)}", flush=True)
+
+
+def diagnostic():   # 30.12 : formes des dates (chiffres remplacés par 9) et doublons, bases signalées par le contrôle ; colonnes des sources à plusieurs lignes par société. Comptes seulement
+    import duckdb
+    for cc in "ar co ec sk se cy md us-or jp ro ba au cc cx nf br mx il pl ee tw us-co us-ct us-ak us-tx us-pa us-ny us-ia do us-al hk tl".split():
+        f = "/tmp/dg.parquet"
+        try:
+            r2().download_file("openfirm-site", f"_state/europe/{cc}/entreprises.parquet", f); q = lambda x: duckdb.sql(x).fetchall()
+            for c in ("date_debut", "date_fin"):
+                m = q(f"SELECT regexp_replace(CAST({c} AS VARCHAR), '[0-9]', '9', 'g') m, count(*) n, max(try_cast(regexp_extract(CAST({c} AS VARCHAR), '^([0-9]{{1,2}})[/.-]', 1) AS INT)) a, max(try_cast(regexp_extract(CAST({c} AS VARCHAR), '^[0-9]{{1,2}}[/.-]([0-9]{{1,2}})[/.-]', 1) AS INT)) b, substr(min(CAST({c} AS VARCHAR)), 1, 10) mi, substr(max(CAST({c} AS VARCHAR)), 1, 10) ma FROM '{f}' WHERE {c} IS NOT NULL GROUP BY 1 ORDER BY 2 DESC LIMIT 5")
+                print(f"[dg] {cc} {c} {m}", flush=True)
+            print(f"[dg] {cc} doublons", q(f"WITH g AS (SELECT numero, count(*) n, count(DISTINCT nom) dn, count(DISTINCT statut) ds, count(DISTINCT forme_brute) df, count(DISTINCT ville) dv, count(DISTINCT activite_brute) da, count(DISTINCT CAST(date_debut AS VARCHAR)) dd FROM '{f}' WHERE numero IS NOT NULL AND trim(CAST(numero AS VARCHAR)) NOT IN ('', 'None', 'nan') GROUP BY 1 HAVING count(*) > 1) SELECT count(*), sum(n), max(n), sum((dn > 1)::INT), sum((ds > 1)::INT), sum((df > 1)::INT), sum((dv > 1)::INT), sum((da > 1)::INT), sum((dd > 1)::INT) FROM g"), "sans numéro", q(f"SELECT count(*), count(*) FILTER (statut = 'actif'), count(DISTINCT forme_brute) FROM '{f}' WHERE numero IS NULL OR trim(CAST(numero AS VARCHAR)) IN ('', 'None', 'nan')"), flush=True)
+        except Exception as x:
+            print(f"[dg] {cc} ÉCHEC {type(x).__name__} {str(x)[:200]}", flush=True)
+    for cc, dom, i in (("us-or", "data.oregon.gov", "tckn-sxa6"), ("co", "www.datos.gov.co", "c82u-588k"), ("us-tx", "data.texas.gov", "9cir-efmm")):
+        try:
+            m = json.loads(get(f"https://{dom}/api/views/{i}.json", 90)); print(f"[dg] {cc} colonnes : {[c['fieldName'] for c in m['columns']]}", flush=True)
+        except Exception as x:
+            print(f"[dg] {cc} colonnes {type(x).__name__} {str(x)[:80]}", flush=True)
+    for cc, u, enc in (("ec", "https://descargas.sri.gob.ec/download/datosAbiertos/SRI_RUC_Galapagos.csv", "latin-1"),):
+        try:
+            telecharger(u, "/tmp/h.csv"); d = lire_csv("/tmp/h.csv", sep="|", enc=enc); print(f"[dg] {cc} colonnes : {list(d.columns)}", flush=True)
+        except Exception as x:
+            print(f"[dg] {cc} colonnes {type(x).__name__} {str(x)[:80]}", flush=True)
+    try:
+        u = next(x for x in sorted(set(re.findall(r'https?://[^"\s]+\.csv', json.dumps(json.loads(get("https://data.gov.cy/el/dataset/1026/dcat-ap-2.0/json")))))) if "/organisations_" in x.lower()); telecharger(u, "/tmp/h.csv"); d = lire_csv("/tmp/h.csv", sep=None); print(f"[dg] cy colonnes : {list(d.columns)}", flush=True)
+        for c in d.columns:
+            if d[c].nunique() < 30:
+                print(f"[dg] cy {c} : {d[c].value_counts().head(12).to_dict()}", flush=True)
+    except Exception as x:
+        print(f"[dg] cy {type(x).__name__} {str(x)[:80]}", flush=True)
+    try:
+        R = [r for r in json.loads(get("https://datos.jus.gob.ar/api/3/action/package_show?id=registro-nacional-de-sociedades"))["result"]["resources"]]; print(f"[dg] ar ressources {[(r.get('name'), r.get('format'), (r.get('created') or '')[:10]) for r in R][:40]}", flush=True)
+        r = sorted((r for r in R if "muestreo" in (r.get("name") or "").lower()), key=lambda r: r.get("created") or "")[-1]; telecharger(r["url"], "/tmp/h.bin"); d = lire_csv("/tmp/h.bin"); print(f"[dg] ar colonnes : {list(d.columns)}", flush=True)
+    except Exception as x:
+        print(f"[dg] ar {type(x).__name__} {str(x)[:80]}", flush=True)
 
 
 def peppol():   # 30.12 : annuaire Peppol (facturation électronique, directory.peppol.eu), export public complet, régénéré chaque jour. Beaucoup de pays d'un coup. Contacts (noms, téléphones, courriels) jamais lus. Écrit un seul fichier de travail ; les pays sont faits ensuite
@@ -12142,7 +12322,7 @@ PAYS = {"peppol-pays": peppol_pays, "sondes240": sondes240, "sondes239": sondes2
     "sondes133": sondes133,
     "etat": etat_monde,
     "ohada": ohada,"mw": malawi, "in-idp": inde_idp, "sondes132": sondes132, "banque-mondiale": banque_mondiale, "ph": philippines_ouvert, "sondes131": sondes131, "bt": bhoutan, "mz": mozambique, "uy": uruguay, "bi": burundi, "ao": angola, "fk": malouines, "ted-1": lambda: ted("at", "dk", "hu", "bg", "hr"), "ted-2": lambda: ted("gr", "nl", "pt", "it"), "ocds-0": lambda: ocds_groupe("ke", "gh", "ng"), "ocds-5": lambda: ocds_groupe("tz", "zm", "bo", "cr", "gt", "hn", "pa"), "ocds-6": lambda: ocds_groupe("id", "in", "th"), "ocds-1": lambda: ocds_groupe("lr"), "ocds-2": lambda: ocds_groupe("bo", "cr", "gt", "hn", "pa"), "ocds-3": lambda: ocds_groupe("kg", "id", "in", "th", "bg", "hr", "gr"), "ocds-4": lambda: ocds_groupe("pt", "nl", "it"), "jm": jamaique,  "zw": zimbabwe, "sondes130": sondes130, "sondes129": sondes129, "ug-ura": ouganda, "ug": lambda: ocds_groupe("ug"),   # 23.12 : ura.go.ug coupe la connexion de GitHub
-         "cr": costa_rica, "sondes128": sondes128, "sondes127": sondes127, "ga": gabon, "ml": mali, "lk": srilanka, "fj": fidji, "to": tonga, "sondes126": sondes126, "sondes125": sondes125, "sondes124": sondes124, "mu": maurice, "sondes123": sondes123, "zw-noms": zimbabwe_noms, "sondes135": sondes135, "sondes136": sondes136, "sondes137": sondes137, "ao-gue": angola_gue, "sondes138": sondes138, "sondes139": sondes139, "tl": timor, "sondes140": sondes140, "sondes141": sondes141, "sondes142": sondes142, "sondes143": sondes143, "sondes144": sondes144, "sondes145": sondes145, "sondes146": sondes146, "sondes147": sondes147, "sondes148": sondes148, "sondes149": sondes149, "aw": aruba, "nc-ridet": ridet, "fj-roc": fidji_registre, "sondes150": sondes150, "sondes160": sondes160, "sondes161": sondes161, "sondes162": sondes162, "sondes163": sondes163, "sondes164": sondes164, "sondes165": sondes165, "sondes166": sondes166, "sondes167": sondes167, "sondes168": sondes168, "sondes169": sondes169, "sondes170": sondes170, "sondes171": sondes171, "sondes172": sondes172, "sondes173": sondes173, "sondes174": sondes174, "sondes175": sondes175, "sondes176": sondes176, "sondes177": sondes177, "sondes178": sondes178, "sondes179": sondes179, "us-nj": new_jersey, "us-id": idaho, "sondes180": sondes180, "sondes181": sondes181, "sondes182": sondes182, "sondes183": sondes183, "sondes184": sondes184, "sondes185": sondes185, "ca-ab": alberta, "mk-corrige": macedoine_corrige, "me": montenegro, "kz-aifc": kazakhstan_aifc, "us-de": us_de, "sondes151": sondes151, "sondes152": sondes152, "sondes153": sondes153, "sondes154": sondes154, "fo": feroe, "sondes155": sondes155, "fo-statut": fo_statut, "sondes156": sondes156, "sondes157": sondes157, "fj_controle": fj_controle, "sondes201": sondes201, "sondes202": sondes202, "sondes203": sondes203, "sondes204": sondes204, "sondes205": sondes205, "sondes206": sondes206, "sondes207": sondes207, "mc": monaco, "gg": guernesey, "sondes208": sondes208, "ls": lesotho, "sondes209": sondes209, "sondes210": sondes210, "at-fb": autriche_fb, "bf": burkina, "ci": cote_ivoire, "sondes211": sondes211, "ci_essai": ci_essai, "ca-bc-plus": ca_bc_plus, "bf-net": burkina_net, "at-net": autriche_net, "tz": lambda: recent("tz", 25) or tanzanie(), "tz-base": tanzanie_provisoire, "comptes": comptes, "ca-odb": canada_provinces, "sondes225": sondes225, "us-fed": us_federal, "us-ky": kentucky, **{f"ids-{c}": (lambda c=c: ids_opaques(c, True)) for c in ID_PERSO}, **{f"ids-voir-{c}": (lambda c=c: ids_opaques(c, True, True)) for c in ID_PERSO}, "us-il": illinois, "us-ms": mississippi, "mh": marshall, "us-fl": floride, "sondes235": sondes235, "sondes234": sondes234, "sondes233": sondes233, "sondes232": sondes232, "sondes231": sondes231, "sondes230": sondes230, "ca-nu": nunavut, "sondes229": sondes229, "sondes228": sondes228, "sondes227": sondes227, "sondes226": sondes226, "tn": lambda: recent("tn", 25) or tunisie(), "tn-corrige": tunisie_corrige, "tn-base": lambda: tunisie_ecrire(r2_json("tn-avance/etat.json"), True), "vu": vanuatu, "mo-2024": lambda: macao_annee(2024), **{f"mo-lot{k}": (lambda k=k: [macao_annee(a) for a in range(2023, 1998, -1) if a % 10 == k]) for k in range(10)}, "sondes122": sondes122, "mo": macao, "sondes121": sondes121, **{f"mo-{a}": (lambda a=a: macao_annee(a)) for a in range(1999, 2025)}, "sondes120": sondes120, "sondes119": sondes119, "sondes118": sondes118, "sondes117": sondes117, "bz": lambda: recent("bz", 25) or belize(), "sondes116": sondes116, "territoires": territoires, "outremer": outremer, "vc": lambda: recent("vc", 25) or saint_vincent(), "sondes115": sondes115, "sondes114": sondes114, "la-corrige": laos_corrige, "sondes113": sondes113, "sondes112": sondes112, "sondes111": sondes111, "sondes110": sondes110, "lc": lambda: recent("lc", 25) or sainte_lucie(), "dm": lambda: recent("dm", 25) or dominique(), "sondes109": sondes109, "sondes108": sondes108, "vi": iles_vierges_us, "sondes107": sondes107, "sondes106": sondes106, "sondes105": sondes105, "cw": lambda: recent("cw", 25) or curacao(), "sondes104": sondes104, "sondes103": sondes103, "bb": barbade, "la": laos, "sondes102": sondes102, "sondes101": sondes101, "sondes100": sondes100, "na": lambda: recent("na", 25) or namibie(), "iq": lambda: recent("iq", 25) or irak(), "iq-refaire": irak, "sondes99": sondes99, "sondes98": sondes98, "sondes97": sondes97, "sondes96": sondes96, "sondes95": sondes95, "sondes94": sondes94, "sondes93": sondes93, "sondes92": sondes92, "ai": anguilla, "it": italie, "sondes90": sondes90, "nu": niue, "sondes89": sondes89, "mk": lambda: recent("mk", 25) or macedoine(), "mk-tp": lambda: recent("mk-tp", 25) or macedoine(True), "sondes88": sondes88, "sondes87": sondes87, "pr": lambda: recent("pr", 25) or porto_rico(), "bs": bahamas, "sondes86": sondes86, "sondes85": sondes85, "sondes84": sondes84, "sondes83": sondes83, "sondes82": sondes82, "sondes81": sondes81, "sondes80": sondes80, "sondes79": sondes79, "sondes78": sondes78, "sondes77": sondes77, "sondes76": sondes76, "ge": georgie, "sondes75": sondes75, "sondes74": sondes74, "sondes73": sondes73, "sondes72": sondes72, "be": belgique, "sondes71": sondes71, "sondes70": sondes70, "cm-statuts": cm_statuts, "sondes69": sondes69, "sondes68": sondes68, "kr": coree, "sondes67": sondes67, "sondes66": sondes66, "sondes65": sondes65, "cu": cuba, "us-dc": us_dc, "sondes64": sondes64, "sondes63": sondes63, "sondes62": sondes62, "sondes61": sondes61, "ne": niger, "sondes60": sondes60, "pf": polynesie, "sondes59": sondes59, "sondes58": sondes58, "sondes57": sondes57, "tg-corrige": togo_corrige, "uz": ouzbekistan, "sondes56": sondes56, "sondes55": sondes55, "sondes54": sondes54, "ws": samoa, "sb": salomon, "sondes53": sondes53, "sondes52": sondes52, "sondes51": sondes51, "sondes50": sondes50, "am": lambda: recent("am", 25) or armenie(), "sondes49": sondes49, "sondes48": sondes48, "sondes47": sondes47, "sondes46": sondes46, "sondes45": sondes45, "sondes44": sondes44, "so": somalie, "gn": guinee, "sondes43": sondes43, "sondes42": sondes42, "sondes41": sondes41, "sondes40": sondes40, "sondes39": sondes39, "sondes38": sondes38, "sondes37": sondes37, "cm": cameroun, "sondes36": sondes36, "sondes35": sondes35, "sondes34": sondes34, "sondes33": sondes33, "sondes32": sondes32, "li": lambda: recent("li", 25) or liechtenstein(), "li-net": li_net, "sondes31": sondes31, "sondes30": sondes30, "sondes29": sondes29, "sondes28": sondes28, "sondes27": sondes27, "sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": lambda: albanie_suite() if (r2_json("al/stats.json") or {}).get("total", 0) > 300000 else albanie(), "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
+         "cr": costa_rica, "sondes128": sondes128, "sondes127": sondes127, "ga": gabon, "ml": mali, "lk": srilanka, "fj": fidji, "to": tonga, "sondes126": sondes126, "sondes125": sondes125, "sondes124": sondes124, "mu": maurice, "sondes123": sondes123, "zw-noms": zimbabwe_noms, "sondes135": sondes135, "sondes136": sondes136, "sondes137": sondes137, "ao-gue": angola_gue, "sondes138": sondes138, "sondes139": sondes139, "tl": timor, "sondes140": sondes140, "sondes141": sondes141, "sondes142": sondes142, "sondes143": sondes143, "sondes144": sondes144, "sondes145": sondes145, "sondes146": sondes146, "sondes147": sondes147, "sondes148": sondes148, "sondes149": sondes149, "aw": aruba, "nc-ridet": ridet, "fj-roc": fidji_registre, "sondes150": sondes150, "sondes160": sondes160, "sondes161": sondes161, "sondes162": sondes162, "sondes163": sondes163, "sondes164": sondes164, "sondes165": sondes165, "sondes166": sondes166, "sondes167": sondes167, "sondes168": sondes168, "sondes169": sondes169, "sondes170": sondes170, "sondes171": sondes171, "sondes172": sondes172, "sondes173": sondes173, "sondes174": sondes174, "sondes175": sondes175, "sondes176": sondes176, "sondes177": sondes177, "sondes178": sondes178, "sondes179": sondes179, "us-nj": new_jersey, "us-id": idaho, "sondes180": sondes180, "sondes181": sondes181, "sondes182": sondes182, "sondes183": sondes183, "sondes184": sondes184, "sondes185": sondes185, "ca-ab": alberta, "mk-corrige": macedoine_corrige, "me": montenegro, "kz-aifc": kazakhstan_aifc, "us-de": us_de, "sondes151": sondes151, "sondes152": sondes152, "sondes153": sondes153, "sondes154": sondes154, "fo": feroe, "sondes155": sondes155, "fo-statut": fo_statut, "sondes156": sondes156, "sondes157": sondes157, "fj_controle": fj_controle, "sondes201": sondes201, "sondes202": sondes202, "sondes203": sondes203, "sondes204": sondes204, "sondes205": sondes205, "sondes206": sondes206, "sondes207": sondes207, "mc": monaco, "gg": guernesey, "sondes208": sondes208, "ls": lesotho, "sondes209": sondes209, "sondes210": sondes210, "at-fb": autriche_fb, "bf": burkina, "ci": cote_ivoire, "sondes211": sondes211, "ci_essai": ci_essai, "ca-bc-plus": ca_bc_plus, "bf-net": burkina_net, "at-net": autriche_net, "tz": lambda: recent("tz", 25) or tanzanie(), "tz-base": tanzanie_provisoire, "comptes": comptes, "ca-odb": canada_provinces, "sondes225": sondes225, "us-fed": us_federal, "us-ky": kentucky, **{f"ids-{c}": (lambda c=c: ids_opaques(c, True)) for c in ID_PERSO}, **{f"ids-voir-{c}": (lambda c=c: ids_opaques(c, True, True)) for c in ID_PERSO}, "us-il": illinois, "us-ms": mississippi, "controle": controle, "diagnostic": diagnostic, "propre-essai": normaliser_essai, "mh": marshall, "us-fl": floride, "sondes235": sondes235, "sondes234": sondes234, "sondes233": sondes233, "sondes232": sondes232, "sondes231": sondes231, "sondes230": sondes230, "ca-nu": nunavut, "sondes229": sondes229, "sondes228": sondes228, "sondes227": sondes227, "sondes226": sondes226, "tn": lambda: recent("tn", 25) or tunisie(), "tn-corrige": tunisie_corrige, "tn-base": lambda: tunisie_ecrire(r2_json("tn-avance/etat.json"), True), "vu": vanuatu, "mo-2024": lambda: macao_annee(2024), **{f"mo-lot{k}": (lambda k=k: [macao_annee(a) for a in range(2023, 1998, -1) if a % 10 == k]) for k in range(10)}, "sondes122": sondes122, "mo": macao, "sondes121": sondes121, **{f"mo-{a}": (lambda a=a: macao_annee(a)) for a in range(1999, 2025)}, "sondes120": sondes120, "sondes119": sondes119, "sondes118": sondes118, "sondes117": sondes117, "bz": lambda: recent("bz", 25) or belize(), "sondes116": sondes116, "territoires": territoires, "outremer": outremer, "vc": lambda: recent("vc", 25) or saint_vincent(), "sondes115": sondes115, "sondes114": sondes114, "la-corrige": laos_corrige, "sondes113": sondes113, "sondes112": sondes112, "sondes111": sondes111, "sondes110": sondes110, "lc": lambda: recent("lc", 25) or sainte_lucie(), "dm": lambda: recent("dm", 25) or dominique(), "sondes109": sondes109, "sondes108": sondes108, "vi": iles_vierges_us, "sondes107": sondes107, "sondes106": sondes106, "sondes105": sondes105, "cw": lambda: recent("cw", 25) or curacao(), "sondes104": sondes104, "sondes103": sondes103, "bb": barbade, "la": laos, "sondes102": sondes102, "sondes101": sondes101, "sondes100": sondes100, "na": lambda: recent("na", 25) or namibie(), "iq": lambda: recent("iq", 25) or irak(), "iq-refaire": irak, "sondes99": sondes99, "sondes98": sondes98, "sondes97": sondes97, "sondes96": sondes96, "sondes95": sondes95, "sondes94": sondes94, "sondes93": sondes93, "sondes92": sondes92, "ai": anguilla, "it": italie, "sondes90": sondes90, "nu": niue, "sondes89": sondes89, "mk": lambda: recent("mk", 25) or macedoine(), "mk-tp": lambda: recent("mk-tp", 25) or macedoine(True), "sondes88": sondes88, "sondes87": sondes87, "pr": lambda: recent("pr", 25) or porto_rico(), "bs": bahamas, "sondes86": sondes86, "sondes85": sondes85, "sondes84": sondes84, "sondes83": sondes83, "sondes82": sondes82, "sondes81": sondes81, "sondes80": sondes80, "sondes79": sondes79, "sondes78": sondes78, "sondes77": sondes77, "sondes76": sondes76, "ge": georgie, "sondes75": sondes75, "sondes74": sondes74, "sondes73": sondes73, "sondes72": sondes72, "be": belgique, "sondes71": sondes71, "sondes70": sondes70, "cm-statuts": cm_statuts, "sondes69": sondes69, "sondes68": sondes68, "kr": coree, "sondes67": sondes67, "sondes66": sondes66, "sondes65": sondes65, "cu": cuba, "us-dc": us_dc, "sondes64": sondes64, "sondes63": sondes63, "sondes62": sondes62, "sondes61": sondes61, "ne": niger, "sondes60": sondes60, "pf": polynesie, "sondes59": sondes59, "sondes58": sondes58, "sondes57": sondes57, "tg-corrige": togo_corrige, "uz": ouzbekistan, "sondes56": sondes56, "sondes55": sondes55, "sondes54": sondes54, "ws": samoa, "sb": salomon, "sondes53": sondes53, "sondes52": sondes52, "sondes51": sondes51, "sondes50": sondes50, "am": lambda: recent("am", 25) or armenie(), "sondes49": sondes49, "sondes48": sondes48, "sondes47": sondes47, "sondes46": sondes46, "sondes45": sondes45, "sondes44": sondes44, "so": somalie, "gn": guinee, "sondes43": sondes43, "sondes42": sondes42, "sondes41": sondes41, "sondes40": sondes40, "sondes39": sondes39, "sondes38": sondes38, "sondes37": sondes37, "cm": cameroun, "sondes36": sondes36, "sondes35": sondes35, "sondes34": sondes34, "sondes33": sondes33, "sondes32": sondes32, "li": lambda: recent("li", 25) or liechtenstein(), "li-net": li_net, "sondes31": sondes31, "sondes30": sondes30, "sondes29": sondes29, "sondes28": sondes28, "sondes27": sondes27, "sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": lambda: albanie_suite() if (r2_json("al/stats.json") or {}).get("total", 0) > 300000 else albanie(), "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
         "ee": estonie, "lv": lettonie, "lt": lituanie, "fi": finlande, "cz": tchequie, "monde": gleif, "se": suede, "sk": slovaquie,
         "ro": roumanie, "si": slovenie, "md": moldavie, "ua": ukraine,
         "sg": singapour, "ca": canada, "lts": lituanie_sonde,
