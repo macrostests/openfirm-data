@@ -137,6 +137,28 @@ def estonie(c):
         FROM g JOIN q USING (report_id)""")
 
 
+def russie(c):
+    """RFSD (Université européenne de Saint-Pétersbourg, CC BY 4.0) : comptes déposés auprès de Rosstat et du fisc russe, 2011 à 2025, en milliers de roubles.
+    Les valeurs reconstituées par les auteurs (« imputed ») sont écartées : seuls les comptes réellement déposés sont gardés."""
+    s3 = r2(); s3.download_file(SEAU, f"{RACINE}ru/entreprises.parquet", "/tmp/b0.parquet")
+    c.execute("CREATE TABLE n AS SELECT DISTINCT CAST(numero AS VARCHAR) n FROM '/tmp/b0.parquet'")
+    an, k = 2011, None
+    while an <= time.gmtime().tm_year:
+        try:
+            telecharger(f"https://huggingface.co/datasets/irlspbru/RFSD/resolve/main/RFSD/year={an}/part-0.parquet", "/tmp/a.parquet")
+        except urllib.error.HTTPError as e:
+            print(an, "absent", e.code, flush=True); an += 1; continue
+        if not k:
+            r = {x: c.execute(f"SELECT count(DISTINCT {x}) FROM '/tmp/a.parquet' JOIN n ON n = {x}").fetchone()[0] for x in ("inn", "ogrn")}; k = max(r, key=r.get); print("clé :", r, flush=True)
+        m = lambda x: f"CASE WHEN abs({x}) < 1e13 THEN {x} * 1000 END"
+        v = "(line_2110 IS NOT NULL OR line_2400 IS NOT NULL OR line_1600 IS NOT NULL)"
+        print(an, "déposés, reconstitués, extrêmes :", c.execute(f"SELECT count(*) FILTER (filed = 1), count(*) FILTER (imputed = 1), count(*) FILTER (outlier = 1) FROM '/tmp/a.parquet' WHERE {v}").fetchone(), flush=True)
+        c.execute(("INSERT INTO t " if an > 2011 else "CREATE TABLE t AS ") + f"""SELECT 'ru' pays, {k} numero, DATE '{an}-01-01' debut, DATE '{an}-12-31' fin, false consolide, 'RUB' devise, {m('line_2110')} chiffre_affaires, NULL::DOUBLE ebitda, {m('line_2200')} ebit,
+            {m('line_2400')} resultat_net, NULL::DOUBLE effectif, {m('line_1600')} total_actif, {m('line_1300')} capitaux_propres, {m('line_1250')} tresorerie, NULL::DOUBLE endettement_pct, false resultat_confidentiel, NULL::DATE depose_le,
+            'RFSD, d’après Rosstat et le Service fiscal russe' AS source, 'CC BY 4.0' licence FROM '/tmp/a.parquet' WHERE {v} AND coalesce(imputed, 0) = 0 AND filed = 1 AND coalesce(outlier, 0) = 0""")
+        os.remove("/tmp/a.parquet"); an += 1
+
+
 def finir(c, cc, part_reliee=0.5, formes_individuelles=()):
     s3 = r2()
     c.execute(f"""CREATE TABLE f AS SELECT pays || ':' || numero AS id, * FROM t WHERE numero IS NOT NULL AND fin IS NOT NULL
@@ -195,5 +217,5 @@ if __name__ == "__main__":
     cc = sys.argv[1]
     con = duckdb.connect("/tmp/comptes.duckdb")
     con.execute("SET memory_limit='10GB'")
-    {"fr": france, "lv": lettonie, "ee": estonie}[cc](con)
+    {"fr": france, "lv": lettonie, "ee": estonie, "ru": russie}[cc](con)
     finir(con, cc)
