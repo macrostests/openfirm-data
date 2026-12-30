@@ -55,39 +55,41 @@ def membres(u, n=3):
 
 
 UAZ = "https://data.gov.ua/dataset/6456ef0c-985c-4bb7-bf9d-16831161b416/resource/"
-S = {
-    "se-liste": lambda: (lambda r: (r.status, r.headers.get("Content-Type"), re.sub(r"\d{6,}", "#", r.read(1500).decode("utf-8", "replace"))))(ouvrir(V + "?prefix=arsredovisningar%2F&marker=")),
-    "ua-fin-24": lambda: entete(UAZ + "c58bf087-77b1-4355-9879-16d8cea35677/download/fin_zvit_2024_ric_-2026-01-01_2026-12-15.zip"),
-    "ua-fin-25": lambda: membres(UAZ + "fe3f6731-8a79-463b-b3af-03811d7a0e26/download/fin_zvit_2025_ric_2026-01-01_2026-12-15.zip"),
-    "ua-fin-liste": lambda: [(r["name"], r["url"], r.get("size")) for r in json.loads(ouvrir("https://data.gov.ua/api/3/action/package_show?id=7436ae83-dfc1-4836-9962-8af3e831c522").read())["result"]["resources"]],
-    "cl-sii-25": lambda: membres("https://www.sii.cl/estadisticas/nominas/PUB_EMPRESAS_PJ_2025.zip"),
-    "cl-sii-20": lambda: membres("https://www.sii.cl/estadisticas/nominas/PUB_EMPRESAS_PJ_2020_A_2024.zip"),
-    "cl-sii-act": lambda: membres("https://www.sii.cl/estadisticas/nominas/PUB_NOM_ACTECOS.zip"),
-    "ie-24": lambda: entete("https://opendata.cro.ie/dataset/99e64d94-0a2f-4cd1-b237-7164bec1426e/resource/4dc79788-845b-4373-aaf9-77be6feb049b/download/financial_statements_2024.csv"),
-    "ie-liste": lambda: [(p["name"], [r["url"] for r in p["resources"]]) for p in json.loads(ouvrir("https://opendata.cro.ie/api/3/action/package_search?rows=50").read())["result"]["results"]],
-    "lv-vid-an": lambda: entete("https://data.gov.lv/dati/dataset/5ed74664-b49d-4b28-aacb-040931646e9b/resource/a42d6e8c-1768-4939-ba9b-7700d4f1dd3a/download/pdb_nm_komersantu_samaksato_nodoklu_kopsumas_odata.csv"),
-    "lv-vid-cet": lambda: entete("https://data.gov.lv/dati/dataset/364f3fa8-916f-48fe-9c81-12f13adb35f3/resource/9117ca92-7858-41cc-8c78-d5241ae5fcec/download/pdb_samaksato_nodoklu_kopsummas_cet.csv"),
-    "fi-25": lambda: entete("https://www.vero.fi/contentassets/a7b04897ccd44feda446bd1894c1fd74/yhteiso_tuloverotus_julk_2025.csv"),
-    "fi-20": lambda: entete("https://www.vero.fi/contentassets/a7b04897ccd44feda446bd1894c1fd74/verohallinto_yhteisojen-tuloverotuksen-julkiset-tiedot-2020.csv"),
-    "ee-taxes": lambda: [x for x in re.findall(r'href="([^"]+)"', ouvrir("https://www.emta.ee/en/business-client/board-news-and-contact/news-press-information-statistics/statistics-and-open-data").read().decode()) if re.search(r"\.(csv|xlsx|zip)|ncfailid|media", x)][:30],
-    "br-dfp": lambda: membres("https://dados.cvm.gov.br/dados/CIA_ABERTA/DOC/DFP/DADOS/dfp_cia_aberta_2025.zip", 20),
-    "br-cad": lambda: entete("https://dados.cvm.gov.br/dados/CIA_ABERTA/CAD/DADOS/cad_cia_aberta.csv"),
-    "gb-sanctions": lambda: (lambda b: [propre(l) for l in b.split(b"\n")[:3]])(ouvrir("https://sanctionslist.fcdo.gov.uk/docs/UK-Sanctions-List.csv").read(5000)),
-    "ch-seco": lambda: liens("https://www.seco.admin.ch/seco/en/home/Aussenwirtschaftspolitik_Wirtschaftliche_Zusammenarbeit/Wirtschaftsbeziehungen/exportkontrollen-und-sanktionen/sanktionen-embargos/sanktionsmassnahmen.html", r"xml|sesam|search"),
-    "ted-tous": lambda: [d.get("access_url") for d in json.loads(ouvrir("https://data.europa.eu/api/hub/search/datasets/ted-csv").read())["result"].get("distributions", [])],
-    "fr-decp": lambda: datagouv("données essentielles de la commande publique consolidées format tabulaire"),
-    "fr-egapro": lambda: entete("https://egapro.travail.gouv.fr/index-egalite-fh.xlsx"),
-    "cz-res2": lambda: ouvrir("https://csu.gov.cz/produkty/registr-ekonomickych-subjektu-otevrena-data").status,
-    "tw-rev": lambda: entete("https://mopsfin.twse.com.tw/opendata/t187ap05_L.csv"),
-    "tw-is": lambda: entete("https://mopsfin.twse.com.tw/opendata/t187ap06_L_ci.csv"),
-    "au-ato2": lambda: entete("https://data.gov.au/data/dataset/corporate-transparency"),
-    "xbrl": lambda: json.loads(ouvrir("https://filings.xbrl.org/api/filings?page%5Bsize%5D=1", 150).read())["data"][0]["attributes"].keys(),
+def ua_noms(b, prof=0):
+    """Dans une archive de l'archive : noms d'éléments XML et nombre de fichiers, jamais une valeur."""
+    z = zipfile.ZipFile(io.BytesIO(b)); n = z.namelist(); m = next((x for x in n if x.lower().endswith((".xml", ".csv", ".txt", ".zip"))), n[0]); t = z.read(m)
+    if m.lower().endswith(".zip") and prof < 3:
+        return [len(n)] + ua_noms(t, prof + 1)
+    ext = m.rsplit(".", 1)[-1]
+    return [len(n), ext, len(t), propre(t.split(b"\n", 1)[0])[:1500] if ext != "xml" else sorted(set(x.decode() for x in re.findall(rb"<([A-Za-z_]\w*)", t)))]
+
+
+def ua_25():
+    z = zipfile.ZipFile(io.BytesIO(ouvrir(UAZ + "fe3f6731-8a79-463b-b3af-03811d7a0e26/download/fin_zvit_2025_ric_2026-01-01_2026-12-15.zip", 170).read()))
+    return [(m[-12:], z.getinfo(m).file_size, ua_noms(z.read(m))) for m in z.namelist()]
+
+
+def ua_desc():
+    z = zipfile.ZipFile(io.BytesIO(ouvrir(UAZ + "a499461d-4765-4298-8e06-8ecfbf2a2f80/download/opis_strukturi-poliv-do-form-fin_zvitnosti.zip", 170).read()))
+    return [(m.encode("cp437", "replace").decode("cp866", "replace") if not m.isascii() else m, z.getinfo(m).file_size) for m in z.namelist()]
+
+
+def ua_liste():
+    return [(r["name"][:60], r["url"].split("/resource/")[1], r.get("size")) for r in json.loads(ouvrir("https://data.gov.ua/api/3/action/package_show?id=7436ae83-dfc1-4836-9962-8af3e831c522").read())["result"]["resources"]][11:]
+
+
+def ua_22():
+    return ua_noms(ouvrir(UAZ + "1e93dd50-f137-43f1-a165-6d7fd8f2c329/download/f-i_ric_2022.zip", 170).read())
+
+
+S = {"ua-25": ua_25, "ua-desc": ua_desc, "ua-liste": ua_liste, "ua-22": ua_22,
+     "ua-22m": lambda: ua_noms(ouvrir(UAZ + "4d214aeb-b9ae-4d80-a220-3b585bf1e90c/download/f-i-ms-ii-ms_ric_2022.zip", 170).read())
 }
 
 
 def un(k):
     try:
-        return k, str(S[k]())[:3000]
+        return k, str(S[k]())[:14000]
     except Exception as e:
         return k, f"{type(e).__name__} {str(e)[:200]}"
 
