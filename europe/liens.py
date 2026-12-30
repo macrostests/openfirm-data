@@ -174,7 +174,7 @@ def ukraine():
 
 
 def taiwan():
-    """Ministère de l'Économie : la société représentée par un administrateur. Le fichier ne donne que son nom, donc aucune fiche n'est reliée."""
+    """Ministère de l'Économie : la société représentée par un administrateur. Le fichier ne donne que son nom."""
     telecharger("https://data.gcis.nat.gov.tw/od/file?oid=7E5201D9-CAD2-494E-8920-5319D66F66A1", "/tmp/tw.csv")
     with open("/tmp/tw.csv", encoding="utf-8-sig", newline="") as f:
         r = csv.reader(f); t = [x.strip() for x in next(r)]; print("colonnes :", t, flush=True)
@@ -240,6 +240,10 @@ def main(cc):
         '{source}' AS source, '{licence}' licence
         FROM l JOIN b ON b.numero = l.societe LEFT JOIN b d ON d.numero = l.numero AND l.numero <> l.societe
         WHERE NOT b.ind AND NOT coalesce(d.ind, false) AND NOT {doute} AND l.detenteur IS NOT NULL AND NOT regexp_matches(l.detenteur, '@|(^|[^0-9])[0-9]{{11}}($|[^0-9])')""")
+    if cc == "tw":
+        # Le nom légal d'une société taïwanaise est unique par la loi : relié seulement si le nom complet, forme comprise, est identique et porté par une seule fiche
+        c.execute("""UPDATE f SET detenteur_id = 'tw:' || u.numero FROM (SELECT replace(nom, ' ', '') x, any_value(numero) numero FROM b WHERE nom LIKE '%公司' GROUP BY 1 HAVING count(*) = 1) u
+            WHERE replace(f.detenteur, ' ', '') = u.x AND f.id <> 'tw:' || u.numero""")
     st = {"pays": cc, "lu_le": time.strftime("%Y-%m-%d"), "lignes_lues": lues, "distinctes": un("SELECT count(*) FROM l")[0],
           "sans_fiche": un("SELECT count(*) FROM l ANTI JOIN b ON b.numero = l.societe")[0]}
     st["liens"], st["societes_detenues"], st["deux_fiches_reliees"], st["proprietaires_relies"], st["avec_numero"], st["avec_part"] = un(
