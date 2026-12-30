@@ -51,11 +51,11 @@ for p in s3.get_paginator("list_objects_v2").paginate(Bucket=SEAU, Prefix=BRUT):
     for o in p.get("Contents", []):
         s3.download_file(SEAU, o["Key"], "/tmp/k.parquet")
         faits |= set(c.execute("SELECT DISTINCT numero, CAST(cloture AS VARCHAR) FROM '/tmp/k.parquet'").fetchall())
-liste, j = {}, datetime.date(2019, 1, 1)
+liste, j = {}, datetime.date(2023, 7, 1)    # le registre n’accepte pas de date plus ancienne
 while j < datetime.date.today():
-    f = (j.replace(day=28) + datetime.timedelta(days=4)).replace(day=1); page = 1
+    f = (j.replace(day=28) + datetime.timedelta(days=4)).replace(day=1); page = 1; dernier = min(f - datetime.timedelta(days=1), datetime.date.today())
     while True:
-        d = json.loads(lire(f"all_financial_statements?registeredDateStart={j}&registeredDateEnd={f - datetime.timedelta(days=1)}&page={page}"))
+        d = json.loads(lire(f"all_financial_statements?registeredDateStart={j}&registeredDateEnd={dernier}&page={page}"))
         for x in d["financials"]:
             liste[(x["businessId"], x["financialDate"])] = x
         if len(d["financials"]) < 100:

@@ -1,23 +1,18 @@
-"""Sonde : libellés de la taxonomie finlandaise (fichier public de l'État)."""
-import io, json, re, urllib.request, zipfile
+"""Sonde : adresse de la taxonomie citée par un compte finlandais."""
+import re, urllib.request
 UA = {"User-Agent": "Mozilla/5.0 (compatible; open-data-reader)"}
 def o(u):
-    return urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=120).read()
-R = []
-for b in ("https://avoindata.suomi.fi/data", "https://www.avoindata.fi/data"):
     try:
-        R = json.loads(o(b + "/api/3/action/package_show?id=sbr-taksonomia-osakeyhtioiden-ja-saatioiden-paivitykset"))["result"]["resources"]; break
+        with urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=60) as r:
+            return r.status, r.read()
     except Exception as e:
-        print("##", b, type(e).__name__, getattr(e, "code", ""))
-for r in R:
-    print("## res", r.get("name"), r.get("format"), r["url"], r.get("size"))
-Z = [r["url"] for r in R if r["url"].endswith(".zip")]
-for u in Z[:2]:
-    z = zipfile.ZipFile(io.BytesIO(o(u))); N = z.namelist()
-    print("## zip", u[-60:], len(N), [n for n in N if re.search(r"/mc?/|dict.*mem.*lab|/MC", n, re.I)][:12])
-    for n in N:
-        if re.search(r"(?i)/(dom/)?mc/.*lab-(en|fi)\.xml$", n):
-            t = z.read(n).decode("utf-8", "replace")
-            L = re.findall(r'label[^>]*id="[^"]*?(x\d+)[^"]*"[^>]*>([^<]+)<', t) or re.findall(r'xlink:label="[^"]*?(x\d+)[^"]*"[^>]*>([^<]+)<', t)
-            G = [(a, b) for a, b in L if re.search(r"(?i)turnover|revenue|net sales|profit|loss|total|equity|cash|personnel|employee|assets|liikevaihto|voitto|taseen|oma p|rahat|henkil", b)]
-            print("## lab", n[-60:], len(L), G[:140])
+        return getattr(e, "code", type(e).__name__), b""
+import json
+L = json.loads(o("https://avoindata.prh.fi/opendata-xbrl-api/v3/all_financial_statements?registeredDateStart=2026-06-01&registeredDateEnd=2026-06-30")[1])["financials"]
+b = o(f"https://avoindata.prh.fi/opendata-xbrl-api/v3/financial?businessId={L[0]['businessId']}&financialDate={L[0]['financialDate']}")[1].decode()
+E = re.findall(r'schemaRef[^>]*href="([^"]+)"', b); X = re.findall(r'xmlns:(\w+)="([^"]+)"', b)
+print("## schéma", E, X)
+for u in E + [w for _, w in X if "sbr" in w or "/fi/" in w][:8]:
+    s, t = o(u); print("##", u, s, len(t), re.findall(r'schemaLocation="([^"]+)"', t.decode("utf-8", "replace"))[:12])
+for u in ("http://www.sbr.fi/fi/xbrl/crr/dict/dom/MC/mem.xsd", "http://www.sbr.fi/fi/xbrl/dict/dom/MC/mem-lab-en.xml", "http://www.sbr.fi/fi/xbrl/dict/dom/MC/mem-lab-fi.xml"):
+    s, t = o(u); print("##", u, s, len(t))
