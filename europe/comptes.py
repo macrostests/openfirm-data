@@ -137,6 +137,45 @@ def estonie(c):
         FROM g JOIN q USING (report_id)""")
 
 
+def equateur(c):
+    """Superintendencia de Compañías, classement officiel des sociétés : un exercice par ligne, en dollars, depuis 2008. Le serveur n'accepte qu'un ancien chiffrement ; son certificat est vérifié."""
+    import shutil, ssl
+    x = ssl.create_default_context(); x.set_ciphers("ALL:@SECLEVEL=0"); x.minimum_version = ssl.TLSVersion.TLSv1; x.options |= 0x4
+    for f in ("bi_compania", "bi_ranking"):
+        for i in range(4):
+            try:
+                with urllib.request.urlopen(urllib.request.Request(f"https://appscvsmovil.supercias.gob.ec/ranking/recursos/{f}.csv", headers=UA), timeout=300, context=x) as a, open(f"/tmp/{f}.csv", "wb") as b:
+                    shutil.copyfileobj(a, b); n = int(a.headers.get("Content-Length") or 0)
+                if n and os.path.getsize(f"/tmp/{f}.csv") != n:
+                    raise OSError("fichier incomplet")
+                break
+            except OSError:
+                if i == 3:
+                    raise
+                time.sleep(20)
+        c.execute(f"CREATE TABLE {f} AS SELECT * FROM read_csv('/tmp/{f}.csv', header=true, all_varchar=true, ignore_errors=true, encoding='{'utf-8' if est_utf8(f'/tmp/{f}.csv') else 'latin-1'}')")
+        print(f, c.execute(f"SELECT count(*) FROM {f}").fetchone()[0], "lignes", [y[0] for y in c.execute(f"DESCRIBE {f}").fetchall()], flush=True)
+    s3 = r2(); s3.download_file(SEAU, f"{RACINE}ec/entreprises.parquet", "/tmp/b0.parquet")
+    c.execute("CREATE TABLE n AS SELECT DISTINCT CAST(numero AS VARCHAR) n FROM '/tmp/b0.parquet'")
+    k = {y: c.execute(f'SELECT count(DISTINCT n) FROM bi_compania JOIN n ON n = trim("{y}")').fetchone()[0] for y in ("ruc", "expediente") if y in {z[0] for z in c.execute("DESCRIBE bi_compania").fetchall()}}
+    cle = max(k, key=k.get); print("clé :", k, flush=True)
+    v = lambda y: f"TRY_CAST(replace(r.{y}, ',', '.') AS DOUBLE)"
+    c.execute(f"""CREATE TABLE t AS SELECT 'ec' pays, trim(p."{cle}") numero, make_date(CAST(r.anio AS INT), 1, 1) debut, make_date(CAST(r.anio AS INT), 12, 31) fin, false consolide, 'USD' devise, {v('ingresos_ventas')} chiffre_affaires, NULL::DOUBLE ebitda, NULL::DOUBLE ebit,
+        {v('utilidad_neta')} resultat_net, {v('n_empleados')} effectif, {v('activos')} total_actif, {v('patrimonio')} capitaux_propres, NULL::DOUBLE tresorerie, NULL::DOUBLE endettement_pct, false resultat_confidentiel, NULL::DATE depose_le,
+        'Superintendencia de Compañías, Valores y Seguros (Équateur)' AS source, 'Publication officielle, licence à confirmer' licence
+        FROM bi_ranking r JOIN (SELECT DISTINCT ON (expediente) * FROM bi_compania) p USING (expediente) WHERE TRY_CAST(r.anio AS INT) BETWEEN 2000 AND {time.gmtime().tm_year} AND ({v('activos')} <> 0 OR {v('ingresos_ventas')} <> 0)""")
+
+
+def est_utf8(f):
+    try:
+        with open(f, encoding="utf-8") as a:
+            while a.read(1 << 22):
+                pass
+        return True
+    except UnicodeDecodeError:
+        return False
+
+
 def russie(c):
     """RFSD (Université européenne de Saint-Pétersbourg, CC BY 4.0) : comptes déposés auprès de Rosstat et du fisc russe, 2011 à 2025, en milliers de roubles.
     Les valeurs reconstituées par les auteurs (« imputed ») sont écartées : seuls les comptes réellement déposés sont gardés."""
@@ -217,5 +256,5 @@ if __name__ == "__main__":
     cc = sys.argv[1]
     con = duckdb.connect("/tmp/comptes.duckdb")
     con.execute("SET memory_limit='10GB'")
-    {"fr": france, "lv": lettonie, "ee": estonie, "ru": russie}[cc](con)
+    {"fr": france, "lv": lettonie, "ee": estonie, "ru": russie, "ec": equateur}[cc](con)
     finir(con, cc, 0.4 if cc == "ru" else 0.5)    # Russie : la moitié des sociétés qui ont déposé depuis 2011 n'existent plus et n'ont pas de fiche
