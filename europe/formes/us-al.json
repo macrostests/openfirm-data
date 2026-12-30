@@ -4,7 +4,7 @@
 "libelle": "Limited Liability Company(LLC)",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 52868,
+"total": 42014,
 "actives": 0
 },
 {
@@ -12,7 +12,7 @@
 "libelle": "Corporation",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 26494,
+"total": 23493,
 "actives": 0
 },
 {
@@ -28,15 +28,7 @@
 "libelle": "Subchapter S Corporation",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 7276,
-"actives": 0
-},
-{
-"forme": "CORPORATION",
-"libelle": "CORPORATION",
-"categorie": "ACTIONS",
-"elf": null,
-"total": 5600,
+"total": 7633,
 "actives": 0
 },
 {
@@ -44,7 +36,7 @@
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 2350,
+"total": 1744,
 "actives": 0
 },
 {
@@ -52,7 +44,7 @@
 "libelle": "Professional Corporation",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 1619,
+"total": 1618,
 "actives": 0
 },
 {
@@ -60,7 +52,7 @@
 "libelle": "Non-Profit Organization",
 "categorie": "ASSOCIATION",
 "elf": null,
-"total": 1287,
+"total": 1342,
 "actives": 0
 },
 {
@@ -68,7 +60,7 @@
 "libelle": "Partnership",
 "categorie": "PERSONNES",
 "elf": null,
-"total": 572,
+"total": 588,
 "actives": 0
 },
 {
@@ -76,7 +68,7 @@
 "libelle": "Limited Liability Partnership",
 "categorie": "PERSONNES",
 "elf": null,
-"total": 464,
+"total": 435,
 "actives": 0
 },
 {
@@ -84,7 +76,7 @@
 "libelle": "Single Member LLC",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 397,
+"total": 421,
 "actives": 0
 },
 {
@@ -92,15 +84,7 @@
 "libelle": "Professional Association",
 "categorie": "ASSOCIATION",
 "elf": null,
-"total": 187,
-"actives": 0
-},
-{
-"forme": "PARTNERSHIP",
-"libelle": "PARTNERSHIP",
-"categorie": "PERSONNES",
-"elf": null,
-"total": 78,
+"total": 188,
 "actives": 0
 },
 {
@@ -108,7 +92,7 @@
 "libelle": "501(c)3 � Non Profit",
 "categorie": "ASSOCIATION",
 "elf": null,
-"total": 56,
+"total": 58,
 "actives": 0
 },
 {
@@ -116,7 +100,7 @@
 "libelle": "Cooperative",
 "categorie": "COOPERATIVE",
 "elf": null,
-"total": 53,
+"total": 57,
 "actives": 0
 },
 {
@@ -124,7 +108,7 @@
 "libelle": "Limited Partnership",
 "categorie": "PERSONNES",
 "elf": null,
-"total": 47,
+"total": 39,
 "actives": 0
 },
 {
