@@ -4,8 +4,16 @@
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 380,
+"total": 279,
 "actives": 196
+},
+{
+"forme": "Limited Liability Company",
+"libelle": "Limited Liability Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 100,
+"actives": 0
 },
 {
 "forme": "CJO4",
@@ -24,14 +32,6 @@
 "actives": 16
 },
 {
-"forme": "(entreprise, forme non précisée)",
-"libelle": "(entreprise, forme non précisée)",
-"categorie": "AUTRE",
-"elf": null,
-"total": 12,
-"actives": 0
-},
-{
 "forme": "NG11",
 "libelle": "sharikat almusahamat muqfala",
 "categorie": "AUTRE",
@@ -46,6 +46,22 @@
 "elf": "4H8O",
 "total": 8,
 "actives": 8
+},
+{
+"forme": "Limited Company",
+"libelle": "Limited Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 7,
+"actives": 0
+},
+{
+"forme": "(entreprise, forme non précisée)",
+"libelle": "(entreprise, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 6,
+"actives": 0
 },
 {
 "forme": "SV6U",

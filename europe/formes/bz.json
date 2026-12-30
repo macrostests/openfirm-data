@@ -28,7 +28,15 @@
 "libelle": "(entreprise, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 92,
+"total": 48,
+"actives": 0
+},
+{
+"forme": "Limited Company",
+"libelle": "Limited Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 43,
 "actives": 0
 },
 {
@@ -54,5 +62,13 @@
 "elf": "53QF",
 "total": 1,
 "actives": 1
+},
+{
+"forme": "Limited Liability Partnership",
+"libelle": "Limited Liability Partnership",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 1,
+"actives": 0
 }
 ]

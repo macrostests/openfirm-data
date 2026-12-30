@@ -4,7 +4,7 @@
 "libelle": "Corporation",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 602407,
+"total": 601981,
 "actives": 0
 },
 {
@@ -12,7 +12,7 @@
 "libelle": "Limited Liability Company(LLC)",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 300527,
+"total": 300388,
 "actives": 0
 },
 {
@@ -36,7 +36,7 @@
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 36793,
+"total": 32894,
 "actives": 0
 },
 {
@@ -44,7 +44,7 @@
 "libelle": "Professional Corporation",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 11980,
+"total": 12541,
 "actives": 0
 },
 {
@@ -52,7 +52,7 @@
 "libelle": "Limited Liability Partnership",
 "categorie": "PERSONNES",
 "elf": null,
-"total": 7418,
+"total": 7371,
 "actives": 0
 },
 {
@@ -60,7 +60,7 @@
 "libelle": "Limited Partnership",
 "categorie": "PERSONNES",
 "elf": null,
-"total": 7244,
+"total": 7232,
 "actives": 0
 },
 {
@@ -77,6 +77,14 @@
 "categorie": "ASSOCIATION",
 "elf": null,
 "total": 3948,
+"actives": 0
+},
+{
+"forme": "Limited Company",
+"libelle": "Limited Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 2315,
 "actives": 0
 },
 {
@@ -136,11 +144,27 @@
 "actives": 0
 },
 {
+"forme": "Limited Liability Company",
+"libelle": "Limited Liability Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 36,
+"actives": 0
+},
+{
 "forme": "Non-Profit Childcare Center",
 "libelle": "Non-Profit Childcare Center",
 "categorie": "ASSOCIATION",
 "elf": null,
 "total": 21,
+"actives": 0
+},
+{
+"forme": "Public Limited Company",
+"libelle": "Public Limited Company",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 18,
 "actives": 0
 },
 {

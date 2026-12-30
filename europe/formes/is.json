@@ -1,10 +1,10 @@
 [
 {
-"forme": "(société, forme non précisée)",
-"libelle": "(société, forme non précisée)",
-"categorie": "AUTRE",
-"elf": null,
-"total": 9850,
+"forme": "Einkahlutafélag",
+"libelle": "Einkahlutafélag",
+"categorie": "LIMITEE",
+"elf": "M8SS",
+"total": 6493,
 "actives": 0
 },
 {
@@ -14,6 +14,22 @@
 "elf": "M8SS",
 "total": 4792,
 "actives": 4665
+},
+{
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 2720,
+"actives": 0
+},
+{
+"forme": "Sameignarfélag",
+"libelle": "Sameignarfélag",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 450,
+"actives": 0
 },
 {
 "forme": "8888",
@@ -40,6 +56,14 @@
 "actives": 207
 },
 {
+"forme": "Hlutafélag",
+"libelle": "Hlutafélag",
+"categorie": "ACTIONS",
+"elf": "E4KB",
+"total": 142,
+"actives": 0
+},
+{
 "forme": "8T79",
 "libelle": "Samlagsfélag",
 "categorie": "AUTRE",
@@ -54,6 +78,22 @@
 "elf": "2OJP",
 "total": 76,
 "actives": 69
+},
+{
+"forme": "Sjálfseignarstofnun",
+"libelle": "Sjálfseignarstofnun",
+"categorie": "FONDATION",
+"elf": null,
+"total": 38,
+"actives": 0
+},
+{
+"forme": "Samvinnufélag",
+"libelle": "Samvinnufélag",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 7,
+"actives": 0
 },
 {
 "forme": "CMHQ",

@@ -4,23 +4,23 @@
 "libelle": "(entreprise, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 192846,
-"actives": 90508
+"total": 192752,
+"actives": 90475
 },
 {
 "forme": "Sendirian Berhad (Sdn. Bhd.)",
 "libelle": "Sendirian Berhad (Sdn. Bhd.)",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 81782,
-"actives": 38884
+"total": 100102,
+"actives": 38916
 },
 {
 "forme": "(société, forme non précisée)",
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 22941,
+"total": 4484,
 "actives": 635
 },
 {
@@ -28,7 +28,7 @@
 "libelle": "Berhad (Bhd.)",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 1005,
+"total": 1157,
 "actives": 480
 },
 {
@@ -44,8 +44,8 @@
 "libelle": "Perkongsian Liabiliti Terhad (PLT)",
 "categorie": "PERSONNES",
 "elf": null,
-"total": 513,
-"actives": 250
+"total": 592,
+"actives": 251
 },
 {
 "forme": "7OYN",

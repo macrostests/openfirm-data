@@ -4,7 +4,71 @@
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 6148247,
-"actives": 6148247
+"total": 5487664,
+"actives": 5487664
+},
+{
+"forme": "Sociedad Anónima",
+"libelle": "Sociedad Anónima",
+"categorie": "ACTIONS",
+"elf": "B8CE",
+"total": 466895,
+"actives": 466895
+},
+{
+"forme": "Asociación Religiosa",
+"libelle": "Asociación Religiosa",
+"categorie": "ASSOCIATION",
+"elf": "NA09",
+"total": 63825,
+"actives": 63825
+},
+{
+"forme": "Sociedad de Responsabilidad Limitada",
+"libelle": "Sociedad de Responsabilidad Limitada",
+"categorie": "LIMITEE",
+"elf": "449I",
+"total": 47585,
+"actives": 47585
+},
+{
+"forme": "Asociación Civil",
+"libelle": "Asociación Civil",
+"categorie": "ASSOCIATION",
+"elf": "5AWU",
+"total": 45086,
+"actives": 45086
+},
+{
+"forme": "Sociedad Civil",
+"libelle": "Sociedad Civil",
+"categorie": "PERSONNES",
+"elf": "7H63",
+"total": 25583,
+"actives": 25583
+},
+{
+"forme": "Sociedad Cooperativa",
+"libelle": "Sociedad Cooperativa",
+"categorie": "COOPERATIVE",
+"elf": "96OC",
+"total": 8593,
+"actives": 8593
+},
+{
+"forme": "Sociedad por Acciones Simplificada",
+"libelle": "Sociedad por Acciones Simplificada",
+"categorie": "ACTIONS",
+"elf": "LJTR",
+"total": 1725,
+"actives": 1725
+},
+{
+"forme": "Sociedad de Producción Rural",
+"libelle": "Sociedad de Producción Rural",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 1291,
+"actives": 1291
 }
 ]

@@ -12,7 +12,7 @@
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 20691,
+"total": 12300,
 "actives": 3751
 },
 {
@@ -22,6 +22,14 @@
 "elf": "ZRPO",
 "total": 11109,
 "actives": 9115
+},
+{
+"forme": "Anpartsselskab",
+"libelle": "Anpartsselskab",
+"categorie": "LIMITEE",
+"elf": "H8VP",
+"total": 7003,
+"actives": 0
 },
 {
 "forme": "FUKI",
@@ -40,20 +48,20 @@
 "actives": 2976
 },
 {
+"forme": "Aktieselskab",
+"libelle": "Aktieselskab",
+"categorie": "ACTIONS",
+"elf": "ZRPO",
+"total": 3607,
+"actives": 0
+},
+{
 "forme": "40R4",
 "libelle": "Forening",
 "categorie": "ASSOCIATION",
 "elf": "40R4",
 "total": 3595,
 "actives": 3419
-},
-{
-"forme": "(entreprise, forme non précisée)",
-"libelle": "(entreprise, forme non précisée)",
-"categorie": "AUTRE",
-"elf": null,
-"total": 3151,
-"actives": 0
 },
 {
 "forme": "D4PU",
@@ -96,12 +104,28 @@
 "actives": 519
 },
 {
+"forme": "(entreprise, forme non précisée)",
+"libelle": "(entreprise, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 430,
+"actives": 0
+},
+{
 "forme": "WU7R",
 "libelle": "Forening med begrænset ansvar",
 "categorie": "ASSOCIATION",
 "elf": "WU7R",
 "total": 370,
 "actives": 332
+},
+{
+"forme": "Interessentskab",
+"libelle": "Interessentskab",
+"categorie": "PERSONNES",
+"elf": "7WRN",
+"total": 365,
+"actives": 0
 },
 {
 "forme": "5QS7",
@@ -144,6 +168,14 @@
 "actives": 137
 },
 {
+"forme": "Kommanditselskab",
+"libelle": "Kommanditselskab",
+"categorie": "PERSONNES",
+"elf": "NUL8",
+"total": 111,
+"actives": 0
+},
+{
 "forme": "UX9X",
 "libelle": "Personligt ejet Mindre Virksomhed ",
 "categorie": "AUTRE",
@@ -176,6 +208,14 @@
 "actives": 34
 },
 {
+"forme": "Andelsselskab",
+"libelle": "Andelsselskab",
+"categorie": "COOPERATIVE",
+"elf": "PMJW",
+"total": 20,
+"actives": 0
+},
+{
 "forme": "XJHM",
 "libelle": "Aktiebolag",
 "categorie": "ACTIONS",
@@ -190,6 +230,14 @@
 "elf": "54M6",
 "total": 7,
 "actives": 6
+},
+{
+"forme": "Iværksætterselskab",
+"libelle": "Iværksætterselskab",
+"categorie": "LIMITEE",
+"elf": "5QS7",
+"total": 6,
+"actives": 0
 },
 {
 "forme": "37UT",
@@ -208,14 +256,6 @@
 "actives": 6
 },
 {
-"forme": "DKUW",
-"libelle": "Osakeyhtiö",
-"categorie": "ACTIONS",
-"elf": "DKUW",
-"total": 3,
-"actives": 3
-},
-{
 "forme": "H0PO",
 "libelle": "Private Limited Company",
 "categorie": "LIMITEE",
@@ -224,10 +264,18 @@
 "actives": 1
 },
 {
-"forme": "ECAK",
-"libelle": "qi ye",
-"categorie": "AUTRE",
-"elf": "ECAK",
+"forme": "DKUW",
+"libelle": "Osakeyhtiö",
+"categorie": "ACTIONS",
+"elf": "DKUW",
+"total": 3,
+"actives": 3
+},
+{
+"forme": "IWZF",
+"libelle": "Private Company Limited by Shares",
+"categorie": "LIMITEE",
+"elf": "IWZF",
 "total": 2,
 "actives": 2
 },
@@ -240,10 +288,10 @@
 "actives": 2
 },
 {
-"forme": "IWZF",
-"libelle": "Private Company Limited by Shares",
-"categorie": "LIMITEE",
-"elf": "IWZF",
+"forme": "ECAK",
+"libelle": "qi ye",
+"categorie": "AUTRE",
+"elf": "ECAK",
 "total": 2,
 "actives": 2
 },
@@ -264,30 +312,6 @@
 "actives": 1
 },
 {
-"forme": "KMFX",
-"libelle": "Private Unlimited Company",
-"categorie": "ACTIONS",
-"elf": "KMFX",
-"total": 1,
-"actives": 1
-},
-{
-"forme": "JXDX",
-"libelle": "Societas Europaea",
-"categorie": "ACTIONS",
-"elf": "JXDX",
-"total": 1,
-"actives": 1
-},
-{
-"forme": "HZEH",
-"libelle": "Limited Liability Company",
-"categorie": "LIMITEE",
-"elf": "HZEH",
-"total": 1,
-"actives": 1
-},
-{
 "forme": "MNQ7",
 "libelle": "Private Company Limited by Shares",
 "categorie": "LIMITEE",
@@ -300,6 +324,30 @@
 "libelle": "Allmennaksjeselskap",
 "categorie": "ACTIONS",
 "elf": "IQGE",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "HZEH",
+"libelle": "Limited Liability Company",
+"categorie": "LIMITEE",
+"elf": "HZEH",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "KMFX",
+"libelle": "Private Unlimited Company",
+"categorie": "ACTIONS",
+"elf": "KMFX",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "JXDX",
+"libelle": "Societas Europaea",
+"categorie": "ACTIONS",
+"elf": "JXDX",
 "total": 1,
 "actives": 1
 },

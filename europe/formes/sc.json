@@ -32,20 +32,20 @@
 "actives": 17
 },
 {
-"forme": "(entreprise, forme non précisée)",
-"libelle": "(entreprise, forme non précisée)",
-"categorie": "AUTRE",
-"elf": null,
-"total": 14,
-"actives": 0
-},
-{
 "forme": "H35I",
 "libelle": "Public Company",
 "categorie": "PUBLIC",
 "elf": "H35I",
 "total": 14,
 "actives": 13
+},
+{
+"forme": "(entreprise, forme non précisée)",
+"libelle": "(entreprise, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 12,
+"actives": 0
 },
 {
 "forme": "KGUS",
@@ -94,6 +94,14 @@
 "elf": "E3YL",
 "total": 3,
 "actives": 3
+},
+{
+"forme": "Limited Company",
+"libelle": "Limited Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 2,
+"actives": 0
 },
 {
 "forme": "CDYY",

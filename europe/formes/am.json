@@ -4,23 +4,23 @@
 "libelle": "ՍՊԸ",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 79346,
+"total": 79947,
 "actives": 0
 },
 {
-"forme": "(société, forme non précisée)",
-"libelle": "(société, forme non précisée)",
-"categorie": "AUTRE",
+"forme": "ԱՁ",
+"libelle": "ԱՁ",
+"categorie": "INDIVIDUELLE",
 "elf": null,
-"total": 22176,
-"actives": 41
+"total": 21098,
+"actives": 0
 },
 {
 "forme": "ՀԿ",
 "libelle": "ՀԿ",
 "categorie": "ASSOCIATION",
 "elf": null,
-"total": 7438,
+"total": 7478,
 "actives": 0
 },
 {
@@ -36,7 +36,7 @@
 "libelle": "ՓԲԸ",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 3449,
+"total": 3453,
 "actives": 0
 },
 {
@@ -134,6 +134,14 @@
 "elf": null,
 "total": 557,
 "actives": 0
+},
+{
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 433,
+"actives": 41
 },
 {
 "forme": "Ս/Կ",

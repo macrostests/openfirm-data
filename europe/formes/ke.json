@@ -1,10 +1,18 @@
 [
 {
+"forme": "Limited Company",
+"libelle": "Limited Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 2340,
+"actives": 0
+},
+{
 "forme": "(entreprise, forme non précisée)",
 "libelle": "(entreprise, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 3999,
+"total": 1647,
 "actives": 0
 },
 {
@@ -16,11 +24,27 @@
 "actives": 300
 },
 {
-"forme": "54M6",
-"libelle": "besloten vennootschap met beperkte aansprakelijkheid",
+"forme": "Limited Liability Partnership",
+"libelle": "Limited Liability Partnership",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 7,
+"actives": 0
+},
+{
+"forme": "Public Limited Company",
+"libelle": "Public Limited Company",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 3,
+"actives": 0
+},
+{
+"forme": "Limited Liability Company",
+"libelle": "Limited Liability Company",
 "categorie": "LIMITEE",
-"elf": "54M6",
-"total": 1,
+"elf": null,
+"total": 2,
 "actives": 0
 },
 {
@@ -30,5 +54,13 @@
 "elf": "H0PO",
 "total": 1,
 "actives": 1
+},
+{
+"forme": "54M6",
+"libelle": "besloten vennootschap met beperkte aansprakelijkheid",
+"categorie": "LIMITEE",
+"elf": "54M6",
+"total": 1,
+"actives": 0
 }
 ]
