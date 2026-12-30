@@ -753,7 +753,7 @@ def br_sanctions(c):
         else:
             raise RuntimeError(reg + " introuvable")
         lire_csv(c, "s", "/tmp/a.csv", delim=";", quote='"', escape='"')
-        k = colonnes(c, "s"); q = lambda m: next((f'"{x}"' for x in k if re.search(m, x.upper())), "NULL")
+        k = colonnes(c, "s"); q = lambda m: next((f'"{x}"' for x in k if re.search(m, x.upper())), "NULL::VARCHAR")
         c.execute(("INSERT INTO t " if n else "CREATE TABLE t AS ") + f"""SELECT left(regexp_replace({q('CPF OU CNPJ|CNPJ OU CPF')}, '[^0-9]', '', 'g'), 8) numero, '{reg.upper()}' registre, {q('CATEGORIA')} sanction, {q('DATA IN.CIO')} debut, {q('DATA FINAL')} fin,
             {q('^.RG.O SANC|^ORGAO SANC|SANCIONADOR')} autorite, {q('VALOR DA MULTA')} amende FROM s WHERE length(regexp_replace({q('CPF OU CNPJ|CNPJ OU CPF')}, '[^0-9]', '', 'g')) = 14 AND {q('TIPO DE PESSOA')} LIKE 'J%'"""); n += 1
 
