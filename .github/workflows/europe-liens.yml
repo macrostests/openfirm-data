@@ -1,0 +1,26 @@
+name: Europe (sociétés propriétaires, stockage privé)
+# 30.12.2026 : propriétaires qui sont des sociétés, vers R2, _state/europe/<cc>/detentions.parquet. Rien n'est servi par le site. Le journal ne montre que des totaux.
+on:
+  workflow_dispatch:
+  push:
+    branches: [europe, claude/project-thread-nrm8wl]
+    paths: ["europe/liens.py", ".github/workflows/europe-liens.yml"]
+permissions: { contents: read }
+jobs:
+  liens:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    concurrency: { group: "europe-liens-${{ matrix.pays }}", cancel-in-progress: false }
+    strategy: { fail-fast: false, matrix: { pays: [br, cz, ee, lv, sk, tw, ua] } }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ github.event_name == 'push' && github.ref || 'europe' }}" }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -q duckdb boto3 ijson openpyxl
+      - name: Liens
+        env:
+          R2_ACCOUNT_ID: ff81216e3bb191aa13a379e2f9244ab1
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: python europe/liens.py ${{ matrix.pays }}
