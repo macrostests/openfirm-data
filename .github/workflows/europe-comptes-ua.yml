@@ -1,0 +1,22 @@
+name: Europe (comptes Ukraine, stockage privé)
+# 30.12.2026 : états financiers des sociétés d’Ukraine (data.gov.ua, CC BY) vers R2, _state/europe/ua/comptes.parquet. Montants seulement, aucun nom. Rien n’est servi par le site.
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/project-thread-nrm8wl]
+    paths: ["europe/comptes_ua.py", ".github/workflows/europe-comptes-ua.yml"]
+permissions: { contents: read }
+env:
+  R2_ACCOUNT_ID: ff81216e3bb191aa13a379e2f9244ab1
+  R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+  R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+jobs:
+  comptes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -q duckdb boto3
+      - run: python europe/comptes_ua.py

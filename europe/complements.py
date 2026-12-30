@@ -6,7 +6,7 @@ Seules les lignes reliées à une société de notre base sont gardées ; les en
 Le journal (public) ne montre que des totaux et des noms de colonnes.
 Usage : python europe/complements.py <jeu>
 """
-import io, json, os, re, sys, time, urllib.error, urllib.request, zipfile
+import io, json, os, re, sys, time, urllib.error, urllib.parse, urllib.request, zipfile
 import duckdb
 from comptes import RACINE, SEAU, UA, r2, telecharger
 
@@ -129,14 +129,15 @@ def co_grandes(c):
 
 def co_niif(c):
     """États financiers IFRS déposés à la Superintendencia de Sociedades : les lignes principales, format long, exercice et comparatif."""
-    for i, (jeu, motif) in enumerate((("prwj-nzxa", r"^(Ingresos de actividades ordinarias|Ganancia \(p.*rdida\)|Ganancia bruta|Ganancia \(p.*rdida\) por actividades de operaci.*n)$"),
-                                      ("pfdp-zks5", r"^(Total de activos|Total pasivos|Patrimonio total|Efectivo y equivalentes al efectivo)$"))):
-        telecharger(f"https://www.datos.gov.co/api/views/{jeu}/rows.csv?accessType=DOWNLOAD", "/tmp/a.csv")
+    f = {"prwj-nzxa": "starts_with(concepto, 'Ingresos de actividades ordinarias') OR starts_with(concepto, 'Ganancia (p') OR concepto = 'Ganancia bruta'",
+         "pfdp-zks5": "concepto IN ('Total de activos', 'Total pasivos', 'Patrimonio total', 'Efectivo y equivalentes al efectivo')"}
+    for i, (jeu, ou) in enumerate(f.items()):
+        q = urllib.parse.urlencode({"$select": "nit,concepto,valor,periodo,fecha_corte,punto_entrada", "$where": ou, "$limit": 50000000})
+        telecharger(f"https://www.datos.gov.co/resource/{jeu}.csv?{q}", "/tmp/a.csv")
         lire_csv(c, "s", "/tmp/a.csv", delim=",", quote='"')
-        k = {re.sub(r"[^a-z]", "", x.lower()): x for x in colonnes(c, "s")}
-        q = f"""SELECT "{k['nit']}" numero, '{jeu}' jeu, {garder(c, 's')} FROM s WHERE regexp_matches("{k['concepto']}", '{motif}')"""
-        c.execute(("CREATE TABLE t AS " if not i else "INSERT INTO t BY NAME ") + q)
+        c.execute(("CREATE TABLE t AS " if not i else "INSERT INTO t ") + f"SELECT nit numero, '{jeu}' jeu, concepto, TRY_CAST(valor AS DOUBLE) valor, periodo, fecha_corte, punto_entrada FROM s")
         os.remove("/tmp/a.csv")
+    print("lignes par concept :", c.execute("SELECT concepto, count(*) FROM t GROUP BY 1 ORDER BY 2 DESC LIMIT 14").fetchall())
 
 
 def lv_impots(c):
@@ -149,8 +150,8 @@ def lv_impots(c):
 
 
 def fi_impots(c):
-    p = page("https://www.vero.fi/tietoa-verohallinnosta/verohallinnon_esittely/tietosuoja-ja-julkisuus/verotuksen_julkiset_tiedo/yhteisoasiakkaan_tuloverotuksen_julkise/").decode()
-    L = [x for x in dict.fromkeys(re.findall(r'href="([^"]+\.csv)"', p)) if "muutos" not in x]
+    p = page("https://vero.fi/tietoa-verohallinnosta/verohallinnon_esittely/tietosuoja-ja-julkisuus/verotuksen_julkiset_tiedo/yhteisoasiakkaan_tuloverotuksen_julkise/").decode()
+    L = [x for x in dict.fromkeys(re.findall(r'(?:href|src)="([^"]+\.csv)[^"]*"', p, re.I)) if "muutos" not in x]
     print("fichiers :", len(L))
     c.execute("CREATE TABLE t (numero VARCHAR, annee VARCHAR, revenu_imposable DOUBLE, impot DOUBLE)")
     x = lambda n: f"TRY_CAST(replace(replace({n}, ' ', ''), ',', '.') AS DOUBLE)"
@@ -272,7 +273,7 @@ def monde_ted(c):
                 lire_csv(c, "s", "/tmp/ted/" + m, delim=",", quote='"', escape='"', strict_mode=False, ignore_errors=True)
                 k = colonnes(c, "s"); v = next((x for x in k if re.match(r"AWARD_VALUE_EURO(_FIN_1)?$", x)), None)
                 c.execute(f"""INSERT INTO d SELECT lower(WIN_COUNTRY_CODE), WIN_NATIONALID, ID_NOTICE_CAN, {f'TRY_CAST("{v}" AS DOUBLE)' if v else 'NULL'},
-                    TRY_CAST(try_strptime(DT_DISPATCH, '%d-%b-%y') AS DATE) FROM s WHERE coalesce(WIN_NATIONALID, '') <> '' AND length(WIN_COUNTRY_CODE) = 2""")
+                    TRY_CAST(coalesce(try_strptime(DT_DISPATCH, '%d-%b-%y'), try_strptime(DT_DISPATCH, '%d/%m/%y'), try_strptime(DT_DISPATCH, '%d/%m/%Y'), try_strptime(DT_DISPATCH, '%Y-%m-%d')) AS DATE) FROM s WHERE coalesce(WIN_NATIONALID, '') <> '' AND length(WIN_COUNTRY_CODE) = 2""")
                 os.remove("/tmp/ted/" + m)
     s3, c0 = r2(), {"uk": "gb", "el": "gr"}
     c.execute("CREATE TABLE t (id VARCHAR, numero VARCHAR, pays VARCHAR, avis BIGINT, valeur_lots_eur DOUBLE, dernier DATE)")
@@ -293,8 +294,13 @@ def monde_ted(c):
 def base(c, f):
     cols = {x[0] for x in c.execute(f"DESCRIBE SELECT * FROM '{f}'").fetchall()}
     ind = "coalesce(TRY_CAST(individuelle AS BOOLEAN), false)" if "individuelle" in cols else "false"
-    c.execute(f"""CREATE OR REPLACE TABLE b AS SELECT {norm('numero')} k, any_value(CAST(numero AS VARCHAR)) numero, any_value({"statut" if "statut" in cols else "'actif'"}) statut, bool_or({ind}) ind
-        FROM '{f}' WHERE numero IS NOT NULL GROUP BY 1 HAVING count(DISTINCT numero) = 1""")
+    cle = norm("numero")
+    if re.search("co_|co-", sys.argv[1]):    # Colombie : le registre colle le chiffre de contrôle au NIT (9 chiffres + 1) ; vérifié plus bas avec les noms
+        print("longueurs dans la base :", c.execute(f"SELECT length({cle}), left({cle}, 1), count(*) FROM '{f}' WHERE NOT {ind} GROUP BY ALL ORDER BY 3 DESC LIMIT 8").fetchall(), flush=True)
+        print("longueurs dans le fichier :", c.execute(f"SELECT length({cle}), left({cle}, 1), count(DISTINCT numero) FROM t GROUP BY ALL ORDER BY 3 DESC LIMIT 8").fetchall(), flush=True)
+        cle = f"CASE WHEN length({cle}) = 10 AND left({cle}, 1) IN ('8', '9') THEN left({cle}, 9) ELSE {cle} END"
+    c.execute(f"""CREATE OR REPLACE TABLE b AS SELECT {cle} k, any_value(CAST(numero AS VARCHAR)) numero, any_value({"statut" if "statut" in cols else "'actif'"}) statut, bool_or({ind}) ind
+        FROM '{f}' WHERE numero IS NOT NULL {f"AND NOT {ind}" if cle.startswith("CASE") else ""} GROUP BY 1 HAVING count(DISTINCT numero) = 1""")
 
 
 def finir(c, jeu):
