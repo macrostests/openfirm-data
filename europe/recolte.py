@@ -11751,14 +11751,15 @@ def peppol():   # 30.12 : annuaire Peppol (facturation électronique, directory.
         print(f"[peppol] {r.status} {r.headers.get('Content-Type')} {r.headers.get('Content-Encoding')} taille {r.headers.get('X-Export-Content-Length') or r.headers.get('Content-Length')} du {r.headers.get('Last-Modified')}", flush=True)
         shutil.copyfileobj(r, open("/tmp/peppol.brut", "wb"), 1 << 20)
     gz = open("/tmp/peppol.brut", "rb").read(2) == b"\x1f\x8b"
-    with (gzip.open if gz else open)("/tmp/peppol.brut", "rb") as x:
-        print(f"[peppol] {os.path.getsize('/tmp/peppol.brut')/1e6:.0f} Mo ; début {x.read(1200)!r}", flush=True)
+    print(f"[peppol] {os.path.getsize('/tmp/peppol.brut')/1e6:.0f} Mo, gzip={gz}", flush=True)
     C = ["pays", "id_peppol", "nom", "lieu", "ids", "site", "date"]; sc = pa.schema([(c, pa.string()) for c in C]); w = pq.ParquetWriter("/tmp/peppol.parquet", sc, compression="zstd"); L = []; n = 0; P = collections.Counter(); S = collections.Counter()
     nu = lambda t: t.rsplit("}", 1)[-1]
     it = ET.iterparse((gzip.open if gz else open)("/tmp/peppol.brut", "rb"), events=("start", "end")); _, racine = next(it)
     for ev, e in it:
         if ev != "end" or nu(e.tag) != "businesscard":
             continue
+        if n < 3:   # structure seulement : noms des champs, aucune valeur
+            print("[peppol] structure", [(nu(z.tag), sorted(z.attrib)) for z in e.iter()][:25], flush=True)
         pid = next((x.get("value") for x in e if nu(x.tag) == "participant"), None)
         for x in e:
             if nu(x.tag) != "entity":
