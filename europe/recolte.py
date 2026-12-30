@@ -11779,6 +11779,133 @@ def peppol():   # 30.12 : annuaire Peppol (facturation électronique, directory.
     d = pd.read_parquet("/tmp/peppol.parquet"); print(f"[peppol] remplissage {d.notna().mean().round(3).to_dict()} ; identifiants distincts {d['id_peppol'].nunique()}", flush=True)
 
 
+def sondes236():   # 30.12 : tous les pays partiels interrogés en même temps (demande de Louis) : robots.txt, puis la page du registre ; une à deux adresses par pays, une seule demande chacune
+    S = [(l.split()[0], l.split()[1:]) for l in """ad https://www.e-tramits.ad/
+ae https://www.moet.gov.ae/en/business-registers
+af https://acbr.gov.af/
+ag https://abipco.gov.ag/
+az https://www.e-taxes.gov.az/ https://opendata.az/
+bd https://www.roc.gov.bd/ https://data.gov.bd/
+bg https://portal.registryagency.bg/
+bh https://www.sijilat.bh/
+bi https://www.investburundi.bi/
+bj https://monentreprise.bj/
+bm https://www.registrarofcompanies.gov.bm/
+bn https://www.mofe.gov.bn/
+bo https://miempresa.seprec.gob.bo/
+bw https://www.cipa.co.bw/
+by https://egr.gov.by/
+bz https://obrs.bccar.bz/
+cd https://www.guichetunique.cd/
+cf https://www.gufe-rca.org/
+ck https://registry.justice.gov.ck/
+cn https://www.gsxt.gov.cn/
+cv https://www.portondinosilha.cv/
+dj https://www.guichet-unique.dj/
+dz https://sidjilcom.cnrc.dz/
+eg https://www.gafi.gov.eg/
+er https://www.erembassy.org/
+et https://etrade.gov.et/ https://data.gov.et/
+fm https://www.fsmrd.fm/
+gd https://caipo.gov.gd/
+gh https://orc.gov.gh/
+gi https://www.companieshouse.gi/
+gl https://datacvr.virk.dk/
+gm https://moj.gov.gm/
+gq https://www.ventanillaunica.gq/
+gr https://publicity.businessportal.gr/ https://opendata.businessportal.gr/
+gt https://www.registromercantil.gob.gt/ https://eportal.registromercantil.gob.gt/
+gw https://www.cfe.gw/
+gy https://dcra.gov.gy/
+hn https://www.ccit.hn/
+hr https://sudreg.pravosudje.hr/ https://sudreg-data.gov.hr/
+ht https://www.registre.mci.ht/
+hu https://www.e-cegjegyzek.hu/
+id https://ahu.go.id/ https://oss.go.id/
+im https://services.gov.im/ded/services/companiesregistry/companysearch.iom
+in https://www.mca.gov.in/
+ir https://rrk.ir/ https://ilenc.ssaa.ir/
+jm https://www.orcjamaica.com/
+jo https://www.ccd.gov.jo/
+ke https://brs.go.ke/ https://tenders.go.ke/
+kg https://register.minjust.gov.kg/ https://data.gov.kg/
+kh https://www.businessregistration.moc.gov.kh/
+ki https://www.mcic.gov.ki/
+km https://www.anpi-comores.org/
+kn https://www.fsrc.kn/
+kw https://moci.gov.kw/
+ky https://online.ciregistry.gov.ky/
+kz https://stat.gov.kz/ https://data.egov.kz/
+lb https://cr.justice.gov.lb/
+lk https://www.drc.gov.lk/ https://data.gov.lk/
+lr https://lbr.gov.lr/ https://eliberia.gov.lr/
+ly https://www.economy.gov.ly/
+ma https://www.directinfo.ma/ https://data.gov.ma/
+mg https://www.rcsmada.mg/ https://edbm.mg/
+ml https://www.apimali.gov.ml/
+mm https://www.myco.dica.gov.mm/
+mr https://www.guichetunique.mr/ https://www.investmauritania.gov.mr/
+mu https://onlinesearch.mns.mu/ https://companies.govmu.org/
+mv https://business.egov.mv/
+mw https://www.registrargeneral.gov.mw/
+my https://www.ssm-einfo.my/ https://data.gov.my/
+mz https://www.portaldogoverno.gov.mz/
+ng https://search.cac.gov.ng/ https://icrp.cac.gov.ng/
+ni https://www.registropublico.gob.ni/
+np https://ocr.gov.np/
+nr https://www.naurufinance.info/
+om https://www.business.gov.om/
+pa https://www.rp.gob.pa/ https://www.panamaemprende.gob.pa/
+pg https://www.ipa.gov.pg/
+ph https://www.sec.gov.ph/ https://bnrs.dti.gov.ph/
+pk https://www.secp.gov.pk/
+ps https://www.mne.gov.ps/
+pt https://publicacoes.mj.pt/
+pw https://www.palaugov.pw/
+qa https://moci.gov.qa/
+rs https://pretraga.apr.gov.rs/ https://data.gov.rs/
+ru https://ofd.nalog.ru/ https://www.nalog.gov.ru/opendata/
+rw https://org.rdb.rw/ https://brs.rdb.rw/
+sa https://mc.gov.sa/ https://open.data.gov.sa/
+sc https://www.registry.gov.sc/
+sd https://www.moj.gov.sd/
+sh https://cr.gov.sh/
+sl https://cac.gov.sl/ https://oarg.gov.sl/
+sm https://www.registroimprese.sm/ https://www.camcom.sm/
+sn https://creationdentreprise.sn/ https://rccm.sn/
+sr https://www.kkf.sr/ https://surichamber.gov.sr/
+ss https://ebr.gov.ss/
+st https://www.gue.st/
+sv https://www.cnr.gob.sv/ https://www.datos.gob.sv/
+sx https://www.chamberofcommerce.sx/
+sy https://www.syrecon.gov.sy/
+sz https://www.gov.sz/
+tc https://tcifsc.tc/
+th https://datawarehouse.dbd.go.th/
+tj https://andoz.tj/
+tm https://www.minjust.gov.tm/
+to https://www.businessregistries.gov.to/
+tr https://mersis.ticaret.gov.tr/ https://www.ticaretsicil.gov.tr/
+tt https://rgd.legalaffairs.gov.tt/ https://data.gov.tt/
+tv https://tuvalu.gov.tv/
+ug https://ursb.go.ug/ https://brs.ursb.go.ug/
+uy https://www.gub.uy/direccion-general-registros https://catalogodatos.gub.uy/
+ve https://www.saren.gob.ve/
+vg https://www.bvifsc.vg/
+vn https://dangkykinhdoanh.gov.vn/
+xk https://arbk.rks-gov.net/ https://opendata.rks-gov.net/
+ye https://www.moit.gov.ye/
+za https://www.cipc.co.za/ https://data.gov.za/
+zm https://www.pacra.org.zm/
+zw https://www.dcip.gov.zw/
+nl https://www.kvk.nl/ https://data.overheid.nl/
+dk https://datacvr.virk.dk/ https://virk.dk/
+it https://www.registroimprese.it/ https://dati.anticorruzione.it/opendata
+nz https://companies-register.companiesoffice.govt.nz/ https://www.nzbn.govt.nz/
+kr https://www.data.go.kr/en/index.do
+be https://kbopub.economie.fgov.be/ https://economie.fgov.be/en/themes/enterprises/crossroads-bank-enterprises/services-everyone/public-data-available-reuse/cbe-open-data""".splitlines()]; print(f"[sonde] {len(S)} pays", flush=True); grouper(S, 40)
+
+
 def comptes():   # 28.12 : total et date de chaque base écrite (comptes seulement), pour comparer aux autres bases mondiales
     s = r2(); T = {}
     for p in s.get_paginator("list_objects_v2").paginate(Bucket="openfirm-site", Prefix="_state/europe/", Delimiter="/"):
@@ -11889,7 +12016,7 @@ def recent(cc, jours):
     return ok
 
 
-PAYS = {"peppol": peppol, 
+PAYS = {"sondes236": sondes236, "peppol": peppol, 
     "za": afrique_du_sud, "jo": jordanie,
     "sondes134": sondes134,
     "my": malaisie, "ted-hr": lambda: ted("hr"),
