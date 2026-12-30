@@ -11475,6 +11475,7 @@ def garder_numeros(g, cc):   # 30.12 : les numéros font les adresses des fiches
 
 
 def us_federal():   # 28.12 : États américains sans registre gratuit. Trois listes fédérales du domaine public : organisations exonérées (IRS, EO BMF), prêts PPP 2020-2021 (SBA, FOIA), transporteurs immatriculés (FMCSA). Ce n'est PAS le registre de l'État : liste partielle, situation inconnue sauf IRS. Seuls les noms de sociétés sont gardés (mention juridique ou mot d'organisation dans le nom) ; jamais les indépendants, ni les personnes de contact
+    import hashlib
     E = set(ETATS_US); assert not E & ETATS_REGISTRE
     E = {e for e in E if not (r2_json(f"us-{e}/stats.json") or {}).get("registre")}   # un État dont le vrai registre a été lu garde sa base
     soc = r"\b(?:L\.?L\.?C|INC|INCORPORATED|CORP|CORPORATION|LTD|LIMITED|L\.?L\.?P|L\.?L\.?L\.?P|L\.?P|P\.?L\.?L\.?C|P\.?C|P\.?A|P\.?S|COMPANY|ASSOCIATION|ASSOCIATES|FOUNDATION|CHURCH|MINISTRIES|SCHOOL|ACADEMY|UNIVERSITY|COLLEGE|SOCIETY|CLUB|COOPERATIVE|CO-OP|PARTNERSHIP|ENTERPRISES|HOLDINGS|GROUP|SERVICES)\b\.?"
@@ -11544,7 +11545,7 @@ def us_federal():   # 28.12 : États américains sans registre gratuit. Trois li
             col = lambda *r: next((x for q in r for x in d.columns if re.search(q, x)), None)
             k = {"nom": col(r"^legal_name$", r"^ownership_name$", r"^.?legalname$|^.?accountname$|accountname", r"business_legal", r"legal_name", r"^business_name$", r"^accountname$", r"taxpayer|company|business_?name"), "ville": col(r"^city$", r"business_city|physical.*city|city"), "code_postal": col(r"^zip_?(code)?$", r"business_zip|zip"), "etat": col(r"^state$", r"business_state|_state$"), "numero": col(r"^location_account$", r"^certificate_number$", r"^license_id$", r"account|number|_id$")}
             print(f"[us] {src} : colonnes {k}", flush=True); o = pd.DataFrame({x: d[v] if v else None for x, v in k.items()}); et = o["etat"].fillna("").str.strip()
-            o["etat"] = e; o = o[et.str.lower().isin(["", e])]; o = o.assign(numero=re.sub(r"\W+", "", src.replace("City of ", ""))[:12].upper() + "-" + o["numero"].astype(str), code_postal=o["code_postal"].astype(str).str.extract(r"(\d{5})")[0], forme_brute=None, statut="autre")
+            o["etat"] = e; o = o[et.str.lower().isin(["", e])]; o = o.assign(numero=re.sub(r"\W+", "", src.replace("City of ", ""))[:12].upper() + "-" + o["numero"].where(o["numero"].notna(), o["nom"].fillna("").map(lambda x: "n" + hashlib.sha1(re.sub(r"\W+", "", x.upper()).encode()).hexdigest()[:12])).astype(str), code_postal=o["code_postal"].astype(str).str.extract(r"(\d{5})")[0], forme_brute=None, statut="autre")
             if e == "ca":   # Los Angeles liste aussi des entreprises d'autres États, sans donner l'État : le code postal tranche
                 o = o[o["code_postal"].fillna("").str.match(r"9[0-6]")]
             garder(o, src + ", données ouvertes (entreprises inscrites)", True)
@@ -11567,7 +11568,7 @@ def us_federal():   # 28.12 : États américains sans registre gratuit. Trois li
     if len(t) < 1000000:
         raise RuntimeError("trop peu de lignes, rien n'est écrit")
     for e, g in t.groupby("etat"):
-        cc = "us-" + e
+        cc = "us-" + e; n0 = len(g); g = g.drop_duplicates("numero"); print(f"[{cc}] {n0 - len(g)} lignes de même numéro (même société, autre nom) réunies", flush=True)
         try:
             g = garder_numeros(g, cc); g = g.assign(pays=cc, id=cc + ":" + g["numero"], numero_registre=None, licence="domaine public (gouvernement fédéral des États-Unis)")
             ecrire(cc, g.reset_index(drop=True), {"partiel": True, "note": "listes publiques fédérales et locales (IRS, FMCSA, SBA, CMS, DOL, villes), pas le registre de l'État : partiel, situation connue seulement pour les organisations exonérées"})
