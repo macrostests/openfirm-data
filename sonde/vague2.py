@@ -1,27 +1,23 @@
-"""Sonde : structure d'un compte finlandais (nombre et formes des éléments, sans valeur)."""
-import json, re, time, urllib.request, collections
-import xml.etree.ElementTree as ET
+"""Sonde : libellés de la taxonomie finlandaise (fichier public de l'État)."""
+import io, json, re, urllib.request, zipfile
 UA = {"User-Agent": "Mozilla/5.0 (compatible; open-data-reader)"}
-B = "https://avoindata.prh.fi/opendata-xbrl-api/v3/"
 def o(u):
+    return urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=120).read()
+R = []
+for b in ("https://avoindata.suomi.fi/data", "https://www.avoindata.fi/data"):
     try:
-        with urllib.request.urlopen(urllib.request.Request(B + u, headers=UA), timeout=60) as r:
-            return r.status, dict(r.headers), r.read()
+        R = json.loads(o(b + "/api/3/action/package_show?id=sbr-taksonomia-osakeyhtioiden-ja-saatioiden-paivitykset"))["result"]["resources"]; break
     except Exception as e:
-        return getattr(e, "code", type(e).__name__), {}, b""
-s, h, b = o("all_financial_statements?registeredDateStart=2026-06-01&registeredDateEnd=2026-06-30"); L = json.loads(b)["financials"]
-print("## liste", s, len(L), sorted(L[0]), {k: v for k, v in h.items() if re.search("(?i)rate|limit|type", k)})
-for x in L[:3]:
-    s, h, b = o(f"financial?businessId={x['businessId']}&financialDate={x['financialDate']}")
-    print("## compte", s, len(b), h.get("Content-Type"), b[:60])
-    try:
-        r = ET.fromstring(b); ctx = {}
-        for e in r.iter():
-            if e.tag.endswith("}context"):
-                d = [(m.get("dimension"), (m.text or "").strip()) for m in e.iter() if m.tag.endswith("Member")]
-                p = [(m.tag.split("}")[1], (m.text or "")[:10]) for m in e.iter() if m.tag.split("}")[1] in ("startDate", "endDate", "instant")]
-                ctx[e.get("id")] = (d, [a for a, _ in p])
-        print("## faits", [(e.tag.split("}")[1], ctx.get(e.get("contextRef")), e.get("unitRef")) for e in r if e.get("contextRef")][:45])
-    except ET.ParseError:
-        print("## pas du XML")
-    time.sleep(1)
+        print("##", b, type(e).__name__, getattr(e, "code", ""))
+for r in R:
+    print("## res", r.get("name"), r.get("format"), r["url"], r.get("size"))
+Z = [r["url"] for r in R if r["url"].endswith(".zip")]
+for u in Z[:2]:
+    z = zipfile.ZipFile(io.BytesIO(o(u))); N = z.namelist()
+    print("## zip", u[-60:], len(N), [n for n in N if re.search(r"/mc?/|dict.*mem.*lab|/MC", n, re.I)][:12])
+    for n in N:
+        if re.search(r"(?i)/(dom/)?mc/.*lab-(en|fi)\.xml$", n):
+            t = z.read(n).decode("utf-8", "replace")
+            L = re.findall(r'label[^>]*id="[^"]*?(x\d+)[^"]*"[^>]*>([^<]+)<', t) or re.findall(r'xlink:label="[^"]*?(x\d+)[^"]*"[^>]*>([^<]+)<', t)
+            G = [(a, b) for a, b in L if re.search(r"(?i)turnover|revenue|net sales|profit|loss|total|equity|cash|personnel|employee|assets|liikevaihto|voitto|taseen|oma p|rahat|henkil", b)]
+            print("## lab", n[-60:], len(L), G[:140])
