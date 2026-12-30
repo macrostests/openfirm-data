@@ -4,16 +4,40 @@
 "libelle": "d.o.o.",
 "categorie": "LIMITEE",
 "elf": "OQWO",
-"total": 2821,
-"actives": 0
+"total": 133478,
+"actives": 132947
+},
+{
+"forme": "j.d.o.o.",
+"libelle": "j.d.o.o.",
+"categorie": "LIMITEE",
+"elf": "OQWO",
+"total": 43171,
+"actives": 43140
+},
+{
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 8756,
+"actives": 8737
 },
 {
 "forme": "OQWO",
 "libelle": "Društvo s ograničenom odgovornošću (jednostavno društvo s ograničenom odgovornošću)",
 "categorie": "PERSONNES",
 "elf": "OQWO",
-"total": 2109,
-"actives": 1887
+"total": 2108,
+"actives": 1904
+},
+{
+"forme": "d.d.",
+"libelle": "d.d.",
+"categorie": "ACTIONS",
+"elf": "LUMA",
+"total": 706,
+"actives": 705
 },
 {
 "forme": "LUMA",
@@ -21,15 +45,7 @@
 "categorie": "ASSOCIATION",
 "elf": "LUMA",
 "total": 640,
-"actives": 535
-},
-{
-"forme": "(entreprise, forme non précisée)",
-"libelle": "(entreprise, forme non précisée)",
-"categorie": "AUTRE",
-"elf": null,
-"total": 325,
-"actives": 0
+"actives": 537
 },
 {
 "forme": "28RA",
@@ -40,11 +56,11 @@
 "actives": 218
 },
 {
-"forme": "j.d.o.o.",
-"libelle": "j.d.o.o.",
-"categorie": "LIMITEE",
-"elf": "OQWO",
-"total": 67,
+"forme": "(entreprise, forme non précisée)",
+"libelle": "(entreprise, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 272,
 "actives": 0
 },
 {
@@ -54,14 +70,6 @@
 "elf": "9D9U",
 "total": 33,
 "actives": 31
-},
-{
-"forme": "(société, forme non précisée)",
-"libelle": "(société, forme non précisée)",
-"categorie": "AUTRE",
-"elf": null,
-"total": 30,
-"actives": 11
 },
 {
 "forme": "ZFQS",
@@ -93,15 +101,7 @@
 "categorie": "ASSOCIATION",
 "elf": "KP34",
 "total": 7,
-"actives": 6
-},
-{
-"forme": "d.d.",
-"libelle": "d.d.",
-"categorie": "ACTIONS",
-"elf": "LUMA",
-"total": 7,
-"actives": 0
+"actives": 7
 },
 {
 "forme": "ZMY8",

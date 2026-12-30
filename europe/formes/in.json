@@ -1,11 +1,11 @@
 [
 {
-"forme": "Private",
-"libelle": "Private",
+"forme": "Private Limited Company",
+"libelle": "Private Limited Company",
 "categorie": "LIMITEE",
-"elf": null,
-"total": 953855,
-"actives": 0
+"elf": "YSP9",
+"total": 2830032,
+"actives": 1892823
 },
 {
 "forme": "Limited Liability Partnership",
@@ -16,76 +16,100 @@
 "actives": 0
 },
 {
-"forme": "YSP9",
-"libelle": "Private Limited Company",
-"categorie": "LIMITEE",
-"elf": "YSP9",
-"total": 111923,
-"actives": 110950
+"forme": "Public Limited Company",
+"libelle": "Public Limited Company",
+"categorie": "ACTIONS",
+"elf": "DDKQ",
+"total": 136157,
+"actives": 62079
 },
 {
 "forme": "One Person Company",
 "libelle": "One Person Company",
 "categorie": "LIMITEE",
 "elf": "I47Z",
-"total": 98733,
-"actives": 0
+"total": 104636,
+"actives": 84359
+},
+{
+"forme": "Not For Profit",
+"libelle": "Not For Profit",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 87624,
+"actives": 87322
 },
 {
 "forme": "4QIE",
 "libelle": "Sole Proprietorship",
 "categorie": "INDIVIDUELLE",
 "elf": "4QIE",
-"total": 85168,
-"actives": 84874
+"total": 85171,
+"actives": 84877
 },
 {
 "forme": "A0PS",
 "libelle": "Partnership Firm",
 "categorie": "PERSONNES",
 "elf": "A0PS",
-"total": 82600,
-"actives": 82287
+"total": 82591,
+"actives": 82278
 },
 {
-"forme": "Public",
-"libelle": "Public",
-"categorie": "PUBLIC",
+"forme": "Private",
+"libelle": "Private",
+"categorie": "LIMITEE",
 "elf": null,
-"total": 21128,
+"total": 29697,
 "actives": 0
 },
 {
-"forme": "DDKQ",
-"libelle": "Public Limited Company",
-"categorie": "ACTIONS",
-"elf": "DDKQ",
-"total": 15200,
-"actives": 14863
-},
-{
-"forme": "(société, forme non précisée)",
-"libelle": "(société, forme non précisée)",
-"categorie": "AUTRE",
+"forme": "Foreign Company Subsidiary",
+"libelle": "Foreign Company Subsidiary",
+"categorie": "SUCCURSALE",
 "elf": null,
-"total": 10197,
-"actives": 10113
-},
-{
-"forme": "U5S6",
-"libelle": "Limited Liability Partnership",
-"categorie": "PERSONNES",
-"elf": "U5S6",
-"total": 10194,
-"actives": 10105
+"total": 24324,
+"actives": 19894
 },
 {
 "forme": "W9FI",
 "libelle": "Trust",
 "categorie": "FIDUCIE",
 "elf": "W9FI",
-"total": 10152,
-"actives": 10143
+"total": 10250,
+"actives": 10241
+},
+{
+"forme": "U5S6",
+"libelle": "Limited Liability Partnership",
+"categorie": "PERSONNES",
+"elf": "U5S6",
+"total": 10188,
+"actives": 10099
+},
+{
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 10028,
+"actives": 9951
+},
+{
+"forme": "Company",
+"libelle": "Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 8999,
+"actives": 8387
+},
+{
+"forme": "YSP9",
+"libelle": "Private Limited Company",
+"categorie": "LIMITEE",
+"elf": "YSP9",
+"total": 3749,
+"actives": 3671
 },
 {
 "forme": "8ZLF",
@@ -100,16 +124,24 @@
 "libelle": "Mutual Fund-Sub Scheme",
 "categorie": "COOPERATIVE",
 "elf": "VX5J",
-"total": 2291,
-"actives": 1645
+"total": 2292,
+"actives": 1646
+},
+{
+"forme": "State Government Company",
+"libelle": "State Government Company",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 2039,
+"actives": 1662
 },
 {
 "forme": "FPZK",
 "libelle": "Banking Company - Scheduled Urban Cooperative Bank",
 "categorie": "COOPERATIVE",
 "elf": "FPZK",
-"total": 1502,
-"actives": 1484
+"total": 1500,
+"actives": 1482
 },
 {
 "forme": "JKJX",
@@ -124,8 +156,8 @@
 "libelle": "Alternative Investment Fund",
 "categorie": "AUTRE",
 "elf": "EX8U",
-"total": 1303,
-"actives": 1289
+"total": 1304,
+"actives": 1290
 },
 {
 "forme": "HBQK",
@@ -136,68 +168,92 @@
 "actives": 970
 },
 {
-"forme": "NFPC",
-"libelle": "Non-Banking Finance Company",
-"categorie": "LIMITEE",
-"elf": "NFPC",
-"total": 503,
-"actives": 474
+"forme": "DDKQ",
+"libelle": "Public Limited Company",
+"categorie": "ACTIONS",
+"elf": "DDKQ",
+"total": 912,
+"actives": 875
 },
 {
-"forme": "X4IT",
-"libelle": "Government Company",
+"forme": "Public",
+"libelle": "Public",
 "categorie": "PUBLIC",
-"elf": "X4IT",
-"total": 473,
-"actives": 452
+"elf": null,
+"total": 823,
+"actives": 0
 },
 {
-"forme": "2Y95",
-"libelle": "Special Purpose Vehicle - Company",
+"forme": "Government of India Company",
+"libelle": "Government of India Company",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 785,
+"actives": 637
+},
+{
+"forme": "General Association Private",
+"libelle": "General Association Private",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 710,
+"actives": 405
+},
+{
+"forme": "Unlimited Private",
+"libelle": "Unlimited Private",
 "categorie": "LIMITEE",
-"elf": "2Y95",
-"total": 273,
-"actives": 268
+"elf": null,
+"total": 653,
+"actives": 215
+},
+{
+"forme": "General Association Public",
+"libelle": "General Association Public",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 509,
+"actives": 314
 },
 {
 "forme": "QCSO",
 "libelle": "Multistate Cooperative Society",
 "categorie": "COOPERATIVE",
 "elf": "QCSO",
-"total": 254,
-"actives": 254
-},
-{
-"forme": "9ME5",
-"libelle": "Non profit company",
-"categorie": "ASSOCIATION",
-"elf": "9ME5",
-"total": 200,
-"actives": 200
+"total": 251,
+"actives": 251
 },
 {
 "forme": "70GJ",
 "libelle": "Government Organization",
 "categorie": "PUBLIC",
 "elf": "70GJ",
-"total": 173,
-"actives": 172
+"total": 172,
+"actives": 171
+},
+{
+"forme": "Unlimited Public",
+"libelle": "Unlimited Public",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 162,
+"actives": 31
+},
+{
+"forme": "Financial Lease Company",
+"libelle": "Financial Lease Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 162,
+"actives": 85
 },
 {
 "forme": "2DVA",
 "libelle": "Cooperative Society",
 "categorie": "COOPERATIVE",
 "elf": "2DVA",
-"total": 151,
-"actives": 150
-},
-{
-"forme": "I47Z",
-"libelle": "One Person Company",
-"categorie": "LIMITEE",
-"elf": "I47Z",
-"total": 143,
-"actives": 142
+"total": 150,
+"actives": 149
 },
 {
 "forme": "U8NM",
@@ -212,56 +268,64 @@
 "libelle": "Banking Company - Others",
 "categorie": "LIMITEE",
 "elf": "NBCI",
-"total": 73,
-"actives": 70
+"total": 42,
+"actives": 40
 },
 {
-"forme": "FC7L",
-"libelle": "Housing Finance Company",
-"categorie": "LIMITEE",
-"elf": "FC7L",
-"total": 58,
-"actives": 53
+"forme": "X4IT",
+"libelle": "Government Company",
+"categorie": "PUBLIC",
+"elf": "X4IT",
+"total": 38,
+"actives": 38
 },
 {
-"forme": "KJ0B",
-"libelle": "Insurance Company",
+"forme": "NFPC",
+"libelle": "Non-Banking Finance Company",
 "categorie": "LIMITEE",
-"elf": "KJ0B",
-"total": 53,
-"actives": 51
+"elf": "NFPC",
+"total": 27,
+"actives": 26
 },
 {
-"forme": "DW2W",
-"libelle": "Company Limited by Guarantee",
+"forme": "I47Z",
+"libelle": "One Person Company",
 "categorie": "LIMITEE",
-"elf": "DW2W",
-"total": 39,
-"actives": 39
+"elf": "I47Z",
+"total": 24,
+"actives": 24
 },
 {
 "forme": "XTZG",
 "libelle": "Banking Company - Nationalised Bank",
 "categorie": "LIMITEE",
 "elf": "XTZG",
-"total": 19,
-"actives": 11
+"total": 18,
+"actives": 10
+},
+{
+"forme": "2Y95",
+"libelle": "Special Purpose Vehicle - Company",
+"categorie": "LIMITEE",
+"elf": "2Y95",
+"total": 14,
+"actives": 14
 },
 {
 "forme": "OYDA",
 "libelle": "Pension Fund",
 "categorie": "AUTRE",
 "elf": "OYDA",
-"total": 14,
-"actives": 14
+"total": 12,
+"actives": 12
 },
 {
 "forme": "3VSP",
 "libelle": "Public Financial Institutions",
 "categorie": "PUBLIC",
 "elf": "3VSP",
-"total": 12,
-"actives": 12
+"total": 9,
+"actives": 9
 },
 {
 "forme": "H0PO",
@@ -272,26 +336,26 @@
 "actives": 8
 },
 {
-"forme": "IWZF",
-"libelle": "Private Company Limited by Shares",
+"forme": "9ME5",
+"libelle": "Non profit company",
+"categorie": "ASSOCIATION",
+"elf": "9ME5",
+"total": 7,
+"actives": 7
+},
+{
+"forme": "FC7L",
+"libelle": "Housing Finance Company",
 "categorie": "LIMITEE",
-"elf": "IWZF",
+"elf": "FC7L",
 "total": 6,
 "actives": 6
 },
 {
-"forme": "T417",
-"libelle": "kabusikigaisya",
-"categorie": "AUTRE",
-"elf": "T417",
-"total": 5,
-"actives": 5
-},
-{
-"forme": "XTIQ",
-"libelle": "Corporation",
+"forme": "P418",
+"libelle": "Società Per Azioni",
 "categorie": "ACTIONS",
-"elf": "XTIQ",
+"elf": "P418",
 "total": 5,
 "actives": 5
 },
@@ -312,26 +376,34 @@
 "actives": 5
 },
 {
-"forme": "36YD",
-"libelle": "Unlimited Company",
-"categorie": "ACTIONS",
-"elf": "36YD",
-"total": 5,
-"actives": 5
-},
-{
-"forme": "P418",
-"libelle": "Società Per Azioni",
-"categorie": "AUTRE",
-"elf": "P418",
-"total": 5,
-"actives": 5
-},
-{
 "forme": "5RCH",
 "libelle": "JuSikHoeSa",
 "categorie": "ACTIONS",
 "elf": "5RCH",
+"total": 5,
+"actives": 5
+},
+{
+"forme": "IWZF",
+"libelle": "Private Company Limited by Shares",
+"categorie": "LIMITEE",
+"elf": "IWZF",
+"total": 5,
+"actives": 5
+},
+{
+"forme": "T417",
+"libelle": "kabusikigaisya",
+"categorie": "AUTRE",
+"elf": "T417",
+"total": 5,
+"actives": 5
+},
+{
+"forme": "XTIQ",
+"libelle": "Corporation",
+"categorie": "ACTIONS",
+"elf": "XTIQ",
 "total": 5,
 "actives": 5
 },
@@ -352,10 +424,18 @@
 "actives": 3
 },
 {
-"forme": "MVII",
-"libelle": "Company limited by shares",
+"forme": "54M6",
+"libelle": "besloten vennootschap met beperkte aansprakelijkheid",
 "categorie": "LIMITEE",
-"elf": "MVII",
+"elf": "54M6",
+"total": 2,
+"actives": 2
+},
+{
+"forme": "36YD",
+"libelle": "Unlimited Company",
+"categorie": "ACTIONS",
+"elf": "36YD",
 "total": 2,
 "actives": 2
 },
@@ -366,70 +446,6 @@
 "elf": "XEOV",
 "total": 2,
 "actives": 2
-},
-{
-"forme": "180P",
-"libelle": "Stand Alone Primary Dealer",
-"categorie": "AUTRE",
-"elf": "180P",
-"total": 2,
-"actives": 2
-},
-{
-"forme": "54M6",
-"libelle": "besloten vennootschap met beperkte aansprakelijkheid",
-"categorie": "LIMITEE",
-"elf": "54M6",
-"total": 2,
-"actives": 2
-},
-{
-"forme": "28FE",
-"libelle": "Coöperatieve vennootschap",
-"categorie": "COOPERATIVE",
-"elf": "28FE",
-"total": 1,
-"actives": 1
-},
-{
-"forme": "17R7",
-"libelle": "Obshchestva s ogranichennoy otvetstvennost'yu",
-"categorie": "AUTRE",
-"elf": "17R7",
-"total": 1,
-"actives": 1
-},
-{
-"forme": "3JTE",
-"libelle": "Business Corporation",
-"categorie": "ACTIONS",
-"elf": "3JTE",
-"total": 1,
-"actives": 1
-},
-{
-"forme": "3EKS",
-"libelle": "Limited liability company",
-"categorie": "LIMITEE",
-"elf": "3EKS",
-"total": 1,
-"actives": 1
-},
-{
-"forme": "4TYO",
-"libelle": "Publichnyye aktsionernyye obshchestva",
-"categorie": "PUBLIC",
-"elf": "4TYO",
-"total": 1,
-"actives": 1
-},
-{
-"forme": "6CHY",
-"libelle": "société par actions simplifiée",
-"categorie": "ACTIONS",
-"elf": "6CHY",
-"total": 1,
-"actives": 1
 },
 {
 "forme": "70EO",
@@ -448,42 +464,42 @@
 "actives": 1
 },
 {
-"forme": "B6ES",
-"libelle": "Public Limited Company",
-"categorie": "ACTIONS",
-"elf": "B6ES",
+"forme": "47LQ",
+"libelle": "Corporation (Nonprofit)",
+"categorie": "ASSOCIATION",
+"elf": "47LQ",
 "total": 1,
 "actives": 1
 },
 {
-"forme": "DP3Q",
-"libelle": "Sociedad de Responsabilidad Limitada",
+"forme": "17R7",
+"libelle": "Obshchestva s ogranichennoy otvetstvennost'yu",
 "categorie": "LIMITEE",
-"elf": "DP3Q",
+"elf": "17R7",
 "total": 1,
 "actives": 1
 },
 {
-"forme": "JGNU",
-"libelle": "Public Joint Stock Company",
+"forme": "28FE",
+"libelle": "Coöperatieve vennootschap",
+"categorie": "COOPERATIVE",
+"elf": "28FE",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "6CHY",
+"libelle": "société par actions simplifiée",
+"categorie": "ACTIONS",
+"elf": "6CHY",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "4TYO",
+"libelle": "Publichnyye aktsionernyye obshchestva",
 "categorie": "PUBLIC",
-"elf": "JGNU",
-"total": 1,
-"actives": 1
-},
-{
-"forme": "H1UM",
-"libelle": "For-Profit Corporation General Stock",
-"categorie": "ACTIONS",
-"elf": "H1UM",
-"total": 1,
-"actives": 1
-},
-{
-"forme": "FGVH",
-"libelle": "Corporation (Business or for-profit)",
-"categorie": "ACTIONS",
-"elf": "FGVH",
+"elf": "4TYO",
 "total": 1,
 "actives": 1
 },
@@ -496,10 +512,26 @@
 "actives": 1
 },
 {
-"forme": "47LQ",
-"libelle": "Corporation (Nonprofit)",
-"categorie": "ASSOCIATION",
-"elf": "47LQ",
+"forme": "3EKS",
+"libelle": "Limited liability company",
+"categorie": "LIMITEE",
+"elf": "3EKS",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "3JTE",
+"libelle": "Business Corporation",
+"categorie": "ACTIONS",
+"elf": "3JTE",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "DP3Q",
+"libelle": "Sociedad de Responsabilidad Limitada",
+"categorie": "LIMITEE",
+"elf": "DP3Q",
 "total": 1,
 "actives": 1
 },
@@ -512,26 +544,42 @@
 "actives": 1
 },
 {
-"forme": "NHYA",
-"libelle": "Profit Corporation",
-"categorie": "ACTIONS",
-"elf": "NHYA",
-"total": 1,
-"actives": 1
-},
-{
-"forme": "OMP4",
-"libelle": "công ty cổ phần",
-"categorie": "AUTRE",
-"elf": "OMP4",
-"total": 1,
-"actives": 1
-},
-{
-"forme": "RWVW",
-"libelle": "Limited Liability Company",
+"forme": "MVII",
+"libelle": "Company limited by shares",
 "categorie": "LIMITEE",
-"elf": "RWVW",
+"elf": "MVII",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "H1UM",
+"libelle": "For-Profit Corporation General Stock",
+"categorie": "ACTIONS",
+"elf": "H1UM",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "JGNU",
+"libelle": "Public Joint Stock Company",
+"categorie": "PUBLIC",
+"elf": "JGNU",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "B6ES",
+"libelle": "Public Limited Company",
+"categorie": "ACTIONS",
+"elf": "B6ES",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "DW2W",
+"libelle": "Company Limited by Guarantee",
+"categorie": "LIMITEE",
+"elf": "DW2W",
 "total": 1,
 "actives": 1
 },
@@ -544,10 +592,34 @@
 "actives": 1
 },
 {
+"forme": "OMP4",
+"libelle": "công ty cổ phần",
+"categorie": "ACTIONS",
+"elf": "OMP4",
+"total": 1,
+"actives": 1
+},
+{
 "forme": "TD8P",
 "libelle": "gǔ fèn yǒu xiàn gōng sī",
 "categorie": "AUTRE",
 "elf": "TD8P",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "RWVW",
+"libelle": "Limited Liability Company",
+"categorie": "LIMITEE",
+"elf": "RWVW",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "NHYA",
+"libelle": "Profit Corporation",
+"categorie": "ACTIONS",
+"elf": "NHYA",
 "total": 1,
 "actives": 1
 },

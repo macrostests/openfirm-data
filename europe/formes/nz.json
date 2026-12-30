@@ -4,16 +4,16 @@
 "libelle": "Limited Company",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 114820,
-"actives": 0
+"total": 1829160,
+"actives": 746868
 },
 {
 "forme": "(société, forme non précisée)",
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 4376,
-"actives": 1539
+"total": 6367,
+"actives": 2058
 },
 {
 "forme": "P2R9",
@@ -21,7 +21,7 @@
 "categorie": "LIMITEE",
 "elf": "P2R9",
 "total": 2184,
-"actives": 2076
+"actives": 2018
 },
 {
 "forme": "F7KI",
@@ -30,6 +30,14 @@
 "elf": "F7KI",
 "total": 222,
 "actives": 217
+},
+{
+"forme": "Limited Liability Company",
+"libelle": "Limited Liability Company",
+"categorie": "LIMITEE",
+"elf": "P2R9",
+"total": 183,
+"actives": 70
 },
 {
 "forme": "(entreprise, forme non précisée)",
@@ -48,12 +56,28 @@
 "actives": 51
 },
 {
+"forme": "Public Limited Company",
+"libelle": "Public Limited Company",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 37,
+"actives": 3
+},
+{
 "forme": "4LEA",
 "libelle": "Unlimited Liability Company",
 "categorie": "LIMITEE",
 "elf": "4LEA",
 "total": 21,
-"actives": 21
+"actives": 20
+},
+{
+"forme": "Limited Liability Partnership",
+"libelle": "Limited Liability Partnership",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 19,
+"actives": 2
 },
 {
 "forme": "Z6ZU",
@@ -68,7 +92,7 @@
 "libelle": "Limited Partnership",
 "categorie": "PERSONNES",
 "elf": "F7KI",
-"total": 13,
+"total": 14,
 "actives": 0
 },
 {
@@ -88,14 +112,6 @@
 "actives": 7
 },
 {
-"forme": "Limited Liability Company",
-"libelle": "Limited Liability Company",
-"categorie": "LIMITEE",
-"elf": "P2R9",
-"total": 5,
-"actives": 0
-},
-{
 "forme": "TXVC",
 "libelle": "Limited Proprietary Company",
 "categorie": "LIMITEE",
@@ -108,6 +124,14 @@
 "libelle": "Partnership",
 "categorie": "PERSONNES",
 "elf": "WEIB",
+"total": 2,
+"actives": 2
+},
+{
+"forme": "HX4T",
+"libelle": "Building society",
+"categorie": "AUTRE",
+"elf": "HX4T",
 "total": 2,
 "actives": 2
 },
@@ -128,14 +152,6 @@
 "actives": 2
 },
 {
-"forme": "HX4T",
-"libelle": "Building society",
-"categorie": "AUTRE",
-"elf": "HX4T",
-"total": 2,
-"actives": 2
-},
-{
 "forme": "54M6",
 "libelle": "besloten vennootschap met beperkte aansprakelijkheid",
 "categorie": "LIMITEE",
@@ -152,10 +168,10 @@
 "actives": 1
 },
 {
-"forme": "ECAK",
-"libelle": "qi ye",
-"categorie": "AUTRE",
-"elf": "ECAK",
+"forme": "7TPC",
+"libelle": "Trust",
+"categorie": "FIDUCIE",
+"elf": "7TPC",
 "total": 1,
 "actives": 1
 },
@@ -168,10 +184,10 @@
 "actives": 1
 },
 {
-"forme": "7TPC",
-"libelle": "Trust",
-"categorie": "FIDUCIE",
-"elf": "7TPC",
+"forme": "ECAK",
+"libelle": "qi ye",
+"categorie": "AUTRE",
+"elf": "ECAK",
 "total": 1,
 "actives": 1
 },

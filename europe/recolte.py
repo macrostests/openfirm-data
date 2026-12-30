@@ -590,7 +590,7 @@ def gleif():
     actifs = d[d["Entity.EntityStatus"] == "ACTIVE"]["Entity.LegalAddress.Country"].value_counts()
     ch = d[d["Entity.LegalAddress.Country"] == "CH"]
     # 20.12 (Louis : « TOUS les pays ») : socle mondial. Chaque pays sans registre national récolté reçoit ses entités GLEIF.
-    NATIONAUX = {"mh", "tz", "tn", "vu", "cg", "ga", "td", "ch", "gb", "fr", "no", "ie", "ee", "lv", "fi", "cz", "sk", "se", "si", "au", "br", "ca", "sg", "jp", "ar", "pe", "ec",
+    NATIONAUX = {"mh", "ru", "nz", "zm", "ph", "nl", "it", "ae", "my", "om", "tz", "tn", "vu", "cg", "ga", "td", "ch", "gb", "fr", "no", "ie", "ee", "lv", "fi", "cz", "sk", "se", "si", "au", "br", "ca", "sg", "jp", "ar", "pe", "ec",
                  "py", "il", "tw", "cl", "md", "cy", "mt", "mx", "co", "es", "pl", "us", "do",
                  "de", "lt", "ua", "is", "ro", "mn", "ba", "lu", "al", "hk", "tg", "li", "cm", "gn", "so", "am", "ws", "sb", "uz", "pf", "ne", "cu", "kr", "be", "ge", "bs", "pr", "mk", "nu", "ai", "na", "iq", "bb", "la", "cw", "vi", "lc", "dm", "vc", "gp", "mq", "gf", "re", "pm", "yt", "bl", "mf", "ax", "sj", "nf", "cx", "cc", "mu", "ml",
                  "lk", "fk", "uy", "fj", "ao", "bt", "jm", "gh", "ng", "lr", "gr", "pt", "dk", "hu", "hr", "id", "th", "in", "ug", "to", "cr", "kz", "aw", "fo", "me", "mc", "gg", "ls", "at", "bf", "ci"}   # 21.12 : sans eux, la mise à jour GLEIF du samedi écrasait leur registre national
@@ -1770,7 +1770,7 @@ def moldavie2():   # Agenția Servicii Publice, registre d'État des personnes m
     # 20.12 : la ville est dans l'adresse (« MD-2001, mun. Chişinău, str. … ») : on prend le nom après mun./or./s./com.
     ca = trouve(d, "adresa", "adres")
     if ca:
-        print(f"[md] adresses (exemples) : {ad.head(5).tolist()}", flush=True)
+        ad = d[ca].fillna("").astype(str)
         loc = ad.str.extract(r"(?:\bmun\.|\bor\.|\bs\.|\bcom\.|\bsat\b|\boraşul\b|\bmunicipiul\b)\s*([^,;]+)", expand=False)
         d["ville_md"] = loc.fillna(ad.str.split(",").str[1]).str.strip()
         d["cp_md"] = ad.str.extract(r"MD-?\s*(\d{4})", expand=False)
@@ -11492,6 +11492,13 @@ def us_federal():   # 28.12 : États américains sans registre gratuit. Trois li
         os.remove("/tmp/fm.csv")
     except Exception as e:
         print(f"[us] FMCSA non lu : {type(e).__name__} {str(e)[:200]}", flush=True)
+    # 2 bis. FMCSA : recensement des transporteurs publié avec les notes de sécurité (autre jeu ouvert du ministère, renouvelé chaque mois ; 30.12). Un seul appel, sans téléphone ni e-mail
+    try:
+        telecharger("https://datahub.transportation.gov/resource/kjg3-diqy.csv?" + urllib.parse.urlencode({"$select": "dot_number,legal_name,phy_city,phy_state,phy_zip", "$limit": 5000000}), "/tmp/fm2.csv")
+        d = pd.read_csv("/tmp/fm2.csv", dtype=str, on_bad_lines="skip", encoding_errors="replace"); os.remove("/tmp/fm2.csv")
+        garder(pd.DataFrame({"numero": "DOT-" + d["dot_number"], "nom": d["legal_name"], "ville": d["phy_city"], "etat": d["phy_state"], "code_postal": d["phy_zip"].str[:5], "forme_brute": None, "statut": "autre"}), "FMCSA, Motor Carrier Census", True)
+    except Exception as e:
+        print(f"[us] FMCSA (recensement) non lu : {type(e).__name__} {str(e)[:200]}", flush=True)
     # 3. SBA : prêts PPP
     B = "https://data.sba.gov/sites/default/files/distribution/SBA-OCA-2022-07-001/"; exclus = r"sole|self.?employed|independent|individual|trust|tenant"
     for n in ["public_150k_plus_240930"] + [f"public_up_to_150k_{k}_240930" for k in range(1, 13)]:
@@ -11530,7 +11537,8 @@ def us_federal():   # 28.12 : États américains sans registre gratuit. Trois li
             time.sleep(2)
     # 6. Villes et comtés : licences et inscriptions d'entreprises (données ouvertes)
     for dom, i, e, src in (("data.lacity.org", "r4uk-afju", "ca", "City of Los Angeles"), ("data.sfgov.org", "g8m3-pdis", "ca", "City of San Francisco"), ("data.cityofchicago.org", "r5kz-chrr", "il", "City of Chicago"), ("datacatalog.cookcountyil.gov", "rfq6-w7ja", "il", "Cook County"),
-                           ("cos-data.seattle.gov", "wnbq-64tb", "wa", "City of Seattle"), ("data.brla.gov", "xw6s-bcqm", "la", "East Baton Rouge Parish")):
+                           ("cos-data.seattle.gov", "wnbq-64tb", "wa", "City of Seattle"), ("data.brla.gov", "xw6s-bcqm", "la", "East Baton Rouge Parish"),
+                           ("data.cityoforlando.net", "7388-4re5", "fl", "City of Orlando"), ("data.nola.gov", "hjcd-grvu", "la", "City of New Orleans"), ("data.kcmo.org", "pnm4-68wg", "mo", "City of Kansas City"), ("data.marincounty.gov", "jfy7-shxv", "ca", "Marin County"), ("data.wa.gov", "m8qx-ubtq", "wa", "Washington L&I (contractors)")):
         try:
             telecharger(f"https://{dom}/resource/{i}.csv?$limit=5000000", "/tmp/v.csv"); d = pd.read_csv("/tmp/v.csv", dtype=str, on_bad_lines="skip", encoding_errors="replace", low_memory=False); d.columns = [x.lower() for x in d.columns]
             col = lambda *r: next((x for q in r for x in d.columns if re.search(q, x)), None)
@@ -11813,7 +11821,8 @@ def ouverts(codes=None):   # 30.12 : Inde, Philippines, Zambie : registres repub
                     n = n.str.zfill(12); stat = st.map(lambda x: "actif" if x == "Ενεργή" else "radie" if x.startswith("Διαγραφή") else "autre"); src = "Grèce, registre GEMI (via companies.directory)"; mini = 1600000
                 else:
                     n = n.str.zfill(11); stat = st.map(lambda x: "actif" if x == "1" else "autre"); src = "Croatie, Sudski registar (via companies.directory)"; mini = 170000
-                et = lambda c: d[c].where(d["addr_country"].eq(cc.upper())); o = pd.DataFrame({"numero": n, "nom": d["legal_name_norm"], "statut": stat, "code_postal": et("addr_zip"), "ville": et("addr_city").str.title(), "x_region": d["addr_region"].replace("", None), "x_situation": st.replace("", None)})[sel]; lic = "compilation CC BY 4.0 (companies.directory) ; droits du registre d'origine à vérifier avant tout affichage"
+                # 30.12 : la Banque-Carrefour ne publie jamais l'adresse d'une personne physique : une entité belge sans adresse en est une (770 373 : 0,01 % ont une forme de société dans leur nom)
+                et = lambda c: d[c].where(d["addr_country"].eq(cc.upper())); o = pd.DataFrame({"numero": n, "nom": d["legal_name_norm"], "statut": stat, "code_postal": et("addr_zip"), "ville": et("addr_city").str.title(), "x_region": d["addr_region"].replace("", None), "x_situation": st.replace("", None)}); o["individuelle"] = d[["addr_city", "addr_zip"]].eq("").all(axis=1) if cc == "be" else None; o = o[sel]; lic = "compilation CC BY 4.0 (companies.directory) ; droits du registre d'origine à vérifier avant tout affichage"
             elif cc == "me":   # comptes déposés de 2015 à 2025 (administration fiscale, CRPS) : une ligne par société, la plus récente
                 print("[me]", len(d), list(d.columns), {c: d[c].value_counts().head(12).to_dict() for c in d.columns if "status" in c or "form" in c}, flush=True); d = d.sort_values("year").drop_duplicates("pib", keep="last"); cs = next((c for c in d.columns if "status" in c), None); ca = next((c for c in d.columns if "nace" in c or "activity" in c), None); ls = d[cs].str.lower() if cs else pd.Series("", index=d.index)
                 fin = ls.str.contains(r"brisan|delet|dissol|struck|closed|inactive|neakt|ste[cč]aj|bankrupt|likvid|liquid"); o = pd.DataFrame({"numero": d["pib"].str.replace(r"\.0$", "", regex=True).str.zfill(8), "nom": d["company_name"], "forme_brute": d["legal_status"], "x_effectif": d["employees"].replace("", None), "x_recettes_eur": d["revenue_eur"].replace("", None), "x_resultat_eur": d["net_profit_eur"].replace("", None), "x_annee_comptes": d["year"], "statut": "autre", "ville": d["municipality"], "activite_brute": d[ca] if ca else None}); o["statut"] = o["statut"].mask(d["year"].str[:4].eq("2025") & ~fin, "actif").mask(ls.str.contains(r"brisan|delet|dissol|struck|closed"), "radie"); src, lic, mini = "Monténégro, comptes annuels déposés (administration fiscale et CRPS, via BizStats.me)", "CC BY 4.0, BizStats.me", 35000
@@ -12523,11 +12532,11 @@ def normaliser(cc, dossier=None):
     for c in ("nom", "ville", "forme_brute"):
         if not str(cols.get(c)).startswith("VARCHAR"):
             continue
-        k, z = q(f"SELECT count(*) FILTER ({abime.format(c=c)}), count(*) FILTER (regexp_full_match(trim({c}), 'nan|None|null|NULL|')) FROM '{f}'")[0]
-        if k or z:
-            rempl[c] = f"CASE WHEN regexp_full_match(trim({c}), 'nan|None|null|NULL|') THEN NULL WHEN {abime.format(c=c)} THEN repare_nom({c}) ELSE {c} END"; note[c] = {"réparés": k, "vidés": z}
+        k, z, w = q(f"SELECT count(*) FILTER ({abime.format(c=c)}), count(*) FILTER (regexp_full_match(trim({c}), 'nan|None|null|NULL|')), count(*) FILTER ({c} <> nfc_normalize({c})) FROM '{f}'")[0]
+        if k or z or w:   # 30.12 : accents écrits à part de leur lettre (« s » + « ˇ ») : réunis, sinon ni la recherche ni la forme ne les reconnaissent
+            rempl[c] = f"CASE WHEN regexp_full_match(trim({c}), 'nan|None|null|NULL|') THEN NULL WHEN {abime.format(c=c)} THEN nfc_normalize(repare_nom({c})) ELSE nfc_normalize({c}) END"; note[c] = {"réparés": k, "vidés": z, **({"accents réunis": w} if w else {})}
     if cc in FORME_NOM and {"nom", "forme_brute"} <= set(cols):
-        N = "' ' || trim(regexp_replace(replace(upper(CAST(nom AS VARCHAR)), '.', ''), '[^\\p{L}\\p{N}]+', ' ', 'g')) || ' '"; manque = "(nullif(trim(CAST(forme_brute AS VARCHAR)), '') IS NULL OR CAST(forme_brute AS VARCHAR) LIKE '%non précisée%')" + (" AND lei IS NULL" if "lei" in cols else "") + " AND nom IS NOT NULL" + (" AND NOT coalesce(try_cast(individuelle AS BOOLEAN), false)" if "individuelle" in cols else "")
+        N = "' ' || trim(regexp_replace(replace(upper(nfc_normalize(CAST(nom AS VARCHAR))), '.', ''), '[^\\p{L}\\p{N}]+', ' ', 'g')) || ' '"; manque = "(nullif(trim(CAST(forme_brute AS VARCHAR)), '') IS NULL OR CAST(forme_brute AS VARCHAR) LIKE '%non précisée%')" + (" AND lei IS NULL" if "lei" in cols else "") + " AND nom IS NOT NULL" + (" AND NOT coalesce(try_cast(individuelle AS BOOLEAN), false)" if "individuelle" in cols else "")
         cas = "CASE " + " ".join(f"WHEN regexp_matches({N}, '{m}') THEN '" + f.replace("'", "''") + "'" for m, f in FORME_NOM[cc]) + " END"
         lues = q(f"SELECT fo, count(*) FROM (SELECT {cas} AS fo FROM '{f}' WHERE {manque}) GROUP BY 1 ORDER BY 2 DESC"); k = sum(x[1] for x in lues if x[0])
         if k:
@@ -12602,6 +12611,24 @@ def finales():   # 30.12 : fins de nom les plus fréquentes quand la forme manqu
             print(f"[fin] {cc} {n} sans forme | " + " | ".join(", ".join(f"{a}={b}" for a, b in x) for x in L), flush=True)
         except Exception as x:
             print(f"[fin] {cc} {type(x).__name__} {str(x)[:120]}", flush=True)
+
+
+def sondes251():   # 30.12 : Belgique, Grèce, Croatie : comment séparer les personnes physiques ? Comptes et fins de nom seulement
+    for cc in ("be", "gr", "hr"):
+        d = ouvert_lire(cc); print(f"[{cc}] {len(d)} lignes ; remplis {({c: round(float((d[c] != '').mean()), 3) for c in d.columns})}", flush=True)
+        n = " " + d["legal_name_norm"].str.upper().str.replace(".", "", regex=False).str.replace(r"[^\w]+", " ", regex=True).str.strip() + " "; f = pd.Series(False, index=d.index)
+        for m, _ in FORME_NOM[cc]:
+            f |= n.str.contains(m.replace("(", "(?:"), regex=True)
+        A = [c for c in d.columns if c.startswith("addr_") and c != "addr_country"]; a = d[A].ne("").any(axis=1); mots = n.str.split().str.len()
+        if cc == "be":
+            x = d["reg_number_raw"].str.replace(r"\D", "", regex=True).str.zfill(10).str.match(r"[01]"); d, n, f, a, mots = d[x], n[x], f[x], a[x], mots[x]
+        for q, sel in (("avec adresse", a), ("sans adresse", ~a)):
+            print(f"[{cc}] {q} : {int(sel.sum())} ; forme dans le nom {100 * f[sel].mean():.2f} % ; nombre de mots {mots[sel].value_counts().head(6).to_dict()} ; pays {d.loc[sel, 'addr_country'].value_counts().head(4).to_dict()} ; statut {d.loc[sel, 'status'].value_counts().head(5).to_dict()}", flush=True)
+        for q, sel in (("avec adresse, sans forme", a & ~f), ("sans adresse, sans forme", ~a & ~f)):
+            v = n[sel].str.split().str[-1].value_counts(); print(f"[{cc}] {q} {int(sel.sum())} : fins {v[v >= 40].head(45).to_dict()}", flush=True)
+        for c in d.columns:
+            if d[c].nunique() < 40:
+                print(f"[{cc}] {c} {d[c].value_counts().head(20).to_dict()}", flush=True)
 
 
 def diagnostic():   # 30.12 : formes des dates (chiffres remplacés par 9) et doublons, bases signalées par le contrôle ; colonnes des sources à plusieurs lignes par société. Comptes seulement

@@ -1,1 +1,1 @@
-bg,hr,rs,ba,me,gr,hu,tr,pa,cr,bo,ni,sv,vn,th,ru,ao,mz,gw,et,eg,sa,lb,bh,lr,kn,us-de,ml,mr,mg,td,bj,sn,cd,cf,dj,ma,tg,ne,km,ht,dz,rw,sl,af,kh,kg,tj,az,mm,mv,bw,gm,sz,ss,sd,gy,ye,ps,ai,is,jo,us-ia
+be,hr,gr,nz

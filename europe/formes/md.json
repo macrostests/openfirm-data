@@ -4,64 +4,64 @@
 "libelle": "Societate cu răspundere limitată",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 166155,
-"actives": 122928
+"total": 166389,
+"actives": 122986
 },
 {
 "forme": "Întreprindere individuală",
 "libelle": "Întreprindere individuală",
 "categorie": "INDIVIDUELLE",
 "elf": null,
-"total": 103687,
-"actives": 26890
+"total": 103701,
+"actives": 26749
 },
 {
 "forme": "Întreprindere individuală în agricultură (gospodăria ţărănească, de fermier)",
 "libelle": "Întreprindere individuală în agricultură (gospodăria ţărănească, de fermier)",
 "categorie": "INDIVIDUELLE",
 "elf": null,
-"total": 17335,
-"actives": 9673
+"total": 17348,
+"actives": 9663
 },
 {
 "forme": "Societate pe acţiuni de tip închis",
 "libelle": "Societate pe acţiuni de tip închis",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 4045,
-"actives": 2103
+"total": 4043,
+"actives": 2077
 },
 {
 "forme": "Alte forme de asociaţii",
 "libelle": "Alte forme de asociaţii",
 "categorie": "AUTRE",
 "elf": null,
-"total": 3043,
-"actives": 2701
+"total": 3060,
+"actives": 2717
 },
 {
 "forme": "Cooperativă de producţie (inclusiv agricole)",
 "libelle": "Cooperativă de producţie (inclusiv agricole)",
 "categorie": "COOPERATIVE",
 "elf": null,
-"total": 3017,
-"actives": 1174
+"total": 3015,
+"actives": 1168
 },
 {
 "forme": "Întreprindere de stat",
 "libelle": "Întreprindere de stat",
 "categorie": "PUBLIC",
 "elf": null,
-"total": 1346,
-"actives": 479
+"total": 1343,
+"actives": 477
 },
 {
 "forme": "Cooperativă de consum (inclusiv prestarea serviciilor)",
 "libelle": "Cooperativă de consum (inclusiv prestarea serviciilor)",
 "categorie": "COOPERATIVE",
 "elf": null,
-"total": 1332,
-"actives": 986
+"total": 1333,
+"actives": 987
 },
 {
 "forme": "Întreprindere municipală",
@@ -76,8 +76,8 @@
 "libelle": "Societate pe acţiuni de tip deschis",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 920,
-"actives": 514
+"total": 917,
+"actives": 509
 },
 {
 "forme": "Instituţie publică",
@@ -85,7 +85,7 @@
 "categorie": "PUBLIC",
 "elf": null,
 "total": 553,
-"actives": 375
+"actives": 371
 },
 {
 "forme": "Sucursala întreprinderii nerezidente străine",
@@ -101,15 +101,15 @@
 "categorie": "COOPERATIVE",
 "elf": null,
 "total": 408,
-"actives": 214
+"actives": 213
 },
 {
 "forme": "Societate pe acţiuni",
 "libelle": "Societate pe acţiuni",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 382,
-"actives": 278
+"total": 383,
+"actives": 279
 },
 {
 "forme": "Reprezentanţa întreprinderii nerezidente străine",
@@ -148,8 +148,8 @@
 "libelle": "Asociaţie",
 "categorie": "AUTRE",
 "elf": null,
-"total": 105,
-"actives": 69
+"total": 94,
+"actives": 58
 },
 {
 "forme": "Colhoz",
@@ -205,7 +205,7 @@
 "categorie": "AUTRE",
 "elf": null,
 "total": 17,
-"actives": 10
+"actives": 9
 },
 {
 "forme": "Instituţie",
@@ -222,14 +222,6 @@
 "elf": null,
 "total": 10,
 "actives": 6
-},
-{
-"forme": "Sucursala întreprinderii rezidente",
-"libelle": "Sucursala întreprinderii rezidente",
-"categorie": "AUTRE",
-"elf": null,
-"total": 9,
-"actives": 9
 },
 {
 "forme": "Alte subdiviziuni",
@@ -254,6 +246,14 @@
 "elf": null,
 "total": 7,
 "actives": 5
+},
+{
+"forme": "Sucursala întreprinderii rezidente",
+"libelle": "Sucursala întreprinderii rezidente",
+"categorie": "AUTRE",
+"elf": null,
+"total": 7,
+"actives": 7
 },
 {
 "forme": "Alte întreprinderi",

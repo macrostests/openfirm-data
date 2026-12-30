@@ -1,50 +1,82 @@
 [
 {
-"forme": "W2NK",
-"libelle": "Anónimi Etería",
-"categorie": "ACTIONS",
-"elf": "W2NK",
-"total": 4473,
-"actives": 4115
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1193744,
+"actives": 701043
+},
+{
+"forme": "ΟΕ",
+"libelle": "ΟΕ",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 160280,
+"actives": 91764
+},
+{
+"forme": "ΙΚΕ",
+"libelle": "ΙΚΕ",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 131096,
+"actives": 107849
+},
+{
+"forme": "ΕΕ",
+"libelle": "ΕΕ",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 119570,
+"actives": 89855
 },
 {
 "forme": "ΑΕ",
 "libelle": "ΑΕ",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 2477,
-"actives": 0
-},
-{
-"forme": "QCA0",
-"libelle": "Idiotiki kefaleouhiki Eteria",
-"categorie": "LIMITEE",
-"elf": "QCA0",
-"total": 1261,
-"actives": 1221
-},
-{
-"forme": "(entreprise, forme non précisée)",
-"libelle": "(entreprise, forme non précisée)",
-"categorie": "AUTRE",
-"elf": null,
-"total": 830,
-"actives": 0
-},
-{
-"forme": "(société, forme non précisée)",
-"libelle": "(société, forme non précisée)",
-"categorie": "AUTRE",
-"elf": null,
-"total": 750,
-"actives": 714
+"total": 53257,
+"actives": 41067
 },
 {
 "forme": "ΕΠΕ",
 "libelle": "ΕΠΕ",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 518,
+"total": 30403,
+"actives": 17186
+},
+{
+"forme": "W2NK",
+"libelle": "Anónimi Etería",
+"categorie": "ACTIONS",
+"elf": "W2NK",
+"total": 4461,
+"actives": 4130
+},
+{
+"forme": "ΣΥΝΕΤΑΙΡΙΣΜΟΣ",
+"libelle": "ΣΥΝΕΤΑΙΡΙΣΜΟΣ",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 1564,
+"actives": 993
+},
+{
+"forme": "QCA0",
+"libelle": "Idiotiki kefaleouhiki Eteria",
+"categorie": "LIMITEE",
+"elf": "QCA0",
+"total": 1259,
+"actives": 1201
+},
+{
+"forme": "(entreprise, forme non précisée)",
+"libelle": "(entreprise, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 675,
 "actives": 0
 },
 {
@@ -53,7 +85,7 @@
 "categorie": "LIMITEE",
 "elf": "H6OR",
 "total": 516,
-"actives": 495
+"actives": 480
 },
 {
 "forme": "54AL",
@@ -61,15 +93,7 @@
 "categorie": "PERSONNES",
 "elf": "54AL",
 "total": 401,
-"actives": 389
-},
-{
-"forme": "ΙΚΕ",
-"libelle": "ΙΚΕ",
-"categorie": "LIMITEE",
-"elf": null,
-"total": 400,
-"actives": 0
+"actives": 388
 },
 {
 "forme": "TIZ2",
@@ -77,23 +101,7 @@
 "categorie": "PERSONNES",
 "elf": "TIZ2",
 "total": 333,
-"actives": 324
-},
-{
-"forme": "ΟΕ",
-"libelle": "ΟΕ",
-"categorie": "PERSONNES",
-"elf": null,
-"total": 251,
-"actives": 0
-},
-{
-"forme": "ΕΕ",
-"libelle": "ΕΕ",
-"categorie": "PERSONNES",
-"elf": null,
-"total": 210,
-"actives": 0
+"actives": 315
 },
 {
 "forme": "J3VJ",
@@ -101,7 +109,7 @@
 "categorie": "COOPERATIVE",
 "elf": "J3VJ",
 "total": 93,
-"actives": 91
+"actives": 87
 },
 {
 "forme": "QSYQ",
@@ -126,14 +134,6 @@
 "elf": "HKVP",
 "total": 24,
 "actives": 24
-},
-{
-"forme": "ΣΥΝΕΤΑΙΡΙΣΜΟΣ",
-"libelle": "ΣΥΝΕΤΑΙΡΙΣΜΟΣ",
-"categorie": "COOPERATIVE",
-"elf": null,
-"total": 23,
-"actives": 0
 },
 {
 "forme": "L6IY",
@@ -237,7 +237,7 @@
 "categorie": "LIMITEE",
 "elf": "AXSB",
 "total": 1,
-"actives": 0
+"actives": 1
 },
 {
 "forme": "K9L6",
@@ -269,7 +269,7 @@
 "categorie": "AUTRE",
 "elf": "MCWR",
 "total": 1,
-"actives": 0
+"actives": 1
 },
 {
 "forme": "VKSR",
@@ -293,7 +293,7 @@
 "categorie": "ACTIONS",
 "elf": "QVPB",
 "total": 1,
-"actives": 0
+"actives": 1
 },
 {
 "forme": "V89C",
