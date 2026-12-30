@@ -204,6 +204,8 @@ CHAMPS = {
     "gb": {"adresse": ["regaddress addressline1", "regaddress addressline2"], "region": ["regaddress county"], "pays_adresse": ["regaddress country"], "origine": ["countryoforigin"], "activites": ["siccode sictext 2", "siccode sictext 3", "siccode sictext 4"], "comptes": ["accounts accountcategory"], "comptes_du": ["accounts lastmadeupdate"], "ancien_nom": ["previousname 1 companyname"], "hypotheques": ["mortgages nummortoutstanding"], "situation": ["companystatus"]},
     "ie": {"adresse": ["company address 1", "company address 2", "company address 3", "company address 4"], "objet": ["princ object code"], "situation": ["company status"], "dernier_rapport": ["last ar date"], "derniers_comptes": ["last accounts date"], "rapport_attendu": ["nard"]},
     "sg": {"adresse": ["reg street name"], "agence": ["issuance agency desc"]},
+    "ca": {"adresse": ["street", "street 2"], "region": ["province territory"], "pays_adresse": ["country"], "autre_nom": ["corporate name form 2"], "numero_entreprise": ["business number bn"], "loi": ["governing legislation"], "situation": ["status detail"], "anniversaire": ["anniversary date"], "derniere_annee": ["year of last annual filing"], "derniere_assemblee": ["date of last annual meeting"]},
+    "us-pa": {"adresse": ["addressline1", "addressline2"], "region": ["state"], "comte": ["countyname"], "position": ["georeferencedlatitudelongitude"]},
 }
 
 
@@ -505,6 +507,7 @@ def lituanie():
         adr = out["numero"].astype(str).map(a)
         out["code_postal"] = adr.str.extract(r"LT-(\d{5})")[0]
         out["ville"] = adr.str.split(",").str[0].str.strip()
+        out["x_adresse"] = adr
         print(f"[lt] adresses trouvées : {int(adr.notna().sum())} / {len(out)}", flush=True)
     out["id"] = "lt:" + out["numero"].astype(str); ecrire("lt", out)
 
@@ -992,12 +995,13 @@ def canada():
         cnum = trouve("corporation", "number") or trouve("number"); cnom = trouve("name")
         cst = trouve("status"); cdate = trouve("date"); cville = trouve("city"); ccp = trouve("postal"); cprov = trouve("province")
         print(f"[ca] {f} : {len(d)} lignes ; num={cnum} nom={cnom} statut={cst} date={cdate} ville={cville} cp={ccp}", flush=True)
+        loi = trouve("governing", "legislation"); print(f"[ca] lois : {d[loi].value_counts().head(12).to_dict() if loi else None}", flush=True)
         parts.append(pd.DataFrame({"pays": "ca", "numero": d[cnum], "nom": d[cnom] if cnom else None,
                                    "forme_brute": f.replace("-en.csv", "").replace("corporations-", ""), "statut": defaut,
                                    "date_debut": None, "date_fin": None,
                                    "code_postal": d[ccp] if ccp else None, "ville": d[cville] if cville else None,
                                    "activite_brute": d[cprov] if cprov else None,
-                                   "source": "Corporations Canada (ISED, open.canada.ca)", "licence": "Open Government Licence – Canada"}))
+                                   "source": "Corporations Canada (ISED, open.canada.ca)", "licence": "Open Government Licence – Canada"})); plus("ca", parts[-1], d)
     out = pd.concat(parts, ignore_index=True); out["id"] = "ca:" + out["numero"].astype(str); ecrire("ca", out)
 
 
@@ -2308,7 +2312,7 @@ def us_pa():   # 22.12 : Pennsylvania Department of State ; une ligne par dirige
         print(f"[us-pa] export v3 : {type(e).__name__} {str(e)[:80]} ; essai /resource", flush=True)
         telecharger("https://data.pa.gov/resource/xvd7-5r2c.csv?$limit=50000000&$select=business_name,filing_number,city,state,zip,typeofbusinessregistration,creationdate", z)
     norme = lambda c: re.sub(r"[^a-z]", "", c.lower())
-    ok = {"businessname", "filingnumber", "city", "state", "zip", "typeofbusinessregistration", "creationdate"}
+    ok = {"businessname", "filingnumber", "city", "state", "zip", "typeofbusinessregistration", "creationdate", "addressline1", "addressline2", "countyname", "georeferencedlatitudelongitude"}
     entete = list(pd.read_csv(z, dtype=str, nrows=0).columns); print(f"[us-pa] colonnes du fichier : {entete}", flush=True)
     cn = next(c for c in sorted(entete, key=lambda c: "source" in c.lower()) if "business" in c.lower() and "name" in c.lower())
     d = pd.read_csv(z, dtype=str, usecols=lambda c: norme(c) in ok or c == cn, on_bad_lines="skip"); os.remove(z)
@@ -12370,7 +12374,7 @@ def marshall():   # 29.12 : Îles Marshall, registre tenu par International Regi
 
 def floride():   # 29.12 : Floride, fichier trimestriel complet de l'État (cordata.zip : dix fichiers à largeur fixe de 1 440 signes), téléchargé par Louis avec l'identifiant public de l'État, déposé dans R2. Agents et dirigeants (positions 545 à 1436) jamais lus
     r2().download_file("openfirm-site", "_state/europe/relais/cordata.zip", "/tmp/fl.zip"); z = zipfile.ZipFile("/tmp/fl.zip"); F = {"DOMP": "Florida Profit Corporation", "DOMNP": "Florida Not For Profit Corporation", "FORP": "Foreign Profit Corporation", "FORNP": "Foreign Not For Profit Corporation", "DOMLP": "Florida Limited Partnership", "FORLP": "Foreign Limited Partnership", "FLAL": "Florida Limited Liability Company", "FORL": "Foreign Limited Liability Company", "NPREG": "Non-Profit Registration", "TRUST": "Declaration of Trust", "AGENT": "Designation of Registered Agent"}
-    C = {"numero": (0, 12), "nom": (12, 204), "st": (204, 205), "ft": (205, 220), "ville": (304, 332), "etat": (332, 334), "code_postal": (334, 344), "depot": (472, 480)}; M = []
+    C = {"numero": (0, 12), "nom": (12, 204), "st": (204, 205), "ft": (205, 220), "ville": (304, 332), "etat": (332, 334), "code_postal": (334, 344), "depot": (472, 480), "x_adresse": (220, 304), "x_dernier_mouvement": (495, 503), "x_juridiction": (503, 505)}; M = []   # 30.12 : adresse, dernier mouvement, État d'origine ; le numéro fiscal n'est pas lu
     for i in z.infolist():
         if i.is_dir() or i.file_size < 1000:
             continue
@@ -12381,6 +12385,9 @@ def floride():   # 29.12 : Floride, fichier trimestriel complet de l'État (cord
     iso = x.str[4:] + "-" + x.str[:2] + "-" + x.str[2:4] if an(x.str[4:]) > an(x.str[:4]) else x.str[:4] + "-" + x.str[4:6] + "-" + x.str[6:]   # sens de la date non dit par l'État : déduit
     d["date_debut"] = iso.where(iso.str.match(r"(?:1[89]|20)[0-9]{2}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])$")); d["forme_brute"] = d["ft"].map(F).fillna(d["ft"]); d["statut"] = d["st"].map({"A": "actif", "I": "radie"}).fillna("autre")
     d["pays"] = "us-fl"; d["id"] = "us-fl:" + d["numero"]; d["numero_registre"] = d["numero"]; d["source"] = "Florida Division of Corporations, fichier trimestriel"; d["licence"] = "fichier public de l'État, conditions non précisées"; print(f"[us-fl] {len(d)} sociétés, {d['statut'].value_counts().to_dict()}, {int(d['date_debut'].notna().sum())} avec une date", flush=True)
+    d["x_region"] = d["etat"]; d["x_adresse"] = d["x_adresse"].str.replace(r"\s+", " ", regex=True)
+    for c in ("x_adresse", "x_region", "x_dernier_mouvement", "x_juridiction"):
+        d[c] = d[c].where(d[c].ne("")); print(f"[us-fl] {c} : {100 * d[c].notna().mean():.0f} % ; {d[c].str.replace('[0-9]', '9', regex=True).value_counts().head(5).to_dict() if c != 'x_adresse' else ''}", flush=True)
     ecrire("us-fl", d.drop(columns=["st", "ft", "etat", "depot"]).reset_index(drop=True), {"registre": True})
 
 
