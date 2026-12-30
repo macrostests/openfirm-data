@@ -211,7 +211,8 @@ def finir(c, cc, part_reliee=0.5, formes_individuelles=()):
     c.execute("""CREATE OR REPLACE TABLE f AS SELECT *, coalesce(
         (max(abs(chiffre_affaires)) OVER w >= 1e7 AND chiffre_affaires <> 0 AND abs(chiffre_affaires) < max(abs(chiffre_affaires)) OVER w / 500)
         OR (max(abs(resultat_net)) OVER w >= 1e8 AND resultat_net <> 0 AND abs(resultat_net) < max(abs(resultat_net)) OVER w / 500)
-        OR (devise IN ('EUR', 'GBP', 'USD', 'CHF') AND abs(chiffre_affaires) > 7e11), false) suspect
+        OR (devise IN ('EUR', 'GBP', 'USD', 'CHF') AND abs(chiffre_affaires) > 7e11)
+        OR (devise = 'RUB' AND greatest(abs(chiffre_affaires), abs(resultat_net)) > 1.2e13), false) suspect
         FROM f WINDOW w AS (PARTITION BY numero, consolide)""")
     # Second contrôle du 30.12.2026 : aucune société n'emploie ces effectifs dans nos registres, la valeur est une erreur de saisie
     c.execute("UPDATE f SET effectif = NULL WHERE effectif > 1e6 OR effectif < 0")
