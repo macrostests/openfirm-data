@@ -46,10 +46,12 @@ def main(i, n):
                 r["societes"] = un("SELECT count(DISTINCT numero) FROM f")[0]
                 if a_base:
                     r["reliees"], r["actives"], r["individuelles"] = un("SELECT count(*), count_if(actif), count_if(ind) FROM b WHERE numero IN (SELECT CAST(numero AS VARCHAR) FROM f)")
+            if not r["lignes"]:
+                alertes.append(f"{cc}/{nom} : vide"); print("#", cc, nom, "VIDE", flush=True); continue
             texte = [x[0] for x in cols if x[1] == "VARCHAR" and x[0] not in ("id", "source", "licence", "site", "hjemmeside")]
             q = lambda x: '"' + x.replace('"', '""') + '"'
             if texte:
-                r["courriels"] = sum(un("SELECT " + ", ".join(f"count_if(regexp_matches({q(x)}, '[^ ]@[^ ]+[.]'))" for x in texte) + " FROM f"))
+                r["courriels"] = sum(x or 0 for x in un("SELECT " + ", ".join(f"count_if(regexp_matches({q(x)}, '[^ ]@[^ ]+[.]'))" for x in texte) + " FROM f"))
             if nom.startswith("dirigeants"):
                 r["personnes"], r["sans_nom"], r["chiffres"], r["noms_tres_longs"], r["dates_naissance"] = un("""SELECT count_if(type = 'personne'), count_if(coalesce(trim(nom), '') = ''),
                     count_if(type = 'personne' AND regexp_matches(nom, '[0-9]{4}')), count_if(type = 'personne' AND length(nom) > 90), count_if(type = 'personne' AND regexp_matches(nom, '[0-9]{2}[./-][0-9]{2}[./-][0-9]{2}')) FROM f""")
