@@ -481,6 +481,7 @@ def ca_associations(c):
             max(TRY_CAST(replace({q('f', '4700')}, ',', '') AS DOUBLE)) recettes_cad, max(TRY_CAST(replace({q('f', '5100')}, ',', '') AS DOUBLE)) depenses_cad, max(TRY_CAST(replace({q('f', '4200')}, ',', '') AS DOUBLE)) actif_cad,
             max(TRY_CAST({q('p', '(^|[^0-9])300($|[^0-9])')} AS INT)) temps_plein, max(TRY_CAST({q('p', '(^|[^0-9])370($|[^0-9])')} AS INT)) temps_partiel
             FROM i LEFT JOIN f ON {bn['f']} = {bn['i']} LEFT JOIN p ON {bn['p']} = {bn['i']} GROUP BY 1"""); n += 1
+    c.execute("DROP TABLE f; DROP TABLE i; DROP TABLE p")
 
 
 def gb_associations(c):
@@ -514,7 +515,7 @@ def fr_cessions(c):
     # Le prix est écrit dans l'origine du fonds : « au prix stipulé de 120000 EUR »
     c.execute(f"""CREATE TABLE v AS SELECT id annonce, TRY_CAST(dateparution AS DATE) parution, {siren('registre')} numero, {siren('listeprecedentproprietaire')} vendeur,
         json_extract_string(TRY_CAST(acte AS JSON), '$.dateCommencementActivite') debut_activite, coalesce(json_extract_string(TRY_CAST(acte AS JSON), '$.vente.categorieVente'), json_extract_string(TRY_CAST(acte AS JSON), '$.descriptif')[1:0]) categorie,
-        TRY_CAST(replace(regexp_replace(regexp_extract(CAST(listeetablissements AS VARCHAR), '(?i)prix[^0-9]{{0,40}}([0-9][0-9 .]*(,[0-9]{{2}})?)', 1), '[ .]', '', 'g'), ',', '.') AS DOUBLE) prix_eur FROM s""")
+        TRY_CAST(regexp_replace(regexp_replace(regexp_extract(CAST(listeetablissements AS VARCHAR), '(?i)prix[^0-9]{{0,40}}([0-9][0-9 .,]*)', 1), '[.,][0-9]{{1,2}}[ .,]*$', ''), '[^0-9]', '', 'g') AS DOUBLE) prix_eur FROM s""")
     s3 = r2(); s3.download_file(SEAU, f"{RACINE}fr/entreprises.parquet", "/tmp/v.parquet")
     c.execute("CREATE TABLE soc AS SELECT DISTINCT CAST(numero AS VARCHAR) numero FROM '/tmp/v.parquet' WHERE NOT coalesce(individuelle, false)")
     print("prix lus :", c.execute("SELECT count(prix_eur), median(prix_eur), quantile_cont(prix_eur, 0.99), max(prix_eur) FROM v").fetchone(), flush=True)
