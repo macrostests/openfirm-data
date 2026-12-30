@@ -380,14 +380,12 @@ ein = lambda x: f"CASE WHEN length(regexp_replace({x}, '[^0-9]', '', 'g')) BETWE
 
 def us_effectifs(c):
     """OSHA, formulaire 300A : effectif moyen annuel de chaque établissement, additionné par numéro fiscal d'employeur (EIN)."""
-    p = page("https://www.osha.gov/Establishment-Specific-Injury-and-Illness-Data").decode("utf-8", "replace")
-    L = sorted(set(re.findall(r'href="([^"]*(?:300A_Summary_Data_|ITA-data-cy)(20\d\d)[^"]*\.(?:csv|zip))"', p)))
+    f = "https://www.osha.gov/sites/default/"
+    L = [(f + "files/ITA-data-cy2022.zip", 2022), (f + "files/ITA_300A_Summary_Data_2023_through_12-31-2024.zip", 2023), (f + "files/ITA_300A_Summary_Data_2024_through_12-31-2025.zip", 2024),
+         (f + "largefiles/ITA_300A_Summary_Data_2025_through_08-31-2026.csv", 2025)]    # liens de la page « Injury Tracking Application Data », lus le 30.12.2026
     print("fichiers :", [a for _, a in L], flush=True)
     c.execute("CREATE TABLE d (an INT, numero VARCHAR, nom VARCHAR, naics VARCHAR, etat VARCHAR, n DOUBLE, etablissement VARCHAR)")
     for u, an in L:
-        if int(an) < 2021:
-            continue
-        u = urllib.parse.urljoin("https://www.osha.gov/", u)
         if u.endswith(".zip"):
             extraire(u, r"(?i)\.csv$", "/tmp/a.csv")
         else:
