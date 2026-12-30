@@ -362,10 +362,10 @@ def monde_ted(c):
         print(cc, n, "attributions avec numéro ;", c.execute("SELECT count(*), sum(avis) FROM t WHERE pays = ?", [b]).fetchone(), "sociétés reliées", flush=True)
 
 
-def extraire(url, motif, sortie):
+def extraire(url, motif, sortie, lecture=telecharger):
     """Télécharge un zip et en sort le premier fichier dont le nom convient."""
     import shutil
-    telecharger(url, "/tmp/z.zip")
+    lecture(url, "/tmp/z.zip")
     with zipfile.ZipFile("/tmp/z.zip") as z:
         m = next(x for x in z.namelist() if re.search(motif, x))
         with z.open(m) as a, open(sortie, "wb") as b:
@@ -385,11 +385,16 @@ def us_effectifs(c):
          (f + "largefiles/ITA_300A_Summary_Data_2025_through_08-31-2026.csv", 2025)]    # liens de la page « Injury Tracking Application Data », lus le 30.12.2026
     print("fichiers :", [a for _, a in L], flush=True)
     c.execute("CREATE TABLE d (an INT, numero VARCHAR, nom VARCHAR, naics VARCHAR, etat VARCHAR, n DOUBLE, etablissement VARCHAR)")
+    def lent(u, f):    # robots.txt autorise ces fichiers et demande dix secondes entre deux lectures
+        time.sleep(10)
+        with urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0 (compatible; open-data-reader)"}), timeout=300) as r, open(f, "wb") as g:
+            while b := r.read(1 << 22):
+                g.write(b)
     for u, an in L:
         if u.endswith(".zip"):
-            extraire(u, r"(?i)\.csv$", "/tmp/a.csv")
+            extraire(u, r"(?i)\.csv$", "/tmp/a.csv", lent)
         else:
-            telecharger(u, "/tmp/a.csv")
+            lent(u, "/tmp/a.csv")
         lire_csv(c, "s", "/tmp/a.csv", delim=",", quote='"', escape='"')
         c.execute(f"""INSERT INTO d SELECT {an}, {ein('ein')}, upper(coalesce(nullif(trim(company_name), ''), establishment_name)), naics_code, state, TRY_CAST(replace(annual_average_employees, ',', '') AS DOUBLE), upper(establishment_name) || zip_code FROM s""")
     c.execute("DELETE FROM d WHERE numero IS NULL OR n IS NULL OR n <= 0 OR n > 150000")    # un seul établissement : au-delà, erreur de saisie
@@ -447,6 +452,37 @@ def us_transport(c):
         mcs150_mileage miles, mcs150_mileage_year miles_annee, status_code statut FROM s WHERE regexp_matches(coalesce(business_org_desc, ''), '(?i)corp|limited liab|llc|partnership') AND regexp_matches(upper(legal_name), '{FORME_US}')""")
 
 
+def us_prets(c):
+    """SBA, prêts PPP de 150 000 dollars et plus (2020-2021) : emplois déclarés et montant. Indépendants et entreprises individuelles écartés."""
+    p = page("https://data.sba.gov/dataset/ppp-foia").decode("utf-8", "replace")
+    telecharger(sorted(re.findall(r'https?://[^"\s]+150k_plus[^"\s]*[.]csv', p))[-1], "/tmp/a.csv"); lire_csv(c, "s", "/tmp/a.csv", delim=",", quote='"', escape='"')
+    print("formes :", c.execute("SELECT BusinessType, count(*) FROM s GROUP BY 1 ORDER BY 2 DESC").fetchall(), flush=True)
+    c.execute(f"""CREATE TABLE t AS SELECT LoanNumber numero, upper(BorrowerName) nom, BorrowerState etat, NAICSCode naics, BusinessType forme, DateApproved accorde_le, TRY_CAST(JobsReported AS INT) emplois_declares,
+        TRY_CAST(CurrentApprovalAmount AS DOUBLE) montant_usd, TRY_CAST(ForgivenessAmount AS DOUBLE) remis_usd, LoanStatus statut FROM s
+        WHERE NOT regexp_matches(coalesce(BusinessType, ''), '(?i)sole|self|independent|individual') AND regexp_matches(upper(BorrowerName), '{FORME_US}')""")
+
+
+def ca_associations(c):
+    """Agence du revenu du Canada (licence du gouvernement ouvert) : recettes, dépenses, actif et salariés des organismes de bienfaisance. Les administrateurs ne sont pas lus."""
+    n = 0
+    for an in range(time.gmtime().tm_year - 4, time.gmtime().tm_year + 1):
+        r = json.loads(page("https://open.canada.ca/data/api/3/action/package_search?rows=5&q=" + urllib.parse.quote(f'title:"{an} List of charities"')))["result"]["results"]
+        r = next((p["resources"] for p in r if p["title"].startswith(str(an))), [])
+        u = lambda m: next((urllib.parse.urljoin("https://open.canada.ca", x["url"]) for x in r if re.search(m, x["url"])), None)
+        L = {"i": u(r"/ident_"), "f": u(r"/financial_d_"), "p": u("/schedule_3_comp")}
+        if not all(L.values()):
+            print(an, "incomplet", [k for k, v in L.items() if not v]); continue
+        k = {}
+        for t, x in L.items():
+            telecharger(x, "/tmp/a.csv"); lire_csv(c, t, "/tmp/a.csv", delim=",", quote='"', escape='"'); k[t] = colonnes(c, t)
+        q = lambda t, m: next((f'{t}."{x}"' for x in k[t] if re.search(m, x)), "NULL")
+        bn = {t: q(t, r"(?i)^bn|registration") for t in L}; fin = {t: q(t, r"(?i)fpe|fiscal.*end") for t in L}
+        c.execute(("CREATE TABLE t AS " if not n else "INSERT INTO t ") + f"""SELECT {bn['i']} numero, '{an}' annee, any_value({q('i', '(?i)legal|account.*name')}) nom, any_value({q('i', '(?i)^category')}) categorie, max({fin['f']}) exercice,
+            max(TRY_CAST(replace({q('f', '4700')}, ',', '') AS DOUBLE)) recettes_cad, max(TRY_CAST(replace({q('f', '5100')}, ',', '') AS DOUBLE)) depenses_cad, max(TRY_CAST(replace({q('f', '4200')}, ',', '') AS DOUBLE)) actif_cad,
+            max(TRY_CAST({q('p', '(^|[^0-9])300($|[^0-9])')} AS INT)) temps_plein, max(TRY_CAST({q('p', '(^|[^0-9])370($|[^0-9])')} AS INT)) temps_partiel
+            FROM i LEFT JOIN f ON {bn['f']} = {bn['i']} LEFT JOIN p ON {bn['p']} = {bn['i']} GROUP BY 1"""); n += 1
+
+
 def gb_associations(c):
     """Charity Commission (Open Government Licence) : recettes, dépenses et salariés des associations qui sont aussi des sociétés. Les administrateurs ne sont pas lus."""
     base = "https://ccewuksprdoneregsadata1.blob.core.windows.net/data/json/publicextract."
@@ -494,11 +530,14 @@ def base(c, f):
         FROM '{f}' WHERE numero IS NOT NULL GROUP BY 1 HAVING count(DISTINCT numero) = 1""")
 
 
+SANS_BASE = {"monde", "us", "ca"}    # numéro d’une autre famille que nos fiches : rangé tel quel
+
+
 def finir(c, jeu):
     s3, cc = r2(), jeu.split("-")[0]
     un = lambda q: c.execute(q).fetchone()
     st = {"jeu": jeu, "lu_le": time.strftime("%Y-%m-%d"), "lignes_lues": un("SELECT count(*) FROM t")[0], "numeros_lus": un("SELECT count(DISTINCT numero) FROM t")[0]}
-    if cc in ("monde", "us"):
+    if cc in SANS_BASE:
         c.execute("CREATE TABLE f AS SELECT * FROM t WHERE numero IS NOT NULL")
     else:
         s3.download_file(SEAU, f"{RACINE}{cc}/entreprises.parquet", "/tmp/b.parquet"); base(c, "/tmp/b.parquet")
@@ -513,7 +552,7 @@ def finir(c, jeu):
         avant = json.loads(s3.get_object(Bucket=SEAU, Key=f"{RACINE}{cc}/complements/{jeu}_stats.json")["Body"].read())["lignes"]
     except s3.exceptions.NoSuchKey:
         avant = 0
-    if not st["lignes"] or st["lignes"] < 0.7 * avant or (cc not in ("monde", "us") and st["societes"] < 0.3 * st["numeros_lus"]):
+    if not st["lignes"] or st["lignes"] < 0.7 * avant or (cc not in SANS_BASE and st["societes"] < 0.3 * st["numeros_lus"]):
         raise RuntimeError(f"{jeu} : {st['societes']} sociétés reliées sur {st['numeros_lus']} ; rien n'est écrit")
     c.execute("COPY (SELECT * FROM f ORDER BY numero) TO '/tmp/f.parquet' (FORMAT parquet, COMPRESSION zstd)")
     s3.upload_file("/tmp/f.parquet", SEAU, f"{RACINE}{cc}/complements/{jeu}.parquet")
