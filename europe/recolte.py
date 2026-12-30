@@ -11938,6 +11938,18 @@ def sondes238():   # 30.12 : Bénin (annuaire officiel des entreprises) et Saint
             print(f"[{n}] {u} {type(e).__name__} {str(e)[:120]}", flush=True)
 
 
+def sondes239():   # 30.12 : Bénin, où mènent l'annuaire et les tableaux de bord (adresses seulement)
+    import html as H
+    for u in ("https://monentreprise.bj/annuaire", "https://monentreprise.bj/services/annuaire", "https://monentreprise.bj/statistiques", "https://monentreprise.bj/services/annonces-legales"):
+        time.sleep(2)
+        try:
+            t = get(u, 60).decode("utf-8", "replace"); c = re.sub(r"(?s)<(style|svg|script)[ >].*?</\1>", "", t); x = re.sub(r"\s+", " ", H.unescape(re.sub(r"<[^>]+>", " ", c))).strip()
+            i = x.find("Aide "); print(f"[bj] {u} : {x[max(i, 250):1500]}", flush=True)
+            print("[bj] adresses", sorted({q for q in re.findall(r"https?://[^\"'<> \\\\]+", t) if not re.search(r"facebook|google|fonts|w3.org|schema.org|cdninstagram|[.]png|[.]jpe?g", q)})[:50], flush=True)
+        except Exception as e:
+            print(f"[bj] {u} {type(e).__name__} {str(e)[:100]}", flush=True)
+
+
 def comptes():   # 28.12 : total et date de chaque base écrite (comptes seulement), pour comparer aux autres bases mondiales
     s = r2(); T = {}
     for p in s.get_paginator("list_objects_v2").paginate(Bucket="openfirm-site", Prefix="_state/europe/", Delimiter="/"):
@@ -12048,7 +12060,7 @@ def recent(cc, jours):
     return ok
 
 
-PAYS = {"sondes238": sondes238, "sondes237": sondes237, "sondes236": sondes236, "peppol": peppol, 
+PAYS = {"sondes239": sondes239, "sondes238": sondes238, "sondes237": sondes237, "sondes236": sondes236, "peppol": peppol, 
     "za": afrique_du_sud, "jo": jordanie,
     "sondes134": sondes134,
     "my": malaisie, "ted-hr": lambda: ted("hr"),
