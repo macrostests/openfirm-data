@@ -135,6 +135,8 @@ def slovaquie():
                     compter("champs", x)
                 r = m.get("stakeholderType") or {}; r = r.get("value") if isinstance(r, dict) else r
                 compter("rôles", r)
+                if re.search("(?i)správca|iná zaint|imanie|neurčené|predseda", str(r)):    # pas des propriétaires
+                    continue
                 a = (m.get("address") or {}).get("country") or {}
                 i = m.get("identifier") or m.get("identifiers")
                 yield num, m["fullName"], valeur(i) if isinstance(i, list) else i, a.get("value") if isinstance(a, dict) else a, None, r, None, m.get("validFrom")
@@ -194,7 +196,7 @@ def bresil():
         for num, nom, lie, role, d in lot:
             compter("rôles", role)
             lie = re.sub(r"\D", "", lie or ""); compter("longueur du numéro", len(lie))
-            yield num, nom, lie[:8] if len(lie) == 14 else None, "BR" if len(lie) == 14 else None, None, role, None, str(d) if d else None
+            yield num, nom, lie[:8] if len(lie) in (8, 14) else None, "BR" if len(lie) in (8, 14) else None, None, role, None, str(d) if d else None
 
 
 # fonction, source, licence, numéro forcément national (sinon le nom doit aussi concorder)

@@ -11,7 +11,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 180
     concurrency: { group: "europe-liens-${{ matrix.pays }}", cancel-in-progress: false }
-    strategy: { fail-fast: false, matrix: { pays: "${{ fromJSON(github.event_name == 'push' && '[\"ua\"]' || '[\"br\",\"cz\",\"ee\",\"lv\",\"sk\",\"tw\",\"ua\"]') }}" } }
+    strategy: { fail-fast: false, matrix: { pays: "${{ fromJSON(github.event_name == 'push' && '[\"br\",\"sk\"]' || '[\"br\",\"cz\",\"ee\",\"lv\",\"sk\",\"tw\",\"ua\"]') }}" } }
     steps:
       - uses: actions/checkout@v4
         with: { ref: "${{ github.event_name == 'push' && github.ref || 'europe' }}" }
