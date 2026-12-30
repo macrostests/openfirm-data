@@ -1,1 +1,1 @@
-be,nz,gr,hr,me,zm,ph,ru,in,md
+be,hr,gr,nz
