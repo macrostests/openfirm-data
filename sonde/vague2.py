@@ -1,18 +1,14 @@
-"""Sonde : adresse de la taxonomie citée par un compte finlandais."""
-import re, urllib.request
+"""Sonde : guide public des comptes numériques finlandais, codes et libellés."""
+import io, re, urllib.request, zipfile
 UA = {"User-Agent": "Mozilla/5.0 (compatible; open-data-reader)"}
-def o(u):
+for u in ("https://www.xbrl.org/wp-content/uploads/sites/17/2020/04/soveltajan_ohjeet_PRHn_iXBRL_raportointiin_update.docx",):
     try:
-        with urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=60) as r:
-            return r.status, r.read()
+        b = urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=60).read()
     except Exception as e:
-        return getattr(e, "code", type(e).__name__), b""
-import json
-L = json.loads(o("https://avoindata.prh.fi/opendata-xbrl-api/v3/all_financial_statements?registeredDateStart=2026-06-01&registeredDateEnd=2026-06-30")[1])["financials"]
-b = o(f"https://avoindata.prh.fi/opendata-xbrl-api/v3/financial?businessId={L[0]['businessId']}&financialDate={L[0]['financialDate']}")[1].decode()
-E = re.findall(r'schemaRef[^>]*href="([^"]+)"', b); X = re.findall(r'xmlns:(\w+)="([^"]+)"', b)
-print("## schéma", E, X)
-for u in E + [w for _, w in X if "sbr" in w or "/fi/" in w][:8]:
-    s, t = o(u); print("##", u, s, len(t), re.findall(r'schemaLocation="([^"]+)"', t.decode("utf-8", "replace"))[:12])
-for u in ("http://www.sbr.fi/fi/xbrl/crr/dict/dom/MC/mem.xsd", "http://www.sbr.fi/fi/xbrl/dict/dom/MC/mem-lab-en.xml", "http://www.sbr.fi/fi/xbrl/dict/dom/MC/mem-lab-fi.xml"):
-    s, t = o(u); print("##", u, s, len(t))
+        print("##", type(e).__name__, getattr(e, "code", "")); continue
+    x = zipfile.ZipFile(io.BytesIO(b)).read("word/document.xml").decode()
+    t = re.sub(r"<w:p[ >]", "\n<", x); t = re.sub(r"<[^>]+>", "", t); L = [l.strip() for l in t.split("\n") if l.strip()]
+    print("## lignes", len(L), "codes", len(re.findall(r"x\d{3,4}", t)))
+    for i, l in enumerate(L):
+        if re.search(r"fi_MC|:x\d{2,4}|(?i:liikevaihto|taksonomia)", l):
+            print("##", i, " / ".join(L[max(0, i - 1):i + 2])[:300])
