@@ -10,11 +10,13 @@ env:
   R2_ACCOUNT_ID: ff81216e3bb191aa13a379e2f9244ab1
   R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
   R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+concurrency: { group: europe-comptes-cotees, cancel-in-progress: false }
 jobs:
   comptes:
     runs-on: ubuntu-latest
     timeout-minutes: 350
-    strategy: { fail-fast: false, matrix: { lot: [esef, br] } }
+    # Le site des rapports est lent : trois passages à la suite, chacun reprend où le précédent s'est arrêté
+    strategy: { fail-fast: false, max-parallel: 1, matrix: { lot: [esef, br], tour: [1, 2, 3], exclude: [{ lot: br, tour: 2 }, { lot: br, tour: 3 }] } }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

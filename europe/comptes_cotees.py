@@ -17,11 +17,15 @@ K = ["chiffre_affaires", "resultat_net", "ebit", "total_actif", "capitaux_propre
 COLS = {"lei": "VARCHAR", "pays_depot": "VARCHAR", "debut": "DATE", "fin": "DATE", "devise": "VARCHAR", **{k: "DOUBLE" for k in K}, "exercice_du_depot": "BOOLEAN", "depot": "VARCHAR"}
 
 
+refus = collections.Counter()
+
+
 def lire(u, t=180):
     for i in range(6):
         try:
             return urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=t).read()
         except OSError as e:
+            refus[getattr(e, "code", type(e).__name__)] += 1
             if i == 5 or getattr(e, "code", 500) in (403, 404):
                 raise
             time.sleep(8 * 2 ** i)
@@ -64,13 +68,22 @@ def un(f):
 
 def esef():
     debut, s3, brut = time.time(), r2(), f"{RACINE}monde/comptes_lei_brut/"
-    F, page = [], 1
-    while True:
-        d = json.loads(lire(f"{SITE}/api/filings?page%5Bsize%5D=200&page%5Bnumber%5D={page}"))
-        F += d["data"]
-        if not d["data"] or not (d.get("links") or {}).get("next"):
-            break
-        page += 1
+    # Le catalogue est long à lire : gardé dix jours
+    cat = f"{RACINE}monde/comptes_lei_catalogue.json"
+    try:
+        o = s3.get_object(Bucket=SEAU, Key=cat)
+        F = json.loads(o["Body"].read()) if time.time() - o["LastModified"].timestamp() < 10 * 86400 else []
+    except s3.exceptions.NoSuchKey:
+        F = []
+    if not F:
+        page = 1
+        while True:
+            d = json.loads(lire(f"{SITE}/api/filings?page%5Bsize%5D=200&page%5Bnumber%5D={page}"))
+            F += [{"attributes": {k: f["attributes"].get(k) for k in ("country", "json_url", "fxo_id", "period_end", "date_added")}} for f in d["data"]]
+            if not d["data"] or not (d.get("links") or {}).get("next"):
+                break
+            page += 1
+        s3.put_object(Bucket=SEAU, Key=cat, Body=json.dumps(F).encode())
     print("dépôts au catalogue :", len(F), "; par pays", collections.Counter(f["attributes"]["country"] for f in F).most_common(40), flush=True)
     c = duckdb.connect("/tmp/cotees.duckdb")
     c.execute("CREATE TABLE brut (" + ", ".join(f"{k} {v}" for k, v in COLS.items()) + ")")
@@ -86,15 +99,20 @@ def esef():
             k = (a["fxo_id"][:20], a["period_end"])
             if k not in der or a["date_added"] > der[k]["attributes"]["date_added"]:
                 der[k] = f
-    suite = [f for f in der.values() if f["attributes"]["fxo_id"] not in lus]
-    print("exercices à lire :", len(suite), "sur", len(der), flush=True)
+    # Chaque dépôt donne aussi l'exercice précédent : un dépôt sur deux suffit. L'Ukraine est déjà lue par son propre fichier.
+    par, choisis = {}, []
+    for (lei, fin), f in sorted(der.items(), key=lambda x: x[0], reverse=True):
+        if f["attributes"]["country"] != "UA" and (lei not in par or int(par[lei]) - int(fin[:4]) >= 2):
+            par[lei] = fin[:4]; choisis.append(f)
+    suite = sorted((f for f in choisis if f["attributes"]["fxo_id"] not in lus), key=lambda f: f["attributes"]["period_end"], reverse=True)
+    print("exercices à lire :", len(suite), "sur", len(choisis), "; au catalogue", len(der), flush=True)
     rates, faits = 0, 0
     with cf.ThreadPoolExecutor(4) as pool:
-        for i in range(0, len(suite), 1000):
-            if time.time() - debut > 320 * 60:
+        for i in range(0, len(suite), 200):
+            if time.time() - debut > 300 * 60:
                 print("temps écoulé, le reste au prochain passage"); break
             lot = []
-            for t in [pool.submit(un, f) for f in suite[i:i + 1000]]:
+            for t in [pool.submit(un, f) for f in suite[i:i + 200]]:
                 try:
                     lot += t.result(); faits += 1
                 except Exception:
@@ -104,7 +122,7 @@ def esef():
             c.execute(f"CREATE OR REPLACE TABLE lot AS SELECT * FROM read_json('/tmp/l.jsonl', format='newline_delimited', columns={COLS})")
             c.execute("COPY lot TO '/tmp/t.parquet' (FORMAT parquet, COMPRESSION zstd)"); c.execute("INSERT INTO brut SELECT * FROM lot")
             s3.upload_file("/tmp/t.parquet", SEAU, f"{brut}{time.strftime('%Y%m%d-%H%M%S')}.parquet")
-            print(f"lus {faits}, ratés {rates}", flush=True)
+            print(f"lus {faits}, ratés {rates}, reprises {dict(refus)}, {(time.time() - debut) / 60:.0f} min", flush=True)
             if rates > 0.3 * (faits + rates):
                 raise RuntimeError("trop d'échecs")
     # Le dépôt de l'exercice prime sur la colonne comparative du suivant
