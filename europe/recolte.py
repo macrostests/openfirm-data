@@ -1160,7 +1160,7 @@ def us_or():
     socrata("us-or", "data.oregon.gov", "tckn-sxa6", source="Oregon Secretary of State (Active Businesses, data.oregon.gov)",
             licence="données publiques de l'État de l'Oregon", num=("registry number",), nom=("business name",),
             # 30.12 : une ligne par adresse (siège, courrier, agent) : le siège d'abord, puis le courrier
-            prep=lambda d: d.assign(_o=d["associated_name_type"].fillna("").str.upper().map(lambda x: 0 if "PRINCIPAL" in x else 1 if "MAILING" in x else 2)).sort_values("_o", kind="stable").drop(columns="_o"),
+            prep=lambda d: d.assign(_o=d[trouve(d, "associated name type")].fillna("").str.upper().map(lambda x: 0 if "PRINCIPAL" in x else 1 if "MAILING" in x else 2)).sort_values("_o", kind="stable").drop(columns="_o"),
             forme=("entity type",), debut=("registry date",), cp=("zip",), ville=("city",))
 
 

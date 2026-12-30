@@ -1,1 +1,1 @@
-cy,us-ia,co,ec,us-or
+us-or
