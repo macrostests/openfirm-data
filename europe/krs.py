@@ -4,16 +4,28 @@ Pas de fichier complet : on interroge chaque numéro KRS (extrait actuel, sans c
   python europe/krs.py 1 150000   -> sortie/pl-krs/0000001-0150000.parquet
 Registres : P (entreprises) puis S (associations) pour chaque numéro. Journal : comptes seulement.
 """
-import json, os, sys, time, urllib.request, urllib.error
+import json, os, re, sys, time, urllib.request, urllib.error
 import pandas as pd
 from concurrent.futures import ThreadPoolExecutor
 
 UA = {"User-Agent": "OpenFirm/1.0 (+https://openfirm.ch; contact@openfirm.ch)", "Accept": "application/json"}
 
 
-def lire(krs, pause=0.0, detail=None):
+def details(o):
+    """30.12 : champs en plus de l'extrait, société seulement : jamais une personne, ni téléphone, ni adresse électronique."""
+    D = o.get("dane", {}); d1 = D.get("dzial1", {}) or {}; d3 = (D.get("dzial3", {}) or {}).get("przedmiotDzialalnosci") or {}; sid = d1.get("siedzibaIAdres", {}) or {}; a = sid.get("adres") or {}; s = sid.get("siedziba") or {}
+    t = lambda x: re.sub(r"\s+", " ", str(x)).strip() if isinstance(x, (str, int, float)) and str(x).strip() else None
+    pkd = lambda l: [(".".join(t(x.get(k)) for k in ("kodDzial", "kodKlasa", "kodPodklasa") if t(x.get(k))), t(x.get("opis")) or "") for x in l or [] if isinstance(x, dict)]
+    p, r = pkd(d3.get("przedmiotPrzewazajacejDzialalnosci")), pkd(d3.get("przedmiotPozostalejDzialalnosci")); k = (d1.get("kapital") or {}).get("wysokoscKapitaluZakladowego") or {}; ids = (d1.get("danePodmiotu") or {}).get("identyfikatory") or {}
+    d6 = D.get("dzial6") or {}; f = " ".join(sorted(d6)).lower(); num = " ".join(x for x in (t(a.get("nrDomu")), t(a.get("nrLokalu")) and "lok. " + t(a.get("nrLokalu"))) if x)
+    return {"adresse": " ".join(x for x in (t(a.get("ulica")), num) if x) or None, "poste": t(a.get("poczta")), "region": t(s.get("wojewodztwo")), "powiat": t(s.get("powiat")), "gmina": t(s.get("gmina")), "site": t(sid.get("adresStronyInternetowej")),
+            "capital": t(k.get("wartosc")), "monnaie": t(k.get("waluta")), "activite": p[0][0] or None if p else None, "activite_libelle": p[0][1][:200] or None if p else None, "activites": " ; ".join(x[0] for x in r if x[0]) or None,
+            "regon": t(ids.get("regon")), "nip": t(ids.get("nip")), "etat_du": t((o.get("naglowekA") or {}).get("stanZDnia")), "situation": "faillite" if "upadlos" in f else ("liquidation" if "likwid" in f or "rozwiazanie" in f else None)}
+
+
+def lire(krs, pause=0.0, detail=None, registres=("P", "S")):
     """Extrait actuel d'un numéro. detail (22.12) : reçoit le code de réponse de chaque registre, pour reconnaître une radiation (204)."""
-    for rej in ("P", "S"):
+    for rej in registres:
         u = f"https://api-krs.ms.gov.pl/api/krs/OdpisAktualny/{krs:010d}?rejestr={rej}&format=json"
         j, code = None, "panne"
         for essai in range(4):
@@ -41,7 +53,7 @@ def lire(krs, pause=0.0, detail=None):
             return {"numero": f"{krs:010d}", "registre": rej, "nom": p.get("nazwa"), "forme_brute": p.get("formaPrawna"),
                     "date_debut": n.get("dataRejestracjiWKRS"), "date_fin": n.get("dataWykreslenia") if isinstance(n.get("dataWykreslenia"), str) else None,
                     "ville": (sid.get("siedziba") or {}).get("miejscowosc"), "code_postal": (sid.get("adres") or {}).get("kodPocztowy"),
-                    "regon": ids.get("regon"), "nip": ids.get("nip")}
+                    "regon": ids.get("regon"), "nip": ids.get("nip"), "_plus": details(o)}
     return None
 
 
@@ -92,6 +104,11 @@ def maj(budget_s=4 * 3600):
         if i and i % 500 == 0:
             print(f"[pl] {i}/{len(file)} : {len(lus)} extraits, {len(radies)} radiations ({int(time.time() - t0)} s)", flush=True)
     etat["a_lire"] = reste
+    if lus:
+        try:   # 30.12 : les champs en plus des entités relues rejoignent ceux du parcours (complet_details)
+            pd.DataFrame([{"numero": r["numero"], **r["_plus"]} for r in lus]).astype("string").to_parquet("/tmp/plus.parquet", index=False); s3.upload_file("/tmp/plus.parquet", "openfirm-site", f"_state/europe/pl-details/maj-{time.strftime('%Y%m%d%H%M')}.parquet")
+        except Exception as e:
+            print(f"[pl] champs en plus non gardés : {type(e).__name__}", flush=True)
     n = modele(pd.DataFrame(lus).drop_duplicates("numero")) if lus else base.iloc[0:0]
     base.loc[base["numero"].isin(radies) & base["statut"].eq("actif"), "date_fin"] = etat["dernier_jour"]
     base.loc[base["numero"].isin(radies), "statut"] = "radie"
@@ -107,6 +124,47 @@ def maj(budget_s=4 * 3600):
           "source": "KRS (API ouverte, bulletin quotidien)", "lu_le": time.strftime("%Y-%m-%d")}
     json.dump(st, open("sortie/pl/stats.json", "w"))
     print(f"[pl] mise à jour : {json.dumps(st, ensure_ascii=False)}", flush=True)
+
+
+def complet_details(budget_s=4.3 * 3600):
+    """30.12.2026 : adresse, activités et capital des entités actives : l'API ouverte est relue une fois, au plus une demande par seconde, en plusieurs passages (environ dix jours). Avancement et tranches gardés dans R2."""
+    import boto3
+    s3 = boto3.client("s3", endpoint_url=f"https://{os.environ['R2_ACCOUNT_ID']}.r2.cloudflarestorage.com",
+                      aws_access_key_id=os.environ["R2_ACCESS_KEY_ID"], aws_secret_access_key=os.environ["R2_SECRET_ACCESS_KEY"], region_name="auto")
+    P = "_state/europe/pl-details/"; t0 = time.time(); s3.download_file("openfirm-site", "_state/europe/pl/entreprises.parquet", "/tmp/pl.parquet")
+    b = pd.read_parquet("/tmp/pl.parquet", columns=["id", "numero", "statut", "numero_registre"]); os.remove("/tmp/pl.parquet"); b = b[b["statut"].eq("actif")].copy()
+    b["rej"] = b["numero_registre"].fillna("").str.contains("stowarzysz").map({True: "S", False: "P"}); b = b.sort_values(["rej", "numero"], ascending=[True, False])   # sociétés d'abord, les plus récentes en tête
+    def tranches():
+        return sorted((o for pg in s3.get_paginator("list_objects_v2").paginate(Bucket="openfirm-site", Prefix=P) for o in pg.get("Contents", []) if o["Key"].endswith(".parquet")), key=lambda o: o["LastModified"])
+    def tout():
+        L = []
+        for o in tranches():
+            s3.download_file("openfirm-site", o["Key"], "/tmp/t.parquet"); L.append(pd.read_parquet("/tmp/t.parquet"))
+        return pd.concat(L, ignore_index=True).drop_duplicates("numero", keep="last") if L else pd.DataFrame({"numero": []})
+    lus = set(tout()["numero"]); file = [(int(n), r) for n, r in zip(b["numero"], b["rej"]) if n not in lus]; print(f"[pl-details] {len(b)} entités actives, {len(lus)} déjà lues, {len(file)} à lire", flush=True)
+    M, vides, pannes, dernier, i = [], 0, 0, 0.0, 0
+    def poser():
+        if M:
+            pd.DataFrame(M).astype("string").to_parquet("/tmp/x.parquet", index=False); s3.upload_file("/tmp/x.parquet", "openfirm-site", f"{P}lot-{time.strftime('%Y%m%d%H%M%S')}.parquet"); M.clear()
+    for i, (k, rej) in enumerate(file):
+        if time.time() - t0 > budget_s:
+            break
+        time.sleep(max(0, 1.0 - (time.time() - dernier))); dernier = time.time(); det = {}; r = lire(k, detail=det, registres=(rej,))
+        if r:
+            M.append({"numero": r["numero"], **r["_plus"]}); pannes = 0
+        elif "panne" in det.values():
+            pannes += 1
+            if pannes >= 5:
+                print("[pl-details] cinq pannes de suite : arrêt, reprise au prochain passage", flush=True); break
+        else:
+            vides += 1; M.append({"numero": f"{k:010d}"})   # plus d'extrait actuel : le bulletin s'en charge
+        if len(M) >= 4000:
+            poser()
+        if i and i % 2000 == 0:
+            print(f"[pl-details] {i} lues dans ce passage, {vides} sans extrait ({int(time.time() - t0)} s)", flush=True)
+    poser(); d = tout(); d["id"] = "pl:" + d["numero"]; X = [c for c in d.columns if c not in ("numero", "id")]; d = d[d[X].notna().any(axis=1)][["id"] + X]
+    d.to_parquet("/tmp/details.parquet", index=False, compression="zstd"); s3.upload_file("/tmp/details.parquet", "openfirm-site", "_state/europe/pl/details.parquet")
+    print(f"[pl-details] {len(d)} entités avec des champs en plus, {({c: f'{100 * d[c].notna().mean():.0f} %' for c in X})} ; reste {max(0, len(file) - i)}", flush=True)
 
 
 def sonde():
