@@ -1,10 +1,18 @@
 [
 {
+"forme": "D.O.O.",
+"libelle": "D.O.O.",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 38333,
+"actives": 28325
+},
+{
 "forme": "DOO",
 "libelle": "DOO",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 44054,
+"total": 21058,
 "actives": 0
 },
 {
@@ -12,23 +20,31 @@
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 13131,
-"actives": 53
+"total": 11759,
+"actives": 38
 },
 {
 "forme": "PREDUZETNIK",
 "libelle": "PREDUZETNIK",
 "categorie": "INDIVIDUELLE",
 "elf": null,
-"total": 4962,
+"total": 4957,
 "actives": 0
+},
+{
+"forme": "Ustanova",
+"libelle": "Ustanova",
+"categorie": "FONDATION",
+"elf": null,
+"total": 920,
+"actives": 819
 },
 {
 "forme": "OD",
 "libelle": "OD",
 "categorie": "PERSONNES",
 "elf": null,
-"total": 439,
+"total": 322,
 "actives": 0
 },
 {
@@ -36,7 +52,7 @@
 "libelle": "UDRUZENJE",
 "categorie": "ASSOCIATION",
 "elf": null,
-"total": 378,
+"total": 316,
 "actives": 0
 },
 {
@@ -44,15 +60,47 @@
 "libelle": "JAVNO",
 "categorie": "PUBLIC",
 "elf": null,
-"total": 364,
+"total": 313,
 "actives": 0
+},
+{
+"forme": "Dio stranog društva",
+"libelle": "Dio stranog društva",
+"categorie": "AUTRE",
+"elf": null,
+"total": 290,
+"actives": 192
+},
+{
+"forme": "Akcionarsko društvo",
+"libelle": "Akcionarsko društvo",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 191,
+"actives": 151
+},
+{
+"forme": "Nevladina organizacija",
+"libelle": "Nevladina organizacija",
+"categorie": "AUTRE",
+"elf": null,
+"total": 167,
+"actives": 107
+},
+{
+"forme": "Ortačko društvo",
+"libelle": "Ortačko društvo",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 115,
+"actives": 86
 },
 {
 "forme": "AD",
 "libelle": "AD",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 307,
+"total": 99,
 "actives": 0
 },
 {
@@ -60,7 +108,31 @@
 "libelle": "DIO STRANOG DRUSTVA",
 "categorie": "SUCCURSALE",
 "elf": null,
-"total": 157,
+"total": 89,
 "actives": 0
+},
+{
+"forme": "Zadruga",
+"libelle": "Zadruga",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 35,
+"actives": 14
+},
+{
+"forme": "Ostali oblici koji obavljaju privrednu djelatnost",
+"libelle": "Ostali oblici koji obavljaju privrednu djelatnost",
+"categorie": "AUTRE",
+"elf": null,
+"total": 13,
+"actives": 11
+},
+{
+"forme": "Komanditno društvo",
+"libelle": "Komanditno društvo",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 8,
+"actives": 6
 }
 ]

@@ -1,67 +1,99 @@
 [
 {
+"forme": "ООО",
+"libelle": "ООО",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 2600736,
+"actives": 2286318
+},
+{
+"forme": "НПАО",
+"libelle": "НПАО",
+"categorie": "AUTRE",
+"elf": null,
+"total": 45121,
+"actives": 42197
+},
+{
+"forme": "ПАО",
+"libelle": "ПАО",
+"categorie": "AUTRE",
+"elf": null,
+"total": 4477,
+"actives": 4051
+},
+{
+"forme": "АО",
+"libelle": "АО",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 846,
+"actives": 0
+},
+{
 "forme": "17R7",
 "libelle": "Obshchestva s ogranichennoy otvetstvennost'yu",
 "categorie": "LIMITEE",
 "elf": "17R7",
-"total": 1038,
-"actives": 899
-},
-{
-"forme": "(entreprise, forme non précisée)",
-"libelle": "(entreprise, forme non précisée)",
-"categorie": "AUTRE",
-"elf": null,
-"total": 578,
-"actives": 0
+"total": 635,
+"actives": 510
 },
 {
 "forme": "R71T",
 "libelle": "Aktsionernyye obshchestva",
 "categorie": "ACTIONS",
 "elf": "R71T",
-"total": 292,
-"actives": 223
+"total": 242,
+"actives": 160
 },
 {
 "forme": "JZBN",
 "libelle": "Nepublichnyye aktsionernyye obshchestva",
 "categorie": "PUBLIC",
 "elf": "JZBN",
-"total": 240,
-"actives": 222
+"total": 217,
+"actives": 185
 },
 {
 "forme": "4TYO",
 "libelle": "Publichnyye aktsionernyye obshchestva",
 "categorie": "PUBLIC",
 "elf": "4TYO",
-"total": 176,
-"actives": 144
+"total": 165,
+"actives": 124
 },
 {
-"forme": "ООО",
-"libelle": "ООО",
-"categorie": "LIMITEE",
+"forme": "11064",
+"libelle": "11064",
+"categorie": "AUTRE",
 "elf": null,
-"total": 112,
-"actives": 0
+"total": 151,
+"actives": 136
+},
+{
+"forme": "11051",
+"libelle": "11051",
+"categorie": "AUTRE",
+"elf": null,
+"total": 88,
+"actives": 79
 },
 {
 "forme": "(société, forme non précisée)",
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 73,
-"actives": 59
+"total": 75,
+"actives": 53
 },
 {
 "forme": "MT3A",
 "libelle": "Otkrytoye aktsionernoye obshchestvo",
 "categorie": "ACTIONS",
 "elf": "MT3A",
-"total": 26,
-"actives": 22
+"total": 21,
+"actives": 19
 },
 {
 "forme": "P9CF",
@@ -72,20 +104,20 @@
 "actives": 10
 },
 {
-"forme": "АО",
-"libelle": "АО",
-"categorie": "ACTIONS",
-"elf": null,
-"total": 9,
-"actives": 0
-},
-{
 "forme": "QFGM",
 "libelle": "Potrebitel'skiye kooperativy",
 "categorie": "COOPERATIVE",
 "elf": "QFGM",
 "total": 8,
 "actives": 8
+},
+{
+"forme": "19000",
+"libelle": "19000",
+"categorie": "AUTRE",
+"elf": null,
+"total": 7,
+"actives": 7
 },
 {
 "forme": "C3RQ",
@@ -128,10 +160,10 @@
 "actives": 1
 },
 {
-"forme": "9M15",
-"libelle": "Central'nyj bank",
+"forme": "71400",
+"libelle": "71400",
 "categorie": "AUTRE",
-"elf": "9M15",
+"elf": null,
 "total": 1,
 "actives": 1
 },
@@ -144,18 +176,18 @@
 "actives": 0
 },
 {
-"forme": "AS78",
-"libelle": "Advokatskiye byuro",
+"forme": "9M15",
+"libelle": "Central'nyj bank",
 "categorie": "AUTRE",
-"elf": "AS78",
+"elf": "9M15",
 "total": 1,
 "actives": 1
 },
 {
-"forme": "E0VI",
-"libelle": "Gosudarstvennyye korporatsii",
+"forme": "75000",
+"libelle": "75000",
 "categorie": "AUTRE",
-"elf": "E0VI",
+"elf": null,
 "total": 1,
 "actives": 1
 },
@@ -168,18 +200,18 @@
 "actives": 1
 },
 {
-"forme": "QQS1",
-"libelle": "Organizatsionno-pravovyye formy mezhdunarodnykh organizatsiy, osushchestvlyayushchikh deyatel'nost' na territorii rossiyskoy federatsii",
+"forme": "E0VI",
+"libelle": "Gosudarstvennyye korporatsii",
 "categorie": "AUTRE",
-"elf": "QQS1",
+"elf": "E0VI",
 "total": 1,
 "actives": 1
 },
 {
-"forme": "YA7H",
-"libelle": "Chastnyye uchrezhdeniya",
+"forme": "AS78",
+"libelle": "Advokatskiye byuro",
 "categorie": "AUTRE",
-"elf": "YA7H",
+"elf": "AS78",
 "total": 1,
 "actives": 1
 },
@@ -188,6 +220,14 @@
 "libelle": "Federal'nyye gosudarstvennyye kazennyye uchrezhdeniya",
 "categorie": "PUBLIC",
 "elf": "TMIG",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "QQS1",
+"libelle": "Organizatsionno-pravovyye formy mezhdunarodnykh organizatsiy, osushchestvlyayushchikh deyatel'nost' na territorii rossiyskoy federatsii",
+"categorie": "AUTRE",
+"elf": "QQS1",
 "total": 1,
 "actives": 1
 }
