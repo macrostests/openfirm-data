@@ -218,4 +218,4 @@ if __name__ == "__main__":
     con = duckdb.connect("/tmp/comptes.duckdb")
     con.execute("SET memory_limit='10GB'")
     {"fr": france, "lv": lettonie, "ee": estonie, "ru": russie}[cc](con)
-    finir(con, cc)
+    finir(con, cc, 0.4 if cc == "ru" else 0.5)    # Russie : la moitié des sociétés qui ont déposé depuis 2011 n'existent plus et n'ont pas de fiche

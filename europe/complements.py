@@ -804,11 +804,12 @@ def gb_marches(c):
 
 
 def au_marches(c):
-    """AusTender (CC BY 3.0 AU) : contrats fédéraux publiés sur douze mois. Le numéro de société (ACN) est la fin du numéro fiscal (ABN) ; sa clé est vérifiée."""
+    """AusTender (CC BY 3.0 AU) : contrats fédéraux publiés sur douze mois, par numéro ABN dont la clé est vérifiée."""
     import datetime as D
+    P = (10, 1, 3, 5, 7, 9, 11, 13, 15, 17, 19)
     def num(p):
-        x = next((re.sub(r"\D", "", str(i.get("id") or "")) for i in p.get("additionalIdentifiers") or [] if i.get("scheme") == "AU-ABN"), "")[-9:]
-        return x if len(x) == 9 and (10 - sum(int(e) * k for e, k in zip(x, range(8, 0, -1))) % 10) % 10 == int(x[8]) else None
+        x = next((re.sub(r"\D", "", str(i.get("id") or "")) for i in p.get("additionalIdentifiers") or [] if i.get("scheme") == "AU-ABN"), "")
+        return x if len(x) == 11 and (sum(int(e) * k for e, k in zip(x, P)) - 10) % 89 == 0 else None
     h = D.date.today()
     for i in range(12, 0, -1):    # mois par mois
         ocds(c, f"https://api.tenders.gov.au/ocds/findByDates/contractPublished/{h - D.timedelta(30 * i)}T00:00:00Z/{h - D.timedelta(30 * (i - 1))}T00:00:00Z", num)
