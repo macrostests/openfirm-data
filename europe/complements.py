@@ -834,11 +834,11 @@ def pl_impots(c):
                 if k not in A or d > A[k][0]:
                     A[k] = (d, a)    # la dernière édition de chaque année
     print("fichiers :", sorted(A), flush=True)
-    c.execute("CREATE TABLE d (nip VARCHAR, annee INT, liste VARCHAR, recettes DOUBLE, couts DOUBLE, benefice DOUBLE, perte DOUBLE, impot DOUBLE)"); montre = set()
+    c.execute("CREATE TABLE d (nip VARCHAR, nom VARCHAR, annee INT, liste VARCHAR, recettes DOUBLE, couts DOUBLE, benefice DOUBLE, perte DOUBLE, impot DOUBLE)"); montre = set()
     for (an, liste), (_, a) in sorted(A.items()):
         x = page(B + a)
         L = [[y.value for y in r] for w in [xlrd.open_workbook(file_contents=x).sheet_by_index(0)] for r in w.get_rows()] if x[:2] != b"PK" else [list(r) for r in openpyxl.load_workbook(io.BytesIO(x), read_only=True).worksheets[0].iter_rows(values_only=True)]
-        e = next((i for i, r in enumerate(L[:15]) if any("NIP" in str(y).upper() for y in r)), None)
+        e = next((i for i, r in enumerate(L[:40]) if any("NIP" in str(y).upper() for y in r)), None)
         if e is None:
             print(an, liste, "en-tête introuvable", flush=True); continue
         h = [re.sub(r"\s+", " ", " ".join(str(L[i][j]) for i in range(e, min(e + 1, len(L))) if L[i][j])).lower() for j in range(len(L[e]))]
@@ -846,19 +846,23 @@ def pl_impots(c):
             montre.add(tuple(h)); print(an, liste, "colonnes :", h, flush=True)
         q = lambda m, h=h: next((j for j, y in enumerate(h) if re.search(m, y)), None)
         K = [q(m) for m in (r"^nip|\bnip\b|numer identyfikacji", "przych", "koszt", r"doch[oó]d", "strat", "podatek nale|należn")]
+        # Chaque montant tient sur plusieurs colonnes : la ligne suivante dit laquelle est le total
+        sous = [str(y or "").lower().strip() for y in L[e + 1]]; fins = [j for j, y in enumerate(h) if y] + [len(h)]
+        if tuple(sous) not in montre:
+            montre.add(tuple(sous)); print(an, liste, "sous-colonnes :", [re.sub(r"\s+", " ", y)[:60] for y in sous], [re.sub("[0-9]", "9", str(y))[:22] if j != 1 else "nom" for j, y in enumerate(L[e + 4])] if len(L) > e + 4 else "", flush=True)
+        for n, k0 in enumerate(K):
+            if n and k0 is not None:
+                f = next(x for x in fins if x > k0); K[n] = next((j for j in range(k0, f) if re.search("suma|łącz|razem|ogół|kwota", sous[j])), k0)
+        nom = q("nazwa")
         def nb(y):
             try:
                 return float(re.sub(r"[\s\u00a0]", "", str(y)).replace(",", ".")) if y not in (None, "") else None
             except ValueError:
                 return None
-        R = [(re.sub(r"\D", "", str(int(r[K[0]]) if isinstance(r[K[0]], float) else r[K[0]] or "")).zfill(10), int(an), liste, *(nb(r[k]) if k is not None else None for k in K[1:])) for r in L[e + 1:]]
+        R = [(re.sub(r"\D", "", str(int(r[K[0]]) if isinstance(r[K[0]], float) else r[K[0]] or "")).zfill(10), str(r[nom]), int(an), liste, *(nb(r[k]) if k is not None else None for k in K[1:])) for r in L[e + 1:]]
         R = [r for r in R if len(r[0]) == 10 and r[0] != "0" * 10]
-        c.executemany("INSERT INTO d VALUES (?, ?, ?, ?, ?, ?, ?, ?)", R); print(an, liste, len(R), "sociétés", flush=True)
-    s3 = r2(); s3.download_file(SEAU, f"{RACINE}pl/entreprises.parquet", "/tmp/b0.parquet")
-    k = [x[0] for x in c.execute("DESCRIBE SELECT * FROM '/tmp/b0.parquet'").fetchall()]; print("base :", k, flush=True)
-    r = {x: c.execute(f"""SELECT count(DISTINCT nip) FROM d WHERE nip IN (SELECT regexp_replace(CAST("{x}" AS VARCHAR), '[^0-9]', '', 'g') FROM '/tmp/b0.parquet' WHERE "{x}" IS NOT NULL)""").fetchone()[0] for x in k if re.search("numero|nip|tva|fisc|autre", x)}
-    print("clés :", r, flush=True); m = max(r, key=r.get)
-    c.execute(f"""CREATE TABLE t AS SELECT CAST(b.numero AS VARCHAR) numero, d.* FROM d JOIN (SELECT DISTINCT ON (x) numero, regexp_replace(CAST("{m}" AS VARCHAR), '[^0-9]', '', 'g') x FROM '/tmp/b0.parquet') b ON x = nip""")
+        c.executemany("INSERT INTO d VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)", R); print(an, liste, len(R), "sociétés", flush=True)
+    c.execute("CREATE TABLE t AS SELECT nip numero, * EXCLUDE (nip) FROM d")    # notre base polonaise n'a pas le numéro NIP : rangé à part, sans lien
 
 
 def base(c, f):
@@ -869,6 +873,7 @@ def base(c, f):
         FROM '{f}' WHERE numero IS NOT NULL GROUP BY 1 HAVING count(DISTINCT numero) = 1""")
 
 
+SANS_LIEN = {"pl-impots"}
 SANS_BASE = {"monde", "us", "ca", "ru", "nz"}    # numéro d’une autre famille que nos fiches : rangé tel quel
 
 
@@ -876,7 +881,7 @@ def finir(c, jeu):
     s3, cc = r2(), jeu.split("-")[0]
     un = lambda q: c.execute(q).fetchone()
     st = {"jeu": jeu, "lu_le": time.strftime("%Y-%m-%d"), "lignes_lues": un("SELECT count(*) FROM t")[0], "numeros_lus": un("SELECT count(DISTINCT numero) FROM t")[0]}
-    if cc in SANS_BASE:
+    if cc in SANS_BASE or jeu in SANS_LIEN:
         c.execute("CREATE TABLE f AS SELECT * FROM t WHERE numero IS NOT NULL")
     else:
         s3.download_file(SEAU, f"{RACINE}{cc}/entreprises.parquet", "/tmp/b.parquet"); base(c, "/tmp/b.parquet")
@@ -891,7 +896,7 @@ def finir(c, jeu):
         avant = json.loads(s3.get_object(Bucket=SEAU, Key=f"{RACINE}{cc}/complements/{jeu}_stats.json")["Body"].read())["lignes"]
     except s3.exceptions.NoSuchKey:
         avant = 0
-    if not st["lignes"] or st["lignes"] < 0.7 * avant or (cc not in SANS_BASE and st["societes"] < 0.3 * st["numeros_lus"]):
+    if not st["lignes"] or st["lignes"] < 0.7 * avant or (cc not in SANS_BASE and jeu not in SANS_LIEN and st["societes"] < 0.3 * st["numeros_lus"]):
         raise RuntimeError(f"{jeu} : {st['societes']} sociétés reliées sur {st['numeros_lus']} ; rien n'est écrit")
     c.execute("COPY (SELECT * FROM f ORDER BY numero) TO '/tmp/f.parquet' (FORMAT parquet, COMPRESSION zstd)")
     s3.upload_file("/tmp/f.parquet", SEAU, f"{RACINE}{cc}/complements/{jeu}.parquet")
