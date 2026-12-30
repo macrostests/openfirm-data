@@ -1,1 +1,1 @@
-lv,ee,si,cz,ie,sg,no,fi,gb,do,il,mn,us-co,us-ct,us-ia,us-or,us-tx,cy,ar,co,fr,jp,tw,mx,pe,ec
+ua,sk,kr,cl,md,in,br,au
