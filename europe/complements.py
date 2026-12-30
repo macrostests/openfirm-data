@@ -724,7 +724,15 @@ def sk_marches(c):
             z = zipfile.ZipFile(io.BytesIO(page(f"https://www.crz.gov.sk/export/{d}.zip")))
         except (urllib.error.HTTPError, zipfile.BadZipFile):
             return []
-        return [[re.sub(r"\D", "", x.findtext(k) or "") for k in ("ico", "ico1")] + [x.findtext(k) or "" for k in ("suma_spolu", "suma_zmluva", "datum_zverejnene", "ID")] for m in z.namelist() for x in ET.fromstring(z.read(m))]
+        R = []
+        for m in z.namelist():
+            b = re.sub(rb"[\x00-\x08\x0b\x0c\x0e-\x1f]|&#(x[0-8bcBCefEF]|x1[0-9a-fA-F]|[0-8]|1[124-9]|2\d|3[01]);", b"", z.read(m))
+            try:
+                r = ET.fromstring(b)
+            except ET.ParseError as e:
+                print(d, "jour illisible, code", e.code, flush=True); continue
+            R += [[re.sub(r"\D", "", x.findtext(k) or "") for k in ("ico", "ico1")] + [x.findtext(k) or "" for k in ("suma_spolu", "suma_zmluva", "datum_zverejnene", "ID")] for x in r]
+        return R
     h = D.date.today(); J = [str(h - D.timedelta(i)) for i in range(1, 366)]
     with open("/tmp/b.csv", "w", newline="") as g, concurrent.futures.ThreadPoolExecutor(3) as x:
         w = csv.writer(g, quoting=csv.QUOTE_ALL); w.writerow("ico ico1 total contrat le ref".split()); n = 0
