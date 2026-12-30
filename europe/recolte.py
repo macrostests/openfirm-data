@@ -11551,6 +11551,14 @@ def us_federal():   # 28.12 : États américains sans registre gratuit. Trois li
         except Exception as x:
             print(f"[us] {src} non lu : {type(x).__name__} {str(x)[:200]}", flush=True)
         time.sleep(2)
+    # 7. San Diego : inscriptions d'entreprises, en vigueur et anciennes. Sociétés seulement : pour un indépendant ou un couple, le propriétaire est une personne
+    for k in ("active", "inactive_2015tocurr", "inactive_2010to2015", "inactive_2000to2010", "inactive_1990to2000", "inactive_pre1990"):
+        try:
+            telecharger(f"https://seshat.datasd.org/business_tax_certificates/sd_businesses_{k}_datasd.csv", "/tmp/v.csv"); d = pd.read_csv("/tmp/v.csv", dtype=str, encoding_errors="replace", on_bad_lines="skip", low_memory=False); d = d[d["ownership_type"].isin(["CORP", "SCORP", "LLC", "LP", "NO/PRF"])]
+            garder(pd.DataFrame({"numero": "SANDIEGO-" + d["account_key"], "nom": d["business_owner_name"], "ville": d["address_city"], "etat": d["address_state"], "code_postal": d["address_zip"].str[:5], "forme_brute": None, "statut": "autre"}), f"City of San Diego, données ouvertes ({k})", True)
+        except Exception as x:
+            print(f"[us] San Diego {k} non lu : {type(x).__name__} {str(x)[:200]}", flush=True)
+        time.sleep(2)
     t = pd.concat(morceaux, ignore_index=True).drop_duplicates("cle"); vide = t["forme_brute"].isna(); N = t["nom"].str.upper().str.replace(".", "", regex=False).str.strip(" ,")   # 28.12 : forme absente : mention juridique lue à la fin du nom
     t["forme_brute"] = t["forme_brute"].astype(object)
     for motif, forme in ((r"\b(?:LLC|L L C|PLLC|LIMITED LIABILITY COMPANY)$", "Limited Liability Company(LLC)"), (r"\bL?LLP$", "Limited Liability Partnership"), (r"\b(?:LP|LIMITED PARTNERSHIP)$", "Limited Partnership"), (r"\b(?:PC|PROFESSIONAL CORPORATION)$", "Professional Corporation"), (r"\b(?:INC|INCORPORATED|CORP|CORPORATION)$", "Corporation")):
