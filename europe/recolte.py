@@ -11906,6 +11906,18 @@ kr https://www.data.go.kr/en/index.do
 be https://kbopub.economie.fgov.be/ https://economie.fgov.be/en/themes/enterprises/crossroads-bank-enterprises/services-everyone/public-data-available-reuse/cbe-open-data""".splitlines()]; print(f"[sonde] {len(S)} pays", flush=True); grouper(S, 40)
 
 
+def sondes237():   # 30.12 : Népal, Saint-Martin, Liban, Guatemala : liens de recherche du registre (forme des pages seulement)
+    import html as H
+    for n, u in (("np", "https://ocr.gov.np/"), ("sx", "https://www.chamberofcommerce.sx/"), ("mu", "https://companies.govmu.org/cbrd/"), ("st", "https://gue.st/"), ("ly", "https://economy.gov.ly/"), ("bj", "https://monentreprise.bj/"), ("ye", "https://www.moit.gov.ye/"), ("tm", "https://www.minjust.gov.tm/"), ("vn", "https://dangkykinhdoanh.gov.vn/vn/Pages/Trangchu.aspx"), ("gi", "https://www.companieshouse.gi/"), ("be", "https://economie.fgov.be/en/themes/enterprises/crossroads-bank-enterprises/services-everyone/public-data-available-reuse/cbe-open-data")):
+        try:
+            if not permis(u):
+                print(f"[{n}] interdit", flush=True); continue
+            t = get(u, 60).decode("utf-8", "replace"); L = {(re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", H.unescape(b))).strip()[:45], urllib.parse.urljoin(u, a)[:130]) for a, b in re.findall(r'(?s)<a[^>]+href=["\']([^"\'#]+)["\'][^>]*>(.*?)</a>', t)}
+            print(f"[{n}] {len(L)} liens : {sorted(L)[:110]}"[:9000], flush=True)
+        except Exception as e:
+            print(f"[{n}] {type(e).__name__} {str(e)[:120]}", flush=True)
+
+
 def comptes():   # 28.12 : total et date de chaque base écrite (comptes seulement), pour comparer aux autres bases mondiales
     s = r2(); T = {}
     for p in s.get_paginator("list_objects_v2").paginate(Bucket="openfirm-site", Prefix="_state/europe/", Delimiter="/"):
@@ -12016,7 +12028,7 @@ def recent(cc, jours):
     return ok
 
 
-PAYS = {"sondes236": sondes236, "peppol": peppol, 
+PAYS = {"sondes237": sondes237, "sondes236": sondes236, "peppol": peppol, 
     "za": afrique_du_sud, "jo": jordanie,
     "sondes134": sondes134,
     "my": malaisie, "ted-hr": lambda: ted("hr"),
