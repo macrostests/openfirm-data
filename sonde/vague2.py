@@ -45,47 +45,43 @@ def datagouv(q):
 
 
 V = "https://vardefulla-datamangder.bolagsverket.se/arsredovisningar-bulkfiler"
+def membres(u, n=3):
+    """Archive lue en entier : noms des fichiers et colonnes."""
+    z = zipfile.ZipFile(io.BytesIO(ouvrir(u, 170).read())); r = []
+    for m in z.namelist()[:n]:
+        l = z.open(m).read(1500)
+        r.append((m, z.getinfo(m).file_size, propre(l.split(b"\n", 1)[0]) if m.lower().endswith((".csv", ".txt")) else re.findall(rb"<([A-Za-z_][\w]*)", l)[:40]))
+    return len(z.namelist()), r
+
+
+UAZ = "https://data.gov.ua/dataset/6456ef0c-985c-4bb7-bf9d-16831161b416/resource/"
 S = {
-    "gb-jour": lambda: liens("https://download.companieshouse.gov.uk/en_accountsdata.html", r"\.zip"),
-    "gb-mois": lambda: liens("https://download.companieshouse.gov.uk/en_monthlyaccountsdata.html", r"\.zip|account"),
-    "se-liste": lambda: re.findall(r"<Key>([^<]+)</Key>.{0,300}?<Size>(\d+)</Size>", ouvrir(V + "?prefix=arsredovisningar/").read().decode())[:300:12],
-    "lt-sodra": lambda: liens("https://atvira.sodra.lt/imones/rinkiniai/index.html", r"."),
-    "lt-sodra2": lambda: entete("https://atvira.sodra.lt/imones/downloads/2026/monthly-2026.csv.zip"),
-    "ee-emta": lambda: liens("https://www.emta.ee/en/business-client/board-news-and-contact/news-press-information-statistics/statistics-and-open-data", r"csv|xlsx|tasutud|taxes|open"),
-    "ee-emta2": lambda: liens("https://avaandmed.eesti.ee/", r"."),
-    "lv-vid": lambda: ckan("https://data.gov.lv/dati", "nodokļu maksātāju samaksāto nodokļu kopsummas"),
-    "lv-vid2": lambda: ckan("https://data.gov.lv/dati", "komersantu nodokļi nodarbināto skaits"),
-    "cl-sii": lambda: liens("https://www.sii.cl/sobre_el_sii/nominapersonasjuridicas.html", r"zip|xlsx|csv|txt"),
-    "cl-sii2": lambda: liens("https://www.sii.cl/sobre_el_sii/estadisticas_de_empresas.html", r"zip|xlsx|csv|nomina"),
-    "gb-paygap": lambda: entete("https://gender-pay-gap.service.gov.uk/viewing/download-data/2025"),
-    "fr-egapro": lambda: datagouv("index egalité professionnelle entreprises 50 salariés"),
-    "fr-sirene": lambda: datagouv("base sirene des entreprises et de leurs établissements"),
-    "ie-cro": lambda: ckan("https://opendata.cro.ie", "financial statements"),
-    "cz-res": lambda: entete("https://opendata.csu.cz/soubory/od/od_org03/res_data.csv"),
-    "au-ato": lambda: ckan("https://data.gov.au/data", "corporate tax transparency"),
-    "xbrl-europe": lambda: json.loads(ouvrir("https://filings.xbrl.org/api/filings?page%5Bsize%5D=1").read())["data"][0]["attributes"].keys(),
-    "ofac": lambda: entete("https://www.treasury.gov/ofac/downloads/sdn.csv"),
-    "onu": lambda: entete("https://scsanctions.un.org/resources/xml/en/consolidated.xml"),
-    "gb-sanctions": lambda: liens("https://www.gov.uk/government/publications/the-uk-sanctions-list", r"\.(csv|xlsx|xml|ods)"),
-    "gleif-isin": lambda: ouvrir("https://isinmapping.gleif.org/api/v2/isin-lei/latest").read(1200).decode(),
-    "ted": lambda: liens("https://ted.europa.eu/en/simap/developers-corner-for-reusers", r"csv|bulk|open"),
-    "ted-csv": lambda: json.loads(ouvrir("https://data.europa.eu/api/hub/search/datasets/ted-csv").read())["result"].get("distributions", [])[-3:],
-    "cordis": lambda: entete("https://cordis.europa.eu/data/cordis-HORIZONprojects-csv.zip"),
-    "wikidata": lambda: ouvrir("https://query.wikidata.org/sparql?format=json&query=" + urllib.parse.quote("SELECT (COUNT(*) AS ?n) WHERE {?e wdt:P1278 ?l}")).read().decode()[-120:],
-    "ua-fin": lambda: ckan("https://data.gov.ua", "фінансова звітність підприємств"),
-    "ua-edr": lambda: ckan("https://data.gov.ua", "Єдиний державний реєстр юридичних осіб"),
-    "sk-ruz": lambda: ouvrir("https://www.registeruz.sk/cruz-public/api/uctovne-jednotky?zmenene-od=2026-12-01&max-zaznamov=5", 100).read(300).decode(),
-    "us-ppp": lambda: ckan("https://data.sba.gov", "ppp foia"),
-    "hr-fina": lambda: ckan("https://data.gov.hr/ckan", "sudski registar"),
-    "bg-nra": lambda: ouvrir("https://data.egov.bg/").status,
-    "ge-reportal": lambda: ouvrir("https://reportal.ge/").status,
-    "md-stat": lambda: ckan("https://dataset.gov.md", "situatii financiare"),
-    "pe-sunat": lambda: ckan("https://www.datosabiertos.gob.pe", "empresas"),
-    "br-cvm": lambda: liens("https://dados.cvm.gov.br/dados/CIA_ABERTA/DOC/DFP/DADOS/", r"zip"),
-    "br-pgfn": lambda: liens("https://portaldatransparencia.gov.br/download-de-dados/ceis", r"."),
-    "tw-twse": lambda: entete("https://mopsfin.twse.com.tw/opendata/t187ap03_L.csv"),
-    "in-mca": lambda: ouvrir("https://www.data.gov.in/").status,
-    "nz-insolv": lambda: ouvrir("https://catalogue.data.govt.nz/api/3/action/package_search?q=companies&rows=3").status,
+    "se-liste": lambda: (lambda r: (r.status, r.headers.get("Content-Type"), re.sub(r"\d{6,}", "#", r.read(1500).decode("utf-8", "replace"))))(ouvrir(V + "?prefix=arsredovisningar%2F&marker=")),
+    "ua-fin-24": lambda: entete(UAZ + "c58bf087-77b1-4355-9879-16d8cea35677/download/fin_zvit_2024_ric_-2026-01-01_2026-12-15.zip"),
+    "ua-fin-25": lambda: membres(UAZ + "fe3f6731-8a79-463b-b3af-03811d7a0e26/download/fin_zvit_2025_ric_2026-01-01_2026-12-15.zip"),
+    "ua-fin-liste": lambda: [(r["name"], r["url"], r.get("size")) for r in json.loads(ouvrir("https://data.gov.ua/api/3/action/package_show?id=7436ae83-dfc1-4836-9962-8af3e831c522").read())["result"]["resources"]],
+    "cl-sii-25": lambda: membres("https://www.sii.cl/estadisticas/nominas/PUB_EMPRESAS_PJ_2025.zip"),
+    "cl-sii-20": lambda: membres("https://www.sii.cl/estadisticas/nominas/PUB_EMPRESAS_PJ_2020_A_2024.zip"),
+    "cl-sii-act": lambda: membres("https://www.sii.cl/estadisticas/nominas/PUB_NOM_ACTECOS.zip"),
+    "ie-24": lambda: entete("https://opendata.cro.ie/dataset/99e64d94-0a2f-4cd1-b237-7164bec1426e/resource/4dc79788-845b-4373-aaf9-77be6feb049b/download/financial_statements_2024.csv"),
+    "ie-liste": lambda: [(p["name"], [r["url"] for r in p["resources"]]) for p in json.loads(ouvrir("https://opendata.cro.ie/api/3/action/package_search?rows=50").read())["result"]["results"]],
+    "lv-vid-an": lambda: entete("https://data.gov.lv/dati/dataset/5ed74664-b49d-4b28-aacb-040931646e9b/resource/a42d6e8c-1768-4939-ba9b-7700d4f1dd3a/download/pdb_nm_komersantu_samaksato_nodoklu_kopsumas_odata.csv"),
+    "lv-vid-cet": lambda: entete("https://data.gov.lv/dati/dataset/364f3fa8-916f-48fe-9c81-12f13adb35f3/resource/9117ca92-7858-41cc-8c78-d5241ae5fcec/download/pdb_samaksato_nodoklu_kopsummas_cet.csv"),
+    "fi-25": lambda: entete("https://www.vero.fi/contentassets/a7b04897ccd44feda446bd1894c1fd74/yhteiso_tuloverotus_julk_2025.csv"),
+    "fi-20": lambda: entete("https://www.vero.fi/contentassets/a7b04897ccd44feda446bd1894c1fd74/verohallinto_yhteisojen-tuloverotuksen-julkiset-tiedot-2020.csv"),
+    "ee-taxes": lambda: [x for x in re.findall(r'href="([^"]+)"', ouvrir("https://www.emta.ee/en/business-client/board-news-and-contact/news-press-information-statistics/statistics-and-open-data").read().decode()) if re.search(r"\.(csv|xlsx|zip)|ncfailid|media", x)][:30],
+    "br-dfp": lambda: membres("https://dados.cvm.gov.br/dados/CIA_ABERTA/DOC/DFP/DADOS/dfp_cia_aberta_2025.zip", 20),
+    "br-cad": lambda: entete("https://dados.cvm.gov.br/dados/CIA_ABERTA/CAD/DADOS/cad_cia_aberta.csv"),
+    "gb-sanctions": lambda: (lambda b: [propre(l) for l in b.split(b"\n")[:3]])(ouvrir("https://sanctionslist.fcdo.gov.uk/docs/UK-Sanctions-List.csv").read(5000)),
+    "ch-seco": lambda: liens("https://www.seco.admin.ch/seco/en/home/Aussenwirtschaftspolitik_Wirtschaftliche_Zusammenarbeit/Wirtschaftsbeziehungen/exportkontrollen-und-sanktionen/sanktionen-embargos/sanktionsmassnahmen.html", r"xml|sesam|search"),
+    "ted-tous": lambda: [d.get("access_url") for d in json.loads(ouvrir("https://data.europa.eu/api/hub/search/datasets/ted-csv").read())["result"].get("distributions", [])],
+    "fr-decp": lambda: datagouv("données essentielles de la commande publique consolidées format tabulaire"),
+    "fr-egapro": lambda: entete("https://egapro.travail.gouv.fr/index-egalite-fh.xlsx"),
+    "cz-res2": lambda: ouvrir("https://csu.gov.cz/produkty/registr-ekonomickych-subjektu-otevrena-data").status,
+    "tw-rev": lambda: entete("https://mopsfin.twse.com.tw/opendata/t187ap05_L.csv"),
+    "tw-is": lambda: entete("https://mopsfin.twse.com.tw/opendata/t187ap06_L_ci.csv"),
+    "au-ato2": lambda: entete("https://data.gov.au/data/dataset/corporate-transparency"),
+    "xbrl": lambda: json.loads(ouvrir("https://filings.xbrl.org/api/filings?page%5Bsize%5D=1", 150).read())["data"][0]["attributes"].keys(),
 }
 
 
