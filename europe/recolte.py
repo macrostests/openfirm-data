@@ -1769,7 +1769,7 @@ def moldavie2():   # Agenția Servicii Publice, registre d'État des personnes m
     # 20.12 : la ville est dans l'adresse (« MD-2001, mun. Chişinău, str. … ») : on prend le nom après mun./or./s./com.
     ca = trouve(d, "adresa", "adres")
     if ca:
-        print(f"[md] adresses (exemples) : {ad.head(5).tolist()}", flush=True)
+        ad = d[ca].fillna("").astype(str)
         loc = ad.str.extract(r"(?:\bmun\.|\bor\.|\bs\.|\bcom\.|\bsat\b|\boraşul\b|\bmunicipiul\b)\s*([^,;]+)", expand=False)
         d["ville_md"] = loc.fillna(ad.str.split(",").str[1]).str.strip()
         d["cp_md"] = ad.str.extract(r"MD-?\s*(\d{4})", expand=False)
