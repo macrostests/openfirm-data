@@ -6,6 +6,7 @@ on:
     branches: [claude/project-thread-nrm8wl]
     paths: ["europe/nettoyage.py", ".github/workflows/europe-nettoyage.yml"]
 permissions: { contents: read }
+concurrency: { group: europe-nettoyage, cancel-in-progress: false }
 env:
   R2_ACCOUNT_ID: ff81216e3bb191aa13a379e2f9244ab1
   R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
