@@ -86,6 +86,7 @@ def garde_fou(cc, total, seuil=0.8):
         raise RuntimeError(f"{cc} : {total} lignes contre {a} avant, récolte jugée incomplète, rien n'est écrit")
 
 
+cols_x = lambda *D: COLS + list(dict.fromkeys(c for d in D for c in d.columns if str(c).startswith("x_")))   # colonnes communes et détails (x_adresse, x_capital…)
 PEPPOL_PAYS = ("be", "nz", "nl", "dk", "ae", "my", "is", "it", "om")
 
 
@@ -120,7 +121,7 @@ def complement_peppol(cc, df):
         return df
     if not os.path.exists("/tmp/peppol.parquet"):
         r2().download_file("openfirm-site", "_state/europe/relais/peppol.parquet", "/tmp/peppol.parquet")
-    df = df.reindex(columns=COLS); df = df[~df["source"].fillna("").str.startswith("Annuaire Peppol")]; q = pd.read_parquet("/tmp/peppol.parquet", filters=[("pays", "==", cc)]).copy()
+    df = df.reindex(columns=cols_x(df)); df = df[~df["source"].fillna("").str.startswith("Annuaire Peppol")]; q = pd.read_parquet("/tmp/peppol.parquet", filters=[("pays", "==", cc)]).copy()
     q["numero"] = peppol_numeros(cc, q); q["nom"] = q["nom"].fillna("").str.replace(r"\s+", " ", regex=True).str.strip(); t = len(q); q = q[q["numero"].ne("") & q["nom"].str.len().gt(1)].drop_duplicates("numero")
     cle = lambda x: x.fillna("").astype(str).str.upper().str.replace(r"[^\w]", "", regex=True); num = lambda x: x.fillna("").astype(str).str.upper().str.replace(r"^(?:IT|DK|NL)?[- ]*(?:[A-Z]{2} )?|[^0-9A-Z]", "", regex=True)
     vus = (set(cle(df["numero"])) | set(cle(df["numero_registre"])) | set(num(df["numero_registre"]))) - {""}; noms = set(cle(df["nom"])) - {""}
@@ -155,7 +156,7 @@ def complement_ohada(cc, df):
             return df
         raise
     o = pd.read_parquet(f"/tmp/oh-{cc}.parquet"); cle = lambda x: x.fillna("").astype(str).str.upper().str.replace(r"[^\w]", "", regex=True)
-    df = df.reindex(columns=COLS); vus = (set(cle(df["numero"])) | set(cle(df["numero_registre"]))) - {""}; o = o[~cle(o["numero"]).isin(vus) & ~cle(o["nom"]).isin(set(cle(df["nom"])))]
+    df = df.reindex(columns=cols_x(df)); vus = (set(cle(df["numero"])) | set(cle(df["numero_registre"]))) - {""}; o = o[~cle(o["numero"]).isin(vus) & ~cle(o["nom"]).isin(set(cle(df["nom"])))]
     print(f"[{cc}] {len(o)} sociétés ajoutées depuis le fichier régional OHADA", flush=True)
     return pd.concat([df, o.reindex(columns=COLS)], ignore_index=True)
 
@@ -239,7 +240,7 @@ def ecrire_details(cc, df):
 
 
 def ecrire(cc, df, extra=None):
-    df = complement_peppol(cc, complement_ohada(cc, df)); garde_fou(cc, len(df))
+    df = complement_ouvert(cc, complement_peppol(cc, complement_ohada(cc, df))); garde_fou(cc, len(df))
     if len(df) and df["nom"].isna().mean() > 0.5:   # 22.12 : la colonne du nom n'a pas été reconnue (Pennsylvanie, 1er essai)
         raise RuntimeError(f"{cc} : plus de la moitié des lignes sans nom, rien n'est écrit")
     os.makedirs(f"{SORTIE}/{cc}", exist_ok=True)
@@ -589,7 +590,7 @@ def gleif():
     actifs = d[d["Entity.EntityStatus"] == "ACTIVE"]["Entity.LegalAddress.Country"].value_counts()
     ch = d[d["Entity.LegalAddress.Country"] == "CH"]
     # 20.12 (Louis : « TOUS les pays ») : socle mondial. Chaque pays sans registre national récolté reçoit ses entités GLEIF.
-    NATIONAUX = {"mh", "tz", "tn", "vu", "cg", "ga", "td", "ch", "gb", "fr", "no", "ie", "ee", "lv", "fi", "cz", "sk", "se", "si", "au", "br", "ca", "sg", "jp", "ar", "pe", "ec",
+    NATIONAUX = {"mh", "ru", "nz", "zm", "ph", "nl", "it", "ae", "my", "om", "tz", "tn", "vu", "cg", "ga", "td", "ch", "gb", "fr", "no", "ie", "ee", "lv", "fi", "cz", "sk", "se", "si", "au", "br", "ca", "sg", "jp", "ar", "pe", "ec",
                  "py", "il", "tw", "cl", "md", "cy", "mt", "mx", "co", "es", "pl", "us", "do",
                  "de", "lt", "ua", "is", "ro", "mn", "ba", "lu", "al", "hk", "tg", "li", "cm", "gn", "so", "am", "ws", "sb", "uz", "pf", "ne", "cu", "kr", "be", "ge", "bs", "pr", "mk", "nu", "ai", "na", "iq", "bb", "la", "cw", "vi", "lc", "dm", "vc", "gp", "mq", "gf", "re", "pm", "yt", "bl", "mf", "ax", "sj", "nf", "cx", "cc", "mu", "ml",
                  "lk", "fk", "uy", "fj", "ao", "bt", "jm", "gh", "ng", "lr", "gr", "pt", "dk", "hu", "hr", "id", "th", "in", "ug", "to", "cr", "kz", "aw", "fo", "me", "mc", "gg", "ls", "at", "bf", "ci"}   # 21.12 : sans eux, la mise à jour GLEIF du samedi écrasait leur registre national
@@ -11628,6 +11629,291 @@ def sondes242():   # 30.12 : Kentucky : « THE C » rend 133 385 réponses : tou
     print("[ky] total des 36 débuts", sum(v for k, v in tot.items() if len(k) == 5 and k != "THE &"), "contre", len(vus), "lues", flush=True)
 
 
+def sondes243():   # 30.12 : sources ouvertes nouvelles : Russie (RFSD, CC BY 4.0), Inde (fichiers mca), Thaïlande (DBD), structure seulement
+    import subprocess
+    def voir(u, n=1500, brut=False):
+        try:
+            if not permis(u):
+                print(f"[s243] robots interdit : {u}", flush=True); return ""
+            with urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=60) as r:
+                b = r.read(400000); t = b.decode("utf-8", "replace"); print(f"[s243] {r.status} {len(b)} {r.headers.get('Content-Type')} {r.headers.get('Content-Length')} {r.geturl()[:120]}", flush=True)
+                if n:
+                    print(re.sub(r"\s+", " ", t if brut else re.sub(r"<script.*?</script>|<style.*?</style>|<[^>]+>", " ", t, flags=re.S))[:n], flush=True)
+                return t
+        except Exception as x:
+            print(f"[s243] {u[:110]} : {type(x).__name__} {str(x)[:120]}", flush=True); return ""
+    j = voir("https://huggingface.co/api/datasets/irlspbru/RFSD/tree/main/RFSD?recursive=true", 1800, True)
+    t = voir("https://huggingface.co/datasets/irlspbru/RFSD/raw/main/README.md", 0)
+    for m in ("name", "license", "inn", "egrul", "2024", "2025"):
+        print("[s243] readme", m, [re.sub(r"\s+", " ", t[max(0, k.start() - 100):k.end() + 200]) for k in re.finditer(m, t)][:4], flush=True)
+    try:
+        import pyarrow.parquet as pq
+        fs = [x for x in json.loads(j) if x["path"].endswith(".parquet")]; f = fs[-1]; telecharger("https://huggingface.co/datasets/irlspbru/RFSD/resolve/main/" + f["path"], "/tmp/r.parquet"); q = pq.ParquetFile("/tmp/r.parquet"); print("[ru]", f["path"], q.metadata.num_rows, [c for c in q.schema.names if not re.search(r"\d{4}", c)], flush=True)
+    except Exception as x:
+        print(f"[ru] {type(x).__name__} {str(x)[:200]}", flush=True)
+    for u in ("https://aikosh.indiaai.gov.in/home/datasets/details/company_master_data.html", "https://aikosh.indiaai.gov.in/home/datasets/details/registrars_of_companies_roc_wise_company_master_data.html"):
+        t = voir(u, 500); print("[in] liens", sorted(set(re.findall(r'https?://[^"\' <>]+(?:csv|zip|xlsx|download|api)[^"\' <>]*', t)))[:12], flush=True)
+    t = voir("https://community.data.gov.in/registrars-of-companies-roc-wise-company-master-data-of-gujarat", 600); print("[in] liens", sorted(set(re.findall(r'href="([^"]*(?:resource|catalog|csv|download)[^"]*)"', t)))[:10], flush=True)
+    t = voir("https://ckandev.indiadataportal.com/api/3/action/package_show?id=company-registrations", 1500, True)
+    t = voir("https://opendata.dbd.go.th/api/3/action/package_search?rows=200", 0)
+    try:
+        for pk in json.loads(t)["result"]["results"] if t else []:
+            print("[th]", pk["name"], pk.get("title", "")[:70], pk.get("license_id"), len(pk["resources"]), [r["url"][:90] for r in pk["resources"][:2]], flush=True)
+    except Exception as x:
+        print("[th]", type(x).__name__, flush=True)
+    voir("https://openapi.dbd.go.th/juristic_person/registration/99_202501_1.csv", 0)
+    t = voir("https://data.go.th/api/3/action/package_search?q=" + urllib.parse.quote("นิติบุคคล") + "&rows=100", 0)
+    try:
+        for pk in json.loads(t)["result"]["results"] if t else []:
+            print("[th2]", pk["name"], pk.get("title", "")[:80], pk.get("license_id"), len(pk["resources"]), [r["url"][:90] for r in pk["resources"][:1]], flush=True)
+    except Exception as x:
+        print("[th2]", type(x).__name__, flush=True)
+    for u in ("https://openapi.apr.gov.rs/api/opendata/companies", "https://data.gov.rs/api/1/datasets/?q=privredna&page_size=20", "https://data.egov.bg/api/listDatasets", "https://nav.gov.hu/adatbazisok/koztartozasmentes", "https://nav.gov.hu/adatbazisok", "https://www.adgm.com/public-registers/fsra", "https://www.difc.com/business/public-register", "https://www.qfc.qa/en/public-register"):
+        voir(u, 500, "api" in u)
+
+
+def sondes244():   # 30.12 : Rosstat, comptes des sociétés russes 2012-2018 (données ouvertes officielles, avec les noms) ; jeux publiés sous licence ouverte (Hugging Face, Zenodo) : titres seulement
+    def lire(u, n=400000):
+        try:
+            if not permis(u):
+                print("[s244] robots interdit", u, flush=True); return ""
+            with urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=90) as r:
+                return r.read(n).decode("utf-8", "replace")
+        except Exception as x:
+            print("[s244] raté", u[:140], type(x).__name__, str(x)[:100], flush=True); return ""
+    t = lire("https://rosstat.gov.ru/opendata/7708234640-bdboo2018"); print("[ru]", len(t), sorted(set(re.findall(r'href="([^"]*(?:zip|csv|rar|7z)[^"]*)"', t)))[:10], re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", t))[-1500:], flush=True)
+    vus = set()
+    for q in ("egrul", "rosstat", "company registry", "business registry", "commercial register", "registered companies", "company register", "MCA company", "indian companies", "russian companies", "chinese companies", "vietnam companies", "doanh nghiep", "turkish companies", "nigeria companies", "kenya companies", "pakistan companies", "egypt companies", "thai companies", "hungarian companies", "portuguese companies", "greek companies", "indonesian companies", "handelsregister"):
+        t = lire("https://huggingface.co/api/datasets?limit=12&full=false&sort=downloads&search=" + urllib.parse.quote(q))
+        try:
+            R = [(d["id"], next((g[8:] for g in d.get("tags", []) if g.startswith("license:")), "?")) for d in json.loads(t)]
+        except Exception:
+            R = []
+        R = [r for r in R if r[0] not in vus]; vus |= {r[0] for r in R}; print(f"[hf] {q} :", R, flush=True); time.sleep(1)
+    for q in ("EGRUL companies names", "company registry full list", "business register firms names registration number", "MCA company master data", "chinese firms registration dataset"):
+        t = lire("https://zenodo.org/api/records?size=8&type=dataset&q=" + urllib.parse.quote(q), 4000000)
+        try:
+            print(f"[zenodo] {q} :", [(h["id"], h["metadata"]["title"][:90], (h["metadata"].get("license") or {}).get("id"), sum(f.get("size", 0) for f in h.get("files", [])) // 1000000) for h in json.loads(t)["hits"]["hits"]], flush=True)
+        except Exception as x:
+            print("[zenodo]", q, type(x).__name__, flush=True)
+
+
+def sondes245():   # 30.12 : jeux publiés sur Hugging Face : provenance, licence, taille, colonnes (jamais de ligne)
+    def lire(u, n=400000):
+        try:
+            if not permis(u):
+                print("[s245] robots interdit", u, flush=True); return ""
+            with urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=90) as r:
+                return r.read(n).decode("utf-8", "replace")
+        except Exception as x:
+            print("[s245] raté", u[:140], type(x).__name__, str(x)[:100], flush=True); return ""
+    for d in ("djhjyjd46/belarus-business-registry-2026", "SpecStreamAI/germany-handelsregister-companies-2026", "patrick82/Handelsregister", "truongn29/ho-so-doanh-nghiep-2016-2025", "companies-directory/vietnam-companies", "noniner/noniner-nordic-company-registry", "TANMAY-555/Indian_Companies_Information", "Linfrain/RussianCompaniesStats"):
+        j = lire(f"https://huggingface.co/api/datasets/{d}/tree/main?recursive=true")
+        try:
+            L = sorted([(x["size"] // 1000000, x["path"]) for x in json.loads(j) if x["type"] == "file"], reverse=True); print(f"[{d}] {len(L)} fichiers, {sum(a for a, _ in L)} Mo", L[:6], flush=True)
+        except Exception as x:
+            print(f"[{d}]", type(x).__name__, flush=True)
+        t = re.sub(r"\s+", " ", lire(f"https://huggingface.co/datasets/{d}/raw/main/README.md")); print(f"[{d}] LISEZ", t[:2600], flush=True)
+        j = lire(f"https://datasets-server.huggingface.co/size?dataset={urllib.parse.quote(d, safe='')}"); print(f"[{d}] taille", re.findall(r'"num_rows":\s*(\d+)', j)[:3], flush=True)
+    vus = set()
+    for q in ("registry-2026", "registry-2025", "business-registry", "companies-2026", "companies-2025", "company-dataset", "firmographics", "opencorporates", "gleif", "belarus", "serbia", "kazakhstan", "ukraine companies", "bulgaria", "croatia", "greece compan", "portugal", "turkey compan", "saudi", "uae compan", "morocco", "algeria", "kenya", "ghana", "malaysia compan", "philippines compan", "indonesia compan", "bangladesh compan", "nepal compan", "gst", "cnpj", "zefix", "sirene", "companies-directory"):
+        t = lire("https://huggingface.co/api/datasets?limit=20&sort=downloads&search=" + urllib.parse.quote(q))
+        try:
+            R = [(d["id"], next((g[8:] for g in d.get("tags", []) if g.startswith("license:")), "?")) for d in json.loads(t)]
+        except Exception:
+            R = []
+        R = [r for r in R if r[0] not in vus and re.search(r"compan|regist|business|firm|entrepr|corporat|enterprise|legal-ent", r[0], re.I)]; vus |= {r[0] for r in R}; print(f"[hf] {q} :", R, flush=True); time.sleep(1)
+
+
+def sondes246():   # 30.12 : collections companies-directory et TheCompanyAtlas : sources, licence, taille (jamais de ligne)
+    def lire(u, n=3000000):
+        try:
+            if not permis(u):
+                print("[s246] robots interdit", u, flush=True); return ""
+            with urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=90) as r:
+                return r.read(n).decode("utf-8", "replace")
+        except Exception as x:
+            print("[s246] raté", u[:140], type(x).__name__, str(x)[:100], flush=True); return ""
+    for a in ("companies-directory", "TheCompanyAtlas"):
+        L = json.loads(lire(f"https://huggingface.co/api/datasets?author={a}&limit=500&full=true") or "[]"); print(f"[{a}] {len(L)} jeux", flush=True)
+        for i, d in enumerate(L):
+            t = lire(f"https://huggingface.co/datasets/{d['id']}/raw/main/README.md"); time.sleep(0.5)
+            n = re.findall(r"\*\*Records\*\*\s*\|\s*([\d,]+)", t) or re.findall(r"pretty_name:\s*(.+)", t); lic = next((g[8:] for g in d.get("tags", []) if g.startswith("license:")), "?")
+            src = re.search(r"(?ims)^#+[^\n]*(source|provenance|licen[cs]e)[^\n]*\n(.*?)(?=^#+ )", t + "\n# ")
+            print(f"[{a}]", d["id"].split("/")[1], lic, n[:1], "|", re.sub(r"\s+", " ", src.group(2))[:260] if src else "", flush=True)
+            if i in (0, 1):
+                print(f"[{a}] TEXTE", re.sub(r"\s+", " ", t)[1500:6500], flush=True)
+
+
+def sondes247():   # 30.12 : conditions exactes de la collection companies-directory et de TheCompanyAtlas
+    for d in ("india", "new-zealand", "netherlands", "denmark", "greece", "croatia", "belgium"):
+        with urllib.request.urlopen(urllib.request.Request(f"https://huggingface.co/datasets/companies-directory/{d}-companies-official/raw/main/README.md", headers=UA), timeout=60) as r:
+            t = re.sub(r"\s+", " ", r.read().decode("utf-8", "replace"))
+        i = t.find("| Source | Records"); print(f"[{d}] SOURCE", t[i:i + 900], flush=True)
+        if d == "india":
+            j = t.find("## More fields"); print("[fin]", t[j:j + 6000], flush=True)
+        time.sleep(1)
+    with urllib.request.urlopen(urllib.request.Request("https://huggingface.co/datasets/companies-directory/russia-companies/raw/main/README.md", headers=UA), timeout=60) as r:
+        t = re.sub(r"\s+", " ", r.read().decode("utf-8", "replace")); print("[ru]", t[-3500:], flush=True)
+    with urllib.request.urlopen(urllib.request.Request("https://huggingface.co/datasets/TheCompanyAtlas/philippines-sec-companies/raw/main/README.md", headers=UA), timeout=60) as r:
+        t = re.sub(r"\s+", " ", r.read().decode("utf-8", "replace")); print("[atlas ph]", t[:4500], flush=True)
+    for u in ("https://companies.directory/robots.txt", "https://companies.directory/terms", "https://companies.directory/datasets"):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=60) as r:
+                print("[cd]", u, re.sub(r"\s+", " ", re.sub(r"<script.*?</script>|<style.*?</style>|<[^>]+>", " ", r.read().decode("utf-8", "replace"), flags=re.S))[:5000], flush=True)
+        except Exception as x:
+            print("[cd]", u, type(x).__name__, str(x)[:100], flush=True)
+
+
+OUVERTS = {**{c: (f"companies-directory/{n}-companies-official", f"{c}-companies-official.csv.gz") for c, n in (("be", "belgium"), ("nz", "new-zealand"), ("gr", "greece"), ("hr", "croatia"))}, "in": ("companies-directory/india-companies-official", "in-companies-official.csv.gz"), "ph": ("TheCompanyAtlas/philippines-sec-companies", "data/philippines.parquet"), "zm": ("TheCompanyAtlas/zambia-pacra-companies", ""), "me": ("stevyhacker/montenegro-companies-financials", "montenegro_companies_financials_2015_2025.parquet")}
+
+
+def ouvert_lire(cc):   # 30.12 : fichiers de registres republiés sous CC BY 4.0 sur Hugging Face
+    d, f = OUVERTS[cc]
+    if not f:
+        f = next(x["path"] for x in json.loads(get(f"https://huggingface.co/api/datasets/{d}/tree/main?recursive=true")) if x["path"].endswith(".parquet"))
+    z = "/tmp/ouvert"; telecharger(f"https://huggingface.co/datasets/{d}/resolve/main/{f}", z)
+    d = pd.read_parquet(z) if f.endswith(".parquet") else pd.read_csv(z, dtype=str, compression="gzip", keep_default_na=False)
+    return d.astype("string").fillna("").astype(object)
+
+
+def sondes248():   # structure seulement
+    forme = lambda s: s.str[:24].str.replace(r"[A-Za-z]", "A", regex=True).str.replace(r"\d", "9", regex=True).value_counts().head(8).to_dict()
+    for cc in ("be", "nz", "gr", "hr"):
+        try:
+            d = ouvert_lire(cc); print(f"[{cc}] {len(d)} lignes ; {({c: round(float((d[c] != '').mean()), 3) for c in d.columns})}", flush=True)
+            n = next(c for c in d.columns if c in ("reg_number_raw", "sec_no") or "no" == c or "number" in c); print(f"[{cc}] numéros {n} : {forme(d[n])} ; uniques {d[n].nunique()}", flush=True)
+            for c in d.columns:
+                if d[c].nunique() < 80:
+                    print(f"[{cc}] {c} : {d[c].value_counts().head(20).to_dict()}", flush=True)
+            r2().download_file("openfirm-site", f"_state/europe/{cc}/entreprises.parquet", "/tmp/b.parquet"); b = pd.read_parquet("/tmp/b.parquet"); print(f"[{cc}] base {len(b)} ; numéros {forme(b['numero'].astype(str))} ; communs {b['numero'].astype(str).isin(set(d[n])).sum()} ; sources {b['source'].str[:60].value_counts().head(5).to_dict()} ; statuts {b['statut'].value_counts().to_dict()}", flush=True)
+            if cc == "zm":
+                t = re.sub(r"\s+", " ", get("https://huggingface.co/datasets/TheCompanyAtlas/zambia-pacra-companies/raw/main/README.md").decode()); print("[zm]", t[:2500], flush=True)
+        except Exception as x:
+            print(f"[{cc}] {type(x).__name__} {str(x)[:200]}", flush=True)
+
+
+def ouverts(codes=None):   # 30.12 : Inde, Philippines, Zambie : registres republiés sous licence ouverte ; copie rangée dans R2, puis bases réécrites (complement_ouvert les garde à chaque récolte)
+    ko = 0; choix = [x for x in os.environ.get("OF_OUVERTS", "").split() if x in OUVERTS] or codes or ["in", "ph", "zm", "me"]
+    for cc in choix:
+        try:
+            d = ouvert_lire(cc)
+            if cc == "in":
+                st = d["status"].str.lower(); o = pd.DataFrame({"numero": d["reg_number_raw"].str.strip().str.upper(), "nom": d["legal_name_norm"], "statut": st.map({k: "radie" if re.search(r"strike off$|awaiting|amalgam|converted|dissol|vanished", k) else ("actif" if k == "active" or "dormant" in k else "autre") for k in st.unique()}), "ville": d["addr_city"].str.title(), "x_region": d["addr_region"].replace("", None), "x_situation": d["status"]})
+                o["forme_brute"] = o["numero"].str[-9:-6].map({"PTC": "Private Limited Company", "PLC": "Public Limited Company", "OPC": "One Person Company", "NPL": "Not For Profit", "GOI": "Government of India Company", "SGC": "State Government Company", "FTC": "Foreign Company Subsidiary", "FLC": "Financial Lease Company", "GAP": "General Association Public", "GAT": "General Association Private", "ULL": "Unlimited Public", "ULT": "Unlimited Private"}).fillna("Company"); src, lic, mini = "Inde, Ministry of Corporate Affairs, Company Master Data (data.gov.in, via companies.directory)", "Government Open Data License India ; compilation CC BY 4.0", 3000000
+            elif cc == "ph":
+                o = pd.DataFrame({"numero": d["sec_no"].str.strip().str.upper(), "nom": d["name"], "x_adresse": d["address"].replace("", None), "x_annee_creation": d["year"].replace("", None), "forme_brute": d["company_type"], "statut": "autre", "code_postal": d["address"].str.extract(r"(?<!\d)(\d{4})(?!\d)\D*$")[0], "ville": d["address"].str.extract(r"([A-Za-zÀ-ÿ.' -]*City[A-Za-z ]*?)\s*(?:,|$|\d)")[0].str.strip()}); src, lic, mini = "Philippines, Securities and Exchange Commission (via The Company Atlas)", "CC BY 4.0, The Company Atlas (thecompanyatlas.com)", 300000
+            elif cc in ("be", "nz", "gr", "hr"):   # accord de Louis, 30.12 à 15h53 : en privé ; Danemark laissé (redistribution interdite)
+                n = d["reg_number_raw"].str.replace(r"\D", "", regex=True); st = d["status"]; sel = n.ne("")
+                if cc == "be":   # les numéros en 2.xxx sont des établissements, pas des entreprises ; le fichier KBO ne donne que les entités en activité
+                    n = n.str.zfill(10); sel &= n.str.match(r"[01]"); stat = pd.Series("actif", index=d.index); src = "Belgique, Banque-Carrefour des Entreprises, KBO Open Data (via companies.directory)"; mini = 1800000
+                elif cc == "nz":
+                    stat = st.map(lambda x: "actif" if x == "Registered" else "radie" if x.startswith("Removed") else "autre"); src = "Nouvelle-Zélande, Companies Office, Companies Register (via companies.directory)"; mini = 1700000
+                elif cc == "gr":
+                    n = n.str.zfill(12); stat = st.map(lambda x: "actif" if x == "Ενεργή" else "radie" if x.startswith("Διαγραφή") else "autre"); src = "Grèce, registre GEMI (via companies.directory)"; mini = 1600000
+                else:
+                    n = n.str.zfill(11); stat = st.map(lambda x: "actif" if x == "1" else "autre"); src = "Croatie, Sudski registar (via companies.directory)"; mini = 170000
+                et = lambda c: d[c].where(d["addr_country"].eq(cc.upper())); o = pd.DataFrame({"numero": n, "nom": d["legal_name_norm"], "statut": stat, "code_postal": et("addr_zip"), "ville": et("addr_city").str.title(), "x_region": d["addr_region"].replace("", None), "x_situation": st.replace("", None)})[sel]; lic = "compilation CC BY 4.0 (companies.directory) ; droits du registre d'origine à vérifier avant tout affichage"
+            elif cc == "me":   # comptes déposés de 2015 à 2025 (administration fiscale, CRPS) : une ligne par société, la plus récente
+                print("[me]", len(d), list(d.columns), {c: d[c].value_counts().head(12).to_dict() for c in d.columns if "status" in c or "form" in c}, flush=True); d = d.sort_values("year").drop_duplicates("pib", keep="last"); cs = next((c for c in d.columns if "status" in c), None); ca = next((c for c in d.columns if "nace" in c or "activity" in c), None); ls = d[cs].str.lower() if cs else pd.Series("", index=d.index)
+                fin = ls.str.contains(r"brisan|delet|dissol|struck|closed|inactive|neakt|ste[cč]aj|bankrupt|likvid|liquid"); o = pd.DataFrame({"numero": d["pib"].str.replace(r"\.0$", "", regex=True).str.zfill(8), "nom": d["company_name"], "forme_brute": d["legal_status"], "x_effectif": d["employees"].replace("", None), "x_recettes_eur": d["revenue_eur"].replace("", None), "x_resultat_eur": d["net_profit_eur"].replace("", None), "x_annee_comptes": d["year"], "statut": "autre", "ville": d["municipality"], "activite_brute": d[ca] if ca else None}); o["statut"] = o["statut"].mask(d["year"].str[:4].eq("2025") & ~fin, "actif").mask(ls.str.contains(r"brisan|delet|dissol|struck|closed"), "radie"); src, lic, mini = "Monténégro, comptes annuels déposés (administration fiscale et CRPS, via BizStats.me)", "CC BY 4.0, BizStats.me", 35000
+            else:
+                n = d["entityNumber"].str.strip(); print("[zm] numéros", n.str[:20].str.replace(r"[A-Za-z]", "A", regex=True).str.replace(r"\d", "9", regex=True).value_counts().head(6).to_dict(), "types", d["companyType"].value_counts().head(15).to_dict(), "années", d["year"].min(), d["year"].max(), flush=True)
+                o = pd.DataFrame({"numero": n, "nom": d["entityName"], "x_annee_creation": d["year"].replace("", None), "forme_brute": d["companyType"], "statut": "autre", "activite_brute": d["isicClasification"], "individuelle": d["companyType"].str.contains(r"(?i)business name|sole")}); src, lic, mini = "Zambie, PACRA, registre des sociétés et noms commerciaux (via The Company Atlas)", "CC BY 4.0, The Company Atlas (thecompanyatlas.com)", 500000
+            o["nom"] = o["nom"].str.replace(r"\s+", " ", regex=True).str.strip(); o = o[o["numero"].ne("") & o["nom"].str.len().gt(1)].drop_duplicates("numero"); o["numero_registre"] = o["numero"]; o["pays"] = cc; o["id"] = cc + ":" + o["numero"]; o["source"] = src; o["licence"] = lic; o = o.reindex(columns=cols_x(o))
+            if len(o) < mini:
+                raise RuntimeError(f"{len(o)} lignes, trop peu")
+            z = f"/tmp/ouvert-{cc}.parquet"; o.to_parquet(z, index=False, compression="zstd"); r2().upload_file(z, "openfirm-site", f"_state/europe/relais/ouvert-{cc}.parquet")
+            r2().download_file("openfirm-site", f"_state/europe/{cc}/entreprises.parquet", "/tmp/base.parquet"); b = pd.read_parquet("/tmp/base.parquet"); x = {k: v for k, v in (r2_json(f"{cc}/stats.json") or {}).items() if k not in ("pays", "total", "actives", "radiees", "lu_le", "source", "bm", "partiel", "note")}
+            x["note"] = {"in": "registre des sociétés entier (MCA), état d'octobre 2026, avec les LLP immatriculées de 2016 à 2023", "ph": "sociétés inscrites à la SEC de 1991 à 2025, sans leur situation actuelle, et fournisseurs de l'État", "zm": "sociétés et noms commerciaux inscrits à la PACRA, sans leur situation actuelle", "be": "Banque-Carrefour des Entreprises, toutes les entités en activité, état d'octobre 2026, personnes physiques comprises ; complété par Peppol et GLEIF", "nz": "registre des sociétés entier, radiées comprises, état d'octobre 2026", "gr": "registre GEMI, radiées comprises, état d'octobre 2026, entreprises individuelles comprises", "hr": "registre des tribunaux, sociétés en activité, état d'octobre 2026", "me": "sociétés qui ont déposé des comptes de 2015 à 2025, et liste fiscale de novembre 2021"}[cc]
+            ecrire(cc, b, x); print(f"[{cc}] base {len(b)} avant", flush=True)
+        except Exception as e:
+            ko += 1; print(f"[{cc}] ÉCHEC : {type(e).__name__} {str(e)[:300]}", flush=True)
+    if ko == len(choix):
+        raise RuntimeError("aucun pays écrit")
+
+
+def complement_ouvert(cc, df):
+    """30.12 : le registre republié sous licence ouverte est la base ; les lignes d'avant le complètent (LEI, dates, code postal) ou s'y ajoutent."""
+    if cc not in OUVERTS or r2() is None:
+        return df
+    from botocore.exceptions import ClientError
+    z = f"/tmp/ouvert-{cc}.parquet"
+    if not os.path.exists(z):
+        try:
+            r2().download_file("openfirm-site", f"_state/europe/relais/ouvert-{cc}.parquet", z)
+        except ClientError as e:
+            if e.response["Error"]["Code"] in ("NoSuchKey", "404"):
+                return df
+            raise
+    o = pd.read_parquet(z).drop_duplicates("numero").set_index("numero", drop=False); df = df.reindex(columns=cols_x(df)).copy()   # les lignes déjà complétées gardent leurs ajouts d'une lecture à l'autre
+    cle = lambda x: x.fillna("").astype(str).str.upper().str.replace(r"[^\w]", "", regex=True); par = dict(zip(cle(o["numero"]), o["numero"])); v = cle(df["numero"]).map(par); v = v.where(v.notna(), cle(df["numero_registre"]).map(par))
+    if cc not in ("in", "be"):   # autre numérotation : même nom, une seule fois dans chaque liste
+        n = cle(o["nom"]); u = ~n.duplicated(keep=False); pn = dict(zip(n[u], o["numero"][u])); m = cle(df["nom"]); v = v.where(v.notna(), m.where(~m.duplicated(keep=False)).map(pn))
+    c = df[v.notna()].copy(); c["_o"] = v[v.notna()]; c["_l"] = c["lei"].isna(); c = c.sort_values("_l").drop_duplicates("_o").set_index("_o")
+    for k in ["date_debut", "date_fin", "code_postal", "ville", "activite_brute", "lei"] + [k for k in df.columns if k.startswith("x_")]:
+        if c[k].notna().any():
+            o[k] = o[k] if k in o else None; x = c[k].reindex(o.index); a = o[k].astype(object).where(o[k].notna() & o[k].astype(str).ne(""), None); o[k] = a.where(a.notna(), x)
+    k = c.loc[c["statut"].isin(["actif"]) & c["lei"].notna(), "statut"].reindex(o.index); o["statut"] = o["statut"].where(~(o["statut"].eq("autre") & k.notna()), k)
+    r = df[v.isna() & ~df["source"].isin(set(o["source"].unique()))]; print(f"[{cc}] registre ouvert : {len(o)} sociétés, {len(c)} complétées par la base d'avant, {len(r)} autres gardées", flush=True)
+    return pd.concat([o.reset_index(drop=True), r], ignore_index=True).reindex(columns=cols_x(o, r))
+
+
+def sondes249():   # 30.12 : sources américaines de la collection ; autres jeux de registres par mot-clé et par étiquette
+    t = get("https://huggingface.co/datasets/companies-directory/united-states-companies-official/raw/main/README.md").decode("utf-8", "replace"); print("[us]", re.sub(r"[ \t]+", " ", t[t.find("| Source |"):])[:5000].replace("\n", " // "), flush=True)
+    vus = set()
+    Q = ["filter=" + x for x in ("company-registry", "business-registry", "company-register", "corporate-registry", "companies", "kyb", "business-register", "registry", "corporate-data", "entity-resolution", "company-data", "firms", "legal-entities", "corporations")] + ["search=" + urllib.parse.quote(x) for x in ("secretary of state", "sunbiz", "corporations", "business entities", "entreprises", "empresas", "empresa", "rccm", "unternehmen", "imprese", "sociedades", "pacra", "cac nigeria", "sec philippines", "registered companies", "company names", "LLC", "startups registered", "ruc", "nit empresas", "llp", "cipc", "roc", "brela", "ursb")]
+    for q in Q:
+        try:
+            L = json.loads(get(f"https://huggingface.co/api/datasets?limit=100&sort=downloads&full=true&{q}"))
+        except Exception as x:
+            print(q, type(x).__name__, flush=True); continue
+        R = [(d["id"], next((g[8:] for g in d.get("tags", []) if g.startswith("license:")), "?"), next((g[16:] for g in d.get("tags", []) if g.startswith("size_categories:")), "")) for d in L]
+        R = [r for r in R if r[0] not in vus and not r[0].startswith(("SpecStreamAI/", "companies-directory/")) and r[2] in ("100K<n<1M", "1M<n<10M", "10M<n<100M", "100M<n<1B")]; vus |= {r[0] for r in R}; print(f"[hf] {q} :", R[:40], flush=True); time.sleep(1)
+
+
+def sondes250():   # 30.12 : autres jeux de registres : provenance, licence, colonnes (jamais de ligne)
+    for d in ("stevyhacker/montenegro-companies-financials", "krafs/bolagsverket-arkiv", "Sophymarine/openregistry-snapshots", "pracadata/legal-entities-registry", "Lilambd/world-firms", "locaihost/nordic-companies-with-websites", "Oyahiro/ruc-radar-data", "japan-opendata/global_company_master", "therajasekhar/india-public-entity-registry", "clyxconsultingdev/amc-rues", "Bayanat-Labs/arabic-entity-atlas"):
+        try:
+            L = sorted([(x["size"] // 1000000, x["path"]) for x in json.loads(get(f"https://huggingface.co/api/datasets/{d}/tree/main?recursive=true")) if x["type"] == "file"], reverse=True); print(f"[{d}] {len(L)} fichiers, {sum(a for a, _ in L)} Mo", L[:10], flush=True)
+            t = re.sub(r"\s+", " ", get(f"https://huggingface.co/datasets/{d}/raw/main/README.md").decode("utf-8", "replace")); print(f"[{d}] LISEZ", t[:4200], flush=True)
+        except Exception as x:
+            print(f"[{d}]", type(x).__name__, str(x)[:120], flush=True)
+        time.sleep(1)
+
+
+def russie():   # 30.12 : sociétés russes nommées par les données ouvertes du fisc (FNS, fichier du fil des comptes, 2025), complétées par la Russian Financial Statements Database (CC BY 4.0 : OGRN, création, fin, région, activité). Sociétés seulement (INN à 10 chiffres)
+    import pyarrow.parquet as pq
+    r2().download_file("openfirm-site", "_state/europe/ru/complements/ru-comptes.parquet", "/tmp/c.parquet"); c = pd.read_parquet("/tmp/c.parquet"); print("[ru] comptes", len(c), list(c.columns), {k: round(float(c[k].notna().mean()), 3) for k in c.columns}, flush=True)
+    ci = next(k for k in ("inn", "numero", "numero_registre", "id") if k in c.columns); cn = next(k for k in ("nom", "name", "raison") if k in c.columns); c["inn"] = c[ci].astype(str).str.replace(r"\D", "", regex=True); c = c[c["inn"].str.len().eq(10) & c[cn].notna()].drop_duplicates("inn", keep="last")
+    L = [x["path"] for x in json.loads(get("https://huggingface.co/api/datasets/irlspbru/RFSD/tree/main/RFSD?recursive=true")) if x["path"].endswith(".parquet")]; F = sorted(L)[-6:]; R = []
+    for f in sorted({x for x in L if re.search(r"year=202[45]", x)}):
+        telecharger("https://huggingface.co/datasets/irlspbru/RFSD/resolve/main/" + f, "/tmp/r.parquet"); d = pd.read_parquet("/tmp/r.parquet", columns=["inn", "ogrn", "creation_date", "dissolution_date", "okved", "region", "okopf"]).astype(str).replace({"None": None, "nan": None, "NaT": None, "<NA>": None}); d["an"] = f.split("year=")[1][:4]; R.append(d); print("[ru]", f, len(d), flush=True)
+    d = pd.concat(R, ignore_index=True).sort_values("an"); d["inn"] = d["inn"].str.replace(r"\.0$", "", regex=True).str.zfill(10); d = d.drop_duplicates("inn", keep="last").set_index("inn"); print("[ru] RFSD", len(d), "régions", d["region"].value_counts().head(5).to_dict(), "fin", int(d["dissolution_date"].notna().sum()), "okopf", d["okopf"].value_counts().head(8).to_dict(), flush=True)
+    x = d.reindex(c["inn"]); v = lambda k: x[k].values; FO = {"12300": "ООО", "12200": "АО", "12267": "НПАО", "12247": "ПАО", "65243": "МУП", "75403": "МБУ"}
+    o = pd.DataFrame({"numero": c["inn"].values, "nom": c[cn].values, "forme_brute": pd.Series(v("okopf")).str.replace(r"\.0$", "", regex=True).map(lambda z: FO.get(z, z)), "date_debut": pd.Series(v("creation_date")).str[:10], "date_fin": pd.Series(v("dissolution_date")).str[:10], "activite_brute": v("okved"), "x_region": v("region"), "numero_registre": pd.Series(v("ogrn")).str.replace(r"\.0$", "", regex=True)})
+    auj = time.strftime("%Y-%m-%d"); connu = pd.Series(v("an")).notna(); o["statut"] = "autre"; o["statut"] = o["statut"].mask(connu & o["date_fin"].isna(), "actif").mask(o["date_fin"].notna() & (o["date_fin"] <= auj), "radie"); o["numero_registre"] = o["numero_registre"].fillna(o["numero"]); o["pays"] = "ru"; o["id"] = "ru:" + o["numero"]; o["individuelle"] = False
+    o["source"] = "Russie, Service fédéral des impôts (données ouvertes) et Russian Financial Statements Database"; o["licence"] = "données ouvertes FNS ; RFSD CC BY 4.0"; print(f"[ru] {len(o)} sociétés, {int(connu.sum())} trouvées dans RFSD ; statuts {o['statut'].value_counts().to_dict()}", flush=True)
+    if len(o) < 2000000:
+        raise RuntimeError("ru : trop peu")
+    o = avec_gleif("ru", o); ecrire("ru", o, {"partiel": True, "note": "sociétés qui figurent dans les données ouvertes du fisc russe pour 2025 ; la plupart des sociétés radiées avant 2025 manquent"})
+
+
+def sondes252():   # 30.12 : les bases du jour sont bien dans R2
+    for cc in "in ru be nz gr hr zm ph me us-ky".split():
+        h = r2().head_object(Bucket="openfirm-site", Key=f"_state/europe/{cc}/entreprises.parquet"); s = r2_json(f"{cc}/stats.json") or {}; print(f"[{cc}]", h["LastModified"].strftime("%d.%m %H:%M"), h["ContentLength"] // 1000000, "Mo", {k: s.get(k) for k in ("total", "actives", "radiees")}, flush=True)
+
+
+def sondes251():   # 30.12 : Hawaï, registre des entreprises publié par Honolulu (déclaré dépassé) : colonnes, dates, situations
+    u = "https://data.honolulu.gov/api/views/9k54-ztb8/rows.csv?accessType=DOWNLOAD"; print("[hi] robots", permis(u), flush=True)
+    m = json.loads(get("https://data.honolulu.gov/api/views/metadata/v1/9k54-ztb8")); print("[hi]", m.get("name"), m.get("description", "")[:300], m.get("license"), m.get("licenseId"), time.strftime("%Y-%m-%d", time.gmtime(m.get("rowsUpdatedAt", 0))), [c["fieldName"] for c in m["columns"]], flush=True)
+    if permis(u):
+        telecharger(u, "/tmp/hi.csv"); d = pd.read_csv("/tmp/hi.csv", dtype=str, on_bad_lines="skip"); print("[hi]", len(d), {c: round(float(d[c].notna().mean()), 2) for c in d.columns}, flush=True)
+        for c in d.columns:
+            if d[c].nunique() < 60 or "date" in c.lower():
+                print("[hi]", c, d[c].value_counts().head(15).to_dict() if d[c].nunique() < 60 else sorted(d[c].dropna().str.extract(r"(\d{4})")[0].dropna().unique())[-4:], flush=True)
+
+
 def kentucky_ecrire(e, provisoire=False):   # 30.12 : la base s'écrit aussi avant la fin des passages (us-ky-base). Le contrôle par numéro dit ce qui manque : les numéros du registre se suivent
     d = pd.DataFrame([(n, *v) for n, v in e["vus"].items()], columns=["numero", "nom", "etat", "forme_brute"]); print(f"[ky] {len(d)} entités ; {d['etat'].value_counts().to_dict()} ; {len(e.get('rates', []))} ratées, {len(e.get('coupes', []))} coupées ; {len(e['file'])} recherches restantes", flush=True)
     x = d["numero"].astype(int); g = (x // 50000).value_counts().sort_index(); print("[ky] part des numéros lus, par tranche de 50 000 :", {int(k) * 50000: round(v / 50000, 2) for k, v in g.items()}, "plus grand", int(x.max()), flush=True)
@@ -12625,7 +12911,7 @@ PAYS = {"peppol-pays": peppol_pays, "sondes240": sondes240, "sondes239": sondes2
     "sondes133": sondes133,
     "etat": etat_monde,
     "ohada": ohada,"mw": malawi, "in-idp": inde_idp, "sondes132": sondes132, "banque-mondiale": banque_mondiale, "ph": philippines_ouvert, "sondes131": sondes131, "bt": bhoutan, "mz": mozambique, "uy": uruguay, "bi": burundi, "ao": angola, "fk": malouines, "ted-1": lambda: ted("at", "dk", "hu", "bg", "hr"), "ted-2": lambda: ted("gr", "nl", "pt", "it"), "ocds-0": lambda: ocds_groupe("ke", "gh", "ng"), "ocds-5": lambda: ocds_groupe("tz", "zm", "bo", "cr", "gt", "hn", "pa"), "ocds-6": lambda: ocds_groupe("id", "in", "th"), "ocds-1": lambda: ocds_groupe("lr"), "ocds-2": lambda: ocds_groupe("bo", "cr", "gt", "hn", "pa"), "ocds-3": lambda: ocds_groupe("kg", "id", "in", "th", "bg", "hr", "gr"), "ocds-4": lambda: ocds_groupe("pt", "nl", "it"), "jm": jamaique,  "zw": zimbabwe, "sondes130": sondes130, "sondes129": sondes129, "ug-ura": ouganda, "ug": lambda: ocds_groupe("ug"),   # 23.12 : ura.go.ug coupe la connexion de GitHub
-         "cr": costa_rica, "sondes128": sondes128, "sondes127": sondes127, "ga": gabon, "ml": mali, "lk": srilanka, "fj": fidji, "to": tonga, "sondes126": sondes126, "sondes125": sondes125, "sondes124": sondes124, "mu": maurice, "sondes123": sondes123, "zw-noms": zimbabwe_noms, "sondes135": sondes135, "sondes136": sondes136, "sondes137": sondes137, "ao-gue": angola_gue, "sondes138": sondes138, "sondes139": sondes139, "tl": timor, "sondes140": sondes140, "sondes141": sondes141, "sondes142": sondes142, "sondes143": sondes143, "sondes144": sondes144, "sondes145": sondes145, "sondes146": sondes146, "sondes147": sondes147, "sondes148": sondes148, "sondes149": sondes149, "aw": aruba, "nc-ridet": ridet, "fj-roc": fidji_registre, "sondes150": sondes150, "sondes160": sondes160, "sondes161": sondes161, "sondes162": sondes162, "sondes163": sondes163, "sondes164": sondes164, "sondes165": sondes165, "sondes166": sondes166, "sondes167": sondes167, "sondes168": sondes168, "sondes169": sondes169, "sondes170": sondes170, "sondes171": sondes171, "sondes172": sondes172, "sondes173": sondes173, "sondes174": sondes174, "sondes175": sondes175, "sondes176": sondes176, "sondes177": sondes177, "sondes178": sondes178, "sondes179": sondes179, "us-nj": new_jersey, "us-id": idaho, "sondes180": sondes180, "sondes181": sondes181, "sondes182": sondes182, "sondes183": sondes183, "sondes184": sondes184, "sondes185": sondes185, "ca-ab": alberta, "mk-corrige": macedoine_corrige, "me": montenegro, "kz-aifc": kazakhstan_aifc, "us-de": us_de, "sondes151": sondes151, "sondes152": sondes152, "sondes153": sondes153, "sondes154": sondes154, "fo": feroe, "sondes155": sondes155, "fo-statut": fo_statut, "sondes156": sondes156, "sondes157": sondes157, "fj_controle": fj_controle, "sondes201": sondes201, "sondes202": sondes202, "sondes203": sondes203, "sondes204": sondes204, "sondes205": sondes205, "sondes206": sondes206, "sondes207": sondes207, "mc": monaco, "gg": guernesey, "sondes208": sondes208, "ls": lesotho, "sondes209": sondes209, "sondes210": sondes210, "at-fb": autriche_fb, "bf": burkina, "ci": cote_ivoire, "sondes211": sondes211, "ci_essai": ci_essai, "ca-bc-plus": ca_bc_plus, "bf-net": burkina_net, "at-net": autriche_net, "tz": lambda: recent("tz", 25) or tanzanie(), "tz-base": tanzanie_provisoire, "comptes": comptes, "ca-odb": canada_provinces, "sondes225": sondes225, "us-fed": us_federal, "us-ky": lambda: recent("us-ky", 25) or kentucky(), "sondes241": sondes241, "sondes242": sondes242, "us-ky-base": lambda: kentucky_ecrire(r2_json("us-ky-avance/etat.json"), True), **{f"ids-{c}": (lambda c=c: ids_opaques(c, True)) for c in ID_PERSO}, **{f"ids-voir-{c}": (lambda c=c: ids_opaques(c, True, True)) for c in ID_PERSO}, "us-il": illinois, "us-ms": mississippi, "controle": controle, "diagnostic": diagnostic, "formes-nom": lambda: normaliser_tout("bg hr rs ba me gr hu tr pa cr bo ni sv vn th ru ao mz gw et eg sa lb bh lr kn us-de ml mr mg td bj sn cd cf dj ma tg ne gn ga km ht dz rw sl af kh kg tj az mm mv bt bw gm sz ls ss sd gy ye kw iq ps ai ly".split()), "finales": finales, "propre": normaliser_tout, "mh": marshall, "us-fl": floride, "sondes235": sondes235, "sondes234": sondes234, "sondes233": sondes233, "sondes232": sondes232, "sondes231": sondes231, "sondes230": sondes230, "ca-nu": nunavut, "sondes229": sondes229, "sondes228": sondes228, "sondes227": sondes227, "sondes226": sondes226, "tn": lambda: recent("tn", 25) or tunisie(), "tn-corrige": tunisie_corrige, "tn-base": lambda: tunisie_ecrire(r2_json("tn-avance/etat.json"), True), "vu": vanuatu, "mo-2024": lambda: macao_annee(2024), **{f"mo-lot{k}": (lambda k=k: [macao_annee(a) for a in range(2023, 1998, -1) if a % 10 == k]) for k in range(10)}, "sondes122": sondes122, "mo": macao, "sondes121": sondes121, **{f"mo-{a}": (lambda a=a: macao_annee(a)) for a in range(1999, 2025)}, "sondes120": sondes120, "sondes119": sondes119, "sondes118": sondes118, "sondes117": sondes117, "bz": lambda: recent("bz", 25) or belize(), "sondes116": sondes116, "territoires": territoires, "outremer": outremer, "vc": lambda: recent("vc", 25) or saint_vincent(), "sondes115": sondes115, "sondes114": sondes114, "la-corrige": laos_corrige, "sondes113": sondes113, "sondes112": sondes112, "sondes111": sondes111, "sondes110": sondes110, "lc": lambda: recent("lc", 25) or sainte_lucie(), "dm": lambda: recent("dm", 25) or dominique(), "sondes109": sondes109, "sondes108": sondes108, "vi": iles_vierges_us, "sondes107": sondes107, "sondes106": sondes106, "sondes105": sondes105, "cw": lambda: recent("cw", 25) or curacao(), "sondes104": sondes104, "sondes103": sondes103, "bb": barbade, "la": laos, "sondes102": sondes102, "sondes101": sondes101, "sondes100": sondes100, "na": lambda: recent("na", 25) or namibie(), "iq": lambda: recent("iq", 25) or irak(), "iq-refaire": irak, "sondes99": sondes99, "sondes98": sondes98, "sondes97": sondes97, "sondes96": sondes96, "sondes95": sondes95, "sondes94": sondes94, "sondes93": sondes93, "sondes92": sondes92, "ai": anguilla, "it": italie, "sondes90": sondes90, "nu": niue, "sondes89": sondes89, "mk": lambda: recent("mk", 25) or macedoine(), "mk-tp": lambda: recent("mk-tp", 25) or macedoine(True), "sondes88": sondes88, "sondes87": sondes87, "pr": lambda: recent("pr", 25) or porto_rico(), "bs": bahamas, "sondes86": sondes86, "sondes85": sondes85, "sondes84": sondes84, "sondes83": sondes83, "sondes82": sondes82, "sondes81": sondes81, "sondes80": sondes80, "sondes79": sondes79, "sondes78": sondes78, "sondes77": sondes77, "sondes76": sondes76, "ge": georgie, "sondes75": sondes75, "sondes74": sondes74, "sondes73": sondes73, "sondes72": sondes72, "be": belgique, "sondes71": sondes71, "sondes70": sondes70, "cm-statuts": cm_statuts, "sondes69": sondes69, "sondes68": sondes68, "kr": coree, "sondes67": sondes67, "sondes66": sondes66, "sondes65": sondes65, "cu": cuba, "us-dc": us_dc, "sondes64": sondes64, "sondes63": sondes63, "sondes62": sondes62, "sondes61": sondes61, "ne": niger, "sondes60": sondes60, "pf": polynesie, "sondes59": sondes59, "sondes58": sondes58, "sondes57": sondes57, "tg-corrige": togo_corrige, "uz": ouzbekistan, "sondes56": sondes56, "sondes55": sondes55, "sondes54": sondes54, "ws": samoa, "sb": salomon, "sondes53": sondes53, "sondes52": sondes52, "sondes51": sondes51, "sondes50": sondes50, "am": lambda: recent("am", 25) or armenie(), "sondes49": sondes49, "sondes48": sondes48, "sondes47": sondes47, "sondes46": sondes46, "sondes45": sondes45, "sondes44": sondes44, "so": somalie, "gn": guinee, "sondes43": sondes43, "sondes42": sondes42, "sondes41": sondes41, "sondes40": sondes40, "sondes39": sondes39, "sondes38": sondes38, "sondes37": sondes37, "cm": cameroun, "sondes36": sondes36, "sondes35": sondes35, "sondes34": sondes34, "sondes33": sondes33, "sondes32": sondes32, "li": lambda: recent("li", 25) or liechtenstein(), "li-net": li_net, "sondes31": sondes31, "sondes30": sondes30, "sondes29": sondes29, "sondes28": sondes28, "sondes27": sondes27, "sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": lambda: albanie_suite() if (r2_json("al/stats.json") or {}).get("total", 0) > 300000 else albanie(), "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
+         "cr": costa_rica, "formes-nom": lambda: normaliser_tout("bg hr rs ba me gr hu tr pa cr bo ni sv vn th ru ao mz gw et eg sa lb bh lr kn us-de ml mr mg td bj sn cd cf dj ma tg ne gn ga km ht dz rw sl af kh kg tj az mm mv bt bw gm sz ls ss sd gy ye kw iq ps ai ly".split()), "finales": finales, "sondes128": sondes128, "sondes127": sondes127, "ga": gabon, "ml": mali, "lk": srilanka, "fj": fidji, "to": tonga, "sondes126": sondes126, "sondes125": sondes125, "sondes124": sondes124, "mu": maurice, "sondes123": sondes123, "zw-noms": zimbabwe_noms, "sondes135": sondes135, "sondes136": sondes136, "sondes137": sondes137, "ao-gue": angola_gue, "sondes138": sondes138, "sondes139": sondes139, "tl": timor, "sondes140": sondes140, "sondes141": sondes141, "sondes142": sondes142, "sondes143": sondes143, "sondes144": sondes144, "sondes145": sondes145, "sondes146": sondes146, "sondes147": sondes147, "sondes148": sondes148, "sondes149": sondes149, "aw": aruba, "nc-ridet": ridet, "fj-roc": fidji_registre, "sondes150": sondes150, "sondes160": sondes160, "sondes161": sondes161, "sondes162": sondes162, "sondes163": sondes163, "sondes164": sondes164, "sondes165": sondes165, "sondes166": sondes166, "sondes167": sondes167, "sondes168": sondes168, "sondes169": sondes169, "sondes170": sondes170, "sondes171": sondes171, "sondes172": sondes172, "sondes173": sondes173, "sondes174": sondes174, "sondes175": sondes175, "sondes176": sondes176, "sondes177": sondes177, "sondes178": sondes178, "sondes179": sondes179, "us-nj": new_jersey, "us-id": idaho, "sondes180": sondes180, "sondes181": sondes181, "sondes182": sondes182, "sondes183": sondes183, "sondes184": sondes184, "sondes185": sondes185, "ca-ab": alberta, "mk-corrige": macedoine_corrige, "me": montenegro, "kz-aifc": kazakhstan_aifc, "us-de": us_de, "sondes151": sondes151, "sondes152": sondes152, "sondes153": sondes153, "sondes154": sondes154, "fo": feroe, "sondes155": sondes155, "fo-statut": fo_statut, "sondes156": sondes156, "sondes157": sondes157, "fj_controle": fj_controle, "sondes201": sondes201, "sondes202": sondes202, "sondes203": sondes203, "sondes204": sondes204, "sondes205": sondes205, "sondes206": sondes206, "sondes207": sondes207, "mc": monaco, "gg": guernesey, "sondes208": sondes208, "ls": lesotho, "sondes209": sondes209, "sondes210": sondes210, "at-fb": autriche_fb, "bf": burkina, "ci": cote_ivoire, "sondes211": sondes211, "ci_essai": ci_essai, "ca-bc-plus": ca_bc_plus, "bf-net": burkina_net, "at-net": autriche_net, "tz": lambda: recent("tz", 25) or tanzanie(), "tz-base": tanzanie_provisoire, "comptes": comptes, "ca-odb": canada_provinces, "sondes225": sondes225, "us-fed": us_federal, "us-ky": lambda: recent("us-ky", 25) or kentucky(), "sondes241": sondes241, "sondes242": sondes242, "sondes243": sondes243, "sondes244": sondes244, "sondes245": sondes245, "sondes246": sondes246, "sondes247": sondes247, "sondes248": sondes248, "ouverts": ouverts, "ouverts-2": lambda: ouverts(["be", "nz", "gr", "hr"]), "ouverts-me": lambda: ouverts(["me"]), "sondes249": sondes249, "sondes250": sondes250, "ru": russie, "sondes251": sondes251, "sondes252": sondes252, "us-ky-base": lambda: kentucky_ecrire(r2_json("us-ky-avance/etat.json"), True), **{f"ids-{c}": (lambda c=c: ids_opaques(c, True)) for c in ID_PERSO}, **{f"ids-voir-{c}": (lambda c=c: ids_opaques(c, True, True)) for c in ID_PERSO}, "us-il": illinois, "us-ms": mississippi, "controle": controle, "diagnostic": diagnostic, "propre": normaliser_tout, "mh": marshall, "us-fl": floride, "sondes235": sondes235, "sondes234": sondes234, "sondes233": sondes233, "sondes232": sondes232, "sondes231": sondes231, "sondes230": sondes230, "ca-nu": nunavut, "sondes229": sondes229, "sondes228": sondes228, "sondes227": sondes227, "sondes226": sondes226, "tn": lambda: recent("tn", 25) or tunisie(), "tn-corrige": tunisie_corrige, "tn-base": lambda: tunisie_ecrire(r2_json("tn-avance/etat.json"), True), "vu": vanuatu, "mo-2024": lambda: macao_annee(2024), **{f"mo-lot{k}": (lambda k=k: [macao_annee(a) for a in range(2023, 1998, -1) if a % 10 == k]) for k in range(10)}, "sondes122": sondes122, "mo": macao, "sondes121": sondes121, **{f"mo-{a}": (lambda a=a: macao_annee(a)) for a in range(1999, 2025)}, "sondes120": sondes120, "sondes119": sondes119, "sondes118": sondes118, "sondes117": sondes117, "bz": lambda: recent("bz", 25) or belize(), "sondes116": sondes116, "territoires": territoires, "outremer": outremer, "vc": lambda: recent("vc", 25) or saint_vincent(), "sondes115": sondes115, "sondes114": sondes114, "la-corrige": laos_corrige, "sondes113": sondes113, "sondes112": sondes112, "sondes111": sondes111, "sondes110": sondes110, "lc": lambda: recent("lc", 25) or sainte_lucie(), "dm": lambda: recent("dm", 25) or dominique(), "sondes109": sondes109, "sondes108": sondes108, "vi": iles_vierges_us, "sondes107": sondes107, "sondes106": sondes106, "sondes105": sondes105, "cw": lambda: recent("cw", 25) or curacao(), "sondes104": sondes104, "sondes103": sondes103, "bb": barbade, "la": laos, "sondes102": sondes102, "sondes101": sondes101, "sondes100": sondes100, "na": lambda: recent("na", 25) or namibie(), "iq": lambda: recent("iq", 25) or irak(), "iq-refaire": irak, "sondes99": sondes99, "sondes98": sondes98, "sondes97": sondes97, "sondes96": sondes96, "sondes95": sondes95, "sondes94": sondes94, "sondes93": sondes93, "sondes92": sondes92, "ai": anguilla, "it": italie, "sondes90": sondes90, "nu": niue, "sondes89": sondes89, "mk": lambda: recent("mk", 25) or macedoine(), "mk-tp": lambda: recent("mk-tp", 25) or macedoine(True), "sondes88": sondes88, "sondes87": sondes87, "pr": lambda: recent("pr", 25) or porto_rico(), "bs": bahamas, "sondes86": sondes86, "sondes85": sondes85, "sondes84": sondes84, "sondes83": sondes83, "sondes82": sondes82, "sondes81": sondes81, "sondes80": sondes80, "sondes79": sondes79, "sondes78": sondes78, "sondes77": sondes77, "sondes76": sondes76, "ge": georgie, "sondes75": sondes75, "sondes74": sondes74, "sondes73": sondes73, "sondes72": sondes72, "be": belgique, "sondes71": sondes71, "sondes70": sondes70, "cm-statuts": cm_statuts, "sondes69": sondes69, "sondes68": sondes68, "kr": coree, "sondes67": sondes67, "sondes66": sondes66, "sondes65": sondes65, "cu": cuba, "us-dc": us_dc, "sondes64": sondes64, "sondes63": sondes63, "sondes62": sondes62, "sondes61": sondes61, "ne": niger, "sondes60": sondes60, "pf": polynesie, "sondes59": sondes59, "sondes58": sondes58, "sondes57": sondes57, "tg-corrige": togo_corrige, "uz": ouzbekistan, "sondes56": sondes56, "sondes55": sondes55, "sondes54": sondes54, "ws": samoa, "sb": salomon, "sondes53": sondes53, "sondes52": sondes52, "sondes51": sondes51, "sondes50": sondes50, "am": lambda: recent("am", 25) or armenie(), "sondes49": sondes49, "sondes48": sondes48, "sondes47": sondes47, "sondes46": sondes46, "sondes45": sondes45, "sondes44": sondes44, "so": somalie, "gn": guinee, "sondes43": sondes43, "sondes42": sondes42, "sondes41": sondes41, "sondes40": sondes40, "sondes39": sondes39, "sondes38": sondes38, "sondes37": sondes37, "cm": cameroun, "sondes36": sondes36, "sondes35": sondes35, "sondes34": sondes34, "sondes33": sondes33, "sondes32": sondes32, "li": lambda: recent("li", 25) or liechtenstein(), "li-net": li_net, "sondes31": sondes31, "sondes30": sondes30, "sondes29": sondes29, "sondes28": sondes28, "sondes27": sondes27, "sondes26": sondes26, "sondes25": sondes25, "sondes24": sondes24, "tg": togo, "hk": hong_kong, "sondes23": sondes23, "sondes22": sondes22, "sondes21": sondes21, "sondes20": sondes20, "sondes19": sondes19, "sondes18": sondes18, "sondes17": sondes17, "sondes16": sondes16, "al": lambda: albanie_suite() if (r2_json("al/stats.json") or {}).get("total", 0) > 300000 else albanie(), "sondes15": sondes15, "sondes14": sondes14, "sondes13": sondes13, "lu": luxembourg, "sondes12": sondes12, "sondes11": sondes11, "sondes10": sondes10, "mn": mongolie, "ba": bosnie, "sondes8": sondes8, "sondes7": sondes7, "us-tx": us_tx, "us-pa": us_pa, "us-ak": us_ak, "sondes6": sondes6, "gb": royaume_uni, "no": norvege, "ie": irlande, "fr": france,
         "ee": estonie, "lv": lettonie, "lt": lituanie, "fi": finlande, "cz": tchequie, "monde": gleif, "se": suede, "sk": slovaquie,
         "ro": roumanie, "si": slovenie, "md": moldavie, "ua": ukraine,
         "sg": singapour, "ca": canada, "lts": lituanie_sonde,

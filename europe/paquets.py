@@ -102,6 +102,8 @@ if __name__ == "__main__":
         man = {}
     faits = {}
     for cc in sys.argv[1].split(","):
+        if cc in ("be", "gr"):   # 30.12 : ces registres mêlent sociétés et personnes physiques sans les distinguer : aucune fiche tant qu'on ne sait pas les séparer
+            print(f"[{cc}] pas de fiches : entreprises individuelles non séparées", flush=True); continue
         try:
             faits[cc] = faire(cli, cc)
             cli.put_object(Bucket="openfirm-site", Key=f"_state/europe/paquets/{cc}/manifeste.json", Body=json.dumps(faits[cc]).encode(),
