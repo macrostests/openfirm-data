@@ -173,7 +173,7 @@ REGLES_PAYS = {
     "ua": [("LIMITEE", r"ОБМЕЖЕНОЮ|ДОДАТКОВОЮ"), ("ACTIONS", r"АКЦІОНЕРН"), ("COOPERATIVE", r"КООПЕРАТ|СПОЖИВЧЕ ТОВАРИСТВО"), ("PERSONNES", r"ПОВНЕ ТОВАРИСТВО|КОМАНДИТНЕ"), ("SUCCURSALE", r"ФІЛІЯ|ПРЕДСТАВНИЦТВО"), ("PUBLIC", r"КОМУНАЛЬН|ДЕРЖАВН|КАЗЕНН|МІСЦЕВОГО САМОВРЯДУВАННЯ"), ("FONDATION", r"БЛАГОДІЙН|^ФОНД"),
            ("ASSOCIATION", r"ГРОМАДСЬК|СПІВВЛАСНИКІВ|ПРОФСПІЛКА|РЕЛІГІЙНА|ПОЛІТИЧНА|САДІВНИЧЕ|АСОЦІАЦІЯ|САМООРГАНІЗАЦІЇ|СПІЛКА")],   # « приватне підприємство » et « фермерське господарство » n'ont pas d'équivalent : restent en « autre »
     "sk": [("INDIVIDUELLE", r"roľník"), ("ASSOCIATION", r"Spoločenstv|Poľovníck|Cirkevn"), ("PUBLIC", r"Rozpočtov|Príspevkov")],
-    "ee": [("ASSOCIATION", r"Korteriühistu|Ametiühing"), ("PERSONNES", r"Täisühing"), ("PUBLIC", r"(?<!siht)asutus|Avalik-õiguslik")],
+    "ee": [("ASSOCIATION", r"Korteriühistu|Ametiühing"), ("PERSONNES", r"Täisühing"), ("PUBLIC", r"(?i)(?<!siht)asutus|avalik-õiguslik")],
     "lv": [("INDIVIDUELLE", r"Zemnieku saimniecība"), ("SUCCURSALE", r"pārstāvniecība"), ("ASSOCIATION", r"Sabiedriskā organizācija|Draudze"), ("PUBLIC", r"Valsts uzņēmums")],
     "si": [("SUCCURSALE", r"Poslovna enota"), ("PUBLIC", r"Javni zavod"), ("ASSOCIATION", r"Sindikat|Verska skupnost"), ("INDIVIDUELLE", r"sobodajal")],
     "cz": [("ASSOCIATION", r"^(145|707|722|761)$"), ("PUBLIC", r"^331$"), ("ACTIONS", r"^932$")],
