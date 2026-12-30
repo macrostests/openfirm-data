@@ -11846,7 +11846,7 @@ def complement_ouvert(cc, df):
             if e.response["Error"]["Code"] in ("NoSuchKey", "404"):
                 return df
             raise
-    o = pd.read_parquet(z).drop_duplicates("numero").set_index("numero", drop=False); df = df.reindex(columns=cols_x(df)); df = df[~df["source"].isin(set(o["source"].unique())) | df["lei"].notna() | df["date_debut"].notna()].copy()
+    o = pd.read_parquet(z).drop_duplicates("numero").set_index("numero", drop=False); df = df.reindex(columns=cols_x(df)).copy()   # les lignes déjà complétées gardent leurs ajouts d'une lecture à l'autre
     cle = lambda x: x.fillna("").astype(str).str.upper().str.replace(r"[^\w]", "", regex=True); par = dict(zip(cle(o["numero"]), o["numero"])); v = cle(df["numero"]).map(par); v = v.where(v.notna(), cle(df["numero_registre"]).map(par))
     if cc not in ("in", "be"):   # autre numérotation : même nom, une seule fois dans chaque liste
         n = cle(o["nom"]); u = ~n.duplicated(keep=False); pn = dict(zip(n[u], o["numero"][u])); m = cle(df["nom"]); v = v.where(v.notna(), m.where(~m.duplicated(keep=False)).map(pn))
@@ -11855,7 +11855,7 @@ def complement_ouvert(cc, df):
         if c[k].notna().any():
             o[k] = o[k] if k in o else None; x = c[k].reindex(o.index); a = o[k].astype(object).where(o[k].notna() & o[k].astype(str).ne(""), None); o[k] = a.where(a.notna(), x)
     k = c.loc[c["statut"].isin(["actif"]) & c["lei"].notna(), "statut"].reindex(o.index); o["statut"] = o["statut"].where(~(o["statut"].eq("autre") & k.notna()), k)
-    r = df[v.isna()]; print(f"[{cc}] registre ouvert : {len(o)} sociétés, {len(c)} complétées par la base d'avant, {len(r)} autres gardées", flush=True)
+    r = df[v.isna() & ~df["source"].isin(set(o["source"].unique()))]; print(f"[{cc}] registre ouvert : {len(o)} sociétés, {len(c)} complétées par la base d'avant, {len(r)} autres gardées", flush=True)
     return pd.concat([o.reset_index(drop=True), r], ignore_index=True).reindex(columns=cols_x(o, r))
 
 
