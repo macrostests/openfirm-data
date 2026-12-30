@@ -1,4 +1,4 @@
-"""OpenFirm Europe — second contrôle des fichiers de personnes, de comptes et de compléments (30.12.2026).
+"""OpenFirm Europe — contrôle des fichiers de personnes, de comptes et de compléments (30.12.2026).
 
 Relit chaque fichier rangé dans R2 et le confronte à la base du pays telle qu'elle est aujourd'hui. N'écrit que controle.json ; le journal ne montre que des totaux.
 Usage : python europe/controle.py <tranche> <tranches>

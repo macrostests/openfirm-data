@@ -1,4 +1,4 @@
-"""OpenFirm Monde — bilan de ce qui est rangé : profondeur d'historique des comptes et liens entre sociétés. Totaux seulement, relancé après chaque nouveau pays."""
+"""OpenFirm Monde : bilan de ce qui est rangé : profondeur d'historique des comptes et liens entre sociétés. Totaux seulement, relancé après chaque nouveau pays."""
 import json, duckdb
 from comptes import RACINE, SEAU, r2
 s3, c = r2(), duckdb.connect()

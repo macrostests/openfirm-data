@@ -24,3 +24,4 @@ jobs:
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
         run: python europe/liens.py ${{ matrix.pays }}
+# Nouvel essai de Taïwan le 30.12 au soir
