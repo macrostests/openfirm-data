@@ -1,0 +1,34 @@
+name: Europe (comptes iXBRL, stockage privé)
+# 30.12.2026 : comptes déposés au Royaume-Uni (jour et mois) et en Suède vers R2, _state/europe/<cc>/comptes.parquet. Montants seulement, aucun nom. Rien n'est servi par le site.
+on:
+  workflow_dispatch:
+  schedule: [{ cron: "20 9 * * *" }]
+  push:
+    branches: [claude/project-thread-nrm8wl]
+    paths: ["europe/comptes_ixbrl.py", ".github/workflows/europe-comptes-ixbrl.yml"]
+permissions: { contents: read }
+env:
+  R2_ACCOUNT_ID: ff81216e3bb191aa13a379e2f9244ab1
+  R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+  R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+jobs:
+  lire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        lot: ["gb lire 0 3", "gb lire 1 3", "gb lire 2 3", "se lire 0 4", "se lire 1 4", "se lire 2 4", "se lire 3 4"]
+    steps: &pas
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -q duckdb boto3 lxml
+      - run: python europe/comptes_ixbrl.py ${{ matrix.lot }}
+  assembler:
+    needs: lire
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy: { fail-fast: false, matrix: { lot: ["gb assembler", "se assembler"] } }
+    steps: *pas
