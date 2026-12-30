@@ -2,7 +2,7 @@
 {
 "forme": "Uždaroji akcinė bendrovė",
 "libelle": "Uždaroji akcinė bendrovė",
-"categorie": "AUTRE",
+"categorie": "LIMITEE",
 "elf": null,
 "total": 206085,
 "actives": 102622
@@ -18,7 +18,7 @@
 {
 "forme": "Mažoji bendrija",
 "libelle": "Mažoji bendrija",
-"categorie": "AUTRE",
+"categorie": "LIMITEE",
 "elf": null,
 "total": 86623,
 "actives": 76209
@@ -34,7 +34,7 @@
 {
 "forme": "Viešoji įstaiga",
 "libelle": "Viešoji įstaiga",
-"categorie": "AUTRE",
+"categorie": "ASSOCIATION",
 "elf": null,
 "total": 18461,
 "actives": 11306
@@ -42,7 +42,7 @@
 {
 "forme": "Bendrija",
 "libelle": "Bendrija",
-"categorie": "AUTRE",
+"categorie": "ASSOCIATION",
 "elf": null,
 "total": 10487,
 "actives": 8058
@@ -58,7 +58,7 @@
 {
 "forme": "Biudžetinė įstaiga",
 "libelle": "Biudžetinė įstaiga",
-"categorie": "AUTRE",
+"categorie": "PUBLIC",
 "elf": null,
 "total": 4080,
 "actives": 2531
@@ -74,7 +74,7 @@
 {
 "forme": "Labdaros ir paramos fondas",
 "libelle": "Labdaros ir paramos fondas",
-"categorie": "AUTRE",
+"categorie": "FONDATION",
 "elf": null,
 "total": 3030,
 "actives": 1663
@@ -82,7 +82,7 @@
 {
 "forme": "Profesinė sąjunga",
 "libelle": "Profesinė sąjunga",
-"categorie": "AUTRE",
+"categorie": "ASSOCIATION",
 "elf": null,
 "total": 2359,
 "actives": 903
@@ -106,7 +106,7 @@
 {
 "forme": "Valstybės įmonė",
 "libelle": "Valstybės įmonė",
-"categorie": "AUTRE",
+"categorie": "PUBLIC",
 "elf": null,
 "total": 1588,
 "actives": 5
@@ -114,7 +114,7 @@
 {
 "forme": "Tikroji ūkinė bendrija",
 "libelle": "Tikroji ūkinė bendrija",
-"categorie": "AUTRE",
+"categorie": "PERSONNES",
 "elf": null,
 "total": 1572,
 "actives": 47
@@ -122,7 +122,7 @@
 {
 "forme": "Akcinė bendrovė",
 "libelle": "Akcinė bendrovė",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": null,
 "total": 1557,
 "actives": 226
@@ -138,7 +138,7 @@
 {
 "forme": "Sodininkų bendrija",
 "libelle": "Sodininkų bendrija",
-"categorie": "AUTRE",
+"categorie": "ASSOCIATION",
 "elf": null,
 "total": 1424,
 "actives": 1360
@@ -146,7 +146,7 @@
 {
 "forme": "Užsienio juridinio asmens atstovybė",
 "libelle": "Užsienio juridinio asmens atstovybė",
-"categorie": "AUTRE",
+"categorie": "SUCCURSALE",
 "elf": null,
 "total": 1361,
 "actives": 665
@@ -154,7 +154,7 @@
 {
 "forme": "Tradicinė religinė bendruomenė",
 "libelle": "Tradicinė religinė bendruomenė",
-"categorie": "AUTRE",
+"categorie": "ASSOCIATION",
 "elf": null,
 "total": 1160,
 "actives": 1139
@@ -202,7 +202,7 @@
 {
 "forme": "Valstybės biudžetinė įstaiga",
 "libelle": "Valstybės biudžetinė įstaiga",
-"categorie": "AUTRE",
+"categorie": "PUBLIC",
 "elf": null,
 "total": 520,
 "actives": 0
@@ -266,7 +266,7 @@
 {
 "forme": "Religinė bendruomenė",
 "libelle": "Religinė bendruomenė",
-"categorie": "AUTRE",
+"categorie": "ASSOCIATION",
 "elf": null,
 "total": 239,
 "actives": 183
@@ -330,7 +330,7 @@
 {
 "forme": "UAB atstovybė",
 "libelle": "UAB atstovybė",
-"categorie": "AUTRE",
+"categorie": "SUCCURSALE",
 "elf": null,
 "total": 90,
 "actives": 8
@@ -474,7 +474,7 @@
 {
 "forme": "Asociacijos atstovybė",
 "libelle": "Asociacijos atstovybė",
-"categorie": "ASSOCIATION",
+"categorie": "SUCCURSALE",
 "elf": null,
 "total": 17,
 "actives": 15
@@ -562,7 +562,7 @@
 {
 "forme": "AB atstovybė",
 "libelle": "AB atstovybė",
-"categorie": "ACTIONS",
+"categorie": "SUCCURSALE",
 "elf": null,
 "total": 6,
 "actives": 0
@@ -586,7 +586,7 @@
 {
 "forme": "Labdaros fondo atstovybė",
 "libelle": "Labdaros fondo atstovybė",
-"categorie": "AUTRE",
+"categorie": "SUCCURSALE",
 "elf": null,
 "total": 5,
 "actives": 4
@@ -626,7 +626,7 @@
 {
 "forme": "Viešosios įstaigos atstovybė",
 "libelle": "Viešosios įstaigos atstovybė",
-"categorie": "AUTRE",
+"categorie": "SUCCURSALE",
 "elf": null,
 "total": 4,
 "actives": 4
@@ -722,7 +722,7 @@
 {
 "forme": "Lietuvos prekyb.,pramon. rūmų asociacija",
 "libelle": "Lietuvos prekyb.,pramon. rūmų asociacija",
-"categorie": "PERSONNES",
+"categorie": "ASSOCIATION",
 "elf": null,
 "total": 1,
 "actives": 1
@@ -738,7 +738,7 @@
 {
 "forme": "Valstybės įmonės atstovybė",
 "libelle": "Valstybės įmonės atstovybė",
-"categorie": "AUTRE",
+"categorie": "SUCCURSALE",
 "elf": null,
 "total": 1,
 "actives": 0

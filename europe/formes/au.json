@@ -18,7 +18,7 @@
 {
 "forme": "ATO Regulated Self-Managed Superannuation Fund",
 "libelle": "ATO Regulated Self-Managed Superannuation Fund",
-"categorie": "AUTRE",
+"categorie": "FIDUCIE",
 "elf": null,
 "total": 1033565,
 "actives": 710322
@@ -74,7 +74,7 @@
 {
 "forme": "Strata-title",
 "libelle": "Strata-title",
-"categorie": "AUTRE",
+"categorie": "ASSOCIATION",
 "elf": null,
 "total": 172119,
 "actives": 168970
@@ -162,7 +162,7 @@
 {
 "forme": "Small APRA Fund",
 "libelle": "Small APRA Fund",
-"categorie": "AUTRE",
+"categorie": "FIDUCIE",
 "elf": null,
 "total": 8625,
 "actives": 717
@@ -178,7 +178,7 @@
 {
 "forme": "Co-operative",
 "libelle": "Co-operative",
-"categorie": "AUTRE",
+"categorie": "COOPERATIVE",
 "elf": "6W6X",
 "total": 3749,
 "actives": 2326
@@ -210,7 +210,7 @@
 {
 "forme": "Non-Regulated Superannuation Fund",
 "libelle": "Non-Regulated Superannuation Fund",
-"categorie": "AUTRE",
+"categorie": "FIDUCIE",
 "elf": null,
 "total": 1442,
 "actives": 503
@@ -306,7 +306,7 @@
 {
 "forme": "Approved Deposit Fund",
 "libelle": "Approved Deposit Fund",
-"categorie": "AUTRE",
+"categorie": "FIDUCIE",
 "elf": null,
 "total": 60,
 "actives": 1

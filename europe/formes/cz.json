@@ -42,7 +42,7 @@
 {
 "forme": "145",
 "libelle": "Společenství vlastníků jednotek",
-"categorie": "AUTRE",
+"categorie": "ASSOCIATION",
 "elf": "IQ9O",
 "total": 81077,
 "actives": 81027
@@ -90,7 +90,7 @@
 {
 "forme": "331",
 "libelle": "Příspěvková organizace zřízená územním samosprávným celkem",
-"categorie": "AUTRE",
+"categorie": "PUBLIC",
 "elf": "MBUU",
 "total": 10324,
 "actives": 10136
@@ -98,7 +98,7 @@
 {
 "forme": "707",
 "libelle": "Odborová organizace",
-"categorie": "AUTRE",
+"categorie": "ASSOCIATION",
 "elf": "INIG",
 "total": 7781,
 "actives": 7048
@@ -130,7 +130,7 @@
 {
 "forme": "761",
 "libelle": "Honební společenstvo",
-"categorie": "AUTRE",
+"categorie": "ASSOCIATION",
 "elf": "LEDI",
 "total": 4306,
 "actives": 4292
@@ -138,7 +138,7 @@
 {
 "forme": "722",
 "libelle": "Evidované církevní právnické osoby",
-"categorie": "AUTRE",
+"categorie": "ASSOCIATION",
 "elf": "JCAD",
 "total": 4016,
 "actives": 3938
@@ -162,7 +162,7 @@
 {
 "forme": "932",
 "libelle": "Evropská společnost",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": "ZQO8",
 "total": 2457,
 "actives": 2164

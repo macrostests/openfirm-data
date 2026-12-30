@@ -2,7 +2,7 @@
 {
 "forme": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ",
 "libelle": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ",
-"categorie": "AUTRE",
+"categorie": "LIMITEE",
 "elf": null,
 "total": 991919,
 "actives": 816236
@@ -18,7 +18,7 @@
 {
 "forme": "ГРОМАДСЬКА ОРГАНІЗАЦІЯ",
 "libelle": "ГРОМАДСЬКА ОРГАНІЗАЦІЯ",
-"categorie": "AUTRE",
+"categorie": "ASSOCIATION",
 "elf": null,
 "total": 126687,
 "actives": 110803
@@ -26,7 +26,7 @@
 {
 "forme": "КОМУНАЛЬНА ОРГАНІЗАЦІЯ (УСТАНОВА, ЗАКЛАД)",
 "libelle": "КОМУНАЛЬНА ОРГАНІЗАЦІЯ (УСТАНОВА, ЗАКЛАД)",
-"categorie": "AUTRE",
+"categorie": "PUBLIC",
 "elf": null,
 "total": 75659,
 "actives": 49232
@@ -42,7 +42,7 @@
 {
 "forme": "ОБ'ЄДНАННЯ СПІВВЛАСНИКІВ БАГАТОКВАРТИРНОГО БУДИНКУ",
 "libelle": "ОБ'ЄДНАННЯ СПІВВЛАСНИКІВ БАГАТОКВАРТИРНОГО БУДИНКУ",
-"categorie": "AUTRE",
+"categorie": "ASSOCIATION",
 "elf": null,
 "total": 44278,
 "actives": 42717
@@ -50,7 +50,7 @@
 {
 "forme": "БЛАГОДІЙНА ОРГАНІЗАЦІЯ",
 "libelle": "БЛАГОДІЙНА ОРГАНІЗАЦІЯ",
-"categorie": "AUTRE",
+"categorie": "FONDATION",
 "elf": null,
 "total": 37402,
 "actives": 33012
@@ -58,7 +58,7 @@
 {
 "forme": "ПРОФСПІЛКА",
 "libelle": "ПРОФСПІЛКА",
-"categorie": "AUTRE",
+"categorie": "ASSOCIATION",
 "elf": null,
 "total": 35990,
 "actives": 27603
@@ -66,7 +66,7 @@
 {
 "forme": "РЕЛІГІЙНА ОРГАНІЗАЦІЯ",
 "libelle": "РЕЛІГІЙНА ОРГАНІЗАЦІЯ",
-"categorie": "AUTRE",
+"categorie": "ASSOCIATION",
 "elf": null,
 "total": 30668,
 "actives": 29410
@@ -82,7 +82,7 @@
 {
 "forme": "ОБСЛУГОВУЮЧИЙ КООПЕРАТИВ",
 "libelle": "ОБСЛУГОВУЮЧИЙ КООПЕРАТИВ",
-"categorie": "AUTRE",
+"categorie": "COOPERATIVE",
 "elf": null,
 "total": 27989,
 "actives": 23577
@@ -98,7 +98,7 @@
 {
 "forme": "ОРГАН МІСЦЕВОГО САМОВРЯДУВАННЯ",
 "libelle": "ОРГАН МІСЦЕВОГО САМОВРЯДУВАННЯ",
-"categorie": "AUTRE",
+"categorie": "PUBLIC",
 "elf": null,
 "total": 22152,
 "actives": 10467
@@ -106,7 +106,7 @@
 {
 "forme": "ДЕРЖАВНА ОРГАНІЗАЦІЯ (УСТАНОВА, ЗАКЛАД)",
 "libelle": "ДЕРЖАВНА ОРГАНІЗАЦІЯ (УСТАНОВА, ЗАКЛАД)",
-"categorie": "AUTRE",
+"categorie": "PUBLIC",
 "elf": null,
 "total": 21850,
 "actives": 6802
@@ -114,7 +114,7 @@
 {
 "forme": "КОМУНАЛЬНЕ ПІДПРИЄМСТВО",
 "libelle": "КОМУНАЛЬНЕ ПІДПРИЄМСТВО",
-"categorie": "AUTRE",
+"categorie": "PUBLIC",
 "elf": null,
 "total": 19812,
 "actives": 9349
@@ -122,7 +122,7 @@
 {
 "forme": "ПОЛІТИЧНА ПАРТІЯ",
 "libelle": "ПОЛІТИЧНА ПАРТІЯ",
-"categorie": "AUTRE",
+"categorie": "ASSOCIATION",
 "elf": null,
 "total": 18155,
 "actives": 9510
@@ -130,7 +130,7 @@
 {
 "forme": "ОРГАН ДЕРЖАВНОЇ ВЛАДИ",
 "libelle": "ОРГАН ДЕРЖАВНОЇ ВЛАДИ",
-"categorie": "AUTRE",
+"categorie": "PUBLIC",
 "elf": null,
 "total": 14308,
 "actives": 3874
@@ -146,7 +146,7 @@
 {
 "forme": "ЗАКРИТЕ АКЦІОНЕРНЕ ТОВАРИСТВО",
 "libelle": "ЗАКРИТЕ АКЦІОНЕРНЕ ТОВАРИСТВО",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": null,
 "total": 11468,
 "actives": 3192
@@ -154,7 +154,7 @@
 {
 "forme": "ДЕРЖАВНЕ ПІДПРИЄМСТВО",
 "libelle": "ДЕРЖАВНЕ ПІДПРИЄМСТВО",
-"categorie": "AUTRE",
+"categorie": "PUBLIC",
 "elf": null,
 "total": 6932,
 "actives": 2272
@@ -162,7 +162,7 @@
 {
 "forme": "ВІДКРИТЕ АКЦІОНЕРНЕ ТОВАРИСТВО",
 "libelle": "ВІДКРИТЕ АКЦІОНЕРНЕ ТОВАРИСТВО",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": null,
 "total": 6810,
 "actives": 843
@@ -170,7 +170,7 @@
 {
 "forme": "СПОЖИВЧЕ ТОВАРИСТВО",
 "libelle": "СПОЖИВЧЕ ТОВАРИСТВО",
-"categorie": "AUTRE",
+"categorie": "COOPERATIVE",
 "elf": null,
 "total": 6649,
 "actives": 3937
@@ -178,7 +178,7 @@
 {
 "forme": "ПРИВАТНЕ АКЦІОНЕРНЕ ТОВАРИСТВО",
 "libelle": "ПРИВАТНЕ АКЦІОНЕРНЕ ТОВАРИСТВО",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": null,
 "total": 6642,
 "actives": 4696
@@ -186,7 +186,7 @@
 {
 "forme": "САДІВНИЧЕ ТОВАРИСТВО",
 "libelle": "САДІВНИЧЕ ТОВАРИСТВО",
-"categorie": "AUTRE",
+"categorie": "ASSOCIATION",
 "elf": null,
 "total": 4764,
 "actives": 4501
@@ -210,7 +210,7 @@
 {
 "forme": "ВИРОБНИЧИЙ КООПЕРАТИВ",
 "libelle": "ВИРОБНИЧИЙ КООПЕРАТИВ",
-"categorie": "AUTRE",
+"categorie": "COOPERATIVE",
 "elf": null,
 "total": 3772,
 "actives": 1943
@@ -234,7 +234,7 @@
 {
 "forme": "АСОЦІАЦІЯ",
 "libelle": "АСОЦІАЦІЯ",
-"categorie": "AUTRE",
+"categorie": "ASSOCIATION",
 "elf": null,
 "total": 3306,
 "actives": 2412
@@ -242,7 +242,7 @@
 {
 "forme": "СІЛЬСЬКОГОСПОДАРСЬКИЙ ВИРОБНИЧИЙ КООПЕРАТИВ",
 "libelle": "СІЛЬСЬКОГОСПОДАРСЬКИЙ ВИРОБНИЧИЙ КООПЕРАТИВ",
-"categorie": "AUTRE",
+"categorie": "COOPERATIVE",
 "elf": null,
 "total": 2586,
 "actives": 805
@@ -258,7 +258,7 @@
 {
 "forme": "ОРГАН САМООРГАНІЗАЦІЇ НАСЕЛЕННЯ",
 "libelle": "ОРГАН САМООРГАНІЗАЦІЇ НАСЕЛЕННЯ",
-"categorie": "AUTRE",
+"categorie": "ASSOCIATION",
 "elf": null,
 "total": 2389,
 "actives": 1983
@@ -266,7 +266,7 @@
 {
 "forme": "ЖИТЛОВО-БУДІВЕЛЬНИЙ КООПЕРАТИВ",
 "libelle": "ЖИТЛОВО-БУДІВЕЛЬНИЙ КООПЕРАТИВ",
-"categorie": "AUTRE",
+"categorie": "COOPERATIVE",
 "elf": null,
 "total": 2208,
 "actives": 1776
@@ -290,7 +290,7 @@
 {
 "forme": "СПІЛКА ОБ'ЄДНАНЬ ГРОМАДЯН",
 "libelle": "СПІЛКА ОБ'ЄДНАНЬ ГРОМАДЯН",
-"categorie": "AUTRE",
+"categorie": "ASSOCIATION",
 "elf": null,
 "total": 2019,
 "actives": 1887
@@ -314,7 +314,7 @@
 {
 "forme": "ПОВНЕ ТОВАРИСТВО",
 "libelle": "ПОВНЕ ТОВАРИСТВО",
-"categorie": "AUTRE",
+"categorie": "PERSONNES",
 "elf": null,
 "total": 1958,
 "actives": 1095
@@ -322,7 +322,7 @@
 {
 "forme": "АКЦІОНЕРНЕ ТОВАРИСТВО",
 "libelle": "АКЦІОНЕРНЕ ТОВАРИСТВО",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": null,
 "total": 1894,
 "actives": 968
@@ -338,7 +338,7 @@
 {
 "forme": "ПУБЛІЧНЕ АКЦІОНЕРНЕ ТОВАРИСТВО",
 "libelle": "ПУБЛІЧНЕ АКЦІОНЕРНЕ ТОВАРИСТВО",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": null,
 "total": 1748,
 "actives": 912
@@ -346,7 +346,7 @@
 {
 "forme": "СІЛЬСЬКОГОСПОДАРСЬКИЙ ОБСЛУГОВУЮЧИЙ КООПЕРАТИВ",
 "libelle": "СІЛЬСЬКОГОСПОДАРСЬКИЙ ОБСЛУГОВУЮЧИЙ КООПЕРАТИВ",
-"categorie": "AUTRE",
+"categorie": "COOPERATIVE",
 "elf": null,
 "total": 1726,
 "actives": 1109
@@ -354,7 +354,7 @@
 {
 "forme": "КРЕДИТНА СПІЛКА",
 "libelle": "КРЕДИТНА СПІЛКА",
-"categorie": "AUTRE",
+"categorie": "ASSOCIATION",
 "elf": null,
 "total": 1389,
 "actives": 904
@@ -362,7 +362,7 @@
 {
 "forme": "ГАРАЖНИЙ КООПЕРАТИВ",
 "libelle": "ГАРАЖНИЙ КООПЕРАТИВ",
-"categorie": "AUTRE",
+"categorie": "COOPERATIVE",
 "elf": null,
 "total": 1213,
 "actives": 1156
@@ -370,7 +370,7 @@
 {
 "forme": "ТОВАРИСТВО З ДОДАТКОВОЮ ВІДПОВІДАЛЬНІСТЮ",
 "libelle": "ТОВАРИСТВО З ДОДАТКОВОЮ ВІДПОВІДАЛЬНІСТЮ",
-"categorie": "AUTRE",
+"categorie": "LIMITEE",
 "elf": null,
 "total": 1131,
 "actives": 724
@@ -378,7 +378,7 @@
 {
 "forme": "СПОЖИВЧИЙ КООПЕРАТИВ",
 "libelle": "СПОЖИВЧИЙ КООПЕРАТИВ",
-"categorie": "AUTRE",
+"categorie": "COOPERATIVE",
 "elf": null,
 "total": 1114,
 "actives": 801
@@ -418,7 +418,7 @@
 {
 "forme": "ГРОМАДСЬКА СПІЛКА",
 "libelle": "ГРОМАДСЬКА СПІЛКА",
-"categorie": "AUTRE",
+"categorie": "ASSOCIATION",
 "elf": null,
 "total": 781,
 "actives": 777
@@ -450,7 +450,7 @@
 {
 "forme": "КОМАНДИТНЕ ТОВАРИСТВО",
 "libelle": "КОМАНДИТНЕ ТОВАРИСТВО",
-"categorie": "AUTRE",
+"categorie": "PERSONNES",
 "elf": null,
 "total": 524,
 "actives": 259
@@ -458,7 +458,7 @@
 {
 "forme": "СПІЛКА СПОЖИВЧИХ ТОВАРИСТВ",
 "libelle": "СПІЛКА СПОЖИВЧИХ ТОВАРИСТВ",
-"categorie": "AUTRE",
+"categorie": "ASSOCIATION",
 "elf": null,
 "total": 488,
 "actives": 280
@@ -466,7 +466,7 @@
 {
 "forme": "КООПЕРАТИВИ",
 "libelle": "КООПЕРАТИВИ",
-"categorie": "AUTRE",
+"categorie": "COOPERATIVE",
 "elf": null,
 "total": 480,
 "actives": 42
@@ -482,7 +482,7 @@
 {
 "forme": "ПРЕДСТАВНИЦТВО",
 "libelle": "ПРЕДСТАВНИЦТВО",
-"categorie": "AUTRE",
+"categorie": "SUCCURSALE",
 "elf": null,
 "total": 369,
 "actives": 21
@@ -490,7 +490,7 @@
 {
 "forme": "ТВОРЧА СПІЛКА (ІНША ПРОФЕСІЙНА ОРГАНІЗАЦІЯ)",
 "libelle": "ТВОРЧА СПІЛКА (ІНША ПРОФЕСІЙНА ОРГАНІЗАЦІЯ)",
-"categorie": "AUTRE",
+"categorie": "ASSOCIATION",
 "elf": null,
 "total": 363,
 "actives": 346
@@ -506,7 +506,7 @@
 {
 "forme": "ФІЛІЯ (ІНШИЙ ВІДОКРЕМЛЕНИЙ ПІДРОЗДІЛ)",
 "libelle": "ФІЛІЯ (ІНШИЙ ВІДОКРЕМЛЕНИЙ ПІДРОЗДІЛ)",
-"categorie": "AUTRE",
+"categorie": "SUCCURSALE",
 "elf": null,
 "total": 319,
 "actives": 134
@@ -546,7 +546,7 @@
 {
 "forme": "КОМУНАЛЬНА УСТАНОВА",
 "libelle": "КОМУНАЛЬНА УСТАНОВА",
-"categorie": "AUTRE",
+"categorie": "PUBLIC",
 "elf": null,
 "total": 192,
 "actives": 191
@@ -562,7 +562,7 @@
 {
 "forme": "СІЛЬСЬКОГОСПОДАРСЬКИЙ КООПЕРАТИВ",
 "libelle": "СІЛЬСЬКОГОСПОДАРСЬКИЙ КООПЕРАТИВ",
-"categorie": "AUTRE",
+"categorie": "COOPERATIVE",
 "elf": null,
 "total": 119,
 "actives": 112
@@ -578,7 +578,7 @@
 {
 "forme": "НЕДЕРЖАВНИЙ ПЕНСІЙНИЙ ФОНД",
 "libelle": "НЕДЕРЖАВНИЙ ПЕНСІЙНИЙ ФОНД",
-"categorie": "AUTRE",
+"categorie": "PUBLIC",
 "elf": null,
 "total": 88,
 "actives": 62
@@ -602,7 +602,7 @@
 {
 "forme": "КАЗЕННЕ ПІДПРИЄМСТВО",
 "libelle": "КАЗЕННЕ ПІДПРИЄМСТВО",
-"categorie": "AUTRE",
+"categorie": "PUBLIC",
 "elf": null,
 "total": 55,
 "actives": 11
@@ -618,7 +618,7 @@
 {
 "forme": "ОБ'ЄДНАННЯ ГРОМАДЯН, ПРОФСПІЛКИ, БЛАГОДІЙНІ ОРГАНІЗАЦІЇ ТА ІНШІ ПОДІБНІ ОРГАНІЗАЦІЇ",
 "libelle": "ОБ'ЄДНАННЯ ГРОМАДЯН, ПРОФСПІЛКИ, БЛАГОДІЙНІ ОРГАНІЗАЦІЇ ТА ІНШІ ПОДІБНІ ОРГАНІЗАЦІЇ",
-"categorie": "AUTRE",
+"categorie": "FONDATION",
 "elf": null,
 "total": 45,
 "actives": 19
@@ -634,7 +634,7 @@
 {
 "forme": "КОМУНАЛЬНЕ НЕКОМЕРЦІЙНЕ ТОВАРИСТВО",
 "libelle": "КОМУНАЛЬНЕ НЕКОМЕРЦІЙНЕ ТОВАРИСТВО",
-"categorie": "AUTRE",
+"categorie": "PUBLIC",
 "elf": null,
 "total": 43,
 "actives": 43
@@ -666,7 +666,7 @@
 {
 "forme": "МОЛОДІЖНА ГРОМАДСЬКА ОРГАНІЗАЦІЯ",
 "libelle": "МОЛОДІЖНА ГРОМАДСЬКА ОРГАНІЗАЦІЯ",
-"categorie": "AUTRE",
+"categorie": "ASSOCIATION",
 "elf": null,
 "total": 23,
 "actives": 23
@@ -682,7 +682,7 @@
 {
 "forme": "ДЕРЖАВНА УСТАНОВА",
 "libelle": "ДЕРЖАВНА УСТАНОВА",
-"categorie": "AUTRE",
+"categorie": "PUBLIC",
 "elf": null,
 "total": 19,
 "actives": 18
@@ -690,7 +690,7 @@
 {
 "forme": "АСОЦІАЦІЇ ОРГАНІВ МІСЦЕВОГО САМОВРЯДУВАННЯ ТА ЇХ ДОБРОВІЛЬНІ ОБЄДНАННЯ",
 "libelle": "АСОЦІАЦІЇ ОРГАНІВ МІСЦЕВОГО САМОВРЯДУВАННЯ ТА ЇХ ДОБРОВІЛЬНІ ОБЄДНАННЯ",
-"categorie": "AUTRE",
+"categorie": "PUBLIC",
 "elf": null,
 "total": 15,
 "actives": 14
@@ -698,7 +698,7 @@
 {
 "forme": "ДЕРЖАВНА АКЦІОНЕРНА КОМПАНІЯ (ТОВАРИСТВО)",
 "libelle": "ДЕРЖАВНА АКЦІОНЕРНА КОМПАНІЯ (ТОВАРИСТВО)",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": null,
 "total": 14,
 "actives": 1
@@ -714,7 +714,7 @@
 {
 "forme": "ДЕРЖАВНЕ НЕКОМЕРЦІЙНЕ ТОВАРИСТВО",
 "libelle": "ДЕРЖАВНЕ НЕКОМЕРЦІЙНЕ ТОВАРИСТВО",
-"categorie": "AUTRE",
+"categorie": "PUBLIC",
 "elf": null,
 "total": 7,
 "actives": 7
@@ -730,7 +730,7 @@
 {
 "forme": "АСОЦІАЦІЯ ОРГАНІВ МІСЦЕВОГО САМОВРЯДУВАННЯ",
 "libelle": "АСОЦІАЦІЯ ОРГАНІВ МІСЦЕВОГО САМОВРЯДУВАННЯ",
-"categorie": "AUTRE",
+"categorie": "PUBLIC",
 "elf": null,
 "total": 5,
 "actives": 5
@@ -746,7 +746,7 @@
 {
 "forme": "АСОЦІАЦІЯ ОБ'ЄДНАНЬ СПІВВЛАСНИКІВ БАГАТОКВАРТИРНОГО БУДИНКУ",
 "libelle": "АСОЦІАЦІЯ ОБ'ЄДНАНЬ СПІВВЛАСНИКІВ БАГАТОКВАРТИРНОГО БУДИНКУ",
-"categorie": "AUTRE",
+"categorie": "ASSOCIATION",
 "elf": null,
 "total": 3,
 "actives": 3
@@ -754,7 +754,7 @@
 {
 "forme": "ГРОМАДСЬКІ ОБ'ЄДНАННЯ, ПРОФСПІЛКИ, БЛАГОДІЙНІ ОРГАНІЗАЦІЇ ТА ІНШІ ПОДІБНІ ОРГАНІЗАЦІЇ",
 "libelle": "ГРОМАДСЬКІ ОБ'ЄДНАННЯ, ПРОФСПІЛКИ, БЛАГОДІЙНІ ОРГАНІЗАЦІЇ ТА ІНШІ ПОДІБНІ ОРГАНІЗАЦІЇ",
-"categorie": "AUTRE",
+"categorie": "FONDATION",
 "elf": null,
 "total": 3,
 "actives": 3
@@ -770,7 +770,7 @@
 {
 "forme": "КООПЕРАТИВНИЙ БАНК",
 "libelle": "КООПЕРАТИВНИЙ БАНК",
-"categorie": "AUTRE",
+"categorie": "COOPERATIVE",
 "elf": null,
 "total": 2,
 "actives": 1
@@ -778,7 +778,7 @@
 {
 "forme": "СПІЛЬНЕ КОМУНАЛЬНЕ ПІДПРИЄМСТВО",
 "libelle": "СПІЛЬНЕ КОМУНАЛЬНЕ ПІДПРИЄМСТВО",
-"categorie": "AUTRE",
+"categorie": "PUBLIC",
 "elf": null,
 "total": 2,
 "actives": 2
@@ -802,7 +802,7 @@
 {
 "forme": "ТВОРЧА СПІЛКА",
 "libelle": "ТВОРЧА СПІЛКА",
-"categorie": "AUTRE",
+"categorie": "ASSOCIATION",
 "elf": null,
 "total": 1,
 "actives": 1

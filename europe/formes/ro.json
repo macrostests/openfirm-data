@@ -2,7 +2,7 @@
 {
 "forme": "SRL",
 "libelle": "SRL",
-"categorie": "AUTRE",
+"categorie": "LIMITEE",
 "elf": "XHN1",
 "total": 2799589,
 "actives": 1301770
@@ -10,7 +10,7 @@
 {
 "forme": "PFA",
 "libelle": "PFA",
-"categorie": "AUTRE",
+"categorie": "INDIVIDUELLE",
 "elf": "FJQ8",
 "total": 745667,
 "actives": 342610
@@ -18,7 +18,7 @@
 {
 "forme": "II",
 "libelle": "II",
-"categorie": "AUTRE",
+"categorie": "INDIVIDUELLE",
 "elf": "DUGD",
 "total": 251431,
 "actives": 114357
@@ -26,7 +26,7 @@
 {
 "forme": "PF",
 "libelle": "PF",
-"categorie": "AUTRE",
+"categorie": "INDIVIDUELLE",
 "elf": null,
 "total": 190655,
 "actives": 0
@@ -34,7 +34,7 @@
 {
 "forme": "AF",
 "libelle": "AF",
-"categorie": "AUTRE",
+"categorie": "PERSONNES",
 "elf": "TH8A",
 "total": 120726,
 "actives": 0
@@ -42,7 +42,7 @@
 {
 "forme": "IF",
 "libelle": "IF",
-"categorie": "AUTRE",
+"categorie": "PERSONNES",
 "elf": null,
 "total": 56787,
 "actives": 25918
@@ -66,7 +66,7 @@
 {
 "forme": "CA",
 "libelle": "CA",
-"categorie": "AUTRE",
+"categorie": "COOPERATIVE",
 "elf": null,
 "total": 3452,
 "actives": 2958
@@ -90,7 +90,7 @@
 {
 "forme": "SCS",
 "libelle": "SCS",
-"categorie": "AUTRE",
+"categorie": "PERSONNES",
 "elf": "V0FL",
 "total": 1465,
 "actives": 113
@@ -98,7 +98,7 @@
 {
 "forme": "OCR",
 "libelle": "OCR",
-"categorie": "AUTRE",
+"categorie": "COOPERATIVE",
 "elf": null,
 "total": 1317,
 "actives": 90
@@ -106,7 +106,7 @@
 {
 "forme": "OCC",
 "libelle": "OCC",
-"categorie": "AUTRE",
+"categorie": "COOPERATIVE",
 "elf": null,
 "total": 1304,
 "actives": 16
@@ -114,7 +114,7 @@
 {
 "forme": "RA",
 "libelle": "RA",
-"categorie": "AUTRE",
+"categorie": "PUBLIC",
 "elf": "CUGP",
 "total": 1252,
 "actives": 171
@@ -122,7 +122,7 @@
 {
 "forme": "OCM",
 "libelle": "OCM",
-"categorie": "AUTRE",
+"categorie": "COOPERATIVE",
 "elf": null,
 "total": 591,
 "actives": 29
@@ -170,7 +170,7 @@
 {
 "forme": "OC",
 "libelle": "OC",
-"categorie": "AUTRE",
+"categorie": "COOPERATIVE",
 "elf": null,
 "total": 44,
 "actives": 0

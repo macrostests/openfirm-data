@@ -26,7 +26,7 @@
 {
 "forme": "ESEK",
 "libelle": "Eierseksjonssameie",
-"categorie": "AUTRE",
+"categorie": "ASSOCIATION",
 "elf": "ZQ0Q",
 "total": 33703,
 "actives": 33703
@@ -34,7 +34,7 @@
 {
 "forme": "UTLA",
 "libelle": "Utenlandsk enhet",
-"categorie": "AUTRE",
+"categorie": "SUCCURSALE",
 "elf": null,
 "total": 28862,
 "actives": 28862
@@ -50,7 +50,7 @@
 {
 "forme": "BRL",
 "libelle": "Borettslag",
-"categorie": "AUTRE",
+"categorie": "COOPERATIVE",
 "elf": "O0EU",
 "total": 10234,
 "actives": 10201
@@ -74,7 +74,7 @@
 {
 "forme": "SAM",
 "libelle": "Tingsrettslig sameie",
-"categorie": "AUTRE",
+"categorie": "PERSONNES",
 "elf": null,
 "total": 7334,
 "actives": 7334
@@ -130,7 +130,7 @@
 {
 "forme": "BA",
 "libelle": "Selskap med begrenset ansvar",
-"categorie": "AUTRE",
+"categorie": "LIMITEE",
 "elf": "Q0Q1",
 "total": 701,
 "actives": 701

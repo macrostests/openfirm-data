@@ -18,7 +18,7 @@
 {
 "forme": "Poslovna enota",
 "libelle": "Poslovna enota",
-"categorie": "AUTRE",
+"categorie": "SUCCURSALE",
 "elf": null,
 "total": 29481,
 "actives": 29481
@@ -66,7 +66,7 @@
 {
 "forme": "Registrirani sobodajalec",
 "libelle": "Registrirani sobodajalec",
-"categorie": "AUTRE",
+"categorie": "INDIVIDUELLE",
 "elf": null,
 "total": 2731,
 "actives": 2731
@@ -74,7 +74,7 @@
 {
 "forme": "Sindikat",
 "libelle": "Sindikat",
-"categorie": "AUTRE",
+"categorie": "ASSOCIATION",
 "elf": null,
 "total": 2643,
 "actives": 2643
@@ -82,7 +82,7 @@
 {
 "forme": "Javni zavod",
 "libelle": "Javni zavod",
-"categorie": "AUTRE",
+"categorie": "PUBLIC",
 "elf": null,
 "total": 1421,
 "actives": 1421
@@ -90,7 +90,7 @@
 {
 "forme": "Del pri sobodajalcu",
 "libelle": "Del pri sobodajalcu",
-"categorie": "AUTRE",
+"categorie": "INDIVIDUELLE",
 "elf": null,
 "total": 1139,
 "actives": 1139
@@ -106,7 +106,7 @@
 {
 "forme": "Verska skupnost in podobne verske organizacije",
 "libelle": "Verska skupnost in podobne verske organizacije",
-"categorie": "AUTRE",
+"categorie": "ASSOCIATION",
 "elf": "5LXY",
 "total": 1075,
 "actives": 1075

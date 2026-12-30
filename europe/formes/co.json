@@ -34,7 +34,7 @@
 {
 "forme": "EMPRESAS UNIPERSONALES",
 "libelle": "EMPRESAS UNIPERSONALES",
-"categorie": "AUTRE",
+"categorie": "LIMITEE",
 "elf": null,
 "total": 84032,
 "actives": 57395
@@ -74,7 +74,7 @@
 {
 "forme": "CORPORACIONES",
 "libelle": "CORPORACIONES",
-"categorie": "AUTRE",
+"categorie": "ASSOCIATION",
 "elf": null,
 "total": 40964,
 "actives": 31540
@@ -170,7 +170,7 @@
 {
 "forme": "FONDO DE EMPLEADOS",
 "libelle": "FONDO DE EMPLEADOS",
-"categorie": "AUTRE",
+"categorie": "COOPERATIVE",
 "elf": null,
 "total": 2676,
 "actives": 1933
