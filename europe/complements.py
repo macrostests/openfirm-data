@@ -419,7 +419,7 @@ def us_plans(c):
                 {q('SPONS_DFE_MAIL_US_STATE', 'SF_SPONS_US_STATE')}, TRY_CAST({q('TOT_ACTIVE_PARTCP_CNT', 'SF_TOT_ACT_PARTCP_EOY_CNT', 'SF_TOT_ACT_PARTCP_BOY_CNT')} AS DOUBLE), TRY_CAST({q('TOT_ACT_RTD_SEP_BENEF_CNT', 'SF_TOT_PARTCP_EOY_CNT', 'TOT_PARTCP_BOY_CNT')} AS DOUBLE) FROM s""")
             os.remove("/tmp/a.csv")
     c.execute(f"""CREATE TABLE t AS SELECT numero, an annee, mode(nom) nom, mode(activite) naics, mode(etat) etat, max(actifs) participants_actifs, max(total) participants, count(*) plans
-        FROM d WHERE numero IS NOT NULL AND coalesce(actifs, total) > 0 AND regexp_matches(nom, '{FORME_US}') GROUP BY 1, 2""")
+        FROM d WHERE numero IS NOT NULL AND coalesce(actifs, total) > 0 AND regexp_matches(nom, '{FORME_US}') AND nom NOT LIKE '%@%' GROUP BY 1, 2""")
 
 
 def us_associations(c):
@@ -616,6 +616,104 @@ def nz_associations(c):
         {nb('TotalGrossIncome')} recettes_nzd, {nb('TotalExpenditure')} depenses_nzd, {nb('TotalAssets')} actif_nzd, {nb('TotalLiabilities')} dettes_nzd, {nb('NumberOfFulltimeEmployees')} temps_plein, {nb('NumberOfParttimeEmployees')} temps_partiel
         FROM Organisations JOIN AnnualReturn USING (OrganisationId) WHERE regexp_full_match(trim(NZBNNumber), '[0-9]{{13}}') AND coalesce(DeregistrationDate, '') = ''""")
     print("exercices :", c.execute("SELECT year(exercice), count(*) FROM t GROUP BY 1 ORDER BY 1 DESC LIMIT 8").fetchall(), flush=True)
+
+
+def gb_paiements(c):
+    """Délais de paiement déclarés par les grandes sociétés (Open Government Licence) : jours moyens et part payée en retard, tous les semestres."""
+    telecharger("https://check-payment-practices.service.gov.uk/export/csv/", "/tmp/a.csv"); lire_csv(c, "s", "/tmp/a.csv", delim=",", quote='"', escape='"')
+    n = lambda x: f'TRY_CAST("{x}" AS DOUBLE)'
+    c.execute(f"""CREATE TABLE t AS SELECT "Company number" numero, "Report Id" rapport, "Start date" debut, "End date" fin, "Filing date" depose_le, {n('Average time to pay')} jours_moyens, {n('% Invoices paid within 30 days')} pct_30_jours,
+        {n('% Invoices paid later than 60 days')} pct_plus_60_jours, {n('% Invoices not paid within agreed terms')} pct_hors_delai, {n('Shortest (or only) standard payment period')} delai_standard_jours, "URL" lien FROM s""")
+
+
+def gb_devoir(c):
+    """Registre des déclarations sur l'esclavage moderne (Open Government Licence) : politiques, contrôles et tranche de ventes. Signataire et courriel non gardés."""
+    n = 0
+    for an in range(2020, time.gmtime().tm_year + 2):
+        try:
+            telecharger(f"https://downloads.modern-slavery-statement-registry.service.gov.uk/publicdownloads/StatementSummaries{an}.csv", "/tmp/a.csv")
+        except urllib.error.HTTPError as e:
+            print(an, "absent", e.code); continue
+        if os.path.getsize("/tmp/a.csv") < 3000:
+            continue
+        lire_csv(c, "s", "/tmp/a.csv", delim=",", quote='"', escape='"')
+        c.execute(("INSERT INTO t " if n else "CREATE TABLE t AS ") + """SELECT CompanyNumber numero, StatementYear annee, SectorType secteur, Turnover tranche_ventes, GroupSubmission groupe, StatementIncludesPolicies politiques, StatementIncludesRisksAssessment risques,
+            StatementIncludesDueDiligence controles, StatementIncludesTraining formation, StatementSummaryURL lien FROM s WHERE coalesce(CompanyNumber, '') <> ''"""); n += 1
+
+
+def fr_emissions(c):
+    """ADEME, bilans d'émissions de gaz à effet de serre publiés (Licence Ouverte 2.0). Responsable du suivi, téléphone et courriel non gardés."""
+    import csv
+    u, L = "https://data.ademe.fr/data-fair/api/v1/datasets/9nd9avrbto3l14md-wkode4o/lines?size=1000", []
+    while u:
+        r = json.loads(page(u)); L += r["results"]; u = r.get("next")
+        if not r["results"]:
+            break
+    k = sorted({x for l in L for x in l if re.fullmatch(r"emissions_publication_p\d\d", x)}); print(len(L), "bilans ; postes", k, flush=True)
+    def somme(l, m):
+        v = [float(l[x]) for x in k if re.search(m, x) and isinstance(l.get(x), (int, float))]
+        return sum(v) if v else ""
+    with open("/tmp/b.csv", "w", newline="") as g:
+        w = csv.writer(g, quoting=csv.QUOTE_ALL); w.writerow("numero bilan publie_le annee methode salaries consolidation scope_1_t scope_2_t total_t".split())
+        for l in L:
+            w.writerow([re.sub(r"\D", "", str(l.get("siren_principal") or ""))[:9], l.get("id"), l.get("date_de_publication"), l.get("annee_de_reporting"), l.get("methode_beges_v4v5"),
+                        l.get("nombre_de_salariesdagents_de_lensemble_des_siren_declares_sur_ce_bilan_lors_de_lannee_de_reporting_du_bilan"), l.get("mode_de_consolidation"), somme(l, "_p1"), somme(l, "_p2"), somme(l, "_p")])
+    c.execute("CREATE TABLE t AS SELECT * REPLACE (TRY_CAST(scope_1_t AS DOUBLE) AS scope_1_t, TRY_CAST(scope_2_t AS DOUBLE) AS scope_2_t, TRY_CAST(total_t AS DOUBLE) AS total_t) FROM read_csv('/tmp/b.csv', header=true, all_varchar=true) WHERE length(numero) = 9")
+
+
+def co_marches(c):
+    """SECOP II (datos.gov.co, CC BY-SA 4.0) : contrats publics par fournisseur ayant un NIT. Représentants légaux non demandés."""
+    c.execute("CREATE TABLE d (numero VARCHAR, contrats DOUBLE, valeur DOUBLE, dernier VARCHAR, acheteurs DOUBLE)"); n = 0
+    while True:
+        q = urllib.parse.urlencode({"$select": "documento_proveedor,count(id_contrato) as n,sum(valor_del_contrato) as v,max(fecha_de_firma) as d,count(distinct nit_entidad) as a", "$where": "tipodocproveedor='NIT'",
+                                    "$group": "documento_proveedor", "$order": "documento_proveedor", "$limit": 50000, "$offset": n})
+        r = json.loads(page("https://www.datos.gov.co/resource/jbjy-vk9h.json?" + q, 600)); n += len(r)
+        c.executemany("INSERT INTO d VALUES (?, ?, ?, ?, ?)", [(re.sub(r"\D", "", x.get("documento_proveedor") or "")[:9], x.get("n"), x.get("v"), (x.get("d") or "")[:10], x.get("a")) for x in r] or [(None,) * 5])
+        if len(r) < 50000:
+            break
+    c.execute("CREATE TABLE t AS SELECT numero, sum(contrats) contrats, sum(valeur) valeur_cop, max(dernier) dernier_contrat, max(acheteurs) acheteurs FROM d WHERE length(numero) = 9 GROUP BY 1")
+
+
+def br_dettes(c):
+    """PGFN, dette fiscale active de l'État (données ouvertes) : total par société, débiteur principal seulement. Les personnes physiques ne sont jamais rangées."""
+    b = "https://dadosabertos.pgfn.gov.br/"; lire = lambda u: page(u).decode("latin-1")
+    t = sorted(re.findall(r'href="(20\d\d_trimestre_\d\d)/"', lire(b)))[-1]
+    z = [x for x in re.findall(r'href="([^"?]+[.]zip)"', lire(f"{b}{t}/"))]; print(t, z, flush=True)
+    c.execute("CREATE TABLE d (numero VARCHAR, genre VARCHAR, inscriptions BIGINT, montant DOUBLE, ajuizado DOUBLE, premiere DATE, derniere DATE)")
+    import shutil
+    for x in z:
+        telecharger(f"{b}{t}/{x}", "/tmp/z.zip"); genre = "FGTS" if "FGTS" in x.upper() else "sociale" if "NAO" not in x.upper() else "fiscale"
+        with zipfile.ZipFile("/tmp/z.zip") as f:
+            for m in f.namelist():
+                with f.open(m) as a, open("/tmp/a.csv", "wb") as g:
+                    shutil.copyfileobj(a, g)
+                c.execute(f"""INSERT INTO d SELECT left(regexp_replace(CPF_CNPJ, '[^0-9]', '', 'g'), 8), '{genre}', count(*), sum(v), sum(v) FILTER (upper(INDICADOR_AJUIZADO) = 'SIM'), min(j), max(j)
+                    FROM (SELECT *, TRY_CAST(CASE WHEN contains(VALOR_CONSOLIDADO, ',') THEN replace(replace(VALOR_CONSOLIDADO, '.', ''), ',', '.') ELSE VALOR_CONSOLIDADO END AS DOUBLE) v, TRY_CAST(try_strptime(DATA_INSCRICAO, '%d/%m/%Y') AS DATE) j
+                        FROM read_csv('/tmp/a.csv', delim=';', header=true, all_varchar=true, encoding='latin-1', ignore_errors=true))
+                    WHERE length(regexp_replace(CPF_CNPJ, '[^0-9]', '', 'g')) = 14 AND CPF_CNPJ NOT LIKE '%X%' AND upper(TIPO_PESSOA) LIKE '%JUR%' AND upper(TIPO_DEVEDOR) LIKE 'PRINCIPAL%' GROUP BY 1""")
+        print(x, c.execute("SELECT count(*), sum(inscriptions) FROM d").fetchone(), flush=True)
+    c.execute(f"""CREATE TABLE t AS SELECT numero, '{t}' etat_au, sum(inscriptions) inscriptions, sum(montant) montant_brl, sum(ajuizado) en_justice_brl, sum(montant) FILTER (genre = 'fiscale') fiscale_brl, sum(montant) FILTER (genre = 'sociale') sociale_brl,
+        sum(montant) FILTER (genre = 'FGTS') fgts_brl, min(premiere) premiere, max(derniere) derniere FROM d GROUP BY numero""")
+
+
+def us_marches(c):
+    """USAspending (domaine public) : montant des contrats fédéraux des douze derniers mois, par fournisseur ayant un numéro UEI. Un nom sans forme de société est écarté."""
+    L, p = [], 1
+    while True:
+        rq = urllib.request.Request("https://api.usaspending.gov/api/v2/recipient/", headers={**UA, "Content-Type": "application/json"}, data=json.dumps({"order": "desc", "sort": "amount", "page": p, "limit": 1000, "award_type": "contracts"}).encode())
+        for i in range(5):
+            try:
+                r = json.loads(urllib.request.urlopen(rq, timeout=180).read()); break
+            except OSError:
+                if i == 4:
+                    raise
+                time.sleep(15 * 2 ** i)
+        L += [{"numero": x["uei"], "nom": x["name"], "niveau": x["recipient_level"], "contrats_12_mois_usd": x["amount"], "lien": "https://www.usaspending.gov/recipient/" + x["id"] + "/latest"} for x in r["results"] if x.get("uei")]
+        if not r["page_metadata"]["hasNext"] or p > 1000:
+            break
+        p += 1; time.sleep(0.3)
+    open("/tmp/a.json", "w").write("\n".join(json.dumps(x) for x in L))
+    c.execute(f"CREATE TABLE t AS SELECT * FROM read_json('/tmp/a.json', format='newline_delimited') WHERE regexp_matches(upper(nom), '{FORME_US}')")
 
 
 def base(c, f):
