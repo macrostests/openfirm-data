@@ -99,7 +99,7 @@ def peppol_numeros(cc, q):
     if cc == "nl":   # KVK, sinon numéro de TVA
         return T(sch.eq("0106") & ch.str.fullmatch(r"\d{8}"), ch).mask(sch.eq("9944") & v.str.fullmatch(r"NL\d{9}B\d{2}"), v)
     if cc == "dk":   # CVR, sur le participant ou dans les autres identifiants
-        a = T(sch.isin(["0184", "9902", "0198"]) & ch.str.fullmatch(r"\d{8}"), ch); b = ids.str.extract(r"(?i)CVR[^=|]*=(?:DK)?(\d{8})(?!\d)")[0].fillna(""); return a.where(a.ne(""), b)
+        a = T(sch.isin(["0184", "9902", "0198"]) & ch.str.fullmatch(r"\d{8}"), ch); e = ids.str.extract(r"(?i)(?:^|\|)([a-z:]{3,8})=(?:DK)?(\d{8})(?![\d])"); print("[dk] types d'identifiants", e[0].value_counts().head(5).to_dict(), flush=True); b = e[1].fillna(""); return a.where(a.ne(""), b)
     if cc == "ae":
         return T(sch.eq("0235") & ch.str.fullmatch(r"\d{10}"), ch)
     if cc == "is":
