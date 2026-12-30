@@ -716,6 +716,48 @@ def us_marches(c):
     c.execute(f"CREATE TABLE t AS SELECT * FROM read_json('/tmp/a.json', format='newline_delimited') WHERE regexp_matches(upper(nom), '{FORME_US}')")
 
 
+def sk_marches(c):
+    """CRZ, registre central des contrats publics (Slovaquie) : contrats des douze derniers mois par société fournisseur. Texte, signataires et adresses non gardés."""
+    import concurrent.futures, csv, datetime as D, io, xml.etree.ElementTree as ET
+    def jour(d):
+        try:
+            z = zipfile.ZipFile(io.BytesIO(page(f"https://www.crz.gov.sk/export/{d}.zip")))
+        except (urllib.error.HTTPError, zipfile.BadZipFile):
+            return []
+        return [[re.sub(r"\D", "", x.findtext(k) or "") for k in ("ico", "ico1")] + [x.findtext(k) or "" for k in ("suma_spolu", "suma_zmluva", "datum_zverejnene", "ID")] for m in z.namelist() for x in ET.fromstring(z.read(m))]
+    h = D.date.today(); J = [str(h - D.timedelta(i)) for i in range(1, 366)]
+    with open("/tmp/b.csv", "w", newline="") as g, concurrent.futures.ThreadPoolExecutor(3) as x:
+        w = csv.writer(g, quoting=csv.QUOTE_ALL); w.writerow("ico ico1 total contrat le ref".split()); n = 0
+        for r in x.map(jour, J):
+            w.writerows(r); n += bool(r)
+    print("jours lus", n, flush=True)
+    c.execute("CREATE TABLE s AS SELECT * FROM read_csv('/tmp/b.csv', header=true, all_varchar=true)")
+    a, b, t = c.execute("SELECT count(DISTINCT ico), count(DISTINCT ico1), count(*) FROM s").fetchone(); print("numéros distincts : ico", a, "ico1", b, "contrats", t, flush=True)
+    f, o = ("ico", "ico1") if a > b else ("ico1", "ico")    # les acheteurs publics sont bien moins nombreux que les fournisseurs
+    v = "CASE WHEN coalesce(TRY_CAST(total AS DOUBLE), 0) > 0 THEN TRY_CAST(total AS DOUBLE) ELSE TRY_CAST(contrat AS DOUBLE) END"
+    c.execute(f"""CREATE TABLE t AS SELECT {f} numero, count(*) contrats_12_mois, sum(v) FILTER (v BETWEEN 0 AND 1e10) valeur_eur, count(DISTINCT {o}) acheteurs, max(le[1:10]) dernier_contrat
+        FROM (SELECT *, {v} v FROM s QUALIFY row_number() OVER (PARTITION BY ref ORDER BY le DESC) = 1) WHERE length({f}) = 8 GROUP BY 1""")
+
+
+def br_sanctions(c):
+    """Portail de la transparence (Brésil) : sociétés exclues des marchés publics (CEIS) ou punies pour corruption (CNEP). Personnes physiques jamais lues."""
+    import datetime as D
+    n = 0
+    for reg in ("ceis", "cnep"):
+        for i in range(1, 12):
+            d = (D.date.today() - D.timedelta(i)).strftime("%Y%m%d")
+            try:
+                extraire(f"https://portaldatransparencia.gov.br/download-de-dados/{reg}/{d}", r"(?i)[.]csv$", "/tmp/a.csv"); break
+            except (urllib.error.HTTPError, zipfile.BadZipFile):
+                continue
+        else:
+            raise RuntimeError(reg + " introuvable")
+        lire_csv(c, "s", "/tmp/a.csv", delim=";", quote='"', escape='"')
+        k = colonnes(c, "s"); q = lambda m: next((f'"{x}"' for x in k if re.search(m, x.upper())), "NULL")
+        c.execute(("INSERT INTO t " if n else "CREATE TABLE t AS ") + f"""SELECT left(regexp_replace({q('CPF OU CNPJ|CNPJ OU CPF')}, '[^0-9]', '', 'g'), 8) numero, '{reg.upper()}' registre, {q('CATEGORIA')} sanction, {q('DATA IN.CIO')} debut, {q('DATA FINAL')} fin,
+            {q('^.RG.O SANC|^ORGAO SANC|SANCIONADOR')} autorite, {q('VALOR DA MULTA')} amende FROM s WHERE length(regexp_replace({q('CPF OU CNPJ|CNPJ OU CPF')}, '[^0-9]', '', 'g')) = 14 AND {q('TIPO DE PESSOA')} LIKE 'J%'"""); n += 1
+
+
 def base(c, f):
     cols = {x[0] for x in c.execute(f"DESCRIBE SELECT * FROM '{f}'").fetchall()}
     ind = "coalesce(TRY_CAST(individuelle AS BOOLEAN), false)" if "individuelle" in cols else "false"
