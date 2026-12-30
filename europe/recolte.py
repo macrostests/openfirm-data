@@ -11471,28 +11471,7 @@ def us_federal():   # 28.12 : États américains sans registre gratuit. Trois li
         telecharger(f"https://www.irs.gov/pub/irs-soi/eo{k}.csv", "/tmp/eo.csv")
         d = pd.read_csv("/tmp/eo.csv", dtype=str, usecols=["EIN", "NAME", "CITY", "STATE", "ZIP"], encoding_errors="replace")
         garder(pd.DataFrame({"numero": "EIN-" + d["EIN"], "nom": d["NAME"], "ville": d["CITY"], "etat": d["STATE"], "code_postal": d["ZIP"].str[:5], "forme_brute": "Exempt organization", "statut": "actif"}), "IRS, Exempt Organizations Business Master File", False)
-    # 2. FMCSA : transporteurs
-    try:
-        B = "https://data.transportation.gov/resource/az4n-8mr2"; L1 = json.loads(get(B + ".json?$limit=50", 120)); dispo = sorted({k for r in L1 for k in r}); print(f"[us] colonnes FMCSA : {dispo}", flush=True)
-        c = {"numero": "dot_number", "nom": "legal_name", "ville": "phy_city", "etat": "phy_state", "code_postal": "phy_zip"}; f = "business_org_desc" if "business_org_desc" in dispo else None; pas = 200000
-        for e in sorted(E):   # État par État : l'export entier et les pages profondes répondent 503
-            for essai in range(4):
-                try:
-                    telecharger(B + ".csv?" + urllib.parse.urlencode({"$select": ",".join([*c.values(), *([f] if f else [])]), "$where": f"phy_state='{e.upper()}'", "$limit": 1000000}), "/tmp/fm.csv"); break
-                except Exception as x:
-                    print(f"[us] FMCSA {e} : {type(x).__name__} {str(x)[:80]}", flush=True)
-                    if essai == 3 or getattr(x, "code", 0) in (403, 429):
-                        raise
-                    time.sleep(20 * (essai + 1))
-            d = pd.read_csv("/tmp/fm.csv", dtype=str, on_bad_lines="skip", encoding_errors="replace")
-            if f:
-                d = d[~d[f].fillna("").str.contains("individual|sole", case=False)]
-            garder(pd.DataFrame({x: d[v] for x, v in c.items()}).assign(numero=lambda x: "DOT-" + x["numero"], code_postal=lambda x: x["code_postal"].str[:5], forme_brute=d[f] if f else None, statut="autre"), "FMCSA, Company Census File", True)
-            time.sleep(30)   # 28.12 : 429 à 1 s
-        os.remove("/tmp/fm.csv")
-    except Exception as e:
-        print(f"[us] FMCSA non lu : {type(e).__name__} {str(e)[:200]}", flush=True)
-    # 2 bis. FMCSA : recensement des transporteurs publié avec les notes de sécurité (autre jeu ouvert du ministère, renouvelé chaque mois ; 30.12). Un seul appel, sans téléphone ni e-mail
+    # 2. FMCSA (le jeu az4n-8mr2 répond 429 ou 503 : remplacé le 30.12) : recensement des transporteurs publié avec les notes de sécurité (autre jeu ouvert du ministère, renouvelé chaque mois ; 30.12). Un seul appel, sans téléphone ni e-mail
     try:
         telecharger("https://datahub.transportation.gov/resource/kjg3-diqy.csv?" + urllib.parse.urlencode({"$select": "dot_number,legal_name,phy_city,phy_state,phy_zip", "$limit": 5000000}), "/tmp/fm2.csv")
         d = pd.read_csv("/tmp/fm2.csv", dtype=str, on_bad_lines="skip", encoding_errors="replace"); os.remove("/tmp/fm2.csv")
