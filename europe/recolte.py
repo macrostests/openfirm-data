@@ -11745,13 +11745,17 @@ def canada_provinces():   # 28.12 : provinces canadiennes sans registre gratuit 
 
 def peppol():   # 30.12 : annuaire Peppol (facturation électronique, directory.peppol.eu), export public complet, régénéré chaque jour. Beaucoup de pays d'un coup. Contacts (noms, téléphones, courriels) jamais lus. Écrit un seul fichier de travail ; les pays sont faits ensuite
     import collections, pyarrow as pa, pyarrow.parquet as pq, xml.etree.ElementTree as ET
-    U = "https://directory.peppol.eu/export/businesscards"
-    if not permis(U):
-        raise RuntimeError("robots.txt interdit l'export")
-    telecharger(U, "/tmp/peppol.xml"); print(f"[peppol] {os.path.getsize('/tmp/peppol.xml')/1e6:.0f} Mo ; début {open('/tmp/peppol.xml', errors='replace').read(300)!r}", flush=True)
+    import gzip, shutil
+    U = "https://directory.peppol.eu/export/businesscards-xml-no-doc-types"   # robots.txt écarte les robots de /export/ ; la page « Export data » décrit pourtant ce téléchargement pour des programmes (gzip, 2 par jour au plus). Accord de Louis le 30.12 à 9 h 23, une fois par semaine
+    with urllib.request.urlopen(urllib.request.Request(U, headers=dict(UA, **{"Accept-Encoding": "gzip"})), timeout=600) as r:
+        print(f"[peppol] {r.status} {r.headers.get('Content-Type')} {r.headers.get('Content-Encoding')} taille {r.headers.get('X-Export-Content-Length') or r.headers.get('Content-Length')} du {r.headers.get('Last-Modified')}", flush=True)
+        shutil.copyfileobj(r, open("/tmp/peppol.brut", "wb"), 1 << 20)
+    gz = open("/tmp/peppol.brut", "rb").read(2) == b"\x1f\x8b"
+    with (gzip.open if gz else open)("/tmp/peppol.brut", "rb") as x:
+        print(f"[peppol] {os.path.getsize('/tmp/peppol.brut')/1e6:.0f} Mo ; début {x.read(1200)!r}", flush=True)
     C = ["pays", "id_peppol", "nom", "lieu", "ids", "site", "date"]; sc = pa.schema([(c, pa.string()) for c in C]); w = pq.ParquetWriter("/tmp/peppol.parquet", sc, compression="zstd"); L = []; n = 0; P = collections.Counter(); S = collections.Counter()
     nu = lambda t: t.rsplit("}", 1)[-1]
-    it = ET.iterparse("/tmp/peppol.xml", events=("start", "end")); _, racine = next(it)
+    it = ET.iterparse((gzip.open if gz else open)("/tmp/peppol.brut", "rb"), events=("start", "end")); _, racine = next(it)
     for ev, e in it:
         if ev != "end" or nu(e.tag) != "businesscard":
             continue
