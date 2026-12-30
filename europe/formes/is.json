@@ -10,7 +10,7 @@
 {
 "forme": "M8SS",
 "libelle": "Einkahlutafélag",
-"categorie": "AUTRE",
+"categorie": "LIMITEE",
 "elf": "M8SS",
 "total": 4792,
 "actives": 4665
@@ -50,7 +50,7 @@
 {
 "forme": "E4KB",
 "libelle": "Hlutafélag",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": "E4KB",
 "total": 226,
 "actives": 207

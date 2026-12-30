@@ -4,8 +4,8 @@
 "libelle": "Korlátolt felelősségű társaság",
 "categorie": "LIMITEE",
 "elf": "P9F2",
-"total": 17530,
-"actives": 16721
+"total": 17531,
+"actives": 16722
 },
 {
 "forme": "BKUX",
@@ -16,11 +16,11 @@
 "actives": 2762
 },
 {
-"forme": "(entreprise, forme non précisée)",
-"libelle": "(entreprise, forme non précisée)",
-"categorie": "AUTRE",
-"elf": null,
-"total": 2405,
+"forme": "Korlátolt Felelősségű Társaság",
+"libelle": "Korlátolt Felelősségű Társaság",
+"categorie": "LIMITEE",
+"elf": "P9F2",
+"total": 1998,
 "actives": 0
 },
 {
@@ -28,8 +28,8 @@
 "libelle": "Részvénytársaság",
 "categorie": "ACTIONS",
 "elf": "EO9F",
-"total": 1466,
-"actives": 1340
+"total": 1465,
+"actives": 1339
 },
 {
 "forme": "8VH3",
@@ -56,6 +56,14 @@
 "actives": 710
 },
 {
+"forme": "Részvénytársaság",
+"libelle": "Részvénytársaság",
+"categorie": "ACTIONS",
+"elf": "EO9F",
+"total": 292,
+"actives": 0
+},
+{
 "forme": "BMYJ",
 "libelle": "Egyéb alapítvány",
 "categorie": "FONDATION",
@@ -74,7 +82,7 @@
 {
 "forme": "4C5L",
 "libelle": "Ügyvédi Iroda",
-"categorie": "AUTRE",
+"categorie": "PERSONNES",
 "elf": "4C5L",
 "total": 166,
 "actives": 166
@@ -90,7 +98,7 @@
 {
 "forme": "BJ8Q",
 "libelle": "Egyéni vállalkozás",
-"categorie": "AUTRE",
+"categorie": "INDIVIDUELLE",
 "elf": "BJ8Q",
 "total": 108,
 "actives": 106
@@ -98,7 +106,7 @@
 {
 "forme": "4QRE",
 "libelle": "Önkormányzat",
-"categorie": "AUTRE",
+"categorie": "PUBLIC",
 "elf": "4QRE",
 "total": 106,
 "actives": 106
@@ -110,6 +118,14 @@
 "elf": "DPY1",
 "total": 97,
 "actives": 82
+},
+{
+"forme": "(entreprise, forme non précisée)",
+"libelle": "(entreprise, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 77,
+"actives": 0
 },
 {
 "forme": "LNY0",
@@ -142,6 +158,14 @@
 "elf": "M1DW",
 "total": 41,
 "actives": 39
+},
+{
+"forme": "Betéti Társaság",
+"libelle": "Betéti Társaság",
+"categorie": "PERSONNES",
+"elf": "S3DA",
+"total": 38,
+"actives": 0
 },
 {
 "forme": "BSK1",
@@ -178,7 +202,7 @@
 {
 "forme": "2A44",
 "libelle": "Egyéni cég",
-"categorie": "AUTRE",
+"categorie": "INDIVIDUELLE",
 "elf": "2A44",
 "total": 20,
 "actives": 20
@@ -218,7 +242,7 @@
 {
 "forme": "OII5",
 "libelle": "Egyéni ügyvéd",
-"categorie": "AUTRE",
+"categorie": "INDIVIDUELLE",
 "elf": "OII5",
 "total": 9,
 "actives": 9
@@ -248,18 +272,18 @@
 "actives": 4
 },
 {
-"forme": "HTJD",
-"libelle": "Közhasznú társaság",
-"categorie": "AUTRE",
-"elf": "HTJD",
-"total": 4,
-"actives": 4
-},
-{
 "forme": "C061",
 "libelle": "Public Limited Liability Company",
 "categorie": "ACTIONS",
 "elf": "C061",
+"total": 4,
+"actives": 4
+},
+{
+"forme": "HTJD",
+"libelle": "Közhasznú társaság",
+"categorie": "AUTRE",
+"elf": "HTJD",
 "total": 4,
 "actives": 4
 },

@@ -4,8 +4,8 @@
 "libelle": "anonim şirket",
 "categorie": "ACTIONS",
 "elf": "W2SQ",
-"total": 5381,
-"actives": 5215
+"total": 5382,
+"actives": 5216
 },
 {
 "forme": "5T3H",
@@ -20,15 +20,31 @@
 "libelle": "limited şirket",
 "categorie": "LIMITEE",
 "elf": "R5UT",
-"total": 1824,
-"actives": 1789
+"total": 1823,
+"actives": 1788
+},
+{
+"forme": "Limited Şirketi",
+"libelle": "Limited Şirketi",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 708,
+"actives": 0
 },
 {
 "forme": "(entreprise, forme non précisée)",
 "libelle": "(entreprise, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 1370,
+"total": 404,
+"actives": 0
+},
+{
+"forme": "Anonim Şirketi",
+"libelle": "Anonim Şirketi",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 258,
 "actives": 0
 },
 {
@@ -88,6 +104,14 @@
 "actives": 2
 },
 {
+"forme": "2DY1",
+"libelle": "kamu tüzel kişiliği",
+"categorie": "AUTRE",
+"elf": "2DY1",
+"total": 1,
+"actives": 1
+},
+{
 "forme": "EAD0",
 "libelle": "Company Limited by Shares",
 "categorie": "LIMITEE",
@@ -104,10 +128,10 @@
 "actives": 1
 },
 {
-"forme": "2DY1",
-"libelle": "kamu tüzel kişiliği",
+"forme": "LYA0",
+"libelle": "dernek",
 "categorie": "AUTRE",
-"elf": "2DY1",
+"elf": "LYA0",
 "total": 1,
 "actives": 1
 },
@@ -116,14 +140,6 @@
 "libelle": "SA à conseil d'administration (s.a.i.)",
 "categorie": "ACTIONS",
 "elf": "K65D",
-"total": 1,
-"actives": 1
-},
-{
-"forme": "LYA0",
-"libelle": "dernek",
-"categorie": "AUTRE",
-"elf": "LYA0",
 "total": 1,
 "actives": 1
 },

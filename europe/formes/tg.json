@@ -4,8 +4,8 @@
 "libelle": "SARL",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 13162,
-"actives": 8446
+"total": 13190,
+"actives": 8445
 },
 {
 "forme": "SARL unipersonnelle",
@@ -20,7 +20,7 @@
 "libelle": "SARL U",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 2850,
+"total": 2855,
 "actives": 0
 },
 {
@@ -28,8 +28,8 @@
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 1015,
-"actives": 20
+"total": 988,
+"actives": 23
 },
 {
 "forme": "SARLU",
@@ -44,15 +44,15 @@
 "libelle": "SA",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 730,
-"actives": 488
+"total": 728,
+"actives": 484
 },
 {
 "forme": "SAS",
 "libelle": "SAS",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 438,
+"total": 441,
 "actives": 105
 },
 {
@@ -244,7 +244,7 @@
 "libelle": "SCOOPS",
 "categorie": "COOPERATIVE",
 "elf": null,
-"total": 5,
+"total": 6,
 "actives": 5
 },
 {

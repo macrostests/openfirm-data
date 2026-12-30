@@ -4,7 +4,7 @@
 "libelle": "(entreprise, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 1168,
+"total": 933,
 "actives": 0
 },
 {
@@ -20,7 +20,7 @@
 "libelle": "SARL",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 485,
+"total": 680,
 "actives": 485
 },
 {
@@ -28,7 +28,7 @@
 "libelle": "SA",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 52,
+"total": 88,
 "actives": 52
 },
 {
@@ -44,7 +44,7 @@
 "libelle": "SAS",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 19,
+"total": 21,
 "actives": 19
 },
 {
@@ -52,7 +52,7 @@
 "libelle": "GIE",
 "categorie": "AUTRE",
 "elf": null,
-"total": 11,
+"total": 12,
 "actives": 11
 },
 {
@@ -86,5 +86,13 @@
 "elf": null,
 "total": 3,
 "actives": 3
+},
+{
+"forme": "SCOOPS",
+"libelle": "SCOOPS",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 1,
+"actives": 0
 }
 ]

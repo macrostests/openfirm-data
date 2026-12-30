@@ -10,7 +10,7 @@
 {
 "forme": "10 - DOMESTIC PROFIT",
 "libelle": "10 - DOMESTIC PROFIT",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": null,
 "total": 39899,
 "actives": 39899
@@ -34,7 +34,7 @@
 {
 "forme": "11 - FOREIGN PROFIT",
 "libelle": "11 - FOREIGN PROFIT",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": null,
 "total": 17359,
 "actives": 17359
@@ -58,7 +58,7 @@
 {
 "forme": "12 - DOMESTIC PROFESSIONAL",
 "libelle": "12 - DOMESTIC PROFESSIONAL",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": null,
 "total": 2346,
 "actives": 2346
@@ -90,7 +90,7 @@
 {
 "forme": "13 - FOREIGN PROFESSIONAL",
 "libelle": "13 - FOREIGN PROFESSIONAL",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": null,
 "total": 595,
 "actives": 595
@@ -146,7 +146,7 @@
 {
 "forme": "54 - CO-OP NON STOCK",
 "libelle": "54 - CO-OP NON STOCK",
-"categorie": "AUTRE",
+"categorie": "COOPERATIVE",
 "elf": null,
 "total": 132,
 "actives": 132
@@ -154,7 +154,7 @@
 {
 "forme": "53 - CO-OP STOCK",
 "libelle": "53 - CO-OP STOCK",
-"categorie": "AUTRE",
+"categorie": "COOPERATIVE",
 "elf": null,
 "total": 102,
 "actives": 102
@@ -210,7 +210,7 @@
 {
 "forme": "55 - CO-OP STOCK VALUE ADDED",
 "libelle": "55 - CO-OP STOCK VALUE ADDED",
-"categorie": "AUTRE",
+"categorie": "COOPERATIVE",
 "elf": null,
 "total": 9,
 "actives": 9
@@ -250,7 +250,7 @@
 {
 "forme": "51 - CO-OP NON-PROFIT",
 "libelle": "51 - CO-OP NON-PROFIT",
-"categorie": "ASSOCIATION",
+"categorie": "COOPERATIVE",
 "elf": null,
 "total": 1,
 "actives": 1

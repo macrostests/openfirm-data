@@ -1,10 +1,10 @@
 [
 {
-"forme": "(entreprise, forme non précisée)",
-"libelle": "(entreprise, forme non précisée)",
-"categorie": "AUTRE",
-"elf": null,
-"total": 3220,
+"forme": "d.o.o.",
+"libelle": "d.o.o.",
+"categorie": "LIMITEE",
+"elf": "OQWO",
+"total": 2821,
 "actives": 0
 },
 {
@@ -24,12 +24,28 @@
 "actives": 535
 },
 {
+"forme": "(entreprise, forme non précisée)",
+"libelle": "(entreprise, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 325,
+"actives": 0
+},
+{
 "forme": "28RA",
 "libelle": "Fond",
 "categorie": "FONDATION",
 "elf": "28RA",
 "total": 323,
 "actives": 218
+},
+{
+"forme": "j.d.o.o.",
+"libelle": "j.d.o.o.",
+"categorie": "LIMITEE",
+"elf": "OQWO",
+"total": 67,
+"actives": 0
 },
 {
 "forme": "9D9U",
@@ -80,6 +96,14 @@
 "actives": 6
 },
 {
+"forme": "d.d.",
+"libelle": "d.d.",
+"categorie": "ACTIONS",
+"elf": "LUMA",
+"total": 7,
+"actives": 0
+},
+{
 "forme": "ZMY8",
 "libelle": "Zaklada",
 "categorie": "FONDATION",
@@ -104,14 +128,6 @@
 "actives": 2
 },
 {
-"forme": "TSA0",
-"libelle": "Tijelo državne uprave",
-"categorie": "PUBLIC",
-"elf": "TSA0",
-"total": 3,
-"actives": 3
-},
-{
 "forme": "6RD2",
 "libelle": "Agencije I druge samostalne pravne osobe s javnim ovlastima",
 "categorie": "AUTRE",
@@ -128,6 +144,22 @@
 "actives": 2
 },
 {
+"forme": "TSA0",
+"libelle": "Tijelo državne uprave",
+"categorie": "PUBLIC",
+"elf": "TSA0",
+"total": 3,
+"actives": 3
+},
+{
+"forme": "SPJ7",
+"libelle": "Vjerska zajednica",
+"categorie": "ASSOCIATION",
+"elf": "SPJ7",
+"total": 2,
+"actives": 2
+},
+{
 "forme": "KBKD",
 "libelle": "družba z omejeno odgovornostjo",
 "categorie": "LIMITEE",
@@ -140,14 +172,6 @@
 "libelle": "Pravna osoba Katoličke Crkve",
 "categorie": "AUTRE",
 "elf": "6Q6D",
-"total": 2,
-"actives": 2
-},
-{
-"forme": "SPJ7",
-"libelle": "Vjerska zajednica",
-"categorie": "ASSOCIATION",
-"elf": "SPJ7",
 "total": 2,
 "actives": 2
 },
@@ -176,19 +200,19 @@
 "actives": 1
 },
 {
-"forme": "W2NK",
-"libelle": "Anónimi Etería",
-"categorie": "ACTIONS",
-"elf": "W2NK",
-"total": 1,
-"actives": 0
-},
-{
 "forme": "YA9S",
 "libelle": "Zajednica ustanova",
 "categorie": "FONDATION",
 "elf": "YA9S",
 "total": 1,
 "actives": 1
+},
+{
+"forme": "W2NK",
+"libelle": "Anónimi Etería",
+"categorie": "ACTIONS",
+"elf": "W2NK",
+"total": 1,
+"actives": 0
 }
 ]

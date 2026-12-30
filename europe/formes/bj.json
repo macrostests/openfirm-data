@@ -1,0 +1,58 @@
+[
+{
+"forme": "(entreprise, forme non précisée)",
+"libelle": "(entreprise, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 561,
+"actives": 0
+},
+{
+"forme": "SARL",
+"libelle": "SARL",
+"categorie": "LIMITEE",
+"elf": "KUHK",
+"total": 213,
+"actives": 0
+},
+{
+"forme": "SA",
+"libelle": "SA",
+"categorie": "ACTIONS",
+"elf": "CSUT",
+"total": 27,
+"actives": 0
+},
+{
+"forme": "CSUT",
+"libelle": "Société Anonyme",
+"categorie": "ACTIONS",
+"elf": "CSUT",
+"total": 4,
+"actives": 4
+},
+{
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 4,
+"actives": 3
+},
+{
+"forme": "SAS",
+"libelle": "SAS",
+"categorie": "ACTIONS",
+"elf": "T3IW",
+"total": 2,
+"actives": 0
+},
+{
+"forme": "GIE",
+"libelle": "GIE",
+"categorie": "AUTRE",
+"elf": "5F9K",
+"total": 1,
+"actives": 0
+}
+]

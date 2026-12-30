@@ -1,10 +1,26 @@
 [
 {
+"forme": "Sociedad de Responsabilidad Limitada",
+"libelle": "Sociedad de Responsabilidad Limitada",
+"categorie": "LIMITEE",
+"elf": "PM48",
+"total": 376,
+"actives": 0
+},
+{
 "forme": "(entreprise, forme non précisée)",
 "libelle": "(entreprise, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 728,
+"total": 307,
+"actives": 0
+},
+{
+"forme": "Sociedad Anónima",
+"libelle": "Sociedad Anónima",
+"categorie": "ACTIONS",
+"elf": "5T3W",
+"total": 45,
 "actives": 0
 },
 {

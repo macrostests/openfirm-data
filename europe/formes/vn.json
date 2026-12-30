@@ -4,7 +4,23 @@
 "libelle": "(entreprise, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 3438,
+"total": 1506,
+"actives": 0
+},
+{
+"forme": "Công ty trách nhiệm hữu hạn",
+"libelle": "Công ty trách nhiệm hữu hạn",
+"categorie": "LIMITEE",
+"elf": "0OCP",
+"total": 1007,
+"actives": 0
+},
+{
+"forme": "Công ty cổ phần",
+"libelle": "Công ty cổ phần",
+"categorie": "ACTIONS",
+"elf": "OMP4",
+"total": 925,
 "actives": 0
 },
 {

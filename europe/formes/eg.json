@@ -4,7 +4,7 @@
 "libelle": "(entreprise, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 525,
+"total": 512,
 "actives": 0
 },
 {
@@ -14,6 +14,22 @@
 "elf": null,
 "total": 350,
 "actives": 343
+},
+{
+"forme": "Joint Stock Company",
+"libelle": "Joint Stock Company",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 10,
+"actives": 0
+},
+{
+"forme": "Limited Liability Company",
+"libelle": "Limited Liability Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 3,
+"actives": 0
 },
 {
 "forme": "54M6",

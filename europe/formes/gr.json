@@ -1,19 +1,19 @@
 [
 {
-"forme": "(entreprise, forme non précisée)",
-"libelle": "(entreprise, forme non précisée)",
-"categorie": "AUTRE",
-"elf": null,
-"total": 4709,
-"actives": 0
-},
-{
 "forme": "W2NK",
 "libelle": "Anónimi Etería",
 "categorie": "ACTIONS",
 "elf": "W2NK",
-"total": 4474,
-"actives": 4116
+"total": 4473,
+"actives": 4115
+},
+{
+"forme": "ΑΕ",
+"libelle": "ΑΕ",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 2477,
+"actives": 0
 },
 {
 "forme": "QCA0",
@@ -24,12 +24,28 @@
 "actives": 1221
 },
 {
+"forme": "(entreprise, forme non précisée)",
+"libelle": "(entreprise, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 830,
+"actives": 0
+},
+{
 "forme": "(société, forme non précisée)",
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
 "total": 750,
 "actives": 714
+},
+{
+"forme": "ΕΠΕ",
+"libelle": "ΕΠΕ",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 518,
+"actives": 0
 },
 {
 "forme": "H6OR",
@@ -48,12 +64,36 @@
 "actives": 389
 },
 {
+"forme": "ΙΚΕ",
+"libelle": "ΙΚΕ",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 400,
+"actives": 0
+},
+{
 "forme": "TIZ2",
 "libelle": "Omórithmi Etería",
 "categorie": "PERSONNES",
 "elf": "TIZ2",
 "total": 333,
 "actives": 324
+},
+{
+"forme": "ΟΕ",
+"libelle": "ΟΕ",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 251,
+"actives": 0
+},
+{
+"forme": "ΕΕ",
+"libelle": "ΕΕ",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 210,
+"actives": 0
 },
 {
 "forme": "J3VJ",
@@ -82,15 +122,23 @@
 {
 "forme": "HKVP",
 "libelle": "Astiki (Proswpiki) Eteria",
-"categorie": "AUTRE",
+"categorie": "PERSONNES",
 "elf": "HKVP",
+"total": 24,
+"actives": 24
+},
+{
+"forme": "ΣΥΝΕΤΑΙΡΙΣΜΟΣ",
+"libelle": "ΣΥΝΕΤΑΙΡΙΣΜΟΣ",
+"categorie": "COOPERATIVE",
+"elf": null,
 "total": 23,
-"actives": 23
+"actives": 0
 },
 {
 "forme": "L6IY",
 "libelle": "Nomika Prosopa Dimosiou Dikeou",
-"categorie": "AUTRE",
+"categorie": "PUBLIC",
 "elf": "L6IY",
 "total": 16,
 "actives": 16
@@ -104,14 +152,6 @@
 "actives": 9
 },
 {
-"forme": "L8D6",
-"libelle": "Afanis Eteria",
-"categorie": "AUTRE",
-"elf": "L8D6",
-"total": 4,
-"actives": 4
-},
-{
 "forme": "DSII",
 "libelle": "Corporation",
 "categorie": "ACTIONS",
@@ -120,18 +160,26 @@
 "actives": 4
 },
 {
-"forme": "KUQO",
-"libelle": "Naftiliakí Etaireía Ploíon Anapsychís",
+"forme": "L8D6",
+"libelle": "Afanis Eteria",
 "categorie": "AUTRE",
-"elf": "KUQO",
-"total": 3,
-"actives": 3
+"elf": "L8D6",
+"total": 4,
+"actives": 4
 },
 {
 "forme": "RCPI",
 "libelle": "Idiotiki Etaireia",
-"categorie": "AUTRE",
+"categorie": "LIMITEE",
 "elf": "RCPI",
+"total": 3,
+"actives": 3
+},
+{
+"forme": "KUQO",
+"libelle": "Naftiliakí Etaireía Ploíon Anapsychís",
+"categorie": "AUTRE",
+"elf": "KUQO",
 "total": 3,
 "actives": 3
 },
@@ -144,42 +192,10 @@
 "actives": 0
 },
 {
-"forme": "K9L6",
-"libelle": "Idiotiki Etaireia Periorismenis Efthynis me metoches",
-"categorie": "AUTRE",
-"elf": "K9L6",
-"total": 1,
-"actives": 1
-},
-{
-"forme": "EJ06",
-"libelle": "Ednolichno aktsionerno druzhestvo",
+"forme": "6TPA",
+"libelle": "Sociedad Anónima",
 "categorie": "ACTIONS",
-"elf": "EJ06",
-"total": 1,
-"actives": 1
-},
-{
-"forme": "BPLS",
-"libelle": "Uždarosios akcinės bendrovės",
-"categorie": "AUTRE",
-"elf": "BPLS",
-"total": 1,
-"actives": 1
-},
-{
-"forme": "4TYO",
-"libelle": "Publichnyye aktsionernyye obshchestva",
-"categorie": "PUBLIC",
-"elf": "4TYO",
-"total": 1,
-"actives": 0
-},
-{
-"forme": "54M6",
-"libelle": "besloten vennootschap met beperkte aansprakelijkheid",
-"categorie": "LIMITEE",
-"elf": "54M6",
+"elf": "6TPA",
 "total": 1,
 "actives": 1
 },
@@ -192,10 +208,26 @@
 "actives": 1
 },
 {
-"forme": "6TPA",
-"libelle": "Sociedad Anónima",
-"categorie": "ACTIONS",
-"elf": "6TPA",
+"forme": "54M6",
+"libelle": "besloten vennootschap met beperkte aansprakelijkheid",
+"categorie": "LIMITEE",
+"elf": "54M6",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "4TYO",
+"libelle": "Publichnyye aktsionernyye obshchestva",
+"categorie": "PUBLIC",
+"elf": "4TYO",
+"total": 1,
+"actives": 0
+},
+{
+"forme": "BPLS",
+"libelle": "Uždarosios akcinės bendrovės",
+"categorie": "AUTRE",
+"elf": "BPLS",
 "total": 1,
 "actives": 1
 },
@@ -208,12 +240,20 @@
 "actives": 0
 },
 {
-"forme": "QVPB",
-"libelle": "Société anonyme",
-"categorie": "ACTIONS",
-"elf": "QVPB",
+"forme": "K9L6",
+"libelle": "Idiotiki Etaireia Periorismenis Efthynis me metoches",
+"categorie": "LIMITEE",
+"elf": "K9L6",
 "total": 1,
-"actives": 0
+"actives": 1
+},
+{
+"forme": "EJ06",
+"libelle": "Ednolichno aktsionerno druzhestvo",
+"categorie": "ACTIONS",
+"elf": "EJ06",
+"total": 1,
+"actives": 1
 },
 {
 "forme": "P418",
@@ -232,6 +272,14 @@
 "actives": 0
 },
 {
+"forme": "VKSR",
+"libelle": "Simplioktisia",
+"categorie": "AUTRE",
+"elf": "VKSR",
+"total": 1,
+"actives": 1
+},
+{
 "forme": "RWVW",
 "libelle": "Limited Liability Company",
 "categorie": "LIMITEE",
@@ -240,12 +288,12 @@
 "actives": 1
 },
 {
-"forme": "UCU5",
-"libelle": "Εterorrythmi kata metoches etaireia",
-"categorie": "AUTRE",
-"elf": "UCU5",
+"forme": "QVPB",
+"libelle": "Société anonyme",
+"categorie": "ACTIONS",
+"elf": "QVPB",
 "total": 1,
-"actives": 1
+"actives": 0
 },
 {
 "forme": "V89C",
@@ -256,10 +304,10 @@
 "actives": 1
 },
 {
-"forme": "VKSR",
-"libelle": "Simplioktisia",
+"forme": "UCU5",
+"libelle": "Εterorrythmi kata metoches etaireia",
 "categorie": "AUTRE",
-"elf": "VKSR",
+"elf": "UCU5",
 "total": 1,
 "actives": 1
 },

@@ -1,10 +1,10 @@
 [
 {
-"forme": "(entreprise, forme non précisée)",
-"libelle": "(entreprise, forme non précisée)",
-"categorie": "AUTRE",
+"forme": "Limited Company",
+"libelle": "Limited Company",
+"categorie": "LIMITEE",
 "elf": null,
-"total": 86,
+"total": 47,
 "actives": 0
 },
 {
@@ -14,6 +14,14 @@
 "elf": null,
 "total": 44,
 "actives": 41
+},
+{
+"forme": "(entreprise, forme non précisée)",
+"libelle": "(entreprise, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 39,
+"actives": 0
 },
 {
 "forme": "771I",

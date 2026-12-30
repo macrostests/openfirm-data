@@ -20,7 +20,7 @@
 "libelle": "(entreprise, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 12,
+"total": 11,
 "actives": 0
 },
 {
@@ -40,22 +40,6 @@
 "actives": 2
 },
 {
-"forme": "78VH",
-"libelle": "sharikat musahama",
-"categorie": "AUTRE",
-"elf": "78VH",
-"total": 2,
-"actives": 2
-},
-{
-"forme": "W2SQ",
-"libelle": "anonim şirket",
-"categorie": "AUTRE",
-"elf": "W2SQ",
-"total": 2,
-"actives": 2
-},
-{
 "forme": "JGNU",
 "libelle": "Public Joint Stock Company",
 "categorie": "PUBLIC",
@@ -64,10 +48,18 @@
 "actives": 1
 },
 {
-"forme": "VQV6",
-"libelle": "Public Limited Company (listed)",
+"forme": "78VH",
+"libelle": "sharikat musahama",
 "categorie": "ACTIONS",
-"elf": "VQV6",
+"elf": "78VH",
+"total": 2,
+"actives": 2
+},
+{
+"forme": "W2SQ",
+"libelle": "anonim şirket",
+"categorie": "ACTIONS",
+"elf": "W2SQ",
 "total": 2,
 "actives": 2
 },
@@ -76,6 +68,14 @@
 "libelle": "Sharikat tadamun",
 "categorie": "AUTRE",
 "elf": "SWH1",
+"total": 2,
+"actives": 2
+},
+{
+"forme": "VQV6",
+"libelle": "Public Limited Company (listed)",
+"categorie": "ACTIONS",
+"elf": "VQV6",
 "total": 2,
 "actives": 2
 },
@@ -106,9 +106,17 @@
 {
 "forme": "SRQE",
 "libelle": "Sharikat altawsiat albasitat lilshiraka",
-"categorie": "AUTRE",
+"categorie": "PERSONNES",
 "elf": "SRQE",
 "total": 1,
 "actives": 1
+},
+{
+"forme": "W.L.L.",
+"libelle": "W.L.L.",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
 }
 ]

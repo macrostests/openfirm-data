@@ -12,24 +12,24 @@
 "libelle": "sharikat 'ashkhas",
 "categorie": "PERSONNES",
 "elf": "B3JS",
-"total": 1873,
-"actives": 1825
+"total": 1878,
+"actives": 1830
 },
 {
 "forme": "(société, forme non précisée)",
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 1041,
-"actives": 1013
+"total": 1036,
+"actives": 1008
 },
 {
 "forme": "78VH",
 "libelle": "sharikat musahama",
 "categorie": "ACTIONS",
 "elf": "78VH",
-"total": 414,
-"actives": 397
+"total": 415,
+"actives": 398
 },
 {
 "forme": "T2NA",
@@ -40,14 +40,6 @@
 "actives": 44
 },
 {
-"forme": "PT6M",
-"libelle": "sharikat 'amwal",
-"categorie": "AUTRE",
-"elf": "PT6M",
-"total": 39,
-"actives": 39
-},
-{
 "forme": "DW9N",
 "libelle": "sharikat tawsiat bial'ashum",
 "categorie": "PERSONNES",
@@ -56,11 +48,19 @@
 "actives": 37
 },
 {
+"forme": "PT6M",
+"libelle": "sharikat 'amwal",
+"categorie": "AUTRE",
+"elf": "PT6M",
+"total": 38,
+"actives": 38
+},
+{
 "forme": "(entreprise, forme non précisée)",
 "libelle": "(entreprise, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 37,
+"total": 30,
 "actives": 0
 },
 {
@@ -72,14 +72,6 @@
 "actives": 18
 },
 {
-"forme": "WHCI",
-"libelle": "sharakah tawsiat basita",
-"categorie": "PERSONNES",
-"elf": "WHCI",
-"total": 8,
-"actives": 8
-},
-{
 "forme": "N10C",
 "libelle": "sharikat dhat ras mal qabil liltaghyir",
 "categorie": "AUTRE",
@@ -88,10 +80,26 @@
 "actives": 7
 },
 {
-"forme": "H0PO",
-"libelle": "Private Limited Company",
+"forme": "WHCI",
+"libelle": "sharakah tawsiat basita",
+"categorie": "PERSONNES",
+"elf": "WHCI",
+"total": 8,
+"actives": 8
+},
+{
+"forme": "Limited Liability Company",
+"libelle": "Limited Liability Company",
 "categorie": "LIMITEE",
-"elf": "H0PO",
+"elf": null,
+"total": 4,
+"actives": 0
+},
+{
+"forme": "P418",
+"libelle": "Società Per Azioni",
+"categorie": "ACTIONS",
+"elf": "P418",
 "total": 3,
 "actives": 3
 },
@@ -104,18 +112,34 @@
 "actives": 3
 },
 {
-"forme": "P418",
-"libelle": "Società Per Azioni",
-"categorie": "ACTIONS",
-"elf": "P418",
+"forme": "H0PO",
+"libelle": "Private Limited Company",
+"categorie": "LIMITEE",
+"elf": "H0PO",
 "total": 3,
 "actives": 3
+},
+{
+"forme": "Establishment",
+"libelle": "Establishment",
+"categorie": "INDIVIDUELLE",
+"elf": null,
+"total": 3,
+"actives": 0
 },
 {
 "forme": "54M6",
 "libelle": "besloten vennootschap met beperkte aansprakelijkheid",
 "categorie": "LIMITEE",
 "elf": "54M6",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "6QQB",
+"libelle": "Aktiengesellschaft",
+"categorie": "ACTIONS",
+"elf": "6QQB",
 "total": 1,
 "actives": 1
 },
@@ -128,10 +152,10 @@
 "actives": 1
 },
 {
-"forme": "6QQB",
-"libelle": "Aktiengesellschaft",
-"categorie": "ACTIONS",
-"elf": "6QQB",
+"forme": "ECAK",
+"libelle": "qi ye",
+"categorie": "AUTRE",
+"elf": "ECAK",
 "total": 1,
 "actives": 1
 },
@@ -148,14 +172,6 @@
 "libelle": "Unregistered Company",
 "categorie": "LIMITEE",
 "elf": "Q0M5",
-"total": 1,
-"actives": 1
-},
-{
-"forme": "ECAK",
-"libelle": "qi ye",
-"categorie": "AUTRE",
-"elf": "ECAK",
 "total": 1,
 "actives": 1
 },

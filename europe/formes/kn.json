@@ -12,8 +12,8 @@
 "libelle": "limited liability company",
 "categorie": "LIMITEE",
 "elf": "2F0A",
-"total": 175,
-"actives": 172
+"total": 173,
+"actives": 170
 },
 {
 "forme": "WFYL",
@@ -36,8 +36,8 @@
 "libelle": "private company",
 "categorie": "LIMITEE",
 "elf": "H64R",
-"total": 78,
-"actives": 77
+"total": 80,
+"actives": 79
 },
 {
 "forme": "29OB",
@@ -56,14 +56,6 @@
 "actives": 18
 },
 {
-"forme": "(entreprise, forme non précisée)",
-"libelle": "(entreprise, forme non précisée)",
-"categorie": "AUTRE",
-"elf": null,
-"total": 11,
-"actives": 0
-},
-{
 "forme": "I93O",
 "libelle": "public company",
 "categorie": "PUBLIC",
@@ -78,6 +70,22 @@
 "elf": "AHRM",
 "total": 7,
 "actives": 7
+},
+{
+"forme": "(entreprise, forme non précisée)",
+"libelle": "(entreprise, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 5,
+"actives": 0
+},
+{
+"forme": "Limited Company",
+"libelle": "Limited Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 5,
+"actives": 0
 },
 {
 "forme": "7Z3M",
@@ -104,6 +112,22 @@
 "actives": 3
 },
 {
+"forme": "FG2L",
+"libelle": "company",
+"categorie": "LIMITEE",
+"elf": "FG2L",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "Corporation",
+"libelle": "Corporation",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
 "forme": "BSZ8",
 "libelle": "Stiftung",
 "categorie": "FONDATION",
@@ -118,14 +142,6 @@
 "elf": "54M6",
 "total": 1,
 "actives": 0
-},
-{
-"forme": "FG2L",
-"libelle": "company",
-"categorie": "LIMITEE",
-"elf": "FG2L",
-"total": 1,
-"actives": 1
 },
 {
 "forme": "EF4Y",

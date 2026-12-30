@@ -4,7 +4,7 @@
 "libelle": "(entreprise, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 620,
+"total": 591,
 "actives": 0
 },
 {
@@ -14,6 +14,14 @@
 "elf": null,
 "total": 181,
 "actives": 181
+},
+{
+"forme": "Limited Company",
+"libelle": "Limited Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 29,
+"actives": 0
 },
 {
 "forme": "BL60",
