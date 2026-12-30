@@ -274,6 +274,34 @@ def monde_lei(c):
         WHERE coalesce("Entity.EntityCategory", '') <> 'SOLE_PROPRIETOR'""")
 
 
+def monde_groupes(c):
+    """GLEIF niveau 2 (CC0) : maison mère directe et ultime déclarées par la société elle-même."""
+    u = json.loads(page("https://goldencopy.gleif.org/api/v2/golden-copies/publishes/latest"))["data"]["rr"]["full_file"]["csv"]["url"]
+    telecharger(u, "/tmp/a.zip")
+    with zipfile.ZipFile("/tmp/a.zip") as z:
+        z.extract(z.namelist()[0], "/tmp/rr"); f = "/tmp/rr/" + z.namelist()[0]
+    lire_csv(c, "s", f, delim=",", quote='"', escape='"')
+    print("relations :", c.execute('SELECT "Relationship.RelationshipType", "Relationship.RelationshipStatus", count(*) FROM s GROUP BY ALL ORDER BY 3 DESC').fetchall())
+    c.execute("""CREATE TABLE t AS SELECT "Relationship.StartNode.NodeID" numero, "Relationship.EndNode.NodeID" lei_mere, "Relationship.RelationshipType" relation, "Registration.LastUpdateDate" maj
+        FROM s WHERE "Relationship.RelationshipStatus" = 'ACTIVE'""")
+
+
+def monde_wikidata(c):
+    """Wikidata (CC0) : site officiel, logo, date de création, effectif et code boursier des organisations qui ont un LEI. Aucune personne."""
+    import csv
+    c.execute("CREATE TABLE d (e VARCHAR, lei VARCHAR, champ VARCHAR, v VARCHAR)")
+    for champ, p in {"lei": "P1278", "site": "P856", "logo": "P154", "creation": "P571", "effectif": "P1128", "isin": "P946"}.items():
+        q = f"SELECT ?e ?l ?v WHERE {{ ?e wdt:P1278 ?l. ?e wdt:{p} ?v. }}"
+        b = page("https://query.wikidata.org/sparql?" + urllib.parse.urlencode({"query": q, "format": "json"}))
+        L = [(x["e"]["value"].rsplit("/", 1)[-1], x["l"]["value"], champ, x["v"]["value"]) for x in json.loads(b)["results"]["bindings"]]
+        print(champ, len(L), flush=True)
+        with open("/tmp/w.csv", "w", newline="", encoding="utf-8") as f:
+            csv.writer(f, quoting=csv.QUOTE_ALL).writerows(L)
+        c.execute("INSERT INTO d SELECT * FROM read_csv('/tmp/w.csv', header=false, auto_detect=false, delim=',', quote='\"', escape='\"', columns={'a':'VARCHAR','b':'VARCHAR','c':'VARCHAR','d':'VARCHAR'})")
+        time.sleep(10)
+    c.execute("CREATE TABLE t AS SELECT lei numero, any_value(e) wikidata, " + ", ".join(f"max(v) FILTER (champ = '{k}') {k}" for k in ("site", "logo", "creation", "effectif", "isin")) + " FROM d GROUP BY 1")
+
+
 def monde_cordis(c):
     """Fonds européens de recherche : montants reçus par organisme (Horizon 2020 et Horizon Europe)."""
     c.execute("CREATE TABLE d (tva VARCHAR, nom VARCHAR, pays_code VARCHAR, programme VARCHAR, projet VARCHAR, montant DOUBLE, pme VARCHAR, site VARCHAR)")

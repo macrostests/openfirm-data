@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        jeu: ${{ fromJSON(github.event_name == 'push' && '["fi-impots","cl-sii"]' || '["fr-sirene","fr-annuaire","fr-egapro","fr-marches","no-unites","co-grandes","co-niif","lv-impots","fi-impots","ee-impots","cl-sii","ie-depots","gb-egalite","tw-bourse","monde-isin","monde-lei","monde-cordis","monde-sanctions","monde-ted"]') }}
+        jeu: ${{ fromJSON(github.event_name == 'push' && '["monde-groupes","monde-wikidata"]' || '["fr-sirene","fr-annuaire","fr-egapro","fr-marches","no-unites","co-grandes","co-niif","lv-impots","fi-impots","ee-impots","cl-sii","ie-depots","gb-egalite","tw-bourse","monde-isin","monde-lei","monde-groupes","monde-wikidata","monde-cordis","monde-sanctions","monde-ted"]') }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
