@@ -5,7 +5,7 @@ Sortie : sortie/<cc>/entreprises.parquet + sortie/<cc>/stats.json. Le journal (d
 Modèle commun : id (pays:numéro), pays, numero, nom, forme_brute, statut (actif|radie|autre), date_debut, date_fin,
 code_postal, ville, activite_brute, source, licence.
 """
-import gzip, io, json, os, re, sys, time, zipfile, urllib.request, urllib.parse
+import gzip, io, json, os, re, sys, time, unicodedata, zipfile, urllib.request, urllib.parse
 import pandas as pd
 
 SORTIE = os.environ.get("OF_EU_SORTIE", "sortie")
@@ -174,13 +174,83 @@ def marquer_individuelles(cc, df):
     return df
 
 
+# 30.12 (Louis : « On doit avoir toutes les informations extractables et après on choisit ce qu'on met ») : champs utiles que la base commune ne garde pas, dans <pays>/details.parquet.
+# Sociétés seulement : jamais une entreprise individuelle, ni dirigeant, agent, téléphone ou adresse électronique. Plusieurs colonnes pour un champ : réunies dans l'ordre.
+CHAMPS = {
+    "ar": {"adresse": ["dom legal calle", "dom legal numero", "dom legal piso", "dom legal departamento"], "region": ["dom legal provincia"], "adresse_fiscale": ["dom fiscal calle", "dom fiscal numero", "dom fiscal cp", "dom fiscal localidad", "dom fiscal provincia"], "activite_libelle": ["actividad descripcion"], "numero_inscription": ["numero inscripcion"], "maj": ["fecha hora actualizacion"]},
+    "do": {"nom_commercial": ["comercial"], "regime": ["regimen"]},
+    "il": {"nom_en": ["שם באנגלית"], "adresse": ["שם רחוב", "מספר בית"], "pays_adresse": ["מדינה"], "objet": ["מטרת החברה"], "description": ["תאור חברה"], "dernier_rapport": ["שנה אחרונה של דוח שנתי שהוגש"], "limites": ["מגבלות"], "infraction": ["מפרה"], "sous_statut": ["תת סטטוס"], "publique": ["חברה ממשלתית"]},
+    "mn": {"region": ["province"]},
+    "co": {"sigle": ["sigla"], "chambre": ["camara comercio"], "matricule": ["matricula"], "activites": ["cod ciiu act econ sec", "ciiu3", "ciiu4"], "renouvele_le": ["fecha renovacion"], "derniere_annee": ["ultimo ano renovado"], "categorie": ["categoria matricula"]},
+    "us-co": {"adresse": ["principaladdress1", "principaladdress2"], "region": ["principalstate"], "adresse_postale": ["mailingaddress1", "mailingaddress2", "mailingcity", "mailingstate", "mailingzipcode"], "juridiction": ["jurisdictonofformation"]},
+    "us-ct": {"adresse": ["business street", "business unit"], "region": ["business state"], "juridiction": ["state or territory formation"], "rapport_attendu": ["annual report due date"], "debut_activite": ["began transacting in ct"], "sous_statut": ["sub status"], "naics": ["naics code"], "naics_sous": ["naics sub code"]},
+    "us-ia": {"adresse": ["ho address 1", "ho address 2"], "region": ["ho state"], "lat": ["ho latitude"], "lon": ["ho longitude"]},
+    "us-or": {"adresse": ["address", "address continued"], "region": ["state"], "juridiction": ["jurisdiction"]},
+    "us-tx": {"adresse": ["taxpayer address"], "region": ["taxpayer state"], "comte": ["taxpayer county code"], "numero_sos": ["secretary of state sos or coa file number"], "sos_charte": ["sos charter date"], "naics": ["naics code"], "droit_activite": ["right to transact business code"]},
+    "us-ny": {"adresse": ["location address 1", "location address 2"], "region": ["location state"], "comte": ["county"], "juridiction": ["jurisdiction"], "adresse_postale": ["dos process address 1", "dos process address 2", "dos process city", "dos process state", "dos process zip"]},
+    "cy": {"adresse": ["adr cy"], "statut_du": ["organisation status date"]},
+    "lv": {"adresse": ["address"], "region": ["region"], "registre": ["regtype text"], "code_lieu": ["atvk"]},
+    "ee": {"adresse": ["ads normaliseeritud taisaadress"], "tva": ["kmkr nr"], "region": ["asukoha ehak tekstina"], "lien": ["teabesysteemi link"]},
+    "si": {"adresse": ["ulica", "hišna št", "hišna št  dodatek"], "lieu": ["naselje"], "registre": ["registrski organ"]},
+    "cz": {"adresse": ["textadr"], "rue": ["ulice text", "cdom", "cor"], "effectif": ["katpo"], "secteur": ["ciss2010"], "commune": ["iczuj"]},
+    "jp": {"adresse": ["pref", "city", "street"], "nom_en": ["en name"], "nom_kana": ["furigana"], "adresse_en": ["en addr", "en pref"], "cause_fin": ["close cause"], "successeur": ["successor"], "maj": ["update"]},
+    "tw": {"adresse": ["營業地址"], "capital": ["資本額"], "siege": ["總機構統一編號"], "activite_libelle": ["名稱"], "activites": ["行業代號1", "行業代號2", "行業代號3"]},
+    "mx": {"enseigne": ["nom estab"], "adresse": ["tipo vial", "nom vial", "numero ext", "letra ext"], "quartier": ["nomb asent"], "region": ["entidad"], "effectif": ["per ocu"], "activite_libelle": ["nombre act"], "site": ["www"], "lat": ["latitud"], "lon": ["longitud"]},
+    "pe": {"adresse": ["tipo de via", "nombre de via", "numero", "interior", "lote", "manzana", "kilometro"], "zone": ["tipo de zona", "codigo de zona"], "condition": ["condicion de domicilio"]},
+    "ec": {"nom_commercial": ["nombre fantasia comercial"], "ciiu": ["codigo ciiu"], "region": ["descripcion provincia est"], "lieu": ["descripcion parroquia est"], "maj": ["fecha actualizacion"], "reprise": ["fecha reinicio actividades"], "adresse": ["x adresse"], "capital": ["x capital"]},
+    "gb": {"adresse": ["regaddress addressline1", "regaddress addressline2"], "region": ["regaddress county"], "pays_adresse": ["regaddress country"], "origine": ["countryoforigin"], "activites": ["siccode sictext 2", "siccode sictext 3", "siccode sictext 4"], "comptes": ["accounts accountcategory"], "comptes_du": ["accounts lastmadeupdate"], "ancien_nom": ["previousname 1 companyname"], "hypotheques": ["mortgages nummortoutstanding"], "situation": ["companystatus"]},
+    "ie": {"adresse": ["company address 1", "company address 2", "company address 3", "company address 4"], "objet": ["princ object code"], "situation": ["company status"], "dernier_rapport": ["last ar date"], "derniers_comptes": ["last accounts date"], "rapport_attendu": ["nard"]},
+    "sg": {"adresse": ["reg street name"], "agence": ["issuance agency desc"]},
+}
+
+
+def plus(cc, out, d):
+    """Ajoute à `out` les champs de CHAMPS lus dans `d` (même index). Le journal ne dit que la part remplie."""
+    n = lambda c: re.sub(r"[^\w]+|_", " ", unicodedata.normalize("NFKC", str(c)).lower()).strip()
+    sa = lambda c: "".join(x for x in unicodedata.normalize("NFD", c) if not unicodedata.combining(x))
+    ici = {}
+    for c in d.columns:
+        ici.setdefault(re.sub(r"\s+", " ", sa(n(c))), c)
+    bilan = {}
+    for k, cs in CHAMPS.get(cc, {}).items():
+        t = [d[ici[x]] for x in (re.sub(r"\s+", " ", sa(n(c))) for c in cs) if x in ici]
+        if not t:
+            bilan[k] = "absent"; continue
+        v = t[0].fillna("").astype(str).str.strip()
+        for y in t[1:]:
+            v = (v + " " + y.fillna("").astype(str).str.strip()).str.strip()
+        v = v.str.replace(r"\s+", " ", regex=True).str.strip(" -"); v = v.where(~v.str.lower().isin(["", "nan", "none", "null", "ninguno", "- -"]))
+        out["x_" + k] = v.astype(object); bilan[k] = f"{100 * v.notna().mean():.0f} %"
+    if bilan:
+        print(f"[{cc}] champs en plus : {bilan}", flush=True)
+    return out
+
+
+def ecrire_details(cc, df):
+    X = [c for c in df.columns if c.startswith("x_")]
+    if not X:
+        return
+    t = df[~df["individuelle"].fillna(False).astype(bool) & df[X].notna().any(axis=1)]
+    t = t.assign(_a=t["statut"] != "actif").sort_values("_a", kind="stable").drop_duplicates("id")[["id"] + X].astype({c: "string" for c in X}).rename(columns=lambda c: c[2:] if c.startswith("x_") else c)
+    f = f"{SORTIE}/{cc}/details.parquet"; t.to_parquet(f, index=False, compression="zstd")
+    print(f"[{cc}] détails : {len(t)} sociétés, {len(X)} champs, {os.path.getsize(f) / 1e6:.1f} Mo", flush=True)
+
+
 def ecrire(cc, df, extra=None):
     df = complement_peppol(cc, complement_ohada(cc, df)); garde_fou(cc, len(df))
     if len(df) and df["nom"].isna().mean() > 0.5:   # 22.12 : la colonne du nom n'a pas été reconnue (Pennsylvanie, 1er essai)
         raise RuntimeError(f"{cc} : plus de la moitié des lignes sans nom, rien n'est écrit")
     os.makedirs(f"{SORTIE}/{cc}", exist_ok=True)
-    df = marquer_individuelles(cc, df.reindex(columns=COLS))
-    df.to_parquet(f"{SORTIE}/{cc}/entreprises.parquet", index=False, compression="zstd")
+    x = df[[c for c in df.columns if str(c).startswith("x_")]]; df = marquer_individuelles(cc, df.reindex(columns=COLS))
+    if x.shape[1]:
+        try:
+            t = df[["id", "statut", "individuelle"]].reset_index(drop=True); x = x.reset_index(drop=True)
+            for c in x.columns:
+                t[c] = x[c]
+            ecrire_details(cc, t); del t
+        except Exception as e:   # la base reste valable sans les détails
+            print(f"[{cc}] détails non écrits : {type(e).__name__} {str(e)[:150]}", flush=True)
+    del x; df.to_parquet(f"{SORTIE}/{cc}/entreprises.parquet", index=False, compression="zstd")
     st = {"pays": cc, "total": int(len(df)), "actives": int((df["statut"] == "actif").sum()),
           "radiees": int((df["statut"] == "radie").sum()), "lu_le": time.strftime("%Y-%m-%d")}
     st.update(extra or {})
@@ -200,7 +270,8 @@ def royaume_uni():
         with zf.open(nom_csv) as f:
             d = pd.read_csv(f, dtype=str, usecols=lambda c: c.strip() in {
                 "CompanyName", "CompanyNumber", "RegAddress.PostTown", "RegAddress.PostCode", "CompanyCategory",
-                "CompanyStatus", "IncorporationDate", "DissolutionDate", "SICCode.SicText_1"})
+                "CompanyStatus", "IncorporationDate", "DissolutionDate", "SICCode.SicText_1", "RegAddress.AddressLine1", "RegAddress.AddressLine2", "RegAddress.County", "RegAddress.Country", "CountryOfOrigin",
+                "SICCode.SicText_2", "SICCode.SicText_3", "SICCode.SicText_4", "Accounts.AccountCategory", "Accounts.LastMadeUpDate", "PreviousName_1.CompanyName", "Mortgages.NumMortOutstanding"})
     d.columns = [c.strip() for c in d.columns]
     st = d["CompanyStatus"].fillna("").str.lower()
     out = pd.DataFrame({
@@ -212,7 +283,7 @@ def royaume_uni():
         "source": "Companies House, " + m.group(1), "licence": "Open Government Licence v3.0"})
     out["id"] = "gb:" + out["numero"].astype(str)
     os.remove(z)
-    ecrire("gb", out, {"fichier": m.group(1)})
+    out = plus("gb", out, d); ecrire("gb", out, {"fichier": m.group(1)})
 
 
 # ---------------------------------------------------------------- Norvège (Brønnøysund, NLOD, sans inscription)
@@ -234,6 +305,9 @@ def norvege():
                      "date_debut": e.get("stiftelsesdato") or e.get("registreringsdatoEnhetsregisteret"), "date_fin": fin,
                      "code_postal": adr.get("postnummer"), "ville": adr.get("poststed"),
                      "activite_brute": (e.get("naeringskode1") or {}).get("kode"),
+                     "x_adresse": ", ".join(x for x in adr.get("adresse") or [] if x) or None, "x_effectif": e.get("antallAnsatte"), "x_site": e.get("hjemmeside"), "x_capital": (e.get("kapital") or {}).get("belop"), "x_monnaie": (e.get("kapital") or {}).get("valuta"),
+                     "x_societe_mere": e.get("overordnetEnhet"), "x_objet": " ".join(e.get("vedtektsfestetFormaal") or e.get("aktivitet") or []) or None, "x_activites": " ".join(filter(None, ((e.get(f"naeringskode{i}") or {}).get("kode") for i in (2, 3)))) or None,
+                     "x_tva": e.get("registrertIMvaregisteret"), "x_derniers_comptes": e.get("sisteInnsendteAarsregnskap"), "x_faillite": e.get("konkurs"), "x_liquidation": e.get("underAvvikling"), "x_groupe": e.get("erIKonsern"),
                      "source": "Brønnøysundregistrene, Enhetsregisteret", "licence": "NLOD 2.0"})
     out = pd.DataFrame(rows); out["id"] = "no:" + out["numero"].astype(str)
     os.remove(z)
@@ -267,10 +341,20 @@ def irlande():
                         "source": "Companies Registration Office (data.gov.ie)", "licence": "CC BY 4.0"})
     out["id"] = "ie:" + out["numero"].astype(str)
     os.remove(z)
-    ecrire("ie", out, {"colonnes_source": len(d.columns)})
+    out = plus("ie", out, d); ecrire("ie", out, {"colonnes_source": len(d.columns)})
 
 
 # ---------------------------------------------------------------- France (INSEE Sirene, Licence Ouverte 2.0)
+def details_fr(z, noms):   # 30.12 : champs en plus, sociétés seulement (29 M de lignes : lu par DuckDB)
+    import duckdb
+    ch = {"sigle": "sigleUniteLegale", "effectif": "trancheEffectifsUniteLegale", "effectif_annee": "anneeEffectifsUniteLegale", "categorie": "categorieEntreprise", "employeur": "caractereEmployeurUniteLegale", "ess": "economieSocialeSolidaireUniteLegale", "mission": "societeMissionUniteLegale",
+          "siege_nic": "nicSiegeUniteLegale", "naf25": "activitePrincipaleNAF25UniteLegale", "nom_usuel": "denominationUsuelle1UniteLegale", "rna": "identifiantAssociationUniteLegale"}
+    os.makedirs(f"{SORTIE}/fr", exist_ok=True); f = f"{SORTIE}/fr/details.parquet"
+    v = {k: f"nullif(trim(CAST({c} AS VARCHAR)), '')" for k, c in ch.items() if c in noms}; nn = " OR ".join(f"{x} IS NOT NULL" for k, x in v.items() if k != "siege_nic")
+    con = duckdb.connect(); con.execute("COPY (SELECT 'fr:' || siren AS id, " + ", ".join(f"{x} AS {k}" for k, x in v.items()) + f" FROM '{z}' WHERE denominationUniteLegale IS NOT NULL AND ({nn})) TO '{f}' (FORMAT parquet, COMPRESSION zstd)")
+    print(f"[fr] détails : {con.execute(f'SELECT count(*) FROM {chr(39)}{f}{chr(39)}').fetchone()[0]} sociétés, champs {list(v)}, {os.path.getsize(f) / 1e6:.1f} Mo", flush=True)
+
+
 def france():
     meta = json.loads(get("https://www.data.gouv.fr/api/1/datasets/5b7ffc618b4c4169d30727e0/"))
     res = [r for r in meta["resources"] if "unitelegale" in (r.get("title", "") + r.get("url", "")).lower().replace(" ", "")
@@ -301,6 +385,10 @@ def france():
                         "activite_brute": d["activitePrincipaleUniteLegale"], "source": "INSEE, base Sirene (stock unités légales)",
                         "licence": "Licence Ouverte 2.0"})
     out["id"] = "fr:" + out["numero"].astype(str)
+    try:
+        details_fr(z, pq.ParquetFile(z).schema.names)
+    except Exception as e:
+        print(f"[fr] détails non écrits : {type(e).__name__} {str(e)[:150]}", flush=True)
     os.remove(z)
     print(f"[fr] entreprises individuelles avec un nom : {int((personne & out['nom'].notna()).sum())}", flush=True)
     ecrire("fr", out, {"individuelles": int(personne.sum()), "individuelles_opposees_sans_nom": int((personne & oppose).sum())})
@@ -352,7 +440,7 @@ def estonie():
                         "activite_brute": None, "source": "Registrite ja Infosüsteemide Keskus (e-äriregister, avaandmed)",
                         "licence": "CC BY 4.0"})
     out["id"] = "ee:" + out["numero"].astype(str); os.remove(z)
-    ecrire("ee", out, {"individuelles": int(personne.sum()), "note": "fichier = entités inscrites seulement (radiées absentes)"})
+    out = plus("ee", out, d); ecrire("ee", out, {"individuelles": int(personne.sum()), "note": "fichier = entités inscrites seulement (radiées absentes)"})
 
 
 # ---------------------------------------------------------------- Lettonie (Uzņēmumu reģistrs, data.gov.lv, CC0)
@@ -367,7 +455,7 @@ def lettonie():
                         "date_debut": col(d, "registered"), "date_fin": col(d, "terminated"),
                         "code_postal": col(d, "index"), "ville": col(d, "city", "region"), "activite_brute": None,
                         "source": "Uzņēmumu reģistrs (data.gov.lv)", "licence": "CC0 1.0"})
-    out["id"] = "lv:" + out["numero"].astype(str); os.remove(z); ecrire("lv", out, {"individuelles": int(personne.sum())})
+    out["id"] = "lv:" + out["numero"].astype(str); os.remove(z); out = plus("lv", out, d); ecrire("lv", out, {"individuelles": int(personne.sum())})
 
 
 # ---------------------------------------------------------------- Lituanie (Registrų centras, JAR, données ouvertes)
@@ -454,6 +542,8 @@ def finlande():
                      "statut": "radie" if e.get("endDate") else ("actif" if sts == "2" else "autre"),
                      "date_debut": e.get("registrationDate"), "date_fin": e.get("endDate"), "code_postal": cp, "ville": ville,
                      "activite_brute": (e.get("mainBusinessLine") or {}).get("type"),
+                     "x_adresse": next((" ".join(str(x) for x in (a.get("street"), a.get("buildingNumber"), a.get("entrance"), a.get("apartmentNumber")) if x) for a in e.get("addresses") or []), None) or None, "x_site": (e.get("website") or {}).get("url") if isinstance(e.get("website"), dict) else None,
+                     "x_autres_noms": " | ".join(dict.fromkeys(str(n.get("name")) for n in (e.get("names") or []) if n.get("name") and str(n.get("name")) != nom_actuel(e)))[:500] or None, "x_situations": ",".join(sorted({str(x.get("type")) for x in e.get("companySituations") or []})) or None, "x_euid": (e.get("euId") or {}).get("value") if isinstance(e.get("euId"), dict) else None,
                      "source": "Patentti- ja rekisterihallitus (YTJ, avoindata)", "licence": "CC BY 4.0"})
     fs = pd.Series([r["forme_brute"] for r in rows]).fillna("(vide)").astype(str).str[:40].value_counts()
     print(f"[fi] formes : {fs.head(20).to_dict()}", flush=True)
@@ -476,7 +566,7 @@ def tchequie():
                         "activite_brute": col(d, "nace"), "source": "Český statistický úřad (Registr ekonomických subjektů)",
                         "licence": "CC BY 4.0"})
     out["id"] = "cz:" + out["numero"].astype(str); os.remove(z)
-    ecrire("cz", out, {"individuelles": int(personne.sum())})
+    out = plus("cz", out, d); ecrire("cz", out, {"individuelles": int(personne.sum())})
 
 
 # ---------------------------------------------------------------- Monde : GLEIF (identifiants LEI, CC0) + liens mère-fille
@@ -772,7 +862,7 @@ def slovenie():
                         "code_postal": col(d, "poštna št"), "ville": col(d, "pošta", "naselje"), "activite_brute": None,
                         "source": "AJPES, Poslovni register Slovenije (podatki.gov.si)", "licence": "CC BY 4.0"})
     out["id"] = "si:" + out["numero"].astype(str); os.remove(z)
-    ecrire("si", out, {"individuelles": int(perso.sum()), "note": "liste des entités inscrites (actives) seulement"})
+    out = plus("si", out, d); ecrire("si", out, {"individuelles": int(perso.sum()), "note": "liste des entités inscrites (actives) seulement"})
 
 
 def ukraine():   # 21.12 soir : EDR du ministère de la Justice (CC BY), personnes morales seulement (uo.zip), pas les entrepreneurs individuels
@@ -863,7 +953,7 @@ def singapour():
                         "statut": st.map(lambda x: "actif" if x in ("registered", "live") else ("radie" if x else "autre")),
                         "date_debut": col(d, "uen_issue_date"), "date_fin": None, "code_postal": col(d, "reg_postal_code"), "ville": "Singapore",
                         "activite_brute": None, "source": "ACRA (data.gov.sg)", "licence": "Singapore Open Data Licence"})
-    out["id"] = "sg:" + out["numero"].astype(str); ecrire("sg", out)
+    out["id"] = "sg:" + out["numero"].astype(str); out = plus("sg", out, d); ecrire("sg", out)
 
 
 def canada():
@@ -1088,7 +1178,12 @@ def generique(cc, d, source, licence, num=(), nom=(), forme=(), statut=(), debut
     out = pd.DataFrame({"pays": cc, "numero": g(cnum), "nom": g(cnom), "forme_brute": g(cfor), "statut": statut_s,
                         "date_debut": g(cdeb), "date_fin": g(cfin), "code_postal": g(ccp), "ville": g(cvil), "activite_brute": g(cact),
                         "source": source, "licence": licence, "individuelle": ind})
-    out["id"] = cc + ":" + out["numero"].astype(str)
+    out["id"] = cc + ":" + out["numero"].astype(str); out = plus(cc, out, d)
+    if "_sans_details" in d:   # établissement tenu par une personne : rien de plus que la base
+        out.loc[d["_sans_details"], [c for c in out.columns if c.startswith("x_")]] = None
+    enseigne = out["forme_brute"].fillna("").astype(str).str.contains(r"assumed business name|trade name|fictitious", case=False)   # nom commercial, souvent d'une personne
+    if enseigne.any():
+        out.loc[enseigne, [c for c in out.columns if c.startswith("x_")]] = None
     ecrire(cc, out, extra)
 
 
@@ -1377,11 +1472,16 @@ def equateur():
     # 30.12 : annuaire officiel des sociétés (Superintendencia de Compañías, refait chaque jour) : forme exacte, dissolutions, sociétés absentes du SRI. Représentant, téléphone et fonction ne sont pas lus
     try:
         telecharger("https://mercadodevalores.supercias.gob.ec/reportes/excel/directorio_companias.xlsx", "/tmp/sc.xlsx")
-        c = pd.read_excel("/tmp/sc.xlsx", header=4, dtype=str, usecols=["EXPEDIENTE", "RUC", "NOMBRE", "SITUACIÓN LEGAL", "FECHA_CONSTITUCION", "TIPO", "CANTÓN", "CIIU NIVEL 6"]); os.remove("/tmp/sc.xlsx")
+        c = pd.read_excel("/tmp/sc.xlsx", header=4, dtype=str, usecols=lambda c: c in ("EXPEDIENTE", "RUC", "NOMBRE", "SITUACIÓN LEGAL", "FECHA_CONSTITUCION", "TIPO", "CANTÓN", "CIIU NIVEL 6") or re.search(r"^(CALLE|N[ÚU]MERO|INTERSECCI|BARRIO)|CAPITAL", str(c)) is not None); os.remove("/tmp/sc.xlsx")
         if len(c) < 150000:
             raise RuntimeError(f"annuaire trop court ({len(c)})")
         c = c[~c["SITUACIÓN LEGAL"].fillna("").str.contains("DUPLICIDAD")]; c["RUC"] = c["RUC"].fillna("").str.strip(); c["TIPO"] = c["TIPO"].fillna("").str.replace(r"\s+", " ", regex=True).str.strip(); k = c[c["RUC"].str.fullmatch(r"\d{13}")].drop_duplicates("RUC").set_index("RUC")
-        cr, cs = trouve(d, "numero ruc", "ruc"), trouve(d, "estado contribuyente"); num = d[cr].fillna("").astype(str).str.strip(); t = num.map(k["TIPO"]); d["forme_ec"] = t.where(t.fillna("").ne(""), d["forme_ec"])
+        cr, cs = trouve(d, "numero ruc", "ruc"), trouve(d, "estado contribuyente"); num = d[cr].fillna("").astype(str).str.strip(); print(f"[ec] annuaire, colonnes : {list(c.columns)}", flush=True)
+        for y, m in (("x_adresse", r"^(CALLE|N[ÚU]MERO|INTERSECCI|BARRIO)"), ("x_capital", r"CAPITAL")):
+            cx = [x for x in k.columns if re.search(m, x)]
+            if cx:
+                d[y] = num.map(k[cx].fillna("").agg(" ".join, axis=1).str.replace(r"\s+", " ", regex=True).str.strip())
+        t = num.map(k["TIPO"]); d["forme_ec"] = t.where(t.fillna("").ne(""), d["forme_ec"])
         l = num.map(k["SITUACIÓN LEGAL"]).fillna(""); fin = l.str.startswith(("DISOLUCI", "CANCELACI")) & d[cs].fillna("").str.strip().str.upper().eq("ACTIVO"); d.loc[fin, cs] = "EN DISOLUCION"
         n = c[~c["RUC"].isin(set(num))]; ajout = pd.DataFrame({cr: n["RUC"].where(n["RUC"].str.fullmatch(r"\d{13}"), "EXP-" + n["EXPEDIENTE"].fillna("").str.strip()), cn: n["NOMBRE"], ct: "SOCIEDAD", "forme_ec": n["TIPO"],
             cs: n["SITUACIÓN LEGAL"].fillna("").map(lambda x: "ACTIVO" if x == "ACTIVA" else "EN DISOLUCION"), trouve(d, "fecha inicio actividades"): pd.to_datetime(n["FECHA_CONSTITUCION"], dayfirst=True, errors="coerce").dt.strftime("%Y-%m-%d"), trouve(d, "descripcion canton", "canton"): n["CANTÓN"], trouve(d, "actividad economica"): n["CIIU NIVEL 6"]})
@@ -1519,6 +1619,7 @@ def mexique():
     rs = d[crs].fillna("").astype(str).str.strip() if crs else pd.Series([""] * len(d), index=d.index)
     d["nom_mx"] = rs.where(rs != "", d[cne].fillna("").astype(str).str.strip() if cne else "")
     print(f"[mx] raison sociale vide : {int((rs == '').sum())} sur {len(d)}", flush=True)
+    d["_sans_details"] = rs.eq("")
     generique("mx", d, source="INEGI, Directorio Estadístico Nacional de Unidades Económicas (DENUE)", licence="Términos de libre uso INEGI",
               num=("id",), nom=("nom_mx",), forme=("__sans_forme__",), debut=("fecha_alta",), cp=("cod_postal",),
               ville=("municipio",), act=("codigo_act",),
