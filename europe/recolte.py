@@ -11471,6 +11471,7 @@ def garder_numeros(g, cc):   # 30.12 : les numéros font les adresses des fiches
 
 
 def us_federal():   # 28.12 : États américains sans registre gratuit. Trois listes fédérales du domaine public : organisations exonérées (IRS, EO BMF), prêts PPP 2020-2021 (SBA, FOIA), transporteurs immatriculés (FMCSA). Ce n'est PAS le registre de l'État : liste partielle, situation inconnue sauf IRS. Seuls les noms de sociétés sont gardés (mention juridique ou mot d'organisation dans le nom) ; jamais les indépendants, ni les personnes de contact
+    import hashlib
     E = set(ETATS_US); assert not E & ETATS_REGISTRE
     E = {e for e in E if not (r2_json(f"us-{e}/stats.json") or {}).get("registre")}   # un État dont le vrai registre a été lu garde sa base
     soc = r"\b(?:L\.?L\.?C|INC|INCORPORATED|CORP|CORPORATION|LTD|LIMITED|L\.?L\.?P|L\.?L\.?L\.?P|L\.?P|P\.?L\.?L\.?C|P\.?C|P\.?A|P\.?S|COMPANY|ASSOCIATION|ASSOCIATES|FOUNDATION|CHURCH|MINISTRIES|SCHOOL|ACADEMY|UNIVERSITY|COLLEGE|SOCIETY|CLUB|COOPERATIVE|CO-OP|PARTNERSHIP|ENTERPRISES|HOLDINGS|GROUP|SERVICES)\b\.?"
