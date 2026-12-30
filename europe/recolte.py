@@ -11705,7 +11705,7 @@ def marshall():   # 29.12 : Îles Marshall, registre tenu par International Regi
     d["statut"] = d["situation"].map({"Active": "actif", "Dissolved": "radie", "Annulled": "radie", "Judicial Dissolution": "radie", "Conversion": "radie", "Transfer": "radie"}).fillna("autre"); d = d.sort_values("statut", kind="stable").drop_duplicates("numero").copy()   # une société convertie garde parfois son numéro : la ligne en activité prime
     d["forme_brute"] = d["forme"].map({"0": "Foreign Maritime Entity", "1": "Partnership", "2": "Limited Partnership", "3": "Limited Liability Company", "4": "Corporation"}); d["nom"] = d["nom"].str.strip(); d = d[d["nom"].str.len().gt(1)].copy()
     d["pays"] = "mh"; d["id"] = "mh:" + d["numero"]; d["numero_registre"] = d["numero"]; d["ville"] = None; d["source"] = "Registre des sociétés des Îles Marshall (International Registries, Inc.), recherche publique"; d["licence"] = "registre public, pas de licence de réutilisation"
-    ecrire("mh", avec_gleif("mh", d.drop(columns=["forme", "situation"]).reset_index(drop=True)), {"note": "registre lu une fois le 28 et le 29.12.2026 par les mots des noms ; mise à jour à refaire dans un navigateur"})
+    ecrire("mh", avec_gleif("mh", d.drop(columns=["forme", "situation"]).reset_index(drop=True)), {"note": "registre lu du 28 au 29.12.2026 par les mots et les lettres des noms ; mise à jour à refaire dans un navigateur"})
 
 
 def floride():   # 29.12 : Floride, fichier trimestriel complet de l'État (cordata.zip : dix fichiers à largeur fixe de 1 440 signes), téléchargé par Louis avec l'identifiant public de l'État, déposé dans R2. Agents et dirigeants (positions 545 à 1436) jamais lus
@@ -11741,6 +11741,42 @@ def canada_provinces():   # 28.12 : provinces canadiennes sans registre gratuit 
             ecrire(cc, g, {"partiel": True, "note": "licences et inscriptions publiques réunies par Statistique Canada en 2023, pas le registre de la province"})
         except Exception as x:
             print(f"[{cc}] ÉCHEC : {type(x).__name__} {str(x)[:150]}", flush=True)
+
+
+def peppol():   # 30.12 : annuaire Peppol (facturation électronique, directory.peppol.eu), export public complet, régénéré chaque jour. Beaucoup de pays d'un coup. Contacts (noms, téléphones, courriels) jamais lus. Écrit un seul fichier de travail ; les pays sont faits ensuite
+    import collections, pyarrow as pa, pyarrow.parquet as pq, xml.etree.ElementTree as ET
+    U = "https://directory.peppol.eu/export/businesscards"
+    if not permis(U):
+        raise RuntimeError("robots.txt interdit l'export")
+    telecharger(U, "/tmp/peppol.xml"); print(f"[peppol] {os.path.getsize('/tmp/peppol.xml')/1e6:.0f} Mo ; début {open('/tmp/peppol.xml', errors='replace').read(300)!r}", flush=True)
+    C = ["pays", "id_peppol", "nom", "lieu", "ids", "site", "date"]; sc = pa.schema([(c, pa.string()) for c in C]); w = pq.ParquetWriter("/tmp/peppol.parquet", sc, compression="zstd"); L = []; n = 0; P = collections.Counter(); S = collections.Counter()
+    nu = lambda t: t.rsplit("}", 1)[-1]
+    it = ET.iterparse("/tmp/peppol.xml", events=("start", "end")); _, racine = next(it)
+    for ev, e in it:
+        if ev != "end" or nu(e.tag) != "businesscard":
+            continue
+        pid = next((x.get("value") for x in e if nu(x.tag) == "participant"), None)
+        for x in e:
+            if nu(x.tag) != "entity":
+                continue
+            v = {"pays": (x.get("countrycode") or "").lower(), "id_peppol": pid, "date": None, "lieu": None, "site": None, "nom": None}; ids = []
+            for y in x:
+                t = nu(y.tag)
+                if t == "name" and not v["nom"]:
+                    v["nom"] = y.get("name") or y.text
+                elif t in ("geoinfo", "regdate"):
+                    v["lieu" if t == "geoinfo" else "date"] = y.text
+                elif t in ("id", "identifier"):
+                    ids.append(f"{y.get('scheme')}={y.get('value')}")
+                elif t in ("website", "websiteuri") and not v["site"]:
+                    v["site"] = y.text or y.get("uri")
+            v["ids"] = "|".join(ids) or None; L.append(v); P[v["pays"]] += 1; S[(v["pays"], (pid or "").split(":")[0])] += 1; n += 1
+        racine.clear()
+        if len(L) >= 200000:
+            w.write_table(pa.Table.from_pylist(L, schema=sc)); L = []
+    w.write_table(pa.Table.from_pylist(L, schema=sc)); w.close(); r2().upload_file("/tmp/peppol.parquet", "openfirm-site", "_state/europe/relais/peppol.parquet")
+    print(f"[peppol] {n} entités ; pays {P.most_common(80)}", flush=True); print(f"[peppol] identifiants {[(a + ' ' + b, k) for (a, b), k in S.most_common(90)]}", flush=True)
+    d = pd.read_parquet("/tmp/peppol.parquet"); print(f"[peppol] remplissage {d.notna().mean().round(3).to_dict()} ; identifiants distincts {d['id_peppol'].nunique()}", flush=True)
 
 
 def comptes():   # 28.12 : total et date de chaque base écrite (comptes seulement), pour comparer aux autres bases mondiales
@@ -11853,7 +11889,7 @@ def recent(cc, jours):
     return ok
 
 
-PAYS = {
+PAYS = {"peppol": peppol, 
     "za": afrique_du_sud, "jo": jordanie,
     "sondes134": sondes134,
     "my": malaisie, "ted-hr": lambda: ted("hr"),
