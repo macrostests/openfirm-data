@@ -997,7 +997,7 @@ def canada():
         print(f"[ca] {f} : {len(d)} lignes ; num={cnum} nom={cnom} statut={cst} date={cdate} ville={cville} cp={ccp}", flush=True)
         loi = trouve("governing", "legislation"); print(f"[ca] lois : {d[loi].value_counts().head(12).to_dict() if loi else None}", flush=True)
         parts.append(pd.DataFrame({"pays": "ca", "numero": d[cnum], "nom": d[cnom] if cnom else None,
-                                   "forme_brute": f.replace("-en.csv", "").replace("corporations-", ""), "statut": defaut,
+                                   "forme_brute": d[loi].str.replace(r"\s+", " ", regex=True).str.strip() if loi else f.replace("-en.csv", "").replace("corporations-", ""), "statut": defaut,
                                    "date_debut": None, "date_fin": None,
                                    "code_postal": d[ccp] if ccp else None, "ville": d[cville] if cville else None,
                                    "activite_brute": d[cprov] if cprov else None,
@@ -2311,7 +2311,7 @@ def us_pa():   # 22.12 : Pennsylvania Department of State ; une ligne par dirige
     except Exception as e:
         print(f"[us-pa] export v3 : {type(e).__name__} {str(e)[:80]} ; essai /resource", flush=True)
         telecharger("https://data.pa.gov/resource/xvd7-5r2c.csv?$limit=50000000&$select=business_name,filing_number,city,state,zip,typeofbusinessregistration,creationdate", z)
-    norme = lambda c: re.sub(r"[^a-z]", "", c.lower())
+    norme = lambda c: re.sub(r"[^a-z0-9]", "", c.lower())
     ok = {"businessname", "filingnumber", "city", "state", "zip", "typeofbusinessregistration", "creationdate", "addressline1", "addressline2", "countyname", "georeferencedlatitudelongitude"}
     entete = list(pd.read_csv(z, dtype=str, nrows=0).columns); print(f"[us-pa] colonnes du fichier : {entete}", flush=True)
     cn = next(c for c in sorted(entete, key=lambda c: "source" in c.lower()) if "business" in c.lower() and "name" in c.lower())

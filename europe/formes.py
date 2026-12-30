@@ -167,6 +167,7 @@ CODES = {c: {k.upper(): v for k, v in t.items()} for c, t in CODES.items()}   # 
 
 # 30.12 : formes restées « autre » au contrôle de toutes les bases ; motifs sur le texte brut, pays par pays (Lituanie, Ukraine… n'étaient presque pas classées)
 REGLES_PAYS = {
+    "ca": [("ACTIONS", r"^Canada Business Corporations Act|^Canada Corporations Act Part I - "), ("ASSOCIATION", r"Not-for-profit|^Canada Corporations Act - Part +II$|Boards of Trade"), ("COOPERATIVE", r"Cooperative")],   # 30.12 : loi qui régit la société
     "ro": [("PUBLIC", r"^RA$"), ("LIMITEE", r"^SRL"), ("ACTIONS", r"^SA$"), ("INDIVIDUELLE", r"^(PFA|PF|II)$"), ("PERSONNES", r"^(AF|IF|SNC|SCS)$"), ("COOPERATIVE", r"^(CA|OC[A-Z]?)$")],
     "my": [("LIMITEE", r"Sendirian Berhad"), ("ACTIONS", r"^Berhad"), ("PERSONNES", r"Perkongsian")],
     "lt": [("SUCCURSALE", r"(?i)filial|atstovybė"), ("LIMITEE", r"(?i)uždaroji akcinė|mažoji bendrija"), ("ACTIONS", r"(?i)akcinė bendrovė"), ("PUBLIC", r"(?i)biudžetinė|valstybės įmonė|savivaldybės įmonė"), ("FONDATION", r"(?i)fondas"), ("ASSOCIATION", r"(?i)viešoji įstaiga|^bendrija|asociacija|profesinė sąjunga|sodininkų|religin"), ("INDIVIDUELLE", r"(?i)individuali įmonė"), ("COOPERATIVE", r"(?i)kooperat"), ("PERSONNES", r"(?i)ūkinė bendrija")],
