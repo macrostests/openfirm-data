@@ -1,58 +1,74 @@
 [
 {
+"forme": "Corporation",
+"libelle": "Corporation",
+"categorie": "ACTIONS",
+"elf": "DSII",
+"total": 128428,
+"actives": 36906
+},
+{
+"forme": "Limited Liability Company",
+"libelle": "Limited Liability Company",
+"categorie": "LIMITEE",
+"elf": "EZL8",
+"total": 7993,
+"actives": 3710
+},
+{
+"forme": "Foreign Maritime Entity",
+"libelle": "Foreign Maritime Entity",
+"categorie": "AUTRE",
+"elf": null,
+"total": 4581,
+"actives": 1939
+},
+{
 "forme": "DSII",
 "libelle": "Corporation",
 "categorie": "ACTIONS",
 "elf": "DSII",
-"total": 2235,
-"actives": 2171
+"total": 307,
+"actives": 303
 },
 {
-"forme": "EZL8",
-"libelle": "Limited Liability Company",
-"categorie": "LIMITEE",
-"elf": "EZL8",
-"total": 431,
-"actives": 415
+"forme": "Limited Partnership",
+"libelle": "Limited Partnership",
+"categorie": "PERSONNES",
+"elf": "S69C",
+"total": 151,
+"actives": 78
 },
 {
 "forme": "(société, forme non précisée)",
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 337,
-"actives": 287
+"total": 71,
+"actives": 65
 },
 {
-"forme": "(entreprise, forme non précisée)",
-"libelle": "(entreprise, forme non précisée)",
-"categorie": "AUTRE",
-"elf": null,
-"total": 38,
-"actives": 0
+"forme": "EZL8",
+"libelle": "Limited Liability Company",
+"categorie": "LIMITEE",
+"elf": "EZL8",
+"total": 66,
+"actives": 66
+},
+{
+"forme": "Partnership",
+"libelle": "Partnership",
+"categorie": "PERSONNES",
+"elf": "UW1C",
+"total": 23,
+"actives": 8
 },
 {
 "forme": "S69C",
 "libelle": "Limited Partnership",
 "categorie": "PERSONNES",
 "elf": "S69C",
-"total": 18,
-"actives": 18
-},
-{
-"forme": "7QEH",
-"libelle": "International Business Company - Company Limited by Shares",
-"categorie": "LIMITEE",
-"elf": "7QEH",
-"total": 1,
-"actives": 0
-},
-{
-"forme": "UW1C",
-"libelle": "Partnership",
-"categorie": "PERSONNES",
-"elf": "UW1C",
-"total": 1,
-"actives": 1
+"total": 3,
+"actives": 3
 }
 ]
