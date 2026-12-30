@@ -11453,6 +11453,23 @@ ETATS_REGISTRE = {"ny", "co", "or", "ct", "ia", "tx", "pa", "ak", "dc", "de", "n
 ETATS_US = "al az ar ca fl ga hi il in ks ky la me md ma mi mn ms mo mt ne nv nh nm nc nd oh ok ri sc sd tn ut vt va wa wv wi wy".split()
 
 
+CLE_US = r"\b(?:THE|L\.?L\.?C|INC|CORP|CORPORATION|INCORPORATED|LTD|LIMITED|CO|COMPANY)\b|[^A-Z0-9]"
+
+
+def numeros_stables(g, v):   # g : nouvelle lecture (cle = État|nom réduit, unique) ; v : base d'avant (numero, nom, source). Même société, même État : l'ancien numéro reste, quelle que soit la source lue en premier
+    v = v[~v["source"].fillna("").str.contains("GLEIF")].dropna(subset=["numero", "nom"]); g = g.copy()
+    v = v.assign(cle=g["etat"].iloc[0] + "|" + v["nom"].str.upper().str.replace(CLE_US, "", regex=True)).drop_duplicates("cle").drop_duplicates("numero").set_index("cle")["numero"]
+    m = g["cle"].map(v); pris = set(g["numero"]); ok = m.notna() & m.ne(g["numero"]) & ~g["numero"].isin(set(v)) & ~m.isin(pris)
+    g["numero"] = g["numero"].mask(ok, m); return g, int(ok.sum())
+
+
+def garder_numeros(g, cc):   # 30.12 : les numéros font les adresses des fiches : ils ne changent pas quand une source s'ajoute
+    if not r2_json(f"{cc}/stats.json"):
+        return g
+    r2().download_file("openfirm-site", f"_state/europe/{cc}/entreprises.parquet", "/tmp/avant-us.parquet"); g, n = numeros_stables(g, pd.read_parquet("/tmp/avant-us.parquet", columns=["numero", "nom", "source"])); os.remove("/tmp/avant-us.parquet")
+    print(f"[{cc}] {n} numéros d'avant gardés", flush=True); return g
+
+
 def us_federal():   # 28.12 : États américains sans registre gratuit. Trois listes fédérales du domaine public : organisations exonérées (IRS, EO BMF), prêts PPP 2020-2021 (SBA, FOIA), transporteurs immatriculés (FMCSA). Ce n'est PAS le registre de l'État : liste partielle, situation inconnue sauf IRS. Seuls les noms de sociétés sont gardés (mention juridique ou mot d'organisation dans le nom) ; jamais les indépendants, ni les personnes de contact
     E = set(ETATS_US); assert not E & ETATS_REGISTRE
     E = {e for e in E if not (r2_json(f"us-{e}/stats.json") or {}).get("registre")}   # un État dont le vrai registre a été lu garde sa base
@@ -11546,8 +11563,9 @@ def us_federal():   # 28.12 : États américains sans registre gratuit. Trois li
     if len(t) < 1000000:
         raise RuntimeError("trop peu de lignes, rien n'est écrit")
     for e, g in t.groupby("etat"):
-        cc = "us-" + e; g = g.assign(pays=cc, id=cc + ":" + g["numero"], numero_registre=None, licence="domaine public (gouvernement fédéral des États-Unis)")
+        cc = "us-" + e
         try:
+            g = garder_numeros(g, cc); g = g.assign(pays=cc, id=cc + ":" + g["numero"], numero_registre=None, licence="domaine public (gouvernement fédéral des États-Unis)")
             ecrire(cc, g.reset_index(drop=True), {"partiel": True, "note": "listes publiques fédérales et locales (IRS, FMCSA, SBA, CMS, DOL, villes), pas le registre de l'État : partiel, situation connue seulement pour les organisations exonérées"})
         except Exception as x:
             print(f"[{cc}] ÉCHEC : {type(x).__name__} {str(x)[:150]}", flush=True)
