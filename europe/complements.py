@@ -362,6 +362,132 @@ def monde_ted(c):
         print(cc, n, "attributions avec numéro ;", c.execute("SELECT count(*), sum(avis) FROM t WHERE pays = ?", [b]).fetchone(), "sociétés reliées", flush=True)
 
 
+def extraire(url, motif, sortie):
+    """Télécharge un zip et en sort le premier fichier dont le nom convient."""
+    import shutil
+    telecharger(url, "/tmp/z.zip")
+    with zipfile.ZipFile("/tmp/z.zip") as z:
+        m = next(x for x in z.namelist() if re.search(motif, x))
+        with z.open(m) as a, open(sortie, "wb") as b:
+            shutil.copyfileobj(a, b)
+    os.remove("/tmp/z.zip")
+
+
+# États-Unis : un nom sans forme de société peut être celui d'une personne ; il n'est gardé que si la source dit qu'il s'agit d'une organisation
+FORME_US = r"(?i)(^|[^A-Z])(INC|INCORPORATED|LLC|L ?L ?C|CORP|CORPORATION|CO|COMPANY|LTD|LIMITED|LP|L ?P|LLP|LLLP|PLLC|PLC|PC|P ?C|PA|P ?A|SC|NA|BANK|GROUP|HOLDINGS?|ASSOCIATION|ASSOC|FOUNDATION|TRUST|UNIVERSITY|COLLEGE|SCHOOLS?|HOSPITAL|CITY|COUNTY|CHURCH|UNION|PARTNERS|PARTNERSHIP|INDUSTRIES|SERVICES|ENTERPRISES)([^A-Z]|$)"
+ein = lambda x: f"CASE WHEN length(regexp_replace({x}, '[^0-9]', '', 'g')) BETWEEN 7 AND 9 AND NOT regexp_matches(regexp_replace({x}, '[^0-9]', '', 'g'), '^(0+|1+|9+|123456789)$') THEN lpad(regexp_replace({x}, '[^0-9]', '', 'g'), 9, '0') END"
+
+
+def us_effectifs(c):
+    """OSHA, formulaire 300A : effectif moyen annuel de chaque établissement, additionné par numéro fiscal d'employeur (EIN)."""
+    p = page("https://www.osha.gov/Establishment-Specific-Injury-and-Illness-Data").decode("utf-8", "replace")
+    L = sorted(set(re.findall(r'href="([^"]*(?:300A_Summary_Data_|ITA-data-cy)(20\d\d)[^"]*\.(?:csv|zip))"', p)))
+    print("fichiers :", [a for _, a in L], flush=True)
+    c.execute("CREATE TABLE d (an INT, numero VARCHAR, nom VARCHAR, naics VARCHAR, etat VARCHAR, n DOUBLE, etablissement VARCHAR)")
+    for u, an in L:
+        if int(an) < 2021:
+            continue
+        u = urllib.parse.urljoin("https://www.osha.gov/", u)
+        if u.endswith(".zip"):
+            extraire(u, r"(?i)\.csv$", "/tmp/a.csv")
+        else:
+            telecharger(u, "/tmp/a.csv")
+        lire_csv(c, "s", "/tmp/a.csv", delim=",", quote='"', escape='"')
+        c.execute(f"""INSERT INTO d SELECT {an}, {ein('ein')}, upper(coalesce(nullif(trim(company_name), ''), establishment_name)), naics_code, state, TRY_CAST(replace(annual_average_employees, ',', '') AS DOUBLE), upper(establishment_name) || zip_code FROM s""")
+    c.execute("DELETE FROM d WHERE numero IS NULL OR n IS NULL OR n <= 0 OR n > 150000")    # un seul établissement : au-delà, erreur de saisie
+    c.execute("CREATE TABLE e AS SELECT DISTINCT ON (an, numero, etablissement) * FROM d ORDER BY n DESC")
+    c.execute(f"""CREATE TABLE t AS SELECT numero, an annee, mode(nom) nom, mode(naics) naics, mode(etat) etat, sum(n) effectif_declare, count(*) etablissements, max(n) plus_grand
+        FROM e GROUP BY 1, 2 HAVING sum(n) >= 20 OR regexp_matches(mode(nom), '{FORME_US}')""")
+
+
+def us_plans(c):
+    """Ministère du Travail, formulaire 5500 : participants actifs aux plans de retraite ou de santé de l'employeur. Donne un ordre de grandeur de l'effectif."""
+    c.execute("CREATE TABLE d (an INT, numero VARCHAR, nom VARCHAR, activite VARCHAR, etat VARCHAR, actifs DOUBLE, total DOUBLE)")
+    for an in range(time.gmtime().tm_year - 3, time.gmtime().tm_year + 1):
+        for g in ("F_5500", "F_5500_SF"):
+            try:
+                extraire(f"https://askebsa.dol.gov/FOIA%20Files/{an}/Latest/{g}_{an}_Latest.zip", r"(?i)\.csv$", "/tmp/a.csv")
+            except urllib.error.HTTPError as e:
+                print(g, an, "absent", e.code); continue
+            lire_csv(c, "s", "/tmp/a.csv", delim=",", quote='"', escape='"')
+            k = colonnes(c, "s"); q = lambda *m: next((f'"{x}"' for y in m for x in k if x.upper() == y), "NULL")
+            c.execute(f"""INSERT INTO d SELECT {an}, {ein(q('SPONS_DFE_EIN', 'SF_SPONS_EIN'))}, upper({q('SPONSOR_DFE_NAME', 'SF_SPONSOR_NAME')}), {q('BUSINESS_CODE', 'SF_BUSINESS_CODE')},
+                {q('SPONS_DFE_MAIL_US_STATE', 'SF_SPONS_US_STATE')}, TRY_CAST({q('TOT_ACTIVE_PARTCP_CNT', 'SF_TOT_ACT_PARTCP_EOY_CNT', 'SF_TOT_ACT_PARTCP_BOY_CNT')} AS DOUBLE), TRY_CAST({q('TOT_ACT_RTD_SEP_BENEF_CNT', 'SF_TOT_PARTCP_EOY_CNT', 'TOT_PARTCP_BOY_CNT')} AS DOUBLE) FROM s""")
+            os.remove("/tmp/a.csv")
+    c.execute(f"""CREATE TABLE t AS SELECT numero, an annee, mode(nom) nom, mode(activite) naics, mode(etat) etat, max(actifs) participants_actifs, max(total) participants, count(*) plans
+        FROM d WHERE numero IS NOT NULL AND coalesce(actifs, total) > 0 AND regexp_matches(nom, '{FORME_US}') GROUP BY 1, 2""")
+
+
+def us_associations(c):
+    """IRS, organisations exonérées (domaine public) : actifs et recettes de la dernière déclaration. La personne de contact (« ICO ») et l'adresse ne sont pas gardées."""
+    for i in range(1, 5):
+        telecharger(f"https://www.irs.gov/pub/irs-soi/eo{i}.csv", "/tmp/a.csv"); lire_csv(c, "s", "/tmp/a.csv", delim=",", quote='"', escape='"')
+        c.execute(("CREATE TABLE t AS " if i == 1 else "INSERT INTO t ") + f"""SELECT {ein('EIN')} numero, NAME nom, STATE etat, SUBSECTION categorie, NTEE_CD activite, RULING reconnue_en, TAX_PERIOD exercice,
+            TRY_CAST(ASSET_AMT AS BIGINT) actif_usd, TRY_CAST(INCOME_AMT AS BIGINT) entrees_usd, TRY_CAST(REVENUE_AMT AS BIGINT) recettes_usd FROM s""")
+
+
+def us_banques(c):
+    """FDIC : banques assurées, bilan et résultat du dernier trimestre, en milliers de dollars."""
+    ch = "NAME,CERT,FED_RSSD,ASSET,DEP,NETINC,ROA,ROE,EQ,OFFICES,ESTYMD,ACTIVE,ENDEFYMD,WEBADDR,REPDTE,STALP,NAMEHCR,RSSDHCR"
+    L, o = [], 0
+    while True:
+        d = json.loads(page(f"https://api.fdic.gov/banks/institutions?fields={ch}&limit=5000&offset={o}&sort_by=CERT&format=json"))["data"]
+        L += [x["data"] for x in d]; o += 5000
+        if len(d) < 5000:
+            break
+    open("/tmp/a.json", "w").write("\n".join(json.dumps(x) for x in L))
+    c.execute("CREATE TABLE s AS SELECT * FROM read_json('/tmp/a.json', format='newline_delimited')")
+    c.execute("CREATE TABLE t AS SELECT CAST(CERT AS VARCHAR) numero, * EXCLUDE (CERT) FROM s")
+
+
+def us_transport(c):
+    """Transporteurs routiers inscrits (USDOT, domaine public) : flotte et chauffeurs. Entreprises individuelles écartées par le registre lui-même."""
+    q = urllib.parse.urlencode({"$select": "dot_number,legal_name,business_org_desc,phy_state,power_units,total_drivers,add_date,mcs150_mileage,mcs150_mileage_year,status_code", "$limit": "9000000"})
+    telecharger("https://data.transportation.gov/resource/az4n-8mr2.csv?" + q, "/tmp/a.csv"); lire_csv(c, "s", "/tmp/a.csv", delim=",", quote='"', escape='"')
+    print("formes :", c.execute("SELECT business_org_desc, status_code, count(*) FROM s GROUP BY ALL ORDER BY 3 DESC LIMIT 20").fetchall(), flush=True)
+    c.execute(f"""CREATE TABLE t AS SELECT dot_number numero, legal_name nom, business_org_desc forme, phy_state etat, TRY_CAST(power_units AS INT) vehicules, TRY_CAST(total_drivers AS INT) chauffeurs, add_date inscrit_le,
+        mcs150_mileage miles, mcs150_mileage_year miles_annee, status_code statut FROM s WHERE regexp_matches(coalesce(business_org_desc, ''), '(?i)corp|limited liab|llc|partnership') AND regexp_matches(upper(legal_name), '{FORME_US}')""")
+
+
+def gb_associations(c):
+    """Charity Commission (Open Government Licence) : recettes, dépenses et salariés des associations qui sont aussi des sociétés. Les administrateurs ne sont pas lus."""
+    base = "https://ccewuksprdoneregsadata1.blob.core.windows.net/data/json/publicextract."
+    def lire(nom, table, champs):
+        extraire(f"{base}{nom}.zip", r"\.json$", "/tmp/a.json")
+        with open("/tmp/a.json", encoding="utf-8-sig") as f:
+            d = json.load(f)
+        print(nom, len(d), sorted(d[0]) if nom != "charity" else [x for x in sorted(d[0]) if x in champs], flush=True)
+        with open("/tmp/b.json", "w") as g:
+            g.writelines(json.dumps({k: x.get(k) for k in champs}) + "\n" for x in d)
+        c.execute(f"CREATE TABLE {table} AS SELECT * FROM read_json('/tmp/b.json', format='newline_delimited', columns={{{', '.join(f'{k}: VARCHAR' for k in champs)}}})")
+    lire("charity", "a", ["organisation_number", "registered_charity_number", "linked_charity_number", "charity_company_registration_number", "charity_registration_status", "date_of_registration", "latest_acc_fin_period_end_date", "latest_income", "latest_expenditure"])
+    lire("charity_annual_return_partb", "p", ["organisation_number", "latest_fin_period_submitted_ind", "count_employees", "assets_total_assets_and_liabilities", "income_total_income_and_endowments"])
+    c.execute("""CREATE TABLE t AS SELECT charity_company_registration_number numero, registered_charity_number numero_association, charity_registration_status statut, date_of_registration[1:10] inscrite_le,
+        latest_acc_fin_period_end_date[1:10] exercice, TRY_CAST(latest_income AS DOUBLE) recettes_gbp, TRY_CAST(latest_expenditure AS DOUBLE) depenses_gbp, TRY_CAST(count_employees AS DOUBLE) salaries, TRY_CAST(assets_total_assets_and_liabilities AS DOUBLE) actif_net_gbp
+        FROM a LEFT JOIN (SELECT * FROM p WHERE lower(latest_fin_period_submitted_ind) IN ('true', '1') QUALIFY row_number() OVER (PARTITION BY organisation_number) = 1) USING (organisation_number)
+        WHERE coalesce(charity_company_registration_number, '') <> '' AND coalesce(linked_charity_number, '0') = '0' AND charity_registration_status = 'Registered'""")
+
+
+def fr_cessions(c):
+    """BODACC, ventes et cessions de fonds : date, prix, acheteur et vendeur quand ce sont des sociétés de la base. Le texte libre et les noms ne sont pas gardés."""
+    q = urllib.parse.urlencode({"select": "id,registre,dateparution,acte,listeetablissements,listeprecedentproprietaire,listeprecedentexploitant", "where": 'familleavis="vente"'})
+    telecharger("https://bodacc-datadila.opendatasoft.com/api/explore/v2.1/catalog/datasets/annonces-commerciales/exports/parquet?" + q, "/tmp/a.parquet")
+    c.execute("CREATE TABLE s AS SELECT * FROM '/tmp/a.parquet'")
+    print("annonces :", c.execute("SELECT count(*), count(acte), count(listeetablissements), count(listeprecedentproprietaire) FROM s").fetchone(), flush=True)
+    for x in ("acte", "listeprecedentproprietaire"):    # structure seulement
+        print(x, c.execute(f"SELECT json_structure(TRY_CAST({x} AS JSON)) j, count(*) FROM s GROUP BY 1 ORDER BY 2 DESC LIMIT 4").fetchall(), flush=True)
+    siren = lambda x: f"nullif(regexp_extract(replace(CAST({x} AS VARCHAR), ' ', ''), '(^|[^0-9])([0-9]{{9}})([^0-9]|$)', 2), '')"
+    # Le prix est écrit dans l'origine du fonds : « au prix stipulé de 120000 EUR »
+    c.execute(f"""CREATE TABLE v AS SELECT id annonce, TRY_CAST(dateparution AS DATE) parution, {siren('registre')} numero, {siren('listeprecedentproprietaire')} vendeur,
+        json_extract_string(TRY_CAST(acte AS JSON), '$.dateCommencementActivite') debut_activite, coalesce(json_extract_string(TRY_CAST(acte AS JSON), '$.vente.categorieVente'), json_extract_string(TRY_CAST(acte AS JSON), '$.descriptif')[1:0]) categorie,
+        TRY_CAST(replace(regexp_replace(regexp_extract(CAST(listeetablissements AS VARCHAR), '(?i)prix[^0-9]{{0,40}}([0-9][0-9 .]*(,[0-9]{{2}})?)', 1), '[ .]', '', 'g'), ',', '.') AS DOUBLE) prix_eur FROM s""")
+    s3 = r2(); s3.download_file(SEAU, f"{RACINE}fr/entreprises.parquet", "/tmp/v.parquet")
+    c.execute("CREATE TABLE soc AS SELECT DISTINCT CAST(numero AS VARCHAR) numero FROM '/tmp/v.parquet' WHERE NOT coalesce(individuelle, false)")
+    print("prix lus :", c.execute("SELECT count(prix_eur), median(prix_eur), quantile_cont(prix_eur, 0.99), max(prix_eur) FROM v").fetchone(), flush=True)
+    c.execute("""CREATE TABLE t AS SELECT v.numero, annonce, parution, categorie, CASE WHEN prix_eur BETWEEN 1 AND 5e9 THEN prix_eur END prix_eur, CASE WHEN x.numero IS NOT NULL THEN 'fr:' || x.numero END vendeur_id
+        FROM v LEFT JOIN soc x ON x.numero = v.vendeur AND v.vendeur <> v.numero WHERE v.numero IN (SELECT numero FROM soc)""")
+
+
 def base(c, f):
     cols = {x[0] for x in c.execute(f"DESCRIBE SELECT * FROM '{f}'").fetchall()}
     ind = "coalesce(TRY_CAST(individuelle AS BOOLEAN), false)" if "individuelle" in cols else "false"
@@ -374,7 +500,7 @@ def finir(c, jeu):
     s3, cc = r2(), jeu.split("-")[0]
     un = lambda q: c.execute(q).fetchone()
     st = {"jeu": jeu, "lu_le": time.strftime("%Y-%m-%d"), "lignes_lues": un("SELECT count(*) FROM t")[0], "numeros_lus": un("SELECT count(DISTINCT numero) FROM t")[0]}
-    if cc == "monde":
+    if cc in ("monde", "us"):
         c.execute("CREATE TABLE f AS SELECT * FROM t WHERE numero IS NOT NULL")
     else:
         s3.download_file(SEAU, f"{RACINE}{cc}/entreprises.parquet", "/tmp/b.parquet"); base(c, "/tmp/b.parquet")
@@ -389,7 +515,7 @@ def finir(c, jeu):
         avant = json.loads(s3.get_object(Bucket=SEAU, Key=f"{RACINE}{cc}/complements/{jeu}_stats.json")["Body"].read())["lignes"]
     except s3.exceptions.NoSuchKey:
         avant = 0
-    if not st["lignes"] or st["lignes"] < 0.7 * avant or (cc != "monde" and st["societes"] < 0.3 * st["numeros_lus"]):
+    if not st["lignes"] or st["lignes"] < 0.7 * avant or (cc not in ("monde", "us") and st["societes"] < 0.3 * st["numeros_lus"]):
         raise RuntimeError(f"{jeu} : {st['societes']} sociétés reliées sur {st['numeros_lus']} ; rien n'est écrit")
     c.execute("COPY (SELECT * FROM f ORDER BY numero) TO '/tmp/f.parquet' (FORMAT parquet, COMPRESSION zstd)")
     s3.upload_file("/tmp/f.parquet", SEAU, f"{RACINE}{cc}/complements/{jeu}.parquet")
