@@ -16,6 +16,14 @@
 "actives": 38884
 },
 {
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 22941,
+"actives": 635
+},
+{
 "forme": "Berhad (Bhd.)",
 "libelle": "Berhad (Bhd.)",
 "categorie": "AUTRE",
@@ -30,14 +38,6 @@
 "elf": "XEOV",
 "total": 907,
 "actives": 897
-},
-{
-"forme": "(société, forme non précisée)",
-"libelle": "(société, forme non précisée)",
-"categorie": "AUTRE",
-"elf": null,
-"total": 657,
-"actives": 635
 },
 {
 "forme": "Perkongsian Liabiliti Terhad (PLT)",

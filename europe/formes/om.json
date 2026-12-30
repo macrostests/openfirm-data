@@ -4,8 +4,8 @@
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 201,
-"actives": 197
+"total": 380,
+"actives": 196
 },
 {
 "forme": "CJO4",
@@ -46,5 +46,13 @@
 "elf": "4H8O",
 "total": 8,
 "actives": 8
+},
+{
+"forme": "SV6U",
+"libelle": "sharikat altawsia",
+"categorie": "AUTRE",
+"elf": "SV6U",
+"total": 1,
+"actives": 1
 }
 ]

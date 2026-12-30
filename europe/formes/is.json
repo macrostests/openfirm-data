@@ -1,0 +1,66 @@
+[
+{
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 9850,
+"actives": 0
+},
+{
+"forme": "M8SS",
+"libelle": "Einkahlutafélag",
+"categorie": "AUTRE",
+"elf": "M8SS",
+"total": 4792,
+"actives": 4665
+},
+{
+"forme": "8888",
+"libelle": "nan",
+"categorie": "AUTRE",
+"elf": "8888",
+"total": 305,
+"actives": 282
+},
+{
+"forme": "9999",
+"libelle": "nan",
+"categorie": "AUTRE",
+"elf": "9999",
+"total": 238,
+"actives": 233
+},
+{
+"forme": "E4KB",
+"libelle": "Hlutafélag",
+"categorie": "AUTRE",
+"elf": "E4KB",
+"total": 226,
+"actives": 207
+},
+{
+"forme": "8T79",
+"libelle": "Samlagsfélag",
+"categorie": "AUTRE",
+"elf": "8T79",
+"total": 89,
+"actives": 87
+},
+{
+"forme": "2OJP",
+"libelle": "Samlagshlutafélag",
+"categorie": "AUTRE",
+"elf": "2OJP",
+"total": 76,
+"actives": 69
+},
+{
+"forme": "CMHQ",
+"libelle": "Evrópufélag",
+"categorie": "AUTRE",
+"elf": "CMHQ",
+"total": 1,
+"actives": 0
+}
+]

@@ -4,8 +4,16 @@
 "libelle": "besloten vennootschap met beperkte aansprakelijkheid",
 "categorie": "LIMITEE",
 "elf": "54M6",
-"total": 164307,
-"actives": 147088
+"total": 164306,
+"actives": 147087
+},
+{
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 106540,
+"actives": 1297
 },
 {
 "forme": "(entreprise, forme non précisée)",
@@ -62,14 +70,6 @@
 "elf": "B5PM",
 "total": 1899,
 "actives": 1326
-},
-{
-"forme": "(société, forme non précisée)",
-"libelle": "(société, forme non précisée)",
-"categorie": "AUTRE",
-"elf": null,
-"total": 1604,
-"actives": 1296
 },
 {
 "forme": "L7HX",

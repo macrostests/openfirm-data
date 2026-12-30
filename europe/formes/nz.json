@@ -1,19 +1,19 @@
 [
 {
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 119086,
+"actives": 1539
+},
+{
 "forme": "P2R9",
 "libelle": "Limited Liability Company",
 "categorie": "LIMITEE",
 "elf": "P2R9",
 "total": 2184,
 "actives": 2076
-},
-{
-"forme": "(société, forme non précisée)",
-"libelle": "(société, forme non précisée)",
-"categorie": "AUTRE",
-"elf": null,
-"total": 1608,
-"actives": 1539
 },
 {
 "forme": "F7KI",
