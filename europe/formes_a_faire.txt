@@ -1,1 +1,1 @@
-ec,ae,am,bd,be,bz,cg,ci,cm,cn,de,dk,es,gh,gt,hk,hn,id,is,it,jm,ke,mk,mu,mw,mx,my,ng,nl,np,nz,om,pe,pk,pt,sc,tn,tt,ug,us-ca,us-fl,uz,vu,za,zm,zw
+py
