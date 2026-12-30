@@ -579,6 +579,45 @@ def fr_cessions(c):
         FROM v LEFT JOIN soc x ON x.numero = v.vendeur AND v.vendeur <> v.numero WHERE v.numero IN (SELECT numero FROM soc)""")
 
 
+TAILLE_CZ = dict(zip("110 120 130 210 220 230 240 310 320 330 340 410 420 430 440 450 460 470 510".split(),
+    [(0, 0), (1, 5), (6, 9), (10, 19), (20, 24), (25, 49), (50, 99), (100, 199), (200, 249), (250, 499), (500, 999), (1000, 1499), (1500, 1999), (2000, 2499), (2500, 2999), (3000, 3999), (4000, 4999), (5000, 9999), (10000, None)]))
+
+
+def cz_effectifs(c):
+    """ČSÚ, registre RES (données ouvertes) : tranche d'effectif (liste 579) et activité principale. Nom et adresse non gardés ; indépendants écartés par la base."""
+    telecharger("https://opendata.csu.gov.cz/soubory/od/od_org03/res_data.csv", "/tmp/a.csv"); lire_csv(c, "s", "/tmp/a.csv", delim=",", quote='"', escape='"')
+    print("tranches :", c.execute("SELECT KATPO, count(*) FROM s GROUP BY 1 ORDER BY 2 DESC").fetchall(), flush=True)
+    c.execute("CREATE TABLE k (code VARCHAR, effectif_min INT, effectif_max INT)"); c.executemany("INSERT INTO k VALUES (?, ?, ?)", [(a, *b) for a, b in TAILLE_CZ.items()])
+    s3 = r2(); s3.download_file(SEAU, f"{RACINE}cz/entreprises.parquet", "/tmp/b0.parquet")
+    c.execute("""CREATE TABLE t AS SELECT lpad(trim(ICO), 8, '0') numero, effectif_min, effectif_max, NACE nace, NACE2025 nace_2025 FROM s LEFT JOIN k ON code = KATPO
+        WHERE coalesce(DDATZAN, '') = '' AND lpad(trim(ICO), 8, '0') IN (SELECT lpad(CAST(numero AS VARCHAR), 8, '0') FROM '/tmp/b0.parquet')""")
+
+
+def nz_associations(c):
+    """Charities Services (Nouvelle-Zélande) : recettes, dépenses, actif et salariés des associations qui ont un numéro NZBN. Responsables, adresses et contacts non demandés."""
+    def tout(entite, champs, cle):
+        n, d = 0, []
+        while True:
+            x = json.loads(page(f"http://www.odata.charities.govt.nz/{entite}?$format=json&$orderby={cle}&$top=1000&$skip={n}&$select={','.join(champs)}"))["d"]
+            x = x if isinstance(x, list) else x["results"]
+            d += [{k: y.get(k) for k in champs} for y in x]; n += len(x)
+            if not x or n > 1_000_000:
+                break
+            time.sleep(0.5)
+        print(entite, len(d), flush=True)
+        with open("/tmp/b.json", "w") as g:
+            g.writelines(json.dumps(y) + "\n" for y in d)
+        c.execute(f"CREATE TABLE {entite} AS SELECT * FROM read_json('/tmp/b.json', format='newline_delimited', columns={{{', '.join(f'{k}: VARCHAR' for k in champs)}}})")
+    tout("Organisations", ["OrganisationId", "Name", "CharityRegistrationNumber", "NZBNNumber", "CompaniesOfficeNumber", "DateRegistered", "DeregistrationDate"], "OrganisationId")
+    tout("AnnualReturn", ["AnnualReturnId", "OrganisationId", "YearEnded", "TotalGrossIncome", "TotalExpenditure", "TotalAssets", "TotalLiabilities", "NumberOfFulltimeEmployees", "NumberOfParttimeEmployees"], "AnnualReturnId")
+    jour = lambda x: f"CASE WHEN {x} LIKE '/Date(%' THEN CAST(epoch_ms(CAST(regexp_extract({x}, '-?[0-9]+') AS BIGINT)) AS DATE) ELSE TRY_CAST({x}[1:10] AS DATE) END"
+    nb = lambda x: f"TRY_CAST({x} AS DOUBLE)"
+    c.execute(f"""CREATE TABLE t AS SELECT trim(NZBNNumber) numero, Name nom, CharityRegistrationNumber numero_association, CompaniesOfficeNumber numero_registre, {jour('DateRegistered')} inscrite_le, {jour('YearEnded')} exercice,
+        {nb('TotalGrossIncome')} recettes_nzd, {nb('TotalExpenditure')} depenses_nzd, {nb('TotalAssets')} actif_nzd, {nb('TotalLiabilities')} dettes_nzd, {nb('NumberOfFulltimeEmployees')} temps_plein, {nb('NumberOfParttimeEmployees')} temps_partiel
+        FROM Organisations JOIN AnnualReturn USING (OrganisationId) WHERE regexp_full_match(trim(NZBNNumber), '[0-9]{{13}}') AND coalesce(DeregistrationDate, '') = ''""")
+    print("exercices :", c.execute("SELECT year(exercice), count(*) FROM t GROUP BY 1 ORDER BY 1 DESC LIMIT 8").fetchall(), flush=True)
+
+
 def base(c, f):
     cols = {x[0] for x in c.execute(f"DESCRIBE SELECT * FROM '{f}'").fetchall()}
     ind = "coalesce(TRY_CAST(individuelle AS BOOLEAN), false)" if "individuelle" in cols else "false"
@@ -587,7 +626,7 @@ def base(c, f):
         FROM '{f}' WHERE numero IS NOT NULL GROUP BY 1 HAVING count(DISTINCT numero) = 1""")
 
 
-SANS_BASE = {"monde", "us", "ca", "ru"}    # numéro d’une autre famille que nos fiches : rangé tel quel
+SANS_BASE = {"monde", "us", "ca", "ru", "nz"}    # numéro d’une autre famille que nos fiches : rangé tel quel
 
 
 def finir(c, jeu):
