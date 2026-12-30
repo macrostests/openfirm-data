@@ -1,0 +1,27 @@
+name: Europe (compléments par société, stockage privé)
+# 30.12.2026 : effectifs, impôts, tranches, marchés publics, sanctions, ISIN. Fichiers officiels ouverts vers R2, _state/europe/<cc>/complements/. Rien n'est servi par le site ; le journal ne montre que des totaux.
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/project-thread-nrm8wl]
+    paths: ["europe/complements.py", ".github/workflows/europe-complements.yml"]
+permissions: { contents: read }
+jobs:
+  complement:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    concurrency: { group: "europe-complement-${{ matrix.jeu }}", cancel-in-progress: false }
+    strategy:
+      fail-fast: false
+      matrix:
+        jeu: [fr-sirene, fr-annuaire, fr-egapro, fr-marches, no-unites, co-grandes, co-niif, lv-impots, fi-impots, ee-impots, cl-sii, ie-depots, gb-egalite, tw-bourse, monde-isin, monde-cordis, monde-sanctions, monde-ted]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -q duckdb boto3 openpyxl
+      - env:
+          R2_ACCOUNT_ID: ff81216e3bb191aa13a379e2f9244ab1
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: python europe/complements.py ${{ matrix.jeu }}

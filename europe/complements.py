@@ -1,0 +1,331 @@
+"""OpenFirm Europe — informations complémentaires par société (30.12.2026).
+
+Effectifs, impôts payés, tranches de chiffre d'affaires, marchés publics, labels, sanctions, codes ISIN : fichiers officiels ouverts, un par fonction.
+Tout reste privé : R2, _state/europe/<cc>/complements/<jeu>.parquet et _stats.json. Louis choisit ensuite ce qui s'affiche.
+Seules les lignes reliées à une société de notre base sont gardées ; les entreprises individuelles, les noms de personnes, adresses, téléphones et courriels sont retirés.
+Le journal (public) ne montre que des totaux et des noms de colonnes.
+Usage : python europe/complements.py <jeu>
+"""
+import io, json, os, re, sys, time, urllib.error, urllib.request, zipfile
+import duckdb
+from comptes import RACINE, SEAU, UA, r2, telecharger
+
+JETER = r"(?i)adres|address|postcode|postal|telef|phone|epost|e-?mail|mobil|contact|responsible|birth|naiss|nom_usage|prenom|sigle|street|geoloc"
+norm = lambda x: f"ltrim(upper(regexp_replace(CAST({x} AS VARCHAR), '[^0-9A-Za-z]', '', 'g')), '0')"
+
+
+def sans_donnees(t, v, tb):
+    """Le journal est public : le texte d'une erreur de lecture peut contenir une ligne du fichier."""
+    n = tb
+    while n and n.tb_next:
+        n = n.tb_next
+    print("ERREUR", t.__name__, str(v)[:300] if t is RuntimeError else "(message non montré)", "ligne", tb and tb.tb_lineno, "/", n and n.tb_lineno, flush=True)
+
+
+sys.excepthook = sans_donnees
+
+
+def page(u, t=180):
+    for i in range(5):
+        try:
+            return urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=t).read()
+        except OSError as e:
+            if i == 4 or getattr(e, "code", 500) in (403, 404):
+                raise
+            time.sleep(15 * 2 ** i)
+
+
+def encodage(chemin):
+    import codecs, gzip
+    d = codecs.getincrementaldecoder("utf-8")()
+    with (gzip.open if chemin.endswith(".gz") else open)(chemin, "rb") as f:
+        try:
+            while b := f.read(1 << 22):
+                d.decode(b)
+            d.decode(b"", True)
+        except UnicodeDecodeError:
+            return "latin-1"
+    return "utf-8"
+
+
+def lire_csv(c, table, chemin, **o):
+    """CSV tout en texte. Le nombre de lignes refusées est montré, jamais leur contenu ; plus de 1 % : la lecture s'arrête."""
+    opt = ", ".join(f"{k}={v!r}" if isinstance(v, str) else f"{k}={str(v).lower()}" for k, v in {"header": True, **o}.items() if k != "ignore_errors")
+    enc = encodage(chemin)
+    c.execute(f"CREATE OR REPLACE TABLE {table} AS SELECT * FROM read_csv('{chemin}', all_varchar=true, encoding='{enc}', store_rejects=true, rejects_table='rj', rejects_scan='rs', {opt})")
+    rejets, n = c.execute("SELECT (SELECT count(*) FROM rj), count(*) FROM " + table).fetchone()
+    c.execute("DROP TABLE rj; DROP TABLE rs")
+    print(f"{table} : {n} lignes, {rejets} refusées, {enc}, colonnes {colonnes(c, table)}", flush=True)
+    if rejets > 0.01 * max(n, 1):
+        raise RuntimeError("trop de lignes refusées")
+
+
+def colonnes(c, t):
+    return [x[0] for x in c.execute(f"DESCRIBE {t}").fetchall()]
+
+
+def garder(c, t):
+    """Colonnes gardées : tout sauf ce qui touche à une personne ou à une adresse."""
+    return ", ".join(f'"{x}"' for x in colonnes(c, t) if not re.search(JETER, x))
+
+
+def ressources(jeu, motif):
+    j = json.loads(page(f"https://www.data.gouv.fr/api/1/datasets/{jeu}/"))
+    r = [x["url"] for x in j["resources"] if re.search(motif, x["url"])]
+    if not r:
+        raise RuntimeError("fichier introuvable dans le jeu")
+    return r[0]
+
+
+def fr_sirene(c):
+    telecharger(ressources("base-sirene-des-entreprises-et-de-leurs-etablissements-siren-siret", r"stockunitelegale-parquet\.parquet$"), "/tmp/a.parquet")
+    c.execute("""CREATE TABLE t AS SELECT siren numero, trancheEffectifsUniteLegale tranche_effectif, anneeEffectifsUniteLegale annee_effectif, categorieEntreprise categorie,
+        anneeCategorieEntreprise annee_categorie, economieSocialeSolidaireUniteLegale ess, societeMissionUniteLegale mission, caractereEmployeurUniteLegale employeur,
+        activitePrincipaleUniteLegale activite, nicSiegeUniteLegale nic_siege FROM '/tmp/a.parquet'
+        WHERE statutDiffusionUniteLegale = 'O' AND categorieJuridiqueUniteLegale <> 1000""")
+
+
+def fr_annuaire(c):
+    telecharger(ressources("667ebdd4547ab9bd6e4682d3", r"unites?-?_?legales?.*parquet"), "/tmp/a.parquet")
+    c.execute("""CREATE TABLE t AS SELECT siren numero, nombre_etablissements, nombre_etablissements_ouverts, egapro_renseignee, est_achats_responsables, est_alim_confiance, est_association,
+        est_entrepreneur_spectacle, est_patrimoine_vivant, est_ess, est_organisme_formation, est_qualiopi, est_administration, est_societe_mission, liste_idcc, est_siae, type_siae, a_aide_ademe
+        FROM '/tmp/a.parquet' WHERE statut_diffusion = 'O' AND NOT est_entrepreneur_individuel""")
+
+
+def fr_egapro(c):
+    import openpyxl, csv
+    telecharger("https://egapro.travail.gouv.fr/index-egalite-fh.xlsx", "/tmp/a.xlsx")
+    f = openpyxl.load_workbook("/tmp/a.xlsx", read_only=True).worksheets[0]
+    f.reset_dimensions()
+    with open("/tmp/a.csv", "w", newline="") as g:
+        csv.writer(g).writerows(f.iter_rows(values_only=True))
+    lire_csv(c, "s", "/tmp/a.csv", delim=",", quote='"')
+    siren = next(x for x in colonnes(c, "s") if x.strip().upper() == "SIREN")
+    c.execute(f'CREATE TABLE t AS SELECT "{siren}" numero, {garder(c, "s")} FROM s')
+
+
+def fr_marches(c):
+    telecharger(ressources("donnees-essentielles-de-la-commande-publique-consolidees-format-tabulaire", r"/decp\.parquet$"), "/tmp/a.parquet")
+    k = {x[0]: x[1] for x in c.execute("DESCRIBE SELECT * FROM '/tmp/a.parquet'").fetchall()}
+    print("colonnes :", k, flush=True)
+    actuel = 'WHERE "donneesActuelles"' if "donneesActuelles" in k else ""
+    c.execute(f"""CREATE TABLE t AS SELECT left(CAST(titulaire_id AS VARCHAR), 9) numero, count(DISTINCT uid) marches, sum(TRY_CAST(montant AS DOUBLE)) montant_total_brut,
+        median(TRY_CAST(montant AS DOUBLE)) montant_median, max(TRY_CAST(dateNotification AS DATE)) dernier_marche, count(DISTINCT acheteur_id) acheteurs
+        FROM '/tmp/a.parquet' {actuel} GROUP BY 1""")
+
+
+def no_unites(c):
+    telecharger("https://data.brreg.no/enhetsregisteret/api/enheter/lastned/csv", "/tmp/a.csv.gz")
+    lire_csv(c, "s", "/tmp/a.csv.gz", delim=",", quote='"', compression="gzip")
+    c.execute(f'CREATE TABLE t AS SELECT organisasjonsnummer numero, {garder(c, "s")} FROM s WHERE "organisasjonsform.kode" <> \'ENK\'')
+    c.execute("ALTER TABLE t DROP COLUMN organisasjonsnummer")
+
+
+def co_grandes(c):
+    open("/tmp/a.csv", "wb").write(page("https://www.datos.gov.co/resource/6cat-2gcs.csv?$limit=500000"))
+    lire_csv(c, "s", "/tmp/a.csv", delim=",", quote='"')
+    c.execute(f'CREATE TABLE t AS SELECT nit numero, {garder(c, "s")} FROM s')
+
+
+def co_niif(c):
+    """États financiers IFRS déposés à la Superintendencia de Sociedades : les lignes principales, format long, exercice et comparatif."""
+    for i, (jeu, motif) in enumerate((("prwj-nzxa", r"^(Ingresos de actividades ordinarias|Ganancia \(p.*rdida\)|Ganancia bruta|Ganancia \(p.*rdida\) por actividades de operaci.*n)$"),
+                                      ("pfdp-zks5", r"^(Total de activos|Total pasivos|Patrimonio total|Efectivo y equivalentes al efectivo)$"))):
+        telecharger(f"https://www.datos.gov.co/api/views/{jeu}/rows.csv?accessType=DOWNLOAD", "/tmp/a.csv")
+        lire_csv(c, "s", "/tmp/a.csv", delim=",", quote='"')
+        k = {re.sub(r"[^a-z]", "", x.lower()): x for x in colonnes(c, "s")}
+        q = f"""SELECT "{k['nit']}" numero, '{jeu}' jeu, {garder(c, 's')} FROM s WHERE regexp_matches("{k['concepto']}", '{motif}')"""
+        c.execute(("CREATE TABLE t AS " if not i else "INSERT INTO t BY NAME ") + q)
+        os.remove("/tmp/a.csv")
+
+
+def lv_impots(c):
+    b = "https://data.gov.lv/dati/dataset/5ed74664-b49d-4b28-aacb-040931646e9b/resource/a42d6e8c-1768-4939-ba9b-7700d4f1dd3a/download/pdb_nm_komersantu_samaksato_nodoklu_kopsumas_odata.csv"
+    telecharger(b, "/tmp/a.csv"); lire_csv(c, "s", "/tmp/a.csv", delim=",", quote='"')
+    x = lambda k: f"TRY_CAST(replace(\"{k}\", ',', '.') AS DOUBLE)"
+    c.execute(f"""CREATE TABLE t AS SELECT Registracijas_kods numero, Taksacijas_gads annee, {x('Samaksato_VID_administreto_nodoklu_kopsumma_tukst_EUR')} * 1000 impots_payes_eur,
+        {x('Taja_skaita_IIN')} * 1000 impot_revenu_salaries_eur, {x('Taja_skaita_VSAOI')} * 1000 cotisations_sociales_eur, {x('Videjais_nodarbinato_personu_skaits_cilv')} effectif,
+        Pamatdarbibas_NACE_kods nace FROM s""")
+
+
+def fi_impots(c):
+    p = page("https://www.vero.fi/tietoa-verohallinnosta/verohallinnon_esittely/tietosuoja-ja-julkisuus/verotuksen_julkiset_tiedo/yhteisoasiakkaan_tuloverotuksen_julkise/").decode()
+    L = [x for x in dict.fromkeys(re.findall(r'href="([^"]+\.csv)"', p)) if "muutos" not in x]
+    print("fichiers :", len(L))
+    c.execute("CREATE TABLE t (numero VARCHAR, annee VARCHAR, revenu_imposable DOUBLE, impot DOUBLE)")
+    x = lambda n: f"TRY_CAST(replace(replace({n}, ' ', ''), ',', '.') AS DOUBLE)"
+    for u in L:
+        telecharger(u if u.startswith("http") else "https://www.vero.fi" + u, "/tmp/a.csv")
+        lire_csv(c, "s", "/tmp/a.csv", delim=";", quote='"')
+        k = colonnes(c, "s"); f = lambda m: '"' + next(y for y in k if m in y) + '"'
+        c.execute(f"INSERT INTO t SELECT {f('Y-tunnus')}, {f('Verovuosi')}, {x(f('Verotettava tulo'))}, {x(f('Maksuunpannut'))} FROM s")
+
+
+def ee_impots(c):
+    p = page("https://www.emta.ee/en/business-client/board-news-and-contact/news-press-information-statistics/statistics-and-open-data").decode()
+    for i, m in enumerate(("kaesolev", "varasemad")):
+        u = re.search(r'href="(https://ncfailid[^"]+tasutud_maksud_' + m + r'[^"]+\.csv)"', p)
+        if not u:
+            raise RuntimeError("fichier des impôts introuvable")
+        telecharger(u.group(1), "/tmp/a.csv")
+        d = max(";,\t", key=open("/tmp/a.csv", encoding="utf-8", errors="replace").readline().count)
+        lire_csv(c, f"s{i}", "/tmp/a.csv", delim=d, quote='"')
+        k = colonnes(c, f"s{i}"); code = next(x for x in k if re.search(r"(?i)code|kood", x))
+        c.execute(("CREATE TABLE t AS " if not i else "INSERT INTO t BY NAME ") + f"""SELECT "{code}" numero, '{m}' fichier, {garder(c, f's{i}')} FROM s{i}""")
+
+
+def cl_sii(c):
+    p = "https://www.sii.cl/estadisticas/nominas/"
+    c.execute("""CREATE TABLE t (numero VARCHAR, annee VARCHAR, tranche_ventes VARCHAR, salaries DOUBLE, tranche_capital_positif VARCHAR, tranche_capital_negatif VARCHAR,
+        type_contribuable VARCHAR, sous_type VARCHAR, debut VARCHAR, fin_activite VARCHAR, secteur VARCHAR, activite VARCHAR)""")
+    for z in ("PUB_EMPRESAS_PJ_2020_A_2024.zip", "PUB_EMPRESAS_PJ_2025.zip"):
+        telecharger(p + z, "/tmp/a.zip")
+        with zipfile.ZipFile("/tmp/a.zip") as a:
+            for m in [x for x in a.namelist() if x.endswith(".txt")]:
+                a.extract(m, "/tmp/cl"); f = "/tmp/cl/" + m
+                lire_csv(c, "s", f, delim="\t", quote="", strict_mode=False, null_padding=True)
+                k = colonnes(c, "s")
+                c.execute(f"""INSERT INTO t SELECT trim("{k[1]}") || trim("{k[2]}"), "{k[0]}", "{k[4]}", TRY_CAST(replace("{k[5]}", '.', '') AS DOUBLE), "{k[12]}", "{k[13]}",
+                    "{k[10]}", "{k[11]}", "{k[6]}", "{k[7]}", "{k[14]}", "{k[16]}" FROM s""")
+                os.remove(f)
+
+
+def ie_depots(c):
+    j = json.loads(page("https://opendata.cro.ie/api/3/action/package_show?id=financial-statements"))["result"]["resources"]
+    c.execute("CREATE TABLE d (n VARCHAR, cloture VARCHAR, recu VARCHAR)")
+    for x in j:
+        telecharger(x["url"], "/tmp/a.csv"); lire_csv(c, "s", "/tmp/a.csv", delim=",", quote='"')
+        c.execute("INSERT INTO d SELECT company_num, submissions_accounts_to_date, submission_rec_date FROM s")
+    c.execute("CREATE TABLE t AS SELECT n numero, max(cloture) derniers_comptes, max(recu) dernier_depot, count(*) depots FROM d GROUP BY 1")
+
+
+def gb_egalite(c):
+    for i, a in enumerate(range(2017, 2027)):
+        try:
+            telecharger(f"https://gender-pay-gap.service.gov.uk/viewing/download-data/{a}", "/tmp/a.csv")
+        except urllib.error.HTTPError as e:
+            print(a, "absent", e.code); continue
+        lire_csv(c, "s", "/tmp/a.csv", delim=",", quote='"')
+        existe = c.execute("SELECT count(*) FROM duckdb_tables() WHERE table_name = 't'").fetchone()[0]
+        c.execute(("INSERT INTO t BY NAME " if existe else "CREATE TABLE t AS ") + f"""SELECT CompanyNumber numero, '{a}' annee, EmployerSize tranche_effectif, DiffMeanHourlyPercent ecart_moyen_pct,
+            DiffMedianHourlyPercent ecart_median_pct FROM s WHERE CompanyNumber IS NOT NULL""")
+
+
+def tw_bourse(c):
+    """Sociétés cotées (bourse principale et marché de gré à gré) : dernier chiffre d'affaires mensuel et cumulé, en milliers de dollars taïwanais."""
+    for i, m in enumerate("LO"):
+        for k, n in (("a", "03"), ("b", "05")):
+            open("/tmp/a.csv", "wb").write(page(f"https://mopsfin.twse.com.tw/opendata/t187ap{n}_{m}.csv")); lire_csv(c, k, "/tmp/a.csv", delim=",", quote='"')
+        k = colonnes(c, "a"); cote = next((x for x in k if re.search("上市日期|上櫃日期", x)), None)
+        c.execute(("CREATE TABLE t AS " if not i else "INSERT INTO t BY NAME ") + f"""SELECT a."營利事業統一編號" numero, '{m}' marche, a."公司代號" code_bourse, {f'a."{cote}"' if cote else "NULL"} cote_depuis,
+            a."實收資本額" capital, a."網址" site, b."資料年月" mois, b."營業收入-當月營收" ventes_mois_milliers, b."累計營業收入-當月累計營收" ventes_cumul_milliers FROM a LEFT JOIN b USING ("公司代號")""")
+
+
+def monde_isin(c):
+    u = json.loads(page("https://isinmapping.gleif.org/api/v2/isin-lei/latest"))["data"]["attributes"]["downloadLink"]
+    telecharger(u, "/tmp/a.zip")
+    with zipfile.ZipFile("/tmp/a.zip") as z:
+        z.extract(z.namelist()[0], "/tmp/isin"); f = "/tmp/isin/" + z.namelist()[0]
+    lire_csv(c, "s", f, delim=",", quote='"')
+    c.execute("CREATE TABLE t AS SELECT LEI numero, count(*) titres, list(ISIN ORDER BY ISIN)[1:50] isin FROM s GROUP BY 1")
+
+
+def monde_cordis(c):
+    """Fonds européens de recherche : montants reçus par organisme (Horizon 2020 et Horizon Europe)."""
+    c.execute("CREATE TABLE d (tva VARCHAR, nom VARCHAR, pays_code VARCHAR, programme VARCHAR, projet VARCHAR, montant DOUBLE, pme VARCHAR, site VARCHAR)")
+    for p, u in (("Horizon Europe", "https://cordis.europa.eu/data/cordis-HORIZONprojects-csv.zip"), ("Horizon 2020", "https://cordis.europa.eu/data/cordis-h2020projects-csv.zip")):
+        telecharger(u, "/tmp/a.zip")
+        with zipfile.ZipFile("/tmp/a.zip") as z:
+            m = next(x for x in z.namelist() if x.endswith("organization.csv")); z.extract(m, "/tmp/co")
+        lire_csv(c, "s", "/tmp/co/" + m, delim=";", quote='"', escape='"', strict_mode=False)
+        c.execute(f"INSERT INTO d SELECT vatNumber, name, country, '{p}', projectID, TRY_CAST(replace(ecContribution, ',', '.') AS DOUBLE), SME, organizationURL FROM s")
+    c.execute("""CREATE TABLE t AS SELECT tva numero, any_value(nom) nom, any_value(pays_code) pays_code, count(DISTINCT projet) projets, sum(montant) montant_eur, any_value(pme) pme,
+        any_value(site) site FROM d WHERE coalesce(tva, '') <> '' GROUP BY 1""")
+
+
+def monde_sanctions(c):
+    """Listes officielles de sanctions : sociétés et organisations seulement, jamais les personnes."""
+    import csv, xml.etree.ElementTree as ET
+    L = []
+    for r in csv.reader(io.StringIO(page("https://www.treasury.gov/ofac/downloads/sdn.csv").decode("latin-1"))):
+        if len(r) > 3 and r[2].strip() == "-0-":
+            L.append(("OFAC (États-Unis)", r[0].strip(), r[1].strip(), r[3].strip(), None, None))
+    x = page("https://sanctionslist.fcdo.gov.uk/docs/UK-Sanctions-List.csv").decode("utf-8-sig", "replace").split("\n", 1)[1]
+    for r in csv.DictReader(io.StringIO(x)):
+        if (r.get("Name type") or "").strip().lower() and "Entity" in (r.get("Designation Type") or r.get("Individual, Entity, Ship") or "" ) + (r.get("Type of entity") or ""):
+            L.append(("Royaume-Uni", r["Unique ID"], r["Name 6"], r["Regime Name"], r["Date Designated"], r.get("Address Country")))
+    for e in ET.fromstring(page("https://scsanctions.un.org/resources/xml/en/consolidated.xml")).iter("ENTITY"):
+        L.append(("ONU", e.findtext("REFERENCE_NUMBER"), e.findtext("FIRST_NAME"), e.findtext("UN_LIST_TYPE"), e.findtext("LISTED_ON"), None))
+    c.execute("CREATE TABLE t (liste VARCHAR, numero VARCHAR, nom VARCHAR, regime VARCHAR, depuis VARCHAR, pays_code VARCHAR)")
+    c.executemany("INSERT INTO t VALUES (?, ?, ?, ?, ?, ?)", L)
+    print("par liste :", c.execute("SELECT liste, count(*), count(DISTINCT numero) FROM t GROUP BY 1").fetchall())
+
+
+def monde_ted(c):
+    """Marchés publics européens attribués : numéro national du gagnant, relié ensuite aux bases ; rien d'autre n'est gardé."""
+    c.execute("CREATE TABLE d (cc VARCHAR, n VARCHAR, avis VARCHAR, valeur DOUBLE, le DATE)")
+    for u in ("ted-contract-award-notices-2018-2023",):
+        telecharger(f"https://data.europa.eu/api/hub/store/data/{u}.zip", "/tmp/a.zip")
+        with zipfile.ZipFile("/tmp/a.zip") as z:
+            for m in [x for x in z.namelist() if x.endswith(".csv")]:
+                z.extract(m, "/tmp/ted")
+                lire_csv(c, "s", "/tmp/ted/" + m, delim=",", quote='"', escape='"', strict_mode=False, ignore_errors=True)
+                k = colonnes(c, "s"); v = next((x for x in k if re.match(r"AWARD_VALUE_EURO(_FIN_1)?$", x)), None)
+                c.execute(f"""INSERT INTO d SELECT lower(WIN_COUNTRY_CODE), WIN_NATIONALID, ID_NOTICE_CAN, {f'TRY_CAST("{v}" AS DOUBLE)' if v else 'NULL'},
+                    TRY_CAST(try_strptime(DT_DISPATCH, '%d-%b-%y') AS DATE) FROM s WHERE coalesce(WIN_NATIONALID, '') <> '' AND length(WIN_COUNTRY_CODE) = 2""")
+                os.remove("/tmp/ted/" + m)
+    s3, c0 = r2(), {"uk": "gb", "el": "gr"}
+    c.execute("CREATE TABLE t (id VARCHAR, numero VARCHAR, pays VARCHAR, avis BIGINT, valeur_lots_eur DOUBLE, dernier DATE)")
+    c.execute(f"CREATE TABLE e AS SELECT cc, {norm('n')} k, avis, valeur, le FROM d")
+    for (cc, n) in c.execute("SELECT cc, count(*) FROM e GROUP BY 1 HAVING count(*) > 200 ORDER BY 2 DESC").fetchall():
+        b = c0.get(cc, cc)
+        try:
+            s3.download_file(SEAU, f"{RACINE}{b}/entreprises.parquet", "/tmp/b.parquet")
+        except Exception:
+            print(cc, n, "pas de base"); continue
+        base(c, "/tmp/b.parquet")
+        cle = {"fr": "CASE WHEN length(k) = 14 THEN left(k, 9) WHEN k LIKE 'FR%' THEN ltrim(right(k, 9), '0') ELSE k END"}.get(b, f"CASE WHEN k LIKE '{cc.upper()}%' THEN ltrim(substr(k, 3), '0') ELSE k END")
+        c.execute(f"""INSERT INTO t SELECT '{b}:' || b.numero, b.numero, '{b}', count(DISTINCT avis), sum(valeur), max(le) FROM (SELECT *, {cle} kk FROM e WHERE cc = '{cc}') x JOIN b ON b.k = x.kk
+            WHERE NOT b.ind GROUP BY ALL""")
+        print(cc, n, "attributions avec numéro ;", c.execute("SELECT count(*), sum(avis) FROM t WHERE pays = ?", [b]).fetchone(), "sociétés reliées", flush=True)
+
+
+def base(c, f):
+    cols = {x[0] for x in c.execute(f"DESCRIBE SELECT * FROM '{f}'").fetchall()}
+    ind = "coalesce(TRY_CAST(individuelle AS BOOLEAN), false)" if "individuelle" in cols else "false"
+    c.execute(f"""CREATE OR REPLACE TABLE b AS SELECT {norm('numero')} k, any_value(CAST(numero AS VARCHAR)) numero, any_value({"statut" if "statut" in cols else "'actif'"}) statut, bool_or({ind}) ind
+        FROM '{f}' WHERE numero IS NOT NULL GROUP BY 1 HAVING count(DISTINCT numero) = 1""")
+
+
+def finir(c, jeu):
+    s3, cc = r2(), jeu.split("-")[0]
+    un = lambda q: c.execute(q).fetchone()
+    st = {"jeu": jeu, "lu_le": time.strftime("%Y-%m-%d"), "lignes_lues": un("SELECT count(*) FROM t")[0], "numeros_lus": un("SELECT count(DISTINCT numero) FROM t")[0]}
+    if cc == "monde":
+        c.execute("CREATE TABLE f AS SELECT * FROM t WHERE numero IS NOT NULL")
+    else:
+        s3.download_file(SEAU, f"{RACINE}{cc}/entreprises.parquet", "/tmp/b.parquet"); base(c, "/tmp/b.parquet")
+        c.execute(f"""CREATE TABLE f AS SELECT '{cc}:' || b.numero AS id, b.numero, t.* EXCLUDE (numero) FROM t JOIN b ON b.k = {norm('t.numero')} WHERE NOT b.ind""")
+        st["individuelles_ecartees"] = un(f"SELECT count(DISTINCT b.numero) FROM t JOIN b ON b.k = {norm('t.numero')} WHERE b.ind")[0]
+        st["sans_fiche"] = un(f"SELECT count(DISTINCT t.numero) FROM t WHERE NOT EXISTS (SELECT 1 FROM b WHERE b.k = {norm('t.numero')})")[0]
+        st["actives_dans_la_base"] = un("SELECT count(*) FROM b WHERE statut = 'actif' AND NOT ind")[0]
+    st["lignes"], st["societes"] = un("SELECT count(*), count(DISTINCT numero) FROM f")
+    st["remplissage"] = {x: un(f'SELECT count("{x}") FROM f')[0] for x in colonnes(c, "f")}
+    print(json.dumps(st, ensure_ascii=False, indent=1), flush=True)
+    try:
+        avant = json.loads(s3.get_object(Bucket=SEAU, Key=f"{RACINE}{cc}/complements/{jeu}_stats.json")["Body"].read())["lignes"]
+    except s3.exceptions.NoSuchKey:
+        avant = 0
+    if not st["lignes"] or st["lignes"] < 0.7 * avant or (cc != "monde" and st["societes"] < 0.3 * st["numeros_lus"]):
+        raise RuntimeError(f"{jeu} : {st['societes']} sociétés reliées sur {st['numeros_lus']} ; rien n'est écrit")
+    c.execute("COPY (SELECT * FROM f ORDER BY numero) TO '/tmp/f.parquet' (FORMAT parquet, COMPRESSION zstd)")
+    s3.upload_file("/tmp/f.parquet", SEAU, f"{RACINE}{cc}/complements/{jeu}.parquet")
+    s3.put_object(Bucket=SEAU, Key=f"{RACINE}{cc}/complements/{jeu}_stats.json", Body=json.dumps(st, ensure_ascii=False).encode())
+    print(f"écrit : {cc}/complements/{jeu}.parquet, {os.path.getsize('/tmp/f.parquet') / 1e6:.1f} Mo", flush=True)
+
+
+if __name__ == "__main__":
+    con = duckdb.connect("/tmp/complements.duckdb")
+    con.execute("SET memory_limit='11GB'; SET preserve_insertion_order=false")
+    globals()[sys.argv[1].replace("-", "_")](con)
+    finir(con, sys.argv[1])

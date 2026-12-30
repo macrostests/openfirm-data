@@ -140,8 +140,10 @@ def finir(c, cc, part_reliee=0.5, formes_individuelles=()):
     s3.download_file(SEAU, f"{RACINE}{cc}/entreprises.parquet", "/tmp/base.parquet")
     # Norvège et Danemark : la colonne « individuelle » est vide, la forme juridique la remplace
     forme = "OR forme_brute IN (" + ", ".join(f"'{x}'" for x in formes_individuelles) + ")" if formes_individuelles else ""
+    # Royaume-Uni : le registre ne contient que des sociétés, la colonne « individuelle » n'existe pas
+    ind = "individuelle" if "individuelle" in {x[0] for x in c.execute("DESCRIBE SELECT * FROM read_parquet('/tmp/base.parquet')").fetchall()} else "false"
     c.execute(f"""CREATE TABLE b AS SELECT DISTINCT ON (id) CAST(numero AS VARCHAR) numero, statut,
-        coalesce(coalesce(TRY_CAST(individuelle AS BOOLEAN), false) {forme}, false) ind FROM read_parquet('/tmp/base.parquet')""")
+        coalesce(coalesce(TRY_CAST({ind} AS BOOLEAN), false) {forme}, false) ind FROM read_parquet('/tmp/base.parquet')""")
     # Une entreprise individuelle est une personne : ses comptes ne sont pas gardés
     individuelles = un("SELECT count(DISTINCT numero) FROM f JOIN b USING (numero) WHERE ind")[0]
     c.execute("DELETE FROM f WHERE numero IN (SELECT numero FROM b WHERE ind)")
