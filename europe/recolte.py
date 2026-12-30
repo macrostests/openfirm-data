@@ -188,6 +188,7 @@ CHAMPS = {
     "us-or": {"adresse": ["address", "address continued"], "region": ["state"], "juridiction": ["jurisdiction"]},
     "us-tx": {"adresse": ["taxpayer address"], "region": ["taxpayer state"], "comte": ["taxpayer county code"], "numero_sos": ["secretary of state sos or coa file number"], "sos_charte": ["sos charter date"], "naics": ["naics code"], "droit_activite": ["right to transact business code"]},
     "us-ny": {"adresse": ["location address 1", "location address 2"], "region": ["location state"], "comte": ["county"], "juridiction": ["jurisdiction"], "adresse_postale": ["dos process address 1", "dos process address 2", "dos process city", "dos process state", "dos process zip"]},
+    "md": {"adresse": ["adresa"], "activites": ["genuri de activitate nelicentiate"], "activites_licenciees": ["genuri de activitate licentiate"], "code_lieu": ["codul unitatii administrativ teritoriale cuatm", "codul unităţii administrativ-teritoriale (cuatm)"]},
     "cy": {"adresse": ["adr cy"], "statut_du": ["organisation status date"]},
     "lv": {"adresse": ["address"], "region": ["region"], "registre": ["regtype text"], "code_lieu": ["atvk"]},
     "ee": {"adresse": ["ads normaliseeritud taisaadress"], "tva": ["kmkr nr"], "region": ["asukoha ehak tekstina"], "lien": ["teabesysteemi link"]},
@@ -1768,7 +1769,6 @@ def moldavie2():   # Agenția Servicii Publice, registre d'État des personnes m
     # 20.12 : la ville est dans l'adresse (« MD-2001, mun. Chişinău, str. … ») : on prend le nom après mun./or./s./com.
     ca = trouve(d, "adresa", "adres")
     if ca:
-        ad = d[ca].fillna("").astype(str)
         print(f"[md] adresses (exemples) : {ad.head(5).tolist()}", flush=True)
         loc = ad.str.extract(r"(?:\bmun\.|\bor\.|\bs\.|\bcom\.|\bsat\b|\boraşul\b|\bmunicipiul\b)\s*([^,;]+)", expand=False)
         d["ville_md"] = loc.fillna(ad.str.split(",").str[1]).str.strip()

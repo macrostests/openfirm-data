@@ -1,1 +1,1 @@
-ua,sk,kr,cl,md,in,br,au
+md
