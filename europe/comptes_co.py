@@ -22,5 +22,5 @@ v = lambda k: f"""CASE WHEN count(v) FILTER (k = '{k}' AND fin = clot) > 0 THEN 
     WHEN count(DISTINCT v) FILTER (k = '{k}') = 1 THEN max(v) FILTER (k = '{k}') END"""
 c.execute(f"""CREATE TABLE t AS SELECT 'co' pays, numero, NULL::DATE debut, fin, con consolide, 'COP' devise, {v('ca')} chiffre_affaires, {v('rn')} resultat_net, NULL::DOUBLE ebitda, {v('ebit')} ebit, {v('actif')} total_actif,
     {v('cp')} capitaux_propres, {v('tr')} tresorerie, NULL::DOUBLE effectif, NULL::DOUBLE endettement_pct, false resultat_confidentiel, NULL::DATE depose_le,
-    'Superintendencia de Sociedades, estados financieros NIIF (datos.gov.co)' AS source, 'CC BY-SA 4.0' licence FROM m GROUP BY numero, fin, con""")
+    'Superintendencia de Sociedades, estados financieros NIIF (datos.gov.co)' AS source, 'à confirmer' licence FROM m GROUP BY numero, fin, con""")
 finir(c, "co")
