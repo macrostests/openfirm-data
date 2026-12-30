@@ -11950,6 +11950,23 @@ def sondes239():   # 30.12 : Bénin, où mènent l'annuaire et les tableaux de b
             print(f"[bj] {u} {type(e).__name__} {str(e)[:100]}", flush=True)
 
 
+def sondes240():   # 30.12 : Peppol face à nos bases partielles : formes des numéros (chiffres remplacés par 9) et recouvrement ; Bénin : interface de l'annuaire
+    import collections
+    r2().download_file("openfirm-site", "_state/europe/relais/peppol.parquet", "/tmp/pp.parquet"); q = pd.read_parquet("/tmp/pp.parquet"); F = lambda s: collections.Counter(s.fillna("").astype(str).str.replace(r"[0-9]", "9", regex=True).str.replace(r"[A-Za-z]", "a", regex=True).str[:24]).most_common(5)
+    cle = lambda s: set(s.fillna("").str.upper().str.replace(r"[^\w]", "", regex=True)) - {""}
+    for cc in ("be", "nl", "dk", "nz", "ae", "my", "is", "it", "de", "gr", "pt", "om"):
+        try:
+            r2().download_file("openfirm-site", f"_state/europe/{cc}/entreprises.parquet", "/tmp/b.parquet"); b = pd.read_parquet("/tmp/b.parquet"); p = q[q["pays"].eq(cc)]; sch = p["id_peppol"].str.split(":").str[0]; ch = set(b["numero"].fillna("").str.replace(r"\D", "", regex=True)); pn = p["id_peppol"].str.split(":").str[1].fillna("").str.replace(r"\D", "", regex=True)
+            print(f"[pp-{cc}] base {len(b)} {F(b['numero'])} registre {F(b['numero_registre'])} sources {b['source'].value_counts().head(4).to_dict()} ; peppol {len(p)} {[(k, F(p.loc[sch.eq(k), 'id_peppol'].str.split(':').str[1])[:3]) for k in sch.value_counts().head(4).index]} ; ids {F(p['ids'])[:4]} ; numéros communs {int(pn.isin(ch).sum())} ; noms communs {len(cle(p['nom']) & cle(b['nom']))} ; noms distincts {len(cle(p['nom']))}"[:2500], flush=True)
+        except Exception as e:
+            print(f"[pp-{cc}] {type(e).__name__} {str(e)[:200]}", flush=True)
+    for u in ("https://gdb.monentreprise.bj/robots.txt", "https://gdb.monentreprise.bj/", "https://gdb.guichet.investbenin.bj/robots.txt", "https://gdb.guichet.investbenin.bj/"):
+        try:
+            time.sleep(2); t = get(u, 40).decode("utf-8", "replace"); print(f"[bj] {u} {len(t)} {t[:900]!r}", flush=True)
+        except Exception as e:
+            print(f"[bj] {u} {type(e).__name__} {str(e)[:120]}", flush=True)
+
+
 def comptes():   # 28.12 : total et date de chaque base écrite (comptes seulement), pour comparer aux autres bases mondiales
     s = r2(); T = {}
     for p in s.get_paginator("list_objects_v2").paginate(Bucket="openfirm-site", Prefix="_state/europe/", Delimiter="/"):
@@ -12060,7 +12077,7 @@ def recent(cc, jours):
     return ok
 
 
-PAYS = {"sondes239": sondes239, "sondes238": sondes238, "sondes237": sondes237, "sondes236": sondes236, "peppol": peppol, 
+PAYS = {"sondes240": sondes240, "sondes239": sondes239, "sondes238": sondes238, "sondes237": sondes237, "sondes236": sondes236, "peppol": peppol, 
     "za": afrique_du_sud, "jo": jordanie,
     "sondes134": sondes134,
     "my": malaisie, "ted-hr": lambda: ted("hr"),
