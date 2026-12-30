@@ -816,6 +816,51 @@ def au_marches(c):
     marches_groupes(c, "aud")
 
 
+def pl_impots(c):
+    """Ministère des Finances de Pologne : recettes, résultat fiscal et impôt des sociétés de plus de 50 millions d'euros et des groupes fiscaux, depuis 2012."""
+    import xlrd, openpyxl, io
+    B, vus, pages, A = "https://www.gov.pl", set(), ["/web/finanse/indywidualne-dane-podatnikow-cit"], {}
+    while pages and len(vus) < 25:
+        u = pages.pop(0)
+        if u in vus:
+            continue
+        vus.add(u); m = page(B + u).decode("utf-8", "replace")
+        for a, b in re.findall(r'<a[^>]*href="([^"]+)"[^>]*>(.*?)</a>', m[m.find("<main"):m.find("</main")], re.S):
+            if a.startswith("/web/finanse/") and re.search(r"cit|20\d\d", a, re.I) and not re.search("jst|uslugi", a):
+                pages.append(a)
+            f = re.search(r"(20\d\d)-(pgk|pod|nier)-(20[\d-]+)", b)
+            if "/attachment/" in a and f:
+                k = (f[1], f[2]); d = [int(y) for y in re.findall(r"\d+", f[3])]
+                if k not in A or d > A[k][0]:
+                    A[k] = (d, a)    # la dernière édition de chaque année
+    print("fichiers :", sorted(A), flush=True)
+    c.execute("CREATE TABLE d (nip VARCHAR, annee INT, liste VARCHAR, recettes DOUBLE, couts DOUBLE, benefice DOUBLE, perte DOUBLE, impot DOUBLE)"); montre = set()
+    for (an, liste), (_, a) in sorted(A.items()):
+        x = page(B + a)
+        L = [[y.value for y in r] for w in [xlrd.open_workbook(file_contents=x).sheet_by_index(0)] for r in w.get_rows()] if x[:2] != b"PK" else [list(r) for r in openpyxl.load_workbook(io.BytesIO(x), read_only=True).worksheets[0].iter_rows(values_only=True)]
+        e = next((i for i, r in enumerate(L[:15]) if any("NIP" in str(y).upper() for y in r)), None)
+        if e is None:
+            print(an, liste, "en-tête introuvable", flush=True); continue
+        h = [re.sub(r"\s+", " ", " ".join(str(L[i][j]) for i in range(e, min(e + 1, len(L))) if L[i][j])).lower() for j in range(len(L[e]))]
+        if tuple(h) not in montre:
+            montre.add(tuple(h)); print(an, liste, "colonnes :", h, flush=True)
+        q = lambda m, h=h: next((j for j, y in enumerate(h) if re.search(m, y)), None)
+        K = [q(m) for m in (r"^nip|\bnip\b|numer identyfikacji", "przych", "koszt", r"doch[oó]d", "strat", "podatek nale|należn")]
+        def nb(y):
+            try:
+                return float(re.sub(r"[\s\u00a0]", "", str(y)).replace(",", ".")) if y not in (None, "") else None
+            except ValueError:
+                return None
+        R = [(re.sub(r"\D", "", str(int(r[K[0]]) if isinstance(r[K[0]], float) else r[K[0]] or "")).zfill(10), int(an), liste, *(nb(r[k]) if k is not None else None for k in K[1:])) for r in L[e + 1:]]
+        R = [r for r in R if len(r[0]) == 10 and r[0] != "0" * 10]
+        c.executemany("INSERT INTO d VALUES (?, ?, ?, ?, ?, ?, ?, ?)", R); print(an, liste, len(R), "sociétés", flush=True)
+    s3 = r2(); s3.download_file(SEAU, f"{RACINE}pl/entreprises.parquet", "/tmp/b0.parquet")
+    k = [x[0] for x in c.execute("DESCRIBE SELECT * FROM '/tmp/b0.parquet'").fetchall()]; print("base :", k, flush=True)
+    r = {x: c.execute(f"""SELECT count(DISTINCT nip) FROM d WHERE nip IN (SELECT regexp_replace(CAST("{x}" AS VARCHAR), '[^0-9]', '', 'g') FROM '/tmp/b0.parquet' WHERE "{x}" IS NOT NULL)""").fetchone()[0] for x in k if re.search("numero|nip|tva|fisc|autre", x)}
+    print("clés :", r, flush=True); m = max(r, key=r.get)
+    c.execute(f"""CREATE TABLE t AS SELECT CAST(b.numero AS VARCHAR) numero, d.* FROM d JOIN (SELECT DISTINCT ON (x) numero, regexp_replace(CAST("{m}" AS VARCHAR), '[^0-9]', '', 'g') x FROM '/tmp/b0.parquet') b ON x = nip""")
+
+
 def base(c, f):
     cols = {x[0] for x in c.execute(f"DESCRIBE SELECT * FROM '{f}'").fetchall()}
     ind = "coalesce(TRY_CAST(individuelle AS BOOLEAN), false)" if "individuelle" in cols else "false"

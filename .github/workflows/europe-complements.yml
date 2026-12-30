@@ -14,12 +14,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        jeu: ${{ fromJSON(github.event_name == 'push' && '["au-marches"]' || '["fr-sirene","fr-annuaire","fr-egapro","fr-marches","no-unites","co-grandes","co-niif","lv-impots","fi-impots","ee-impots","cl-sii","ie-depots","gb-egalite","tw-bourse","monde-isin","monde-lei","monde-groupes","monde-wikidata","monde-cordis","monde-sanctions","monde-ted","us-effectifs","us-plans","us-associations","us-banques","us-transport","gb-associations","fr-cessions","us-prets","ca-associations","ru-comptes","mx-effectifs","cz-effectifs","nz-associations","gb-paiements","gb-devoir","fr-emissions","co-marches","br-dettes","us-marches","sk-marches","br-sanctions","gb-marches","au-marches"]') }}
+        jeu: ${{ fromJSON(github.event_name == 'push' && '["pl-impots"]' || '["fr-sirene","fr-annuaire","fr-egapro","fr-marches","no-unites","co-grandes","co-niif","lv-impots","fi-impots","ee-impots","cl-sii","ie-depots","gb-egalite","tw-bourse","monde-isin","monde-lei","monde-groupes","monde-wikidata","monde-cordis","monde-sanctions","monde-ted","us-effectifs","us-plans","us-associations","us-banques","us-transport","gb-associations","fr-cessions","us-prets","ca-associations","ru-comptes","mx-effectifs","cz-effectifs","nz-associations","gb-paiements","gb-devoir","fr-emissions","co-marches","br-dettes","us-marches","sk-marches","br-sanctions","gb-marches","au-marches","pl-impots"]') }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
-      - run: pip install -q duckdb boto3 openpyxl
+      - run: pip install -q duckdb boto3 openpyxl xlrd openpyxl
       - env:
           R2_ACCOUNT_ID: ff81216e3bb191aa13a379e2f9244ab1
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
