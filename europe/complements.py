@@ -777,7 +777,7 @@ def ocds(c, depart, numero):
             for r in d["releases"]:
                 P = {p.get("id"): p for p in r.get("parties", [])}; sf = [numero(p) for p in P.values() if "supplier" in p.get("roles", [])]
                 sf = {x for x in sf if x}; k = r.get("contracts") or r.get("awards") or []
-                v = [x["value"].get("amount") for x in k if isinstance(x.get("value"), dict) and x["value"].get("amount")]
+                v = [float(x["value"]["amount"]) for x in k if isinstance(x.get("value"), dict) and x["value"].get("amount")]
                 a = next((p.get("id") for p in P.values() if "buyer" in p.get("roles", []) or "procuringEntity" in p.get("roles", [])), "")
                 for x in sf:
                     w.writerow([x, r.get("ocid"), (r.get("date") or "")[:10], sum(v) if len(sf) == 1 and v else "", a, len(sf)])
