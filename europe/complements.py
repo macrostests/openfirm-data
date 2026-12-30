@@ -124,7 +124,7 @@ def no_unites(c):
 def co_grandes(c):
     open("/tmp/a.csv", "wb").write(page("https://www.datos.gov.co/resource/6cat-2gcs.csv?$limit=500000"))
     lire_csv(c, "s", "/tmp/a.csv", delim=",", quote='"')
-    c.execute(f'CREATE TABLE t AS SELECT nit numero, {garder(c, "s")} FROM s')
+    c.execute(f'CREATE TABLE t AS SELECT split_part(nit, \'.\', 1) numero, {garder(c, "s")} FROM s')
 
 
 def co_niif(c):
@@ -135,7 +135,7 @@ def co_niif(c):
         q = urllib.parse.urlencode({"$select": "nit,concepto,valor,periodo,fecha_corte,punto_entrada", "$where": ou, "$limit": 50000000})
         telecharger(f"https://www.datos.gov.co/resource/{jeu}.csv?{q}", "/tmp/a.csv")
         lire_csv(c, "s", "/tmp/a.csv", delim=",", quote='"')
-        c.execute(("CREATE TABLE t AS " if not i else "INSERT INTO t ") + f"SELECT nit numero, '{jeu}' jeu, concepto, TRY_CAST(valor AS DOUBLE) valor, periodo, fecha_corte, punto_entrada FROM s")
+        c.execute(("CREATE TABLE t AS " if not i else "INSERT INTO t ") + f"SELECT split_part(nit, '.', 1) numero, '{jeu}' jeu, concepto, TRY_CAST(valor AS DOUBLE) valor, periodo, fecha_corte, punto_entrada FROM s")
         os.remove("/tmp/a.csv")
     print("lignes par concept :", c.execute("SELECT concepto, count(*) FROM t GROUP BY 1 ORDER BY 2 DESC LIMIT 14").fetchall())
 
@@ -150,7 +150,7 @@ def lv_impots(c):
 
 
 def fi_impots(c):
-    p = page("https://vero.fi/tietoa-verohallinnosta/verohallinnon_esittely/tietosuoja-ja-julkisuus/verotuksen_julkiset_tiedo/yhteisoasiakkaan_tuloverotuksen_julkise/").decode()
+    p = page("https://www.vero.fi/avoindata").decode()
     L = [x for x in dict.fromkeys(re.findall(r'(?:href|src)="([^"]+\.csv)[^"]*"', p, re.I)) if "muutos" not in x]
     print("fichiers :", len(L))
     c.execute("CREATE TABLE t (numero VARCHAR, annee VARCHAR, revenu_imposable DOUBLE, impot DOUBLE)")
@@ -231,6 +231,18 @@ def monde_isin(c):
     c.execute("CREATE TABLE t AS SELECT LEI numero, count(*) titres, list(ISIN ORDER BY ISIN)[1:50] isin FROM s GROUP BY 1")
 
 
+def monde_lei(c):
+    """GLEIF, copie de référence (CC0) : lien entre le LEI et le numéro du registre national. Entreprises individuelles écartées."""
+    u = json.loads(page("https://goldencopy.gleif.org/api/v2/golden-copies/publishes/latest"))["data"]["lei2"]["full_file"]["csv"]["url"]
+    telecharger(u, "/tmp/a.zip")
+    with zipfile.ZipFile("/tmp/a.zip") as z:
+        z.extract(z.namelist()[0], "/tmp/lei"); f = "/tmp/lei/" + z.namelist()[0]
+    c.execute(f"""CREATE TABLE t AS SELECT LEI numero, "Entity.LegalName" nom, "Entity.LegalJurisdiction" juridiction, "Entity.RegistrationAuthority.RegistrationAuthorityID" registre,
+        "Entity.RegistrationAuthority.RegistrationAuthorityEntityID" numero_national, "Entity.EntityCategory" categorie, "Entity.EntityStatus" statut, "Registration.RegistrationStatus" statut_lei,
+        "Registration.LastUpdateDate" maj FROM read_csv('{f}', all_varchar=true, header=true, delim=',', quote='"', escape='"')
+        WHERE coalesce("Entity.EntityCategory", '') <> 'SOLE_PROPRIETOR'""")
+
+
 def monde_cordis(c):
     """Fonds européens de recherche : montants reçus par organisme (Horizon 2020 et Horizon Europe)."""
     c.execute("CREATE TABLE d (tva VARCHAR, nom VARCHAR, pays_code VARCHAR, programme VARCHAR, projet VARCHAR, montant DOUBLE, pme VARCHAR, site VARCHAR)")
@@ -295,12 +307,8 @@ def base(c, f):
     cols = {x[0] for x in c.execute(f"DESCRIBE SELECT * FROM '{f}'").fetchall()}
     ind = "coalesce(TRY_CAST(individuelle AS BOOLEAN), false)" if "individuelle" in cols else "false"
     cle = norm("numero")
-    if re.search("co_|co-", sys.argv[1]):    # Colombie : le registre colle le chiffre de contrôle au NIT (9 chiffres + 1) ; vérifié plus bas avec les noms
-        print("longueurs dans la base :", c.execute(f"SELECT length({cle}), left({cle}, 1), count(*) FROM '{f}' WHERE NOT {ind} GROUP BY ALL ORDER BY 3 DESC LIMIT 8").fetchall(), flush=True)
-        print("longueurs dans le fichier :", c.execute(f"SELECT length({cle}), left({cle}, 1), count(DISTINCT numero) FROM t GROUP BY ALL ORDER BY 3 DESC LIMIT 8").fetchall(), flush=True)
-        cle = f"CASE WHEN length({cle}) = 10 AND left({cle}, 1) IN ('8', '9') THEN left({cle}, 9) ELSE {cle} END"
     c.execute(f"""CREATE OR REPLACE TABLE b AS SELECT {cle} k, any_value(CAST(numero AS VARCHAR)) numero, any_value({"statut" if "statut" in cols else "'actif'"}) statut, bool_or({ind}) ind
-        FROM '{f}' WHERE numero IS NOT NULL {f"AND NOT {ind}" if cle.startswith("CASE") else ""} GROUP BY 1 HAVING count(DISTINCT numero) = 1""")
+        FROM '{f}' WHERE numero IS NOT NULL GROUP BY 1 HAVING count(DISTINCT numero) = 1""")
 
 
 def finir(c, jeu):
