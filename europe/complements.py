@@ -140,7 +140,7 @@ def fr_marches(c):
     k = {x[0]: x[1] for x in c.execute("DESCRIBE SELECT * FROM '/tmp/a.parquet'").fetchall()}
     print("colonnes :", k, flush=True)
     actuel = 'WHERE "donneesActuelles"' if "donneesActuelles" in k else ""
-    c.execute(f"""CREATE TABLE t AS SELECT left(CAST(titulaire_id AS VARCHAR), 9) numero, count(DISTINCT uid) marches, sum(TRY_CAST(montant AS DOUBLE)) montant_total_brut,
+    c.execute(f"""CREATE TABLE t AS SELECT left(CAST(titulaire_id AS VARCHAR), 9) numero, count(DISTINCT uid) marches, sum(TRY_CAST(montant AS DOUBLE)) FILTER (TRY_CAST(montant AS DOUBLE) BETWEEN 0 AND 1e9) montant_total_brut,
         median(TRY_CAST(montant AS DOUBLE)) montant_median, max(TRY_CAST(dateNotification AS DATE)) dernier_marche, count(DISTINCT acheteur_id) acheteurs
         FROM '/tmp/a.parquet' {actuel} GROUP BY 1""")
 
