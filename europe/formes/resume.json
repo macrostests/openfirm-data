@@ -44,12 +44,14 @@
   }
  },
  "ca": {
-  "formes": 4,
-  "classees_pct": 94.02,
+  "formes": 13,
+  "classees_pct": 99.97,
   "elf_trouves": 0,
   "actives_par_categorie": {
-   "ACTIONS": 646458,
-   "AUTRE": 51618
+   "ACTIONS": 645837,
+   "ASSOCIATION": 51297,
+   "AUTRE": 139,
+   "COOPERATIVE": 189
   }
  },
  "sg": {

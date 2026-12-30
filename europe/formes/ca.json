@@ -1,34 +1,106 @@
 [
 {
-"forme": "inactive-or-dissolved-cbca",
-"libelle": "inactive-or-dissolved-cbca",
+"forme": "Canada Business Corporations Act",
+"libelle": "Canada Business Corporations Act",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 846962,
+"total": 1494104,
+"actives": 645837
+},
+{
+"forme": "Canada Not-for-profit Corporations Act",
+"libelle": "Canada Not-for-profit Corporations Act",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 68003,
+"actives": 50392
+},
+{
+"forme": "Canada Corporations Act - Part II",
+"libelle": "Canada Corporations Act - Part II",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 14195,
 "actives": 0
 },
 {
-"forme": "active-cbca",
-"libelle": "active-cbca",
+"forme": "Canada Corporations Act Part I - Private",
+"libelle": "Canada Corporations Act Part I - Private",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 646458,
-"actives": 646458
-},
-{
-"forme": "active-non-cbca",
-"libelle": "active-non-cbca",
-"categorie": "AUTRE",
-"elf": null,
-"total": 51618,
-"actives": 51618
-},
-{
-"forme": "inactive-or-dissolved-non-cbca",
-"libelle": "inactive-or-dissolved-non-cbca",
-"categorie": "AUTRE",
-"elf": null,
-"total": 43286,
+"total": 10045,
 "actives": 0
+},
+{
+"forme": "Boards of Trade Act - Part II",
+"libelle": "Boards of Trade Act - Part II",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 834,
+"actives": 724
+},
+{
+"forme": "Canada Corporations Act Part I - Public",
+"libelle": "Canada Corporations Act Part I - Public",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 661,
+"actives": 0
+},
+{
+"forme": "Boards of Trade Act - Part I",
+"libelle": "Boards of Trade Act - Part I",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 446,
+"actives": 181
+},
+{
+"forme": "More than 1 Act Applicable",
+"libelle": "More than 1 Act Applicable",
+"categorie": "AUTRE",
+"elf": null,
+"total": 316,
+"actives": 0
+},
+{
+"forme": "Canada Cooperatives Act",
+"libelle": "Canada Cooperatives Act",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 247,
+"actives": 189
+},
+{
+"forme": "Special Act of Parliament",
+"libelle": "Special Act of Parliament",
+"categorie": "AUTRE",
+"elf": null,
+"total": 171,
+"actives": 114
+},
+{
+"forme": "Other",
+"libelle": "Other",
+"categorie": "AUTRE",
+"elf": null,
+"total": 25,
+"actives": 19
+},
+{
+"forme": "Canada Cooperative Associations Act",
+"libelle": "Canada Cooperative Associations Act",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 20,
+"actives": 0
+},
+{
+"forme": "Pension Fund Societies Act",
+"libelle": "Pension Fund Societies Act",
+"categorie": "AUTRE",
+"elf": null,
+"total": 6,
+"actives": 6
 }
 ]
