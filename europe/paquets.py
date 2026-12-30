@@ -102,7 +102,7 @@ if __name__ == "__main__":
         man = {}
     faits = {}
     for cc in sys.argv[1].split(","):
-        if cc in ("be", "gr"):   # 30.12 : ces registres mêlent sociétés et personnes physiques sans les distinguer : aucune fiche tant qu'on ne sait pas les séparer
+        if cc == "gr":   # 30.12 : ce registre mêle sociétés et personnes physiques sans les distinguer : aucune fiche tant qu'on ne sait pas les séparer
             print(f"[{cc}] pas de fiches : entreprises individuelles non séparées", flush=True); continue
         try:
             faits[cc] = faire(cli, cc)
