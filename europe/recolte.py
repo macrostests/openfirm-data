@@ -86,6 +86,63 @@ def garde_fou(cc, total, seuil=0.8):
         raise RuntimeError(f"{cc} : {total} lignes contre {a} avant, récolte jugée incomplète, rien n'est écrit")
 
 
+PEPPOL_PAYS = ("be", "nz", "nl", "dk", "ae", "my", "is", "it", "om")
+
+
+def peppol_numeros(cc, q):
+    """30.12 : numéro national tiré de l'identifiant Peppol. Jamais de compte bancaire (9918) ni de numéro d'identité (codice fiscale d'une personne, kennitala d'une personne)."""
+    i = q["id_peppol"].fillna("").str.split(":", n=1); sch = i.str[0]; v = i.str[1].fillna("").str.upper(); ch = v.str.replace(r"\D", "", regex=True); ids = q["ids"].fillna(""); rien = pd.Series("", index=q.index); T = lambda c, x: x.where(c, "")
+    if cc == "be":   # numéro d'entreprise, contrôlé par sa clé (97)
+        n = ch.str.zfill(10); ok = sch.isin(["0208", "9925", "9930"]) & n.str.fullmatch(r"[01]\d{9}"); k = pd.to_numeric(n.where(ok, "0")).astype("int64"); return T(ok & ((97 - (k // 100) % 97) == k % 100), n)
+    if cc == "nz":
+        return T(sch.eq("0088") & ch.str.fullmatch(r"94\d{11}"), ch)
+    if cc == "nl":   # KVK, sinon numéro de TVA
+        return T(sch.eq("0106") & ch.str.fullmatch(r"\d{8}"), ch).mask(sch.eq("9944") & v.str.fullmatch(r"NL\d{9}B\d{2}"), v)
+    if cc == "dk":   # CVR, sur le participant ou dans les autres identifiants
+        a = T(sch.isin(["0184", "9902", "0198"]) & ch.str.fullmatch(r"\d{8}"), ch); e = ids.str.extract(r"(?i)(?:^|\|)([a-z:]{3,8})=(?:DK)?(\d{8})(?![\d])"); print("[dk] types d'identifiants", e[0].value_counts().head(5).to_dict(), flush=True); b = e[1].fillna(""); return a.where(a.ne(""), b)
+    if cc == "ae":
+        return T(sch.eq("0235") & ch.str.fullmatch(r"\d{10}"), ch)
+    if cc == "is":
+        return T(sch.isin(["0196", "9917"]) & ch.str.fullmatch(r"[4-7]\d{9}"), ch)
+    if cc == "it":
+        a = T(sch.isin(["0210", "0211", "9906"]) & v.str.fullmatch(r"(?:IT)?\d{11}"), ch); b = ids.str.extract(r"(?i)IT:VAT=(?:IT)?(\d{11})(?!\d)")[0].fillna(""); return a.where(a.ne(""), b)
+    if cc == "om":
+        return T(sch.eq("0248") & v.str.fullmatch(r"OM\d{9}[0-9A-Z]"), v)
+    if cc == "my":   # numéro fiscal, peut-être celui d'une personne : remplacé par un code à nous
+        import hashlib
+        return v.map(lambda x: "PP-" + hashlib.sha256(("of-my-" + x).encode()).hexdigest()[:16] if x else "").where(sch.eq("0230"), "")
+    return rien
+
+
+def complement_peppol(cc, df):
+    """30.12 : ajoute les entreprises que seul l'annuaire Peppol donne (accord de Louis, 30.12) ; refait à chaque mise à jour du pays."""
+    if cc not in PEPPOL_PAYS or r2() is None:
+        return df
+    if not os.path.exists("/tmp/peppol.parquet"):
+        r2().download_file("openfirm-site", "_state/europe/relais/peppol.parquet", "/tmp/peppol.parquet")
+    df = df.reindex(columns=COLS); df = df[~df["source"].fillna("").str.startswith("Annuaire Peppol")]; q = pd.read_parquet("/tmp/peppol.parquet", filters=[("pays", "==", cc)]).copy()
+    q["numero"] = peppol_numeros(cc, q); q["nom"] = q["nom"].fillna("").str.replace(r"\s+", " ", regex=True).str.strip(); t = len(q); q = q[q["numero"].ne("") & q["nom"].str.len().gt(1)].drop_duplicates("numero")
+    cle = lambda x: x.fillna("").astype(str).str.upper().str.replace(r"[^\w]", "", regex=True); num = lambda x: x.fillna("").astype(str).str.upper().str.replace(r"^(?:IT|DK|NL)?[- ]*(?:[A-Z]{2} )?|[^0-9A-Z]", "", regex=True)
+    vus = (set(cle(df["numero"])) | set(cle(df["numero_registre"])) | set(num(df["numero_registre"]))) - {""}; noms = set(cle(df["nom"])) - {""}
+    a = cle(q["numero"]).isin(vus); b = ~a & cle(q["nom"]).isin(noms) & (cc != "be"); n = q[~a & ~b]   # Belgique : le numéro suffit, deux sociétés peuvent porter le même nom
+    print(f"[{cc}] Peppol : {t} fiches, {len(q)} numéros lisibles, {int(a.sum())} déjà connus par le numéro, {int(b.sum())} par le nom, {len(n)} ajoutées", flush=True)
+    n = pd.DataFrame({"pays": cc, "id": cc + ":" + n["numero"], "numero": n["numero"], "numero_registre": n["numero"], "nom": n["nom"], "statut": "autre", "source": "Annuaire Peppol (OpenPeppol), entreprises reliées à la facturation électronique", "licence": "export public, licence non précisée"})
+    return pd.concat([df, n.reindex(columns=COLS)], ignore_index=True)
+
+
+def peppol_pays():   # 30.12 : pays incomplets complétés par l'annuaire Peppol
+    ko = 0
+    for cc in PEPPOL_PAYS:
+        try:
+            r2().download_file("openfirm-site", f"_state/europe/{cc}/entreprises.parquet", "/tmp/base.parquet"); d = pd.read_parquet("/tmp/base.parquet"); st = r2_json(f"{cc}/stats.json") or {}; av = len(d)
+            x = {k: v for k, v in st.items() if k not in ("pays", "total", "actives", "radiees", "lu_le", "source", "bm")}; x["partiel"] = True; no = (x.get("note") or "").split(" ; complété par l'annuaire Peppol")[0]; x["note"] = (no or "identifiants LEI") + " ; complété par l'annuaire Peppol le " + time.strftime("%d.%m.%Y") + " (situation au registre non connue)"
+            ecrire(cc, d, x); print(f"[{cc}] base {av} avant", flush=True)
+        except Exception as e:
+            ko += 1; print(f"[{cc}] ÉCHEC : {type(e).__name__} {str(e)[:200]}", flush=True)
+    if ko == len(PEPPOL_PAYS):
+        raise RuntimeError("aucun pays écrit")
+
+
 def complement_ohada(cc, df):
     """23.12 : les bases nationales de Guinée, du Niger, etc. gardent, à chaque mise à jour, les sociétés que seul le fichier régional OHADA donne (partie gardée dans _state/europe/ohada/<cc>.parquet)."""
     if cc not in OHADA17 or r2() is None or df["source"].fillna("").str.contains("OHADA").any():
@@ -118,7 +175,7 @@ def marquer_individuelles(cc, df):
 
 
 def ecrire(cc, df, extra=None):
-    df = complement_ohada(cc, df); garde_fou(cc, len(df))
+    df = complement_peppol(cc, complement_ohada(cc, df)); garde_fou(cc, len(df))
     if len(df) and df["nom"].isna().mean() > 0.5:   # 22.12 : la colonne du nom n'a pas été reconnue (Pennsylvanie, 1er essai)
         raise RuntimeError(f"{cc} : plus de la moitié des lignes sans nom, rien n'est écrit")
     os.makedirs(f"{SORTIE}/{cc}", exist_ok=True)
@@ -11962,6 +12019,7 @@ def peppol():   # 30.12 : annuaire Peppol (facturation électronique, directory.
     w.write_table(pa.Table.from_pylist(L, schema=sc)); w.close(); r2().upload_file("/tmp/peppol.parquet", "openfirm-site", "_state/europe/relais/peppol.parquet")
     print(f"[peppol] {n} entités ; pays {P.most_common(80)}", flush=True); print(f"[peppol] identifiants {[(a + ' ' + b, k) for (a, b), k in S.most_common(90)]}", flush=True)
     d = pd.read_parquet("/tmp/peppol.parquet"); print(f"[peppol] remplissage {d.notna().mean().round(3).to_dict()} ; identifiants distincts {d['id_peppol'].nunique()}", flush=True)
+    peppol_pays()
 
 
 def sondes236():   # 30.12 : tous les pays partiels interrogés en même temps (demande de Louis) : robots.txt, puis la page du registre ; une à deux adresses par pays, une seule demande chacune
@@ -12257,7 +12315,7 @@ def recent(cc, jours):
     return ok
 
 
-PAYS = {"sondes240": sondes240, "sondes239": sondes239, "sondes238": sondes238, "sondes237": sondes237, "sondes236": sondes236, "peppol": peppol, 
+PAYS = {"peppol-pays": peppol_pays, "sondes240": sondes240, "sondes239": sondes239, "sondes238": sondes238, "sondes237": sondes237, "sondes236": sondes236, "peppol": peppol, 
     "za": afrique_du_sud, "jo": jordanie,
     "sondes134": sondes134,
     "my": malaisie, "ted-hr": lambda: ted("hr"),

@@ -605,5 +605,7 @@
  "us-fed": {"freq": "mensuel", "jour": 11, "registre": "38 États américains sans registre gratuit : listes publiques fédérales et locales (IRS, FMCSA, SBA, CMS, DOL, villes)", "donne": ["us-al", "us-az", "us-ar", "us-ca", "us-fl", "us-ga", "us-hi", "us-in", "us-ks", "us-ky", "us-la", "us-me", "us-md", "us-ma", "us-mi", "us-mn", "us-mo", "us-mt", "us-ne", "us-nv", "us-nh", "us-nm", "us-nc", "us-nd", "us-oh", "us-ok", "us-ri", "us-sc", "us-sd", "us-tn", "us-ut", "us-vt", "us-va", "us-wa", "us-wv", "us-wi", "us-wy"], "partiels": ["us-al", "us-az", "us-ar", "us-ca", "us-fl", "us-ga", "us-hi", "us-in", "us-ks", "us-ky", "us-la", "us-me", "us-md", "us-ma", "us-mi", "us-mn", "us-mo", "us-mt", "us-ne", "us-nv", "us-nh", "us-nm", "us-nc", "us-nd", "us-oh", "us-ok", "us-ri", "us-sc", "us-sd", "us-tn", "us-ut", "us-vt", "us-va", "us-wa", "us-wv", "us-wi", "us-wy"]},
  "tz": {"freq": "quotidien", "paquets_jour": 4, "registre": "Tanzanie, BRELA (recherche publique) ; plusieurs passages, puis un parcours par mois"},
  "tn": {"freq": "quotidien", "paquets_jour": 5, "registre": "Tunisie, Registre national des entreprises (recherche publique), personnes morales ; plusieurs passages, puis un parcours par mois"},
- "vu": {"freq": "mensuel", "jour": 12, "registre": "Vanuatu, VFSC (recherche publique)"}
+ "vu": {"freq": "mensuel", "jour": 12, "registre": "Vanuatu, VFSC (recherche publique)"},
+ "peppol": {"freq": "hebdo", "jour": 0, "registre": "Annuaire Peppol (OpenPeppol), export public ; complète neuf pays incomplets", "donne": ["be", "nz", "nl", "dk", "ae", "my", "is", "it", "om"]},
+ "peppol-pays": {"freq": "jamais", "registre": "les mêmes pays, depuis le dernier export", "donne": ["be", "nz", "nl", "dk", "ae", "my", "is", "it", "om"]}
 }
