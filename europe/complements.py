@@ -449,7 +449,7 @@ def us_transport(c):
     telecharger("https://data.transportation.gov/resource/az4n-8mr2.csv?" + q, "/tmp/a.csv"); lire_csv(c, "s", "/tmp/a.csv", delim=",", quote='"', escape='"')
     print("formes :", c.execute("SELECT business_org_desc, status_code, count(*) FROM s GROUP BY ALL ORDER BY 3 DESC LIMIT 20").fetchall(), flush=True)
     c.execute(f"""CREATE TABLE t AS SELECT dot_number numero, legal_name nom, business_org_desc forme, phy_state etat, TRY_CAST(power_units AS INT) vehicules, TRY_CAST(total_drivers AS INT) chauffeurs, add_date inscrit_le,
-        mcs150_mileage miles, mcs150_mileage_year miles_annee, status_code statut FROM s WHERE regexp_matches(coalesce(business_org_desc, ''), '(?i)corp|limited liab|llc|partnership') AND regexp_matches(upper(legal_name), '{FORME_US}')""")
+        mcs150_mileage miles, mcs150_mileage_year miles_annee, status_code statut FROM s WHERE coalesce(business_org_desc, '') <> 'INDIVIDUAL' AND regexp_matches(upper(legal_name), '{FORME_US}')""")
 
 
 def us_prets(c):
