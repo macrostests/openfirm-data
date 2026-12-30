@@ -1,6 +1,8 @@
-"""Sonde : Japon, Finlande, Mexique, Russie. Structure des fichiers seulement."""
-import io, json, os, re, urllib.request, zipfile, sys
+"""Sonde : bases et formulaires. Structure seulement."""
+import io, json, re, sys, urllib.request
 sys.path.insert(0, "europe")
+import duckdb
+from comptes import r2, SEAU, RACINE
 UA = {"User-Agent": "Mozilla/5.0 (compatible; open-data-reader)"}
 def o(u, n=None, t=90):
     try:
@@ -8,20 +10,18 @@ def o(u, n=None, t=90):
             return r.status, r.headers.get("Content-Length"), r.read(n) if n else r.read()
     except Exception as e:
         return getattr(e, "code", type(e).__name__), None, b""
-from comptes import r2, SEAU, RACINE
-s3 = r2()
-print("## bases", sorted({p["Prefix"][len(RACINE):-1] for x in s3.get_paginator("list_objects_v2").paginate(Bucket=SEAU, Prefix=RACINE, Delimiter="/") for p in x.get("CommonPrefixes", [])}))
+s3, c = r2(), duckdb.connect()
+for cc in ("jp", "fi", "mx", "ru"):
+    for _ in range(3):
+        try:
+            s3.download_file(SEAU, f"{RACINE}{cc}/entreprises.parquet", "/tmp/b.parquet"); break
+        except Exception as e:
+            print(cc, type(e).__name__)
+    print("## base", cc, [x[:2] for x in c.execute("DESCRIBE SELECT * FROM '/tmp/b.parquet'").fetchall()],
+          c.execute("SELECT regexp_replace(CAST(numero AS VARCHAR), '[0-9]', '9', 'g') m, count(*) FROM '/tmp/b.parquet' GROUP BY 1 ORDER BY 2 DESC LIMIT 4").fetchall(), c.execute("SELECT any_value(source) FROM '/tmp/b.parquet'").fetchall() if "source" in str(c.execute("DESCRIBE SELECT * FROM '/tmp/b.parquet'").fetchall()) else "", flush=True)
 t = o("https://info.gbiz.go.jp/hojin/DownloadTop")[2].decode()
-print("## jp formes", re.findall(r"<form[^>]*>", t), re.findall(r"<input[^>]*(?:hidden|radio|checkbox)[^>]*>", t)[:40])
-print("## jp script", re.findall(r"(?:function|location|submit|action|href|ajax|url)[^\n]{0,160}", t)[:60])
-t = o("https://avoindata.prh.fi/opendata-xbrl-api/v3/schema?lang=en")[2].decode()
-print("## fi", " | ".join(" ".join(l.split()) for l in t.splitlines() if re.match(r"\s{2}/|\s+(summary|description|- in|name|required|operationId|example)", l))[:4500])
-for a in range(1, 4):
-    t = o("https://www.nalog.gov.ru/opendata/7707329152-" + ("revexp", "sshr2019", "paytax")[a - 1] + "/")[2].decode("utf-8", "replace")
-    L = sorted(set(re.findall(r'https?://[^"\s<>]+\.(?:zip|xsd)', t)))
-    print("## ru", len(t), L[-6:], [o(x, 100)[:2] for x in L if x.endswith("zip")][-1:])
-s, l, b = o("https://www.inegi.org.mx/contenidos/masiva/denue/denue_00_31-33_csv.zip")
-z = zipfile.ZipFile(io.BytesIO(b)); print("## mx", [(i.filename, i.file_size) for i in z.infolist()])
-for m in z.namelist():
-    if m.endswith(".csv"):
-        print("## mx", m, z.open(m).readline()[:1500])
+i = t.index('id="down"'); print("## jp", re.sub(r"\s+", " ", re.sub(r"<(?!input|button|select|option)[^>]*>", " ", t[i:]))[:200], [re.sub(r"\s+", " ", x)[:260] for x in re.findall(r"<(?:input|button|select|option)[^>]*>", t[i:]) if "hidden" not in x or "own" in x][:45])
+i = t.index("Kihonjoho_UTF-8.zip"); print("## jp2", re.sub(r"\s+", " ", t[i - 1500:i + 400]))
+for a, b in (("2024-01-01", "2024-01-31"), ("2025-06-01", "2025-06-30"), ("2026-06-01", "2026-06-30")):
+    r = o(f"https://avoindata.prh.fi/opendata-xbrl-api/v3/all_financial_statements?registeredDateStart={a}&registeredDateEnd={b}")
+    print("## fi", a, r[0], r[2][:40], len(r[2]))
