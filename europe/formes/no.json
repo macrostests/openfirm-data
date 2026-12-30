@@ -4,16 +4,16 @@
 "libelle": "Enkeltpersonforetak",
 "categorie": "INDIVIDUELLE",
 "elf": "EXD7",
-"total": 466420,
-"actives": 466300
+"total": 466342,
+"actives": 466222
 },
 {
 "forme": "AS",
 "libelle": "Aksjeselskap",
 "categorie": "ACTIONS",
 "elf": "YI42",
-"total": 432772,
-"actives": 425116
+"total": 432652,
+"actives": 425199
 },
 {
 "forme": "FLI",
@@ -28,39 +28,39 @@
 "libelle": "Eierseksjonssameie",
 "categorie": "ASSOCIATION",
 "elf": "ZQ0Q",
-"total": 33703,
-"actives": 33703
+"total": 33709,
+"actives": 33709
 },
 {
 "forme": "UTLA",
 "libelle": "Utenlandsk enhet",
 "categorie": "SUCCURSALE",
 "elf": null,
-"total": 28862,
-"actives": 28862
+"total": 28866,
+"actives": 28866
 },
 {
 "forme": "NUF",
 "libelle": "Norskregistrert utenlandsk foretak",
 "categorie": "SUCCURSALE",
 "elf": "4ZRR",
-"total": 25794,
-"actives": 25784
+"total": 25781,
+"actives": 25771
 },
 {
 "forme": "BRL",
 "libelle": "Borettslag",
 "categorie": "COOPERATIVE",
 "elf": "O0EU",
-"total": 10234,
-"actives": 10201
+"total": 10236,
+"actives": 10203
 },
 {
 "forme": "DA",
 "libelle": "Ansvarlig selskap med delt ansvar",
 "categorie": "PERSONNES",
 "elf": "CF5L",
-"total": 9880,
+"total": 9861,
 "actives": 8969
 },
 {
@@ -68,32 +68,32 @@
 "libelle": "Konkursbo",
 "categorie": "AUTRE",
 "elf": "PB3V",
-"total": 7797,
-"actives": 7797
+"total": 7789,
+"actives": 7789
 },
 {
 "forme": "SAM",
 "libelle": "Tingsrettslig sameie",
 "categorie": "PERSONNES",
 "elf": null,
-"total": 7334,
-"actives": 7334
+"total": 7333,
+"actives": 7333
 },
 {
 "forme": "SA",
 "libelle": "Samvirkeforetak",
 "categorie": "COOPERATIVE",
 "elf": "K5P8",
-"total": 6850,
-"actives": 6759
+"total": 6836,
+"actives": 6760
 },
 {
 "forme": "ANS",
 "libelle": "Ansvarlig selskap med solidarisk ansvar",
 "categorie": "PERSONNES",
 "elf": "326Y",
-"total": 6675,
-"actives": 6103
+"total": 6661,
+"actives": 6104
 },
 {
 "forme": "STI",
@@ -101,15 +101,15 @@
 "categorie": "FONDATION",
 "elf": "3C7U",
 "total": 5929,
-"actives": 5925
+"actives": 5924
 },
 {
 "forme": "ANNA",
 "libelle": "Annen juridisk person",
 "categorie": "AUTRE",
 "elf": "GYY6",
-"total": 2969,
-"actives": 2969
+"total": 2970,
+"actives": 2970
 },
 {
 "forme": "ORGL",
@@ -132,8 +132,8 @@
 "libelle": "Selskap med begrenset ansvar",
 "categorie": "LIMITEE",
 "elf": "Q0Q1",
-"total": 701,
-"actives": 701
+"total": 700,
+"actives": 700
 },
 {
 "forme": "VPFO",
@@ -196,8 +196,8 @@
 "libelle": "Partrederi",
 "categorie": "AUTRE",
 "elf": "AEV1",
-"total": 92,
-"actives": 92
+"total": 91,
+"actives": 91
 },
 {
 "forme": "PK",

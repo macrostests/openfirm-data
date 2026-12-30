@@ -1,5 +1,13 @@
 [
 {
+"forme": "Limited Liability Company(LLC)",
+"libelle": "Limited Liability Company(LLC)",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 12389,
+"actives": 0
+},
+{
 "forme": "Exempt organization",
 "libelle": "Exempt organization",
 "categorie": "ASSOCIATION",
@@ -8,19 +16,11 @@
 "actives": 9799
 },
 {
-"forme": "Limited Liability Company(LLC)",
-"libelle": "Limited Liability Company(LLC)",
-"categorie": "LIMITEE",
-"elf": null,
-"total": 9148,
-"actives": 0
-},
-{
 "forme": "Corporation",
 "libelle": "Corporation",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 6139,
+"total": 7384,
 "actives": 0
 },
 {
@@ -28,7 +28,7 @@
 "libelle": "Subchapter S Corporation",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 1969,
+"total": 1679,
 "actives": 0
 },
 {
@@ -36,7 +36,7 @@
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 516,
+"total": 725,
 "actives": 0
 },
 {
@@ -44,7 +44,7 @@
 "libelle": "Non-Profit Organization",
 "categorie": "ASSOCIATION",
 "elf": null,
-"total": 399,
+"total": 397,
 "actives": 0
 },
 {
@@ -52,7 +52,7 @@
 "libelle": "Single Member LLC",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 184,
+"total": 162,
 "actives": 0
 },
 {
@@ -60,7 +60,7 @@
 "libelle": "Partnership",
 "categorie": "PERSONNES",
 "elf": null,
-"total": 164,
+"total": 153,
 "actives": 0
 },
 {
@@ -88,6 +88,14 @@
 "actives": 0
 },
 {
+"forme": "Limited Partnership",
+"libelle": "Limited Partnership",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 21,
+"actives": 0
+},
+{
 "forme": "501(c)3 � Non Profit",
 "libelle": "501(c)3 � Non Profit",
 "categorie": "ASSOCIATION",
@@ -96,19 +104,11 @@
 "actives": 0
 },
 {
-"forme": "Limited Partnership",
-"libelle": "Limited Partnership",
-"categorie": "PERSONNES",
-"elf": null,
-"total": 17,
-"actives": 0
-},
-{
 "forme": "Cooperative",
 "libelle": "Cooperative",
 "categorie": "COOPERATIVE",
 "elf": null,
-"total": 12,
+"total": 11,
 "actives": 0
 },
 {
@@ -147,14 +147,6 @@
 "forme": "501(c)19 � Non Profit Veterans",
 "libelle": "501(c)19 � Non Profit Veterans",
 "categorie": "ASSOCIATION",
-"elf": null,
-"total": 1,
-"actives": 0
-},
-{
-"forme": "Employee Stock Ownership Plan(ESOP)",
-"libelle": "Employee Stock Ownership Plan(ESOP)",
-"categorie": "AUTRE",
 "elf": null,
 "total": 1,
 "actives": 0

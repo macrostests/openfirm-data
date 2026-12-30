@@ -4,7 +4,7 @@
 "libelle": "Limited Liability Company(LLC)",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 83369,
+"total": 107020,
 "actives": 0
 },
 {
@@ -20,7 +20,7 @@
 "libelle": "Corporation",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 49313,
+"total": 55861,
 "actives": 0
 },
 {
@@ -28,7 +28,7 @@
 "libelle": "Subchapter S Corporation",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 22012,
+"total": 20449,
 "actives": 0
 },
 {
@@ -36,7 +36,7 @@
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 5543,
+"total": 6983,
 "actives": 0
 },
 {
@@ -44,7 +44,7 @@
 "libelle": "Non-Profit Organization",
 "categorie": "ASSOCIATION",
 "elf": null,
-"total": 2108,
+"total": 2089,
 "actives": 0
 },
 {
@@ -52,15 +52,7 @@
 "libelle": "Partnership",
 "categorie": "PERSONNES",
 "elf": null,
-"total": 1793,
-"actives": 0
-},
-{
-"forme": "Single Member LLC",
-"libelle": "Single Member LLC",
-"categorie": "LIMITEE",
-"elf": null,
-"total": 1509,
+"total": 1698,
 "actives": 0
 },
 {
@@ -68,7 +60,15 @@
 "libelle": "Limited Liability Partnership",
 "categorie": "PERSONNES",
 "elf": null,
-"total": 1396,
+"total": 1421,
+"actives": 0
+},
+{
+"forme": "Single Member LLC",
+"libelle": "Single Member LLC",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1399,
 "actives": 0
 },
 {
@@ -80,14 +80,6 @@
 "actives": 0
 },
 {
-"forme": "Professional Association",
-"libelle": "Professional Association",
-"categorie": "ASSOCIATION",
-"elf": null,
-"total": 130,
-"actives": 0
-},
-{
 "forme": "501(c)3 � Non Profit",
 "libelle": "501(c)3 � Non Profit",
 "categorie": "ASSOCIATION",
@@ -96,11 +88,11 @@
 "actives": 0
 },
 {
-"forme": "Cooperative",
-"libelle": "Cooperative",
-"categorie": "COOPERATIVE",
+"forme": "Professional Association",
+"libelle": "Professional Association",
+"categorie": "ASSOCIATION",
 "elf": null,
-"total": 93,
+"total": 128,
 "actives": 0
 },
 {
@@ -108,15 +100,15 @@
 "libelle": "Limited Partnership",
 "categorie": "PERSONNES",
 "elf": null,
-"total": 69,
+"total": 82,
 "actives": 0
 },
 {
-"forme": "Employee Stock Ownership Plan(ESOP)",
-"libelle": "Employee Stock Ownership Plan(ESOP)",
-"categorie": "AUTRE",
+"forme": "Cooperative",
+"libelle": "Cooperative",
+"categorie": "COOPERATIVE",
 "elf": null,
-"total": 42,
+"total": 81,
 "actives": 0
 },
 {
@@ -125,6 +117,14 @@
 "categorie": "ASSOCIATION",
 "elf": null,
 "total": 41,
+"actives": 0
+},
+{
+"forme": "Employee Stock Ownership Plan(ESOP)",
+"libelle": "Employee Stock Ownership Plan(ESOP)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 32,
 "actives": 0
 },
 {
@@ -148,7 +148,7 @@
 "libelle": "Qualified Joint-Venture (spouses)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 7,
+"total": 6,
 "actives": 0
 },
 {

@@ -4,7 +4,7 @@
 "libelle": "Limited Liability Company(LLC)",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 6912,
+"total": 9296,
 "actives": 0
 },
 {
@@ -20,7 +20,7 @@
 "libelle": "Corporation",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 3518,
+"total": 4557,
 "actives": 0
 },
 {
@@ -28,7 +28,7 @@
 "libelle": "Subchapter S Corporation",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 2528,
+"total": 2261,
 "actives": 0
 },
 {
@@ -36,7 +36,7 @@
 "libelle": "Professional Corporation",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 377,
+"total": 378,
 "actives": 0
 },
 {
@@ -44,7 +44,7 @@
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 220,
+"total": 368,
 "actives": 0
 },
 {
@@ -52,7 +52,7 @@
 "libelle": "Partnership",
 "categorie": "PERSONNES",
 "elf": null,
-"total": 187,
+"total": 174,
 "actives": 0
 },
 {
@@ -68,7 +68,7 @@
 "libelle": "Limited Liability Partnership",
 "categorie": "PERSONNES",
 "elf": null,
-"total": 109,
+"total": 104,
 "actives": 0
 },
 {
@@ -76,7 +76,7 @@
 "libelle": "Single Member LLC",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 82,
+"total": 78,
 "actives": 0
 },
 {
@@ -84,15 +84,7 @@
 "libelle": "Professional Association",
 "categorie": "ASSOCIATION",
 "elf": null,
-"total": 25,
-"actives": 0
-},
-{
-"forme": "Cooperative",
-"libelle": "Cooperative",
-"categorie": "COOPERATIVE",
-"elf": null,
-"total": 13,
+"total": 24,
 "actives": 0
 },
 {
@@ -100,7 +92,15 @@
 "libelle": "Limited Partnership",
 "categorie": "PERSONNES",
 "elf": null,
-"total": 7,
+"total": 16,
+"actives": 0
+},
+{
+"forme": "Cooperative",
+"libelle": "Cooperative",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 12,
 "actives": 0
 },
 {

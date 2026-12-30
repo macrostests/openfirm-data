@@ -4,7 +4,15 @@
 "libelle": "Limited Liability Company(LLC)",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 39738,
+"total": 59042,
+"actives": 0
+},
+{
+"forme": "Corporation",
+"libelle": "Corporation",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 43408,
 "actives": 0
 },
 {
@@ -16,19 +24,11 @@
 "actives": 34514
 },
 {
-"forme": "Corporation",
-"libelle": "Corporation",
-"categorie": "ACTIONS",
-"elf": null,
-"total": 31801,
-"actives": 0
-},
-{
 "forme": "Subchapter S Corporation",
 "libelle": "Subchapter S Corporation",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 19350,
+"total": 16122,
 "actives": 0
 },
 {
@@ -36,7 +36,7 @@
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 4150,
+"total": 5797,
 "actives": 0
 },
 {
@@ -44,7 +44,7 @@
 "libelle": "Non-Profit Organization",
 "categorie": "ASSOCIATION",
 "elf": null,
-"total": 1646,
+"total": 1600,
 "actives": 0
 },
 {
@@ -52,7 +52,7 @@
 "libelle": "Partnership",
 "categorie": "PERSONNES",
 "elf": null,
-"total": 1403,
+"total": 1255,
 "actives": 0
 },
 {
@@ -60,7 +60,7 @@
 "libelle": "Single Member LLC",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 1218,
+"total": 1040,
 "actives": 0
 },
 {
@@ -68,7 +68,7 @@
 "libelle": "Limited Liability Partnership",
 "categorie": "PERSONNES",
 "elf": null,
-"total": 780,
+"total": 941,
 "actives": 0
 },
 {
@@ -84,7 +84,7 @@
 "libelle": "Professional Association",
 "categorie": "ASSOCIATION",
 "elf": null,
-"total": 285,
+"total": 281,
 "actives": 0
 },
 {
@@ -92,7 +92,7 @@
 "libelle": "Cooperative",
 "categorie": "COOPERATIVE",
 "elf": null,
-"total": 207,
+"total": 162,
 "actives": 0
 },
 {
@@ -100,7 +100,7 @@
 "libelle": "501(c)3 � Non Profit",
 "categorie": "ASSOCIATION",
 "elf": null,
-"total": 105,
+"total": 99,
 "actives": 0
 },
 {
@@ -108,7 +108,7 @@
 "libelle": "Limited Partnership",
 "categorie": "PERSONNES",
 "elf": null,
-"total": 62,
+"total": 89,
 "actives": 0
 },
 {
@@ -116,7 +116,7 @@
 "libelle": "Employee Stock Ownership Plan(ESOP)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 34,
+"total": 26,
 "actives": 0
 },
 {
@@ -124,7 +124,7 @@
 "libelle": "501(c)6 � Non Profit Membership",
 "categorie": "ASSOCIATION",
 "elf": null,
-"total": 23,
+"total": 22,
 "actives": 0
 },
 {
@@ -132,7 +132,7 @@
 "libelle": "Joint Venture",
 "categorie": "AUTRE",
 "elf": null,
-"total": 18,
+"total": 17,
 "actives": 0
 },
 {
@@ -165,14 +165,6 @@
 "categorie": "ACTIONS",
 "elf": null,
 "total": 2,
-"actives": 0
-},
-{
-"forme": "Housing Co-op",
-"libelle": "Housing Co-op",
-"categorie": "COOPERATIVE",
-"elf": null,
-"total": 1,
 "actives": 0
 }
 ]

@@ -4,8 +4,8 @@
 "libelle": "LTD - Private Company Limited by Shares",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 409132,
-"actives": 284024
+"total": 409214,
+"actives": 284161
 },
 {
 "forme": "Private limited by shares",
@@ -36,8 +36,8 @@
 "libelle": "CLG - Company Limited by Guarantee",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 22591,
-"actives": 18329
+"total": 22592,
+"actives": 18333
 },
 {
 "forme": "Unknown",
@@ -52,8 +52,8 @@
 "libelle": "DAC - Designated Activity Company (limited by shares)",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 11312,
-"actives": 7265
+"total": 11313,
+"actives": 7262
 },
 {
 "forme": "ULC - Private Unlimited Company",
@@ -61,7 +61,7 @@
 "categorie": "ACTIONS",
 "elf": null,
 "total": 7987,
-"actives": 5319
+"actives": 5320
 },
 {
 "forme": "External company",
@@ -100,8 +100,8 @@
 "libelle": "CLG-Company Limited by Guarantee (licenced company)",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 1902,
-"actives": 1463
+"total": 1903,
+"actives": 1465
 },
 {
 "forme": "Public limited company with variable capital",

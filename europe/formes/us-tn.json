@@ -4,7 +4,7 @@
 "libelle": "Limited Liability Company(LLC)",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 41825,
+"total": 50888,
 "actives": 0
 },
 {
@@ -20,7 +20,7 @@
 "libelle": "Corporation",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 23498,
+"total": 26371,
 "actives": 0
 },
 {
@@ -28,7 +28,7 @@
 "libelle": "Subchapter S Corporation",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 5534,
+"total": 5167,
 "actives": 0
 },
 {
@@ -36,7 +36,7 @@
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 1963,
+"total": 2322,
 "actives": 0
 },
 {
@@ -44,7 +44,7 @@
 "libelle": "Professional Corporation",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 1879,
+"total": 1877,
 "actives": 0
 },
 {
@@ -52,7 +52,7 @@
 "libelle": "Non-Profit Organization",
 "categorie": "ASSOCIATION",
 "elf": null,
-"total": 1488,
+"total": 1474,
 "actives": 0
 },
 {
@@ -60,7 +60,7 @@
 "libelle": "Partnership",
 "categorie": "PERSONNES",
 "elf": null,
-"total": 1112,
+"total": 1077,
 "actives": 0
 },
 {
@@ -68,7 +68,7 @@
 "libelle": "Limited Liability Partnership",
 "categorie": "PERSONNES",
 "elf": null,
-"total": 674,
+"total": 668,
 "actives": 0
 },
 {
@@ -76,7 +76,7 @@
 "libelle": "Single Member LLC",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 397,
+"total": 381,
 "actives": 0
 },
 {
@@ -84,15 +84,7 @@
 "libelle": "Professional Association",
 "categorie": "ASSOCIATION",
 "elf": null,
-"total": 157,
-"actives": 0
-},
-{
-"forme": "501(c)3 � Non Profit",
-"libelle": "501(c)3 � Non Profit",
-"categorie": "ASSOCIATION",
-"elf": null,
-"total": 84,
+"total": 155,
 "actives": 0
 },
 {
@@ -100,7 +92,15 @@
 "libelle": "Limited Partnership",
 "categorie": "PERSONNES",
 "elf": null,
-"total": 82,
+"total": 104,
+"actives": 0
+},
+{
+"forme": "501(c)3 � Non Profit",
+"libelle": "501(c)3 � Non Profit",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 83,
 "actives": 0
 },
 {
@@ -108,7 +108,7 @@
 "libelle": "Cooperative",
 "categorie": "COOPERATIVE",
 "elf": null,
-"total": 56,
+"total": 49,
 "actives": 0
 },
 {
@@ -140,7 +140,7 @@
 "libelle": "Employee Stock Ownership Plan(ESOP)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 7,
+"total": 6,
 "actives": 0
 },
 {

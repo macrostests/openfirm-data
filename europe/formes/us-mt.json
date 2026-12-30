@@ -1,5 +1,13 @@
 [
 {
+"forme": "Limited Liability Company(LLC)",
+"libelle": "Limited Liability Company(LLC)",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 12418,
+"actives": 0
+},
+{
 "forme": "Exempt organization",
 "libelle": "Exempt organization",
 "categorie": "ASSOCIATION",
@@ -8,19 +16,11 @@
 "actives": 9660
 },
 {
-"forme": "Limited Liability Company(LLC)",
-"libelle": "Limited Liability Company(LLC)",
-"categorie": "LIMITEE",
-"elf": null,
-"total": 9619,
-"actives": 0
-},
-{
 "forme": "Corporation",
 "libelle": "Corporation",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 7702,
+"total": 9167,
 "actives": 0
 },
 {
@@ -28,7 +28,7 @@
 "libelle": "Subchapter S Corporation",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 4979,
+"total": 4548,
 "actives": 0
 },
 {
@@ -36,7 +36,7 @@
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 544,
+"total": 730,
 "actives": 0
 },
 {
@@ -44,7 +44,7 @@
 "libelle": "Professional Corporation",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 517,
+"total": 516,
 "actives": 0
 },
 {
@@ -52,15 +52,7 @@
 "libelle": "Partnership",
 "categorie": "PERSONNES",
 "elf": null,
-"total": 441,
-"actives": 0
-},
-{
-"forme": "Single Member LLC",
-"libelle": "Single Member LLC",
-"categorie": "LIMITEE",
-"elf": null,
-"total": 264,
+"total": 416,
 "actives": 0
 },
 {
@@ -68,7 +60,15 @@
 "libelle": "Non-Profit Organization",
 "categorie": "ASSOCIATION",
 "elf": null,
-"total": 261,
+"total": 260,
+"actives": 0
+},
+{
+"forme": "Single Member LLC",
+"libelle": "Single Member LLC",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 245,
 "actives": 0
 },
 {
@@ -76,7 +76,7 @@
 "libelle": "Limited Liability Partnership",
 "categorie": "PERSONNES",
 "elf": null,
-"total": 204,
+"total": 237,
 "actives": 0
 },
 {
@@ -84,7 +84,7 @@
 "libelle": "Professional Association",
 "categorie": "ASSOCIATION",
 "elf": null,
-"total": 50,
+"total": 47,
 "actives": 0
 },
 {
@@ -92,7 +92,15 @@
 "libelle": "Cooperative",
 "categorie": "COOPERATIVE",
 "elf": null,
-"total": 46,
+"total": 39,
+"actives": 0
+},
+{
+"forme": "Limited Partnership",
+"libelle": "Limited Partnership",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 14,
 "actives": 0
 },
 {
@@ -100,15 +108,7 @@
 "libelle": "501(c)3 � Non Profit",
 "categorie": "ASSOCIATION",
 "elf": null,
-"total": 15,
-"actives": 0
-},
-{
-"forme": "Employee Stock Ownership Plan(ESOP)",
-"libelle": "Employee Stock Ownership Plan(ESOP)",
-"categorie": "AUTRE",
-"elf": null,
-"total": 9,
+"total": 14,
 "actives": 0
 },
 {
@@ -120,27 +120,11 @@
 "actives": 0
 },
 {
-"forme": "Limited Partnership",
-"libelle": "Limited Partnership",
-"categorie": "PERSONNES",
-"elf": null,
-"total": 7,
-"actives": 0
-},
-{
-"forme": "Qualified Joint-Venture (spouses)",
-"libelle": "Qualified Joint-Venture (spouses)",
+"forme": "Employee Stock Ownership Plan(ESOP)",
+"libelle": "Employee Stock Ownership Plan(ESOP)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 4,
-"actives": 0
-},
-{
-"forme": "Joint Venture",
-"libelle": "Joint Venture",
-"categorie": "AUTRE",
-"elf": null,
-"total": 3,
+"total": 5,
 "actives": 0
 },
 {
@@ -152,9 +136,25 @@
 "actives": 0
 },
 {
+"forme": "Joint Venture",
+"libelle": "Joint Venture",
+"categorie": "AUTRE",
+"elf": null,
+"total": 2,
+"actives": 0
+},
+{
 "forme": "Non-Profit Childcare Center",
 "libelle": "Non-Profit Childcare Center",
 "categorie": "ASSOCIATION",
+"elf": null,
+"total": 2,
+"actives": 0
+},
+{
+"forme": "Qualified Joint-Venture (spouses)",
+"libelle": "Qualified Joint-Venture (spouses)",
+"categorie": "AUTRE",
 "elf": null,
 "total": 2,
 "actives": 0

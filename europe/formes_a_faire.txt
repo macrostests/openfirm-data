@@ -1,1 +1,1 @@
-be,hr,gr,nz
+ca,us-pa,kr,md
