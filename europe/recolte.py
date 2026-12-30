@@ -11923,6 +11923,21 @@ def sondes237():   # 30.12 : Népal, Saint-Martin, Liban, Guatemala : liens de r
             print(f"[{n}] {type(e).__name__} {str(e)[:120]}", flush=True)
 
 
+def sondes238():   # 30.12 : Bénin (annuaire officiel des entreprises) et Saint-Martin néerlandais (recherche de la Chambre de commerce) : forme des pages
+    import html as H
+    for n, u in (("bj", "https://monentreprise.bj/annuaire"), ("bj", "https://monentreprise.bj/annuaire?page=2"), ("bj", "https://monentreprise.bj/page/annuaire"), ("bj", "https://monentreprise.bj/statistiques"), ("bj", "https://monentreprise.bj/cgu"), ("bj", "https://monentreprise.bj/sitemap.xml"), ("sx", "https://www.chamberofcommerce.sx/services/business-registry/")):
+        try:
+            if not permis(u):
+                print(f"[{n}] {u} interdit", flush=True); continue
+            time.sleep(2); t = get(u, 60).decode("utf-8", "replace"); c = re.sub(r"(?s)<(style|svg)[ >].*?</\1>", "", t); x = re.sub(r"\s+", " ", H.unescape(re.sub(r"<[^>]+>", " ", re.sub(r"(?s)<script.*?</script>", "", c)))).strip()
+            print(f"[{n}] {u} {len(t)} ; formulaires {re.findall(r'<(?:form|input|select|iframe)[^>]*>', c)[:14]} ; scripts {re.findall(r'<script[^>]+src=.([^ >]+)', t)[:12]} ; adresses {sorted(set(re.findall(r'(?:https?:)?//[a-zA-Z0-9.-]+/[a-zA-Z0-9_/.-]*(?:api|annuaire|search|regist)[a-zA-Z0-9_/.?=-]*', t)))[:20]}"[:3500], flush=True)
+            print(f"[{n}] texte {len(x)} : {x[:300] if 'annuaire' in u else x[:2500]}", flush=True)
+            if "annuaire" in u:   # liste d'entreprises : structure seulement, pas de noms dans le journal
+                k = re.search(r"(?i)([\d  .]+)\s*(?:entreprises|résultats)", x); print(f"[{n}] total annoncé {k.group(0) if k else None} ; IFU/RCCM vus {len(re.findall(r'RB/|RCCM|IFU', x))} ; Next.js {'__NEXT_DATA__' in t} {'self.__next_f' in t} ; liens page {sorted(set(re.findall(r'href=.([^ >]*(?:page|annuaire)[^ >]*)', t)))[:15]}", flush=True)
+        except Exception as e:
+            print(f"[{n}] {u} {type(e).__name__} {str(e)[:120]}", flush=True)
+
+
 def comptes():   # 28.12 : total et date de chaque base écrite (comptes seulement), pour comparer aux autres bases mondiales
     s = r2(); T = {}
     for p in s.get_paginator("list_objects_v2").paginate(Bucket="openfirm-site", Prefix="_state/europe/", Delimiter="/"):
@@ -12033,7 +12048,7 @@ def recent(cc, jours):
     return ok
 
 
-PAYS = {"sondes237": sondes237, "sondes236": sondes236, "peppol": peppol, 
+PAYS = {"sondes238": sondes238, "sondes237": sondes237, "sondes236": sondes236, "peppol": peppol, 
     "za": afrique_du_sud, "jo": jordanie,
     "sondes134": sondes134,
     "my": malaisie, "ted-hr": lambda: ted("hr"),
