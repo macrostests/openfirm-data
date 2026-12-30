@@ -89,7 +89,8 @@ def main():
                     docs[k.decode("latin-1")] = docs.get(k.decode("latin-1"), 0) + 1
                     for x in r:
                         s.write(",".join("" if v is None else str(v) for v in x) + "\n"); L2 += 1
-            c.execute("INSERT INTO l SELECT * FROM read_csv('/tmp/l.csv', header=false, columns={'a':'VARCHAR','b':'INT','c':'BOOLEAN','d':'DOUBLE','e':'DOUBLE','f':'DOUBLE','g':'DOUBLE','h':'DOUBLE','i':'DOUBLE'})")
+            if os.path.getsize("/tmp/l.csv"):    # une archive sans bilan ni résultat (annexes) ne donne aucune ligne
+                c.execute("INSERT INTO l SELECT * FROM read_csv('/tmp/l.csv', header=false, auto_detect=false, delim=',', nullstr='', columns={'a':'VARCHAR','b':'INT','c':'BOOLEAN','d':'DOUBLE','e':'DOUBLE','f':'DOUBLE','g':'DOUBLE','h':'DOUBLE','i':'DOUBLE'})")
             os.remove(p)
         print(u.rsplit("/", 1)[-1], ": dépôts par forme", dict(sorted(docs.items(), key=lambda t: -t[1])[:12]), "; lignes", L2, flush=True)
     # Contrôle du sens des colonnes : le début d'année d'un bilan doit égaler la fin d'année du bilan d'avant

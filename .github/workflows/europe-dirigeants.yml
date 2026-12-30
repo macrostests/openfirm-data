@@ -13,7 +13,7 @@ jobs:
     timeout-minutes: 180
     concurrency: { group: "europe-dirigeants-${{ matrix.pays }}", cancel-in-progress: false }
     # À chaque envoi de code : seulement les pays ajoutés ; tous les pays au lancement à la main
-    strategy: { fail-fast: false, matrix: { pays: "${{ fromJSON(github.event_name == 'push' && '[\"no\",\"sk\",\"cy\",\"ua\"]' || '[\"ee\",\"br\",\"cz\",\"co\",\"us-ny\",\"us-ct\",\"us-pa\",\"ec\",\"ar\",\"tw\",\"gb\",\"no\",\"sk\",\"cy\",\"ua\"]') }}" } }
+    strategy: { fail-fast: false, matrix: { pays: "${{ fromJSON(github.event_name == 'push' && '[\"cy\"]' || '[\"ee\",\"br\",\"cz\",\"co\",\"us-ny\",\"us-ct\",\"us-pa\",\"ec\",\"ar\",\"tw\",\"gb\",\"no\",\"sk\",\"cy\",\"ua\"]') }}" } }
     steps:
       - uses: actions/checkout@v4
         with: { ref: "${{ github.event_name == 'push' && github.ref || 'europe' }}" }

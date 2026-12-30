@@ -19,7 +19,7 @@ def sans_donnees(t, v, tb):
     n = tb
     while n and n.tb_next:
         n = n.tb_next
-    print("ERREUR", t.__name__, str(v)[:300] if t is RuntimeError else "(message non montré)", "ligne", tb and tb.tb_lineno, "/", n and n.tb_lineno, flush=True)
+    print("ERREUR", t.__name__, str(v)[:300] if t is RuntimeError else str(v).split("\n")[0][:160] if "InvalidInput" in t.__name__ else "(message non montré)", "ligne", tb and tb.tb_lineno, "/", n and n.tb_lineno, flush=True)
 
 
 sys.excepthook = sans_donnees
@@ -161,7 +161,7 @@ def fi_impots(c):
     c.execute("CREATE TABLE t (numero VARCHAR, annee VARCHAR, revenu_imposable DOUBLE, impot DOUBLE)")
     x = lambda n: f"TRY_CAST(replace(replace({n}, ' ', ''), ',', '.') AS DOUBLE)"
     for u in L:
-        telecharger(u if u.startswith("http") else "https://www.vero.fi" + u, "/tmp/a.csv")
+        telecharger(u if u.startswith("http") else "https://www.vero.fi" + u, "/tmp/a.csv"); print(u.rsplit("/", 1)[-1], open("/tmp/a.csv", "rb").read(4).hex(), flush=True)
         lire_csv(c, "s", "/tmp/a.csv", delim=";", quote='"')
         k = colonnes(c, "s"); f = lambda m: '"' + next(y for y in k if m in y) + '"'
         c.execute(f"INSERT INTO t SELECT {f('Y-tunnus')}, {f('Verovuosi')}, {x(f('Verotettava tulo'))}, {x(f('Maksuunpannut'))} FROM s")

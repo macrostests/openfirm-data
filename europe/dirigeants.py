@@ -437,7 +437,8 @@ def chypre(c):
     print("numéros de la base, formes :", c.execute("SELECT regexp_replace(CAST(numero AS VARCHAR), '[0-9]', '9', 'g') m, count(*) FROM '/tmp/b0.parquet' GROUP BY 1 ORDER BY 2 DESC LIMIT 8").fetchall(),
           "; du fichier :", c.execute(f"SELECT regexp_replace({f('registration_no')}, '[0-9]', '9', 'g') m, {f('type_code', 'type')}, count(*) FROM s GROUP BY ALL ORDER BY 3 DESC LIMIT 12").fetchall(), flush=True)
     c.execute(f"""CREATE TABLE t AS SELECT 'cy' pays, {f('registration_no')} numero, CASE WHEN regexp_matches({f('person')}, '(?i)(ltd|limited|λτδ|λιμιτεδ|λιμιτεντ|secretarial|services|nominees|corp|s\\.a\\.|llc|inc\\.?$)') THEN 'societe' ELSE 'personne' END AS type,
-        trim({f('person')}) nom, NULL::VARCHAR numero_lie, {f('position')} role_brut, NULL::DATE depuis, 'Registrar of Companies (data.gov.cy)' AS source, 'à confirmer' licence FROM s""")
+        trim({f('person')}) nom, NULL::VARCHAR numero_lie, {f('position')} role_brut, NULL::DATE depuis, 'Registrar of Companies (data.gov.cy)' AS source, 'à confirmer' licence FROM s
+        WHERE organisation_type_code = 'C' AND NOT starts_with(coalesce({f('position')}, ''), 'Ιδιοκτ')""")    # le même numéro sert aussi à des noms commerciaux et à des sociétés de personnes : sociétés seulement
 
 
 def ukraine(c):
