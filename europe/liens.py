@@ -102,7 +102,7 @@ def tchequie():
                             part = p.findtext("textValue") or part
                         for p in u.iter("splaceni"):
                             compter("champs", "splaceni")
-                        yield (ico, o.findtext("nazev"), o.findtext("ico"), "CZ" if o.findtext("ico") else None, None, u.findtext("udajTyp/nazev"), part, u.findtext("zapisDatum"))
+                        yield (ico.zfill(8), o.findtext("nazev"), o.findtext("ico").zfill(8) if o.findtext("ico") else None, "CZ" if o.findtext("ico") else None, None, u.findtext("udajTyp/nazev"), part, u.findtext("zapisDatum"))
                 racine.clear()
         os.remove("/tmp/cz.xml.gz")
 
