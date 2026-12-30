@@ -766,6 +766,55 @@ def br_sanctions(c):
             {q('^.RG.O SANC|^ORGAO SANC|SANCIONADOR')} autorite, {q('VALOR DA MULTA')} amende FROM s WHERE length(regexp_replace({q('CPF OU CNPJ|CNPJ OU CPF')}, '[^0-9]', '', 'g')) = 14 AND {q('TIPO DE PESSOA')} LIKE 'J%'"""); n += 1
 
 
+def ocds(c, depart, numero):
+    """Marchés attribués, format OCDS : une ligne par marché et fournisseur. Ni nom, ni contact, ni adresse gardés."""
+    import csv
+    u, n, vus = depart, 0, 0
+    with open("/tmp/b.csv", "a", newline="") as g:
+        w = csv.writer(g, quoting=csv.QUOTE_ALL)
+        while u and n < 6000:
+            d = json.loads(page(u)); n += 1; vus += len(d["releases"])
+            for r in d["releases"]:
+                P = {p.get("id"): p for p in r.get("parties", [])}; sf = [numero(p) for p in P.values() if "supplier" in p.get("roles", [])]
+                sf = {x for x in sf if x}; k = r.get("contracts") or r.get("awards") or []
+                v = [x["value"].get("amount") for x in k if isinstance(x.get("value"), dict) and x["value"].get("amount")]
+                a = next((p.get("id") for p in P.values() if "buyer" in p.get("roles", []) or "procuringEntity" in p.get("roles", [])), "")
+                for x in sf:
+                    w.writerow([x, r.get("ocid"), (r.get("date") or "")[:10], sum(v) if len(sf) == 1 and v else "", a, len(sf)])
+            x = d.get("links", {}).get("next"); u = x if x != u and d["releases"] else None
+            time.sleep(0.4)
+    print(depart.split("/")[2], n, "pages", vus, "avis", flush=True)
+
+
+def marches_groupes(c, devise):
+    c.execute(f"""CREATE TABLE t AS SELECT numero, count(*) marches_12_mois, sum(TRY_CAST(v AS DOUBLE)) FILTER (TRY_CAST(v AS DOUBLE) BETWEEN 0 AND 5e9) valeur_{devise}, count(DISTINCT acheteur) acheteurs, max(le) dernier_marche
+        FROM (SELECT * FROM read_csv('/tmp/b.csv', header=false, all_varchar=true, names=['numero', 'ocid', 'le', 'v', 'acheteur', 'fournisseurs']) QUALIFY row_number() OVER (PARTITION BY numero, ocid ORDER BY le DESC) = 1) GROUP BY 1""")
+
+
+def gb_marches(c):
+    """Contracts Finder et Find a Tender (Open Government Licence) : marchés gagnés sur douze mois, sociétés identifiées par leur numéro Companies House."""
+    import datetime as D
+    a, b = D.date.today() - D.timedelta(365), D.date.today()
+    def num(p):
+        i = p.get("identifier") or {}; x = re.sub(r"\s", "", str(i.get("id") or "")).upper()
+        return x.zfill(8) if i.get("scheme") == "GB-COH" and re.fullmatch(r"\d{6,8}|[A-Z]{2}\d{6}", x) else None
+    ocds(c, f"https://www.contractsfinder.service.gov.uk/Published/Notices/OCDS/Search?limit=100&stages=award&publishedFrom={a}T00:00:00Z&publishedTo={b}T00:00:00Z", num)
+    ocds(c, f"https://www.find-tender.service.gov.uk/api/1.0/ocdsReleasePackages?limit=100&stages=award&updatedFrom={a}T00:00:00&updatedTo={b}T00:00:00", num)
+    marches_groupes(c, "gbp")
+
+
+def au_marches(c):
+    """AusTender (CC BY 3.0 AU) : contrats fédéraux publiés sur douze mois. Le numéro de société (ACN) est la fin du numéro fiscal (ABN) ; sa clé est vérifiée."""
+    import datetime as D
+    def num(p):
+        x = next((re.sub(r"\D", "", str(i.get("id") or "")) for i in p.get("additionalIdentifiers", []) if i.get("scheme") == "AU-ABN"), "")[-9:]
+        return x if len(x) == 9 and (10 - sum(int(e) * k for e, k in zip(x, range(8, 0, -1))) % 10) % 10 == int(x[8]) else None
+    h = D.date.today()
+    for i in range(12, 0, -1):    # mois par mois
+        ocds(c, f"https://api.tenders.gov.au/ocds/findByDates/contractPublished/{h - D.timedelta(30 * i)}T00:00:00Z/{h - D.timedelta(30 * (i - 1))}T00:00:00Z", num)
+    marches_groupes(c, "aud")
+
+
 def base(c, f):
     cols = {x[0] for x in c.execute(f"DESCRIBE SELECT * FROM '{f}'").fetchall()}
     ind = "coalesce(TRY_CAST(individuelle AS BOOLEAN), false)" if "individuelle" in cols else "false"
