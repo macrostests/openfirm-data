@@ -11606,7 +11606,7 @@ def sondes247():   # 30.12 : conditions exactes de la collection companies-direc
             print("[cd]", u, type(x).__name__, str(x)[:100], flush=True)
 
 
-OUVERTS = {"in": ("companies-directory/india-companies-official", "in-companies-official.csv.gz"), "nl": ("companies-directory/netherlands-companies-official", "nl-companies-official.csv.gz"), "ph": ("TheCompanyAtlas/philippines-sec-companies", "data/philippines.parquet"), "zm": ("TheCompanyAtlas/zambia-pacra-companies", "")}
+OUVERTS = {"in": ("companies-directory/india-companies-official", "in-companies-official.csv.gz"), "ph": ("TheCompanyAtlas/philippines-sec-companies", "data/philippines.parquet"), "zm": ("TheCompanyAtlas/zambia-pacra-companies", "")}
 
 
 def ouvert_lire(cc):   # 30.12 : fichiers de registres republiés sous CC BY 4.0 sur Hugging Face
@@ -11614,12 +11614,13 @@ def ouvert_lire(cc):   # 30.12 : fichiers de registres republiés sous CC BY 4.0
     if not f:
         f = next(x["path"] for x in json.loads(get(f"https://huggingface.co/api/datasets/{d}/tree/main?recursive=true")) if x["path"].endswith(".parquet"))
     z = "/tmp/ouvert"; telecharger(f"https://huggingface.co/datasets/{d}/resolve/main/{f}", z)
-    return (pd.read_parquet(z) if f.endswith(".parquet") else pd.read_csv(z, dtype=str, compression="gzip", keep_default_na=False)).fillna("").astype(str)
+    d = pd.read_parquet(z) if f.endswith(".parquet") else pd.read_csv(z, dtype=str, compression="gzip", keep_default_na=False)
+    return d.astype("string").fillna("").astype(object)
 
 
 def sondes248():   # structure seulement
     forme = lambda s: s.str[:24].str.replace(r"[A-Za-z]", "A", regex=True).str.replace(r"\d", "9", regex=True).value_counts().head(8).to_dict()
-    for cc in OUVERTS:
+    for cc in ("ph", "zm"):
         try:
             d = ouvert_lire(cc); print(f"[{cc}] {len(d)} lignes ; {({c: round(float((d[c] != '').mean()), 3) for c in d.columns})}", flush=True)
             n = next(c for c in d.columns if c in ("reg_number_raw", "sec_no") or "no" == c or "number" in c); print(f"[{cc}] numéros {n} : {forme(d[n])} ; uniques {d[n].nunique()}", flush=True)
