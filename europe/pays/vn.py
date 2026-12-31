@@ -68,6 +68,7 @@ def forme(b):
 HN = ("https://images2.thanhnien.vn/528068263637045248/2026/7/25/03-cong-khai-17849822035991631533501.xlsx", "https://images2.thanhnien.vn/528068263637045248/2026/7/25/06-cong-khai-17849825175501247753837.xlsx")   # Thuế TP Hà Nội, 07.2026
 FISC = "Cục Thuế (listes publiques des contribuables en statut 03 et 06)"
 LA = "Sở Tài chính Tây Ninh (données ouvertes, entreprises de l'ancienne province de Long An)"
+TH = "Cổng dữ liệu mở tỉnh Thanh Hóa (listes d'entreprises)"
 ORG = r"(?i)c[ôo]ng ?ty|\bcty|\bc\.ty|doanh nghi[ệe]p|\bdn(tn)?\b|tnhh|c[ổo] ph[ầa]n|\bcp\b|chi nh[áa]nh|\bcn\b|v[ăa]n ph[òo]ng|\bvp|h[ợo]p t[áa]c|\bhtx|trung t[âa]m|tr[ưu][ờo]ng|vi[ệe]n|b[ệe]nh|ng[âa]n h[àa]ng|\bban\b|t[ậa]p [đd]o[àa]n|t[ổo]ng|qu[ỹy]|h[ộo]i|li[êe]n|nh[àa] th[ầa]u|x[íi] nghi[ệe]p|nh[àa] m[áa]y|ph[òo]ng|[đd][ạa]i di[ệe]n|\bltd|company|corp|\binc\b|limited|co\.|jsc"
 FORMES = ((r"(?i)chi nh[áa]nh|\bcn\b", "Chi nhánh"), (r"(?i)v[ăa]n ph[òo]ng [đd][ạa]i di[ệe]n|\bvp[đd]d", "Văn phòng đại diện"), (r"(?i)[đd][ịi]a [đd]i[ểe]m kinh doanh", "Địa điểm kinh doanh"), (r"(?i)h[ợo]p t[áa]c x[ãa]|\bhtx", "Hợp tác xã"),
           (r"(?i)(tr[áa]ch nhi[ệe]m h[ữu]u h[ạa]n|tnhh).*(m[ộo]t th[àa]nh vi[êe]n|\bmtv\b)", "Công ty trách nhiệm hữu hạn một thành viên"), (r"(?i)tr[áa]ch nhi[ệe]m h[ữu]u h[ạa]n|tnhh", "Công ty trách nhiệm hữu hạn"), (r"(?i)c[ổo] ph[ầa]n|\bctcp|c[ôo]ng ty cp|cty cp", "Công ty cổ phần"),
@@ -149,23 +150,18 @@ def sources(R):   # (octets, nom, source, licence, statut, détail, région)
         yield lire(R, x, 200000000), "hanoi " + x.split("/")[-1][:2], FISC, "non précisée", "autre", D["03" if "/03-" in x else "06"], "Hà Nội"
     for i in (1, 2):
         yield lire(R, DX + f"?download=1&id={i}", 60000000), f"đồng xoài {i}", FISC, "non précisée", "autre", D["03" if i == 1 else "06"], "Đồng Nai"
-
-
-def sonde(R):   # contrôle des numéros écartés et du portail de Thanh Hóa (comptes seulement)
-    import collections
-    b = lire(R, GS % HCM[1], 200000000)
-    for t, g in feuilles(b):
-        B = collections.Counter(); n = sum(1 for _ in lignes(g, FISC, "", "autre", "", "Hồ Chí Minh", "HKD" in t, B)); B.pop("colonnes", None); print("[vn]", t, n, B.most_common(15), flush=True)
     H = "https://opendata.thanhhoa.gov.vn"
-    for d in ("danh-sach-doanh-nghiep-cham-dong-bhxh-bhyt-bhtn", "danh-sach-doanh-nghiep-ho-kinh-doanh", "danh-sach-doanh-nghiep-cong-nghe-thong-tin", "danh-sach-cac-doanh-nghiep-ho-kinh-doanh-tren-dia-ban-xa-yen-ninh", "du-lieu-thong-tin-doanh-nghiep-ho-kinh-doanh-tren-dia-ban-xa"):
-        c = (lire(R, f"{H}/dataset/{d}") or b"").decode("utf-8", "replace"); F = sorted(set(re.findall(r'(?:https?://opendata[.]thanhhoa[.]gov[.]vn)?(/dataset/[^"]+/download/[^"?]+)', c))); print("[th]", d, len(F), flush=True)
-        for f in F[:3]:
-            b = lire(R, H + f, 60000000)
-            try:
-                for t, g in table(R, b, f[-30:]):
-                    B = collections.Counter(); n = sum(1 for _ in lignes(g, "", "", "actif", None, "Thanh Hóa", None, B)); print("[th]", f[-40:], t[:30], n, dict(B), flush=True)
-            except Exception as e:
-                print("[th]", f[-40:], type(e).__name__, str(e)[:80], flush=True)
+    for d in ("danh-sach-doanh-nghiep-cong-nghe-thong-tin", "danh-sach-doanh-nghiep-cham-dong-bhxh-bhyt-bhtn", "danh-sach-cac-doanh-nghiep-ho-kinh-doanh-tren-dia-ban-xa-yen-ninh", "du-lieu-thong-tin-doanh-nghiep-ho-kinh-doanh-tren-dia-ban-xa"):
+        c = (lire(R, f"{H}/dataset/{d}") or b"").decode("utf-8", "replace")
+        for f in sorted(set(re.findall(r'(?:https?://opendata[.]thanhhoa[.]gov[.]vn)?(/dataset/[^"]+/download/[^"?]+)', c)))[:3]:
+            yield lire(R, H + f, 60000000), "thanh hoa " + f.split("/")[-1][:40], TH, "non précisée", "autre", None, "Thanh Hóa"
+
+
+def sonde(R):   # essai à blanc : comptes et colonnes, rien n'est écrit
+    class E:
+        pd = R.pd; UA = R.UA; permis = staticmethod(R.permis); avec_ancienne = staticmethod(R.avec_ancienne)
+        ecrire = staticmethod(lambda cc, d, x: print(f"[{cc}] à blanc : {len(d)} lignes, noms vides {d['nom'].isna().mean():.4f}, doublons {int(d['id'].duplicated().sum())}, adresses {int(d['x_adresse'].notna().sum())}", flush=True))
+    recolte(E)
 
 
 def recolte(R):
@@ -183,4 +179,4 @@ def recolte(R):
     p = d["source"].eq(LA) & d["statut"].eq("autre") & d["x_statut_detail"].isna(); d["_o"] = p.astype(int) * 2 + d["x_capital"].isna().astype(int)
     n = len(d); d = d.sort_values("_o", kind="stable").drop_duplicates("id").drop(columns="_o").reset_index(drop=True); print(f"[vn] {n} lignes, {len(d)} numéros ; statuts {d['statut'].value_counts().to_dict()} ; sources {d['source'].value_counts().to_dict()} ; régions {d['ville'].value_counts().to_dict()} ; individuelles {int(d['individuelle'].sum())} ; formes {d['forme_brute'].value_counts(dropna=False).to_dict()} ; établissements {int(d['x_numero_siege'].notna().sum())}", flush=True)
     d = R.avec_ancienne("vn", d)
-    R.ecrire("vn", d, {"source": FISC + " ; " + LA, "licence": "non précisée (listes du fisc) ; licence ouverte du portail (Long An)", "lu_le": "2026-12-31", "partiel": True, "note": "Hô Chi Minh-Ville (31.08.2026), Hanoï (07.2026), Đồng Xoài : contribuables sans activité ou introuvables à leur adresse ; Long An : liste des entreprises (2025). Pas le registre complet."})
+    R.ecrire("vn", d, {"source": FISC + " ; " + LA + " ; " + TH, "licence": "non précisée (listes du fisc) ; licence ouverte du portail (Long An)", "lu_le": "2026-12-31", "partiel": True, "note": "Hô Chi Minh-Ville (31.08.2026), Hanoï (07.2026), Đồng Xoài : contribuables sans activité ou introuvables à leur adresse ; Long An : liste des entreprises (2025) ; Thanh Hóa : quelques listes (2026). Pas le registre complet."})
