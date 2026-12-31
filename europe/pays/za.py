@@ -232,20 +232,9 @@ def _reunir(R, k):
 
 
 def sonde(R):
-    u = "https://www.npo.gov.za/"
-    if not (R.permis(u) and R.permis(u + "api/x")):
-        print("robots", flush=True); return
-    p, b, g = R._chrome(); hotes = set()
-    def note(r):
-        q = r.request
-        if q.resource_type in ("xhr", "fetch"):
-            print("   ", r.status, q.method, r.url[:230], flush=True); hotes.add(r.url.split("/")[2])
-    g.on("response", note); g.goto(u, wait_until="load", timeout=90000); time.sleep(12)
-    def etat(t):
-        x = g.evaluate("document.body.innerText"); print(f"[{t}]", g.url[:150], len(x), "captcha", "captcha" in g.content().lower(), re.sub(r"\s+", " ", x)[:900], flush=True)
-        print("   liens", g.evaluate("[...document.querySelectorAll('a,button')].map(a=>(a.innerText||'').trim().slice(0,40)+'>'+(a.getAttribute('href')||'')).filter(x=>x.length>2).slice(0,50)"), flush=True)
-    etat("accueil"); print("   robots des services", {h: R.permis(f"https://{h}/api/x") for h in hotes}, flush=True)
+    _reunir(R, _construire(R))
 
 
 def recolte(R):
-    raise RuntimeError("sonde seulement")
+    R.ecrire("za", _reunir(R, _construire(R)), {"source": "CIPC (publications officielles : radiations, rétablissements, listes) ; CIDB, Register of Contractors ; GLEIF", "licence": "publications officielles, licence non précisée ; GLEIF CC0 1.0", "lu_le": time.strftime("%Y-%m-%d"), "registre": False, "partiel": True,
+             "note": "sociétés citées dans les publications du registre (radiations engagées ou publiées, rétablissements, listes de sociétés), plus les entreprises du bâtiment ; le registre complet demande un compte"})
