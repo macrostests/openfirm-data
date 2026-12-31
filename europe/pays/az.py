@@ -75,14 +75,46 @@ https://audit.gov.az/
 https://www.audit.org.az/""".split()
 
 
-def sonde(R):
-    P = R.Poli()
-    for u in SITES:
-        forme(R, P, urllib.parse.urlsplit(u).netloc, u, 18)
-    t = forme(R, P, "etender", "https://etender.gov.az/")
-    for s in dict.fromkeys(re.findall(r'src="([^"]+\.js)"', t or "")):
+API = re.compile(r"""["'`]((?:https?://[^"'`\s<>]{3,120}|/?(?:api|v1|v2|public|open|registr|reestr|licen|dataset|search)[A-Za-z0-9_/{}$.?=&-]{2,90}))["'`]""")
+
+
+def scripts(R, P, nom, u, t, motif=None, n=30):
+    vus = set()
+    for s in list(dict.fromkeys(re.findall(r"""src=["']([^"']+\.js[^"']*)["']""", t or "")))[:n]:
+        s = urllib.parse.urljoin(u, s)
+        if urllib.parse.urlsplit(s).netloc != urllib.parse.urlsplit(u).netloc or re.search(r"polyfill|jquery|bootstrap|framework", s):
+            continue
         try:
-            c, e, b = P.lire(urllib.parse.urljoin("https://etender.gov.az/", s)); j = b.decode("utf-8", "replace")
-            print(f"[etender js] {s} {len(b)} : {sorted(set(re.findall(r'[\"`\x27/]((?:https?://[^\"`\x27 ]+)?/?api/[^\"`\x27 ]{2,80})', j)))[:120]}", flush=True)
+            c, e, b = P.lire(s)
         except Exception as x:
-            print(f"[etender js] {type(x).__name__} {str(x)[:120]}", flush=True)
+            print(f"[{nom} js] {type(x).__name__} {str(x)[:120]}", flush=True); return
+        j = b.decode("utf-8", "replace"); vus |= {x for x in API.findall(j) if not re.search(r"w3\.org|reactjs|github|google|mozilla|\.(png|svg|jpg|css)", x)}
+    V = sorted(vus); print(f"[{nom} js] {len(V)} adresses", flush=True)
+    for i in range(0, min(len(V), 160), 12):
+        print(f"[{nom} js]   {[x[:100] for x in V[i:i + 12]]}", flush=True)
+
+
+def liens_texte(nom, u, t, motif):   # menus : adresse et libellé général
+    L = [(urllib.parse.unquote(urllib.parse.urljoin(u, a))[-90:], txt(b)[:50]) for a, b in re.findall(r"""(?s)<a[^>]+href=["']([^"'#]+)["'][^>]*>(.*?)</a>""", t or "")]
+    L = [x for x in dict.fromkeys(L) if re.search(motif, x[0] + " " + x[1], re.I)]
+    for i in range(0, min(len(L), 60), 8):
+        print(f"[{nom} liens] {L[i:i + 8]}", flush=True)
+
+
+def sonde(R):
+    P = R.Poli(); RG = R.permis.__defaults__[0]
+    for u in ("https://etender.gov.az", "https://www.e-taxes.gov.az", "https://new.e-taxes.gov.az", "https://www.e-gov.az", "https://dsk.gov.az", "https://www.audit.org.az", "https://e-emdk.gov.az"):
+        ok = R.permis(u + "/"); r = RG.get(u); print(f"[robots] {u} : permis {ok}, illisible {r.disallow_all}, règles lues {len(r.entries) + bool(r.default_entry)}", flush=True)
+    M = r"reyestr|reestr|siyah|lisenz|üzv|uzv|emitent|şirkət|sirket|müəssis|muessis|icazə|icaze|operator|subyekt|statistik|data|açıq|aciq"
+    for nom, u, m in (("opendata", "https://opendata.az/az", "."), ("lisenziya", "https://lisenziya.gov.az/", None), ("azexport", "https://azexport.az/", "."), ("chambre", "https://chamber.az/static/tsp-nin-uzvleri", M),
+                      ("chambre2", "https://chamber.az/membership", M), ("afsa", "https://afsa.gov.az/", M), ("mincom", "https://mincom.gov.az/az/qanunvericilik/reyestrler", M), ("mincom2", "https://mincom.gov.az/az/qanunvericilik/lisenziyalasdirma", M), ("economy", "https://economy.gov.az/az/page/lisenziyalasdirma", M),
+                      ("economy2", "https://economy.gov.az/az/page/sahibkarliq/sahibkarliq-subyektlerinin-bolgusu", M), ("smb", "https://smb.gov.az/", M), ("kobim", "https://kobim.az/", r"reyestr|siyah|üzv|uzv|sirket|subyekt"), ("emlak", "https://emlak.gov.az/", M), ("bfb", "https://www.bfb.az/az/emitentler", M), ("cbar", "https://www.cbar.az/", M),
+                      ("eco", "https://eco.gov.az/", M), ("ayna", "https://ayna.gov.az/", M), ("customs", "https://customs.gov.az/", M), ("competition", "https://competition.gov.az/", M), ("tourism", "https://tourism.gov.az/", M), ("accr", "https://accreditation.gov.az/", M), ("stat", "https://www.stat.gov.az/", r"reyestr|reestr|regist|müəssis"),
+                      ("env", "https://lisenziya.gov.az/assets/env.js", None), ("justice", "https://justice.gov.az/az/open-info", M), ("export", "http://export.az/", M)):
+        t = forme(R, P, nom, u, 0)
+        if t and m:
+            liens_texte(nom, u, t, m)
+        if nom in ("opendata", "lisenziya", "azexport"):
+            scripts(R, P, nom, u, t)
+        if nom == "env" and t:
+            print("[env]", re.sub(r"\s+", " ", t)[:900], flush=True)
