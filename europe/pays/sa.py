@@ -49,28 +49,35 @@ def ouvertes(R, P):   # fichiers de la page « données ouvertes » de la SFDA s
 
 
 def sonde(R):
+    import io
     P = R.Poli()
-    for c, d in ouvertes(R, P).items():
-        print("  SFDA", c, len(d), {x: (int(d[x].notna().sum()), int(d[x].nunique())) for x in d.columns})
-        for x in d.columns:
-            if re.search("Type|OriginEnglish|CountryEnglish|ProvinceEnglish|WarehouseProvince", x):
-                print("   ", x, d[x].value_counts().head(12).to_dict())
+    s = voir(R, P, "https://ncnp.gov.sa/ar", n=0) or ""
+    for h, x in re.findall(r'(?s)<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>', s):
+        if re.search("الشروط والأحكام|طلب البيانات المفتوحة", x):
+            z = texte(voir(R, P, urllib.parse.urljoin("https://ncnp.gov.sa/", html.unescape(h)), n=0) or ""); print("   longueur", len(z))
+            for m in list(re.finditer("نسخ|حقوق|ملكية|إعادة|المفتوحة|آلي", z))[:14]:
+                print("     ..", z[max(0, m.start() - 130):m.start() + 200])
     s = voir(R, P, "https://es.ncnp.gov.sa/v5/nonprofits?page=2", n=0) or ""
-    i = s.find("<form"); print("   libellés", [texte(x)[:40] for x in re.findall(r"(?s)<(?:label|option)[ >].*?</(?:label|option)>", s)][:60])
-    a = re.findall(r'href="(https://es.ncnp.gov.sa/v5/[^"]+|/v5/[^"]+)"', s); print("   liens", sorted({R.masque(x) for x in a})[:15]); print("   conditions", [(x, texte(y)[:40]) for x, y in re.findall(r'(?s)<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>', s) if re.search("شروط|سياس|terms|policy|أحكام", x + y)][:10])
-    m = max((s.rfind(x) for x in ("nonprofits/",)), default=-1); L = [m.start() for m in re.finditer("nonprofits/", s)]
-    if L:
-        print("   carte", R.masque_html(s[L[0] - 1500:L[0] + 1500])[:3000] if hasattr(R, "masque_html") else "")
-    voir(R, P, "https://ncnp.gov.sa/ar", n=60, mots="شروط|سياس|أحكام|terms|polic|open|مفتوح")
-    for u in ("https://huggingface.co/api/datasets?search=saudi&limit=200", "https://zenodo.org/api/records?q=%22saudi%22%20AND%20(companies%20OR%20establishments%20OR%20factories)&type=dataset&size=25", "https://api.github.com/search/repositories?q=saudi+companies&per_page=60", "https://api.github.com/search/repositories?q=saudi+open+data&per_page=60",
-              "https://api.github.com/search/repositories?q=%D8%A7%D9%84%D8%B3%D8%AC%D9%84+%D8%A7%D9%84%D8%AA%D8%AC%D8%A7%D8%B1%D9%8A&per_page=30", "https://api.github.com/search/repositories?q=saudi+dataset+establishments&per_page=30", "https://huggingface.co/api/datasets?search=ksa&limit=100", "https://data.humdata.org/api/3/action/package_search?q=saudi+companies&rows=20"):
-        s = voir(R, P, u, n=0)
+    L = [m.start() for m in re.finditer(r'v5/nonprofits/\d+"', s)]; print("   fiches par page", len(L), "identifiants distincts", len(set(re.findall(r'v5/nonprofits/(\d+)"', s))))
+    if len(L) > 1:
+        c = s[L[0] - 600:L[1] + 100]; print("   ", re.sub(r">([^<]*)<", lambda m: ">" + R.masque(m.group(1).strip()) + "<", re.sub(r"\s+", " ", c))[:3500])
+    for u in ("https://bluepages.com.sa/ar/terms", "https://bluepages.com.sa/ar/terms-and-conditions", "https://bluepages.com.sa/en"):
+        s = voir(R, P, u, n=20, mots="term|شروط|سياس|privacy|about|عن") or ""; z = texte(s)
+        for m in list(re.finditer(r"(?i)copyright|reproduc|scrap|copy|نسخ|حقوق|ملكية", z))[:6]:
+            print("     ..", z[max(0, m.start() - 150):m.start() + 200])
+    for r in ("dahabaaly/saudi-government-contracts-dataset", "MohamedAhmedGalal/Saudi-Arabia-Companies-info", "saraii00/SaudiCompaniesDirectory", "HadiAsiri23/saudi-companies", "Lilnedaa/saudi-companies-directory", "jcctvjd-droid/saudi-companies-encyclopedia"):
         try:
-            j = json.loads(s); T = [x["id"] for x in j] if isinstance(j, list) else [x["full_name"] + " : " + str(x.get("description"))[:90] for x in j["items"]] if "items" in j else [x["metadata"]["title"][:100] for x in j["hits"]["hits"]] if "hits" in j else [x["title"] for x in j["result"]["results"]]
-            for i in range(0, len(T), 8):
-                print("     ", " | ".join(T[i:i + 8]))
+            j = json.loads(P.lire("https://api.github.com/repos/" + r)[2]); t = json.loads(P.lire(f"https://api.github.com/repos/{r}/git/trees/{j['default_branch']}?recursive=1")[2]); print("  ", r, "licence", (j.get("license") or {}).get("spdx_id"), [(x["path"][:60], x.get("size")) for x in t.get("tree", []) if x.get("size", 0) > 3000][:12])
         except Exception as x:
-            print("     ", type(x).__name__)
+            print("  ", r, type(x).__name__, str(x)[:80])
+    for u in ("https://momah.gov.sa/sites/default/files/2022-08/alrkhs-altjaryt-llrb-alawl-2022.xlsx", "https://momah.gov.sa/sites/default/files/2022-08/alrkhs-altjaryt-llrb-alrab-2021.xlsx"):
+        try:
+            c, e, b = P.lire(u)
+            for n, d in R.pd.read_excel(io.BytesIO(b), dtype=str, header=None, sheet_name=None).items():
+                print("  ", u[-40:], c, len(b), n, d.shape, [str(x)[:40] for x in d.iloc[0].tolist()][:14])
+        except Exception as x:
+            print("  ", type(x).__name__, str(x)[:90])
+    z = texte(voir(R, P, "https://www.sfda.gov.sa/ar/open-data", n=0) or ""); i = z.find("البيانات المفتوحة هي"); print("   définition SFDA", z[max(0, i - 200):i + 700])
 
 
 def recolte(R):
