@@ -61,23 +61,65 @@ def _un(v):
 
 
 def lire(R, P):
-    """Demandeurs et fabricants biélorusses des certificats et déclarations de conformité, regroupés : nom, ville, code postal, rue, numéro ; jamais de personne ni de contact."""
-    L = []
-    for x in ("tout",):   # un filtre par date change d'index chez eux et dépasse trois minutes ; tout d'un coup répond en vingt secondes
-        for qui, ch, pre in (("demandeur", "$applicantDetails.", []),
-                             ("fabricant", "$f.", [{"$project": {"f": "$technicalRegulationObjectDetails.manufacturerDetails", "docStartDate": 1}}, {"$unwind": "$f"}, {"$match": {"f.unifiedCountryCode.value": "BY"}}])):
-            g = {"n": ch + "businessEntityName", "i": ch + "businessEntityId.value", "t": ch + "businessEntityTypeName", "p": ch + "unifiedCountryCode.value"}
-            garde = {"a." + k: 1 for k in ("cityName", "settlementName", "postCode", "regionName", "districtName", "streetName", "buildingNumberId", "unifiedCountryCode")}
-            r = _dem(R, P, f"/aggregate?collection={COL}", [{"$match": {"unifiedCountryCode.value": "BY"}}, *pre, {"$group": {"_id": g, "c": {"$sum": 1}, "d": {"$max": "$docStartDate"}, "a": {"$last": ch + ("subjectAddressDetails" if qui == "demandeur" else "addressV4Details")}}}, {"$project": {"c": 1, "d": 1, **garde}}])
-            if r is None:
-                raise RuntimeError(f"by : {qui} : pas de réponse, rien n'est écrit")
-            print(f"[by] {qui} {x} : {len(r)} groupes, {sum(z['c'] for z in r)} documents", flush=True)
-            for z in r:
-                i = z["_id"]; a = z.get("a") or {}; a = a[0] if isinstance(a, list) and a else a; a = a if isinstance(a, dict) else {}
-                d = z.get("d"); d = d.get("$date") if isinstance(d, dict) else d; p = a.get("unifiedCountryCode")
-                L.append({"nom": _nom(_un(i.get("n"))), "unp": _un(i.get("i")), "type": _un(i.get("t")), "pays_dem": _un(i.get("p")) or (p.get("value") if isinstance(p, dict) else None), "docs": z["c"], "dernier": str(d or "")[:10], "role": qui,
-                          "ville": _un(a.get("cityName")) or _un(a.get("settlementName")), "cp": _un(a.get("postCode")), "region": _un(a.get("regionName")), "district": _un(a.get("districtName")), "rue": _un(a.get("streetName")), "no": _un(a.get("buildingNumberId"))})
-    return R.pd.DataFrame(L)
+    """Demandeurs et fabricants biélorusses des certificats et déclarations de conformité : nom, UNP s'il est donné, ville, code postal, rue ; jamais de personne ni de contact. Lots dans l'ordre des identifiants (un filtre par date ou un regroupement complet dépasse trois minutes chez eux)."""
+    import time
+    F = "technicalRegulationObjectDetails.manufacturerDetails"; AD = ("cityName", "settlementName", "postCode", "regionName", "districtName", "streetName", "buildingNumberId", "unifiedCountryCode"); G = {}
+    proj = {"docStartDate": 1, **{f"{b}.{c}": 1 for b in ("applicantDetails", F) for c in ("businessEntityName", "businessEntityId", "businessEntityTypeName", "unifiedCountryCode")}, **{f"applicantDetails.subjectAddressDetails.{c}": 1 for c in AD}, **{f"{F}.addressV4Details.{c}": 1 for c in AD}}
+    code = lambda o: (o.get("unifiedCountryCode") or {}).get("value") if isinstance(o.get("unifiedCountryCode"), dict) else None
+
+    def dem(q):
+        for e in range(4):
+            r = _dem(R, P, f"/aggregate?collection={COL}", q, t=240)
+            if r is not None:
+                return r
+            time.sleep(60 * (e + 1))
+        return None
+
+    def noter(o, ad, qui, jour):
+        a = o.get(ad) or {}; a = a[0] if isinstance(a, list) and a else a; a = a if isinstance(a, dict) else {}; i = o.get("businessEntityId"); i = i[0] if isinstance(i, list) and i else i
+        l = {"nom": _nom(_un(o.get("businessEntityName"))), "unp": _un(i.get("value")) if isinstance(i, dict) else _un(i), "type": _un(o.get("businessEntityTypeName")), "pays_dem": code(o) or code(a), "role": qui, "ville": _un(a.get("cityName")) or _un(a.get("settlementName")), "cp": _un(a.get("postCode")),
+             "region": _un(a.get("regionName")), "district": _un(a.get("districtName")), "rue": _un(a.get("streetName")), "no": _un(a.get("buildingNumberId"))}
+        c = (l["nom"], l["unp"], l["pays_dem"], qui, l["ville"], l["cp"]); v = G.setdefault(c, {**l, "docs": 0, "dernier": ""}); v["docs"] += 1
+        if jour >= v["dernier"]:
+            v.update(l); v["dernier"] = jour
+
+    def ranger(r, delivre_by):
+        for x in r:
+            d = x.get("docStartDate"); jour = str((d.get("$date") if isinstance(d, dict) else d) or "")[:10]; a = x.get("applicantDetails"); a = a[0] if isinstance(a, list) and a else a
+            if isinstance(a, dict) and (delivre_by or code(a) == "BY"):
+                noter(a, "subjectAddressDetails", "demandeur", jour)
+            f = (x.get("technicalRegulationObjectDetails") or {}); f = f[0] if isinstance(f, list) and f else f; f = f.get("manufacturerDetails") if isinstance(f, dict) else None
+            for m in f if isinstance(f, list) else [f]:
+                if isinstance(m, dict) and code(m) == "BY":
+                    noter(m, "addressV4Details", "fabricant", jour)
+    der, n, k = None, 0, 0
+    while True:   # 1. documents délivrés au Bélarus
+        r = dem([{"$match": {"unifiedCountryCode.value": "BY", **({"_id": {"$gt": der}} if der else {})}}, {"$sort": {"_id": 1}}, {"$limit": 5000}, {"$project": proj}])
+        if r is None:
+            raise RuntimeError("by : registre de l'UEEA sans réponse, rien n'est écrit")
+        if not r:
+            break
+        ranger(r, True); n += len(r); der = r[-1]["_id"]; k += 1
+        if k % 20 == 0:
+            print(f"[by] {n} documents biélorusses, {len(G)} groupes", flush=True)
+    print(f"[by] documents délivrés au Bélarus : {n}, {len(G)} groupes", flush=True)
+    der, k, n, complet, t0 = None, 0, 0, False, time.time()
+    while time.time() - t0 < 3 * 3600:   # 2. documents des autres pays : seulement ceux d'un demandeur ou d'un fabricant biélorusse
+        b = {"_id": {"$gt": der}} if der else {}
+        f = dem([{"$match": b}, {"$sort": {"_id": 1}}, {"$skip": 39999}, {"$limit": 1}, {"$project": {"_id": 1}}])
+        if f is None:
+            break
+        fin = f[0]["_id"] if f else None; z = {"_id": {**({"$gt": der} if der else {}), **({"$lte": fin} if fin else {})}}; z = z if z["_id"] else {}
+        r = dem([{"$match": z}, {"$match": {"unifiedCountryCode.value": {"$ne": "BY"}, "$or": [{"applicantDetails.unifiedCountryCode.value": "BY"}, {F + ".unifiedCountryCode.value": "BY"}]}}, {"$project": proj}])
+        if r is None:
+            break
+        ranger(r, False); n += len(r); k += 1; der = fin
+        if k % 20 == 0:
+            print(f"[by] autres pays : {k * 40000} documents parcourus, {n} retenus, {len(G)} groupes", flush=True)
+        if fin is None:
+            complet = True; break
+    print(f"[by] autres pays : fini={complet}, {k} lots, {n} documents retenus, {len(G)} groupes", flush=True)
+    return R.pd.DataFrame(list(G.values()))
 
 
 def _forme_nom(x):
@@ -121,13 +163,13 @@ def recolte(R):
 
 
 def sonde(R):
-    P = R.Poli(); M = {"unifiedCountryCode.value": "BY"}; proj = {"docStartDate": 1, "applicantDetails.businessEntityName": 1, "applicantDetails.subjectAddressDetails.cityName": 1}; der = None
-    for lim in (1000, 5000, 5000):   # par identifiant croissant
-        r = _dem(R, P, f"/aggregate?collection={COL}", [{"$match": {**M, **({"_id": {"$gt": der}} if der else {})}}, {"$sort": {"_id": 1}}, {"$limit": lim}, {"$project": proj}])
-        print("[by] tri", lim, len(r or []), flush=True); der = r[-1]["_id"] if r else der
-    for sk in (0, 5000, 300000):
-        r = _dem(R, P, f"/aggregate?collection={COL}", [{"$match": M}, {"$skip": sk}, {"$limit": 5000}, {"$project": proj}]); print("[by] saut", sk, len(r or []), flush=True)
-    r = _dem(R, P, f"/aggregate?collection={COL}", [{"$match": M}, {"$group": {"_id": {"n": "$applicantDetails.businessEntityName"}, "c": {"$sum": 1}}}]); print("[by] noms", len(r or []), sum(x["c"] for x in r or []), flush=True)
-    if r:
-        N = [x["_id"].get("n") for x in r if x["_id"].get("n")][:100]
-        r = _dem(R, P, f"/aggregate?collection={COL}", [{"$match": {"applicantDetails.businessEntityName": {"$in": N}}}, {"$group": {"_id": "$applicantDetails.businessEntityName", "d": {"$max": "$docStartDate"}, "a": {"$first": "$applicantDetails.subjectAddressDetails"}}}]); print("[by] par noms", len(r or []), flush=True)
+    # 31.12, déjà vus : justbel.info (annonces de liquidation) : recherche ouverte par dates, mais robots.txt de core.justbel.info interdit la lecture ; data.gov.by, mart, bankrot, icetrade, goszakupki : muets.
+    P = R.Poli(); r = _dem(R, P, f"/aggregate?collection={COL}", [{"$match": {"unifiedCountryCode.value": "BY"}}, {"$count": "n"}]); print("[by] documents délivrés au Bélarus :", r, flush=True)
+    B = "https://lkfl.portal.nalog.gov.by/debtor/debtoa/"; b = _essai(R, P, B + "debtoa.nocache.js?v=1.0.32").decode("utf-8", "replace"); H = sorted(set(re.findall(r"'([0-9A-F]{32})'", b))); print("    versions", len(H), flush=True)
+    for h in H[:1]:
+        t = _essai(R, P, B + h + ".cache.js").decode("utf-8", "replace"); print("    captcha", len(re.findall("(?i)captcha", t)), "| textes", [x[:160] for x in sorted(set(re.findall(r"'([^']*[а-я]{4}[^']*)'", t)))][:70], flush=True)
+        print("    adresses", sorted(set(re.findall(r"'([\w/.?=&-]*(?:\.xls|\.csv|\.zip|[Dd]ownload|[Ss]ervlet|[Rr]eport|Service)[\w/.?=&-]*)'", t)))[:40], flush=True)
+    try:
+        R.telecharger("https://core.justbel.info/robots.txt", "/tmp/r.txt"); print("    règles de core.justbel.info :", re.sub(r"\s+", " ", open("/tmp/r.txt").read()), flush=True)
+    except Exception as x:
+        print("   ", type(x).__name__, flush=True)
