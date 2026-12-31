@@ -98,9 +98,13 @@ def electriciens(R):
     return L
 
 
-def promoteurs(R):
-    L = []; p = n = 1; auj = time.strftime("%Y-%m-%d")
-    while p <= n:
+def promoteurs(R, pages=999, duree=2400):
+    L = []; p = n = 1; auj = time.strftime("%Y-%m-%d"); t0 = time.time()
+    while p <= min(n, pages):
+        if time.time() - t0 > duree:
+            print(f"[my] TEDUH : arrêt à la page {p} sur {n} après {duree} s", flush=True); break
+        if p in (2, 3) or p % 10 == 0:
+            print(f"[my] TEDUH : page {p} sur {n}, {time.time() - t0:.0f} s", flush=True)
         j = json.loads(lire(R, TEDUH.format(p))); n = j["meta"]["last_page"]; tot = j["meta"]["total_developers"]
         for d in j["data"]:
             nom = net(d.get("namaPemaju")); fin = jour(d.get("lesenTamat"))
@@ -234,18 +238,16 @@ def reunir(R, L):
 
 def listes(R, avec_marches):
     L = []
-    for f in (electriciens, promoteurs, sante) + ((marches,) if avec_marches else ()):
+    for f in (electriciens, sante, promoteurs) + ((marches,) if avec_marches else ()):
         try:
-            L += f(R)
+            t0 = time.time(); L += f(R, 4) if f is promoteurs and not avec_marches else f(R); print(f"[my] {f.__name__} : {time.time() - t0:.0f} s", flush=True)
         except Refus as e:
             print(f"[my] {f.__name__} : arrêt, {e}", flush=True)
     return L
 
 
 def sonde(R):
-    """Lecture à blanc : tout sauf les marchés (une page par catégorie), rien n'est écrit."""
-    for ty, ca in CATEGORIES:
-        j = json.loads(lire(R, MARCHES.format(ty, ca, 1))); A = attributaires(j["html"]); print(f"[my] {ty}/{ca} : {j['total']} marchés, {len(A)} attributaires, {sum(societe(R, n) for n, _ in A)} avec un mot d'entreprise, {sum(personne(n) for n, _ in A)} personnes, {sum(bool(d) for _, d in A)} dates", flush=True)
+    """Lecture à blanc : tout sauf les marchés, quatre pages de TEDUH, rien n'est écrit."""
     d = reunir(R, listes(R, False)); print(f"[my] colonnes {[(c, int(d[c].notna().sum())) for c in d.columns]} ; statuts {d['statut'].value_counts().to_dict()} ; formes {d['forme_brute'].value_counts().head(8).to_dict()}", flush=True)
 
 
