@@ -324,7 +324,17 @@ def reunir(R, D):
 
 
 def sonde(R):
-    v = pseb(R, 4); print("[pseb]", len(v), {c: sum(bool(e.get(c)) for e in v) for c in ("nom", "ville", "an_creation")}, sum(bool(forme(e["nom"])) for e in v))
+    def q(k, **a):
+        time.sleep(1.5)
+        with urllib.request.urlopen(urllib.request.Request("https://techdestination.com/wp-admin/admin-ajax.php", headers=R.UA, data=urllib.parse.urlencode({"action": "tech_hub_2026_results", "type": "companies", "page": k, "search": "", "city": "", "expertise": "", **a}).encode()), timeout=90) as r:
+            J = json.loads(r.read())
+        h = J.get("html") or ""; print(f"[pseb] page {k} {a} : {len(re.findall('<article', h))} cartes ; {txt(J.get('summary') or '')[:80]} ; {txt(h)[:100] if '<article' not in h else ''}", flush=True)
+    for k in (694, 696, 697, 698, 700, 710, 800, 1000, 1115):
+        q(k)
+    for c in ("Lahore", "Karachi", "Islamabad", "Rawalpindi", "Faisalabad", "Peshawar", "Multan", "Sialkot"):
+        q(1, city=c)
+    for c in "aez":
+        q(1, search=c)
 
 
 def recolte(R):
