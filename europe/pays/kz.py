@@ -37,40 +37,40 @@ def _page(R, P, nom, u, motif=r"xlsx?|zip|csv|spis|reestr|registry|download", te
     return b
 
 
+def _forme(R, x):
+    x = re.sub(r"(?s)<(script|style)[ >].*?</\1>", " ", x)
+    print("    formulaires", re.findall(r"<form[^>]*>", x)[:4], "champs", re.findall(r"<(?:input|select)[^>]*name=[\"']([^\"']+)", x)[:40])
+    for n, o in re.findall(r"(?s)<select[^>]*name=[\"']([^\"']+)[^>]*>(.*?)</select>", x):
+        print("    choix", n, re.findall(r"value=[\"']([^\"']*)[\"'][^>]*>\s*([^<]*)", o)[:45])
+    print("    total", re.findall(r"(?i)(?:показано|всего|записей|из)[^<]{0,60}\d[\d ]*[^<]{0,40}", re.sub(r"\d{12}", "", x))[:6], "pages", sorted({int(p) for p in re.findall(r"page=(\d+)", x)})[-4:])
+    for t in re.findall(r"(?s)<table.*?</table>", x)[:3]:
+        L = re.findall(r"(?s)<tr.*?</tr>", t); c = lambda l: [re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", v)).strip() for v in re.findall(r"(?s)<t[hd][^>]*>(.*?)</t[hd]>", l)]
+        print("    tableau", len(L), "lignes", [v[:40] for v in c(L[0])] if L and "<th" in L[0] else "")
+        for l in L[1:4]:
+            print("       ", [R.masque(v) for v in c(l)], [R.masque(h) for h in re.findall(r'href="([^"]+)', l)])
+
+
 def sonde(R):
+    import openpyxl, warnings; warnings.simplefilter("ignore")
     P = R.Poli(); G = "https://stat.gov.kz/api/sbr/download?bucket=SBR&guid="
-    b = _page(R, P, "etr", "https://stat.gov.kz/api/iblock/element/358492/file/ru/", t=180)
-    if b:
-        _classeur(R, "etr", b, 8)
     for g in ("60451b9460048e000137742f", "5f8cb2fd57ae1300014cfea9", "603bdf1325b24400010a4223"):
-        b = _page(R, P, "sbr", G + g, t=180)
-        if b:
-            try:
-                _classeur(R, "sbr", b)
-            except Exception as x:
-                print("[sbr]", type(x).__name__, b[:4])
-    for n, u in (("sbr-api", "https://stat.gov.kz/ru/juridical/api/instruction/"), ("open", "https://stat.gov.kz/ru/open-data/")):
-        _page(R, P, n, u, r"juridical|sbr|xlsx|open-data")
-    for n, u in (("kgd", "https://kgd.gov.kz/ru/section/spiski-platelshchikov"), ("kgd-vko", "https://vko.kgd.gov.kz/ru/services/ndspayer_search"), ("kgd-portal", "https://portal.kgd.gov.kz/ru/pages/info-services/find-nds-payer-service")):
-        _page(R, P, n, u, texte=400)
-    for n, u in (("gz", "https://goszakup.gov.kz/ru/registry/supplierreg"), ("gz-old", "https://old.goszakup.gov.kz/ru/registry/supplierreg"), ("sk", "https://zakup.sk.kz/"), ("sk-xls", "https://sk.kz/upload/iblock/7e7/7e784370a52edb7d0e4ae4804837b803.xls"),
-                 ("elic", "https://elicense.kz/"), ("gosreestr", "https://www.gosreestr.kz/"), ("kase", "https://kase.kz/ru/issuers/"), ("atameken", "https://atameken.kz/")):
-        _page(R, P, n, u)
-    for q in ("kazakhstan companies", "kazakhstan", "kazakhstan bin", "stat.gov.kz", "kz companies", "казахстан"):
+        c, e, b = P.lire(G + g, timeout=180); w = openpyxl.load_workbook(io.BytesIO(b), read_only=True)
+        for f in w.worksheets:
+            f.reset_dimensions(); L = list(f.iter_rows(values_only=True)); print(f"[sbr] {f.title} {len(L)} lignes, première {[str(v)[:30] for v in L[0] if v]}")
+            for k, l in enumerate(L[1:7]):
+                print("   ", [R.masque(v) for v in l])
+            for l in L[:8]:
+                if any("ОКЭД" in str(v) or "БИН" in str(v) for v in l):
+                    print("    colonnes", [str(v)[:60] for v in l]); break
+            print("    régions (deux premiers signes du code KATO)", R.pd.Series([str(v)[:2] for l in L for v in l if re.fullmatch(r"\d{9}", str(v or ""))]).value_counts().head(5).to_dict())
+    c, e, b = P.lire("https://old.goszakup.gov.kz/robots.txt"); print("[gz] robots", c, b[:500])
+    B = "https://old.goszakup.gov.kz/ru/registry/supplierreg"
+    for q in ("", "?count_record=50&page=200", "?count_record=2000&page=2", "?count_record=2000&page=30"):
         try:
-            c, e, b = P.lire("https://huggingface.co/api/datasets?limit=100&search=" + urllib.parse.quote(q)); print("[hf]", q, [d["id"] for d in json.loads(b)][:60])
-        except Exception as x:
-            print("[hf]", q, type(x).__name__, str(x)[:90])
-    for q in ("stat.gov.kz", "kazakhstan companies", "kazakhstan bin iin", "goszakup", "egov.kz", "adata.kz", "юридических лиц казахстан"):
-        try:
-            c, e, b = P.lire("https://api.github.com/search/repositories?per_page=40&q=" + urllib.parse.quote(q)); print("[gh]", q, [(d["full_name"], d["size"], (d["license"] or {}).get("spdx_id"), d["pushed_at"][:7]) for d in json.loads(b).get("items", [])])
-        except Exception as x:
-            print("[gh]", q, type(x).__name__, str(x)[:90])
-    for q in ("kazakhstan companies", "kazakhstan enterprises register", "kazakhstan firms"):
-        try:
-            c, e, b = P.lire("https://zenodo.org/api/records?size=20&type=dataset&q=" + urllib.parse.quote(q)); print("[zen]", q, [(d["id"], d["metadata"]["title"][:70], (d["metadata"].get("license") or {}).get("id")) for d in json.loads(b)["hits"]["hits"]])
-        except Exception as x:
-            print("[zen]", q, type(x).__name__, str(x)[:90])
+            c, e, b = P.lire(B + q, timeout=180)
+        except R.Refus as x:
+            print("[gz] REFUS", x); break
+        x = b.decode("utf-8", "replace"); print(f"[gz] {q} HTTP {c} {len(b)} o"); _forme(R, x) if q in ("", "?count_record=2000&page=30") else print("    lignes", len(re.findall("<tr", x)), "pages", sorted({int(p) for p in re.findall(r"page=(\d+)", x)})[-4:])
 
 
 def recolte(R):
