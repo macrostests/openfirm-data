@@ -185,5 +185,21 @@ def recolte(R):
                        "note": "listes officielles, pas le registre complet ; listes du CAC lues chez TheNigeriaLawyer et Business Post, le CAC ne les héberge plus ; situation au registre le plus souvent non connue"})
 
 
+
 def sonde(R):
-    construire(R)
+    ref = {}
+    for d in (pencom(R), lot1(R)):
+        ref.update({rc(a): b for a, b in zip(d["rc"], d["nom"]) if rc(a)})
+    i, t = texte(exiger(R, LOT3, "/tmp/ng3.pdf")); G = [[x for x in p.splitlines() if x.strip()] for p in t.split(chr(12))]; h = next(k for k, p in enumerate(G) if p and "rc_number" in p[0]); A = [(k, x) for k in range(h) for x in G[k]]; B = [(k - h, x) for k in range(h, 2 * h) for x in G[k]]
+    print("[ng]", len(A), len(B), [(k, len(G[k]), len(G[k + h])) for k in range(h) if len(G[k]) != len(G[k + h])], flush=True)
+    N = [re.sub(r"^\s*\d+\s+", "", x) for _, x in A]; I = [re.match(r"\s*(\d*)", x).group(1) for _, x in A]; pos = {}
+    for j, n in enumerate(N):
+        pos.setdefault(cle(n), []).append(j)
+    D = []
+    for i, (k, y) in enumerate(B):
+        r = rc((y.split() or [""])[0])
+        if r in ref and len(pos.get(cle(ref[r]), [])) == 1:
+            D.append((i // 5000, pos[cle(ref[r])][0] - i, I[pos[cle(ref[r])][0]] == r))
+    d = R.pd.DataFrame(D, columns=["bloc", "ecart", "idrc"]); print("[ng] retrouvées", len(d), "id = rc", int(d["idrc"].sum()), flush=True)
+    for b, g in d.groupby("bloc"):
+        print("[ng]", b, len(g), g["ecart"].value_counts().head(6).to_dict(), flush=True)
