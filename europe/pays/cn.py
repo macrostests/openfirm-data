@@ -58,42 +58,43 @@ def catalogue(R, P):
     return c
 
 
-def ouvrir(P, k, a=None):   # un jeu : détail, fichiers, lien. Seulement les jeux déclarés « ouverts sans condition »
-    r, d = poster(P, GD + "/data/openCatalog/selectDataCatalogByResId", {"resId": k}); d = d.get("data") or {}
-    if (d.get("openMode") or "") != "无条件开放":
-        return d, []
-    r, f = poster(P, GD + "/resFile/getFileListByResId", {"resId": k}); f = f.get("data") or []
-    return d, f
-
-
 def sonde(R):
-    P = R.Poli()
+    Q = urllib.parse.quote; P = R.Poli()
+    def js(u, **k):
+        try:
+            c, e, b = P.lire(u, **k); return c, json.loads(b)
+        except Exception as x:
+            print("[cn]", urllib.parse.urlsplit(u).netloc, type(x).__name__, str(x)[:120], flush=True); return 0, None
+    for q in ("企业", "工商", "公司名", "企业名录", "china enterprise", "chinese company", "uscc", "unified social credit"):
+        c, d = js("https://huggingface.co/api/datasets?limit=40&sort=downloads&search=" + Q(q))
+        for x in d or []:
+            print("[cn] hf", q, x.get("id"), [t for t in x.get("tags", []) if re.search("license|size_cat", t)], flush=True)
+    for q in ('"unified social credit"', 'china "firm registration"', "chinese enterprise registration", "企业 名录", "工商 注册 企业"):
+        c, d = js("https://zenodo.org/api/records?size=12&q=" + Q(q + " AND resource_type.type:dataset"))
+        for x in ((d or {}).get("hits") or {}).get("hits", []):
+            m = x.get("metadata", {}); print("[cn] zenodo", q, x.get("id"), (m.get("title") or "")[:110], (m.get("license") or {}).get("id"), sum(f.get("size", 0) for f in x.get("files", [])) // 1000, "ko", flush=True)
+        c, d = js("https://dataverse.harvard.edu/api/search?type=dataset&per_page=12&q=" + Q(q))
+        for x in ((d or {}).get("data") or {}).get("items", []):
+            print("[cn] dataverse", q, x.get("global_id"), (x.get("name") or "")[:110], flush=True)
+    c, d = js("https://query.wikidata.org/sparql?format=json&query=" + Q("SELECT (COUNT(DISTINCT ?i) AS ?n) WHERE { ?i wdt:P6795 ?c }"), timeout=90)
+    print("[cn] wikidata P6795", c, d and d["results"]["bindings"][0]["n"]["value"], flush=True)
+    c, d = js("https://query.sse.com.cn/sseQuery/commonQuery.do?isPagination=true&pageHelp.pageSize=25&pageHelp.pageNo=1&sqlId=COMMON_SSE_CP_GPJCTPZ_GPLB_GP_L&STOCK_TYPE=1&COMPANY_STATUS=2,4,5,7,8", entetes={"Referer": "https://www.sse.com.cn/"})
+    print("[cn] sse", c, ((d or {}).get("pageHelp") or {}).get("total"), list(((d or {}).get("result") or [{}])[0])[:40], flush=True)
+    for u in ("http://www.customs.gov.cn/", "https://www.miit.gov.cn/", "https://www.csrc.gov.cn/", "https://amr.sz.gov.cn/", "https://www.samr.gov.cn/", "https://data.hunan.gov.cn/", "https://data.hangzhou.gov.cn/"):
+        try:
+            c, e, b = P.lire(u, timeout=60); t = texte(b)
+            L = {re.sub(r"<[^>]+>|\s+", "", x)[:30]: urllib.parse.urljoin(u, h)[:130] for h, x in re.findall(r'(?s)<a[^>]+href=["\']([^"\']+)["\'][^>]*>(.*?)</a>', t)}
+            print("[cn] liens", u, len(L), {k: v for k, v in L.items() if re.search("名单|名录|企业|数据|公司|备案|许可|查询|目录|注册|登记", k)}, flush=True)
+        except Exception as x:
+            print("[cn]", u, type(x).__name__, str(x)[:120], flush=True)
+    for u in ("https://data.hunan.gov.cn/api/v1/portal/menus", "https://data.hunan.gov.cn/api/v1/portal/access-check/catalog-all"):
+        c, d = js(u); print("[cn] hunan", c, forme(d)[:400], str(d)[:500] if d else "", flush=True)
     try:
-        c = R.r2_json("cn-avance/catalogue.json"); T = {}
-        for k, v in c.items():
-            T.setdefault((v[0] or "").strip(), k)
-        import collections
-        V = collections.Counter(v[1] for v in c.values()); print("[cn] organismes", len(V), V.most_common(30), flush=True)
-        for n in ("市场主体基本信息", "广东省企业营业执照信息", "广东省个体工商户信息", "珠海市市场监督管理局市场主体信息", "佛山市南海区市场主体基本信息", "江门市企业基本信息", "肇庆市市场主体登记信息", "商事主体年度报告信息（封存）"):
-            k = T.get(n)
-            if not k:
-                print("[cn] absent", n, flush=True); continue
-            d, F = ouvrir(P, k)
-            print("[cn] ==", n, {x: str(y)[:120] for x, y in d.items() if y not in (None, "", []) and re.search("(?i)openMode|openLevel|openCondition|record|update|cycle|licen|isGov|sourceType|fieldCount", x)}, "champs", [str(z.get("fieldName") or z.get("name") or z.get("columnName"))[:16] for z in (d.get("fieldList") or d.get("fields") or [])][:40], len(F), "fichiers", [(str(x["fileName"]).rsplit(".", 1)[-1], x["fileSize"]) for x in F], flush=True)
-            F = sorted(F, key=lambda x: ({"csv": 0, "xlsx": 1, "xls": 2}.get(str(x["fileName"]).rsplit(".", 1)[-1], 9), -x["fileSize"]))
-            if not F:
-                continue
-            r, g = poster(P, GD + "/resFile/download/check", {"id": str(F[0]["id"])})
-            print("[cn] lien", r, g.get("status"), str(g.get("msg"))[:80], R.masque(g.get("data"))[:60], flush=True)
-            if not isinstance(g.get("data"), str) or not g["data"].startswith("/"):
-                continue
-            r, e, b = P.lire(GD + g["data"], maxi=400000, timeout=180)
-            print("[cn] fichier", r, len(b), e.get("Content-Type"), e.get("Content-Length"), "zip" if b[:2] == b"PK" else "", flush=True)
-            if b[:2] != b"PK" and b[:4] != b"\xd0\xcf\x11\xe0":
-                t = b.decode("utf-8-sig", "replace") if b"\xef\xbf\xbd" not in b and b[:300].decode("utf-8", "ignore").encode() [:200] == b[:200] else b.decode("gb18030", "replace"); L = t.splitlines()
-                print("[cn] en-tête", L[0][:700], "| lignes lues", len(L), "| forme", [R.masque(x)[:24] for x in L[1].split(",")][:30] if len(L) > 1 else "", flush=True)
+        r = R.r2().get_object(Bucket="openfirm-site", Key="_state/europe/cn/stats.json"); print("[cn] base actuelle", r["Body"].read().decode()[:600], flush=True)
+        R.r2().download_file("openfirm-site", "_state/europe/cn/entreprises.parquet", "/tmp/a.parquet"); a = R.pd.read_parquet("/tmp/a.parquet")
+        print("[cn] sources", a["source"].value_counts().head(8).to_dict(), "formes", a["numero"].map(R.masque).value_counts().head(6).to_dict(), a["numero_registre"].map(R.masque).value_counts().head(8).to_dict(), flush=True)
     except Exception as x:
-        print("[cn] gd", type(x).__name__, str(x)[:200], flush=True)
+        print("[cn] base", type(x).__name__, str(x)[:150], flush=True)
 
 
 def recolte(R):
