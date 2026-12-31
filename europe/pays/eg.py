@@ -38,10 +38,31 @@ def page(R, u, montrer=True, mots=None):
     return s or b
 
 
+def forme(s):
+    """Structure d'une page : formulaires, champs, tableaux, adresses d'interface. Jamais de valeur de données."""
+    if not isinstance(s, str):
+        return
+    for f in re.findall(r"<form.*?</form>", s, re.S | re.I)[:4]:
+        print("    FORM", re.sub(r"\s+", " ", re.search(r"<form[^>]*>", f, re.I | re.S).group(0))[:300])
+        print("      champs", [re.sub(r"\s+", " ", x)[:130] for x in re.findall(r"<(?:input|select|button)[^>]*>", f, re.I) if "__VIEWSTATE" not in x and "__EVENTV" not in x][:18])
+        print("      choix", [len(re.findall("<option", x)) for x in re.findall(r"<select.*?</select>", f, re.S | re.I)])
+    for t in re.findall(r"<table.*?</table>", s, re.S | re.I)[:3]:
+        print("    TABLE lignes", len(re.findall("<tr", t, re.I)), [html.unescape(re.sub(r"<[^>]+>|\s+", " ", x)).strip()[:40] for x in re.findall(r"<th.*?</th>", t, re.S | re.I)][:15])
+    print("    scripts", [x[:110] for x in re.findall(r'<script[^>]+src="([^"]+)"', s) if not re.search("jquery|bootstrap|google|fontawesome", x, re.I)][:12])
+    print("    api", sorted(set(x[:150] for x in re.findall(r"""["'`]([^"'`\s<>]*(?:api|ajax|Handler|\.asmx|\.ashx|json|datatable|_layouts|GetList|admin-ajax)[^"'`\s<>]*)["'`]""", s, re.I)))[:20])
+    print("    pages", sorted(set(re.findall(r"[?&](?:page|p)=(\d+)", s)), key=int)[-3:])
+
+
 def sonde(R):
-    for u in ("https://www.goeic.gov.eg/", "https://www.eta.gov.eg/", "https://www.eta.gov.eg/ar/e-invoicing", "https://www.gafi.gov.eg/", "https://gafiadmin.gafi.gov.eg/",
-              "https://www.investinegypt.gov.eg/", "https://itda.gov.eg/", "https://www.ida.gov.eg/", "https://www.fra.gov.eg/", "https://fra.gov.eg/", "https://www.egx.com.eg/en/ListedStocks.aspx",
-              "https://www.fei.org.eg/", "https://tfecb.eg/", "https://www.tasheed.org/", "https://www.capmas.gov.eg/", "https://etenders.gov.eg/", "https://www.edaegypt.gov.eg/",
-              "https://www.fedcoc.org.eg/", "https://www.cairochamber.org.eg/", "https://www.alexcham.org/", "https://www.expoegypt.gov.eg/", "https://www.tpegypt.gov.eg/", "https://www.mti.gov.eg/",
-              "https://www.nfsa.gov.eg/", "https://www.cbe.org.eg/", "https://www.itida.gov.eg/", "https://msmeda.org.eg/", "https://data.gov.eg/", "https://www.ecs-egypt.com/", "https://www.feda.gov.eg/"):
-        page(R, u)
+    v = lambda u, m=None: forme(page(R, u, mots=m))
+    s = page(R, "https://www.nfsa.gov.eg/", montrer=False)
+    if isinstance(s, str):
+        for a, t in dict(re.findall(r'<a[^>]+href="([^"#]+)"[^>]*>(.*?)</a>', s, re.S)).items():
+            t = html.unescape(re.sub(r"<[^>]+>|\s+", " ", t)).strip()
+            if re.search("القائمة|قائمة|Exports|Compliance", t + urllib.parse.unquote(a)):
+                print("==", t[:50], urllib.parse.unquote(a)[-70:]); forme(page(R, urllib.parse.urljoin("https://nfsa.gov.eg/", a), mots="xls|pdf|csv"))
+    for u in ("https://www.fei.org.eg/ar/law5/search", "https://eta.gov.eg/ar/einvoice-inquiry", "https://eta.gov.eg/ar/ereceipt-inquiry", "https://eta.gov.eg/ar/construction_taxoffices", "http://eservices.edaegypt.gov.eg/EDASearch/SearchLicences.aspx",
+              "https://fra.gov.eg/interactive-map/", "https://fra.gov.eg/updates/", "https://www.goeic.gov.eg/ar/documents/show/1941/preview", "https://www.goeic.gov.eg/ar/pages/show/184",
+              "https://www.goeic.gov.eg/ar/company-guide/registered-inspection-and-audit-companies", "https://www.ida.gov.eg/ar/activity-search", "https://itda.gov.eg/registry.aspx", "https://www.cbe.org.eg/", "https://www.itida.gov.eg/", "https://itida.gov.eg/English/Pages/default.aspx",
+              "https://msmeda.org.eg/", "https://data.gov.eg/", "https://www.ecs-egypt.com/", "https://www.egx.com.eg/robots.txt"):
+        print("##", u); v(u)
