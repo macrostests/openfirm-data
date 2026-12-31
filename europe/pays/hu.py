@@ -128,6 +128,47 @@ RX = [("Kft.", r"\bkft\b|korl.tolt felel"), ("Bt.", r"\bbt\b|bet.ti t.rs"), ("Zr
       ("Egyéni cég", r"\be[.]? ?c[.]|egy.ni c.g"), ("Egyéni vállalkozó", r"\be[.]? ?v[.]?(?:$|[ ,)])|egy.ni v.llalkoz|v.llalkoz.$|.stermel")]
 
 
+PUBLIC = re.compile(r"(?i).nkorm.nyzat|iskola|hivatal|int.zm.ny|.voda|egyh.z|pl.b.ni|k.rh.z|m.zeum|k.zpont|egyetem|kamara|k.nyvt.r|gimn.zium|koll.gium|t.rsash.z|minisz|m.vel.d|bizotts.g|gondoz|b.lcs.de|sz.vets.g")
+S1 = "Registres communaux des commerces (210/2009. Korm. rendelet), govcenter.hu"
+S2 = "NAV, civils bénéficiaires du 1 % de l'impôt"
+S3 = "Bénéficiaires d'aides européennes 2004-2013, atlatszo.hu"
+
+
+def cle_nom(n):
+    """Nom ramené à une forme commune (« Korlátolt Felelősségű Társaság » = « Kft. »), sans accents ni ponctuation."""
+    import unicodedata
+    n = "".join(c for c in unicodedata.normalize("NFD", str(n).upper()) if not unicodedata.combining(c))
+    for a, b in ((r"KORLATOLT FELEL\w+ TARSASAG", " KFT "), (r"(?:ZARTKOR\w+|NYILVANOSAN) MUKOD\w+ RESZVENYTARSASAG|RESZVENYTARSASAG|\b(?:ZRT|NYRT)\b", " RT "), (r"BETETI TARSASAG", " BT "), (r"KOZKERESETI TARSASAG", " KKT ")):
+        n = re.sub(a, b, n)
+    return re.sub(r"[^0-9A-Z]", "", n)
+
+
+def finir(R, d):
+    """Réunit les doublons entre sources (numéro de registre, puis nom et code postal), rattache les identifiants LEI, corrige les organismes publics."""
+    pd = R.pd; d = d.reset_index(drop=True); d["_k"] = d["nom"].map(cle_nom); ind = d["individuelle"].fillna(False).astype(bool)
+    m = ind & d["nom"].fillna("").str.contains(PUBLIC) & ~d["nom"].fillna("").str.contains(r"(?i)\be[.]? ?v[.]?$|egy.ni"); d.loc[m, "individuelle"] = False; d.loc[m & d["forme_brute"].eq("Egyéni vállalkozó"), "forme_brute"] = None; ind &= ~m; print("[hu] organismes remis en non individuels", int(m.sum()), flush=True)
+    R.r2().download_file("openfirm-site", "_state/europe/monde/lei.parquet", "/tmp/lei.parquet"); g = pd.read_parquet("/tmp/lei.parquet"); g = g[g["Entity.LegalAddress.Country"] == "HU"]
+    cj = lambda s: s.fillna("").astype(str).str.replace(r"\D", "", regex=True).where(lambda v: v.str.len() == 10)
+    gc = cj(g["Entity.RegistrationAuthority.RegistrationAuthorityEntityID"]); lei_cj = dict(zip(gc[gc.notna()], g.loc[gc.notna(), "LEI"])); cj_lei = {v: k for k, v in lei_cj.items()}
+    lei = d["lei"].copy() if "lei" in d else pd.Series(None, index=d.index, dtype=object); reg = cj(d["numero_registre"]) if "numero_registre" in d else pd.Series(None, index=d.index, dtype=object)
+    reg = reg.fillna(cj(d["numero"])).fillna(lei.map(cj_lei)); d["lei"] = lei.fillna(reg.map(lei_cj)); print("[hu] GLEIF", len(g), "avec numéro de registre", len(lei_cj), "; lignes avec registre", int(reg.notna().sum()), "avec LEI", int(d["lei"].notna().sum()), flush=True)
+    rang = d["source"].map({S1: 0, S2: 1}).fillna(2).where(d["source"] != S3, 3) + (~d["numero"].astype(str).str.fullmatch(r"\d{8}")) * 0.5
+    n0 = len(d); d["_r"] = rang; d["_reg"] = reg; d = d.sort_values("_r", kind="stable"); garde = pd.Series(True, index=d.index); vers = {}
+    def reunir(cle):   # la première ligne (meilleure source) reste ; les autres lui donnent leurs valeurs manquantes
+        v = d[garde & cle.reindex(d.index).notna()]; k = cle.reindex(v.index); p = v.index.to_series().groupby(k).transform("first"); x = p[p != p.index]
+        for c in ("lei", "numero_registre", "code_postal", "ville", "activite_brute", "date_debut", "date_fin", "_reg"):
+            if c in d:
+                y = d.loc[x.index, c]; y = y[y.notna()]; z = pd.Series(y.values, index=x[y.index].values); z = z[~z.index.duplicated()]; z = z[d.loc[z.index, c].isna().values]; d.loc[z.index, c] = z
+        garde[x.index] = False; return len(x)
+    ni = ~d["individuelle"].fillna(False).astype(bool) & d["_k"].str.len().gt(4) & d["forme_brute"].notna()
+    a = reunir(d["_reg"]); b = reunir((d["_k"] + "|" + d["code_postal"].astype(object)).where(ni & d["code_postal"].notna()))
+    c = 0; uni = d[garde & ni].groupby("_k").size(); ok = set(uni[uni == 2].index); faible = d["_r"] >= 2   # nom identique, deux lignes seulement, dont une sans numéro ou venue d'une autre source
+    k2 = d["_k"].where(garde & ni & d["_k"].isin(ok)); f2 = faible.groupby(k2).transform("any"); reg2 = d["_reg"].groupby(k2).transform("nunique"); c = reunir(k2.where(f2.eq(True) & reg2.le(1)))
+    d = d[garde]; print(f"[hu] doublons réunis : {a} par registre, {b} par nom et code postal, {c} par nom ; {n0} -> {len(d)}", flush=True)
+    print("[hu] sources", d["source"].value_counts().to_dict(), "; formes de numéro", d["numero"].astype(str).str.replace(r"[0-9a-f]", "9", regex=True).str[:12].value_counts().head(8).to_dict(), flush=True)
+    return d.drop(columns=[c for c in ("_k", "_r", "_reg") if c in d])
+
+
 def forme_nom(n):
     return next((f for f, r in RX if re.search(r, str(n), re.I)), None)
 
@@ -183,8 +224,17 @@ def boutiques(R):
     return L
 
 
+INFOS = {"source": f"{S1} ; {S2} ; {S3} ; TED et GLEIF", "licence": "licence non précisée (sources officielles) ; AGPL-3.0 (aides européennes) ; CC0 (GLEIF)", "partiel": True,
+         "note": "listes officielles partielles : commerces de 136 communes environ, associations et fondations, bénéficiaires d'aides, marchés publics ; le registre (e-cegjegyzek.hu) est sous captcha"}
+
+
 def recolte(R):
-    pd = R.pd; lignes = []; S1 = "Registres communaux des commerces (210/2009. Korm. rendelet), govcenter.hu"; S2 = "NAV, civils bénéficiaires du 1 % de l'impôt"; S3 = "Bénéficiaires d'aides européennes 2004-2013, atlatszo.hu"
+    pd = R.pd; lignes = []; st = R.r2_json("hu/stats.json") or {}
+    if st.get("lu_le") == time.strftime("%Y-%m-%d") and st.get("total", 0) > 200000:   # base déjà lue aujourd'hui : remise au net seulement, les sites ne sont pas relus
+        for f in ("entreprises", "details"):
+            R.r2().download_file("openfirm-site", f"_state/europe/hu/{f}.parquet", f"/tmp/hu-{f}.parquet")
+        d = pd.read_parquet("/tmp/hu-entreprises.parquet"); x = pd.read_parquet("/tmp/hu-details.parquet"); print("[hu] reprise de la base du jour", len(d), list(x.columns), flush=True)
+        d = finir(R, d.merge(x.rename(columns=lambda c: c if c == "id" else "x_" + c), on="id", how="left")); R.ecrire("hu", d, {**INFOS, "lu_le": st["lu_le"]}); return
     if not permis(R, G + "1"):
         raise RuntimeError("govcenter.hu : robots.txt")
     par_cj = {}; brut = []; K = {"stat": 0, "fiscal": 0, "cj": 0, "autre": 0}
@@ -198,7 +248,7 @@ def recolte(R):
     print("[hu] numéros", K, flush=True)
     for c, st, ad, cj, ev in brut:
         cp, ville, rue = lieu(c[3]); f = GFO.get(st.group(3)) if st else None; f = forme_nom(c[2]) or f; g = st.group(3) if st else ""
-        ind = g in ("231", "232", "233", "234") or f == "Egyéni vállalkozó" or (not f and not cj); ad = ad or par_cj.get(cj)
+        ind = g in ("231", "232", "233", "234") or f == "Egyéni vállalkozó" or (not f and not cj and not g and not PUBLIC.search(c[2])); ad = ad or par_cj.get(cj)
         num = ad or cj or ("ev-" + ev if ev else "n-" + hashlib.sha1(f"{c[2].upper()}|{cp}".encode()).hexdigest()[:12])
         lignes.append({"numero": num, "nom": c[2].strip(), "forme_brute": f or ("Egyéni vállalkozó" if ind else None), "statut": "autre", "code_postal": cp, "ville": ville, "activite_brute": ("TEÁOR " + st.group(2)) if st and st.group(2) != "0000" else None, "source": S1, "licence": "licence non précisée (registre public communal)",
                        "individuelle": bool(ind), "numero_registre": cj, "x_adresse": None if ind else rue, "x_enseigne": c[6].strip(" -") or None})
@@ -248,4 +298,4 @@ def recolte(R):
         print("[hu] aides : ajoutées", len(eu), flush=True)
     d = pd.concat([d, pd.DataFrame(eu.values())], ignore_index=True); d["pays"] = "hu"; d["id"] = "hu:" + d["numero"]; d = R.avec_ancienne("hu", d); d = d.drop_duplicates("id")
     print("[hu] total", len(d), "noms vides", float(d["nom"].isna().mean()), "formes", d["forme_brute"].value_counts().head(14).to_dict(), "remplissage", {c: round(float(d[c].notna().mean()), 2) for c in d.columns}, flush=True)
-    R.ecrire("hu", d, {"source": f"{S1} ; {S2} ; {S3} ; marchés publics", "licence": "licence non précisée (sources officielles) ; AGPL-3.0 (aides européennes)", "lu_le": time.strftime("%Y-%m-%d"), "partiel": True, "note": "listes officielles partielles : commerces d'une partie des communes, associations et fondations, bénéficiaires d'aides, marchés publics ; le registre (e-cegjegyzek.hu) est sous captcha"})
+    R.ecrire("hu", finir(R, d), {**INFOS, "lu_le": time.strftime("%Y-%m-%d")})
