@@ -26,41 +26,56 @@ def lire(R, u, m=3000000, entetes=None):
 MOTS = re.compile(r"прив?ред|privred|preduze|предузе|друштв|drustv|društv|компаниј|kompanij|регист|regist|рачун|racun|račun|дужни|dužni|duzni|обвезни|obvezni|ПДВ|PDV|набавк|nabavk|корисни|korisni|подстица|podstic|субвенц|subvenc|лиценц|licenc|дозвол|dozvol|оператор|operator|увозни|uvozni|извозни|izvozni|послодав|poslodav|апотек|apotek|објек|objek|удруже|udruž|понуђа|добављ|dobavlj", re.I)
 
 
-def sonde(R):
-    t, tout = None, []
+SLUGS = ["podatsi-iz-oglasa-javnikh-nabavki-sa-portala-javni", "centralniregistar", "skup-podataka-privrednika-na-teritoriji-grada-kral", "evidentsija-operatora-javnikh-komunikatsionikh-mre",
+         "registar-izdatikh-i-oduzetikh-dozvola-poshtanskim-", "izveshtaji-iz-jedinstvenog-informatsionog-sistema-", "periodichni-izveshtaj-o-broju-i-strukturi-organiza", "registar-povlashtshenikh-proizvodjacha-elektrichne",
+         "registar-litsentsi-za-rad-geodetskikh-organizatsij", "drushtva-sa-statusom-sotsijalnog-preduzetnishtva", "spisak-preduzetsha-za-profesionalnu-rekhabilitatsi", "izvod-iz-registra-pravnikh-litsa-koja-obavljaju-po",
+         "covid-19-registar-maloprodajnikh-objekata-za-osobe", "dodela-bespovratnih-sredstava-za-podrsku-razvoju-p", "api-za-registar-privrednikh-drushtava"]
+
+
+def catalogue(R):
+    tout = []
     for p in range(1, 80):
         b, s = lire(R, f"https://data.gov.rs/api/1/datasets/?page_size=100&page={p}", 60000000)
         if not b:
-            print("[rs] catalogue page", p, s); break
-        j = json.loads(b); t = j.get("total"); tout += j["data"]
+            raise RuntimeError(f"catalogue data.gov.rs : page {p}, {s}")
+        j = json.loads(b); tout += j["data"]
         if not j.get("next_page"):
-            break
-    print("[rs] catalogue", t, "lus", len(tout), flush=True)
-    L = []
+            return tout
+
+
+def sonde(R):
+    tout = catalogue(R); import collections, io
+    print("[rs] organismes", collections.Counter((d.get("organization") or {}).get("name") or "-" for d in tout).most_common(90))
     for d in tout:
-        o = ((d.get("organization") or {}).get("name") or "-")[:40]
-        if MOTS.search(d.get("title") or "") or MOTS.search(" ".join(x.get("title") or "" for x in d["resources"])):
-            z = max([x.get("filesize") or 0 for x in d["resources"]] or [0])
-            L.append((-z, f"{o} | {d['title'][:75]} | {d.get('license')} | {len(d['resources'])} {'/'.join(sorted({str(x.get('format')) for x in d['resources']}))[:20]} {z // 1000}k | {d.get('slug')[:50]}"))
-    L.sort(); print("[rs] retenus", len(L))
-    for i in range(0, min(len(L), 360), 4):
-        print("[rsj] " + " ## ".join(x[1] for x in L[i:i + 4]), flush=True)
-    for u in ("https://jnportal.ujn.gov.rs/", "https://jnportal.ujn.gov.rs/open-data", "https://www.ujn.gov.rs/", "https://nbs.rs/", "https://webappcenter.nbs.rs/PnWebApp/", "https://www.purs.gov.rs/", "https://registar.ratel.rs/", "https://www.ratel.rs/",
-              "https://www.trezor.gov.rs/", "https://pks.rs/", "https://publikacije.stat.gov.rs/", "https://www.belex.rs/", "https://www.rfzo.rs/", "https://uap.gov.rs/",
-              "https://api.github.com/search/repositories?q=apr+serbia+companies", "https://api.github.com/search/repositories?q=maticni+broj+pib+firme", "https://huggingface.co/api/datasets?search=serbia&limit=100",
-              "https://huggingface.co/api/datasets?search=serbian+companies", "https://zenodo.org/api/records?q=serbia+companies+register&size=20", "https://data.opensanctions.org/datasets/latest/index.json"):
-        b, s = lire(R, u, 20000000); c = (b or b"").decode("utf-8", "replace")
-        if u.startswith("https://api.git"):
-            x = [(i["full_name"], (i["license"] or {}).get("spdx_id"), i["size"], (i["description"] or "")[:80]) for i in json.loads(c or "{}").get("items", [])][:15]
-        elif "huggingface" in u:
-            x = [i["id"] for i in json.loads(c or "[]")]
-        elif "zenodo" in u:
-            x = [i["metadata"]["title"][:70] for i in json.loads(c or "{}").get("hits", {}).get("hits", [])]
-        elif "opensanctions" in u:
-            x = [(i["name"], i.get("thing_count")) for i in json.loads(c or "{}").get("datasets", []) if re.search(r"^rs_|serbia|_rs_", i["name"] + i.get("title", ""), re.I)]
-        else:
-            x = [l[:110] for l in dict.fromkeys(re.findall(r'href="([^"]+)"', c)) if re.search(r"csv|xls|zip|json|open|otvoren|registar|registr|evidenc|spisak|duzni|baza|clanic", l, re.I)][:14]
-        print("[rs]", u, s, x, flush=True)
+        if not any(d["slug"].startswith(x) for x in SLUGS):
+            continue
+        print("[rsd]", d["slug"][:60], "| maj", str(d.get("last_modified"))[:10], "|", re.sub(r"\s+", " ", d.get("description") or "")[:200])
+        for x in d["resources"][:14]:
+            u = x["url"]; print("[rsd]   ", x.get("title", "")[:70], x.get("format"), x.get("filesize"), str(x.get("last_modified"))[:10], u[:170])
+        if "api-za" in d["slug"]:
+            continue   # APR : métadonnées du catalogue seulement
+        for x in d["resources"][:3 if "nabavki" not in d["slug"] else 12]:
+            f = str(x.get("format")).lower()
+            if f not in ("csv", "xls", "xlsx", "zip", "json"):
+                continue
+            b, s = lire(R, x["url"], 80000000)
+            if not b:
+                print("[rsd]    ->", s); continue
+            try:
+                if f in ("xls", "xlsx") or b[:2] == b"PK" and f != "zip":
+                    for n, t in R.pd.read_excel(io.BytesIO(b), sheet_name=None, header=None, dtype=str).items():
+                        i = int(t.head(15).notna().sum(axis=1).idxmax()) if len(t) else 0
+                        print("[rsd]    ->", s[:30], n[:30], t.shape, "entête", i, [str(c)[:30] for c in t.iloc[i].tolist()][:40] if len(t) else "")
+                elif f == "zip":
+                    import zipfile
+                    z = zipfile.ZipFile(io.BytesIO(b)); print("[rsd]    -> zip", [(i.filename, i.file_size) for i in z.infolist()][:12])
+                    for i in z.infolist()[:3]:
+                        with z.open(i) as g:
+                            print("[rsd]       entête", g.readline()[:900].decode("utf-8", "replace"))
+                else:
+                    c = b.decode("utf-8", "replace"); print("[rsd]    ->", s[:40], c.count("\n"), "lignes ; entête", re.sub(r"[\r\n].*", "", c[:900], flags=re.S))
+            except Exception as e:
+                print("[rsd]    -> illisible", type(e).__name__, str(e)[:100])
 
 
 def recolte(R):
