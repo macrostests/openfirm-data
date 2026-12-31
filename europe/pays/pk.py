@@ -220,6 +220,39 @@ def icci(R):
     return [{"no": None, "nom": n, "adresse": a or None, "ville": ville(a), "actif": True} for n, a in out if n]
 
 
+def pseb(R, pages=5000):
+    u = "https://techdestination.com/wp-admin/admin-ajax.php"; V = {}; total = None
+    r = R.get("https://techdestination.com/robots.txt").decode("utf-8", "replace")
+    if not re.search(r"(?im)^\s*Allow:\s*/wp-admin/admin-ajax\.php\s*$", r) and not R.permis(u):
+        raise RuntimeError("robots.txt refuse la recherche : " + re.sub(r"\s+", " ", r)[:300])
+    R.permis("https://techdestination.com/"); vide = 0
+    for k in range(1, pages + 1):
+        time.sleep(1.1)
+        for essai in range(4):
+            try:
+                with urllib.request.urlopen(urllib.request.Request(u, headers=R.UA, data=urllib.parse.urlencode({"action": "tech_hub_2026_results", "type": "companies", "page": k, "search": "", "city": "", "expertise": ""}).encode()), timeout=90) as q:
+                    J = json.loads(q.read())
+                break
+            except urllib.error.HTTPError as e:
+                if e.code < 500 or essai == 3:
+                    raise
+            except Exception:
+                if essai == 3:
+                    raise
+            time.sleep(15 * (essai + 1))
+        m = re.search(r"of ([\d,]+)", txt(J.get("summary") or "")); total = int(m.group(1).replace(",", "")) if m else total; av = len(V)
+        for c in re.split(r"(?i)<article", J.get("html") or "")[1:]:
+            i = re.search(r"[?&;]id=([0-9a-f]{12,})", c); h = re.search(r"(?is)<h\d[^>]*>(.*?)</h\d>\s*(?:<p[^>]*>(.*?)</p>)?", c); a = re.search(r"\b(?:Founded|Since|Est\w*)\D{0,6}((?:19|20)\d\d)\b", txt(c))
+            if i and h:
+                l = txt(h.group(2) or ""); V[i.group(1)] = {"no": i.group(1), "nom": propre(txt(h.group(1))), "ville": ville(l), "an_creation": a.group(1) if a else None, "activite": "IT / IT-enabled services", "actif": True}
+        vide = vide + 1 if len(V) == av else 0
+        if k in (1, 50) or k % 200 == 0:
+            print(f"[pk] PSEB page {k} : {len(V)} sur {total}", flush=True)
+        if vide >= 5 or (total and len(V) >= total):
+            break
+    print(f"[pk] PSEB : {len(V)} sociétés sur {total}, {k} pages", flush=True); return list(V.values())
+
+
 O = "licence non précisée"
 SOURCES = [   # ordre : la première source qui connaît une entreprise lui donne son numéro
     ("NTN", fbr, "Répertoire des contribuables 2013-2018 (FBR)", "publication officielle du FBR ; extraction hashirsafdar/pakistan-taxpayer sous MIT", 60000),
@@ -228,6 +261,7 @@ SOURCES = [   # ordre : la première source qui connaît une entreprise lui donn
     ("SKT", sialkot, "Chambre de commerce de Sialkot, membres (2022)", O, 2000),
     ("SGD", sargodha, "Chambre de commerce de Sargodha, électeurs 2026", O, 800),
     ("ICCI", icci, "Chambre de commerce d'Islamabad, annuaire", O, 500),
+    ("PSEB", pseb, "Sociétés informatiques inscrites au PSEB (Tech Destination)", O, 15000),
     ("TDAP", tdap, "Exportateurs par chapitre (TDAP, 2022)", O, 3000),
     ("PED", exportateurs, "Pakistan Exporters Directory (TDAP)", O, 25000),
     ("DOI", pendjab, "Directory of Industrial Establishments (Pendjab)", O, 5000)]
@@ -290,16 +324,7 @@ def reunir(R, D):
 
 
 def sonde(R):
-    M = lambda c: re.sub("[a-z]", "a", re.sub("[A-Z]", "A", re.sub("[0-9]", "9", c)))
-    x = lire(R, "https://techdestination.com/pseb/member-directory/").decode("utf-8", "replace"); import base64
-    print("[pseb] pages", re.findall(r"data-page=.(\d+)", x), [z[:300] for z in re.findall(r"(?s)techHub2026\s*=\s*(\{.*?\})", x)])
-    for z in dict.fromkeys(re.findall(r"<script[^>]+src=[\"']([^\"']+)", x)):
-        y = base64.b64decode(z.split(",", 1)[1]).decode("utf-8", "replace") if z.startswith("data:") else lire(R, H.unescape(z)).decode("utf-8", "replace") if "2d08a4887c" in z else ""
-        if "techHub2026" in y:
-            print("[pseb]", len(y), re.sub(r"\s+", " ", y)[:3100], flush=True)
-    k = x.find('class="th26-card"'); k = k if k > 0 else x.find("th26-card "); print("[pseb] carte", M(re.sub(r"\s+", " ", re.sub(r"class=.([a-z0-9 -]+).", lambda m: "", x[k:k + 2500])))[:1500], re.findall(r"class=.(th26-[a-z0-9 -]+)", x[k:k + 2500]))
-    global SOURCES
-    SOURCES = [z for z in SOURCES if z[0] in ("GCCI", "SGD", "PED", "DOI", "TDAP")]; reunir(R, tout(R))
+    v = pseb(R, 4); print("[pseb]", len(v), {c: sum(bool(e.get(c)) for e in v) for c in ("nom", "ville", "an_creation")}, sum(bool(forme(e["nom"])) for e in v))
 
 
 def recolte(R):
@@ -318,5 +343,5 @@ def recolte(R):
         print(f"[pk] LEI reportés : {int(d['lei'].notna().sum()) if 'lei' in d.columns else 0}", flush=True)
     except FileNotFoundError:
         pass
-    R.ecrire("pk", d, {"source": "Répertoire des contribuables du FBR (2013-2018), chambres de commerce de Karachi, Gujranwala, Sialkot, Sargodha et Islamabad, exportateurs (TDAP), industries du Pendjab", "licence": "publications officielles et listes publiques ; licence non précisée (extraction FBR : MIT)",
+    R.ecrire("pk", d, {"source": "Répertoire des contribuables du FBR (2013-2018), chambres de commerce de Karachi, Gujranwala, Sialkot, Sargodha et Islamabad, exportateurs (TDAP), sociétés informatiques (PSEB), industries du Pendjab", "licence": "publications officielles et listes publiques ; licence non précisée (extraction FBR : MIT)",
         "lu_le": time.strftime("%Y-%m-%d"), "partiel": True, "note": "le registre SECP (327 162 sociétés fin novembre 2026) refuse la lecture ; sociétés et associations du répertoire fiscal, membres des chambres et exportateurs"})
