@@ -80,6 +80,175 @@ def chercher(P, nom="", folio="", ruc=""):   # recherche publique des folios sus
     return j["data"]
 
 
+RETENUS = {"SUSPENDIDO": "autre", "VIGENTE": "actif", "QUIEBRA": "autre", "TRANSFORMACIÓN": "autre"}   # les autres états de la recherche mettent fin à la société au Panama
+S_RP = "Registro Público de Panamá, listas de personas jurídicas suspendidas y disueltas"
+S_RECH = "Registro Público de Panamá, consulta de folios suspendidos"
+S_DGI = "Dirección General de Ingresos (Panamá), listados de personas jurídicas (RUC)"
+S_TASA = "Dirección General de Ingresos (Panamá), resoluciones de suspensión por tasa única"
+S_CONT = "Dirección General de Ingresos (Panamá), agentes de retención y grandes contribuyentes"
+LICENCE = "publication officielle, licence non précisée"
+cle = lambda x: re.sub(r"[\W_]", "", str(x or "").upper())
+
+
+def ruc_net(x):   # « 0001234-001-000567 » et « 1234-1-567 » sont le même RUC ; None si la forme est incomplète
+    x = re.sub(r"\s+", "", str(x or "")).upper().strip("-.")
+    p = [re.sub(r"^0+(?=[0-9])", "", y) for y in x.split("-")]
+    return "-".join(p) if len(p) >= 3 and all(p) and re.fullmatch(r"[0-9A-Z-]{5,30}", "-".join(p)) and re.search("[0-9]", x) else None
+
+
+def folios(r):   # numéros d'inscription possibles d'après le RUC, selon la génération
+    p = r.split("-")
+    if len(p) != 3 or not all(y.isdigit() for y in p):
+        return []
+    return [p[0]] if 2014 <= int(p[2]) <= 2035 and int(p[0]) > 100000 and len(p[1]) == 1 else [p[2]]
+
+
+def fichiers(R, P):   # toutes les listes officielles, de la plus sûre à la moins sûre
+    import io, collections, openpyxl
+    B = {}; vus = collections.Counter()
+    def note(source, rucs, situation=None, statut=None, fin=None, perso=False):
+        n = neufs = 0
+        for r, nom, plus in rucs:
+            r0 = ruc_net(r); nom = re.sub(r"\s+", " ", str(nom or "")).strip()
+            if not r0 and plus.get("folio"):
+                r0 = "F-" + plus["folio"]
+            if not r0 or len(nom) < 2 or (perso and CEDULE.match(r0) and "NT" not in r0):
+                vus["écartées"] += 1; continue
+            n += 1; x = B.get(r0)
+            if x is None:
+                neufs += 1; x = B[r0] = {"nom": nom, "source": source}
+            for k, v in {"statut": statut, "x_situation": situation, "date_fin": fin, **plus}.items():
+                if v and not x.get(k):
+                    x[k] = v
+        print(f"[pa] {source[:60]} : {len(rucs)} lignes, {n} gardées, {neufs} nouvelles ; {len(B)} en tout", flush=True)
+    for f, sit, st, fin in ((FICHIERS[1], "disuelta", "radie", "2026-02-27"), (FICHIERS[3], "disuelta", "radie", "2026-03-31"), (FICHIERS[0], "suspendida", "autre", None), (FICHIERS[2], "suspendida", "autre", None), (FICHIERS[4], "suspendida", "autre", None)):
+        L = feuilles(R, P, f)[0][1]
+        if [str(x) for x in L[0][:3]] != ["RUC_DGI", "NOMBRE_RP", "RESOLUCION_DGI"]:
+            raise RuntimeError(f"{f} : colonnes changées")
+        note(S_RP, [(l[0], l[1], {"x_resolution": re.sub(r"\s+", " ", str(l[2] or "")).strip(), "folio": str(l[3]).split(".")[0].strip() if len(l) > 3 and l[3] else None, "x_motif": str(l[4]).strip() if len(l) > 4 and l[4] else None}) for l in L[1:]], sit, st, fin)
+    for u in ("itbms/Pdf-Retencion/LISTA NUEVOS DESIGNADOS PERIODO-2027.pdf", "itbms/Pdf-Retencion/2026_LISTADO NUEVOS DESIGNADOS PERIODO V.2.pdf", "itbms/Pdf-Retencion/LISTADO AGENTES DE RETENCION 2026.pdf", "graco/gcf/Listado de Grandes Contribuyentes 2023 - PUBLICACIÓN FINAL.pdf"):
+        try:
+            note(S_CONT, [(r, n, {"x_categorie_fiscale": "gran contribuyente" if "graco" in u else "agente de retención ITBMS"}) for _, r, n in lignes_pdf(pdf(P, DGI + u)[1])], None, "actif", perso=True)
+        except (RuntimeError, OSError) as x:
+            print(f"[pa] {u[-50:]} : {type(x).__name__} {str(x)[:120]}", flush=True)
+    T = [DGI + f"Novedades/Anexo-R-201-324{k}.pdf" for k in (0, 1, 2)] + [DGI + "LDRd/Resoluciones/Resolución N° 201-3447-ANEXO TOMO I-15 de abril de 2025.pdf"]
+    for u in ("resolucion-de-disolucion-de-personas-juridicas-2022/", "resolucion-de-disolucion-de-personas-juridicas-2021/", "resolucion-de-disolucion-de-personas-juridicas-suspendidas-2019/", "resoluciones-de-disolucion-de-personas-juridicas-2018/", "resoluciones-de-personas-juridicas-suspendidas-por-tasa-unica-2017/"):
+        c, e, b = P.lire("https://cnbc.mef.gob.pa/" + u); T += [x for x in liens(b, "https://cnbc.mef.gob.pa/") if ".pdf" in x and "/uploads/" in x]
+    for u in T:
+        try:
+            q = re.search(r"201[-_ ]([0-9]{4})", u); print("   ", u.split("/")[-1].replace("-", "_")[:70], end=" ")
+            note(S_TASA, [(r, n, {"x_resolution": f"Resolución 201-{q.group(1)}" if q else None}) for _, r, n in lignes_pdf(pdf(P, u)[1])], "suspendida", "autre")
+        except R.Refus:
+            raise
+        except Exception as x:
+            print(f"[pa] {u[-50:]} : {type(x).__name__} {str(x)[:120]}", flush=True)
+    for u, sit, k in (("pdf/RUC_INACTIVOS_TU.xlsx", "RUC inactivo", 1), ("pdf/Anexo1.xlsx", None, 2)):
+        c, e, b = P.lire(DGI + u, timeout=600); L = [l for l in openpyxl.load_workbook(io.BytesIO(b), read_only=True, data_only=True).worksheets[0].iter_rows(values_only=True)]
+        print(f"[pa] {u} : colonnes {L[0]}" + (f" ; {collections.Counter(str(l[2]) for l in L[1:]).most_common(16)}" if k == 1 else ""), flush=True)
+        note(S_DGI, [(l[0], l[k], {"forme": str(l[2]).strip() if k == 1 and l[2] else None}) for l in L[1:] if l[0]], sit, None)
+    for u in ("Ruc-moroso/Anexo 1 Ruc con Duplicidad.pdf", "Ruc-moroso/Anexo 2 Ruc no identificados en el Registro Público.pdf"):
+        note(S_DGI, [(r, n, {}) for _, r, n in lignes_pdf(pdf(P, DGI + u)[1])], "RUC suspendido", None)
+    print(f"[pa] listes officielles : {len(B)} RUC ; {dict(vus)}", flush=True)
+    return B
+
+
+def recherches(noms, plafond=0.07):   # petites recherches (deux ou trois caractères) qui, réunies, couvrent toutes les raisons sociales connues
+    import collections, random
+    N = sorted(set(noms)); random.Random(7).shuffle(N); S = N[:60000]; G = collections.defaultdict(set)
+    for i, n in enumerate(S):
+        for k in range(len(n) - 1):
+            g = n[k:k + 2]
+            if re.fullmatch(r"[A-Z0-9]{2}", g):
+                G[g].add(i)
+    G = {g: v for g, v in G.items() if len(v) <= plafond * len(S)}; reste = set(range(len(S))); Q = []
+    while reste and G:
+        g = max(sorted(G), key=lambda g: len(G[g] & reste)); p = G.pop(g) & reste
+        if not p:
+            break
+        Q.append(g); reste -= p
+    print(f"[pa] {len(Q)} recherches prévues, {len(reste)} noms de l'échantillon sans recherche", flush=True)
+    return Q[::-1]
+
+
+def recolte(R):
+    import collections, time
+    P = R.Poli(pause=2.0); B = fichiers(R, P); pd = R.pd
+    L = R.Lente("pa", recherches([str(x["nom"]).upper() for x in B.values()]), 2.0); V = L.e["vus"]; complet = True; t0 = time.time(); rate = 0
+    while L.e["file"]:
+        if time.time() - t0 > 3.9 * 3600:
+            print(f"[pa] temps écoulé, {len(L.e['file'])} recherches restantes, avancement gardé", flush=True); complet = False; break
+        q = L.e["file"][-1]
+        try:
+            d = chercher(P, q)
+        except R.Refus as x:
+            print(f"[pa] arrêt : {x}", flush=True); complet = False; break
+        except Exception as x:
+            rate += 1; print(f"[pa] {q} : {type(x).__name__} {str(x)[:120]}", flush=True)
+            if rate > 5:
+                complet = False; break
+            time.sleep(60); L.e["file"].insert(0, L.e["file"].pop()); continue
+        a = len(V)
+        for x in d:
+            V[f"{x.get('Tipo_Registro')}|{x['Numero_Folio_Real']}|{cle(x['Nombre_Sociedad'])[:12]}"] = [str(x["Numero_Folio_Real"]), re.sub(r"\s+", " ", str(x["Nombre_Sociedad"] or "")).strip(), x.get("Status"), x.get("Modulo"), x.get("Fecha_Constitucion"), x.get("Fecha_Asiento_Suspension"), x.get("Tipo_Registro")]
+        L.e["file"].pop(); L.e["req"] += 1; print(f"[pa] recherche {L.e['req']} : {len(d)} fiches, {len(V) - a} nouvelles, {len(V)} en tout, reste {len(L.e['file'])}", flush=True)
+        if time.time() - L.sauve > 600:
+            L.garder()
+    L.garder()
+    # rapprochement : folio et début du nom, sinon nom exact unique
+    iso = lambda s: (lambda m: f"{m.group(3)}-{int(m.group(2)):02d}-{int(m.group(1)):02d}" if m and 1 <= int(m.group(2)) <= 12 and 1 <= int(m.group(1)) <= 31 and 1850 < int(m.group(3)) < 2030 else None)(re.match(r"([0-9]{1,2})/([0-9]{1,2})/([0-9]{4})", str(s or "")))
+    F, N = {}, collections.defaultdict(set); test = [0, 0]
+    for r, x in B.items():
+        f = [str(int(x["folio"]))] if str(x.get("folio") or "").isdigit() else folios(r); k = cle(x["nom"]); N[k].add(r)
+        if x.get("folio") and folios(r):
+            test[f == folios(r)] += 1
+        for y in f:
+            F.setdefault((y, k[:5]), r)
+    print(f"[pa] folio déduit du RUC : {test[1]} justes, {test[0]} différents", flush=True)
+    nb = collections.Counter(); seuls = collections.Counter()
+    for v in sorted(V.values(), key=str):
+        folio, nom, etat, module, deb, sus, typ = v; folio = folio.lstrip("0") or "0"; k = cle(nom); r = F.get((folio, k[:5])) or (next(iter(N[k])) if len(N.get(k, ())) == 1 and k else None); e = str(etat or "").strip().upper(); st = RETENUS.get(e, "radie" if e else "autre")
+        if r and B[r].get("vu") and B[r]["vu"] != folio:
+            r = None
+        if r is None:
+            if len(nom) < 2:
+                continue
+            r = f"{'P' if typ == 'Personas' else 'M'}-{folio}"; seuls[r] += 1; r += f"-{seuls[r]}" if seuls[r] > 1 else ""; B[r] = {"nom": nom, "source": S_RECH}; nb["ajoutées"] += 1
+        else:
+            nb["rapprochées"] += 1
+        x = B[r]; x["vu"] = folio; x["folio"] = folio; x["date_debut"] = iso(deb); x["x_date_suspension"] = iso(sus); x["x_etat_registre"] = e or None; nb[e] += 1
+        if module:
+            x["forme"] = str(module).strip()
+        if x.get("statut") != "radie":
+            x["statut"] = st
+    print(f"[pa] recherche du registre : {len(V)} fiches ; {dict(nb)} ; numéros répétés {sum(n > 1 for n in seuls.values())}", flush=True)
+    # base d'avant : rien ne disparaît, le LEI et la ville passent sur la société retrouvée
+    R.r2().download_file("openfirm-site", "_state/europe/pa/entreprises.parquet", "/tmp/a.parquet"); a = pd.read_parquet("/tmp/a.parquet"); garde = []; lies = 0; G, N = {}, collections.defaultdict(set)
+    for r, x in B.items():
+        k = cle(x["nom"]); N[k].add(r); f = [x["folio"]] if x.get("folio") else folios(r)
+        for y in f:
+            G.setdefault((y, k[:5]), r)
+    for y in a.astype(object).where(a.notna(), None).to_dict("records"):
+        k = cle(y["nom"]); f = str(y["numero_registre"] or ""); f = f if f.isdigit() else (folios(ruc_net(f)) or [""])[0] if ruc_net(f) else ""
+        r = y["numero"] if y["numero"] in B else G.get((f.lstrip("0"), k[:5])) or (next(iter(N[k])) if len(N.get(k, ())) == 1 and k else None)
+        if not r:
+            garde.append(y); continue
+        lies += 1; x = B[r]
+        for c in ("lei", "ville", "code_postal", "date_debut"):
+            if y.get(c) and not x.get(c):
+                x[c] = y[c]
+        if y.get("lei") and not x.get("statut"):
+            x["statut"] = y["statut"]
+    print(f"[pa] base d'avant : {len(a)} lignes, {lies} retrouvées, {len(garde)} gardées telles quelles", flush=True)
+    d = pd.DataFrame([{"id": f"pa:{r}", "pays": "pa", "numero": r, "nom": x["nom"], "forme_brute": x.get("forme"), "statut": x.get("statut") or "autre", "date_debut": x.get("date_debut"), "date_fin": x.get("date_fin"), "code_postal": x.get("code_postal"), "ville": x.get("ville"), "source": x["source"], "licence": LICENCE, "individuelle": False, "lei": x.get("lei"),
+                      "numero_registre": x.get("folio") or (folios(r) or [None])[0] if not r.startswith("F-") or x.get("folio") else None, "x_situation": x.get("x_situation"), "x_etat_registre": x.get("x_etat_registre"), "x_date_suspension": x.get("x_date_suspension"), "x_resolution": x.get("x_resolution"), "x_motif": x.get("x_motif"), "x_categorie_fiscale": x.get("x_categorie_fiscale")} for r, x in B.items()])
+    if garde:
+        d = pd.concat([d, pd.DataFrame(garde).reindex(columns=[c for c in a.columns if c in R.COLS])], ignore_index=True)
+    d = d.drop_duplicates("id"); print(f"[pa] {len(d)} lignes ; remplies {d.notna().sum().to_dict()} ; statuts {d['statut'].value_counts().to_dict()} ; formes {d['forme_brute'].value_counts().head(25).to_dict()} ; sources {d['source'].value_counts().to_dict()} ; noms répétés {int(d['nom'].str.upper().duplicated().sum())}", flush=True)
+    R.ecrire("pa", d, {"source": "Registro Público de Panamá et Dirección General de Ingresos", "licence": LICENCE, "lu_le": time.strftime("%Y-%m-%d"), "partiel": True, "note": "listes officielles du registre (sociétés suspendues et dissoutes) et du fisc ; les sociétés en règle manquent en partie" + ("" if complet else " ; recherche du registre inachevée")})
+    if complet:
+        L.fini()
+
+
 def sonde(R):
     import collections, time
     P = R.Poli(); cle = lambda x: re.sub(r"[^A-Z0-9]", "", str(x).upper())
