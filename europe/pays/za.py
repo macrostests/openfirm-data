@@ -29,7 +29,7 @@ def sonde(R):
         return []
     for t in ("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "application/vnd.ms-excel", "text/csv", "application/zip", "application/vnd.ms-excel.sheet.binary.macroenabled.12"):
         for p in range(1, 8):
-            r = j(f"/wp-json/wp/v2/media?per_page=100&page={p}&mime_type={t}&_fields=source_url,date,media_details")
+            r = j(f"/index.php?rest_route=/wp/v2/media&per_page=100&page={p}&mime_type={t}&_fields=source_url,date,media_details")
             if not isinstance(r, list):
                 break
             for m in r:
@@ -39,12 +39,22 @@ def sonde(R):
             if len(r) < 100:
                 break
     for q in ("deregistration", "non-compliant", "list of companies", "close corporations", "cooperatives"):
-        for m in j(f"/wp-json/wp/v2/media?per_page=100&search={q.replace(' ', '%20')}&_fields=source_url,date"):
+        for m in j(f"/index.php?rest_route=/wp/v2/media&per_page=100&search={q.replace(' ', '%20')}&_fields=source_url,date"):
             u = m["source_url"]
             if u not in vus and not re.search("[.](png|jpe?g)$", u):
                 vus.add(u); print("   media", q, m["date"][:10], u.split("uploads/")[-1], flush=True)
-    for f in FICHIERS:
-        u = f"{B}/wp-content/uploads/2026/09/{f}.xlsx"; time.sleep(2)
+    x = _lire(R, B + "/?page_id=4745"); i = x.find("Non-Compliance entities List"); print("[ancre]", x[i:i + 2500].replace("\n", " "), flush=True)
+    liens = [H.unescape(q) for q in re.findall(r'href="([^"]+2026/09/[A-Z]-[A-Z][^"]*xlsx)"', x)]
+    for f in liens:
+        u = f; time.sleep(2)
+        try:
+            with urllib.request.urlopen(urllib.request.Request(u, headers=R.UA), timeout=120) as r:
+                print("[http]", r.status, r.headers.get("Content-Length"), r.headers.get("Last-Modified"), u[-30:], flush=True)
+        except urllib.error.HTTPError as e:
+            b = e.read(3000).decode("utf-8", "replace"); print("[http]", e.code, e.headers.get("Server"), re.sub("<[^>]+>|\\s+", " ", b)[:200], u[-30:], flush=True)
+            if e.code in (403, 429):
+                break
+            continue
         R.telecharger(u, "/tmp/z.xlsx"); z = zipfile.ZipFile("/tmp/z.xlsx")
         print(f"[fichier] {f} : {os.path.getsize('/tmp/z.xlsx') / 1e6:.1f} Mo ; feuilles {[(i.filename, i.file_size) for i in z.infolist() if 'worksheets/sheet' in i.filename]}", flush=True)
         import openpyxl
