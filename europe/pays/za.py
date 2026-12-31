@@ -11,65 +11,63 @@ def _lire(R, u, t=120):
         return r.read().decode("utf-8", "replace")
 
 
-FICHIERS = ["A-D", "D-K", "K-M", "M-S", "A-U_chunk_001", "U-Z_chunk_002"]
+GARDE = re.compile(r"(?i)dereg|publication|[ab][-_ .]?list|conversion|proceeding|terminat|close.?corp|private|npc|public_comp|companies.*part|final.*20[12]")
+PAS = re.compile(r"(?i)rescue.pract|BRP|taxonomy|bid|sbd|presentation|practice|[.](png|jpe?g|webp)$|media")
+
+
+def _mediatheque(R):
+    """Tous les documents de la bibliothèque du site (interface publique de WordPress)."""
+    M = []; p = 1
+    while p < 80:
+        try:
+            r = json.loads(_lire(R, f"{B}/index.php?rest_route=/wp/v2/media&per_page=100&page={p}&media_type=application&_fields=source_url,date,media_details,mime_type"))
+        except urllib.error.HTTPError as e:
+            print(f"[médiathèque] page {p} : HTTP {e.code}", flush=True); break
+        M += [(m["date"][:10], m["source_url"].replace(".za//", ".za/"), (m.get("media_details") or {}).get("filesize") if isinstance(m.get("media_details"), dict) else None) for m in r]
+        if len(r) < 100:
+            break
+        p += 1
+    return M
+
+
+def _texte(ch):
+    import subprocess, zipfile
+    if ch.lower().endswith("docx"):
+        x = zipfile.ZipFile(ch).read("word/document.xml").decode("utf-8", "replace")
+        x = re.sub(r"</w:tc>", "\t", re.sub(r"</w:tr>", "\n", re.sub(r"</w:p>(?!</w:tc>)", "\n", x)))
+        return H.unescape(re.sub(r"<[^>]+>", "", x))
+    return subprocess.run(["pdftotext", "-layout", ch, "-"], capture_output=True, timeout=900).stdout.decode("utf-8", "replace")
 
 
 def sonde(R):
-    import zipfile, os
-    vus = set()
-    def j(q):
+    import shutil, os, subprocess
+    M = _mediatheque(R); G = [m for m in M if GARDE.search(m[1].split("/")[-1]) and not PAS.search(m[1].split("/")[-1])]
+    print(f"[médiathèque] {len(M)} documents, {len(G)} gardés ; pdftotext {shutil.which('pdftotext')}", flush=True)
+    print(" ".join(f"{m[1].split('uploads/')[-1]}|{round((m[2] or 0) / 1e6, 1)}" for m in G), flush=True)
+    masque = lambda l: re.sub("[a-z]", "a", re.sub("[A-Z]", "A", re.sub("[0-9]", "9", l)))[:150]
+    if not shutil.which("pdftotext"):
+        subprocess.run("sudo apt-get install -y -q poppler-utils >/dev/null 2>&1", shell=True)
+    for k in ("2026/08/DEREGISTRATION-LIST-18", "2026-1781", "202307-AR-Private", "201906_-_Part_12", "B_List_Private_Companies_part_1", "AR-DEREGISTRATION-PART-3", "2026/10/CO-OPERATIVE", "Close_Corporations_Without_Accounting_Officers__30"):
+        m = next((m for m in M if k in m[1]), None)
+        if not m:
+            print("absent", k, flush=True); continue
+        f = "/tmp/za_x." + m[1].rsplit(".", 1)[-1]
         try:
-            return json.loads(_lire(R, B + q))
-        except urllib.error.HTTPError as e:
-            print(f"[api] {q[:110]} : HTTP {e.code}", flush=True)
-            if e.code in (403, 429):
-                raise
+            time.sleep(1.2); R.telecharger(m[1], f); t = _texte(f)
         except Exception as e:
-            print(f"[api] {q[:110]} : {type(e).__name__} {str(e)[:100]}", flush=True)
-        return []
-    for t in ("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "application/vnd.ms-excel", "text/csv", "application/zip", "application/vnd.ms-excel.sheet.binary.macroenabled.12"):
-        for p in range(1, 8):
-            r = j(f"/index.php?rest_route=/wp/v2/media&per_page=100&page={p}&mime_type={t}&_fields=source_url,date,media_details")
-            if not isinstance(r, list):
-                break
-            for m in r:
-                u = m["source_url"]; k = (m.get("media_details") or {}); k = k.get("filesize") if isinstance(k, dict) else None
-                if u not in vus and "XBRL" not in u:
-                    vus.add(u); print("   media", m["date"][:10], k, u.split("uploads/")[-1], flush=True)
-            if len(r) < 100:
-                break
-    for q in ("deregistration", "non-compliant", "list of companies", "close corporations", "cooperatives"):
-        for m in j(f"/index.php?rest_route=/wp/v2/media&per_page=100&search={q.replace(' ', '%20')}&_fields=source_url,date"):
-            u = m["source_url"]
-            if u not in vus and not re.search("[.](png|jpe?g)$", u):
-                vus.add(u); print("   media", q, m["date"][:10], u.split("uploads/")[-1], flush=True)
-    x = _lire(R, B + "/?page_id=4745"); i = x.find("Non-Compliance entities List"); print("[ancre]", x[i:i + 2500].replace("\n", " "), flush=True)
-    liens = [H.unescape(q) for q in re.findall(r'href="([^"]+2026/09/[A-Z]-[A-Z][^"]*xlsx)"', x)]
-    for f in liens:
-        u = f; time.sleep(2)
+            print(k, type(e).__name__, str(e)[:120], flush=True); continue
+        L = [l for l in t.split("\n") if l.strip()]; N = re.findall(r"(?:[A-Z]{1,2} ?)?\b(?:19|20)\d\d ?/ ?\d{6} ?/ ?\d\d\b|\bB?\d{10}\b", t)
+        print(f"[doc] {k} : {os.path.getsize(f)} o, {len(t)} car., {len(L)} lignes, numéros {len(N)} dont {len(set(N))} distincts", flush=True)
+        for l in L[:4] + L[60:66] + L[len(L) // 2:len(L) // 2 + 6]:
+            print("      ", masque(l), flush=True)
+    for u in ("https://web.archive.org/cdx/search/cdx?url=cipc.co.za/wp-content/uploads/*&filter=mimetype:.*(spreadsheet|excel|csv).*&filter=statuscode:200&fl=timestamp,original,length&collapse=urlkey&limit=3000",):
         try:
-            with urllib.request.urlopen(urllib.request.Request(u, headers=R.UA), timeout=120) as r:
-                print("[http]", r.status, r.headers.get("Content-Length"), r.headers.get("Last-Modified"), u[-30:], flush=True)
-        except urllib.error.HTTPError as e:
-            b = e.read(3000).decode("utf-8", "replace"); print("[http]", e.code, e.headers.get("Server"), re.sub("<[^>]+>|\\s+", " ", b)[:200], u[-30:], flush=True)
-            if e.code in (403, 429):
-                break
-            continue
-        R.telecharger(u, "/tmp/z.xlsx"); z = zipfile.ZipFile("/tmp/z.xlsx")
-        print(f"[fichier] {f} : {os.path.getsize('/tmp/z.xlsx') / 1e6:.1f} Mo ; feuilles {[(i.filename, i.file_size) for i in z.infolist() if 'worksheets/sheet' in i.filename]}", flush=True)
-        import openpyxl
-        w = openpyxl.load_workbook("/tmp/z.xlsx", read_only=True)
-        for s in w.worksheets:
-            n = 0
-            for l in s.iter_rows(values_only=True):
-                n += 1
-                if n == 1:
-                    print("   entête", s.title[:40], [str(c)[:30] for c in l][:15], flush=True)
-                elif n < 4:
-                    print("   forme", [re.sub("[A-Za-z]", "a", re.sub("[0-9]", "9", str(c)))[:30] for c in l][:15], flush=True)
-                else:
-                    break
-            print("   dimension", s.max_row, flush=True)
+            x = [l.split() for l in _lire(R, u, 300).split("\n") if l]; print("[archive]", len(x), flush=True)
+            for l in x:
+                if int(l[2]) > 3e5 and "erminat" not in l[1] and "roceed" not in l[1]:
+                    print("   ", l, flush=True)
+        except Exception as e:
+            print("[archive]", type(e).__name__, str(e)[:150], flush=True)
 
 
 def recolte(R):
