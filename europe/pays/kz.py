@@ -24,7 +24,24 @@ def _liste(P, taille=2000, page=1, **f):
     return (tuple(map(int, m.groups())) if m else None), L, pers
 
 
+def _regles(R):
+    """Lit robots.txt par la voie commune et dit pourquoi il est illisible, le cas échéant (même demande, aucune en plus)."""
+    o = R.urllib.request.urlopen
+    def f(*a, **k):
+        try:
+            r = o(*a, **k); print("[gz] robots.txt : HTTP", r.status, r.headers.get("Content-Type"), flush=True); return r
+        except Exception as x:
+            print("[gz] robots.txt :", type(x).__name__, str(x)[:150], flush=True); raise
+    R.urllib.request.urlopen = f
+    try:
+        return R.permis(GZ)
+    finally:
+        R.urllib.request.urlopen = o
+
+
 def sonde(R):
+    if not _regles(R):
+        return
     P = R.Poli(pause=5.2)
     def voir(nom, **k):
         a, L, p = _liste(P, **k); n = {l[0] for l in L}; b = R.pd.Series([l[2] for l in L], dtype=str)
