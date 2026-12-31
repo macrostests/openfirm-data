@@ -33,61 +33,49 @@ def medias(R, P, base, cherche):
                 print("   illisible", type(x).__name__)
 
 
-def sonde(R):
-    P = R.Poli()
+def pdf(b):
+    """Texte d'un PDF, page par page (mise en page gardée ligne à ligne)."""
+    import subprocess, sys
     try:
-        a = R.r2(); a.download_file("openfirm-site", "_state/europe/bo/entreprises.parquet", "/tmp/a.parquet"); d = R.pd.read_parquet("/tmp/a.parquet")
-        print("[bo] base actuelle", len(d), d["source"].value_counts().head(6).to_dict(), d["statut"].value_counts().to_dict())
-    except Exception as x:
-        print("[bo] base", type(x).__name__, str(x)[:80])
-    for u in ("https://www.gacetadecomercio.gob.bo/robots.txt", "https://www.gacetadecomercio.gob.bo/", "https://gacetadecomercio.gob.bo/"):
-        s = page(R, P, u)
-        for j in re.findall(r'src=["\']?([^"\' >]+\.js)', s)[:12]:
-            c, b = lire(R, P, urllib.parse.urljoin(u, j)); y = b.decode("utf-8", "replace")
-            print("   api", sorted(set(re.findall(r'https?://[a-zA-Z0-9./_-]*gob\.bo[a-zA-Z0-9./_-]*', y)))[:20], sorted(set(re.findall(r'["`](/?[a-zA-Z0-9_/${}.-]*(?:publicaci|empresa|busca|consulta)[a-zA-Z0-9_/?=&${}.-]*)["`]', y)))[:50], flush=True)
-    page(R, P, "https://www.impuestos.gob.bo/", "xls|csv|padron|padrón|lista|contribuyente|consulta|factur")
-    medias(R, P, "https://www.impuestos.gob.bo", ["anexo", "listado", "contribuyentes", "RND-1024", "xlsx", "gracos", "padron"])
-    page(R, P, "http://usi.abt.gob.bo/abt/modulos/registro_empresas")
-    medias(R, P, "https://senavex.gob.bo", ["empresas", "exportadores", "directorio", "ruex"])
-    page(R, P, "https://www.sidunea.aduana.gob.bo/", "lista|empresa|operador|padron|xls|oea|despach")
-    for u in ("https://www.agemed.gob.bo/", "https://www.att.gob.bo/", "https://www.asfi.gob.bo/", "https://www.anh.gob.bo/", "https://www.senasag.gob.bo/", "https://probolivia.gob.bo/", "https://www.sicoes.gob.bo/portal/index.php", "https://www.autoridadempresas.gob.bo/", "https://www.bbv.com.bo/"):
-        page(R, P, u, "lista|empresa|operador|padron|xls|registr|directorio|consulta|licencia|provee")
+        import pymupdf
+    except ImportError:
+        subprocess.run([sys.executable, "-m", "pip", "install", "-q", "pymupdf"], check=True); import pymupdf
+    return [p.get_text("text", sort=True) for p in pymupdf.open(stream=b, filetype="pdf")]
 
 
-def sonde(R):   # scripts de la gazette ; annexes du fisc
-    import subprocess
-    P = R.Poli(); B = "https://gacetadecomercio.gob.bo/"
-    c, b = lire(R, P, B); s = b.decode("utf-8", "replace"); T = ""
-    for j in sorted(set(re.findall(r'js/[\w.-]+\.js', s))):
-        if "vendors" not in j:
-            c, b = lire(R, P, B + j); T += b.decode("utf-8", "replace") if c == 200 else ""
-    for m in re.finditer(r"(?:publicaciones|get\(|seprec\.gob\.bo/api|captcha|limite|pagina)", T):
-        pass
-    print("   captcha", len(re.findall("(?i)captcha", T)), "; turnstile", len(re.findall("(?i)turnstile", T)))
-    for m in list(re.finditer(r'\$http|axios|baseUrl|VUE_APP|/publicaciones|limite:', T))[:30]:
-        print("   >", re.sub(r"\s+", " ", T[max(0, m.start() - 100):m.start() + 250]), flush=True)
-    N = []
-    for q in ("RND", "anexo", "graco"):
-        for pg in range(1, 9):
+def fichiers_sin(R, P):
+    N = {}
+    for q in ("RND", "anexo", "graco", "pdf"):
+        for pg in range(1, 15):
             c, b = lire(R, P, f"https://www.impuestos.gob.bo/wp-json/wp/v2/media?per_page=100&page={pg}&_fields=source_url,media_details,title&search={q}")
             J = json.loads(b) if c == 200 else []
-            N += [(x["source_url"], (x.get("media_details") or {}).get("filesize") or 0) for x in J]
+            for x in J:
+                N[x["source_url"]] = (x.get("media_details") or {}).get("filesize") or 0
             if len(J) < 100:
                 break
-    N = sorted(set(N), key=lambda x: -x[1]); print("[bo] fichiers", len(N))
-    F = [u for u, _ in N if re.search(r"(?i)10(21|22|23|24|25|26)0000|graco|anexo", u) and u.lower().endswith(".pdf")]
-    print("[bo] à regarder", len(F))
+    return N
+
+
+def sonde(R):   # annexes du fisc : lesquelles sont des listes ? ; médicaments, finances, télécoms : listes d'entreprises
+    P = R.Poli(); N = fichiers_sin(R, P); vus = set()
+    F = [u for u in sorted(N, key=lambda u: -N[u]) if u.lower().endswith(".pdf") and re.search(r"(?i)10-?(20|21|22|23|24|25|26)0000|graco|prico|anexo|rnd-?10-", u)]
+    print("[bo] fichiers", len(N), "à regarder", len(F))
     for u in F:
         try:
             c, e, b = P.lire(u, timeout=90)
+            if c != 200 or b[:4] != b"%PDF" or hash(b) in vus:
+                continue
+            vus.add(hash(b)); T = pdf(b)
+        except R.Refus as x:
+            print("  ", x); break
         except Exception as x:
-            print("  ", type(x).__name__, u[-60:]); 
-            if isinstance(x, R.Refus):
-                break
-            continue
-        if c != 200 or b[:4] != b"%PDF":
-            continue
-        open("/tmp/x.pdf", "wb").write(b); t = subprocess.run(["pdftotext", "-layout", "/tmp/x.pdf", "-"], capture_output=True).stdout.decode("utf-8", "replace")
-        n = len(re.findall(r"(?m)^\s*\d{1,5}\s+\d{7,12}\b", t)); k = len(set(re.findall(r"\b\d{9,10}\b", t)))
-        if n > 20 or k > 40 or len(t) < 500:
-            print("   F", u.split("/uploads/")[-1].replace("0000", "_"), len(b), "texte", len(t), "lignes NIT", n, "numéros", k, flush=True)
+            print("  ", type(x).__name__, u[-60:]); continue
+        t = "\n".join(T); k = set(re.findall(r"\b\d{7,12}\b", t))
+        if len(k) > 30 or len(t) < 120 * len(T):
+            print("   F", re.sub(r"(\d{6})(\d)", r"\1_\2", u.split("/uploads/")[-1]), "octets", len(b), "pages", len(T), "texte", len(t), "numéros", len(k), "sociétés(02x)", sum(bool(re.search(r"02\d$", x)) for x in k), flush=True)
+    page(R, P, "https://www.agemed.gob.bo/", ".")
+    for u in ("https://www.asfi.gob.bo/la/empresas-supervisadas", "https://www.asfi.gob.bo/pb/registros", "https://www.asfi.gob.bo/pb/registro-mercado-valores", "https://www.asfi.gob.bo/proveedores"):
+        page(R, P, u, r"pdf|xls|entidad|licencia|registro|casas|empresas|proveedor")
+    page(R, P, "https://www.att.gob.bo/", ".")
+    for u in ("https://www.att.gob.bo/index.php/en/nomina-de-proveedores-0", "https://www.autoridadempresas.gob.bo/?page_id=1067", "https://www.anh.gob.bo/", "https://www.minsalud.gob.bo/", "https://www.mintrabajo.gob.bo/", "https://www.aps.gob.bo/", "https://www.mmaya.gob.bo/", "https://www.ibce.org.bo/", "https://www.cainco.org.bo/", "https://www.cadexbolivia.org.bo/", "https://www.oopp.gob.bo/", "https://www.produccion.gob.bo/", "https://siip.produccion.gob.bo/", "https://www.produccionybienestar.gob.bo/", "https://www.aduana.gob.bo/", "https://www.minedu.gob.bo/", "https://www.dgac.gob.bo/"):
+        page(R, P, u, r"xls|csv|directorio|empresa|operador|padron|registro|lista|consulta|afiliad|socios|asociad|exportador|proveedor|importador")
