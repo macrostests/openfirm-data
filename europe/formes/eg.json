@@ -26,7 +26,7 @@
 {
 "forme": "ش.م.م",
 "libelle": "ش.م.م",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": null,
 "total": 214,
 "actives": 211
@@ -34,7 +34,7 @@
 {
 "forme": "ش.ذ.م.م",
 "libelle": "ش.ذ.م.م",
-"categorie": "AUTRE",
+"categorie": "LIMITEE",
 "elf": null,
 "total": 96,
 "actives": 96
@@ -58,7 +58,7 @@
 {
 "forme": "جمعية",
 "libelle": "جمعية",
-"categorie": "AUTRE",
+"categorie": "ASSOCIATION",
 "elf": null,
 "total": 2,
 "actives": 2

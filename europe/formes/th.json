@@ -18,7 +18,7 @@
 {
 "forme": "บุคคลธรรมดา",
 "libelle": "บุคคลธรรมดา",
-"categorie": "AUTRE",
+"categorie": "INDIVIDUELLE",
 "elf": null,
 "total": 164255,
 "actives": 152039
@@ -42,7 +42,7 @@
 {
 "forme": "บริษัท",
 "libelle": "บริษัท",
-"categorie": "AUTRE",
+"categorie": "LIMITEE",
 "elf": null,
 "total": 2810,
 "actives": 0
@@ -58,7 +58,7 @@
 {
 "forme": "หจก.",
 "libelle": "หจก.",
-"categorie": "AUTRE",
+"categorie": "PERSONNES",
 "elf": null,
 "total": 892,
 "actives": 0
@@ -98,7 +98,7 @@
 {
 "forme": "บมจ.",
 "libelle": "บมจ.",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": null,
 "total": 2,
 "actives": 2

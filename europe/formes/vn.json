@@ -10,7 +10,7 @@
 {
 "forme": "Hộ kinh doanh",
 "libelle": "Hộ kinh doanh",
-"categorie": "AUTRE",
+"categorie": "INDIVIDUELLE",
 "elf": null,
 "total": 273309,
 "actives": 36
@@ -34,7 +34,7 @@
 {
 "forme": "Chi nhánh",
 "libelle": "Chi nhánh",
-"categorie": "AUTRE",
+"categorie": "SUCCURSALE",
 "elf": null,
 "total": 35750,
 "actives": 4399
@@ -42,7 +42,7 @@
 {
 "forme": "Doanh nghiệp tư nhân",
 "libelle": "Doanh nghiệp tư nhân",
-"categorie": "AUTRE",
+"categorie": "INDIVIDUELLE",
 "elf": "BB0P",
 "total": 18426,
 "actives": 1361
@@ -58,7 +58,7 @@
 {
 "forme": "Văn phòng đại diện",
 "libelle": "Văn phòng đại diện",
-"categorie": "AUTRE",
+"categorie": "SUCCURSALE",
 "elf": null,
 "total": 6226,
 "actives": 302
@@ -82,7 +82,7 @@
 {
 "forme": "Địa điểm kinh doanh",
 "libelle": "Địa điểm kinh doanh",
-"categorie": "AUTRE",
+"categorie": "SUCCURSALE",
 "elf": null,
 "total": 222,
 "actives": 22
@@ -114,7 +114,7 @@
 {
 "forme": "Công ty hợp danh",
 "libelle": "Công ty hợp danh",
-"categorie": "AUTRE",
+"categorie": "PERSONNES",
 "elf": "QYCU",
 "total": 46,
 "actives": 0

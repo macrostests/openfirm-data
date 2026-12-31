@@ -58,7 +58,7 @@
 {
 "forme": "6L6P",
 "libelle": "Fundo",
-"categorie": "AUTRE",
+"categorie": "FIDUCIE",
 "elf": "6L6P",
 "total": 689,
 "actives": 617
@@ -106,7 +106,7 @@
 {
 "forme": "7XPP",
 "libelle": "Fundo de Investimento Alternativo",
-"categorie": "AUTRE",
+"categorie": "FIDUCIE",
 "elf": "7XPP",
 "total": 27,
 "actives": 25
@@ -210,7 +210,7 @@
 {
 "forme": "6WQ5",
 "libelle": "Organismos de investimento colectivo em valores mobiliários",
-"categorie": "AUTRE",
+"categorie": "FIDUCIE",
 "elf": "6WQ5",
 "total": 4,
 "actives": 4

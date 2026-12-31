@@ -42,7 +42,7 @@
 {
 "forme": "Pubbliche Amministrazioni",
 "libelle": "Pubbliche Amministrazioni",
-"categorie": "AUTRE",
+"categorie": "PUBLIC",
 "elf": null,
 "total": 21306,
 "actives": 935
@@ -178,7 +178,7 @@
 {
 "forme": "Gestori di Pubblici Servizi",
 "libelle": "Gestori di Pubblici Servizi",
-"categorie": "AUTRE",
+"categorie": "PUBLIC",
 "elf": null,
 "total": 1123,
 "actives": 226
@@ -186,7 +186,7 @@
 {
 "forme": "Stazioni Appaltanti",
 "libelle": "Stazioni Appaltanti",
-"categorie": "AUTRE",
+"categorie": "PUBLIC",
 "elf": null,
 "total": 508,
 "actives": 130
@@ -218,7 +218,7 @@
 {
 "forme": "HN75",
 "libelle": "Consorzio",
-"categorie": "AUTRE",
+"categorie": "PERSONNES",
 "elf": "HN75",
 "total": 290,
 "actives": 258
@@ -250,7 +250,7 @@
 {
 "forme": "OQ8C",
 "libelle": "Fondo Pensione",
-"categorie": "AUTRE",
+"categorie": "FIDUCIE",
 "elf": "OQ8C",
 "total": 165,
 "actives": 157
@@ -266,7 +266,7 @@
 {
 "forme": "Societa' in Conto Economico Consolidato",
 "libelle": "Societa' in Conto Economico Consolidato",
-"categorie": "AUTRE",
+"categorie": "PUBLIC",
 "elf": null,
 "total": 123,
 "actives": 46
@@ -274,7 +274,7 @@
 {
 "forme": "2J7Z",
 "libelle": "Consorzio con attività Esterna",
-"categorie": "AUTRE",
+"categorie": "PERSONNES",
 "elf": "2J7Z",
 "total": 108,
 "actives": 99
@@ -298,7 +298,7 @@
 {
 "forme": "VUPE",
 "libelle": "Società Europea",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": "VUPE",
 "total": 68,
 "actives": 68
@@ -322,7 +322,7 @@
 {
 "forme": "ARJF",
 "libelle": "Ente Morale",
-"categorie": "AUTRE",
+"categorie": "ASSOCIATION",
 "elf": "ARJF",
 "total": 53,
 "actives": 52
@@ -338,7 +338,7 @@
 {
 "forme": "VA1V",
 "libelle": "Società Di Mutuo Soccorso",
-"categorie": "AUTRE",
+"categorie": "ASSOCIATION",
 "elf": "VA1V",
 "total": 39,
 "actives": 38
@@ -370,7 +370,7 @@
 {
 "forme": "Enti Nazionali di Previdenza ed Assistenza Sociale in Conto Economico Consolidato",
 "libelle": "Enti Nazionali di Previdenza ed Assistenza Sociale in Conto Economico Consolidato",
-"categorie": "AUTRE",
+"categorie": "PUBLIC",
 "elf": null,
 "total": 22,
 "actives": 17
@@ -386,7 +386,7 @@
 {
 "forme": "K021",
 "libelle": "Contratto Di Rete Dotato Di Soggettivita' Giuridica",
-"categorie": "AUTRE",
+"categorie": "PERSONNES",
 "elf": "K021",
 "total": 17,
 "actives": 17
@@ -434,7 +434,7 @@
 {
 "forme": "ZG6S",
 "libelle": "Ente Pubblico Economico",
-"categorie": "AUTRE",
+"categorie": "PUBLIC",
 "elf": "ZG6S",
 "total": 9,
 "actives": 8
@@ -466,7 +466,7 @@
 {
 "forme": "634M",
 "libelle": "Gruppo Europeo Di Interesse Economico",
-"categorie": "AUTRE",
+"categorie": "PERSONNES",
 "elf": "634M",
 "total": 7,
 "actives": 6
@@ -482,7 +482,7 @@
 {
 "forme": "KXZT",
 "libelle": "Azienda Speciale",
-"categorie": "AUTRE",
+"categorie": "PUBLIC",
 "elf": "KXZT",
 "total": 6,
 "actives": 6
@@ -498,7 +498,7 @@
 {
 "forme": "KCHO",
 "libelle": "Azienda Speciale Di Cui Al Dlgs 267/2000",
-"categorie": "AUTRE",
+"categorie": "PUBLIC",
 "elf": "KCHO",
 "total": 5,
 "actives": 4
@@ -530,7 +530,7 @@
 {
 "forme": "2SZI",
 "libelle": "Ente Sociale",
-"categorie": "AUTRE",
+"categorie": "ASSOCIATION",
 "elf": "2SZI",
 "total": 4,
 "actives": 4
@@ -634,7 +634,7 @@
 {
 "forme": "SBQN",
 "libelle": "Consorzio senza Attività Esterna",
-"categorie": "AUTRE",
+"categorie": "PERSONNES",
 "elf": "SBQN",
 "total": 2,
 "actives": 2

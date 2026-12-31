@@ -2,7 +2,7 @@
 {
 "forme": "Association ou fondation",
 "libelle": "Association ou fondation",
-"categorie": "FONDATION",
+"categorie": "ASSOCIATION",
 "elf": null,
 "total": 33751,
 "actives": 0
@@ -42,7 +42,7 @@
 {
 "forme": "AD",
 "libelle": "AD",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": "YVPW",
 "total": 201,
 "actives": 0
@@ -90,7 +90,7 @@
 {
 "forme": "6UPM",
 "libelle": "Zadružni savez",
-"categorie": "AUTRE",
+"categorie": "COOPERATIVE",
 "elf": "6UPM",
 "total": 1,
 "actives": 1

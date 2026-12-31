@@ -34,7 +34,7 @@
 {
 "forme": "ЕТ",
 "libelle": "ЕТ",
-"categorie": "AUTRE",
+"categorie": "INDIVIDUELLE",
 "elf": null,
 "total": 1269,
 "actives": 0
@@ -154,7 +154,7 @@
 {
 "forme": "ДП",
 "libelle": "ДП",
-"categorie": "AUTRE",
+"categorie": "PUBLIC",
 "elf": null,
 "total": 16,
 "actives": 0
@@ -186,7 +186,7 @@
 {
 "forme": "TCGV",
 "libelle": "Druzhestvo uchredeno po Zakona za zadalzheniyata i dogovorite",
-"categorie": "AUTRE",
+"categorie": "PERSONNES",
 "elf": "TCGV",
 "total": 8,
 "actives": 8
@@ -202,7 +202,7 @@
 {
 "forme": "КД",
 "libelle": "КД",
-"categorie": "AUTRE",
+"categorie": "PERSONNES",
 "elf": null,
 "total": 5,
 "actives": 0
@@ -226,7 +226,7 @@
 {
 "forme": "Кооперация",
 "libelle": "Кооперация",
-"categorie": "AUTRE",
+"categorie": "COOPERATIVE",
 "elf": null,
 "total": 3,
 "actives": 0
@@ -314,7 +314,7 @@
 {
 "forme": "АДСИЦ",
 "libelle": "АДСИЦ",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": null,
 "total": 1,
 "actives": 0
@@ -322,7 +322,7 @@
 {
 "forme": "КДА",
 "libelle": "КДА",
-"categorie": "AUTRE",
+"categorie": "PERSONNES",
 "elf": null,
 "total": 1,
 "actives": 0

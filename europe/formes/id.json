@@ -42,7 +42,7 @@
 {
 "forme": "PT",
 "libelle": "PT",
-"categorie": "AUTRE",
+"categorie": "LIMITEE",
 "elf": "UD1V",
 "total": 15010,
 "actives": 4488
@@ -50,7 +50,7 @@
 {
 "forme": "CV",
 "libelle": "CV",
-"categorie": "AUTRE",
+"categorie": "PERSONNES",
 "elf": "B8VT",
 "total": 5162,
 "actives": 1643
@@ -58,7 +58,7 @@
 {
 "forme": "UD",
 "libelle": "UD",
-"categorie": "AUTRE",
+"categorie": "INDIVIDUELLE",
 "elf": null,
 "total": 3517,
 "actives": 71
@@ -98,7 +98,7 @@
 {
 "forme": "PD",
 "libelle": "PD",
-"categorie": "AUTRE",
+"categorie": "INDIVIDUELLE",
 "elf": null,
 "total": 177,
 "actives": 33
@@ -106,7 +106,7 @@
 {
 "forme": "BUMDes",
 "libelle": "BUMDes",
-"categorie": "AUTRE",
+"categorie": "PUBLIC",
 "elf": null,
 "total": 113,
 "actives": 6
@@ -146,7 +146,7 @@
 {
 "forme": "F77L",
 "libelle": "Perusahaan Perseroan",
-"categorie": "AUTRE",
+"categorie": "PUBLIC",
 "elf": "F77L",
 "total": 7,
 "actives": 7
@@ -178,7 +178,7 @@
 {
 "forme": "XFHP",
 "libelle": "Usaha Dagang",
-"categorie": "AUTRE",
+"categorie": "INDIVIDUELLE",
 "elf": "XFHP",
 "total": 3,
 "actives": 3

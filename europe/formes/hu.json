@@ -2,7 +2,7 @@
 {
 "forme": "Kft.",
 "libelle": "Kft.",
-"categorie": "AUTRE",
+"categorie": "LIMITEE",
 "elf": "P9F2",
 "total": 112998,
 "actives": 1351
@@ -18,7 +18,7 @@
 {
 "forme": "Bt.",
 "libelle": "Bt.",
-"categorie": "AUTRE",
+"categorie": "PERSONNES",
 "elf": "S3DA",
 "total": 19619,
 "actives": 40
@@ -58,7 +58,7 @@
 {
 "forme": "Zrt./Nyrt.",
 "libelle": "Zrt./Nyrt.",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": null,
 "total": 2685,
 "actives": 249
@@ -82,7 +82,7 @@
 {
 "forme": "8VH3",
 "libelle": "Befektetési alap",
-"categorie": "AUTRE",
+"categorie": "FIDUCIE",
 "elf": "8VH3",
 "total": 1434,
 "actives": 1270
@@ -106,7 +106,7 @@
 {
 "forme": "Kkt.",
 "libelle": "Kkt.",
-"categorie": "AUTRE",
+"categorie": "PERSONNES",
 "elf": "J6MO",
 "total": 688,
 "actives": 1
@@ -162,7 +162,7 @@
 {
 "forme": "ESTU",
 "libelle": "Társasház",
-"categorie": "AUTRE",
+"categorie": "ASSOCIATION",
 "elf": "ESTU",
 "total": 112,
 "actives": 112
@@ -202,7 +202,7 @@
 {
 "forme": "LNY0",
 "libelle": "Egyházi szervezetek",
-"categorie": "AUTRE",
+"categorie": "ASSOCIATION",
 "elf": "LNY0",
 "total": 65,
 "actives": 65
@@ -218,7 +218,7 @@
 {
 "forme": "Külföldi vállalkozás fióktelepe",
 "libelle": "Külföldi vállalkozás fióktelepe",
-"categorie": "AUTRE",
+"categorie": "SUCCURSALE",
 "elf": null,
 "total": 49,
 "actives": 0
@@ -250,7 +250,7 @@
 {
 "forme": "QYV5",
 "libelle": "Költségvetési szerv",
-"categorie": "AUTRE",
+"categorie": "PUBLIC",
 "elf": "QYV5",
 "total": 25,
 "actives": 25
@@ -266,7 +266,7 @@
 {
 "forme": "4WV7",
 "libelle": "Egyéb köztestület",
-"categorie": "AUTRE",
+"categorie": "PUBLIC",
 "elf": "4WV7",
 "total": 19,
 "actives": 19
@@ -290,7 +290,7 @@
 {
 "forme": "TSVO",
 "libelle": "Szövetség (kivéve sportszövetség)",
-"categorie": "AUTRE",
+"categorie": "ASSOCIATION",
 "elf": "TSVO",
 "total": 16,
 "actives": 16
@@ -306,7 +306,7 @@
 {
 "forme": "ZQAQ",
 "libelle": "Közjegyzői iroda",
-"categorie": "AUTRE",
+"categorie": "PERSONNES",
 "elf": "ZQAQ",
 "total": 15,
 "actives": 15

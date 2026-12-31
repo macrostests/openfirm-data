@@ -42,7 +42,7 @@
 {
 "forme": "5T3H",
 "libelle": "Fonlar",
-"categorie": "AUTRE",
+"categorie": "FIDUCIE",
 "elf": "5T3H",
 "total": 2492,
 "actives": 2264
@@ -90,7 +90,7 @@
 {
 "forme": "W8V9",
 "libelle": "şahıs şirketi",
-"categorie": "AUTRE",
+"categorie": "INDIVIDUELLE",
 "elf": "W8V9",
 "total": 8,
 "actives": 8
@@ -138,7 +138,7 @@
 {
 "forme": "2DY1",
 "libelle": "kamu tüzel kişiliği",
-"categorie": "AUTRE",
+"categorie": "PUBLIC",
 "elf": "2DY1",
 "total": 1,
 "actives": 1
@@ -162,7 +162,7 @@
 {
 "forme": "LYA0",
 "libelle": "dernek",
-"categorie": "AUTRE",
+"categorie": "ASSOCIATION",
 "elf": "LYA0",
 "total": 1,
 "actives": 1

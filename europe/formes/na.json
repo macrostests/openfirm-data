@@ -4,39 +4,39 @@
 "libelle": "Close Corporation",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 223704,
-"actives": 212121
+"total": 227942,
+"actives": 216198
 },
 {
 "forme": "Proprietary Limited",
 "libelle": "Proprietary Limited",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 33662,
-"actives": 28710
+"total": 34151,
+"actives": 29134
 },
 {
 "forme": "Association not for gain",
 "libelle": "Association not for gain",
 "categorie": "ASSOCIATION",
 "elf": null,
-"total": 4014,
-"actives": 3904
+"total": 4027,
+"actives": 3917
 },
 {
 "forme": "(société, forme non précisée)",
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 1293,
-"actives": 445
+"total": 1302,
+"actives": 448
 },
 {
 "forme": "Limited",
 "libelle": "Limited",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 782,
-"actives": 630
+"total": 785,
+"actives": 632
 }
 ]
