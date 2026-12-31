@@ -49,22 +49,30 @@ def _prog(R, P, u, motifs):
     return t
 
 
+def _forme(R, o, k="", n=0, d=None):
+    d = {} if d is None else d
+    if isinstance(o, dict):
+        for a, v in o.items():
+            _forme(R, v, k + "." + a, n + 1, d)
+    elif isinstance(o, list):
+        d[k + "[]"] = len(o)
+        for v in o[:1]:
+            _forme(R, v, k + "[]", n + 1, d)
+    else:
+        d[k] = R.masque(o)
+    return d
+
+
 def sonde(R):
     # 31.12 : grp.nalog.gov.by (un numéro à la fois) répond 429 après cinq demandes : ne plus l'interroger. Registre des PME (lkfl) : captcha.
-    P = R.Poli(); B = "https://tech.eaeunion.org/tech/registers/35-1/"
-    b = _essai(R, P, B + "assets/config.json"); print("    réglages :", b.decode("utf-8", "replace")[:2500], flush=True)
-    h = _essai(R, P, B + "ru/registryList/conformityDocs").decode("utf-8", "replace"); r = re.findall(r"runtime\.\w+\.js", h)
-    t = _essai(R, P, B + r[0]).decode("utf-8", "replace") if r else ""; N = dict(re.findall(r'(\d+):"([0-9a-f]{16})"', t)); print("    morceaux :", len(N), flush=True)
-    for k in ("592", "233", "767", "470", "432", "165", "38"):
-        if k in N:
-            x = _essai(R, P, f"{B}{k}.{N[k]}.js").decode("utf-8", "replace"); n = 0
-            for m in re.finditer(r"spd|collection|\\$match|unifiedCountryCode|/find|/aggregate|limit=|captcha", x):
-                n += 1
-                if n % 3 == 1 and n < 60:
-                    print("    ~", re.sub(r"\s+", " ", x[max(0, m.start() - 120):m.end() + 260]), flush=True)
-    b = _essai(R, P, "https://justbel.info/claim/search"); J = sorted(set(re.findall(r"/_next/static/chunks/[^\"'\\ ]+?\.js", b.decode("utf-8", "replace"))))
-    for j in J:
-        x = _essai(R, P, urllib.parse.urljoin("https://justbel.info/", j)).decode("utf-8", "replace")
-        for m in re.finditer(r"LiquidationAPI/FindMyRequest|api\.justbel\.info/api|claim/search\?reg=|totalCount|shown:", x):
-            print("    ~", re.sub(r"\s+", " ", x[max(0, m.start() - 700):m.end() + 900]), flush=True)
-    b = _essai(R, P, "https://api.justbel.info/robots.txt")
+    P = R.Poli(); J = "https://api.justbel.info/api/LiquidationAPI/FindMyRequest?"
+    for a, z in (("2026-12-01", "2026-12-07"), ("01.12.2026", "07.12.2026"), ("2015-03-01", "2015-03-07"), ("2010-03-01", "2010-03-31"), ("2007-01-01", "2007-12-31")):
+        b = _essai(R, P, J + urllib.parse.urlencode({"registrationNumber": "", "name": "", "publishDateFrom": a, "publishDateTo": z, "startLiquidationDateFrom": "", "startLiquidationDateTo": "", "entityState": "all"}))
+        try:
+            print("    ", a, _forme(R, json.loads(b)), flush=True)
+        except Exception as x:
+            print("    ", type(x).__name__, len(b), flush=True)
+    B = "https://tech.eaeunion.org/tech/registers/35-1/"
+    b = _essai(R, P, B + "assets/config.json"); t = re.sub(r"\s+", " ", b.decode("utf-8", "replace"))
+    for k in range(0, min(len(t), 6300), 700):
+        print("    réglages :", t[k:k + 700], flush=True)
