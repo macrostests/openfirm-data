@@ -66,14 +66,36 @@ def liens_nfsa(R):
     return list(vus.values())
 
 
+def masque(s, debut, long=3500, seuil=5):
+    """Squelette d'un morceau de page : seuls les textes répétés (intitulés) restent lisibles."""
+    import collections
+    s = re.sub(r"<script.*?</script>|<style.*?</style>|<svg.*?</svg>", "", s, flags=re.S | re.I); C = collections.Counter(x.strip() for x in re.findall(r">([^<>]+)<", s))
+    k = s.find(debut); m = re.sub(r">([^<>]+)<", lambda z: ">" + (z.group(1).strip() if C[z.group(1).strip()] >= seuil else "·%d·" % len(z.group(1).strip()) if z.group(1).strip() else "") + "<", s[max(k, 0):][:60000])
+    m = re.sub(r'(value|title|alt|href|data-[a-z-]+)="[^"]{25,}"', r'\1="…"', m); m = re.sub(r"\s+", " ", m)
+    print("    SQUELETTE", debut[:40], k, len(s)); [print("     ", m[j:j + 700]) for j in range(0, min(long, len(m)), 700)]
+
+
 def sonde(R):
-    v = lambda u, m=None: forme(page(R, u, mots=m))
-    for u in ("https://www.fei.org.eg/ar/law5/search", "https://eta.gov.eg/ar/einvoice-inquiry", "https://eta.gov.eg/ar/construction_taxoffices", "http://eservices.edaegypt.gov.eg/EDASearch/SearchLicences.aspx",
-              "https://fra.gov.eg/interactive-map/", "https://fra.gov.eg/updates/", "https://www.goeic.gov.eg/ar/documents/show/1941/preview", "https://www.goeic.gov.eg/ar/pages/show/184",
-              "https://www.ida.gov.eg/ar/activity-search", "https://itda.gov.eg/registry.aspx", "https://www.itida.gov.eg/",
-              "https://msmeda.org.eg/", "https://data.gov.eg/", "https://www.ecs-egypt.com/"):
-        print("##", u); v(u, "دليل|شركات|مصانع|قائمة|بحث|سجل|استعلام|xls|csv|director|search")
-    import io, pdfplumber
+    import io, subprocess, sys
+    subprocess.run([sys.executable, "-m", "pip", "install", "-q", "pdfplumber"], check=True); import pdfplumber
+    s = page(R, "https://www.fei.org.eg/ar/law5/search", montrer=False)
+    if s:
+        k = s.find("</form>", s.find('name="product_name"')); masque(s[k:], "</form>", 7000)
+    s = page(R, "http://eservices.edaegypt.gov.eg/EDASearch/SearchLicences.aspx", montrer=False)
+    if s:
+        print([[(a, html.unescape(b)) for a, b in re.findall(r'<option[^>]*value="([^"]*)"[^>]*>([^<]*)', x)] for x in re.findall(r"<select.*?</select>", s, re.S)])
+        print(re.findall(r'<input[^>]+name="(ctl00[^"]+)"', s))
+    s = page(R, "https://www.goeic.gov.eg/ar/documents/show/1941/preview", montrer=False)
+    if s:
+        print("  GOEIC", re.findall(r'(?:src|href|data)="([^"]*(?:upload|\.pdf|\.xls)[^"]*)"', s)[:12])
+    s = page(R, "https://eta.gov.eg/ar/content/e-invoice-services", montrer=False)
+    if s:
+        print("  ETA", [x[-80:] for x in re.findall(r'href="([^"]*(?:files|\.pdf|\.xls)[^"]*)"', s)][:60])
+    s = page(R, "https://fra.gov.eg/updates/", montrer=False)
+    for u in list(dict.fromkeys(u for u in re.findall(r'href="(https?://fra\.gov\.eg/[^"]+)"', s or "") if re.search("سجل|شركات|registration", urllib.parse.unquote(u)) and "fra_news" not in u and ".pdf" not in u and "/en/" not in u))[:16]:
+        q = page(R, html.unescape(u).replace("http://", "https://"), montrer=False)
+        if q:
+            print("  FRA", urllib.parse.unquote(u)[19:90], "| tables", [(len(re.findall("<tr", t)), [html.unescape(re.sub("<[^>]+>", "", c)).strip()[:25] for c in re.findall(r"<th.*?</th>", t, re.S)][:9]) for t in re.findall(r"<table.*?</table>", q, re.S)][:4], "fichiers", len(re.findall(r'href="[^"]+\.(?:pdf|xlsx?)"', q)), "actions", re.findall(r"action['\"]?\s*[:=]\s*['\"]([a-z_]{4,40})['\"]", q)[:6], "sélections", re.findall(r'<select[^>]+name="([^"]+)"', q)[:5])
     for rub, tit, u in liens_nfsa(R):
         b = page(R, u, montrer=False)
         if not isinstance(b, bytes) or b[:4] != b"%PDF":
@@ -81,6 +103,6 @@ def sonde(R):
         try:
             with pdfplumber.open(io.BytesIO(b)) as d:
                 t = d.pages[0].extract_tables(); k = [len(x) for x in t]
-                print("   >>", rub[:40], "|", tit, "| pages", len(d.pages), "texte p1", len(d.pages[0].extract_text() or ""), "tables", k, "en-tête", [str(c)[:30].replace("\n", " ") for c in t[0][0]] if t else None)
+                print("   >>", rub[-30:], "|", tit, "| pages", len(d.pages), "texte p1", len(d.pages[0].extract_text() or ""), "tables", k, "en-tête", [[str(c)[:30].replace("\n", " ") for c in r] for r in t[0][:1]] if t else None)
         except Exception as e:
             print("   pdf illisible", type(e).__name__)
