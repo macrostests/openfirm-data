@@ -15,9 +15,11 @@ jobs:
   comptes:
     runs-on: ubuntu-latest
     timeout-minutes: 350
+    # Un premier passage court pour mesurer le rythme, puis trois longs ; chacun reprend où le précédent s'est arrêté
+    strategy: { fail-fast: false, max-parallel: 1, matrix: { minutes: [8, 300, 299, 298] } }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: pip install -q duckdb boto3
-      - run: python europe/comptes_fi.py
+      - run: MINUTES=${{ matrix.minutes }} python europe/comptes_fi.py

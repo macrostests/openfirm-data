@@ -3,7 +3,7 @@
 1. liste des dépôts, par mois d'enregistrement ; 2. chaque compte : seulement les montants (aucun texte, donc aucun nom de signataire).
 Sortie brute, reprise possible : _state/europe/fi/comptes_brut/<lot>.parquet. Journal : totaux seulement.
 """
-import collections, concurrent.futures as cf, datetime, json, re, time, urllib.request
+import collections, concurrent.futures as cf, datetime, json, os, re, time, urllib.request
 import xml.etree.ElementTree as ET
 import duckdb
 from comptes import RACINE, SEAU, UA, finir, r2
@@ -13,15 +13,23 @@ COLS = {"numero": "VARCHAR", "cloture": "DATE", "depose": "DATE", "element": "VA
 refus, debut = collections.Counter(), time.time()
 
 
+pause = 0.2    # la liste passe sans refus ; les comptes, plus lourds, demandent 1,5 s
+
+
 def lire(u):
-    for i in range(4):
+    """Une demande à la fois. Le serveur bloque quand on va trop vite : à chaque refus on attend, puis on ralentit."""
+    global pause
+    for i in range(8):
+        time.sleep(pause)
         try:
             return urllib.request.urlopen(urllib.request.Request(B + u, headers=UA), timeout=30).read()
         except OSError as e:
             refus[getattr(e, "code", type(e).__name__)] += 1
-            if i == 3 or getattr(e, "code", 500) in (400, 403, 404):
+            if i == 7 or getattr(e, "code", 500) in (400, 403, 404):
                 raise
-            time.sleep(max(5 * 2 ** i, min(int((getattr(e, "headers", None) or {}).get("Retry-After") or 0), 300)))
+            if getattr(e, "code", 0) == 429:
+                pause = min(pause * 1.25, 10)
+            time.sleep(min(30 * 2 ** i, 300))
 
 
 def un(x):
@@ -63,10 +71,16 @@ while j < datetime.date.today():
         page += 1
     j = f
 print("dépôts :", len(liste), "; sociétés :", len({k[0] for k in liste}), "; déjà lus :", len(faits), "; reprises", dict(refus), flush=True)
-suite, rates = sorted((x for k, x in liste.items() if k not in faits), key=lambda x: x["financialDate"], reverse=True), 0
-with cf.ThreadPoolExecutor(2) as pool:
+# Chaque compte donne aussi l'exercice précédent : le dernier dépôt de chaque société d'abord, puis un sur deux, puis le reste
+rang, vus_n = {}, collections.Counter()
+for k in sorted(liste, key=lambda k: k[1], reverse=True):
+    rang[k] = vus_n[k[0]]; vus_n[k[0]] += 1
+suite, rates = [liste[k] for k in sorted((k for k in liste if k not in faits), key=lambda k: ((0, 0) if rang[k] == 0 else (1, rang[k]) if rang[k] % 2 == 0 else (2, rang[k]), k))], 0
+print("à lire :", len(suite), "dont une par société", sum(rang[(x["businessId"], x["financialDate"])] == 0 for x in suite), flush=True)
+pause = max(pause, 1.5); lecture = time.time()
+with cf.ThreadPoolExecutor(1) as pool:
     for i in range(0, len(suite), 100):
-        if time.time() - debut > 320 * 60:
+        if time.time() - lecture > int(os.environ.get("MINUTES") or 300) * 60:
             print("temps écoulé, suite au prochain passage"); break
         lot = []
         for t in [pool.submit(un, x) for x in suite[i:i + 100]]:
@@ -79,7 +93,7 @@ with cf.ThreadPoolExecutor(2) as pool:
         c.execute(f"CREATE OR REPLACE TABLE lot AS SELECT * FROM read_json('/tmp/l.jsonl', format='newline_delimited', columns={COLS})")
         c.execute("COPY lot TO '/tmp/t.parquet' (FORMAT parquet, COMPRESSION zstd)")
         s3.upload_file("/tmp/t.parquet", SEAU, f"{BRUT}{time.strftime('%Y%m%d-%H%M%S')}.parquet")
-        print(f"lus {min(i + 100, len(suite))}, ratés {rates}, reprises {dict(refus)}, {(time.time() - debut) / 60:.0f} min", flush=True)
+        print(f"lus {min(i + 100, len(suite))}, ratés {rates}, reprises {dict(refus)}, pause {pause:.1f} s, {(time.time() - debut) / 60:.0f} min", flush=True)
         if rates > 0.3 * (i + 100):
             raise RuntimeError("trop d'échecs")
 
