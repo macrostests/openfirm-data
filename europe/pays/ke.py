@@ -129,27 +129,30 @@ def fichiers_kerra(R):
     return F
 
 
+COMTES = "Baringo Bomet Bungoma Busia Marakwet Embu Garissa Homa Isiolo Kajiado Kakamega Kericho Kiambu Kilifi Kirinyaga Kisii Kisumu Kitui Kwale Laikipia Lamu Machakos Makueni Mandera Marsabit Meru Migori Mombasa Muranga Nairobi Nakuru Nandi Narok Nyamira Nyandarua Nyeri Samburu Siaya Taita Tana Tharaka Nzoia Turkana Uasin Vihiga Wajir Pokot".split()
+
+
 def pharmacies(R, ajoute, LP):
-    """Pharmacy and Poisons Board : registre public des établissements (tableau paginé de la page LicenseStatus)."""
-    for f in ("retail", "wholesale", "manufacturer", "hospital"):
-        i = k = 0; total = None
-        while total is None or i < total:
-            b, _ = lire(R, f"https://practice.pharmacyboardkenya.org/ajax/public?fetch=facilities&ftype={f}&draw=1&start={i}&length=100", muet=i > 0)
-            try:
-                j = json.loads(b)
-            except Exception:
-                print("   réponse illisible, arrêt", flush=True); return
-            D = j.get("data") or []; total = int(j.get("recordsFiltered") or j.get("recordsTotal") or 0)
-            if i == 0:
-                print("[ke] PPB", f, "total", total, "clés", [x for x in j if x != "data"], "forme", masque(str(D[:1]))[:400], flush=True)
-            if not D:
-                break
-            for r in D:
-                v = [propre(re.sub("<[^>]+>", " ", str(x or ""))) for x in (r.values() if isinstance(r, dict) else r)]; m = re.match(r"(.*?)\s*\(([A-Za-z' /-]{3,25})\)?$", v[0])
-                n, c = (m.group(1), m.group(2)) if m else (v[0], ""); n = re.sub(r"\s*\d{5,}.*$", "", n); k += 1
-                ajoute("Pharmacy and Poisons Board, établissements pharmaceutiques", LP, n, interne(n, c), activite_brute="Pharmacy (" + f + ")", x_region=c.upper() or None, x_situation_licence=next((x.split(":")[-1].strip() for x in v if "tatus" in x), None))
-            i += len(D)
-        print(f"[ke] PPB {f} : {k} lus", flush=True)
+    """Pharmacy and Poisons Board : registre public des établissements (page LicenseStatus). La liste sans recherche s'arrête à environ 240 lignes : on cherche comté par comté."""
+    for f in ("retail", "wholesale", "manufacturer"):
+        vus = set(); total = 0
+        for q in [""] + (COMTES if f != "manufacturer" else []):
+            for i in range(0, 1000, 100):
+                b, _ = lire(R, f"https://practice.pharmacyboardkenya.org/ajax/public?fetch=facilities&ftype={f}&draw=1&start={i}&length=100&search%5Bvalue%5D={q}&search%5Bregex%5D=false", muet=True)
+                try:
+                    j = json.loads(b)
+                except Exception:
+                    print("   PPB : réponse illisible, arrêt", flush=True); return
+                D = j.get("data") or []; total = max(total, int(j.get("recordsTotal") or 0))
+                for r in D:
+                    v = [propre(re.sub("<[^>]+>", " ", str(x or ""))) for x in r]
+                    if v[0] in vus:
+                        continue
+                    vus.add(v[0]); m = re.match(r"(.*?)\s*\(([A-Za-z' /-]{3,25})\)?$", v[0]); n, c = (m.group(1), m.group(2)) if m else (v[0], ""); n = re.sub(r"\s*\d{5,}.*$", "", n)
+                    ajoute("Pharmacy and Poisons Board, établissements pharmaceutiques", LP, n, interne(n, c), activite_brute="Pharmacy (" + f + ")", x_region=c.upper() or None, x_situation_licence=next((x.split(":")[-1].replace("&nbsp;", "").replace("&nbsp", "").strip() for x in v if "tatus" in x), None))
+                if len(D) < 100:
+                    break
+        print(f"[ke] PPB {f} : {len(vus)} lus, total annoncé {total}", flush=True)
 
 
 def lignes(R, limite=None):
