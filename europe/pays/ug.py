@@ -18,7 +18,7 @@ TITRES = {"2023-08-14": "Companies struck off the register by notice on 14 Augus
           "2025-12-30": "Deregistered companies on 30 December 2025", "2026-06-18": "Companies deregistered from the register on 18 June 2026", "2026-08-03": "Companies deregistered from the register on 3 August 2026"}
 NUM = re.compile(r"(?<![0-9])(8[0-9]{13})(?![0-9])")
 DATE = re.compile(r"(?<![0-9])(?:([0-9]{4})-([0-9]{1,2})-([0-9]{1,2})|([0-9]{1,2})[/-]([0-9]{1,2})[/-]([0-9]{4}))(?![0-9])")
-SOUS = re.compile(r"(?:^|\s)((?:private|public|unlimited|foreign|single)[a-z]*(?:-[a-z]*)+)\s*$")
+SOUS = re.compile(r"(?i)(?:^|\s)((?:private|public|unlimited|foreign|single)[a-z]*(?:-[a-z]*)+)\s*$")
 net = lambda n: re.sub(r"\s+", " ", n).strip(" .,;:|")
 cle = lambda n: re.sub(r"[^A-Z0-9]", "", re.sub(r"\bLIMITED\b", "LTD", n.upper()))
 LETTRES = re.compile(r"[A-Za-z]{2}|[A-Za-z]\W*[A-Za-z]")
@@ -42,7 +42,7 @@ def lit(t, d):
             nom = re.sub(r"^\s*[0-9]{1,6}(?=\s)", "", av); nom = nom[:nom.rfind(dt.group(0))] if dt and dt.group(0) in nom else nom
         s = SOUS.search(nom)
         if s and d == "2025-09-01":
-            st, nom = s.group(1), nom[:s.start()]
+            st, nom = s.group(1).lower(), nom[:s.start()]
         iso = ""
         if dt:
             a, b, c = (dt.group(1), dt.group(2), dt.group(3)) if dt.group(1) else (dt.group(6), dt.group(5), dt.group(4)); b, c = int(b), int(c)
@@ -56,7 +56,9 @@ def lit(t, d):
     for k, l in libres:
         s = SOUS.search(l)
         if s and d == "2025-09-01":
-            l = l[:s.start()]
+            l = l[:s.start()]; i = k if k < len(E) and not E[k][3] else k - 1
+            if 0 <= i < len(E) and not E[i][3]:
+                E[i][3] = s.group(1).lower()
         if not l.strip():
             continue
         i = k if haut else k - 1
@@ -64,7 +66,7 @@ def lit(t, d):
             ajout[i][0 if haut else 1] += " " + net(l)
     for i, (a, b) in ajout.items():
         E[i][1] = net(f"{a} {E[i][1]} {b}")
-    print(f"[ug] {d} : {len(E)} lignes, {len(set(e[0] for e in E))} numéros, {len(set((e[0], cle(e[1])) for e in E))} couples numéro et nom ; {len(libres)} lignes de suite (début au-dessus {avant}, suite au-dessous {apres}) ; noms vides {sum(not e[1] for e in E)}, courts {sum(0 < len(e[1]) < 4 for e in E)}, très longs {sum(len(e[1]) > 150 for e in E)} ; dates {sum(bool(e[2]) for e in E)} ; sous-types {collections.Counter(e[3] for e in E).most_common(6)} ; finissent par limited ou ltd {sum(bool(re.search(r'(?i)(limited|ltd)[ .)]*$', e[1])) for e in E)}", flush=True)
+    print(f"[ug] {d} : {len(E)} lignes, {len(set(e[0] for e in E))} numéros, {len(set((e[0], cle(e[1])) for e in E))} couples numéro et nom ; {len(libres)} lignes de suite (début au-dessus {avant}, suite au-dessous {apres}) ; noms vides {sum(not e[1] for e in E)}, courts {sum(0 < len(e[1]) < 4 for e in E)}, très longs {sum(len(e[1]) > 150 for e in E)} ; dates {sum(bool(e[2]) for e in E)} ; traits d'union répétés {sum(len(re.findall(r'[a-z]-[a-z]', e[1], re.I)) > 2 for e in E)} ; sous-types {collections.Counter(e[3] for e in E).most_common(6)} ; finissent par limited ou ltd {sum(bool(re.search(r'(?i)(limited|ltd)[ .)]*$', e[1])) for e in E)}", flush=True)
     return E
 
 
@@ -100,17 +102,18 @@ def recolte(R):
             t["date"] = t["date"] or dt; t["st"] = st or t["st"]
             if n not in vu:
                 vu.add(n); t["avis"].append(d)
-    lig = []; div = 0
+    lig = []; div = 0; nature = collections.Counter()
     for n, t in T.items():
         if not t["noms"]:
             continue
-        k = t["noms"].most_common(1)[0][0]; nom = t["ecrit"][k]; a = t["avis"]; der = a[-1]; rad = der != "2025-09-01"; autres = [v for q, v in t["ecrit"].items() if q != k]; div += bool(autres)
+        k = t["noms"].most_common(1)[0][0]; plus = [q for q in t["noms"] if q != k and q.startswith(k[:-3] if k.endswith("LTD") else k) and len(q) > len(k)]
+        k = max(plus, key=len) if plus and not k.endswith("LTD") else k; nature["nom complété" if len(plus) else "un seul nom" if len(t["noms"]) == 1 else "débuts identiques" if len(set(q[:8] for q in t["noms"])) == 1 else "noms différents"] += 1; nom = t["ecrit"][k]; a = t["avis"]; der = a[-1]; rad = der != "2025-09-01"; autres = [v for q, v in t["ecrit"].items() if q != k]; div += bool(autres)
         f = {"g": "Company limited by guarantee", "p": "Public limited company", "u": "Unlimited company", "s": "Private company limited by shares"}
         st = t["st"]; forme = f["g"] if "guarantee" in st or re.search(r"(?i)limited by guarantee", nom) else f["p"] if st.startswith("public") or re.search(r"(?i)\bplc\b", nom) else f["u"] if st.startswith("unlim") else "Foreign company" if st.startswith("foreign") else "Single member company (SMC)" if re.search(r"(?i)\bsmc\b", nom) else f["s"] if st.startswith("private") else "Limited company"
         lig.append({"id": "ug:" + n, "pays": "ug", "numero": n, "nom": nom, "forme_brute": forme, "statut": "radie" if rad else "actif", "date_debut": t["date"] or None, "date_fin": der if rad else None, "individuelle": False,
                     "source": "Uganda Registration Services Bureau (URSB), " + TITRES[der], "licence": "publication officielle, licence non précisée", "x_avis": " ; ".join(a), "x_date_premier_avis": a[0], "x_autres_noms": " ; ".join(autres[:5]) or None})
     d = R.pd.DataFrame(lig).reindex(columns=list(dict.fromkeys(R.COLS + ["x_avis", "x_date_premier_avis", "x_autres_noms"])))
-    print(f"[ug] {len(d)} sociétés ; statuts {d['statut'].value_counts().to_dict()} ; avec date {int(d['date_debut'].notna().sum())} ; plusieurs noms pour un numéro {div} ; années {d['date_debut'].str[:3].value_counts().sort_index().to_dict()} ; formes {d['forme_brute'].value_counts().to_dict()}", flush=True)
+    print(f"[ug] {len(d)} sociétés ; statuts {d['statut'].value_counts().to_dict()} ; avec date {int(d['date_debut'].notna().sum())} ; plusieurs noms pour un numéro {div}, {dict(nature)} ; années {d['date_debut'].str[:3].value_counts().sort_index().to_dict()} ; formes {d['forme_brute'].value_counts().to_dict()}", flush=True)
     neuves = set(d["id"]); cn = set(d["nom"].map(cle)); d = R.avec_ancienne("ug", d)
     dbl = ~d["id"].isin(neuves) & d["nom"].fillna("").map(cle).isin(cn); print(f"[ug] {int(dbl.sum())} sociétés d'avant retrouvées dans les listes de l'URSB (Ltd ou Limited) : une seule ligne ; total {len(d) - int(dbl.sum())}", flush=True)
     R.ecrire("ug", d[~dbl].reset_index(drop=True), {"source": "Uganda Registration Services Bureau (URSB), listes de radiation et de rétablissement ; marchés publics et autres listes", "licence": "publication officielle, licence non précisée", "lu_le": R.time.strftime("%Y-%m-%d"), "partiel": True,
