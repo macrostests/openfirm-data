@@ -43,48 +43,42 @@ def forme(R, d, nom):
     print(f"[nl] {nom} : {len(d)} lignes, colonnes {[str(c)[:60] for c in d.columns]}, remplies {[int(d[c].notna().sum()) for c in d.columns]}, distinctes {[int(d[c].astype(str).nunique()) for c in d.columns]}", flush=True)
 
 
+def masque(x):   # forme d'une adresse, sans son contenu
+    return re.sub(r"[a-z]", "a", re.sub(r"[A-Z]", "A", re.sub(r"\\d", "9", x)))
+
+
 def sonde(R):
-    pd = R.pd
-    for x in ("2021/register-derde", "2021/register-vierde", "2021/register-vijfde", "2022/register-eerste", "2022/register-tweede", "2022/register-zesde", "2022/register-zevende", "2022/register-achtste"):
-        t = R.get(f"https://www.uwv.nl/nl/wet-open-overheid/documenten/{x}-aanvraagperiode-now").decode("utf8", "ignore"); L = sorted(set(re.findall(r"/assets-kai/files/[^\"']+?\.xlsx", t))); print("[nl]", x, L, flush=True)
-        for u in L[:1]:
-            f = fichier(R, "https://www.uwv.nl" + u, "/tmp/now.xlsx")
-            if f:
-                for k, d in pd.read_excel(f, sheet_name=None, dtype=str, header=None).items():
-                    print("     ", k, d.shape, [[str(v)[:40] for v in d.iloc[i]] for i in range(0, min(len(d), 5)) if i < 5 and not re.search(r"\d{3}", " ".join(str(v) for v in d.iloc[i]))], flush=True)
-    f = fichier(R, "https://europese-subsidies.rvo.nl/nl/csv_export?year=210&regulation=All&page&_format=csv", "/tmp/eu.csv")
-    if f:
-        try:
-            d = R.lire_csv(f); forme(R, d, "subsides européens")
-        except Exception as e:
-            print("[nl] eu", str(e)[:200], flush=True)
-    d = pd.read_excel(fichier(R, "https://www.tenderned.nl/cms/sites/default/files/2025-03/Dataset_TenderNed_2010_2015.xlsx", "/tmp/tn.xlsx"), sheet_name=None, dtype=str)
-    for k, v in d.items():
-        print("[nl] tenderned", k, len(v), [(c, int(v[c].notna().sum())) for c in v.columns if re.search("(?i)gegund|onderneming|naam|kvk|identif|plaats|winn", str(c))], flush=True)
-    t = page(R, "https://ind.nl/nl/openbaar-register-erkende-referenten/openbaar-register-arbeid"); print("[nl] ind", len(re.findall("<tr", t)), re.findall(r"<th[^>]*>(.{1,80}?)</th>", t)[:6], len(set(re.findall(r">\s*(\d{8})\s*<", t))), flush=True)
-    for u in ("onderzoek", "studie", "uitwisseling"):
-        t = page(R, "https://ind.nl/nl/openbaar-register-erkende-referenten/openbaar-register-" + u); print("[nl] ind", u, len(re.findall("<tr", t)), flush=True)
-    for u, m in (("https://www.jaarverantwoordingzorg.nl/gegevens-bekijken/verantwoordingsgegevens-per-verslagjaar-datasets", "zip|xls|csv|dataset|digimv"), ("https://www.jaarverantwoordingzorg.nl/over-de-jaarverantwoording/gegevens-bekijken", "zip|xls|csv|dataset|digimv|bekijk"), ("https://openkvk.nl/", "."), ("https://overheid.io/", "."), ("https://openkvk.nl/sitemap.xml", "."), ("https://stagemarkt.nl/sitemap.xml", "."),
-                 ("https://www.niwo.nl/nl/bedrijven-zoeken/zoek-vergunninghouders-wegvervoer", "api|zoek|vergunn"), ("https://www.niwo.nl/nl/bedrijven-zoeken/zoek-vihb-lijst", "api|down|lijst"), ("https://www.skal.nl/over-biologisch/zoek-biologische-bedrijven/", "api|zoek|down"), ("https://www.afm.nl/nl-nl/sector/registers/vergunningenregisters", "register|export")):
-        t = liens(R, u, m); t.count("<loc>") and print("     loc", t.count("<loc>"), re.findall(r"<loc>(.*?)</loc>", t)[:4] if "sitemap" in t[:3000] else "", flush=True)
-    f = fichier(R, "https://download.geodata-utrecht.nl/download/vector/c60f9763-5bfd-49c1-8a86-f3e9552860e6", "/tmp/par")
-    if f:
-        import zipfile
-        print("[nl] par", [(i.filename, i.file_size) for i in zipfile.ZipFile(f).infolist()][:15] if open(f, "rb").read(2) == b"PK" else open(f, "rb").read(300), flush=True)
-    p, n, g = R._chrome(); vu = []; rep = []
+    import collections, gzip
+    txt = lambda t: re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", re.sub(r"(?s)<(script|style)[ >].*?</\\1>", "", t)))).strip()
+    for h in ("openkvk.nl", "overheid.io"):
+        t = R.get(f"https://{h}/robots.txt").decode(); print("[nl]", h, t.replace("\n", " / ")[-900:], flush=True)
+    for u in ("https://overheid.io/voorwaarden", "https://overheid.io/algemene-voorwaarden", "https://overheid.io/over-overheid-io", "https://openkvk.nl/privacy", "https://openkvk.nl/voorwaarden", "https://overheid.io/abonnementen"):
+        t = txt(page(R, u, 2)); print("    ", len(t), t[:200], [t[max(0, m.start() - 200):m.end() + 250] for m in re.finditer(r"(?i)(databank|scrap|licenti|hergebruik|kopi|bron van|afkomstig|crawl)", t)][:8], flush=True)
+    t = R.get("https://openkvk.nl/sitemap.xml").decode(); L = re.findall(r"<loc>(.*?)</loc>", t); print("[nl] sitemap", len(L), re.findall(r"<lastmod>(.*?)</lastmod>", t)[:3], flush=True)
+    for u in (L[0], L[1], L[len(L) // 2], L[-1]):
+        time.sleep(1.1); b = R.get(u); b = gzip.decompress(b) if b[:2] == b"\x1f\x8b" else b; t = b.decode("utf8", "ignore"); U = re.findall(r"<loc>(.*?)</loc>", t)
+        print("[nl]", u, len(U), len(t), "formes", collections.Counter(re.sub(r"a+", "a", masque(x.replace("https://openkvk.nl", "")))[:40] for x in U).most_common(6), "chiffres", collections.Counter(len(m) for x in U for m in re.findall(r"\d+", x)).most_common(6), "lastmod", re.findall(r"<lastmod>(.*?)</lastmod>", t)[:2], flush=True)
+    t = R.get("https://stagemarkt.nl/sitemap.xml").decode(); L = re.findall(r"<loc>(.*?)</loc>", t); print("[nl] stagemarkt", L, flush=True)
+    for u in L:
+        if u.endswith("/1.xml") or "nuxt" in u:
+            time.sleep(1.1); t = R.get(u).decode("utf8", "ignore"); U = re.findall(r"<loc>(.*?)</loc>", t); print("[nl]", u, len(U), collections.Counter(re.sub(r"a+", "a", masque(x.replace("https://stagemarkt.nl", "")))[:60] for x in U).most_common(4), sorted({x.split("/")[3] for x in U if len(x.split("/")) > 3})[:8], flush=True)
+    p, n, g = R._chrome(); rep = []
+    k = lambda o, n=0: {a: k(b, n + 1) for a, b in list(o.items())[:40]} if isinstance(o, dict) and n < 6 else ([len(o)] + [k(o[0], n + 1)] if isinstance(o, list) and o else type(o).__name__ if not isinstance(o, (int, bool)) else o)
     def note(r):
-        if r.request.resource_type in ("xhr", "fetch") and not re.search("google|cookie|hotjar|_nuxt|sentry|mopinion", r.url):
+        if re.search("query-hub|atabase|/api/|_payload", r.url):
             try:
-                x = r.text(); j = json.loads(x); k = lambda o, n=0: {a: k(b, n + 1) for a, b in list(o.items())[:30]} if isinstance(o, dict) and n < 5 else ([len(o)] + [k(o[0], n + 1)] if isinstance(o, list) and o else type(o).__name__ if not isinstance(o, (int, bool)) else o); rep.append((r.status, r.request.method, r.url[:260], (r.request.post_data or "")[:400], str(k(j))[:1500]))
+                rep.append((r.status, r.request.method, r.url[:300], (r.request.post_data or "")[:500], str(k(json.loads(r.text())))[:2500]))
             except Exception:
-                rep.append((r.status, r.request.method, r.url[:260], (r.request.post_data or "")[:300]))
+                rep.append((r.status, r.request.method, r.url[:300], (r.request.post_data or "")[:400]))
     g.on("response", note)
-    for u in ("https://stagemarkt.nl/leerbedrijven/", "https://stagemarkt.nl/leerbedrijven/?locatie=Utrecht&page=2", "https://www.niwo.nl/nl/bedrijven-zoeken/zoek-vergunninghouders-wegvervoer", "https://webgate.ec.europa.eu/competition/transparency/public?lang=en", "https://www.jaarverantwoordingzorg.nl/gegevens-bekijken"):
+    for u in ("https://stagemarkt.nl/bedrijvenregister?type=2", "https://www.niwo.nl/nl/zoek-vergunninghouders", "https://www.niwo.nl/nl/zoek-vihblijst"):
         try:
-            if R.permis(u):
-                g.goto(u, timeout=60000); time.sleep(8); print("[nl] chrome", g.url, "captcha" if re.search("captcha", g.content(), re.I) else "", rep[:12], "champs", g.eval_on_selector_all("input,select,button", "e=>e.slice(0,25).map(x=>x.tagName+' '+(x.name||x.id||x.innerText||'').slice(0,40))"), [x for x in g.eval_on_selector_all("a", "e=>e.map(x=>x.href)") if re.search("leerbedrijf|xls|csv|dataset|page=|search", x)][:8], flush=True); rep.clear()
+            g.goto(u, timeout=60000); time.sleep(6); rep.clear() if "stage" in u else None
+            if "stage" in u:
+                g.locator("button:has-text('Zoek op bedrijfsnaam')").first.click(timeout=8000); time.sleep(1); g.keyboard.type("bakkerij", delay=60); time.sleep(3); g.keyboard.press("Enter"); time.sleep(3); g.locator("button:text-is('Zoeken')").first.click(timeout=8000); time.sleep(6)
+            print("[nl] chrome", g.url, rep[-8:], flush=True); rep.clear()
         except Exception as e:
-            print("[nl] chrome", u, str(e)[:200], flush=True)
+            print("[nl] chrome", u, str(e)[:300], rep[-6:], flush=True); rep.clear()
 
 
 def recolte(R):
