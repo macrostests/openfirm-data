@@ -14,6 +14,10 @@ bas = lambda t: str(t or "").replace("İ", "i").replace("I", "ı").lower()
 net = lambda t: re.sub(r"\s+", " ", H.unescape(str(t or ""))).strip(" ,;") or None
 
 
+def personne(n, v):   # VÖEN finissant par 1 : personne morale ; par 2 : personne physique
+    return bool(PERS.search(bas(n)) and not SOC.search(n)) or not (len(v) == 10 and v.endswith("1") or SOC.search(n))
+
+
 def cle(n):   # nom sans forme ni ponctuation, pour rapprocher les listes
     n = re.sub(r"məhdud\s+məsuliyyətli\s+cəmiyyəti?|(açıq|qapalı)\s+səhmdar\s+cəmiyyəti?|\b(mmc|asc|qsc|llc)\b", " ", bas(n)); return re.sub(r"[\W_]", "", n)
 
@@ -45,26 +49,55 @@ def lire(R, P, u, essais=6, **k):
     raise RuntimeError("az : le site ne répond plus")
 
 
-def aqta(R, P, chemin):   # tableau public paginé ; ne garde en mémoire que les champs utiles
-    from collections import Counter
-    B = f"https://afsa.gov.az/{chemin}?"; page, V, statuts, fin, t0 = 1, {}, Counter(), None, time.time()
-    while fin is None or page <= fin:
-        j = json.loads(lire(R, P, f"{B}page={page}&pageSize=100", entetes={"Accept": "application/json"})); D = j.get("Data") or []
-        fin = j.get("PageCount") or 0
-        if not D and page < fin:
-            raise RuntimeError(f"az : page {page} vide sur {fin}")
-        for x in D:
-            I = ((x.get("Info") or {}).get("ActivityInfo")) or []
-            statuts[x.get("CurrentStatus")] += 1
-            V[x["Id"]] = {"n": net(x.get("SubjectName")), "v": re.sub(r"\D", "", str(x.get("IdentityNumber") or "")), "u": net(x.get("UnicalNumber")), "d": str(x.get("RegistrationDate") or "")[:10], "a": net(x.get("CurrentAddress")),
-                          "r": net(x.get("RegionalSectionName")), "e": net(x.get("OrganizationName")), "act": sorted({" / ".join(dict.fromkeys(q for q in (net(i.get("ActivityDirection")), net(i.get("ActivityType")), net(i.get("ActivityArea"))) if q)) for i in I} - {""}), "s": x.get("CurrentStatus")}
-        if page % 50 == 0:
-            print(f"[az] {chemin} : page {page}/{fin}, {len(V)} établissements, {time.time() - t0:.0f} s", flush=True)
-        page += 1
-    print(f"[az] {chemin} : {len(V)} lus, {j.get('DataCount')} annoncés ; états {statuts.most_common(8)}", flush=True)
-    if len(V) < .97 * (j.get("DataCount") or 0):
+def aqta(R):
+    """Tableaux publics paginés, une page de cent lignes toutes les trois secondes au plus, avec reprise (avancement privé dans R2). Le serveur a répondu 504 après 20 000 lignes
+    lues sans pause le 31.12 : on attend, puis on s'arrête. Le VÖEN d'une personne n'est jamais enregistré : une empreinte à clé secrète sert seulement à réunir ses établissements.
+    Rend (établissements, lecture finie, avancement)."""
+    import hmac, hashlib, os
+    k = (os.environ.get("R2_SECRET_ACCESS_KEY") or next((v for n, v in sorted(os.environ.items()) if n.startswith("R2_") and "SECRET" in n), "")).encode()
+    if not k:
+        raise RuntimeError("az : clé absente")
+    P = R.Poli(3.0); L = R.Lente("az", [["product-subjects", 1], ["product-objects-with-activity", 1], ["product-objects", 1]], 0); V = L.e["vus"]; suite = 0; fini = True
+    try:
+        while L.tour():
+            ch, page = L.e["file"][0]; j = None
+            for attente in (60, 180, 0):
+                try:
+                    c, e, o = P.lire(f"https://afsa.gov.az/{ch}?page={page}&pageSize=100", entetes={"Accept": "application/json"}, timeout=180); L.e["req"] += 1
+                    if c == 200 and o[:1] == b"{":
+                        j = json.loads(o); break
+                    m = f"HTTP {c}"
+                except R.Refus as x:
+                    L.stop(str(x))
+                except Exception as x:
+                    m = type(x).__name__
+                print(f"[az] {ch} page {page} : {m}", flush=True); time.sleep(attente)
+            if j is None:   # page remise à la fin ; trois pages de suite sans réponse : on s'arrête
+                L.e["file"].append(L.e["file"].pop(0)); suite += 1
+                if suite >= 3 or len(L.e["file"]) <= suite:
+                    L.stop("le site ne répond plus")
+                continue
+            suite = 0; L.e["file"].pop(0)
+            if page == 1:
+                L.e.setdefault("annonce", {})[ch] = j.get("DataCount") or 0; L.e["file"] += [[ch, p] for p in range(2, (j.get("PageCount") or 0) + 1)]
+            for x in j.get("Data") or []:
+                n = net(x.get("SubjectName")); v = re.sub(r"\D", "", str(x.get("IdentityNumber") or "")); I = ((x.get("Info") or {}).get("ActivityInfo")) or []
+                if not n:
+                    continue
+                p = personne(n, v); r = {"n": n, "p": p, "v": "" if p else v, "g": hmac.new(k, (v or bas(n)).encode(), hashlib.sha256).hexdigest()[:24] if p else (v or "?" + bas(n)), "u": net(x.get("UnicalNumber")), "d": str(x.get("RegistrationDate") or "")[:10], "vi": ville(x.get("CurrentAddress")),
+                                         "act": sorted({" / ".join(dict.fromkeys(q for q in (net(i.get("ActivityDirection")), net(i.get("ActivityType")), net(i.get("ActivityArea"))) if q)) for i in I} - {""})}
+                if not p:
+                    r.update(a=net(x.get("CurrentAddress")), r=net(x.get("RegionalSectionName")), e=net(x.get("OrganizationName")))
+                V[x["Id"]] = r
+            if page % 50 == 0:
+                print(f"[az] {ch} : page {page}, {len(V)} établissements, reste {len(L.e['file'])} pages, {time.time() - L.t0:.0f} s", flush=True)
+        L.garder()
+    except RuntimeError as x:
+        print(f"[az] {x}", flush=True); fini = False
+    an = max((L.e.get("annonce") or {}).values(), default=0); print(f"[az] AQTA : {len(V)} lus, annoncés {L.e.get('annonce')}, fini {fini}", flush=True)
+    if fini and len(V) < .97 * an:
         raise RuntimeError("az : lecture incomplète")
-    return list(V.values())
+    return list(V.values()), fini, L
 
 
 def constructions(R, P):   # maîtres d'ouvrage qui portent une forme de société
@@ -87,20 +120,19 @@ def constructions(R, P):   # maîtres d'ouvrage qui portent une forme de sociét
 
 def recolte(R):
     import hashlib
-    P = R.Poli(); E = aqta(R, P, "product-subjects") + aqta(R, P, "product-objects") + aqta(R, P, "product-objects-with-activity")
+    P = R.Poli(); avant = R.r2_json("az/stats.json") or {}; E, fini, avance = aqta(R)
+    if not fini and (avant.get("aqta_complet") or not E):
+        raise RuntimeError("az : lecture en cours, base non touchée")
     src = "AQTA (Agence de sécurité alimentaire), registre public des exploitants et établissements alimentaires"; L = {}
-    pers = lambda n, v: bool(PERS.search(bas(n)) and not SOC.search(n)) or not (len(v) == 10 and v.endswith("1") or SOC.search(n))
     for x in E:
-        if not x["n"]:
-            continue
-        L.setdefault(x["v"] or "?" + bas(x["n"]), {}).setdefault(x["u"] or x["n"], x)
+        L.setdefault(x["g"], {}).setdefault(x["u"] or x["n"], x)
     O = []; cles = {}; numeros = set(); noms_p = set()
     for v, G in L.items():
-        G = sorted(G.values(), key=lambda x: (x["d"] or "9", x["u"] or "")); x = G[-1]; n = x["n"]; v = "" if v[0] == "?" else v; p = pers(n, v)
+        G = sorted(G.values(), key=lambda x: (x["d"] or "9", x["u"] or "")); x = G[-1]; n, v, p = x["n"], x["v"], x["p"]
         num = v if not p and len(v) == 10 and v.endswith("1") else "AQTA-" + (G[0]["u"] or hashlib.sha1(bas(n).encode()).hexdigest()[:12]); A = list(dict.fromkeys(a for y in G for a in y["act"]))
         if num in numeros:
             num += "-" + hashlib.sha1(cle(n).encode()).hexdigest()[:6]
-        numeros.add(num); o = {"numero": num, "nom": n, "forme_brute": "Fərdi sahibkar" if p else forme_de(n), "individuelle": p, "ville": ville(x["a"]), "activite_brute": A[0][:200] if A else None, "source": src}
+        numeros.add(num); o = {"numero": num, "nom": n, "forme_brute": "Fərdi sahibkar" if p else forme_de(n), "individuelle": p, "ville": x["vi"], "activite_brute": A[0][:200] if A else None, "source": src}
         if p:
             noms_p.add(cle(n))
         else:
@@ -115,7 +147,7 @@ def recolte(R):
             if n:
                 z = Z.setdefault(v or n, {"n": n, "v": v, "c": []}); C = (x.get("categories") or []) if k == "companies" else [x.get("category") or {}]; z["c"] += [net(c.get("az")) for c in C if isinstance(c, dict) and c.get("az")]
     for z in Z.values():
-        p = pers(z["n"], z["v"]); C = list(dict.fromkeys(z["c"]))
+        p = personne(z["n"], z["v"]); C = list(dict.fromkeys(z["c"]))
         if p:
             if cle(z["n"]) in noms_p:
                 continue
@@ -155,10 +187,12 @@ def recolte(R):
     for c in d.columns:
         if c.startswith("x_"):
             d[c] = d[c].astype("string")
-    R.ecrire("az", d, {"source": "AQTA, Azexport, KOBİA, ARXKOM", "licence": "non précisée (sources officielles publiques)", "lu_le": time.strftime("%Y-%m-%d"), "partiel": True, "note": "partiel : exploitants alimentaires, exportateurs, jeunes pousses, maîtres d'ouvrage, contrats Banque mondiale et LEI ; registre du commerce non lu ; état des sociétés inconnu"})
+    R.ecrire("az", d, {"source": "AQTA, Azexport, KOBİA, ARXKOM", "licence": "non précisée (sources officielles publiques)", "lu_le": time.strftime("%Y-%m-%d"), "partiel": True, "aqta_complet": fini, "note": ("" if fini else "lecture du registre alimentaire en cours ; ") + "partiel : exploitants alimentaires, exportateurs, jeunes pousses, maîtres d'ouvrage, contrats Banque mondiale et LEI ; registre du commerce non lu ; état des sociétés inconnu"})
+    if fini:
+        avance.fini()
+    else:   # pas d'échec ici : la base provisoire ne serait pas envoyée
+        print("[az] base provisoire écrite ; relancer p-az pour continuer la lecture", flush=True)
 
 
-def sonde(R):
-    P = R.Poli(); c, e, b = P.lire("https://afsa.gov.az/product-objects?page=2&pageSize=100", entetes={"Accept": "application/json"}); D = json.loads(b)["Data"]; N = [(net(x["SubjectName"]), str(x["IdentityNumber"])) for x in D]
-    print("[az] lignes", len(D), "; formes", [forme_de(n) for n, v in N if v.endswith("1")][:40], "; villes trouvées", sum(bool(ville(x["CurrentAddress"])) for x in D), flush=True)
-    print("[az] constructions", len(constructions(R, P)), flush=True)
+def sonde(R):   # avancement seulement
+    e = R.r2_json("az-avance/etat.json") or {}; s = R.r2_json("az/stats.json"); print("[az] reste", len(e.get("file") or []), "pages ;", len(e.get("vus") or {}), "établissements ; base", s, flush=True)
