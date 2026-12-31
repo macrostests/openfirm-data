@@ -90,15 +90,16 @@ def assembler(R):
 
 
 def sonde(R):
-    d = assembler(R); print("[ir] formes", d["forme_brute"].value_counts().to_dict(), "contrôle calendrier", gregorien("1403/01/01"), gregorien("1399/12/30"), gregorien("1380/07/10"), flush=True)
-    r = d.loc[d["x_adresse"].notna(), "x_adresse"]; print("[ir] adresses avec sept chiffres de suite :", int(r.str.contains(r"\d{7}").sum()), "sur", len(r), "; formes des noms individuels", d.loc[d["individuelle"], "nom"].str.split().str.len().value_counts().head(8).to_dict(), flush=True)
-    s = R.r2_json("ir/stats.json"); print("[ir] base actuelle", {k: s.get(k) for k in ("total", "actives", "source", "licence", "lu_le")} if s else None, flush=True)
-    for h in ("www.mimt.gov.ir", "rrk.ir", "ilenc.ssaa.ir", "daneshbonyan.isti.ir", "www.codal.ir", "data.gov.ir", "sajar.mporg.ir", "setadiran.ir", "behinyab.ir", "www.tsetmc.com", "iccima.ir", "iccbata.ir", "enamad.ir"):   # un seul essai, pour savoir s'il s'agit d'un refus ou d'un silence
+    R.telecharger(LIC, "/tmp/lic.csv"); d = R.pd.read_csv("/tmp/lic.csv", dtype=str)
+    print("[ir] date", d["License_Date"].map(lambda v: re.sub(r"\d", "9", str(v)).replace("9", "x").encode("unicode_escape").decode()).value_counts().head(5).to_dict(), d["License_Date"].str[:3].value_counts().head(12).to_dict(), d["License_Date"].str[-4:-2].value_counts().head(5).to_dict(), flush=True)
+    import ssl, socket
+    for h in ("rrk.ir", "www.rrk.ir"):
         try:
-            with urllib.request.urlopen(urllib.request.Request(f"https://{h}/robots.txt", headers=R.UA), timeout=30) as x:
-                print("[ir] robots", h, x.status, flush=True)
+            c = R.contexte_chaine(h); print("[ir] chaine", h, type(c).__name__, flush=True)
+            with urllib.request.urlopen(urllib.request.Request(f"https://{h}/robots.txt", headers=R.UA), timeout=40, context=c) as x:
+                b = x.read(3000); print("[ir] robots", h, x.status, x.headers.get("Content-Type"), len(b), b[:600].decode("utf-8", "replace") if b"<" not in b[:50] else "html", flush=True)
         except Exception as x:
-            print("[ir] robots", h, type(x).__name__, str(x)[:90], flush=True)
+            print("[ir]", h, type(x).__name__, str(x)[:300], flush=True)
 
 
 def recolte(R):
