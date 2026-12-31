@@ -45,8 +45,10 @@ def lieu(a):   # municipio et departamento quand l'adresse finit par « , MIXCO,
 
 NUM = r"(?:REGISTRO|N[UÚ]MERO|NO\.?)\s*(?:NO\.?|N[UÚ]MERO|ELECTR[OÓ]NICO)?\s*:?\s*(\d{1,7} ?[A-Z]?),?\s*(?:DEL? )?FOLIO\s*(?:ELECTR[OÓ]NICO)?\s*:?\s*(\d{1,4}),?\s*(?:Y |DEL? )?LIBRO\s*(?:ELECTR[OÓ]NICO)?\s*:?\s*(\d{1,5})"
 A_CONST = re.compile(r"INSCRIBE BAJO(?: EL)? " + NUM + r".{0,120}?DENOMINADA\s*:?\s*(.+?),?\s*(?:DE NOMBRE COMERCIAL\s*:?\s*(.*?),?\s*)?DOMICILIO\s*:?\s*(.+?),?\s*SEDE\s*:?\s*(.+?)\s*OBJETO\s*:?\s*(.+?)\s*PLAZO\s*:(.*)", re.I)
-A_SOC = re.compile(r"(?:LA (?:ENTIDAD|SOCIEDAD|EMPRESA|ENTIDAD MERCANTIL|SOCIEDAD MERCANTIL)(?: DENOMINADA)?|DENOMINADA)\s*:?\s*((?:(?!SOLICITANDO|DENOMINADA |QUE LA ENTIDAD).){2,220}?),?\s*(?:LA CUAL |QUE )?(?:SE ENCUENTRA |EST[AÁ] )?(?:INSCRITA|REGISTRADA)\s*(?:EN ESTE REGISTRO )?(?:BAJO|AL|CON|EN)?(?: EL| LOS)?\s*" + NUM + r"[^.]{0,60}?SOCIEDADES", re.I)
-A_EMP = re.compile(r"EMPRESAS? MERCANTIL(?:ES)?(?: DENOMINADA)?\s*:?\s*((?:(?!EMPRESA MERCANTIL).){1,220}?),?\s*(?:LA CUAL |QUE )?(?:SE ENCUENTRA |EST[AÁ] )?(?:INSCRITA|REGISTRADA)\s*(?:BAJO|AL|CON)?(?: EL)?\s*" + NUM + r"[^.]{0,30}?EMPRESAS", re.I)
+A_SOC = re.compile(r"(?:LA (?:ENTIDAD|SOCIEDAD|EMPRESA|ENTIDAD MERCANTIL|SOCIEDAD MERCANTIL)(?: DENOMINADA)?|DENOMINADA)\s*:?\s*((?:(?!SOLICITANDO|DENOMINADA |QUE LA ENTIDAD|NOTARI|PRESENT[OÓ]|REPRESENTANTE).){2,220}?),?\s*(?:LA CUAL |QUE )?(?:SE ENCUENTRA |EST[AÁ] )?(?:INSCRITA|REGISTRADA)\s*(?:EN ESTE REGISTRO )?(?:BAJO|AL|CON|EN)?(?: EL| LOS)?\s*" + NUM + r"[^.]{0,60}?SOCIEDADES", re.I)
+NOM = r"((?:(?!NOTARI|LICENCIAD|SOLICITANDO|PRESENT[OÓ]|ESCRITURA|REPRESENTANTE|REGISTRO|CAPITAL SOCIAL|DENOMINADA|\bENTIDAD\b).){2,200}?(?:SOCIEDAD AN[OÓ]NIMA|S\. ?A\.?|LIMITADA|SOCIEDAD DE EMPRENDIMIENTO|COMANDITA POR ACCIONES|SOCIEDAD COLECTIVA))"
+A_SOC2 = re.compile(r"(?:ENTIDAD|\bLA SOCIEDAD|DENOMINADA|DISOLUCI[OÓ]N(?: TOTAL| ANTICIPADA| VOLUNTARIA)* DE)\s*:?\s*" + NOM + r"(?:(?!SOCIEDAD |ENTIDAD).){0,70}?" + NUM.replace(r"FOLIO\s*", r"FOLIO\s*(?:NO\.)?\s*").replace(r"LIBRO\s*", r"LIBRO\s*(?:NO\.)?\s*").replace(r"(?:NO\.?|N[UÚ]MERO|ELECTR[OÓ]NICO)?", r"(?:NO\.?|N[UÚ]MERO|ELECTR[OÓ]NICO|DE REGISTRO)?", 1) + r".{0,40}?SOCIEDADES", re.I)
+A_EMP = re.compile(r"EMPRESAS? MERCANTIL(?:ES)?(?: DENOMINADA)?\s*:?\s*((?:(?!EMPRESA MERCANTIL|PRESENT[OÓ]|SOLICITANDO).){1,220}?),?\s*(?:LA CUAL |QUE )?(?:SE ENCUENTRA |EST[AÁ] )?(?:INSCRITA|REGISTRADA)\s*(?:BAJO|AL|CON)?(?: EL)?\s*" + NUM + r"[^.]{0,30}?EMPRESAS", re.I)
 FIN = r"\s*[.,]*\s*(?:Y PARA LOS|PARA LOS EFECTOS|EXP\.|EXPEDIENTE|GUATEMALA,? \d{1,2} (?:DE )?[A-Z]+ (?:DE )?\d{4}|[UÚ]LTIMA L)"
 
 
@@ -61,7 +63,7 @@ def avis(x):
     if m:
         r, f, l, n, com, dom, sede, obj, reste = m.groups(); c = re.search(r"AUTORIZADO\s*:?\s*(Q|US\$|\$)?\.?\s*([\d,.]+)", reste, re.I); av = t[:m.start()]; d = jour(" ".join(re.findall(r"\d{1,2} DE [A-ZÁÉÍÓÚ]+ DEL? \d{4}", av, re.I)[-1:])); v, dep = lieu(sede); dep = dep or propre(re.sub(r"(?i)^DEPARTAMENTO DE(?:L)? ", "", dom)).title()[:40]
         return {"g": "S", "no": (r, f, l), "nom": propre(n), "pub": p, "acte": "constitution", "debut": d or p, "com": propre(com)[:200] or None, "adr": propre(sede)[:250], "ville": v, "dep": dep, "objet": propre(obj)[:600], "cap": (c.group(1) or "Q") + " " + c.group(2).strip(".,") if c else None}
-    s = A_SOC.search(t); e = None if s else A_EMP.search(t); m = s or e
+    s = A_SOC.search(t); e = None if s else A_EMP.search(t); s = s or (None if e else A_SOC2.search(t)); m = s or e
     if not m:
         return None
     n, r, f, l = m.groups(); suite = t[m.end():]; T = sans(ti + " " + t[max(0, m.start() - 120):m.start()] + " " + suite[:250]).upper(); o = {"g": "S" if s else "E", "no": (r, f, l), "nom": propre(re.sub(r"(?i)^(?:DENOMINADA|ENTIDAD|SOCIEDAD MERCANTIL)\s*:?\s*", "", n)), "pub": p, "acte": "autre"}
@@ -122,14 +124,8 @@ def sonde(R):
         print("  ", g, "registres", len(K), "avec plusieurs folios/livres", sum(len(v) > 1 for v in K.values()), "clés", len(K2), "avec plusieurs noms", sum(len(v) > 1 for v in K2.values()), "longueur des noms", sorted(len(o["nom"]) for o in O if o["g"] == g)[::max(1, len(O) // 12)], flush=True)
     print("   remplis", {c: sum(1 for o in O if o.get(c) not in (None, "")) for c in ("adr", "ville", "dep", "objet", "cap", "com", "debut", "ind")}, "individuelles", sum(o.get("ind") is True for o in O), "formes", collections.Counter(forme(o["nom"]) for o in O if o["g"] == "S").most_common(), "villes", len({o.get("ville") for o in O}), flush=True)
     print("   débuts mal rangés", sum(1 for o in O if o.get("debut") and o["debut"] > o["pub"]), flush=True)
-    c, e, b = P.lire(SAT + "project/agentes-de-retencion-iva-2/"); A = agents(b); print("   agents", len(A), "personnes", sum(a[2] for a in A), "NIT distincts", len({a[0] for a in A}), "longueurs NIT", collections.Counter(len(a[0]) for a in A), "sans forme", sum(1 for a in A if not forme(a[1]) and not a[2]), flush=True)
-    for u, L in auxiliaires(P):
-        print("   auxiliaires", u, len(L), "avec mot de société", sum(1 for a in L if forme(a[1])), flush=True)
-    c, e, b = P.lire("https://www.inacop.gob.gt/wp-content/uploads/2024/08/LISTADO-DE-COOP.-DE-PRIMER-GRADO.pdf"); print("   inacop", c, b[:4], len(b), [] if b[:4] == b"%PDF" else re.findall(rb"(?is)<title>(.*?)</title>|<h1[^>]*>(.*?)</h1>", b)[:4], flush=True)
-    if b[:4] == b"%PDF":
-        t = texte(b); L = [l for l in t.splitlines() if l.strip()]; print("   lignes", len(L), flush=True)
-        for l in L[:3] + L[40:46]:
-            print("     ", re.sub(r"[^\W\d_]", "a", re.sub(r"\d", "9", l))[:190], flush=True)
+    print("   montants vides", sum(1 for o in O if o["acte"] == "constitution" and not re.search(r"\d", o.get("cap") or "")), "noms avec mot de notaire", sum(bool(re.search(r"(?i)notari|escritura|present[oó] ", o["nom"])) for o in O), "noms de plus de 120", sum(len(o["nom"]) > 120 for o in O), "un seul caractère", sum(len(o["nom"]) < 2 for o in O), flush=True)
+    C = coops(P, True); print("   coopératives", len(C), flush=True)
 
 
 def texte(b):
@@ -166,5 +162,128 @@ def auxiliaires(P):
     return S
 
 
+def coops(P, montrer=False):   # INACOP : coopératives de 1er, 2e et 3e degré ; rend (nom, département, forme brute des lignes)
+    O = []
+    subprocess.run([sys.executable, "-m", "pip", "install", "-q", "pdfplumber"], check=False); import pdfplumber
+    for g in ("PRIMER", "SEGUNDO", "TERCER"):
+        c, e, b = P.lire(f"https://www.inacop.gob.gt/wp-content/uploads/2024/08/LISTADO-DE-COOP.-DE-{g}-GRADO.pdf")
+        if b[:4] != b"%PDF":
+            print("   inacop : page au lieu du PDF,", re.findall(rb"(?is)<title>(.*?)</title>", b)[:1], flush=True); break
+        L = []
+        with pdfplumber.open(io.BytesIO(b)) as d:
+            for q in d.pages:
+                for t in q.extract_tables():
+                    L += [[re.sub(r"\s+", " ", x or "").strip() for x in l] for l in t]
+        if montrer:
+            print("  ", g, len(L), "colonnes", collections.Counter(map(len, L)).most_common(4), "titres", [l for l in L[:4] if sum(bool(re.search(r"(?i)nombre|cooperativa|direcci|departamento|municipio|registro|^no", x)) for x in l) >= 2][:1], [[re.sub(r"[^\W\d_]", "a", re.sub(r"\d", "9", x))[:40] for x in l] for l in L[5:7]], flush=True)
+        O += L
+    return O
+
+
+NUL = dict.fromkeys(["statut", "date_debut", "date_fin", "ville", "activite_brute", "lei", "code_postal", "x_adresse", "x_region", "x_objet", "x_capital", "x_nom_commercial", "x_ancien_nom", "x_nit", "x_situation", "x_dernier_avis"])
+
+
+def bulletin(P):
+    V = {}; a = datetime.date(2021, 2, 1); fin = datetime.date.today(); n = lus = 0; vides = []; T = collections.Counter(); premier = None
+    while a <= fin:
+        b = min(a + datetime.timedelta(6), fin); L = semaine(P, a, b); n += 1; lus += len(L); D = [avis(x) for x in L]
+        if L:
+            premier = premier or a
+        elif premier:
+            vides.append(str(a))
+        for o in sorted((o for o in D if o and len(o["nom"]) > 1), key=lambda o: o["pub"]):
+            T[o["g"], o["acte"]] += 1; k = o["g"] + "-" + "-".join(x.replace(" ", "").lstrip("0") for x in o["no"]); e = V.setdefault(k, {"g": o["g"]})
+            e.update({c: v for c, v in o.items() if v not in (None, "") and c not in ("acte", "pub", "g")})
+            if o.get("adr") and not o.get("ville"):   # la nouvelle adresse ne dit pas la commune : l'ancienne ne vaut plus
+                e.pop("ville", None)
+            e["pub"] = o["pub"]; e.setdefault("no", o["no"])
+            if o["acte"] == "clausura":
+                e["fin"] = o["pub"]
+            elif o["acte"] == "disolucion":
+                e["dis"] = o["pub"]
+        if n % 40 == 0:
+            print(f"[gt] {b} : {lus} avis, {len(V)} sociétés et entreprises", flush=True)
+        a = b + datetime.timedelta(1)
+    print(f"[gt] bulletin : {n} semaines depuis {premier}, {lus} avis, {sum(T.values())} compris, {len(V)} sociétés et entreprises ; semaines vides {vides} ; {T.most_common()}", flush=True)
+    if lus < 100000 or sum(T.values()) < 0.8 * lus or len(vides) > 8:
+        raise RuntimeError("gt : lecture du bulletin incomplète")
+    return V
+
+
 def recolte(R):
-    raise RuntimeError("gt : lecture à écrire")
+    P = R.Poli(); pd = R.pd; J = []
+    for k, e in bulletin(P).items():
+        s = e["g"] == "S"; r, f, l = e["no"]
+        J.append({**NUL, "numero": k, "nom": e["nom"], "forme_brute": (forme(e["nom"]) or "Sociedad mercantil") if s else "Empresa mercantil", "statut": "radie" if e.get("fin") else "autre" if e.get("dis") else "actif", "date_debut": e.get("debut"), "date_fin": e.get("fin"), "ville": e.get("ville"), "individuelle": bool(e.get("ind")) if not s else False,
+                  "numero_registre": f"{'Sociedades' if s else 'Empresas'}, registro {r}, folio {f}, libro {l}", "x_adresse": e.get("adr"), "x_region": e.get("dep"), "x_objet": e.get("objet"), "x_capital": e.get("cap"), "x_nom_commercial": e.get("com"), "x_ancien_nom": e.get("avant"),
+                  "x_situation": f"disolución publicada el {e['dis']}" if e.get("dis") else None, "x_dernier_avis": e["pub"], "source": S_RM, "licence": LIC})
+    N = {}   # nom -> ligne, sociétés seulement (la dénomination sociale est unique au registre ; un nom commercial ne l'est pas)
+    for j in J:
+        if j["numero"][0] == "S":
+            N.setdefault(cle(j["nom"]), j)
+    I = {}; c, e, b = P.lire(SAT + "project/agentes-de-retencion-iva-2/"); A = agents(b); stat = collections.Counter()
+    if len(A) < 5000:
+        raise RuntimeError(f"gt : {len(A)} agents de rétention, liste incomplète")
+    for src, liste in [(S_SAT, A)] + [(S_ADU + ", " + u.replace("-", " "), L) for u, L in auxiliaires(P)]:
+        for nit, nom, pers in liste:
+            if len(nom) < 3 or PUBLIC.search(nom):
+                stat["organismes publics"] += 1; continue
+            k = cle(nom); j = I.get(nit) or (None if pers else N.get(k))
+            if j:
+                stat["reliés"] += 1
+                if not pers:
+                    j["x_nit"] = j["x_nit"] or nit; I[nit] = j
+                continue
+            stat["nouveaux"] += 1; j = {**NUL, "numero": "SAT-" + som(nom + "|" + nit) if pers else "NIT-" + nit, "nom": nom, "forme_brute": "Comerciante individual" if pers else forme(nom) or "(entidad, forma no precisada)", "statut": "actif", "individuelle": pers, "numero_registre": None if pers else "NIT " + nit, "x_nit": None if pers else nit, "source": src, "licence": LIC}
+            J.append(j); I[nit] = j
+            if not pers:
+                N.setdefault(k, j)
+    print("[gt] listes SAT :", dict(stat), flush=True)
+    pris = []; vrai = R.ecrire
+    try:   # marchés publics : même lecture que les autres pays, la base est gardée ici au lieu d'être écrite
+        R.ecrire = lambda cc, d, extra=None: pris.append(d); R.fournisseurs("gt", (142,), ("guatemala",))
+    except Exception as x:
+        print("[gt] marchés publics non relus :", type(x).__name__, str(x)[:160], flush=True)
+    finally:
+        R.ecrire = vrai
+    R.r2().download_file("openfirm-site", "_state/europe/gt/entreprises.parquet", "/tmp/anc.parquet"); anc = pd.read_parquet("/tmp/anc.parquet"); stat = collections.Counter()
+    def joindre(d, quoi):
+        for v in d.astype(object).where(d.notna(), None).to_dict("records"):
+            m = re.fullmatch(r"(?:GT-NIT|NIT)[ -]*(\d{3,12}[\dK])", str(v.get("numero_registre") or "").upper()); nit = m.group(1) if m else None; k = cle(v["nom"]); j = I.get(nit) if nit else None; j = j or N.get(k)
+            if v["id"] in ids or (j is None and v.get("numero_registre") and v["numero_registre"] in regs):
+                continue
+            if j is not None:
+                stat[quoi + " reliés"] += 1; j["lei"] = j["lei"] or v.get("lei"); j["x_nit"] = j["x_nit"] or nit; j["ville"] = j["ville"] or v.get("ville"); continue
+            stat[quoi + " ajoutés"] += 1; j = {**NUL, **{c: v.get(c) for c in R.COLS if c not in ("id", "pays")}, "x_nit": nit}; J.append(j); N.setdefault(k, j)
+            if nit:
+                I[nit] = j
+    ids = {"gt:" + j["numero"] for j in J}; regs = {j["numero_registre"] for j in J if j["numero_registre"]}
+    for d in pris:
+        joindre(d, "marchés")
+    ids = {"gt:" + j["numero"] for j in J}; regs = {j["numero_registre"] for j in J if j["numero_registre"]}
+    joindre(anc[~anc["source"].eq(S_MSP)], "ancienne base")
+    c, e, b = P.lire(FARM); subprocess.run([sys.executable, "-m", "pip", "install", "-q", "openpyxl"], check=False)
+    if b[:2] == b"PK":
+        f = pd.read_excel(io.BytesIO(b), header=None, dtype=str); i = next(i for i in range(15) if f.iloc[i].astype(str).str.contains("NOMBRE COMERCIAL").any()); q = next(c for c in f.columns if "NOMBRE COMERCIAL" in str(f.at[i, c])); f = f.iloc[i + 1:]; deja = {cle(j["nom"]) for j in J}; nb = f[q].map(lambda x: cle(x) if isinstance(x, str) else "").value_counts()
+        for nom, adr in zip(f[q], f[q + 1]):
+            k = cle(nom) if isinstance(nom, str) else ""
+            if len(k) < 3 or k in deja:
+                continue
+            deja.add(k); seul = nb[k] == 1; stat["pharmacies"] += 1; adr = propre(adr) if seul and isinstance(adr, str) else None; v, dep = lieu(adr)
+            J.append({**NUL, "numero": "FARM-" + som(k), "nom": propre(nom), "forme_brute": "Empresa mercantil", "statut": "autre", "ville": v, "activite_brute": "Farmacia", "individuelle": None, "numero_registre": None, "x_adresse": adr, "x_region": dep, "source": S_MSP, "licence": LIC})
+    print("[gt] réunion :", dict(stat), flush=True)
+    d = pd.DataFrame(J); d["pays"] = "gt"; d["individuelle"] = d["individuelle"].map(lambda v: bool(v) if v is not None and v == v else False)
+    # un numéro déjà donné ne change pas : par le numéro du registre, puis par la dénomination
+    parnum = {r: n for r, n in zip(anc["numero_registre"], anc["numero"]) if r}; parnom = {cle(n): x for n, x, f in zip(anc["nom"], anc["numero"], anc["forme_brute"].fillna("")) if f != "Empresa mercantil"}; connus = set(anc["numero"]); utilise = set(d["numero"])
+    def garde(n, r, nom, f):
+        if n in connus:
+            return n
+        o = parnum.get(r) if r else None; o = o or (parnom.get(cle(nom)) if f != "Empresa mercantil" and not n.startswith("SAT-") else None)
+        if o and o not in utilise:
+            utilise.add(o); return o
+        return n
+    d["numero"] = [garde(*x) for x in zip(d["numero"], d["numero_registre"], d["nom"], d["forme_brute"])]
+    d = d.drop_duplicates("numero").reset_index(drop=True); d["id"] = "gt:" + d["numero"]
+    perdus = ~anc["id"].isin(set(d["id"])) & ~anc["nom"].map(cle).isin(set(d["nom"].map(cle))); print(f"[gt] total {len(d)} ; statuts {d['statut'].value_counts().to_dict()} ; formes {d['forme_brute'].value_counts().head(9).to_dict()} ; individuelles {int(d['individuelle'].sum())} ; sources {d['source'].value_counts().head(12).to_dict()} ; ancienne base : {len(anc)}, absentes {int(perdus.sum())} ; remplis {d.notna().sum().to_dict()}", flush=True)
+    R.ecrire("gt", d, {"source": "Guatemala, Registro Mercantil (bulletin électronique), SAT, marchés publics (OCDS), MSPAS, GLEIF", "licence": LIC + " ; OCDS et GLEIF : licences par ligne", "lu_le": time.strftime("%Y-%m-%d"), "partiel": True,
+                       "note": "sociétés et entreprises ayant eu un avis au bulletin du Registro Mercantil depuis fin 2021 (constitution, adresse, nom, dissolution, fermeture), agents de rétention de la TVA et fournisseurs de l'État ; statut d'après le dernier avis"})
