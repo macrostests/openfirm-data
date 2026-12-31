@@ -1,6 +1,6 @@
 # Kazakhstan : recherche d'une liste officielle plus large que le centre financier d'Astana.
 # BIN = numéro d'une société ; IIN = numéro d'une personne : un IIN n'est jamais gardé.
-import html, io, json, re, urllib.parse
+import html, io, json, re, time, urllib.error, urllib.parse
 
 
 GZ = "https://old.goszakup.gov.kz/ru/registry/supplierreg"   # robots.txt : permis, 5 secondes entre deux demandes
@@ -9,7 +9,15 @@ GZ = "https://old.goszakup.gov.kz/ru/registry/supplierreg"   # robots.txt : perm
 def _liste(P, taille=2000, page=1, **f):
     """Une page de la liste des participants : (annoncé, lignes [numéro, nom, BIN], lignes écartées car numéro de personne)."""
     q = [(f"filter[{k}][]" if k in ("type", "year", "country") else f"filter[{k}]", v) for k, v in f.items()] + [("count_record", taille), ("page", page)]
-    c, e, b = P.lire(GZ + "?" + urllib.parse.urlencode(q), timeout=300); x = b.decode("utf-8", "replace")
+    for k in range(4):   # connexion expirée : reprise après 1, 3 puis 6 minutes ; un refus (403, 429, captcha) n'est jamais repris
+        try:
+            c, e, b = P.lire(GZ + "?" + urllib.parse.urlencode(q), timeout=300); break
+        except (urllib.error.URLError, TimeoutError, ConnectionError) as x:
+            print(f"[gz] coupure : {type(x).__name__} {str(x)[:80]}", flush=True)
+            if k == 3:
+                raise
+            time.sleep((60, 180, 360)[k])
+    x = b.decode("utf-8", "replace")
     if c != 200 or "№ Участника" not in x:
         raise RuntimeError(f"page inattendue : HTTP {c}, {len(b)} o")
     t = x[x.index("№ Участника"):]; t = t[:t.find("</table>")]; L = []; pers = 0
@@ -47,9 +55,9 @@ def sonde(R):
         a, L, p = _liste(P, **k); n = {l[0] for l in L}; b = R.pd.Series([l[2] for l in L], dtype=str)
         print(f"[gz] {nom} : annoncé {a}, {len(L)} lignes sans IIN, {p} avec ; BIN de 12 chiffres {int(b.str.fullmatch(r'[0-9]{12}').sum())}, 5e signe {b[b.str.len() == 12].str[4].value_counts().to_dict()}", flush=True); return n
     v = {}
-    for p in (1, 5, 6, 30):
+    for p in (5, 6):
         v[p] = voir(f"type 3 page {p}", type=3, page=p)
-    print("[gz] communs 5-6", len(v[5] & v[6]), "5-30", len(v[5] & v[30]), "1-30", len(v[1] & v[30]))
+    print("[gz] communs 5-6", len(v[5] & v[6]), "sur", len(v[5]), len(v[6]))
     for t in (1, 2, 5, 6, 7, 8, 9, 10):
         voir(f"type {t}", type=t, taille=50)
     for y in range(2016, 2027):
