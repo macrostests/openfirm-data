@@ -54,55 +54,60 @@ def sonde(R):
                             o.append(f"   p{i + 1} : {len(w)} car. ; tableau {len(t) if t else 0} x {len(t[0]) if t else 0} ; {[[masque(c or '')[:40] for c in l] for l in (t or [])[:4]]} ; entête {[masque(l)[:0] or l[:120] for l in w.splitlines()[:2] if i == 0]} ; forme {[masque(l)[:130] for l in w.splitlines()[4:8]]}")
         return o
     def a():
-        o = []; x = page(o, "kcci", "https://www.kcci.com.pk/active-members.php").decode("utf-8", "replace"); rangs(o, x)
-        return o + pdfs("kcci", ["https://www.kcci.com.pk/kccidownloads/election-2024-26/vl26corp.pdf", "https://www.kcci.com.pk/kccidownloads/election-2024-26/vl26asoci.pdf"])
-    def b():
-        return pdfs("lcci", ["https://lcci.com.pk/lcci_Corporate_class.pdf", "https://lcci.com.pk/lcci_Associate_class.pdf"])
+        o = []; x = page(o, "kcci", "https://www.kcci.com.pk/active-members.php").decode("utf-8", "replace"); rangs(o, x, 5); i = x.find("<table"); o.append("   " + re.sub(r"\s+", " ", x[i:i + 500])[:500])
+        b = page(o, "kcci", "https://www.kcci.com.pk/kccidownloads/election-2024-26/vl26corp.pdf"); open("/tmp/k.pdf", "wb").write(b)
+        o.append(f"   fin {b[-40:]!r} " + masque(subprocess.run("which pdftotext; pdftotext -layout -f 3 -l 3 /tmp/k.pdf - | head -30 | cut -c1-200", shell=True, capture_output=True, text=True).stdout)[:2500]); return o
     def c():
-        o = []; x = page(o, "exp", "https://pakistanexportersdirectory.gov.pk/").decode("utf-8", "replace"); script(o, x, "api/get-companies"); script(o, x, "api/get-hs-code")
-        if page(o, "exp", "https://pakistanexportersdirectory.gov.pk/top-exporter"):
-            pass
-        y = page(o, "exp", "https://pakistanexportersdirectory.gov.pk/api/get-companies/tex").decode("utf-8", "replace"); o.append("   " + masque(y[:300]))
+        o = []; V = {}
+        for q in "abcdefghijklmnopqrstuvwxyz0123456789":
+            y = page([], "exp", "https://pakistanexportersdirectory.gov.pk/api/get-companies/" + q)
+            try:
+                L = json.loads(y); V.update({l["key"]: l["name"] for l in L}); o.append(f"{q}:{len(L)}")
+            except Exception as e:
+                o.append(f"{q}:{type(e).__name__} {y[:60]!r}")
+        o = [f"[exp] {' '.join(o)} ; clés {len(V)} (max {max(V)}) ; noms {len({re.sub(r'[^A-Z0-9]', '', n.upper()) for n in V.values()})} ; sociétés {sum(bool(re.search(r'LTD|LIMITED|PVT', n, re.I)) for n in V.values())}"]
+        x = page(o, "exp", "https://pakistanexportersdirectory.gov.pk/").decode("utf-8", "replace"); k = x.find("var companies"); script(o, x, r"/company/|companyprofile|searchbycompany", 500)
+        x = page(o, "exp", "https://pakistanexportersdirectory.gov.pk/searchbycompany?company_name=" + str(max(V))).decode("utf-8", "replace"); t = txt(x); o.append("   " + masque(t)[:900] + f" ; libellés {sorted(set(re.findall(r'(?:NTN|Address|City|Website|Province|HS Code|Phone|Email|Exports?)', t)))}")
         return o
     def d():
-        return pdfs("doi", ["https://doi.punjab.gov.pk/system/files/Industrial%20Directory%20Lahore.pdf", "https://doi.punjab.gov.pk/system/files/Industrial%20Directory%20Attock.pdf"])
+        o = []
+        for u in ("https://fbr.gov.pk/Categ/income-tax-directory/742", "https://www.fbr.gov.pk/Categ/income-tax-directory/742"):
+            x = page(o, "fbr", u).decode("utf-8", "replace")
+            o += [f"   {txt(c)[:100]} -> {a[:200]}" for a, c in re.findall(r"(?is)<a[^>]+href=[\"']([^\"']+)[\"'][^>]*>(.*?)</a>", x) if re.search("direct|Docs|download", a + c, re.I)][:50]
+            if x:
+                break
+        return o
     def e():
-        return pdfs("tdap", ["https://tdap.gov.pk/wp-content/uploads/2022/02/Chapter-03-FISH-AND-CRUSTACEANS.pdf"])
+        return pdfs("fbr1", ["https://download1.fbr.gov.pk/Docs/AllTaxpayersDirectory2013-2.pdf"])
     def f():
-        o = []; x = page(o, "gcci", "https://gcci.org.pk/about/6-generalbodymembers").decode("utf-8", "replace"); rangs(o, x); script(o, x, "general_members_dt", 1500); return o
-    def g():
-        return pdfs("sialkot", ["https://scci.com.pk/jotelab/2022/04/General-Body-Members-List.pdf"])
-    def h():
-        o = []; x = page(o, "sargodha", "https://www.scci.org.pk/directory").decode("utf-8", "replace"); rangs(o, x)
-        x = page(o, "sargodha", "https://www.scci.org.pk/").decode("utf-8", "replace")
-        L = [H.unescape(l) for l in re.findall(r"href=[\"']([^\"']*LIST (?:CORPORATE|ASSOCIATE) CLASS VOTERS[^\"']*)", x)]
-        return o + pdfs("sargodha", [urllib.parse.urljoin("https://www.scci.org.pk/", urllib.parse.quote(l)) for l in dict.fromkeys(L)])
-    def i():
-        o = []; u = "https://icci.app/ords/r/chamber/directory/directory"
+        o = []; u = "https://gcci.org.pk/web/general_members_dt"
         if R.permis(u):
-            op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
-            with op.open(urllib.request.Request(u, headers=R.UA), timeout=60) as r:
-                x = r.read().decode("utf-8", "replace"); o.append(f"[icci] {r.status} {len(x)} {r.geturl()[:120]} {txt(x)[:200] if len(txt(x)) < 1500 else ''}"); rangs(o, x)
-                o.append(f"   {re.findall(r'(?:[Pp]agination|a-IRR|t-Report)[^>]{0,60}', x)[:6]} {re.findall(r'<(?:input|select)[^>]*name=.([^ >]+)', x)[:20]} total {re.findall(r'[0-9]+ - [0-9]+(?: of [0-9,]+)?', txt(x))[:3]}")
-        else:
-            o.append("[icci] robots refuse")
+            d = {"draw": 1, "start": 0, "length": 25, "order[0][column]": 0, "order[0][dir]": "desc", "search[value]": ""}
+            for i, n in enumerate(("id", "gcci_id", "rep_phone", "firm_address", "city")):
+                d.update({f"columns[{i}][data]": n, f"columns[{i}][searchable]": "true", f"columns[{i}][orderable]": "true", f"columns[{i}][search][value]": ""})
+            with urllib.request.urlopen(urllib.request.Request(u, data=urllib.parse.urlencode(d).encode(), headers=R.UA), timeout=60) as r:
+                b = r.read(); j = json.loads(b); o.append(f"[gcci] {r.status} {len(b)} total {j.get('recordsTotal')} filtre {j.get('recordsFiltered')} {[(k, masque(txt(str(v)))[:60]) for k, v in j['data'][0].items()] if j.get('data') else b[:200]}")
         return o
     def j():
-        o = []; x = page(o, "pseb", "https://techdestination.com/pseb/member-directory/").decode("utf-8", "replace"); script(o, x, r"fetch\(|admin-ajax|/api/", 700)
-        o.append(f"   {[masque(z)[:80] for z in re.findall(r'data-[a-z-]+=.[^ >]{1,60}', x)[:8]]} profils {len(set(re.findall(r'user=company&(?:amp;|#038;)?id=([0-9a-f]+)', x)))} ; {re.findall(r'[0-9,]{3,}[^<>]{0,40}(?:compan|member)', x)[:6]}"); return o
-    def k():
-        o = []
-        for u in ("https://www.phmaonline.com/all-members.php", "https://prgmea.org/all-members", "https://towelassociation.com/search.php?from=search&search=", "https://reap.com.pk/memberProfile", "https://www.pasha.org.pk/members-directory/", "https://aptma.org.pk/members/", "https://kpra.gov.pk/compulsory-registered-taxpayers/"):
-            x = page(o, u.split("/")[2], u).decode("utf-8", "replace"); rangs(o, x, 2)
-            o.append(f"   blocs {sorted(((n, c) for c, n in __import__('collections').Counter(re.findall(r'class=.([a-z][a-zA-Z0-9_ -]{4,50})', x)).items() if n > 40), reverse=True)[:8]} ; pages {re.findall(r'href=.([^ >]*(?:page|per_page)[=/][^ >]*)', x)[:4]}")
-        return o + pdfs("pasha", ["https://www.pasha.org.pk/wp-content/uploads/PASHA-Provisional-Voter-List-2026.pdf"])
+        o = []; x = page(o, "pseb", "https://techdestination.com/pseb/member-directory/").decode("utf-8", "replace")
+        S = [z for z in dict.fromkeys(re.findall(r"<script[^>]+src=[\"']([^\"']+)", x)) if "wolfiz" in z]; o.append(f"   scripts {S}")
+        k = x.find("user=company"); o.append("   carte " + masque(re.sub(r"\s+", " ", txt(x[k - 1800:k + 300])))[:600]); o.append("   page " + str(re.findall(r"<(?:nav|button|a)[^>]*(?:pag|next|more)[^>]*>", x)[:6]))
+        o += [f"   var {v[:900]}" for v in re.findall(r"var \w+ = (\{.{20,}?\});", x) if "ajax" in v][:4]
+        for z in S[:4]:
+            y = page(o, "pseb-js", urllib.parse.urljoin("https://techdestination.com/", H.unescape(z))).decode("utf-8", "replace"); script(o, y, r"fetch\(|\$\.ajax|\$\.post|\.get\(", 1300)
+        return o
+    def i():
+        o = []; u = "https://icci.app/ords/r/chamber/directory/directory"
+        p, b, g = R._chrome(); g.goto(u, wait_until="networkidle", timeout=90000); time.sleep(3); x = g.content(); o.append(f"[icci] {g.url[:90]}"); rangs(o, x)
+        o.append(f"   pagination {[l.inner_text()[:60] for l in g.locator('.a-IRR-pagination-label').all()][:3]} ; entêtes {[l.inner_text()[:30] for l in g.locator('.a-IRR-header').all()][:15]}")
+        g.click(".a-IRR-button--actions"); time.sleep(2); o.append(f"   menu {[l.inner_text()[:30] for l in g.locator('.a-Menu-label').all()][:25]}"); b.close(); return o
     def sur(z):
         try:
             return "\n".join(z())
         except Exception as e:
             return f"[{z.__name__}] erreur {type(e).__name__} {str(e)[:200]}"
-    with ThreadPoolExecutor(11) as ex:
-        for o in ex.map(sur, (a, b, c, d, e, f, g, h, i, j, k)):
+    with ThreadPoolExecutor(7) as ex:
+        for o in ex.map(sur, (a, c, d, e, f, i, j)):
             print(o, flush=True)
 
 
