@@ -38,30 +38,31 @@ def cles(o, p="", s=None, n=0):
 
 
 def sonde(R):
-    vus = {}
-    for q in ("user=borisraduloff", "search=bulgarian+companies", "search=bulgaria+company", "search=companybook"):
-        t = essai(R, "https://www.kaggle.com/api/v1/datasets/list?" + q, 0)
+    vus = set()
+    for q in ("user=borisraduloff&page=1", "search=borisraduloff", "search=bulgarian+trade+register", "search=bulgarian+commercial+register", "search=bulgaria+financial+statements", "search=bulgarian+business", "search=bulgarian+registry", "search=eik+bulgaria", "search=bulgaria+registry", "search=%D1%84%D0%B8%D1%80%D0%BC%D0%B8"):
         try:
-            for d in json.loads(t):
-                if q.startswith("user") or re.search("compan|regist|firm|business", str(d.get("ref")) + str(d.get("title")), re.I):
-                    vus[d["ref"]] = d; print("[bg] kaggle", {k: str(d.get(k))[:200] for k in ("ref", "title", "subtitle", "totalBytes", "licenseName", "lastUpdated", "downloadCount")}, flush=True)
+            time.sleep(1.2)
+            for d in json.loads(R.get("https://www.kaggle.com/api/v1/datasets/list?" + q, 60)):
+                if d["ref"] not in vus and re.search("bulgar|companybook|raduloff|\\.bg", str(d), re.I):
+                    vus.add(d["ref"]); print("[bg] kaggle", q, d["ref"], d.get("totalBytes"), d.get("licenseName"), str(d.get("lastUpdated"))[:10], flush=True)
         except Exception as e:
-            print("[bg] kaggle", str(e)[:100])
-    for r in [r for r in vus if r.startswith("borisraduloff/")]:
-        t = essai(R, "https://www.kaggle.com/api/v1/datasets/view/" + r, 0)
+            print("[bg] kaggle", q, str(e)[:100])
+    t = essai(R, "https://companybook.bg/", 0)
+    print("[bg]", set(re.findall(r'https?://[^"\s<>]*(?:kaggle|huggingface|github)[^"\s<>]*', t)), flush=True)
+    v = {}
+    for q in ("bulgaria", "bulgarian", "българия"):
+        time.sleep(1.2); v.update({d["id"]: 1 for d in json.loads(R.get("https://huggingface.co/api/datasets?limit=1000&search=" + urllib.parse.quote(q), 60))})
+    print("[bg] HF", len(v), [x for x in v if re.search("compan|firm|regist|busin|gov|procure|open|tender|eop|legal", x, re.I)][:60], flush=True)
+    for u in ("https://2020.eufunds.bg/swagger/opendata-v1/swagger.json", "https://2020.eufunds.bg/swagger/exports-v1/swagger.json"):
+        t = essai(R, u, 0)
         try:
-            d = json.loads(t); print("[bg] vue", r, d.get("licenseName"), d.get("licenses"), d.get("description", "")[:4000], flush=True)
+            j = json.loads(t); print("[bg]", j.get("info"), j.get("servers"))
+            for c, x in j["paths"].items():
+                print("[bg]    ", c, [(m, (y.get("summary") or "")[:90], [z.get("name") for z in y.get("parameters", [])]) for m, y in x.items()], flush=True)
         except Exception as e:
-            print("[bg] vue", str(e)[:100])
-        t = essai(R, "https://www.kaggle.com/api/v1/datasets/list/" + r, 0)
-        try:
-            for f in json.loads(t)["datasetFiles"]:
-                print("[bg] fichier", f.get("name"), f.get("totalBytes"), f.get("creationDate"), [(c.get("name"), c.get("type")) for c in f.get("columns") or []], flush=True)
-        except Exception as e:
-            print("[bg] fichiers", str(e)[:100])
-    t = essai(R, "https://companybook.bg/terms", 0); x = re.sub(r"\s+", " ", re.sub(r"<script.*?</script>|<style.*?</style>|<[^>]+>", " ", t, flags=re.S))
-    for i in range(0, min(len(x), 16000), 800):
-        print("[bg] cgu", x[i:i + 800], flush=True)
+            print("[bg] swagger", str(e)[:80])
+    for u in ("https://minimis.minfin.bg/", "https://stateaid.minfin.bg/", "https://ntr.tourism.government.bg/", "https://rta.government.bg/", "https://register.ksb.bg/index-top.php", "https://register.ksb.bg/index-bottom.php", "https://www.cpdp.bg/", "https://212.122.187.196:84/", "https://www.fsc.bg/", "https://bulstat.registryagency.bg/", "https://eservices.bfsa.egov.bg/", "https://www.nap.bg/", "https://portal.nra.bg/", "https://iaaa.government.bg/", "https://www.nsi.bg/", "https://www.bcci.bg/", "https://opendata.government.bg/", "https://opendata.sofia.bg/", "https://egov.government.bg/", "https://www.mtitc.government.bg/", "https://www.bta.bg/"):
+        t = essai(R, u, 160); liens(t, r"регистър|register|открит|отворен|opendata|\.xlsx?|\.csv|\.xml")
 
 
 def recolte(R):
