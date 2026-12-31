@@ -65,33 +65,35 @@ ck = lambda b, q, n=25: f"{b}/api/3/action/package_search?rows={n}&q={urllib.par
 
 
 def sonde(R):
-    D = "https://www.dati.gov.it/opendata"
-    tout(R, ["https://dati.anticorruzione.it/opendata/api/3/action/package_list", "https://dati.anticorruzione.it/opendata/download/dataset/aggiudicatari/filesystem/aggiudicatari_csv.zip",
-             "https://www.incentivitalia.gov.it/open-data/aiuti", "https://www.rna.gov.it/open-data/aiuti", "https://rna.gov.it/",
-             *[ck(D, q) for q in ("aiuti di stato registro nazionale", "elenco imprese partita iva", "imprese ragione sociale codice fiscale", "albo imprese artigiane", "elenco esercizi commerciali", "beneficiari aiuti", "registro imprese elenco", "cooperative elenco")],
-             "https://data.europa.eu/api/hub/search/search?q=registro%20nazionale%20aiuti&filter=dataset&limit=10",
-             "https://opencoesione.gov.it/it/opendata/", "https://opencoesione.gov.it/en/opendata/",
-             "https://portaledati.mimit.gov.it/", "https://portaledati.mimit.gov.it/banca-dati/albo_coop", "https://dati.mimit.gov.it/",
-             "https://indicepa.gov.it/ipa-dati/api/3/action/package_list",
-             "https://www.italiadomani.gov.it/content/sogei-ng/it/it/catalogo-open-data/gare-dei-progetti-del-pnrr.html", "https://www.italiadomani.gov.it/content/sogei-ng/it/it/catalogo-open-data.html",
-             "https://servizi.lavoro.gov.it/runts/it-it/Lista-enti",
-             ck("https://www.dati.lombardia.it", "imprese"), "https://api.eu.socrata.com/api/catalog/v1?domains=www.dati.lombardia.it&q=imprese&limit=60",
-             ck("https://dati.consip.it", "*:*"), ck("https://dati.toscana.it", "imprese elenco"), ck("https://dati.emilia-romagna.it", "imprese"), ck("https://dati.puglia.it/ckan", "imprese"), ck("https://dati.regione.sicilia.it", "imprese"), ck("https://dati.regione.campania.it", "imprese"), ck("https://dati.lazio.it", "imprese"), ck("https://dati.veneto.it", "imprese"), ck("https://dati.trentino.it", "imprese"), ck("https://www.dati.friuliveneziagiulia.it", "imprese"),
-             "https://www.dati.salute.gov.it/", "https://dati.mit.gov.it/catalog/api/3/action/package_list", "https://ruipubblico.ivass.it/rui-pubblica/ng/#/home", "https://bdap-opendata.rgs.mef.gov.it/", "https://www.opencup.gov.it/", "https://dati.inail.it/",
-             "https://www.agenziaentrate.gov.it/portale/web/guest/elenco-complessivo-dei-beneficiari",
-             "https://huggingface.co/api/datasets?search=italian+compan&limit=50", "https://huggingface.co/api/datasets?search=imprese&limit=50", "https://huggingface.co/api/datasets?search=registro+imprese&limit=50"])
-    for q in ("registro nazionale aiuti", "rna aiuti di stato", "imprese italiane csv", "partite iva dataset", "ondata anac", "anac opendata", "opencoesione"):
+    def js(u):
+        time.sleep(1.2); return json.loads(ouvrir(R, u).read())
+    for i in (11452793, 12179651, 24917628, 24902006):
         try:
-            time.sleep(7); j = json.loads(ouvrir(R, "https://api.github.com/search/repositories?per_page=15&q=" + urllib.parse.quote(q)).read()); print(f"[it] github {q} : {j['total_count']} " + " | ".join(f"{i['full_name']} {i['size']}ko {str(i['description'])[:90]} {(i['license'] or {}).get('spdx_id')}" for i in j["items"]), flush=True)
+            j = js(f"https://zenodo.org/api/records/{i}"); m = j["metadata"]; print(f"[it] zenodo {i} {m['title']} ; {m.get('license')} ; {m.get('publication_date')} ; {[(f['key'], f['size']) for f in j['files']][:60]} ; {re.sub('<[^>]+>', ' ', m.get('description') or '')[:2500]}", flush=True)
         except Exception as e:
-            print(f"[it] github {q} {type(e).__name__} {str(e)[:100]}", flush=True)
-    for q in ("huggingface",):
-        for m in ("italian companies", "italy company", "imprese", "aziende", "partita iva", "aiuti di stato", "anac appalti", "italy business"):
-            try:
-                time.sleep(1); j = json.loads(ouvrir(R, "https://huggingface.co/api/datasets?limit=40&search=" + urllib.parse.quote(m)).read()); print(f"[it] hf {m} : {[i['id'] for i in j]}", flush=True)
-                j = json.loads(ouvrir(R, "https://zenodo.org/api/records?size=15&type=dataset&q=" + urllib.parse.quote(m)).read()); print(f"[it] zenodo {m} : {[(i['id'], i['metadata']['title'][:80]) for i in j['hits']['hits']]}", flush=True)
-            except Exception as e:
-                print(f"[it] {m} {type(e).__name__} {str(e)[:100]}", flush=True)
+            print(f"[it] zenodo {i} {type(e).__name__} {str(e)[:100]}", flush=True)
+    for r in ("dataciviclab/rna-aiuti-stato", "ondata/registro_nazionale_aiuti_stato", "SalvatoreFinizio/aiuti-stato-rna", "nicolasambin/aiuti-di-stato-cinema", "Arnold222a/atlante-imprese-italia", "ondata/liberiamoli-tutti", "PeriodThinkTank/analisi-dati-pnrr"):
+        try:
+            j = js(f"https://api.github.com/repos/{r}"); b = j["default_branch"]; t = js(f"https://api.github.com/repos/{r}/git/trees/{b}?recursive=1")["tree"]; f = sorted([(x.get("size", 0), x["path"]) for x in t if x["type"] == "blob"], reverse=True)[:25]
+            print(f"[it] gh {r} {(j['license'] or {}).get('spdx_id')} {j['pushed_at']} ; {f}", flush=True)
+            for n in ("README.md", "readme.md"):
+                try:
+                    x = ouvrir(R, f"https://raw.githubusercontent.com/{r}/{b}/{n}").read().decode("utf-8", "replace"); x = re.sub(r"\s+", " ", x)
+                    for k in range(0, min(len(x), 6000), 850):
+                        print("[it]   " + x[k:k + 850], flush=True)
+                    print(f"[it]   adresses {sorted(set(re.findall(r'https?://[^ )>`]+', x)))[:60]}"[:890], flush=True); break
+                except urllib.error.HTTPError:
+                    pass
+            for l in js(f"https://api.github.com/repos/{r}/releases?per_page=5"):
+                print(f"[it]   release {l['tag_name']} {[(a['name'], a['size']) for a in l['assets']][:20]}", flush=True)
+        except Exception as e:
+            print(f"[it] gh {r} {type(e).__name__} {str(e)[:100]}", flush=True)
+    for q in ("*",):
+        for off in (0, 100, 200, 300):
+            j = js(f"https://api.eu.socrata.com/api/catalog/v1?domains=www.dati.lombardia.it&limit=100&offset={off}&only=dataset&q=elenco")
+            L = [x["resource"] for x in j["results"]]; L = [(x["id"], x["name"][:70], len(x["columns_field_name"])) for x in L if re.search(r"(?i)codice_?fisc|partita_?iva|p_iva|cf_|_cf|ragione_soc|denominazione", " ".join(x["columns_field_name"]))]
+            for k in range(0, len(L), 9):
+                print(f"[it] lombardia {j['resultSetSize']} {L[k:k + 9]}", flush=True)
 
 
 def recolte(R):
