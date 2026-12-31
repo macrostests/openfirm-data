@@ -36,22 +36,48 @@ def tableau(R, u):
     time.sleep(1)
 
 
+AT = "https://info.portaldasfinancas.gov.pt/pt/dgci/divulgacao/"
+LST = AT + "Area_Beneficios_Fiscais/Listas_de_contribuintes_com_beneficios_fiscais/Paginas/"
+
+
+def fichiers_at(R):
+    """Listes annuelles des contribuables ayant des avantages fiscaux (art. 15-A EBF) : adresses des classeurs."""
+    F = {}; P = []
+    for a in range(2010, 2027):
+        P += [LST + f"contribuintes_com_beneficios_fiscais_{a}.aspx", LST + f"contribuintes-com-beneficios-fiscais-{a}.aspx"] + ([AT + f"estatisticas/Pages/contribuintes-com-beneficios-fiscais-{a}.aspx"] if a < 2015 else [])
+    for u in P:
+        a = int(re.search(r"(20\d\d)[.]aspx", u).group(1))
+        if F.get(a):
+            continue
+        s, d, k = lire(R, u); time.sleep(1); t = d.decode("utf8", "replace")
+        L = sorted({urllib.parse.urljoin(u, x) for x in re.findall(r'(?i)href="([^"]+[.](?:xlsx?|csv|zip|pdf|ods))"', t) if re.search("(?i)benef|BF", x) and not re.search(r"(?i)listagem|manual|relatorio", x)}); print("[at]", a, s, [x.rsplit("/", 1)[1] for x in L])
+        if L:
+            F[a] = L
+    return F
+
+
 def sonde(R):
-    B = "https://portugal2020.pt/wp-content/uploads/"
-    for f in ("PT2020-Lista-Operacoes-a-publicar_Relat-Finais.xlsx", "REACT-EU-Lista-Operacoes-a-publicar_Relat-Finais.xlsx"):
-        tableau(R, B + f)
-    A = "https://info.portaldasfinancas.gov.pt/pt/dgci/divulgacao/Area_Beneficios_Fiscais/Listas_de_contribuintes_com_beneficios_fiscais/Paginas/"
-    for u in ("https://info.portaldasfinancas.gov.pt/pt/U-Tax/despesa_fiscal/listas_contribuintes_com_beneficios_fiscais-art-15-a-ebf/Paginas/default.aspx", A + "contribuintes_com_beneficios_fiscais_2024.aspx", A + "contribuintes_com_beneficios_fiscais_2018.aspx", "https://info.portaldasfinancas.gov.pt/pt/U-Tax/despesa_fiscal/lista-beneficios-fiscais/Paginas/default.aspx"):
-        page(R, u, 500, r"(?i)[.](xlsx?|pdf|zip|csv|ods)|benef.*aspx")
-    D = "https://static.portaldasfinancas.gov.pt/app/devedores_static/"
-    for x in ("C1.html", "C6.html"):
-        t = page(R, D + x, 0); print("[dev]", x, "NIPC", len(re.findall(r"(?<!\d)[4-9]\d{8}(?!\d)", t)), "lignes", t.lower().count("<tr"), re.sub(r"\w", "a", re.sub(r"\s+", " ", t[3000:3600])))
-    t = page(R, "https://dadosabertos.turismodeportugal.pt/sitemap.xml", 0); print("[tur]", re.findall(r"<loc>([^<]+)", t))
-    page(R, "https://www.iapmei.pt/pt/sobre-o-iapmei/instrumentos-de-gestao/beneficios-concedidos-pelo-iapmei/", 200, r"(?i)[.](xlsx?|pdf|zip|csv|ods)")
-    page(R, "https://www.iapmei.pt/PRODUTOS-E-SERVICOS/Qualificacao-Certificacao/PME-Lider.aspx", 0, r"(?i)[.](xlsx?|pdf|zip|csv|ods)|lista|pesquis")
-    page(R, "https://www.impic.pt/impic/", 0, r"(?i)consult|empres|pesq")
-    for h in ("compete2030.gov.pt", "norte2030.pt", "www.compete2020.gov.pt", "www.iefp.pt", "www.infarmed.pt", "www.dgav.pt", "www.dgeg.gov.pt", "apambiente.pt", "pessoas2030.gov.pt", "www.fundoambiental.pt", "www.igf.gov.pt", "www.anacom.pt", "www.erse.pt", "services.arcgis.com", "eportugal.gov.pt", "www.gov.pt"):
-        s, d, k = lire(R, f"https://{h}/robots.txt", 1500); print("[robots]", h, s, re.sub(r"\s*\n\s*", " / ", d.decode("utf8", "replace"))[:300])
+    subprocess = __import__("subprocess"); subprocess.run("pip install -q pypdf", shell=True)
+    F = fichiers_at(R)
+    for a, L in F.items():
+        for u in L:
+            if re.search("(?i)xlsx?$", u) and not re.search("(?i)agregad", u):
+                tableau(R, u.replace(" ", "%20"))
+    from pypdf import PdfReader
+    for x in ("C1", "C3", "C6"):
+        d = lire(R, f"https://static.portaldasfinancas.gov.pt/app/devedores_static/listaF{x}.pdf", 50000000); p = PdfReader(io.BytesIO(d[1])) if d[0] == 200 else None; t = "\n".join(q.extract_text() for q in p.pages[:3]) if p else ""
+        print("[dev]", x, d[0], len(d[1]), len(p.pages) if p else 0, repr(re.sub(r"[A-Za-zÀ-ÿ]", "a", re.sub(r"\d", "9", t[600:1000])))); time.sleep(1)
+    t = page(R, "https://www.impic.pt/impic//pt-pt/consultar/empresas-titulares-de-alvara-de-empreiteiro-de-obras-publicas", 1200, "(?i)consultar|pesq"); print("[formes]", [re.sub(r"\s+", " ", x)[:250] for x in re.findall(r"(?is)<(?:form|input|select|iframe|button)[^>]*>", t)][:40], "captcha", "captcha" in t.lower())
+    t = page(R, "https://dadosabertos.turismodeportugal.pt/sitemap.xml", 0)
+    for x in sorted(set(re.findall(r"content/([0-9a-f]{32})", t))):
+        s, d, k = lire(R, f"https://www.arcgis.com/sharing/rest/content/items/{x}?f=json"); j = json.loads(d or b"{}"); print("[tur]", x, s, j.get("title"), j.get("type"), j.get("url"), re.sub("<[^>]+>", " ", str(j.get("licenseInfo")))[:150]); time.sleep(1)
+        if j.get("url") and "Server" in j.get("type", ""):
+            s, d, k = lire(R, j["url"] + "/layers?f=json"); 
+            for l in (json.loads(d or b"{}").get("layers") or []) if s == 200 else [{"name": s}]:
+                print("[tur]    couche", l.get("id"), l.get("name"), [f["name"] for f in l.get("fields") or []][:60], "max", l.get("maxRecordCount")); 
+            time.sleep(1)
+    for u in ("https://compete2030.gov.pt/", "https://www.compete2020.gov.pt/", "https://www.igf.gov.pt/", "https://www.adcoesao.pt/", "https://recuperarportugal.gov.pt/transparencia/", "https://www.igf.gov.pt/inicio.aspx"):
+        page(R, u, 150, r"(?i)[.](xlsx?|csv)|lista|aprovad|subven|transpar")
 
 
 def recolte(R):
