@@ -2683,7 +2683,7 @@ def bosnie():   # 22.12 : registres des tribunaux (Fédération de BiH et distri
         f = f.mask(f.isna() & n.str.contains(motif), code)
     d["forme_brute"] = f
     print(f"[ba] villes {d['ville'].value_counts().head(12).to_dict()} ; formes {d['forme_brute'].value_counts().head(10).to_dict()}", flush=True)
-    d["pays"] = "ba"; d["id"] = "ba:" + d["numero"]
+    d["x_adresse"] = d["adresse"].fillna("").str.strip(" ,").where(d["adresse"].fillna("").str.strip(" ,").ne("")); d["pays"] = "ba"; d["id"] = "ba:" + d["numero"]   # 31.12 : adresse du siège
     d["source"] = "Registri poslovnih subjekata u BiH (bizreg.pravosudje.ba)"; d["licence"] = "consultation publique, à titre d'information"
     ecrire("ba", d, {"note": "Fédération de BiH et Brčko ; Republika Srpska absente (registre séparé)"})
 
@@ -4677,7 +4677,7 @@ def samoa():
 
 def iles_vierges_us():
     """22.12 : Îles Vierges américaines, Division of Corporations and Trademarks (registre public « Corporation Search », « without creating a user account ») ; ni captcha ni interdiction trouvée.
-    Recherche « commence par », une lettre ou un chiffre à la fois, 200 lignes par page. L'agent et l'adresse complète ne sont pas gardés."""
+    Recherche « commence par », une lettre ou un chiffre à la fois, 200 lignes par page. L'agent n'est pas gardé."""
     if not permis("https://www.corporationsandtrademarks.vi.gov/usvi-master/"):
         raise RuntimeError("vi : interdit par robots.txt")
     d = catalyst("vi", "https://www.corporationsandtrademarks.vi.gov/usvi-master/", "Search for an Entity", ["Corporations Register", "Business Names Register"], "US Virgin Islands, Office of the Lieutenant Governor, Division of Corporations and Trademarks", 15000,
@@ -4690,6 +4690,7 @@ def iles_vierges_us():
     d["individuelle"] = d["forme_brute"].fillna("").str.contains("(?i)sole prop"); print(f"[vi] villes {d['ville'].value_counts().to_dict()} ; statuts {d['etat'].value_counts().to_dict()} ; formes {d['forme_brute'].value_counts().head(40).to_dict()} ; {d['statut'].value_counts().to_dict()}", flush=True)
     if d["statut"].eq("actif").sum() < 2000:
         raise RuntimeError("vi : statuts non reconnus, rien n'est écrit")
+    d["x_adresse"] = d["adr"].where(d["adr"].fillna("").astype(str).str.strip().ne("") & ~d["forme_brute"].fillna("").str.contains("(?i)trade ?name|sole prop|partnership")); d["x_situation"] = d["etat"]   # 31.12 : adresse du siège, sociétés seulement
     ecrire("vi", avec_gleif("vi", d), {"note": "registre complet (sociétés et noms commerciaux) ; ville déduite du code postal"})
 
 
@@ -5218,7 +5219,11 @@ def cuba():
     print(f"[cu] fichier {u.split('/')[-1]} ; {len(d)} entités ; {len(a)} communes GeoNames ; provinces {province} ; doublons {double} ; {d['DPA'].nunique()} codes, {len(ville)} reliés à un nom {dict(sorted(ville.items()))} ; part médiane d'adresses qui citent la commune {pd.Series(parts).median():.2f}", flush=True)
     o = pd.DataFrame({"pays": "cu", "id": "cu:" + d["CODIGO"].str.strip(), "numero": d["CODIGO"].str.strip(), "nom": d["DESC"].str.replace(r"\s+", " ", regex=True).str.strip(), "forme_brute": d["DESFO"].str.strip(), "statut": "actif", "ville": d["DPA"].str.strip().map(ville), "activite_brute": d.get("DESCRIPCION NAE"),
                       "source": "ONEI (Cuba), DUINE, " + re.sub(r"[_]+", " ", u.split("/")[-1])[6:-5].strip(" 1").lower(), "licence": "publication officielle, licence non précisée", "individuelle": False})
-    print(f"[cu] sans ville {int(o['ville'].isna().sum())}", flush=True)
+    print(f"[cu] sans ville {int(o['ville'].isna().sum())} ; colonnes {list(d.columns)}", flush=True)
+    o["x_adresse"] = d["DIREC"].str.replace(r"\s+", " ", regex=True).str.strip()   # 31.12 : adresse de l'entité
+    for k, q in (("organisme", "DESCRIPCION ORGANISMO"), ("sigle", "SIGLAS"), ("activite_code", "NAE")):
+        if q in d.columns:
+            o["x_" + k] = d[q].str.strip()
     ecrire("cu", avec_gleif("cu", o), {"fichier": u.split("/")[-1], "note": "entités en activité selon l'ONEI ; date de création non fournie ; commune déduite des adresses"})
 
 
@@ -7190,6 +7195,7 @@ def curacao():
     for r, f in ((r"^STICHTING|^FUNDASHON|FOUNDATION", "Stichting"), (r"\bN[.]? ?V[.]?(?: |$|\()", "N.V."), (r"\bB[.]? ?V[.]?(?: |$|\()", "B.V."), (r"^VERENIGING|^ASOSIASHON", "Vereniging"), (r"\bC[.]? ?V[.]?$", "C.V."), (r"\bV[.]? ?O[.]? ?F[.]?$", "V.O.F."), (r"^COOPERATI|^COÖPERATI", "Coöperatie")):
         d.loc[d["forme_brute"].isna() & m.str.contains(r, regex=True), "forme_brute"] = f
     d["statut"] = "autre"; d["pays"] = "cw"; d["id"] = "cw:" + d["numero"]; d["numero_registre"] = d["numero"]; d["source"] = "Curaçao Chamber of Commerce & Industry (Registry Search)"; d["licence"] = "recherche publique, aucune licence écrite"
+    d["x_nom_commercial"] = d["commercial"].where(d["commercial"].fillna("").ne(""))   # 31.12
     ecrire("cw", avec_gleif("cw", d.reset_index(drop=True)), {"note": "statut actuel non fourni ; adresse non gardée"}); L.fini()
 
 
@@ -11535,6 +11541,7 @@ def tanzanie_ecrire(vus):
     e = d["etat"].fillna("").str.strip(); d["statut"] = "autre"; d.loc[e.str.fullmatch(r"(?i)registered"), "statut"] = "actif"; d.loc[e.str.contains(r"(?i)ceas|dissol|struck|dereg|wound|cancel"), "statut"] = "radie"; d["individuelle"] = d["forme_brute"].fillna("").str.strip().eq("Individual")
     d["ville"] = d["adr"].fillna("").str.split(",").str[0].str.strip().replace("", None); d["code_postal"] = d["adr"].fillna("").str.extract(r",\s*(\d{5})\s*(?:,|$)")[0]; d["pays"] = "tz"; d["id"] = "tz:" + d["cle"]; d["numero_registre"] = d["cle"].str[3:]; d["source"] = "BRELA (Tanzanie), recherche gratuite"; d["licence"] = "consultation publique (zone grise acceptée)"
     r2().put_object(Bucket="openfirm-site", Key="_state/europe/tz-avance/dernier.json", Body=json.dumps(vus, ensure_ascii=False).encode())
+    d["x_adresse"] = d["adr"].where(d["adr"].fillna("").astype(str).str.strip().ne("")); d["x_situation"] = d["etat"]   # 31.12
     ecrire("tz", avec_gleif("tz", d.reset_index(drop=True)))
 
 
@@ -13119,6 +13126,7 @@ def tunisie_ecrire(e, partiel):
     d["ville"] = bur.where(~bur.str.contains(r"RNE|Juridiction|Guchet|Instance|Auto|null", regex=True)).str.replace(r"^API\s+|\s+\d+$", "", regex=True).replace({"Baja": "Béja", "Gasserine": "Kasserine", "Jandouba": "Jendouba", "Kebelli": "Kébili", "Le Kef": "El Kef", "Mannouba": "La Manouba", "Mednine": "Médenine", "Tataouin": "Tataouine", "Seliana": "Siliana", "Gabes": "Gabès", "": None})
     d["forme_brute"] = tunisie_formes(d); d["pays"] = "tn"; d["id"] = "tn:" + d["numero"]; d["numero_registre"] = d["numero"]; d["source"] = "Registre national des entreprises (Tunisie), recherche publique"; d["licence"] = "réutilisation permise par les conditions du site, propriété du RNE"
     print(f"[tn] {n0} lues, {len(d)} avec un nom ; statuts {d['statut'].value_counts().to_dict()} ; villes {d['ville'].value_counts().head(30).to_dict()}", flush=True)
+    d["x_nom_ar"] = p(d["ar"]); d["x_nom_commercial"] = p(d["com"]); d["x_situation"] = p(d["etat"])   # 31.12
     ecrire("tn", avec_gleif("tn", d.reset_index(drop=True)), dict({"note": "personnes morales ; la ville est celle du bureau régional du registre"}, **({"partiel": True} if partiel else {})))
 
 

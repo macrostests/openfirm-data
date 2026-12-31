@@ -1,1 +1,1 @@
-us-dc,us-de,pf,nc-ridet,ge
+ba,cu,vi,pl-details,cr,us-nj,us-id
