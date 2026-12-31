@@ -86,14 +86,17 @@ SIGLES = {"bv": "B.V.", "nv": "N.V.", "vof": "V.O.F.", "ua": "U.A.", "ba": "B.A.
 
 
 def lisible(slug):   # « jansen-bouw-bv » -> « Jansen Bouw B.V. »
-    m = [w for w in slug.split("-") if w]; r = []
+    m = [w for w in slug.split("-") if w]; r = []; fin = set(SIGLES) | {"in", "liquidatie", "oprichting", "io"}
     for i, w in enumerate(m):
-        r.append(SIGLES[w] if w in SIGLES and i and i >= len(m) - 2 else w if w in PETITS and i else w.upper() if len(w) > 1 and not re.search(r"[aeiouy]", w) and w.isalpha() and len(w) < 5 else w[:1].upper() + w[1:])
+        r.append(SIGLES[w] if w in SIGLES and i and set(m[i:]) <= fin else w if w in PETITS and i else w.upper() if len(w) > 1 and not re.search(r"[aeiouy]", w) and w.isalpha() and len(w) < 5 else w[:1].upper() + w[1:])
     return " ".join(r)[:300]
 
 
-FORMES = [(r"(?:^|-)stichting(?:-|$)", "Stichting"), (r"(?:^|-)(?:vereniging|vve|vereniging-van-eigenaars)(?:-|$)", "Vereniging"), (r"(?:-|^)(?:bv|b-v)(?:-in-liquidatie)?$", "Besloten Vennootschap"), (r"-(?:nv|n-v)$", "Naamloze Vennootschap"),
-          (r"-(?:vof|v-o-f)$", "Vennootschap Onder Firma"), (r"(?:cooperatie|cooperatieve|cooperatief)|-ua$", "Coöperatie"), (r"^maatschap-|-maatschap$", "Maatschap")]
+TETES = [("besloten-vennootschap", "Besloten Vennootschap"), ("europese-naamloze-vennootschap-se", "Europese Vennootschap (SE)"), ("naamloze-vennootschap", "Naamloze Vennootschap"), ("vereniging-van-eigenaars", "Vereniging van Eigenaars"), ("vereniging", "Vereniging"), ("stichting", "Stichting"), ("cooperatie", "Coöperatie"),
+         ("kerkgenootschap", "Kerkgenootschap"), ("publiekrechtelijke-rechtspersoon", "Publiekrechtelijke Rechtspersoon"), ("onderlinge-waarborg-maatschappij", "Onderlinge Waarborgmaatschappij"), ("overige-privaatrechtelijke-rechtspersoon", "Overige Privaatrechtelijke Rechtspersoon")]
+MORALE = r"(?i)\b(?:b\.? ?v|n\.? ?v|u\.? ?a|b\.? ?a)\b\.?|\b(?:stichting|stg|sticht|vereniging|ver|vve|cooperati\w*|coöperati\w*|besloten|naamloze|holding|beheer)\b"
+OK_SRC = "OpenKVK (openkvk.nl), plan du site : personnes morales du Handelsregister, numéro KVK, forme et nom"
+OK_LIC = "republication privée du Handelsregister (KVK), licence non précisée sur le site ; le même éditeur annonce CC BY-SA pour son API ; nom reconstitué depuis l'adresse de la page"
 
 
 def digimv(R):
@@ -117,40 +120,101 @@ def socle(R):
     x = d["slug"].str.extract(r"^(?:(.*?)-)?(\d{8})$"); m = x[1].notna() & d["etab"].eq("")   # première lecture : numéro KVK resté dans le nom
     d.loc[m, "etab"] = d["kvk"][m]; d.loc[m, "kvk"] = x[1][m]; d.loc[m, "slug"] = x[0][m].fillna("")
     print(f"[nl] {len(d)} adresses, {int(d['etab'].eq('').sum())} sans numéro interne, {d['kvk'].nunique()} numéros KVK, noms par numéro {d.groupby('kvk')['slug'].nunique().value_counts().head(5).to_dict()}, sans nom {int(d['slug'].eq('').sum())}", flush=True)
-    d = d[d["slug"].ne("")]; d = d.assign(_p=d["etab"].ne("")).sort_values(["kvk", "_p", "etab"], kind="stable")
-    g = d.drop_duplicates(["kvk", "slug"]).copy(); g["autre"] = g["slug"].map(lisible); g = g[g["kvk"].duplicated(keep="first")].groupby("kvk")["autre"].agg(lambda v: " ; ".join(list(v)[:5]))
-    n = d.groupby("kvk").size(); d = d.drop_duplicates("kvk").set_index("kvk"); d["x_autres_noms"] = g.reindex(d.index); d["x_etablissements"] = n.reindex(d.index).astype(str); return d
+    p = d[d["etab"].eq("")].drop_duplicates("kvk").set_index("kvk"); e = d[d["etab"].ne("")].copy(); h = e["slug"].str.startswith("hoofdvestiging-"); e["slug"] = e["slug"].str.replace(r"^(?:hoofdvestiging|nevenvestiging)-", "", regex=True)
+    p["forme"] = None; p["ns"] = p["slug"]
+    for t, f in reversed(TETES):   # la forme la plus précise en dernier
+        m = p["slug"].str.startswith(t + "-"); p.loc[m, "forme"] = f; p.loc[m, "ns"] = p["slug"][m].str[len(t) + 1:]
+    s = e[~e["kvk"].isin(p.index)].assign(_h=~h).sort_values("_h", kind="stable").drop_duplicates("kvk").set_index("kvk"); s["forme"] = None; s["ns"] = s["slug"]; d = R.pd.concat([p, s])[["ns", "forme", "maj"]]
+    e["ns"] = e["kvk"].map(d["ns"]); g = e[e["slug"].ne(e["ns"])].drop_duplicates(["kvk", "slug"]); d["x_autres_noms"] = g.assign(a=g["slug"].map(lisible)).groupby("kvk")["a"].agg(lambda v: " ; ".join(list(v)[:6])).reindex(d.index)
+    d["x_etablissements"] = e.groupby("kvk").size().reindex(d.index); print("[nl] formes", d["forme"].value_counts(dropna=False).to_dict(), "autres noms", int(d["x_autres_noms"].notna().sum()), flush=True); return d
+
+
+def soins(R):
+    """Déclarations publiques des soignants (DigiMV) : numéro KVK, nom, lieu, dernière année d'abord."""
+    import xml.etree.ElementTree as E, zipfile
+    T = []; L = [x for _, x in digimv(R) if re.search(r"part-1|2023_Multiple", x)][:3]
+    q = lambda e: e.tag.split("}")[-1]; at = lambda e, n: next((v for k, v in e.attrib.items() if k.endswith("}" + n)), None)
+    for u in L:
+        if not R.permis(u):
+            continue
+        time.sleep(1.1); R.telecharger(u, "/tmp/dg.ods"); ici = tete = None; n0 = len(T)
+        for ev, e in E.iterparse(zipfile.ZipFile("/tmp/dg.ods").open("content.xml"), events=("start", "end")):
+            if ev == "start":
+                if q(e) == "table":
+                    ici = at(e, "name"); tete = None
+                continue
+            if q(e) == "table" and ici == "RowData_01":
+                break
+            if q(e) == "table-row":
+                if ici == "RowData_01":
+                    v = []
+                    for c in e:
+                        v += [" ".join("".join(p.itertext()) for p in c if q(p) == "p")] * min(int(at(c, "number-columns-repeated") or 1), 300)
+                    if tete is None:
+                        tete = v; I = {k: tete.index(k) if k in tete else None for k in ("KvkNummer", "Naam", "Postcode", "Plaats")}; print("     ", u[-60:], len(v), "colonnes", [c for c in v[:30]] if "KvkNummer" in v else "sans KvkNummer", flush=True)
+                    elif I["KvkNummer"] is not None:
+                        T.append(tuple(v[i].strip() if i is not None and i < len(v) else "" for i in I.values()))
+                e.clear()
+        print("     ", len(T) - n0, "lignes", flush=True)
+    d = R.pd.DataFrame(T, columns=["kvk", "nom", "cp", "ville"]); d["kvk"] = d["kvk"].str.replace(r"\D", "", regex=True); return d[d["kvk"].str.fullmatch(r"\d{8}") & d["nom"].ne("")].drop_duplicates("kvk")
+
+
+def construire(R):
+    import hashlib, zipfile
+    pd = R.pd; d = socle(R); V = lambda x: x.fillna("").astype(str).str.replace(r"\s+", " ", regex=True).str.strip()
+    try:   # comparaison avec les totaux ouverts du KVK (sans noms ni numéros)
+        R.telecharger("https://www.kvk.nl/download/kvk-open-dataset-basis-bedrijfsgegevens.zip", "/tmp/k.zip"); k = pd.read_csv(zipfile.ZipFile("/tmp/k.zip").open("kvk-open-dataset-basis-bedrijfsgegevens.csv"), sep=";", dtype=str, usecols=["Actief", "Rechtsvorm"]); print("[nl] totaux du KVK", len(k), k.value_counts().head(20).to_dict(), flush=True)
+    except Exception as e:
+        print("[nl] totaux du KVK :", type(e).__name__, str(e)[:120], flush=True)
+    L = []   # listes nommées avec numéro KVK
+    f = "/tmp/fi.csv"; time.sleep(1.1); R.telecharger("https://www.rijksfinancien.nl/sites/default/files/bestanden/open_data/Financiele_instrumenten_2017-2024.csv", f); e = R.lire_csv(f); e = e[~V(e["Rechtsvorm"]).str.lower().isin(["particulier"])].sort_values("Begrotingsjaar", ascending=False)
+    e = pd.DataFrame({"kvk": V(e["KVKnummer"]).str.replace(r"\.0$", "", regex=True), "nom": V(e["Ontvanger"]), "ville": V(e["Plaats"]), "cp": "", "forme": V(e["Rechtsvorm"])}); e["kvk"] = e["kvk"].where(e["kvk"].str.len().ge(7), "").str.zfill(8)
+    e = e.assign(_v=e["ville"].eq("")).sort_values("_v", kind="stable").drop_duplicates("kvk"); L.append(e.assign(source="Ministère des Finances (rijksfinancien.nl), Financiële instrumenten 2017-2024", licence="domaine public (Public Domain Mark 1.0)"))
+    u = "https://ind.nl/nl/openbaar-register-erkende-referenten/openbaar-register-arbeid"
+    if R.permis(u):
+        t = R.get(u).decode("utf8", "ignore"); T = re.findall(r"(?s)<tr[^>]*>\s*<t[hd][^>]*>(.*?)</t[hd]>\s*<t[hd][^>]*>\s*(\d{8})\s*</t[hd]>", t); L.append(pd.DataFrame([(b, html.unescape(re.sub(r"<[^>]+>", "", a)).strip(), "", "", "") for a, b in T], columns=["kvk", "nom", "ville", "cp", "forme"]).assign(source="IND, registre public des sponsors reconnus (travail)", licence="publication officielle, licence non précisée"))
+    try:
+        L.append(soins(R).assign(forme="", source="CIBG, Jaarverantwoording zorg (DigiMV), jeu de données public", licence="publication officielle, licence non précisée"))
+    except Exception as x:
+        print("[nl] soins non lus :", type(x).__name__, str(x)[:200], flush=True)
+    c = pd.concat(L, ignore_index=True); c = c[c["kvk"].str.fullmatch(r"\d{8}") & c["kvk"].ne("00000000") & c["nom"].str.len().gt(1)]; print("[nl] listes avec numéro", c["source"].value_counts().to_dict(), "numéros", c["kvk"].nunique(), "hors socle", c[~c["kvk"].isin(d.index)]["kvk"].nunique(), flush=True)
+    R.r2().download_file("openfirm-site", "_state/europe/nl/entreprises.parquet", "/tmp/nl0.parquet"); a = pd.read_parquet("/tmp/nl0.parquet"); r = V(a["numero_registre"]).str.replace(r"^NL[- ]?|\D", "", regex=True); r = r.where(~r.str.fullmatch(r"\d{7}"), "0" + r); a["k"] = V(a["numero"]).where(V(a["numero"]).str.fullmatch(r"\d{8}"), r.where(r.str.fullmatch(r"\d{8}"), ""))
+    a = a.assign(_l=a["lei"].isna(), _s=a["statut"].ne("actif")).sort_values(["_l", "_s"], kind="stable")
+    N = now(R); A = anbi(R)
+    # orthographe officielle : même numéro d'abord, sinon même nom ; les noms tout en capitales ne servent pas
+    d["cle"] = d["ns"].str.replace("-", "", regex=False); ecrits = pd.concat([a[["k", "nom"]].rename(columns={"k": "kvk"}), c[["kvk", "nom"]], N[["nom"]].assign(kvk=""), A[["nom"]].assign(kvk="")], ignore_index=True); ecrits["nom"] = V(ecrits["nom"]); ecrits["cle"] = cle(R, ecrits["nom"]); ecrits = ecrits[ecrits["cle"].ne("")]
+    B = ecrits[ecrits["nom"].map(lambda x: x != x.upper() and x != x.lower())]; M = dict(zip(B["cle"][::-1], B["nom"][::-1])); d["nom"] = d["cle"].map(M); d["x_nom_reconstitue"] = d["nom"].isna().map({True: "oui", False: None}); d["nom"] = d["nom"].fillna(d["ns"].map(lisible))
+    x = ecrits[ecrits["kvk"].isin(d.index)]; x = x[x["cle"].ne(x["kvk"].map(d["cle"]))].drop_duplicates(["kvk", "cle"]).groupby("kvk")["nom"].agg(lambda v: " ; ".join(list(v)[:4])); y = x.reindex(d.index); d["x_autres_noms"] = d["x_autres_noms"].where(y.isna(), y.where(d["x_autres_noms"].isna(), d["x_autres_noms"].fillna("") + " ; " + y.fillna("")))
+    o = pd.DataFrame({"numero": d.index, "nom": d["nom"].values, "forme_brute": d["forme"].values, "statut": "autre", "x_autres_noms": d["x_autres_noms"].values, "x_etablissements": d["x_etablissements"].map(lambda v: str(int(v)) if v == v and v else None).values, "x_nom_reconstitue": d["x_nom_reconstitue"].values, "source": OK_SRC, "licence": OK_LIC, "cle": d["cle"].values, "individuelle": False}, index=d.index)
+    o["x_situation"] = d["ns"].str.contains(r"-in-liquidatie(?:-|$)", regex=True).map({True: "en liquidation (d'après le nom)", False: None})
+    b = a[a["k"].ne("")].drop_duplicates("k").set_index("k"); com = b.reindex(o.index)
+    for z in ("lei", "date_debut", "date_fin", "code_postal", "ville", "activite_brute"):
+        o[z] = com[z]
+    o["statut"] = com["statut"].where(com["statut"].isin(["actif", "radie"]) & com["lei"].notna(), "autre"); o["forme_brute"] = o["forme_brute"].fillna(com["forme_brute"])
+    j = c.drop_duplicates("kvk").set_index("kvk"); j2 = c[c["ville"].ne("")].drop_duplicates("kvk").set_index("kvk")["ville"]; j3 = c[c["cp"].ne("")].drop_duplicates("kvk").set_index("kvk")["cp"]
+    vide = lambda s: s.where(s.fillna("").astype(str).str.strip().ne(""), None); seul = ~o["cle"].duplicated(keep=False)   # lieu pris par le nom : seulement si le nom est unique des deux côtés
+    N["c"] = cle(R, N["nom"]); A["c"] = cle(R, A["nom"]); Nu = N[~N["c"].duplicated(keep=False)].set_index("c")["ville"]; Au = A[~A["c"].duplicated(keep=False)].set_index("c")
+    for s in (j2.reindex(o.index), o["cle"].map(Au["ville"]).where(seul), o["cle"].map(Nu).where(seul)):
+        o["ville"] = vide(o["ville"]).fillna(vide(s))
+    o["code_postal"] = vide(o["code_postal"]).fillna(j3.reindex(o.index)); o["x_anbi_depuis"] = o["cle"].map(Au[Au["fin"].eq("")]["debut"]).where(seul); o["x_site"] = vide(o["cle"].map(Au["site"]).where(seul))
+    print("[nl] socle", len(o), "nom officiel", int(o["x_nom_reconstitue"].isna().sum()), "ville", int(o["ville"].notna().sum()), "ANBI", int(o["x_anbi_depuis"].notna().sum()), "LEI", int(o["lei"].notna().sum()), flush=True)
+    # hors socle : base d'avant, puis les listes avec numéro, puis les listes sans numéro
+    connus = set(o["cle"]) | set(cle(R, pd.Series([v for t in d["x_autres_noms"].dropna() for v in t.split(" ; ")]))); ok = set(o["numero"])
+    r1 = a[a["k"].ne("") & ~a["k"].isin(ok)]; r0 = a[a["k"].eq("") & (a["lei"].notna() | ~cle(R, a["nom"]).isin(connus))]; ok |= set(r1["k"]); print("[nl] base d'avant hors socle", len(r1), "avec numéro,", len(r0), "sans", flush=True)
+    r2 = c[~c["kvk"].isin(ok)].drop_duplicates("kvk"); fo = r2["forme"].replace("", None); r2 = pd.DataFrame({"numero": r2["kvk"], "nom": r2["nom"], "forme_brute": fo, "statut": "autre", "ville": vide(r2["ville"]), "code_postal": vide(r2["cp"]), "source": r2["source"], "licence": r2["licence"], "individuelle": fo.fillna("").str.contains("(?i)eenmanszaak") | (fo.isna() & ~r2["nom"].str.contains(MORALE + r"|\b(?:v\.?o\.?f|maatschap|c\.?v)\b", regex=True))})
+    connus |= set(cle(R, pd.concat([r1["nom"], r0["nom"], r2["nom"]])))
+    z = A[~A["c"].isin(connus) & ~A["nom"].str.contains(MORALE, regex=True)]; r3 = pd.DataFrame({"numero": "RSIN" + z["rsin"], "nom": z["nom"], "statut": "autre", "ville": vide(z["ville"]), "x_anbi_depuis": vide(z["debut"]).where(z["fin"].eq("")), "x_site": vide(z["site"]), "source": "Belastingdienst, organismes d'utilité publique (ANBI)", "licence": "CC0", "individuelle": False}); connus |= set(z["c"])
+    z = N[~N["c"].isin(connus) & N["c"].str.len().gt(2)]; print("[nl] ANBI hors socle", int((~A["c"].isin(connus)).sum()) + len(r3), "dont gardés", len(r3), "; NOW hors socle", len(z), "dont personnes morales sous une autre écriture (non ajoutées)", int(z["nom"].str.contains(MORALE, regex=True).sum()), flush=True)
+    z = z[~z["nom"].str.contains(MORALE, regex=True)]; soc = z["nom"].str.contains(r"(?i)\bv\.? ?o\.? ?f\b|\bmaatschap\b|\bfirma\b|\bc\.? ?v\b", regex=True); r4 = pd.DataFrame({"numero": "NOW-" + z["k"].map(lambda v: hashlib.sha256(v.encode()).hexdigest()[:12]), "nom": z["nom"], "statut": "autre", "ville": vide(z["ville"]), "forme_brute": z["nom"].str.contains(r"(?i)\bv\.? ?o\.? ?f\b", regex=True).map({True: "Vennootschap Onder Firma", False: None}), "source": "UWV, registre des aides à l'emploi NOW 2020-2022", "licence": "publication officielle, licence non précisée", "individuelle": ~soc})
+    print("[nl] ajouts", {"listes avec numéro": len(r2), "ANBI": len(r3), "NOW": len(r4), "NOW sociétés de personnes": int(soc.sum())}, flush=True)
+    n = pd.concat([o.reset_index(drop=True), r2, r3, r4], ignore_index=True); n["pays"] = "nl"; n["id"] = "nl:" + n["numero"]; n["numero_registre"] = n["numero"].where(n["numero"].str.fullmatch(r"\d{8}"), None)
+    v = pd.concat([n, r1.reindex(columns=R.COLS), r0.reindex(columns=R.COLS)], ignore_index=True).drop_duplicates("id"); v = v[V(v["nom"]).ne("")].reset_index(drop=True)
+    print("[nl] total", len(v), "ids uniques", v["id"].is_unique, v["source"].str[:45].value_counts().to_dict(), v["statut"].value_counts().to_dict(), "individuelles", int(v["individuelle"].fillna(False).astype(bool).sum()), flush=True)
+    return v.reindex(columns=R.COLS + ["x_autres_noms", "x_etablissements", "x_nom_reconstitue", "x_situation", "x_anbi_depuis", "x_site"])
 
 
 def sonde(R):
-    import collections, zipfile
-    pd = R.pd; R.r2().download_file("openfirm-site", RELAIS, "/tmp/ok.parquet"); d = pd.read_parquet("/tmp/ok.parquet"); x = d["slug"].str.extract(r"^(?:(.*?)-)?(\d{8})$"); m = x[1].notna() & d["etab"].eq("")
-    d.loc[m, "etab"] = d["kvk"][m]; d.loc[m, "kvk"] = x[1][m]; d.loc[m, "slug"] = x[0][m].fillna("")
-    R.r2().download_file("openfirm-site", "_state/europe/nl/entreprises.parquet", "/tmp/nl0.parquet"); a = pd.read_parquet("/tmp/nl0.parquet"); n = a["numero"].where(a["numero"].fillna("").str.fullmatch(r"\d{8}"), a["numero_registre"].fillna("").str.strip()); a = a.assign(n=n)[n.str.fullmatch(r"\d{8}")].drop_duplicates("n").set_index("n"); a["k"] = cle(R, a["nom"])
-    e = d[d["etab"].eq("")].drop_duplicates("kvk").set_index("kvk"); j = e.join(a[["k"]], how="inner"); C = collections.Counter(); C2 = collections.Counter()
-    for k, q in zip(j["k"], j["slug"]):
-        t = q.split("-")
-        for i in range(1, len(t)):
-            if "".join(t[i:]) == k:
-                C["-".join(t[:i])] += 1; break
-        else:
-            C["?"] += 1
-    print("[nl] préfixes", [(p, c) for p, c in C.most_common(60) if c > 4], flush=True)
-    for w in range(2, 9):
-        c = e["slug"].str.split("-").str[:w].str.join("-").value_counts(); print("     ", w, {p: int(v) for p, v in c.head(22).items() if v > 60}, flush=True)
-    e2 = e["slug"].str.split("-").str[0]; print("[nl] premiers", e2.value_counts().head(20).to_dict(), "maj par an", d["maj"].str[:4].value_counts().to_dict(), "numéros sans adresse principale", d["kvk"].nunique() - len(e), flush=True)
-    L = digimv(R)
-    for u, f0 in L[:1] + L[4:5]:
-        f = fichier(R, f0, "/tmp/dg.ods")
-        if f:
-            z = zipfile.ZipFile(f); n = 0; buf = b""; h = z.open("content.xml")
-            while n < 60:   # noms de feuilles et premières lignes d'en-tête seulement
-                c = h.read(1 << 22)
-                if not c:
-                    break
-                buf = buf[-200:] + c; n += 1
-                for m in re.finditer(rb'<table:table table:name="([^"]+)"[^>]*>', buf):
-                    r = re.findall(rb"<text:p>([^<]{1,60})</text:p>", buf[m.end():m.end() + 9000]); print("     ", m[1].decode(), [v.decode("utf8", "ignore")[:30] for v in r[:45] if not re.search(rb"\d{4,}|B\.?V|tichting", v)], flush=True)
+    construire(R)
 
 
 def now(R):
@@ -178,4 +242,6 @@ def anbi(R):
 
 
 def recolte(R):
-    raise RuntimeError("nl : pas encore de lecture")
+    d = construire(R)
+    R.ecrire("nl", d, {"source": "OpenKVK (numéros, formes et noms du Handelsregister), listes officielles ouvertes (Finances, IND, CIBG, fisc, UWV), GLEIF, TED", "licence": "mixte, voir chaque ligne ; OpenKVK : licence non précisée sur le site", "partiel": True, "registre": False,
+                       "note": "personnes morales du Handelsregister d'après le plan du site d'openkvk.nl (nom reconstitué, sans accents ni ponctuation, quand aucune liste officielle ne l'écrit) ; situation au registre non connue ; entreprises individuelles et sociétés de personnes seulement si une liste officielle les nomme"})
