@@ -47,8 +47,9 @@ def pdf(P, u):
     import subprocess
     subprocess.run("which pdftotext || (sudo apt-get update -qq && sudo apt-get install -yqq poppler-utils)", shell=True, stdout=subprocess.DEVNULL)
     c, e, b = P.lire(urllib.parse.quote(u, safe=":/%?=&"), timeout=600)
-    if c != 200 or b[:5] != b"%PDF-":
-        raise RuntimeError(f"HTTP {c}, {len(b)} o, pas un PDF")
+    if c != 200 or b[:5] != b"%PDF-":   # une page à la place du fichier : on la montre (texte général) et on arrête ce site
+        h = urllib.parse.urlsplit(u).netloc; print(f"[pa] {u[-50:]} : HTTP {c}, {e.get('Content-Type')}, {len(b)} o, pas un PDF ; {re.sub(r'[0-9]{6,}', '#', re.sub(chr(92) + 's+', ' ', b[:2600].decode('latin-1')))[:900] if b[:1].strip() in (b'<', b'') else b[:20]}", flush=True)
+        P.morts[h] = "page à la place d'un PDF"; raise P.refus(f"{h} : page à la place d'un PDF, arrêt")
     open("/tmp/pa.pdf", "wb").write(b); r = subprocess.run(["pdftotext", "-layout", "/tmp/pa.pdf", "-"], capture_output=True, timeout=900)
     return len(b), r.stdout.decode("utf-8", "replace")
 
@@ -103,9 +104,33 @@ def folios(r):   # numéros d'inscription possibles d'après le RUC, selon la g�
     return [p[0]] if 2014 <= int(p[2]) <= 2035 and int(p[0]) > 100000 and len(p[1]) == 1 else [p[2]]
 
 
+class Cache:   # listes déjà lues, gardées dans R2 (jamais public) : une reprise ne redemande pas les mêmes fichiers
+    CLE = "_state/europe/pa-avance/listes.json.gz"
+
+    def __init__(self, R, P):
+        import gzip, json, time
+        self.R, self.P, P.refus = R, P, R.Refus
+        try:
+            j = json.loads(gzip.decompress(R.r2().get_object(Bucket="openfirm-site", Key=self.CLE)["Body"].read())); self.d = j["listes"] if time.time() - j["t"] < 20 * 86400 else {}; self.t = j["t"] if self.d else time.time()
+        except Exception as x:
+            if "NoSuchKey" not in str(x) and "404" not in str(x):
+                raise
+            self.d, self.t = {}, time.time()
+        print(f"[pa] {len(self.d)} listes déjà lues", flush=True)
+
+    def garder(self):
+        import gzip, json
+        self.R.r2().put_object(Bucket="openfirm-site", Key=self.CLE, Body=gzip.compress(json.dumps({"t": self.t, "listes": self.d}).encode()))
+
+    def liste(self, u):
+        if u not in self.d:
+            self.d[u] = [[r, n] for _, r, n in lignes_pdf(pdf(self.P, u)[1])]
+        return self.d[u]
+
+
 def fichiers(R, P):   # toutes les listes officielles, de la plus sûre à la moins sûre
     import io, collections, openpyxl
-    B = {}; vus = collections.Counter()
+    B = {}; vus = collections.Counter(); C = Cache(R, P)
     def note(source, rucs, situation=None, statut=None, fin=None, perso=False):
         n = neufs = 0
         for r, nom, plus in rucs:
@@ -126,28 +151,49 @@ def fichiers(R, P):   # toutes les listes officielles, de la plus sûre à la mo
         if [str(x) for x in L[0][:3]] != ["RUC_DGI", "NOMBRE_RP", "RESOLUCION_DGI"]:
             raise RuntimeError(f"{f} : colonnes changées")
         note(S_RP, [(l[0], l[1], {"x_resolution": re.sub(r"\s+", " ", str(l[2] or "")).strip(), "folio": str(l[3]).split(".")[0].strip() if len(l) > 3 and l[3] else None, "x_motif": str(l[4]).strip() if len(l) > 4 and l[4] else None}) for l in L[1:]], sit, st, fin)
-    for u in ("itbms/Pdf-Retencion/LISTA NUEVOS DESIGNADOS PERIODO-2027.pdf", "itbms/Pdf-Retencion/2026_LISTADO NUEVOS DESIGNADOS PERIODO V.2.pdf", "itbms/Pdf-Retencion/LISTADO AGENTES DE RETENCION 2026.pdf", "graco/gcf/Listado de Grandes Contribuyentes 2023 - PUBLICACIÓN FINAL.pdf"):
-        try:
-            note(S_CONT, [(r, n, {"x_categorie_fiscale": "gran contribuyente" if "graco" in u else "agente de retención ITBMS"}) for _, r, n in lignes_pdf(pdf(P, DGI + u)[1])], None, "actif", perso=True)
-        except (RuntimeError, OSError) as x:
-            print(f"[pa] {u[-50:]} : {type(x).__name__} {str(x)[:120]}", flush=True)
+    CONT = [DGI + x for x in ("itbms/Pdf-Retencion/LISTA NUEVOS DESIGNADOS PERIODO-2027.pdf", "itbms/Pdf-Retencion/LISTADO AGENTES DE RETENCION 2026.pdf", "graco/gcf/Listado de Grandes Contribuyentes 2023 - PUBLICACIÓN FINAL.pdf")]
+    DEF = [DGI + x for x in ("Ruc-moroso/Anexo 1 Ruc con Duplicidad.pdf", "Ruc-moroso/Anexo 2 Ruc no identificados en el Registro Público.pdf")]
     T = [DGI + f"Novedades/Anexo-R-201-324{k}.pdf" for k in (0, 1, 2)] + [DGI + "LDRd/Resoluciones/Resolución N° 201-3447-ANEXO TOMO I-15 de abril de 2025.pdf"]
-    for u in ("resolucion-de-disolucion-de-personas-juridicas-2022/", "resolucion-de-disolucion-de-personas-juridicas-2021/", "resolucion-de-disolucion-de-personas-juridicas-suspendidas-2019/", "resoluciones-de-disolucion-de-personas-juridicas-2018/", "resoluciones-de-personas-juridicas-suspendidas-por-tasa-unica-2017/"):
-        c, e, b = P.lire("https://cnbc.mef.gob.pa/" + u); T += [x for x in liens(b, "https://cnbc.mef.gob.pa/") if ".pdf" in x and "/uploads/" in x]
-    for u in T:
+    X = {}
+    for u in ("pdf/RUC_INACTIVOS_TU.xlsx", "pdf/Anexo1.xlsx"):
+        c, e, b = P.lire(DGI + u, timeout=600)
+        if b[:2] != b"PK":
+            raise RuntimeError(f"{u} : HTTP {c}, {len(b)} o, pas un classeur")
+        X[u] = list(openpyxl.load_workbook(io.BytesIO(b), read_only=True, data_only=True).worksheets[0].iter_rows(values_only=True))
+    try:
+        for u in ("resolucion-de-disolucion-de-personas-juridicas-2022/", "resolucion-de-disolucion-de-personas-juridicas-2021/", "resolucion-de-disolucion-de-personas-juridicas-suspendidas-2019/", "resoluciones-de-disolucion-de-personas-juridicas-2018/", "resoluciones-de-personas-juridicas-suspendidas-por-tasa-unica-2017/"):
+            c, e, b = P.lire("https://cnbc.mef.gob.pa/" + u); T += [x for x in liens(b, "https://cnbc.mef.gob.pa/") if ".pdf" in x and "/uploads/" in x and not re.search(r"201-(?:241[2-6]|067[567]|573[2-6])-(?:DE-)?[0-9]+-DE", x)]   # ces dix-là n'ont que le texte de la résolution
+    except R.Refus as x:
+        print(f"[pa] {x}", flush=True)
+    manque = []
+    for u in CONT + DEF + T:
         try:
-            q = re.search(r"201[-_ ]([0-9]{4})", u); print("   ", u.split("/")[-1].replace("-", "_")[:70], end=" ")
-            note(S_TASA, [(r, n, {"x_resolution": f"Resolución 201-{q.group(1)}" if q else None}) for _, r, n in lignes_pdf(pdf(P, u)[1])], "suspendida", "autre")
-        except R.Refus:
-            raise
+            C.liste(u)
+        except R.Refus as x:
+            manque.append(u); print(f"[pa] non lue : {u.split('/')[-1].replace('-', '_')[:60]} ({x})", flush=True)
         except Exception as x:
-            print(f"[pa] {u[-50:]} : {type(x).__name__} {str(x)[:120]}", flush=True)
+            manque.append(u); print(f"[pa] {u[-50:]} : {type(x).__name__} {str(x)[:120]}", flush=True)
+    C.garder(); print(f"[pa] {len(manque)} listes non lues", flush=True); lues = lambda U: [(u, C.d[u]) for u in U if u in C.d]
+    for u, L in lues(CONT):
+        note(S_CONT, [(r, n, {"x_categorie_fiscale": "gran contribuyente" if "graco" in u else "agente de retención ITBMS"}) for r, n in L], None, "actif", perso=True)
+    for u, L in lues(T):
+        q = re.search(r"201[-_ ]([0-9]{4})", u); note(S_TASA, [(r, n, {"x_resolution": f"Resolución 201-{q.group(1)}" if q else None}) for r, n in L], "suspendida", "autre")
     for u, sit, k in (("pdf/RUC_INACTIVOS_TU.xlsx", "RUC inactivo", 1), ("pdf/Anexo1.xlsx", None, 2)):
-        c, e, b = P.lire(DGI + u, timeout=600); L = [l for l in openpyxl.load_workbook(io.BytesIO(b), read_only=True, data_only=True).worksheets[0].iter_rows(values_only=True)]
-        print(f"[pa] {u} : colonnes {L[0]}" + (f" ; {collections.Counter(str(l[2]) for l in L[1:]).most_common(16)}" if k == 1 else ""), flush=True)
-        note(S_DGI, [(l[0], l[k], {"forme": str(l[2]).strip() if k == 1 and l[2] else None}) for l in L[1:] if l[0]], sit, None)
-    for u in ("Ruc-moroso/Anexo 1 Ruc con Duplicidad.pdf", "Ruc-moroso/Anexo 2 Ruc no identificados en el Registro Público.pdf"):
-        note(S_DGI, [(r, n, {}) for _, r, n in lignes_pdf(pdf(P, DGI + u)[1])], "RUC suspendido", None)
+        note(S_DGI, [(l[0], l[k], {"forme": str(l[2]).strip() if k == 1 and l[2] else None}) for l in X[u][1:] if l[0]], sit, None)
+    for u, L in lues(DEF):
+        note(S_DGI, [(r, n, {}) for r, n in L], "RUC suspendido", None)
+    # même folio et même nom sous deux RUC : une seule société, la première liste (la plus sûre) l'emporte
+    D = {}; doubles = 0
+    for r in list(B):
+        x = B[r]; k = cle(x["nom"])
+        for y in ([x["folio"].lstrip("0")] if x.get("folio") else folios(r)):
+            z = D.setdefault((y, k), r)
+            if z != r and r in B:
+                for c, v in B.pop(r).items():
+                    if v and not B[z].get(c):
+                        B[z][c] = v
+                doubles += 1
+    m = collections.Counter(cle(x["nom"]) for x in B.values()); print(f"[pa] {doubles} doublons réunis ; noms portés par plusieurs RUC : {sum(n > 1 for n in m.values())} ({sum(n - 1 for n in m.values())} lignes en plus)", flush=True)
     print(f"[pa] listes officielles : {len(B)} RUC ; {dict(vus)}", flush=True)
     return B
 
