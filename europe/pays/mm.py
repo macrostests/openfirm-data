@@ -1,6 +1,6 @@
 """Myanmar : le registre (MyCO, DICA) demande un captcha. Base PARTIELLE réunie à partir de listes officielles ou libres :
 fisc (IRD, sociétés ayant demandé ou reçu un numéro d'impôt, liste mensuelle avec numéro du registre), annuaires de MyanTrade (exportateurs, prestataires),
-ministère du Tourisme (agences agréées, hôtels), bourse (YSX), Open Development Myanmar (sociétés publiques et permis de jade CC BY, permis de pierres et de perles CC BY-SA).
+ministère du Tourisme (agences agréées, hôtels), bourse (YSX), Open Development Myanmar (sociétés publiques et permis de jade CC BY, permis de culture perlière CC BY-SA).
 Contacts, téléphones et courriels jamais gardés. Les listes mensuelles du fisc s'ajoutent : la source porte le mois."""
 import re, sys, io, csv, hashlib, subprocess, html as H, urllib.parse
 from collections import Counter
@@ -93,27 +93,26 @@ def fisc(R, P):
     return out
 
 
-def tourisme(R, P):
+def tourisme(R, P):   # certaines pages répondent toujours 500 (panne du site) : un essai par page, un second passage, le reste est gardé
     out = []
     for v, act, s in (("inbound-tour-companies", "Agence de voyages (tourisme entrant)", "agences de voyages agréées"), ("outbound-tour-companies", "Agence de voyages (tourisme sortant)", "agences de voyages agréées"), ("hotels-and-resorts", "Hôtel", "hôtels")):
-        n = 0; p = 1; fin = 1; ratees = 0
-        while p <= fin:
-            try:
-                b = lire(P, f"https://tourism.gov.mm/en/{v}?page={p}")
-            except RuntimeError:   # quelques pages répondent 500
-                ratees += 1; print(f"[mm] {v} : page {p} illisible", flush=True); p += 1
-                if ratees > 6 or p == 2:
-                    raise
-                continue
-            m = re.search(r"Page \d+ of (\d+)", txt(b.decode("utf-8", "replace"))); fin = int(m.group(1)) if m else fin
-            L = [[H.unescape(c) for c in l] for l in cellules(b) if len(l) >= 6]
-            if not L or (p < fin and len(L) < 20):
-                raise RuntimeError(f"{v} : page {p} sur {fin} incomplète ({len(L)} lignes)")
-            for l in L:
-                hotel = act == "Hôtel"; vi, reg = lieu(l[2]); n += 1
-                out.append({"no": None, "nom": l[1], "hotel": hotel, "ville": (l[5].strip().title() or None) if hotel else vi or lieu(l[5])[0], "x_region": reg if hotel else l[5].strip() or reg, "x_adresse": l[2], "activite_brute": act, "source": f"Ministère des Hôtels et du Tourisme du Myanmar, {s} (tourism.gov.mm)", "licence": "licence non précisée"})
-            p += 1
-        print(f"[mm] tourisme {v} : {fin} pages dont {ratees} illisibles, {n} lignes", flush=True)
+        n = 0; b = lire(P, f"https://tourism.gov.mm/en/{v}?page=1"); fin = int(re.search(r"Page \d+ of (\d+)", txt(b.decode("utf-8", "replace"))).group(1)); reste = list(range(1, fin + 1))
+        for tour in (1, 2):
+            rate = []
+            for p in reste:
+                try:
+                    c, e, b = P.lire(f"https://tourism.gov.mm/en/{v}?page={p}", timeout=60)
+                except OSError:
+                    c, b = 0, b""
+                L = [[H.unescape(c1) for c1 in l] for l in cellules(b) if len(l) >= 6] if c == 200 else []
+                if not L:
+                    rate.append(p); continue
+                for l in L:
+                    hotel = act == "Hôtel"; vi, reg = lieu(l[2]); n += 1
+                    out.append({"no": None, "nom": l[1], "hotel": hotel, "ville": (l[5].strip().title() or None) if hotel else vi or lieu(l[5])[0], "x_region": reg if hotel else l[5].strip() or reg, "x_adresse": l[2], "activite_brute": act, "source": f"Ministère des Hôtels et du Tourisme du Myanmar, {s} (tourism.gov.mm)", "licence": "licence non précisée"})
+            print(f"[mm] tourisme {v}, passage {tour} : {fin} pages, {len(rate)} illisibles, {n} lignes", flush=True); reste = rate
+            if len(rate) > 0.7 * fin:
+                break
     return out
 
 
@@ -151,7 +150,7 @@ def bourse(R, P):
 def odm(R, P):
     out = []; api = "https://data.opendevelopmentmekong.net/api/3/action/package_show?id="
     for nom, s in (("regis", "Open Development Myanmar, sociétés publiques enregistrées (DICA, août 2017)"), ("myanmar_eiti_report_december_2015_jade_mining_licenses", "Open Development Myanmar, titulaires de permis de jade (ITIE, décembre 2015)"),
-                   ("myanmar-jade-and-gems-mining-licences-2017-2018", "Open Development Myanmar, permis de jade et de pierres précieuses (ITIE, 2017-2018)"), ("myanmar-pearl-cultivation-licences-2017-2018", "Open Development Myanmar, permis de culture perlière (ITIE, 2017-2018)")):
+                   ("myanmar-pearl-cultivation-licences-2017-2018", "Open Development Myanmar, permis de culture perlière (ITIE, 2017-2018)")):
         d = __import__("json").loads(lire(P, api + nom))["result"]; vus = 0
         lic = {"cc-by": "CC BY", "cc-by-sa": "CC BY-SA"}.get(d.get("license_id"))
         if not lic:
@@ -159,7 +158,7 @@ def odm(R, P):
         for x in d["resources"]:
             if (x.get("format") or "").upper() not in ("CSV", "DB_TABLE") or "/dump/" not in x["url"] and not x["url"].lower().endswith(".csv"):
                 continue
-            t = csv.DictReader(io.StringIO(lire(P, x["url"]).decode("utf-8-sig", "replace"), newline=None)); K = [c for c in t.fieldnames if re.fullmatch(r"(?i)name_eng|license_holder|licen[sc]ee?_?(holder|name)?|(name_of_)?(the_)?compan(y|ies)(_?name)?(_?en(g|glish)?)?|name_?of_?co.*|holder|operator|compan.*", c)][:1]
+            t = csv.DictReader(io.StringIO(lire(P, x["url"]).decode("utf-8-sig", "replace"), newline=None)); K = [c for c in t.fieldnames if re.fullmatch(r"(?i)name_eng|license_holder|licen[sc]ee?_?(holder|name)?|(name_of_)?(the_)?compan(y|ies)(_?name)?(_?en(g|glish)?)?|name_?of_?co.*|licholder|operator|compan.*", c)][:1]
             print(f"[mm] {nom} : colonnes {t.fieldnames}, nom {K}", flush=True)
             for r in t if K else []:
                 n = re.sub(r"\s+", " ", r.get(K[0]) or "").strip(); a = r.get("address")
@@ -175,7 +174,13 @@ def sonde(R):
 
 def recolte(R):
     pd = R.pd; P = R.Poli(); l = []; ok = []
-    for f in (fisc, bourse, tourisme, myantrade, odm):   # une source en échec garde ses lignes de la base d'avant
+    st = (R.r2_json("mm/stats.json") or {}) if R.r2() else {}; recent = str(st.get("myantrade_lu") or "")
+    if not recent and st.get("total") == 3262:   # première lecture complète des annuaires de MyanTrade
+        recent = "2026-12-31"
+    aj = __import__("time").strftime("%Y-%m-%d"); frais = bool(recent) and (pd.Timestamp(aj) - pd.Timestamp(recent)).days < 60
+    if frais:   # une fiche par société, plus d'une heure de lecture : tous les deux mois
+        print(f"[mm] MyanTrade : lu le {recent}, lignes gardées", flush=True)
+    for f in (fisc, bourse, tourisme, odm) if frais else (fisc, bourse, tourisme, myantrade, odm):   # une source en échec garde ses lignes de la base d'avant
         try:
             x = f(R, P); l += x; ok.append(f"{f.__name__} {len(x)}")
         except Exception as e:
@@ -202,6 +207,15 @@ def recolte(R):
     print(f"[mm] sources lues : {ok} ; {len(l)} lignes, {len(d)} entreprises, {int(d['numero_registre'].notna().sum())} avec numéro du registre, {int(d['individuelle'].sum())} individuelles", flush=True)
     if len(d) < 200:
         raise RuntimeError("mm : trop peu de lignes, rien n'est écrit")
-    d = R.avec_ancienne("mm", R.avec_gleif("mm", d)); d["individuelle"] = d["individuelle"].fillna(False).astype(bool)
-    R.ecrire("mm", d, {"source": "listes officielles : fisc (IRD), MyanTrade, ministère du Tourisme, bourse (YSX) ; Open Development Myanmar", "licence": "licence non précisée (sources officielles) ; CC BY et CC BY-SA (Open Development Myanmar)", "partiel": True, "lu_le": __import__("time").strftime("%Y-%m-%d"),
+    d = R.avec_gleif("mm", d); d["source"] = "~" + d["source"]; d = R.avec_ancienne("mm", d); d["source"] = d["source"].str.lstrip("~")   # marque : aucune ligne d'avant n'est retirée, même d'une source relue en partie
+    try:   # détails des lignes gardées
+        R.r2().download_file("openfirm-site", "_state/europe/mm/details.parquet", "/tmp/det.parquet"); t = pd.read_parquet("/tmp/det.parquet").set_index("id")
+        for c in t.columns:
+            v = d["id"].map(t[c]); d["x_" + c] = d["x_" + c].where(d["x_" + c].notna(), v) if "x_" + c in d.columns else v
+        print(f"[mm] détails repris ; adresses {int(d['x_adresse'].notna().sum())}", flush=True)
+    except Exception as e:
+        if not re.search("404|NoSuchKey", str(e)):
+            raise
+    d["individuelle"] = d["individuelle"].fillna(False).astype(bool); print("[mm] par source", d["source"].value_counts().to_dict(), "sans nom", int(d["nom"].fillna("").eq("").sum()), "id doubles", int(d["id"].duplicated().sum()), flush=True)
+    R.ecrire("mm", d, {"source": "listes officielles : fisc (IRD), MyanTrade, ministère du Tourisme, bourse (YSX) ; Open Development Myanmar", "licence": "licence non précisée (sources officielles) ; CC BY et CC BY-SA (Open Development Myanmar)", "partiel": True, "myantrade_lu": recent if frais or not any(x.startswith("myantrade") for x in ok) else aj, "lu_le": __import__("time").strftime("%Y-%m-%d"),
                        "note": "registre sous captcha ; base partielle ; statut au registre non fourni ; numéro du registre seulement pour les listes du fisc"})
