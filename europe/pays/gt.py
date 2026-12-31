@@ -89,16 +89,20 @@ def forme(u, n=60):   # structure d'une page : champs, scripts, liens ; texte g√
 
 
 def sonde(R):
-    P = R.Poli(); G = ".registromercantil.gob.gt/"; U = "https://sedevirtual" + G + "sedevirtual"; T = []
-    def sede(b):
-        t = b.decode("utf-8", "replace"); i = t.find('id="consultas"')
-        A = re.findall(r"https?://[^\"' <>)]+", t); T.extend(sorted({x for x in A if "registromercantil" in x})); print("   adresses", sorted(set(A)), flush=True)
-        print("   consultas :", re.sub(r"\s+", " ", re.sub(r"<(?!button|a )[^>]+>", " ", t[i:i + 9000]))[:3500], flush=True)
-        print("   fonctions", re.sub(r"\s+", " ", " ".join(re.findall(r"(?s)<script>(.*?)</script>", t)))[-2500:], flush=True)
-    essai(P, U, sede)
-    for u in T:
-        if re.search(r"(?i)edict|bolet|publica|consulta|expedient", u) and "eregistros" not in u.lower():
-            essai(P, u, forme(u, 24))
+    P = R.Poli(); E = "https://edictos.registromercantil.gob.gt/"
+    def appli(b):
+        t = b.decode("utf-8", "replace"); print("   taille", len(t), "captcha", [t[max(0, m.start() - 80):m.end() + 80] for m in re.finditer(r"(?i)recaptcha|hcaptcha|turnstile", t)][:4], flush=True)
+        print("   adresses", sorted({x for x in re.findall(r"https?://[^\"'`<> )\\]+", t) if not re.search(r"react|w3\.org|mui\.com|github|mozilla", x)})[:40], flush=True)
+        vu = 0
+        for m in re.finditer(r"(?:fetch\(|axios|\.post\(|\.get\(\"|XMLHttpRequest|/api/|registromercantil\.gob)", t):
+            if m.start() > vu:
+                print("   >", re.sub(r"\s+", " ", t[max(0, m.start() - 250):m.end() + 450]), flush=True); vu = m.end() + 450
+    def une(b):
+        j = re.findall(rb'src="(/static/js/[^"]+)"', b)
+        for x in j[:2]:
+            essai(P, E.rstrip("/") + x.decode(), appli)
+    essai(P, E + "robots.txt", lambda b: print("  ", b[:300]))
+    essai(P, E, une)
 
 
 def recolte(R):
