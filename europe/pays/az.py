@@ -153,27 +153,25 @@ def ressources(P, u):
     return d, [r for r in d.get("resources") or [] if r.get("url")]
 
 
+PAGES = {"sujets": "https://afsa.gov.az/az/qida-subyektleri", "objets": "https://afsa.gov.az/az/qida-obyektleri", "materiaux": "https://afsa.gov.az/az/qida-mehsullari-ile-temasda-olan-material-ve-memulatlarin-istehsalini-ve-emalini-heyata-keciren-obyektler"}
+
+
 def sonde(R):
-    P = R.Poli()
-    for nom, u in (("sujets", "https://afsa.gov.az/az/qida-subyektleri"), ("tdr", "https://tdr.e-tikinti.gov.az/")):
-        t = P.lire(u)[2].decode("utf-8", "replace")
-        for x in re.findall(r"(?s)<script(?![^>]*src)[^>]*>(.*?)</script>", t):
-            if nom == "sujets" and re.search(r"submitForm|axios|fetch|grecaptcha", x):
-                x = re.sub(r"\s+", " ", x)
-                for i in range(0, min(len(x), 7000), 700):
-                    print("[sujets script]", x[i:i + 700], flush=True)
-        if nom == "tdr":
-            for m in re.findall(r'src="(/static/js/main[^"]+)"', t):
-                j = P.lire(urllib.parse.urljoin(u, m))[2].decode("utf-8", "replace"); print("[tdr js]", len(j), sorted({x[:120] for x in re.findall(r"""["'`]((?:https?:)?/[A-Za-z0-9_/.:${}?=&-]{5,120})["'`]""", j)})[:60], flush=True); print("[tdr js] captcha", len(re.findall("(?i)captcha", j)), "voen", len(re.findall("(?i)voen", j)), sorted(set(re.findall(r"(?i)\b\w*(?:contractor|owner|sifari|podrat)\w*\b", j)))[:30], flush=True)
-    c, e, b = P.lire("https://www.smb.gov.az/az/nav/startap-sehadetnamesi"); t = b.decode("utf-8", "replace")
-    for T in re.findall(r"(?s)<table.*?</table>", t):
-        L = [[txt(c) for c in re.findall(r"(?s)<t[dh][^>]*>(.*?)</t[dh]>", l)] for l in re.findall(r"(?s)<tr.*?</tr>", T)]; print("[startup]", len(L), [x[:30] for x in L[0]], [R.masque(x) for x in L[2]] if len(L) > 2 else "", flush=True)
-    for k in ("companies", "products"):
-        c, e, b = P.lire(f"https://azexport.az/api/open-data/{k}/4sqBeZFBrubs7f4nkTyV"); j = json.loads(b); print(f"[azexport {k}]", cles(j)[:500], flush=True)
-        L = j if isinstance(j, list) else max((v for v in j.values() if isinstance(v, list)), key=len)
-        if k == "companies":
-            v = [str(x.get("voen") or "") for x in L]; print("[azexport] fins", {d: sum(x.endswith(d) for x in v) for d in "0123456789"}, "longueurs", {n: sum(len(x) == n for x in v) for n in set(map(len, v))}, "distincts", len(set(v)), flush=True); noms = {str(x.get("name")).strip().upper() for x in L}
-            for f in ("1", "2"):
-                S = [str(x["name"]) for x in L if str(x.get("voen") or "").endswith(f)]; print("[azexport] fin", f, len(S), "avec forme", sum(bool(re.search(r"\b(MMC|ASC|QSC|LLC|KT)\b|məhdud|səhmdar|kooperativ", x, re.I)) for x in S), "commence par VÖEN/ad", sum("oğlu" in x.lower() or "qızı" in x.lower() for x in S), flush=True)
-        else:
-            q = {str(x.get("producer")).strip().upper() for x in L}; print("[azexport] producteurs", len(q), "absents de la liste", len(q - noms), flush=True)
+    P = R.Poli(); A = {"Accept": "application/json"}
+    for nom, u in PAGES.items():
+        try:
+            t = P.lire(u)[2].decode("utf-8", "replace"); m = re.search(r'fetch\(\s*["\'`]([^"\'`?]+)', t); a = m.group(1) if m else None; print(f"[{nom}] adresse {a} permise {R.permis(a) if a else None}", flush=True)
+            for q in ("page=1&PageSize=10", "page=1&PageSize=100", "page=2&PageSize=100", "page=1&PageSize=500"):
+                t0 = time.time(); c, e, b = P.lire(f"{a}?{q}", entetes=A, timeout=180); j = json.loads(b) if b[:1] == b"{" else {}; D = j.get("Data") or []
+                print(f"[{nom}] {q} : {c} {len(b)} o {time.time() - t0:.1f} s ; {len(D)} lignes ; {({k: v for k, v in j.items() if k != 'Data' and not isinstance(v, (list, dict, str))})}", flush=True)
+                if q.startswith("page=1&PageSize=100") and D:
+                    print(f"[{nom}] forme", cles(D[0]), flush=True); print(f"[{nom}] masque", {k: R.masque(v) for k, v in D[0].items()}, flush=True)
+                    n = [str(x.get("IdentityNumber") or "") for x in D]; print(f"[{nom}] fins", {z: sum(x.endswith(z) for x in n) for z in "0123456789"}, "longueurs", {k: sum(len(x) == k for x in n) for k in set(map(len, n))}, "remplis", {k: sum(bool(x.get(k)) for x in D) for k in D[0]}, flush=True)
+        except Exception as x:
+            print(f"[{nom}] {type(x).__name__} {str(x)[:200]}", flush=True)
+    try:
+        t = P.lire("https://tdr.e-tikinti.gov.az/")[2].decode(); m = re.search(r'src="(/static/js/main[^"]+)"', t); j = P.lire("https://tdr.e-tikinti.gov.az" + m.group(1))[2].decode("utf-8", "replace")
+        for m in list(re.finditer(r"axios|\.get\(|\.post\(|baseURL|/search|contractor|owner", j))[:40]:
+            print("[tdr]", re.sub(r"\s+", " ", j[max(0, m.start() - 120):m.end() + 220]), flush=True)
+    except Exception as x:
+        print("[tdr]", type(x).__name__, str(x)[:200], flush=True)
