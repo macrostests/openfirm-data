@@ -80,42 +80,44 @@ def echantillon(R):   # licence Apache 2.0 affichee ; formes et comptes seulemen
         v = d[k].dropna(); print("[ir]   colonne", k, "remplie", len(v), "uniques", v.nunique(), "formes", v.head(3000).map(R.masque).value_counts().head(3).to_dict(), flush=True)
 
 
-def essais3(R):
+def forme_table(R, n, d):
+    print("[ir]", n, len(d), "lignes", flush=True)
+    for k in d.columns[:40]:
+        v = d[k].dropna().astype(str); print("[ir]    ", str(k)[:60], "| remplie", len(v), "uniques", v.nunique(), "longueur", round(v.str.len().mean() if len(v) else 0, 1), "|", list(v.head(2000).map(R.masque).str[:40].value_counts().head(2).index), flush=True)
+
+
+def essais4(R):
     import io, zipfile
-    P = R.Poli(); q = urllib.parse.quote
-    b = P.lire("https://www.kaggle.com/api/v1/datasets/download/invalizare/inc-reg-iranian-companies", timeout=120)[2]; z = zipfile.ZipFile(io.BytesIO(b)); d = R.pd.read_csv(io.BytesIO(z.read(z.namelist()[0])), dtype=str)
-    n = d["id"]; print("[ir] longueurs", n.str.len().value_counts().to_dict(), "debuts", n.str[:3].value_counts().head(12).to_dict(), "suffixe .0", int(n.str.endswith(".0").sum()), flush=True)
-    print("[ir] formes id", n.map(R.masque).str.replace("9","a").value_counts().head(5).to_dict(), flush=True); t = __import__("collections").Counter(w for x in d["name"] for w in x.split()); print("[ir] mots", [(w, k) for w, k in t.most_common(40)], flush=True); print("[ir] longueur des noms", d["name"].str.len().describe().round(1).to_dict(), flush=True)
-    for u in ("https://www.kaggle.com/api/v1/datasets/list?user=invalizare", "https://huggingface.co/api/datasets?author=invalizare", "https://api.github.com/users/invalizare/repos", "https://api.github.com/repos/BaseMax/AmirkabirIndustrialTown", "https://api.github.com/repos/BaseMax/AmirkabirIndustrialTown/contents",
-              "https://api.github.com/orgs/Rasmio-com/repos", "https://api.github.com/search/repositories?q=ilenc", "https://api.github.com/search/repositories?q=%s" % q("شناسه ملی"), "https://api.github.com/search/repositories?q=%s" % q("روزنامه رسمی"), "https://api.github.com/search/repositories?q=daneshbonyan", "https://api.github.com/search/repositories?q=%s" % q("دانش بنیان"), "https://api.github.com/search/repositories?q=iran+companies+list",
-              "https://huggingface.co/api/datasets?search=inc-reg", "https://huggingface.co/api/datasets?search=iran&limit=300", "https://huggingface.co/api/datasets?search=persian-news&limit=20", "https://www.kaggle.com/api/v1/datasets/list?search=iran+registered+companies", "https://www.kaggle.com/api/v1/datasets/list?search=inc-reg", "https://www.kaggle.com/api/v1/datasets/list?search=tehran+companies", "https://www.kaggle.com/api/v1/datasets/list?search=iran+startups"):
+    P = R.Poli()
+    for r in ("Farmaanaa/iran_industrial_licenses_1403.csv", "Hooshaai/Iran_FDA_1400_Dataset", "puriaslm/mashaghel-iran-100", "mrjodi/financial"):
         try:
-            c, e, b = P.lire(u, timeout=60); d = json.loads(b); l = d if isinstance(d, list) else d.get("items") or [d]
-            print("[ir]", urllib.parse.unquote(u)[-60:], c, len(l), [f"{x.get('full_name') or x.get('ref') or x.get('id') or x.get('name')}|{((x.get('license') or {}) or {}).get('spdx_id') if isinstance(x.get('license'), dict) else x.get('licenseName') or ''}|{x.get('size') or x.get('totalBytes') or ''}" for x in l][:120], flush=True)
+            d = json.loads(P.lire(f"https://huggingface.co/api/datasets/{r}")[2]); fs = [x["rfilename"] for x in d.get("siblings", [])]
+            print("[ir] hf", r, "acces", d.get("gated"), "licence", (d.get("cardData") or {}).get("license"), d.get("lastModified"), fs[:20], flush=True)
+            if "README.md" in fs:
+                print("[ir]   notice", txt(P.lire(f"https://huggingface.co/datasets/{r}/raw/main/README.md")[2].decode("utf-8", "replace"))[:1200], flush=True)
+            for f in [f for f in fs if re.search(r"(csv|xlsx|parquet|json|jsonl)$", f)][:2]:
+                b = P.lire(f"https://huggingface.co/datasets/{r}/resolve/main/{urllib.parse.quote(f)}", timeout=200, maxi=60000000)[2]; g = io.BytesIO(b)
+                forme_table(R, f, R.pd.read_parquet(g) if f.endswith("parquet") else R.pd.read_excel(g, dtype=str) if f.endswith("xlsx") else R.pd.read_csv(g, dtype=str, on_bad_lines="skip") if f.endswith("csv") else R.pd.read_json(g, lines=f.endswith("l"), dtype=False))
         except Exception as x:
-            print("[ir]", u[-60:], type(x).__name__, str(x)[:120], flush=True)
-    for h in ("https://qlever.dev/api/wikidata", "https://qlever.cs.uni-freiburg.de/api/wikidata"):
+            print("[ir] hf", r, type(x).__name__, str(x)[:200], flush=True)
+    for r in ("invalizare/inc-reg-complete", "adivireza/tse-cmi", "themjns/monthly-major-shareholders-in-irans-stock-market"):
         try:
-            for nom, w in (("societes", "?s wdt:P17 wd:Q794 . ?s wdt:P31/wdt:P279* wd:Q4830453 ."), ("siege", "?s wdt:P159/wdt:P17 wd:Q794 . ?s wdt:P31/wdt:P279* wd:Q4830453 .")):
-                r = "PREFIX wdt: <http://www.wikidata.org/prop/direct/> PREFIX wd: <http://www.wikidata.org/entity/> SELECT (COUNT(DISTINCT ?s) AS ?n) WHERE { " + w + " }"
-                c, e, b = P.lire(h + "?query=" + q(r), entetes={"Accept": "application/sparql-results+json"}); print("[ir] qlever", nom, c, [x["n"]["value"] for x in json.loads(b)["results"]["bindings"]], flush=True)
-            break
+            d = json.loads(P.lire(f"https://www.kaggle.com/api/v1/datasets/view/{r}")[2]); print("[ir] kaggle", r, d.get("licenseName"), d.get("totalBytes"), txt(d.get("description") or "")[:700], flush=True)
+            z = zipfile.ZipFile(io.BytesIO(P.lire(f"https://www.kaggle.com/api/v1/datasets/download/{r}", timeout=300)[2])); print("[ir]   fichiers", [(x.filename, x.file_size) for x in z.infolist()][:12], flush=True)
+            for f in [x for x in z.namelist() if x.endswith((".csv", ".xlsx"))][:2]:
+                g = io.BytesIO(z.read(f)); forme_table(R, f, R.pd.read_csv(g, dtype=str, on_bad_lines="skip") if f.endswith("csv") else R.pd.read_excel(g, dtype=str))
         except Exception as x:
-            print("[ir] qlever", h, type(x).__name__, str(x)[:150], flush=True)
-    for u in ("https://qomccima.ir/", "https://ilamccima.ir/", "https://www.iacpa.ir/", "https://www.techpark.ir/", "https://www.tccim.ir/", "https://tzccim.ir/", "https://tzccim.ir/?pageid=37", "https://www.icccoop.ir/", "https://rade.ir/"):
+            print("[ir] kaggle", r, type(x).__name__, str(x)[:200], flush=True)
+    for u in ("https://www.iacpa.ir/institutions-list", "https://www.techpark.ir/companies", "https://tzccim.ir/?pageid=37", "https://ilamccima.ir/view/page/145/?lang=fa", "https://qomccima.ir/data/", "https://investinilam.ir/search/"):
         try:
-            c, e, b = P.lire(u, timeout=60); t = b.decode("utf-8", "replace"); v = []
-            for h, l in re.findall(r'(?is)<a [^>]*href="([^"]+)"[^>]*>(.*?)</a>', t):
-                x = f"{txt(l)[:30]}={urllib.parse.unquote(h)[:60]}"
-                if len(txt(l)) > 2 and len(txt(l)) < 40 and x not in v:
-                    v.append(x)
-            print("[ir] menu", u, c, len(b), len(v), " | ".join(v[:200])[:6000], flush=True)
+            c, e, b = P.lire(u, timeout=90); t = b.decode("utf-8", "replace"); print("[ir] page", u, c, len(b), "tr", len(re.findall("<tr", t)), "entetes", [txt(x)[:25] for x in re.findall(r"(?is)<th[^>]*>(.*?)</th>", t)][:20], "liens fichiers", len(re.findall(r'href="[^"]+\.(?:xlsx?|pdf|csv|zip)', t)), "selects", re.findall(r'<select[^>]*name="([^"]+)', t)[:10], "classes", __import__("collections").Counter(re.findall(r'class="([^"]{3,60})"', t)).most_common(12), flush=True)
+            print("[ir]   chemins", __import__("collections").Counter(re.sub(r"\d+", "9", re.sub(r"[?#].*", "", h))[:40] for h in re.findall(r'href="([^"]+)"', t)).most_common(8), "pagination", re.findall(r'href="([^"]*page=\d+[^"]*)"', t)[-3:], flush=True)
         except Exception as x:
-            print("[ir] menu", u, type(x).__name__, str(x)[:120], flush=True)
+            print("[ir] page", u, type(x).__name__, str(x)[:120], flush=True)
 
 
 def sonde(R):
-    essais3(R)
+    essais4(R)
 
 
 def recolte(R):
