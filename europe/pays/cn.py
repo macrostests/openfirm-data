@@ -72,30 +72,36 @@ def noter():   # la cause exacte d'un échec de lecture (code HTTP ou panne rés
     urllib.request.urlopen = f
 
 
-def sonde(R):
+def port(h, essais=12):
     import socket, time
-    for n in range(12):
+    for n in range(essais):
         try:
-            socket.create_connection(("www.dazhoudata.cn", 443), 10).close(); print("[cn] port ouvert à l'essai", n + 1, flush=True); break
-        except Exception as x:
+            socket.create_connection((h, 443), 10).close(); return True
+        except Exception:
             time.sleep(30)
-    else:
-        print("[cn] dazhoudata injoignable pendant 8 minutes", flush=True); return
-    noter(); P = R.Poli(); u = DZ + "/catalog/9b4fe94ca2e94995bbee91e432089eec"
+    print("[cn]", h, "injoignable", flush=True); return False
+
+
+def sonde(R):
+    if not port("www.dazhoudata.cn"):
+        return
+    noter(); P = R.Poli(); u = DZ + "/catalog/9b4fe94ca2e94995bbee91e432089eec"; vu = set()
     try:
-        t = texte(P.lire(u)[2]); vu = set()
-        J = [t] + [texte(P.lire(urllib.parse.urljoin(u, x))[2]) for x in dict.fromkeys(re.findall(r'src=["\']([^"\']+[.]js[^"\']*)', t)) if "dazhoudata" in urllib.parse.urljoin(u, x) and not re.search("(?i)jquery|bootstrap|echarts|layer|swiper|ueditor|zh_CN", x)][:25]
-        for a in J:
-            for m in re.finditer(r"batchDownloadFile|download_check|downloadFileLink|click-download|请先登录|未登录|isLogin", a):
-                z = re.sub(r"\s+", " ", a[max(0, m.start() - 150):m.end() + 420])
-                if z[:120] not in vu and len(vu) < 14:
-                    vu.add(z[:120]); print("[cn] code", z, flush=True)
-        for q in ("企业", "登记", "市场主体", "个体", "工商", "许可"):
-            c, e, b = P.lire(DZ + "/catalog/index?keywords=" + urllib.parse.quote(q) + "&page=1"); t = texte(b)
-            v = re.sub(r"\s+", " ", H.unescape(re.sub(r"<[^>]+>", " ", re.sub(r"(?s)<(script|style).*?</\1>", " ", t))))
-            L = [(k, re.sub(r"<[^>]+>|\s+", "", x)[:50]) for k, x in re.findall(r'(?s)<a[^>]+href=["\'][^"\']*/catalog/([0-9a-f]{20,})[^>]*>(.*?)</a>', t)]
-            print("[cn] dz", q, c, len(b), "total", re.findall(r"共[^0-9]{0,12}[0-9,]+[^0-9]{1,4}", v)[:4], "pages", re.findall(r"page=(\d+)", t)[-3:], "volumes", re.findall(r"数据量[^0-9]{0,8}([0-9,]+)", v)[:30], L[:24], flush=True)
-        print("[cn] pied", [x[:200] for x in re.findall(r'href=["\']([^"\']*(?:agree|terms|protocol|declar|about|law|licen)[^"\']*)', t)][:10], flush=True)
+        for p in (u, DZ + "/catalog/index"):
+            t = texte(P.lire(p)[2]); S = list(dict.fromkeys(urllib.parse.urljoin(p, x) for x in re.findall(r'src=["\']([^"\']+[.]js[^"\']*)', t)))
+            print("[cn] scripts", [x.split("/")[-1][:40] for x in S], flush=True)
+            print("[cn] champs", re.findall(r'<(?:input|select|form)[^>]*(?:name|action)=["\'][^>]{0,120}', t)[:24], flush=True)
+            for x in [""] + [x for x in S if "dazhoudata" in x and not re.search("(?i)jquery[-.0-9]*(min)?[.]js|bootstrap|echarts|layer[.]js|swiper|ueditor", x)]:
+                try:
+                    c = texte(P.lire(x)[2]) if x else t
+                except R.Refus:
+                    raise
+                except Exception:
+                    continue
+                for m in re.finditer(r"downloadFileLink[\"']?\)?|download_check|/file/download|请.{0,4}登录|(?<=[\"'])/?oportal/catalog/\w+|catalog/index", c):
+                    z = re.sub(r"\s+", " ", c[max(0, m.start() - 120):m.end() + 600])
+                    if "<a href" not in z[:200] and z[100:200] not in vu and len(vu) < 16:
+                        vu.add(z[100:200]); print("[cn] code", x.split("/")[-1][:30], z, flush=True)
     except Exception as x:
         print("[cn] dz", type(x).__name__, str(x)[:200], flush=True)
 
