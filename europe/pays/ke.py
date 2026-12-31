@@ -29,30 +29,19 @@ def pdf(b, nom):
 
 
 def sonde(R):
-    b, _ = lire(R, "https://libraryir.parliament.go.ke/robots.txt"); print((b or b"")[:1500].decode("utf-8", "replace"))
-    for q in ("kenya gazette", "kenya gazette dissolution companies act"):
-        b, _ = lire(R, "https://libraryir.parliament.go.ke/server/api/discover/search/objects?dsoType=item&size=20&query=" + urllib.parse.quote(q))
-        if b:
-            r = json.loads(b)["_embedded"]["searchResult"]; print("   total", r["page"])
-            for o in r["_embedded"]["objects"][:12]:
-                x = o["_embedded"]["indexableObject"]; m = x["metadata"]; print("   -", x["name"][:80], x["uuid"], (m.get("dc.date.issued") or [{}])[0].get("value"), [v["value"][:60] for k, w in m.items() if "rights" in k or "citation" in k or "alternative" in k for v in w], flush=True)
-    b, _ = lire(R, "https://libraryir.parliament.go.ke/server/api/core/bitstreams/6b510924-6140-4e90-a662-ceff843a0138/content", 80000000)
-    if b:
-        t, h = pdf(b, "parlement"); i = t.find("COMPANIES ACT")
-        k = [m.start() for m in re.finditer("(?i)struck off|dissol", h)][:3]
-        for j in k:
-            print(masque(h[max(0, j - 500):j + 900])); print("=====")
-    b, _ = lire(R, "https://archive.gazettes.africa/robots.txt"); print((b or b"")[:600].decode("utf-8", "replace"))
-    b, _ = lire(R, "https://archive.gazettes.africa/archive/ke/2024/ke-government-gazette-dated-2024-05-24-no-71.pdf", 80000000)
-    if b:
-        t, h = pdf(b, "archive")
-        for j in [m.start() for m in re.finditer("(?i)struck off|dissol", h)][:2]:
-            print(masque(h[max(0, j - 500):j + 900])); print("=====")
-    for u in ("https://archive.gazettes.africa/archive/ke/", "https://archive.gazettes.africa/", "https://www.kebs.org/products-with-smarks/?index=9210", "https://www.kebs.org/products-with-smarks/", "https://www.ca.go.ke/node/255", "https://www.epra.go.ke/node/173", "https://brs.go.ke/", "https://agpo.go.ke/", "https://www.openduka.org/", "https://nca.go.ke/local-contractors", "https://kmhfl.health.go.ke/", "https://api.kmhfltest.health.go.ke/"):
+    for h in ("libraryir.parliament.go.ke", "www.kebs.org", "kebs.org", "agpo.go.ke", "www.agpo.go.ke", "openduka.org", "nca.go.ke", "www.nca.go.ke", "kmhfl.health.go.ke", "api.kmhfl.health.go.ke", "www.ca.go.ke", "tra.go.ke", "www.ira.go.ke", "www.nema.go.ke", "www.centralbank.go.ke", "www.sasra.go.ke", "ngobureau.go.ke", "pbora.go.ke", "www.kiseb.or.ke", "portal.epra.go.ke", "www.kentrade.go.ke", "nairobi.go.ke", "www.tourism.go.ke", "competition.go.ke", "www.kipi.go.ke", "gaa.go.ke"):
+        try:
+            time.sleep(1)
+            with urllib.request.urlopen(urllib.request.Request(f"https://{h}/robots.txt", headers=R.UA), timeout=40) as r:
+                x = r.read(20000).decode("utf-8", "replace"); print(h, r.status, r.headers.get("Content-Type"), re.sub(r"\s*\n\s*", " | ", "\n".join(l for l in x.splitlines() if re.match("(?i)user-agent|disallow|allow|crawl", l)))[:900], flush=True)
+        except Exception as e:
+            print(h, type(e).__name__, str(e)[:160], getattr(e, "headers", None) and e.headers.get("server"), flush=True)
+    for u in ("https://www.ca.go.ke/licensee-register", "https://www.epra.go.ke/electricity-registers", "https://www.epra.go.ke/petroleum-registers", "https://www.epra.go.ke/renewable-energy-registers", "https://www.epra.go.ke/energy-efficiency-registers", "https://brs.go.ke/entities-registered/", "https://brs.go.ke/companies-registry-statistics/"):
         b, ct = lire(R, u)
         if b:
-            c = b.decode("utf-8", "replace"); l = re.findall(r'(?:href|src|action)="([^"#]+)"', c)
-            print("   titre", re.findall(r"<title>([^<]*)", c)[:1], "lignes", c.count("<tr"), "th", re.findall(r"<th[^>]*>\s*([^<]{1,40})", c)[:12], [x[-90:] for x in dict.fromkeys(l) if re.search(r"(?i)regist|licen|contract|list|index=|xls|csv|pdf|api", x)][:40], "captcha" if "captcha" in c.lower() else "", flush=True)
+            c = b.decode("utf-8", "replace"); l = re.findall(r'href="([^"#]+\.(?:pdf|xlsx?|csv)[^"]*)"', c); print("   ", len(l), "\n    ".join(x.split("/files/")[-1][:140] for x in dict.fromkeys(l)))
+            if "brs" in u:
+                t = re.sub(r"\s+", " ", re.sub("<[^>]+>", " ", re.sub(r"(?s)<(script|style).*?</\1>", "", c))); print("   ", t[-3500:])
 
 
 def recolte(R):
