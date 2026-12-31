@@ -52,3 +52,42 @@ def sonde(R):
     page(R, P, "https://www.sidunea.aduana.gob.bo/", "lista|empresa|operador|padron|xls|oea|despach")
     for u in ("https://www.agemed.gob.bo/", "https://www.att.gob.bo/", "https://www.asfi.gob.bo/", "https://www.anh.gob.bo/", "https://www.senasag.gob.bo/", "https://probolivia.gob.bo/", "https://www.sicoes.gob.bo/portal/index.php", "https://www.autoridadempresas.gob.bo/", "https://www.bbv.com.bo/"):
         page(R, P, u, "lista|empresa|operador|padron|xls|registr|directorio|consulta|licencia|provee")
+
+
+def sonde(R):   # scripts de la gazette ; annexes du fisc
+    import subprocess
+    P = R.Poli(); B = "https://gacetadecomercio.gob.bo/"
+    c, b = lire(R, P, B); s = b.decode("utf-8", "replace"); T = ""
+    for j in sorted(set(re.findall(r'js/[\w.-]+\.js', s))):
+        if "vendors" not in j:
+            c, b = lire(R, P, B + j); T += b.decode("utf-8", "replace") if c == 200 else ""
+    for m in re.finditer(r"(?:publicaciones|get\(|seprec\.gob\.bo/api|captcha|limite|pagina)", T):
+        pass
+    print("   captcha", len(re.findall("(?i)captcha", T)), "; turnstile", len(re.findall("(?i)turnstile", T)))
+    for m in list(re.finditer(r'\$http|axios|baseUrl|VUE_APP|/publicaciones|limite:', T))[:30]:
+        print("   >", re.sub(r"\s+", " ", T[max(0, m.start() - 100):m.start() + 250]), flush=True)
+    N = []
+    for q in ("RND", "anexo", "graco"):
+        for pg in range(1, 9):
+            c, b = lire(R, P, f"https://www.impuestos.gob.bo/wp-json/wp/v2/media?per_page=100&page={pg}&_fields=source_url,media_details,title&search={q}")
+            J = json.loads(b) if c == 200 else []
+            N += [(x["source_url"], (x.get("media_details") or {}).get("filesize") or 0) for x in J]
+            if len(J) < 100:
+                break
+    N = sorted(set(N), key=lambda x: -x[1]); print("[bo] fichiers", len(N))
+    F = [u for u, _ in N if re.search(r"(?i)10(21|22|23|24|25|26)0000|graco|anexo", u) and u.lower().endswith(".pdf")]
+    print("[bo] à regarder", len(F))
+    for u in F:
+        try:
+            c, e, b = P.lire(u, timeout=90)
+        except Exception as x:
+            print("  ", type(x).__name__, u[-60:]); 
+            if isinstance(x, R.Refus):
+                break
+            continue
+        if c != 200 or b[:4] != b"%PDF":
+            continue
+        open("/tmp/x.pdf", "wb").write(b); t = subprocess.run(["pdftotext", "-layout", "/tmp/x.pdf", "-"], capture_output=True).stdout.decode("utf-8", "replace")
+        n = len(re.findall(r"(?m)^\s*\d{1,5}\s+\d{7,12}\b", t)); k = len(set(re.findall(r"\b\d{9,10}\b", t)))
+        if n > 20 or k > 40 or len(t) < 500:
+            print("   F", u.split("/uploads/")[-1].replace("0000", "_"), len(b), "texte", len(t), "lignes NIT", n, "numéros", k, flush=True)
