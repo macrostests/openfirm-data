@@ -132,29 +132,59 @@ def forme(b):
 
 def sonde(R):
     def bpjph():
-        scripts(R, "https://bpjph.halal.go.id/cari/sertifikat", r"api/search|/search/|cmsbl|page_size|pageSize")
-        for c in ("data_penyelia", "sertifikat", "data_sertifikat", "pelaku_usaha", "produk"):
-            essai(R, f"https://cmsbl.halal.go.id/api/search/{c}", {})
+        u = "https://bpjph.halal.go.id/cari/sertifikat"
+        s = lire(R, u, 9000000)[0].decode("utf-8", "replace")
+        k = s.find("skala_usaha"); print("champs", sorted(set(re.findall(r'\\"([a-z_]{3,40})\\":', s)))[:80], flush=True)
+        base = "https://bpjph.halal.go.id"
+        for j in dict.fromkeys(re.findall(r'(/_next/static/chunks/[^"\\]+\.js)', s)):
+            c = lire(R, base + j, 6000000)[0].decode("utf-8", "replace")
+            for m in list(re.finditer(r"createServerReference\)?\(|nama_produk|pelaku_usaha|totalPages", c))[:3]:
+                print("  js", j[-20:], ":", c[max(0, m.start() - 200):m.end() + 450].replace("\n", " "), flush=True)
+        def page(q):
+            t0 = time.time()
+            try:
+                b = lire(R, u + q, 20000000, 90)[0].decode("utf-8", "replace")
+            except Exception as e:
+                print(q, type(e).__name__, getattr(e, "code", e), flush=True); return
+            ids = re.findall(r"ID\d{14,20}", b)
+            print(q, len(b), "o", round(time.time() - t0, 1), "s ; certificats", len(set(ids)), "; méta", re.findall(r'\\"(currentPage|totalItems|pageSize|totalPages)\\":(\d+)', b), "; empreinte", hash(tuple(ids[:3])) % 9999, "échelle", dict(collections.Counter(re.findall(r'skala_usaha\\":\\"([^"\\]*)', b))), flush=True)
+        for q in ("", "?page=2", "?page=2&pageSize=100", "?page=2&limit=100", "?page=2&page_size=100", "?page=2&size=100", "?page=1001", "?page=1350051", "?pelaku_usaha=PT", "?nama_pelaku_usaha=PT", "?nama_pelaku=PT", "?pelaku=PT", "?skala_usaha=JU.4", "?no_sertifikat=ID52"):
+            page(q)
     def pse():
-        scripts(R, "https://pse.komdigi.go.id/pse", r"json-static|/api/|search")
-        for u in ("https://pse.komdigi.go.id/pencarian", "https://pse.komdigi.go.id/statistik", "https://pse.komdigi.go.id/search"):
-            essai(R, u)
-    def tkdn():
-        scripts(R, "https://tkdn.kemenperin.go.id/", r"/api/|perusahaan")
+        U = "https://pse.komdigi.go.id/api/v1/tdpse/tdpse-list"
+        for n, d in ((10, 0), (100, 0), (1000, 0), (1000, 10000)):
+            essai(R, U, {"keyword": "", "length": n, "sort_by": [], "start": d})
+        s = lire(R, "https://pse.komdigi.go.id/pse", 9000000)[0].decode("utf-8", "replace")
+        for j in dict.fromkeys(re.findall(r'src="(/_next/static/chunks/[^"]+\.js)', s)):
+            c = lire(R, "https://pse.komdigi.go.id" + j, 6000000)[0].decode("utf-8", "replace")
+            for m in list(re.finditer(r"tdpse-list|/api/v1/", c))[:4]:
+                print("  js", ":", c[max(0, m.start() - 700):m.end() + 500].replace("\n", " "), flush=True)
     def bpom():
-        scripts(R, "https://cekbpom.pom.go.id/", r"ajax|recaptcha|csrf")
-    def oss():
-        scripts(R, "https://oss.go.id/id", r"gateway|api\.oss|/api/")
-    def spionam():
-        scripts(R, "https://spionam.dephub.go.id/", r"cek[-/_]?perusahaan|ajax")
-        scripts(R, "https://simlala.dephub.go.id/", r"api|perusahaan")
-    def regles():
-        for d in "kemenperin.go.id siinas.kemenperin.go.id nib.oss.go.id nswi.bkpm.go.id nik.depkop.go.id momi.minerba.esdm.go.id modi.esdm.go.id sarana.pom.go.id reksadana.ojk.go.id satudata.kop.go.id data.jakarta.go.id satudata.jakarta.go.id katalog.data.go.id data.jogjaprov.go.id opendata.sumselprov.go.id satudata.kemnaker.go.id ckan.surabaya.go.id satudata.padang.go.id data.purbalinggakab.go.id data.bogorkota.go.id opendata.tangerangkota.go.id".split():
-            print(regle(R, d), flush=True)
+        s = lire(R, "https://cekbpom.pom.go.id/", 9000000)[0].decode("utf-8", "replace")
+        print("bpom", re.findall(r'(?:href|action|url)\s*[=:]\s*["\']([^"\']+)', s)[:120], flush=True)
+        for m in list(re.finditer(r"ajax\s*[(:]|recaptcha|/captcha", s))[:5]:
+            print("  bpom", s[max(0, m.start() - 200):m.end() + 500].replace("\n", " "), flush=True)
+    def modi():
+        for d in ("modi.esdm.go.id", "momi.minerba.esdm.go.id"):
+            print(d, repr(lire(R, f"https://{d}/robots.txt", 5000)[0][:400]), flush=True)
+    def tkdn():
+        s = lire(R, "https://tkdn.kemenperin.go.id/", 9000000)[0].decode("utf-8", "replace"); print("tkdn", list(dict.fromkeys(re.findall(r'href="(/[^"#]*)"', s)))[:80], repr(lire(R, "https://tkdn.kemenperin.go.id/robots.txt", 5000)[0][:500]), flush=True)
+    def autres():
+        s = lire(R, "https://spionam.dephub.go.id/", 9000000)[0].decode("utf-8", "replace"); print("spionam", list(dict.fromkeys(re.findall(r'(?:href|action)="([^"#]*)"', s)))[:60], flush=True)
+        s = lire(R, "https://simlala.dephub.go.id/", 9000000)[0].decode("utf-8", "replace")
+        for j in re.findall(r'src="([^"]+\.js)', s):
+            j = urllib.parse.urljoin("https://simlala.dephub.go.id/", j)
+            if "dephub" in j:
+                c = lire(R, j, 9000000)[0].decode("utf-8", "replace"); print("simlala", j, list(dict.fromkeys(re.findall(r'https?://[a-z.\-]*dephub[^"\'`]*|"/?api[^"]*"', c)))[:40], flush=True)
+        s = lire(R, "https://satudata.umkm.go.id/custom-dashboard/", 9000000)[0].decode("utf-8", "replace")
+        for j in re.findall(r'src="([^"]+\.js)', s):
+            j = urllib.parse.urljoin("https://satudata.umkm.go.id/custom-dashboard/", j)
+            if "umkm" in j:
+                c = lire(R, j, 9000000)[0].decode("utf-8", "replace"); print("umkm", j, list(dict.fromkeys(re.findall(r'https?://[a-z.\-]*umkm[^"\'`]*|"/?api[^"]*"', c)))[:40], flush=True)
     def f(g):
         try:
             g()
         except Exception as e:
             print(g.__name__, type(e).__name__, str(e)[:150], flush=True)
     with ThreadPoolExecutor(8) as ex:
-        list(ex.map(f, (bpjph, pse, tkdn, bpom, oss, spionam, regles)))
+        list(ex.map(f, (bpjph, pse, bpom, modi, tkdn, autres)))
