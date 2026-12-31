@@ -170,51 +170,73 @@ def _essai(nom, f):
         print(f"[{nom}] {type(e).__name__} {str(e)[:200]}", flush=True)
 
 
+NOMS = """adana ceyhan kozan adiyaman besni kahta golbasi afyon afyonkarahisar bolvadin dinar emirdag sandikli agri dogubeyazit patnos aksaray amasya merzifon suluova ankara polatli sereflikochisar haymana antalya alanya manavgat kumluca ardahan artvin hopa aydin nazilli soke kusadasi cine didim balikesir ayvalik bandirma burhaniye edremit gonen erdek
+bartin batman bayburt bilecik bozuyuk bingol bitlis tatvan bolu gerede burdur bucak bursa inegol gemlik iznik karacabey mustafakemalpasa orhangazi yenisehir canakkale biga gelibolu cankiri corum sungurlu iskilip osmancik alaca denizli saraykoy buldan civril diyarbakir ergani bismil silvan duzce akcakoca edirne kesan uzunkopru ipsala elazig erzincan erzurum oltu eskisehir sivrihisar
+gaziantep nizip islahiye giresun bulancak tirebolu gorele espiye gumushane kelkit hakkari yuksekova hatay antakya iskenderun dortyol kirikhan reyhanli samandag igdir isparta yalvac egirdir istanbul izmir aliaga bergama menemen odemis tire torbali urla selcuk kemalpasa bayindir dikili kahramanmaras elbistan afsin karabuk safranbolu karaman kars sarikamis kastamonu tosya taskopru inebolu
+kayseri develi kirikkale kirklareli luleburgaz babaeski kirsehir kaman kilis kocaeli gebze korfez konya aksehir beysehir cihanbeyli cumra eregli ilgin karapinar kulu seydisehir kutahya tavsanli gediz simav malatya manisa akhisar alasehir demirci salihli sarigol soma turgutlu kula mardin kiziltepe midyat nusaybin mersin tarsus silifke erdemli anamur mut mugla bodrum fethiye marmaris milas ortaca dalaman ula
+mus nevsehir urgup avanos nigde bor ordu unye fatsa osmaniye kadirli duzici rize ardesen pazar cayeli sakarya akyazi hendek karasu samsun bafra carsamba terme vezirkopru havza siirt sinop boyabat gerze sivas sarkisla susehri zara sanliurfa siverek birecik viransehir suruc sirnak cizre silopi tekirdag cerkezkoy corlu malkara hayrabolu saray muratli tokat erbaa niksar turhal zile trabzon akcaabat of surmene besikduzu vakfikebir
+tunceli usak banaz van ercis yalova yozgat sorgun bogazliyan akdagmadeni yerkoy zonguldak eregli caycuma devrek kdzeregli alapli""".split()
+
+
 def sonde(R):
     from concurrent.futures import ThreadPoolExecutor
-    def unions(h):
-        S = _session(R)
-        for u in (f"https://{h}/tr/members", f"https://{h}/tr/members.html", f"https://{h}/tr/uye-firmalar.html"):
+    import socket
+    def dns(h):
+        try:
+            socket.setdefaulttimeout(20); return h, socket.gethostbyname(h)
+        except Exception:
+            return h, None
+    H = [p + n + s for n in dict.fromkeys(NOMS) for s in ("tso.org.tr", "to.org.tr", "ticaretodasi.org.tr", "tso.tobb.org.tr", "to.tobb.org.tr", "so.org.tr") for p in ("",)]
+    with ThreadPoolExecutor(40) as p:
+        V = [h for h, a in p.map(dns, H) if a]
+    deja = {h.replace("www.", "") for h in CH}; V = [h for h in V if h not in deja]
+    print(f"[sw] {len(H)} noms, {len(V)} existent : {V}", flush=True)
+    def visite(h):
+        S = _session(R); vus = []; out = []; base = None
+        for b in (f"https://www.{h}/", f"https://{h}/", f"http://{h}/"):
             try:
-                t = S(u, delai=45).decode("utf-8", "replace"); v = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", t))
-                print(f"[un] {S.url} : {len(t)} o ; tr {t.count('<tr')} ; LTD {len(re.findall('(?i)ltd|limited|a[.]ş', v))} ; captcha {bool(_captcha(t))} ; total {re.findall('(?i)([0-9][0-9.,]*) ?kay', v)[:3]} ; champs {list(_champs(t).items())[:8]} ; formulaires {re.findall('<form[^>]*>', t)[-2:]} ; pages {sorted({int(n) for n in re.findall('(?:page|p|sayfa)=([0-9]+)', t)})[-2:]}", flush=True)
-                if t.count("<tr") > 15:
-                    return
+                t = S(b, delai=30, n=5000000).decode("utf-8", "replace"); base = S.url; break
             except Exception as e:
-                print(f"[un] {u} : {type(e).__name__} {str(e)[:90]}", flush=True)
-                if "403" in str(e) or "timed out" in str(e) or "Name or" in str(e) or "robots" in str(e): return
-    def ebso():
-        S = _session(R)
-        for u in ("https://www.ebso.org.tr/uyeler", "https://www.ebso.org.tr/uyeler/meslek-grubu"):
-            t = S(u).decode("utf-8", "replace"); print(f"[ebso] {u} : oid {len(re.findall('oid=', t))} ; {[_masque_html(t[m.start() - 100:m.start() + 160]) for m in list(re.finditer('oid|MESLEK GRUB|Meslek Grubu', t))[:3]]} ; options {re.findall('<option[^>]*>', t)[:4]}", flush=True)
-    def kto():
-        S = _session(R); t = S("https://www.kto.org.tr/uyelerimiz.php").decode("utf-8", "replace"); c = re.search(r"""(?s)<select[^>]*id=["']usKomiteSelect.*?</select>""", t); o = re.findall(r"""<option[^>]*value=["']([^"']*)""", c.group(0)) if c else []
-        j = json.loads(S(f"https://www.kto.org.tr/uyelerimiz.php?ajax=ara&arama_tipi=komite&komite={o[1]}")); print(f"[kto] komites {len(o)} {o[:4]} {o[-2:]} ; {j.get('adet')} {len(j.get('firmalar') or [])} ; durum {R.pd.Series([f['durum'] for f in j['firmalar']]).value_counts().to_dict()}", flush=True)
-    def uib():
-        S = _session(R)
-        for p in (0, 1, 356):
-            t = S(f"https://uib.org.tr/tr/members?q=&p={p}&b=&c=").decode("utf-8", "replace"); print(f"[uib] p={p} {len(re.findall('<div class=.bold', t))} fiches, empreinte {hash(tuple(re.findall('<div class=.bold.>([^<]*)', t))) % 1000}", flush=True)
+                err = f"{type(e).__name__} {str(e)[:60]}"
+                if "HTTP" in err and "404" not in err: break
+        if not base: return f"[sw] {h} : {err}"
+        file = [x for x in dict.fromkeys(re.findall(r"""href=["']([^"'#]+)""", t)) if re.search(MEMBRE + r"|meslek-?_?grub|uye", x) and not re.search(r"(?i)meclis|uye[.]tobb|telefon|[.]css|haber|duyuru|formu|anket|kurulu|avantaj|facebook", x)]
+        for x in file[:5]:
+            try:
+                u = urllib.parse.urljoin(base, x.strip()); q = S(u, delai=30, n=9000000).decode("utf-8", "replace")
+                fi = [f for f in dict.fromkeys(re.findall(r"""(?:href|src|data)=["']([^"']+)""", q)) if re.search(r"(?i)[.](xlsx?|pdf)\b|drive[.]google", f) and re.search(r"(?i)uye|üye|grup|grub|komite|liste|drive|xls", f)]
+                k = len(re.findall(r"(?i)ltd|limited ş|limited s|a[.]ş|anonim ş", re.sub("<[^>]+>", " ", q))); pg = max([int(n) for n in re.findall(r"(?i)(?:sayfa|page|[?&]p)=([0-9]{1,5})\b", q)] or [0])
+                fr = [f for f in re.findall(r"""<iframe[^>]*src=["']([^"']+)""", q) if "google" not in f and "youtube" not in f]
+                if k > 12 or len(fi) > 3 or fr: out.append(f"    {S.url[:130]} : LTD {k}, tr {q.count('<tr')}, pages {pg}, fichiers {len(fi)} {[f[-80:] for f in fi[:3]]}, cadre {fr[:1]}, captcha {bool(_captcha(q))}")
+            except Exception as e:
+                pass
+        return f"[sw] {base} : {len(file)} liens\n" + "\n".join(out)
     def izto():
-        u = "https://eportal.izto.org.tr/web/Uye_Firmalar_Yeni.aspx"
-        if not R.permis(u): return print("[izto] interdit", flush=True)
-        p, n, g = R._chrome(); rq = []
-        g.on("response", lambda r: r.request.method == "POST" and rq.append(f"{r.status} {r.url[-60:]} {r.headers.get('content-type')} {r.headers.get('content-disposition')} envoi {len(r.request.post_data or '')} : {re.sub('(__VIEWSTATE|__EVENTVALIDATION)=[^&]*', '', r.request.post_data or '')[:1500]}"))
+        u = "https://eportal.izto.org.tr/web/Uye_Firmalar_Yeni.aspx"; p, n, g = R._chrome(); rq = []
+        g.on("response", lambda r: r.request.method == "POST" and rq.append(f"{r.status} {r.url[-60:]} {r.headers.get('content-type')} {r.headers.get('content-disposition')} : {re.sub('(__VIEWSTATE|__EVENTVALIDATION)=[^&]*', '', r.request.post_data or '')[:1800]}"))
         g.on("dialog", lambda d: (print("[izto] message :", d.message[:200], flush=True), d.dismiss()))
         g.goto(u, timeout=90000); g.wait_for_timeout(5000)
-        print("[izto] boutons", g.evaluate("[...document.querySelectorAll('[id*=btn],[id*=Btn],[class*=dxbButton]')].map(e=>e.id+'|'+(e.innerText||'').trim().slice(0,25)).filter(x=>x.length>1).slice(0,30)"), flush=True)
-        g.select_option("select[name='ASPxPanel1$MeslekGrubuSecHtml']", index=5); g.wait_for_timeout(1500)
-        g.get_by_text("Sorgula", exact=True).first.click(); g.wait_for_timeout(15000); c = g.content()
-        print(f"[izto] après : {len(c)} o ; captcha {_captcha(c)} ; {_masque_html(c[c.find('Ticari Sicil') - 1500:c.find('Ticari Sicil') + 1500]) if 'Ticari Sicil' in c else M(g.inner_text('body')[:700])} ; pages {re.findall('(?i)(?:sayfa|page) [0-9]+[^<]{0,40}', c)[:4]}", flush=True)
+        print("[izto] choix", g.evaluate("[...document.querySelectorAll('select')].map(e=>{const r=[e.id,e.name,e.offsetParent!==null,e.options.length];return r.join('|')})"), flush=True)
+        g.evaluate("(()=>{const e=document.querySelector('[id*=MeslekGrubuSecHtml]');e.selectedIndex=5;e.dispatchEvent(new Event('change',{bubbles:true}))})()"); g.wait_for_timeout(1500)
+        g.locator("#ASPxPanel1_btnUyeSorgu").click(timeout=20000); g.wait_for_timeout(20000); c = g.content(); a = c.find("Ticari Sicil")
+        print(f"[izto] après : {len(c)} o ; captcha {_captcha(c)} ; texte {M(g.inner_text('body')[-900:])!r} ; {_masque_html(c[a - 1500:a + 2500]) if a > 0 else ''}", flush=True)
         try:
-            with g.expect_download(timeout=120000) as d:
-                g.get_by_text("Excel", exact=True).first.click()
-            d.value.save_as("/tmp/izto.bin"); b = open("/tmp/izto.bin", "rb").read(); print(f"[izto] fichier {d.value.suggested_filename} {len(b)} o {b[:4]!r}", flush=True)
-            import subprocess, sys; subprocess.run([sys.executable, "-m", "pip", "install", "-q", "openpyxl", "xlrd"]); x = R.pd.read_excel("/tmp/izto.bin", header=None, dtype=str); print(f"[izto] {x.shape} ; {[str(q)[:30] for q in x.iloc[0]]} ; {[M(str(q))[:30] for q in x.iloc[1]]}", flush=True)
+            with g.expect_download(timeout=150000) as d:
+                g.locator("#ASPxPanel1_btnExcel").click(timeout=20000)
+            d.value.save_as("/tmp/izto.xlsx"); b = open("/tmp/izto.xlsx", "rb").read(); print(f"[izto] fichier {d.value.suggested_filename} {len(b)} o {b[:4]!r}", flush=True)
+            import subprocess, sys; subprocess.run([sys.executable, "-m", "pip", "install", "-q", "openpyxl", "xlrd"]); x = R.pd.read_excel("/tmp/izto.xlsx", header=None, dtype=str); print(f"[izto] {x.shape} ; {[str(q)[:30] for q in x.iloc[0]]} ; {[M(str(q))[:30] for q in x.iloc[1]]}", flush=True)
         except Exception as e:
             print(f"[izto] excel : {type(e).__name__} {str(e)[:200]}", flush=True)
         for q in rq[:6]: print("[izto] envoi", q, flush=True)
         n.close(); p.stop()
     _essai("izto", izto)
-    UN = "www.iib.org.tr oaib.org.tr www.oaib.org.tr www.eib.org.tr www.akib.org.tr www.gaib.org.tr www.dkib.org.tr www.daib.org.tr www.itkib.org.tr www.immib.org.tr www.denib.gov.tr www.denib.org.tr www.kib.org.tr www.baib.gov.tr www.hib.org.tr www.immib.org.tr oib.org.tr www.ihbir.org.tr www.tetsiad.org www.iddmib.org.tr www.itkib.org.tr".split()
-    with ThreadPoolExecutor(12) as p:
-        list(p.map(lambda x: _essai(*x), [("ebso", ebso), ("kto", kto), ("uib", uib)] + [("un " + h, lambda h=h: unions(h)) for h in dict.fromkeys(UN)]))
+    def akib():
+        S = _session(R)
+        for q in ("https://www.akib.org.tr/tr/members.html?q=&p=1&b=&c=", "https://www.akib.org.tr/tr/members.html?q=ltd&p=1&b=&c=", "https://oib.org.tr/tr/members.html?q=&p=2&c="):
+            t = S(q).decode("utf-8", "replace"); print(f"[akib] {q} : {len(re.findall('<div class=.bold', t))} ; total {re.findall('([0-9.]+)</', t[t.find('Arama sonu'):][:300])} ; champs {[(a, b) for a, b in _champs(t).items()][:6]}", flush=True)
+        t = S("https://adiyamantso.org.tr/firmalar").decode("utf-8", "replace"); print("[adi]", list(dict.fromkeys(re.findall(r'href="([^"]*(?:sayfa|page)[^"]*)"', t)))[:5], flush=True)
+        t = S("https://eoda.altso.org.tr/index.asp?l=tr&f=2").decode("cp1254", "replace"); print("[altso]", _masque_html(t[-3500:]), re.findall("<form[^>]*>", t), list(_champs(t)), flush=True)
+    _essai("akib", akib)
+    with ThreadPoolExecutor(40) as p:
+        for r in p.map(visite, V):
+            print(r, flush=True)
