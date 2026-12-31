@@ -91,17 +91,27 @@ def lot1(R):
     d["date_debut"] = R.pd.to_datetime(d["d"], format="%d/%m/%Y" if (a > 12).sum() > (b > 12).sum() else "%m/%d/%Y", errors="coerce").dt.strftime("%Y-%m-%d"); d["source"] = S_CAC + "juillet 2023"; d["x_situation_cac"] = "annoncée à radier, liste de juillet 2023"; return d
 
 
-def lot3(R):
-    i, t = texte(exiger(R, LOT3, "/tmp/ng3.pdf")); G = [[x for x in p.splitlines() if x.strip()] for p in t.split(chr(12))]; G = G[:-1] if not G[-1] else G; h = next(k for k, p in enumerate(G) if p and "rc_number" in p[0]); e = []; ecart = 0   # la première colonne n'est pas le numéro RC ; le tableau est imprimé en deux moitiés, même page et même ligne
-    if len(G) != 2 * h:
-        raise RuntimeError(f"ng : lot 3, {len(G)} pages pour {h} de noms")
-    for p, q in zip(G[:h], G[h:]):
-        if len(p) != len(q):
-            ecart += 1; continue
-        for x, y in zip(p, q):
-            m = re.match(r"^\s*(\d{1,8})\s+(\S.*?)\s*$", x); v = re.match(r"^\s*(\d{1,8})\s+([A-Z][A-Z-]+)\s*(\d{1,5}|\d{1,2}/\d{1,2}/\d{4})?\s*$", y)
-            if m and v:
-                e.append((v.group(1), v.group(2), v.group(3) or "", m.group(2)))
+def lot3(R, ref):
+    """Le tableau est imprimé en deux moitiés (noms, puis numéros) ; quelques lignes manquent d'un côté. Le décalage est mesuré sur les sociétés déjà connues par leur numéro (ref) ; entre deux repères qui ne s'accordent pas, rien n'est gardé."""
+    i, t = texte(exiger(R, LOT3, "/tmp/ng3.pdf")); G = [[x for x in p.splitlines() if x.strip()] for p in t.split(chr(12))]; h = next(k for k, p in enumerate(G) if p and "rc_number" in p[0])
+    A = [re.match(r"^\s*\d{1,8}\s+(\S.*?)\s*$", x) for p in G[:h] for x in p]; A = [m.group(1) if m else None for m in A]; B = [re.match(r"^\s*(\d{1,8})\s+([A-Z][A-Z-]+)\s*(\d{1,5}|\d{1,2}/\d{1,2}/\d{4})?\s*$", x) for p in G[h:] for x in p]; pos = {}; rep = []; e = []; perdu = 0
+    for j, n in enumerate(A):
+        if n:
+            pos.setdefault(cle(n), []).append(j)
+    for k, v in enumerate(B):
+        c = pos.get(cle(ref[v.group(1)]), []) if v and v.group(1) in ref else []
+        if len(c) == 1 and abs(c[0] - k) < 4:
+            rep.append((k, c[0] - k))
+    q = 0
+    for k, v in enumerate(B):
+        while q < len(rep) and rep[q][0] < k:
+            q += 1
+        g = rep[q - 1][1] if q else rep[0][1]; dr = rep[q][1] if q < len(rep) else rep[-1][1]
+        if g != dr:
+            perdu += 1; continue
+        if v and 0 <= k + g < len(A) and A[k + g]:
+            e.append((v.group(1), v.group(2), v.group(3) or "", A[k + g]))
+    T = [proches(ref[v[0]], v[3]) for v in e if v[0] in ref]; print(f"[ng] lot 3 : {len(A)} et {len(B)} lignes, {len(rep)} repères, décalages {R.pd.Series([v for _, v in rep]).value_counts().to_dict()}, {perdu} lignes entre repères en désaccord, {len(e)} gardées ; noms concordants {sum(T)} sur {len(T)}", flush=True)
     txt = [v[2] for v in e if "/" in v[2]]; print(f"[ng] lot 3 : {len(e)} lignes, {ecart} pages décalées ignorées", flush=True)
     seconds = sum(int(v.split("/")[1]) > 12 for v in txt)
     def date(v):   # le tableur a lu les jours 1 à 12 comme des mois : jour et mois à remettre dans l'ordre
@@ -149,12 +159,15 @@ def non_credites(R):
 
 
 def construire(R):
-    pd = R.pd; C = pd.concat([lot6(R), lot3(R), lot1(R)], ignore_index=True); C["rc"] = C["rc"].map(rc); C["nom"] = C["nom"].fillna("").map(net); C = C[C["rc"].notna()]
+    pd = R.pd; E = pencom(R); a, c = lot6(R), lot1(R); ref = {}
+    for d in (E, a, c):
+        ref.update({rc(x): y for x, y in zip(d["rc"], d["nom"]) if rc(x)})
+    C = pd.concat([a, lot3(R, ref), c], ignore_index=True); C["rc"] = C["rc"].map(rc); C["nom"] = C["nom"].fillna("").map(net); C = C[C["rc"].notna()]
     X = C.assign(s=C["source"].str[-13:]); 
     for a, b in ((0, 1), (0, 2), (1, 2)):
         u = [dict(zip(g["rc"], g["nom"])) for _, g in X.groupby("source")]; z = set(u[a]) & set(u[b]); print(f"[ng] listes {a} et {b} : {len(z)} numéros communs, noms proches {sum(proches(u[a][k], u[b][k]) for k in list(z)[:3000])} sur {min(3000, len(z))}", flush=True)
     n = len(C); C["_v"] = C["nom"].eq(""); C = C.sort_values("_v", kind="stable").drop_duplicates("rc"); print(f"[ng] CAC : {n} lignes, {len(C)} numéros, sans nom {int(C['nom'].eq('').sum())}", flush=True)
-    C = C[C["nom"].ne("")].drop(columns="_v"); C["numero"] = C["rc"]; pris = dict(zip(C["rc"], C["nom"])); E = pencom(R); E["nom"] = E["nom"].map(net); num = []; aj = {}; conflit = 0
+    C = C[C["nom"].ne("")].drop(columns="_v"); C["numero"] = C["rc"]; pris = dict(zip(C["rc"], C["nom"])); E["nom"] = E["nom"].map(net); num = []; aj = {}; conflit = 0
     for r, nm, code, ef, ea, ce in E[["rc", "nom", "code", "x_effectif", "x_effectif_annee", "x_certificats_pencom"]].itertuples(index=False):
         if r is None or r != r:
             num.append(code)
@@ -185,21 +198,5 @@ def recolte(R):
                        "note": "listes officielles, pas le registre complet ; listes du CAC lues chez TheNigeriaLawyer et Business Post, le CAC ne les héberge plus ; situation au registre le plus souvent non connue"})
 
 
-
 def sonde(R):
-    ref = {}
-    for d in (pencom(R), lot1(R)):
-        ref.update({rc(a): b for a, b in zip(d["rc"], d["nom"]) if rc(a)})
-    i, t = texte(exiger(R, LOT3, "/tmp/ng3.pdf")); G = [[x for x in p.splitlines() if x.strip()] for p in t.split(chr(12))]; h = next(k for k, p in enumerate(G) if p and "rc_number" in p[0]); A = [(k, x) for k in range(h) for x in G[k]]; B = [(k - h, x) for k in range(h, 2 * h) for x in G[k]]
-    print("[ng]", len(A), len(B), [(k, len(G[k]), len(G[k + h])) for k in range(h) if len(G[k]) != len(G[k + h])], flush=True)
-    N = [re.sub(r"^\s*\d+\s+", "", x) for _, x in A]; I = [re.match(r"\s*(\d*)", x).group(1) for _, x in A]; pos = {}
-    for j, n in enumerate(N):
-        pos.setdefault(cle(n), []).append(j)
-    D = []
-    for i, (k, y) in enumerate(B):
-        r = rc((y.split() or [""])[0])
-        if r in ref and len(pos.get(cle(ref[r]), [])) == 1:
-            D.append((i // 5000, pos[cle(ref[r])][0] - i, I[pos[cle(ref[r])][0]] == r))
-    d = R.pd.DataFrame(D, columns=["bloc", "ecart", "idrc"]); print("[ng] retrouvées", len(d), "id = rc", int(d["idrc"].sum()), flush=True)
-    for b, g in d.groupby("bloc"):
-        print("[ng]", b, len(g), g["ecart"].value_counts().head(6).to_dict(), flush=True)
+    construire(R)
