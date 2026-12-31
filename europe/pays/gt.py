@@ -1,131 +1,170 @@
-"""Guatemala : listes officielles d'entreprises."""
-import collections, html as H, json, re, urllib.parse
-
-
-def liens(t, u):
-    return sorted({(re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", H.unescape(b))).strip()[:50], urllib.parse.urljoin(u, H.unescape(a))[:170]) for a, b in re.findall(r'(?s)<a[^>]+href=["\']([^"\'#]+)["\'][^>]*>(.*?)</a>', t)})
-
-
-def essai(P, u, f, **k):
-    try:
-        c, e, b = P.lire(u, timeout=60, **k); print(f"[gt] {u[:170]} HTTP {c} {e.get('Content-Type')} {len(b)}", flush=True)
-        if c == 200:
-            f(b)
-        return b if c == 200 else None
-    except Exception as x:
-        print(f"[gt] {u[:170]} {type(x).__name__} {str(x)[:140]}", flush=True)
-
-
-def page(u, motif=None, n=70):
-    def f(b):
-        t = b.decode("utf-8", "replace"); L = liens(t, u); print("   titre", re.findall(r"(?s)<title[^>]*>(.*?)</title>", t)[:1], len(L), "liens", [x for x in L if not motif or re.search(motif, " ".join(x), re.I)][:n], "scripts", re.findall(r'<script[^>]+src=["\']([^"\']+)', t)[-6:], flush=True)
-    return f
-
-
-def ckan(b):
-    j = json.loads(b); r = j["result"]; print("   total", r["count"], flush=True)
-    for d in r["results"]:
-        print("   -", d.get("name", "")[:90], "|", (d.get("organization") or {}).get("name"), "|", d.get("license_id"), "|", [(x.get("format"), x.get("size"), (x.get("name") or "")[:40], (x.get("url") or "")[-90:]) for x in d.get("resources", [])][:3], flush=True)
-
-
-def noms(u, m=None, n=200):   # adresses seules, compactes
-    def f(b):
-        t = b.decode("utf-8", "replace"); L = sorted({(x[0][:45], x[1].replace("https://", "")) for x in liens(t, u) if not m or re.search(m, " ".join(x), re.I)})
-        for i in range(0, min(len(L), n), 6):
-            print("   ", " | ".join(f"{a} > {c}" for a, c in L[i:i + 6]), flush=True)
-    return f
-
-
-def wp(b):
-    for d in json.loads(b):
-        print("   ", (d.get("date") or "")[:10], d.get("mime_type") or d.get("subtype") or d.get("type"), H.unescape((d.get("title") or {}).get("rendered", "") if isinstance(d.get("title"), dict) else str(d.get("title")))[:80], (d.get("source_url") or d.get("url") or d.get("link") or "").replace("https://", "")[:150], flush=True)
-
-
-def tableur(b, R):   # feuilles, dimensions et en-têtes ; les valeurs sont masquées
-    import io
-    import subprocess, sys
-    subprocess.run([sys.executable, "-m", "pip", "install", "-q", "openpyxl", "xlrd"], check=False)
-    try:
-        S = R.pd.read_excel(io.BytesIO(b), sheet_name=None, header=None, dtype=str)
-    except Exception as e:
-        print("   illisible", type(e).__name__, str(e)[:100], b[:4], flush=True); return
-    for k, d in list(S.items())[:12]:
-        print("   feuille", R.masque(k), d.shape, "remplissage", [int(d[c].notna().sum()) for c in d.columns[:14]], "distincts", [int(d[c].nunique()) for c in d.columns[:14]], flush=True)
-        for i in range(min(4, len(d))):
-            print("      ligne", i, [R.masque(x)[:28] for x in d.iloc[i].tolist()[:14]], flush=True)
-
-
-def pdf(b, R, pages=2):   # nombre de pages, forme des premières lignes, comptes
-    import subprocess
-    if not b[:5].startswith(b"%PDF"):
-        print("   pas un PDF", b[:4], flush=True); return ""
-    subprocess.run("which pdftotext || (sudo apt-get update -qq && sudo apt-get install -yqq poppler-utils)", shell=True, check=True, stdout=subprocess.DEVNULL)
-    open("/tmp/gt.pdf", "wb").write(b); i = subprocess.run(["pdfinfo", "/tmp/gt.pdf"], capture_output=True, text=True).stdout
-    t = subprocess.run(["pdftotext", "-layout", "/tmp/gt.pdf", "-"], capture_output=True).stdout.decode("utf-8", "replace"); L = [l for l in t.splitlines() if l.strip()]
-    print("  ", re.findall(r"(?:Pages|CreationDate|ModDate):\s*(.*)", i), "lignes", len(L), "avec NIT", sum(bool(re.search(r"\b\d{4,9}-?[\dK]\b", l)) for l in L), "S.A.", len(re.findall(r"SOCIEDAD\s+AN[OÓ]NIMA|S\.\s?A\.", t, re.I)), flush=True)
-    for p in t.split("\f")[:pages]:
-        for l in [l for l in p.splitlines() if l.strip()][:12]:
-            print("     ", re.sub(r"[^\W\d_]", "a", re.sub(r"\d", "9", l))[:200], flush=True)
-    return t
-
-
-def entete(b, R):   # ligne de titres (textes généraux) : la première ligne qui a au moins trois cellules courtes, sans chiffre
-    import io, subprocess, sys
-    subprocess.run([sys.executable, "-m", "pip", "install", "-q", "openpyxl", "xlrd"], check=False)
-    for k, d in R.pd.read_excel(io.BytesIO(b), sheet_name=None, header=None, dtype=str).items():
-        for i in range(min(12, len(d))):
-            L = [str(x) for x in d.iloc[i].dropna()]
-            if len(L) >= 3 and re.search(r"(?i)nombre|direcci|empresa|registro|licencia|titular|establecim", " ".join(L)):
-                print("   titres, ligne", i, [re.sub(r"\s+", " ", x)[:40] for x in L], "suite", [[R.masque(x)[:45] for x in d.iloc[j]] for j in (i + 1, i + 50) if j < len(d)], flush=True); break
-
-
-def forme(u, n=60):   # structure d'une page : champs, scripts, liens ; texte général seulement
-    def f(b):
-        t = b.decode("utf-8", "replace"); x = re.sub(r"(?s)<(script|style|table)[ >].*?</\1>", "", t); L = liens(t, u)
-        print("   titre", re.findall(r"(?s)<title[^>]*>(.*?)</title>", t)[:1], "lignes", len(re.findall("<tr", t)), "champs", [q[:160] for q in re.findall(r"<(?:form|input|select|iframe|button)[^>]*>", x) if "VIEWSTATE" not in q][:20], "captcha", bool(re.search("captcha|turnstile", t, re.I)), "scripts", re.findall(r'<script[^>]+src=["\']([^"\']+)', t)[-12:], "texte", re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", x)).strip()[:900], flush=True)
-        for i in range(0, min(len(L), n), 8):
-            print("   ", " | ".join(f"{a} > {c}" for a, c in L[i:i + 8]), flush=True)
-    return f
-
+"""Guatemala : bulletin électronique du Registro Mercantil (edictos, recherche publique sans compte ni captcha, depuis 2021), agents de rétention de la TVA et auxiliaires des
+douanes (SAT), pharmacies (MSPAS), marchés publics (OCDS). Du bulletin, seuls la société ou l'entreprise, ses numéros, son adresse, son objet et son capital sont gardés : aucune personne."""
+import collections, datetime, hashlib, html as H, io, json, os, re, subprocess, sys, time, unicodedata, urllib.parse
 
 E = "https://edictos.registromercantil.gob.gt/"
+SAT = "https://portal.sat.gob.gt/portal/"
+FARM = "https://medicamentos.mspas.gob.gt/phocadownload/210313%20LISTADO%20DE%20FARMACIAS.xlsx"
+S_RM = "Guatemala, Registro Mercantil General de la República, boletín electrónico (edictos)"
+S_SAT = "Guatemala, SAT, agentes de retención del IVA"
+S_ADU = "Guatemala, SAT, auxiliares de la función pública aduanera"
+S_MSP = "Guatemala, MSPAS, listado de farmacias (2021)"
+LIC = "publication officielle, licence non précisée"
+MOIS = {m: i + 1 for i, m in enumerate("ENERO FEBRERO MARZO ABRIL MAYO JUNIO JULIO AGOSTO SEPTIEMBRE OCTUBRE NOVIEMBRE DICIEMBRE".split())}; MOIS["SETIEMBRE"] = 9
+DEP = "GUATEMALA|EL PROGRESO|SACATEPEQUEZ|CHIMALTENANGO|ESCUINTLA|SANTA ROSA|SOLOLA|TOTONICAPAN|QUETZALTENANGO|SUCHITEPEQUEZ|RETALHULEU|SAN MARCOS|HUEHUETENANGO|QUICHE|EL QUICHE|BAJA VERAPAZ|ALTA VERAPAZ|PETEN|EL PETEN|IZABAL|ZACAPA|CHIQUIMULA|JALAPA|JUTIAPA"
+SOC = re.compile(r"(?i)\bSOCIEDAD\b|\bS\. ?A\b|\bLIMITADA\b|\bLTDA\b|REPRESENTANTE|MANDATARIO|ADMINISTRADOR|GERENTE|\bENTIDAD\b|COMPA[NÑ][IÍ]A|COOPERATIVA|ASOCIACI[OÓ]N|FUNDACI[OÓ]N|CORPORACI[OÓ]N")
+PUBLIC = re.compile(r"(?i)^\W*(?:MUNICIPALIDAD|MINISTERIO|CONGRESO|ORGANISMO|TESORER|CONTRALOR|TRIBUNAL|EJ[EÉ]RCITO|SECRETAR[IÍ]A|DIRECCI[OÓ]N|REGISTRO|SUPERINTEND|PROCURADUR|HOSPITAL (?:NACIONAL|GENERAL|REGIONAL)|GOBERNACI|EMBAJADA|CONSEJO|FONDO)")
+FORMES = [(r"SOCIEDAD AN[OÓ]NIMA|\bS ?\. ?A\b|\bSA$", "Sociedad Anónima"), (r"RESPONSABILIDAD LIMITADA|LIMITADA|\bLTDA\b", "Sociedad de Responsabilidad Limitada"), (r"EMPRENDIMIENTO|\bS\. ?E\b", "Sociedad de Emprendimiento"),
+          (r"COMANDITA POR ACCIONES", "Sociedad en Comandita por Acciones"), (r"COMANDITA|\bS\. ?EN ?C\b", "Sociedad en Comandita Simple"), (r"COLECTIV", "Sociedad Colectiva"), (r"COOPERATIVA", "Cooperativa"), (r"ASOCIACI[OÓ]N", "Asociación"), (r"FUNDACI[OÓ]N", "Fundación")]
+sans = lambda t: "".join(c for c in unicodedata.normalize("NFD", str(t)) if unicodedata.category(c) != "Mn")
+propre = lambda t: re.sub(r"\s+", " ", str(t or "")).strip(" ,.;:-_\"'¨´`“”")
+forme = lambda n: next((f for r, f in FORMES if re.search(r, n, re.I)), None)
+som = lambda t: hashlib.sha1(t.encode()).hexdigest()[:12]
 
 
-def poste(P, chemin, q, timeout=300):   # recherche publique du site des edictos ; rend la liste ou None
-    c, e, b = P.lire(E + "api/v1/" + chemin, data=json.dumps(q).encode(), entetes={"Content-Type": "application/json", "Accept": "application/json"}, timeout=timeout)
+def cle(n):
+    n = re.sub(r"[^A-Z0-9& ]", " ", sans(n).upper().replace(".", "")); n = re.sub(r"\bSOCIEDAD ANONIMA\b|\bS A$", "SA", n)
+    return re.sub(r"\W", "", re.sub(r"\bSOCIEDAD DE RESPONSABILIDAD LIMITADA\b|\bCOMPANIA LIMITADA\b|\bLIMITADA\b", "LTDA", n))
+
+
+def jour(t):   # « 5 DE MAYO DE 2024 »
+    m = re.search(r"(\d{1,2}) DE ([A-Z]+) DE(?:L)? (\d{4})", sans(t).upper())
+    try:
+        return datetime.date(int(m.group(3)), MOIS[m.group(2)], int(m.group(1))).isoformat()
+    except Exception:
+        return None
+
+
+def lieu(a):   # municipio et departamento quand l'adresse finit par « , MIXCO, GUATEMALA »
+    p = [propre(x) for x in str(a or "").split(",") if propre(x)]
+    if p and re.fullmatch(DEP, sans(p[-1]).upper()):
+        v = p[-2] if len(p) > 1 and re.fullmatch(r"[^\W\d_]+(?: [^\W\d_]+){0,4}", p[-2]) and not re.search(r"(?i)\b(zona|colonia|aldea|edificio|nivel|avenida|calle|local|oficina|residencial\w*|lote|cant[oó]n|barrio|torre|finca|condominio|kil[oó]metro)\b", p[-2]) else None
+        return (v.title() if v else None), p[-1].title()
+    return None, None
+
+
+NUM = r"(?:REGISTRO|N[UÚ]MERO|NO\.?)\s*(?:NO\.?|N[UÚ]MERO|ELECTR[OÓ]NICO)?\s*:?\s*(\d{1,7} ?[A-Z]?),?\s*(?:DEL? )?FOLIO\s*(?:ELECTR[OÓ]NICO)?\s*:?\s*(\d{1,4}),?\s*(?:Y |DEL? )?LIBRO\s*(?:ELECTR[OÓ]NICO)?\s*:?\s*(\d{1,5})"
+A_CONST = re.compile(r"INSCRIBE BAJO(?: EL)? " + NUM + r".{0,120}?DENOMINADA\s*:?\s*(.+?),?\s*(?:DE NOMBRE COMERCIAL\s*:?\s*(.*?),?\s*)?DOMICILIO\s*:?\s*(.+?),?\s*SEDE\s*:?\s*(.+?)\s*OBJETO\s*:?\s*(.+?)\s*PLAZO\s*:(.*)", re.I)
+A_SOC = re.compile(r"(?:LA (?:ENTIDAD|SOCIEDAD|EMPRESA|ENTIDAD MERCANTIL|SOCIEDAD MERCANTIL)(?: DENOMINADA)?|DENOMINADA)\s*:?\s*((?:(?!SOLICITANDO|DENOMINADA |QUE LA ENTIDAD).){2,220}?),?\s*(?:LA CUAL |QUE )?(?:SE ENCUENTRA |EST[AÁ] )?(?:INSCRITA|REGISTRADA)\s*(?:EN ESTE REGISTRO )?(?:BAJO|AL|CON|EN)?(?: EL| LOS)?\s*" + NUM + r"[^.]{0,60}?SOCIEDADES", re.I)
+A_EMP = re.compile(r"EMPRESAS? MERCANTIL(?:ES)?(?: DENOMINADA)?\s*:?\s*((?:(?!EMPRESA MERCANTIL).){1,220}?),?\s*(?:LA CUAL |QUE )?(?:SE ENCUENTRA |EST[AÁ] )?(?:INSCRITA|REGISTRADA)\s*(?:BAJO|AL|CON)?(?: EL)?\s*" + NUM + r"[^.]{0,30}?EMPRESAS", re.I)
+FIN = r"\s*[.,]*\s*(?:Y PARA LOS|PARA LOS EFECTOS|EXP\.|EXPEDIENTE|GUATEMALA,? \d{1,2} (?:DE )?[A-Z]+ (?:DE )?\d{4}|[UÚ]LTIMA L)"
+
+
+def avis(x):
+    """Un avis du bulletin : rend un dictionnaire de la société (S) ou de l'entreprise (E), ou None."""
+    t = re.sub(r"\s+", " ", H.unescape(str(x.get("edicto") or ""))).strip(); ti = sans(re.sub(r"\s+", " ", str(x.get("titulo_edicto") or ""))).upper().strip()
+    try:
+        p = datetime.datetime.strptime(str(x.get("fecha_publicacion"))[:10], "%d/%m/%Y").date().isoformat()
+    except ValueError:
+        return None
+    m = A_CONST.search(t)
+    if m:
+        r, f, l, n, com, dom, sede, obj, reste = m.groups(); c = re.search(r"AUTORIZADO\s*:?\s*(Q|US\$|\$)?\.?\s*([\d,.]+)", reste, re.I); av = t[:m.start()]; d = jour(" ".join(re.findall(r"\d{1,2} DE [A-ZÁÉÍÓÚ]+ DEL? \d{4}", av, re.I)[-1:])); v, dep = lieu(sede); dep = dep or propre(re.sub(r"(?i)^DEPARTAMENTO DE(?:L)? ", "", dom)).title()[:40]
+        return {"g": "S", "no": (r, f, l), "nom": propre(n), "pub": p, "acte": "constitution", "debut": d or p, "com": propre(com)[:200] or None, "adr": propre(sede)[:250], "ville": v, "dep": dep, "objet": propre(obj)[:600], "cap": (c.group(1) or "Q") + " " + c.group(2).strip(".,") if c else None}
+    s = A_SOC.search(t); e = None if s else A_EMP.search(t); m = s or e
+    if not m:
+        return None
+    n, r, f, l = m.groups(); suite = t[m.end():]; T = sans(ti + " " + t[max(0, m.start() - 120):m.start()] + " " + suite[:250]).upper(); o = {"g": "S" if s else "E", "no": (r, f, l), "nom": propre(re.sub(r"(?i)^(?:DENOMINADA|ENTIDAD|SOCIEDAD MERCANTIL)\s*:?\s*", "", n)), "pub": p, "acte": "autre"}
+    if e:
+        q = re.search(r"SE PRESENT[OÓ] (.+?) SOLICITANDO", t[:m.start()], re.I); o["ind"] = None if not q else not SOC.search(q.group(1))
+    a = re.search(r"(?:\bA ?:|\bA) (.+?)" + FIN, suite, re.I)
+    if "CLAUSURA" in T or re.search(r"CANCELACION DE (?:LA )?(?:EMPRESA|INSCRIPCION|SOCIEDAD)", T):
+        o["acte"] = "clausura"
+    elif re.search(r"DISOLUCION|LIQUIDA", T):
+        o["acte"] = "disolucion"
+    elif re.search(r"DIREC+ION|\bCOMERCIAL$", ti) and "NOMBRE" not in ti and a:
+        o["acte"] = "direccion"; z = propre(re.sub(r"(?i)^.*?\bDIRECCI[OÓ]N (?:COMERCIAL|FISCAL)?\s*(?:A ?:?)? ", "", a.group(1)))[:250]
+        if len(z) > 8:
+            o["adr"] = z; o["ville"], o["dep"] = lieu(z)
+    elif re.search(r"NOMBRE|DENOMINACION|RAZON SOCIAL", ti) and a and 1 < len(propre(a.group(1))) < 200:
+        o["acte"] = "nombre"; o["avant"] = o["nom"]; o["nom"] = propre(a.group(1))
+    return o
+
+
+def semaine(P, a, b):
+    c, e, o = P.lire(E + "api/v1/busca_edictos", data=json.dumps({"cod_edicto": None, "status": None, "fecha_inicio": a.strftime("%d/%m/%Y"), "fecha_fin": b.strftime("%d/%m/%Y"), "texto_busqueda": None}).encode(), entetes={"Content-Type": "application/json", "Accept": "application/json"}, timeout=300)
     if c != 200:
-        print("   HTTP", c, len(b), flush=True); return None
-    j = json.loads(b); L = j.get("edictos_diarios") if isinstance(j, dict) else None
-    print("  ", {k: v for k, v in q.items() if v is not None}, "octets", len(b), "clés", list(j)[:6] if isinstance(j, dict) else type(j).__name__, "lignes", None if L is None else len(L), flush=True)
+        raise RuntimeError(f"gt : bulletin HTTP {c}")
+    L = json.loads(o).get("edictos_diarios")
+    if not isinstance(L, list):
+        raise RuntimeError("gt : réponse du bulletin inattendue")
     return L
 
 
-def gabarit(T, seuil=0.6):   # texte type : seuls les mots présents dans la plupart des avis du même genre sont montrés
-    import collections
-    C = collections.Counter(w for t in T for w in set(re.findall(r"[^\W\d_]+", t))); out = []
-    for t in T[:3]:
-        t = re.split(r"(?i)(?:registrador|licenciad|lic\.|notari)", t)[0]
-        out.append(re.sub(r"(?:~ ?)+", "~ ", re.sub(r"[^\W\d_]+", lambda m: m.group(0) if C[m.group(0)] >= seuil * len(T) and len(T) > 7 else "~", re.sub(r"\d", "9", re.sub(r"\s+", " ", t))))[:1500])
-    return out
+def masquer(T, ref):   # texte type : mots fréquents seulement, jamais ceux qui suivent notaire, registraire, licencié
+    C = collections.Counter(w for t in ref for w in set(re.findall(r"[^\W\d_]+", t)))
+    for t in T:
+        t = re.sub(r"(?i)((?:registrador|licenciad|notari|present[oó])\w*)((?:\W+[^\W\d_]+){1,12})", r"\1 #", t)
+        print("     ", re.sub(r"(?:~ ?)+", "~ ", re.sub(r"[^\W\d_]+", lambda m: m.group(0) if C[m.group(0)] >= 0.08 * len(ref) else "~", re.sub(r"\d", "9", t)))[:420], flush=True)
+
+
+def bilan(A, D):
+    Z = lambda x: sans(re.sub(r"\s+", " ", str(x.get("titulo_edicto") or ""))).upper().strip()
+    F = [x for x, o in zip(A, D) if not o]; print(f"[gt] {len(A)} avis, {len(A) - len(F)} compris ; genres {collections.Counter((o['g'], o['acte']) for o in D if o).most_common()}", flush=True)
+    print("   non compris, titres :", [(k[:45], v) for k, v in collections.Counter(map(Z, F)).most_common(40) if v > 2], flush=True); return F
 
 
 def sonde(R):
-    import collections
-    P = R.Poli(); T = []; Q = lambda a, b: poste(P, "busca_edictos", {"cod_edicto": None, "status": None, "fecha_inicio": a, "fecha_fin": b, "texto_busqueda": None})
-    for d in ("01/01/2017 31/12/2018", "01/01/2019 31/12/2019", "01/01/2020 30/06/2020", "01/07/2020 31/08/2020", "01/09/2020 15/10/2020", "01/11/2020 15/11/2020", "01/12/2020 10/12/2020", "04/01/2021 08/01/2021", "15/06/2022 15/06/2022", "14/06/2023 14/06/2023", "12/06/2024 12/06/2024", "11/06/2025 11/06/2025", "10/06/2026 10/06/2026"):
-        try:
-            L = Q(*d.split()) or []
-        except R.Refus as r:
-            print("  ", r, flush=True); break
-        except Exception as r:
-            print("  ", d, type(r).__name__, str(r)[:200], flush=True); continue
-        print("   ", d[6:10], "mois", collections.Counter(x["fecha_publicacion"][3:] for x in L).most_common(8), flush=True); T += L
-    N = [re.sub(r"\s+", " ", str(x["edicto"])) for x in T if re.search(r"(?i)ESCRITURA", str(x["edicto"])[:200])]; print("   constitutions", len(N), flush=True)
-    C = collections.Counter(w for t in N for w in set(re.findall(r"[^\W\d_]+", t))); G = {w for w, c in C.items() if c >= 0.45 * len(N)}
-    for t in N[-6:]:
-        t = re.sub(r"(?i)((?:registrador|licenciad|notari)\w*)((?:\W+[^\W\d_]+){1,12})", lambda m: m.group(1) + " ~#~", t)
-        print("     ", re.sub(r"(?:~ ?)+", "~ ", re.sub(r"[^\W\d_]+", lambda m: m.group(0) if m.group(0) in G else "~", re.sub(r"\d", "9", t)))[:2200], flush=True)
+    P = R.Poli(); A = []
+    for y, m, d in ((2021, 6, 7), (2021, 10, 4), (2022, 3, 7), (2023, 5, 8), (2024, 8, 5), (2025, 9, 1), (2026, 10, 5)):
+        a = datetime.date(y, m, d); L = semaine(P, a, a + datetime.timedelta(6)); A += L; print("   semaine", a, len(L), flush=True)
+    D = [avis(x) for x in A]; F = bilan(A, D); ref = [re.sub(r"\s+", " ", str(x["edicto"])) for x in A]; G = collections.defaultdict(list)
+    for x in F:
+        G[sans(re.sub(r"\s+", " ", str(x["titulo_edicto"]))).upper().strip()].append(re.sub(r"\s+", " ", str(x["edicto"])))
+    for k, v in sorted(G.items(), key=lambda q: -len(q[1]))[:14]:
+        print("  ##", k[:60], len(v), flush=True); masquer(v[:2], ref)
+    O = [o for o in D if o]
+    for g in "SE":
+        K = collections.defaultdict(set); K2 = collections.defaultdict(set)
+        for o in O:
+            if o["g"] == g:
+                K[o["no"][0]].add(o["no"]); K2[o["no"]].add(cle(o.get("avant") or o["nom"]))
+        print("  ", g, "registres", len(K), "avec plusieurs folios/livres", sum(len(v) > 1 for v in K.values()), "clés", len(K2), "avec plusieurs noms", sum(len(v) > 1 for v in K2.values()), "longueur des noms", sorted(len(o["nom"]) for o in O if o["g"] == g)[::max(1, len(O) // 12)], flush=True)
+    print("   remplis", {c: sum(1 for o in O if o.get(c) not in (None, "")) for c in ("adr", "ville", "dep", "objet", "cap", "com", "debut", "ind")}, "individuelles", sum(o.get("ind") is True for o in O), "formes", collections.Counter(forme(o["nom"]) for o in O if o["g"] == "S").most_common(), "villes", len({o.get("ville") for o in O}), flush=True)
+    print("   débuts mal rangés", sum(1 for o in O if o.get("debut") and o["debut"] > o["pub"]), flush=True)
+    c, e, b = P.lire(SAT + "project/agentes-de-retencion-iva-2/"); A = agents(b); print("   agents", len(A), "personnes", sum(a[2] for a in A), "NIT distincts", len({a[0] for a in A}), "longueurs NIT", collections.Counter(len(a[0]) for a in A), "sans forme", sum(1 for a in A if not forme(a[1]) and not a[2]), flush=True)
+    for u, L in auxiliaires(P):
+        print("   auxiliaires", u, len(L), "avec mot de société", sum(1 for a in L if forme(a[1])), flush=True)
+    c, e, b = P.lire("https://www.inacop.gob.gt/wp-content/uploads/2024/08/LISTADO-DE-COOP.-DE-PRIMER-GRADO.pdf"); print("   inacop", c, b[:4], len(b), [] if b[:4] == b"%PDF" else re.findall(rb"(?is)<title>(.*?)</title>|<h1[^>]*>(.*?)</h1>", b)[:4], flush=True)
+    if b[:4] == b"%PDF":
+        t = texte(b); L = [l for l in t.splitlines() if l.strip()]; print("   lignes", len(L), flush=True)
+        for l in L[:3] + L[40:46]:
+            print("     ", re.sub(r"[^\W\d_]", "a", re.sub(r"\d", "9", l))[:190], flush=True)
+
+
+def texte(b):
+    subprocess.run("which pdftotext >/dev/null || (sudo apt-get update -qq && sudo apt-get install -yqq poppler-utils)", shell=True, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    open("/tmp/gt.pdf", "wb").write(b); return subprocess.run(["pdftotext", "-layout", "/tmp/gt.pdf", "-"], capture_output=True).stdout.decode("utf-8", "replace")
+
+
+def agents(b):   # liste des agents de rétention : (NIT, nom, personne physique ?)
+    if b[:4] != b"%PDF":
+        raise RuntimeError("gt : la liste SAT n'est pas un PDF")
+    O = []
+    for l in texte(b).splitlines():
+        m = re.match(r"\s*\d{1,5}\s+(\d{3,13}[\dKk])\s+(.+?)\s+\d{1,2}/\d{1,2}/\d{4}\s*$", l)
+        if m:
+            n = re.sub(r"\s+", " ", m.group(2)); p = n.count(",") >= 3 and not SOC.search(n)   # personnes : « NOM,NOM,,PRÉNOM,PRÉNOM »
+            if p:
+                q = [x.strip() for x in n.split(",")]; n = " ".join(x for x in q[3:] + q[:3] if x)
+            O.append((m.group(1).upper(), propre(n), p))
+    return O
+
+
+def auxiliaires(P):
+    c, e, b = P.lire(SAT + "auxiliares-de-la-funcion-publica/"); S = []
+    for u in sorted(set(re.findall(r'href="([^"]*/auxiliares-de-la-funcion-publica/\d+/[^"]*)"', b.decode("utf-8", "replace")))):
+        if re.search(r"agentes-aduaneros|apoderado", u):   # personnes physiques
+            continue
+        c, e, x = P.lire(u); L = []
+        if x[:4] == b"%PDF":
+            for l in texte(x).splitlines():
+                m = re.match(r"\s*(?:\d{1,5}\s+)?(\d{5,9}[\dKk])\s+(\S.*?)(?:\s{3,}|\s+[A-Z]{2,4}\d)", l)
+                if m and forme(m.group(2)):
+                    L.append((m.group(1).upper(), propre(m.group(2)), False))
+        S.append((re.sub(r"-activos?.*", "", u.rsplit("/", 1)[-1])[:60], L))
+    return S
 
 
 def recolte(R):
-    raise RuntimeError("gt : pas encore de source")
+    raise RuntimeError("gt : lecture à écrire")
