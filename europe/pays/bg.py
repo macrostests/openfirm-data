@@ -38,34 +38,30 @@ def cles(o, p="", s=None, n=0):
 
 
 def sonde(R):
-    import urllib.request
-    for u in ("https://nra.bg/robots.txt",):
+    print("[bg] robots kaggle", R.get("https://www.kaggle.com/robots.txt", 30).decode()[:900], flush=True)
+    vus = {}
+    for q in ("user=borisraduloff", "search=bulgarian+companies", "search=bulgaria+company", "search=companybook"):
+        t = essai(R, "https://www.kaggle.com/api/v1/datasets/list?" + q, 0)
         try:
-            print("[bg] robots nra", R.get(u, 30).decode("utf-8", "replace")[:1200], flush=True)
+            for d in json.loads(t):
+                if q.startswith("user") or re.search("compan|regist|firm|business", str(d.get("ref")) + str(d.get("title")), re.I):
+                    vus[d["ref"]] = d; print("[bg] kaggle", {k: str(d.get(k))[:200] for k in ("ref", "title", "subtitle", "totalBytes", "licenseName", "lastUpdated", "downloadCount")}, flush=True)
         except Exception as e:
-            print("[bg] robots nra", type(e).__name__, str(e)[:200], flush=True)
-    essai(R, "https://storage.eop.bg/open-data-2024-01-02/?list-type=2", 1500)
-    t = essai(R, "https://storage.eop.bg/open-data-2026-06-03/?list-type=2", 100)
-    for k in re.findall(r"<Key>(.*?)</Key>", t)[:12]:
+            print("[bg] kaggle", str(e)[:100])
+    for r in [r for r in vus if r.startswith("borisraduloff/")]:
+        t = essai(R, "https://www.kaggle.com/api/v1/datasets/view/" + r, 0)
         try:
-            time.sleep(1.2); o = json.loads(R.get("https://storage.eop.bg/open-data-2026-06-03/" + urllib.parse.quote(html.unescape(k)), 90)); print("[bg] eop", k, len(o), list(cles(o).items())[:90], flush=True)
+            d = json.loads(t); print("[bg] vue", r, d.get("licenseName"), d.get("licenses"), d.get("description", "")[:4000], flush=True)
         except Exception as e:
-            print("[bg] eop", k, type(e).__name__, str(e)[:150], flush=True)
-    t = essai(R, "https://2020.eufunds.bg/bg/0/0/OpenData", 1500); liens(t, r"open|xml|xls|csv|swagger|export")
-    t = essai(R, "https://2020.eufunds.bg/swagger", 300); print("[bg]", re.findall(r"[^\s\"']*swagger[^\s\"']*", t)[:12])
-    for u in ("https://2020.eufunds.bg/swagger/docs/v1", "https://2020.eufunds.bg/swagger/v1/swagger.json"):
-        t = essai(R, u, 50)
+            print("[bg] vue", str(e)[:100])
+        t = essai(R, "https://www.kaggle.com/api/v1/datasets/list/" + r, 0)
         try:
-            j = json.loads(t)
-            for c, v in j["paths"].items():
-                print("[bg]    ", c, [(m, (x.get("summary") or "")[:90], [q.get("name") for q in x.get("parameters", [])]) for m, x in v.items()], flush=True)
+            for f in json.loads(t)["datasetFiles"]:
+                print("[bg] fichier", f.get("name"), f.get("totalBytes"), f.get("creationDate"), [(c.get("name"), c.get("type")) for c in f.get("columns") or []], flush=True)
         except Exception as e:
-            print("[bg] swagger", str(e)[:80])
-    t = essai(R, "https://nkr.government.bg/concessions/export?format=csv", 300)
-    t = essai(R, "https://companybook.bg/", 1200); liens(t, r"term|услов|api|лиценз|данни|open")
-    essai(R, "https://api.companybook.bg/", 600)
-    t = essai(R, "https://register.ksb.bg/", 100); print("[bg] ksb", re.findall(r'(?:src|href)="([^"]+)"', t)[:12])
-    t = essai(R, "https://sigma.midt.bg/", 1200); liens(t, r"compan|api|изтег|данни|метод|csv|фирм|лиценз")
+            print("[bg] fichiers", str(e)[:100])
+    for u in ("https://companybook.bg/terms", "https://companybook.bg/robots.txt"):
+        essai(R, u, 9000)
 
 
 def recolte(R):
