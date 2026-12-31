@@ -62,7 +62,7 @@ def licences(R):
     print(f"[ir] {n0} licences lues, {len(d)} avec un nom, dates lues {d['date'].notna().mean():.3f}, licences d'exploitants individuels {int(d['indiv'].sum())}, unités distinctes {d['g'].nunique()}", flush=True)
     u = lambda s, m=8: " ; ".join(list(dict.fromkeys(x for x in s if x))[:m]) or None; L = []
     for g, t in d.sort_values("date", na_position="first", kind="stable").groupby("g", sort=True):
-        z = t.iloc[-1]; ds = [x for x in t["date"] if x]; dep = z["dep"] or None
+        z = t.iloc[-1]; ds = [x for x in t["date"] if isinstance(x, str)]; dep = z["dep"] or None
         L.append({"numero": "MIMT-" + hashlib.sha1(g.encode()).hexdigest()[:12].upper(), "nom": z["nom"], "forme_brute": forme(z["nom"]), "statut": "autre", "ville": z["cit"] or dep, "activite_brute": z["a4"] or None, "individuelle": bool(t["indiv"].any()),
                   "x_adresse": adresse(z["Workshop_Address"]), "x_siege": adresse(z["Head_Office_Address"]), "x_region": z["prov"] or None, "x_departement": dep, "x_zone_industrielle": z["parc"] or None, "x_activites": u(t["a4"]), "x_licence_type": u(t["typ"]),
                   "x_licences": str(len(t)), "x_licence_premiere": min(ds) if ds else None, "x_licence_derniere": max(ds) if ds else None})
