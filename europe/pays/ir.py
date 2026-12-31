@@ -93,6 +93,15 @@ def assembler(R):
 
 
 def rrk(R):   # Journal officiel : le serveur oublie son certificat intermédiaire ; vérification entière, avec celui que publie l'autorité (Certum)
+    import socket; g = socket.getaddrinfo; t0 = time.time()
+    while True:   # les serveurs de noms de rrk.ir ne répondent pas toujours : on redemande au résolveur habituel, puis on garde sa réponse
+        try:
+            A = g("rrk.ir", 443, type=socket.SOCK_STREAM); break
+        except socket.gaierror:
+            if time.time() - t0 > 400:
+                raise RuntimeError("rrk.ir : nom non résolu pendant 400 s")
+            time.sleep(10)
+    socket.getaddrinfo = lambda h, *a, **k: A if h == "rrk.ir" else g(h, *a, **k); print(f"[ir] rrk.ir : nom résolu en {time.time() - t0:.0f} s, {len(A)} adresses", flush=True)
     urllib.request.install_opener(urllib.request.build_opener(urllib.request.HTTPSHandler(context=R.contexte_chaine("rrk.ir")))); return R.Poli(2.0)
 
 
