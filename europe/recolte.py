@@ -268,7 +268,7 @@ def sondes259():   # 31.12 : New Jersey et Idaho : les derniers lots apportent-i
 def provisoires():
     """31.12 : bases provisoires des récoltes lentes, à partir de ce qui est déjà lu. Le parcours continue à part et remplacera ces bases."""
     PROV.append(1)
-    for cc in ("na", "cr", "pr", "us-id", "us-nj"):
+    for cc in ("cr", "pr", "us-id", "us-nj"):
         try:
             {"na": namibie, "cr": costa_rica, "pr": porto_rico, "us-id": idaho, "us-nj": new_jersey}[cc]()
         except Exception as e:

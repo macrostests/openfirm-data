@@ -362,7 +362,7 @@
  "na": {
   "freq": "quotidien",
   "paquets_jour": 3,
-  "registre": "Namibie, BIPA (recherche publique par morceau de nom, 3 s entre deux demandes) ; plusieurs passages, puis un parcours par mois"
+  "registre": "Namibie, BIPA (recherche publique par morceau de nom, 3 s entre deux demandes) ; premier parcours complet le 31.12.2026, puis un par mois"
  },
  "iq": {
   "freq": "quotidien",
@@ -812,9 +812,8 @@
  "provisoires": {
   "freq": "hebdo",
   "jour": 3,
-  "registre": "Bases provisoires des récoltes lentes (Namibie, Costa Rica, Porto Rico, Idaho, New Jersey), refaites chaque semaine avec ce qui est déjà lu ; à retirer quand elles sont finies",
+  "registre": "Bases provisoires des récoltes lentes (Costa Rica, Porto Rico, Idaho, New Jersey), refaites chaque semaine avec ce qui est déjà lu ; à retirer quand elles sont finies",
   "donne": [
-   "na",
    "cr",
    "pr",
    "us-id",
