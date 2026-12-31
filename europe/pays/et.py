@@ -26,33 +26,61 @@ def essai(R, P, U, **k):
             print(f"[et] {u} : {type(x).__name__} {str(x)[:160]}", flush=True)
 
 
-def texte(P, u, **k):
+E = "https://www.eca.gov.et/wp-content/uploads/"
+AM = "የኮንስትራክሽን-ምዝገባ-መረጃ-"
+
+
+def medias(P):   # listes publiées par l'autorité : inscriptions d'entreprises de construction (pas les listes de professionnels, qui sont des personnes)
+    G = {}
+    for p in range(1, 6):
+        c, e, b = P.lire(f"https://www.eca.gov.et/wp-json/wp/v2/media?per_page=100&page={p}&_fields=source_url,mime_type,date", timeout=90)
+        if c != 200 or b[:1] != b"[":
+            break
+        for x in json.loads(b):
+            u = urllib.parse.unquote(x["source_url"])
+            if x["mime_type"] == "application/pdf" and re.search(r"(?i)contractor|consultant|system-report|web-report|ምዝገባ", u):
+                G[u] = x["date"][:10]
+    return G
+
+
+def tables(b):   # rangées du PDF, cellules telles que tracées
+    import subprocess, sys
     try:
-        c, e, b = P.lire(u, timeout=90, **k); return c, b.decode("utf-8", "replace")
-    except Exception as x:
-        print(f"[et] {u} : {type(x).__name__} {str(x)[:120]}", flush=True); return 0, ""
+        import pdfplumber
+    except ImportError:
+        subprocess.run([sys.executable, "-m", "pip", "-q", "install", "pdfplumber"], check=True); import pdfplumber
+    import io
+    with pdfplumber.open(io.BytesIO(b)) as d:
+        for p in d.pages:
+            for t in p.extract_tables():
+                for r in t:
+                    yield [re.sub(r"\s+", " ", str(c or "")).strip() for c in r]
+            p.close()
 
 
 def sonde(R):
+    import collections, time
     P = R.Poli()
-    try:
-        R.r2().download_file("openfirm-site", "_state/europe/et/entreprises.parquet", "/tmp/o.parquet"); o = R.pd.read_parquet("/tmp/o.parquet"); print("[et] base existante", len(o), o["source"].value_counts().to_dict())
-    except Exception as x:
-        print("[et] base existante :", str(x)[:100])
-    B = "https://mfrpublic.moh.gov.et"; vus = set()
-    for u in ("/robots.txt", "/search", "/developers", "/data-request"):
-        c, t = texte(P, B + u); print(f"\n[et] {u} {c} {len(t)}", re.sub(r"\s+", " ", re.sub(r"(?s)<script.*?</script>|<style.*?</style>|<[^>]+>", " ", t))[:900] if u != "/search" else "")
-        for s in re.findall(r'src="([^"]+\.js[^"]*)"', t):
-            vus.add(s)
-    for s in sorted(vus):
-        c, y = texte(P, urllib.parse.urljoin(B + "/", s)); print("[et] js", s[-50:], c, len(y), sorted({m for m in re.findall(r'["\'`]((?:https?://[\w.-]*moh\.gov\.et)?/?[\w/${}.-]*(?:api|facilit)[\w/${}.?=&-]*)["\'`]', y) if len(m) < 100})[:50], flush=True)
-    for u in ("https://mfr.moh.gov.et/swagger/public/index.html", "https://mfr.moh.gov.et/swagger/public/doc.json"):
-        c, t = texte(P, u); print(u, c, len(t))
-        if t[:1] == "{":
-            j = json.loads(t); print({k: [list(v), [p.get("name") for p in list(v.values())[0].get("parameters", [])], list(v.values())[0].get("security")] for k, v in list(j.get("paths", {}).items())[:40]}, j.get("securityDefinitions"))
-    for q in ("pdf", "contractor", "supplier", "award", "debar"):
-        c, t = texte(P, "https://www.ppa.gov.et/wp-json/wp/v2/media?per_page=100&_fields=source_url,mime_type&search=" + q); print("[et] ppa", q, c, [urllib.parse.unquote(x["source_url"]).split("/")[-1][:70] for x in json.loads(t) if "image" not in x["mime_type"]][:60] if t[:1] == "[" else t[:100])
-    for h, q in (("https://nbe.gov.et", "bank"), ("https://nbe.gov.et", "insurance"), ("https://nbe.gov.et", "microfinance"), ("https://nbe.gov.et", "financial")):
-        c, t = texte(P, h + "/wp-json/wp/v2/pages?per_page=50&_fields=link,title&search=" + q); print("[et] nbe", q, c, [x["link"][18:90] for x in json.loads(t)] if t[:1] == "[" else "")
-    for f in ("2026/01/Lists-of-Non-Profit-Organizations-NPOs.pdf", "2024/03/Lists-of-CSOs-for-verification-of-existance.pdf"):
-        c, t = texte(P, "https://acso.gov.et/wp-content/uploads/" + f, maxi=50000); print("[et] acso", f, c, len(t))
+    for u in ("https://mfrpublic.moh.gov.et/developers", "https://mfrpublic.moh.gov.et/data-request/facilities", "https://mfrpublic.moh.gov.et/search"):
+        c, e, b = P.lire(u, timeout=60); t = re.sub(r"\s+", " ", re.sub(r"(?s)<script.*?</script>|<style.*?</style>|<[^>]+>", " ", b.decode("utf-8", "replace")))
+        print("\n[et]", u, c, len(t), [t[max(0, m.start() - 100):m.end() + 700] for m in re.finditer(r"(?i)acceptable use|bulk|scrap|reviewed", t)][:6] if "search" not in u else [re.sub(r"\d", "9", m.group(0)) for m in re.finditer(r"(?i)page \d+ of [\d,]+|[\d,]+ (?:facilities|results)", t)][:5])
+    G = medias(P); print("[et] listes", len(G), flush=True)
+    for u, d in G.items():
+        t0 = time.time(); n = 0; F = collections.Counter(); H = []; V = collections.defaultdict(collections.Counter); ex = {}
+        try:
+            c, e, b = P.lire(urllib.parse.quote(u, safe=":/"), timeout=300)
+            for r in tables(b):
+                n += 1; F[len(r)] += 1
+                if re.search(r"(?i)\bname\b", " ".join(r)) and len(H) < 3:
+                    H.append(r)
+                for i, v in enumerate(r):
+                    V[(len(r), i)][v[:40]] += 1
+                ex.setdefault(len(r), []).append([R.masque(v)[:28] for v in r]) if n % 97 == 5 else None
+            print(f"\n[et] {u.split('/')[-1][:70]} {d} : {n} rangées, largeurs {F.most_common(5)}, {int(time.time() - t0)} s ; entêtes {H}", flush=True)
+            w = F.most_common(1)[0][0]
+            print("   vides", [V[(w, i)][""] for i in range(w)], "distinctes", [len(V[(w, i)]) for i in range(w)], "formes", ex.get(w, [])[:3])
+            for i in range(w):
+                if len(V[(w, i)]) < 30:
+                    print("   colonne", i, [(k, v) for k, v in V[(w, i)].most_common(12) if v > 5])
+        except Exception as x:
+            print(u[-50:], type(x).__name__, str(x)[:150])
