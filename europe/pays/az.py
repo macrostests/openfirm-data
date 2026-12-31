@@ -154,30 +154,26 @@ def ressources(P, u):
 
 
 def sonde(R):
-    P = R.Poli(); import urllib.request, urllib.error
-    print("[base]", R.r2_json("az/stats.json"), flush=True)
-    try:
-        R.r2().download_file("openfirm-site", "_state/europe/az/entreprises.parquet", "/tmp/a.parquet"); a = R.pd.read_parquet("/tmp/a.parquet"); print("[base]", len(a), a["source"].value_counts().to_dict(), a["statut"].value_counts().to_dict(), a["numero_registre"].notna().sum(), flush=True)
-    except Exception as x:
-        print("[base]", type(x).__name__, str(x)[:100], flush=True)
-    for h in ("admin.opendata.az", "etender.gov.az"):   # motif : le fichier robots.txt lui-même
-        try:
-            with urllib.request.urlopen(urllib.request.Request(f"https://{h}/robots.txt", headers=R.UA), timeout=60) as x:
-                print(f"[motif] {h} {x.status} {x.headers.get('Content-Type')} {len(x.read())}", flush=True)
-        except Exception as x:
-            print(f"[motif] {h} {type(x).__name__} {str(x)[:200]}", flush=True)
-    for nom, u in (("objets", "https://afsa.gov.az/az/qida-obyektleri"), ("sujets", "https://afsa.gov.az/az/qida-subyektleri"), ("materiaux", "https://afsa.gov.az/az/qida-mehsullari-ile-temasda-olan-material-ve-memulatlarin-istehsalini-ve-emalini-heyata-keciren-obyektler"), ("etrangers", "https://afsa.gov.az/az/xarici-qida-obyektleri/xarici-qida-obyektlerinin-reyestri"), ("bfb", "https://www.bfb.az/az/emitentler"), ("tdr", "https://tdr.e-tikinti.gov.az/"), ("licences", "https://lisenziya.gov.az/license-search"), ("startup", "https://www.smb.gov.az/az/nav/startap-sehadetnamesi"), ("ayna", "https://ayna.gov.az/az/services")):
-        t = forme(R, P, nom, u, 0)
-        if not t:
-            continue
-        print(f"[{nom}] formulaires {[re.sub(r'\\s+', ' ', x)[:200] for x in re.findall(r'<form[^>]*>', t)][:6]} ; champs {re.findall(r'<(?:input|select)[^>]*name=.([^ >]+?).[ >]', t)[:30]} ; captcha {len(re.findall('(?i)recaptcha|captcha', t))}", flush=True)
-        c = re.sub(r"(?s)^.*?<body", "", t); print(f"[{nom}] textes {re.sub('[0-9]{5,}', 'N', txt(c))[-900:]}", flush=True)
+    P = R.Poli()
+    for nom, u in (("sujets", "https://afsa.gov.az/az/qida-subyektleri"), ("tdr", "https://tdr.e-tikinti.gov.az/")):
+        t = P.lire(u)[2].decode("utf-8", "replace")
         for x in re.findall(r"(?s)<script(?![^>]*src)[^>]*>(.*?)</script>", t):
-            if re.search(r"ajax|fetch\(|axios|\$\.(get|post)|url\s*:", x):
-                print(f"[{nom}] script {re.sub(r'\\s+', ' ', x)[:1500]}", flush=True)
-        print(f"[{nom}] scripts {[x[-80:] for x in re.findall(r'src=.([^ >]+?[.]js[^ >]*).[ >]', t)][:20]}", flush=True)
-    c, e, b = P.lire("https://lisenziya.gov.az/"); s = re.findall(r'src="(main[^"]+)"', b.decode())
-    for x in s:
-        j = P.lire("https://lisenziya.gov.az/" + x)[2].decode("utf-8", "replace")
-        for m in list(re.finditer(r"license-search|/api/|recaptcha/api|executeRecaptcha|GetForPublic|[Pp]ublicLicen|LicenseSearch|SearchLicen", j))[:25]:
-            print("[lic js]", re.sub(r"\s+", " ", j[max(0, m.start() - 160):m.end() + 200]), flush=True)
+            if nom == "sujets" and re.search(r"submitForm|axios|fetch|grecaptcha", x):
+                x = re.sub(r"\s+", " ", x)
+                for i in range(0, min(len(x), 7000), 700):
+                    print("[sujets script]", x[i:i + 700], flush=True)
+        if nom == "tdr":
+            for m in re.findall(r'src="(/static/js/main[^"]+)"', t):
+                j = P.lire(urllib.parse.urljoin(u, m))[2].decode("utf-8", "replace"); print("[tdr js]", len(j), sorted({x[:120] for x in re.findall(r"""["'`]((?:https?:)?/[A-Za-z0-9_/.:${}?=&-]{5,120})["'`]""", j)})[:60], flush=True); print("[tdr js] captcha", len(re.findall("(?i)captcha", j)), "voen", len(re.findall("(?i)voen", j)), sorted(set(re.findall(r"(?i)\b\w*(?:contractor|owner|sifari|podrat)\w*\b", j)))[:30], flush=True)
+    c, e, b = P.lire("https://www.smb.gov.az/az/nav/startap-sehadetnamesi"); t = b.decode("utf-8", "replace")
+    for T in re.findall(r"(?s)<table.*?</table>", t):
+        L = [[txt(c) for c in re.findall(r"(?s)<t[dh][^>]*>(.*?)</t[dh]>", l)] for l in re.findall(r"(?s)<tr.*?</tr>", T)]; print("[startup]", len(L), [x[:30] for x in L[0]], [R.masque(x) for x in L[2]] if len(L) > 2 else "", flush=True)
+    for k in ("companies", "products"):
+        c, e, b = P.lire(f"https://azexport.az/api/open-data/{k}/4sqBeZFBrubs7f4nkTyV"); j = json.loads(b); print(f"[azexport {k}]", cles(j)[:500], flush=True)
+        L = j if isinstance(j, list) else max((v for v in j.values() if isinstance(v, list)), key=len)
+        if k == "companies":
+            v = [str(x.get("voen") or "") for x in L]; print("[azexport] fins", {d: sum(x.endswith(d) for x in v) for d in "0123456789"}, "longueurs", {n: sum(len(x) == n for x in v) for n in set(map(len, v))}, "distincts", len(set(v)), flush=True); noms = {str(x.get("name")).strip().upper() for x in L}
+            for f in ("1", "2"):
+                S = [str(x["name"]) for x in L if str(x.get("voen") or "").endswith(f)]; print("[azexport] fin", f, len(S), "avec forme", sum(bool(re.search(r"\b(MMC|ASC|QSC|LLC|KT)\b|məhdud|səhmdar|kooperativ", x, re.I)) for x in S), "commence par VÖEN/ad", sum("oğlu" in x.lower() or "qızı" in x.lower() for x in S), flush=True)
+        else:
+            q = {str(x.get("producer")).strip().upper() for x in L}; print("[azexport] producteurs", len(q), "absents de la liste", len(q - noms), flush=True)
