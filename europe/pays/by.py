@@ -20,49 +20,6 @@ def _liens(b, motif, base=""):
     print("    liens :", len(L), L[:40], flush=True); return L
 
 
-def _js(R, P, base, b, motif=r"claim|api|core|search|liquid|unp"):
-    J = sorted(set(re.findall(r"/_next/static/chunks/[^\"'\\ ]+?\.js", b.decode("utf-8", "replace")))); print("    programmes :", len(J), flush=True); vu = set()
-    for j in J[:40]:
-        try:
-            _, _, t = P.lire(urllib.parse.urljoin(base, j), timeout=60)
-        except R.Refus as x:
-            print("[by] REFUS", str(x)[:100], flush=True); return
-        except Exception as x:
-            print("    raté", type(x).__name__, flush=True); continue
-        t = t.decode("utf-8", "replace")
-        vu |= {x for x in re.findall(r"[\"'`]((?:https?:/)?/[^\"'`\s]{3,140})[\"'`]", t) if re.search(motif, x, re.I)}
-        for m in re.finditer(r"(?i)fetch\(|axios\.|captcha", t):
-            c = t[max(0, m.start() - 60):m.end() + 160]
-            if re.search("(?i)claim|core|unp|captcha|search", c) and len(vu) < 400:
-                vu.add("~ " + c.replace("\n", " "))
-    for x in sorted(vu)[:90]:
-        print("    >", x[:260], flush=True)
-
-
-def _prog(R, P, u, motifs):
-    b = _essai(R, P, u, timeout=120); t = b.decode("utf-8", "replace")
-    A = sorted({x for x in re.findall(r"[\"'`]([^\"'`\s]{4,200})[\"'`]", t) if re.search(r"^https?://|^/?(?:spd|api|tech|odata|opendata|assets|portal)/|find\?|aggregate|collection", x)}); print("    adresses :", [a for a in A if "w3.org" not in a][:90], flush=True); vu = 0
-    for m in re.finditer(motifs, t):
-        vu += 1
-        if vu <= 14:
-            print("    ~", re.sub(r"\s+", " ", t[max(0, m.start() - 220):m.end() + 320]), flush=True)
-    return t
-
-
-def _forme(R, o, k="", n=0, d=None):
-    d = {} if d is None else d
-    if isinstance(o, dict):
-        for a, v in o.items():
-            _forme(R, v, k + "." + a, n + 1, d)
-    elif isinstance(o, list):
-        d[k + "[]"] = len(o)
-        for v in o[:1]:
-            _forme(R, v, k + "[]", n + 1, d)
-    else:
-        d[k] = R.masque(o)
-    return d
-
-
 SPD, COL = "https://tech.eaeunion.org/spd2", "kbdallread.service-prop-35_1-conformityDocDetailsType"
 
 
@@ -77,42 +34,97 @@ def _dem(R, P, ch, q, t=170):
     return json.loads(b).get("result") if c == 200 else None
 
 
-def _taux(L):
-    d = {}
-    def f(o, k):
-        if isinstance(o, dict):
-            for a, v in o.items():
-                f(v, k + "." + a)
-        elif isinstance(o, list):
-            for v in o[:1]:
-                f(v, k + "[]")
-        elif o not in (None, ""):
-            d.setdefault(k, [0, set()]); d[k][0] += 1; d[k][1].add(str(o))
-    for x in L:
-        f(x, "")
-    return d
+FORMES = [(r"ОБЩЕСТВО С ДОПОЛНИТЕЛЬНОЙ ОТВЕТСТВЕННОСТЬЮ", "ОДО"), (r"ОБЩЕСТВО С ОГРАНИЧЕНН?ОЙ ОТВЕТСТВЕННОСТЬЮ", "ООО"), (r"ЗАКРЫТОЕ АКЦИОНЕРНОЕ ОБЩЕСТВО", "ЗАО"), (r"ОТКРЫТОЕ АКЦИОНЕРНОЕ ОБЩЕСТВО", "ОАО"),
+          (r"ИНДИВИДУАЛЬНЫЙ ПРЕДПРИНИМАТЕЛЬ", "ИП"), (r"УНИТАРНОЕ ПРЕДПРИЯТИЕ", "УП"), (r"ПРОИЗВОДСТВЕННОЕ", "П"), (r"ПРЕДПРИЯТИЕ", "П"), (r"СЕЛЬСКОХОЗЯЙСТВЕННОЕ", "С"), (r"РЕСПУБЛИКАНСКОЕ", "Р"),
+          (r"КОММУНАЛЬНОЕ", "К"), (r"ИНОСТРАННОЕ", "И"), (r"СОВМЕСТНОЕ", "С"), (r"ТОРГОВОЕ", "Т"), (r"ДОЧЕРНЕЕ", "Д"), (r"ЧАСТНОЕ", "Ч")]
+IND = r"^(?:ИП|И\.\s?П\.|ИНДИВ\S* ПРЕДПР\S*|ПРЕДПРИНИМАТЕЛЬ|ГР\.|ГРАЖДАН(?:ИН|КА)|ФИЗ\S* ЛИЦО|РЕМЕСЛЕННИК|САМОЗАНЯТ\S*)(?=[\s\"«,.:]|$)|(?:^|[\s,(])(?:ИП|ИНДИВИДУАЛЬНЫЙ ПРЕДПРИНИМАТЕЛЬ)[\s)]*$"
+PATR = r"(?:ВИЧ|ВНА|ЧНА|ШНА|ОГЛЫ|КЫЗЫ)\s*$"
+SOC = r"(?<!\w)(?:ОДО|ОАО|ООО|СП|ЗАО|СЗАО|ИООО|СООО|\w{0,6}УП|УЧРЕЖД\S*|ПРЕДПРИЯТИ\S*|ОБЩЕСТВ\S*|КОМПАНИ\S*|ФИЛИАЛ|ЗАВОД|ФАБРИКА|LTD|LLC|GMBH|КООПЕРАТИВ|ХОЗЯЙСТВО|ТОВАРИЩЕСТВО)(?!\w)"
+SOURCE = "Commission économique eurasiatique, registre unique des certificats et déclarations de conformité (documents délivrés au Bélarus)"
+LICENCE = "licence non précisée (registre public officiel de l'UEEA)"
+
+
+def _nom(v):
+    return re.sub(r"\s+", " ", str(v or "").replace("\u00a0", " ")).strip(" ,;")
+
+
+def _cle(n):
+    n = re.sub(r"\s+", " ", n.upper().replace("Ё", "Е"))
+    for a, b in FORMES:
+        n = re.sub(a, b, n)
+    return re.sub(r"[^\w]", "", n)
+
+
+def _un(v):
+    v = v[0] if isinstance(v, list) and v else v
+    return None if isinstance(v, (list, dict)) else v
+
+
+def lire(R, P):
+    """Demandeurs et fabricants biélorusses des certificats et déclarations de conformité, regroupés par année : nom, ville, code postal, rue, numéro ; jamais de personne ni de contact."""
+    import time
+    L = []; D = "%s-01-01T00:00:00Z"; an = int(time.strftime("%Y"))
+    for x, y in [(None, 2008)] + [(a, a + 1) for a in range(2008, an + 1)] + [(an + 1, None), ("sans", None)]:
+        q = {"docStartDate": None} if x == "sans" else {"docStartDate": {**({"$gte": {"$date": D % x}} if x else {}), **({"$lt": {"$date": D % y}} if y else {})}}
+        for qui, ch, pre in (("demandeur", "$applicantDetails.", []),
+                             ("fabricant", "$f.", [{"$project": {"f": "$technicalRegulationObjectDetails.manufacturerDetails", "docStartDate": 1}}, {"$unwind": "$f"}, {"$match": {"f.unifiedCountryCode.value": "BY"}}])):
+            g = {"n": ch + "businessEntityName", "i": ch + "businessEntityId.value", "t": ch + "businessEntityTypeName", "p": ch + "unifiedCountryCode.value"}
+            garde = {"a." + k: 1 for k in ("cityName", "settlementName", "postCode", "regionName", "districtName", "streetName", "buildingNumberId", "unifiedCountryCode")}
+            r = _dem(R, P, f"/aggregate?collection={COL}", [{"$match": {"unifiedCountryCode.value": "BY", **q}}, *pre, {"$group": {"_id": g, "c": {"$sum": 1}, "d": {"$max": "$docStartDate"}, "a": {"$last": ch + ("subjectAddressDetails" if qui == "demandeur" else "addressV4Details")}}}, {"$project": {"c": 1, "d": 1, **garde}}])
+            if r is None:
+                raise RuntimeError(f"by : {qui}, année {x} : pas de réponse, rien n'est écrit")
+            print(f"[by] {qui} {x} : {len(r)} groupes, {sum(z['c'] for z in r)} documents", flush=True)
+            for z in r:
+                i = z["_id"]; a = z.get("a") or {}; a = a[0] if isinstance(a, list) and a else a; a = a if isinstance(a, dict) else {}
+                d = z.get("d"); d = d.get("$date") if isinstance(d, dict) else d; p = a.get("unifiedCountryCode")
+                L.append({"nom": _nom(_un(i.get("n"))), "unp": _un(i.get("i")), "type": _un(i.get("t")), "pays_dem": _un(i.get("p")) or (p.get("value") if isinstance(p, dict) else None), "docs": z["c"], "dernier": str(d or "")[:10], "role": qui,
+                          "ville": _un(a.get("cityName")) or _un(a.get("settlementName")), "cp": _un(a.get("postCode")), "region": _un(a.get("regionName")), "district": _un(a.get("districtName")), "rue": _un(a.get("streetName")), "no": _un(a.get("buildingNumberId"))})
+    return R.pd.DataFrame(L)
+
+
+def _forme_nom(x):
+    x = x.upper()
+    for a, b in FORMES[:5]:
+        if re.search(a, x):
+            return b
+    m = re.search(r"(?<!\w)(СООО|ИООО|ООО|ОДО|ОАО|СЗАО|ЗАО|[А-Я]{0,6}УП|ИП|КФХ|КХ|СПК)(?!\w)", x)
+    return m.group(1) if m else ("УП" if "УНИТАРН" in x else None)
+
+
+def base(R, d):
+    import hashlib
+    pd = R.pd; print("[by] groupes", len(d), "| pays", d["pays_dem"].fillna("absent").value_counts().head(8).to_dict(), flush=True)
+    cp = d["cp"].fillna("").astype(str).str.replace(r"\D", "", regex=True); ok = cp.str.fullmatch(r"2[0-4]\d{4}"); by = d["pays_dem"].eq("BY") | (d["pays_dem"].isna() & (ok | (cp.str.len() != 6)))
+    print("[by] codes postaux étrangers sans pays :", int((d["pays_dem"].isna() & ~by).sum()), "| longueurs", cp.str.len().value_counts().head(6).to_dict(), flush=True)
+    d = d.assign(cp=cp.where(ok))[by & (d["nom"].str.len() > 2) & ~d["nom"].str.fullmatch(r"[\d\W]*")].copy()
+    d["unp"] = d["unp"].fillna("").astype(str).str.strip().str.upper(); d.loc[~d["unp"].str.fullmatch(r"\d{9}|[A-Z]{2}\d{7}"), "unp"] = None
+    d["cle"] = d["nom"].map(_cle); d = d[d["cle"].str.len() > 2]
+    u = d.dropna(subset=["unp"]).groupby("cle")["unp"].agg(lambda s: s.value_counts().index[0]); d["unp"] = d["unp"].fillna(d["cle"].map(u))
+    d["numero"] = d["unp"].fillna("N" + d["cle"].map(lambda k: hashlib.sha1(k.encode()).hexdigest()[:12].upper()))
+    n = d.groupby("numero")["docs"].sum(); der = d.groupby("numero")["dernier"].max(); r = d.groupby("numero")["role"].agg(lambda s: ", ".join(sorted(set(s))))
+    d = d.sort_values(["dernier", "docs"], ascending=False); g = d.groupby("numero", sort=True)[["nom", "ville", "cp", "region", "district", "rue", "no", "type"]].first().reset_index()
+    h = g["nom"].str.upper()
+    ind = h.str.contains(IND, regex=True) | (h.str.contains(PATR, regex=True) & ~h.str.contains(SOC, regex=True) & (h.str.split().str.len() <= 5)) | g["numero"].str.fullmatch(r"[A-Z]{2}\d{7}") | g["type"].fillna("").astype(str).str.contains(r"(?i)предпринимател|физическ")
+    o = pd.DataFrame({"id": "by:" + g["numero"], "pays": "by", "numero": g["numero"], "nom": g["nom"], "forme_brute": g["nom"].map(_forme_nom), "statut": "autre", "date_debut": None, "date_fin": None, "code_postal": g["cp"], "ville": g["ville"].map(_nom).replace("", None),
+                      "activite_brute": None, "source": SOURCE, "licence": LICENCE, "individuelle": ind.astype(bool)})
+    ad = [_nom(" ".join(str(v) for v in t if isinstance(v, str))) or None for t in zip(g["rue"], g["no"])]
+    o["x_adresse"] = pd.Series(ad, index=o.index).where(~ind); o["x_region"] = g["region"].where(~ind); o["x_district"] = g["district"].where(~ind)
+    o["x_documents_conformite"] = g["numero"].map(n).astype(str); o["x_dernier_document"] = g["numero"].map(der).replace("", None); o["x_role"] = g["numero"].map(r)
+    print("[by] base", len(o), "| numéros UNP", int(o["numero"].str.fullmatch(r"\d{9}").sum()), "| individuelles", int(ind.sum()), "| formes", o["forme_brute"].fillna("aucune").value_counts().head(14).to_dict(), "| villes", int(o["ville"].notna().sum()), "| codes postaux", int(o["code_postal"].notna().sum()), "| identifiants uniques", o["id"].is_unique, flush=True)
+    return o
+
+
+def recolte(R):
+    # Registre des sociétés (egr.gov.by) muet depuis nos accès ; registre des contribuables (grp.nalog.gov.by) : 429 après cinq demandes, ne plus l'interroger ; registre des PME : captcha.
+    import time
+    o = base(R, lire(R, R.Poli())); neuf = len(o); o = R.avec_ancienne("by", o); print("[by] lues", neuf, "| avec la base d'avant", len(o), flush=True)
+    R.ecrire("by", o, {"source": SOURCE, "licence": LICENCE, "lu_le": time.strftime("%Y-%m-%d"), "partiel": True,
+                       "note": "demandeurs et fabricants biélorusses de documents de conformité, statut inconnu ; ce n'est pas le registre des sociétés ; sans UNP, le numéro est une empreinte du nom"})
 
 
 def sonde(R):
-    # 31.12 : grp.nalog.gov.by (un numéro à la fois) répond 429 après cinq demandes : ne plus l'interroger. Registre des PME (lkfl) : captcha.
-    P = R.Poli()
-    try:
-        R.telecharger("https://core.justbel.info/robots.txt", "/tmp/r.txt"); print("[by] robots de core.justbel.info lu", len(open("/tmp/r.txt", "rb").read()), flush=True)
-    except Exception as x:
-        print("[by] robots de core.justbel.info :", type(x).__name__, str(x)[:120], flush=True)
-    for nom, m in (("BY", {"unifiedCountryCode.value": "BY"}), ("demandeur BY, document d'un autre pays", {"unifiedCountryCode.value": {"$ne": "BY"}, "applicantDetails.unifiedCountryCode.value": "BY"}),
-                   ("fabricant BY, autre pays", {"unifiedCountryCode.value": {"$ne": "BY"}, "technicalRegulationObjectDetails.manufacturerDetails.unifiedCountryCode.value": "BY"})):
-        r = _dem(R, P, f"/aggregate?collection={COL}", [{"$match": m}, {"$count": "n"}]); print("    ", nom, r, flush=True)
-        for pas in (0, 60000):
-            r = _dem(R, P, f"/aggregate?collection={COL}", [{"$match": m}, {"$skip": pas}, {"$limit": 400}, {"$project": {"applicantDetails": 1, "f": "$technicalRegulationObjectDetails.manufacturerDetails"}}])
-            if r:
-                for k, (n, v) in _taux(r).items():
-                    if "_id" not in k:
-                        f = {}
-                        for x in v:
-                            q = "9" * len(x) if x.isdigit() else "texte"; f[q] = f.get(q, 0) + 1
-                        ex = sorted(v)[:4] if re.search("Code|codeList|KindName|SchemeAg", k) and len(v) < 12 else ""
-                        print("       ", len(r), k, n, "remplis,", len(v), "valeurs", dict(sorted(f.items(), key=lambda z: -z[1])[:3]), ex, flush=True)
-    r = _dem(R, P, f"/aggregate?collection={COL}", [{"$match": {"unifiedCountryCode.value": "BY"}}, {"$group": {"_id": "$applicantDetails.businessEntityId"}}, {"$count": "n"}]); print("     identifiants distincts :", R.masque(r), r if r and "n" in r[0] else "", flush=True)
-    r = _dem(R, P, f"/aggregate?collection={COL}", [{"$match": {"unifiedCountryCode.value": "BY"}}, {"$group": {"_id": "$applicantDetails.businessEntityName"}}, {"$count": "n"}]); print("     noms distincts :", r if r and "n" in r[0] else "", flush=True)
-    b = _essai(R, P, "https://tech.eaeunion.org/tech/registers/35-1/assets/i18n/data/ru.json").decode("utf-8", "replace"); print("    conditions :", [x[:300] for x in re.findall(r'"([^"]*(?:лиценз|условия|использован)[^"]*)"', b)][:8], flush=True)
+    P = R.Poli(); base(R, lire(R, P))
+    B = "https://lkfl.portal.nalog.gov.by/debtor/debtoa/"; b = _essai(R, P, B + "debtoa.nocache.js?v=1.0.32").decode("utf-8", "replace"); H = sorted(set(re.findall(r"'([0-9A-F]{32})'", b))); print("    versions", len(H), flush=True)
+    for h in H[:1]:
+        t = _essai(R, P, B + h + ".cache.js").decode("utf-8", "replace"); print("    captcha", len(re.findall("(?i)captcha", t)), "| textes", [x[:160] for x in sorted(set(re.findall(r"'([^']*[а-я]{4}[^']*)'", t)))][:70], flush=True)
+        print("    adresses", sorted(set(re.findall(r"'([\w/.?=&-]*(?:\.xls|\.csv|\.zip|[Dd]ownload|[Ss]ervlet|[Rr]eport|Service)[\w/.?=&-]*)'", t)))[:40], flush=True)
