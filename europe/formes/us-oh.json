@@ -4,7 +4,15 @@
 "libelle": "Limited Liability Company(LLC)",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 107020,
+"total": 129202,
+"actives": 0
+},
+{
+"forme": "Corporation",
+"libelle": "Corporation",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 70038,
 "actives": 0
 },
 {
@@ -14,14 +22,6 @@
 "elf": null,
 "total": 62808,
 "actives": 62808
-},
-{
-"forme": "Corporation",
-"libelle": "Corporation",
-"categorie": "ACTIONS",
-"elf": null,
-"total": 55861,
-"actives": 0
 },
 {
 "forme": "Subchapter S Corporation",
@@ -36,7 +36,7 @@
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 6983,
+"total": 8738,
 "actives": 0
 },
 {
@@ -60,7 +60,7 @@
 "libelle": "Limited Liability Partnership",
 "categorie": "PERSONNES",
 "elf": null,
-"total": 1421,
+"total": 1547,
 "actives": 0
 },
 {
@@ -100,7 +100,7 @@
 "libelle": "Limited Partnership",
 "categorie": "PERSONNES",
 "elf": null,
-"total": 82,
+"total": 107,
 "actives": 0
 },
 {

@@ -4,7 +4,7 @@
 "libelle": "Limited Liability Company(LLC)",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 8358,
+"total": 10457,
 "actives": 0
 },
 {
@@ -12,7 +12,7 @@
 "libelle": "Corporation",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 5815,
+"total": 7594,
 "actives": 0
 },
 {
@@ -36,7 +36,7 @@
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 540,
+"total": 695,
 "actives": 0
 },
 {
@@ -45,6 +45,14 @@
 "categorie": "PERSONNES",
 "elf": null,
 "total": 353,
+"actives": 0
+},
+{
+"forme": "Limited Liability Partnership",
+"libelle": "Limited Liability Partnership",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 316,
 "actives": 0
 },
 {
@@ -61,14 +69,6 @@
 "categorie": "ASSOCIATION",
 "elf": null,
 "total": 299,
-"actives": 0
-},
-{
-"forme": "Limited Liability Partnership",
-"libelle": "Limited Liability Partnership",
-"categorie": "PERSONNES",
-"elf": null,
-"total": 252,
 "actives": 0
 },
 {
@@ -112,6 +112,14 @@
 "actives": 0
 },
 {
+"forme": "Limited Partnership",
+"libelle": "Limited Partnership",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 6,
+"actives": 0
+},
+{
 "forme": "Non-Profit Childcare Center",
 "libelle": "Non-Profit Childcare Center",
 "categorie": "ASSOCIATION",
@@ -123,14 +131,6 @@
 "forme": "Employee Stock Ownership Plan(ESOP)",
 "libelle": "Employee Stock Ownership Plan(ESOP)",
 "categorie": "AUTRE",
-"elf": null,
-"total": 4,
-"actives": 0
-},
-{
-"forme": "Limited Partnership",
-"libelle": "Limited Partnership",
-"categorie": "PERSONNES",
 "elf": null,
 "total": 4,
 "actives": 0
