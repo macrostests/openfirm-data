@@ -141,7 +141,7 @@ def importateurs(R):
     a = next(a for a in re.findall(r'<a[^>]+href="([^"#]+)"', s) if "الواردات" in urllib.parse.unquote(a) and "القائم" in urllib.parse.unquote(a))
     q = page(R, urllib.parse.urljoin("https://nfsa.gov.eg/", html.unescape(a)), montrer=False) or ""
     u = next(urllib.parse.urljoin("https://nfsa.gov.eg/", x).replace("http://", "https://") for x in re.findall(r'href="([^"]+\.pdf)"', q, re.I) if "MyWebMedia" in x or "IMP" in x.upper())
-    b = page(R, u, montrer=False); G = {}; PA = {}; PT = {}; TP = {}; CX = {}; ecarts = collections.Counter()
+    b = page(R, u, montrer=False); G = {}; PA = {}; PT = {}; TP = {}; CX = {}
     pdf = pypdf.PdfReader(io.BytesIO(b)); date = str(pdf.metadata.get("/CreationDate") or "")[2:10]
     for p in pdf.pages:
         for o in (p["/Resources"].get("/Font") or {}).values():
@@ -168,19 +168,29 @@ def importateurs(R):
         for c in chars:   # chaque groupe de points rejoint le corps de lettre placé au même endroit
             m = re.fullmatch(r"\(cid:(\d+)\)", c["text"]); g = int(m.group(1)) if m else None
             (pts if g is not None and g in PT.get(c["fontname"], ()) else V).append([c, g, []])
-        for q, g, _ in pts:
-            f = q["fontname"]; x = q["x0"] + CX[f].get(g, 0) * q["size"]; ty = TP[f].get(g)
-            K = [v for v in V if v[1] is not None and v[0]["fontname"] == f and abs(v[0]["top"] - q["top"]) < 9 and not v[2] and ((v[1], (g,)) in PA[f] or (corps(G[f].get(v[1])), ty) in LETTRES)]
-            v = min(K, key=lambda v: max(v[0]["x0"] - x, x - v[0]["x1"], 0) * 100 + abs((v[0]["x0"] + v[0]["x1"]) / 2 - x), default=None)
-            v[2].append(g) if v and max(v[0]["x0"] - x, x - v[0]["x1"], 0) < 1.5 else seuls.update([(g, ty)])
-            if v:
-                ecarts[(ty, round(max(v[0]["x0"] - x, x - v[0]["x1"], 0)), round(q["top"] - v[0]["top"]))] += 1
-        for c, g, pp in V:
-            m = re.fullmatch(r"\(cid:(\d+)\)", c["text"]); t = c["text"]
-            if m:
-                t = (PA[c["fontname"]].get((g, tuple(pp))) or LETTRES.get((corps(G[c["fontname"]].get(g)), TP[c["fontname"]].get(pp[0])))) if pp else G.get(c["fontname"], {}).get(g)
+        E = []   # un glyphe peut porter deux lettres liées : une case par lettre, de droite à gauche
+        for v in V:
+            c, g, _ = v; t = c["text"]
+            if g is not None:
+                t = G.get(c["fontname"], {}).get(g)
                 if t is None:
-                    rate[(c["fontname"], m.group(1))] += 1; t = "\ufffd"
+                    rate[(c["fontname"], str(g))] += 1; t = "\ufffd"
+            v[2] = list(t); l = (c["x1"] - c["x0"]) / max(len(t), 1)
+            if g is not None:
+                E += [[v, i, c["x1"] - l * i - l, c["x1"] - l * i, corps(x), c["top"], c["fontname"]] for i, x in enumerate(v[2]) if corps(x)]
+        D = []
+        for n, (q, g, _) in enumerate(pts):
+            f = q["fontname"]; x = q["x0"] + CX[f].get(g, 0) * q["size"]; ty = TP[f].get(g)
+            for k, e in enumerate(E):
+                if e[6] == f and abs(e[5] - q["top"]) < 9 and (e[4], ty) in LETTRES:
+                    D.append((max(e[2] - x, x - e[3], 0) * 10 + abs((e[2] + e[3]) / 2 - x), n, k, LETTRES[(e[4], ty)]))
+        fait = set(); pris = set()
+        for z, n, k, l in sorted(D):
+            if n not in fait and k not in pris and z < 45:
+                fait.add(n); pris.add(k); E[k][0][2][E[k][1]] = l
+        seuls.update((g, TP[q["fontname"]].get(g)) for n, (q, g, _) in enumerate(pts) if n not in fait)
+        for c, g, t in V:
+            t = "".join(t)
             C.append((c["top"], (c["x0"] + c["x1"]) / 2, unicodedata.normalize("NFKC", t)))
         C.sort(); lignes = []
         for y, x, t in C:
@@ -212,8 +222,8 @@ def importateurs(R):
                         X.append((n, propre(c[2]), propre(c[1])))
                     else:
                         ici[0] += 1
-            P.chars and None; T_ = P.chars[0]["size"] if P.chars else 0; P.close()
-    print("  importateurs", len(X), "numéros distincts", len({x[0] for x in X}), "longueurs", collections.Counter(len(x[0]) for x in X).most_common(5), "lignes écartées", ici[0], "glyphes inconnus", sum(rate.values()), rate.most_common(12), "points orphelins", sum(seuls.values()), seuls.most_common(8), "écarts", ecarts.most_common(25), "taille", T_, "lettres sans points", sum(bool(re.search("[ٮںٯڡ]", x[1] or "")) for x in X)); pdffont.PDFCIDFont.to_unichr = vieux
+            P.close()
+    print("  importateurs", len(X), "numéros distincts", len({x[0] for x in X}), "longueurs", collections.Counter(len(x[0]) for x in X).most_common(5), "lignes écartées", ici[0], "glyphes inconnus", sum(rate.values()), rate.most_common(12), "points orphelins", sum(seuls.values()), seuls.most_common(8), "lettres sans points", sum(bool(re.search("[ٮںٯڡ]", x[1] or "")) for x in X)); pdffont.PDFCIDFont.to_unichr = vieux
     print("  noms vides", sum(not x[1] for x in X), "avec glyphe inconnu", sum("\ufffd" in (x[1] or "") for x in X), "avec marque", sum(bool(x[2]) for x in X)); M = collections.Counter(w for x in X for w in (x[1] or "").split())
     print("  mots les plus fréquents", [(w, k) for w, k in M.most_common(60) if k >= 40])
     iso = f"{date[:4]}-{date[4:6]}-{date[6:8]}"
