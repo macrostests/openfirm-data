@@ -84,28 +84,28 @@ def sonde(R):
                     print(f"[it]    {t} longueurs {collections.Counter((len(q[i]), q[i].isdigit()) for q in L).most_common(6)}", flush=True)
         except Exception as e:
             print(f"[it] {u[-90:]} {type(e).__name__} {str(e)[:150]}", flush=True)
-    Z = "https://zenodo.org/api/records/{}/files/{}/content"
+    print("[it] robots zenodo " + re.sub(r"\\s*\\n\\s*", " | ", ouvrir(R, "https://zenodo.org/robots.txt").read(4000).decode())[:850], flush=True)
+    Z = "https://zenodo.org/records/{}/files/{}?download=1"
     for i, f in ((11452793, "aggiudicatari_csv.csv"), (11452793, "attestazioni-soa_csv.csv"), (11452793, "subappalti_csv.csv"), (12179651, "ECONOMIC_OPERATOR.csv")):
         tete(Z.format(i, f))
-    for i in ("5x8g-mfnn", "f77v-rpny", "q98d-kcmk", "f468-u5ng", "axfy-6wii", "3dip-5zn9"):
-        tete(f"https://www.dati.lombardia.it/api/views/{i}/rows.csv?accessType=DOWNLOAD", 1000000)
-    u = "https://raw.githubusercontent.com/ondata/registro_nazionale_aiuti_stato/HEAD/data/aiuti/parquet/OpenData_Aiuti_2025_01_aiuti.parquet"
-    if R.permis(u):
-        R.telecharger(u, "/tmp/r.parquet"); d = R.pd.read_parquet("/tmp/r.parquet"); print(f"[it] ondata {d.shape} {[(c, d[c].nunique()) for c in d.columns]}", flush=True)
-        for c in d.columns:
-            if re.search(r"(?i)fisc", c):
-                print(f"[it] {c} {d[c].astype(str).str.len().value_counts().head(5).to_dict()} ; 11 chiffres distincts {d[c][d[c].astype(str).str.fullmatch('[0-9]{11}')].nunique()}", flush=True)
-            if re.search(r"(?i)tipo", c):
-                print(f"[it] {c} {d[c].value_counts().head(12).to_dict()}"[:800], flush=True)
-    tout(R, ["https://kohesio.ec.europa.eu/robots.txt", "https://kohesio.ec.europa.eu/en/data/nuts/latest", "https://kohesio.ec.europa.eu/en/data/beneficiaries/latest", "https://kohesio.ec.europa.eu/en/data/projects/latest", "https://kohesio.ec.europa.eu/en/data", "https://kohesio.ec.europa.eu/en/faq",
-             "https://indicepa.gov.it/ipa-dati/api/3/action/package_show?id=enti", "https://www.lavoro.gov.it/temi-e-priorita/terzo-settore-e-responsabilita-sociale-delle-imprese/focus/cinque-mille/pagine/anno-2026",
-             "https://www.agenziaentrate.gov.it/portale/web/guest/elenco-permanente-degli-iscritti", "https://www.istat.it/dati/open-data/high-value-datasets/",
-             "https://dati.puglia.it/ckan/api/3/action/package_search?rows=60&q=%22partita%20iva%22",
-             *[ck("https://www.dati.gov.it/opendata", q, 40) for q in ('"partita iva"', '"ragione sociale"', '"codice fiscale" imprese', "elenco strutture ricettive", "elenco operatori iscritti albo", "imprese agricole elenco", "SUAP attivita produttive elenco")]])
-    s = R.r2_json("it/stats.json") or {}; print("[it] base", {k: str(v)[:300] for k, v in s.items()}, flush=True)
-    R.r2().download_file("openfirm-site", "_state/europe/it/entreprises.parquet", "/tmp/b.parquet"); d = R.pd.read_parquet("/tmp/b.parquet")
-    d["f"] = d["numero_registre"].fillna("").str.replace(r"^.*?(?=[0-9]{11}$)", "", regex=True).str.fullmatch(r"[0-9]{11}"); d["g"] = d["numero"].str.fullmatch(r"[0-9]{11}")
-    print("[it] ", d.groupby(["source", "f", "g"], dropna=False).size().to_dict(), flush=True); print("[it] préfixes", d["numero_registre"].fillna("").str.replace(r"[0-9]", "9", regex=True).str.replace(r"[A-Z](?=.*9)", "A", regex=True).value_counts().head(20).to_dict(), flush=True)
+    j = json.loads(ouvrir(R, "https://indicepa.gov.it/ipa-dati/api/3/action/package_show?id=enti").read())["result"]; print(f"[it] ipa {j.get('license_title')} {[(x['format'], x['url'], x.get('last_modified')) for x in j['resources']]}", flush=True)
+    for x in j["resources"]:
+        if x["format"] in ("CSV", "TXT", "TSV"):
+            tete(x["url"])
+    for u, m in (("https://www.agenziaentrate.gov.it/portale/web/guest/elenco-permanente-degli-iscritti", "documents/"), ("https://www.agenziaentrate.gov.it/portale/web/guest/elenco-complessivo-dei-beneficiari", "documents/|beneficiari|elenc"), ("https://www.dati.lombardia.it/", "."), ("https://opendata.inps.it/", "."), ("https://www.dati.gov.it/opendata/api/3/action/package_search?rows=60&q=%2A:%2A&fq=organization:anac", "."),
+                 ("https://www.dati.gov.it/opendata/api/3/action/package_search?rows=60&q=title:(imprese%20AND%20elenco)", "."), ("https://www.dati.gov.it/opendata/api/3/action/package_search?rows=60&q=title:(albo%20AND%20imprese)", "."), ("https://www.dati.gov.it/opendata/api/3/action/package_search?rows=60&q=title:(attivita%20AND%20commerciali)", "."), ("https://www.dati.gov.it/opendata/api/3/action/package_search?rows=60&q=title:aggiudicatari", ".")):
+        l = voir(R, u, m)
+        for k in range(0, min(len(l), 7000), 850):
+            print("[it] " + l[k:k + 850], flush=True)
+    for p in (117, 28):
+        u = f"https://data.open-contracting.org/en/publication/{p}/download?name=full.jsonl.gz"; print(f"[it] ocds {p} permis {R.permis(u)}", flush=True)
+        import zlib
+        with ouvrir(R, u, 120) as r:
+            x = zlib.decompressobj(31).decompress(r.read(3000000)).decode("utf-8", "replace").split("\n")[:-1]; print(f"[it] taille {r.headers.get('Content-Length')} ; {len(x)} avis", flush=True)
+        P = [q for l in x for q in (json.loads(l).get("parties") or [])]; K = collections.Counter()
+        for q in P:
+            i = q.get("identifier") or {}; v = str(i.get("id") or ""); K[(",".join(sorted(q.get("roles") or [])), i.get("scheme"), len(v), v.isdigit(), ",".join(sorted(q.keys())), ",".join(sorted((q.get("address") or {}).keys())))] += 1
+        print(f"[it] {K.most_common(12)}"[:2500], flush=True)
 
 
 def recolte(R):
