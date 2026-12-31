@@ -20,32 +20,54 @@ def voir(R, P, u, liens=r"(?i)empres|contrat|provee|regist|listad|consult|autori
     return b
 
 
+def chaine(R, *hotes):
+    """Serveurs qui n'envoient pas leur certificat intermédiaire : vérification entière avec l'intermédiaire publié par l'autorité, puis lecture ordinaire."""
+    import http.client, urllib.request
+    C = {}
+    for h in hotes:
+        try:
+            C[h] = R.contexte_chaine(h)
+        except Exception as x:
+            print("[ve] chaîne", h, type(x).__name__, str(x)[:120], flush=True)
+    class H(urllib.request.HTTPSHandler):
+        def https_open(self, r):
+            c = C.get(r.host.split(":")[0]); return self.do_open(http.client.HTTPSConnection, r, **({"context": c} if c else {}))
+    urllib.request.install_opener(urllib.request.build_opener(H))
+
+
 def sonde(R):
-    P = R.Poli()
-    import urllib.request
-    for h in ("http://rncenlinea.snc.gob.ve", "https://rncenlinea.snc.gob.ve", "http://www.snc.gob.ve", "https://www.bcv.org.ve", "https://bcv.org.ve", "http://www.cencoex.gob.ve", "http://www.cadivi.gob.ve", "https://www.sunaval.gob.ve", "http://www.sunaval.gob.ve", "https://www.bolsadecaracas.com", "http://www.saren.gob.ve",
-              "https://www.seniat.gob.ve", "http://www.seniat.gob.ve", "http://www.inea.gob.ve", "http://www.sunagro.gob.ve", "http://www.ine.gob.ve", "http://www.sencamer.gob.ve", "http://www.bancoex.gob.ve", "http://www.vuce.gob.ve", "http://siex.gob.ve", "http://datos.gob.ve", "http://www.minec.gob.ve", "http://www.pdvsa.com", "http://www.contraloria.gob.ve", "http://www.cgr.gob.ve"):
-        try:
-            time.sleep(1.2)
-            with urllib.request.urlopen(urllib.request.Request(h + "/robots.txt", headers=R.UA), timeout=25) as r:
-                print("[robots]", h, r.status, r.headers.get("Content-Type"), len(r.read(5000)), flush=True)
-        except Exception as x:
-            print("[robots]", h, type(x).__name__, str(x)[:120], flush=True)
-    W = dict(liens=r"(?i)empres|contrat|provee|regist|listad|consult|autoriz|operador|\.pdf|\.xls|\.csv|\.ods|busc|habilit|sociedad|corretaj|reasegur|api/|page|directorio|afiliad|miembro|camara", n=70)
-    for u in ("https://www.sudeaseg.gob.ve/otros-registros", "https://www.sudeaseg.gob.ve/api/access", "https://sudeban.gob.ve/index.php/registro-proveedores-puntos-de-venta/", "https://sudeban.gob.ve/index.php/operadores-cambiarios-fronterizos/", "https://www.sudeban.gob.ve/", "https://www.conatel.gob.ve/",
-              "https://sistemas.sacs.gob.ve/consultas/importaciones", "https://sistemas.sacs.gob.ve/consultas/alimento", "https://sistemas.sacs.gob.ve/consultas/clv", "https://sistemas.sacs.gob.ve/titulos/clv_sacs/modulos/empresas/", "http://www.insai.gob.ve/", "http://www.insai.gob.ve/contrataciones-publicas", "https://www.mintur.gob.ve/",
-              "https://www.camaradecaracas.com/", "https://www.conindustria.org/", "https://fedecamaras.org.ve/", "https://www.cavecol.org/", "https://www.venamcham.org/", "https://www.inac.gob.ve/", "https://www.intt.gob.ve/", "https://www.inces.gob.ve/", "https://www.sundde.gob.ve/", "https://sapi.gob.ve/", "https://www.sudeaseg.gob.ve/"):
-        voir(R, P, u, **({**W, "liens": "."} if "sudeaseg" in u or "sudeban" in u or "conatel" in u or "mintur" in u or "camarade" in u else W))
-    b = voir(R, P, "http://www.gacetaoficial.gob.ve/?" + urllib.parse.urlencode({"texto": "contribuyentes especiales RIF"}), liens=r"gacetas?/|page|pdf", n=20)
-    for q in ("cadivi rif filename:csv",):
-        pass
-    for rep in ("ovedatos/Data-Cadivi-2004-2012", "phillipadsmith/cadivi", "backgroundcheck/ve_cmp_list"):
-        b = voir(R, P, f"https://api.github.com/repos/{rep}", muet=True)
-        try:
-            j = json.loads(b); print("   ", rep, j["license"], j["pushed_at"], j["homepage"], j["description"][:200], flush=True)
-            t = json.loads(voir(R, P, f"https://api.github.com/repos/{rep}/git/trees/{j['default_branch']}?recursive=1", muet=True)); print("   ", [(x["path"], x.get("size")) for x in t["tree"]][:40], flush=True)
-        except Exception as x:
-            print("   ", type(x).__name__, flush=True)
+    chaine(R, "www.bcv.org.ve", "bcv.org.ve"); P = R.Poli()
+    voir(R, P, "https://www.bcv.org.ve/robots.txt", muet=True)
+    S = r"(?i)dicom|subasta|sicad|sicot|adjudic|resultado|listado"
+    vus = set(); f = ["https://www.bcv.org.ve/", "https://www.bcv.org.ve/sistema-de-divisas/dicom", "https://www.bcv.org.ve/c5/dicom/", "http://www.bcv.org.ve/c5/dicom/pdf/resultados/ADJUDICADOS-SUBASTA-CS-SO-004-17.pdf", "https://www.bcv.org.ve/system/files/resultadosubasta/no_adjudicados_subasta_cs-so-005-17.pdf",
+                      "https://www.bcv.org.ve/system/files/resultadosubasta/adjudicados_subasta_cs-so-005-17.pdf", "https://www.bcv.org.ve/sitemap.xml", "https://www.bcv.org.ve/system/files/documentos/comunicado_resultados_subasta_18_15.06.18_0.pdf"]; n = 0
+    while f and n < 45:
+        u = f.pop(0)
+        if u in vus:
+            continue
+        vus.add(u); n += 1; b = voir(R, P, u, liens=S, n=60, timeout=60)
+        if b[:4] == b"%PDF" or not b:
+            continue
+        t = b.decode("utf-8", "replace")
+        f += [v for v in dict.fromkeys(urllib.parse.urljoin(u, q) for q in re.findall(r'''href=["']([^"'#]+)''', t) if re.search(S, q)) if v not in vus and "bcv.org.ve" in v and not v.lower().endswith((".pdf", ".xls", ".xlsx"))]
+        if n == 1:
+            print("   menu", [q[:90] for q in dict.fromkeys(re.findall(r'''href=["']([^"'#]+)''', t))][:120], flush=True)
+    W = dict(liens=r"(?i)empres|regist|listad|autoriz|operador|\.pdf|\.xls|\.csv|habilit|sujetos|sociedad|corretaj|directorio|institucion|page=|rtn|prestador|agencia", n=70)
+    for u in ("https://www.sudeaseg.gob.ve/sujetos-regulados", "https://sudeban.gob.ve/index.php/wp-json/wp/v2/pages?per_page=100&_fields=slug,link", "https://conatel.gob.ve/wp-json/wp/v2/pages?per_page=100&_fields=slug,link", "https://www.mintur.gob.ve/rtn", "https://www.mintur.gob.ve/licencia", "https://turismonac.mintur.gob.ve", "https://www.mintur.gob.ve/categorizacion",
+              "http://www.bancoex.gob.ve/", "http://www.minec.gob.ve/", "https://conatel.gob.ve/telecomunicaciones/", "https://www.inac.gob.ve/index.php/wp-json/wp/v2/pages?per_page=100&_fields=slug,link", "https://www.sundde.gob.ve/index.php?rest_route=/wp/v2/pages&per_page=100&_fields=slug,link",
+              "https://sudeban.gob.ve/index.php/wp-json/wp/v2/media?per_page=100&media_type=application&_fields=source_url&search=listado", "https://conatel.gob.ve/wp-json/wp/v2/media?per_page=100&search=habilit&_fields=source_url", "https://conatel.gob.ve/wp-json/wp/v2/media?per_page=100&search=listado&_fields=source_url", "https://conatel.gob.ve/wp-json/wp/v2/media?per_page=100&search=operador&_fields=source_url"):
+        b = voir(R, P, u, **W)
+        if "wp" in u and b[:1] == b"[":
+            try:
+                print("    ", [(x.get("slug") or x.get("source_url", ""))[-70:] for x in json.loads(b)], flush=True)
+            except Exception:
+                pass
+    for u in ("https://www.sudeaseg.gob.ve/api/access", "https://www.sudeaseg.gob.ve/otros-registros", "https://www.sudeaseg.gob.ve/sujetos-regulados"):
+        t = voir(R, P, u, muet=True).decode("utf-8", "replace")
+        if t[:1] == "{":
+            print("    collections", list(json.loads(t).get("collections", {})), flush=True)
+        else:
+            print("    clés", sorted({k: 0 for k in re.findall(r'\\"([a-zA-Z_]{3,30})\\":', t)})[:120], "h", re.findall(r"<h[1-4][^>]*>([^<]{3,60})<", t)[:15], "lignes", t.count("<tr"), "fichiers", len(set(re.findall(r"/api/media/file/[^\"\\]+", t))), flush=True)
 
 
 def recolte(R):
