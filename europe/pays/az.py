@@ -157,21 +157,22 @@ PAGES = {"sujets": "https://afsa.gov.az/az/qida-subyektleri", "objets": "https:/
 
 
 def sonde(R):
-    P = R.Poli(); A = {"Accept": "application/json"}
-    for nom, u in PAGES.items():
+    P = R.Poli(); A = {"Accept": "application/json"}; B = "https://afsa.gov.az/product-objects?"; Q = urllib.parse.urlencode
+    def lis(q):
+        t0 = time.time(); c, e, b = P.lire(B + Q(q), entetes=A, timeout=180); j = json.loads(b) if b[:1] == b"{" else {}; D = j.get("Data") or []
+        n = [str(x.get("IdentityNumber") or "") for x in D]; d = [str(x.get("RegistrationDate"))[:10] for x in D]
+        print(f"[objets] {q} : {c} {time.time() - t0:.1f} s ; total {j.get('DataCount')} pages {j.get('PageCount')} ; {len(D)} lignes, fin 1 : {sum(x.endswith('1') for x in n)} ; dates {min(d) if d else None} à {max(d) if d else None} triées {d == sorted(d, reverse=True)} {d == sorted(d)}", flush=True); return D
+    for q in ({"page": 1, "PageSize": 10, "SubjectName": "MMC"}, {"page": 1, "PageSize": 10, "SubjectName": "məhdud məsuliyyətli"}, {"page": 1, "PageSize": 10, "SubjectName": "səhmdar"}, {"page": 1, "PageSize": 10, "SubjectName": "ASC"}, {"page": 1, "PageSize": 10, "SubjectName": "QSC"}, {"page": 1, "PageSize": 10, "SubjectName": "kooperativ"}, {"page": 1, "PageSize": 10, "SubjectName": "oğlu"}, {"page": 1, "PageSize": 10, "SubjectName": "qızı"}, {"page": 1}, {"page": 4000}, {"page": 8765}, {"page": 8764}, {"page": 1, "pageSize": 100}):
         try:
-            t = P.lire(u)[2].decode("utf-8", "replace"); m = re.search(r'fetch\(\s*["\'`]([^"\'`?]+)', t); a = m.group(1) if m else None; print(f"[{nom}] adresse {a} permise {R.permis(a) if a else None}", flush=True)
-            for q in ("page=1&PageSize=10", "page=1&PageSize=100", "page=2&PageSize=100", "page=1&PageSize=500"):
-                t0 = time.time(); c, e, b = P.lire(f"{a}?{q}", entetes=A, timeout=180); j = json.loads(b) if b[:1] == b"{" else {}; D = j.get("Data") or []
-                print(f"[{nom}] {q} : {c} {len(b)} o {time.time() - t0:.1f} s ; {len(D)} lignes ; {({k: v for k, v in j.items() if k != 'Data' and not isinstance(v, (list, dict, str))})}", flush=True)
-                if q.startswith("page=1&PageSize=100") and D:
-                    print(f"[{nom}] forme", cles(D[0]), flush=True); print(f"[{nom}] masque", {k: R.masque(v) for k, v in D[0].items()}, flush=True)
-                    n = [str(x.get("IdentityNumber") or "") for x in D]; print(f"[{nom}] fins", {z: sum(x.endswith(z) for x in n) for z in "0123456789"}, "longueurs", {k: sum(len(x) == k for x in n) for k in set(map(len, n))}, "remplis", {k: sum(bool(x.get(k)) for x in D) for k in D[0]}, flush=True)
+            lis(q)
         except Exception as x:
-            print(f"[{nom}] {type(x).__name__} {str(x)[:200]}", flush=True)
+            print("[objets]", q, type(x).__name__, str(x)[:150], flush=True)
+            if isinstance(x, R.Refus): break
+    T = "https://tdr.e-tikinti.gov.az"
     try:
-        t = P.lire("https://tdr.e-tikinti.gov.az/")[2].decode(); m = re.search(r'src="(/static/js/main[^"]+)"', t); j = P.lire("https://tdr.e-tikinti.gov.az" + m.group(1))[2].decode("utf-8", "replace")
-        for m in list(re.finditer(r"axios|\.get\(|\.post\(|baseURL|/search|contractor|owner", j))[:40]:
-            print("[tdr]", re.sub(r"\s+", " ", j[max(0, m.start() - 120):m.end() + 220]), flush=True)
+        t = P.lire(T + "/")[2].decode(); m = re.search(r'src="(/static/js/main[^"]+)"', t); j = P.lire(T + m.group(1))[2].decode("utf-8", "replace"); i = j.find('get("/search"')
+        print("[tdr]", re.sub(r"\s+", " ", j[max(0, i - 2600):i + 100]), flush=True); print("[tdr] api permise", R.permis(T + "/api/search"), R.permis(T + "/api/districts"), flush=True)
+        for q in ("category=permission&limit=10&offset=0", "category=exploitation&limit=10&offset=0"):
+            c, e, b = P.lire(T + "/api/search?" + q); print("[tdr]", q, c, len(b), cles(json.loads(b))[:900] if b[:1] in b"[{" else "", flush=True)
     except Exception as x:
         print("[tdr]", type(x).__name__, str(x)[:200], flush=True)
