@@ -32,7 +32,7 @@ def _liste(P, taille=2000, page=1, **f):
     return (tuple(map(int, m.groups())) if m else None), L, pers
 
 
-def _regles(R, url=GZ):
+def _regles(R, url=GZ, essais=4):
     """Lit robots.txt par la voie commune et dit pourquoi il est illisible, le cas échéant (même demande, aucune en plus)."""
     o = R.urllib.request.urlopen; coupe = []
     def f(*a, **k):
@@ -42,12 +42,12 @@ def _regles(R, url=GZ):
             coupe.append(not isinstance(x, urllib.error.HTTPError)); print("[règles] robots.txt :", type(x).__name__, str(x)[:150], flush=True); raise
     R.urllib.request.urlopen = f
     try:
-        for k in range(4):   # robots.txt non lu à cause d'une coupure : on le redemande plus tard ; sans lui, rien n'est lu
+        for k in range(essais):   # robots.txt non lu à cause d'une coupure : on le redemande plus tard ; sans lui, rien n'est lu
             if R.permis(url):
                 return True
-            if k == 3 or not coupe[-1:] or not coupe[-1]:
+            if k == essais - 1 or not coupe[-1:] or not coupe[-1]:
                 return False
-            time.sleep((120, 300, 600)[k]); R.permis.__defaults__[0].pop("https://" + urllib.parse.urlsplit(url).netloc, None)
+            time.sleep((120, 300, 600)[min(k, 2)]); R.permis.__defaults__[0].pop("https://" + urllib.parse.urlsplit(url).netloc, None)
     finally:
         R.urllib.request.urlopen = o
 
@@ -135,16 +135,22 @@ def _participants(R, budget):
     if not e["file"]:   # cycle terminé : on relit tout, sans oublier ce qui est connu
         e["file"] = file; e["debut"] = time.strftime("%Y-%m-%d"); e["lus"] = {}
     e.setdefault("lus", {}); motif = "liste lue en entier"
-    if not _regles(R):
+    if not _regles(R, essais=18):   # site joignable par moments : une demande toutes les 10 minutes, 3 heures au plus
         return e, "robots.txt non lu : rien n'a été demandé"
-    P = R.Poli(pause=10)
+    P = R.Poli(pause=10); suite = 0
     try:
         while L.tour():
             t, p = e["file"].pop(); e["req"] += 1
             try:
                 a, l, pers = _liste(P, taille=PAR_PAGE, page=p, type=t)
+            except (urllib.error.URLError, TimeoutError, ConnectionError):
+                e["file"].append([t, p]); suite += 1
+                if suite > 6:   # plus d'une heure sans réponse
+                    raise
+                L.garder(); time.sleep(600); continue
             except BaseException:
                 e["file"].append([t, p]); raise
+            suite = 0
             n = 0; bons = 0
             for num, nom, bin_ in l:
                 if re.fullmatch(r"\d{4}[456]\d{7}", bin_):
