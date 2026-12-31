@@ -108,7 +108,7 @@ def entete(a):
                 return c, True
         p = max([i for i, l in enumerate(a[:k]) if PAYSL.search(l) or JETON.search(l) or LIEU.search(l) or re.search(r"\d[\d ./-]{7,}|\b\d{5}\b", l)] or [-1])
         c = propre(" ".join(a[p + 1:k][-3:])) if p + 1 < k else ""
-        if 2 <= len(c) <= 70 and not LIEU.search(c) and not any(PAYSL.search(l) for l in a[k:k + 7]):   # une adresse suit : c'était le déposant, on cherche plus bas
+        if 2 <= len(c) <= 70 and not LIEU.search(c) and next((i for i, l in enumerate(a[k:k + 8]) if PAYSL.search(l)), 99) >= next((i for i, l in enumerate(a[k:k + 8]) if re.search(r"مقر|رأس\s*مال|السجل", l)), 50 if not any(PAYSL.search(l) for l in a[k:k + 8]) else 100):   # une adresse suit : c'était le déposant, on cherche plus bas
             faible = c; break
     return faible, False
 
@@ -245,21 +245,11 @@ def societes(R, d):
 
 
 def sonde(R):
-    P = R.Poli(); outils(); L = liste(R, P); D = {x[0]: x for x in L}
-    A = annonces(lignes(P, D["5954"][2])[0]); V = collections.Counter(w for _, a in A for l in a for w in re.findall(r"[ء-ي]+", l)); ok = {w for w, k in V.items() if k >= 150} | {"SARL", "AU", "MAROC", "FIDUCIAIRE", "SA"}
-    m = lambda l: re.sub(r"[^\W_]+", lambda z: z.group(0) if z.group(0) in ok else R.masque(z.group(0)), l)[:80]; st = collections.Counter(); vu = collections.Counter()
-    for r, a in A[40:]:
-        y = lire_annonce(a, D["5954"][1]); g = "ok"
-        if y and re.search("المغرب|البيضاء|مراكش|فاس|طنجة", y["nom"]) and not LAT.search(y["nom"]):
-            g = "adresse"
-        elif not y and any(m_.search("\n".join(a)) for _, m_ in FORMES):
-            g = "rejet"
-        elif y and y["src"] == "tete" and not y["sur"]:
-            g = "faible"
-        st[g] += 1; vu[g] += 1
-        if g != "ok" and vu[g] % {"adresse": 12, "rejet": 14, "faible": 45}[g] == 1 and vu[g] < 330:
-            print("--", g, m(y["nom"]) if y else ""); print("\n".join("|" + m(l) for l in a[:22]), flush=True)
-    print(st)
+    pd = R.pd; P = R.Poli(); outils(); L = liste(R, P); D = {x[0]: x for x in L}; tout = []; V = collections.Counter()
+    for n in ("5592", "5650", "5803", "5930", "5954"):
+        r, c = numero(P, D[n]); print("==", n, D[n][1], c, flush=True); d = pd.DataFrame(r); tout += r; bilan(pd, d); V.update(w for x in d["activite"].dropna() for w in set(re.findall(r"[ء-ي]+", x)))
+        a = d[~d["nom"].str.contains(LAT)]; W = collections.Counter(w for x in a["nom"] for w in re.findall(r"[ء-ي]+", x)); print("   mots des noms arabes (30 annonces et plus)", [(w, k) for w, k in W.most_common(25) if k >= 12], flush=True)
+    d = pd.DataFrame(tout); r = societes(R, d); print(len(r), "sociétés", r["statut"].value_counts().to_dict(), "sans numéro", int(r["numero"].str.startswith("NOM-").sum()), {c: round(100 * float(r[c].notna().mean()), 1) for c in r.columns}, "noms répétés", [(R.masque(x), int(n)) for x, n in r["nom"].value_counts().head(12).items()], flush=True)
 
 
 def recolte(R):
