@@ -89,13 +89,7 @@ def ods(f, maxi=None):
 
 
 def sonde(R):
-    s, d, k = lire(R, "https://www.igf.gov.pt/subvencoes-publicas", 5000000); t = d.decode("utf8", "replace"); print("[igf]", s)
-    for h, x in re.findall(r'(?is)<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>', t[t.lower().find("listagem das"):]):
-        x = re.sub(r"\s+", " ", re.sub("<[^>]+>", " ", x)).strip()
-        if re.search("(?i)listage|subven|20[12]\\d", x + h):
-            print("[igf]", x[:80], "->", h[:200])
-    for u in ("https://lisboa.portugal2030.pt/projetos-aprovados/", "https://lisboa.portugal2030.pt/lista-de-operacoes-aprovadas/", "https://norte2030.pt/", "https://sustentavel2030.gov.pt/", "https://mar2030.pt/", "https://madeira2030.pt/", "https://acores2030.azores.gov.pt/", "https://www.ifap.pt/portal/", "https://www.adcoesao.pt/", "https://centro2030.pt/resultados/projetos-aprovados/", "https://pt2030.azores.gov.pt/", "https://www.fct.pt/", "https://www.aicep.pt/", "https://www.compete2020.gov.pt/", "https://www.norte2020.pt/", "https://www.centro2020.pt/", "https://info.portaldasfinancas.gov.pt/pt/Grandes_Contribuintes/Cadastro_Grandes_Contribuintes/Paginas/Listas_Publicadas.aspx"):
-        page(R, u, 60, r"(?i)[.](xlsx?|csv|ods)|lista|aprovad|benefici", 14)
+    e = R.r2_json("pt-impic-avance/etat.json") or {}; print("[pt] IMPIC", e.get("debut"), "demandes", e.get("req"), "reste", e.get("file"), "entreprises", len(e.get("vus") or {}))
 
 
 PM = re.compile(r"(?:[56]\d|7[12789]|9[0189])\d{7}")   # personnes morales et entités assimilées ; 1, 2, 3, 45, 70, 74, 75 et 8 : personnes physiques, successions, anciens indépendants
@@ -180,14 +174,16 @@ def classeur(R, C, u, src, rang, prof=0):
     time.sleep(1)
 
 
-def igf(R, C):
+def igf(R, C, connues=0):
     """IGF : toutes les subventions publiques reçues par des entités privées, une liste par an (loi 64/2013)."""
     U = "https://www.igf.gov.pt/subvencoes-publicas"; s, d, _ = lire(R, U, 5000000); t = d.decode("utf8", "replace"); L = []
     for h, x in re.findall(r'(?is)<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>', t):
         x = re.sub(r"\s+", " ", re.sub("<[^>]+>", " ", x)).strip()
-        if re.match(r"(?i)listagem (?:adicional )?das subven|subven[cç][oõ]es - \d|quadro a2\d", x):
+        if re.match(r"(?i)listagem (?:adicional )?das subven|subven[cç][oõ]es - \d", x):
             L.append(urllib.parse.urljoin(U, __import__("html").unescape(h)))
     L = list(dict.fromkeys(L)); print("[pt] IGF", s, len(L), "listes", flush=True)
+    if connues > 150000:   # les listes des années closes sont déjà dans la base : seules les plus récentes sont relues
+        L = L[:3]
     for i, u in enumerate(L):
         time.sleep(3); classeur(R, C, u, "IGF, subventions publiques", max(1, 12 - i // 2))
 
@@ -226,7 +222,7 @@ def marches(R, C):
     print(f"[pt] Portal BASE : {n} mentions, +{len(C.d) - av}, cumul {len(C.d)}", flush=True)
 
 
-BUDGET = 120
+BUDGET = 4.2 * 3600
 IMPIC = [(17, 1, "Alvará de empreiteiro de obras públicas"), (18, 1, "Alvará de empreiteiro de obras particulares"), (19, 1, "Certificado de empreiteiro de obras públicas"), (20, 1, "Certificado de empreiteiro de obras particulares"), (25, 1, "Licença de mediação imobiliária"), (23, 0, "Alvará ou certificado cancelado"), (27, 0, "Licença de mediação suspensa ou cancelada")]
 
 
@@ -319,9 +315,9 @@ def recolte(R):
         if "iapmei" in u:
             for x in re.findall(r'href="(/media/[^"]+(?:enefic|subvpub)[^"]*[.]pdf)"', t):
                 classeur(R, C, "https://www.iapmei.pt" + x, "IAPMEI, aides accordées", 9)
-    igf(R, C)
+    igf(R, C, int(av["source"].fillna("").str.contains("IGF, ").sum()))
     # ---- réunion avec la base connue : une ligne par NIPC
-    d = av.copy(); g = d["numero_registre"].fillna("").str.extract(r"(?<!\d)(\d{9})(?!\d)")[0].fillna(""); lettre = d["numero_registre"].fillna("").str.contains(r"(?i)(?:^|[ -])(?!PT)[A-Z]{2}-(?!NIPC|NIF)", regex=True)
+    TT = tourisme(R); d = av[~av["source"].fillna("").eq("Turismo de Portugal, données ouvertes")] if len(TT) > 12000 else av; d = d.copy(); g = d["numero_registre"].fillna("").str.extract(r"(?<!\d)(\d{9})(?!\d)")[0].fillna(""); lettre = d["numero_registre"].fillna("").str.contains(r"(?i)(?:^|[ -])(?!PT)[A-Z]{2}-(?!NIPC|NIF)", regex=True)
     print("[pt] préfixes", d["numero_registre"].fillna("").str.extract(r"^([A-Z]+-[A-Z]+)")[0].value_counts().head(8).to_dict(), "personnes physiques", int(g.str.match(r"[123]").sum()), flush=True)
     ok = g.map(nif_ok) & ~lettre; d["_nif"] = g.where(ok, ""); d.loc[g.str.match(r"(?:[1238]|45)") & ~ok, "numero_registre"] = None
     S = {}; [S.setdefault(n, set()).update(re.split(r" \+ ", s)) for n, s in zip(d["_nif"], d["source"].fillna("")) if n]
@@ -331,10 +327,10 @@ def recolte(R):
         b = base.get(n) or {}; c = C.d.get(n) or {}; l = LI.get(n) or {}; t = lambda x: None if x is None or x != x or x == "" else x
         src = {x for x in S.get(n, set()) if x and not x.startswith("IMPIC, ")} | set(c.get("src") or ()) | ({"IMPIC, entreprises licenciées"} if l else set())
         fb = t(b.get("forme_brute")); fb = None if fb and fb.startswith("(") else fb
-        O.append({"numero": n, "nom": c.get("nom") or l.get("nom") or b.get("nom"), "forme_brute": fb, "statut": "actif" if l.get("ok") or b.get("statut") == "actif" else b.get("statut") if t(b.get("statut")) else "autre", "date_debut": t(b.get("date_debut")), "date_fin": t(b.get("date_fin")),
+        O.append({"numero": n, "nom": c.get("nom") or l.get("nom") or b.get("nom"), "forme_brute": fb, "statut": "actif" if l.get("ok") else "autre" if not t(b.get("statut")) or b["statut"] == "actif" and fini and not any("GLEIF" in x for x in S.get(n, ())) else b["statut"], "date_debut": t(b.get("date_debut")), "date_fin": t(b.get("date_fin")),
                   "code_postal": l.get("cp") or t(b.get("code_postal")) or c.get("cp"), "ville": l.get("ville") or t(b.get("ville")) or c.get("ville"), "activite_brute": " ; ".join(l["act"]) if l else t(b.get("activite_brute")), "source": " + ".join(sorted(src)), "licence": "sources réunies : CC BY 4.0 (BASE/OCDS, Turismo de Portugal), CC0 (LEI), TED (réutilisation autorisée) ; listes officielles sans licence précisée", "lei": t(b.get("lei")), "numero_registre": n,
                   "x_adresse": l.get("rue") or None, "x_region": l.get("lieu") or None, "x_activites": " ; ".join(l["act"]) if l else None})
-    o = pd.DataFrame(O); T = tourisme(R); norme = lambda s: re.sub(r"\W+", "", re.sub(r"(?i)\b(unipessoal|lda|limitada|sa|s\.a\.?)\b", "", str(s))).upper(); idx = {}
+    o = pd.DataFrame(O); T = TT; norme = lambda s: re.sub(r"\W+", "", re.sub(r"(?i)\b(unipessoal|lda|limitada|sa|s\.a\.?)\b", "", str(s))).upper(); idx = {}
     for i, x in enumerate(o["nom"]):
         idx.setdefault(norme(x), []).append(i)
     anciens = {norme(x) for x in reste["nom"].fillna("") if len(norme(x)) > 3}; plus = {}; lies = 0; cl = {c: o.columns.get_loc(c) for c in o.columns}
