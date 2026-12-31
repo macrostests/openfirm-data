@@ -23,35 +23,38 @@ def _liens(b, u, motif):
 
 
 def sonde(R):
-    print("[th] robots", (_voir(R, "https://userdb.diw.go.th/robots.txt") or b"").decode("utf-8", "replace")[:300], flush=True)
-    for u in ("https://userdb.diw.go.th/factory/", "https://userdb.diw.go.th/"):
-        b = _voir(R, u, 200); print("[th]", _liens(b, u, "."), flush=True)
-    import io, urllib.request
-    tot = 0
-    for k in range(10, 97):
-        u = f"https://userdb.diw.go.th/factory/P{k}.xls"
-        if not R.permis(u):
-            print("[th] robots", flush=True); break
-        time.sleep(1.2)
+    import io
+    pd = R.pd
+    t = _voir(R, "https://huggingface.co/datasets/crjg/thailand-companies/raw/main/README.md").decode("utf-8", "replace")
+    for i in range(0, len(t), 800):
+        print("[lic]", t[i:i + 800].replace("\n", " // "), flush=True)
+    t = _voir(R, "https://huggingface.co/datasets/spicydog/open-public-company-info/raw/main/data/th/README.md").decode("utf-8", "replace")
+    for i in range(0, len(t), 800):
+        print("[spi]", t[i:i + 800].replace("\n", " // "), flush=True)
+    b = _voir(R, "https://huggingface.co/datasets/spicydog/open-public-company-info/resolve/main/data/th/dbd_public_companies.parquet")
+    d = pd.read_parquet(io.BytesIO(b)); print("[spi]", d.shape, list(d.columns), {c: d[c].astype(str).value_counts().head(5).to_dict() for c in d.columns if d[c].astype(str).nunique() < 15}, flush=True)
+    masque = lambda v: re.sub(r"[A-Za-zก-๙]", "x", re.sub(r"\d", "9", str(v)))[:26]
+    b = _voir(R, "https://userdb.diw.go.th/factory/P40.xls", 0, 60_000_000); d = pd.read_excel(io.BytesIO(b), dtype=str)
+    for c in d.columns:
+        s = d[c].dropna(); print("[diw]", c, len(s), s.nunique(), [masque(v) for v in s.head(3)], flush=True)
+    for u in ("https://samutsakhon.gdcatalog.go.th/dataset/fdc0d1da-651f-492b-8de5-d275673fcfc6/resource/3c2025ff-7b5d-4f23-b5a0-6757fe6ea947/download/list_entrepreneur_registered.csv", "https://lopburi.gdcatalog.go.th/dataset/8321a256-80f7-4377-bcd8-5c8228185178/resource/cfbd4af6-d92e-4e9e-ba0f-f3bf95c27ae9/download/newniti.csv", "https://diw-dataset.diw.go.th/dataset/22b45c1b-052b-44bb-afcc-030b4bd10ade/resource/b0cd1509-7831-4ba8-8af4-794a4ab64957/download/fac-10scurve.csv"):
+        b = _voir(R, u, 0, 60_000_000)
+        for e in ("utf-8-sig", "cp874"):
+            try:
+                d = pd.read_csv(io.StringIO(b.decode(e)), dtype=str, on_bad_lines="skip"); print("[prov]", d.shape, list(d.columns)[:20], [masque(v) for v in d.iloc[0]][:15], flush=True); break
+            except Exception as x:
+                print("[prov]", type(x).__name__, flush=True)
+    for u in ("https://opendata.sme.go.th/dataset/", "https://opendata.sme.go.th/dataset/msme-financial-statements"):
+        b = _voir(R, u, 0); print("[sme]", _liens(b, u, r"(?i)download/|/dataset/[\w-]+$")[:40], flush=True); time.sleep(10)
+    if R.permis("https://thaismegp.sme.go.th/smes"):
+        p, n, g = R._chrome(); V = []
+        g.on("response", lambda r: V.append((r.status, r.request.method, r.url[:180], r.headers.get("content-type"))) if r.request.resource_type in ("xhr", "fetch", "document") else None)
         try:
-            with urllib.request.urlopen(urllib.request.Request(u, headers=R.UA), timeout=60) as r:
-                m = r.headers.get("Last-Modified"); b = r.read()
+            g.goto("https://thaismegp.sme.go.th/smes", wait_until="domcontentloaded", timeout=60000); g.wait_for_timeout(12000)
+            print("[smegp]", V[:30], flush=True)
+            x = g.locator("body").inner_text(); print("[smegp]", len(x), g.locator("tbody tr").count(), g.locator("th").all_inner_texts()[:20], [masque(l) if re.search(r"จำกัด|บริษัท|\d{6}", l) else l[:90] for l in x.split("\n") if l.strip()][:60], [(i.get_attribute("placeholder"), i.get_attribute("type")) for i in g.locator("input").all()][:15], "captcha" in g.content().lower(), flush=True)
         except Exception as x:
-            if getattr(x, "code", 0) in (403, 429):
-                print("[th] refus", x, flush=True); break
-            print(f"[th] P{k} {type(x).__name__} {str(x)[:60]}", flush=True); continue
-        try:
-            F = R.pd.read_excel(io.BytesIO(b), dtype=str, header=None, sheet_name=None)
-            n = sum(len(f) for f in F.values()); tot += n
-            print(f"[th] P{k} {len(b)} o, {m}, {[(s if len(F) < 4 else '', f.shape) for s, f in F.items()][:4]}", flush=True)
-            if k in (10, 11, 40):
-                f = next(iter(F.values())); print("[th] têtes", f.iloc[:4].notna().sum(axis=1).tolist(), [[str(c)[:40] for c in f.iloc[i] if str(c) != "nan"] if f.iloc[i].astype(str).str.contains("ชื่อ|ทะเบียน|จังหวัด|FNAME|FAC|NAME").any() else "-" for i in range(2)], f.head(8).astype(str).apply(lambda s: [re.sub(r"[A-Za-zก-๙]", "x", re.sub(r"\d", "9", v))[:18] for v in s][2:5]).T.values.tolist(), flush=True)
-        except Exception as x:
-            print(f"[th] P{k} {type(x).__name__} {str(x)[:120]}", flush=True)
-    print("[th] lignes", tot, flush=True)
-    for v in ("https://diw-dataset.diw.go.th", "https://samutsakhon.gdcatalog.go.th", "https://gdcatalog.go.th"):
-        print("[th]", v, repr((_voir(R, v + "/robots.txt") or b"").decode("utf-8", "replace")[:500]), flush=True)
-    for u in ("https://diw-dataset.diw.go.th/dataset/", "https://diw-dataset.diw.go.th/dataset/fac-10scurve", "https://samutsakhon.gdcatalog.go.th/dataset/skn_moc3", "https://lopburi.gdcatalog.go.th/dataset/12_307", "https://gdcatalog.go.th/dataset/gdpublish-dataset-11-0320", "https://gdcatalog.go.th/dataset/gdpublish-dataset-11-0139", "https://gdcatalog.go.th/dataset/gdpublish-ops_13_01"):
-        b = _voir(R, u, 300); L = _liens(b, u, r"(?i)download|/resource/|[.](csv|xlsx?|zip)|/dataset/[\w-]+$|page="); print(f"[th] {len(L)} liens", L[:45], flush=True); time.sleep(9)
-    for d in ("crjg/thailand-companies", "spicydog/open-public-company-info", "pythainlp/thai-open-data-go-th"):
-        _voir(R, f"https://huggingface.co/datasets/{d}/raw/main/README.md", 1800); b = _voir(R, f"https://huggingface.co/api/datasets/{d}/tree/main?recursive=true"); print("[hf]", d, [(x["path"], x.get("size")) for x in json.loads(b or b"[]")][:15], flush=True)
+            print("[smegp]", V[:10], type(x).__name__, str(x)[:200], flush=True)
+        n.close(); p.stop()
+    else:
+        print("[smegp] robots interdit ou illisible", flush=True)
