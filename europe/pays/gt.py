@@ -88,21 +88,44 @@ def forme(u, n=60):   # structure d'une page : champs, scripts, liens ; texte g√
     return f
 
 
+E = "https://edictos.registromercantil.gob.gt/"
+
+
+def poste(P, chemin, q, timeout=300):   # recherche publique du site des edictos ; rend la liste ou None
+    c, e, b = P.lire(E + "api/v1/" + chemin, data=json.dumps(q).encode(), entetes={"Content-Type": "application/json", "Accept": "application/json"}, timeout=timeout)
+    if c != 200:
+        print("   HTTP", c, len(b), flush=True); return None
+    j = json.loads(b); L = j.get("edictos_diarios") if isinstance(j, dict) else None
+    print("  ", {k: v for k, v in q.items() if v is not None}, "octets", len(b), "cl√©s", list(j)[:6] if isinstance(j, dict) else type(j).__name__, "lignes", None if L is None else len(L), flush=True)
+    return L
+
+
 def sonde(R):
-    P = R.Poli(); E = "https://edictos.registromercantil.gob.gt/"
-    def appli(b):
-        t = b.decode("utf-8", "replace"); print("   taille", len(t), "captcha", [t[max(0, m.start() - 80):m.end() + 80] for m in re.finditer(r"(?i)recaptcha|hcaptcha|turnstile", t)][:4], flush=True)
-        print("   adresses", sorted({x for x in re.findall(r"https?://[^\"'`<> )\\]+", t) if not re.search(r"react|w3\.org|mui\.com|github|mozilla", x)})[:40], flush=True)
-        vu = 0
-        for m in re.finditer(r"(?:fetch\(|axios|\.post\(|\.get\(\"|XMLHttpRequest|/api/|registromercantil\.gob)", t):
-            if m.start() > vu:
-                print("   >", re.sub(r"\s+", " ", t[max(0, m.start() - 250):m.end() + 450]), flush=True); vu = m.end() + 450
-    def une(b):
-        j = re.findall(rb'src="(/static/js/[^"]+)"', b)
-        for x in j[:2]:
-            essai(P, E.rstrip("/") + x.decode(), appli)
+    import collections
+    P = R.Poli(); print("[gt] permis", R.permis(E + "api/v1/busca_edictos"), flush=True)
     essai(P, E + "robots.txt", lambda b: print("  ", b[:300]))
-    essai(P, E, une)
+    def appli(b):
+        t = b.decode("utf-8", "replace")
+        for m in list(re.finditer(r"fecha_inicio|cod_edicto:1\d\d\d", t))[:14]:
+            print("   >", re.sub(r"\s+", " ", t[max(0, m.start() - 500):m.end() + 500]), flush=True)
+        print("   types", re.findall(r'value:"?(\d{2,4})"?,children:"([^"]{3,60})"', t)[:40], re.findall(r'\{(?:id|value|cod[a-z_]*):"?(\d{1,4})"?,(?:label|nombre|title|name|desc[a-z]*):"([^"]{3,60})"', t)[:40], flush=True)
+    essai(P, E + "static/js/main.e2819fff.js", appli)
+    L = None
+    for d1, d2 in (("2026-12-15", "2026-12-15"), ("15/12/2026", "15/12/2026"), ("2026-12-14", "2026-12-16")):
+        try:
+            x = poste(P, "busca_edictos", {"cod_edicto": None, "status": None, "fecha_inicio": d1, "fecha_fin": d2, "texto_busqueda": None})
+        except R.Refus as r:
+            print("  ", r, flush=True); return
+        except Exception as r:
+            print("  ", type(r).__name__, str(r)[:200], flush=True); continue
+        L = L or x
+    L = L or poste(P, "all_edictos", {"cod_edicto": 1020, "status": 22})
+    if L:
+        print("   champs", {k: [type(v).__name__, R.masque(v)[:60], len(str(v))] for k, v in L[0].items()}, flush=True)
+        for k in L[0]:
+            V = collections.Counter(str(x.get(k)) for x in L)
+            if len(V) < 25 and all(len(v) < 60 for v in V) and re.search(r"(?i)cod|tipo|status|estado|categ", k):
+                print("   ", k, V.most_common(25), flush=True)
 
 
 def recolte(R):
