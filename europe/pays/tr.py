@@ -404,9 +404,18 @@ def _tout(R, codes=None):
         return list(p.map(un, V))
 
 
-def sonde(R):
-    d = assembler(R, _tout(R, ("tire", "bilecik", "corlu", "cayeli")))
-    print(f"[tr] total {len(d)} ; sociétés {int((~d['individuelle']).sum())} ; numéros uniques {d['numero'].is_unique}", flush=True)
+def sonde(R):   # sites muets au dernier passage : une demande chacun
+    for u in ("https://www.hataytso.org.tr/tr/uye-firmalar.html", "https://dtso.org.tr/up_files/pdf/liste-web.pdf", "https://www.sutso.org.tr/online-islemler/uye-firma-sorgulama", "https://www.iskenderuntso.org.tr/tr/uye-listesi", "https://www.osmaniyetso.org.tr/uye-listeleri-2/", "https://www.kastamonutso.org.tr/uye-listesi/"):
+        try:
+            S = _session(R); b = S(u); t = _txt(b[:3000000]) if not b.startswith(b"%PDF") else ""
+            print(f"[m] {u} : {S.type} {len(b)} o ; {S.url[-60:]} ; titre {re.findall('(?s)<title[^>]*>(.*?)</title>', t)[:1]} ; captcha {_captcha(t)[:1]} ; défi {bool(re.search('(?i)just a moment|cf-chl|challenge-form|bot verification|sgcaptcha|imunify', t))} ; {(_net(re.sub('(?s)<(script|style).*?</[a-z]+>', '', t)) or '')[:200] if len(t) < 20000 else ''}", flush=True)
+        except Exception as e:
+            print(f"[m] {u} : {type(e).__name__} {str(e)[:120]} ; {_robots(u)[:200]}", flush=True)
+    a = R.pd.read_parquet(_base_r2(R)); print("[m] base", len(a), a["lei"].notna().sum(), a["source"].value_counts().head(5).to_dict(), a[a["lei"].notna()].notna().sum().to_dict(), flush=True)
+
+
+def _base_r2(R):
+    R.r2().download_file("openfirm-site", "_state/europe/tr/entreprises.parquet", "/tmp/tr.parquet"); return "/tmp/tr.parquet"
 
 
 def recolte(R):
