@@ -33,20 +33,52 @@ def forme(v, p="", n=0):   # clés et types, jamais les valeurs
 GD = "https://gddata.gd.gov.cn/backOpen/open/data"
 
 
+OUI = r"市场主体|商事主体|工商|企业.{0,6}(?:登记|注册|名录|名单|基本信息|信息|目录|设立)|(?:登记|注册|设立|注销|吊销|变更).{0,8}(?:企业|主体|公司)|营业执照|个体|法人|统一社会信用代码|许可证|行政许可|公司"
+FORT = r"市场主体|商事主体|工商登记|企业登记|企业注册|企业设立|设立登记|注销|吊销|营业执照|企业名录|企业基本|法人.{0,6}(?:基本|登记|信息)|个体工商户|一照一码|开业"
+
+
+def catalogue(R, P):
+    c = R.r2_json("cn-avance/catalogue.json")
+    if c:
+        print("[cn] catalogue gardé :", len(c), flush=True); return c
+    c = {}; pg = 1; vide = 0
+    while vide < 2 and pg < 800:
+        k, d = poster(P, GD + "/data/openCatalog/page", {"pageSize": 200, "pageNo": pg, "sortType": "visitsDesc", "catalogResType": "1", "openType": "无条件开放"})
+        x = (d.get("data") or {}).get("page") or {}; L = x.get("list") or []; av = len(c)
+        for r in L:
+            c[str(r["resId"])] = [r.get("resTitle"), r.get("officeName"), r.get("dataUpdateTime"), r.get("openMode")]
+        if pg in (1, 2) or pg % 50 == 0:
+            print("[cn] page", pg, k, "total", x.get("total"), "reçus", len(L), "cumul", len(c), flush=True)
+        vide = vide + 1 if len(c) == av else 0; pg += 1
+        if x.get("total") and (pg - 1) * max(len(L), 1) > x["total"] + 400:
+            break
+    if len(c) > 1000:
+        R.r2().put_object(Bucket="openfirm-site", Key="_state/europe/cn-avance/catalogue.json", Body=json.dumps(c, ensure_ascii=False).encode())
+    print("[cn] catalogue", len(c), flush=True)
+    return c
+
+
 def sonde(R):
-    P = R.Poli(); vu = set(); G = "https://gddata.gd.gov.cn/"
+    P = R.Poli()
     try:
-        t = texte(P.lire(G)[2]); F = list(dict.fromkeys(re.findall(r'(?:src|href)=["\']?([^"\' >]+[.]js)', t)))
-        F = [f for f in F if "vendors" not in f and re.search("7760e310|4b2600e8|5ed5604f|028795a6|common", f)] + [f for f in F if re.search("/(app|index)", f)]
-        for f in F:
-            a = texte(P.lire(urllib.parse.urljoin(G, f))[2])
-            for mot, av, ap in ((r"fileDownloadClick\([a-z]\)\{", 0, 700), (r"fileNameClick\([a-z]\)\{", 0, 500), (r"downloadClick\([a-z]?\)\{", 0, 600), (r"loadData\([^)]{0,8}\)\{", 0, 450), (r"data\(\)\{return\{[^}]{0,300}params:\{", 0, 700), (r"interceptors[.]request[.]use", 0, 900), (r"url:.{0,40}(?:[dD]ownload|downLoad|getFile)[^}]{0,120}", 60, 0), (r"isExcelFile\([a-z]\)\{", 0, 200)):
-                for m in list(re.finditer(mot, a))[:3]:
-                    z = re.sub(r"\s+", " ", a[max(0, m.start() - av):m.end() + ap])
-                    if z[:150] not in vu:
-                        vu.add(z[:150]); print("[cn]", f[-22:], z, flush=True)
+        c = catalogue(R, P)
+        a = {k: v for k, v in c.items() if re.search(OUI, v[0] or "")}; f = [k for k in a if re.search(FORT, a[k][0])]
+        print("[cn] jeux d'entreprises", len(a), "; forts", len(f), flush=True)
+        import random
+        T = []; ex = 0
+        for k in f[:420]:
+            r, d = poster(P, GD + "/resFile/getFileListByResId", {"resId": k}); L = d.get("data") or []
+            L = L if isinstance(L, list) else (L.get("list") or [])
+            if ex < 1 and L:
+                ex = 1; print("[cn] champs fichier", forme(L[0]), flush=True)
+            if ex == 0 and k == f[0]:
+                print("[cn] fichiers", r, str(d.get("msg"))[:80], forme(d)[:300], flush=True)
+            T.append((sum(int(x.get("fileSize") or 0) for x in L), len(L), sorted({str(x.get("fileName")).rsplit(".", 1)[-1] for x in L}), k))
+        T.sort(key=lambda z: -z[0]); print("[cn] avec fichiers", sum(1 for t in T if t[1]), "octets", sum(t[0] for t in T), flush=True)
+        for t in T[:70]:
+            print("[cn] jeu", t[0], t[1], t[2], t[3], a[t[3]][:3], flush=True)
     except Exception as x:
-        print("[cn] gd code", type(x).__name__, str(x)[:200], flush=True)
+        print("[cn] gd", type(x).__name__, str(x)[:200], flush=True)
 
 
 def recolte(R):
