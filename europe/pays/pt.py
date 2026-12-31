@@ -66,23 +66,56 @@ def impic_page(R, u, o, y, p, n):
         return r.read().decode("utf8", "replace")
 
 
+def ods(f, maxi=None):
+    """Lignes d'un classeur ODS, lues au fil de l'eau : (feuille, [cellules])."""
+    import zipfile, xml.etree.ElementTree as E
+    T = "{urn:oasis:names:tc:opendocument:xmlns:table:1.0}"; n = 0; feuille = ""; L = None
+    with zipfile.ZipFile(f) as z, z.open("content.xml") as x:
+        for ev, e in E.iterparse(x, events=("start", "end")):
+            if ev == "start":
+                if e.tag == T + "table":
+                    feuille = e.get(T + "name")
+                elif e.tag == T + "table-row":
+                    L = []
+                continue
+            if e.tag in (T + "table-cell", T + "covered-table-cell") and L is not None:
+                k = min(int(e.get(T + "number-columns-repeated") or 1), 40); L += [" ".join("".join(e.itertext()).split())] * k; e.clear()
+            elif e.tag == T + "table-row":
+                if L and any(L):
+                    n += 1; yield feuille, L[:60]
+                L = None; e.clear()
+                if maxi and n >= maxi:
+                    return
+
+
 def sonde(R):
-    t = page(R, IM + "pt-pt/consultar/empresas-titulares-de-alvara-de-empreiteiro-de-obras-publicas", 0, "zzz")
-    L = list(dict.fromkeys(re.findall(r'href="(https://www[.]impic[.]pt/impic/pt-pt/consultar/[^"]+)"', t))); print("[impic]", len(L), "autorisé", R.permis(IM + "ajax/call/impic_api/consultar/ajax/43"))
-    for u in L:
+    t = page(R, "https://www.igf.gov.pt/subvencoes-publicas", 0, r"(?i)subven|xls|csv|ods|lista|reporta")
+    x = t[t.find("subven"):]; print("[igf]", re.sub(r"\s+", " ", re.sub("<[^>]+>", " ", t[t.lower().find("listagem das"):][:3000]))[:1500])
+    for u in sorted(set(re.findall(r'href="(/listagem[^"]+)"', t))):
+        u = "https://www.igf.gov.pt" + u
         try:
-            s, d, k = lire(R, u); t = d.decode("utf8", "replace"); time.sleep(1); o = re.search(r"id_object\s*=\s*(\d+)", t); y = re.search(r"id_type\s*=\s*(\d+)", t); n = re.search(r"consultar/ajax/(\d+)", t)
-            if not (o and y and n):
-                print("[impic]", u[45:], s, "pas de liste", len(t)); continue
-            x = impic_page(R, u, o.group(1), y.group(1), 1, n.group(1)); time.sleep(1)
-            print("[impic]", u[45:], o.group(1), y.group(1), n.group(1), len(x), "th", [re.sub("<[^>]+>|\\s+", " ", h).strip() for h in re.findall(r"(?is)<th[^>]*>(.*?)</th>", x)][:14], "lignes", x.lower().count("<tr"), "pages", re.findall(r"(?is)class=.pages.*?</", x)[:2], [MASQUE(z) for z in re.findall(r"(?i)[^<>]{0,40}(?:registos|resultado|total)[^<>]{0,40}", x)][:3], "forme", MASQUE(re.sub(r"\s+", " ", re.sub("<[^>]+>", "|", re.sub(r"(?is)<script.*?</script>", "", x))))[300:700])
+            f = "/tmp/igf.bin"; n = R.telecharger(u, f); tete = open(f, "rb").read(300); print("[igf]", u[23:], n, tete[:4], tete[:200] if tete[:2] != b"PK" else "")
+            if tete[:2] == b"PK":
+                c = {}; 
+                for fe, L in ods(f):
+                    c.setdefault(fe, [0, []]); c[fe][0] += 1
+                    if len(c[fe][1]) < 9:
+                        c[fe][1].append([MASQUE(v)[:30] if re.search(r"\d", v) else v[:30] for v in L if v][:14] if c[fe][0] < 7 else [])
+                for k, v in c.items():
+                    print("[igf]   ", k, v[0], v[1])
         except Exception as e:
-            print("[impic]", u[45:], type(e).__name__, str(e)[:100])
-            if "403" in str(e) or "429" in str(e):
+            print("[igf]", u, type(e).__name__, str(e)[:150])
+        time.sleep(1)
+    for a in range(2014, 2025):
+        for m in ("listagem-das-subvencoes-e-beneficios-publicos-de-%d-ods", "listagem-das-subvencoes-e-beneficios-publicos-de-%d"):
+            s, d, k = lire(R, "https://www.igf.gov.pt/" + m % a, 200); print("[igf]", a, s, k.get("Content-Type"), k.get("Content-Length")); time.sleep(1)
+            if s == 200:
                 break
-    page(R, "https://www.igf.gov.pt/subvencoes-publicas", 1500, r"(?i)subven|xls|csv|lista|pesq")
-    for u in ("https://centro2030.pt/resultados/projetos-aprovados/", "https://alentejo.portugal2030.pt/lista-de-operacoes-aprovadas/", "https://algarve.portugal2030.pt/projetos-aprovados/", "https://compete2030.gov.pt/transparencia-administrativa/", "https://compete2030.gov.pt/", "https://www.ers.pt/pt/prestadores/"):
-        page(R, u, 300, r"(?i)[.](xlsx?|csv|pdf)|projet|opera|pesq|resultad", 40)
+    page(R, "https://compete2030.gov.pt/operacoes/", 700, ".", 100)
+    tableau(R, "https://alentejo.portugal2030.pt/wp-content/uploads/sites/13/2026/12/lista_operacoes_31_outubro2026.xlsx")
+    page(R, "https://difusaocentroportugal2030.ccdrc.pt/ProjetosAprovados.aspx", 400, ".")
+    page(R, "https://www.iapmei.pt/media/f1855c7f/20260812-003318_Beneficios_2017_site.xlsx", 0); tableau(R, "https://www.iapmei.pt/media/f1855c7f/20260812-003318_Beneficios_2017_site.xlsx")
+    t = page(R, "https://www.ers.pt/pt/prestadores/servicos/pesquisa-de-prestadores/", 0, "(?i)pesquisa|api"); print("[ers]", re.findall(r"(?is)<(?:form|iframe)[^>]*>", t)[:5])
 
 
 def recolte(R):
