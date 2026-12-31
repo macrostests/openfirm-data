@@ -183,7 +183,7 @@ def recolte(R):
         print(f"[az] constructions : {type(x).__name__} {str(x)[:150]}", flush=True)
     print(f"[az] constructions : {len(O) - k0} nouveaux", flush=True)
     d = R.pd.DataFrame(O); d["pays"] = "az"; d["id"] = "az:" + d["numero"]; d["statut"] = "autre"; d["licence"] = "non précisée (source officielle publique)"; d = d.drop_duplicates("id")
-    ind = d["individuelle"].astype(bool); fuite = d[ind].filter(["numero", "nom"]).apply(lambda s: s.astype(str).str.contains(r"\d{10}")).any(axis=1)
+    ind = d["individuelle"].astype(bool); fuite = d.loc[ind, "nom"].str.contains(r"\d{10}") | d.loc[ind, "numero"].str.fullmatch(r"(?:[A-Z]+-)?\d{8,}")
     if fuite.any():   # jamais de VÖEN de personne
         print(f"[az] {int(fuite.sum())} individuelles écartées (numéro dans le nom)", flush=True); d = d.drop(index=fuite[fuite].index)
     print("[az] sources", d["source"].value_counts().to_dict(), "; formes", d["forme_brute"].fillna("(sans)").value_counts().to_dict(), "; remplis", d.notna().mean().round(2).to_dict(), flush=True)
