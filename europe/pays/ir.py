@@ -62,8 +62,33 @@ def liens(R):
             print("[ir]", u, type(x).__name__, str(x)[:120], flush=True)
 
 
+SITES2 = """https://iccbata.ir/ http://iccbata.ir/ http://daneshbonyan.isti.ir/ http://pub.daneshbonyan.ir/ http://www.codal.ir/ http://sajar.mporg.ir/ http://behinyab.ir/ http://iccima.ir/ http://enamad.ir/ http://data.gov.ir/ http://rrk.ir/ http://www.tpo.ir/ http://www.rmto.ir/ http://www.ifb.ir/
+https://en.tse.ir/ https://tse.ir/ https://www.tse.ir/ https://imed.ir/ https://www.imed.ir/ https://en.iccima.ir/ https://yazdcci.ir/ https://www.yazdcci.ir/ https://ahwazccim.ir/ https://otaghahvaz.ir/ https://www.kccim.ir/ https://kermanccim.ir/ https://kccima.ir/ https://qazvinccima.ir/ https://qzccima.ir/ https://qomccima.ir/ https://araccima.ir/ https://arakccima.ir/
+https://gilanccima.ir/ https://mazandaranccima.ir/ https://hamedanccima.ir/ https://semnanccima.ir/ https://zanjanccima.ir/ https://bushehrccima.ir/ https://bccim.ir/ https://golestanccima.ir/ https://ardabilccima.ir/ https://urmiaccima.ir/ https://uccima.ir/ https://albccima.ir/ https://alborzccima.ir/ https://fccima.ir/ https://ilamccima.ir/ https://lorestanccima.ir/ https://birjandccima.ir/ https://bandarabbasccima.ir/ https://zahedanccima.ir/ https://www.zccima.ir/
+https://www.sanjesh.org/ https://satba.gov.ir/ https://www.cra.ir/ https://asnaf.cra.ir/ https://www.nicc.gov.ir/ https://irannsr.org/ https://www.ict.gov.ir/ https://tehran.irannsr.org/ https://www.investiniran.ir/ https://www.nigc.ir/ https://www.nipc.ir/ https://www.shana.ir/ https://iets.mporg.ir/ http://iets.mporg.ir/ https://www.dolat.ir/ https://sherkat.ir/ https://www.caa.gov.ir/ https://www.cao.ir/ https://www.pmo.ir/ https://www.ivo.ir/
+https://www.mcth.ir/ https://www.farhang.gov.ir/ https://www.taavon.ir/ https://www.iraneximbank.com/ https://www.iranhoe.ir/ https://tamin.ir/ https://www.tamin.ir/ https://www.haj.ir/ https://shamad.saramad.ir/ https://g4b.ir/ https://mojavez.ir/ https://qmojavez.ir/ https://www.audit.org.ir/ https://www.iacpa.ir/ https://rade.ir/ https://www.irancode.ir/ https://iran-tech.ir/ https://www.isti.ir/ https://www.techpark.ir/ https://www.isti.ir/daneshbonyan""".split()
+
+
+def echantillon(R):   # licence Apache 2.0 affichee ; formes et comptes seulement
+    import io
+    P = R.Poli(); u = "https://www.kaggle.com/api/v1/datasets/download/invalizare/inc-reg-iranian-companies"; c, e, b = P.lire(u, timeout=120); print("[ir] echantillon", c, e.get("Content-Type"), len(b), b[:2] == b"PK", flush=True)
+    if b[:2] == b"PK":
+        import zipfile; z = zipfile.ZipFile(io.BytesIO(b)); b = z.read(z.namelist()[0])
+    d = R.pd.read_csv(io.BytesIO(b), dtype=str)
+    print("[ir] echantillon", len(d), "lignes", flush=True)
+    for k in d.columns:
+        v = d[k].dropna(); print("[ir]   colonne", k, "remplie", len(v), "uniques", v.nunique(), "formes", v.head(3000).map(R.masque).value_counts().head(3).to_dict(), flush=True)
+
+
 def sonde(R):
-    kaggle(R); liens(R)
+    global SITES
+    try:
+        echantillon(R)
+    except Exception as x:
+        print("[ir] echantillon", type(x).__name__, str(x)[:200], flush=True)
+    SITES = SITES2; sites(R)
+    for u in ("https://query.wikidata.org/sparql?query=x", "https://www.wikidata.org/w/api.php?action=query", "https://qlever.dev/api/wikidata?query=x", "https://qlever.cs.uni-freiburg.de/api/wikidata?query=x"):
+        print("[ir] permis", u, R.permis(u), flush=True)
 
 
 def recolte(R):
