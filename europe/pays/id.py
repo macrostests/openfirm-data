@@ -259,6 +259,7 @@ def lire_halal(R, fin):
         return e
     if not R.permis("https://bpjph.halal.go.id/cari/sertifikat?produsen=PT&page=2"):
         print("[id] halal : robots refuse", flush=True); return e
+    e["file"].sort(key=lambda x: x[0] != "PT")   # les PT en dernier : beaucoup de produits par société, donc beaucoup de pages pour peu de noms
     sauve = time.time(); ko = 0; T0 = time.time(); r0 = e["req"]
     def prendre(L):
         c = ""
@@ -326,7 +327,7 @@ def lire_halal(R, fin):
 
 # ---------------------------------------------------------------- réunion
 def recolte(R):
-    pd = R.pd; T0 = time.time(); budget = int(3600 * (4.2 if r2_lire(R, "jateng.json") else 1.25))
+    pd = R.pd; T0 = time.time(); budget = int(3600 * (4.4 if r2_lire(R, "jateng.json") else 1.25))
     def sur(f, *a):
         try:
             return f(*a)
@@ -335,6 +336,24 @@ def recolte(R):
     with ThreadPoolExecutor(4) as ex:
         F = [ex.submit(sur, lire_pse, R), ex.submit(sur, lire_jateng, R, 3900), ex.submit(sur, lire_bpom, R, T0 + budget), ex.submit(sur, lire_halal, R, T0 + budget)]
         pse, jt, pom, hal = [f.result() for f in F]
+    KJ = "Banjarnegara Banyumas Batang Blora Boyolali Brebes Cilacap Demak Grobogan Jepara Karanganyar Kebumen Kendal Klaten Kudus Magelang Pati Pekalongan Pemalang Purbalingga Purworejo Rembang Semarang Sragen Sukoharjo Tegal Temanggung Wonogiri Wonosobo Salatiga Surakarta".split(); rk = re.compile(r"(?i)\b(?:(kota|kab(?:upaten)?)\b\.? ?)?(" + "|".join(KJ) + r")\b"); n0 = 0
+    for x in jt or []:   # commune absente de la liste : dernière commune (kabupaten ou kota) nommée dans l'adresse
+        if not x.get("kab"):
+            m = list(rk.finditer(x.get("adr") or ""))
+            if m:
+                v = m[-1].group(2).title(); x["kab"] = ("Kota " if (m[-1].group(1) or "").lower() == "kota" or v in ("Salatiga", "Surakarta") else "Kab. " if m[-1].group(1) or v not in ("Magelang", "Pekalongan", "Semarang", "Tegal") else "") + v; n0 += 1
+    lieu = collections.defaultdict(list)
+    for x in jt or []:
+        if x.get("kab"):
+            lieu[coeur(x["nom"], x.get("f"))].append(x)
+    n1 = 0; reste = []
+    for x in jt or []:   # même nom, une seule entreprise située : c'est la même (listes du travail sans commune)
+        L = lieu.get(coeur(x["nom"], x.get("f")), []) if not x.get("kab") else []
+        if len(L) == 1 and len(coeur(x["nom"])) > 5:
+            n1 += 1; L[0].update({a: b for a, b in x.items() if a not in L[0]})
+        else:
+            reste.append(x)
+    jt = reste; print(f"[id] Java central : commune tirée de l'adresse {n0}, doublons sans commune réunis {n1}, reste {len(jt)}", flush=True)
     D = {}
     def mettre(nom, f, ville, kec, src, **k):
         q = coeur(nom, f) + "|" + ("" if f in SEUL else re.sub(r"(?i)^kab\. |^kota ", "", ville or "").upper()) + "|" + ("" if f else (kec or "").upper())
