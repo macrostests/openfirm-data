@@ -51,7 +51,9 @@ def sonde(R):
         f = prendre(R, u, f"/tmp/ng_{n}")
         if not f:
             return
-        if u.endswith("xlsx"):
+        if u.endswith("csv"):
+            t = open(f, encoding="utf8", errors="replace").read(); L = t.splitlines(); print(f"[ng] {n} {len(L)} lignes ; tête {L[0][:200]} ; {[masque(x) for x in L[1:4]]}", flush=True)
+        elif u.endswith("xlsx"):
             subprocess.run(["python3", "-m", "pip", "install", "-q", "openpyxl"], check=True)
             for k, d in R.pd.read_excel(f, sheet_name=None, header=None, dtype=str).items():
                 print(f"[ng] {n} feuille {len(d)} lignes ; {[masque(x) for x in d.iloc[3:6].values.tolist()]} ; tête {d.iloc[0].tolist()[:8]}", flush=True)
@@ -60,14 +62,20 @@ def sonde(R):
             print(f"[ng] {n} {re.findall('Pages: +([0-9]+)', i)} pages, {len(L)} lignes ; avec numéro {sum(bool(re.search('[0-9]{3,}', x)) for x in L)}", flush=True)
             for a in L[:7] + L[len(L) // 2:len(L) // 2 + 7]:
                 print(f"[ng] {n} | {a[:200] if re.search('(?i)s/?n|name of|list of', a) and not re.search('[0-9]', a) else masque(a)[:200]}", flush=True)
-    for n, u in CAC:
-        essai(n, u)
-    for a, u in PCC.items():
-        essai(a, P + u)
-    for u in ("https://www.cac.gov.ng/wp-json/wp/v2/media?search=companies&per_page=100&_fields=source_url", "https://www.cac.gov.ng/wp-json/wp/v2/media?search=strike&per_page=100&_fields=source_url",
-              "https://www.cac.gov.ng/wp-json/wp/v2/media?search=batch&per_page=100&_fields=source_url",
-              "https://www.pencom.gov.ng/wp-json/wp/v2/media?search=2025&per_page=100&_fields=source_url", "https://www.pencom.gov.ng/wp-json/wp/v2/media?search=certificate&per_page=100&_fields=source_url",
-              "https://www.cac.gov.ng/news/6104"):
+    L = "https://thenigerialawyer.com/wp-content/uploads/"
+    for n, u in (("4", W + "2024/12/List-of-Companies.xlsx"), ("3", W + "2024/07/AR-DEFAULT-JUL-16-2024-1.csv"), ("1l", L + "2023/07/strikeoff-list-batch-001-July-2023_tHENIGERIAlAWYER.pdf"),
+                 ("nov24", L + "2024/11/ANNUAL_RETURNS-Complied-Defaulters-CAC-TheNigeriaLawyer.pdf"), ("unc", P + "2026/04/UNCREDITED-CONTIBUTION-EMPLOYERS-LIST-2026.xlsx"),
+                 ("gs5.xlsx", "https://docs.google.com/spreadsheets/d/1BLS7Khm3MOcT5uy6Lk4Z4ApHgXJv3Dxf/export?format=xlsx"),
+                 ("firs", "https://www.firs.gov.ng/sites/Authoring/contentLibrary/e3683c47-98ea-4c8a-e2da-6f7fc91fec8dCONSOLIDATED%20TAX%20DEFAULTERS-.pdf")):
+        try:
+            essai(n, u)
+        except Exception as e:
+            print(f"[ng] {n} {type(e).__name__} {str(e)[:150]}", flush=True)
+    for u in ("https://thenigerialawyer.com/?p=404030", "https://thenigerialawyer.com/?p=392364", "https://thenigerialawyer.com/cac-issues-90-day-ultimatum-to-over-91000-dormant-companies-to-file-annual-returns-or-face-delisting/",
+              "https://thenigerialawyer.com/?s=strike+off+companies+list", "https://businessday.ng/?p=865882", "https://www.legit.ng/business-economy/industry/1568169-action-cac-moves-delete-names-91000-companies-database",
+              "https://www.legit.ng/business-economy/industry/1626498-cac-delist-companies-warns-nigerians-business-them", "https://reubenabati.com.ng/news/full-list-chisco-transport-zenon-petroleum-cac-to-delist-companies-dormant-for-10-years",
+              "https://legit.ng/business-economy/industry/1745435-cac-moves-delist-100000-firms-deadline-expires-how-check-business-affected", "https://businesspost.ng/?p=178693", "https://businesspost.ng/?p=207009",
+              "https://leadership.ng/?p=645031", "https://www.cac.gov.ng/resources", "https://www.cac.gov.ng/news"):
         f = prendre(R, u, "/tmp/ng_x")
         if f:
-            t = open(f, encoding="utf8", errors="replace").read(); print(f"[ng] fichiers {sorted(set(x for x in re.findall(r'https?:[^\"<> ]+?[.](?:pdf|xlsx?|csv)', t.replace(chr(92), ''))))[:60]}", flush=True)
+            t = open(f, encoding="utf8", errors="replace").read().replace(chr(92), ""); print(f"[ng] fichiers {sorted(set(re.findall(r'https?:[^\"<> ]+?[.](?:pdf|xlsx?|csv)|https?://(?:docs|drive)[.]google[^\"<> ]+', t)))[:30]} ; {sorted(set(re.findall(r'(?<=href=.)/(?:news|resources|api)/[^\"<> ]+', t)))[:30]}", flush=True)
