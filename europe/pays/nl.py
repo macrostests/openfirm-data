@@ -123,23 +123,18 @@ def socle(R):
 
 
 def sonde(R):
-    pd = R.pd; d = socle(R); print("[nl] formes", {f: int(d["slug"].str.contains(m, regex=True).sum()) for m, f in FORMES}, flush=True)
-    R.r2().download_file("openfirm-site", "_state/europe/nl/entreprises.parquet", "/tmp/nl0.parquet"); a = pd.read_parquet("/tmp/nl0.parquet")
-    f = lambda c: a[c].fillna("").astype(str).str.replace(r"[A-Z]", "A", regex=True).str.replace(r"\d", "9", regex=True).value_counts().head(6).to_dict()
-    print("[nl] ancienne", len(a), "numero", f("numero"), "registre", f("numero_registre"), "lei", int(a["lei"].notna().sum()), a["source"].value_counts().to_dict(), a["statut"].value_counts().to_dict(), "formes", a["forme_brute"].value_counts().head(8).to_dict(), flush=True)
-    k = a["numero"].where(a["numero"].fillna("").str.fullmatch(r"\d{8}"), a["numero_registre"].fillna("").str.replace(r"\D", "", regex=True)); print("[nl] ancienne dans le socle : par numéro", int(k.isin(d.index).sum()), "avec numéro", int(k.str.fullmatch(r"\d{8}").sum()), "même nom", int((cle(R, a["nom"]) == k.map(d["slug"].str.replace("-", ""))).sum()), flush=True)
-    noms = set(d["slug"].str.replace("-", ""))
-    f = fichier(R, "https://www.rijksfinancien.nl/sites/default/files/bestanden/open_data/Financiele_instrumenten_2017-2024.csv", "/tmp/fi.csv"); e = R.lire_csv(f); v = e["KVKnummer"].fillna("").astype(str).str.replace(r"\.0$", "", regex=True); print("[nl] fi longueurs", v.str.len().value_counts().head(5).to_dict(), "au socle", v.str.zfill(8).drop_duplicates().isin(d.index).sum(), "sur", v.nunique(), "formes", e["Rechtsvorm"].value_counts().head(25).to_dict(), flush=True)
-    N = now(R); print("[nl] now", len(N), "noms connus", int(cle(R, N["nom"]).isin(noms).sum()), flush=True)
-    A = anbi(R); print("[nl] anbi", len(A), "noms connus", int(cle(R, A["nom"]).isin(noms).sum()), "finis", int(A["fin"].ne("").sum()), "longueur rsin", A["rsin"].str.len().value_counts().to_dict(), flush=True)
-    for u, x in digimv(R)[:3]:
-        f = fichier(R, x, "/tmp/dg")
-        if f and x.endswith("xlsx"):
-            for k, t in pd.read_excel(f, sheet_name=None, dtype=str, nrows=20).items():
-                print("     ", k, [str(c)[:35] for c in t.columns[:40]], flush=True)
-        elif f and x.endswith("zip"):
-            import zipfile
-            z = zipfile.ZipFile(f); print("     ", [(i.filename, i.file_size) for i in z.infolist()][:12], z.open(z.infolist()[0]).readline()[:600] if z.infolist()[0].filename.endswith("csv") else "", flush=True)
+    import collections
+    pd = R.pd; R.r2().download_file("openfirm-site", RELAIS, "/tmp/ok.parquet"); d = pd.read_parquet("/tmp/ok.parquet"); x = d["slug"].str.extract(r"^(?:(.*?)-)?(\d{8})$"); m = x[1].notna() & d["etab"].eq("")
+    d.loc[m, "etab"] = d["kvk"][m]; d.loc[m, "kvk"] = x[1][m]; d.loc[m, "slug"] = x[0][m].fillna("")
+    for nom, e in (("principal", d[d["etab"].eq("")]), ("établissement", d[d["etab"].ne("")])):
+        t = e["slug"].str.split("-"); print("[nl]", nom, len(e), "premiers mots", t.str[0].value_counts().head(25).to_dict(), "derniers", t.str[-1].value_counts().head(40).to_dict(), "avant-derniers", t.str[-2].value_counts().head(12).to_dict(), "mots", t.str.len().value_counts().head(8).to_dict(), flush=True)
+    R.r2().download_file("openfirm-site", "_state/europe/nl/entreprises.parquet", "/tmp/nl0.parquet"); a = pd.read_parquet("/tmp/nl0.parquet"); a = a[a["numero"].str.fullmatch(r"\d{8}")].drop_duplicates("numero").set_index("numero"); a["k"] = cle(R, a["nom"])
+    for nom, e in (("principal", d[d["etab"].eq("")]), ("établissement", d[d["etab"].ne("")])):
+        e = e.drop_duplicates("kvk").set_index("kvk"); j = e.join(a[["k", "nom", "ville"]], how="inner"); s = j["slug"].str.replace("-", ""); w = lambda c: [bool(p) and p in q for p, q in zip(j["k"], s)]
+        deb = [bool(p) and q.startswith(p) for p, q in zip(j["k"], s)]; reste = [q[len(p):] for p, q in zip(j["k"], s) if p and q.startswith(p)]; v = cle(R, j["ville"]); print("[nl]", nom, "communs", len(j), "slug contient le nom", sum(w(0)), "commence par", sum(deb), "restes", collections.Counter(reste).most_common(12), "reste = ville", sum(bool(c) and q == p + c for p, q, c in zip(j["k"], s, v)), "sans espace ?", collections.Counter(len(set(p[:12]) & set(q[:12])) for p, q in zip(j["k"], s)).most_common(8), flush=True)
+        import difflib
+        # forme de l'écart, lettres masquées
+        print("     longueurs", [(len(p), len(q)) for p, q in list(zip(j["k"], s))[:15]], "ordre trié égal", sum(sorted(p) == sorted(q) for p, q in zip(j["k"], s)), "mots communs", sum(bool(set(str(p).lower().split()) & set(q.split("-"))) for p, q in zip(j["nom"], j["slug"])), flush=True)
 
 
 def now(R):
