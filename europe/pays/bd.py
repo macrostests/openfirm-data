@@ -54,15 +54,28 @@ def chaines(R, hotes):   # serveurs qui oublient leur certificat intermédiaire 
 
 
 def sonde(R):
+    import subprocess, sys, collections
     P = R.Poli()
-    t = voir(R, P, "https://nbr.gov.bd/information-library/e-bin-report/eng", liens="efd|EFD|BIN|bin|list", n=40)
-    print("     efd :", [(a[-150:], re.sub("<[^>]+>", " ", b).strip()[:80]) for a, b in re.findall(r"""(?is)<a[^>]+href=["']([^"']+)["'][^>]*>(.*?)</a>""", t) if re.search("(?i)efd|genex|bin|organi", a + b)][:20], flush=True)
-    for a in dict.fromkeys(x for x in re.findall(r"""href=["']([^"' ]*efd[^"' ]*)["']""", t)):
-        u = urllib.parse.urljoin("https://nbr.gov.bd/", a); x = voir(R, P, u, liens=r"efd|page|list|\.pdf|\.xls", n=30); forme(R, x)
-        print("     ajax :", re.findall(r"""(?:url|ajax|action)\s*[:=(]\s*["']([^"']+)["']""", x)[:12], "options", len(re.findall("<option", x)), flush=True)
-    for u in ("https://bangladeshcustoms.gov.bd/trade_info/aeo_list", "https://bangladeshcustoms.gov.bd/", "https://bangladeshcustoms.gov.bd/trade_info/bonded_warehouse_ti", "https://cbc.gov.bd/", "https://cbc.gov.bd/information-library/917504"):
-        t = voir(R, P, u, liens=r"(?i)list|agent|licen|bond", n=40)
-    H = ("dife.gov.bd", "dgda.gov.bd", "btrc.gov.bd", "mra.gov.bd", "ngoab.gov.bd", "epb.gov.bd", "bscic.gov.bd", "bmet.portal.gov.bd", "bmet.gov.bd", "coop.gov.bd", "lged.gov.bd", "dgfood.gov.bd", "bsti.gov.bd", "reb.gov.bd", "ccie.gov.bd", "mincom.gov.bd", "tourism.gov.bd", "file.portal.gov.bd", "bida.gov.bd", "old.dgda.gov.bd", "berc.org.bd", "explosives.gov.bd", "dam.gov.bd", "badc.gov.bd", "bcc.gov.bd", "dgme.gov.bd", "hospitaldghs.gov.bd", "beza.gov.bd", "bepza.gov.bd", "bhtpa.gov.bd", "smef.gov.bd", "bb.org.bd", "www.bb.org.bd", "sec.gov.bd")
-    chaines(R, H)
-    for h in H:
-        voir(R, P, f"https://{h}/", liens=r"(?i)\.(?:pdf|xlsx?|csv|zip)\b|list|licen|registr|company|factory|তালিকা|লাইসেন্স|নিবন্ধ|%E0%A6%A4%E0%A6%BE%E0%A6%B2", n=30)
+    for u in ("https://cevta.gov.bd/list-of-licensee", "https://nbr.gov.bd/nbr-enlisted/eng", "https://cbc.gov.bd/catagorically-bond-license", "https://www.bb.org.bd/", "https://www.sec.gov.bd/", "https://www.bepza.gov.bd/", "https://www.beza.gov.bd/", "http://hospitaldghs.gov.bd/", "https://cbcn.gov.bd/", "https://cbcctg.gov.bd/", "https://customs.gov.bd/", "http://www.chc.gov.bd/", "https://chc.gov.bd/", "https://ltu.gov.bd/", "https://facilityregistry.dghs.gov.bd/", "https://hrm.dghs.gov.bd/"):
+        t = voir(R, P, u, liens=r"(?i)list|agent|licen|bond|page=|compan|enterpris|\.xls|\.pdf", n=45); forme(R, t)
+        if "<table" in t:
+            print("     ajax :", re.findall(r"""(?:url|ajax|action)["']?\s*[:=(]\s*["']([^"']+)["']""", t)[:12], "options", len(re.findall("<option", t)), "pages", re.findall(r"page=(\d+)", t)[-3:], flush=True)
+    for a in ("https://bppa.gov.bd/contract-award/contract-award-list.html?page=", "https://bppa.gov.bd/noa-award/noa-award-list.html?page="):
+        for k in (50, 200, 1000, 1500, 3000):
+            t = voir(R, P, a + str(k), liens=r"page=\d+", n=3)
+            print("      lignes", len(re.findall(r"award-details/", t)), "numéros", (re.findall(r"awards-(\d+)\.html", t) or [0])[0], flush=True)
+    t = voir(R, P, "https://bppa.gov.bd/contract-award-details/contract-awards-15971.html")
+    L = [re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", c))).strip() for c in re.findall(r"(?is)<t[hd][^>]*>(.*?)</t[hd]>", t)]; print("     fiche : ", [x[:45] if x.endswith(":") else R.masque(x)[:40] for x in L][:70], flush=True)
+    t = voir(R, P, "https://nbr.gov.bd//frontend_controllers/efd_controller/index/eng", liens="efd_controller")
+    T = re.findall(r"(?is)<table.*?</table>", t); print("     tables", [(len(x), len(re.findall("(?i)<tr", x)), re.sub(r"\s+", " ", re.sub("<[^>]+>", " ", " ".join(re.findall(r"(?is)<th.*?</th>", x)[:8])))[:100]) for x in T], flush=True)
+    c, e, b = P.lire("https://nbr.gov.bd/uploads/publications/BIN_Holder_List.pdf", timeout=600); open("/tmp/bin.pdf", "wb").write(b)
+    subprocess.run([sys.executable, "-m", "pip", "install", "-q", "pdfplumber"], check=True); import pdfplumber
+    with pdfplumber.open("/tmp/bin.pdf") as d:
+        print("     titre :", (d.pages[0].extract_text() or "")[:330].replace(chr(10), " | "), flush=True)
+        for k in (0, 1, 250, 496):
+            tb = d.pages[k].extract_tables(); print(f"     page {k} : {len(d.pages[k].lines)} traits {len(d.pages[k].rects)} cadres, {[(len(x), len(x[0])) for x in tb]}", flush=True)
+            for x in tb[:1]:
+                if k == 0:
+                    print("     en-tête", x[0], flush=True)
+                for l in x[1:4]:
+                    print("      ", [R.masque(c) for c in l], flush=True)
