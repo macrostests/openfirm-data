@@ -59,31 +59,43 @@ def fichiers_sin(R, P):
 SIN = "https://www.impuestos.gob.bo/wp-content/uploads/"
 
 
-def sonde(R):   # forme des listes du fisc ; bases SIIP et douane
-    P = R.Poli(); N = fichiers_sin(R, P)
-    C = re.compile(r"(?i)ANEXO-NIT|ANEXO\.pdf|ANEXO-I-CONTRIB|graco-lpz|101800|102100000019|1022000000(10|11|24)|1023000000(19|20|22)|1024000000(03|04|05|12|25|41)|RND-10-011-14-a|RND-10-0009-16A|RND10-(0026-11|0023-10|0018-09|0047-05|0007-10|0023-06|0001-11|0002-06|0029-11|0009-06)|RND-10-009-14-a|2025/1[01]/(ANEXO-)?RND-\d{12}(-ANEXO-1)?\.pdf")
-    vus = set()
-    for u in sorted(N, key=lambda u: -N[u]):
-        if not C.search(u):
+PAGES = ["https://www.impuestos.gob.bo/index.php/proveedores/", "https://www.defensoria.gob.bo/documentos/36", "https://www.dab.gob.bo/index.php/n-mina-de-proveedores", "https://www.economiayfinanzas.gob.bo/nomina-proveedores", "https://www.minedu.gob.bo/index.php?option=com_content&view=article&id=3623&Itemid=1154", "https://www.att.gob.bo/index.php/es/node/989", "https://www.att.gob.bo/index.php/en/nomina-de-proveedores-0", "https://www.asfi.gob.bo/proveedores", "https://www.aduana.gob.bo/lista-de-proveedores", "https://www.aduana.gob.bo/OPE_listaprios", "https://www.aduana.gob.bo/oea/content/empresas-oac", "https://mintrabajo.gob.bo/index.php/proveedores/", "https://www.oopp.gob.bo/contrataciones-consultores-proveedores-y-pac/", "https://www.asfi.gob.bo/la/empresas-supervisadas", "https://www.asfi.gob.bo/la/entidades-intermediacion-financiera-licencia-funcionamiento", "https://www.asfi.gob.bo/pb/entidades-inscritas-registro-del-mercado-valores", "https://www.asfi.gob.bo/pb/registro-firmas-auditoria-externa-autorizadas"]
+DIRECTS = ["https://www.bcb.gob.bo/webdocs/contrataciones/rptProveedoresBCB_32.pdf", "https://www.bcb.gob.bo/webdocs/contrataciones/rptProveedoresBCB_30.pdf", "https://www.bcb.gob.bo/webdocs/contrataciones/rptProveedoresBCB_29.pdf", "https://www.impuestos.gob.bo/wp-content/uploads/2025/09/PROVEEDORES-2024.pdf", "http://web.defensoria.gob.bo/uploads/files/lista-de-proveedores-2024.pdf", "https://agetic.gob.bo/sites/default/files/2025-09/NOMINA%20PROVEEDORES%20-%20GESTION%202024.pdf", "https://agetic.gob.bo/sites/default/files/2025-09/NOMINA%20PROVEEDORES%20-%20GESTION%202025.pdf",
+           "https://www.ine.gob.bo/index.php/descarga/214/informacion-administrativa/61877/nomina-de-proveedores.pdf", "https://cancilleria.gob.bo/mre/wp-content/uploads/2026/08/LISTA-DE-PROVEEDORES-2026.pdf", "https://www.aduana.gob.bo/sites/default/files/oea/pdfOEA/EMPRESAS%20CERTIFICADAS%20OEA%20AL%2028-04-2026.pdf", "https://gestora.bo/archivos/bajar?id=5597", "https://www.att.gob.bo/sites/default/files/archivos_listados_pdf/2021-07-26/OPERADORES%20DE%20SERVICIOS%20PUBLICOS%20DE%20TELECOMUNICACIONES.pdf"]
+
+
+def tableaux(b):
+    """Lignes de tableau d'un PDF (cellules), toutes pages."""
+    pdf(b"") if False else None
+    import pymupdf
+    L = []
+    for p in pymupdf.open(stream=b, filetype="pdf"):
+        for t in p.find_tables().tables:
+            L += [[re.sub(r"\s+", " ", c or "").strip() for c in r] for r in t.extract()]
+    return L
+
+
+def sonde(R):   # listes de fournisseurs (publication obligatoire) et d'entreprises agréées
+    P = R.Poli(); D = list(DIRECTS); pdf(b"%PDF-1.4") if False else None
+    try:
+        import pymupdf
+    except ImportError:
+        import subprocess, sys; subprocess.run([sys.executable, "-m", "pip", "install", "-q", "pymupdf"], check=True)
+    for u in PAGES:
+        c, b = lire(R, P, u); s = b.decode("utf-8", "replace")
+        l = sorted({urllib.parse.urljoin(u, html.unescape(a)).replace(" ", "%20") for a in re.findall(r'(?i)href=["\']([^"\'#]+)', s)})
+        d = [x for x in l if re.search(r"(?i)\.(pdf|xlsx?|csv)$|/descarga|download", x)]; pg = [x[-60:] for x in l if "page=" in x]
+        print("   docs", len(d), "tr", len(re.findall("(?i)<tr", s)), "pages", pg[-3:], "iframes", re.findall(r'(?i)<iframe[^>]+src="([^"]+)', s)[:3], flush=True)
+        D += [x for x in d if re.search(r"(?i)proveed|empresa|entidad|licencia|operador|prio|regist|emisor|firmas|n[oó]mina|oac|supervis|autoriz", urllib.parse.unquote(x)) and not re.search(r"(?i)reglam|manual|requisit|formular", x)]
+    D = list(dict.fromkeys(D)); print("[bo] documents", len(D), flush=True)
+    for u in D[:110]:
+        c, b = lire(R, P, u)
+        if c != 200:
             continue
+        if b[:4] != b"%PDF":
+            print("   type", b[:4]); continue
         try:
-            c, e, b = P.lire(u, timeout=90)
-            if c != 200 or hash(b) in vus:
-                continue
-            vus.add(hash(b)); T = pdf(b)
-        except R.Refus as x:
-            print("  ", x); break
+            T = pdf(b); L = tableaux(b); h = next((r for r in L if re.search(r"(?i)raz[oó]n|empresa|nombre|proveedor|entidad|operador", " ".join(r)) and not re.search(r"\d{5}", " ".join(r))), None)
+            print("   pages", len(T), "texte", sum(map(len, T)), "lignes", len(L), "NIT", len(set(re.findall(r"\b\d{7,12}\b", " ".join(T)))), "02x", len(set(re.findall(r"\b\d{4,9}02\d\b", " ".join(T)))), "colonnes", [x[:28] for x in h or []][:12], "largeurs", collections.Counter(map(len, L)).most_common(3), flush=True)
         except Exception as x:
-            print("  ", type(x).__name__); continue
-        t = "\n".join(T); k = set(re.findall(r"\b\d{7,12}\b", t)); so = sum(bool(re.search(r"02\d$", x)) for x in k)
-        if so < 40:
-            continue
-        L = [re.sub(r"\s+", " ", l).strip() for l in t.split("\n")]; D = [l for l in L if re.search(r"\b\d{7,12}\b", l)]
-        F = collections.Counter(re.sub(r"A{1,}", "A", re.sub(r"[^\W\d_]", "A", re.sub(r"\d+", "9", l)))[:70] for l in D)
-        noms = sum(len(re.sub(r"[^A-Za-zÁÉÍÓÚÑ]", "", l)) > 8 for l in D)
-        H = [l[:150] for l in L if re.search(r"(?i)raz[oó]n social|\bN\.?I\.?T\.?\b.*(nombre|contrib|depend|estado)|^nit$", l) and len(l) < 160 and not re.search(r"\d{5}", l)]
-        print("F", re.sub(r"(\d{6})(\d)", r"\1_\2", u.split("/uploads/")[-1]), "p", len(T), "n", len(k), "soc", so, "lignes", len(D), "avec texte", noms, "\n    formes", F.most_common(3), "\n    têtes", collections.Counter(H).most_common(3), "\n    objet", [l[:140] for l in L if re.search(r"(?i)^\W*(anexo|asunto|padr[oó]n|listado|n[oó]mina|relaci[oó]n de|contribuyentes)\b", l) and not re.search(r"\d{7}", l)][:4], flush=True)
-    for u in ("https://siip.produccion.gob.bo/repSIIP2/empresas-vigentes.php", "https://siip.produccion.gob.bo/baseempresarial/index.html", "https://data-bolivia.produccion.gob.bo/informacion-empresarial/empresas-activas", "https://siip.produccion.gob.bo/repSIIP2/lista-biblioteca.php?q=directorio", "https://portal.aduana.gob.bo/infosuma/operadores.php", "https://www.aduana.gob.bo/OPE_listaprios", "https://www.aduana.gob.bo/lista-de-proveedores", "https://inicio.aduana.gob.bo/consultas/", "https://www.asfi.gob.bo/pb/entidades-supervisadas-if", "https://www.asfi.gob.bo/pb/entidades-supervisadas-mv", "https://www.asfi.gob.bo/pb/entidades-inscritas-registro-del-mercado-valores"):
-        s = page(R, P, u, r"xls|csv|json|api|php|js$|2026|directorio|empresa|operador|padron|datos|licencia")
-        x = re.sub(r"(?is)<(script|style).*?</\1>", " ", s); print("   lignes de tableau", len(re.findall("(?i)<tr", x)), "th", [re.sub("<[^>]+>|\\s+", " ", h).strip()[:30] for h in re.findall(r"(?is)<th[^>]*>(.*?)</th>", x)][:14], "champs", re.findall(r'(?i)<(?:input|select)[^>]*name="([^"]+)', x)[:12])
-        print("   api", sorted(set(re.findall(r'["\'`]((?:https?://|/|\.\./|\./)?[\w./-]*(?:api|json|csv|ajax|\.php|xlsx)[\w./?=&-]*)["\'`]', s)))[:25], flush=True)
+            print("   ", type(x).__name__, str(x)[:80], flush=True)
