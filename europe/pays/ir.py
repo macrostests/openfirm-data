@@ -25,12 +25,15 @@ cle = lambda s: re.sub(r"[\W_]", "", re.sub(r"^\s*شرکت\b", "", propre(s)).up
 
 
 def adresse(s):   # sans téléphone
-    s = re.sub(r"(تلفن|تلفکس|فکس|فاکس|موبایل|همراه|نمابر|ت|ف)\s*[:：.\-]*\s*[\d\s\-/]{5,}", " ", propre(s)); s = re.sub(r"(?<!\d)0?9\d{9}(?!\d)|(?<!\d)0\d{9,10}(?!\d)|(?<!\d)0\d{2,3}\s*-\s*\d{5,8}(?!\d)|(?<!\d)\d{8}(?!\d)", " ", s)
+    s = re.sub(r"(تلفن|تلفکس|فکس|فاکس|موبایل|همراه|نمابر|ت|ف)\s*[:：.\-]*\s*[\d\s\-/]{5,}", " ", propre(s)); s = re.sub(r"(?<!\d)0?9\d{9}(?!\d)|(?<!\d)0\d{9,10}(?!\d)|(?<!\d)0\d{2,3}\s*-\s*\d{5,8}(?!\d)|\d{7,}", " ", s)
     s = re.sub(r"\S+@\S+", " ", s); return re.sub(r"\s+", " ", s).strip(" -,،.;:") or None
 
 
 def gregorien(s):   # calendrier solaire iranien -> AAAA-MM-JJ
-    m = re.fullmatch(r"(1[234]\d\d)[/-](\d{1,2})[/-](\d{1,2})", propre(s))
+    s = propre(s); m = re.fullmatch(r"(\d{1,2})[/-](\d{1,2})[/-](1[234]\d\d)", s); s = "/".join(m.groups()[::-1]) if m else s   # jour/mois/année dans le fichier
+    if re.fullmatch(r"(?:19[5-9]|20[0-2])\d-\d\d-\d\d", s):
+        return s
+    m = re.fullmatch(r"(1[234]\d\d)[/-](\d{1,2})[/-](\d{1,2})", s)
     if not m:
         return None
     a, mo, j = map(int, m.groups())
@@ -90,16 +93,22 @@ def assembler(R):
 
 
 def sonde(R):
-    R.telecharger(LIC, "/tmp/lic.csv"); d = R.pd.read_csv("/tmp/lic.csv", dtype=str)
-    print("[ir] date", d["License_Date"].map(lambda v: re.sub(r"\d", "9", str(v)).replace("9", "x").encode("unicode_escape").decode()).value_counts().head(5).to_dict(), d["License_Date"].str[:3].value_counts().head(12).to_dict(), d["License_Date"].str[-4:-2].value_counts().head(5).to_dict(), flush=True)
-    import ssl, socket
-    for h in ("rrk.ir", "www.rrk.ir"):
+    d = assembler(R); print("[ir] formes", d["forme_brute"].value_counts().to_dict(), "contrôle calendrier", gregorien("1403/01/01"), gregorien("1399/12/30"), gregorien("1380/07/10"), flush=True)
+    r = d.loc[d["x_adresse"].notna(), "x_adresse"]; print("[ir] adresses avec sept chiffres de suite :", int(r.str.contains(r"\d{7}").sum()), "sur", len(r), "; formes des noms individuels", d.loc[d["individuelle"], "nom"].str.split().str.len().value_counts().head(8).to_dict(), flush=True)
+    s = R.r2_json("ir/stats.json"); print("[ir] base actuelle", {k: s.get(k) for k in ("total", "actives", "source", "licence", "lu_le")} if s else None, flush=True)
+    print("[ir] premières licences", d["x_licence_premiere"].str[:3].value_counts().to_dict(), "jamais après 2025-04 :", int((d["x_licence_derniere"].fillna("") > "2025-04").sum()), flush=True)
+    import time
+    for k in range(3):   # Journal officiel : certificat vérifié avec l'intermédiaire publié par l'autorité ; le nom rrk.ir ne se résout pas toujours
         try:
-            c = R.contexte_chaine(h); print("[ir] chaine", h, type(c).__name__, flush=True)
-            with urllib.request.urlopen(urllib.request.Request(f"https://{h}/robots.txt", headers=R.UA), timeout=40, context=c) as x:
-                b = x.read(3000); print("[ir] robots", h, x.status, x.headers.get("Content-Type"), len(b), b[:600].decode("utf-8", "replace") if b"<" not in b[:50] else "html", flush=True)
+            with urllib.request.urlopen(urllib.request.Request("https://rrk.ir/robots.txt", headers=R.UA), timeout=40, context=R.contexte_chaine("rrk.ir")) as x:
+                b = x.read(3000); print("[ir] robots rrk.ir", x.status, x.headers.get("Content-Type"), len(b), b[:600].decode("utf-8", "replace") if b"<" not in b[:50] else "html", flush=True); break
         except Exception as x:
-            print("[ir]", h, type(x).__name__, str(x)[:300], flush=True)
+            print("[ir] rrk.ir", type(x).__name__, str(x)[:300], flush=True)
+            if isinstance(x, urllib.error.HTTPError):
+                break
+            time.sleep(20)
+    import subprocess
+    t = subprocess.run(["openssl", "s_client", "-connect", "rrk.ir:443", "-servername", "rrk.ir"], input=b"", capture_output=True, timeout=90); print("[ir] certificat rrk.ir", [l[:140] for l in (t.stdout + t.stderr).decode("latin-1").splitlines() if re.search(r"^ *\d* ?[si]:|verify|errno|NotAfter|BIO", l)][:14], flush=True)
 
 
 def recolte(R):
