@@ -45,31 +45,37 @@ def page(c, k=40):
 
 
 def sonde(R):
-    for u in ("https://nca.go.ke/local-contractors", "https://agpo.go.ke/", "https://ngobureau.go.ke/"):
-        c = avec_chaine(R, u); c and page(c)
-    for p in (147, 13):
-        c = (lire(R, f"https://data.open-contracting.org/en/publication/{p}")[0] or b"").decode("utf-8", "replace"); t = re.sub(r"\s+", " ", re.sub("<[^>]+>", " ", re.sub(r"(?s)<(script|style).*?</\1>", "", c)))
-        print("   ", [t[max(0, m.start() - 60):m.end() + 200] for m in re.finditer("(?i)licen[sc]e", t)][:3], re.findall(r"(?i)last retrieved.{0,60}|(?:awards?|parties|suppliers)[^.]{0,30}\d[\d,]+", t)[:6])
-    for q in ("contractors", "suppliers", "companies kenya", "manufacturers", "business register", "hotels kenya", "pharmacies", "saccos", "ngo kenya", "millers"):
+    import io
+    try:
+        time.sleep(1); print("parlement", urllib.request.urlopen(urllib.request.Request("https://libraryir.parliament.go.ke/robots.txt", headers=R.UA), timeout=100).read(1500))
+    except Exception as e:
+        print("parlement", type(e).__name__, str(e)[:100])
+    for q in ("registered government suppliers", "borehole drilling contractors", "licensed tourism enterprises", "qualified water resource professionals", "agpo", "registered firms", "licensed", "procurement kenya"):
         b, _ = lire(R, "https://open.africa/api/3/action/package_search?rows=25&q=" + urllib.parse.quote(q))
         if not b:
             break
         for x in json.loads(b)["result"]["results"]:
-            if re.search("(?i)kenya|nairobi|county", json.dumps(x)) and re.search("(?i)compan|contractor|supplier|enterpris|busines|register|licen[sc]ed|hotel|pharm|sacco|ngo|mill|manufact", x["title"]):
-                print("   -", x["title"][:80], x.get("license_id"), [(r.get("format"), r["url"][-70:]) for r in x["resources"][:3]], flush=True)
-    for u in ("https://nakuru.go.ke/wp-content/uploads/2025/06/BUSINESS-ENTERPRISE-DATABASE-2025.pdf", "https://nakuru.go.ke/wp-content/uploads/2025/06/NAIVASHA-MUNICIPALITY-BUSINESS-REGISTER-2025.pdf",
-              "https://www.kisumu.go.ke/wp-content/uploads/KISUMU-COUNTY-LIST-OF-REGISTERED-SUPPLIERS.pdf", "https://www.kisumu.go.ke/wp-content/uploads/KISUMU-LIST-OF-REGISTERED-SUPPLIERS-2025-2027.20.pdf",
-              "https://www.kra.go.ke/images/publications/Customs-Agents-2024.pdf", "https://www.kra.go.ke/images/publications/Licensed-Bonded-Warehouses-2026.pdf", "https://www.kra.go.ke/images/publications/AEO-List-2026.pdf",
-              "https://www.ca.go.ke/sites/default/files/2026-11/REGISTER%20FOR%20TELECOMMUNICATIONS%20LICENSEES.pdf", "https://www.ca.go.ke/sites/default/files/2026-10/Licensed%20Postal%20and%20Courier%20Operators%20October%202026.pdf",
-              "https://www.treasury.go.ke/wp-content/uploads/2020/11/Supplier-Registration-List-2019-2020-2020-2021FY.pdf"):
+            if re.search("(?i)contractor|supplier|enterpris|busines|regist|licen[sc]ed|qualified|firm|agpo|tender", x["title"]):
+                print("   -", x["title"][:70], x.get("license_id"), (x.get("organization") or {}).get("title"), re.sub(r"\s+", " ", x.get("notes") or "")[:200] if "Kenya" in x["title"] else "", flush=True)
+                for r in x["resources"][:5]:
+                    if (r.get("format") or "").upper() == "CSV" and re.search("(?i)kenya|bore|water|tourism", x["title"]) and "opendata.go.ke" not in r["url"] and r["url"] not in vus_:
+                        vus_.add(r["url"]); c, _ = lire(R, r["url"], 200000000)
+                        if c:
+                            try:
+                                d = R.pd.read_csv(io.BytesIO(c), dtype=str, encoding_errors="replace", on_bad_lines="skip"); print("     ", d.shape, {k: (int(d[k].nunique()), masque(str(d[k].dropna().iloc[0]))[:40] if d[k].notna().any() else None) for k in d.columns[:25]}, flush=True)
+                            except Exception as e:
+                                print("     ", type(e).__name__, str(e)[:100])
+    for u in ("https://www.ca.go.ke/sites/default/files/2026-11/REGISTER%20FOR%20TELECOMMUNICATIONS%20LICENSEES.pdf", "https://www.ca.go.ke/sites/default/files/2026-10/Licensed%20Postal%20and%20Courier%20Operators%20October%202026.pdf",
+              "https://www.treasury.go.ke/wp-content/uploads/2020/11/Supplier-Registration-List-2019-2020-2020-2021FY.pdf", "https://www.kra.go.ke/images/publications/Licensed-Transit-Go-Downs-2026.pdf"):
         b, ct = lire(R, u, 120000000)
         if b and b[:4] == b"%PDF":
-            t, h = pdf(b, u[-40:]); L = [l for l in t.splitlines() if l.strip()]; print("   pages", t.count("\f"), "lignes", len(L), "LTD", len(re.findall(r"(?i)\b(?:ltd|limited)\b", t)), "PVT", len(re.findall("PVT|CPR", t)), "PIN", len(re.findall(r"\bP0\d{8}[A-Z]", t)))
-            print("\n".join("      " + masque(l)[:190] for l in L[:12] + L[len(L) // 2:len(L) // 2 + 10]), flush=True)
-    try:
-        time.sleep(1); print("parlement", urllib.request.urlopen(urllib.request.Request("https://libraryir.parliament.go.ke/robots.txt", headers=R.UA), timeout=150).read(1500))
-    except Exception as e:
-        print("parlement", type(e).__name__, str(e)[:100])
+            t, h = pdf(b, u[-40:]); L = [l for l in t.splitlines() if l.strip()]; print("   pages", t.count("\f"), "lignes", len(L), "LTD", len(re.findall(r"(?i)\b(?:ltd|limited)\b", t)))
+            print("\n".join("      " + masque(l)[:190] for l in L[:8] + L[len(L) // 2:len(L) // 2 + 8]), flush=True)
+    for u in ("https://kmpdc.go.ke/", "https://kmpdc.go.ke/Registers/", "https://www.sasra.go.ke/", "https://www.centralbank.go.ke/", "https://www.kisumu.go.ke/", "https://pbora.go.ke/", "https://tra.go.ke/", "https://www.kra.go.ke/publications", "https://newsite.icta.go.ke/prequalification", "https://dataportal.odpc.go.ke/", "https://nema.go.ke/general-downloads"):
+        b, _ = lire(R, u); b and page(b.decode("utf-8", "replace"), 25)
+
+
+vus_ = set()
 
 
 def recolte(R):
