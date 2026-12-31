@@ -57,27 +57,19 @@ def fichiers_at(R):
 
 
 def sonde(R):
-    subprocess = __import__("subprocess"); subprocess.run("pip install -q pypdf", shell=True)
-    F = fichiers_at(R)
-    for a, L in F.items():
-        for u in L:
-            if re.search("(?i)xlsx?$", u) and not re.search("(?i)agregad", u):
-                tableau(R, u.replace(" ", "%20"))
-    from pypdf import PdfReader
-    for x in ("C1", "C3", "C6"):
-        d = lire(R, f"https://static.portaldasfinancas.gov.pt/app/devedores_static/listaF{x}.pdf", 50000000); p = PdfReader(io.BytesIO(d[1])) if d[0] == 200 else None; t = "\n".join(q.extract_text() for q in p.pages[:3]) if p else ""
-        print("[dev]", x, d[0], len(d[1]), len(p.pages) if p else 0, repr(re.sub(r"[A-Za-zÀ-ÿ]", "a", re.sub(r"\d", "9", t[600:1000])))); time.sleep(1)
-    t = page(R, "https://www.impic.pt/impic//pt-pt/consultar/empresas-titulares-de-alvara-de-empreiteiro-de-obras-publicas", 1200, "(?i)consultar|pesq"); print("[formes]", [re.sub(r"\s+", " ", x)[:250] for x in re.findall(r"(?is)<(?:form|input|select|iframe|button)[^>]*>", t)][:40], "captcha", "captcha" in t.lower())
-    t = page(R, "https://dadosabertos.turismodeportugal.pt/sitemap.xml", 0)
-    for x in sorted(set(re.findall(r"content/([0-9a-f]{32})", t))):
-        s, d, k = lire(R, f"https://www.arcgis.com/sharing/rest/content/items/{x}?f=json"); j = json.loads(d or b"{}"); print("[tur]", x, s, j.get("title"), j.get("type"), j.get("url"), re.sub("<[^>]+>", " ", str(j.get("licenseInfo")))[:150]); time.sleep(1)
-        if j.get("url") and "Server" in j.get("type", ""):
-            s, d, k = lire(R, j["url"] + "/layers?f=json"); 
-            for l in (json.loads(d or b"{}").get("layers") or []) if s == 200 else [{"name": s}]:
-                print("[tur]    couche", l.get("id"), l.get("name"), [f["name"] for f in l.get("fields") or []][:60], "max", l.get("maxRecordCount")); 
-            time.sleep(1)
-    for u in ("https://compete2030.gov.pt/", "https://www.compete2020.gov.pt/", "https://www.igf.gov.pt/", "https://www.adcoesao.pt/", "https://recuperarportugal.gov.pt/transparencia/", "https://www.igf.gov.pt/inicio.aspx"):
-        page(R, u, 150, r"(?i)[.](xlsx?|csv)|lista|aprovad|subven|transpar")
+    I = "https://www.impic.pt/impic/pt-pt/consultar/"
+    t = page(R, "https://www.impic.pt/impic//pt-pt/consultar/empresas-titulares-de-alvara-de-empreiteiro-de-obras-publicas", 0, "/consultar/|[.]js")
+    M = lambda x: re.sub(r"[A-Za-zÀ-ÿ]", "a", re.sub(r"\d", "9", x))
+    b = re.findall(r"(?is)<script(?![^>]*src)[^>]*>(.*?)</script>", t); print("[js]", [re.sub(r"\s+", " ", x)[:1500] for x in b if re.search("ajax|url|page", x)][:5])
+    k = t.find('id="denominacao"'); c = t[k:]; print("[suite]", re.sub(r"(?is)<option.*?</option>", "", c)[1500:6000].replace("\n", " ")[:200])
+    for m in re.finditer(r"(?is)<table.*?</table>", t):
+        x = m.group(0); print("[table]", len(x), re.findall(r"(?is)<th[^>]*>(.*?)</th>", x)[:12], x.lower().count("<tr"), M(re.sub(r"\s+", " ", re.sub("<[^>]+>", "|", x)))[:300])
+    print("[total]", [y for y in re.findall(r"(?i)[^<>]{0,60}(?:registos|resultados|p[aá]ginas?)[^<>]{0,60}", t)][:10], [y[:200] for y in re.findall(r'(?i)<a[^>]+(?:page|pagina|excel|export|detalhe)[^>]*>', t)][:12])
+    for n, l in (("AL", 6), ("AVT", 9), ("AAT", 8)):
+        u = f"https://geo.turismodeportugal.pt/server/rest/services/TDP/OpenData_{n}/MapServer/{l}"; s, d, k = lire(R, u + "?f=json"); q = json.loads(d) if s == 200 and d[:1] == b"{" else {}; print("[tur]", n, s, q.get("name"), [f["name"] for f in q.get("fields") or []], q.get("maxRecordCount")); time.sleep(1)
+        s, d, k = lire(R, u + "/query?where=1%3D1&returnCountOnly=true&f=json"); print("[tur]", s, d[:100]); time.sleep(1)
+    for u in ("https://compete2030.gov.pt/", "https://www.compete2020.gov.pt/", "https://www.igf.gov.pt/", "https://www.adcoesao.pt/", "https://recuperarportugal.gov.pt/transparencia/", "https://www.centro2030.pt/", "https://alentejo.portugal2030.pt/", "https://www.ers.pt/pt/prestadores/", "https://www.compete2020.gov.pt/projetos-aprovados", "https://compete2030.gov.pt/projetos-aprovados/", "https://lisboa.portugal2030.pt/", "https://algarve.portugal2030.pt/"):
+        page(R, u, 100, r"(?i)[.](xlsx?|csv)|lista|aprovad|subven|transpar", 25)
 
 
 def recolte(R):
