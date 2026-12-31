@@ -31,44 +31,51 @@ def liens(u, c):
 
 
 TN = "https://data.tayninh.gov.vn"
+GS = "https://docs.google.com/spreadsheets/d/%s/export?format=xlsx"
+HCM = ("1Ek_na8ggZQBKoEcm-b8YZtK3yc6MphoP", "14FsT3WVuagWB_C3sVuWzSLCJdxgE_loj")   # Thuế TP.HCM, 684 570 contribuables (03 et 06) au 31.08.2026
+DX = "https://dongxoai.dongnai.gov.vn/vi/news/thong-bao/ve-viec-cong-khai-danh-sach-nguoi-nop-thue-ngung-hoat-dong-khong-hoat-dong-tai-dia-chi-da-dang-ky-1792.html"
 
 
-def ressources(R, d):
-    x = lire(R, f"{TN}/dataset/{d}")
-    if not x:
-        return []
-    c = x.decode("utf-8", "replace"); out = []
-    for r in dict.fromkeys(re.findall(r'href="(?:/[a-z]{2}(?:_[A-Z]+)?)?/dataset/[\w-]+/resource/([0-9a-f-]{36})"', c)):
-        y = lire(R, f"{TN}/dataset/{d}/resource/{r}"); p = (y or b"").decode("utf-8", "replace"); t = re.search(r"<h1[^>]*>(.*?)</h1>", p, re.S)
-        f = [l for l in liens(TN + "/", p) if "/download" in l or re.search(r"(?i)[.](xlsx?|csv)", l)]
-        out.append((r, txt(t.group(1)) if t else "", f[:1], txt(p)[-900:]))
-    return out
+def robots(R, b):
+    try:
+        with urllib.request.urlopen(urllib.request.Request(b + "/robots.txt", headers=R.UA), timeout=60) as r:
+            return f"{r.status} {r.headers.get('Content-Type')} {r.read(700).decode('utf-8', 'replace')!r}"
+    except Exception as e:
+        return f"{type(e).__name__} {str(e)[:120]}"
+
+
+def feuilles(b):   # (nom, lignes) de chaque feuille d'un classeur xlsx
+    import io, openpyxl
+    w = openpyxl.load_workbook(io.BytesIO(b), read_only=True, data_only=True)
+    for f in w.worksheets:
+        f.reset_dimensions(); yield f.title, f.iter_rows(values_only=True)
+
+
+def forme(b):
+    import collections
+    for t, L in feuilles(b):
+        n = 0; ent = []; mst = collections.Counter()
+        for l in L:
+            n += 1; v = [str(x).strip() for x in l if x is not None]
+            if n <= 12:
+                ent.append([re.sub(r"\d", "9", x)[:30] for x in v][:12] if any(re.search("(?i)MST|mã số|tên|địa chỉ|trạng", x) and len(x) < 40 for x in v) else len(v))
+            for x in v:
+                if re.fullmatch(r"\d{9,14}(-\d{3})?", x):
+                    mst[(re.sub(r"\d", "9", x), x[0] == "8")] += 1
+        print("[vn] feuille", t[:40], n, "lignes ; en-têtes", ent, "; numéros", mst.most_common(8), flush=True)
 
 
 def sonde(R):
-    import io
-    for d in ("danh-sach-dang-ky-doanh-nghiep", "danh-sach-ho-kinh-doanh-long-an", "danh-sach-co-s-t-ch-c", "g2g3g4"):
-        x = lire(R, f"{TN}/dataset/{d}"); print("[tn]", d, txt((x or b"").decode("utf-8", "replace"))[600:2200], flush=True)
-        for r, t, f, fin in ressources(R, d):
-            n = cols = None; det = ""
-            if f:
-                b = lire(R, f[0], 80000000)
-                try:
-                    if re.search(r"(?i)[.]csv", f[0]):
-                        T = {"csv": R.pd.read_csv(io.BytesIO(b), header=None, dtype=str, on_bad_lines="skip")}
-                    else:
-                        T = R.pd.read_excel(io.BytesIO(b), sheet_name=None, header=None, dtype=str)
-                    for s, g in T.items():
-                        h = next((k for k in range(min(15, len(g))) if g.iloc[k].astype(str).str.contains("(?i)t[eê]n|mã|MST|MSDN").sum() >= 2), None)
-                        det += f" ; {g.shape} entête {h} {[] if h is None else [str(v)[:40] for v in g.iloc[h]]}"
-                except Exception as e:
-                    det = f"{type(e).__name__} {str(e)[:80]}"
-            print("[tn]", d[:30], r[:8], t[:70], (f or [""])[0][-60:], det, flush=True)
-    for d in ("anhntl131/DKKD", "truongn29/ho-so-doanh-nghiep-2016-2025"):
-        t = lire(R, f"https://huggingface.co/api/datasets/{d}/tree/main?recursive=true"); print("[hf]", d, [(k["path"][:60], k.get("size", 0) // 1000000) for k in json.loads(t or b"[]")][:15], flush=True)
-        t = lire(R, f"https://huggingface.co/datasets/{d}/raw/main/README.md"); print("[hf]", d, re.sub(r"\s+", " ", (t or b"").decode("utf-8", "replace"))[:800], flush=True)
-    for u in ("https://muasamcong.mpi.gov.vn/web/guest/approved-contractors-list", "https://bocongan.gov.vn/", "https://www.hnx.vn/vi-vn/cophieu-etfs/chung-khoan-ny.html", "https://www.hsx.vn/", "https://dichvucong.dav.gov.vn/congbothuoc/index", "https://data.gso.gov.vn/", "https://www.nso.gov.vn/", "https://drive.google.com/drive/folders/1eQyjG_fmEjCAH4B2chVMCrjOqTAqDl0u", "https://baohiemxahoi.gov.vn/congkhai/Pages/thong-tin-cong-khai.aspx"):
-        x = lire(R, u); c = (x or b"").decode("utf-8", "replace"); print("[site]", u, len(c), "captcha" in c.lower(), txt(c)[:300], liens(u, c)[:12], flush=True)
+    for b in (TN, "https://data.haiphong.gov.vn", "https://congdulieu.danang.gov.vn", "https://data.gov.vn", "https://opendata.quangninh.gov.vn", "https://opendata.binhduong.gov.vn", "https://opendata.lamdong.gov.vn", "https://opendata.cantho.gov.vn", "https://hcmtax.gov.vn", "https://muasamcong.mpi.gov.vn", "https://baohiemxahoi.gov.vn"):
+        print("[robots]", b, robots(R, b), flush=True); time.sleep(1)
+    for k in HCM:
+        b = lire(R, GS % k, 200000000); print("[vn] classeur", k, len(b or b""), (b or b"")[:4], flush=True)
+        if b and b[:2] == b"PK":
+            forme(b)
+    x = lire(R, DX); c = (x or b"").decode("utf-8", "replace"); print("[vn] dongxoai", len(c), re.findall(r'href="([^"]*download=1[^"]*)"', c)[:6], flush=True)
+    for u in ("https://www.sggp.org.vn/tphcm-cong-bo-danh-sach-lam-sach-ma-so-thue-hon-684000-truong-hop-post873816.html", "https://namhonglinh.hatinh.gov.vn/vi/bai-viet/phoi-hop-cong-khai-danh-sach-nguoi-nop-thue-thuoc-trang-thai-03-06", "https://thuevacuocsong.vn/thue-tp-ha-noi-cong-khai-danh-sach-nguoi-nop-thue-ngung-hoat-dong-nhung-chua-dong-ma-so-thue-36276", "http://www.luatnguyen.vn/van-ban-moi/chien-dich-lam-sach-ma-so-thue-tai-tp-ho-chi-minh-2418.html", "https://hanoimoi.vn/ha-noi-cong-khai-hon-150-000-ma-so-thue-can-ra-soat-xu-ly-1214111.html", "https://vtv.vn/ha-noi-cong-khai-danh-sach-can-ra-soat-ma-so-thue-100260728230046203.htm", "https://thoibaotaichinhvietnam.vn/thue-tinh-bac-ninh-cong-khai-thong-tin-23-324-nguoi-nop-thue-o-trang-thai-03-va-06-200582.html"):
+        x = lire(R, u); c = (x or b"").decode("utf-8", "replace"); print("[vn] page", u[:90], len(c), liens(u, c)[:20], flush=True)
+    x = lire(R, "https://drive.google.com/embeddedfolderview?id=1eQyjG_fmEjCAH4B2chVMCrjOqTAqDl0u"); c = (x or b"").decode("utf-8", "replace"); print("[vn] bac ninh", len(c), re.findall(r'href="([^"]+)".*?flip-entry-title">([^<]*)', c, re.S)[:30], flush=True)
 
 
 def recolte(R):
