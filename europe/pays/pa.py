@@ -54,24 +54,16 @@ def pdf(P, u):
 
 
 def sonde(R):
-    import collections
-    P = R.Poli(); vus = {}
-    R.r2().download_file("openfirm-site", "_state/europe/pa/entreprises.parquet", "/tmp/a.parquet"); a = R.pd.read_parquet("/tmp/a.parquet")
-    print("[pa] numero_registre :", collections.Counter(re.sub("a+", "a", R.masque(x)) for x in a["numero_registre"].dropna()).most_common(15), flush=True)
-    for u in ("https://registro-publico.gob.pa/foliossuspendidos/", DGI + "_7facturaelectronica/Listadofe", DGI + "graco/graco-lista", DGI + "EmpresasInscritas", DGI + "CCIC/ListadoCC", DGI + "Noved", DGI + "Juridico/acerca", "https://cnbc.mef.gob.pa/page-sitemap.xml"):
-        try:
-            c, e, b = P.lire(u); t = b.decode("utf-8", "replace")
-            print(f"[pa] {u} : HTTP {c}, {len(b)} o ; {titre(b)[:900] if 'registro' in u else ''} ; formulaires {re.findall(r'(?i)<(?:form|input|iframe|select)[^>]{0,160}', t)[:8]}", flush=True)
-            for x in [x for x in liens(b, u) if x not in vus and re.search(r"(?i)[.](pdf|xlsx?|csv|js)|suspend|jurid", x) and not re.search(r"(?i)jquery|bootstrap|wp-incl|plugins", x)][:40]:
-                vus[x] = 1; print("     ", x[:200], flush=True)
-        except Exception as x:
-            print(f"[pa] {u} : {type(x).__name__} {str(x)[:120]}", flush=True)
-    for u in [DGI + "LDRd/Resoluciones/RESOLUCIÓN No.201-7109 de 01 DE SEPTIEMBRE DE 2025 listado RUC SUSPENDIDOS.pdf", DGI + "LDRd/Resoluciones/Resolución N° 201-3447-ANEXO TOMO I-15 de abril de 2025.pdf", DGI + "LDRd/Resoluciones/Resolución 201-3346 del 13 de abril de 2023.pdf",
-              DGI + "LDRd/Resoluciones/Resolución 201-4488 del 4 de junio de 2025 actualización.pdf", DGI + "itbms/Pdf-Retencion/LISTA NUEVOS DESIGNADOS PERIODO-2027.pdf", DGI + "itbms/Pdf-Retencion/2026_LISTADO NUEVOS DESIGNADOS PERIODO V.2.pdf", DGI + "itbms/Pdf-Retencion/Resolución-201-8066-24-08-2023-Nuevos-agentes-retención-ITBMS-2024.pdf",
-              DGI + "ITBMS/Pdf-Retencion/Resolución 201-6793.pdf", DGI + "pdf/Empresas Inscrita-Agencia Panamá Pacifico al 19-01-2026.pdf", "https://mici.gob.pa/wp-content/uploads/2026/05/Listado-de-Empresas-Sem-y-Emma-Mayo-2026.pdf",
-              CNBC + "RESOLUCION-No.201-2412-DE-26-DE-MARZO-DE-2021.pdf", CNBC + "RESOLUCION-No.201-2413-DE-26-DE-MARZO-DE-2021.pdf", CNBC + "RESOLUCION-No.201-0676-12-DE-MARZO-DE-2019.pdf", CNBC + "RESOLUCION-No.201-0677-12-DE-MARZO-DE-2019.pdf"] + [CNBC + f"RESOLUCION-No.201-573{k}-29-DE-AGOSTO-DE-2018.pdf" for k in (2, 3, 5)] + [DGI + "graco/gcf/Listado de Grandes Contribuyentes Abril 2026.pdf"]:
+    P = R.Poli()
+    c, e, b = P.lire("https://registro-publico.gob.pa/foliossuspendidos/static/js/main.87858171.chunk.js"); t = b.decode("utf-8", "replace")
+    print("[pa] application des folios :", c, len(b), sorted(set(re.findall(r"""["'`]((?:https?:/)?/[^"'`\\s]{3,140})""", t)))[:40], "captcha" in t.lower(), [t[max(0, m.start() - 200):m.end() + 300] for m in re.finditer(r"fetch\(|axios[.]|[.]post\(|[.]get\(", t)][:4], flush=True)
+    for u in ("robots.txt",):
+        print("[pa] robots :", P.lire("https://registro-publico.gob.pa/robots.txt")[2][:900], flush=True)
+    for u in [DGI + f"Novedades/Anexo-R-201-324{k}.pdf" for k in (0, 1, 2)] + ["https://cnbc.mef.gob.pa/wp-content/uploads/2023/05/Resolucion-201-3241-abril-2023.pdf"]:
         try:
             n, t = pdf(P, u); L = [l for l in t.splitlines() if l.strip()]
-            print(f"[pa] {u[-70:]} : {n} o, {t.count(chr(12))} pages, {len(t)} car., {len(L)} lignes, {sum(bool(re.search(r'[0-9]+-[0-9]+-[0-9]{2,}', l)) for l in L)} avec RUC ; {[re.sub('a+', 'a', re.sub('9+', '9', R.masque(l.strip()))) for l in L[len(L) // 2:len(L) // 2 + 4]]}", flush=True)
+            print(f"[pa] {u[-70:]} : {n} o, {t.count(chr(12))} pages, {len(L)} lignes, {sum(bool(re.search(r'[0-9]+-[0-9]+-[0-9]{2,}', l)) for l in L)} avec RUC", flush=True)
         except Exception as x:
             print(f"[pa] {u[-70:]} : {type(x).__name__} {str(x)[:120]}", flush=True)
+    for u in ("resolucion-de-disolucion-de-personas-juridicas-suspendidas-2019/",):
+        c, e, b = P.lire("https://cnbc.mef.gob.pa/" + u); print("[pa]", u, c, [x for x in liens(b, "https://cnbc.mef.gob.pa/") if ".pdf" in x or "juridica" in x][:40], flush=True)
