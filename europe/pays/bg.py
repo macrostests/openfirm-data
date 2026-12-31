@@ -38,32 +38,35 @@ def cles(o, p="", s=None, n=0):
 
 
 def sonde(R):
-    t = essai(R, "https://2020.eufunds.bg/Content/docs/openData.xsd", 0); print("[bg] xsd", re.findall(r'name="(\w+)" type="xs:(\w+)', t)[:90], flush=True)
-    t = essai(R, "https://2020.eufunds.bg/bg/0/0/OpenData", 0)
-    print("[bg] form", re.findall(r"<form[^>]*>", t), re.findall(r'<(?:select|input|button)[^>]*name="([^"]*)"', t), [(v, html.unescape(x)[:60]) for v, x in re.findall(r'<option[^>]*value="([^"]*)"[^>]*>(.*?)</option>', t, re.S)][:60], flush=True)
-    t = essai(R, "https://2020.eufunds.bg/api/v1.0/opendata/criteria", 0); print("[bg] criteres", t[:1500], flush=True)
-    t = essai(R, "https://2020.eufunds.bg/en/0/0/Beneficiary", 0)
-    print("[bg] benef", re.findall(r"<form[^>]*>", t), re.findall(r'<(?:select|input|button)[^>]*name="([^"]*)"', t), re.findall(r'href="([^"]*(?:Excel|xls|Export|page|Beneficiary)[^"]*)"', t, re.I)[:20], re.findall(r"<th[^>]*>(.*?)</th>", t, re.S)[:20], flush=True)
-    t = essai(R, "https://2020.eufunds.bg/bg/0/0/Beneficiary?showRes=True&page=2", 0)
-    print("[bg] benef2", len(re.findall("<tr", t)), re.findall(r'href="([^"]*(?:Excel|xls|Export|page)[^"]*)"', t, re.I)[:20], [html.unescape(re.sub(r"<[^>]+>|\s+", " ", x)).strip() for x in re.findall(r"<th[^>]*>(.*?)</th>", t, re.S)][:20], flush=True)
-    t = essai(R, "https://register.ksb.bg/listFirms.php", 300)
-    print("[bg] ksb", len(re.findall("<tr", t)), re.findall(r"<form[^>]*>", t), re.findall(r'<(?:select|input|button)[^>]*>', t)[:20], re.findall(r'href="([^"]+)"', t)[:15], re.findall(r'<option[^>]*>', t)[:20])
-    t = essai(R, "https://register.ksb.bg/zalicheni.php", 200); print("[bg] ksb", len(re.findall("<tr", t)), re.findall(r'href="([^"]+)"', t)[:15])
-    t = essai(R, "https://rta.government.bg/", 0); liens(t, r"лиценз|регист|списъ|превозв")
-    t = essai(R, "https://www.bcci.bg/tradereg-general-bg1.html", 700); liens(t, r"търс|регист|член|фирм")
-    t = essai(R, "https://www.nsi.bg/statistical-data/403", 600); liens(t, r"бизнес|xls|csv")
+    import urllib.request
     from collections import Counter
-    n = Counter(); eik = set()
-    for j in ("2020-06-15", "2022-03-15", "2024-10-15", "2026-06-03"):
-        t = R.get(f"https://storage.eop.bg/open-data-{j}/?list-type=2", 60).decode(); time.sleep(1.1)
-        for k in re.findall(r"<Key>(.*?)</Key>", t):
-            k = html.unescape(k)
-            o = json.loads(R.get(f"https://storage.eop.bg/open-data-{j}/" + urllib.parse.quote(k), 90)); time.sleep(1.1)
-            L = o if isinstance(o, list) else [q for r in o.get("releases", []) for q in r.get("parties", [])]
-            print("[bg] eop", j, k[30:75], len(L), Counter(c for d in L for c in d if re.search("supplier|identif|awarded|address|roles", c)).most_common(20), o.get("license") if isinstance(o, dict) else "", flush=True)
-            for d in L:
-                x = str(d.get("supplierRegisterNumber") or ""); n["chiffres %d" % len(x) if x.isdigit() else "vide" if not x else "autre %s" % re.sub(r"\w", "x", x)[:14]] += "supplierRegisterNumber" in d
-    print("[bg] formes des numéros", n.most_common(20))
+    U = "https://2020.eufunds.bg/api/v1.0/opendata"
+    c = json.loads(R.get(U + "/criteria", 60)); print("[bg] criteres", {k: len(v) if isinstance(v, list) else v for k, v in c.items()}, {k: v[:4] for k, v in c.items() if isinstance(v, list)}, flush=True)
+    for q in ("?ProgrammeId=8010402", "?ProgrammeId=5"):
+        try:
+            time.sleep(1.2); b = R.get(U + q, 300); t = b.decode("utf-8", "replace"); print("[bg] opendata", q, len(b), t[:1] , flush=True)
+            if t[:1] in "[{":
+                print(list(cles(json.loads(t)).items())[:80])
+            else:
+                print("[bg] balises", Counter(re.findall(r"<([\w:]+)", t)).most_common(70), flush=True)
+                x = [re.sub(r"\d", "9", v) for v in re.findall(r"<(?:\w+:)?(?:Uin|UIN|Eik|Bulstat|\w*Uin\w*)>([^<]*)<", t)]; print("[bg] formes", Counter(re.sub(r"[^\W\d]", "x", v) for v in x).most_common(8))
+        except Exception as e:
+            print("[bg] opendata", q, type(e).__name__, str(e)[:200], flush=True)
+    t = essai(R, "https://register.ksb.bg/listFirms.php", 0)
+    i = t.find("changePage"); print("[bg] ksb js", re.sub(r"\s+", " ", " ".join(re.findall(r"<script[^>]*>(.*?)</script>", t, re.S)))[:1500])
+    for d in ({"Pod": "2", "GroupType": "1", "Podphp": "2", "GroupTypephp": "1", "filter": "Покажи строителите"}, {"Pod": "2", "Podphp": "2", "filter": "Покажи строителите"}):
+        time.sleep(1.2); r = urllib.request.Request("https://register.ksb.bg/listFirms.php", data=urllib.parse.urlencode(d).encode(), headers=R.UA)
+        with urllib.request.urlopen(r, timeout=90) as z:
+            t = z.read().decode("utf-8", "replace")
+        print("[bg] ksb POST", len(t), len(re.findall("<tr", t)), len(set(re.findall(r"(?<!\d)\d{9}(?!\d)", t))), [re.sub(r"\d", "9", h)[:80] for h in re.findall(r'href="([^"]+)"', t)][:8], [html.unescape(re.sub(r"<[^>]+>|\s+", " ", x)).strip()[:40] for x in re.findall(r"<t[hd][^>]*>(.*?)</t[hd]>", t, re.S)][:12], flush=True)
+    t = essai(R, "https://rta.government.bg/bg/669", 0); liens(t, r"/upload|регист|services|xls|csv")
+    t = essai(R, "https://rta.government.bg/services/check-inspection/licence/index.html", 300)
+    t = essai(R, "https://newregister.bcci.bg/edipub/", 600); print("[bg] bcci", re.findall(r"<form[^>]*>", t), re.findall(r'<(?:select|input)[^>]*name="([^"]*)"', t)[:20], re.findall(r'(?:href|src)="([^"]+)"', t)[:30])
+    n = 0
+    for m in ("01", "02"):
+        for j in range(1, 8):
+            t = R.get(f"https://storage.eop.bg/open-data-2020-{m}-{j:02d}/?list-type=2", 60).decode() if n < 99 else ""; time.sleep(1.1); n += len(re.findall("<Key>", t))
+    print("[bg] eop début 2020", n)
 
 
 def recolte(R):
