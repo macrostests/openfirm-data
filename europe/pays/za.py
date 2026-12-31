@@ -94,23 +94,31 @@ def _documents(R):
 
 
 def sonde(R):
-    import collections
-    D = _documents(R); tous = set(); C = collections.Counter(); sig = collections.Counter(); ex = {}; masque = lambda l: re.sub("[a-z]+", "a", re.sub("[A-Z]+", "A", re.sub("[0-9]", "9", l)))[:110]
-    for d, u, t in D:
-        F = CODE.findall(t); N = {(x[1] + x[2]) or (x[3] + x[4].zfill(6)) for x in F}; neuf = len(N - tous); tous |= N; n = u.split("uploads/")[-1][-60:]
-        L = [l for l in t.split("\n") if l.strip()]; vide = sum(1 for l in L if CODE.search(l) and len(re.sub(r"[\W\d]", "", CODE.sub("", l))) < 2)
-        print(f"{n} : {len(L)} lignes, {len(N)} n., {neuf} neufs, sans nom {vide}, {collections.Counter(x[0] or '/' + x[5] for x in F).most_common(4)}", flush=True)
-        for l in L:
-            if CODE.search(l):
-                sig[masque(re.sub(r"\s{2,}", "  ", l.strip()))[:40]] += 1
-            elif re.search(r"(?i)deregist|struck|removed|re-?instat|restor|expiration|final|list|process", l) and not re.search(r"(?i)\bpty|\bcc\b|\d{5}", l) and len(l.split()) > 4:
-                k = re.sub(r"\s+", " ", re.sub(r"\d", "9", l)).strip()[:170]; C[k] += 1; ex.setdefault(k, n[-40:])
-    print("[total]", len(tous), flush=True)
-    for k, v in sig.most_common(25):
-        print("[forme]", v, k, flush=True)
-    for k, v in C.most_common(90):
-        if v > 2:
-            print("[phrase]", v, k, "|", ex[k], flush=True)
+    import http.cookiejar
+    op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar())); mort = set()
+    for u in ("https://www.npo.gov.za/", "https://www.npo.gov.za/PublicNpo/Npo", "https://npo.dsd.gov.za/", "https://www.npo.gov.za/PublicNpo/Npo/NpoList?page=1", "https://www.ncr.org.za/register_of_registrants/registered_cp.php", "https://www.ncr.org.za/register_of_registrants/index.html",
+              "https://www.sars.gov.za/businesses-and-employers/tax-exempt-institutions/", "https://www.sars.gov.za/types-of-tax/public-benefit-organisations/", "https://www.fsca.co.za/Fais/Search_FSP.htm", "https://www.psira.co.za/", "https://www.medicalschemes.co.za/", "https://data.etenders.gov.za/", "https://www.etenders.gov.za/Home/opportunities?id=2", "https://www.thedtic.gov.za/", "https://www.liquor.gov.za/", "https://eservices.cipc.co.za/Search.aspx"):
+        h = u.split("/")[2]
+        if h in mort:
+            continue
+        try:
+            if not R.permis(u):
+                print("[robots interdit]", u, flush=True); continue
+            time.sleep(1.2)
+            with op.open(urllib.request.Request(u, headers=R.UA), timeout=60) as r:
+                x = r.read(3000000).decode("utf-8", "replace"); f = r.geturl()
+        except urllib.error.HTTPError as e:
+            print(u, "HTTP", e.code, flush=True)
+            if e.code in (403, 429):
+                mort.add(h)
+            continue
+        except Exception as e:
+            print(u, type(e).__name__, str(e)[:130], flush=True); mort.add(h); continue
+        t = re.sub(r"\s+", " ", H.unescape(re.sub(r"<[^>]+>", " ", re.sub(r"(?s)<(script|style)[ >].*?</\1>", "", x))))
+        print(f"[page] {u} -> {f[:120]} : {len(x)} car., captcha {'captcha' in x.lower()} ; {re.findall(r'(?i)(?:records? found|total|showing)[^<]{0,60}', t)[:4]}", flush=True)
+        print("   texte", t[:350] if "registrants/registered" not in u else "", flush=True)
+        print("   formulaires", re.findall(r'<form[^>]*action="([^"]*)"', x)[:5], [n for n in re.findall(r'<(?:input|select)[^>]*name="([^"]+)"', x) if "VIEWSTATE" not in n][:20], flush=True)
+        print("   liens", [q for q in dict.fromkeys(re.findall(r'href="([^"]+)"', x)) if re.search(r"(?i)xls|csv|18a|search|register|npo|list|page=|licen", q)][:35], flush=True)
 
 
 def recolte(R):
