@@ -220,6 +220,8 @@ def societes(R, d):
     pd = R.pd; d = d.sort_values(["pub", "bo"], kind="stable").reset_index(drop=True); d["k"] = d["nom"].map(lettres)
     faux = d["nom"].map(lambda x: not LAT.search(x) and bool(re.search(r"المغرب|ص\.?\s*ب", x) or not re.sub(r"[\W\d_]", "", RE_V.sub("", x)) or LIEU.search(x) and not re.search("شركة", x)))
     print(f"[ma] noms qui sont une adresse, écartés : {int(faux.sum())} annonces", flush=True); d = d[~faux].reset_index(drop=True)
+    d["k"] = d["nom"].map(lettres); g = d.groupby("k")["rc"].nunique(); faux = d["k"].isin(set(g[g >= 40].index)) | d["k"].str.fullmatch(r"(?:SARL|SARLAU|AU|SOCIETE|STE|CONSTITUTION|DISSOLUTION|LIQUIDATION|شمم|شذمم)+")
+    print(f"[ma] formules prises pour un nom (40 numéros différents et plus), écartées : {int(faux.sum())} annonces, {d.loc[faux, 'k'].nunique()} formules", flush=True); d = d[~faux].reset_index(drop=True)
     vt = d["ville"].replace(RATTACHE); d["trib_lu"] = d["tribunal"].notna(); d["tribunal"] = d["tribunal"].fillna(vt); d["sur"] = d["sur"].astype(bool) | d["src"].isin(["label", "corps"])
     # même numéro et même nom : même société, le tribunal nommé dans une annonce sert aux autres
     a = d[d["rc"].notna()]; lu = a[a["trib_lu"]].groupby(["rc", "k"])["tribunal"].agg(lambda s: s.value_counts().index[0]); m = a.set_index(["rc", "k"]).index.map(lu.to_dict().get); d.loc[a.index, "tribunal"] = pd.Series(m, index=a.index).where(lambda s: s.notna(), a["tribunal"])
