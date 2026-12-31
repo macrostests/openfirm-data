@@ -112,11 +112,43 @@ https://servis.duzcetso.org.tr/index.aspx?durum=1 https://www.bodto.org.tr/uyele
 https://www.resmigazete.gov.tr/eskiler/2025/12/20251220.htm https://www.resmigazete.gov.tr/ https://www.tobb.org.tr/Sayfalar/OdaBorsalar.php""".split()
 
 
+def _forme(j, k=0):
+    if isinstance(j, dict):
+        return {c: _forme(v, k + 1) for c, v in list(j.items())[:30]} if k < 5 else "{}"
+    if isinstance(j, list):
+        return [len(j), _forme(j[0], k + 1)] if j else []
+    return type(j).__name__
+
+
 def sonde(R):
-    from concurrent.futures import ThreadPoolExecutor
-    par = {}
-    for u in LI:
-        par.setdefault(urllib.parse.urlsplit(u).netloc, []).append(u)
-    with ThreadPoolExecutor(20) as p:
-        for l in p.map(lambda g: [_liste(R, u) for u in g], par.values()):
-            print("\n".join(l), flush=True)
+    p, n, g = R._chrome()
+    for u in ("https://ub.tobb.org.tr/oda?odachc=MTMxMg==T1JEVSBU3UNBUkVUIFZFIFNBTkFZ3SBPREFTSQ==", "https://www.mtso.org.tr/menu/e/kayitli-firmalar/kayitli-uye-arama", "https://samsuntso.org.tr/c/bilgi-bankasi/uye-bilgileri", "https://www.kto.org.tr/uyelerimiz.php",
+              "https://www.vantso.org.tr/guncel-uye-listesi", "https://www.altso.org.tr/odamiz-hakkinda/uyelerimiz/", "https://www.sivastso.org.tr/tr/uyelerimiz", "https://bartintso.org.tr/uyelerimiz", "https://koto.org.tr/uyelerimiz"):
+        if not R.permis(u):
+            print("[br] interdit", u, flush=True); continue
+        rq = []
+        def note(r):
+            if r.request.resource_type in ("xhr", "fetch", "document") and not re.search("google|facebook|clarity", r.url):
+                try:
+                    x = r.text()
+                except Exception:
+                    x = ""
+                try:
+                    f = str(_forme(json.loads(x)))[:700]
+                except Exception:
+                    f = ""
+                rq.append(f"{r.status} {r.request.method} {r.url[:230]} {str(r.request.post_data)[:200] if r.request.post_data else ''} {len(x)} {f}")
+        g.on("response", note)
+        try:
+            g.goto(u, timeout=60000, wait_until="load"); g.wait_for_timeout(9000)
+            ch = g.evaluate("[...document.querySelectorAll('input,select,button,textarea')].map(e=>[e.tagName,e.type,e.name||e.id,e.placeholder||(e.tagName=='BUTTON'?e.innerText:'')].join('|').slice(0,80)).slice(0,30)")
+            print(f"[br] {u} : captcha {[c[:200] for c in _captcha(g.content())]} ; champs {ch} ; tr {g.locator('tr').count()} ; cadres {[f.url[:160] for f in g.frames][1:5]} ; th {[t[:30] for t in g.locator('th').all_inner_texts()][:12]} ; liens {g.evaluate('[...document.querySelectorAll(String.fromCharCode(97))].map(e=>e.href).filter(h=>/uye|firma|xls|pdf|grup/i.test(h)).slice(0,40)')}"[:3000], flush=True)
+        except Exception as e:
+            print(f"[br] {u} : {type(e).__name__} {str(e)[:150]}", flush=True)
+        for q in rq[:12]:
+            print("    ", q, flush=True)
+        g.remove_listener("response", note)
+    n.close(); p.stop()
+    # Journal officiel : adresses des listes de certificats d'investissement
+    for u in ("https://www.resmigazete.gov.tr/eskiler/2025/12/20251220.htm", "https://www.resmigazete.gov.tr/ilanlar/eskiilanlar/2025/12/20251220-4.htm"):
+        t = _voir(R, u, 1500)
