@@ -80,8 +80,8 @@
   "placees": 141540
  },
  "bg": {
-  "actives": 6157,
-  "placees": 5878
+  "actives": 6078,
+  "placees": 5802
  },
  "bh": {
   "actives": 308,
@@ -260,8 +260,8 @@
   "placees": 316635
  },
  "eg": {
-  "actives": 344,
-  "placees": 305
+  "actives": 8119,
+  "placees": 771
  },
  "eh": {
   "actives": 5,
@@ -392,12 +392,12 @@
   "placees": 3
  },
  "hu": {
-  "actives": 25302,
-  "placees": 25300
+  "actives": 57164,
+  "placees": 57125
  },
  "id": {
-  "actives": 106115,
-  "placees": 1714
+  "actives": 511833,
+  "placees": 28130
  },
  "ie": {
   "actives": 321186,
@@ -452,8 +452,8 @@
   "placees": 5050893
  },
  "ke": {
-  "actives": 4307,
-  "placees": 300
+  "actives": 39655,
+  "placees": 17983
  },
  "kg": {
   "actives": 91,
@@ -640,16 +640,16 @@
   "placees": 679
  },
  "ng": {
-  "actives": 11691,
-  "placees": 834
+  "actives": 363159,
+  "placees": 529
  },
  "ni": {
   "actives": 713,
   "placees": 32
  },
  "nl": {
-  "actives": 174071,
-  "placees": 174017
+  "actives": 1840736,
+  "placees": 272689
  },
  "no": {
   "actives": 1171388,
@@ -696,8 +696,8 @@
   "placees": 214307
  },
  "pk": {
-  "actives": 2308,
-  "placees": 151
+  "actives": 60998,
+  "placees": 45491
  },
  "pl": {
   "actives": 921693,
@@ -716,8 +716,8 @@
   "placees": 150
  },
  "pt": {
-  "actives": 180776,
-  "placees": 21784
+  "actives": 84324,
+  "placees": 84210
  },
  "pw": {
   "actives": 1,
@@ -740,8 +740,8 @@
   "placees": 1505946
  },
  "rs": {
-  "actives": 289,
-  "placees": 273
+  "actives": 55789,
+  "placees": 32240
  },
  "ru": {
   "actives": 2333878,
@@ -852,8 +852,8 @@
   "placees": 18044
  },
  "th": {
-  "actives": 2350,
-  "placees": 2318
+  "actives": 917192,
+  "placees": 881898
  },
  "tj": {
   "actives": 596,
@@ -876,8 +876,8 @@
   "placees": 53
  },
  "tr": {
-  "actives": 10721,
-  "placees": 10690
+  "actives": 58303,
+  "placees": 58273
  },
  "tt": {
   "actives": 95,
@@ -1140,8 +1140,8 @@
   "placees": 20515
  },
  "vn": {
-  "actives": 3824,
-  "placees": 332
+  "actives": 802874,
+  "placees": 762790
  },
  "vu": {
   "actives": 3484,
@@ -1168,8 +1168,8 @@
   "placees": 34255
  },
  "za": {
-  "actives": 112955,
-  "placees": 8512
+  "actives": 1866133,
+  "placees": 22101
  },
  "zm": {
   "actives": 600343,
