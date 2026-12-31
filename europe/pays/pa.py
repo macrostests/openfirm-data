@@ -47,6 +47,8 @@ def pdf(P, u):
     import subprocess
     subprocess.run("which pdftotext || (sudo apt-get update -qq && sudo apt-get install -yqq poppler-utils)", shell=True, stdout=subprocess.DEVNULL)
     c, e, b = P.lire(urllib.parse.quote(u, safe=":/%?=&"), timeout=600)
+    if c == 200 and b[:4] == b"\x00\x05\x16\x07":   # résidu macOS déposé sur le site à la place du PDF : fichier cassé, pas un refus
+        raise RuntimeError("fichier cassé sur le site (résidu macOS)")
     if c != 200 or b[:5] != b"%PDF-":   # une page à la place du fichier : on la montre (texte général) et on arrête ce site
         h = urllib.parse.urlsplit(u).netloc; print(f"[pa] {u[-50:]} : HTTP {c}, {e.get('Content-Type')}, {len(b)} o, pas un PDF ; {re.sub(r'[0-9]{6,}', '#', re.sub(chr(92) + 's+', ' ', b[:2600].decode('latin-1')))[:900] if b[:1].strip() in (b'<', b'') else b[:20]}", flush=True)
         P.morts[h] = "page à la place d'un PDF"; raise P.refus(f"{h} : page à la place d'un PDF, arrêt")
@@ -216,11 +218,32 @@ def recherches(noms, plafond=0.07):   # petites recherches (deux ou trois caract
     return Q[::-1]
 
 
+def deja_cherche(R, jours=20):   # résultat récent de la recherche du registre, repris dans la base écrite : on ne refait pas 365 recherches pour ajouter une liste
+    import datetime
+    st = R.r2_json("pa/stats.json") or {}
+    if "inachevée" in str(st.get("note")) or not st.get("lu_le") or (datetime.date.today() - datetime.date.fromisoformat(st.get("recherche_du") or st["lu_le"])).days > jours:
+        return None, None
+    try:
+        R.r2().download_file("openfirm-site", "_state/europe/pa/details.parquet", "/tmp/pad.parquet"); R.r2().download_file("openfirm-site", "_state/europe/pa/entreprises.parquet", "/tmp/a.parquet")
+    except Exception as x:
+        print(f"[pa] détails d'avant illisibles : {type(x).__name__}", flush=True); return None, None
+    t = R.pd.read_parquet("/tmp/pad.parquet")
+    if "etat_registre" not in t.columns:
+        return None, None
+    t = t[t["etat_registre"].notna()].merge(R.pd.read_parquet("/tmp/a.parquet"), on="id"); t = t.astype(object).where(t.notna(), None)
+    V = {x["id"]: [str(x["numero_registre"]), x["nom"], x["etat_registre"], x["forme_brute"], x["date_debut"], x["date_suspension"], "Personas" if x["numero"].startswith("P-") else "Mercantil", x["numero"]] for x in t.to_dict("records") if x["numero_registre"]}
+    print(f"[pa] recherche du registre reprise de la base : {len(V)} fiches", flush=True)
+    return (V, st.get("recherche_du") or st["lu_le"]) if len(V) > 500000 else (None, None)
+
+
 def recolte(R):
     import collections, time
     P = R.Poli(pause=2.0); B = fichiers(R, P); pd = R.pd
-    L = R.Lente("pa", recherches([str(x["nom"]).upper() for x in B.values()]), 2.0); V = L.e["vus"]; complet = True; t0 = time.time(); rate = 0
-    while L.e["file"]:
+    deja, du = deja_cherche(R); complet = True; t0 = time.time(); rate = 0; du = du or time.strftime("%Y-%m-%d"); L = None
+    if not deja:
+        L = R.Lente("pa", recherches([str(x["nom"]).upper() for x in B.values()]), 2.0)
+    V = deja or L.e["vus"]
+    while L and L.e["file"]:
         if time.time() - t0 > 3.9 * 3600:
             print(f"[pa] temps écoulé, {len(L.e['file'])} recherches restantes, avancement gardé", flush=True); complet = False; break
         q = L.e["file"][-1]
@@ -239,9 +262,10 @@ def recolte(R):
         L.e["file"].pop(); L.e["req"] += 1; print(f"[pa] recherche {L.e['req']} : {len(d)} fiches, {len(V) - a} nouvelles, {len(V)} en tout, reste {len(L.e['file'])}", flush=True)
         if time.time() - L.sauve > 600:
             L.garder()
-    L.garder()
+    if L:
+        L.garder()
     # rapprochement : folio et début du nom, sinon nom exact unique
-    iso = lambda s: (lambda m: f"{m.group(3)}-{int(m.group(2)):02d}-{int(m.group(1)):02d}" if m and 1 <= int(m.group(2)) <= 12 and 1 <= int(m.group(1)) <= 31 and 1850 < int(m.group(3)) < 2030 else None)(re.match(r"([0-9]{1,2})/([0-9]{1,2})/([0-9]{4})", str(s or "")))
+    iso = lambda s: s if re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", str(s or "")) else (lambda m: f"{m.group(3)}-{int(m.group(2)):02d}-{int(m.group(1)):02d}" if m and 1 <= int(m.group(2)) <= 12 and 1 <= int(m.group(1)) <= 31 and 1850 < int(m.group(3)) < 2030 else None)(re.match(r"([0-9]{1,2})/([0-9]{1,2})/([0-9]{4})", str(s or "")))
     F, N = {}, collections.defaultdict(set); test = [0, 0]
     for r, x in B.items():
         f = [str(int(x["folio"]))] if str(x.get("folio") or "").isdigit() else folios(r); k = cle(x["nom"]); N[k].add(r)
@@ -252,13 +276,13 @@ def recolte(R):
     print(f"[pa] folio déduit du RUC : {test[1]} justes, {test[0]} différents", flush=True)
     nb = collections.Counter(); seuls = collections.Counter()
     for v in sorted(V.values(), key=str):
-        folio, nom, etat, module, deb, sus, typ = v; folio = folio.lstrip("0") or "0"; k = cle(nom); r = F.get((folio, k[:5])) or (next(iter(N[k])) if len(N.get(k, ())) == 1 and k else None); e = str(etat or "").strip().upper(); st = RETENUS.get(e, "radie" if e else "autre")
+        folio, nom, etat, module, deb, sus, typ = v[:7]; avant = v[7] if len(v) > 7 else None; folio = folio.lstrip("0") or "0"; k = cle(nom); r = (avant if avant in B else None) or F.get((folio, k[:5])) or (next(iter(N[k])) if len(N.get(k, ())) == 1 and k else None); e = str(etat or "").strip().upper(); st = RETENUS.get(e, "radie" if e else "autre")
         if r and B[r].get("vu") and B[r]["vu"] != folio:
             r = None
         if r is None:
             if len(nom) < 2:
                 continue
-            r = f"{'P' if typ == 'Personas' else 'M'}-{folio}"; seuls[r] += 1; r += f"-{seuls[r]}" if seuls[r] > 1 else ""; B[r] = {"nom": nom, "source": S_RECH}; nb["ajoutées"] += 1
+            r = f"{'P' if typ == 'Personas' else 'M'}-{folio}"; seuls[r] += 1; r = avant or r + (f"-{seuls[r]}" if seuls[r] > 1 else ""); B[r] = {"nom": nom, "source": S_RECH}; nb["ajoutées"] += 1
         else:
             nb["rapprochées"] += 1
         x = B[r]; x["vu"] = folio; x["folio"] = folio; x["date_debut"] = iso(deb); x["x_date_suspension"] = iso(sus); x["x_etat_registre"] = e or None; nb[e] += 1
@@ -290,8 +314,8 @@ def recolte(R):
     if garde:
         d = pd.concat([d, pd.DataFrame(garde).reindex(columns=[c for c in a.columns if c in R.COLS])], ignore_index=True)
     d = d.drop_duplicates("id"); print(f"[pa] {len(d)} lignes ; remplies {d.notna().sum().to_dict()} ; statuts {d['statut'].value_counts().to_dict()} ; formes {d['forme_brute'].value_counts().head(25).to_dict()} ; sources {d['source'].value_counts().to_dict()} ; noms répétés {int(d['nom'].str.upper().duplicated().sum())}", flush=True)
-    R.ecrire("pa", d, {"source": "Registro Público de Panamá et Dirección General de Ingresos", "licence": LICENCE, "lu_le": time.strftime("%Y-%m-%d"), "partiel": True, "note": "listes officielles du registre (sociétés suspendues et dissoutes) et du fisc ; les sociétés en règle manquent en partie" + ("" if complet else " ; recherche du registre inachevée")})
-    if complet:
+    R.ecrire("pa", d, {"source": "Registro Público de Panamá et Dirección General de Ingresos", "licence": LICENCE, "lu_le": time.strftime("%Y-%m-%d"), "recherche_du": du, "partiel": True, "note": "listes officielles du registre (sociétés suspendues et dissoutes) et du fisc ; les sociétés en règle manquent en partie" + ("" if complet else " ; recherche du registre inachevée")})
+    if complet and L:
         L.fini()
 
 
