@@ -41,22 +41,31 @@ def wp(b):
         print("   ", (d.get("date") or "")[:10], d.get("mime_type") or d.get("subtype") or d.get("type"), H.unescape((d.get("title") or {}).get("rendered", "") if isinstance(d.get("title"), dict) else str(d.get("title")))[:80], (d.get("source_url") or d.get("url") or d.get("link") or "").replace("https://", "")[:150], flush=True)
 
 
+def tableur(b, R):   # feuilles, dimensions et en-têtes ; les valeurs sont masquées
+    import io
+    import subprocess, sys
+    subprocess.run([sys.executable, "-m", "pip", "install", "-q", "openpyxl", "xlrd"], check=False)
+    try:
+        S = R.pd.read_excel(io.BytesIO(b), sheet_name=None, header=None, dtype=str)
+    except Exception as e:
+        print("   illisible", type(e).__name__, str(e)[:100], b[:4], flush=True); return
+    for k, d in list(S.items())[:12]:
+        print("   feuille", R.masque(k), d.shape, "remplissage", [int(d[c].notna().sum()) for c in d.columns[:14]], "distincts", [int(d[c].nunique()) for c in d.columns[:14]], flush=True)
+        for i in range(min(4, len(d))):
+            print("      ligne", i, [R.masque(x)[:28] for x in d.iloc[i].tolist()[:14]], flush=True)
+
+
 def sonde(R):
-    P = R.Poli()
-    essai(P, "https://portal.sat.gob.gt/robots.txt", lambda b: print(b.decode()[:600]))
-    essai(P, "https://portal.sat.gob.gt/portal/", noms("https://portal.sat.gob.gt/portal/", r"list|retenci|contribuyent|omiso|descarg|estad|regist|autoriz|import|export|aduan|transpar|informaci|especial"))
-    S = "https://portal.sat.gob.gt/portal/wp-json/wp/v2/"
-    for q in ("listado", "agentes de retencion", "contribuyentes especiales", "omisos", "no autorizados", "NIT", "importadores", "emisores", "inactivos", "cancelados"):
-        essai(P, S + "media?per_page=40&_fields=date,mime_type,title,source_url&search=" + urllib.parse.quote(q), wp)
-    for h in ("https://principal.registromercantil.gob.gt/", "https://www.registromercantil.gob.gt/datos-estadisticos/", "https://www.registromercantil.gob.gt/informacion-publica/", "https://eportal.registromercantil.gob.gt/"):
-        essai(P, h, noms(h, n=90))
-    essai(P, "https://principal.registromercantil.gob.gt/wp-json/wp/v2/media?per_page=60&_fields=date,mime_type,title,source_url", wp)
-    M = "https://www.mineco.gob.gt/"; essai(P, M, noms(M))
-    essai(P, "https://www.inguat.gob.gt/", noms("https://www.inguat.gob.gt/", r"regist|direct|informaci|empresa|transpar|estad"))
-    for q in ("listado", "empresas", "hospedaje", "agencias de viaje", "registro", "directorio"):
-        essai(P, "https://inguat.gob.gt/wp-json/wp/v2/media?per_page=40&_fields=date,mime_type,title,source_url&search=" + urllib.parse.quote(q), wp)
-    for h in ("https://www.mspas.gob.gt/", "https://www.maga.gob.gt/", "https://www.diaco.gob.gt/", "https://www.marn.gob.gt/", "https://www.igssgt.org/", "https://www.mintrabajo.gob.gt/", "https://export.com.gt/", "https://www.bvnsa.com.gt/", "https://www.registrospropiedadintelectual.gob.gt/", "https://www.rpi.gob.gt/", "https://www.camaradecomercio.org.gt/", "https://ccg.com.gt/", "https://www.industriaguate.com/", "https://dca.gob.gt/", "https://www.dgac.gob.gt/", "https://www.cnee.gob.gt/", "https://inacop.gob.gt/", "https://www.ingecop.gob.gt/", "https://conred.gob.gt/", "https://www.minfin.gob.gt/"):
-        essai(P, h, noms(h, r"list|direct|empres|registr|establecim|licenc|autoriz|estad|socios|agremiad|cooperat|abiert", 60))
+    P = R.Poli(); B = "https://principal.registromercantil.gob.gt/"
+    for f in ("datosestadisticos/ESTADISTICAS_DE_SOCIEDADES_Tabla.xlsx", "datosestadisticos/ESTADISTICAS_DE_EMPRESAS_Tabla.xlsx", "datosestadisticos/ESTADISTICAS_DE_OPERACIONES_REGISTRALES_Tabla.xlsx", "wp-content/uploads/datosestadisticos/datos_estadisticos_anteriores.xls"):
+        essai(P, B + f, lambda b: tableur(b, R))
+    for h in (B + "guias/", B + "tramites/", "https://sedevirtual.registromercantil.gob.gt/"):
+        essai(P, h, noms(h, n=60))
+    for h in ("https://medicamentos.mspas.gob.gt/", "https://medicamentos.mspas.gob.gt/index.php/consultas/listados", "https://www.ingecop.gob.gt/", "https://ingecop.gob.gt/", "https://inacop.gob.gt/"):
+        essai(P, h, noms(h, r"list|direct|empres|registr|establecim|licenc|autoriz|consult|farmac|descarg|cooperat", 90))
+    S = "https://portal.sat.gob.gt/portal/"
+    for q in ("agentes-de-retencion-iva-2", "terceros-autorizados", "auxiliares-de-la-funcion-publica-aduanera", "operador-economico-autorizado-2", "operador-economico-autorizado", "union-aduanera"):
+        essai(P, S + "project/" + q + "/", noms(S, r"\.(pdf|xlsx?|csv|zip|ods)|list|consulta-de|agente|importador", 60))
 
 
 def recolte(R):
