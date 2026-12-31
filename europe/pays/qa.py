@@ -24,11 +24,14 @@ CLE = lambda n: re.sub(r"(WLL|LLC|QPSC|QSC|QFZLLC|SPC|COMPANY|CO|LTD|LIMITED)$",
 
 def lire_cra(R, P):   # registre des entreprises du numérique (régulateur CRA) : numéro du registre du commerce publié
     import collections
-    L, vus, etq, der, p = [], set(), collections.Counter(), 1, 1
+    L, vus, etq, der, p = [], set(), collections.Counter(), 1, 1; trous = 0
     while p <= der and p <= 400:
         c, e, b = P.lire(f"{CRA}?page={p}"); x = b.decode("utf-8", "replace"); C = x.split('class="details-part"')[1:]
         if c != 200 or not C:
-            print("[qa] cra : page", p, "HTTP", c, len(b), "sans fiche, arrêt"); break
+            print("[qa] cra : page", p, "HTTP", c, len(b), "sans fiche"); trous += 1; p += 1
+            if trous > 2:
+                break
+            continue
         der = max([der] + [int(n) for n in re.findall(r"[?&]page=(\d+)", x)]); neuf = 0
         for t in C:
             s = {txt(a): txt(v) for a, v in re.findall(r'(?s)class="Subitem"[^>]*>\s*<p>(.*?)</p>\s*<h6>(.*?)</h6>', t)}; etq.update(s.keys())
@@ -74,24 +77,28 @@ def lire_qdb(R, P):   # ni dirigeant, ni téléphone, ni adresse électronique
 
 def lire_moph(R, P):   # pages suivantes par les boutons du formulaire public, une à une
     import hashlib
-    c, e, b = P.lire(MOPH); x = b.decode("utf-8", "replace"); L = {}; p = 1; faits = set()
+    c, e, b = P.lire(MOPH); x = b.decode("utf-8", "replace"); L = {}; p = 1; total = vide = 0
     while p <= 400:
         n0 = len(L)
         for t in x.split("abroad-list-item")[1:]:
+            total += 1
             nom, ty = (txt((re.search(rf"(?s)<{h}[^>]*>(.*?)</{h}>", t) or [0, ""])[1]) for h in ("h4", "h5")); zone = txt((re.search(r'(?s)fa-hospital".*?<span[^>]*>(.*?)</span>', t) or [0, ""])[1])
             if nom:
                 L.setdefault(nom.upper(), {"numero": "MOPH-" + hashlib.sha1(nom.upper().encode()).hexdigest()[:12], "nom": nom, "activite_brute": ty or "Établissement de santé", "source": "Ministère de la Santé publique, établissements de santé"})
         G = [(H.unescape(h), txt(t)) for h, t in re.findall(r'(?s)<a\b[^>]*href="(javascript:WebForm_DoP[^"]*(?:rptPaging|lnk)[^"]*)"[^>]*>(.*?)</a>', x)]
         if p == 1:
             print("[qa] santé : boutons", [(re.sub(r".*?ctl00\$rpt", "rpt", re.search(r'"([^"]+)"', h).group(1)), t[:12]) for h, t in G], flush=True)
-        g = next((h for h, t in G if t == str(p + 1)), None) or (next((h for h, t in G if t in (">", "»", "...", "Next", "›")), None) if G else None)
-        if not g or (p > 1 and len(L) == n0):
+        g = next((h for h, t in G if t == str(p + 1)), None) or next((h for h, t in G if "lbtnNext" in h), None)
+        vide = vide + 1 if len(L) == n0 else 0
+        if p < 8:
+            print("[qa] santé : page", p, "fiches", total, "noms", len(L), "numéros de page", [t for h, t in G], flush=True)
+        if not g or vide > 5:
             break
         f = champs(x); f["__EVENTTARGET"] = re.search(r'"([^"]+)"', g).group(1); f["__EVENTARGUMENT"] = ""
         c, e, b = P.lire(MOPH, data=urllib.parse.urlencode(f).encode(), entetes={"Content-Type": "application/x-www-form-urlencoded"}); x = b.decode("utf-8", "replace"); p += 1
         if c != 200:
             print("[qa] santé : HTTP", c); break
-    print("[qa] santé :", len(L), "établissements,", p, "pages", flush=True); return list(L.values())
+    print("[qa] santé :", len(L), "noms,", total, "fiches,", p, "pages", flush=True); return list(L.values())
 
 
 def assembler(R):
