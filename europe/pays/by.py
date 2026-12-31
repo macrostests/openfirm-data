@@ -66,39 +66,53 @@ def _forme(R, o, k="", n=0, d=None):
 SPD, COL = "https://tech.eaeunion.org/spd2", "kbdallread.service-prop-35_1-conformityDocDetailsType"
 
 
+def _dem(R, P, ch, q, t=170):
+    import time
+    d = time.time()
+    try:
+        c, e, b = P.lire(SPD + ch, data=json.dumps(q).encode(), entetes={"Content-Type": "text/plain", "Accept": "application/json"}, timeout=t)
+    except Exception as x:
+        print("[by] EAEU", type(x).__name__, str(x)[:120], f"{time.time() - d:.0f} s", flush=True); return None
+    print("[by] EAEU", c, len(b), f"{time.time() - d:.1f} s", b.decode("utf-8", "replace")[:200] if c != 200 else "", flush=True)
+    return json.loads(b).get("result") if c == 200 else None
+
+
+def _taux(L):
+    d = {}
+    def f(o, k):
+        if isinstance(o, dict):
+            for a, v in o.items():
+                f(v, k + "." + a)
+        elif isinstance(o, list):
+            for v in o[:1]:
+                f(v, k + "[]")
+        elif o not in (None, ""):
+            d.setdefault(k, [0, set()]); d[k][0] += 1; d[k][1].add(str(o))
+    for x in L:
+        f(x, "")
+    return d
+
+
 def sonde(R):
     # 31.12 : grp.nalog.gov.by (un numéro à la fois) répond 429 après cinq demandes : ne plus l'interroger. Registre des PME (lkfl) : captcha.
-    import time, urllib.request, urllib.error
     P = R.Poli()
     try:
-        c, e, b = P.lire("https://api.justbel.info/api/LiquidationAPI/FindMyRequest?" + urllib.parse.urlencode({"registrationNumber": "", "name": "", "publishDateFrom": "2026-12-01", "publishDateTo": "2026-12-07", "startLiquidationDateFrom": "", "startLiquidationDateTo": "", "entityState": "all"}))
-        print("[by] justbel", c, b.decode("utf-8", "replace")[:300] if c != 200 else len(b), flush=True)
+        R.telecharger("https://core.justbel.info/robots.txt", "/tmp/r.txt"); print("[by] robots de core.justbel.info lu", len(open("/tmp/r.txt", "rb").read()), flush=True)
     except Exception as x:
-        print("[by] justbel", type(x).__name__, str(x)[:100], flush=True)
-    T = {"Content-Type": "text/plain", "Accept": "application/json"}
-    def dem(ch, q, t=120):
-        d = time.time()
-        try:
-            c, e, b = P.lire(SPD + ch, data=json.dumps(q).encode(), entetes=T, timeout=t)
-        except Exception as x:
-            print("[by] EAEU", ch[:90], type(x).__name__, str(x)[:120], f"{time.time() - d:.0f} s", flush=True); return None
-        print("[by] EAEU", c, len(b), ch[:60], f"{time.time() - d:.1f} s", b.decode("utf-8", "replace")[:200] if c != 200 else "", flush=True)
-        try:
-            return json.loads(b) if c == 200 else None
-        except Exception:
-            print("    pas du json", flush=True)
-    j = dem(f"/find?collection={COL}&limit=1", {"unifiedCountryCode.value": "BY"}); print("    ", _forme(R, j), flush=True)
-    a = {"applicantDetails": 1, "docStartDate": 1, "unifiedCountryCode": 1}
-    j = dem(f"/find?collection={COL}&limit=200&fields=" + urllib.parse.quote(json.dumps(a)), {"unifiedCountryCode.value": "BY"})
-    if isinstance(j, list) and j:
-        print("     champs", collections_compte(j), flush=True)
-    j = dem(f"/aggregate?collection={COL}", [{"$match": {"unifiedCountryCode.value": "BY"}}, {"$count": "n"}]); print("    total BY", j if j and len(str(j)) < 200 else R.masque(j), flush=True)
-    j = dem("/aggregate?collection=kbdallread.service-prop-35_1-conformityDocDetailsType-cache2", [{"$limit": 1}]); print("    ", _forme(R, j), flush=True)
-
-
-def collections_compte(L):
-    d = {}
-    for x in L:
-        for k, v in (x.get("applicantDetails") or {}).items():
-            d.setdefault(k, 0); d[k] += v not in (None, "", [], {})
-    return d
+        print("[by] robots de core.justbel.info :", type(x).__name__, str(x)[:120], flush=True)
+    for nom, m in (("BY", {"unifiedCountryCode.value": "BY"}), ("demandeur BY, document d'un autre pays", {"unifiedCountryCode.value": {"$ne": "BY"}, "applicantDetails.unifiedCountryCode.value": "BY"}),
+                   ("fabricant BY, autre pays", {"unifiedCountryCode.value": {"$ne": "BY"}, "technicalRegulationObjectDetails.manufacturerDetails.unifiedCountryCode.value": "BY"})):
+        r = _dem(R, P, f"/aggregate?collection={COL}", [{"$match": m}, {"$count": "n"}]); print("    ", nom, r, flush=True)
+        for pas in (0, 60000):
+            r = _dem(R, P, f"/aggregate?collection={COL}", [{"$match": m}, {"$skip": pas}, {"$limit": 400}, {"$project": {"applicantDetails": 1, "f": "$technicalRegulationObjectDetails.manufacturerDetails"}}])
+            if r:
+                for k, (n, v) in _taux(r).items():
+                    if "_id" not in k:
+                        f = {}
+                        for x in v:
+                            q = "9" * len(x) if x.isdigit() else "texte"; f[q] = f.get(q, 0) + 1
+                        ex = sorted(v)[:4] if re.search("Code|codeList|KindName|SchemeAg", k) and len(v) < 12 else ""
+                        print("       ", len(r), k, n, "remplis,", len(v), "valeurs", dict(sorted(f.items(), key=lambda z: -z[1])[:3]), ex, flush=True)
+    r = _dem(R, P, f"/aggregate?collection={COL}", [{"$match": {"unifiedCountryCode.value": "BY"}}, {"$group": {"_id": "$applicantDetails.businessEntityId"}}, {"$count": "n"}]); print("     identifiants distincts :", R.masque(r), r if r and "n" in r[0] else "", flush=True)
+    r = _dem(R, P, f"/aggregate?collection={COL}", [{"$match": {"unifiedCountryCode.value": "BY"}}, {"$group": {"_id": "$applicantDetails.businessEntityName"}}, {"$count": "n"}]); print("     noms distincts :", r if r and "n" in r[0] else "", flush=True)
+    b = _essai(R, P, "https://tech.eaeunion.org/tech/registers/35-1/assets/i18n/data/ru.json").decode("utf-8", "replace"); print("    conditions :", [x[:300] for x in re.findall(r'"([^"]*(?:лиценз|условия|использован)[^"]*)"', b)][:8], flush=True)
