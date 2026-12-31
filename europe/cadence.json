@@ -685,9 +685,7 @@
   "donne": [
    "zm",
    "cr",
-   "gt",
-   "hn",
-   "pa"
+   "hn"
   ]
  },
  "mw": {
@@ -1124,6 +1122,126 @@
   "registre": "Pakistan, fisc et chambres, partiel",
   "donne": [
    "pk"
+  ]
+ },
+ "p-ma": {
+  "freq": "mensuel",
+  "jour": 6,
+  "registre": "Maroc, annonces légales du Bulletin officiel depuis 2020, partiel",
+  "donne": [
+   "ma"
+  ]
+ },
+ "p-bd": {
+  "freq": "mensuel",
+  "jour": 7,
+  "registre": "Bangladesh, listes officielles, partiel",
+  "donne": [
+   "bd"
+  ]
+ },
+ "p-sa": {
+  "freq": "mensuel",
+  "jour": 8,
+  "registre": "Arabie saoudite, SFDA, très partiel",
+  "donne": [
+   "sa"
+  ]
+ },
+ "p-ae": {
+  "freq": "mensuel",
+  "jour": 9,
+  "registre": "Émirats, listes officielles et zone franche Dubai South, partiel",
+  "donne": [
+   "ae"
+  ]
+ },
+ "p-ug": {
+  "freq": "mensuel",
+  "jour": 5,
+  "registre": "Ouganda, listes de l'URSB, partiel",
+  "donne": [
+   "ug"
+  ]
+ },
+ "p-az": {
+  "freq": "mensuel",
+  "jour": 14,
+  "registre": "Azerbaïdjan, listes officielles, partiel",
+  "donne": [
+   "az"
+  ]
+ },
+ "p-by": {
+  "freq": "mensuel",
+  "jour": 15,
+  "registre": "Biélorussie, certificats de conformité, partiel",
+  "donne": [
+   "by"
+  ]
+ },
+ "p-gt": {
+  "freq": "mensuel",
+  "jour": 16,
+  "registre": "Guatemala, bulletin du Registro Mercantil depuis 2021, partiel",
+  "donne": [
+   "gt"
+  ]
+ },
+ "p-pa": {
+  "freq": "mensuel",
+  "jour": 17,
+  "registre": "Panama, sociétés suspendues et dissoutes du registre, listes du fisc, partiel",
+  "donne": [
+   "pa"
+  ]
+ },
+ "p-bo": {
+  "freq": "mensuel",
+  "jour": 18,
+  "registre": "Bolivie, listes officielles, très partiel",
+  "donne": [
+   "bo"
+  ]
+ },
+ "p-ve": {
+  "freq": "mensuel",
+  "jour": 19,
+  "registre": "Venezuela, marques et listes sectorielles, partiel",
+  "donne": [
+   "ve"
+  ]
+ },
+ "p-ir": {
+  "freq": "mensuel",
+  "jour": 20,
+  "registre": "Iran, unités industrielles, partiel",
+  "donne": [
+   "ir"
+  ]
+ },
+ "p-mm": {
+  "freq": "mensuel",
+  "jour": 12,
+  "registre": "Myanmar, listes officielles, partiel",
+  "donne": [
+   "mm"
+  ]
+ },
+ "p-et": {
+  "freq": "mensuel",
+  "jour": 21,
+  "registre": "Éthiopie, listes officielles, partiel",
+  "donne": [
+   "et"
+  ]
+ },
+ "p-qa": {
+  "freq": "mensuel",
+  "jour": 22,
+  "registre": "Qatar, listes officielles, très partiel",
+  "donne": [
+   "qa"
   ]
  }
 }

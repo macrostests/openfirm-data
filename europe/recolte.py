@@ -659,7 +659,7 @@ def gleif():
     actifs = d[d["Entity.EntityStatus"] == "ACTIVE"]["Entity.LegalAddress.Country"].value_counts()
     ch = d[d["Entity.LegalAddress.Country"] == "CH"]
     # 20.12 (Louis : « TOUS les pays ») : socle mondial. Chaque pays sans registre national récolté reçoit ses entités GLEIF.
-    NATIONAUX = {"za", "vn", "tr", "pk", "rs", "bg", "ke", "eg", "mh", "ru", "nz", "zm", "ph", "nl", "it", "ae", "my", "om", "tz", "tn", "vu", "cg", "ga", "td", "ch", "gb", "fr", "no", "ie", "ee", "lv", "fi", "cz", "sk", "se", "si", "au", "br", "ca", "sg", "jp", "ar", "pe", "ec",
+    NATIONAUX = {"ma", "pa", "gt", "ir", "az", "by", "bd", "ve", "et", "sa", "mm", "bo", "qa", "za", "vn", "tr", "pk", "rs", "bg", "ke", "eg", "mh", "ru", "nz", "zm", "ph", "nl", "it", "ae", "my", "om", "tz", "tn", "vu", "cg", "ga", "td", "ch", "gb", "fr", "no", "ie", "ee", "lv", "fi", "cz", "sk", "se", "si", "au", "br", "ca", "sg", "jp", "ar", "pe", "ec",
                  "py", "il", "tw", "cl", "md", "cy", "mt", "mx", "co", "es", "pl", "us", "do",
                  "de", "lt", "ua", "is", "ro", "mn", "ba", "lu", "al", "hk", "tg", "li", "cm", "gn", "so", "am", "ws", "sb", "uz", "pf", "ne", "cu", "kr", "be", "ge", "bs", "pr", "mk", "nu", "ai", "na", "iq", "bb", "la", "cw", "vi", "lc", "dm", "vc", "gp", "mq", "gf", "re", "pm", "yt", "bl", "mf", "ax", "sj", "nf", "cx", "cc", "mu", "ml",
                  "lk", "fk", "uy", "fj", "ao", "bt", "jm", "gh", "ng", "lr", "gr", "pt", "dk", "hu", "hr", "id", "th", "in", "ug", "to", "cr", "kz", "aw", "fo", "me", "mc", "gg", "ls", "at", "bf", "ci"}   # 21.12 : sans eux, la mise à jour GLEIF du samedi écrasait leur registre national
@@ -13174,14 +13174,14 @@ class Poli:
     (401, 403, 407, 418, 429, 451, 999, page anti-robot ou captcha même en code 200). Rend (code, en-têtes, octets). Un 404 ou un 500 est rendu, pas levé."""
     REFUS = re.compile(rb"(?i)request rejected|access denied|attention required|just a moment\.\.\.|cf-chl|cf_chl|_incapsula_|sucuri website firewall|radware|captcha-delivery|px-captcha|unusual traffic|verify you are (?:a )?human")
 
-    def __init__(self, pause=1.1):
-        self.pause, self.vu, self.morts = pause, {}, {}
+    def __init__(self, pause=1.1, accord=()):   # accord : sites dont Louis a autorisé la lecture malgré leur robots.txt (carte, date notée dans le fichier du pays)
+        self.pause, self.accord, self.vu, self.morts = pause, set(accord), {}, {}
 
     def lire(self, url, data=None, entetes=None, timeout=120, maxi=None):
         h = urllib.parse.urlsplit(url).netloc
         if h in self.morts:
             raise Refus(f"{h} : arrêté ({self.morts[h]})")
-        if not permis(url):
+        if h not in self.accord and not permis(url):
             raise Refus(f"{h} : robots.txt interdit ou illisible")
         time.sleep(max(0, self.pause - (time.time() - self.vu.get(h, 0)))); self.vu[h] = time.time()
         try:
@@ -13211,7 +13211,21 @@ def masque(v):   # forme d'une valeur, sans la valeur : « Aaaa 999 »
 
 
 def par_pays(cc):   # le pays a son propre fichier : les récoltes groupées (marchés publics) ne réécrivent pas sa base
-    return os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), "pays", f"{cc}.py"))
+    f = os.path.join(os.path.dirname(os.path.abspath(__file__)), "pays", f"{cc}.py")
+    return os.path.exists(f) and "\ndef recolte(" in open(f, encoding="utf8").read()
+
+
+def sonde_privee(f):   # 31.12 : le journal est public ; ce qu'affiche un essai est chiffré (europe/pays/_journal.pem), seul un nombre de lignes reste lisible
+    import contextlib, subprocess, traceback
+    b = io.StringIO(); e = None
+    with contextlib.redirect_stdout(b), contextlib.redirect_stderr(b):
+        try:
+            f(sys.modules[__name__])
+        except BaseException as x:
+            e = type(x).__name__; traceback.print_exc()
+    k = os.path.join(os.path.dirname(os.path.abspath(__file__)), "pays", "_journal.pem")
+    c = subprocess.run(["openssl", "cms", "-encrypt", "-aes256", "-binary", "-outform", "PEM", k], input=gzip.compress(b.getvalue().encode()), capture_output=True, check=True).stdout.decode()
+    print(f"essai : {b.getvalue().count(chr(10))} lignes, chiffrées ; erreur {e}", flush=True); print(c, flush=True)
 
 
 def module_pays(code):   # 31.12 : un fichier par pays, europe/pays/<cc>.py : « s-<cc> » appelle sonde(R), « p-<cc> » appelle recolte(R) ; R = ce programme
@@ -13221,7 +13235,7 @@ def module_pays(code):   # 31.12 : un fichier par pays, europe/pays/<cc>.py : «
     if not m or not os.path.exists(f):
         raise KeyError(code)
     sp = importlib.util.spec_from_file_location("pays_" + m.group(2).replace("-", "_"), f); o = importlib.util.module_from_spec(sp); sp.loader.exec_module(o); sys.stdout = SortieMasquee(sys.stdout)
-    (o.sonde if m.group(1) == "s" else o.recolte)(sys.modules[__name__])
+    sonde_privee(o.sonde) if m.group(1) == "s" else o.recolte(sys.modules[__name__])
 
 
 if __name__ == "__main__":

@@ -50,7 +50,7 @@ def faire(cli, cc):
     tiroirs = [open(f"/tmp/t/{i:03d}", "w", encoding="utf-8") for i in range(256)]
     vus, actives = set(), 0
     # 23.12 : Macao (commerçants) et Zimbabwe (noms sans mot de société) : peut-être des particuliers, aucune fiche
-    melange = os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), "pays", f"{cc}.py"))   # 31.12 : pays réunis à partir de plusieurs listes (europe/pays) : ni individuelle, ni nom sans forme dont on ignore si c'est une personne
+    fp = os.path.join(os.path.dirname(os.path.abspath(__file__)), "pays", f"{cc}.py"); melange = os.path.exists(fp) and "\ndef recolte(" in open(fp, encoding="utf8").read()   # 31.12 : pays réunis à partir de plusieurs listes (europe/pays) : ni individuelle, ni nom sans forme dont on ignore si c'est une personne
     sans_ind = melange or cc in ("mo", "zw", "be")   # 30.12 : Belgique, personnes physiques marquées dans recolte.py
     for lot in pf.iter_batches(batch_size=200000, columns=["id"] + CHAMPS + (["individuelle"] if sans_ind else [])):
         for r in lot.to_pylist():
