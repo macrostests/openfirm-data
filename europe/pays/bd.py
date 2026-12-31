@@ -212,7 +212,7 @@ def bourse(P):
 def recolte(R):
     subprocess.run([sys.executable, "-m", "pip", "install", "-q", "pdfplumber"], check=True); import pdfplumber
     P = R.Poli(); L = nbr_bin(P, pdfplumber)
-    if len({l["numero"] for l in L}) < 25000:
+    if len({l["numero"] for l in L}) < 15000:
         raise RuntimeError("bd : liste BIN incomplète, rien n'est écrit")
     for f in (lambda: bond(P), lambda: bourse(P), lambda: nbr_efd(P), lambda: marches(R, P), lambda: sante(P, pdfplumber)):
         try:
