@@ -89,33 +89,13 @@ def ods(f, maxi=None):
 
 
 def sonde(R):
-    t = page(R, "https://www.igf.gov.pt/subvencoes-publicas", 0, r"(?i)subven|xls|csv|ods|lista|reporta")
-    x = t[t.find("subven"):]; print("[igf]", re.sub(r"\s+", " ", re.sub("<[^>]+>", " ", t[t.lower().find("listagem das"):][:3000]))[:1500])
-    for u in sorted(set(re.findall(r'href="(/listagem[^"]+)"', t))):
-        u = "https://www.igf.gov.pt" + u
-        try:
-            f = "/tmp/igf.bin"; n = R.telecharger(u, f); tete = open(f, "rb").read(300); print("[igf]", u[23:], n, tete[:4], tete[:200] if tete[:2] != b"PK" else "")
-            if tete[:2] == b"PK":
-                c = {}; 
-                for fe, L in ods(f):
-                    c.setdefault(fe, [0, []]); c[fe][0] += 1
-                    if len(c[fe][1]) < 9:
-                        c[fe][1].append([MASQUE(v)[:30] if re.search(r"\d", v) else v[:30] for v in L if v][:14] if c[fe][0] < 7 else [])
-                for k, v in c.items():
-                    print("[igf]   ", k, v[0], v[1])
-        except Exception as e:
-            print("[igf]", u, type(e).__name__, str(e)[:150])
-        time.sleep(1)
-    for a in range(2014, 2025):
-        for m in ("listagem-das-subvencoes-e-beneficios-publicos-de-%d-ods", "listagem-das-subvencoes-e-beneficios-publicos-de-%d"):
-            s, d, k = lire(R, "https://www.igf.gov.pt/" + m % a, 200); print("[igf]", a, s, k.get("Content-Type"), k.get("Content-Length")); time.sleep(1)
-            if s == 200:
-                break
-    page(R, "https://compete2030.gov.pt/operacoes/", 700, ".", 100)
-    tableau(R, "https://alentejo.portugal2030.pt/wp-content/uploads/sites/13/2026/12/lista_operacoes_31_outubro2026.xlsx")
-    page(R, "https://difusaocentroportugal2030.ccdrc.pt/ProjetosAprovados.aspx", 400, ".")
-    page(R, "https://www.iapmei.pt/media/f1855c7f/20260812-003318_Beneficios_2017_site.xlsx", 0); tableau(R, "https://www.iapmei.pt/media/f1855c7f/20260812-003318_Beneficios_2017_site.xlsx")
-    t = page(R, "https://www.ers.pt/pt/prestadores/servicos/pesquisa-de-prestadores/", 0, "(?i)pesquisa|api"); print("[ers]", re.findall(r"(?is)<(?:form|iframe)[^>]*>", t)[:5])
+    s, d, k = lire(R, "https://www.igf.gov.pt/subvencoes-publicas", 5000000); t = d.decode("utf8", "replace"); print("[igf]", s)
+    for h, x in re.findall(r'(?is)<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>', t[t.lower().find("listagem das"):]):
+        x = re.sub(r"\s+", " ", re.sub("<[^>]+>", " ", x)).strip()
+        if re.search("(?i)listage|subven|20[12]\\d", x + h):
+            print("[igf]", x[:80], "->", h[:200])
+    for u in ("https://lisboa.portugal2030.pt/projetos-aprovados/", "https://lisboa.portugal2030.pt/lista-de-operacoes-aprovadas/", "https://norte2030.pt/", "https://sustentavel2030.gov.pt/", "https://mar2030.pt/", "https://madeira2030.pt/", "https://acores2030.azores.gov.pt/", "https://www.ifap.pt/portal/", "https://www.adcoesao.pt/", "https://centro2030.pt/resultados/projetos-aprovados/", "https://pt2030.azores.gov.pt/", "https://www.fct.pt/", "https://www.aicep.pt/", "https://www.compete2020.gov.pt/", "https://www.norte2020.pt/", "https://www.centro2020.pt/", "https://info.portaldasfinancas.gov.pt/pt/Grandes_Contribuintes/Cadastro_Grandes_Contribuintes/Paginas/Listas_Publicadas.aspx"):
+        page(R, u, 60, r"(?i)[.](xlsx?|csv|ods)|lista|aprovad|benefici", 14)
 
 
 PM = re.compile(r"(?:[56]\d|7[12789]|9[0189])\d{7}")   # personnes morales et entités assimilées ; 1, 2, 3, 45, 70, 74, 75 et 8 : personnes physiques, successions, anciens indépendants
