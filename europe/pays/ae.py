@@ -19,31 +19,21 @@ def liens(b, m):
     return list(dict.fromkeys(h[:170] for h in re.findall(r'(?:href|src|action)="([^"]+)"', x) if re.search(m, h)))
 
 
+def forme(b, n=1500):   # balises de formulaire, noms de champs, adresses de scripts : aucune donnée
+    x = b.decode("utf-8", "replace")
+    t = [re.sub(r"\s+", " ", re.sub(r'value="[^"]{40,}"', 'value="…"', q))[:200] for q in re.findall(r"(?s)<(?:form|input|select|iframe|script|table|th)\b[^>]*>", x)]
+    print("    balises", t[:45]); print("    appels", list(dict.fromkeys(re.findall(r"""["'](?:https?:)?[/\w.:-]*(?:api|search|director|regist|remot)[\w./?=&-]*["']""", x, re.I)))[:30], "lignes", len(re.findall("<tr", x)), "options", len(re.findall("<option", x)), flush=True)
+
+
 def sonde(R):
     P = R.Poli()
-    # portail CKAN historique des Émirats
-    vus = set()
-    for q in ("company", "companies", "license", "establishments", "directory", "register", "شركات", "رخص", "منشآت"):
-        b = lire(R, P, f"https://data.bayanat.ae/api/3/action/package_search?rows=200&q={Q(q)}")
-        if b is None:
-            break
-        try:
-            r = json.loads(b)["result"]
-        except Exception as e:
-            print("[ae] pas du JSON", type(e).__name__); break
-        print(f"[ae] '{q}' : {r['count']}")
-        for p in r["results"]:
-            if p["name"] in vus:
-                continue
-            vus.add(p["name"]); print("  ", p["name"][:80], "|", (p.get("organization") or {}).get("name"), "|", p.get("license_title"), "|", [(x.get("format"), x.get("url", "")[-60:]) for x in p["resources"]][:2])
-    b = lire(R, P, "https://opendata.fcsc.gov.ae/dataset?res_format=CSV")
-    if b: print(liens(b, "(?i)dataset|/@|api|csv|xls|js$")[:60])
-    b = lire(R, P, "https://opendata.fcsc.gov.ae/api/dataset/dubai-silicon-oasis-authority-activity-master")
-    if b: print("[ae] ", b[:700].decode("utf-8", "replace"))
-    for u in ("https://www.adgm.com/public-registers", "https://www.moet.gov.ae/en/moec-opendata?delta=60", "https://data.dubai/", "https://www.dmcc.ae/business-search",
-              "https://data.sharjah.ae/", "https://www.sharjah.gov.ae/", "https://scc.ajman.ae/en/datasets", "https://opendata.rak.ae/", "https://data.abudhabi/", "https://www.centralbank.ae/en/our-operations/licensing/", "https://www.sca.gov.ae/en/open-data.aspx", "https://www.mohre.gov.ae/en/open-data.aspx", "https://www.saif-zone.com/", "https://rakez.com/"):
+    for u in ("https://dmccsf.my.salesforce-sites.com/Business_directory_Page", "https://dmcc.ae/business-directory", "https://dmcc.ae/public-register",
+              "https://www.adgm.com/operating-in-adgm/e-services/online-registry-solution", "https://www.uaecma.gov.ae/en/open-data/licensed-companies", "https://www.uaecma.gov.ae/en/open-data/companies",
+              "https://www.dhcc.ae/", "https://www.dso.ae/", "https://www.dafz.ae/en/", "https://www.hfza.ae/", "https://www.dubaichamber.com/", "https://www.sharjah.gov.ae/robots.txt", "https://www.sedd.ae/", "https://www.ajmanded.ae/", "https://www.jafza.ae/", "https://dic.ae/", "https://dmc.ae/", "https://www.dubaisouth.ae/", "https://www.rakchamber.ae/", "https://www.sharjah.gov.ae/", "https://www.fujcci.ae/", "https://www.ajmanchamber.ae/"):
         b = lire(R, P, u)
-        if b: print("   ", liens(b, r"(?i)regist|director|dataset|\.csv|\.xls|open-?data|compan|licen|/api")[:40])
+        if b:
+            print("    liens", liens(b, r"(?i)regist|director|\.csv|\.xls|open-?data|compan|member|/api")[:22])
+            if re.search("dmcc|uaecma", u): forme(b)
 
 
 def recolte(R):
