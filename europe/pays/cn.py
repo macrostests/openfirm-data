@@ -61,8 +61,19 @@ def catalogue(R, P):
 DZ = "https://www.dazhoudata.cn/oportal"
 
 
+def noter():   # la cause exacte d'un échec de lecture (code HTTP ou panne réseau), sans rien changer à la demande
+    import urllib.request
+    o = urllib.request.urlopen
+    def f(r, *a, **k):
+        try:
+            return o(r, *a, **k)
+        except Exception as x:
+            print("[cn] cause", getattr(r, "full_url", r)[:80], type(x).__name__, str(x)[:90], flush=True); raise
+    urllib.request.urlopen = f
+
+
 def sonde(R):
-    P = R.Poli(); u = DZ + "/catalog/9b4fe94ca2e94995bbee91e432089eec"
+    noter(); P = R.Poli(); u = DZ + "/catalog/9b4fe94ca2e94995bbee91e432089eec"
     try:
         t = texte(P.lire(u)[2]); vu = set()
         J = [t] + [texte(P.lire(urllib.parse.urljoin(u, x))[2]) for x in dict.fromkeys(re.findall(r'src=["\']([^"\']+[.]js[^"\']*)', t)) if "dazhoudata" in urllib.parse.urljoin(u, x) and not re.search("(?i)jquery|bootstrap|echarts|layer|swiper|ueditor|zh_CN", x)][:25]
