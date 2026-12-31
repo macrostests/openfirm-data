@@ -12,34 +12,35 @@ def essai(R, P, u, n=0, **k):
         return 0, {}, b""
 
 
+def page(R, P, u, motif=r"(?i)compan|director|regist|licen|contractor|supplier|tenant|factor|\.pdf|\.xls|member|export|page=|search|api", n=25):
+    c, e, b = essai(R, P, u, timeout=60)
+    if not b:
+        return ""
+    x = b.decode("utf-8", "replace"); t = re.search(r"(?is)<title[^>]*>(.*?)</title>", x)
+    H = {re.sub(r"[?#].*", lambda m: m.group(0)[:40], h) for h in re.findall(r'(?:href|src|action)="([^"]+)"', x) if re.search(motif, h)}
+    G = {}
+    for h in H:   # adresses groupées par dossier : pas de nom de société dans le journal
+        G.setdefault(h.rsplit("/", 2)[0] if h.count("/") > 4 else h, []).append(h)
+    print("   titre", (t.group(1).strip()[:90] if t else None), "| lignes de tableau", x.count("<tr"), "| liens", {k: len(v) for k, v in sorted(G.items(), key=lambda t: -len(t[1]))[:n]})
+    print("   formulaires", re.findall(r'<(?:input|select)[^>]*?name="([^"]{1,60})"', x)[:20], "| api", sorted(set(re.findall(r"""["'](/?(?:https?://[^"']{4,60})?/?(?:api|rest|ajax|wp-json)[^"'\s]{0,80})["']""", x)))[:12])
+    print("   th", [re.sub(r"<[^>]+>|\s+", " ", h).strip()[:40] for h in re.findall(r"(?is)<th[^>]*>(.*?)</th>", x)][:12], "| pdf", len(re.findall(r"(?i)\.pdf", x)))
+    return x
+
+
 def sonde(R):
     P = R.Poli()
-    try:
-        R.r2().download_file("openfirm-site", "_state/europe/qa/entreprises.parquet", "/tmp/qa.parquet"); a = R.pd.read_parquet("/tmp/qa.parquet")
-        print("[qa] base actuelle", len(a), a["source"].value_counts().to_dict(), a["statut"].value_counts().to_dict())
-    except Exception as x:
-        print("[qa] base actuelle :", type(x).__name__, str(x)[:100])
-    k = 0; tot = 1; L = []
-    while k < tot:
-        c, e, b = essai(R, P, f"https://www.data.gov.qa/api/explore/v2.1/catalog/datasets?limit=100&offset={k}&select=dataset_id,metas,fields")
-        try:
-            j = json.loads(b)
-        except Exception:
-            break
-        tot = j.get("total_count", 0); L += j.get("results", []); k += 100
-        if not j.get("results"):
-            break
-    print("[qa] jeux", len(L), "/", tot)
-    for d in sorted(L, key=lambda d: -(((d.get("metas") or {}).get("default") or {}).get("records_count") or 0)):
-        m = (d.get("metas") or {}).get("default") or {}; f = [x["name"] for x in d.get("fields") or []]; t = m.get("title") or ""
-        if (m.get("records_count") or 0) > 3000 or re.search(r"(?i)compan|establish|licen|contractor|supplier|hotel|clinic|pharmac|school|factor|restaurant|director|registr|شرك|منش|ترخيص", t) or re.search(r"(?i)company_?name|name_of|^name|establishment|trade_?name|facility", " ".join(f)):
-            print("[qa]", d["dataset_id"], "|", t[:90], "|", m.get("records_count"), "|", m.get("publisher"), "|", m.get("license"), "|", str(m.get("modified"))[:10], "|", ",".join(f)[:180])
-    for u in ("https://qfz.gov.qa/", "https://qstp.org.qa/", "https://www.moci.gov.qa/", "https://www.moph.gov.qa/", "https://www.qatarchamber.com/", "https://www.km.qa/", "https://www.ashghal.gov.qa/en/", "https://www.mme.gov.qa/", "https://www.qdb.qa/", "https://www.qcb.gov.qa/en/", "https://www.qe.com.qa/", "https://monaqasat.mof.gov.qa/", "https://www.qatartourism.com/", "https://www.qfcra.com/", "https://www.mm.gov.qa/", "https://hukoomi.gov.qa/en/", "https://geoportal.gisqatar.org.qa/", "https://services.gisqatar.org.qa/server/rest/services?f=json", "https://www.qatarfactories.com/"):
-        c, e, b = essai(R, P, u, timeout=40)
-        if b:
-            x = b.decode("utf-8", "replace"); t = re.search(r"(?is)<title[^>]*>(.*?)</title>", x)
-            print("   titre", (t.group(1).strip()[:80] if t else None)); H = sorted({h for h in re.findall(r'href="([^"]+)"', x) if re.search(r"(?i)compan|director|regist|licen|contractor|supplier|tenant|factor|\.pdf|\.xls|member", h)})
-            print("   liens", H[:15])
+    for u in ("https://www.data.gov.qa/api/", "https://monaqasat.mof.gov.qa/TendersOnlineServices/", "https://businessmap.moci.gov.qa/", "https://www.qcb.gov.qa/en/", "https://www.moci.gov.qa/", "https://eservices.qfc.qa/"):
+        print("[qa] permis", u, R.permis_chaine(u))
+    x = page(R, P, "https://businessmap.moci.gov.qa/")
+    for s in re.findall(r'src="([^"]+\.js[^"]*)"', x)[:8]:
+        u = urllib.parse.urljoin("https://businessmap.moci.gov.qa/", s)
+        if "businessmap" in u:
+            c, e, b = essai(R, P, u); print("   appels", sorted(set(re.findall(r"""["'`](/?[\w./:-]*(?:api|rest/services|FeatureServer|MapServer)[\w./${}?=&-]*)["'`]""", b.decode("utf-8", "replace"))))[:60])
+    for u in ("https://www.qatarchamber.com/qcci-directory/", "https://qatarcid.com/", "https://qatarcid.com/sitemap.xml", "https://qatarcid.com/robots.txt", "https://www.km.qa/Consultant/Pages/AuthorizedElectricalContractors.aspx", "https://www.km.qa/Consultant/Pages/AuthorizedWaterContractors.aspx",
+              "https://www.qdb.qa/en/develop-your-business/access-to-global-markets/exporters-directory", "https://www.qdb.qa/ar-QA/develop-your-business/access-to-global-markets/exporters-directory", "https://www.qdb.qa/sitemap.xml", "https://qstp.qa/directory/", "https://www.qfcra.com/public-registers/",
+              "https://www.qe.com.qa/en/listed-companies", "https://www.mm.gov.qa/cui/index.dox", "https://www.moph.gov.qa/arabic/OurServices/Companies/Pages/default.aspx", "https://www.qatartourism.com/en/licensing-e-services", "https://qfz.gov.qa/sitemap.xml", "https://geoportal.gisqatar.org.qa/portal/sharing/rest/search?q=business&f=json&num=50"):
+        page(R, P, u)
+    c, e, b = essai(R, P, "https://services.gisqatar.org.qa/server/rest/services?f=json"); print("   ", b[:200])
 
 
 def recolte(R):
