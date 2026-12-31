@@ -49,18 +49,25 @@ def annonces(t):
 
 def sonde(R):
     P = R.Poli(); outils(); L = liste(R, P); D = {x[0]: x for x in L}
-    for n in ("5592", "5803", "5954"):
-        t = texte(P, D[n][2]); V = collections.Counter(w for l in t for w in re.findall(r"[\u0600-\u06ff\ufffd]+", l)); ok = {w for w, k in V.items() if k >= 150}
-        LAT = {"SARL", "AU", "S.A.R.L", "A.U", "MAROC", "FIDUCIAIRE", "SOCIETE", "SA", "STE", "sarl", "Sarl"}
-        m = lambda l: re.sub(r"[^\W_]+(?:\ufffd[^\W_]*)?", lambda z: z.group(0) if z.group(0) in ok or z.group(0) in LAT else R.masque(z.group(0)), l)[:120]
-        A = annonces(t); print("=====", n, len(A), "annonces ; lignes par annonce", sorted(len(a) for _, a in A)[:: max(1, len(A) // 10)], flush=True)
-        vus = collections.Counter()
-        for r, a in A[60:]:
-            x = cle(" ".join(a)); ty = next((k for k, v in (("diss", "حل شركة"), ("clot", "قفل التصفية"), ("creN", "تقرر تأسيس شركة"), ("creV", "تأسيس شركة"), ("siege", "تحويل المقر الاجتماعي"), ("part", "تفويت حصص")) if cle(v) in x), "autre")
-            vus[ty] += 1
-            if vus[ty] <= {"autre": 3, "creN": 3, "creV": 2, "diss": 2, "clot": 1}.get(ty, 1) and len(a) < 70:
-                print("--", ty, re.sub(r"\d+", "9", r)); print("\n".join("|" + m(l) for l in a), flush=True)
-        print(vus)
+    for n in ("5592", "5650", "5698", "5803", "5899", "5954"):
+        c, e, b = P.lire(D[n][2], timeout=900); open("/tmp/bo.pdf", "wb").write(b)
+        for a, z in ((60, 90), (200, 230), (330, 360)):
+            x = subprocess.run(["pdftotext", "-bbox", "-f", str(a), "-l", str(z), "/tmp/bo.pdf", "-"], capture_output=True).stdout.decode("utf8", "replace")
+            for par in (0, 1):
+                H = collections.Counter(); Y = collections.Counter(); np = 0; dim = set()
+                for k, p in enumerate(re.split(r"<page ", x)[1:]):
+                    if k % 2 != par:
+                        continue
+                    np += 1; dim |= set(re.findall(r'^width="([\d.]+)" height="([\d.]+)"', p))
+                    for q in re.findall(r'<word xMin="([\d.]+)" yMin="([\d.]+)" xMax="([\d.]+)" yMax="([\d.]+)">', p):
+                        x0, y0, x1, y1 = map(float, q)
+                        for u in range(int(x0), int(x1) + 1):
+                            H[u] += 1
+                        Y[int(y0)] += 1
+                mx = max(H.values() or [1]); vide = [u for u in range(0, 596) if H[u] < mx * 0.06]; g = []
+                for u in vide:
+                    g[-1].__setitem__(1, u) if g and g[-1][1] == u - 1 else g.append([u, u])
+                print(n, a, "parité", par, np, "pages", sorted(dim)[:2], "blancs", g, "haut", sorted(Y)[:8], "bas", sorted(Y)[-4:], flush=True)
 
 
 def recolte(R):
