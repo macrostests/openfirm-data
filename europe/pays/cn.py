@@ -85,27 +85,26 @@ def port(h, essais=12):
 def sonde(R):
     if not port("www.dazhoudata.cn"):
         return
-    noter(); P = R.Poli(); u = DZ + "/catalog/9b4fe94ca2e94995bbee91e432089eec"; vu = set()
+    noter(); P = R.Poli(); vu = set()
     try:
-        t = texte(P.lire(u)[2]); S = [urllib.parse.urljoin(u, x) for x in re.findall(r'src=["\']([^"\']+[.]js[^"\']*)', t)]
-        I = re.findall(r"System[.]import\([^)]{0,200}\)", t); print("[cn] import", I[:6], flush=True)
-        cf = texte(P.lire([x for x in S if "config-" in x][0])[2]); noms = list(dict.fromkeys(re.findall(r"[\"']([^\"']*(?:catalog|download|login|common|index)[^\"']*)[\"']", cf, flags=re.I)))
-        print("[cn] config", len(cf), noms[:60], re.sub(r"\s+", " ", cf)[:900], flush=True)
-        base = urllib.parse.urljoin(u, "/oportal/"); mots = {z for x in I for z in re.findall(r"[\"']([^\"']+)[\"']", x)}
-        C = [n for n in noms if any(m.split("/")[-1].split(".")[0] in n for m in mots)] or [n for n in noms if re.search("(?i)catalog.*(detail|view|info)|download", n)]
-        for n in C[:8]:
-            x = urllib.parse.urljoin([z for z in S if "config-" in z][0], n if n.endswith(".js") or ".js" in n else n + ".js")
+        t = texte(P.lire(DZ + "/catalog/9b4fe94ca2e94995bbee91e432089eec")[2])
+        cf = [urllib.parse.urljoin(DZ + "/catalog/x", x) for x in re.findall(r'src=["\']([^"\']+[.]js[^"\']*)', t) if "config-" in x][0]
+        print("[cn] base", re.findall(r'<base[^>]*>|baseURL[^,;]{0,80}', t)[:4], cf.replace("https://", ""), flush=True)
+        c = ""
+        for x in dict.fromkeys((urllib.parse.urljoin(cf, "app/main.js"), DZ + "/app/main.js", "https://www.dazhoudata.cn/app/main.js")):
             try:
-                k, e, b = P.lire(x); c = texte(b)
+                k, e, b = P.lire(x)
             except R.Refus:
                 raise
             except Exception:
                 continue
-            print("[cn] module", n[-70:], k, len(b), flush=True)
-            for m in re.finditer(r"downloadFileLink|download_check|file/download|登录|page=|keywords?", c) if k == 200 else []:
-                z = re.sub(r"\s+", " ", c[max(0, m.start() - 150):m.end() + 650])
-                if z[100:200] not in vu and len(vu) < 14:
-                    vu.add(z[100:200]); print("[cn] code", z, flush=True)
+            print("[cn] essai", x[24:], k, len(b), flush=True)
+            if k == 200 and len(b) > 500 and b"<html" not in b[:500]:
+                c = texte(b); break
+        for m in re.finditer(r"downloadFileLink|download_check|file/download|请.{0,6}登录|[\"']/?catalog/index|[?&]page=", c):
+            z = re.sub(r"\s+", " ", c[max(0, m.start() - 150):m.end() + 700])
+            if z[100:200] not in vu and len(vu) < 16:
+                vu.add(z[100:200]); print("[cn] code", z, flush=True)
     except Exception as x:
         print("[cn] dz", type(x).__name__, str(x)[:200], flush=True)
 
