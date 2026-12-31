@@ -4,48 +4,48 @@
 "libelle": "Domestic Limited Liability Company",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 153906,
-"actives": 44621
+"total": 154023,
+"actives": 44747
 },
 {
 "forme": "Domestic Business Corporation",
 "libelle": "Domestic Business Corporation",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 103283,
-"actives": 6142
+"total": 103292,
+"actives": 6145
 },
 {
 "forme": "Foreign Business Corporation",
 "libelle": "Foreign Business Corporation",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 91418,
-"actives": 20215
+"total": 91438,
+"actives": 20224
 },
 {
 "forme": "Domestic Nonprofit Corporation",
 "libelle": "Domestic Nonprofit Corporation",
 "categorie": "ASSOCIATION",
 "elf": null,
-"total": 69407,
-"actives": 13853
+"total": 69423,
+"actives": 13879
 },
 {
 "forme": "Foreign Limited Liability Company",
 "libelle": "Foreign Limited Liability Company",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 61245,
-"actives": 27459
+"total": 61316,
+"actives": 27517
 },
 {
 "forme": "Foreign Nonprofit Corporation",
 "libelle": "Foreign Nonprofit Corporation",
 "categorie": "ASSOCIATION",
 "elf": null,
-"total": 15564,
-"actives": 7829
+"total": 15578,
+"actives": 7843
 },
 {
 "forme": "Domestic Limited Partnership",
@@ -53,7 +53,7 @@
 "categorie": "PERSONNES",
 "elf": null,
 "total": 7413,
-"actives": 516
+"actives": 517
 },
 {
 "forme": "Foreign Limited Partnership",
@@ -61,7 +61,7 @@
 "categorie": "PERSONNES",
 "elf": null,
 "total": 2268,
-"actives": 624
+"actives": 625
 },
 {
 "forme": "Domestic Limited Liability Partnership",
@@ -69,7 +69,7 @@
 "categorie": "PERSONNES",
 "elf": null,
 "total": 1722,
-"actives": 496
+"actives": 494
 },
 {
 "forme": "Domestic General Cooperative Association",
@@ -92,7 +92,7 @@
 "libelle": "Domestic Statutory Trust",
 "categorie": "FIDUCIE",
 "elf": null,
-"total": 339,
+"total": 340,
 "actives": 88
 },
 {
@@ -117,15 +117,15 @@
 "categorie": "COOPERATIVE",
 "elf": null,
 "total": 73,
-"actives": 35
+"actives": 34
 },
 {
 "forme": "Foreign Statutory Trust",
 "libelle": "Foreign Statutory Trust",
 "categorie": "FIDUCIE",
 "elf": null,
-"total": 64,
-"actives": 36
+"total": 65,
+"actives": 37
 },
 {
 "forme": "Foreign Act of Congress Corporation",

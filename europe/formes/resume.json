@@ -16,17 +16,17 @@
  },
  "no": {
   "formes": 40,
-  "classees_pct": 98.98,
+  "classees_pct": 98.97,
   "elf_trouves": 27,
   "actives_par_categorie": {
-   "INDIVIDUELLE": 466233,
-   "ACTIONS": 427006,
-   "ASSOCIATION": 164933,
-   "SUCCURSALE": 54637,
+   "INDIVIDUELLE": 466093,
+   "ACTIONS": 427069,
+   "ASSOCIATION": 164940,
+   "SUCCURSALE": 54655,
    "COOPERATIVE": 16963,
-   "PERSONNES": 22510,
-   "AUTRE": 12095,
-   "FONDATION": 5924,
+   "PERSONNES": 22508,
+   "AUTRE": 12100,
+   "FONDATION": 5923,
    "LIMITEE": 700,
    "PUBLIC": 387
   }
@@ -113,13 +113,13 @@
   "classees_pct": 98.63,
   "elf_trouves": 0,
   "actives_par_categorie": {
-   "LIMITEE": 349507,
-   "ACTIONS": 57543,
-   "ASSOCIATION": 34146,
-   "PERSONNES": 4194,
-   "AUTRE": 1069,
-   "FIDUCIE": 1122,
-   "COOPERATIVE": 44
+   "LIMITEE": 349855,
+   "ACTIONS": 57405,
+   "ASSOCIATION": 33938,
+   "PERSONNES": 4180,
+   "AUTRE": 1071,
+   "FIDUCIE": 1111,
+   "COOPERATIVE": 42
   }
  },
  "il": {
@@ -182,10 +182,10 @@
   "classees_pct": 99.98,
   "elf_trouves": 13,
   "actives_par_categorie": {
-   "LIMITEE": 289705,
-   "ASSOCIATION": 48512,
-   "INDIVIDUELLE": 24336,
-   "PERSONNES": 4552,
+   "LIMITEE": 289739,
+   "ASSOCIATION": 48510,
+   "INDIVIDUELLE": 24330,
+   "PERSONNES": 4551,
    "ACTIONS": 1904,
    "COOPERATIVE": 1447,
    "PUBLIC": 1702,
@@ -199,13 +199,13 @@
   "classees_pct": 98.34,
   "elf_trouves": 7,
   "actives_par_categorie": {
-   "LIMITEE": 141114,
-   "INDIVIDUELLE": 45091,
-   "ASSOCIATION": 26994,
+   "LIMITEE": 141141,
+   "INDIVIDUELLE": 45086,
+   "ASSOCIATION": 26995,
    "AUTRE": 4350,
    "COOPERATIVE": 1430,
    "ACTIONS": 817,
-   "SUCCURSALE": 756,
+   "SUCCURSALE": 757,
    "FONDATION": 1572,
    "PUBLIC": 5,
    "PERSONNES": 698
@@ -281,14 +281,14 @@
   "classees_pct": 99.98,
   "elf_trouves": 0,
   "actives_par_categorie": {
-   "LIMITEE": 328290,
-   "ACTIONS": 92105,
-   "PERSONNES": 29315,
-   "COOPERATIVE": 13503,
-   "SUCCURSALE": 1212,
-   "ASSOCIATION": 916,
+   "LIMITEE": 328100,
+   "ACTIONS": 92109,
+   "PERSONNES": 29281,
+   "COOPERATIVE": 13481,
+   "SUCCURSALE": 1208,
+   "ASSOCIATION": 917,
    "FONDATION": 101,
-   "AUTRE": 37,
+   "AUTRE": 38,
    "PUBLIC": 4
   }
  },
@@ -525,13 +525,13 @@
   "classees_pct": 99.72,
   "elf_trouves": 16,
   "actives_par_categorie": {
-   "LIMITEE": 677374,
-   "ASSOCIATION": 101921,
-   "FONDATION": 45574,
-   "PERSONNES": 68129,
-   "COOPERATIVE": 11119,
-   "ACTIONS": 13689,
-   "AUTRE": 2548,
+   "LIMITEE": 677605,
+   "ASSOCIATION": 101924,
+   "FONDATION": 45598,
+   "PERSONNES": 68108,
+   "COOPERATIVE": 11123,
+   "ACTIONS": 13698,
+   "AUTRE": 2547,
    "PUBLIC": 1339
   }
  },
@@ -761,12 +761,12 @@
   "classees_pct": 100.0,
   "elf_trouves": 0,
   "actives_par_categorie": {
-   "LIMITEE": 72080,
-   "ACTIONS": 26411,
-   "ASSOCIATION": 21682,
+   "LIMITEE": 72264,
+   "ACTIONS": 26423,
+   "ASSOCIATION": 21722,
    "PERSONNES": 2013,
-   "COOPERATIVE": 229,
-   "FIDUCIE": 124
+   "COOPERATIVE": 228,
+   "FIDUCIE": 125
   }
  },
  "cu": {
@@ -1596,7 +1596,7 @@
   "classees_pct": 99.98,
   "elf_trouves": 7,
   "actives_par_categorie": {
-   "ACTIONS": 467118,
+   "ACTIONS": 490399,
    "LIMITEE": 54,
    "AUTRE": 21,
    "COOPERATIVE": 2,
@@ -2535,13 +2535,13 @@
  },
  "us-de": {
   "formes": 11,
-  "classees_pct": 62.47,
+  "classees_pct": 62.42,
   "elf_trouves": 0,
   "actives_par_categorie": {
-   "LIMITEE": 25513,
-   "AUTRE": 24679,
-   "ACTIONS": 15279,
-   "PERSONNES": 292
+   "LIMITEE": 25469,
+   "AUTRE": 24677,
+   "ACTIONS": 15231,
+   "PERSONNES": 290
   }
  },
  "fo": {
@@ -3352,17 +3352,17 @@
  },
  "us-id": {
   "formes": 21,
-  "classees_pct": 71.4,
+  "classees_pct": 71.07,
   "elf_trouves": 0,
   "actives_par_categorie": {
-   "LIMITEE": 45637,
-   "AUTRE": 54536,
-   "ACTIONS": 9950,
-   "ASSOCIATION": 5240,
-   "PERSONNES": 723,
+   "LIMITEE": 49084,
+   "AUTRE": 59715,
+   "ACTIONS": 10692,
+   "ASSOCIATION": 5610,
+   "PERSONNES": 775,
    "PUBLIC": 86,
    "COOPERATIVE": 4,
-   "FIDUCIE": 1
+   "FIDUCIE": 2
   }
  },
  "us-nj": {
