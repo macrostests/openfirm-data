@@ -14,48 +14,67 @@ def texte(b):
     return b.decode("gb18030" if re.search(rb"(?i)charset=[\"']?gb", b[:3000]) else "utf-8", "replace")
 
 
+def poster(P, u, d):
+    c, e, b = P.lire(u, data=json.dumps(d).encode(), entetes={"Content-Type": "application/json;"}, timeout=90)
+    try:
+        return c, json.loads(b)
+    except Exception:
+        return c, {"_taille": len(b)}
+
+
+def forme(v, p="", n=0):   # clés et types, jamais les valeurs
+    if isinstance(v, dict):
+        return "{" + ", ".join(f"{k}:{forme(x, p, n + 1)}" for k, x in list(v.items())[:60]) + "}" if n < 4 else "{…}"
+    if isinstance(v, list):
+        return f"[{len(v)} × {forme(v[0], p, n + 1) if v else ''}]"
+    return type(v).__name__
+
+
+GD = "https://gddata.gd.gov.cn/backOpen/open/data"
+
+
 def sonde(R):
-    def une(t):
-        u, G = t; P = R.Poli(); out = []; nb = {k: 0 for k in G}; vus = set()
-        try:
-            c, e, b = P.lire(u, timeout=60); t = texte(b)
-            js = [urllib.parse.urljoin(u, x) for x in re.findall(r'(?:src|href)=["\']?([^"\' >]+[.]js[^"\' >]*)', t) if not re.search("(?i)jquery|bootstrap|swiper|echarts|vendors|layer|elementUI|libs", x)]
-            h = {c: a for a, c in ()}
-            app = "".join([texte(P.lire(x, timeout=90)[2]) if re.search("(?i)app|main|index", x) else "" for x in js])
-            for bloc in re.findall(r"\{(?:[\"']?[\w-]+[\"']?:[\"'][0-9a-f]{8}[\"'],?){8,}\}", t + app)[:2]:   # morceaux chargés à la demande
-                js += [urllib.parse.urljoin(js[-1], f"{k}.{v}.js") if 0 else urllib.parse.urljoin([z for z in js if re.search("(?i)app|main|index", z)][0], f"{k}.{v}.js") for k, v in re.findall(r"[\"']?([\w-]+)[\"']?:[\"']([0-9a-f]{8})[\"']", bloc)]
-            js = list(dict.fromkeys(js)); out.append(f"{len(js)} scripts")
-            for x in js[:170]:
-                if urllib.parse.urlsplit(x).netloc != urllib.parse.urlsplit(u).netloc:
-                    continue
-                try:
-                    c, e, b = P.lire(x, timeout=90)
-                except R.Refus:
-                    raise
-                except Exception as z:
-                    continue
-                corps = texte(b)
-                if "config" in x:
-                    out.append("CONFIG " + re.sub(r"\s+", " ", corps)[:800])
-                for k, (mot, large) in G.items():
-                    for m in re.finditer(mot, corps):
-                        z = re.sub(r"\s+", " ", corps[max(0, m.start() - large):m.end() + large])
-                        if nb[k] < 5 and z not in vus:
-                            nb[k] += 1; vus.add(z); out.append(f"<{k}> {z}")
-        except Exception as x:
-            out.append(f"{type(x).__name__} {str(x)[:140]}")
-        return u, out
-    G = {"base": (r"baseURL\s*[:=]|[.]create\(\{", 150), "fichier": (r"getFileListByResId|resFile/|download-file|/file/download|downloadFile", 200), "connexion": (r"请先登录|请登录|实名认证|未登录", 200), "recherche": (r"openCatalog/page|cms/open/getResourcePage|resource/page|pageNo\s*:\s*1|pageNum\s*:\s*1", 220)}
-    with ThreadPoolExecutor(5) as ex:
-        for u, o in ex.map(une, [(u, G) for u in ("https://gddata.gd.gov.cn/", "https://data.suzhou.gov.cn/", "https://data.hubei.gov.cn/")]):
-            for l in o:
-                print("[cn]", u[8:28], l[:820], flush=True)
     P = R.Poli()
-    for u in ("https://data.hangzhou.gov.cn/", "http://data.hangzhou.gov.cn/", "http://data.jiangsu.gov.cn/"):
-        try:
-            c, e, b = P.lire(u, timeout=60); print("[cn]", u, c, len(b), flush=True)
-        except Exception as x:
-            print("[cn]", u, type(x).__name__, str(x)[:120], flush=True)
+    vus = {}
+    try:
+        for q in ("市场主体", "工商", "企业登记", "企业基本信息", "营业执照", "企业名录", "注册登记", "法人", "商事主体", "统一社会信用代码", "个体工商户", "行政许可", "企业"):
+            for pg in range(1, 4 if q != "企业" else 9):
+                c, d = poster(P, GD + "/data/openCatalog/page", {"pageSize": 20, "pageNo": pg, "domainId": "", "orderBy": "", "keyword": q, "type": "1,2,3,4", "sortType": "visitsDesc"})
+                if pg == 1 and q == "市场主体":
+                    print("[cn] forme", c, forme(d)[:2500], flush=True)
+                x = d.get("data") or d
+                L = next((v for v in (x.values() if isinstance(x, dict) else [x]) if isinstance(v, list)), [])
+                if pg == 1:
+                    print("[cn] mot", q, c, {k: v for k, v in (x.items() if isinstance(x, dict) else []) if isinstance(v, int)}, len(L), flush=True)
+                for r in L:
+                    vus[str(r.get("resId") or r.get("id"))] = r
+                if len(L) < 20:
+                    break
+        N = [k for k in next(iter(vus.values()), {}) if re.search("(?i)total|count|num|record", k)]
+        def nb(r):
+            return max([int(r[k]) for k in N if str(r.get(k) or "").isdigit()] + [0])
+        for k, r in sorted(vus.items(), key=lambda z: -nb(z[1]))[:60]:
+            print("[cn] jeu", k, {a: str(v)[:40] for a, v in r.items() if re.search("(?i)resTitle|resName|title|officeName|openMode|openLevel|record|dataUpdate|total|count", a) and v not in (None, "")}, flush=True)
+    except Exception as x:
+        print("[cn] gd", type(x).__name__, str(x)[:200], flush=True)
+    try:   # règle de téléchargement dans le code public
+        t = texte(P.lire("https://gddata.gd.gov.cn/")[2]); n = 0
+        for f in dict.fromkeys(re.findall(r'(?:src|href)=["\']?([^"\' >]+[.]js)', t)):
+            if "vendors" in f or n > 14:
+                continue
+            a = texte(P.lire(urllib.parse.urljoin("https://gddata.gd.gov.cn/", f))[2])
+            for m in re.finditer(r"openModelRadioVal|downParam|checkedTypes|downloadUrl|fileDown", a):
+                n += 1
+                if n <= 14:
+                    print("[cn] code", f[-28:], re.sub(r"\s+", " ", a[max(0, m.start() - 250):m.end() + 400]), flush=True)
+    except Exception as x:
+        print("[cn] gd code", type(x).__name__, str(x)[:200], flush=True)
+    try:
+        for q in ("企业", "市场主体", "工商"):
+            c, d = poster(P, "https://data.suzhou.gov.cn/rsd/cms/open/getResourcePage?current=1&size=20&resourceName=" + urllib.parse.quote(q) + "&isPublished=true", {"resourceName": q, "isPublished": True})
+            print("[cn] suzhou", q, c, forme(d)[:900], flush=True)
+    except Exception as x:
+        print("[cn] suzhou", type(x).__name__, str(x)[:200], flush=True)
 
 
 def recolte(R):
