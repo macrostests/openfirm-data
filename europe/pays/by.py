@@ -51,12 +51,20 @@ def _prog(R, P, u, motifs):
 
 def sonde(R):
     # 31.12 : grp.nalog.gov.by (un numéro à la fois) répond 429 après cinq demandes : ne plus l'interroger. Registre des PME (lkfl) : captcha.
-    P = R.Poli()
-    _prog(R, P, "https://tech.eaeunion.org/tech/registers/35-1/main.fbb5a395c00af5a0.js", r"spd/find|collection=|conformityDocs[\"'`]|spd/count")
-    _prog(R, P, "https://tech.eaeunion.org/main.a2ce1f28e1be27e5.js", r"spd/find|collection=")
-    _prog(R, P, "https://opendata.eaeunion.org/main.cf1822611b25a29d.js", r"spd/find|collection=|licen[cs]e|/odata")
-    _prog(R, P, "https://nsi.eaeunion.org/assets/index.5d4715e8.js", r"/api/v?\d?/?[a-z]+|baseURL")
-    b = _essai(R, P, "https://justbel.info/claim/search?name=" + urllib.parse.quote("ООО")); x = b.decode("utf-8", "replace")
-    print("    justbel : numéros à 9 chiffres", len(set(re.findall(r"\b\d{9}\b", x))), "| dates", len(re.findall(r"\d\d\.\d\d\.\d{4}", x)), "| page=", sorted(set(re.findall(r"page=\d+", x)))[:10], "| totaux", re.findall(r"(?i)(?:найдено|всего|total)[^<]{0,60}", x)[:8], flush=True)
-    print("    clés :", sorted(set(re.findall(r'\\\\?"([A-Za-z]{3,30})\\\\?":', x)))[:80], flush=True)
-    b = _essai(R, P, "https://lkfl.portal.nalog.gov.by/debtor/"); print("    page :", re.sub(r"\s+", " ", b.decode("utf-8", "replace"))[:1700], flush=True)
+    P = R.Poli(); B = "https://tech.eaeunion.org/tech/registers/35-1/"
+    b = _essai(R, P, B + "assets/config.json"); print("    réglages :", b.decode("utf-8", "replace")[:2500], flush=True)
+    h = _essai(R, P, B + "ru/registryList/conformityDocs").decode("utf-8", "replace"); r = re.findall(r"runtime\.\w+\.js", h)
+    t = _essai(R, P, B + r[0]).decode("utf-8", "replace") if r else ""; N = dict(re.findall(r'(\d+):"([0-9a-f]{16})"', t)); print("    morceaux :", len(N), flush=True)
+    for k in ("592", "233", "767", "470", "432", "165", "38"):
+        if k in N:
+            x = _essai(R, P, f"{B}{k}.{N[k]}.js").decode("utf-8", "replace"); n = 0
+            for m in re.finditer(r"spd|collection|\\$match|unifiedCountryCode|/find|/aggregate|limit=|captcha", x):
+                n += 1
+                if n % 3 == 1 and n < 60:
+                    print("    ~", re.sub(r"\s+", " ", x[max(0, m.start() - 120):m.end() + 260]), flush=True)
+    b = _essai(R, P, "https://justbel.info/claim/search"); J = sorted(set(re.findall(r"/_next/static/chunks/[^\"'\\ ]+?\.js", b.decode("utf-8", "replace"))))
+    for j in J:
+        x = _essai(R, P, urllib.parse.urljoin("https://justbel.info/", j)).decode("utf-8", "replace")
+        for m in re.finditer(r"LiquidationAPI/FindMyRequest|api\.justbel\.info/api|claim/search\?reg=|totalCount|shown:", x):
+            print("    ~", re.sub(r"\s+", " ", x[max(0, m.start() - 700):m.end() + 900]), flush=True)
+    b = _essai(R, P, "https://api.justbel.info/robots.txt")
