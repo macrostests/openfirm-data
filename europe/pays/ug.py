@@ -43,6 +43,9 @@ def lit(t, d):
         s = SOUS.search(nom)
         if s and d == "2025-09-01":
             st, nom = s.group(1).lower(), nom[:s.start()]
+        s = re.search(r"(?i)\s(?:private|public|unlimited|foreign|single)-[a-z]+-\S*.*$", nom) if d == "2025-09-01" and not st else None
+        if s:
+            st, nom = re.sub(r"\s", "", s.group(0)).lower(), nom[:s.start()]
         iso = ""
         if dt:
             a, b, c = (dt.group(1), dt.group(2), dt.group(3)) if dt.group(1) else (dt.group(6), dt.group(5), dt.group(4)); b, c = int(b), int(c)
@@ -121,13 +124,17 @@ def recolte(R):
 
 
 def sonde(R):
-    P = R.Poli()
-    for u in ("https://eemis.mglsd.go.ug/companies", "https://qasystem.utb.go.ug/display-licenced/tour-operators?page_num=2", "https://umra.go.ug/wp-content/uploads/2023/06/MFI.pdf", "https://umra.go.ug/wp-json/wp/v2/media?per_page=100&mime_type=application/pdf", "https://ngobureau.go.ug/en/updated-national-ngo-register", "https://www.ppda.go.ug/", "https://www.era.go.ug/", "https://ira.go.ug/", "https://www.finance.go.ug/", "https://www.bou.or.ug/"):
+    P = R.Poli(); f = lambda l: R.masque(re.sub(r" {2,}", " ~ ", l.strip()))
+    try:
+        x = json.loads(P.lire("https://umra.go.ug/wp-json/wp/v2/media?per_page=100&mime_type=application/pdf")[2]); print("[ug] umra", [v["source_url"].split("/")[-1][:60] for v in x], flush=True)
+    except Exception as r:
+        print("[ug] umra", type(r).__name__, str(r)[:100], flush=True)
+    for u in ("https://ngobureau.go.ug/ngos-search.php", "https://ngobureau.go.ug/en/ngos-search.php", "https://qasystem.utb.go.ug/display-licenced/tour-operators?page_num=2", "https://eemis.mglsd.go.ug/companies", "https://eemis.mglsd.go.ug/companies?page=2", "https://ira.go.ug/"):
         try:
-            c, e, b = P.lire(u, timeout=90)
-            if b[:4] == b"%PDF":
-                t = texte(b); L = [l for l in t.splitlines() if l.strip()]; print(f"[ug] {u} : {t.count(chr(12))} pages, {len(L)} lignes ; {[R.masque(re.sub(r' {2,}', ' ~ ', l.strip())) for l in L[10:15]]}", flush=True); continue
-            h = b.decode("utf8", "replace"); tx = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", re.sub(r"(?s)<(script|style)[ >].*?</\1>", "", h)))
-            print(f"[ug] {u} : {c} {len(b)} o ; classes {collections.Counter(re.findall(r'class=.([a-z0-9_ -]+)', h)).most_common(6)} ; pages {sorted(set(re.findall(r'page(?:_num)?=[0-9]+', h)))[-5:]} ; liens de sociétés {len(set(re.findall(r'/companies/[A-Za-z0-9_]+', h)))} ; cadres {re.findall(r'<iframe[^>]*src=.([^\" >]+)', h)[:4]} ; fichiers {sorted(set(v.split('/')[-1] for v in re.findall(r'https?:[^\" <>]+?[.](?:pdf|xlsx?|csv)', h) if re.search('(?i)licen|list|regist', v)))[:30]} ; texte {R.re.sub(r'[0-9]{5,}', '#', tx)[-350:] if 'ngobureau' in u else ''}", flush=True)
+            c, e, b = P.lire(u, timeout=90); h = b.decode("utf8", "replace"); print(f"[ug] {u} : {c} {len(b)} o ; tr {h.count('<tr')} ; champs {re.findall(r'<(?:input|select|form)[^>]*>', h)[:8]}", flush=True)
+            for l in re.findall(r"(?s)<tr.*?</tr>", h)[:4]:
+                print("    ligne", [R.masque(re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", x)).strip()) if i else "" for i, x in enumerate(re.findall(r"(?s)<t[dh].*?</t[dh]>", l))] if "<td" in l else re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", l))[:200], flush=True)
+            for v in [v for v in sorted(set(re.findall(r"https?:[^\" <>]+?[.]pdf", h))) if re.search("(?i)LIST-OF|licensed-", v)][:6]:
+                t = texte(P.lire(v)[2]); L = [l for l in t.splitlines() if l.strip()]; print("   ", v.split("/")[-1], len(L), "lignes,", len(re.findall(r"(?i)\b(?:ltd|limited)\b", t)), "ltd ;", [f(l) for l in L[8:14]], flush=True)
         except Exception as r:
             print(f"[ug] {u} : {type(r).__name__} {str(r)[:100]}", flush=True)
