@@ -43,26 +43,25 @@ def sonde(R):
         if isinstance(o, list):
             return [len(o)] + ([forme(o[0], k + 1)] if o else [])
         return o if isinstance(o, int) and k < 3 else type(o).__name__
-    T = "https://teduh.kpkt.gov.my"
-    for f, m in (("SenaraiProjekBerlesen-BJOnCLjZ.js", "URLSearchParams"), ("SemakanLesenPermit-NRDmmFzG.js", "search_type"), ("SemakanStatusKemajuan-TBpPynHU.js", "/api/projek-swasta")):
-        k = _lire(R, T + "/build/assets/" + f)[2].decode("utf-8", "replace")
-        for q in list(re.finditer(re.escape(m), k))[:3]:
-            print("  ", f[:12], k[max(0, q.start() - 300):q.end() + 500].replace("\n", " "))
-    for u in ("/api/developer-swasta?page=1&per_page=100", "/api/semakan-lesen-permit?page=1&per_page=100&q=&search_type=pemaju", "/api/projek-swasta?page=1&per_page=100", "/api/pemaju-digulung?page=1&per_page=100", "/api/pemaju-dibubarkan?page=1&per_page=100", "/api/portal/projects?page=1&per_page=100"):
-        print("==", u, forme(js(T + u)), flush=True)
-    # marchés
-    x = page("https://myprocurement.treasury.gov.my/archive/results-tender"); z = re.sub(r"\s+", " ", x); i = z.find("Pilih semua"); i = i if i > 0 else z.find("dari hasil carian")
-    ii = z.find("Paparan:"); print("  avant", re.sub(r">[^<{]{40,}<", ">T<", z[max(0, ii - 7000):ii + 3500]), flush=True)
+    import http.cookiejar
+    def net(z):
+        return re.sub(r">[^<{]{45,}<", ">T<", re.sub(r"JSON\.parse\('.*?'\)", "JSON", re.sub(r'(?:class|style|d)="[^"]*"', "", re.sub(r"\s+", " ", z))))
+    P = "https://myprocurement.treasury.gov.my/"
+    x = page(P + "archive/results-tender"); z = net(x); i = z.find("procurement_number"); ii = z.find("Paparan:")
+    print("  A", z[max(0, i - 1800):i + 300]); print("  B", z[max(0, ii - 3500):ii + 2500], flush=True)
+    c, t, k = _lire(R, P + "build/assets/app-BpZ3Pvt8.js"); k = k.decode("utf-8", "replace") if c == 200 else ""; print("  js", len(k), sorted(set(re.findall(r"""["'`]/[a-z][^"'`\s]{3,80}["'`]""", k)))[:40])
+    for u in ("archive/results-tender?page=1", "archive/results-tender?procurement_number=&per_page=100&page=2", "archive/results-tender?perPage=100"):
+        x = page(P + u); print("   ", u, len(re.findall("(?i)sdn", x)), re.findall(r"dari\s+(?:<[^>]+>\s*)*[\d,]+[^<]{0,30}|[\d,]+\s*hasil", x)[:4])
     # MOTAC
     x = page("https://www.motac.gov.my/kategori-semakan-new/agensi-pelancongan-tobtab/"); z = re.sub(r"\s+", " ", x)
-    for q in list(re.finditer(r"action['\"]?\s*[:=,]\s*['\"][a-z_]+|load.?more|paged|semakan[-_]\w+", z))[:25]:
-        print("   ..", re.sub(r">[^<]*<", "><", z[max(0, q.start() - 60):q.end() + 120]))
-    i = z.lower().find("sdn"); print("  carte", squelette(z, i, 700, 1200))
+    for m in re.findall(r"(?is)<script[^>]*>(.*?)</script>", z):
+        if "motac" in m and re.search(r"ajax|fetch", m) and "semakan" in m:
+            print("  js", len(m), [m[max(0, q.start() - 250):q.end() + 450] for q in re.finditer(r"ajax\(|fetch\(|FormData\(", m)][:4])
+    print("  fichiers", [q for q in re.findall(r'src=[\'"]([^\'"]+\.js[^\'"]*)', z) if "semakan" in q]); i = z.find("motac-semakan-container\""); print("  bloc", net(z[i - 100:i + 4500])); i = z.find("motac-card-list"); 
+    print("  pagination", [z[q.start() - 80:q.end() + 300] for q in re.finditer(r"class=\"[^\"]*pagin[^\"]*\"", z)][:4], "data-", sorted(set(re.findall(r"data-(?:total|page|max|term|category|per)[a-z-]*=\"[^\"]*\"", z)))[:20], flush=True)
     # ECOS
-    x = page("https://ecos.st.gov.my/ms/esenarai"); z = re.sub(r"\s+", " ", x); print("  ", [(p[:260], q) for p, q in re.findall(r'(?is)<a[^>]+href="([^"]+)"[^>]*>\s*(?:<span>)?\s*(Senarai[^<]+)<', x)], re.findall(r"(?i)<(?:input|select)[^>]*>", z)[:20], re.findall(r'(?i)<iframe[^>]*>', z))
-    # FSQ
-    x = page("https://hq.moh.gov.my/fsq/mesti"); print("  ", [q for q in liens(x, r"(?i)senarai|sijil|mesti|premis|\.pdf|\.xls") if "makmal" not in q[0]])
-    x = page("https://hq.moh.gov.my/fsq/senarai-pemegang-sijil-trust-mycatering"); print("  ", x.count("<tr"), liens(x, r"(?i)\.pdf|\.xls|drive|docs\.g")[:10])
+    x = page("https://ecos.st.gov.my/ms/senarai-kontraktor-elektrik-berdaftar"); z = re.sub(r"\s+", " ", x)
+    print("  champs", re.findall(r"(?i)<(?:input|select|option|button)[^>]*>", z)[:60]); print("  js", [m[:3500] for m in re.findall(r"(?is)<script[^>]*>(.*?)</script>", z) if "pathajax" in m][:3], "captcha" in x.lower(), flush=True)
 
 
 def _pdf(b):
