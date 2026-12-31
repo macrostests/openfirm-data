@@ -183,9 +183,9 @@ def pays(cli, cc):
     LIEU = {
         "nl": [(r"(?i)^['’]?s[- ]gravenhage$", "Den Haag"), (r"(?i)^['’]?s[- ]hertogenbosch$", "Den Bosch"), (r"(?i) (OV|GLD|NB|ZH|NH|LB|UT|GN|FR|DR|ZE)$", "")],
         "th": [(r"^(อำเภอ|อ\.\s*)?เมือง(?=.)", "")],
-        "rs": [(r"^(Београд)\s*-.*$", r"\1"), (r"(?i)^(Beograd|Novi Sad|Niš)\s*-.*$", r"\1")],
+        "rs": [(r"(?i)^(Београд|Beograd|Novi Sad|Нови Сад|Niš|Ниш)\s*[-(].*$", r"\1"), (r"^.*, Ниш$", "Ниш"), (r"\s*\(варош\)$", "")],
         "vn": [(r"^Long An$", "Tân An"), (r"^B[ìi]nh D[ưu][ơo]ng$", "Thủ Dầu Một"), (r"^(Bà Rịa.*|VUNG TAU CITY)$", "Vũng Tàu"), (r"^Thành phố ", ""), (r"^HOCHIMINH CITY$", "Ho Chi Minh City")],
-        "id": [(r"(?i)^(kab\.|kabupaten|kota( adm(inistrasi)?\.?)?)\s+", ""), (r"(?i)^banyumas$", "Purwokerto"), (r"(?i)^bandung barat$", "Padalarang"), (r"(?i)^(jakarta|adm\. jakarta).*$", "Jakarta")],
+        "id": [(r"(?i)^(kab\.\s*|(kabupaten|kota( adm(inistrasi)?\.?)?)\s+)", ""), (r"(?i)^grobogan$", "Purwodadi"), (r"(?i)^banyumas$", "Purwokerto"), (r"(?i)^bandung barat$", "Padalarang"), (r"(?i)^(jakarta|adm\. jakarta).*$", "Jakarta")],
         "eg": [(r"^الشرقية$", "الزقازيق"), (r"^القليوبية$", "بنها"), (r"^المنوفية$", "شبين الكوم"), (r"^البحيرة$", "دمنهور"), (r"^بن[ىي] سويف$", "Bani Suwayf"), (r"^الاسماع[ي]?لية$", "Ismailia"), (r"^الغربية$", "طنطا"), (r"^الدقهلية$", "المنصورة")],
         "ng": [(r"(?i)^(victoria island|gbagada|ikoyi|ikeja|lekki)\b.*$", "Lagos"), (r"(?i)^(maitama|fct abuja|wuse.*|garki.*)$", "Abuja")],
         "bg": [(r"^(Столична.*|гр\. София|София .*|р-н (Триадица|Младост).*)$", "София"), (r"^гр\. ", "")],
