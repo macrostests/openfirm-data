@@ -53,17 +53,45 @@ def pdf(P, u):
     return len(b), r.stdout.decode("utf-8", "replace")
 
 
+CEDULE = re.compile(r"^(?:0?[1-9]|1[0-3]|PE|E|N|EE|NT)(?:-?(?:AV|PI|N|NT|E))?-[0-9]+-[0-9]+$")
+RUC = r"[0-9A-Z]{1,14}(?:-[0-9A-Z]{1,6})?-[0-9]{1,6}-[0-9]{1,10}(?:-[0-9]{1,6})?"
+
+
+def lignes_pdf(t):   # numéro d'ordre facultatif, RUC, chiffre de contrôle facultatif, nom ; la suite d'un nom coupé n'est pas reprise
+    S = []
+    for l in t.splitlines():
+        m = re.match(r"^\s*(?:([0-9][0-9.,]*)\s+)?(" + RUC + r")\s+(?:(?:DV\s*)?([0-9]{1,2})\s{2,})?(\S.*?)\s*$", l)
+        if m and re.search(r"[^\W\d_]", m.group(4)):
+            S.append((m.group(1), m.group(2), re.split(r"\s{3,}", m.group(4))[0]))
+    return S
+
+
 def sonde(R):
-    P = R.Poli()
+    import collections
+    P = R.Poli(); F = lambda x: re.sub("a+", "a", re.sub("9+", "9", R.masque(x)))
+    R.r2().download_file("openfirm-site", "_state/europe/pa/entreprises.parquet", "/tmp/a.parquet"); a = R.pd.read_parquet("/tmp/a.parquet"); o = a[a["source"].str.startswith("Achats")]
+    print("[pa] numéros des achats :", collections.Counter(R.re.sub("(9|a)+", "x", R.masque(x)) for x in o["numero"]).most_common(12), flush=True)
     c, e, b = P.lire("https://registro-publico.gob.pa/foliossuspendidos/static/js/main.87858171.chunk.js"); t = b.decode("utf-8", "replace")
-    print("[pa] application des folios :", c, len(b), sorted(set(re.findall(r"""["'`]((?:https?:/)?/[^"'`\\s]{3,140})""", t)))[:40], "captcha" in t.lower(), [t[max(0, m.start() - 200):m.end() + 300] for m in re.finditer(r"fetch\(|axios[.]|[.]post\(|[.]get\(", t)][:4], flush=True)
-    for u in ("robots.txt",):
-        print("[pa] robots :", P.lire("https://registro-publico.gob.pa/robots.txt")[2][:900], flush=True)
-    for u in [DGI + f"Novedades/Anexo-R-201-324{k}.pdf" for k in (0, 1, 2)] + ["https://cnbc.mef.gob.pa/wp-content/uploads/2023/05/Resolucion-201-3241-abril-2023.pdf"]:
+    k = t.find("api.rp.gob.pa"); print("[pa] application des folios :", re.sub(r"[^\x20-\x7e]", " ", t[max(0, k - 900):k + 900]), flush=True); k = t.find("anotacionapi"); print("[pa]", t[max(0, k - 500):k + 1500], flush=True)
+    for u in ("ListadoM", "ListadoSocied", "Ruc-moroso/listado", "CCIC/Lis-CC"):
         try:
-            n, t = pdf(P, u); L = [l for l in t.splitlines() if l.strip()]
-            print(f"[pa] {u[-70:]} : {n} o, {t.count(chr(12))} pages, {len(L)} lignes, {sum(bool(re.search(r'[0-9]+-[0-9]+-[0-9]{2,}', l)) for l in L)} avec RUC", flush=True)
+            c, e, b = P.lire(DGI + u); t = titre(b); k = max(0, t.find("201-") - 200)
+            print(f"[pa] {u} : HTTP {c}, {len(b)} o ; {t[k:k + 800]} ; {[x for x in liens(b, DGI + u) if re.search('(?i)[.]pdf|xls', x)][:30]}", flush=True)
         except Exception as x:
-            print(f"[pa] {u[-70:]} : {type(x).__name__} {str(x)[:120]}", flush=True)
-    for u in ("resolucion-de-disolucion-de-personas-juridicas-suspendidas-2019/",):
-        c, e, b = P.lire("https://cnbc.mef.gob.pa/" + u); print("[pa]", u, c, [x for x in liens(b, "https://cnbc.mef.gob.pa/") if ".pdf" in x or "juridica" in x][:40], flush=True)
+            print(f"[pa] {u} : {type(x).__name__} {str(x)[:120]}", flush=True)
+    for u in ("resolucion-de-disolucion-de-personas-juridicas-2021/", "resolucion-de-disolucion-de-personas-juridicas-2022/", "resolucion-de-disolucion-de-personas-juridicas-suspendidas-2019/", "resolucion-de-personas-juridicas-suspendidas-2023/", "resoluciones-de-disolucion-de-personas-juridicas-2018/", "resoluciones-de-personas-juridicas-suspendidas-por-tasa-unica-2017/"):
+        try:
+            c, e, b = P.lire("https://cnbc.mef.gob.pa/" + u); L = [x for x in liens(b, "https://cnbc.mef.gob.pa/") if ".pdf" in x and "uploads" in x]; print(f"[pa] {u} : HTTP {c}, {len(L)} fichiers", flush=True)
+            for x in L:
+                print("      ", x.split("/uploads/")[1].replace("-", "_"), flush=True)
+        except Exception as x:
+            print(f"[pa] {u} : {type(x).__name__} {str(x)[:120]}", flush=True)
+    for u in ("Novedades/Listado-Ruc-201-3607.pdf", "pdf/ListadoRuc.pdf", "Ruc-moroso/Anexo 1 Ruc con Duplicidad.pdf", "Ruc-moroso/Anexo 2 Ruc no identificados en el Registro Público.pdf", "itbms/Pdf-Retencion/LISTADO AGENTES DE RETENCION 2026.pdf", "itbms/Pdf-Retencion/LISTA NUEVOS DESIGNADOS PERIODO-2027.pdf",
+              "graco/gcf/Listado de Grandes Contribuyentes 2023 - PUBLICACIÓN FINAL.pdf", "Novedades/Anexo-R-201-3240.pdf", "LDRd/Resoluciones/Resolución N° 201-3447-ANEXO TOMO I-15 de abril de 2025.pdf", "pdf/Empresas Inscrita-Agencia Panamá Pacifico al 19-01-2026.pdf"):
+        try:
+            n, t = pdf(P, DGI + u); L = [l for l in t.splitlines() if l.strip()]; S = lignes_pdf(t); r = [x[1] for x in S]
+            print(f"[pa] {u[-60:]} : {n} o, {t.count(chr(12))} pages, {len(L)} lignes, {len(S)} lues, {len(set(r))} RUC distincts, {sum(bool(CEDULE.match(x)) for x in r)} de forme personnelle", flush=True)
+            print("      formes", collections.Counter(re.sub("9+", "9", R.masque(x)).replace("-", "_") for x in r).most_common(12), "; non lues", collections.Counter(F(l.strip())[:60] for l in L if not lignes_pdf(l)).most_common(8), flush=True)
+            print("      milieu", [re.sub(" {2,}", lambda m: f"<{len(m.group())}>", R.masque(l)).replace("-", "_") for l in L[len(L) // 2:len(L) // 2 + 3]], flush=True)
+        except Exception as x:
+            print(f"[pa] {u[-60:]} : {type(x).__name__} {str(x)[:120]}", flush=True)
