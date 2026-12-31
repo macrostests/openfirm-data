@@ -59,8 +59,10 @@ def lit_bulletin(t):
     A, B = [], []; n = nv = 0
     for bloc in re.split(r"_{20,}", t.replace("\f", "\n")):
         x = re.sub(r"\s+", " ", bloc)
-        for m in re.finditer(r"SOLICITAD[AO] POR: ?(.{2,220}?) ?Domicilio: ?(.{0,400}?) ?Pa[ií]s: ?([A-ZÁÉÍÓÚÑa-záéíóúñ]+)", x):
-            n += 1; nom, ad, pays = m.groups()
+        M = [(m, *m.groups()) for m in re.finditer(r"SOLICITAD[AO] POR: ?(.{2,220}?) ?Domicilio: ?(.{0,400}?) ?Pa[ií]s: ?([A-ZÁÉÍÓÚÑa-záéíóúñ]+)", x)]
+        M = M or [(m, m.group(1), m.group(3), m.group(2)) for m in re.finditer(r"SOLICITAD[AO] POR: ?(.{2,220}?) ?Nacionalidad: ?(.{2,40}?)\.? ?Domicilio: ?(.{0,300}?) ?(?=EN CLASE|PARA DISTINGUIR|DESCRIPCI|TRAMITANTE|MARCA:|$)", x)]
+        for m, nom, ad, pays in M:
+            n += 1
             if not re.match(r"(?i)venezuela", pays):
                 continue
             nv += 1; av = x[:m.start()]; d = None
@@ -225,16 +227,9 @@ def assemble(R, pas=1):
 
 def sonde(R):
     P = R.Poli()
-    for n in ("Boletin_536", "Boletin_527", "Boletin_518-1"):
-        t = lire(R, P, "https://sapi.gob.ve/historico-boletines-sapi/").decode("utf-8", "replace") if n == "Boletin_536" else t
-        u = next(q for q in re.findall(r'https?:[^"\s<>]+\.pdf', t) if n in q).replace("http://", "https://")
-        c, e, b = P.lire(u, timeout=600); print("[ve]", n, c, len(b), e.get("Content-Type"), flush=True)
-        if b[:4] != b"%PDF":
-            continue
-        x = texte(b); l = [re.sub(r"\s{2,}", " | ", q.strip()) for q in x.splitlines() if q.strip()]
-        print("   ", {k: len(re.findall(k, x)) for k in (r"C\. ?A\.", "(?i)venezuela", "(?i)domicilio", "(?i)solicitad[ao] por", "(?i)titular", r"\(73\)", "(?i)pa[ií]s:")}, "étiquettes", {k: int(v) for k, v in R.pd.Series(re.findall(r"([A-ZÁÉÍÓÚÑa-záéíóúñ]{3,14}(?: [A-Za-zéóí]{2,12}){0,2}) ?:", x)).value_counts().head(25).items() if v > 60}, flush=True)
-        for q in (0.15, 0.3, 0.5, 0.7, 0.85):
-            k = int(len(l) * q); print("    ", q, [R.masque(y) for y in l[k:k + 14]], flush=True)
+    t = lire(R, P, "https://www.inac.gob.ve/index.php/empresas/").decode("utf-8", "replace")
+    print("[ve] INAC", [q[-90:] for q in dict.fromkeys(re.findall(r'href="([^"#]+)"', t)) if re.search(r"(?i)empresa|omac|taller|listad|servicio|explotador|escuela|ciac", q)][:70], flush=True)
+    assemble(R, 9)
 
 
 def recolte(R):
