@@ -21,19 +21,18 @@ def sonde(R):
         return b""
     def chemins(b, u, k=40):
         c = collections.Counter(re.sub(r"[0-9]+", "9", urllib.parse.urlsplit(x).path)[:90] for x in liens(b, u)); print("    formes de liens", c.most_common(k), flush=True)
-    D = "https://documents.gov.lk"
-    b = v(D + "/"); t = b.decode("utf-8", "replace"); J = sorted(set(re.findall(r"/_next/static/[\w./~-]+\.js", t)))
-    print("   html", re.sub(r"\s+", " ", re.sub(r"(?s)<script.*?</script>|<svg.*?</svg>|class=\"[^\"]*\"", " ", t))[-1500:])
-    for j in J:
-        x = v(D + j).decode("utf-8", "replace")
-        for m in list(re.finditer(r"""(?:push|replace|href|fetch|get|post|assign)\s*[(:=]\s*[`"']/[^`"'\s]{1,120}[`"']|createServerReference\)?\([^)]{10,140}\)""", x))[:40]:
-            print("      ", m.group(0)[:170])
-    for u in ("https://www.documents.gov.lk/", "https://www.documents.gov.lk/view/gazettes/2026/1/2026-01-02(I-I)E.pdf", "https://documents.gov.lk/view/gz/2026/7/2026-07-03(I-I)E.pdf", D + "/en", D + "/home", D + "/en/home", D + "/gazettes", D + "/en/gazettes"):
-        b = v(u, 400000)
-        if b[:4] != b"%PDF" and b:
-            t = b.decode("utf-8", "replace"); print("   ", re.sub(r"\s+", " ", re.sub(r"(?s)<(script|style).*?</\1>|<[^>]+>", " ", t))[:500]); print("   ", [x for x in liens(b, u) if "_next" not in x and "file-proxy" not in x][:40])
-    for u in ("https://api.github.com/orgs/LDFLK/repos?per_page=100", "https://api.github.com/users/nuuuwan/repos?per_page=100&sort=pushed", "https://api.github.com/search/repositories?q=gazette+sri+lanka&per_page=60", "https://api.github.com/search/repositories?q=lk+gazette&per_page=60"):
+    import urllib.request, urllib.error
+    for u in ("https://documents.gov.lk/robots.txt", "https://eroc.drc.gov.lk/robots.txt"):
         try:
-            j = json.loads(v(u)); j = j.get("items", []) if isinstance(j, dict) else j; print("   ", [(x["full_name"], x["size"], (x["license"] or {}).get("spdx_id")) for x in j if "nuuuwan" not in u or re.search("(?i)gaz|compan|busi|lk_|data", x["name"])])
+            with urllib.request.urlopen(urllib.request.Request(u, headers=R.UA), timeout=60) as r:
+                x = r.read(3000); print("robots", u, r.status, r.headers.get("Content-Type"), x[:400] if b"<" not in x[:50] else "page HTML")
+        except urllib.error.HTTPError as x:
+            print("robots", u, "HTTP", x.code)
         except Exception as x:
-            print("   ", type(x).__name__)
+            print("robots", u, type(x).__name__, str(x)[:150])
+    for n in ("nuuuwan/lk_eroc", "lanka-data-layer/archive-gazettes", "LDFLK/gztarchiver-storage"):
+        b = v(f"https://api.github.com/repos/{n}"); j = json.loads(b or b"{}"); print("   ", {k: j.get(k) for k in ("description", "default_branch", "created_at", "pushed_at", "size", "homepage")}, (j.get("license") or {}).get("spdx_id"))
+        b = v(f"https://api.github.com/repos/{n}/contents"); print("   ", [(x["name"], x["size"]) for x in json.loads(b or b"[]")][:60])
+        b = v(f"https://api.github.com/repos/{n}/readme"); j = json.loads(b or b"{}")
+        if j.get("download_url"):
+            x = v(j["download_url"], 60000).decode("utf-8", "replace"); print("   README", len(x), "\n".join("        " + l[:200] for l in x.split("\n")[:70] if not re.search(r"(?i)\bpvt\b|limited|\bltd\b|\bP[VB] ?\d", l)))
