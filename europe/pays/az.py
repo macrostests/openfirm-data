@@ -116,17 +116,65 @@ def jeux(P):   # le plan du site donne l'adresse de tous les jeux
     return list(dict.fromkeys(OD + urllib.parse.urlsplit(u).path.replace("/az/", "/", 1) for u in U if "/@" in u and u.count("/") >= 4))
 
 
+PRIO = re.compile(r"qida-(ob|sub)|turizm-reyes|mehmanxanalar$|azexport|ozel-tibb|audit|podratc|iri-senaye|xarici-qida|ixracatci|tibb-muessiseleri$|senaye|istismar|provayder|operator|sirket", re.I)
+AUTRE = re.compile(r"muess?i?sel|sahibkar|obyekt|subyekt|aptek|otel|mehmanxana|bank|lisenz|icaze|sahe-subyekt|xidmet-muess|teserrufat-subyekt|zavod|fabrik|reyestr|siyahi", re.I)
+
+
+def tables(b, u, R):   # les tableaux d'un fichier : liste de DataFrame de textes
+    import io, csv
+    x = u.lower().split("?")[0].rsplit(".", 1)[-1]
+    if b[:2] == b"PK" or b[:4] == b"\xd0\xcf\x11\xe0":
+        if b[:2] != b"PK":
+            import subprocess, sys; subprocess.run([sys.executable, "-m", "pip", "install", "-q", "xlrd"], check=False)
+        return [d for d in R.pd.read_excel(io.BytesIO(b), sheet_name=None, header=None, dtype=str).values() if len(d)]
+    for enc in ("utf-8-sig", "utf-16" if b[:2] in (b"\xff\xfe", b"\xfe\xff") else "cp1254", "latin-1"):
+        try:
+            t = b.decode(enc); break
+        except UnicodeError:
+            continue
+    if t.lstrip()[:1] in "[{":
+        j = json.loads(t)
+        while isinstance(j, dict):
+            L = [v for v in j.values() if isinstance(v, (list, dict)) and v]
+            if not L:
+                return []
+            j = max(L, key=len)
+        if j and isinstance(j[0], dict):
+            c = list(dict.fromkeys(k for l in j for k in l)); return [R.pd.DataFrame([c] + [[None if l.get(k) is None else str(l.get(k)) for k in c] for l in j])]
+        return []
+    if t.lstrip()[:1] == "<":
+        return []
+    l1 = "\n".join(t.splitlines()[:5]); sep = max(",;\t|", key=l1.count); L = [l for l in csv.reader(io.StringIO(t), delimiter=sep) if any(l)]
+    return [R.pd.DataFrame(L)] if L else []
+
+
+def ressources(P, u):
+    c, e, b = P.lire(u); d = ((nd(b) or {}).get("props") or {}).get("pageProps", {}).get("dataset") or {}
+    return d, [r for r in d.get("resources") or [] if r.get("url")]
+
+
 def sonde(R):
     from collections import Counter
-    P = R.Poli(); J = jeux(P); S = [u for u in J if CHOIX.search(u.rsplit("/", 1)[1])]
-    print(f"[plan] {len(J)} jeux, {len(S)} retenus", flush=True); O = Counter(u.split("/@")[1].split("/")[0] for u in J)
-    print("[org]", O.most_common(160), flush=True)
-    G = {}
+    P = R.Poli(); J = [u for u in jeux(P) if "/@dsk/" not in u]; N = lambda u: u.rsplit("/", 1)[1]
+    S = [u for u in J if PRIO.search(N(u))]; S += [u for u in J if u not in S and AUTRE.search(N(u)) and not re.search(r"tehsil|mektebeq|idman|medeniyy|poct|park|siyezen", N(u))]
+    print(f"[plan] {len(S)} jeux à ouvrir", flush=True); H_ = Counter(); LI = Counter(); t0 = time.time()
     for u in S:
-        o, n = u.split("/@")[1].split("/", 1); G.setdefault(o, []).append(n[:75])
-    for o in sorted(G, key=lambda o: -len(G[o])):
-        for i in range(0, len(G[o]), 10):
-            print(f"[jeux] {o} : {' | '.join(G[o][i:i + 10])}", flush=True)
-    for u in S[:3]:
-        c, e, b = P.lire(u); t = b.decode("utf-8", "replace"); print(f"[jeu] {c}, {len(b)} o, {cles(nd(b) or {})[:1500]}", flush=True)
-        print("[jeu] liens", [urllib.parse.unquote(x)[-140:] for x in dict.fromkeys(re.findall(r'href="([^"]+)"', t)) if re.search("download|resource|dataset|upload", x)][:15], flush=True)
+        if time.time() - t0 > 1500:
+            print("[arrêt] temps"); break
+        try:
+            d, Q = ressources(P, u); LI[d.get("license_title")] += 1
+        except Exception as x:
+            print(f"[x] {N(u)[:60]} {type(x).__name__} {str(x)[:100]}", flush=True)
+            if isinstance(x, R.Refus): break
+            continue
+        for r in Q[:4]:
+            H_[urllib.parse.urlsplit(r["url"]).netloc] += 1
+            try:
+                c, e, b = P.lire(r["url"]); T = tables(b, r["url"], R) if c == 200 else []
+            except Exception as x:
+                print(f"[x] {N(u)[:60]} {type(x).__name__} {str(x)[:100]}", flush=True); continue
+            for t in T[:4]:
+                v = t.fillna("").astype(str); tout = v.apply(lambda s: s.str.contains(r"\b(?:MMC|QSC|ASC|OJSC|LLC)\b|məhdud məsuliyyətli", case=False, regex=True)).any(axis=1).sum(); vo = v.apply(lambda s: s.str.fullmatch(r"\s*\d{9,10}(\.0)?\s*")).any(axis=1).sum()
+                e = next((i for i in range(min(8, len(v))) if (v.iloc[i] != "").sum() >= max(2, v.shape[1] * .6)), 0)
+                print(f"[f] {N(u)[:70]} | {(r.get('format') or '')} {d.get('metadata_modified', '')[:10]} | {len(v)} l. x {v.shape[1]} ; sociétés {tout} ; n° {vo} ; {[re.sub(chr(10), ' ', x)[:40] if not re.search('[0-9]{5}|MMC', x) else R.masque(x) for x in v.iloc[e].tolist()[:14]]}", flush=True)
+    print("[hôtes]", H_, LI, flush=True)
