@@ -80,15 +80,44 @@ def echantillon(R):   # licence Apache 2.0 affichee ; formes et comptes seulemen
         v = d[k].dropna(); print("[ir]   colonne", k, "remplie", len(v), "uniques", v.nunique(), "formes", v.head(3000).map(R.masque).value_counts().head(3).to_dict(), flush=True)
 
 
+def essais3(R):
+    import io, zipfile
+    P = R.Poli(); q = urllib.parse.quote
+    b = P.lire("https://www.kaggle.com/api/v1/datasets/download/invalizare/inc-reg-iranian-companies", timeout=120)[2]; z = zipfile.ZipFile(io.BytesIO(b)); d = R.pd.read_csv(io.BytesIO(z.read(z.namelist()[0])), dtype=str)
+    n = d["id"]; print("[ir] longueurs", n.str.len().value_counts().to_dict(), "debuts", n.str[:3].value_counts().head(12).to_dict(), "suffixe .0", int(n.str.endswith(".0").sum()), flush=True)
+    c = lambda x: (lambda t: (10 - 0) and ((sum((int(t[i]) + int(t[9]) + 2) * [29, 27, 23, 19, 17][i % 5] for i in range(10)) % 11) % 10) == int(t[10]))(x)
+    e = n[n.str.fullmatch(r"\d{11}")]; print("[ir] cle de controle juste", int(e.map(c).sum()), "sur", len(e), "; croissant", bool(n.is_monotonic_increasing), flush=True)
+    t = R.collections.Counter(w for x in d["name"] for w in x.split()); print("[ir] mots", [(w, k) for w, k in t.most_common(40)], flush=True); print("[ir] longueur des noms", d["name"].str.len().describe().round(1).to_dict(), flush=True)
+    for u in ("https://www.kaggle.com/api/v1/datasets/list?user=invalizare", "https://huggingface.co/api/datasets?author=invalizare", "https://api.github.com/users/invalizare/repos", "https://api.github.com/repos/BaseMax/AmirkabirIndustrialTown", "https://api.github.com/repos/BaseMax/AmirkabirIndustrialTown/contents",
+              "https://api.github.com/orgs/Rasmio-com/repos", "https://api.github.com/search/repositories?q=ilenc", "https://api.github.com/search/repositories?q=%s" % q("شناسه ملی"), "https://api.github.com/search/repositories?q=%s" % q("روزنامه رسمی"), "https://api.github.com/search/repositories?q=daneshbonyan", "https://api.github.com/search/repositories?q=%s" % q("دانش بنیان"), "https://api.github.com/search/repositories?q=iran+companies+list",
+              "https://huggingface.co/api/datasets?search=inc-reg", "https://huggingface.co/api/datasets?search=iran&limit=300", "https://huggingface.co/api/datasets?search=persian-news&limit=20", "https://www.kaggle.com/api/v1/datasets/list?search=iran+registered+companies", "https://www.kaggle.com/api/v1/datasets/list?search=inc-reg", "https://www.kaggle.com/api/v1/datasets/list?search=tehran+companies", "https://www.kaggle.com/api/v1/datasets/list?search=iran+startups"):
+        try:
+            c, e, b = P.lire(u, timeout=60); d = json.loads(b); l = d if isinstance(d, list) else d.get("items") or [d]
+            print("[ir]", urllib.parse.unquote(u)[-60:], c, len(l), [f"{x.get('full_name') or x.get('ref') or x.get('id') or x.get('name')}|{((x.get('license') or {}) or {}).get('spdx_id') if isinstance(x.get('license'), dict) else x.get('licenseName') or ''}|{x.get('size') or x.get('totalBytes') or ''}" for x in l][:120], flush=True)
+        except Exception as x:
+            print("[ir]", u[-60:], type(x).__name__, str(x)[:120], flush=True)
+    for h in ("https://qlever.dev/api/wikidata", "https://qlever.cs.uni-freiburg.de/api/wikidata"):
+        try:
+            for nom, w in (("societes", "?s wdt:P17 wd:Q794 . ?s wdt:P31/wdt:P279* wd:Q4830453 ."), ("siege", "?s wdt:P159/wdt:P17 wd:Q794 . ?s wdt:P31/wdt:P279* wd:Q4830453 .")):
+                r = "PREFIX wdt: <http://www.wikidata.org/prop/direct/> PREFIX wd: <http://www.wikidata.org/entity/> SELECT (COUNT(DISTINCT ?s) AS ?n) WHERE { " + w + " }"
+                c, e, b = P.lire(h + "?query=" + q(r), entetes={"Accept": "application/sparql-results+json"}); print("[ir] qlever", nom, c, [x["n"]["value"] for x in json.loads(b)["results"]["bindings"]], flush=True)
+            break
+        except Exception as x:
+            print("[ir] qlever", h, type(x).__name__, str(x)[:150], flush=True)
+    for u in ("https://qomccima.ir/", "https://ilamccima.ir/", "https://www.iacpa.ir/", "https://www.techpark.ir/", "https://www.tccim.ir/", "https://tzccim.ir/", "https://tzccim.ir/?pageid=37", "https://www.icccoop.ir/", "https://rade.ir/"):
+        try:
+            c, e, b = P.lire(u, timeout=60); t = b.decode("utf-8", "replace"); v = []
+            for h, l in re.findall(r'(?is)<a [^>]*href="([^"]+)"[^>]*>(.*?)</a>', t):
+                x = f"{txt(l)[:30]}={urllib.parse.unquote(h)[:60]}"
+                if len(txt(l)) > 2 and len(txt(l)) < 40 and x not in v:
+                    v.append(x)
+            print("[ir] menu", u, c, len(b), len(v), " | ".join(v[:200])[:6000], flush=True)
+        except Exception as x:
+            print("[ir] menu", u, type(x).__name__, str(x)[:120], flush=True)
+
+
 def sonde(R):
-    global SITES
-    try:
-        echantillon(R)
-    except Exception as x:
-        print("[ir] echantillon", type(x).__name__, str(x)[:200], flush=True)
-    SITES = SITES2; sites(R)
-    for u in ("https://query.wikidata.org/sparql?query=x", "https://www.wikidata.org/w/api.php?action=query", "https://qlever.dev/api/wikidata?query=x", "https://qlever.cs.uni-freiburg.de/api/wikidata?query=x"):
-        print("[ir] permis", u, R.permis(u), flush=True)
+    essais3(R)
 
 
 def recolte(R):
