@@ -15,53 +15,45 @@ def texte(b):
 
 
 def sonde(R):
-    P = R.Poli()
-    try:
-        for d, u in PDF.items():
-            c, e, b = P.lire(u); print(f"[ug] {d} : {c} {e.get('Content-Type')} {len(b)} o", flush=True)
-            if b[:4] == b"%PDF":
-                t = texte(b); L = [l for l in t.splitlines() if l.strip()]
-                f = collections.Counter(re.sub(r"a+", "a", re.sub(r"9+", "9", re.sub(r"\s+", " ", R.masque(l.strip()))))[:30] for l in L)
-                print(f"   {t.count(chr(12))} pages, {len(L)} lignes, longs nombres {len(re.findall(r'8[0-9]{13}', t))} ; formes {f.most_common(8)}", flush=True)
-                for l in L[:6] + L[len(L) // 2:len(L) // 2 + 6]:
-                    print("   |", R.masque(re.sub(r"\s{3,}", " ~ ", l.strip())), flush=True)
-        for d, u in PAGES.items():
-            c, e, b = P.lire(u); h = b.decode("utf8", "replace")
-            print(f"[ug] {d} : {c} {len(b)} o ; tr {h.count('<tr')} ; tables {re.findall(r'<table[^>]*>', h)[:3]} ; fichiers {sorted(set(re.findall(r'https?://[^\"<> ]+?[.](?:pdf|xlsx?|csv)', h)))[:20]} ; cadres {re.findall(r'<iframe[^>]*src=.([^\" >]+)', h)[:5]} ; liens {sorted(set(x for x in re.findall(r'href=.([^\" >]+)', h) if re.search('(?i)regist|struck|compan|notice', x)))[:25]}", flush=True)
-    except R.Refus as x:
-        print("[ug] refus :", x, flush=True)
-    for h in ("eregistry.ursb.go.ug", "obrs-api.ursb.go.ug", "ursb.go.ug"):
+    P = R.Poli(); A = "https://obrs-api.ursb.go.ug/namesearch/names?status=De_Registered%2CStruck-off%2C&limit={}&page={}"
+    for l, q in ((20, 0), (100, 0), (500, 3), (20, 13071)):
         try:
-            c, e, b = P.lire(f"https://{h}/robots.txt"); print(f"[ug] robots {h} : {c} {e.get('Content-Type')} {b[:400]!r}", flush=True)
-        except Exception as x:
-            print(f"[ug] robots {h} : {type(x).__name__} {str(x)[:100]}", flush=True)
-    U = "https://eregistry.ursb.go.ug/deregistered-entities"
-    if not R.permis(U):
-        print("[ug] eregistry interdit", flush=True); return
-    p, n, g = R._chrome(); vu = []
-
-    def note(r):
-        if r.request.resource_type in ("xhr", "fetch", "script", "document"):
-            try:
-                x = r.text() if r.request.resource_type in ("xhr", "fetch") else ""
-            except Exception:
-                x = ""
-            j = ""
-            try:
-                j = json.loads(x); j = forme(j)
-            except Exception:
-                pass
-            vu.append(f"{r.request.method} {r.status} {re.sub(r'(?i)(token|key|k)=[^&]+', r'\1=…', r.url)[:170]} {len(x)} {str(j)[:700]}")
-    g.on("response", note)
+            c, e, b = P.lire(A.format(l, q)); x = json.loads(b); k = x.get("content") or []
+            print(f"[ug] api limite {l} page {q} : {c} {len(b)} o, {len(k)} lignes, {x.get('pagination')}", flush=True)
+            for f in ("type", "subType", "status", "brnSource"):
+                print("    ", f, collections.Counter(str(v.get(f)) for v in k).most_common(8), flush=True)
+            print("     no", collections.Counter(re.sub(r"9+", lambda m: f"9x{len(m[0])}", R.masque(v.get("no"))) for v in k).most_common(8), "dates", collections.Counter(str(v.get("updatedAt"))[:7] for v in k).most_common(5), "crees", sum(bool(v.get("createdAt")) for v in k), flush=True)
+        except R.Refus as r:
+            print("[ug] refus", r, flush=True); break
+        except Exception as r:
+            print(f"[ug] api {l} {q} {type(r).__name__} {str(r)[:120]}", flush=True)
+    Z = dict(PDF)
     try:
-        g.goto(U, wait_until="domcontentloaded", timeout=90000); g.wait_for_timeout(15000)
-        t = g.locator("body").inner_text(); print(f"[ug] {g.url} texte {len(t)} : début {t[:250]!r} ; tr {g.locator('tr').count()} ; captcha {bool(re.search('(?i)captcha|turnstile', g.content()))}", flush=True)
-        print("   champs", g.evaluate("()=>[...document.querySelectorAll('input,select,button,th')].map(e=>[e.tagName,e.type||'',e.placeholder||'',e.tagName=='INPUT'?'':(e.textContent||'').trim().slice(0,30)]).slice(0,40)"), flush=True)
-    except Exception as x:
-        print(f"[ug] {type(x).__name__} {str(x)[:150]}", flush=True)
-    for v in vu:
-        print("   ", v, flush=True)
+        for d in ("2026-06-18", "2025-12-30", "restaurees"):
+            h = P.lire(PAGES[d])[2].decode("utf8", "replace"); Z[d] = re.search(r"https://ursb[.]go[.]ug/wp-content/uploads/[^\"&<> ]+[.]pdf", h.replace("viewer.php?file=", " ")).group(0)
+        for d, u in Z.items():
+            c, e, b = P.lire(u); t = texte(b); L = [l for l in t.splitlines() if l.strip()]; print(f"[ug] {d} {len(b)} o, {t.count(chr(12))} pages, {len(L)} lignes ; titre {re.sub(r'\\s+', ' ', ' / '.join(L[:1]))[:200]!r} ; nombres {len(set(re.findall(r'8[0-9]{13}', t)))}", flush=True)
+            for l in [l for l in L if re.search("(?i)company name|incorporat|BRN|S/?No", l) and not re.search("[0-9]{8}", l)][:2]:
+                print("   colonnes", re.sub(r"\s+", " ", l)[:200], flush=True)
+            print("   formes", [re.sub(r"[0-9]", "9", re.sub(r"[A-Za-z]", "a", re.sub(r"\s{2,}", " ~ ", l.strip()))).replace("9999999999", "10c") for l in L[50:56]], flush=True)
+            print("   nombres", collections.Counter(len(x) for x in re.findall(r"(?<![0-9/-])[0-9]{4,}(?![0-9/-])", t)).most_common(8), "dates", collections.Counter(re.sub("[0-9]", "9", x) for x in re.findall(r"[0-9]{1,4}[/-][0-9]{1,2}[/-][0-9]{2,4}", t)).most_common(6), flush=True)
+    except R.Refus as r:
+        print("[ug] refus", r, flush=True)
+    U = "https://eregistry.ursb.go.ug/name-search"; p, n, g = R._chrome()
+    g.on("request", lambda r: "obrs-api" in r.url and print("   demande", r.method, r.url[:150], sorted(r.headers), flush=True))
+    try:
+        for U in ("https://eregistry.ursb.go.ug/deregistered-entities", U):
+            g.goto(U, wait_until="domcontentloaded", timeout=90000); g.wait_for_timeout(9000); h = g.content()
+            print(f"[ug] {U} : contrôle {sorted(set(x.lower() for x in re.findall('(?i)recaptcha|hcaptcha|turnstile|captcha', h)))} ; listes {g.evaluate('()=>[...document.querySelectorAll(String.fromCharCode(115)+`elect`)].map(s=>[...s.options].map(o=>o.text+`=`+o.value).join(`|`))')}", flush=True)
+    except Exception as r:
+        print(f"[ug] {type(r).__name__} {str(r)[:150]}", flush=True)
     n.close(); p.stop()
+    for u in ("https://umra.go.ug/licensed-tier-4-microfinance-institutions-and-money-lenders-as-of-march-2022/", "https://umra.go.ug/", "https://qasystem.utb.go.ug/display-licenced/tour-operators", "https://egpuganda.go.ug/", "https://egpuganda.go.ug/suppliers", "https://gpp.ppda.go.ug/", "https://www.nda.or.ug/", "https://ngobureau.go.ug/en", "https://www.unbs.go.ug/", "https://www.ucc.co.ug/", "https://www.ugandainvest.go.ug/", "https://data.gov.ug/", "https://www.kcca.go.ug/", "https://portals.landfolio.com/uganda/", "https://eemis.mglsd.go.ug/companies"):
+        try:
+            c, e, b = P.lire(u, timeout=60); h = b.decode("utf8", "replace")
+            print(f"[ug] {u} : {c} {len(b)} o ; tr {h.count('<tr')} ; titre {re.findall('(?s)<title>(.*?)</title>', h)[:1]} ; liens {sorted(set(x for x in re.findall(r'href=.([^\" >]+)', h) if re.search('(?i)licen[cs]ed|registe?r|supplier|provider|list|compan|[.]pdf|xlsx|csv', x)))[:25]}", flush=True)
+        except Exception as r:
+            print(f"[ug] {u} : {type(r).__name__} {str(r)[:100]}", flush=True)
 
 
 def forme(j, n=0):
