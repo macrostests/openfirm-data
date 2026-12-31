@@ -55,17 +55,35 @@ def tableur(b, R):   # feuilles, dimensions et en-têtes ; les valeurs sont masq
             print("      ligne", i, [R.masque(x)[:28] for x in d.iloc[i].tolist()[:14]], flush=True)
 
 
+def pdf(b, R, pages=2):   # nombre de pages, forme des premières lignes, comptes
+    import subprocess
+    if not b[:5].startswith(b"%PDF"):
+        print("   pas un PDF", b[:4], flush=True); return ""
+    subprocess.run("which pdftotext || (sudo apt-get update -qq && sudo apt-get install -yqq poppler-utils)", shell=True, check=True, stdout=subprocess.DEVNULL)
+    open("/tmp/gt.pdf", "wb").write(b); i = subprocess.run(["pdfinfo", "/tmp/gt.pdf"], capture_output=True, text=True).stdout
+    t = subprocess.run(["pdftotext", "-layout", "/tmp/gt.pdf", "-"], capture_output=True).stdout.decode("utf-8", "replace"); L = [l for l in t.splitlines() if l.strip()]
+    print("  ", re.findall(r"(?:Pages|CreationDate|ModDate):\s*(.*)", i), "lignes", len(L), "avec NIT", sum(bool(re.search(r"\b\d{4,9}-?[\dK]\b", l)) for l in L), "S.A.", len(re.findall(r"SOCIEDAD\s+AN[OÓ]NIMA|S\.\s?A\.", t, re.I)), flush=True)
+    for p in t.split("\f")[:pages]:
+        for l in [l for l in p.splitlines() if l.strip()][:12]:
+            print("     ", re.sub(r"[^\W\d_]", "a", re.sub(r"\d", "9", l))[:200], flush=True)
+    return t
+
+
 def sonde(R):
-    P = R.Poli(); B = "https://principal.registromercantil.gob.gt/"
-    for f in ("datosestadisticos/ESTADISTICAS_DE_SOCIEDADES_Tabla.xlsx", "datosestadisticos/ESTADISTICAS_DE_EMPRESAS_Tabla.xlsx", "datosestadisticos/ESTADISTICAS_DE_OPERACIONES_REGISTRALES_Tabla.xlsx", "wp-content/uploads/datosestadisticos/datos_estadisticos_anteriores.xls"):
-        essai(P, B + f, lambda b: tableur(b, R))
-    for h in (B + "guias/", B + "tramites/", "https://sedevirtual.registromercantil.gob.gt/"):
-        essai(P, h, noms(h, n=60))
-    for h in ("https://medicamentos.mspas.gob.gt/", "https://medicamentos.mspas.gob.gt/index.php/consultas/listados", "https://www.ingecop.gob.gt/", "https://ingecop.gob.gt/", "https://inacop.gob.gt/"):
-        essai(P, h, noms(h, r"list|direct|empres|registr|establecim|licenc|autoriz|consult|farmac|descarg|cooperat", 90))
-    S = "https://portal.sat.gob.gt/portal/"
-    for q in ("agentes-de-retencion-iva-2", "terceros-autorizados", "auxiliares-de-la-funcion-publica-aduanera", "operador-economico-autorizado-2", "operador-economico-autorizado", "union-aduanera"):
-        essai(P, S + "project/" + q + "/", noms(S, r"\.(pdf|xlsx?|csv|zip|ods)|list|consulta-de|agente|importador", 60))
+    P = R.Poli(); S = "https://portal.sat.gob.gt/portal/"
+    essai(P, S + "project/agentes-de-retencion-iva-2/", lambda b: pdf(b, R))
+    essai(P, "https://www.inacop.gob.gt/cooperativas-activas-y-registradas/", noms("https://www.inacop.gob.gt/", r"\.(pdf|xlsx?|csv)|activas|registrad", 40))
+    essai(P, "https://registro-ext.inacop.gob.gt/Visitor.aspx", page("https://registro-ext.inacop.gob.gt/"))
+    M = "https://medicamentos.mspas.gob.gt/index.php/"
+    for q in ("consultas/lfv", "descargas/listado-de-laboratorios-clinicos-autorizados", "consultas/listado-de-laboratorios-de-productos-farmaceuticos", "descargas/listado-de-laboratorios-afines-y-su-cumplimiento-de-bpm", "consultas/listado-de-laboratorios-naturales-y-su-cumplimiento-de-bpm", "consultas/listado-de-laboratorios-terceros-autorizados", "consultas/listado-de-productos-medicos", "servicios/sustancias-controladas/pasos-para-el-registro-de-empresas"):
+        essai(P, M + q, lambda b, u=M + q: (noms(u, r"download|\.(pdf|xlsx?|csv|zip)", 40)(b), print("    tables", len(re.findall(rb"<table", b)), "lignes", len(re.findall(rb"<tr", b)), "iframes", re.findall(rb"<iframe[^>]+src=.([^\"']+)", b)[:4], flush=True)))
+    essai(P, "http://siadreg.mspas.gob.gt/consulta/", page("http://siadreg.mspas.gob.gt/consulta/"))
+    for q in ("listado", "consolidadoras", "transportistas", "agentes", "depositos", "importadores", "empresas", "certificadores", "retencion", "imprentas"):
+        essai(P, S + "wp-json/wp/v2/search?per_page=50&search=" + urllib.parse.quote(q), wp)
+    for h in (S + "project/terceros-autorizados/", S + "libre-acceso-la-informacion-publica/", S + "transparencia/"):
+        essai(P, h, noms(S, r"(?:pdf|xlsx?|csv|zip|ods)\b", 60))
+    for h in ("https://rem.mineco.gob.gt/rem-web/publico/inicio.xhtml", "https://rmvm.gob.gt", "https://rgm.gob.gt/", "https://www.mineco.gob.gt/transparencia/tu-gobierno-en-numeros", "https://www.mineco.gob.gt/informacion-publica/informacion-publica-de-oficio", "https://diacoenlineav2.diaco.gob.gt/"):
+        essai(P, h, noms(h, r"list|empres|direct|abiert|emisor|\.xlsx?|merc|registr|29|numeral", 60))
 
 
 def recolte(R):
