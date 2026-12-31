@@ -58,25 +58,40 @@ def catalogue(R, P):
     return c
 
 
+def ouvrir(P, k, a=None):   # un jeu : détail, fichiers, lien. Seulement les jeux déclarés « ouverts sans condition »
+    r, d = poster(P, GD + "/data/openCatalog/selectDataCatalogByResId", {"resId": k}); d = d.get("data") or {}
+    if (d.get("openMode") or "") != "无条件开放":
+        return d, []
+    r, f = poster(P, GD + "/resFile/getFileListByResId", {"resId": k}); f = f.get("data") or []
+    return d, f
+
+
 def sonde(R):
     P = R.Poli()
     try:
-        c = catalogue(R, P)
-        a = {k: v for k, v in c.items() if re.search(OUI, v[0] or "")}; f = [k for k in a if re.search(FORT, a[k][0])]
-        print("[cn] jeux d'entreprises", len(a), "; forts", len(f), flush=True)
-        import random
-        T = []; ex = 0
-        for k in f[:420]:
-            r, d = poster(P, GD + "/resFile/getFileListByResId", {"resId": k}); L = d.get("data") or []
-            L = L if isinstance(L, list) else (L.get("list") or [])
-            if ex < 1 and L:
-                ex = 1; print("[cn] champs fichier", forme(L[0]), flush=True)
-            if ex == 0 and k == f[0]:
-                print("[cn] fichiers", r, str(d.get("msg"))[:80], forme(d)[:300], flush=True)
-            T.append((sum(int(x.get("fileSize") or 0) for x in L), len(L), sorted({str(x.get("fileName")).rsplit(".", 1)[-1] for x in L}), k))
-        T.sort(key=lambda z: -z[0]); print("[cn] avec fichiers", sum(1 for t in T if t[1]), "octets", sum(t[0] for t in T), flush=True)
-        for t in T[:70]:
-            print("[cn] jeu", t[0], t[1], t[2], t[3], a[t[3]][:3], flush=True)
+        c = R.r2_json("cn-avance/catalogue.json"); T = {}
+        for k, v in c.items():
+            T.setdefault((v[0] or "").strip(), k)
+        import collections
+        V = collections.Counter(v[1] for v in c.values()); print("[cn] organismes", len(V), V.most_common(30), flush=True)
+        for n in ("市场主体基本信息", "广东省企业营业执照信息", "广东省个体工商户信息", "珠海市市场监督管理局市场主体信息", "佛山市南海区市场主体基本信息", "江门市企业基本信息", "肇庆市市场主体登记信息", "商事主体年度报告信息（封存）"):
+            k = T.get(n)
+            if not k:
+                print("[cn] absent", n, flush=True); continue
+            d, F = ouvrir(P, k)
+            print("[cn] ==", n, {x: str(y)[:120] for x, y in d.items() if y not in (None, "", []) and re.search("(?i)openMode|openLevel|openCondition|record|update|cycle|licen|isGov|sourceType|fieldCount", x)}, "champs", [str(z.get("fieldName") or z.get("name") or z.get("columnName"))[:16] for z in (d.get("fieldList") or d.get("fields") or [])][:40], len(F), "fichiers", [(str(x["fileName"]).rsplit(".", 1)[-1], x["fileSize"]) for x in F], flush=True)
+            F = sorted(F, key=lambda x: ({"csv": 0, "xlsx": 1, "xls": 2}.get(str(x["fileName"]).rsplit(".", 1)[-1], 9), -x["fileSize"]))
+            if not F:
+                continue
+            r, g = poster(P, GD + "/resFile/download/check", {"id": str(F[0]["id"])})
+            print("[cn] lien", r, g.get("status"), str(g.get("msg"))[:80], R.masque(g.get("data"))[:60], flush=True)
+            if not isinstance(g.get("data"), str) or not g["data"].startswith("/"):
+                continue
+            r, e, b = P.lire(GD + g["data"], maxi=400000, timeout=180)
+            print("[cn] fichier", r, len(b), e.get("Content-Type"), e.get("Content-Length"), "zip" if b[:2] == b"PK" else "", flush=True)
+            if b[:2] != b"PK" and b[:4] != b"\xd0\xcf\x11\xe0":
+                t = b.decode("utf-8-sig", "replace") if b"\xef\xbf\xbd" not in b and b[:300].decode("utf-8", "ignore").encode() [:200] == b[:200] else b.decode("gb18030", "replace"); L = t.splitlines()
+                print("[cn] en-tête", L[0][:700], "| lignes lues", len(L), "| forme", [R.masque(x)[:24] for x in L[1].split(",")][:30] if len(L) > 1 else "", flush=True)
     except Exception as x:
         print("[cn] gd", type(x).__name__, str(x)[:200], flush=True)
 
