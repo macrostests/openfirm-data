@@ -1,5 +1,6 @@
-"""Bolivie : voies publiques vers une liste de sociétés (gazette du commerce, listes du fisc, licences)."""
-import re, html, json, collections, urllib.parse
+"""Bolivie : le registre (SEPREC) refuse l'accès automatique. Base partielle réunie à partir de listes officielles publiées : fournisseurs de l'État,
+opérateurs du commerce extérieur, licences financières et de télécommunications, annexes nominatives du fisc. Les annexes par numéro fiscal du fisc n'ont pas de noms."""
+import re, html, json, hashlib, collections, unicodedata, urllib.parse, urllib.request
 
 
 def lire(R, P, u, **k):
@@ -13,26 +14,6 @@ def lire(R, P, u, **k):
     return 0, b""
 
 
-def page(R, P, u, mots="."):
-    c, b = lire(R, P, u); s = b.decode("utf-8", "replace")
-    if c != 200 or b[:4] == b"%PDF":
-        return s
-    t = re.search(r"(?is)<title[^>]*>(.*?)</title>", s); print("   titre", t and html.unescape(t.group(1)).strip()[:100], "; captcha" if "captcha" in s.lower() else "")
-    L = sorted({urllib.parse.urljoin(u, html.unescape(a)) for a in re.findall(r'(?i)(?:href|src|action)=["\']([^"\'#]+)', s)})
-    print("   liens", len(L), [a[:130] for a in L if re.search(mots, a, re.I)][:45], flush=True)
-    return s
-
-
-def medias(R, P, base, cherche):
-    for q in cherche:
-        c, b = lire(R, P, f"{base}/wp-json/wp/v2/media?per_page=100&_fields=source_url,mime_type,date&search={urllib.parse.quote(q)}")
-        if c == 200:
-            try:
-                J = json.loads(b); print(f"   « {q} » {len(J)}", [(x["source_url"].split("/uploads/")[-1][:90], x["date"][:10]) for x in J][:60], flush=True)
-            except Exception as x:
-                print("   illisible", type(x).__name__)
-
-
 def pdf(b):
     """Texte d'un PDF, page par page (mise en page gardée ligne à ligne)."""
     import subprocess, sys
@@ -43,59 +24,142 @@ def pdf(b):
     return [p.get_text("text", sort=True) for p in pymupdf.open(stream=b, filetype="pdf")]
 
 
-def fichiers_sin(R, P):
-    N = {}
-    for q in ("RND", "anexo", "graco", "pdf"):
-        for pg in range(1, 15):
-            c, b = lire(R, P, f"https://www.impuestos.gob.bo/wp-json/wp/v2/media?per_page=100&page={pg}&_fields=source_url,media_details,title&search={q}")
-            J = json.loads(b) if c == 200 else []
-            for x in J:
-                N[x["source_url"]] = (x.get("media_details") or {}).get("filesize") or 0
-            if len(J) < 100:
-                break
-    return N
+def motif_robots(R, urls):
+    """Pourquoi robots.txt bloque : code ou erreur de la demande faite par R.permis (aucune demande en plus)."""
+    vrai = urllib.request.urlopen
+    def note(q, *a, **k):
+        u = q.full_url if hasattr(q, "full_url") else q
+        try:
+            r = vrai(q, *a, **k); print("   robots", r.status, u, flush=True); return r
+        except Exception as x:
+            print("   robots", type(x).__name__, str(x)[:120], u, flush=True); raise
+    urllib.request.urlopen = note
+    try:
+        for u in urls:
+            print("  ", R.permis(u), u[:110], flush=True)
+    finally:
+        urllib.request.urlopen = vrai
 
 
-SIN = "https://www.impuestos.gob.bo/wp-content/uploads/"
+U_SIN, U_ATT, U_ASFI, U_ADU = "https://www.impuestos.gob.bo/wp-content/uploads/", "https://www.att.gob.bo/", "https://www.asfi.gob.bo/", "https://www.aduana.gob.bo/"
+PAGES = [("Autoridad de Regulación y Fiscalización de Telecomunicaciones y Transportes (ATT)", U_ATT + "index.php/es/node/989"), ("Autoridad de Supervisión del Sistema Financiero (ASFI)", U_ASFI + "la/empresas-supervisadas"),
+         ("Autoridad de Supervisión del Sistema Financiero (ASFI)", U_ASFI + "la/entidades-intermediacion-financiera-licencia-funcionamiento"), ("Autoridad de Supervisión del Sistema Financiero (ASFI)", U_ASFI + "pb/registro-firmas-auditoria-externa-autorizadas"),
+         ("Autoridad de Supervisión del Sistema Financiero (ASFI)", U_ASFI + "proveedores"), ("Servicio de Impuestos Nacionales (SIN)", "https://www.impuestos.gob.bo/index.php/proveedores/"), ("Depósitos Aduaneros Bolivianos (DAB)", "https://www.dab.gob.bo/index.php/n-mina-de-proveedores"),
+         ("Aduana Nacional de Bolivia", U_ADU + "OPE_listaprios"), ("Ministerio de Obras Públicas", "https://www.oopp.gob.bo/contrataciones-consultores-proveedores-y-pac/")]
+DOCS = [("Banco Central de Bolivia (BCB)", f"https://www.bcb.gob.bo/webdocs/contrataciones/rptProveedoresBCB_{n}.pdf") for n in (32, 30, 29)] + [
+    ("Defensoría del Pueblo", "http://web.defensoria.gob.bo/uploads/files/lista-de-proveedores-2024.pdf"), ("Instituto Nacional de Estadística (INE)", "https://www.ine.gob.bo/index.php/descarga/214/informacion-administrativa/61877/nomina-de-proveedores.pdf"),
+    ("Ministerio de Relaciones Exteriores", "https://cancilleria.gob.bo/mre/wp-content/uploads/2026/08/LISTA-DE-PROVEEDORES-2026.pdf"), ("Aduana Nacional de Bolivia", U_ADU + "sites/default/files/oea/pdfOEA/EMPRESAS%20CERTIFICADAS%20OEA%20AL%2028-04-2026.pdf"),
+    ("Autoridad de Regulación y Fiscalización de Telecomunicaciones y Transportes (ATT)", U_ATT + "sites/default/files/archivos_listados_pdf/2021-07-26/OPERADORES%20DE%20SERVICIOS%20PUBLICOS%20DE%20TELECOMUNICACIONES.pdf"),
+    ("Servicio de Impuestos Nacionales (SIN)", U_SIN + "2025/11/ANEXO.pdf"), ("Servicio de Impuestos Nacionales (SIN)", U_SIN + "2025/10/RND10-0009-06.pdf")]
+NOM = r"(?i)raz[oó]n social|^nombre(?!s y ap|.*(represent|apod|legal))|prove+dor|^empresas?\b|nombre de la empresa|entidad|denominaci|^operador|^firma|instituci"
+SOC = re.compile(r"(?i)\bS\.? ?A\.?(?: ?M\.?)?(?: |$|\W)|\bS\.? ?R\.? ?L\b|\bLTDA\b|LIMITADA|\bS\.? ?C\.? ?S\b|SOCIEDAD|COOPERATIVA|\bR\.? ?L\.?$|ASOCIACI|FUNDACI|BANCO\b|SEGUROS|CORPORACI|COMPAÑ|\b(CIA|INC|LLC|CORP|GMBH|EIRL|E\.?M\.?A)\b|SUCURSAL|CONSORCIO|UNIVERSIDAD|C[AÁ]MARA|FONDO|MUTUAL")
+COM = re.compile(r"(?i)UNIPERSONAL|EMPRESA|COMERCIAL|IMPORT|CONSTRUCTOR|CONSTRUCCI|HOTEL|IMPRENTA|SERVICIO|INDUSTRIA|LIBRER|CONSULTOR|TALLER|SEGURIDAD|LIMPIEZA|TECNOLOG|SOLUCION|SISTEMAS|TRANSPORT|DISTRIBUI|EDITORIAL|GR[AÁ]FIC|FERRETER|MUEBLE|AGENCIA|TURISMO|RADIO|TELEVISI|CANAL|RESTAURANT|CATERING|SUPERMERC|FARMACIA|LABORATORIO|CL[IÍ]NICA|CENTRO|GRUPO|GROUP|ESTACI[OÓ]N|MULTISERV|ELECTR|COMPUT|SERVICE|PUBLICIDAD|PRODUC|INGENIER|MOTOR|AUTO|TEXTIL|CONFECC|IMPRES|REPUEST|MADERA|CASA|TIENDA|STORE|DIARIO|PERI[OÓ]DIC|TELECOM|NET\b|TEC\b|CABLE|FLOR|LAVANDER|CARPINTER|PAPELER|EXTINTOR|COURIER|LOGISTIC|CONSULT|SOFT|COPIADORA")
+FORMES = [(r"S\.? ?R\.? ?L\b|\bLTDA\b|RESPONSABILIDAD LIMITADA", "Sociedad de Responsabilidad Limitada"), (r"\bS\.? ?A\.? ?M\b", "Sociedad Anónima Mixta"), (r"\bS\.? ?A\b\.?|SOCIEDAD AN[OÓ]NIMA", "Sociedad Anónima"), (r"COOPERATIVA|\bR\. ?L\b", "Cooperativa"), (r"UNIPERSONAL", "Empresa Unipersonal"), (r"ASOCIACI", "Asociación"), (r"FUNDACI", "Fundación")]
 
 
-PAGES = ["https://www.impuestos.gob.bo/index.php/proveedores/", "https://www.defensoria.gob.bo/documentos/36", "https://www.dab.gob.bo/index.php/n-mina-de-proveedores", "https://www.economiayfinanzas.gob.bo/nomina-proveedores", "https://www.minedu.gob.bo/index.php?option=com_content&view=article&id=3623&Itemid=1154", "https://www.att.gob.bo/index.php/es/node/989", "https://www.att.gob.bo/index.php/en/nomina-de-proveedores-0", "https://www.asfi.gob.bo/proveedores", "https://www.aduana.gob.bo/lista-de-proveedores", "https://www.aduana.gob.bo/OPE_listaprios", "https://www.aduana.gob.bo/oea/content/empresas-oac", "https://mintrabajo.gob.bo/index.php/proveedores/", "https://www.oopp.gob.bo/contrataciones-consultores-proveedores-y-pac/", "https://www.asfi.gob.bo/la/empresas-supervisadas", "https://www.asfi.gob.bo/la/entidades-intermediacion-financiera-licencia-funcionamiento", "https://www.asfi.gob.bo/pb/entidades-inscritas-registro-del-mercado-valores", "https://www.asfi.gob.bo/pb/registro-firmas-auditoria-externa-autorizadas"]
-DIRECTS = ["https://www.bcb.gob.bo/webdocs/contrataciones/rptProveedoresBCB_32.pdf", "https://www.bcb.gob.bo/webdocs/contrataciones/rptProveedoresBCB_30.pdf", "https://www.bcb.gob.bo/webdocs/contrataciones/rptProveedoresBCB_29.pdf", "https://www.impuestos.gob.bo/wp-content/uploads/2025/09/PROVEEDORES-2024.pdf", "http://web.defensoria.gob.bo/uploads/files/lista-de-proveedores-2024.pdf", "https://agetic.gob.bo/sites/default/files/2025-09/NOMINA%20PROVEEDORES%20-%20GESTION%202024.pdf", "https://agetic.gob.bo/sites/default/files/2025-09/NOMINA%20PROVEEDORES%20-%20GESTION%202025.pdf",
-           "https://www.ine.gob.bo/index.php/descarga/214/informacion-administrativa/61877/nomina-de-proveedores.pdf", "https://cancilleria.gob.bo/mre/wp-content/uploads/2026/08/LISTA-DE-PROVEEDORES-2026.pdf", "https://www.aduana.gob.bo/sites/default/files/oea/pdfOEA/EMPRESAS%20CERTIFICADAS%20OEA%20AL%2028-04-2026.pdf", "https://gestora.bo/archivos/bajar?id=5597", "https://www.att.gob.bo/sites/default/files/archivos_listados_pdf/2021-07-26/OPERADORES%20DE%20SERVICIOS%20PUBLICOS%20DE%20TELECOMUNICACIONES.pdf"]
+def net(v):
+    v = html.unescape(re.sub(r"<[^>]+>", " ", str(v or ""))); return re.sub(r"\s+", " ", unicodedata.normalize("NFC", v)).strip(" -–.,;*\"'")
 
 
-def tableaux(b):
-    """Lignes de tableau d'un PDF (cellules), toutes pages."""
-    pdf(b"") if False else None
+def cle(v):
+    v = unicodedata.normalize("NFD", v.upper()); return re.sub(r"[^A-Z0-9]", "", "".join(c for c in v if not unicodedata.combining(c)))
+
+
+def tableaux_pdf(b):
     import pymupdf
-    L = []
-    for p in pymupdf.open(stream=b, filetype="pdf"):
-        for t in p.find_tables().tables:
-            L += [[re.sub(r"\s+", " ", c or "").strip() for c in r] for r in t.extract()]
-    return L
+    return [t.extract() for p in pymupdf.open(stream=b, filetype="pdf") for t in p.find_tables().tables]
 
 
-def sonde(R):   # listes de fournisseurs (publication obligatoire) et d'entreprises agréées
-    P = R.Poli(); D = list(DIRECTS); pdf(b"%PDF-1.4") if False else None
+def tableaux_html(s):
+    return [[[net(c) for c in re.findall(r"(?is)<t[hd][^>]*>(.*?)</t[hd]>", l)] for l in re.findall(r"(?is)<tr[^>]*>(.*?)</tr>", t)] for t in re.findall(r"(?is)<table[^>]*>(.*?)</table>", s)]
+
+
+def lignes(tabs):
+    """Nom, NIT, ville, activité d'après l'en-tête ; l'en-tête reste valable d'une page à l'autre pour la même largeur."""
+    M, out = {}, []
+    for t in tabs:
+        for r in t:
+            r = [net(c) for c in r]; w = len(r)
+            i = next((k for k, c in enumerate(r) if re.search(NOM, c) and len(c) < 60 and not re.search(r"\d{4}", c) and not SOC.search(c)), None)
+            if i is not None and sum(bool(c) for c in r) >= 2 and all(len(c) < 60 for c in r):
+                g = lambda x: next((k for k, c in enumerate(r) if k != i and re.search(x, c)), None)
+                M[w] = (i, g(r"(?i)\bNIT\b|IDENTIFICACI"), g(r"(?i)^(ciudad|departamento|localidad)"), g(r"(?i)^(rubro|tipo de (servicio|operador|entidad)|categor)")); continue
+            if w in M and M[w][0] < w and r[M[w][0]]:
+                out.append(tuple(r[k] if k is not None else "" for k in M[w]))
+    return out
+
+
+def collecte(R, P):
     try:
         import pymupdf
     except ImportError:
         import subprocess, sys; subprocess.run([sys.executable, "-m", "pip", "install", "-q", "pymupdf"], check=True)
-    for u in PAGES:
-        c, b = lire(R, P, u); s = b.decode("utf-8", "replace")
-        l = sorted({urllib.parse.urljoin(u, html.unescape(a)).replace(" ", "%20") for a in re.findall(r'(?i)href=["\']([^"\'#]+)', s)})
-        d = [x for x in l if re.search(r"(?i)\.(pdf|xlsx?|csv)$|/descarga|download", x)]; pg = [x[-60:] for x in l if "page=" in x]
-        print("   docs", len(d), "tr", len(re.findall("(?i)<tr", s)), "pages", pg[-3:], "iframes", re.findall(r'(?i)<iframe[^>]+src="([^"]+)', s)[:3], flush=True)
-        D += [x for x in d if re.search(r"(?i)proveed|empresa|entidad|licencia|operador|prio|regist|emisor|firmas|n[oó]mina|oac|supervis|autoriz", urllib.parse.unquote(x)) and not re.search(r"(?i)reglam|manual|requisit|formular", x)]
-    D = list(dict.fromkeys(D)); print("[bo] documents", len(D), flush=True)
-    for u in D[:110]:
+    D, L = list(DOCS), []
+    def ajoute(src, X, act=False):
+        n = 0
+        for nom, nit, v, a in X:
+            nit = re.sub(r"\D", "", nit); nit = nit if re.fullmatch(r"\d{4,9}02\d", nit) else None   # finale 02x : personne morale ; les autres contiennent le numéro d'identité d'une personne
+            if len(cle(nom)) < 4 or len(nom) > 140 or re.fullmatch(r"[\d\W]+", nom) or re.match(r"(?i)(sub)?total|n[oó]mina|listado?\b|fuente|gesti[oó]n", nom):
+                continue
+            if not (nit or SOC.search(nom) or COM.search(nom)):
+                continue
+            L.append((nit, nom, v if re.fullmatch(r"[^\W\d][^\d]{2,30}", v or "") else None, (a or "")[:120] or None, src, "actif" if act else "autre")); n += 1
+        print("   lignes", len(X), "gardées", n, "NIT société", sum(bool(re.search(r"02\d$", re.sub(r"\D", "", x[1]))) for x in X), flush=True)
+    for src, u in PAGES:
         c, b = lire(R, P, u)
         if c != 200:
             continue
-        if b[:4] != b"%PDF":
-            print("   type", b[:4]); continue
+        s = b.decode("utf-8", "replace"); l = sorted({urllib.parse.urljoin(u, html.unescape(a)).replace(" ", "%20") for a in re.findall(r'(?i)href=["\']([^"\'#]+)', s)})
+        D += [(src, x) for x in l if x.lower().endswith(".pdf") and urllib.parse.urlsplit(x).netloc == urllib.parse.urlsplit(u).netloc and re.search(r"(?i)proveed|empresa|entidades f|listado|licencia|prio|emisor|firmas|n[oó]mina|imprentas", urllib.parse.unquote(x)) and not re.search(r"(?i)reglam|manual|requisit|formular|siglas|imprentas", urllib.parse.unquote(x))]
+        if "auditoria" in u:
+            ajoute(src, lignes(tableaux_html(s)), True)
+    for src, u in dict((u, (s, u)) for s, u in D).values():
+        c, b = lire(R, P, u)
+        if c != 200 or b[:4] != b"%PDF":
+            continue
         try:
-            T = pdf(b); L = tableaux(b); h = next((r for r in L if re.search(r"(?i)raz[oó]n|empresa|nombre|proveedor|entidad|operador", " ".join(r)) and not re.search(r"\d{5}", " ".join(r))), None)
-            print("   pages", len(T), "texte", sum(map(len, T)), "lignes", len(L), "NIT", len(set(re.findall(r"\b\d{7,12}\b", " ".join(T)))), "02x", len(set(re.findall(r"\b\d{4,9}02\d\b", " ".join(T)))), "colonnes", [x[:28] for x in h or []][:12], "largeurs", collections.Counter(map(len, L)).most_common(3), flush=True)
+            X = lignes(tableaux_pdf(b))
+            if len(X) < 5:   # liste sans cadre : « n° NIT nom »
+                t = "\n".join(pdf(b)); X = [(m[2], m[1], "", "") for m in re.finditer(r"(?m)^\s*(?:\d{1,4}\s+)?(\d{6,12})\s+([^\W\d].{4,110}?)(?:\s{4,}\S.*)?$", t)]
+            ajoute(src, X, src.startswith("Autoridad de Supervisión") and not re.search("(?i)proveedor|proceso", u))
         except Exception as x:
-            print("   ", type(x).__name__, str(x)[:80], flush=True)
+            print("   ", type(x).__name__, str(x)[:90], flush=True)
+    for src, u in (("Ministerio de Educación", "https://www.minedu.gob.bo/index.php?option=com_content&view=article&id=3623&Itemid=1154"), ("Ministerio de Trabajo", "https://mintrabajo.gob.bo/index.php/proveedores/")):
+        c, b = lire(R, P, u)
+        if c == 200:
+            T = tableaux_html(b.decode("utf-8", "replace")); print("   tableaux", len(T), "en-têtes", [[x[:25] for x in t[0]] for t in T[:3] if t and not re.search(r"\d{5}", " ".join(t[0]))]); ajoute(src, lignes(T))
+    X, prec = [], None
+    for p in range(0, 200):
+        c, b = lire(R, P, U_ADU + f"lista-de-proveedores?page={p}"); y = lignes(tableaux_html(b.decode("utf-8", "replace"))) if c == 200 else []
+        if not y or y == prec:
+            break
+        X += y; prec = y
+    print("[bo] douane, pages", p); ajoute("Aduana Nacional de Bolivia", X)
+    parnom, S = {}, {}
+    for nit, nom, *_ in L:
+        if nit:
+            parnom.setdefault(cle(nom), nit)
+    for nit, nom, v, a, src, st in L:
+        k = nit or parnom.get(cle(nom)) or "n-" + hashlib.sha1(cle(nom).encode()).hexdigest()[:12]
+        o = S.setdefault(k, dict(numero=k, nom=nom, ville=None, activite_brute=None, source=src, statut=st))
+        o["ville"] = o["ville"] or v; o["activite_brute"] = o["activite_brute"] or a
+        if st == "actif":
+            o["statut"] = st
+    d = R.pd.DataFrame(list(S.values())); d["id"] = "bo:" + d["numero"]; d["pays"] = "bo"; d["licence"] = "licence non précisée (publication officielle)"
+    d["forme_brute"] = d["nom"].map(lambda n: next((f for r, f in FORMES if re.search(r, n.upper())), None))
+    d["individuelle"] = [bool(k.startswith("n-") and not SOC.search(n)) for k, n in zip(d["numero"], d["nom"])]
+    print("[bo] total", len(d), "avec NIT", int((~d["numero"].str.startswith("n-")).sum()), "individuelles", int(d["individuelle"].sum()), "formes", d["forme_brute"].value_counts().to_dict(), "sources", d["source"].value_counts().to_dict(), "statuts", d["statut"].value_counts().to_dict(), "longueur des noms", d["nom"].str.len().describe().round().to_dict(), "villes", int(d["ville"].notna().sum()), "activités", int(d["activite_brute"].notna().sum()), "noms avec chiffres", int(d["nom"].str.contains(r"\d{4}").sum()), "sans espace", int((~d["nom"].str.contains(" ")).sum()), flush=True)
+    return d
+
+
+def sonde(R):
+    motif_robots(R, ["https://www.aps.gob.bo/documentos/webdocs/x.pdf", "https://gestora.bo/archivos/", "https://www.sicoes.gob.bo/portal/index.php", "https://agetic.gob.bo/sites/default/files/x.pdf", "https://www.minsalud.gob.bo/", "https://www.probolivia.gob.bo/", "https://www.sidunea.aduana.gob.bo/", "https://www.bbv.com.bo/", "https://www.economiayfinanzas.gob.bo/nomina-proveedores", "https://portal.aduana.gob.bo/infosuma/operadores.php", "https://www.gacetadecomercio.gob.bo/"])
+    collecte(R, R.Poli())
+
+
+def recolte(R):
+    d = collecte(R, R.Poli())
+    if len(d) < 1000:
+        raise RuntimeError("bo : trop peu de lignes, rien n'est écrit")
+    R.ecrire("bo", R.avec_ancienne("bo", d), {"source": "listes officielles boliviennes : fournisseurs de l'État (Aduana, BCB, SIN, ASFI, ATT, DAB, ministères), opérateurs du commerce extérieur, licences ASFI et ATT", "licence": "licence non précisée (publications officielles)", "lu_le": "2026-12-31", "partiel": True,
+              "note": "le registre du commerce (SEPREC, environ 394 000 inscrits) refuse l'accès automatique ; statut inconnu sauf licences financières en vigueur ; numéro = NIT des personnes morales, sinon empreinte du nom"})
