@@ -162,8 +162,10 @@ def sonde(R):
         if "json" in (ct or "") and "redirectURL" in r:
             v = urllib.parse.urljoin("https://rrk.ir/ords/", json.loads(r)["redirectURL"]); v = urllib.parse.quote(urllib.parse.unquote(v), safe=":/?&=%-_") if not v.isascii() else v; c, e, b = P.lire(v, timeout=180); r = b.decode("utf-8", "replace"); print("[ir]   suite", c, len(r), flush=True)
         if len(r) > 3000:
-            print("[ir]   lignes", len(re.findall("<tr", r)), "entêtes", [txt(x)[:30] for x in re.findall(r"(?is)<th[^>]*>(.*?)</th>", r)][:30], "détails", len(re.findall("lnk_detail_news", r)), "sociétés", len(re.findall(r'class="[^"]*COMPANY', r)), "captcha", len(re.findall("(?i)captcha", r)), "classes", __import__("collections").Counter(re.findall(r'class="((?:t-|a-|js-|lnk)[^"]{3,60})"', r)).most_common(25), flush=True)
-            k = r.find("lnk_detail_news"); print("[ir]   structure", re.sub(r">[^<]+<", ">…<", ses(re.sub(r"\s+", " ", r[max(0, k - 1500):k + 700]))) if k > 0 and k < len(r) * .5 else "", flush=True); print("[ir]   pagination", [txt(x)[:80] for x in re.findall(r'(?is)<(?:span|div)[^>]*class="[^"]*agination[^"]*"[^>]*>(.*?)</', r)][:8], flush=True)
+            Z = re.sub(r"(?is)<td[^>]*>.*?</td>", "<td>", r); print("[ir]   lignes", len(re.findall("<tr", r)), "cellules", len(re.findall("<td", r)), "titres", [txt(x)[:60] for x in re.findall(r"(?is)<h[1-4][^>]*>(.*?)</h[1-4]>", Z)], flush=True)
+            for k in list(re.finditer(r"interactiveReport\(|interactiveGrid\(|a-IRR-header|a-IRR-pagination|\"columns\"|noDataFound|a-IRR-noData|PARDAKHT_REGION|irDownload|\"pagination\"|maxRow|download", r))[:40]:
+                z = re.sub(r"\s+", " ", re.sub(r"(?is)<td[^>]*>.*?</td>", "<td>", r[k.start():k.start() + 1500])); print("[ir]   repère", k.start(), ses(z)[:700 if "interactive" in k.group(0) else 200], flush=True)
+            x = r.find("<div", r.find('id="PARDAKHT_REGION"')); print("[ir]   paiement", txt(re.sub(r"(?is)<td[^>]*>.*?</td>", " ", r[x:x + 9000]))[:900], flush=True)
 
 
 def recolte(R):
