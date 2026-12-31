@@ -13090,13 +13090,23 @@ PAYS = {"peppol-pays": peppol_pays, "sondes240": sondes240, "sondes239": sondes2
         "py": paraguay, "mx": mexique, "in": inde,
         "co": colombie, "us-ia": us_ia, "ca-bc": lambda: recent("ca-bc", 25) or ca_bc(), "do": rep_dominicaine, "mt": malte, "md": moldavie2, "jo": jordanie, "sondes": sondes_monde, "th": thailande, "de": allemagne_lei, "de-socle": allemagne, "es": espagne, "pl": pologne, "sondes5": sondes5, "sondes2": sondes2, "sondes3": sondes3, "is": islande, "sondes4": sondes4}
 
+def module_pays(code):   # 31.12 : un fichier par pays, europe/pays/<cc>.py : « s-<cc> » appelle sonde(R), « p-<cc> » appelle recolte(R) ; R = ce programme
+    import importlib.util
+    m = re.fullmatch(r"([sp])-([a-z]{2}(?:-[a-z]{2})?)", code)
+    f = os.path.join(os.path.dirname(os.path.abspath(__file__)), "pays", (m.group(2) if m else "") + ".py")
+    if not m or not os.path.exists(f):
+        raise KeyError(code)
+    sp = importlib.util.spec_from_file_location("pays_" + m.group(2).replace("-", "_"), f); o = importlib.util.module_from_spec(sp); sp.loader.exec_module(o)
+    (o.sonde if m.group(1) == "s" else o.recolte)(sys.modules[__name__])
+
+
 if __name__ == "__main__":
     choix = (sys.argv[1] if len(sys.argv) > 1 else "gb,no,ie,fr").split(",")
     echecs = 0
     for cc in choix:
         t0 = time.time()
         try:
-            PAYS[cc]()
+            PAYS[cc]() if cc in PAYS else module_pays(cc)
             for x in sorted(os.listdir(SORTIE)) if os.path.isdir(SORTIE) else []:   # 30.12 : même présentation partout
                 if re.fullmatch(r"[a-z]{2}(-[a-z]{2})?", x):
                     try:
