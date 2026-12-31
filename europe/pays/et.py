@@ -26,10 +26,44 @@ def essai(R, P, U, **k):
             print(f"[et] {u} : {type(x).__name__} {str(x)[:160]}", flush=True)
 
 
+def js(R, P, base, U, motif, large=160, maxn=14):
+    for u in U:
+        try:
+            c, e, b = P.lire(urllib.parse.urljoin(base, u), timeout=60)
+        except Exception as x:
+            print(f"[et] {u} : {type(x).__name__} {str(x)[:120]}", flush=True); continue
+        t = b.decode("utf-8", "replace"); print(f"\n[et] JS {u[-50:]} {c} {len(t)}", flush=True)
+        print("   chemins", sorted({m for m in re.findall(r'["\'`]((?:https?://[a-z.-]*(?:gov\.et|chamber\.com)|/)?[\w./{}$-]*(?:api|search|member|supplier|compan|establish|agent|business|public)[\w/.{}$?=&-]*)["\'`]', t) if len(m) < 120})[:120])
+        for m in list(re.finditer(motif, t))[:maxn]:
+            print("   >", re.sub(r"\s+", " ", t[max(0, m.start() - large):m.end() + large]), flush=True)
+
+
 def sonde(R):
-    P = R.Poli()
-    essai(R, P, ["https://members.ethiopianchamber.com/", "https://members.ethiopianchamber.com/robots.txt", "https://members.ethiopianchamber.com/sitemap.xml",
-        "https://ethiopianchamber.com/", "https://addischamber.com/", "https://etrade.gov.et/", "https://data.gov.et/", "https://www.mor.gov.et/", "https://production.egp.gov.et/egp/bids/all", "https://egp.gov.et/", "https://www.ppa.gov.et/", "https://ppa.gov.et/", "https://www.fppa.gov.et/",
-        "https://investethiopia.gov.et/", "https://www.efda.gov.et/", "https://eris.efda.gov.et/", "https://eca.gov.et/", "https://nbe.gov.et/", "https://esx.et/", "https://ecma.gov.et/", "https://mom.gov.et/", "https://ethiopian-mining-cadastre.portal.miningcadastre.org/", "https://portals.landfolio.com/ethiopia/", "https://acso.gov.et/", "https://acso.gov.et/en/organizations",
-        "https://www.mui.gov.et/", "https://ecx.com.et/", "https://ethiopianexporters.com/", "https://www.motri.gov.et/", "https://customs.gov.et/", "https://www.eservices.gov.et/", "https://ecaa.gov.et/", "https://eservice.eca.et/", "https://www.moh.gov.et/", "https://open.africa/api/3/action/package_search?q=ethiopia&rows=200",
-        "https://api.github.com/search/repositories?q=ethiopia+companies&per_page=50", "https://huggingface.co/api/datasets?search=ethiopia&limit=100", "https://zenodo.org/api/records?q=ethiopia+companies+list&size=25"])
+    P = R.Poli(); M = "https://members.ethiopianchamber.com"
+    c, e, b = P.lire(M + "/members"); forme(R, M + "/members", c, e, b)
+    js(R, P, M, sorted(set(re.findall(r'/_next/static/chunks/[\w-]+\.js', b.decode("utf-8", "replace")))), r"fetch\(|NEXT_PUBLIC|/api/")
+    c, e, b = P.lire("https://eris.efda.gov.et/assets/env.js"); print(b.decode()[:1500])
+    js(R, P, "https://eris.efda.gov.et/", ["main.28dda6a8f215235b63cd.js"], r"(?i)public/|/Public")
+    c, e, b = P.lire("https://production.egp.gov.et/egp/bids/all")
+    js(R, P, "https://production.egp.gov.et/egp/", ["main-es2015.11746c5436a9ea05d1f5.js"], r"(?i)supplier-?(?:directory|list)|debarred|blacklist|loadChildren")
+    essai(R, P, ["https://www.eca.gov.et/registered-contractors/", "https://www.eca.gov.et/documents/", "https://www.eca.gov.et/wp-json/wp/v2/media?per_page=100&_fields=source_url,mime_type", "https://esx.et/equity-market/listed-companies/", "https://ecma.gov.et/licensed-service-providers/", "https://rtds.ephi.gov.et/public/showdetail/395", "https://www.ppa.gov.et/directory", "https://ras.efda.gov.et/"])
+    for h in ("https://acso.gov.et", "https://ecma.gov.et", "https://nbe.gov.et", "https://investethiopia.gov.et", "https://www.efda.gov.et", "https://www.ppa.gov.et", "https://www.eca.gov.et", "https://addischamber.com", "https://esx.et"):
+        F = []
+        try:
+            for q in ("list", "licensed", "register", "ዝርዝር", "xls"):
+                c, e, b = P.lire(h + "/wp-json/wp/v2/media?per_page=100&_fields=source_url,mime_type&search=" + urllib.parse.quote(q), timeout=60)
+                if c == 200 and b[:1] == b"[":
+                    F += [x["source_url"] for x in json.loads(b) if "image" not in x["mime_type"]]
+                else:
+                    print(h, q, c, len(b)); break
+        except Exception as x:
+            print(h, type(x).__name__, str(x)[:120])
+        F = sorted(set(F)); print(f"\n[et] fichiers {h} : {len(F)} ; {[urllib.parse.unquote(x)[len(h):][-100:] for x in F][:90]}", flush=True)
+    c, e, b = P.lire("https://open.africa/api/3/action/package_search?q=ethiopia&rows=200")
+    for x in json.loads(b)["result"]["results"]:
+        if re.search(r"(?i)compan|business|licen|supplier|contract|ngo|regist|invest|firm|factor|mining|industr|enterprise|bank|export", x["title"]):
+            print("  OA", x["title"][:90], x.get("license_id"), [r.get("format") for r in x["resources"]][:5])
+    c, e, b = P.lire("https://api.github.com/search/repositories?q=ethiopia+companies&per_page=50")
+    for x in json.loads(b)["items"]:
+        print("  GH", x["name"], "|", (x["description"] or "")[:90], x["size"], (x["license"] or {}).get("spdx_id"))
+    c, e, b = P.lire("https://huggingface.co/api/datasets?search=ethiopia&limit=100"); print("  HF", [x["id"].split("/")[-1] for x in json.loads(b)])
