@@ -7,13 +7,13 @@ Ni dirigeant, ni téléphone, ni adresse électronique."""
 import hashlib, io, re, json, subprocess, time, urllib.request, urllib.error, urllib.parse
 
 
-def lire(R, u, m=6000000, t=90, **h):
+def lire(R, u, m=6000000, t=90, muet=False, **h):
     if not R.permis(u):
         print(f"[ke] {u} : robots.txt interdit", flush=True); return None, ""
     time.sleep(1.2)
     try:
         with urllib.request.urlopen(urllib.request.Request(u, headers={**R.UA, **h}), timeout=t) as r:
-            b = r.read(m); print(f"[ke] {u} : {r.status} {r.headers.get('Content-Type')} {len(b)} o ; {r.geturl() if r.geturl() != u else ''}", flush=True)
+            b = r.read(m); muet or print(f"[ke] {u} : {r.status} {r.headers.get('Content-Type')} {len(b)} o ; {r.geturl() if r.geturl() != u else ''}", flush=True)
             return b, r.headers.get("Content-Type") or ""
     except urllib.error.HTTPError as e:
         print(f"[ke] {u} : HTTP {e.code} {e.headers.get('server')} {e.headers.get('cf-mitigated')}", flush=True)
@@ -39,6 +39,17 @@ TITRE = re.compile(r"(?i)kenya rural roads|procurement category|vendor n|list of
 cle = lambda n: re.sub(r"\W+", " ", re.sub(r"(?i)\blimited\b", "LTD", n).upper()).strip()
 propre = lambda n: re.sub(r"\s+", " ", n).strip(" .,-_;:|")
 interne = lambda n, v="": "LISTE-" + hashlib.sha1((cle(n) + "|" + v.upper()).encode()).hexdigest()[:12]
+
+
+def nettoie(n):
+    """Retire l'adresse postale, le téléphone et les en-têtes collés au nom ; rend une chaîne vide si ce n'est pas un nom."""
+    n = n.replace("\\'", "'").replace("\\", " ")
+    n = re.sub(r"(?i)\bP\s?[.,]?\s?O?\s?[.,]?\s*BOX\b[\s.:]*[\d,-]*\s*-?\s*(?=(?:ltd|limited|co|company)\b)", " ", n)
+    n = re.sub(r"(?i)[\s,]*\b(?:P\s?[.,]?\s?O?\s?[.,]?\s*)?BOX\b.*$", "", n); n = re.sub(r"(?i)[\s,]+P\s?\.\s?O\.?\s*$", "", n)
+    n = re.sub(r"(?i)(\b(?:ltd|limited)\b\.?)\s+\d{4,6}\b.*$", r"\1", n); n = propre(re.sub(r"[\s,/(-]*\+?\d[\d /-]{6,}\)?$", "", n))
+    if "@" in n or re.search(r"\d{4}\s?-\s?\d{4}|\d{7}", n) or re.match(r"(?i)(?:limited|ltd|company|co)\b", n) or re.match(r"[A-Z]{2,5}/[A-Z]{2,5}/", n):
+        return ""
+    return n
 
 
 def segments(l):
@@ -69,9 +80,9 @@ def lit_kerra(t):
         if c["nl"] > 5 or TITRE.search(l.strip()):
             c = None; continue
         for a, x in segments(l):
-            if c["n0"] - 2 <= a < c["a0"] - 2 and len(x) < 45:
+            if c["n0"] - 2 <= a < c["a0"] - 2 and len(x) < 45 and not re.match(r"\d{5}\b", x):
                 c["nom"] += " " + x
-            elif c["a0"] - 2 <= a < c["a1"] - 1 and len(x) < 40:
+            elif c["n0"] <= a < c["a1"] - 1 and len(x) < 40:
                 c["adr"] += " " + x
     return R
 
@@ -89,7 +100,7 @@ def lit_numerotee(t):
         if c is None or not l.strip():
             continue
         c["nl"] += 1; g = segments(l)
-        if c["nl"] > 1 or TITRE.search(l.strip()) or c["coupe"] or abs(g[0][0] - c["n0"]) > 3 or len(g[0][1]) > 40 or "...." in l or re.search(r"(?i)P\s?\.?\s?O\s?\.?\s*BOX", g[0][1]):
+        if c["nl"] > 1 or TITRE.search(l.strip()) or c["coupe"] or re.search(r"(?i)\b(?:ltd|limited|enterprises?|agencies)\W*$", c["nom"]) or abs(g[0][0] - c["n0"]) > 3 or len(g[0][1]) > 40 or "...." in l or re.search(r"(?i)P\s?\.?\s?O\s?\.?\s*BOX", g[0][1]):
             c = None; continue
         c["nom"] += " " + g[0][1]
     return R
@@ -112,15 +123,38 @@ def fichiers_kerra(R):
     G = {}
     for u, d in sorted(n.items(), key=lambda x: x[1], reverse=True):
         G.setdefault(re.sub(r"(?i)report|register\w*|contrac\w*|suppl\w*|preq\w*|region|list|version|compressed|cont|supp?|preq|reg|and|for|of|[\W\d_]+|\bpdf$", "", u.split("/")[-1].lower())[:6], []).append(u)
-    F = [u for v in G.values() for u in dict.fromkeys(v[:3] + v[-2:])]
+    F = [u for v in G.values() for u in dict.fromkeys(v[:1] + v[-2:])]
     print(f"[ke] KeRRA : {len(n)} fichiers, {len(G)} régions ou libellés, {len(F)} fichiers à lire", flush=True)
     return F
+
+
+def pharmacies(R, ajoute, LP):
+    """Pharmacy and Poisons Board : registre public des établissements (tableau paginé de la page LicenseStatus)."""
+    for f in ("retail", "wholesale", "manufacturer", "hospital"):
+        i = k = 0; total = None
+        while total is None or i < total:
+            b, _ = lire(R, f"https://practice.pharmacyboardkenya.org/ajax/public?fetch=facilities&ftype={f}&draw=1&start={i}&length=100", muet=i > 0)
+            try:
+                j = json.loads(b)
+            except Exception:
+                print("   réponse illisible, arrêt", flush=True); return
+            D = j.get("data") or []; total = int(j.get("recordsFiltered") or j.get("recordsTotal") or 0)
+            if i == 0:
+                print("[ke] PPB", f, "total", total, "clés", [x for x in j if x != "data"], "forme", masque(str(D[:1]))[:400], flush=True)
+            if not D:
+                break
+            for r in D:
+                v = [propre(re.sub("<[^>]+>", " ", str(x or ""))) for x in (r.values() if isinstance(r, dict) else r)]; m = re.match(r"(.*?)\s*\(([A-Za-z' /-]{3,25})\)?$", v[0])
+                n, c = (m.group(1), m.group(2)) if m else (v[0], ""); n = re.sub(r"\s*\d{5,}.*$", "", n); k += 1
+                ajoute("Pharmacy and Poisons Board, établissements pharmaceutiques", LP, n, interne(n, c), activite_brute="Pharmacy (" + f + ")", x_region=c.upper() or None, x_situation_licence=next((x.split(":")[-1].strip() for x in v if "tatus" in x), None))
+            i += len(D)
+        print(f"[ke] PPB {f} : {k} lus", flush=True)
 
 
 def lignes(R, limite=None):
     P = R.pd; L = []; S = lambda n: bool(R.SOCIETE.search(n) or METIER.search(n))
     def ajoute(source, licence, nom, numero=None, **k):
-        nom = propre(nom)
+        nom = nettoie(nom)
         if len(nom) < 3 or not re.search(r"[^\W\d_]{2}", nom):
             return
         L.append({"numero": numero or interne(nom), "nom": nom, "source": source, "licence": licence, **k})
@@ -129,7 +163,7 @@ def lignes(R, limite=None):
     d = P.read_csv(io.BytesIO(b), dtype=str, encoding_errors="replace"); print("[ke] types", d["Business Type"].value_counts().to_dict(), "numéros", d["Business No."].map(lambda x: masque(str(x))[:18]).value_counts().head(12).to_dict(), flush=True)
     for r in d.to_dict("records"):
         n, t = str(r["Business No."]).strip(), str(r["Business Type"] or "")
-        ajoute("Public Procurement Information Portal, fournisseurs inscrits, mars 2019 (openAFRICA)", "Creative Commons Attribution", str(r["Name"]), n if re.search(r"\d{3}", n) else None, numero_registre=n, forme_brute=t, date_debut=r["Reg. Date"] if re.fullmatch(r"(?:19|20)\d\d-\d\d-\d\d", str(r["Reg. Date"])) else None, x_region=r["County"], individuelle=bool(re.search("(?i)sole|individual|propriet", t)))
+        ajoute("Public Procurement Information Portal, fournisseurs inscrits, mars 2019 (openAFRICA)", "Creative Commons Attribution", str(r["Name"]), n if re.search(r"\d{3}", n) else None, numero_registre=n, forme_brute="Business name" if n.upper().startswith("BN") else "Limited liability partnership" if n.upper().startswith("LLP") else "Company" if re.match(r"(?i)(PVT|CPR|C\.|CPF|PRV|PLC)", n) else None, date_debut=r["Reg. Date"] if re.fullmatch(r"(?:19|20)\d\d-\d\d-\d\d", str(r["Reg. Date"])) else None, x_region=r["County"], individuelle=n.upper().startswith("BN"))
     # 2. eau et forages 2018
     A = "https://open.africa/dataset/e49facbd-cd90-4997-805d-47a7be2b65a6/resource/"
     for u, act in (("6f53da3e-d89a-419b-8a0a-fdd03356ade4/download/borehole_drilling_contractors_2018.csv", "Borehole drilling contractor"), ("dd76cee5-7bd8-4899-a985-74409a717000/download/licenced_dam_contractors_2018.csv", "Dam construction contractor"), ("08aa2285-c208-4f72-b286-688caed10594/download/water_supply_sewerage_irigation_contractors_2018.csv", "Water supply, sewerage and irrigation contractor")):
@@ -149,6 +183,7 @@ def lignes(R, limite=None):
             if len(v) >= 9 and v[0].isdigit() and "PUBLIC" not in v[4].upper():
                 p = lieu(v[3]); k += 1; ajoute("Kenya Medical Practitioners and Dentists Council, établissements de santé", LP, v[1], interne(v[1], v[7]), activite_brute=v[5], code_postal=p[0], ville=p[1], x_region=v[7], x_niveau=v[6], x_situation_licence=v[8], individuelle=bool(re.match(r"(?i)(dr|prof)\b", v[1])))
         print(f"[ke] KMPDC {u} : {k}", flush=True)
+    pharmacies(R, ajoute, LP)
     # 4. listes numérotées
     b, _ = lire(R, "https://www.kisumu.go.ke/wp-json/wp/v2/media?per_page=100&_fields=source_url,date&search=suppliers"); K = [x["source_url"] for x in json.loads(b or b"[]")]
     b, _ = lire(R, "https://www.kisumu.go.ke/wp-json/wp/v2/media?per_page=100&_fields=source_url,date&search=registration-list"); K += [x["source_url"] for x in json.loads(b or b"[]")]
@@ -158,7 +193,7 @@ def lignes(R, limite=None):
         sas.append(u.replace("&#038;", "&").replace("&amp;", "&"))
     b, _ = lire(R, "https://www.ca.go.ke/licensee-register"); ca = [urllib.parse.urljoin("https://www.ca.go.ke/", x) for x in re.findall(r'href="([^"]+\.pdf)"', (b or b"").decode("utf-8", "replace")) if re.search(r"(?i)register%20for%20telecom|licensed%20postal|broadcasting%20service%20providers", x) and "evoked" not in x]
     k = "https://www.kra.go.ke/images/publications/"
-    for us, src, act in ((kis, "Comté de Kisumu, fournisseurs inscrits", None), (ca, "Communications Authority of Kenya, registre des titulaires de licences", "Communications (licensee)"), ([k + "Customs-Agents-2024.pdf", k + "List-of-Custom-Agents-2023.pdf"], "Kenya Revenue Authority, agents en douane", "Customs agent"), ([k + "AEO-List-2026.pdf"], "Kenya Revenue Authority, opérateurs économiques agréés", None), (sas, "SASRA, coopératives d'épargne et de crédit autorisées", "SACCO society")):
+    for us, src, act in ((kis, "Comté de Kisumu, fournisseurs inscrits", None), (ca, "Communications Authority of Kenya, registre des titulaires de licences", "Communications (licensee)"), ([k + "Customs-Agents-2024.pdf"], "Kenya Revenue Authority, agents en douane", "Customs agent"), ([k + "AEO-List-2026.pdf"], "Kenya Revenue Authority, opérateurs économiques agréés", None), (sas, "SASRA, coopératives d'épargne et de crédit autorisées", "SACCO society")):
         for u in us:
             b, _ = lire(R, u, 120000000)
             if not b or b[:4] != b"%PDF":
@@ -179,7 +214,7 @@ def lignes(R, limite=None):
             continue
         open("/tmp/g.pdf", "wb").write(b); subprocess.run(["pdftotext", "-layout", "/tmp/g.pdf", "/tmp/g.txt"]); Q = lit_kerra(open("/tmp/g.txt", encoding="utf8", errors="replace").read()); a0 = len(V)
         for r in Q:
-            v = V.setdefault(r["num"], {"noms": {}, "types": set(), "adr": "", "fin": None, "regions": set()}); n = propre(r["nom"]); v["noms"][n] = v["noms"].get(n, 0) + 1
+            v = V.setdefault(r["num"], {"noms": {}, "types": set(), "adr": "", "fin": None, "regions": set()}); n = re.sub(r"(?i)(\b(?:ltd|limited)\b\.?)(?:\s+[A-Z][\w']+){1,4}$", r"\1", nettoie(r["nom"])); v["noms"][n] = v["noms"].get(n, 0) + 1
             v["types"] |= {r["type"].capitalize()} if r["type"].upper() in ("WORKS", "GOODS", "SERVICES", "SERVICE", "CONSULTANCY") else set(); v["fin"] = max(filter(None, (v["fin"], r["fin"])), default=None)
             if re.search(r"\d{5}", r["adr"]) and len(r["adr"]) < 90:
                 v["adr"] = v["adr"] or propre(r["adr"])
@@ -189,11 +224,11 @@ def lignes(R, limite=None):
     ecartes = 0
     for n, v in V.items():
         nom = max(v["noms"], key=lambda x: (v["noms"][x], len(x)))
-        if not S(nom):
+        if not nom or not S(nom):
             ecartes += 1; continue
         z = lieu(v["adr"]); ajoute("Kenya Rural Roads Authority, entreprises inscrites ou présélectionnées", LP, nom, n, activite_brute=" ; ".join(sorted(v["types"])) or None, code_postal=z[0], ville=z[1], x_adresse=v["adr"] or None, x_regions_inscription=" ; ".join(sorted(v["regions"])) or None, x_inscription_valable_jusqu=v["fin"])
     print(f"[ke] KeRRA : {len(V)} numéros, {ecartes} noms sans mot de société écartés", flush=True)
-    d = P.DataFrame(L); d["_k"] = d["nom"].map(cle) + d["numero"].map(lambda x: "") + d.apply(lambda r: "|" + str(r["x_region"]).upper() if str(r["source"]).startswith("Kenya Medical") else "", axis=1); print("[ke] lignes par source", d["source"].value_counts().to_dict(), flush=True)
+    d = P.DataFrame(L); d["_k"] = d["nom"].map(cle) + d["numero"].map(lambda x: "") + d.apply(lambda r: "|" + str(r["x_region"]).upper() if str(r["source"]).startswith(("Kenya Medical", "Pharmacy")) else "", axis=1); print("[ke] lignes par source", d["source"].value_counts().to_dict(), flush=True)
     d = d.groupby("_k", sort=False, as_index=False).first(); d = d.drop_duplicates("numero")   # champs manquants pris dans les autres listes ; la première source l'emporte
     return d
 
@@ -208,13 +243,9 @@ def controle(d):
 
 
 def sonde(R):
-    try:
-        p, n, g = R._chrome(); vu = []; g.on("request", lambda r: r.resource_type in ("xhr", "fetch") and vu.append((r.method, r.url[:120], str(r.post_data)[:160])))
-        g.goto("https://practice.pharmacyboardkenya.org/LicenseStatus?register=facilities&ftype=wholesale", timeout=60000); g.wait_for_timeout(8000); x = g.content()
-        print("[ke] PPB : lignes", x.count("<tr"), "appels", vu[:5], "captcha" in x.lower(), "champs", re.findall(r'<(?:input|select|button)[^>]*name="([^"]+)"', x)[:12], re.sub(r"\s+", " ", g.inner_text("body"))[600:1500]); n.close(); p.stop()
-    except Exception as e:
-        print("[ke] PPB", type(e).__name__, str(e)[:150])
-    controle(lignes(R, 14))
+    b, _ = lire(R, "https://practice.pharmacyboardkenya.org/LicenseStatus?register=facilities"); t = re.sub(r"\s+", " ", re.sub("<[^>]+>", " ", re.sub(r"(?s)<(script|style).*?</\1>", "", (b or b"").decode("utf-8", "replace"))))
+    print("   avis", [t[m.start():m.start() + 700] for m in re.finditer("(?i)disclaimer|terms|copyright", t)][:3])
+    controle(lignes(R, 6))
 
 
 def recolte(R):
