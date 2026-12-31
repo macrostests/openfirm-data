@@ -92,23 +92,20 @@ def assembler(R):
     return a
 
 
+def rrk(R):   # Journal officiel : le serveur oublie son certificat intermédiaire ; vérification entière, avec celui que publie l'autorité (Certum)
+    urllib.request.install_opener(urllib.request.build_opener(urllib.request.HTTPSHandler(context=R.contexte_chaine("rrk.ir")))); return R.Poli(2.0)
+
+
 def sonde(R):
-    d = assembler(R); print("[ir] formes", d["forme_brute"].value_counts().to_dict(), "contrôle calendrier", gregorien("1403/01/01"), gregorien("1399/12/30"), gregorien("1380/07/10"), flush=True)
-    r = d.loc[d["x_adresse"].notna(), "x_adresse"]; print("[ir] adresses avec sept chiffres de suite :", int(r.str.contains(r"\d{7}").sum()), "sur", len(r), "; formes des noms individuels", d.loc[d["individuelle"], "nom"].str.split().str.len().value_counts().head(8).to_dict(), flush=True)
-    s = R.r2_json("ir/stats.json"); print("[ir] base actuelle", {k: s.get(k) for k in ("total", "actives", "source", "licence", "lu_le")} if s else None, flush=True)
-    print("[ir] premières licences", d["x_licence_premiere"].str[:3].value_counts().to_dict(), "jamais après 2025-04 :", int((d["x_licence_derniere"].fillna("") > "2025-04").sum()), flush=True)
-    import time
-    for k in range(3):   # Journal officiel : certificat vérifié avec l'intermédiaire publié par l'autorité ; le nom rrk.ir ne se résout pas toujours
+    P = rrk(R); txt = lambda c: re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", re.sub(r"(?s)<(script|style)[ >].*?</\1>", "", c))).strip()
+    for u in ("https://rrk.ir/", "https://rrk.ir/News/NewsList.aspx", "https://rrk.ir/ads/", "https://rrk.ir/sitemap.xml"):
         try:
-            with urllib.request.urlopen(urllib.request.Request("https://rrk.ir/robots.txt", headers=R.UA), timeout=40, context=R.contexte_chaine("rrk.ir")) as x:
-                b = x.read(3000); print("[ir] robots rrk.ir", x.status, x.headers.get("Content-Type"), len(b), b[:600].decode("utf-8", "replace") if b"<" not in b[:50] else "html", flush=True); break
+            c, e, b = P.lire(u, timeout=60, maxi=600000); t = b.decode("utf-8", "replace"); print("[ir]", u, c, e.get("Content-Type"), len(b), "titre", re.findall(r"(?is)<title[^>]*>(.*?)</title>", t)[:1], "captcha", len(re.findall("(?i)captcha|کد امنیتی|تصویر امنیتی", t)), flush=True)
+            print("[ir]   formulaires", re.findall(r"<form[^>]*>", t)[:5], "champs", [x[:90] for x in re.findall(r'<(?:input|select|textarea)[^>]*?name="([^"]+)"', t)][:60], flush=True)
+            print("[ir]   scripts", re.findall(r'<script[^>]*src="([^"]+)"', t)[:30], flush=True)
+            v = list(dict.fromkeys(f"{txt(l)[:35]}={urllib.parse.unquote(h)[:90]}" for h, l in re.findall(r'(?is)<a [^>]*href="([^"]+)"[^>]*>(.*?)</a>', t) if len(txt(l)) < 40)); print("[ir]   liens", len(v), " | ".join(v[:90])[:4500], flush=True)
         except Exception as x:
-            print("[ir] rrk.ir", type(x).__name__, str(x)[:300], flush=True)
-            if isinstance(x, urllib.error.HTTPError):
-                break
-            time.sleep(20)
-    import subprocess
-    t = subprocess.run(["openssl", "s_client", "-connect", "rrk.ir:443", "-servername", "rrk.ir"], input=b"", capture_output=True, timeout=90); print("[ir] certificat rrk.ir", [l[:140] for l in (t.stdout + t.stderr).decode("latin-1").splitlines() if re.search(r"^ *\d* ?[si]:|verify|errno|NotAfter|BIO", l)][:14], flush=True)
+            print("[ir]", u, type(x).__name__, str(x)[:200], flush=True)
 
 
 def recolte(R):
