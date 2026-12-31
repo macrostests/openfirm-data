@@ -1,10 +1,26 @@
 [
 {
+"forme": "3-101",
+"libelle": "3-101",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 513652,
+"actives": 467029
+},
+{
 "forme": "Sociedad Anónima",
 "libelle": "Sociedad Anónima",
 "categorie": "ACTIONS",
 "elf": "YOIW",
-"total": 1594,
+"total": 1468,
+"actives": 0
+},
+{
+"forme": "Sociedad de Responsabilidad Limitada",
+"libelle": "Sociedad de Responsabilidad Limitada",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 155,
 "actives": 0
 },
 {
@@ -12,23 +28,15 @@
 "libelle": "Sociedad Anónima",
 "categorie": "ACTIONS",
 "elf": "YOIW",
-"total": 202,
-"actives": 194
-},
-{
-"forme": "Sociedad de Responsabilidad Limitada",
-"libelle": "Sociedad de Responsabilidad Limitada",
-"categorie": "LIMITEE",
-"elf": null,
-"total": 158,
-"actives": 0
+"total": 93,
+"actives": 89
 },
 {
 "forme": "(entreprise, forme non précisée)",
 "libelle": "(entreprise, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 62,
+"total": 60,
 "actives": 0
 },
 {
@@ -36,8 +44,8 @@
 "libelle": "Sociedad de Responsabilidad Limitada o Sociedad Limitada",
 "categorie": "LIMITEE",
 "elf": "P864",
-"total": 62,
-"actives": 61
+"total": 54,
+"actives": 54
 },
 {
 "forme": "(société, forme non précisée)",
@@ -53,7 +61,7 @@
 "categorie": "COOPERATIVE",
 "elf": "YYZO",
 "total": 2,
-"actives": 1
+"actives": 2
 },
 {
 "forme": "O4X3",

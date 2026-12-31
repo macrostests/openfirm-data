@@ -1,129 +1,289 @@
 [
 {
-"forme": "YS16",
+"forme": "Corporation",
 "libelle": "Corporation",
 "categorie": "ACTIONS",
-"elf": "YS16",
-"total": 191,
-"actives": 181
+"elf": "INDH",
+"total": 253006,
+"actives": 35138
+},
+{
+"forme": "Non-Profit Corporation",
+"libelle": "Non-Profit Corporation",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 96225,
+"actives": 29971
+},
+{
+"forme": "L.L.C.",
+"libelle": "L.L.C.",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 86078,
+"actives": 52792
+},
+{
+"forme": "Close Corp.",
+"libelle": "Close Corp.",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 27766,
+"actives": 6479
+},
+{
+"forme": "Professional Corp.",
+"libelle": "Professional Corp.",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 10452,
+"actives": 4053
+},
+{
+"forme": "L.L.P.",
+"libelle": "L.L.P.",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 878,
+"actives": 45
+},
+{
+"forme": "Youth Co-op",
+"libelle": "Youth Co-op",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 589,
+"actives": 584
+},
+{
+"forme": "Insurance",
+"libelle": "Insurance",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 583,
+"actives": 431
+},
+{
+"forme": "Savings & Credit",
+"libelle": "Savings & Credit",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 547,
+"actives": 360
+},
+{
+"forme": "Consumer Co-op",
+"libelle": "Consumer Co-op",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 469,
+"actives": 189
+},
+{
+"forme": "Low Profit LLC",
+"libelle": "Low Profit LLC",
+"categorie": "AUTRE",
+"elf": "1TG4",
+"total": 282,
+"actives": 122
+},
+{
+"forme": "Employee Owned",
+"libelle": "Employee Owned",
+"categorie": "AUTRE",
+"elf": null,
+"total": 167,
+"actives": 13
+},
+{
+"forme": "Sponsored Municipal",
+"libelle": "Sponsored Municipal",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 84,
+"actives": 31
+},
+{
+"forme": "Bank",
+"libelle": "Bank",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 82,
+"actives": 9
+},
+{
+"forme": "P.B.C.",
+"libelle": "P.B.C.",
+"categorie": "AUTRE",
+"elf": null,
+"total": 79,
+"actives": 16
+},
+{
+"forme": "Municipal Enterprise",
+"libelle": "Municipal Enterprise",
+"categorie": "PUBLIC",
+"elf": "D8XQ",
+"total": 79,
+"actives": 24
+},
+{
+"forme": "Municipal Dev.",
+"libelle": "Municipal Dev.",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 78,
+"actives": 9
+},
+{
+"forme": "Int. Banking",
+"libelle": "Int. Banking",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 73,
+"actives": 52
+},
+{
+"forme": "Intl Financial Entity",
+"libelle": "Intl Financial Entity",
+"categorie": "AUTRE",
+"elf": null,
+"total": 59,
+"actives": 42
+},
+{
+"forme": "Workers Co-op",
+"libelle": "Workers Co-op",
+"categorie": "AUTRE",
+"elf": null,
+"total": 57,
+"actives": 48
+},
+{
+"forme": "Unknown",
+"libelle": "Unknown",
+"categorie": "AUTRE",
+"elf": null,
+"total": 55,
+"actives": 55
 },
 {
 "forme": "35RF",
 "libelle": "Limited Liability Company",
 "categorie": "LIMITEE",
 "elf": "35RF",
-"total": 184,
-"actives": 171
+"total": 44,
+"actives": 42
 },
 {
-"forme": "8888",
-"libelle": "nan",
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
-"elf": "8888",
-"total": 46,
-"actives": 46
+"elf": null,
+"total": 42,
+"actives": 42
 },
 {
-"forme": "I6FV",
-"libelle": "Savings & Credit Cooperative",
-"categorie": "COOPERATIVE",
-"elf": "I6FV",
-"total": 24,
-"actives": 23
+"forme": "Trust",
+"libelle": "Trust",
+"categorie": "FIDUCIE",
+"elf": "4XY9",
+"total": 27,
+"actives": 14
 },
 {
-"forme": "GCP3",
-"libelle": "International Financial Entity (LLC)",
-"categorie": "AUTRE",
-"elf": "GCP3",
-"total": 17,
-"actives": 17
+"forme": "YS16",
+"libelle": "Corporation",
+"categorie": "ACTIONS",
+"elf": "YS16",
+"total": 26,
+"actives": 26
 },
 {
 "forme": "JJ1V",
 "libelle": "Trust",
 "categorie": "FIDUCIE",
 "elf": "JJ1V",
-"total": 12,
-"actives": 12
+"total": 11,
+"actives": 11
 },
 {
-"forme": "VKSV",
-"libelle": "Insurance Company",
-"categorie": "LIMITEE",
-"elf": "VKSV",
-"total": 8,
-"actives": 8
-},
-{
-"forme": "9999",
-"libelle": "nan",
+"forme": "Electric Co-op",
+"libelle": "Electric Co-op",
 "categorie": "AUTRE",
-"elf": "9999",
-"total": 8,
-"actives": 1
-},
-{
-"forme": "TPFL",
-"libelle": "Bank (Corporation)",
-"categorie": "ACTIONS",
-"elf": "TPFL",
-"total": 7,
-"actives": 5
-},
-{
-"forme": "W6NI",
-"libelle": "International Financial Entity (Corporation)",
-"categorie": "ACTIONS",
-"elf": "W6NI",
+"elf": null,
 "total": 5,
 "actives": 5
 },
 {
-"forme": "D8XQ",
-"libelle": "Municipal Enterprise",
-"categorie": "PUBLIC",
-"elf": "D8XQ",
-"total": 4,
-"actives": 4
+"forme": "I6FV",
+"libelle": "Savings & Credit Cooperative",
+"categorie": "COOPERATIVE",
+"elf": "I6FV",
+"total": 5,
+"actives": 5
 },
 {
-"forme": "GL33",
-"libelle": "International Banking Center (Corporation)",
-"categorie": "ACTIONS",
-"elf": "GL33",
-"total": 4,
-"actives": 4
-},
-{
-"forme": "RA5B",
-"libelle": "International Banking Center (LLC)",
+"forme": "Hybrid Co-op",
+"libelle": "Hybrid Co-op",
 "categorie": "AUTRE",
-"elf": "RA5B",
-"total": 3,
-"actives": 3
+"elf": null,
+"total": 2,
+"actives": 1
+},
+{
+"forme": "GCP3",
+"libelle": "International Financial Entity (LLC)",
+"categorie": "AUTRE",
+"elf": "GCP3",
+"total": 2,
+"actives": 2
 },
 {
 "forme": "9EGO",
 "libelle": "Bank (LLC)",
 "categorie": "AUTRE",
 "elf": "9EGO",
-"total": 2,
-"actives": 2
+"total": 1,
+"actives": 1
 },
 {
-"forme": "DE7H",
-"libelle": "Professional Corporation",
+"forme": "D8XQ",
+"libelle": "Municipal Enterprise",
+"categorie": "PUBLIC",
+"elf": "D8XQ",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "Insurance Co-op",
+"libelle": "Insurance Co-op",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 1
+},
+{
+"forme": "Housing Co-op",
+"libelle": "Housing Co-op",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "TPFL",
+"libelle": "Bank (Corporation)",
 "categorie": "ACTIONS",
-"elf": "DE7H",
-"total": 2,
-"actives": 2
+"elf": "TPFL",
+"total": 1,
+"actives": 1
 },
 {
-"forme": "SDX0",
-"libelle": "Limited Liability Company",
-"categorie": "LIMITEE",
-"elf": "SDX0",
+"forme": "W6NI",
+"libelle": "International Financial Entity (Corporation)",
+"categorie": "ACTIONS",
+"elf": "W6NI",
 "total": 1,
 "actives": 1
 }

@@ -51,7 +51,7 @@ def faire(cli, cc):
     vus, actives = set(), 0
     # 23.12 : Macao (commerçants) et Zimbabwe (noms sans mot de société) : peut-être des particuliers, aucune fiche
     sans_ind = cc in ("mo", "zw", "be")   # 30.12 : Belgique, personnes physiques marquées dans recolte.py
-    for lot in pf.iter_batches(batch_size=200000, columns=CHAMPS + (["individuelle"] if sans_ind else [])):
+    for lot in pf.iter_batches(batch_size=200000, columns=["id"] + CHAMPS + (["individuelle"] if sans_ind else [])):
         for r in lot.to_pylist():
             if sans_ind and r.pop("individuelle", None):
                 continue
@@ -59,7 +59,9 @@ def faire(cli, cc):
                 continue
             if cc == "gr" and (r.get("forme_brute") or "").strip().lower() in ("", "non précisée", "none", "nan"):   # 30.12 : le registre mêle sociétés et personnes physiques : fiche seulement si le nom porte une forme de société
                 continue
-            num = str(r.get("numero") or "").strip()
+            num = str(r.get("numero") or "").strip(); ident = str(r.pop("id", None) or "")
+            if not num and ":~" in ident:   # 30.12 : société sans numéro dans la source : fiche sous un repère à nous (« ~ » et 16 signes), à ne pas afficher comme un numéro officiel
+                num = ident.split(":", 1)[1]
             if not num or num in vus:
                 continue
             vus.add(num); r["numero"] = num

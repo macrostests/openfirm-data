@@ -4,255 +4,255 @@
 "libelle": "Kentucky Limited Liability Company",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 565755,
-"actives": 206017
+"total": 649255,
+"actives": 237439
 },
 {
 "forme": "Kentucky Corporation",
 "libelle": "Kentucky Corporation",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 306863,
-"actives": 51072
+"total": 344782,
+"actives": 57656
 },
 {
 "forme": "Foreign Corporation",
 "libelle": "Foreign Corporation",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 101078,
-"actives": 23615
+"total": 112155,
+"actives": 26435
 },
 {
 "forme": "Foreign Limited Liability Company",
 "libelle": "Foreign Limited Liability Company",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 63820,
-"actives": 27079
+"total": 72936,
+"actives": 31141
 },
 {
 "forme": "Assumed Name for LLC",
 "libelle": "Assumed Name for LLC",
 "categorie": "AUTRE",
 "elf": null,
-"total": 26724,
-"actives": 12244
+"total": 27943,
+"actives": 13037
 },
 {
 "forme": "Assumed Name Corporation",
 "libelle": "Assumed Name Corporation",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 20791,
-"actives": 3481
+"total": 21356,
+"actives": 3645
 },
 {
 "forme": "General Partnership Assumed Name",
 "libelle": "General Partnership Assumed Name",
 "categorie": "PERSONNES",
 "elf": null,
-"total": 11392,
-"actives": 408
+"total": 13016,
+"actives": 474
 },
 {
 "forme": "Kentucky Professional Services Corp",
 "libelle": "Kentucky Professional Services Corp",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 8368,
-"actives": 1459
+"total": 9115,
+"actives": 1595
 },
 {
 "forme": "Kentucky Limited Partnership",
 "libelle": "Kentucky Limited Partnership",
 "categorie": "PERSONNES",
 "elf": null,
-"total": 4167,
-"actives": 711
+"total": 4758,
+"actives": 801
 },
 {
 "forme": "Kentucky ULPA Limited Partnership",
 "libelle": "Kentucky ULPA Limited Partnership",
 "categorie": "PERSONNES",
 "elf": null,
-"total": 2489,
-"actives": 978
-},
-{
-"forme": "Name Cross Reference",
-"libelle": "Name Cross Reference",
-"categorie": "AUTRE",
-"elf": null,
-"total": 1851,
-"actives": 592
+"total": 2898,
+"actives": 1097
 },
 {
 "forme": "Foreign Limited Partnership",
 "libelle": "Foreign Limited Partnership",
 "categorie": "PERSONNES",
 "elf": null,
-"total": 1787,
+"total": 2023,
 "actives": 1
-},
-{
-"forme": "Kentucky RUPA Limited Liability Partnership",
-"libelle": "Kentucky RUPA Limited Liability Partnership",
-"categorie": "PERSONNES",
-"elf": null,
-"total": 1744,
-"actives": 468
 },
 {
 "forme": "Foreign ULPA Limited Partnership",
 "libelle": "Foreign ULPA Limited Partnership",
 "categorie": "PERSONNES",
 "elf": null,
-"total": 1722,
-"actives": 701
+"total": 1983,
+"actives": 827
+},
+{
+"forme": "Kentucky RUPA Limited Liability Partnership",
+"libelle": "Kentucky RUPA Limited Liability Partnership",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 1980,
+"actives": 542
+},
+{
+"forme": "Name Cross Reference",
+"libelle": "Name Cross Reference",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1946,
+"actives": 619
 },
 {
 "forme": "Name Reservation",
 "libelle": "Name Reservation",
 "categorie": "AUTRE",
 "elf": null,
-"total": 1578,
-"actives": 64
+"total": 1895,
+"actives": 78
 },
 {
 "forme": "Foreign Professional Services Corp.",
 "libelle": "Foreign Professional Services Corp.",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 1325,
-"actives": 649
-},
-{
-"forme": "LP From Assumed Name",
-"libelle": "LP From Assumed Name",
-"categorie": "PERSONNES",
-"elf": null,
-"total": 918,
-"actives": 3
+"total": 1524,
+"actives": 744
 },
 {
 "forme": "Kentucky Limited Liability Partnership",
 "libelle": "Kentucky Limited Liability Partnership",
 "categorie": "PERSONNES",
 "elf": null,
-"total": 892,
-"actives": 5
+"total": 1104,
+"actives": 7
+},
+{
+"forme": "LP From Assumed Name",
+"libelle": "LP From Assumed Name",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 1042,
+"actives": 3
 },
 {
 "forme": "Foreign RUPA Limited Liability Partnership",
 "libelle": "Foreign RUPA Limited Liability Partnership",
 "categorie": "PERSONNES",
 "elf": null,
-"total": 448,
-"actives": 214
-},
-{
-"forme": "Assumed Name Partnership",
-"libelle": "Assumed Name Partnership",
-"categorie": "PERSONNES",
-"elf": null,
-"total": 391,
-"actives": 75
+"total": 515,
+"actives": 250
 },
 {
 "forme": "Kentucky RUPA Partnership",
 "libelle": "Kentucky RUPA Partnership",
 "categorie": "PERSONNES",
 "elf": null,
-"total": 384,
+"total": 444,
 "actives": 1
+},
+{
+"forme": "Assumed Name Partnership",
+"libelle": "Assumed Name Partnership",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 415,
+"actives": 87
 },
 {
 "forme": "Name Registration",
 "libelle": "Name Registration",
 "categorie": "AUTRE",
 "elf": null,
-"total": 165,
-"actives": 14
+"total": 198,
+"actives": 15
 },
 {
 "forme": "Foreign Business Trust",
 "libelle": "Foreign Business Trust",
 "categorie": "FIDUCIE",
 "elf": null,
-"total": 161,
-"actives": 3
+"total": 187,
+"actives": 7
 },
 {
 "forme": "Credit Union",
 "libelle": "Credit Union",
 "categorie": "COOPERATIVE",
 "elf": null,
-"total": 156,
-"actives": 20
+"total": 179,
+"actives": 23
 },
 {
 "forme": "Foreign New Business Trust",
 "libelle": "Foreign New Business Trust",
 "categorie": "FIDUCIE",
 "elf": null,
-"total": 133,
-"actives": 52
+"total": 153,
+"actives": 64
 },
 {
 "forme": "Unincorporated Non-profit Assn",
 "libelle": "Unincorporated Non-profit Assn",
 "categorie": "ASSOCIATION",
 "elf": null,
-"total": 123,
-"actives": 66
-},
-{
-"forme": "Foreign Limited Liability Partnership",
-"libelle": "Foreign Limited Liability Partnership",
-"categorie": "PERSONNES",
-"elf": null,
-"total": 121,
-"actives": 1
+"total": 144,
+"actives": 74
 },
 {
 "forme": "Kentucky Business Trust",
 "libelle": "Kentucky Business Trust",
 "categorie": "FIDUCIE",
 "elf": null,
-"total": 120,
-"actives": 13
+"total": 143,
+"actives": 17
+},
+{
+"forme": "Foreign Limited Liability Partnership",
+"libelle": "Foreign Limited Liability Partnership",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 134,
+"actives": 1
 },
 {
 "forme": "Assumed Name for LLP",
 "libelle": "Assumed Name for LLP",
 "categorie": "PERSONNES",
 "elf": null,
-"total": 90,
-"actives": 42
+"total": 118,
+"actives": 53
 },
 {
 "forme": "Kentucky Cooperative Corporation",
 "libelle": "Kentucky Cooperative Corporation",
 "categorie": "COOPERATIVE",
 "elf": null,
-"total": 86,
-"actives": 13
+"total": 95,
+"actives": 16
 },
 {
 "forme": "Foreign Statutory Trust",
 "libelle": "Foreign Statutory Trust",
 "categorie": "FIDUCIE",
 "elf": null,
-"total": 40,
-"actives": 26
+"total": 65,
+"actives": 48
 },
 {
 "forme": "Kentucky Limited Cooperative Assn",
 "libelle": "Kentucky Limited Cooperative Assn",
 "categorie": "COOPERATIVE",
 "elf": null,
-"total": 38,
+"total": 49,
 "actives": 7
 },
 {
@@ -260,40 +260,56 @@
 "libelle": "Foreign Cooperative Corporation",
 "categorie": "COOPERATIVE",
 "elf": null,
-"total": 33,
-"actives": 9
+"total": 41,
+"actives": 14
 },
 {
 "forme": "Assumed Name National Bank",
 "libelle": "Assumed Name National Bank",
 "categorie": "AUTRE",
 "elf": null,
-"total": 28,
+"total": 33,
 "actives": 3
-},
-{
-"forme": "Foreign National Bank",
-"libelle": "Foreign National Bank",
-"categorie": "AUTRE",
-"elf": null,
-"total": 22,
-"actives": 11
-},
-{
-"forme": "Foreign Public Benefit Corporation",
-"libelle": "Foreign Public Benefit Corporation",
-"categorie": "PUBLIC",
-"elf": null,
-"total": 20,
-"actives": 16
 },
 {
 "forme": "Public Benefit Corporation",
 "libelle": "Public Benefit Corporation",
 "categorie": "PUBLIC",
 "elf": null,
+"total": 24,
+"actives": 10
+},
+{
+"forme": "Foreign Public Benefit Corporation",
+"libelle": "Foreign Public Benefit Corporation",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 21,
+"actives": 17
+},
+{
+"forme": "Foreign National Bank",
+"libelle": "Foreign National Bank",
+"categorie": "AUTRE",
+"elf": null,
 "total": 20,
+"actives": 10
+},
+{
+"forme": "Federally Chartered Company",
+"libelle": "Federally Chartered Company",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 11,
 "actives": 8
+},
+{
+"forme": "Kentucky Legislative Act",
+"libelle": "Kentucky Legislative Act",
+"categorie": "AUTRE",
+"elf": null,
+"total": 10,
+"actives": 9
 },
 {
 "forme": "Foreign Limited Cooperative Assn",
@@ -304,68 +320,44 @@
 "actives": 1
 },
 {
-"forme": "Federally Chartered Company",
-"libelle": "Federally Chartered Company",
-"categorie": "PUBLIC",
+"forme": "Kentucky Statutory Trust",
+"libelle": "Kentucky Statutory Trust",
+"categorie": "FIDUCIE",
 "elf": null,
-"total": 8,
-"actives": 7
+"total": 9,
+"actives": 0
 },
 {
 "forme": "Assumed Name Uninc. Non-profit Assn",
 "libelle": "Assumed Name Uninc. Non-profit Assn",
 "categorie": "ASSOCIATION",
 "elf": null,
-"total": 7,
-"actives": 6
-},
-{
-"forme": "Kentucky Statutory Trust",
-"libelle": "Kentucky Statutory Trust",
-"categorie": "FIDUCIE",
-"elf": null,
-"total": 5,
-"actives": 0
-},
-{
-"forme": "Foreign Unincorporated Non-profit Assn",
-"libelle": "Foreign Unincorporated Non-profit Assn",
-"categorie": "ASSOCIATION",
-"elf": null,
-"total": 4,
-"actives": 1
-},
-{
-"forme": "Kentucky Legislative Act",
-"libelle": "Kentucky Legislative Act",
-"categorie": "AUTRE",
-"elf": null,
-"total": 4,
-"actives": 2
-},
-{
-"forme": "Assumed Name Ltd Coop Assn",
-"libelle": "Assumed Name Ltd Coop Assn",
-"categorie": "COOPERATIVE",
-"elf": null,
-"total": 4,
-"actives": 4
+"total": 6,
+"actives": 5
 },
 {
 "forme": "Assumed Name for KLA",
 "libelle": "Assumed Name for KLA",
 "categorie": "AUTRE",
 "elf": null,
-"total": 3,
-"actives": 0
+"total": 5,
+"actives": 3
 },
 {
-"forme": "Foreign General Partnership CA",
-"libelle": "Foreign General Partnership CA",
-"categorie": "PERSONNES",
+"forme": "Assumed Name Ltd Coop Assn",
+"libelle": "Assumed Name Ltd Coop Assn",
+"categorie": "COOPERATIVE",
 "elf": null,
-"total": 3,
-"actives": 3
+"total": 5,
+"actives": 5
+},
+{
+"forme": "Foreign Unincorporated Non-profit Assn",
+"libelle": "Foreign Unincorporated Non-profit Assn",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 5,
+"actives": 2
 },
 {
 "forme": "Federal Credit Union",
@@ -376,19 +368,43 @@
 "actives": 3
 },
 {
-"forme": "Foreign RUPA Partnership",
-"libelle": "Foreign RUPA Partnership",
+"forme": "Foreign General Partnership CA",
+"libelle": "Foreign General Partnership CA",
 "categorie": "PERSONNES",
 "elf": null,
-"total": 1,
-"actives": 1
+"total": 3,
+"actives": 3
 },
 {
 "forme": "Kentucky Mutual Insurance Co.",
 "libelle": "Kentucky Mutual Insurance Co.",
 "categorie": "COOPERATIVE",
 "elf": null,
+"total": 3,
+"actives": 1
+},
+{
+"forme": "Assumed Name Statutory Trust",
+"libelle": "Assumed Name Statutory Trust",
+"categorie": "FIDUCIE",
+"elf": null,
+"total": 2,
+"actives": 2
+},
+{
+"forme": "Assumed Name Credit Union",
+"libelle": "Assumed Name Credit Union",
+"categorie": "COOPERATIVE",
+"elf": null,
 "total": 1,
-"actives": 0
+"actives": 1
+},
+{
+"forme": "Foreign RUPA Partnership",
+"libelle": "Foreign RUPA Partnership",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 1,
+"actives": 1
 }
 ]

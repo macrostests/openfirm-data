@@ -1,0 +1,154 @@
+[
+{
+"forme": "LLC",
+"libelle": "LLC",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1854597,
+"actives": 0
+},
+{
+"forme": "DP",
+"libelle": "DP",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 1101463,
+"actives": 0
+},
+{
+"forme": "FR",
+"libelle": "FR",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 206094,
+"actives": 0
+},
+{
+"forme": "NP",
+"libelle": "NP",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 200156,
+"actives": 0
+},
+{
+"forme": "FLC",
+"libelle": "FLC",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 131630,
+"actives": 0
+},
+{
+"forme": "PA",
+"libelle": "PA",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 36694,
+"actives": 0
+},
+{
+"forme": "LP",
+"libelle": "LP",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 20823,
+"actives": 0
+},
+{
+"forme": "LLP",
+"libelle": "LLP",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 11304,
+"actives": 0
+},
+{
+"forme": "DB",
+"libelle": "DB",
+"categorie": "AUTRE",
+"elf": null,
+"total": 8505,
+"actives": 0
+},
+{
+"forme": "LF",
+"libelle": "LF",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 6819,
+"actives": 0
+},
+{
+"forme": "NF",
+"libelle": "NF",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 6811,
+"actives": 0
+},
+{
+"forme": "NV",
+"libelle": "NV",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 2035,
+"actives": 0
+},
+{
+"forme": "FLP",
+"libelle": "FLP",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 1915,
+"actives": 0
+},
+{
+"forme": "GP",
+"libelle": "GP",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 66,
+"actives": 0
+},
+{
+"forme": "FGP",
+"libelle": "FGP",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 29,
+"actives": 0
+},
+{
+"forme": "BDP",
+"libelle": "BDP",
+"categorie": "AUTRE",
+"elf": null,
+"total": 8,
+"actives": 0
+},
+{
+"forme": "AUT",
+"libelle": "AUT",
+"categorie": "AUTRE",
+"elf": null,
+"total": 3,
+"actives": 0
+},
+{
+"forme": "UNA",
+"libelle": "UNA",
+"categorie": "AUTRE",
+"elf": null,
+"total": 2,
+"actives": 0
+},
+{
+"forme": "PAG",
+"libelle": "PAG",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 0
+}
+]

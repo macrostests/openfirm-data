@@ -1,0 +1,170 @@
+[
+{
+"forme": "Limited Liability Company (D)",
+"libelle": "Limited Liability Company (D)",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 81985,
+"actives": 39782
+},
+{
+"forme": "Assumed Business Name",
+"libelle": "Assumed Business Name",
+"categorie": "AUTRE",
+"elf": null,
+"total": 60676,
+"actives": 54518
+},
+{
+"forme": "General Business Corporation (D)",
+"libelle": "General Business Corporation (D)",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 25900,
+"actives": 4565
+},
+{
+"forme": "Foreign Business Corporation",
+"libelle": "Foreign Business Corporation",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 17688,
+"actives": 4879
+},
+{
+"forme": "Foreign Limited Liability Company",
+"libelle": "Foreign Limited Liability Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 11811,
+"actives": 5848
+},
+{
+"forme": "Non-Profit Corporation (D)",
+"libelle": "Non-Profit Corporation (D)",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 8371,
+"actives": 3488
+},
+{
+"forme": "Unincorporated Nonprofit Association (D)",
+"libelle": "Unincorporated Nonprofit Association (D)",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 1538,
+"actives": 1398
+},
+{
+"forme": "Professional Service Corporation (D)",
+"libelle": "Professional Service Corporation (D)",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 1499,
+"actives": 506
+},
+{
+"forme": "Limited Partnership (D)",
+"libelle": "Limited Partnership (D)",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 1118,
+"actives": 346
+},
+{
+"forme": "Foreign Nonprofit Corporation",
+"libelle": "Foreign Nonprofit Corporation",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 875,
+"actives": 354
+},
+{
+"forme": "Limited Liability Partnership (D)",
+"libelle": "Limited Liability Partnership (D)",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 592,
+"actives": 125
+},
+{
+"forme": "Foreign Limited Partnership",
+"libelle": "Foreign Limited Partnership",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 460,
+"actives": 111
+},
+{
+"forme": "General Partnership (D)",
+"libelle": "General Partnership (D)",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 359,
+"actives": 99
+},
+{
+"forme": "Foreign Name Registration",
+"libelle": "Foreign Name Registration",
+"categorie": "AUTRE",
+"elf": null,
+"total": 353,
+"actives": 18
+},
+{
+"forme": "Municipal Corporation (D)",
+"libelle": "Municipal Corporation (D)",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 87,
+"actives": 86
+},
+{
+"forme": "Foreign Limited Liability Partnership",
+"libelle": "Foreign Limited Liability Partnership",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 64,
+"actives": 40
+},
+{
+"forme": "Professional Limited Liability Company (D)",
+"libelle": "Professional Limited Liability Company (D)",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 14,
+"actives": 7
+},
+{
+"forme": "Foreign General Cooperative Association",
+"libelle": "Foreign General Cooperative Association",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 13,
+"actives": 4
+},
+{
+"forme": "Foreign General Partnership",
+"libelle": "Foreign General Partnership",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 6,
+"actives": 2
+},
+{
+"forme": "Foreign Statutory Trust or Common-law Business Trust",
+"libelle": "Foreign Statutory Trust or Common-law Business Trust",
+"categorie": "FIDUCIE",
+"elf": null,
+"total": 5,
+"actives": 1
+},
+{
+"forme": "Nonregistered Entity Designation of Registered Agent",
+"libelle": "Nonregistered Entity Designation of Registered Agent",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 0
+}
+]

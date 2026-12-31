@@ -1586,14 +1586,14 @@
   }
  },
  "cr": {
-  "formes": 10,
-  "classees_pct": 96.01,
+  "formes": 11,
+  "classees_pct": 99.98,
   "elf_trouves": 7,
   "actives_par_categorie": {
-   "ACTIONS": 194,
-   "LIMITEE": 61,
+   "ACTIONS": 467118,
+   "LIMITEE": 54,
    "AUTRE": 21,
-   "COOPERATIVE": 1,
+   "COOPERATIVE": 2,
    "ASSOCIATION": 1,
    "PUBLIC": 1,
    "INDIVIDUELLE": 1
@@ -2596,16 +2596,18 @@
   }
  },
  "pr": {
-  "formes": 16,
-  "classees_pct": 85.33,
-  "elf_trouves": 16,
+  "formes": 36,
+  "classees_pct": 99.84,
+  "elf_trouves": 13,
   "actives_par_categorie": {
-   "ACTIONS": 197,
-   "LIMITEE": 180,
-   "AUTRE": 69,
-   "COOPERATIVE": 23,
-   "FIDUCIE": 12,
-   "PUBLIC": 4
+   "ACTIONS": 46190,
+   "ASSOCIATION": 29971,
+   "LIMITEE": 52834,
+   "PERSONNES": 45,
+   "COOPERATIVE": 1138,
+   "AUTRE": 348,
+   "PUBLIC": 65,
+   "FIDUCIE": 25
   }
  },
  "do": {
@@ -2706,8 +2708,8 @@
   }
  },
  "us-al": {
-  "formes": 21,
-  "classees_pct": 98.07,
+  "formes": 19,
+  "classees_pct": 98.29,
   "elf_trouves": 0,
   "actives_par_categorie": {
    "LIMITEE": 0,
@@ -2832,18 +2834,18 @@
   }
  },
  "us-ky": {
-  "formes": 49,
-  "classees_pct": 97.3,
+  "formes": 51,
+  "classees_pct": 97.49,
   "elf_trouves": 0,
   "actives_par_categorie": {
-   "LIMITEE": 233096,
-   "ACTIONS": 80276,
-   "AUTRE": 12930,
-   "PERSONNES": 3612,
-   "FIDUCIE": 94,
-   "COOPERATIVE": 57,
-   "ASSOCIATION": 73,
-   "PUBLIC": 31
+   "LIMITEE": 268580,
+   "ACTIONS": 90075,
+   "AUTRE": 13774,
+   "PERSONNES": 4148,
+   "FIDUCIE": 138,
+   "COOPERATIVE": 71,
+   "ASSOCIATION": 81,
+   "PUBLIC": 35
   }
  },
  "us-la": {
@@ -3313,6 +3315,45 @@
    "AUTRE": 66,
    "LIMITEE": 0,
    "ACTIONS": 0
+  }
+ },
+ "na": {
+  "formes": 5,
+  "classees_pct": 99.51,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "LIMITEE": 240831,
+   "ASSOCIATION": 3904,
+   "AUTRE": 445,
+   "ACTIONS": 630
+  }
+ },
+ "us-id": {
+  "formes": 21,
+  "classees_pct": 71.4,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "LIMITEE": 45637,
+   "AUTRE": 54536,
+   "ACTIONS": 9950,
+   "ASSOCIATION": 5240,
+   "PERSONNES": 723,
+   "PUBLIC": 86,
+   "COOPERATIVE": 4,
+   "FIDUCIE": 1
+  }
+ },
+ "us-nj": {
+  "formes": 19,
+  "classees_pct": 99.76,
+  "elf_trouves": 0,
+  "actives_par_categorie": {
+   "LIMITEE": 0,
+   "ACTIONS": 0,
+   "SUCCURSALE": 0,
+   "ASSOCIATION": 0,
+   "PERSONNES": 0,
+   "AUTRE": 0
   }
  }
 }
