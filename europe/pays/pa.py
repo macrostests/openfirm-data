@@ -295,12 +295,6 @@ def recolte(R):
         L.fini()
 
 
-def sonde(R):   # les petites réponses qui remplacent un PDF : panne ou refus ?
-    P = R.Poli(pause=2.0)
-    for u in (DGI + "Ruc-moroso/Anexo 1 Ruc con Duplicidad.pdf", "https://cnbc.mef.gob.pa/wp-content/uploads/2023/04/RESOLUCION-201-5628.pdf"):
-        try:
-            c, e, b = P.lire(urllib.parse.quote(u, safe=":/%?=&"), timeout=600); print(f"[pa] {u[-60:]} : HTTP {c}, {e.get('Content-Type')}, {len(b)} o, serveur {e.get('Server')}, début {b[:9]!r}", flush=True)
-            if b[:5] != b"%PDF-":
-                print("   ", re.sub(r"\s+", " ", b[:2600].decode("latin-1"))[:800] if b[:1] == b"<" else b[:60], flush=True)
-        except Exception as x:
-            print(f"[pa] {type(x).__name__} {str(x)[:150]}", flush=True)
+def sonde(R):   # avancement de la lecture (comptes seulement)
+    e = R.r2_json("pa-avance/etat.json") or {}
+    print(f"[pa] avancement : {e.get('req')} recherches faites, {len(e.get('file', []))} restantes, {len(e.get('vus', {}))} fiches ; base : {R.r2_json('pa/stats.json')}", flush=True)
