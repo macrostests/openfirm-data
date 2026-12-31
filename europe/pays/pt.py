@@ -56,20 +56,33 @@ def fichiers_at(R):
     return F
 
 
+IM = "https://www.impic.pt/impic/"
+MASQUE = lambda x: re.sub(r"[A-Za-zÀ-ÿ]", "a", re.sub(r"\d", "9", x))
+
+
+def impic_page(R, u, o, y, p, n):
+    q = f"id_type={y}&id_object={o}&pesquisar=true&loadTable=1&pageSearch={p}"
+    with urllib.request.urlopen(urllib.request.Request(IM + "ajax/call/impic_api/consultar/ajax/" + n, data=q.encode(), headers={**R.UA, "Content-Type": "application/x-www-form-urlencoded", "X-Requested-With": "XMLHttpRequest", "Referer": u}), timeout=90) as r:
+        return r.read().decode("utf8", "replace")
+
+
 def sonde(R):
-    I = "https://www.impic.pt/impic/pt-pt/consultar/"
-    t = page(R, "https://www.impic.pt/impic//pt-pt/consultar/empresas-titulares-de-alvara-de-empreiteiro-de-obras-publicas", 0, "/consultar/|[.]js")
-    M = lambda x: re.sub(r"[A-Za-zÀ-ÿ]", "a", re.sub(r"\d", "9", x))
-    b = re.findall(r"(?is)<script(?![^>]*src)[^>]*>(.*?)</script>", t); print("[js]", [re.sub(r"\s+", " ", x)[:1500] for x in b if re.search("ajax|url|page", x)][:5])
-    k = t.find('id="denominacao"'); c = t[k:]; print("[suite]", re.sub(r"(?is)<option.*?</option>", "", c)[1500:6000].replace("\n", " ")[:200])
-    for m in re.finditer(r"(?is)<table.*?</table>", t):
-        x = m.group(0); print("[table]", len(x), re.findall(r"(?is)<th[^>]*>(.*?)</th>", x)[:12], x.lower().count("<tr"), M(re.sub(r"\s+", " ", re.sub("<[^>]+>", "|", x)))[:300])
-    print("[total]", [y for y in re.findall(r"(?i)[^<>]{0,60}(?:registos|resultados|p[aá]ginas?)[^<>]{0,60}", t)][:10], [y[:200] for y in re.findall(r'(?i)<a[^>]+(?:page|pagina|excel|export|detalhe)[^>]*>', t)][:12])
-    for n, l in (("AL", 6), ("AVT", 9), ("AAT", 8)):
-        u = f"https://geo.turismodeportugal.pt/server/rest/services/TDP/OpenData_{n}/MapServer/{l}"; s, d, k = lire(R, u + "?f=json"); q = json.loads(d) if s == 200 and d[:1] == b"{" else {}; print("[tur]", n, s, q.get("name"), [f["name"] for f in q.get("fields") or []], q.get("maxRecordCount")); time.sleep(1)
-        s, d, k = lire(R, u + "/query?where=1%3D1&returnCountOnly=true&f=json"); print("[tur]", s, d[:100]); time.sleep(1)
-    for u in ("https://compete2030.gov.pt/", "https://www.compete2020.gov.pt/", "https://www.igf.gov.pt/", "https://www.adcoesao.pt/", "https://recuperarportugal.gov.pt/transparencia/", "https://www.centro2030.pt/", "https://alentejo.portugal2030.pt/", "https://www.ers.pt/pt/prestadores/", "https://www.compete2020.gov.pt/projetos-aprovados", "https://compete2030.gov.pt/projetos-aprovados/", "https://lisboa.portugal2030.pt/", "https://algarve.portugal2030.pt/"):
-        page(R, u, 100, r"(?i)[.](xlsx?|csv)|lista|aprovad|subven|transpar", 25)
+    t = page(R, IM + "pt-pt/consultar/empresas-titulares-de-alvara-de-empreiteiro-de-obras-publicas", 0, "zzz")
+    L = list(dict.fromkeys(re.findall(r'href="(https://www[.]impic[.]pt/impic/pt-pt/consultar/[^"]+)"', t))); print("[impic]", len(L), "autorisé", R.permis(IM + "ajax/call/impic_api/consultar/ajax/43"))
+    for u in L:
+        try:
+            s, d, k = lire(R, u); t = d.decode("utf8", "replace"); time.sleep(1); o = re.search(r"id_object\s*=\s*(\d+)", t); y = re.search(r"id_type\s*=\s*(\d+)", t); n = re.search(r"consultar/ajax/(\d+)", t)
+            if not (o and y and n):
+                print("[impic]", u[45:], s, "pas de liste", len(t)); continue
+            x = impic_page(R, u, o.group(1), y.group(1), 1, n.group(1)); time.sleep(1)
+            print("[impic]", u[45:], o.group(1), y.group(1), n.group(1), len(x), "th", [re.sub("<[^>]+>|\\s+", " ", h).strip() for h in re.findall(r"(?is)<th[^>]*>(.*?)</th>", x)][:14], "lignes", x.lower().count("<tr"), "pages", re.findall(r"(?is)class=.pages.*?</", x)[:2], [MASQUE(z) for z in re.findall(r"(?i)[^<>]{0,40}(?:registos|resultado|total)[^<>]{0,40}", x)][:3], "forme", MASQUE(re.sub(r"\s+", " ", re.sub("<[^>]+>", "|", re.sub(r"(?is)<script.*?</script>", "", x))))[300:700])
+        except Exception as e:
+            print("[impic]", u[45:], type(e).__name__, str(e)[:100])
+            if "403" in str(e) or "429" in str(e):
+                break
+    page(R, "https://www.igf.gov.pt/subvencoes-publicas", 1500, r"(?i)subven|xls|csv|lista|pesq")
+    for u in ("https://centro2030.pt/resultados/projetos-aprovados/", "https://alentejo.portugal2030.pt/lista-de-operacoes-aprovadas/", "https://algarve.portugal2030.pt/projetos-aprovados/", "https://compete2030.gov.pt/transparencia-administrativa/", "https://compete2030.gov.pt/", "https://www.ers.pt/pt/prestadores/"):
+        page(R, u, 300, r"(?i)[.](xlsx?|csv|pdf)|projet|opera|pesq|resultad", 40)
 
 
 def recolte(R):
