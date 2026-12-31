@@ -26,31 +26,36 @@ def forme(b, n=1500):   # balises de formulaire, noms de champs, adresses de scr
 
 
 def sonde(R):
-    P = R.Poli(); p, nav, g = R._chrome(); vu = []
-
-    def note(r):
-        if r.request.resource_type in ("xhr", "fetch", "document") and not re.search("google|linkedin|facebook|clarity|hotjar|intellimize", r.url):
-            try:
-                x = r.text(); cles = sorted(set(re.findall(r'"([A-Za-z_]\w{2,40})"\s*:', x)))[:45]
-            except Exception:
-                x, cles = "", []
-            vu.append((r.status, r.request.method, r.url[:230], R.masque((r.request.post_data or "")[:60]), re.findall(r'"(?:descriptor|classname|method)"%?3?A?:?"([^"]{3,120})"', urllib.parse.unquote(r.request.post_data or ""))[:6], len(x), cles if r.request.resource_type != "document" else ""))
-    g.on("response", note)
-    for u in ("https://newreg.adgm.com/s/search-results", "https://www.dubaisouth.ae/en/company-directory", "https://scc.ajman.ae/en/datasets", "https://dic.ae/the-community/community-directory"):
-        if not R.permis(u):
-            print("[ae] robots interdit", u); continue
-        del vu[:]
-        try:
-            r = g.goto(u, timeout=90000, wait_until="domcontentloaded"); g.wait_for_timeout(15000); h = g.content()
-            print(f"[ae] {u} : {r.status} {len(h)} o ; captcha {len(re.findall('(?i)captcha', h))} ; cloudflare {len(re.findall('cf-chl', h))}", flush=True)
-            for f in vu[:40]: print("    ", str(f)[:800])
-            print("    champs", [re.sub(r'value="[^"]*"', "", q)[:200] for q in re.findall(r"<(?:input|select|button|iframe)\b[^>]*>", h)][:30], "lignes", len(re.findall("<tr", h)), flush=True)
-        except Exception as e:
-            print(f"[ae] {u} : {type(e).__name__} {str(e)[:150]}", flush=True)
-    b = lire(R, P, "https://www.dhcc.ae/js/communitycrm.js")
-    if b: print(re.sub(r"\s+", " ", b.decode("utf-8", "replace"))[:3000])
+    P = R.Poli(); pd = R.pd; import io, html as H
+    b = lire(R, P, "https://www.dubaisouth.ae/api/sales-force/company-directory")
+    if b:
+        d = json.loads(b); l = d["data"]; l = l if isinstance(l, list) else l.get("CompanyDirectory") or list(l.values())[0]
+        t = pd.DataFrame(l); print("[ae] Dubai South", len(t), list(t.columns))
+        for c in t.columns:
+            v = t[c].astype(str); print("   ", c, "distincts", v.nunique(), "vides", int(t[c].isna().sum() + v.eq("").sum()), v.map(R.masque).value_counts().head(4).to_dict())
+        print("    formes", t["legalFrame"].astype(str).value_counts().head(15).to_dict() if "legalFrame" in t else "")
+    b = lire(R, P, "https://www.dhcc.ae/community_all_pagination?page=1&search=&alpha=&activity=")
+    if b:
+        x = b.decode("utf-8", "replace"); print("    pages", max([int(q) for q in re.findall(r"page=(\d+)", x)] or [0]), "classes", pd.Series(re.findall(r'<(\w+ class="[^"]{1,60})"', x)).value_counts().head(25).to_dict()); print("    squelette", re.sub(r">[^<]+<", lambda m: ">" + R.masque(m.group(0)[1:-1].strip())[:20] + "<", re.sub(r"\s+", " ", re.sub(r'(href|src|alt|title)="[^"]*"', "", x)))[:1800])
     b = lire(R, P, "https://www.moet.gov.ae/en/moec-opendata?delta=60")
-    if b: print(len(liens(b, "documents/")))
+    if b:
+        L = [h for h in dict.fromkeys(H.unescape(q) for q in re.findall(r'href="([^"]*documents/[^"]+)"', b.decode("utf-8", "replace")))]
+        for u in L:
+            u = urllib.parse.urljoin("https://www.moet.gov.ae/", u); nom = urllib.parse.unquote(u).split("/")[-2 if re.search("[0-9a-f-]{36}", u.split("/")[-1]) else -1][:90]
+            if not re.search(r"(?i)\.(xlsx?|csv)", u):
+                print("    autre fichier", nom); continue
+            try:
+                c, h, f = P.lire(urllib.parse.quote(urllib.parse.unquote(u), safe=":/?&=%"), timeout=90)
+                o = pd.read_excel(io.BytesIO(f), sheet_name=None, header=None) if "csv" not in nom.lower() else {}
+                big = {k[:20]: v.shape for k, v in o.items()}; print("   ", nom, c, len(f), big if len(big) < 5 else list(big.items())[:4], flush=True)
+            except R.Refus as e:
+                print("    REFUS", e); break
+            except Exception as e:
+                print("   ", nom, type(e).__name__, str(e)[:80])
+    p, nav, g = R._chrome()
+    g.goto("https://newreg.adgm.com/s/search-results", timeout=90000, wait_until="domcontentloaded"); g.wait_for_timeout(15000); h = g.content()
+    print("[ae] ADGM captcha :", list(dict.fromkeys(re.sub(r"\s+", " ", q)[:160] for q in re.findall(r"(?i).{60}captcha.{60}", h)))[:14], "cadres", [f.url[:80] for f in g.frames])
+    print("    boutons", [re.sub(r"\s+", " ", q.inner_text())[:40] for q in g.query_selector_all("button, label, lightning-tab, h1, h2")][:60])
 
 
 def recolte(R):
