@@ -118,9 +118,9 @@ def sonde(R):
         print("[ir] robots rrk.ir : sans réponse,", type(x).__name__, str(x)[:200], flush=True)
     time.sleep(3)
     txt = lambda c: re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", re.sub(r"(?s)<(script|style)[ >].*?</\1>", "", c))).strip()
-    c, e, b = P.lire("https://rrk.ir/"); t = b.decode("utf-8", "replace"); print("[ir] accueil", t[:900].replace("\n", " "), flush=True)
-    m = re.search(r"""(?i)(?:url=|location(?:\.href)?\s*=\s*|href=)["']?([^"'>;\s]+)""", t); vus = []; file = [urllib.parse.urljoin("https://rrk.ir/", m.group(1))] if m else []
-    while file and len(vus) < 5:
+    c, e, b = P.lire("https://rrk.ir/"); t = b.decode("utf-8", "replace"); print("[ir] accueil", re.sub(r"\s+", " ", t[:900]), flush=True)
+    m = re.search(r"""(?i)(?:url=|location(?:\.href)?\s*=\s*|href=)["']?([^"'>;\s]+)""", t); vus = []; file = ["https://rrk.ir/ords/r/rrs/rrs-front/home", "https://rrk.ir/ords/r/rrs/rrs-front/", "https://rrk.ir/ords/", "https://rrk.ir/ords/r/rrs/rrs-front/f_detail_ad", "https://rrk.ir/ords/f?p=100"]
+    while file and len(vus) < 9:
         u = file.pop(0)
         if u in vus or urllib.parse.urlsplit(u).hostname != "rrk.ir":
             continue
@@ -129,7 +129,7 @@ def sonde(R):
             c, e, b = P.lire(u, timeout=60, maxi=900000); t = b.decode("utf-8", "replace"); print("[ir]", re.sub(r"session=\d+", "session=x", u), c, e.get("Content-Type"), len(b), "titre", re.findall(r"(?is)<title[^>]*>(.*?)</title>", t)[:1], "captcha", len(re.findall("(?i)captcha|کد امنیتی|تصویر امنیتی|عبارت امنیتی", t)), flush=True)
             print("[ir]   champs", [x[:60] for x in re.findall(r'<(?:input|select|textarea)[^>]*?name="([^"]+)"', t)][:60], "étiquettes", [txt(x)[:40] for x in re.findall(r"(?is)<label[^>]*>(.*?)</label>", t)][:50], flush=True)
             v = list(dict.fromkeys(f"{txt(l)[:35] if len(txt(l)) < 36 else '(long)'}={urllib.parse.unquote(re.sub('&amp;', '&', h))[:130]}" for h, l in re.findall(r'(?is)<a [^>]*href="([^"]+)"[^>]*>(.*?)</a>', t))); print("[ir]   liens", len(v), re.sub(r"session=\d+", "session=x", " | ".join(v[:70]))[:4500], flush=True)
-            n = [urllib.parse.urljoin(u, h.replace("&amp;", "&")) for h in re.findall(r'<a [^>]*href="([^"#]+)"', t)]; file += [x for x in n if re.search(r"(?i)search|jostejo|ads|agahi|list|company|sherkat|news", x)][:4]
+            n = [urllib.parse.urljoin(u, h.replace("&amp;", "&")) for h in re.findall(r'<a [^>]*href="([^"#]+)"', t)]; file = [x for x in n if re.search(r"(?i)search|jostejo|ads|agahi|list|company|sherkat|news", x)][:4]
         except Exception as x:
             print("[ir]", type(x).__name__, str(x)[:200], flush=True)
 
