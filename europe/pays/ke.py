@@ -45,37 +45,13 @@ def page(c, k=40):
 
 
 def sonde(R):
-    import io
-    try:
-        time.sleep(1); print("parlement", urllib.request.urlopen(urllib.request.Request("https://libraryir.parliament.go.ke/robots.txt", headers=R.UA), timeout=100).read(1500))
-    except Exception as e:
-        print("parlement", type(e).__name__, str(e)[:100])
-    for q in ("registered government suppliers", "borehole drilling contractors", "licensed tourism enterprises", "qualified water resource professionals", "agpo", "registered firms", "licensed", "procurement kenya"):
-        b, _ = lire(R, "https://open.africa/api/3/action/package_search?rows=25&q=" + urllib.parse.quote(q))
-        if not b:
-            break
-        for x in json.loads(b)["result"]["results"]:
-            if re.search("(?i)contractor|supplier|enterpris|busines|regist|licen[sc]ed|qualified|firm|agpo|tender", x["title"]):
-                print("   -", x["title"][:70], x.get("license_id"), (x.get("organization") or {}).get("title"), re.sub(r"\s+", " ", x.get("notes") or "")[:200] if "Kenya" in x["title"] else "", flush=True)
-                for r in x["resources"][:5]:
-                    if (r.get("format") or "").upper() == "CSV" and re.search("(?i)kenya|bore|water|tourism", x["title"]) and "opendata.go.ke" not in r["url"] and r["url"] not in vus_:
-                        vus_.add(r["url"]); c, _ = lire(R, r["url"], 200000000)
-                        if c:
-                            try:
-                                d = R.pd.read_csv(io.BytesIO(c), dtype=str, encoding_errors="replace", on_bad_lines="skip"); print("     ", d.shape, {k: (int(d[k].nunique()), masque(str(d[k].dropna().iloc[0]))[:40] if d[k].notna().any() else None) for k in d.columns[:25]}, flush=True)
-                            except Exception as e:
-                                print("     ", type(e).__name__, str(e)[:100])
-    for u in ("https://www.ca.go.ke/sites/default/files/2026-11/REGISTER%20FOR%20TELECOMMUNICATIONS%20LICENSEES.pdf", "https://www.ca.go.ke/sites/default/files/2026-10/Licensed%20Postal%20and%20Courier%20Operators%20October%202026.pdf",
-              "https://www.treasury.go.ke/wp-content/uploads/2020/11/Supplier-Registration-List-2019-2020-2020-2021FY.pdf", "https://www.kra.go.ke/images/publications/Licensed-Transit-Go-Downs-2026.pdf"):
-        b, ct = lire(R, u, 120000000)
-        if b and b[:4] == b"%PDF":
-            t, h = pdf(b, u[-40:]); L = [l for l in t.splitlines() if l.strip()]; print("   pages", t.count("\f"), "lignes", len(L), "LTD", len(re.findall(r"(?i)\b(?:ltd|limited)\b", t)))
-            print("\n".join("      " + masque(l)[:190] for l in L[:8] + L[len(L) // 2:len(L) // 2 + 8]), flush=True)
-    for u in ("https://kmpdc.go.ke/", "https://kmpdc.go.ke/Registers/", "https://www.sasra.go.ke/", "https://www.centralbank.go.ke/", "https://www.kisumu.go.ke/", "https://pbora.go.ke/", "https://tra.go.ke/", "https://www.kra.go.ke/publications", "https://newsite.icta.go.ke/prequalification", "https://dataportal.odpc.go.ke/", "https://nema.go.ke/general-downloads"):
-        b, _ = lire(R, u); b and page(b.decode("utf-8", "replace"), 25)
-
-
-vus_ = set()
+    for u in ("https://registers.kmpdc.go.ke/", "https://kmpdc.go.ke/health-facilities/", "https://tra.go.ke/licensing-2/list-of-entities/", "https://licensing.tra.go.ke/", "https://www.sasra.go.ke/licensed-dt-saccos/", "https://licensing.nema.go.ke/", "https://licensing.nema.go.ke/public_opinion_applications", "https://practice.pharmacyboardkenya.org/LicenseStatus", "https://www.kisumu.go.ke/", "https://pbora.go.ke/list-prequalified-suppliers", "https://www.kra.go.ke/publications", "https://www.kra.go.ke/news-center/public-notices", "https://nema.go.ke/general-downloads/", "https://dataportal.odpc.go.ke/", "https://www.odpc.go.ke/data-protection-compliance/"):
+        b, _ = lire(R, u)
+        if b:
+            c = b.decode("utf-8", "replace"); l = re.findall(r'(?:href|src|action|data-url)="([^"#]+)"', c)
+            t = re.sub(r"\s+", " ", re.sub("<[^>]+>", " ", re.sub(r"(?s)<(script|style).*?</\1>", "", c)))
+            print("   lignes", c.count("<tr"), "th", re.findall(r"<th[^>]*>\s*([^<]{1,40})", c)[:14], "captcha" if "captcha" in c.lower() else "", "| ajax", re.findall(r"(?:ajax|url|fetch)\W{1,6}['\"]([^'\"]{4,120})", c)[:8], re.findall(r"(?i)(?:showing|total|entries|results)[^<]{0,60}\d[^<]{0,30}", t)[:3], flush=True)
+            print("   ", [x[-120:] for x in dict.fromkeys(l) if re.search(r"(?i)\.(pdf|xlsx?|csv)|page=|register|facilit|entit|iframe|licen[cs]ed|list", x) and not re.search("(?i)[.]css|[.]js|googleapis|tender-doc|charter|policy|guide|act-", x)][:45], flush=True)
 
 
 def recolte(R):
