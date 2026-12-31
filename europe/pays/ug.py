@@ -69,6 +69,10 @@ def lit(t, d):
             ajout[i][0 if haut else 1] += " " + net(l)
     for i, (a, b) in ajout.items():
         E[i][1] = net(f"{a} {E[i][1]} {b}")
+    for e in E if d == "2025-09-01" else []:   # sous-type collé au nom
+        m = re.search(r"(?i)\s*((?:private|public|unlimited|foreign|single)-(?:member-)?company\b.*|(?:company-)?limited-by-.*|(?:by-)?guarantee-with.*)$", e[1])
+        if m:
+            e[3], e[1] = e[3] or re.sub(r"\s", "", m.group(1)).lower(), net(e[1][:m.start()])
     print(f"[ug] {d} : {len(E)} lignes, {len(set(e[0] for e in E))} numéros, {len(set((e[0], cle(e[1])) for e in E))} couples numéro et nom ; {len(libres)} lignes de suite (début au-dessus {avant}, suite au-dessous {apres}) ; noms vides {sum(not e[1] for e in E)}, courts {sum(0 < len(e[1]) < 4 for e in E)}, très longs {sum(len(e[1]) > 150 for e in E)} ; dates {sum(bool(e[2]) for e in E)} ; traits d'union répétés {sum(len(re.findall(r'[a-z]-[a-z]', e[1], re.I)) > 2 for e in E)} ; sous-types {collections.Counter(e[3] for e in E).most_common(6)} ; finissent par limited ou ltd {sum(bool(re.search(r'(?i)(limited|ltd)[ .)]*$', e[1])) for e in E)}", flush=True)
     return E
 
