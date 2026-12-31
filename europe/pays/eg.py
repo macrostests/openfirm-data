@@ -98,7 +98,7 @@ def glyphes(police):
                             m.setdefault(b, m[a])
                 elif ty == 2:
                     for a, b in st.mapping.items():
-                        if a in m and len(b) > 1:   # lettre dessinée en deux fois : corps sans points, puis points
+                        if re.fullmatch("[ء-ي]", m.get(a) or "") and len(b) > 1 and not any(m.get(x) for x in b[1:]):   # lettre dessinée en deux fois : corps sans points, puis points
                             paires[(b[0], tuple(sorted(b[1:])))] = m[a]; m.setdefault(b[0], m[a]); [m.setdefault(x, "") for x in b[1:]]
                 elif ty == 3:
                     for a, b in st.alternates.items():
