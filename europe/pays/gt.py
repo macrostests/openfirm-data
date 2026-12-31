@@ -47,6 +47,7 @@ NUM = r"(?:REGISTRO|N[UÚ]MERO|NO\.?)\s*(?:NO\.?|N[UÚ]MERO|ELECTR[OÓ]NICO)?\s*
 A_CONST = re.compile(r"INSCRIBE BAJO(?: EL)? " + NUM + r".{0,120}?DENOMINADA\s*:?\s*(.+?),?\s*(?:DE NOMBRE COMERCIAL\s*:?\s*(.*?),?\s*)?DOMICILIO\s*:?\s*(.+?),?\s*SEDE\s*:?\s*(.+?)\s*OBJETO\s*:?\s*(.+?)\s*PLAZO\s*:(.*)", re.I)
 A_SOC = re.compile(r"(?:LA (?:ENTIDAD|SOCIEDAD|EMPRESA|ENTIDAD MERCANTIL|SOCIEDAD MERCANTIL)(?: DENOMINADA)?|DENOMINADA)\s*:?\s*((?:(?!SOLICITANDO|DENOMINADA |QUE LA ENTIDAD|NOTARI|PRESENT[OÓ]|REPRESENTANTE).){2,220}?),?\s*(?:LA CUAL |QUE )?(?:SE ENCUENTRA |EST[AÁ] )?(?:INSCRITA|REGISTRADA)\s*(?:EN ESTE REGISTRO )?(?:BAJO|AL|CON|EN)?(?: EL| LOS)?\s*" + NUM + r"[^.]{0,60}?SOCIEDADES", re.I)
 NOM = r"((?:(?!NOTARI|LICENCIAD|SOLICITANDO|PRESENT[OÓ]|ESCRITURA|REPRESENTANTE|REGISTRO|CAPITAL SOCIAL|DENOMINADA|\bENTIDAD\b).){2,200}?(?:SOCIEDAD AN[OÓ]NIMA|S\. ?A\.?|LIMITADA|SOCIEDAD DE EMPRENDIMIENTO|COMANDITA POR ACCIONES|SOCIEDAD COLECTIVA))"
+# INACOP (coopératives) : page « One moment, please » en alternance avec le fichier : contrôle anti-robot, non lu
 A_SOC2 = re.compile(r"(?:ENTIDAD|\bLA SOCIEDAD|DENOMINADA|DISOLUCI[OÓ]N(?: TOTAL| ANTICIPADA| VOLUNTARIA)* DE)\s*:?\s*" + NOM + r"(?:(?!SOCIEDAD |ENTIDAD).){0,70}?" + NUM.replace(r"FOLIO\s*", r"FOLIO\s*(?:NO\.)?\s*").replace(r"LIBRO\s*", r"LIBRO\s*(?:NO\.)?\s*").replace(r"(?:NO\.?|N[UÚ]MERO|ELECTR[OÓ]NICO)?", r"(?:NO\.?|N[UÚ]MERO|ELECTR[OÓ]NICO|DE REGISTRO)?", 1) + r".{0,40}?SOCIEDADES", re.I)
 A_EMP = re.compile(r"EMPRESAS? MERCANTIL(?:ES)?(?: DENOMINADA)?\s*:?\s*((?:(?!EMPRESA MERCANTIL|PRESENT[OÓ]|SOLICITANDO).){1,220}?),?\s*(?:LA CUAL |QUE )?(?:SE ENCUENTRA |EST[AÁ] )?(?:INSCRITA|REGISTRADA)\s*(?:BAJO|AL|CON)?(?: EL)?\s*" + NUM + r"[^.]{0,30}?EMPRESAS", re.I)
 FIN = r"\s*[.,]*\s*(?:Y PARA LOS|PARA LOS EFECTOS|EXP\.|EXPEDIENTE|GUATEMALA,? \d{1,2} (?:DE )?[A-Z]+ (?:DE )?\d{4}|[UÚ]LTIMA L)"
@@ -125,7 +126,6 @@ def sonde(R):
     print("   remplis", {c: sum(1 for o in O if o.get(c) not in (None, "")) for c in ("adr", "ville", "dep", "objet", "cap", "com", "debut", "ind")}, "individuelles", sum(o.get("ind") is True for o in O), "formes", collections.Counter(forme(o["nom"]) for o in O if o["g"] == "S").most_common(), "villes", len({o.get("ville") for o in O}), flush=True)
     print("   débuts mal rangés", sum(1 for o in O if o.get("debut") and o["debut"] > o["pub"]), flush=True)
     print("   montants vides", sum(1 for o in O if o["acte"] == "constitution" and not re.search(r"\d", o.get("cap") or "")), "noms avec mot de notaire", sum(bool(re.search(r"(?i)notari|escritura|present[oó] ", o["nom"])) for o in O), "noms de plus de 120", sum(len(o["nom"]) > 120 for o in O), "un seul caractère", sum(len(o["nom"]) < 2 for o in O), flush=True)
-    C = coops(P, True); print("   coopératives", len(C), flush=True)
 
 
 def texte(b):
@@ -162,24 +162,6 @@ def auxiliaires(P):
     return S
 
 
-def coops(P, montrer=False):   # INACOP : coopératives de 1er, 2e et 3e degré ; rend (nom, département, forme brute des lignes)
-    O = []
-    subprocess.run([sys.executable, "-m", "pip", "install", "-q", "pdfplumber"], check=False); import pdfplumber
-    for g in ("PRIMER", "SEGUNDO", "TERCER"):
-        c, e, b = P.lire(f"https://www.inacop.gob.gt/wp-content/uploads/2024/08/LISTADO-DE-COOP.-DE-{g}-GRADO.pdf")
-        if b[:4] != b"%PDF":
-            print("   inacop : page au lieu du PDF,", re.findall(rb"(?is)<title>(.*?)</title>", b)[:1], flush=True); break
-        L = []
-        with pdfplumber.open(io.BytesIO(b)) as d:
-            for q in d.pages:
-                for t in q.extract_tables():
-                    L += [[re.sub(r"\s+", " ", x or "").strip() for x in l] for l in t]
-        if montrer:
-            print("  ", g, len(L), "colonnes", collections.Counter(map(len, L)).most_common(4), "titres", [l for l in L[:4] if sum(bool(re.search(r"(?i)nombre|cooperativa|direcci|departamento|municipio|registro|^no", x)) for x in l) >= 2][:1], [[re.sub(r"[^\W\d_]", "a", re.sub(r"\d", "9", x))[:40] for x in l] for l in L[5:7]], flush=True)
-        O += L
-    return O
-
-
 NUL = dict.fromkeys(["statut", "date_debut", "date_fin", "ville", "activite_brute", "lei", "code_postal", "x_adresse", "x_region", "x_objet", "x_capital", "x_nom_commercial", "x_ancien_nom", "x_nit", "x_situation", "x_dernier_avis"])
 
 
@@ -191,7 +173,7 @@ def bulletin(P):
             premier = premier or a
         elif premier:
             vides.append(str(a))
-        for o in sorted((o for o in D if o and len(o["nom"]) > 1), key=lambda o: o["pub"]):
+        for o in sorted((o for o in D if o and 1 < len(o["nom"]) < 180 and not re.search(r"(?i)\bnotari[oa]\b|\bescritura\b|present[oó] ", o["nom"])), key=lambda o: o["pub"]):
             T[o["g"], o["acte"]] += 1; k = o["g"] + "-" + "-".join(x.replace(" ", "").lstrip("0") for x in o["no"]); e = V.setdefault(k, {"g": o["g"]})
             e.update({c: v for c, v in o.items() if v not in (None, "") and c not in ("acte", "pub", "g")})
             if o.get("adr") and not o.get("ville"):   # la nouvelle adresse ne dit pas la commune : l'ancienne ne vaut plus
