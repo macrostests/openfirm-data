@@ -1,9 +1,9 @@
 """Pakistan : le registre (SECP) refuse GitHub (403) et la liste du fisc (ATL) coupe la connexion. Base réunie à partir de listes publiques :
 répertoire des contribuables du fisc (FBR, 2013 à 2018 ; sociétés et associations seulement, jamais les particuliers), chambres de commerce
-(Karachi, Lahore, Gujranwala, Sialkot, Sargodha, Islamabad), exportateurs (TDAP), établissements industriels du Pendjab. PARTIEL.
+(Karachi, Gujranwala, Sialkot, Sargodha, Islamabad ; Lahore a répondu 403 le 31.12 : ne pas y retourner), exportateurs (TDAP), établissements industriels du Pendjab. PARTIEL.
 Représentants, téléphones, courriels et numéros d'identité jamais gardés. NTN gardé pour les sociétés et associations seulement."""
 import re, io, os, sys, subprocess, time, json, html as H, hashlib, urllib.request, urllib.error, urllib.parse
-from concurrent.futures import ThreadPoolExecutor, ProcessPoolExecutor
+from concurrent.futures import ThreadPoolExecutor
 
 txt = lambda c: re.sub(r"\s+", " ", H.unescape(re.sub(r"<[^>]+>", " ", re.sub(r"(?s)<(script|style)[ >].*?</\1>", "", c)))).strip()
 VILLES = """Karachi Lahore Faisalabad Rawalpindi Gujranwala Peshawar Multan Hyderabad Islamabad Quetta Bahawalpur Sargodha Sialkot Sukkur Larkana Sheikhupura Jhang Gujrat Mardan Kasur Sahiwal Okara Wah Mingora Mirpurkhas Chiniot Nawabshah Kamoke Burewala Jhelum Sadiqabad Khanewal Hafizabad Kohat Jacobabad Shikarpur Muzaffargarh Khanpur Gojra Bahawalnagar Abbottabad Muridke Pakpattan Khuzdar Jaranwala Chishtian Daska Bhalwal Ahmadpur Kamalia Tando Vehari Nowshera Swabi Khushab Dadu Mianwali Chaman Charsadda Kandhkot Hasilpur Attock Haripur Wazirabad Sambrial Hub Kotri Thatta Badin Layyah Lodhran Narowal Chakwal Bhakkar Raiwind Taxila Mansehra Swat Mirpur Muzaffarabad Gilgit Gwadar Hattar Pasrur Dina Kharian Turbat""".split()
@@ -35,9 +35,17 @@ def forme(n):
 def lire(R, u, m=100000000, t=300, d=None):
     if not R.permis(u):
         raise RuntimeError(f"robots.txt refuse {u}")
-    time.sleep(1.2)
-    with urllib.request.urlopen(urllib.request.Request(u, headers=R.UA, data=d), timeout=t) as r:
-        return r.read(m)
+    for essai in range(4):
+        time.sleep(1.2 + 10 * essai)
+        try:
+            with urllib.request.urlopen(urllib.request.Request(u, headers=R.UA, data=d), timeout=t) as r:
+                return r.read(m)
+        except urllib.error.HTTPError as e:
+            if e.code < 500 or essai == 3:
+                raise
+        except Exception:
+            if essai == 3:
+                raise
 
 
 def ntn(c):   # sept chiffres, éventuellement suivis d'une clé ; un numéro d'identité (treize chiffres) est écarté
@@ -98,30 +106,19 @@ def tableaux(a):   # (fichier, première page, dernière page)
 
 def lignes_pdf(b, nom):
     f = f"/tmp/{nom}.pdf"; open(f, "wb").write(b); n = int(re.search(r"Pages:\s+(\d+)", subprocess.run(["pdfinfo", f], capture_output=True, text=True).stdout).group(1))
-    with ProcessPoolExecutor(4) as ex:
-        return [l for t in ex.map(tableaux, [(f, i, min(n, i + 20)) for i in range(0, n, 20)]) for l in t]
-
-
-def lcci(R):
-    out = []
-    for q in ("Corporate", "Associate"):
-        L = lignes_pdf(lire(R, f"https://lcci.com.pk/lcci_{q}_class.pdf"), "l" + q); k = 0
-        for c in L:
-            if len(c) < 6 or not c[0].strip().isdigit():
-                continue
-            a = re.sub(r"\s+", " ", c[4]).strip(); k += 1
-            out.append({"no": f"{q[0]}-{re.sub(r'[^0-9A-Z]', '', c[1].upper())}", "nom": propre(c[2]), "activite": propre(c[3]) or None, "adresse": a or None, "ntn": ntn(c[5]), "ville": ville(a), "classe": q, "actif": True})
-        print(f"[pk] Lahore {q} : {len(L)} lignes de tableau, {k} membres", flush=True)
-    return out
+    return tableaux((f, 0, n))
 
 
 def gcci(R):
     u = "https://gcci.org.pk/web/general_members_dt"; out = []; total = 1
     while len(out) < total:
-        d = {"draw": 1, "start": len(out), "length": 500, "order[0][column]": 0, "order[0][dir]": "asc", "search[value]": ""}
+        d = {"draw": 1, "start": len(out), "length": 100, "order[0][column]": 0, "order[0][dir]": "asc", "search[value]": ""}
         for i, n in enumerate(("id", "gcci_id", "rep_phone", "firm_address", "city")):
             d.update({f"columns[{i}][data]": n, f"columns[{i}][searchable]": "true", f"columns[{i}][orderable]": "true", f"columns[{i}][search][value]": ""})
-        J = json.loads(lire(R, u, d=urllib.parse.urlencode(d).encode())); total = int(J["recordsTotal"])
+        b = lire(R, u, d=urllib.parse.urlencode(d).encode())
+        if b[:1] != b"{":
+            print(f"[pk] Gujranwala : réponse {len(b)} o au rang {len(out)} : {re.sub('[A-Za-z]', 'a', txt(b.decode('utf-8', 'replace')))[:150]}", flush=True); break
+        J = json.loads(b); total = int(J["recordsTotal"])
         if not J["data"]:
             break
         for l in J["data"]:
@@ -227,7 +224,6 @@ O = "licence non précisée"
 SOURCES = [   # ordre : la première source qui connaît une entreprise lui donne son numéro
     ("NTN", fbr, "Répertoire des contribuables 2013-2018 (FBR)", "publication officielle du FBR ; extraction hashirsafdar/pakistan-taxpayer sous MIT", 60000),
     ("KCCI", kcci, "Chambre de commerce de Karachi, membres actifs", O, 25000),
-    ("LCCI", lcci, "Chambre de commerce de Lahore, membres inscrits", O, 25000),
     ("GCCI", gcci, "Chambre de commerce de Gujranwala, membres", O, 15000),
     ("SKT", sialkot, "Chambre de commerce de Sialkot, membres (2022)", O, 2000),
     ("SGD", sargodha, "Chambre de commerce de Sargodha, électeurs 2026", O, 800),
@@ -294,15 +290,16 @@ def reunir(R, D):
 
 
 def sonde(R):
-    reunir(R, tout(R))
+    M = lambda c: re.sub("[a-z]", "a", re.sub("[A-Z]", "A", re.sub("[0-9]", "9", c)))
     x = lire(R, "https://techdestination.com/pseb/member-directory/").decode("utf-8", "replace"); import base64
+    print("[pseb] pages", re.findall(r"data-page=.(\d+)", x), [z[:300] for z in re.findall(r"(?s)techHub2026\s*=\s*(\{.*?\})", x)])
     for z in dict.fromkeys(re.findall(r"<script[^>]+src=[\"']([^\"']+)", x)):
-        try:
-            y = base64.b64decode(z.split(",", 1)[1]).decode("utf-8", "replace") if z.startswith("data:") else lire(R, H.unescape(z)).decode("utf-8", "replace") if "techdestination.com" in z else ""
-        except Exception as e:
-            print(z[:80], type(e).__name__); continue
-        for m in list(re.finditer(r"pseb_ajax_data|wp_ajax_object|th26-pag|city_other", y))[:3]:
-            print(f"[pseb] {z[:70]} {len(y)} : {re.sub(chr(10), ' ', y[max(0, m.start() - 500):m.end() + 500])}", flush=True)
+        y = base64.b64decode(z.split(",", 1)[1]).decode("utf-8", "replace") if z.startswith("data:") else lire(R, H.unescape(z)).decode("utf-8", "replace") if "2d08a4887c" in z else ""
+        if "techHub2026" in y:
+            print("[pseb]", len(y), re.sub(r"\s+", " ", y)[:3100], flush=True)
+    k = x.find('class="th26-card"'); k = k if k > 0 else x.find("th26-card "); print("[pseb] carte", M(re.sub(r"\s+", " ", re.sub(r"class=.([a-z0-9 -]+).", lambda m: "", x[k:k + 2500])))[:1500], re.findall(r"class=.(th26-[a-z0-9 -]+)", x[k:k + 2500]))
+    global SOURCES
+    SOURCES = [z for z in SOURCES if z[0] in ("GCCI", "SGD", "PED", "DOI", "TDAP")]; reunir(R, tout(R))
 
 
 def recolte(R):
@@ -321,5 +318,5 @@ def recolte(R):
         print(f"[pk] LEI reportés : {int(d['lei'].notna().sum()) if 'lei' in d.columns else 0}", flush=True)
     except FileNotFoundError:
         pass
-    R.ecrire("pk", d, {"source": "Répertoire des contribuables du FBR (2013-2018), chambres de commerce de Karachi, Lahore, Gujranwala, Sialkot, Sargodha et Islamabad, exportateurs (TDAP), industries du Pendjab", "licence": "publications officielles et listes publiques ; licence non précisée (extraction FBR : MIT)",
+    R.ecrire("pk", d, {"source": "Répertoire des contribuables du FBR (2013-2018), chambres de commerce de Karachi, Gujranwala, Sialkot, Sargodha et Islamabad, exportateurs (TDAP), industries du Pendjab", "licence": "publications officielles et listes publiques ; licence non précisée (extraction FBR : MIT)",
         "lu_le": time.strftime("%Y-%m-%d"), "partiel": True, "note": "le registre SECP (327 162 sociétés fin novembre 2026) refuse la lecture ; sociétés et associations du répertoire fiscal, membres des chambres et exportateurs"})
