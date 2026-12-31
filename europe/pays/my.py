@@ -74,7 +74,15 @@ def forme(n, num=None):
     return "Perniagaan (entreprise individuelle ou société de personnes)" if num and re.fullmatch(r"\d{4}03\d{6}", num) else "(entreprise, forme non précisée)"
 
 
+MOIS = {"jan": 1, "feb": 2, "mac": 3, "mar": 3, "apr": 4, "mei": 5, "may": 5, "jun": 6, "jul": 7, "ogo": 8, "aug": 8, "sep": 9, "okt": 10, "oct": 10, "nov": 11, "dis": 12, "dec": 12}
+
+
 def jour(t):
+    e = re.search(r"(\d{1,2})[ -/]+([A-Za-z]{3})[A-Za-z]*[ -/,]+(\d{4})", str(t or "")); a = re.fullmatch(r"\s*(\d{4})/(\d{2})/(\d{2}).*", str(t or ""))
+    if e and e.group(2).lower() in MOIS:
+        return f"{e.group(3)}-{MOIS[e.group(2).lower()]:02d}-{int(e.group(1)):02d}"
+    if a:
+        return "-".join(a.groups())
     m = re.search(r"(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})", str(t or "")); n = re.search(r"(\d{4})-(\d{2})-(\d{2})", str(t or ""))
     return f"{m.group(3)}-{int(m.group(2)):02d}-{int(m.group(1)):02d}" if m else (n.group(0) if n else None)
 
@@ -98,8 +106,8 @@ def electriciens(R):
     return L
 
 
-def promoteurs(R, pages=999, duree=2400):
-    L = []; p = n = 1; auj = time.strftime("%Y-%m-%d"); t0 = time.time()
+def promoteurs(R, pages=999, duree=5000):
+    L = []; p = n = 1; auj = time.strftime("%Y-%m-%d"); t0 = time.time(); F = collections.Counter()
     while p <= min(n, pages):
         if time.time() - t0 > duree:
             print(f"[my] TEDUH : arrêt à la page {p} sur {n} après {duree} s", flush=True); break
@@ -107,14 +115,14 @@ def promoteurs(R, pages=999, duree=2400):
             print(f"[my] TEDUH : page {p} sur {n}, {time.time() - t0:.0f} s", flush=True)
         j = json.loads(lire(R, TEDUH.format(p))); n = j["meta"]["last_page"]; tot = j["meta"]["total_developers"]
         for d in j["data"]:
-            nom = net(d.get("namaPemaju")); fin = jour(d.get("lesenTamat"))
+            nom = net(d.get("namaPemaju")); fin = jour(d.get("lesenTamat")); F[re.sub(r"[A-Za-z]", "a", re.sub(r"\d", "9", str(d.get("lesenTamat"))))[:30]] += 1
             if not d.get("kodPemaju") or not societe(R, nom):
                 continue
             ad = net(d.get("alamatPerniagaan") or d.get("alamatDaftar")); cp = re.search(r"\b(\d{5})\b(?!.*\b\d{5}\b)", ad)
             L.append({"nom": nom, "numero": "KPKT-" + str(d["kodPemaju"]).strip(), "statut": "actif" if fin and fin >= auj else "autre", "activite_brute": "Promoteur immobilier (pemaju perumahan)", "code_postal": cp.group(1) if cp else None, "x_adresse": ad if len(ad) > 5 else None,
                       "x_site": d.get("lamanWebUrl") or None, "x_licence_fin": fin, "x_projets": str(d.get("jumlahProjek") or "") or None, "source": "Malaisie, Jabatan Perumahan Negara (TEDUH), promoteurs immobiliers"})
         p += 1
-    print(f"[my] TEDUH : {len(L)} promoteurs sur {tot} annoncés, {sum(l['statut'] == 'actif' for l in L)} avec une licence en cours, {sum(bool(l['x_licence_fin']) for l in L)} dates lisibles", flush=True)
+    print(f"[my] TEDUH : écriture des dates {F.most_common(4)}", flush=True); print(f"[my] TEDUH : {len(L)} promoteurs sur {tot} annoncés, {sum(l['statut'] == 'actif' for l in L)} avec une licence en cours, {sum(bool(l['x_licence_fin']) for l in L)} dates lisibles", flush=True)
     return L
 
 
@@ -162,7 +170,7 @@ def marches(R):
         for ty, ca in CATEGORIES:
             k = ty + "/" + ca; p = E["page"].get(k, 1); lim = E["jusqua"].get(k, "0"); n = p; lus = 0
             while p <= n:
-                if time.time() - t0 > 3.8 * 3600:
+                if time.time() - t0 > 3 * 3600:
                     raise Refus("temps écoulé, suite au prochain passage")
                 j = json.loads(lire(R, MARCHES.format(ty, ca, p))); n = j["lastPage"]; A = attributaires(j["html"]); lus += len(A); D = [d for _, d in A if d]
                 for nom, d in A:
