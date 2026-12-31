@@ -76,33 +76,26 @@ def masque(s, debut, long=3500, seuil=5):
 
 
 def sonde(R):
-    import io, subprocess, sys
-    subprocess.run([sys.executable, "-m", "pip", "install", "-q", "pdfplumber"], check=True); import pdfplumber
-    s = page(R, "https://www.fei.org.eg/ar/law5/search", montrer=False)
-    if s:
-        k = s.find("</form>", s.find('name="product_name"')); masque(s[k:], "</form>", 7000)
-    s = page(R, "http://eservices.edaegypt.gov.eg/EDASearch/SearchLicences.aspx", montrer=False)
-    if s:
-        print([[(a, html.unescape(b)) for a, b in re.findall(r'<option[^>]*value="([^"]*)"[^>]*>([^<]*)', x)] for x in re.findall(r"<select.*?</select>", s, re.S)])
-        print(re.findall(r'<input[^>]+name="(ctl00[^"]+)"', s))
-    s = page(R, "https://www.goeic.gov.eg/ar/documents/show/1941/preview", montrer=False)
-    if s:
-        print("  GOEIC", re.findall(r'(?:src|href|data)="([^"]*(?:upload|\.pdf|\.xls)[^"]*)"', s)[:12])
-    s = page(R, "https://eta.gov.eg/ar/content/e-invoice-services", montrer=False)
-    if s:
-        print("  ETA", [x[-80:] for x in re.findall(r'href="([^"]*(?:files|\.pdf|\.xls)[^"]*)"', s)][:60])
-    s = page(R, "https://fra.gov.eg/updates/", montrer=False)
-    for u in list(dict.fromkeys(u for u in re.findall(r'href="(https?://fra\.gov\.eg/[^"]+)"', s or "") if re.search("سجل|شركات|registration", urllib.parse.unquote(u)) and "fra_news" not in u and ".pdf" not in u and "/en/" not in u))[:16]:
-        q = page(R, html.unescape(u).replace("http://", "https://"), montrer=False)
-        if q:
-            print("  FRA", urllib.parse.unquote(u)[19:90], "| tables", [(len(re.findall("<tr", t)), [html.unescape(re.sub("<[^>]+>", "", c)).strip()[:25] for c in re.findall(r"<th.*?</th>", t, re.S)][:9]) for t in re.findall(r"<table.*?</table>", q, re.S)][:4], "fichiers", len(re.findall(r'href="[^"]+\.(?:pdf|xlsx?)"', q)), "actions", re.findall(r"action['\"]?\s*[:=]\s*['\"]([a-z_]{4,40})['\"]", q)[:6], "sélections", re.findall(r'<select[^>]+name="([^"]+)"', q)[:5])
-    for rub, tit, u in liens_nfsa(R):
-        b = page(R, u, montrer=False)
-        if not isinstance(b, bytes) or b[:4] != b"%PDF":
-            continue
+    import subprocess
+    for h in ("https://tfecb.eg", "https://www.tfecb.eg", "https://etenders.gov.eg", "https://www.fedcoc.org.eg", "https://fedcoc.org.eg", "https://www.cairochamber.org.eg", "https://cairochamber.org.eg", "https://www.alexcham.org", "https://www.itida.gov.eg", "https://itida.gov.eg", "https://www.msmeda.org.eg", "https://www.capmas.gov.eg", "https://www.egx.com.eg", "https://www.tpegypt.gov.eg", "https://www.mti.gov.eg", "https://www.mcsd.com.eg", "https://mcsd.com.eg", "https://etaa-egypt.org", "https://www.etaa-egypt.org", "https://www.feda.gov.eg", "https://www.eos.org.eg", "https://eservices.egx.com.eg", "https://www.eehc.gov.eg", "https://mped.gov.eg", "https://egyptindustrialmap.com", "https://www.engexport.org", "https://www.ceceg.org", "https://www.feceg.com", "https://aecegypt.com", "https://egycapmas.gov.eg", "https://www.egyptera.org", "https://www.egypthotels.org.eg", "https://www.pharmacy.gov.eg", "https://www.gafi.gov.eg/sitemap.xml", "https://cei.org.eg", "https://www.csce.org.eg", "https://www.cfi.org.eg", "https://www.ceiegypt.org"):
+        time.sleep(1); u = h if h.endswith(".xml") else h + "/robots.txt"
         try:
-            with pdfplumber.open(io.BytesIO(b)) as d:
-                t = d.pages[0].extract_tables(); k = [len(x) for x in t]
-                print("   >>", rub[-30:], "|", tit, "| pages", len(d.pages), "texte p1", len(d.pages[0].extract_text() or ""), "tables", k, "en-tête", [[str(c)[:30].replace("\n", " ") for c in r] for r in t[0][:1]] if t else None)
+            with urllib.request.urlopen(urllib.request.Request(u, headers=R.UA), timeout=25) as x:
+                b = x.read(300000).decode("utf-8", "replace"); print(u, x.status, x.headers.get("Content-Type"), len(b), repr(b[:200]) if "html" not in (x.headers.get("Content-Type") or "") else "html")
+        except urllib.error.HTTPError as e:
+            print(u, "HTTP", e.code)
         except Exception as e:
-            print("   pdf illisible", type(e).__name__)
+            print(u, type(e).__name__, str(e)[:90])
+    for u in ("https://www.mcsd.com.eg/en", "https://mcsd.com.eg/mcdrnew/en/mainsh.aspx?pageid=8", "https://www.etaa-egypt.org/", "https://etaa-egypt.org/"):
+        s = page(R, u); forme(s)
+    s = page(R, "https://www.fei.org.eg/ar/law5/search?page=178", montrer=False) or ""
+    print("  FEI dernière page", s.count("اسم المنشئة:"), "première", (page(R, "https://www.fei.org.eg/ar/law5/search", montrer=False) or "").count("اسم المنشئة:"))
+    b = page(R, "https://www.fei.org.eg/ar", montrer=False) or ""; print("  FEI menu", [x[:90] for x in dict.fromkeys(re.findall(r'href="(https://www\.fei\.org\.eg/[^"]+)"', b))][:60])
+    s = page(R, "https://fra.gov.eg/%d8%b3%d8%ac%d9%84%d8%a7%d8%aa-%d9%84%d8%b4%d8%b1%d9%83%d8%a7%d8%aa-%d8%a7%d9%84%d8%aa%d9%85%d9%88%d9%8a%d9%84/", montrer=False) or ""
+    k = s.find('name="taxonomy_filter"'); print("  FRA choix", [(a, html.unescape(b).strip()[:40]) for a, b in re.findall(r'<option[^>]*value="([^"]*)"[^>]*>([^<]*)', s)][:40]); print("  FRA pagination", re.findall(r'class="[^"]*page-numbers[^"]*"[^>]*', s)[:6]); masque(s[max(0, k - 900):], "<form", 1400, 3); masque(s, "<table", 2800, 4)
+    lit = [x for x in liens_nfsa(R) if "الواردات" in x[0]]; print(lit)
+    b = page(R, lit[0][2], montrer=False); open("/tmp/imp.pdf", "wb").write(b)
+    subprocess.run("which pdftotext || sudo apt-get install -y -qq poppler-utils", shell=True, stdout=subprocess.DEVNULL)
+    print(subprocess.run("pdffonts /tmp/imp.pdf | head -8; pdfinfo /tmp/imp.pdf | head -12", shell=True, capture_output=True, text=True).stdout)
+    x = subprocess.run(["pdftotext", "-layout", "/tmp/imp.pdf", "-"], capture_output=True).stdout.decode("utf-8", "replace"); L = [l for l in x.splitlines() if l.strip()]
+    print("  lignes", len(L), "arabe", sum(bool(re.search("[ء-ي]", l)) for l in L), "chiffres", sum(bool(re.search(r"\d{4,}", l)) for l in L), "non décodés", x.count("\ufffd")); print("  en-tête", L[:3]); print([re.sub(r"[ء-ي]", "ع", re.sub(r"\d", "9", l))[:200] for l in L[3:12]])
