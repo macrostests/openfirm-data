@@ -91,7 +91,7 @@ def lot1(R):
     d["date_debut"] = R.pd.to_datetime(d["d"], format="%d/%m/%Y" if (a > 12).sum() > (b > 12).sum() else "%m/%d/%Y", errors="coerce").dt.strftime("%Y-%m-%d"); d["source"] = S_CAC + "juillet 2023"; d["x_situation_cac"] = "annoncée à radier, liste de juillet 2023"; return d
 
 
-def lot3(R, ref):
+def lot3(R, ref, sur):
     """Le tableau est imprimé en deux moitiés (noms, puis numéros) ; quelques lignes manquent d'un côté. Le décalage est mesuré sur les sociétés déjà connues par leur numéro (ref) ; entre deux repères qui ne s'accordent pas, rien n'est gardé."""
     i, t = texte(exiger(R, LOT3, "/tmp/ng3.pdf")); G = [[x for x in p.splitlines() if x.strip()] for p in t.split(chr(12))]; h = next(k for k, p in enumerate(G) if p and "rc_number" in p[0])
     A = [re.match(r"^\s*\d{1,8}\s+(\S.*?)\s*$", x) for p in G[:h] for x in p]; A = [m.group(1) if m else None for m in A]; B = [re.match(r"^\s*(\d{1,8})\s+([A-Z][A-Z-]+)\s*(\d{1,5}|\d{1,2}/\d{1,2}/\d{4})?\s*$", x) for p in G[h:] for x in p]; pos = {}; rep = []; e = []; perdu = 0
@@ -111,8 +111,8 @@ def lot3(R, ref):
             perdu += 1; continue
         if v and 0 <= k + g < len(A) and A[k + g]:
             e.append((v.group(1), v.group(2), v.group(3) or "", A[k + g]))
-    T = [proches(ref[v[0]], v[3]) for v in e if v[0] in ref]; print(f"[ng] lot 3 : {len(A)} et {len(B)} lignes, {len(rep)} repères, décalages {R.pd.Series([v for _, v in rep]).value_counts().to_dict()}, {perdu} lignes entre repères en désaccord, {len(e)} gardées ; noms concordants {sum(T)} sur {len(T)}", flush=True)
-    txt = [v[2] for v in e if "/" in v[2]]; print(f"[ng] lot 3 : {len(e)} lignes, {ecart} pages décalées ignorées", flush=True)
+    T = [proches(ref[v[0]], v[3]) for v in e if v[0] in ref]; print(f"[ng] lot 3 : {len(A)} et {len(B)} lignes, {len(rep)} repères, décalages {R.pd.Series([v for _, v in rep]).value_counts().to_dict()}, {perdu} lignes entre repères en désaccord, {len(e)} gardées ; noms concordants {sum(T)} sur {len(T)}, dont lot 1 {sum(proches(sur[v[0]], v[3]) for v in e if v[0] in sur)} sur {sum(v[0] in sur for v in e)}", flush=True)
+    txt = [v[2] for v in e if "/" in v[2]]
     seconds = sum(int(v.split("/")[1]) > 12 for v in txt)
     def date(v):   # le tableur a lu les jours 1 à 12 comme des mois : jour et mois à remettre dans l'ordre
         try:
@@ -162,7 +162,7 @@ def construire(R):
     pd = R.pd; E = pencom(R); a, c = lot6(R), lot1(R); ref = {}
     for d in (E, a, c):
         ref.update({rc(x): y for x, y in zip(d["rc"], d["nom"]) if rc(x)})
-    C = pd.concat([a, lot3(R, ref), c], ignore_index=True); C["rc"] = C["rc"].map(rc); C["nom"] = C["nom"].fillna("").map(net); C = C[C["rc"].notna()]
+    C = pd.concat([a, lot3(R, ref, {rc(x): y for x, y in zip(c['rc'], c['nom'])}), c], ignore_index=True); C["rc"] = C["rc"].map(rc); C["nom"] = C["nom"].fillna("").map(net); C = C[C["rc"].notna()]
     X = C.assign(s=C["source"].str[-13:]); 
     for a, b in ((0, 1), (0, 2), (1, 2)):
         u = [dict(zip(g["rc"], g["nom"])) for _, g in X.groupby("source")]; z = set(u[a]) & set(u[b]); print(f"[ng] listes {a} et {b} : {len(z)} numéros communs, noms proches {sum(proches(u[a][k], u[b][k]) for k in list(z)[:3000])} sur {min(3000, len(z))}", flush=True)
