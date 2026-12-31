@@ -513,10 +513,9 @@
   ]
  },
  "ocds-6": {
-  "freq": "mensuel",
+  "freq": "jamais",
   "jour": 14,
-  "registre": "Marchés publics OCDS : Indonésie, Thaïlande, partiel",
-  "donne": []
+  "registre": "Marchés publics OCDS : Indonésie, Thaïlande, partiel"
  },
  "ug": {
   "freq": "mensuel",
