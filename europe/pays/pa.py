@@ -66,29 +66,31 @@ def lignes_pdf(t):   # numéro d'ordre facultatif, RUC, chiffre de contrôle fac
     return S
 
 
+API = "https://api.rp.gob.pa/folioanotacionapi/v1/BuscarAnotacion"
+
+
+def chercher(P, nom="", folio="", ruc=""):   # recherche publique des folios suspendus et dissous (sans compte ni captcha)
+    import json
+    c, e, b = P.lire(API, data=json.dumps({"RUC": ruc, "Folio": folio, "Nombre_Sociedad": nom}).encode(), entetes={"Content-Type": "application/json", "Accept": "application/json"}, timeout=300)
+    j = json.loads(b)
+    if c == 404 and isinstance(j, dict) and j.get("success") is False:
+        return []
+    if c != 200 or not isinstance(j.get("data"), list):
+        raise RuntimeError(f"recherche : HTTP {c}, {len(b)} o")
+    return j["data"]
+
+
 def sonde(R):
-    import collections, json, io, openpyxl
-    P = R.Poli(); F = lambda x: re.sub("a+", "a", re.sub("9+", "9", R.masque(x))).replace("-", "_")
-    for u in ("pdf/RUC_INACTIVOS_TU.xlsx", "pdf/Anexo1.xlsx"):
+    import collections, time
+    P = R.Poli(); cle = lambda x: re.sub(r"[^A-Z0-9]", "", str(x).upper())
+    for q in ("ZAPATOS", "zapato", "ZAPA", "ZAP", "QU", "ZA", "XY", "FOUNDATION", "ACERO ", "ZZ"):
         try:
-            c, e, b = P.lire(DGI + u, timeout=600); print(f"[pa] {u} : HTTP {c}, {len(b)} o, modifié {e.get('Last-Modified')}", flush=True)
-            for f in openpyxl.load_workbook(io.BytesIO(b), read_only=True, data_only=True).worksheets:
-                L = [l for l in f.iter_rows(values_only=True) if any(x is not None for x in l)]; print("   feuille", R.masque(f.title), len(L), "lignes ; formes", [[F(x) for x in l] for l in L[:6]], flush=True)
-                for j in range(len(L[0]) if L else 0):
-                    v = [str(l[j]) for l in L if j < len(l) and l[j] is not None]; print(f"   col {j} : {len(v)}, {len(set(v))} distinctes, {collections.Counter(F(x)[:20] for x in v).most_common(6)}", flush=True)
+            t = time.time(); d = chercher(P, q); n = [str(x["Nombre_Sociedad"]).upper() for x in d]
+            print(f"[pa] nom {q!r} : {len(d)} en {time.time() - t:.1f} s ; commencent {sum(x.startswith(q.upper()) for x in n)}, contiennent {sum(q.upper() in x for x in n)} ; {len(set((x['Numero_Folio_Real'], x['Modulo'], x['Nombre_Sociedad']) for x in d))} distinctes ; états {dict(collections.Counter(x['Status'] for x in d))} ; modules {collections.Counter(x['Modulo'] for x in d).most_common(8)} ; types {collections.Counter(x['Tipo_Registro'] for x in d).most_common(6)} ; dates {collections.Counter(R.masque(x['Fecha_Constitucion']) for x in d).most_common(4)}, premier nombre au plus {max([int(re.match('[0-9]+', str(x['Fecha_Constitucion'])).group()) for x in d if re.match('[0-9]+/[0-9]+/', str(x['Fecha_Constitucion']))] or [0])}", flush=True)
         except Exception as x:
-            print(f"[pa] {u} : {type(x).__name__} {str(x)[:150]}", flush=True)
-    c, e, b = P.lire(DGI + "LDRd/R1"); print("[pa] tomes :", [x[-90:] for x in liens(b, DGI + "LDRd/R1") if re.search("344[789]|398[345]|324[012]|561\\d|TOMO", x)], flush=True)
-    A = "https://api.rp.gob.pa/folioanotacionapi/v1/BuscarAnotacion"
-    try:
-        print("[pa] api, permis :", R.permis(A), flush=True)
-        for q in ({"RUC": "", "Folio": "300000", "Nombre_Sociedad": ""}, {"RUC": "", "Folio": "300001", "Nombre_Sociedad": ""}, {"RUC": "", "Folio": "", "Nombre_Sociedad": "ZAPATO"}):
-            c, e, b = P.lire(A, data=json.dumps(q).encode(), entetes={"Content-Type": "application/json", "Accept": "application/json"}); t = b.decode("utf-8", "replace"); print(f"[pa] api : HTTP {c}, {len(b)} o, {e.get('Content-Type')}", flush=True)
-            try:
-                j = json.loads(t); d = j.get("data") if isinstance(j, dict) else j; print("   champs", list(j)[:9] if isinstance(j, dict) else "", type(d).__name__, len(d) if hasattr(d, "__len__") else "", [{k: F(v) for k, v in x.items()} for x in d[:2]] if isinstance(d, list) else R.masque(t[:200]), flush=True)
-                if isinstance(d, list) and d and isinstance(d[0], dict):
-                    print("   états", collections.Counter(str(x.get("Status")) for x in d).most_common(8), collections.Counter(str(x.get("Modulo")) for x in d).most_common(5), flush=True)
-            except ValueError:
-                print("  ", titre(b)[:200], flush=True)
-    except Exception as x:
-        print(f"[pa] api : {type(x).__name__} {str(x)[:150]}", flush=True)
+            print(f"[pa] nom {q!r} : {type(x).__name__} {str(x)[:150]}", flush=True)
+    for f in ("3000", "999999"):
+        try:
+            print("[pa] folio", f, [(x["Status"], x["Modulo"], len(str(x["Numero_Folio_Real"]))) for x in chercher(P, folio=f)][:8], flush=True)
+        except Exception as x:
+            print(f"[pa] folio : {type(x).__name__} {str(x)[:150]}", flush=True)
