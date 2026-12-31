@@ -152,7 +152,7 @@ def construire(R):
         L = sorted(d["resources"], key=lambda x: 0 if "sifarnik-mesta" in x["url"] else 1)
         for x in L:
             f, u = str(x.get("format")).lower(), x["url"]
-            if f not in ("csv", "xls", "xlsx", "ods", "zip") or not u.startswith("https://data.gov.rs/s/") or (x.get("filesize") or 0) > 45000000 or (f == "zip" and not nab):
+            if f not in ("csv", "xls", "xlsx", "zip") or not u.startswith("https://data.gov.rs/s/") or (x.get("filesize") or 0) > 45000000 or (f == "zip" and not nab):
                 continue
             b, s = lire(R, u, 50000000); fichiers += 1
             if not b:
