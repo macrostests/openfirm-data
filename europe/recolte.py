@@ -11147,7 +11147,7 @@ def new_jersey():
     page = nj_page()
     def une(q, neuf):
         T, plein = page(q, neuf=neuf); return [[r[1], r[0], *r[2:5]] for r in T], plein
-    d = par_debut("us-nj", L, ["numero", "nom", "ville", "forme_brute", "date"], une)
+    d = par_debut("us-nj", L, ["numero", "nom", "ville", "forme_brute", "date"], une, sauf=r"THE ")   # 31.12 : le site range « The X » au mot suivant : tout « THE … » relisait les lettres A et B (146 nouvelles sur 200 000 lignes)
     print(f"[us-nj] {len(d)} entités ; types {d['forme_brute'].value_counts().head(25).to_dict()} ; écarts {E['ecarts']}", flush=True)
     if len(d) < 600000:
         L.stop(f"{len(d)} entités seulement, récolte jugée incomplète")
