@@ -54,28 +54,13 @@ def chaines(R, hotes):   # serveurs qui oublient leur certificat intermédiaire 
 
 
 def sonde(R):
-    import subprocess, sys, collections
     P = R.Poli()
-    for u in ("https://cevta.gov.bd/list-of-licensee", "https://nbr.gov.bd/nbr-enlisted/eng", "https://cbc.gov.bd/catagorically-bond-license", "https://www.bb.org.bd/", "https://www.sec.gov.bd/", "https://www.bepza.gov.bd/", "https://www.beza.gov.bd/", "http://hospitaldghs.gov.bd/", "https://cbcn.gov.bd/", "https://cbcctg.gov.bd/", "https://customs.gov.bd/", "http://www.chc.gov.bd/", "https://chc.gov.bd/", "https://ltu.gov.bd/", "https://facilityregistry.dghs.gov.bd/", "https://hrm.dghs.gov.bd/"):
-        t = voir(R, P, u, liens=r"(?i)list|agent|licen|bond|page=|compan|enterpris|\.xls|\.pdf", n=45); forme(R, t)
-        if "<table" in t:
-            print("     ajax :", re.findall(r"""(?:url|ajax|action)["']?\s*[:=(]\s*["']([^"']+)["']""", t)[:12], "options", len(re.findall("<option", t)), "pages", re.findall(r"page=(\d+)", t)[-3:], flush=True)
-    for a in ("https://bppa.gov.bd/contract-award/contract-award-list.html?page=", "https://bppa.gov.bd/noa-award/noa-award-list.html?page="):
-        for k in (50, 200, 1000, 1500, 3000):
-            t = voir(R, P, a + str(k), liens=r"page=\d+", n=3)
-            print("      lignes", len(re.findall(r"award-details/", t)), "numéros", (re.findall(r"awards-(\d+)\.html", t) or [0])[0], flush=True)
-    t = voir(R, P, "https://bppa.gov.bd/contract-award-details/contract-awards-15971.html")
-    L = [re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", c))).strip() for c in re.findall(r"(?is)<t[hd][^>]*>(.*?)</t[hd]>", t)]; print("     fiche : ", [x[:45] if x.endswith(":") else R.masque(x)[:40] for x in L][:70], flush=True)
-    t = voir(R, P, "https://nbr.gov.bd//frontend_controllers/efd_controller/index/eng", liens="efd_controller")
-    T = re.findall(r"(?is)<table.*?</table>", t); print("     tables", [(len(x), len(re.findall("(?i)<tr", x)), re.sub(r"\s+", " ", re.sub("<[^>]+>", " ", " ".join(re.findall(r"(?is)<th.*?</th>", x)[:8])))[:100]) for x in T], flush=True)
-    c, e, b = P.lire("https://nbr.gov.bd/uploads/publications/BIN_Holder_List.pdf", timeout=600); open("/tmp/bin.pdf", "wb").write(b)
-    subprocess.run([sys.executable, "-m", "pip", "install", "-q", "pdfplumber"], check=True); import pdfplumber
-    with pdfplumber.open("/tmp/bin.pdf") as d:
-        print("     titre :", (d.pages[0].extract_text() or "")[:330].replace(chr(10), " | "), flush=True)
-        for k in (0, 1, 250, 496):
-            tb = d.pages[k].extract_tables(); print(f"     page {k} : {len(d.pages[k].lines)} traits {len(d.pages[k].rects)} cadres, {[(len(x), len(x[0])) for x in tb]}", flush=True)
-            for x in tb[:1]:
-                if k == 0:
-                    print("     en-tête", x[0], flush=True)
-                for l in x[1:4]:
-                    print("      ", [R.masque(c) for c in l], flush=True)
+    for u in ["http://cbcctg.gov.bd/" + x + "/" for x in ("active-bond-license-list", "suspended-license-list", "bin-lock-list", "gb-lock-list", "close-bond-license-list", "cancel-bond-license-list")] + ["http://hospitaldghs.gov.bd/" + x + "/" for x in ("list-of-private-clinics", "list-of-private-diagnostics", "list-of-blood-bank", "list-of-dialysis-center", "list-of-icu-ccu-in-private-facility")] + ["https://www.sec.gov.bd/public-ltd-company", "https://www.sec.gov.bd/re-listing", "https://license.bb.org.bd", "https://www.bb.org.bd/en/index.php/financialactivity/bankfi"]:
+        t = voir(R, P, u, liens=r"(?i)private|listing|registered|licen[sc]e|page[=/]\d+|\.xls|\.pdf|\.csv|docs.google", n=25); forme(R, t)
+        if len(t) > 3000:
+            print("     ajax :", re.findall(r"""(?:url|ajax|ajaxurl|action)["']?\s*[:=(]\s*["']([^"']+)["']""", t)[:8], "options", len(re.findall("<option", t)), "li", len(re.findall("<li", t)), "p", len(re.findall("<p", t)), flush=True)
+    t = voir(R, P, "https://www.sec.gov.bd/", liens=r"(?i)compan|list|licen|intermed|broker|issuer|asset|merchant", n=60)
+    t = voir(R, P, "https://www.bepza.gov.bd/", liens=r"(?i)enterpr|investor|industr|zone|compan", n=60, menu=4000)
+    for a, b, z in (("contract-award", "contract-award-list", (600, 800, 900)), ("noa-award", "noa-award-list", (250, 300, 350, 400))):
+        for k in z:
+            t = voir(R, P, f"https://bppa.gov.bd/{a}/{b}.html?page={k}", liens=r"page=\d+", n=3); print("      ", (re.findall(r"awards-(\d+)\.html", t) or [0])[0], flush=True)
