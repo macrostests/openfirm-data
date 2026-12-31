@@ -100,32 +100,37 @@ def poste(P, chemin, q, timeout=300):   # recherche publique du site des edictos
     return L
 
 
+def gabarit(T, seuil=0.6):   # texte type : seuls les mots présents dans la plupart des avis du même genre sont montrés
+    import collections
+    C = collections.Counter(w for t in T for w in set(re.findall(r"[^\W\d_]+", t))); out = []
+    for t in T[:3]:
+        t = re.split(r"(?i)(?:registrador|licenciad|lic\.|notari)", t)[0]
+        out.append(re.sub(r"(?:~ ?)+", "~ ", re.sub(r"[^\W\d_]+", lambda m: m.group(0) if C[m.group(0)] >= seuil * len(T) and len(T) > 7 else "~", re.sub(r"\d", "9", re.sub(r"\s+", " ", t))))[:1500])
+    return out
+
+
 def sonde(R):
     import collections
-    P = R.Poli(); print("[gt] permis", R.permis(E + "api/v1/busca_edictos"), flush=True)
-    essai(P, E + "robots.txt", lambda b: print("  ", b[:300]))
-    def appli(b):
-        t = b.decode("utf-8", "replace")
-        for m in list(re.finditer(r"fecha_inicio|cod_edicto:1\d\d\d", t))[:14]:
-            print("   >", re.sub(r"\s+", " ", t[max(0, m.start() - 500):m.end() + 500]), flush=True)
-        print("   types", re.findall(r'value:"?(\d{2,4})"?,children:"([^"]{3,60})"', t)[:40], re.findall(r'\{(?:id|value|cod[a-z_]*):"?(\d{1,4})"?,(?:label|nombre|title|name|desc[a-z]*):"([^"]{3,60})"', t)[:40], flush=True)
-    essai(P, E + "static/js/main.e2819fff.js", appli)
-    L = None
-    for d1, d2 in (("2026-12-15", "2026-12-15"), ("15/12/2026", "15/12/2026"), ("2026-12-14", "2026-12-16")):
+    P = R.Poli(); T = collections.defaultdict(list); A = {}
+    for d in ("15/02/2018", "13/02/2019", "12/02/2020", "10/02/2021", "09/02/2022", "15/02/2023", "14/02/2024", "12/02/2025", "11/02/2026", "10/11/2026"):
         try:
-            x = poste(P, "busca_edictos", {"cod_edicto": None, "status": None, "fecha_inicio": d1, "fecha_fin": d2, "texto_busqueda": None})
+            L = poste(P, "busca_edictos", {"cod_edicto": None, "status": None, "fecha_inicio": d, "fecha_fin": d, "texto_busqueda": None})
         except R.Refus as r:
-            print("  ", r, flush=True); return
+            print("  ", r, flush=True); break
         except Exception as r:
             print("  ", type(r).__name__, str(r)[:200], flush=True); continue
-        L = L or x
-    L = L or poste(P, "all_edictos", {"cod_edicto": 1020, "status": 22})
-    if L:
-        print("   champs", {k: [type(v).__name__, R.masque(v)[:60], len(str(v))] for k, v in L[0].items()}, flush=True)
-        for k in L[0]:
-            V = collections.Counter(str(x.get(k)) for x in L)
-            if len(V) < 25 and all(len(v) < 60 for v in V) and re.search(r"(?i)cod|tipo|status|estado|categ", k):
-                print("   ", k, V.most_common(25), flush=True)
+        C = collections.Counter(re.sub(r"\s+", " ", str(x["titulo_edicto"])) for x in L or []); print("   ", d[-4:], [(k[:60], v) for k, v in C.most_common(14) if v > 1], "titres rares", sum(v == 1 for v in C.values()), flush=True)
+        for x in L or []:
+            T[re.sub(r"\s+", " ", str(x["titulo_edicto"]))].append(str(x["edicto"]))
+    try:
+        L = poste(P, "busca_edictos", {"cod_edicto": None, "status": None, "fecha_inicio": "02/11/2026", "fecha_fin": "08/11/2026", "texto_busqueda": None}); print("   semaine", len(L or []), "distincts", len({x["id_edicto_firma"] for x in L or []}), collections.Counter(x["fecha_publicacion"][:5] for x in L or []), flush=True)
+    except Exception as r:
+        print("  ", type(r).__name__, str(r)[:200], flush=True)
+    for k, v in sorted(T.items(), key=lambda q: -len(q[1]))[:12]:
+        if len(v) > 7:
+            print("  ##", k[:70], len(v), "longueur", sorted(map(len, v))[len(v) // 2], flush=True)
+            for g in gabarit(v):
+                print("     ", g, flush=True)
 
 
 def recolte(R):
