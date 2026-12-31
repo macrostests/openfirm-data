@@ -38,7 +38,6 @@ def cles(o, p="", s=None, n=0):
 
 
 def sonde(R):
-    print("[bg] robots kaggle", R.get("https://www.kaggle.com/robots.txt", 30).decode()[:900], flush=True)
     vus = {}
     for q in ("user=borisraduloff", "search=bulgarian+companies", "search=bulgaria+company", "search=companybook"):
         t = essai(R, "https://www.kaggle.com/api/v1/datasets/list?" + q, 0)
@@ -60,8 +59,9 @@ def sonde(R):
                 print("[bg] fichier", f.get("name"), f.get("totalBytes"), f.get("creationDate"), [(c.get("name"), c.get("type")) for c in f.get("columns") or []], flush=True)
         except Exception as e:
             print("[bg] fichiers", str(e)[:100])
-    for u in ("https://companybook.bg/terms", "https://companybook.bg/robots.txt"):
-        essai(R, u, 9000)
+    t = essai(R, "https://companybook.bg/terms", 0); x = re.sub(r"\s+", " ", re.sub(r"<script.*?</script>|<style.*?</style>|<[^>]+>", " ", t, flags=re.S))
+    for i in range(0, min(len(x), 16000), 800):
+        print("[bg] cgu", x[i:i + 800], flush=True)
 
 
 def recolte(R):
