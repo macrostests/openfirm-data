@@ -140,7 +140,7 @@ def lire_jateng(R, limite=4200):
     T0 = time.time(); h = collections.defaultdict(list); D = {}; C = collections.Counter(); V = threading.Lock()
     for x in catalogue(R):
         k = x["u"].split("/")[2]
-        if k not in EXCLUS and not re.search(r"(?i)non-?\s?commercial|no-?\s?deriv|\bNC\b|\bND\b", x["lic"]) and x["n"] != 0 or k == "data.jatengprov.go.id":
+        if k not in EXCLUS and not re.search(r"(?i)non-?\s?commercial|no-?\s?deriv|\bNC\b|\bND\b", x["lic"]) and (x["n"] != 0 or k == "data.jatengprov.go.id"):
             h[k].append(x)
     def garder(T, x):
         an = (re.search(r"20[12]\d", x["t"]) or re.search(r"20[12]\d", x["maj"] or ""))
@@ -169,6 +169,8 @@ def lire_jateng(R, limite=4200):
                     o["an"] = max(an, o["an"]); o["f"] = o["f"] or f
                     if "jatengprov" in x["u"] and re.search(r"(?i)^(data industri jateng|daftar perusahaan industri)", x["t"]) and an >= 2025:
                         o["ok"] = 1
+                    if re.search(r"(?i)tenaga kerja|naker", x["o"]) or re.search(r"(?i)^(data industri jateng|daftar perusahaan industri)|penanaman modal|investasi", x["t"]):
+                        o["ent"] = 1   # liste d'entreprises déclarées : sans forme écrite, ce n'est pas forcément une personne seule
     def hote(k):
         if not R.permis(h[k][0]["u"]):
             C["refus robots " + k] += 1; return
@@ -349,7 +351,7 @@ def recolte(R):
     for x in jt or []:
         d = pd.to_datetime(x.get("dbh"), errors="coerce", dayfirst=not re.match(r"\d{4}-", x.get("dbh") or "")) if x.get("dbh") and x.get("f") == "Koperasi" else None
         mettre(x["nom"], x.get("f"), x.get("kab"), x.get("kec"), S_JT, x_adresse=", ".join(z for z in (x.get("adr"), x.get("desa"), x.get("kec")) if z), x_region=x.get("prov") or "Jawa Tengah", x_code_activite=x.get("kbli"), activite_brute=x.get("act"), x_taille=x.get("ech"), x_effectif=x.get("eff"), x_nib=x.get("nib"), x_acte=x.get("bh"), statut="actif" if x.get("ok") else None,
-               date_debut=d.strftime("%Y-%m-%d") if d is not None and not pd.isna(d) and 1900 < d.year <= 2026 else None, x_annee_liste=str(x["an"]) if x.get("an") else None)
+               date_debut=d.strftime("%Y-%m-%d") if d is not None and not pd.isna(d) and 1900 < d.year <= 2026 else None, x_annee_liste=str(x["an"]) if x.get("an") else None, ent=x.get("ent"))
     for x in (hal or {}).get("d", {}).values():
         mettre(x["nom"], forme(x["nom"]), x.get("ville"), "", S_HAL, x_adresse=x.get("adr"), x_region=x.get("prov"), code_postal=x.get("cp") if re.fullmatch(r"\d{5}", x.get("cp") or "") else None, activite_brute=x.get("act"), x_nib=x.get("nib"))
     for x in (pom or {}).get("d", {}).values():
@@ -357,14 +359,14 @@ def recolte(R):
     for x in pse or []:
         if len(x["nom"]) > 2:
             mettre(x["nom"], forme(x["nom"]), "", "", S_PSE, x_domaine=x["domaines"], x_tdpse=x["tdpse"], statut="actif" if x["actif"] else None)
-    d = pd.DataFrame(list(D.values())); d["x_sources"] = d.pop("sources").map(" | ".join)
+    d = pd.DataFrame(list(D.values())).reindex(columns=list(dict.fromkeys(["ent"] + [c for o in D.values() for c in o]))); d["x_sources"] = d.pop("sources").map(" | ".join)
     d["numero"] = "L-" + d["q"].map(lambda k: hashlib.sha1(k.encode()).hexdigest()[:14])
     ch = "/tmp/id_avant.parquet"   # les numéros déjà donnés sont gardés
     if R.r2() is not None:
         R.r2().download_file("openfirm-site", "_state/europe/id/entreprises.parquet", ch); a = pd.read_parquet(ch, columns=["numero", "nom", "source"]); a = a[~a["source"].isin(set(LIC))]
         m = dict(zip(a["nom"].fillna("").map(coeur), a["numero"])); s = d["forme_brute"].isin(SEUL); w = d["q"].str.split("|").str[0].map(m); w = w.where(s & ~w.duplicated())
         print(f"[id] base d'avant hors de ces sources : {len(a)} ; {int(w.notna().sum())} reconnues, numéro gardé", flush=True); d["numero"] = w.fillna(d["numero"])
-    d = d.drop(columns="q").drop_duplicates("numero"); d["id"] = "id:" + d["numero"]; d["pays"] = "id"; d["licence"] = d["source"].map(LIC); d["individuelle"] = d["forme_brute"].isna(); d["forme_brute"] = d["forme_brute"].fillna("(sans forme juridique dans la liste)")
+    d = d.drop(columns="q").drop_duplicates("numero"); d["id"] = "id:" + d["numero"]; d["pays"] = "id"; d["licence"] = d["source"].map(LIC); d["individuelle"] = d["forme_brute"].isna() & d.pop("ent").isna() & ~d["nom"].str.contains(R.SOCIETE); d["forme_brute"] = d["forme_brute"].fillna("(sans forme juridique dans la liste)")
     print(f"[id] réunion : {len(d)} entreprises ; première source {d['source'].value_counts().to_dict()} ; formes {d['forme_brute'].value_counts().to_dict()} ; villes {int(d['ville'].notna().sum())} ; adresses {int(d['x_adresse'].replace('', None).notna().sum())} ; actives {int((d['statut'] == 'actif').sum())}", flush=True)
     d = R.avec_ancienne("id", d.reset_index(drop=True))
     R.ecrire("id", d, {"source": "listes officielles ouvertes (PSE, Java central, BPOM, BPJPH) et marchés publics OCDS", "licence": "selon la source, notée par ligne", "lu_le": time.strftime("%Y-%m-%d"), "partiel": True,
