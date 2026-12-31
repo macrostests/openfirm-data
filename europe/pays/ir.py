@@ -125,16 +125,13 @@ def sonde(R):
     l = [HH.unescape(h) for h in re.findall(r'href="([^"]+)"', t)]; l = [h for h in l if "داده-باز" in urllib.parse.unquote(h)]; print("[ir] liens vers les données ouvertes", len(l), [ses(urllib.parse.unquote(x)) for x in l[:3]], flush=True)
     u = urllib.parse.urljoin(H0, l[0]); u = urllib.parse.quote(urllib.parse.unquote(u), safe=":/?&=%-_") if not u.isascii() else u
     c, e, b = P.lire(u, timeout=120); t = b.decode("utf-8", "replace"); print("[ir] page", c, len(b), "captcha", len(re.findall("(?i)captcha|کد امنیتی|تصویر امنیتی|عبارت امنیتی", t)), re.findall(r"(?is)<title[^>]*>(.*?)</title>", t)[:1], flush=True)
-    for x in re.findall(r"(?is)<label[^>]*for=\"([^\"]+)\"[^>]*>(.*?)</label>", t):
-        print("[ir]   étiquette", x[0], txt(x[1])[:60], flush=True)
-    print("[ir]   champs", re.findall(r'<(?:input|select|textarea)[^>]*?name="([^"]+)"', t), flush=True)
-    print("[ir]   régions", re.findall(r'<(?:div|table)[^>]*id="([^"]+)"', t)[:120], flush=True)
-    print("[ir]   titres", [txt(x)[:80] for x in re.findall(r"(?is)<h[1-4][^>]*>(.*?)</h[1-4]>", t)][:40], "boutons", [txt(x)[:40] for x in re.findall(r"(?is)<button[^>]*>(.*?)</button>", t)][:40], flush=True)
-    print("[ir]   entêtes", [txt(x)[:40] for x in re.findall(r"(?is)<th[^>]*>(.*?)</th>", t)][:40], "lignes", len(re.findall("<tr", t)), flush=True)
-    print("[ir]   extensions apex", __import__("collections").Counter(re.findall(r"(apex\.widget\.[\w.]+|interactiveGrid|interactiveReport|apex\.server\.\w+|ajaxIdentifier)", t)).most_common(20), flush=True)
-    for m in list(re.finditer(r"apex\.jQuery\([^)]*\)\.(?:interactive\w+|\w+Region)|apex\.widget\.\w+(?:\.\w+)?\(", t))[:12]:
-        print("[ir]   js", ses(re.sub(r"\s+", " ", t[m.start():m.start() + 260])), flush=True)
-    v = list(dict.fromkeys(txt(x) for x in re.findall(r"(?is)<(?:p|li|span)[^>]*>(.*?)</(?:p|li|span)>", t))); g = [x for x in v if re.search(r"داده باز|دیتا|مجوز|استفاده|حق چاپ|کپی|license|اکسل|CSV|رکورد", x) and len(x) < 400]; print("[ir]   mentions", g[:15], flush=True)
+    for m in list(re.finditer(r"apex\.da\.initDaEventList|apex\.widget\.report|apex\.region\.|cardsRegion|classicReport|incrementalLoading|templateReport|native\.\w+|triggeringElement\"?:|apex\.submit|apex\.page\.submit|gReport|wwv_flow", t))[:80]:
+        print("[ir] js", m.start(), ses(re.sub(r"\s+", " ", t[m.start():m.start() + 170])), flush=True)
+    k = t.find("apex.da.initDaEventList"); print("[ir] da", len(t), k, flush=True)
+    x = ses(re.sub(r"\s+", " ", t[t.rfind("<script", 0, k if k > 0 else len(t)):]))
+    for a in range(0, min(len(x), 60000), 850):
+        print("[ir] code", a, x[a:a + 850], flush=True)
+    a = t.find("R14248011261966243"); print("[ir] région", ses(re.sub(r"\s+", " ", t[a - 200:a + 1500])), flush=True)
 
 
 def recolte(R):
