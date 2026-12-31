@@ -154,27 +154,26 @@ def ressources(P, u):
 
 
 def sonde(R):
-    from collections import Counter
-    P = R.Poli(); J = [u for u in jeux(P) if "/@dsk/" not in u]; N = lambda u: u.rsplit("/", 1)[1]
-    S = [u for u in J if PRIO.search(N(u))]; S += [u for u in J if u not in S and AUTRE.search(N(u)) and not re.search(r"tehsil|mektebeq|idman|medeniyy|poct|park|siyezen", N(u))]
-    print(f"[plan] {len(S)} jeux à ouvrir", flush=True); H_ = Counter(); LI = Counter(); t0 = time.time()
-    for u in S:
-        if time.time() - t0 > 1500:
-            print("[arrêt] temps"); break
-        try:
-            d, Q = ressources(P, u); LI[d.get("license_title")] += 1
-        except Exception as x:
-            print(f"[x] {N(u)[:60]} {type(x).__name__} {str(x)[:100]}", flush=True)
-            if isinstance(x, R.Refus): break
-            continue
-        for r in Q[:4]:
-            H_[urllib.parse.urlsplit(r["url"]).netloc] += 1
+    P = R.Poli(); RG = R.permis.__defaults__[0]; J = [u for u in jeux(P) if "/@dsk/" not in u]; N = lambda u: u.rsplit("/", 1)[1]
+    R.permis("https://admin.opendata.az/dataset/x"); r = RG["https://admin.opendata.az"]
+    print("[robots admin]", r.disallow_all, " | ".join(str(x).replace("\n", " ; ") for x in ([r.default_entry] if r.default_entry else []) + r.entries)[:1800], flush=True)
+    for u in [u for u in J if re.search(r"qida-(ob|sub)|azexport|ozel-tibb|xarici-qida|mehmanxanalar$|turizm-reyes|tehlukeli-meh|qida-teh", u.split("/@")[1])]:
+        d, Q = ressources(P, u)
+        print(f"[d] {N(u)[:80]} : licence {d.get('license_id')} / {d.get('license_title')} ; {[((r.get('format')), r['url'].split('?')[0][-130:], r.get('size'), r.get('datastore_active')) for r in Q]} ; notes {len(d.get('notes') or '')}", flush=True)
+        for r in Q:
+            if "admin.opendata" in r["url"] or "azexport" in N(u):
+                continue
             try:
-                c, e, b = P.lire(r["url"]); T = tables(b, r["url"], R) if c == 200 else []
+                c, e, b = P.lire(r["url"], maxi=30000000); print(f"[d]   {c} {e.get('Content-Type')} {len(b)} o ; MMC {len(re.findall(rb'MMC', b))} ; n° {len(set(re.findall(rb'(?<!\\d)\\d{9}[12](?!\\d)', b)))}", flush=True)
+                if b.lstrip()[:1] in b"[{":
+                    print("[d]   forme", cles(json.loads(b))[:900], flush=True)
             except Exception as x:
-                print(f"[x] {N(u)[:60]} {type(x).__name__} {str(x)[:100]}", flush=True); continue
-            for t in T[:4]:
-                v = t.fillna("").astype(str); tout = v.apply(lambda s: s.str.contains(r"\b(?:MMC|QSC|ASC|OJSC|LLC)\b|məhdud məsuliyyətli", case=False, regex=True)).any(axis=1).sum(); vo = v.apply(lambda s: s.str.fullmatch(r"\s*\d{9,10}(\.0)?\s*")).any(axis=1).sum()
-                e = next((i for i in range(min(8, len(v))) if (v.iloc[i] != "").sum() >= max(2, v.shape[1] * .6)), 0)
-                print(f"[f] {N(u)[:70]} | {(r.get('format') or '')} {d.get('metadata_modified', '')[:10]} | {len(v)} l. x {v.shape[1]} ; sociétés {tout} ; n° {vo} ; {[re.sub(chr(10), ' ', x)[:40] if not re.search('[0-9]{5}|MMC', x) else R.masque(x) for x in v.iloc[e].tolist()[:14]]}", flush=True)
-    print("[hôtes]", H_, LI, flush=True)
+                print("[d]  ", type(x).__name__, str(x)[:150], flush=True)
+    M = r"reyestr|reestr|siyah|lisenz|üzv|uzv|emitent|şirkət|sirket|müəssis|muessis|operator|daşıyıcı|dasiyici|agent|otel"
+    for nom, u in (("tourism", "https://data.tourism.gov.az/"), ("tourism2", "https://tourism.gov.az/page/statistics"), ("qht", "https://qht.gov.az/"), ("afsa ouvert", "https://afsa.gov.az/az/ictimaiyyetle-elaqeler/aciq-melumatlar"), ("customs", "https://customs.gov.az/az/sahibkarlar-ucun/sio"), ("smb ouvert", "https://smb.gov.az/az/nav/ictimai-aciq-melumat-bazasi"),
+                   ("eco ouvert", "https://eco.gov.az/index.php?ln=az&pg=701"), ("mincom ouvert", "https://mincom.gov.az/az/nazirlik/aciq-melumatlar"), ("economy ouvert", "https://economy.gov.az/az/page/aciq-melumatlar"), ("cbar invest", "https://www.cbar.az/page-200/investment-companies"), ("cbar credit", "https://www.cbar.az/page-188/credit-institutions"),
+                   ("its", "https://its.gov.az/"), ("regulator", "https://regulator.gov.az/en/tenzimlenen-muessiseler/lisenziyalar-ve-icazeler"), ("fhn", "https://fhn.gov.az/"), ("arxkom", "https://arxkom.gov.az/"), ("aztc", "https://portal.azertag.az/"), ("ses", "https://pharma.az/"), ("bfb", "https://www.bfb.az/bfb-data"), ("parks", "https://idda.az/"), ("aliz", "https://alatzone.com/"), ("economiczones", "https://economiczones.gov.az/"), ("asa", "https://asa.gov.az/")):
+        t = forme(R, P, nom, u, 0)
+        if t:
+            liens_texte(nom, u, t, M)
+            F = [x[-120:] for x in dict.fromkeys(re.findall(r"""href=["']([^"']+\.(?:xlsx?|csv|pdf|json|docx?))["']""", t))]; print(f"[{nom}] fichiers {len(F)} {[urllib.parse.unquote(x)[-80:] for x in F[:25]]}", flush=True)
