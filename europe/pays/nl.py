@@ -137,7 +137,7 @@ def soins(R):
     for u in L:
         if not R.permis(u):
             continue
-        time.sleep(1.1); R.telecharger(u, "/tmp/dg.ods"); ici = tete = None; n0 = len(T)
+        time.sleep(1.1); R.telecharger(u, "/tmp/dg.ods"); ici = tete = None; n0 = len(T); n1 = 0
         for ev, e in E.iterparse(zipfile.ZipFile("/tmp/dg.ods").open("content.xml"), events=("start", "end")):
             if ev == "start":
                 if q(e) == "table":
@@ -150,9 +150,14 @@ def soins(R):
                     v = []
                     for c in e:
                         v += [" ".join("".join(p.itertext()) for p in c if q(p) == "p")] * min(int(at(c, "number-columns-repeated") or 1), 300)
-                    if tete is None:
-                        tete = v; I = {k: tete.index(k) if k in tete else None for k in ("KvkNummer", "Naam", "Postcode", "Plaats")}; print("     ", u[-60:], len(v), "colonnes", [c for c in v[:30]] if "KvkNummer" in v else "sans KvkNummer", flush=True)
-                    elif I["KvkNummer"] is not None:
+                    if tete is None:   # les noms de colonnes ne sont pas toujours sur la première ligne
+                        w = [c.strip().lower() for c in v]; n1 += 1
+                        if "kvknummer" not in w:
+                            if n1 < 4:
+                                print("     ligne", n1, len(v), "cases", [re.sub(r"\\d", "9", c)[:25] for c in v if re.search(r"(?i)kvk|naam$|postcode|plaats", c) and len(c) < 26][:12], flush=True)
+                            continue
+                        tete = w; I = {k: next((tete.index(x) for x in k.split("|") if x in tete), None) for k in ("kvknummer", "naam", "postcode", "plaats|woonplaats|vestigingsplaats")}; print("     ", u[-60:], len(v), "colonnes", tete[:14], flush=True)
+                    elif I["kvknummer"] is not None:
                         T.append(tuple(v[i].strip() if i is not None and i < len(v) else "" for i in I.values()))
                 e.clear()
         print("     ", len(T) - n0, "lignes", flush=True)
@@ -190,7 +195,7 @@ def construire(R):
     b = a[a["k"].ne("")].drop_duplicates("k").set_index("k"); com = b.reindex(o.index)
     for z in ("lei", "date_debut", "date_fin", "code_postal", "ville", "activite_brute"):
         o[z] = com[z]
-    o["statut"] = com["statut"].where(com["statut"].isin(["actif", "radie"]) & com["lei"].notna(), "autre"); o["forme_brute"] = o["forme_brute"].fillna(com["forme_brute"])
+    o["statut"] = com["statut"].where(com["statut"].eq("radie") & com["lei"].notna(), "actif")   # 31.12 : 1 297 328 BV et 2 599 NV au plan du site, 1 294 867 et 2 598 actives d'après le KVK : la liste est celle des personnes morales actives; o["forme_brute"] = o["forme_brute"].fillna(com["forme_brute"])
     j = c.drop_duplicates("kvk").set_index("kvk"); j2 = c[c["ville"].ne("")].drop_duplicates("kvk").set_index("kvk")["ville"]; j3 = c[c["cp"].ne("")].drop_duplicates("kvk").set_index("kvk")["cp"]
     vide = lambda s: s.where(s.fillna("").astype(str).str.strip().ne(""), None); seul = ~o["cle"].duplicated(keep=False)   # lieu pris par le nom : seulement si le nom est unique des deux côtés
     N["c"] = cle(R, N["nom"]); A["c"] = cle(R, A["nom"]); Nu = N[~N["c"].duplicated(keep=False)].set_index("c")["ville"]; Au = A[~A["c"].duplicated(keep=False)].set_index("c")
@@ -244,4 +249,4 @@ def anbi(R):
 def recolte(R):
     d = construire(R)
     R.ecrire("nl", d, {"source": "OpenKVK (numéros, formes et noms du Handelsregister), listes officielles ouvertes (Finances, IND, CIBG, fisc, UWV), GLEIF, TED", "licence": "mixte, voir chaque ligne ; OpenKVK : licence non précisée sur le site", "partiel": True, "registre": False,
-                       "note": "personnes morales du Handelsregister d'après le plan du site d'openkvk.nl (nom reconstitué, sans accents ni ponctuation, quand aucune liste officielle ne l'écrit) ; situation au registre non connue ; entreprises individuelles et sociétés de personnes seulement si une liste officielle les nomme"})
+                       "note": "personnes morales du Handelsregister d'après le plan du site d'openkvk.nl (nom reconstitué, sans accents ni ponctuation, quand aucune liste officielle ne l'écrit) ; données actives d'après la comparaison avec les totaux ouverts du KVK ; radiées absentes ; entreprises individuelles et sociétés de personnes seulement si une liste officielle les nomme"})
