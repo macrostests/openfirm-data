@@ -45,7 +45,7 @@ def page(R, u, montrer=True, mots=None):
 def propre(s):
     s = unicodedata.normalize("NFKC", html.unescape(re.sub(r"<[^>]+>", " ", str(s or ""))))
     s = re.sub(r"[\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff\u0640]", "", s); s = re.sub(r"\s+", " ", s).strip(" -–_.،,|*")
-    return s or None
+    return s.replace("ە", "ه").replace("ں", "ن") or None
 
 
 def cle(s):
@@ -116,13 +116,32 @@ def glyphes(police):
     return {I(g): t for g, t in m.items()}, {(I(a), tuple(sorted(I(x) for x in b))): t for (a, b), t in paires.items()}
 
 
+CORPS = {**{c: "B" for c in "بتثنيىٮںئ"}, **{c: "F" for c in "فقڡٯ"}, **{c: "S" for c in "سش"}, **{c: "H" for c in "حخج"}, **{c: "D" for c in "دذ"}, **{c: "R" for c in "رز"}, **{c: "C" for c in "صض"}, **{c: "T" for c in "طظ"}, **{c: "A" for c in "عغ"}, **{c: "E" for c in "هةە"}}
+LETTRES = {("B", "1b"): "ب", ("B", "2h"): "ت", ("B", "3h"): "ث", ("B", "1h"): "ن", ("B", "2b"): "ي", ("F", "1h"): "ف", ("F", "2h"): "ق", ("S", "3h"): "ش", ("H", "1h"): "خ", ("H", "1b"): "ج", ("D", "1h"): "ذ", ("R", "1h"): "ز", ("C", "1h"): "ض", ("T", "1h"): "ظ", ("A", "1h"): "غ", ("E", "2h"): "ة"}
+
+
+def corps(t):
+    return CORPS.get(t or "")
+
+
+def types_points(paires):
+    """Nombre et place des points d'un glyphe, d'après les lettres qu'il sert à former."""
+    V = collections.defaultdict(collections.Counter)
+    for (_, q), t in paires.items():
+        if len(q) == 1:
+            for (_, ty), l in LETTRES.items():
+                if l == t:
+                    V[q[0]][ty] += 1
+    return {g: c.most_common(1)[0][0] for g, c in V.items()}
+
+
 def importateurs(R):
     subprocess.run([sys.executable, "-m", "pip", "install", "-q", "pdfplumber", "fonttools", "pypdf"], check=True); import pdfplumber, pypdf
     s = page(R, "https://www.nfsa.gov.eg/", montrer=False) or ""
     a = next(a for a in re.findall(r'<a[^>]+href="([^"#]+)"', s) if "الواردات" in urllib.parse.unquote(a) and "القائم" in urllib.parse.unquote(a))
     q = page(R, urllib.parse.urljoin("https://nfsa.gov.eg/", html.unescape(a)), montrer=False) or ""
     u = next(urllib.parse.urljoin("https://nfsa.gov.eg/", x).replace("http://", "https://") for x in re.findall(r'href="([^"]+\.pdf)"', q, re.I) if "MyWebMedia" in x or "IMP" in x.upper())
-    b = page(R, u, montrer=False); G = {}; PA = {}; PT = {}
+    b = page(R, u, montrer=False); G = {}; PA = {}; PT = {}; TP = {}
     pdf = pypdf.PdfReader(io.BytesIO(b)); date = str(pdf.metadata.get("/CreationDate") or "")[2:10]
     for p in pdf.pages:
         for o in (p["/Resources"].get("/Font") or {}).values():
@@ -130,7 +149,7 @@ def importateurs(R):
             if n not in G and "/DescendantFonts" in o:
                 f = o["/DescendantFonts"][0].get_object()["/FontDescriptor"].get_object().get("/FontFile2")
                 try:
-                    G[n], PA[n] = glyphes(f.get_object().get_data()) if f else ({}, {}); PT[n] = {x for _, q in PA[n] for x in q}
+                    G[n], PA[n] = glyphes(f.get_object().get_data()) if f else ({}, {}); PT[n] = {x for _, q in PA[n] for x in q}; TP[n] = types_points(PA[n]); print("  points", n, TP[n])
                 except Exception as e:
                     G[n] = {}; print("  police", n, type(e).__name__)
     print("  polices", {k: (len(v), len(PA.get(k, {})), len(PT.get(k, ()))) for k, v in G.items()});
@@ -150,13 +169,14 @@ def importateurs(R):
             m = re.fullmatch(r"\(cid:(\d+)\)", c["text"]); g = int(m.group(1)) if m else None
             (pts if g is not None and g in PT.get(c["fontname"], ()) else V).append([c, g, []])
         for q, g, _ in pts:
-            x = (q["x0"] + q["x1"]) / 2; K = [v for v in V if v[1] is not None and v[0]["fontname"] == q["fontname"] and abs(v[0]["top"] - q["top"]) < 4 and any((v[1], tuple(sorted(v[2] + [g]))) == k or (v[1] == k[0] and g in k[1]) for k in PA[q["fontname"]])]
+            x = (q["x0"] + q["x1"]) / 2; f = q["fontname"]; ty = TP[f].get(g)
+            K = [v for v in V if v[1] is not None and v[0]["fontname"] == f and abs(v[0]["top"] - q["top"]) < 4 and not v[2] and ((v[1], (g,)) in PA[f] or (corps(G[f].get(v[1])), ty) in LETTRES)]
             v = min(K, key=lambda v: max(v[0]["x0"] - x, x - v[0]["x1"], 0) * 100 + abs((v[0]["x0"] + v[0]["x1"]) / 2 - x), default=None)
-            v[2].append(g) if v and max(v[0]["x0"] - x, x - v[0]["x1"], 0) < 3 else seuls.update([g])
+            v[2].append(g) if v and max(v[0]["x0"] - x, x - v[0]["x1"], 0) < 3 else seuls.update([(g, ty)])
         for c, g, pp in V:
             m = re.fullmatch(r"\(cid:(\d+)\)", c["text"]); t = c["text"]
             if m:
-                t = PA.get(c["fontname"], {}).get((g, tuple(sorted(pp)))) if pp else G.get(c["fontname"], {}).get(g)
+                t = (PA[c["fontname"]].get((g, tuple(pp))) or LETTRES.get((corps(G[c["fontname"]].get(g)), TP[c["fontname"]].get(pp[0])))) if pp else G.get(c["fontname"], {}).get(g)
                 if t is None:
                     rate[(c["fontname"], m.group(1))] += 1; t = "\ufffd"
             C.append((c["top"], (c["x0"] + c["x1"]) / 2, unicodedata.normalize("NFKC", t)))
