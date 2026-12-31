@@ -90,6 +90,7 @@ def sonde(R):
             urllib.request.urlopen(urllib.request.Request("/".join(u.split("/")[:3]) + "/robots.txt", headers=R.UA), timeout=30)
         except Exception as e:
             print("   ", type(e).__name__, str(e)[:120], flush=True)
+    b, h = voir(R, "http://kernyilvantartas.zalajaras.hu/public/"); x = (b or b"").decode("utf-8", "replace"); print("[hu] captcha", "captcha" in x.lower(), txt(x)[:600], liens(x, ".", 20), flush=True)
 
 
 G = "https://www.govcenter.hu/uzlet/Public/Uzleteklista.aspx?onk_id="
