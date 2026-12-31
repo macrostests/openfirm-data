@@ -129,11 +129,14 @@ def lire(R):
     lx = "all_varchar=true, delim=';', header=true, quote='\"', ignore_errors=true, null_padding=true, parallel=false"
     os.makedirs("/tmp/it", exist_ok=True); f = "/tmp/it/a.csv"
     charge(ZEN.format("aggiudicatari_csv.csv"), f)
-    for c, n, k in con.execute(f"SELECT codice_fiscale, denominazione, count(*) FROM read_csv('{f}', {lx}) WHERE codice_fiscale IS NOT NULL AND length(trim(codice_fiscale)) IN (11, 16) GROUP BY 1, 2").fetchall():
+    lignes = sum(b.count(b"\n") for b in iter(lambda g=open(f, "rb"): g.read(1 << 24), b"")); lus = [con.execute(f"SELECT count(*), count(DISTINCT codice_fiscale) FROM read_csv('{f}', {x})").fetchone() for x in (lx, lx.replace("quote='\"'", "quote=''"))]; print(f"[it] attributaires : {lignes} lignes, lues {lus}", flush=True)
+    if lus[1][0] > lus[0][0] * 1.005:   # guillemets jamais refermés : lecture sans guillemets, ils sont retirés des noms ensuite
+        lx = lx.replace("quote='\"'", "quote=''")
+    for c, n, k in con.execute(f"SELECT replace(codice_fiscale, '\"', ''), denominazione, count(*) FROM read_csv('{f}', {lx}) WHERE codice_fiscale IS NOT NULL AND length(trim(replace(codice_fiscale, '\"', ''))) IN (11, 16) GROUP BY 1, 2").fetchall():
         ajoute(c, n, ANAC, k)
     os.remove(f); compte("ANAC 2007-2023")
     charge(ZEN.format("attestazioni-soa_csv.csv"), f)
-    for c, n, k, a, b in con.execute(f"SELECT cf_impresa, denom_impresa, count(*), min(substr(data_rilascio_originaria, 1, 10)), max(substr(data_scadenza_finale, 1, 10)) FROM read_csv('{f}', {lx}) WHERE length(trim(cf_impresa)) IN (11, 16) GROUP BY 1, 2").fetchall():
+    for c, n, k, a, b in con.execute(f"SELECT replace(cf_impresa, '\"', ''), denom_impresa, count(*), min(data_rilascio_originaria), max(substr(replace(data_scadenza_finale, '\"', ''), 1, 10)) FROM read_csv('{f}', {lx}) WHERE length(trim(replace(cf_impresa, '\"', ''))) IN (11, 16) GROUP BY 1, 2").fetchall():
         ajoute(c, n, SOA, k); c = str(c).strip()
         if c in N and re.fullmatch(r"(19|20)\d\d-\d\d-\d\d", str(b)):
             x = X.setdefault(c, {}); x["x_soa_jusqu_au"] = max(x.get("x_soa_jusqu_au", ""), b)
@@ -191,8 +194,9 @@ def lire(R):
                 print(f"[it] {u[-40:]} : en-tête introuvable, {d.shape}, début {b!r}", flush=True); continue
             T = [re.sub(r"\s+", " ", str(v)).strip().lower() for v in d.iloc[i]]; print(f"[it] {u[-40:]} : {len(d)} lignes, colonnes {T}"[:600], flush=True); j = lambda m: next((k for k, v in enumerate(T) if re.search(m, v)), None)
             ci, ni, vi, ri = j("fiscale"), j("denominazione|ragione"), j("comune|citt"), j("regione")
+            print(f"[it]    formes {collections.Counter(re.sub('[A-Za-z]', 'a', re.sub('[0-9]', '9', str(v)))[:30] for v in d.iloc[i + 1:, ci]).most_common(4)}", flush=True)
             for r in d.iloc[i + 1:].itertuples(index=False):
-                c = str(r[ci] or "").strip(' "'); c = c.zfill(11) if c.isdigit() else c; ajoute(c, r[ni], CPM)
+                c = re.sub(r"\W|\.0$", "", str(r[ci] or "")); c = c.zfill(11) if c.isdigit() else c; ajoute(c, r[ni], CPM)
                 if c in N:
                     y = X.setdefault(c, {}); y["ville"] = y.get("ville") or (str(r[vi]).strip(' "').title() if vi is not None and r[vi] else None); y["x_region"] = y.get("x_region") or (str(r[ri]).strip(' "').title() if ri is not None and r[ri] else None)
         compte("5 pour mille")
