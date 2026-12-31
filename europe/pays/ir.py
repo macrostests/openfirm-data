@@ -118,20 +118,23 @@ def sonde(R):
         print("[ir] robots rrk.ir : sans réponse,", type(x).__name__, str(x)[:200], flush=True)
     time.sleep(3)
     txt = lambda c: re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", re.sub(r"(?s)<(script|style)[ >].*?</\1>", "", c))).strip()
-    c, e, b = P.lire("https://rrk.ir/"); t = b.decode("utf-8", "replace"); print("[ir] accueil", re.sub(r"\s+", " ", t[:900]), flush=True)
-    m = re.search(r"""(?i)(?:url=|location(?:\.href)?\s*=\s*|href=)["']?([^"'>;\s]+)""", t); vus = []; file = ["https://rrk.ir/ords/r/rrs/rrs-front/home", "https://rrk.ir/ords/r/rrs/rrs-front/", "https://rrk.ir/ords/", "https://rrk.ir/ords/r/rrs/rrs-front/f_detail_ad", "https://rrk.ir/ords/f?p=100"]
-    while file and len(vus) < 9:
-        u = file.pop(0)
-        if u in vus or urllib.parse.urlsplit(u).hostname != "rrk.ir":
-            continue
-        vus.append(u)
-        try:
-            c, e, b = P.lire(u, timeout=60, maxi=900000); t = b.decode("utf-8", "replace"); print("[ir]", re.sub(r"session=\d+", "session=x", u), c, e.get("Content-Type"), len(b), "titre", re.findall(r"(?is)<title[^>]*>(.*?)</title>", t)[:1], "captcha", len(re.findall("(?i)captcha|کد امنیتی|تصویر امنیتی|عبارت امنیتی", t)), flush=True)
-            print("[ir]   champs", [x[:60] for x in re.findall(r'<(?:input|select|textarea)[^>]*?name="([^"]+)"', t)][:60], "étiquettes", [txt(x)[:40] for x in re.findall(r"(?is)<label[^>]*>(.*?)</label>", t)][:50], flush=True)
-            v = list(dict.fromkeys(f"{txt(l)[:35] if len(txt(l)) < 36 else '(long)'}={urllib.parse.unquote(re.sub('&amp;', '&', h))[:130]}" for h, l in re.findall(r'(?is)<a [^>]*href="([^"]+)"[^>]*>(.*?)</a>', t))); print("[ir]   liens", len(v), re.sub(r"session=\d+", "session=x", " | ".join(v[:70]))[:4500], flush=True)
-            n = [urllib.parse.urljoin(u, h.replace("&amp;", "&")) for h in re.findall(r'<a [^>]*href="([^"#]+)"', t)]; file = [x for x in n if re.search(r"(?i)search|jostejo|ads|agahi|list|company|sherkat|news", x)][:4]
-        except Exception as x:
-            print("[ir]", type(x).__name__, str(x)[:200], flush=True)
+    import http.cookiejar
+    urllib.request.install_opener(urllib.request.build_opener(urllib.request.HTTPSHandler(context=R.contexte_chaine("rrk.ir")), urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar())))   # session anonyme ordinaire du site
+    ses = lambda x: re.sub(r"(session=|/)\d{9,}", r"\1x", re.sub(r"cs=[\w-]+", "cs=x", x))
+    H0 = "https://rrk.ir/ords/r/rrs/rrs-front/"; t = P.lire(H0 + "home", timeout=90)[2].decode("utf-8", "replace"); import html as HH
+    l = [HH.unescape(h) for h in re.findall(r'href="([^"]+)"', t)]; l = [h for h in l if "داده-باز" in urllib.parse.unquote(h)]; print("[ir] liens vers les données ouvertes", len(l), [ses(urllib.parse.unquote(x)) for x in l[:3]], flush=True)
+    u = urllib.parse.urljoin(H0, l[0]); u = urllib.parse.quote(urllib.parse.unquote(u), safe=":/?&=%-_") if not u.isascii() else u
+    c, e, b = P.lire(u, timeout=120); t = b.decode("utf-8", "replace"); print("[ir] page", c, len(b), "captcha", len(re.findall("(?i)captcha|کد امنیتی|تصویر امنیتی|عبارت امنیتی", t)), re.findall(r"(?is)<title[^>]*>(.*?)</title>", t)[:1], flush=True)
+    for x in re.findall(r"(?is)<label[^>]*for=\"([^\"]+)\"[^>]*>(.*?)</label>", t):
+        print("[ir]   étiquette", x[0], txt(x[1])[:60], flush=True)
+    print("[ir]   champs", re.findall(r'<(?:input|select|textarea)[^>]*?name="([^"]+)"', t), flush=True)
+    print("[ir]   régions", re.findall(r'<(?:div|table)[^>]*id="([^"]+)"', t)[:120], flush=True)
+    print("[ir]   titres", [txt(x)[:80] for x in re.findall(r"(?is)<h[1-4][^>]*>(.*?)</h[1-4]>", t)][:40], "boutons", [txt(x)[:40] for x in re.findall(r"(?is)<button[^>]*>(.*?)</button>", t)][:40], flush=True)
+    print("[ir]   entêtes", [txt(x)[:40] for x in re.findall(r"(?is)<th[^>]*>(.*?)</th>", t)][:40], "lignes", len(re.findall("<tr", t)), flush=True)
+    print("[ir]   extensions apex", __import__("collections").Counter(re.findall(r"(apex\.widget\.[\w.]+|interactiveGrid|interactiveReport|apex\.server\.\w+|ajaxIdentifier)", t)).most_common(20), flush=True)
+    for m in list(re.finditer(r"apex\.jQuery\([^)]*\)\.(?:interactive\w+|\w+Region)|apex\.widget\.\w+(?:\.\w+)?\(", t))[:12]:
+        print("[ir]   js", ses(re.sub(r"\s+", " ", t[m.start():m.start() + 260])), flush=True)
+    v = list(dict.fromkeys(txt(x) for x in re.findall(r"(?is)<(?:p|li|span)[^>]*>(.*?)</(?:p|li|span)>", t))); g = [x for x in v if re.search(r"داده باز|دیتا|مجوز|استفاده|حق چاپ|کپی|license|اکسل|CSV|رکورد", x) and len(x) < 400]; print("[ir]   mentions", g[:15], flush=True)
 
 
 def recolte(R):
