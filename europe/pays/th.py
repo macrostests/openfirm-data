@@ -22,39 +22,20 @@ def _liens(b, u, motif):
     return sorted({urllib.parse.urljoin(u, h) for h in re.findall(r"""href=["']([^"']+)""", t) if re.search(motif, h)})
 
 
+PROV = "krabi kanchanaburi kalasin kamphaengphet khonkaen chanthaburi chachoengsao chonburi chainat chaiyaphum chumphon chiangrai chiangmai trang trat tak nakhonnayok nakhonpathom nakhonphanom nakhonratchasima nakhonsithammarat nakhonsawan nonthaburi narathiwat nan buengkan buriram pathumthani prachuapkhirikhan prachinburi pattani ayutthaya phayao phangnga phatthalung phichit phitsanulok phetchaburi phetchabun phrae phuket mahasarakham mukdahan maehongson yasothon yala roiet ranong rayong ratchaburi lopburi lampang lamphun loei sisaket sakonnakhon songkhla satun samutprakan samutsongkhram samutsakhon sakaeo saraburi singburi sukhothai suphanburi suratthani surin nongkhai nongbualamphu angthong amnatcharoen udonthani uttaradit uthaithani ubonratchathani".split()
+
+
 def sonde(R):
-    import io, os, zipfile
-    pd = R.pd
-    masque = lambda v: re.sub(r"[A-Za-zก-๙]", "x", re.sub(r"\d", "9", str(v)))[:26]
-    print("[rd]", (_voir(R, "https://data.rd.go.th/robots.txt")).decode("utf-8", "replace")[:300], flush=True)
-    u = "https://data.rd.go.th/dataset/vat_taxpayeraddress_10_01"
-    b = _voir(R, u, 6000); L = _liens(b, u, r"(?i)download|/resource/|[.](csv|xlsx?|zip)"); print("[rd]", L, flush=True)
-    for v in [x for x in L if "/dataset/" in x and "/resource/" in x and "download" not in x][:2]:
-        time.sleep(10); c = _voir(R, v, 2500); L += _liens(c, v, r"(?i)[.](csv|xlsx?|zip)|/download")
-    F = sorted({x for x in L if re.search(r"(?i)[.](csv|xlsx?|zip)($|[?])|/download/", x)}); print("[rd] fichiers", F, flush=True)
-    for f in F[:3]:
+    q = urllib.parse.quote("นิติบุคคล"); vus = {}
+    for i, v in enumerate(PROV):
+        u = f"https://{v}.gdcatalog.go.th/dataset/?q={q}"
         try:
-            if not R.permis(f):
-                print("[rd] robots interdit", f, flush=True); continue
-            time.sleep(10); n = R.telecharger(f, "/tmp/v.bin"); t = open("/tmp/v.bin", "rb").read(400000); print("[rd]", n, t[:4], f[-60:], flush=True)
-            if t[:2] == b"PK":
-                z = zipfile.ZipFile("/tmp/v.bin"); I = [(i.filename, i.file_size) for i in z.infolist()]; print("[rd] zip", I[:10], len(I), flush=True); t = z.open(I[0][0]).read(400000)
-            for e in ("utf-8-sig", "cp874"):
-                try:
-                    s = t[:t.rfind(b"\n")].decode(e); break
-                except Exception:
-                    s = ""
-            l = s.split("\n"); print("[rd]", e, len(l), l[0][:500], [masque(x) for x in l[1].split(",")][:25] if len(l) > 1 else "", flush=True)
+            b = _voir(R, u, 0)
         except Exception as x:
-            print("[rd]", type(x).__name__, str(x)[:200], flush=True)
-    for k in ("factype2", "factype3", "fac-eec-class3", "factype101-105-106", "dataset_chem", "dataset_o16"):
-        time.sleep(10); u = "https://diw-dataset.diw.go.th/dataset/" + k; b = _voir(R, u, 0); t = b.decode("utf-8", "replace")
-        L = _liens(b, u, r"(?i)/download/"); print("[diw]", k, L, re.findall(r"(?i)Open Data Common|Creative Commons[^<]*|License not specified", t)[:2], flush=True)
-        for f in L[:2]:
-            time.sleep(10); c = _voir(R, f, 0, 90_000_000)
-            for e in ("utf-8-sig", "cp874"):
-                try:
-                    d = pd.read_csv(io.StringIO(c.decode(e)), dtype=str, on_bad_lines="skip"); print("[diw]", d.shape, list(d.columns)[:30], flush=True); break
-                except Exception as x:
-                    print("[diw]", type(x).__name__, flush=True)
-    u = "https://data.moc.go.th/OpenData/Juristic"; b = _voir(R, u, 2500); print("[moc]", _liens(b, u, r"(?i)download|csv|api|juristic|xls")[:30], flush=True)
+            print("[prov]", v, type(x).__name__, flush=True); continue
+        t = b.decode("utf-8", "replace")
+        L = {h: re.sub(r"\s+", " ", re.sub("<[^>]+>", "", n)).strip()[:90] for h, n in re.findall(r'(?s)<h[23][^>]*dataset-heading[^>]*>.*?<a href="([^"]+)"[^>]*>(.*?)</a>', t)}
+        K = {h: n for h, n in L.items() if re.search("รายชื่อ|ทะเบียน|ผู้ประกอบ|นิติบุคคล", n)}
+        print("[prov]", v, len(L), list(K.items())[:14], flush=True)
+    b = _voir(R, "https://data.moc.go.th/OpenData/Juristic"); t = re.sub(r"\s+", " ", re.sub(r"(?s)<script.*?</script>|<style.*?</style>|<[^>]+>", " ", b.decode("utf-8", "replace"))); i = t.find("307818"); print("[moc]", t[i - 100:i + 1800], flush=True)
+    j = b.decode("utf-8", "replace"); print("[moc]", sorted(set(re.findall(r"""["'](/?[^"'\s]*(?:api|Juristic|OpenData)[^"'\s]*)["']""", j)))[:40], flush=True)
