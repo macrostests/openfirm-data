@@ -21,25 +21,26 @@ def sonde(R):
         return b""
     def chemins(b, u, k=40):
         c = collections.Counter(re.sub(r"[0-9]+", "9", urllib.parse.urlsplit(x).path)[:90] for x in liens(b, u)); print("    formes de liens", c.most_common(k), flush=True)
-    for u in ("https://documents.gov.lk/", "https://documents.gov.lk/view/gazettes/gz_2012.html", "https://documents.gov.lk/view/gz/gz_2012.html", "https://documents.gov.lk/view/gazettes/2012.html", "https://documents.gov.lk/view/gazettes/2012/1/", "https://documents.gov.lk/view/gazettes/find_gazette.html", "https://documents.gov.lk/view/gz/gz_2026.html"):
-        b = v(u)
-        if b:
-            chemins(b, u, 25)
-    b = v("https://documents.gov.lk/view/gazettes/2012/1/2012-01-27(I-IIB)E.pdf", None)
-    if b[:4] == b"%PDF":
-        open("/tmp/a.pdf", "wb").write(b); t = subprocess.run(["pdftotext", "-layout", "/tmp/a.pdf", "-"], capture_output=True, text=True, errors="replace").stdout
-        print("   texte", len(t), "numéros PV/PB/GL/GA", len(set(re.findall(r"\b(P\s?V|P\s?B|GL|GA|N\s?\(PVS\)|N\s?\(PBS\))[\s.:/-]*(\d{2,8})\b", t))), "constitutions", len(re.findall(r"(?i)section\s*9\s*\(\s*1\s*\)", t)), flush=True)
-    for u in ("https://www.srilankabusiness.com/exporters-directory/", "https://www.nmra.gov.lk/announcements/list-of-licensed-retail-pharmacies-in-sri-lanka", "https://srilanka.travel/travel-agents?page=7", "https://srilanka.travel/accommodation",
-              "https://data.gov.lk/search/type/dataset", "https://data.gov.lk/api/3/action/package_list", "https://rda.gov.lk/images/publications/registered_suppliers_2026/Goods_Services/2026_05_13_Goods_and_Services.pdf",
-              "https://slpost.gov.lk/documents/supplierregistrationlistofservices/Western.pdf", "https://www.cida.gov.lk/", "https://cida.gov.lk/", "https://promise.lk/", "https://www.cse.lk/", "https://www.investsrilanka.com/", "https://www.slbfe.lk/", "https://www.sltda.gov.lk/", "https://www.industry.gov.lk/web/", "https://www.drc.gov.lk/",
-              "https://huggingface.co/api/datasets?author=nuuuwan&limit=200", "https://api.github.com/search/repositories?q=sri+lanka+companies", "https://api.github.com/search/repositories?q=documents.gov.lk+gazette"):
-        b = v(u)
-        if not b:
-            continue
-        if b[:1] in b"[{":
-            try:
-                j = json.loads(b); j = j.get("items") or j.get("result") if isinstance(j, dict) else j; print("   ", len(j), [(x.get("full_name") or x.get("id")) + "|" + str((x.get("license") or {}).get("spdx_id") if isinstance(x.get("license"), dict) else "") if isinstance(x, dict) else x for x in j][:130])
-            except Exception as x:
-                print("   ", type(x).__name__)
-        elif b[:4] != b"%PDF":
-            chemins(b, u, 30)
+    b = v("https://documents.gov.lk/"); t = b.decode("utf-8", "replace")
+    print("   liens", [x for x in liens(b, "https://documents.gov.lk/")][:60])
+    print("   texte", re.sub(r"\s+", " ", re.sub(r"(?s)<(script|style).*?</\1>|<[^>]+>", " ", t))[:900])
+    J = sorted(set(re.findall(r"/_next/static/[\w./~-]+\.js", t))); A = set(); W = set()
+    for j in J:
+        x = v("https://documents.gov.lk" + j).decode("utf-8", "replace")
+        A |= set(re.findall(r"""["'`]((?:https?://[\w.:-]+)?/(?:api|view|gz|egz|gazette|document|search|file)[^"'`\s]{0,140})["'`]""", x)); W |= set(re.findall(r"""["'`](https?://[^"'`\s]{4,120})["'`]""", x))
+    print("   api", sorted(A)[:120]); print("   adresses", sorted(W)[:80])
+    v("https://documents.gov.lk/robots.txt"); v("https://documents.gov.lk/sitemap.xml")
+    u = "https://www.nmra.gov.lk/announcements/list-of-licensed-retail-pharmacies-in-sri-lanka"; print("   nmra", [x for x in liens(v(u), u) if "pdf" in x.lower() or "xls" in x.lower()])
+    u = "https://www.slbfe.lk/licensed-recruitment-agencies-in-sri-lanka/"; b = v(u); print("   slbfe", [x for x in liens(b, u) if re.search(r"(?i)feo|agenc|pdf|xls", x)][:20])
+    u = "https://www.srilankabusiness.com/exporters-directory/"; b = v(u); L = set(x for x in liens(b, u) if "company-profiles" in x); print("   edb", len(L)); print("   autres", sorted(set(re.sub(r"company-profiles/.*", "", x) for x in liens(b, u) if "exporters-directory" in x))[:60]); t = b.decode("utf-8", "replace"); print("   scripts", re.findall(r"""(?i)url\s*:\s*([^,\n]{5,140})""", t)[:15], re.findall(r"(?i)\b\d[\d,]* (?:companies|exporters)", t)[:5])
+    if L:
+        b = v(sorted(L)[3]); t = re.sub(r"(?s)<(script|style).*?</\1>", " ", b.decode("utf-8", "replace")); print("   étiquettes", re.findall(r"<(?:th|dt|label|strong|b|h[2-5])[^>]*>\s*([^<]{3,30}?)\s*:?\s*</", t)[:3] and collections.Counter(re.findall(r"<(th|dt|label|strong|b|h[2-5])\b", t)).most_common())
+    for u in ("https://srilanka.travel/travel-agents",):
+        b = v(u); 
+        for j in liens(b, u) + re.findall(r'src="([^"]+index[^"]+\.js)"', b.decode("utf-8", "replace")):
+            j = urllib.parse.urljoin(u, j)
+            if j.endswith(".js") and "srilanka.travel" in j:
+                x = v(j).decode("utf-8", "replace"); print("   ", sorted(set(re.findall(r"""["'`]((?:https?://[\w.:-]+)?/?api/[^"'`\s]{0,100})["'`]""", x)))[:40], sorted(set(re.findall(r"""["'`](https?://[^"'`\s]{4,80})["'`]""", x)))[:20])
+    for n in ("Srilanka_cmp_list", "eelk_cmp_list", "lk_cmp_list"):
+        b = v(f"https://api.github.com/repos/backgroundcheck/{n}"); j = json.loads(b or b"{}"); print("   ", n, j.get("size"), j.get("license"), j.get("pushed_at"), str(j.get("description"))[:200])
+        b = v(f"https://api.github.com/repos/backgroundcheck/{n}/contents"); print("   ", [(x["name"], x["size"]) for x in json.loads(b or b"[]")][:30])
