@@ -163,11 +163,6 @@ def recolte(R):
 
 
 def sonde(R):
-    # 31.12, déjà vus : justbel.info (annonces de liquidation) : recherche ouverte par dates, mais robots.txt de core.justbel.info interdit la lecture ; data.gov.by, mart, bankrot, icetrade, goszakupki : muets.
-    P = R.Poli(); B = "https://lkfl.portal.nalog.gov.by/debtor/debtoa/"   # débiteurs du fisc : application sans captcha ?
-    t = ""
-    for n in (1, 2, 3, 4, 5, 6):
-        x = _essai(R, P, f"{B}deferredjs/233CB8AE3F5E890080A66F57C0451E49/{n}.cache.js"); t += x.decode("utf-8", "replace")
-    t = re.sub(r"\\u([0-9A-Fa-f]{4})|\\x([0-9A-Fa-f]{2})", lambda m: chr(int(m.group(1) or m.group(2), 16)), t)
-    print("    captcha", len(re.findall("(?i)captcha", t)), "| textes", [x[:200] for x in sorted(set(re.findall(r"'([^']*[а-я]{3}[^']*)'", t)))][:80], flush=True)
-    print("    adresses", sorted(set(re.findall(r"'((?:https?:/)?/?[\w./-]*(?:api|rest|json|xls|csv|service|debtor|data|report)[\w./?=&-]*)'", t)))[:80], flush=True)
+    """Compte des documents. Déjà vus le 31.12, à ne pas refaire : egr.gov.by, data.gov.by, mart, bankrot, icetrade, goszakupki : muets ; grp.nalog.gov.by : 429 après cinq demandes ; débiteurs du fisc et registre des PME (lkfl) : captcha ;
+    justbel.info (annonces de liquidation) : recherche ouverte par dates, mais le robots.txt de core.justbel.info interdit tout."""
+    r = _dem(R, R.Poli(), f"/aggregate?collection={COL}", [{"$match": {"unifiedCountryCode.value": "BY"}}, {"$count": "n"}]); print("[by] documents délivrés au Bélarus :", r, flush=True)

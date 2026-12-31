@@ -23,6 +23,8 @@ def voir(R, P, u, liens=True, n=30):
         vus = {}
         for a, x in re.findall(r'(?is)<a[^>]+href=["\']([^"\'#]+)["\'][^>]*>(.*?)</a>', s):
             x = propre(x)[:60]
+            if re.search(r"(?i)doc_just|\d{5}", a + x):   # un nom de fichier peut porter le numéro d'une entreprise : jamais affiché
+                continue
             if re.search(MOTS, x + " " + urllib.parse.unquote(a)) or re.search(r"(?i)\.(pdf|xlsx?|csv|zip)$", a):
                 vus.setdefault(a, x)
         for a, x in list(vus.items())[:n]:
