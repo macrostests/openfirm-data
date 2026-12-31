@@ -87,21 +87,25 @@ def sonde(R):
         return
     noter(); P = R.Poli(); u = DZ + "/catalog/9b4fe94ca2e94995bbee91e432089eec"; vu = set()
     try:
-        for p in (u, DZ + "/catalog/index"):
-            t = texte(P.lire(p)[2]); S = list(dict.fromkeys(urllib.parse.urljoin(p, x) for x in re.findall(r'src=["\']([^"\']+[.]js[^"\']*)', t)))
-            print("[cn] scripts", [x.split("/")[-1][:40] for x in S], flush=True)
-            print("[cn] champs", re.findall(r'<(?:input|select|form)[^>]*(?:name|action)=["\'][^>]{0,120}', t)[:24], flush=True)
-            for x in [""] + [x for x in S if "dazhoudata" in x and not re.search("(?i)jquery[-.0-9]*(min)?[.]js|bootstrap|echarts|layer[.]js|swiper|ueditor", x)]:
-                try:
-                    c = texte(P.lire(x)[2]) if x else t
-                except R.Refus:
-                    raise
-                except Exception:
-                    continue
-                for m in re.finditer(r"downloadFileLink[\"']?\)?|download_check|/file/download|请.{0,4}登录|(?<=[\"'])/?oportal/catalog/\w+|catalog/index", c):
-                    z = re.sub(r"\s+", " ", c[max(0, m.start() - 120):m.end() + 600])
-                    if "<a href" not in z[:200] and z[100:200] not in vu and len(vu) < 16:
-                        vu.add(z[100:200]); print("[cn] code", x.split("/")[-1][:30], z, flush=True)
+        t = texte(P.lire(u)[2]); S = [urllib.parse.urljoin(u, x) for x in re.findall(r'src=["\']([^"\']+[.]js[^"\']*)', t)]
+        I = re.findall(r"System[.]import\([^)]{0,200}\)", t); print("[cn] import", I[:6], flush=True)
+        cf = texte(P.lire([x for x in S if "config-" in x][0])[2]); noms = list(dict.fromkeys(re.findall(r"[\"']([^\"']*(?:catalog|download|login|common|index)[^\"']*)[\"']", cf, flags=re.I)))
+        print("[cn] config", len(cf), noms[:60], re.sub(r"\s+", " ", cf)[:900], flush=True)
+        base = urllib.parse.urljoin(u, "/oportal/"); mots = {z for x in I for z in re.findall(r"[\"']([^\"']+)[\"']", x)}
+        C = [n for n in noms if any(m.split("/")[-1].split(".")[0] in n for m in mots)] or [n for n in noms if re.search("(?i)catalog.*(detail|view|info)|download", n)]
+        for n in C[:8]:
+            x = urllib.parse.urljoin([z for z in S if "config-" in z][0], n if n.endswith(".js") or ".js" in n else n + ".js")
+            try:
+                k, e, b = P.lire(x); c = texte(b)
+            except R.Refus:
+                raise
+            except Exception:
+                continue
+            print("[cn] module", n[-70:], k, len(b), flush=True)
+            for m in re.finditer(r"downloadFileLink|download_check|file/download|登录|page=|keywords?", c) if k == 200 else []:
+                z = re.sub(r"\s+", " ", c[max(0, m.start() - 150):m.end() + 650])
+                if z[100:200] not in vu and len(vu) < 14:
+                    vu.add(z[100:200]); print("[cn] code", z, flush=True)
     except Exception as x:
         print("[cn] dz", type(x).__name__, str(x)[:200], flush=True)
 
