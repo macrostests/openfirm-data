@@ -34,46 +34,17 @@ GD = "https://gddata.gd.gov.cn/backOpen/open/data"
 
 
 def sonde(R):
-    import socket
-    for h in ("gddata.gd.gov.cn", "www.sse.com.cn"):
-        try:
-            socket.create_connection((h, 443), 20).close(); print("[cn] tcp", h, "ouvert", flush=True)
-        except Exception as x:
-            print("[cn] tcp", h, type(x).__name__, str(x)[:80], flush=True)
-    P = R.Poli(); vus = {}
+    P = R.Poli(); vu = set(); G = "https://gddata.gd.gov.cn/"
     try:
-        for q in ("市场主体", "工商", "企业登记", "企业基本信息", "营业执照", "企业名录", "注册登记", "法人", "商事主体", "统一社会信用代码", "个体工商户", "企业信息"):
-            for k in ("keyword", "resTitle", "searchValue"):
-                c, d = poster(P, GD + "/data/openCatalog/page", {"pageSize": 50, "pageNo": 1, "sortType": "visitsDesc", "catalogResType": "1", k: q})
-                x = (d.get("data") or {}).get("page") or {}; L = x.get("list") or []
-                if k == "keyword" and q == "市场主体" and L:
-                    print("[cn] champs", forme(L[0])[:1800], flush=True)
-                print("[cn] mot", q, k, c, x.get("total"), len(L), sum(q in json.dumps(r, ensure_ascii=False) for r in L), flush=True)
-                if (x.get("total") or 0) < 90000:
-                    for r in L:
-                        vus[str(r.get("resId") or r.get("id"))] = r
-                    break
-        N = sorted({k for r in vus.values() for k in r if re.search("(?i)total|count|num|record", k)})
-        nb = lambda r: max([int(r[k]) for k in N if str(r.get(k) or "").isdigit()] + [0])
-        for k, r in sorted(vus.items(), key=lambda z: -nb(z[1]))[:45]:
-            print("[cn] jeu", {a: str(v)[:44] for a, v in r.items() if re.search("(?i)^resId$|title|resName|office|openMode|openLevel|record|dataUpdate|total", a) and v not in (None, "")}, flush=True)
-        for k, r in list(vus.items())[:3]:
-            for u, a in (("/resFile/getFileListByResId", {"resId": k}), ("/data/openCatalog/selectDataCatalogByResId", {"resId": k})):
-                c, d = poster(P, GD + u, a); print("[cn]", u, c, "msg", str(d.get("msg"))[:60], forme(d)[:1500], flush=True)
-    except Exception as x:
-        print("[cn] gd", type(x).__name__, str(x)[:200], flush=True)
-    try:
-        t = texte(P.lire("https://gddata.gd.gov.cn/")[2]); n = 0
-        for f in dict.fromkeys(re.findall(r'(?:src|href)=["\']?([^"\' >]+[.]js)', t)):
-            if "vendors" in f:
-                continue
-            a = texte(P.lire(urllib.parse.urljoin("https://gddata.gd.gov.cn/", f))[2])
-            for mot in (r"fileSize|fileName\)|fileType\)", r"openMode[\"']?\s*:", r"openModeChange\(\)?\{?"):
-                m = [z for z in re.finditer(mot, a) if "06a79e4a" in f or re.search("dataset|openMode", a)]
-                for z in m[:2]:
-                    n += 1
-                    if n <= 26:
-                        print("[cn] code", f[-28:], re.sub(r"\s+", " ", a[max(0, z.start() - 350):z.end() + 450]), flush=True)
+        t = texte(P.lire(G)[2]); F = list(dict.fromkeys(re.findall(r'(?:src|href)=["\']?([^"\' >]+[.]js)', t)))
+        F = [f for f in F if "vendors" not in f and re.search("7760e310|4b2600e8|5ed5604f|028795a6|common", f)] + [f for f in F if re.search("/(app|index)", f)]
+        for f in F:
+            a = texte(P.lire(urllib.parse.urljoin(G, f))[2])
+            for mot, av, ap in ((r"fileDownloadClick\([a-z]\)\{", 0, 700), (r"fileNameClick\([a-z]\)\{", 0, 500), (r"downloadClick\([a-z]?\)\{", 0, 600), (r"loadData\([^)]{0,8}\)\{", 0, 450), (r"data\(\)\{return\{[^}]{0,300}params:\{", 0, 700), (r"interceptors[.]request[.]use", 0, 900), (r"url:.{0,40}(?:[dD]ownload|downLoad|getFile)[^}]{0,120}", 60, 0), (r"isExcelFile\([a-z]\)\{", 0, 200)):
+                for m in list(re.finditer(mot, a))[:3]:
+                    z = re.sub(r"\s+", " ", a[max(0, m.start() - av):m.end() + ap])
+                    if z[:150] not in vu:
+                        vu.add(z[:150]); print("[cn]", f[-22:], z, flush=True)
     except Exception as x:
         print("[cn] gd code", type(x).__name__, str(x)[:200], flush=True)
 
