@@ -22,7 +22,7 @@ def get(url, timeout=900):
 def norm_brut(s):
     """Noms en écriture non latine : sans accents, en majuscules (« Λευκωσία » = « ΛΕΥΚΩΣΙΑ »)."""
     s = unicodedata.normalize("NFKD", str(s or "").strip())
-    return "".join(ch for ch in s if not unicodedata.combining(ch)).upper()
+    return "".join(ch for ch in s if not unicodedata.combining(ch)).upper().replace("ک", "ك").replace("ی", "ي").replace("ى", "ي")   # 31.12 : lettres persanes et arabes
 
 
 def norm(s):
