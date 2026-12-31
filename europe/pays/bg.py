@@ -25,37 +25,47 @@ def liens(t, motif):
             print("[bg]     lien", html.unescape(h)[:300], "|", x[:120], flush=True)
 
 
+def cles(o, p="", s=None, n=0):
+    s = {} if s is None else s
+    if n < 9:
+        if isinstance(o, dict):
+            for k, v in o.items():
+                s[p + "." + k] = s.get(p + "." + k, 0) + 1; cles(v, p + "." + k, s, n + 1)
+        elif isinstance(o, list):
+            for v in o[:300]:
+                cles(v, p + "[]", s, n + 1)
+    return s
+
+
 def sonde(R):
-    t = essai(R, NAP, 1500); liens(t, r"csv|zip|xml|txt|ДДС|DDS|download|/dms/|wcm/connect")
-    t = essai(R, "https://nra.bg/wps/portal/nra/registers-i-spisuci", 300); liens(t, r"registers|spis|списъ|регист")
-    for u in ("https://storage.eop.bg/", "https://app.eop.bg/today", "https://2020.eufunds.bg/en/0/0/Beneficiary", "https://register.ksb.bg/", "https://www.dfz.bg/"):
-        liens(essai(R, u, 200), r"csv|xls|export|open|отворен|benef|регист")
-    for q in ("bulgaria", "bulgarian company", "търговски регистър", "sigma eop", "data.egov.bg"):
+    import urllib.request
+    for u in ("https://nra.bg/robots.txt",):
         try:
-            print("[bg] HF", q, [(d["id"], d.get("downloads")) for d in json.loads(R.get("https://huggingface.co/api/datasets?limit=60&search=" + urllib.parse.quote(q), 60))], flush=True)
+            print("[bg] robots nra", R.get(u, 30).decode("utf-8", "replace")[:1200], flush=True)
         except Exception as e:
-            print("[bg] HF", q, str(e)[:100], flush=True)
-        time.sleep(1.2)
-    for r in ("StanislavBG/sigma", "konstantinndimitrov/Bulgaria_OSINT", "danni-bg/danni-bg", "micikulev/Network-analysis-of-corporate-interconnections", "SeventhSG/dokoga"):
-        d = "/tmp/dep/" + r.replace("/", "_")
-        c = subprocess.run(["git", "clone", "-q", "--depth", "1", "https://github.com/" + r, d], capture_output=True, text=True, env={**os.environ, "GIT_TERMINAL_PROMPT": "0"})
-        if c.returncode:
-            print("[bg] dépôt", r, c.stderr[:150]); continue
-        s = {}
-        for a, _, ff in os.walk(d):
-            if "/.git" in a or "node_modules" in a:
-                continue
-            for f in ff:
-                try:
-                    for u in re.findall(r"https?://[^\s\"'`<>)\\]+", open(os.path.join(a, f), encoding="utf-8", errors="ignore").read(3_000_000)):
-                        if re.search(r"\.bg|zenodo|huggingface|releases|r2\.dev|kaggle", u):
-                            k = re.sub(r"\d{6,}", "N", u)[:130]; s[k] = s.get(k, 0) + 1
-                except OSError:
-                    pass
-        gros = sorted(((os.path.getsize(os.path.join(a, f)), f[:60]) for a, _, ff in os.walk(d) if "/.git" not in a for f in ff if os.path.isfile(os.path.join(a, f))), reverse=True)[:6]
-        print("[bg] dépôt", r, gros, flush=True)
-        for k, v in sorted(s.items(), key=lambda z: -z[1])[:45]:
-            print("[bg]    ", v, k, flush=True)
+            print("[bg] robots nra", type(e).__name__, str(e)[:200], flush=True)
+    essai(R, "https://storage.eop.bg/open-data-2024-01-02/?list-type=2", 1500)
+    t = essai(R, "https://storage.eop.bg/open-data-2026-06-03/?list-type=2", 100)
+    for k in re.findall(r"<Key>(.*?)</Key>", t)[:12]:
+        try:
+            time.sleep(1.2); o = json.loads(R.get("https://storage.eop.bg/open-data-2026-06-03/" + urllib.parse.quote(html.unescape(k)), 90)); print("[bg] eop", k, len(o), list(cles(o).items())[:90], flush=True)
+        except Exception as e:
+            print("[bg] eop", k, type(e).__name__, str(e)[:150], flush=True)
+    t = essai(R, "https://2020.eufunds.bg/bg/0/0/OpenData", 1500); liens(t, r"open|xml|xls|csv|swagger|export")
+    t = essai(R, "https://2020.eufunds.bg/swagger", 300); print("[bg]", re.findall(r"[^\s\"']*swagger[^\s\"']*", t)[:12])
+    for u in ("https://2020.eufunds.bg/swagger/docs/v1", "https://2020.eufunds.bg/swagger/v1/swagger.json"):
+        t = essai(R, u, 50)
+        try:
+            j = json.loads(t)
+            for c, v in j["paths"].items():
+                print("[bg]    ", c, [(m, (x.get("summary") or "")[:90], [q.get("name") for q in x.get("parameters", [])]) for m, x in v.items()], flush=True)
+        except Exception as e:
+            print("[bg] swagger", str(e)[:80])
+    t = essai(R, "https://nkr.government.bg/concessions/export?format=csv", 300)
+    t = essai(R, "https://companybook.bg/", 1200); liens(t, r"term|услов|api|лиценз|данни|open")
+    essai(R, "https://api.companybook.bg/", 600)
+    t = essai(R, "https://register.ksb.bg/", 100); print("[bg] ksb", re.findall(r'(?:src|href)="([^"]+)"', t)[:12])
+    t = essai(R, "https://sigma.midt.bg/", 1200); liens(t, r"compan|api|изтег|данни|метод|csv|фирм|лиценз")
 
 
 def recolte(R):
