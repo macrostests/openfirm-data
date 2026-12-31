@@ -71,19 +71,30 @@ def pdf(b, R, pages=2):   # nombre de pages, forme des premières lignes, compte
 
 def sonde(R):
     P = R.Poli(); S = "https://portal.sat.gob.gt/portal/"
-    essai(P, S + "project/agentes-de-retencion-iva-2/", lambda b: pdf(b, R))
-    essai(P, "https://www.inacop.gob.gt/cooperativas-activas-y-registradas/", noms("https://www.inacop.gob.gt/", r"\.(pdf|xlsx?|csv)|activas|registrad", 40))
-    essai(P, "https://registro-ext.inacop.gob.gt/Visitor.aspx", page("https://registro-ext.inacop.gob.gt/"))
-    M = "https://medicamentos.mspas.gob.gt/index.php/"
-    for q in ("consultas/lfv", "descargas/listado-de-laboratorios-clinicos-autorizados", "consultas/listado-de-laboratorios-de-productos-farmaceuticos", "descargas/listado-de-laboratorios-afines-y-su-cumplimiento-de-bpm", "consultas/listado-de-laboratorios-naturales-y-su-cumplimiento-de-bpm", "consultas/listado-de-laboratorios-terceros-autorizados", "consultas/listado-de-productos-medicos", "servicios/sustancias-controladas/pasos-para-el-registro-de-empresas"):
-        essai(P, M + q, lambda b, u=M + q: (noms(u, r"download|\.(pdf|xlsx?|csv|zip)", 40)(b), print("    tables", len(re.findall(rb"<table", b)), "lignes", len(re.findall(rb"<tr", b)), "iframes", re.findall(rb"<iframe[^>]+src=.([^\"']+)", b)[:4], flush=True)))
-    essai(P, "http://siadreg.mspas.gob.gt/consulta/", page("http://siadreg.mspas.gob.gt/consulta/"))
-    for q in ("listado", "consolidadoras", "transportistas", "agentes", "depositos", "importadores", "empresas", "certificadores", "retencion", "imprentas"):
-        essai(P, S + "wp-json/wp/v2/search?per_page=50&search=" + urllib.parse.quote(q), wp)
-    for h in (S + "project/terceros-autorizados/", S + "libre-acceso-la-informacion-publica/", S + "transparencia/"):
-        essai(P, h, noms(S, r"(?:pdf|xlsx?|csv|zip|ods)\b", 60))
-    for h in ("https://rem.mineco.gob.gt/rem-web/publico/inicio.xhtml", "https://rmvm.gob.gt", "https://rgm.gob.gt/", "https://www.mineco.gob.gt/transparencia/tu-gobierno-en-numeros", "https://www.mineco.gob.gt/informacion-publica/informacion-publica-de-oficio", "https://diacoenlineav2.diaco.gob.gt/"):
-        essai(P, h, noms(h, r"list|empres|direct|abiert|emisor|\.xlsx?|merc|registr|29|numeral", 60))
+    R.r2().download_file("openfirm-site", "_state/europe/gt/entreprises.parquet", "/tmp/anc.parquet"); a = R.pd.read_parquet("/tmp/anc.parquet")
+    print("[gt] base", len(a), a["source"].value_counts().to_dict(), "numero", a["numero"].map(R.masque).value_counts().head(5).to_dict(), "registre", a["numero_registre"].fillna("").map(R.masque).value_counts().head(12).to_dict(), "statut", a["statut"].value_counts().to_dict(), "formes", a["forme_brute"].value_counts().head(8).to_dict(), flush=True)
+    W = "https://www.inacop.gob.gt/wp-content/uploads/2024/08/LISTADO-DE-COOP.-DE-"
+    for g in ("PRIMER", "SEGUNDO", "TERCER"):
+        essai(P, W + g + "-GRADO.pdf", lambda b: pdf(b, R, 1))
+    D = "https://medicamentos.mspas.gob.gt/phocadownload/"
+    for f in ("210313%20LISTADO%20DE%20FARMACIAS.xlsx", "laboratorios/laboratorios-farmaceuticos-cumplen-con-bpm-28-nov-2025.xlsx", "laboratorios/laboratorios-naturales-14-may-2024.xlsx", "laboratorios/terceros-autorizados/laboratorios-terceros-autorizados-febrero-2026.xlsx"):
+        essai(P, D + f, lambda b: tableur(b, R))
+    def afines(b):
+        t = b.decode("utf-8", "replace")
+        for u in re.findall(r'href="([^"]*listado-de-inscripciones-vigentes[^"]*)"', t)[:1]:
+            u = urllib.parse.urljoin(D, u); print("   ", len(u)); c, e, x = P.lire(u); print("   ", c, len(x)); tableur(x, R)
+    essai(P, "https://medicamentos.mspas.gob.gt/index.php/consultas/listado-de-productos-medicos", afines)
+    for h in ("imprentas-inscritas/", "transparencia/listado-de-contribuyentes-morosos/", "certificador-de-dte/", "operador-economico-autorizado/", "auxiliares-de-la-funcion-publica/", "sistemas-web/retencioneswebiva/", "consulta-publica-retencion-liberacion/", "registro-de-exportadores-en-agencia-virtual/"):
+        essai(P, S + h, lambda b, h=h: (noms(S, r"descarga/|\.(pdf|xlsx?|csv|zip|ods)", 40)(b), print("    lignes", len(re.findall(rb"<tr", b)), "iframes", re.findall(rb"<iframe[^>]+src=.([^\"']+)", b)[:4], flush=True)))
+    def forme(u):
+        def f(b):
+            t = b.decode("utf-8", "replace"); x = re.sub(r"(?s)<(script|style)[ >].*?</\1>", "", t); L = liens(t, u)
+            print("   titre", re.findall(r"(?s)<title[^>]*>(.*?)</title>", t)[:1], "lignes", len(re.findall("<tr", t)), "champs", [q[:140] for q in re.findall(r"<(?:form|input|select|iframe)[^>]*>", x) if "VIEWSTATE" not in q][:14], "captcha", bool(re.search("captcha", t, re.I)), "texte", re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", x)).strip()[:700], flush=True)
+            for i in range(0, min(len(L), 40), 8):
+                print("   ", " | ".join(f"{a} > {c}" for a, c in L[i:i + 8]), flush=True)
+        return f
+    for h in ("https://registro.inguat.gob.gt/", "https://rem.mineco.gob.gt/rem-web/publico/inicio.xhtml", "http://siadreg.mspas.gob.gt/consulta/", "https://www.mineco.gob.gt/empresas-precalificadas", "https://datos.conred.gob.gt/", "https://tramites.disercomi.gob.gt/", "https://www.dgac.gob.gt/", "https://www.rpi.gob.gt/", "https://dca.gob.gt/robots.txt", "https://www.marn.gob.gt/robots.txt"):
+        essai(P, h, forme(h))
 
 
 def recolte(R):
