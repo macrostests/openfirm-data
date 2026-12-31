@@ -47,38 +47,47 @@ def masque(x):   # forme d'une adresse, sans son contenu
     return re.sub(r"[a-z]", "a", re.sub(r"[A-Z]", "A", re.sub(r"\\d", "9", x)))
 
 
-def sonde(R):
-    import collections, gzip
-    txt = lambda t: re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", re.sub(r"(?s)<(script|style)[ >].*?</\\1>", "", t)))).strip()
-    for h in ("openkvk.nl", "overheid.io"):
-        t = R.get(f"https://{h}/robots.txt").decode(); print("[nl]", h, t.replace("\n", " / ")[-900:], flush=True)
-    for u in ("https://overheid.io/voorwaarden", "https://overheid.io/algemene-voorwaarden", "https://overheid.io/over-overheid-io", "https://openkvk.nl/privacy", "https://openkvk.nl/voorwaarden", "https://overheid.io/abonnementen"):
-        t = txt(page(R, u, 2)); print("    ", len(t), t[:200], [t[max(0, m.start() - 200):m.end() + 250] for m in re.finditer(r"(?i)(databank|scrap|licenti|hergebruik|kopi|bron van|afkomstig|crawl)", t)][:8], flush=True)
-    t = R.get("https://openkvk.nl/sitemap.xml").decode(); L = re.findall(r"<loc>(.*?)</loc>", t); print("[nl] sitemap", len(L), re.findall(r"<lastmod>(.*?)</lastmod>", t)[:3], flush=True)
-    for u in (L[0], L[1], L[len(L) // 2], L[-1]):
-        time.sleep(1.1); b = R.get(u); b = gzip.decompress(b) if b[:2] == b"\x1f\x8b" else b; t = b.decode("utf8", "ignore"); U = re.findall(r"<loc>(.*?)</loc>", t)
-        print("[nl]", u, len(U), len(t), "formes", collections.Counter(re.sub(r"a+", "a", masque(x.replace("https://openkvk.nl", "")))[:40] for x in U).most_common(6), "chiffres", collections.Counter(len(m) for x in U for m in re.findall(r"\d+", x)).most_common(6), "lastmod", re.findall(r"<lastmod>(.*?)</lastmod>", t)[:2], flush=True)
-    t = R.get("https://stagemarkt.nl/sitemap.xml").decode(); L = re.findall(r"<loc>(.*?)</loc>", t); print("[nl] stagemarkt", L, flush=True)
+RELAIS = "_state/europe/relais/nl-openkvk.parquet"
+
+
+def adresses(R):
+    """Plan du site d'openkvk.nl (publié pour les robots) : une adresse par établissement, « /x/nom-numéro KVK[-n° interne] ». 66 demandes, aucune fiche lue."""
+    import gzip
+    if not R.permis("https://openkvk.nl/sitemap.xml"):
+        raise RuntimeError("nl : plan du site interdit par robots.txt")
+    L = re.findall(r"<loc>(.*?)</loc>", R.get("https://openkvk.nl/sitemap.xml").decode()); T = []; perdus = 0; vus = 0
     for u in L:
-        if u.endswith("/1.xml") or "nuxt" in u:
-            time.sleep(1.1); t = R.get(u).decode("utf8", "ignore"); U = re.findall(r"<loc>(.*?)</loc>", t); print("[nl]", u, len(U), collections.Counter(re.sub(r"a+", "a", masque(x.replace("https://stagemarkt.nl", "")))[:60] for x in U).most_common(4), sorted({x.split("/")[3] for x in U if len(x.split("/")) > 3})[:8], flush=True)
-    p, n, g = R._chrome(); rep = []
-    k = lambda o, n=0: {a: k(b, n + 1) for a, b in list(o.items())[:40]} if isinstance(o, dict) and n < 6 else ([len(o)] + [k(o[0], n + 1)] if isinstance(o, list) and o else type(o).__name__ if not isinstance(o, (int, bool)) else o)
-    def note(r):
-        if re.search("query-hub|atabase|/api/|_payload", r.url):
+        for k in range(3):
             try:
-                rep.append((r.status, r.request.method, r.url[:300], (r.request.post_data or "")[:500], str(k(json.loads(r.text())))[:2500]))
-            except Exception:
-                rep.append((r.status, r.request.method, r.url[:300], (r.request.post_data or "")[:400]))
-    g.on("response", note)
-    for u in ("https://stagemarkt.nl/bedrijvenregister?type=2", "https://www.niwo.nl/nl/zoek-vergunninghouders", "https://www.niwo.nl/nl/zoek-vihblijst"):
-        try:
-            g.goto(u, timeout=60000); time.sleep(6); rep.clear() if "stage" in u else None
-            if "stage" in u:
-                g.locator("button:has-text('Zoek op bedrijfsnaam')").first.click(timeout=8000); time.sleep(1); g.keyboard.type("bakkerij", delay=60); time.sleep(3); g.keyboard.press("Enter"); time.sleep(3); g.locator("button:text-is('Zoeken')").first.click(timeout=8000); time.sleep(6)
-            print("[nl] chrome", g.url, rep[-8:], flush=True); rep.clear()
-        except Exception as e:
-            print("[nl] chrome", u, str(e)[:300], rep[-6:], flush=True); rep.clear()
+                time.sleep(1.2); b = R.get(u, 120); break
+            except urllib.error.HTTPError as e:
+                if e.code in (401, 403, 429) or k == 2:
+                    raise
+                time.sleep(20)
+        b = gzip.decompress(b) if b[:2] == b"\x1f\x8b" else b
+        for x, d in re.findall(r"<loc>https://openkvk\.nl/([^<]*)</loc>\s*(?:<lastmod>([^<]*)</lastmod>)?", b.decode("utf8", "ignore")):
+            vus += 1; m = re.fullmatch(r"([^/]+)/(?:(.*)-)?(\d{8})(?:-(\d{1,12}))?", x)
+            if m:
+                T.append((m[1], urllib.parse.unquote(m[2] or ""), m[3], m[4] or "", d[:10]))
+            else:
+                perdus += 1
+    d = R.pd.DataFrame(T, columns=["tete", "slug", "kvk", "etab", "maj"]); print(f"[nl] plan du site : {len(L)} fichiers, {vus} adresses, {perdus} non lues, {d['kvk'].nunique()} numéros KVK", flush=True)
+    return d
+
+
+def sonde(R):
+    import collections, zipfile
+    d = adresses(R); d.to_parquet("/tmp/ok.parquet"); R.r2() and R.r2().upload_file("/tmp/ok.parquet", "openfirm-site", RELAIS)
+    print("[nl] têtes", d["tete"].nunique(), d["tete"].value_counts().head(4).to_dict() if d["tete"].nunique() < 50 else "", "sans n° interne", int(d["etab"].eq("").sum()), "sans nom", int(d["slug"].eq("").sum()), "noms par numéro", d.groupby("kvk")["slug"].nunique().value_counts().head(6).to_dict(), "début", d["kvk"].str[:1].value_counts().to_dict(), "années", d["maj"].str[:7].value_counts().head(8).to_dict(), flush=True)
+    s = d["slug"]; print("[nl] numéros internes égaux au suivant", int(d["etab"].isin(set(d["kvk"])).sum()), "fins", s.str.extract(r"(-(?:bv|b-v|nv|n-v|vof|v-o-f|cv|ba|ua))$")[0].value_counts().to_dict(), "stichting", int(s.str.contains("stichting").sum()), "longueur max", int(s.str.len().max()), s.str.len().value_counts().sort_index().tail(3).to_dict(), flush=True)
+    for h in ("https://www.kvk.nl/producten-bestellen/kvk-handelsregister-open-data-set/",):
+        t = liens(R, h, "download|zip|csv")
+        for u in dict.fromkeys(re.findall(r"""["']((?:https://www\.kvk\.nl)?/download/[^"']+?\.(?:zip|csv))""", t)):
+            f = fichier(R, urllib.parse.urljoin(h, u), "/tmp/k.zip")
+            if f:
+                z = zipfile.ZipFile(f)
+                for i in z.infolist()[:3]:
+                    print("     ", i.filename, i.file_size, z.open(i).readline()[:500], flush=True)
 
 
 def recolte(R):
