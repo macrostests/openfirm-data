@@ -126,7 +126,7 @@ def _stat(R):   # trois fichiers publiés par le bureau des statistiques (deux r
 
 SRC_GZ = "Ministère des Finances du Kazakhstan, registre des participants aux marchés publics (goszakup.gov.kz)"
 TYPES = {3: "fournisseur", 1: "acheteur public", 2: "organisateur d'achats", 6: "société nationale", 7: "organisation d'une association de personnes handicapées", 8: "organisateur inactif", 9: "acheteur inactif", 10: "fournisseur inactif"}   # 4 (personnes physiques) et 5 (étrangers, sans BIN) ne sont jamais demandés
-PAR_PAGE = 1000
+PAR_PAGE = 2000   # taille proposée par le site ; une taille inconnue retombe à 30 lignes
 
 
 def _participants(R, budget):
@@ -151,6 +151,8 @@ def _participants(R, budget):
             except BaseException:
                 e["file"].append([t, p]); raise
             suite = 0
+            if a is None or (len(l) + pers < PAR_PAGE and a[2] >= 10000 and p <= 5) or (a[2] < 10000 and p == 1 and len(l) + pers < min(a[2], PAR_PAGE)):
+                e["file"].append([t, p]); raise RuntimeError(f"type {t}, page {p} : {len(l) + pers} lignes pour {a} annoncées, forme inattendue")
             n = 0; bons = 0
             for num, nom, bin_ in l:
                 if re.fullmatch(r"\d{4}[456]\d{7}", bin_):
