@@ -183,7 +183,7 @@ def construire(R):
     except Exception as x:
         print("[nl] soins non lus :", type(x).__name__, str(x)[:200], flush=True)
     c = pd.concat(L, ignore_index=True); c = c[c["kvk"].str.fullmatch(r"\d{8}") & c["kvk"].ne("00000000") & c["nom"].str.len().gt(1)]; print("[nl] listes avec numéro", c["source"].value_counts().to_dict(), "numéros", c["kvk"].nunique(), "hors socle", c[~c["kvk"].isin(d.index)]["kvk"].nunique(), flush=True)
-    R.r2().download_file("openfirm-site", "_state/europe/nl/entreprises.parquet", "/tmp/nl0.parquet"); a = pd.read_parquet("/tmp/nl0.parquet"); r = V(a["numero_registre"]).str.replace(r"^NL[- ]?|\D", "", regex=True); r = r.where(~r.str.fullmatch(r"\d{7}"), "0" + r); a["k"] = V(a["numero"]).where(V(a["numero"]).str.fullmatch(r"\d{8}"), r.where(r.str.fullmatch(r"\d{8}"), ""))
+    R.r2().download_file("openfirm-site", "_state/europe/nl/entreprises.parquet", "/tmp/nl0.parquet"); a = pd.read_parquet("/tmp/nl0.parquet"); a = a[~a["source"].fillna("").str.contains("ANBI|aides à l'emploi NOW", regex=True)].reset_index(drop=True); r = V(a["numero_registre"]).str.replace(r"^NL[- ]?|\D", "", regex=True); r = r.where(~r.str.fullmatch(r"\d{7}"), "0" + r); a["k"] = V(a["numero"]).where(V(a["numero"]).str.fullmatch(r"\d{8}"), r.where(r.str.fullmatch(r"\d{8}"), ""))
     a = a.assign(_l=a["lei"].isna(), _s=a["statut"].ne("actif")).sort_values(["_l", "_s"], kind="stable")
     N = now(R); A = anbi(R); rec = set(); an = pd.DataFrame(columns=["kvk", "nom"])
     try:   # lecture d'avant : ne pas prendre un nom reconstitué pour un nom officiel, garder les autres noms connus
