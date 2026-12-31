@@ -80,6 +80,81 @@ def grp(R, L, f):
                 if l.strip():
                     print(l, flush=True)
 
+def regle(R, d):
+    try:
+        b, ct, f = lire(R, f"https://{d}/robots.txt", 100000); t = b.decode("utf-8", "replace")
+        return f"{d} robots : {ct[:20]} {re.sub(chr(10), ' / ', t)[:250] if 'html' not in ct else 'page html'}"
+    except Exception as e:
+        return f"{d} robots : {type(e).__name__} {str(getattr(e, 'code', '') or e)[:90]}"
+
+def scripts(R, u, motif):
+    b, ct, f = lire(R, u, 9000000); s = b.decode("utf-8", "replace"); print(f"== {u} {len(s)} ; {txt(s)[:200]}", flush=True)
+    for m in re.finditer(motif, s):
+        print("  page:", s[max(0, m.start() - 150):m.end() + 250].replace("\n", " "), flush=True); break
+    base = "{0.scheme}://{0.netloc}".format(urllib.parse.urlsplit(f)); n = 0
+    for j in dict.fromkeys(re.findall(r'src="([^"]+\.js[^"]*)"', s)):
+        j = urllib.parse.urljoin(f, H.unescape(j))
+        if not j.startswith(base) or not R.permis(j) or n > 25:
+            continue
+        n += 1
+        try:
+            c = lire(R, j, 6000000)[0].decode("utf-8", "replace")
+        except Exception as e:
+            print("  js", j[-60:], type(e).__name__, getattr(e, "code", "")); continue
+        for m in list(re.finditer(motif, c))[:6]:
+            print("  js", j[-40:], ":", c[max(0, m.start() - 250):m.end() + 350].replace("\n", " "), flush=True)
+
+def essai(R, u, corps=None, h=None):
+    if not R.permis(u):
+        print(u, ": robots refuse", flush=True); return
+    time.sleep(1.1)
+    try:
+        q = urllib.request.Request(u, data=json.dumps(corps).encode() if corps is not None else None, headers=dict(R.UA, **{"Content-Type": "application/json", "Accept": "application/json"}, **(h or {})))
+        with urllib.request.urlopen(q, timeout=60) as r:
+            b = r.read(5000000); print(u, corps, r.status, len(b), forme(b), flush=True)
+    except urllib.error.HTTPError as e:
+        print(u, corps, e.code, txt(e.read(3000).decode("utf-8", "replace"))[:150], flush=True)
+    except Exception as e:
+        print(u, corps, type(e).__name__, str(e)[:100], flush=True)
+
+def forme(b):
+    try:
+        j = json.loads(b)
+    except Exception:
+        return "non json " + txt(b[:20000].decode("utf-8", "replace"))[:150]
+    def f(x, n=0):
+        if isinstance(x, dict):
+            return {k: f(v, n + 1) for k, v in list(x.items())[:30]} if n < 6 else "{}"
+        if isinstance(x, list):
+            return [len(x), f(x[0], n + 1)] if x else []
+        return x if isinstance(x, (int, float, bool)) and abs(x) < 1e9 else type(x).__name__
+    return str(f(j))[:700]
+
 def sonde(R):
-    grp(R, SITES, un_site)
-    grp(R, CKAN, un_ckan)
+    def bpjph():
+        scripts(R, "https://bpjph.halal.go.id/cari/sertifikat", r"api/search|/search/|cmsbl|page_size|pageSize")
+        for c in ("data_penyelia", "sertifikat", "data_sertifikat", "pelaku_usaha", "produk"):
+            essai(R, f"https://cmsbl.halal.go.id/api/search/{c}", {})
+    def pse():
+        scripts(R, "https://pse.komdigi.go.id/pse", r"json-static|/api/|search")
+        for u in ("https://pse.komdigi.go.id/pencarian", "https://pse.komdigi.go.id/statistik", "https://pse.komdigi.go.id/search"):
+            essai(R, u)
+    def tkdn():
+        scripts(R, "https://tkdn.kemenperin.go.id/", r"/api/|perusahaan")
+    def bpom():
+        scripts(R, "https://cekbpom.pom.go.id/", r"ajax|recaptcha|csrf")
+    def oss():
+        scripts(R, "https://oss.go.id/id", r"gateway|api\.oss|/api/")
+    def spionam():
+        scripts(R, "https://spionam.dephub.go.id/", r"cek[-/_]?perusahaan|ajax")
+        scripts(R, "https://simlala.dephub.go.id/", r"api|perusahaan")
+    def regles():
+        for d in "kemenperin.go.id siinas.kemenperin.go.id nib.oss.go.id nswi.bkpm.go.id nik.depkop.go.id momi.minerba.esdm.go.id modi.esdm.go.id sarana.pom.go.id reksadana.ojk.go.id satudata.kop.go.id data.jakarta.go.id satudata.jakarta.go.id katalog.data.go.id data.jogjaprov.go.id opendata.sumselprov.go.id satudata.kemnaker.go.id ckan.surabaya.go.id satudata.padang.go.id data.purbalinggakab.go.id data.bogorkota.go.id opendata.tangerangkota.go.id".split():
+            print(regle(R, d), flush=True)
+    def f(g):
+        try:
+            g()
+        except Exception as e:
+            print(g.__name__, type(e).__name__, str(e)[:150], flush=True)
+    with ThreadPoolExecutor(8) as ex:
+        list(ex.map(f, (bpjph, pse, tkdn, bpom, oss, spionam, regles)))
