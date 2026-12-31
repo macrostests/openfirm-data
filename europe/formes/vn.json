@@ -1,5 +1,69 @@
 [
 {
+"forme": "Công ty trách nhiệm hữu hạn",
+"libelle": "Công ty trách nhiệm hữu hạn",
+"categorie": "LIMITEE",
+"elf": "0OCP",
+"total": 330022,
+"actives": 9747
+},
+{
+"forme": "Hộ kinh doanh",
+"libelle": "Hộ kinh doanh",
+"categorie": "AUTRE",
+"elf": null,
+"total": 273309,
+"actives": 36
+},
+{
+"forme": "Công ty cổ phần",
+"libelle": "Công ty cổ phần",
+"categorie": "ACTIONS",
+"elf": "OMP4",
+"total": 85962,
+"actives": 1525
+},
+{
+"forme": "Công ty trách nhiệm hữu hạn một thành viên",
+"libelle": "Công ty trách nhiệm hữu hạn một thành viên",
+"categorie": "LIMITEE",
+"elf": "4RXL",
+"total": 37731,
+"actives": 2729
+},
+{
+"forme": "Chi nhánh",
+"libelle": "Chi nhánh",
+"categorie": "AUTRE",
+"elf": null,
+"total": 35750,
+"actives": 4399
+},
+{
+"forme": "Doanh nghiệp tư nhân",
+"libelle": "Doanh nghiệp tư nhân",
+"categorie": "AUTRE",
+"elf": "BB0P",
+"total": 18426,
+"actives": 1361
+},
+{
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 12552,
+"actives": 157
+},
+{
+"forme": "Văn phòng đại diện",
+"libelle": "Văn phòng đại diện",
+"categorie": "AUTRE",
+"elf": null,
+"total": 6226,
+"actives": 302
+},
+{
 "forme": "(entreprise, forme non précisée)",
 "libelle": "(entreprise, forme non précisée)",
 "categorie": "AUTRE",
@@ -8,52 +72,52 @@
 "actives": 0
 },
 {
-"forme": "Công ty trách nhiệm hữu hạn",
-"libelle": "Công ty trách nhiệm hữu hạn",
-"categorie": "LIMITEE",
-"elf": "0OCP",
-"total": 1007,
+"forme": "Hợp tác xã",
+"libelle": "Hợp tác xã",
+"categorie": "COOPERATIVE",
+"elf": "S97E",
+"total": 888,
 "actives": 0
 },
 {
-"forme": "Công ty cổ phần",
-"libelle": "Công ty cổ phần",
-"categorie": "ACTIONS",
-"elf": "OMP4",
-"total": 925,
-"actives": 0
-},
-{
-"forme": "(société, forme non précisée)",
-"libelle": "(société, forme non précisée)",
+"forme": "Địa điểm kinh doanh",
+"libelle": "Địa điểm kinh doanh",
 "categorie": "AUTRE",
 "elf": null,
-"total": 147,
-"actives": 144
+"total": 222,
+"actives": 22
 },
 {
 "forme": "0OCP",
 "libelle": "công ty trách nhiệm hữu hạn",
 "categorie": "LIMITEE",
 "elf": "0OCP",
-"total": 84,
-"actives": 82
+"total": 82,
+"actives": 80
 },
 {
 "forme": "4RXL",
 "libelle": "công ty trách nhiệm hữu hạn một thành viên",
 "categorie": "LIMITEE",
 "elf": "4RXL",
-"total": 77,
-"actives": 77
+"total": 76,
+"actives": 76
 },
 {
 "forme": "OMP4",
 "libelle": "công ty cổ phần",
 "categorie": "ACTIONS",
 "elf": "OMP4",
-"total": 72,
-"actives": 72
+"total": 70,
+"actives": 70
+},
+{
+"forme": "Công ty hợp danh",
+"libelle": "Công ty hợp danh",
+"categorie": "AUTRE",
+"elf": "QYCU",
+"total": 46,
+"actives": 0
 },
 {
 "forme": "S97E",
@@ -64,18 +128,18 @@
 "actives": 4
 },
 {
-"forme": "CZPI",
-"libelle": "doanh nghiệp nhà nước",
-"categorie": "PUBLIC",
-"elf": "CZPI",
-"total": 1,
-"actives": 1
-},
-{
 "forme": "B5PM",
 "libelle": "naamloze vennootschap",
 "categorie": "ACTIONS",
 "elf": "B5PM",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "CZPI",
+"libelle": "doanh nghiệp nhà nước",
+"categorie": "PUBLIC",
+"elf": "CZPI",
 "total": 1,
 "actives": 1
 }

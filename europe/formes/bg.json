@@ -4,7 +4,15 @@
 "libelle": "ЕООД",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 4590,
+"total": 24193,
+"actives": 0
+},
+{
+"forme": "ООД",
+"libelle": "ООД",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 8591,
 "actives": 0
 },
 {
@@ -12,15 +20,23 @@
 "libelle": "Ednolichno druzhestvo s ogranichena otgovornost",
 "categorie": "PERSONNES",
 "elf": "WVIN",
-"total": 3032,
-"actives": 2968
+"total": 2982,
+"actives": 2935
 },
 {
-"forme": "ООД",
-"libelle": "ООД",
-"categorie": "LIMITEE",
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
 "elf": null,
-"total": 2283,
+"total": 2143,
+"actives": 333
+},
+{
+"forme": "ЕТ",
+"libelle": "ЕТ",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1269,
 "actives": 0
 },
 {
@@ -28,55 +44,23 @@
 "libelle": "Druzhestvo s ogranichena otgovornost",
 "categorie": "PERSONNES",
 "elf": "VJ3G",
-"total": 1278,
-"actives": 1228
+"total": 1234,
+"actives": 1207
 },
 {
 "forme": "WTK4",
 "libelle": "Aktsionerno druzhestvo",
 "categorie": "ACTIONS",
 "elf": "WTK4",
-"total": 1090,
-"actives": 1038
-},
-{
-"forme": "(entreprise, forme non précisée)",
-"libelle": "(entreprise, forme non précisée)",
-"categorie": "AUTRE",
-"elf": null,
-"total": 615,
-"actives": 0
+"total": 1053,
+"actives": 1026
 },
 {
 "forme": "АД",
 "libelle": "АД",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 423,
-"actives": 0
-},
-{
-"forme": "EJ06",
-"libelle": "Ednolichno aktsionerno druzhestvo",
-"categorie": "ACTIONS",
-"elf": "EJ06",
-"total": 373,
-"actives": 350
-},
-{
-"forme": "(société, forme non précisée)",
-"libelle": "(société, forme non précisée)",
-"categorie": "AUTRE",
-"elf": null,
-"total": 356,
-"actives": 337
-},
-{
-"forme": "ЕАД",
-"libelle": "ЕАД",
-"categorie": "ACTIONS",
-"elf": null,
-"total": 201,
+"total": 926,
 "actives": 0
 },
 {
@@ -84,7 +68,47 @@
 "libelle": "ДЗЗД",
 "categorie": "PERSONNES",
 "elf": null,
-"total": 102,
+"total": 742,
+"actives": 0
+},
+{
+"forme": "ЕАД",
+"libelle": "ЕАД",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 399,
+"actives": 0
+},
+{
+"forme": "EJ06",
+"libelle": "Ednolichno aktsionerno druzhestvo",
+"categorie": "ACTIONS",
+"elf": "EJ06",
+"total": 360,
+"actives": 343
+},
+{
+"forme": "(entreprise, forme non précisée)",
+"libelle": "(entreprise, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 142,
+"actives": 0
+},
+{
+"forme": "СД",
+"libelle": "СД",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 111,
+"actives": 0
+},
+{
+"forme": "(entreprise individuelle)",
+"libelle": "(entreprise individuelle)",
+"categorie": "INDIVIDUELLE",
+"elf": null,
+"total": 85,
 "actives": 0
 },
 {
@@ -92,16 +116,16 @@
 "libelle": "Aktsionerno druzhestvo sas spetsialna investitsionna tsel",
 "categorie": "ACTIONS",
 "elf": "PW3Y",
-"total": 55,
-"actives": 54
+"total": 54,
+"actives": 53
 },
 {
 "forme": "946C",
 "libelle": "Ednolichen targovets",
 "categorie": "INDIVIDUELLE",
 "elf": "946C",
-"total": 45,
-"actives": 45
+"total": 44,
+"actives": 44
 },
 {
 "forme": "CTCH",
@@ -126,6 +150,14 @@
 "elf": "S94S",
 "total": 20,
 "actives": 19
+},
+{
+"forme": "ДП",
+"libelle": "ДП",
+"categorie": "AUTRE",
+"elf": null,
+"total": 16,
+"actives": 0
 },
 {
 "forme": "HN63",
@@ -168,6 +200,14 @@
 "actives": 5
 },
 {
+"forme": "КД",
+"libelle": "КД",
+"categorie": "AUTRE",
+"elf": null,
+"total": 5,
+"actives": 0
+},
+{
 "forme": "LECS",
 "libelle": "Sdruzhenie v chastna polza",
 "categorie": "ASSOCIATION",
@@ -176,18 +216,26 @@
 "actives": 4
 },
 {
-"forme": "QZAU",
-"libelle": "Ednolichno aktsionerno druzhestvo sas spetsialna investitsionna tsel",
-"categorie": "ACTIONS",
-"elf": "QZAU",
-"total": 3,
-"actives": 3
-},
-{
 "forme": "SZW0",
 "libelle": "Evropeysko druzhestvo",
 "categorie": "AUTRE",
 "elf": "SZW0",
+"total": 3,
+"actives": 3
+},
+{
+"forme": "Кооперация",
+"libelle": "Кооперация",
+"categorie": "AUTRE",
+"elf": null,
+"total": 3,
+"actives": 0
+},
+{
+"forme": "QZAU",
+"libelle": "Ednolichno aktsionerno druzhestvo sas spetsialna investitsionna tsel",
+"categorie": "ACTIONS",
+"elf": "QZAU",
 "total": 3,
 "actives": 3
 },
@@ -200,18 +248,18 @@
 "actives": 2
 },
 {
-"forme": "MNQ7",
-"libelle": "Private Company Limited by Shares",
+"forme": "2HBR",
+"libelle": "Gesellschaft mit beschränkter Haftung",
 "categorie": "LIMITEE",
-"elf": "MNQ7",
+"elf": "2HBR",
 "total": 1,
 "actives": 1
 },
 {
-"forme": "EQOV",
-"libelle": "Aktiengesellschaft",
-"categorie": "ACTIONS",
-"elf": "EQOV",
+"forme": "4QXM",
+"libelle": "eenmanszaak",
+"categorie": "INDIVIDUELLE",
+"elf": "4QXM",
 "total": 1,
 "actives": 1
 },
@@ -232,18 +280,18 @@
 "actives": 1
 },
 {
-"forme": "2HBR",
-"libelle": "Gesellschaft mit beschränkter Haftung",
-"categorie": "LIMITEE",
-"elf": "2HBR",
+"forme": "EQOV",
+"libelle": "Aktiengesellschaft",
+"categorie": "ACTIONS",
+"elf": "EQOV",
 "total": 1,
 "actives": 1
 },
 {
-"forme": "4QXM",
-"libelle": "eenmanszaak",
-"categorie": "INDIVIDUELLE",
-"elf": "4QXM",
+"forme": "MNQ7",
+"libelle": "Private Company Limited by Shares",
+"categorie": "LIMITEE",
+"elf": "MNQ7",
 "total": 1,
 "actives": 1
 },
@@ -260,6 +308,22 @@
 "libelle": "Anónimi Etería",
 "categorie": "ACTIONS",
 "elf": "W2NK",
+"total": 1,
+"actives": 0
+},
+{
+"forme": "АДСИЦ",
+"libelle": "АДСИЦ",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "КДА",
+"libelle": "КДА",
+"categorie": "AUTRE",
+"elf": null,
 "total": 1,
 "actives": 0
 }

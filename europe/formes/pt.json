@@ -4,88 +4,88 @@
 "libelle": "Sociedade por Quotas",
 "categorie": "LIMITEE",
 "elf": "USOG",
-"total": 117250,
-"actives": 0
-},
-{
-"forme": "Sociedade Anónima",
-"libelle": "Sociedade Anónima",
-"categorie": "ACTIONS",
-"elf": "DFE5",
-"total": 30437,
-"actives": 0
-},
-{
-"forme": "(entreprise, forme non précisée)",
-"libelle": "(entreprise, forme non précisée)",
-"categorie": "AUTRE",
-"elf": null,
-"total": 13750,
-"actives": 0
-},
-{
-"forme": "USOG",
-"libelle": "Sociedade por Quotas",
-"categorie": "LIMITEE",
-"elf": "USOG",
-"total": 11868,
-"actives": 10346
-},
-{
-"forme": "DFE5",
-"libelle": "Sociedade Anónima",
-"categorie": "ACTIONS",
-"elf": "DFE5",
-"total": 3859,
-"actives": 3294
+"total": 335410,
+"actives": 66802
 },
 {
 "forme": "(société, forme non précisée)",
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 1221,
-"actives": 1094
+"total": 53846,
+"actives": 1382
+},
+{
+"forme": "Sociedade Anónima",
+"libelle": "Sociedade Anónima",
+"categorie": "ACTIONS",
+"elf": "DFE5",
+"total": 18367,
+"actives": 1478
+},
+{
+"forme": "USOG",
+"libelle": "Sociedade por Quotas",
+"categorie": "LIMITEE",
+"elf": "USOG",
+"total": 11420,
+"actives": 10095
+},
+{
+"forme": "DFE5",
+"libelle": "Sociedade Anónima",
+"categorie": "ACTIONS",
+"elf": "DFE5",
+"total": 3635,
+"actives": 3129
+},
+{
+"forme": "(entreprise, forme non précisée)",
+"libelle": "(entreprise, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 3525,
+"actives": 0
 },
 {
 "forme": "Cooperativa",
 "libelle": "Cooperativa",
 "categorie": "COOPERATIVE",
 "elf": "1HGD",
-"total": 765,
-"actives": 0
+"total": 1689,
+"actives": 14
 },
 {
 "forme": "6L6P",
 "libelle": "Fundo",
 "categorie": "AUTRE",
 "elf": "6L6P",
-"total": 690,
-"actives": 618
+"total": 689,
+"actives": 617
 },
 {
 "forme": "VF4C",
 "libelle": "Sociedade Unipessoal por Quotas",
 "categorie": "LIMITEE",
 "elf": "VF4C",
-"total": 417,
-"actives": 350
+"total": 401,
+"actives": 341
 },
 {
 "forme": "ALPT",
 "libelle": "Associação",
 "categorie": "ASSOCIATION",
 "elf": "ALPT",
-"total": 151,
-"actives": 145
+"total": 149,
+"actives": 143
 },
 {
 "forme": "Z0NE",
 "libelle": "Fundação",
 "categorie": "FONDATION",
 "elf": "Z0NE",
-"total": 115,
-"actives": 112
+"total": 114,
+"actives": 111
 },
 {
 "forme": "ZSWE",
@@ -93,15 +93,15 @@
 "categorie": "PUBLIC",
 "elf": "ZSWE",
 "total": 35,
-"actives": 28
+"actives": 29
 },
 {
 "forme": "1HGD",
 "libelle": "Cooperativa",
 "categorie": "COOPERATIVE",
 "elf": "1HGD",
-"total": 31,
-"actives": 27
+"total": 27,
+"actives": 23
 },
 {
 "forme": "7XPP",
@@ -124,16 +124,16 @@
 "libelle": "Estabelecimento Individual de Responsabilidade Limitada",
 "categorie": "INDIVIDUELLE",
 "elf": "ZILA",
-"total": 17,
-"actives": 14
+"total": 16,
+"actives": 13
 },
 {
 "forme": "5RDO",
 "libelle": "Sociedad Anonima",
 "categorie": "ACTIONS",
 "elf": "5RDO",
-"total": 11,
-"actives": 11
+"total": 9,
+"actives": 9
 },
 {
 "forme": "MFHR",
@@ -164,14 +164,6 @@
 "libelle": "Agrupamento Complementar de Empresas",
 "categorie": "PERSONNES",
 "elf": "YMLD",
-"total": 7,
-"actives": 5
-},
-{
-"forme": "N66B",
-"libelle": "Sociedade em Nome Coletivo",
-"categorie": "PERSONNES",
-"elf": "N66B",
 "total": 6,
 "actives": 4
 },
@@ -182,6 +174,14 @@
 "elf": "54M6",
 "total": 6,
 "actives": 3
+},
+{
+"forme": "DP3Q",
+"libelle": "Sociedad de Responsabilidad Limitada",
+"categorie": "LIMITEE",
+"elf": "DP3Q",
+"total": 5,
+"actives": 4
 },
 {
 "forme": "OXUC",
@@ -200,12 +200,12 @@
 "actives": 5
 },
 {
-"forme": "DP3Q",
-"libelle": "Sociedad de Responsabilidad Limitada",
-"categorie": "LIMITEE",
-"elf": "DP3Q",
+"forme": "N66B",
+"libelle": "Sociedade em Nome Coletivo",
+"categorie": "PERSONNES",
+"elf": "N66B",
 "total": 5,
-"actives": 4
+"actives": 3
 },
 {
 "forme": "6WQ5",

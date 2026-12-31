@@ -1,10 +1,18 @@
 [
 {
+"forme": "Private company limited by shares",
+"libelle": "Private company limited by shares",
+"categorie": "LIMITEE",
+"elf": "FHZY",
+"total": 346809,
+"actives": 12
+},
+{
 "forme": "Limited Company",
 "libelle": "Limited Company",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 9927,
+"total": 7788,
 "actives": 0
 },
 {
@@ -12,15 +20,39 @@
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 780,
-"actives": 760
+"total": 6353,
+"actives": 469
 },
 {
 "forme": "(entreprise, forme non précisée)",
 "libelle": "(entreprise, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 736,
+"total": 668,
+"actives": 0
+},
+{
+"forme": "Company limited by guarantee",
+"libelle": "Company limited by guarantee",
+"categorie": "LIMITEE",
+"elf": "RIYP",
+"total": 634,
+"actives": 0
+},
+{
+"forme": "Public limited company",
+"libelle": "Public limited company",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 528,
+"actives": 0
+},
+{
+"forme": "Unlimited company",
+"libelle": "Unlimited company",
+"categorie": "ACTIONS",
+"elf": "RG0W",
+"total": 198,
 "actives": 0
 },
 {
@@ -28,15 +60,31 @@
 "libelle": "Private company limited by shares",
 "categorie": "LIMITEE",
 "elf": "FHZY",
-"total": 213,
-"actives": 206
+"total": 141,
+"actives": 141
 },
 {
 "forme": "Public Limited Company",
 "libelle": "Public Limited Company",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 23,
+"total": 17,
+"actives": 0
+},
+{
+"forme": "Limited liability partnership",
+"libelle": "Limited liability partnership",
+"categorie": "PERSONNES",
+"elf": "MT4X",
+"total": 10,
+"actives": 0
+},
+{
+"forme": "Limited Partnership",
+"libelle": "Limited Partnership",
+"categorie": "PERSONNES",
+"elf": "LOJL",
+"total": 7,
 "actives": 0
 },
 {
@@ -44,8 +92,8 @@
 "libelle": "Public company limited by shares",
 "categorie": "LIMITEE",
 "elf": "PKBG",
-"total": 8,
-"actives": 8
+"total": 2,
+"actives": 2
 },
 {
 "forme": "Limited Liability Partnership",

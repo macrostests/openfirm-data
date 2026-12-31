@@ -1,43 +1,75 @@
 [
 {
-"forme": "(société, forme non précisée)",
-"libelle": "(société, forme non précisée)",
-"categorie": "AUTRE",
-"elf": null,
-"total": 1416,
-"actives": 1388
-},
-{
-"forme": "K09K",
-"libelle": "Bris̄ʹạthcảkạd",
-"categorie": "LIMITEE",
-"elf": "K09K",
-"total": 834,
-"actives": 792
-},
-{
 "forme": "บริษัทจำกัด",
 "libelle": "บริษัทจำกัด",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 668,
-"actives": 0
-},
-{
-"forme": "O0OZ",
-"libelle": "Bris̄ʹạth mh̄āchn cảkạd",
-"categorie": "ACTIONS",
-"elf": "O0OZ",
-"total": 154,
-"actives": 150
+"total": 592812,
+"actives": 587762
 },
 {
 "forme": "ห้างหุ้นส่วนจำกัด",
 "libelle": "ห้างหุ้นส่วนจำกัด",
 "categorie": "PERSONNES",
 "elf": null,
-"total": 144,
+"total": 168174,
+"actives": 166524
+},
+{
+"forme": "บุคคลธรรมดา",
+"libelle": "บุคคลธรรมดา",
+"categorie": "AUTRE",
+"elf": null,
+"total": 164255,
+"actives": 152039
+},
+{
+"forme": "ห้างหุ้นส่วนสามัญนิติบุคคล",
+"libelle": "ห้างหุ้นส่วนสามัญนิติบุคคล",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 5535,
+"actives": 5519
+},
+{
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 4164,
+"actives": 3659
+},
+{
+"forme": "บริษัท",
+"libelle": "บริษัท",
+"categorie": "AUTRE",
+"elf": null,
+"total": 2810,
 "actives": 0
+},
+{
+"forme": "บริษัทมหาชนจำกัด",
+"libelle": "บริษัทมหาชนจำกัด",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 2158,
+"actives": 1557
+},
+{
+"forme": "หจก.",
+"libelle": "หจก.",
+"categorie": "AUTRE",
+"elf": null,
+"total": 892,
+"actives": 0
+},
+{
+"forme": "K09K",
+"libelle": "Bris̄ʹạthcảkạd",
+"categorie": "LIMITEE",
+"elf": "K09K",
+"total": 144,
+"actives": 115
 },
 {
 "forme": "(entreprise, forme non précisée)",
@@ -48,12 +80,12 @@
 "actives": 0
 },
 {
-"forme": "บริษัทมหาชนจำกัด",
-"libelle": "บริษัทมหาชนจำกัด",
+"forme": "O0OZ",
+"libelle": "Bris̄ʹạth mh̄āchn cảkạd",
 "categorie": "ACTIONS",
-"elf": null,
-"total": 7,
-"actives": 0
+"elf": "O0OZ",
+"total": 6,
+"actives": 5
 },
 {
 "forme": "54M6",
@@ -64,26 +96,10 @@
 "actives": 2
 },
 {
-"forme": "XTIQ",
-"libelle": "Corporation",
-"categorie": "ACTIONS",
-"elf": "XTIQ",
-"total": 3,
-"actives": 3
-},
-{
-"forme": "VSTJ",
-"libelle": "Nitibukhkhl xụ̄̀n thī̀ cạdtậng k̄hụ̂n tām kḍh̄māy phiṣ̄es̄ʹ",
+"forme": "บมจ.",
+"libelle": "บมจ.",
 "categorie": "AUTRE",
-"elf": "VSTJ",
-"total": 2,
-"actives": 2
-},
-{
-"forme": "FDRT",
-"libelle": "S̄mākhm cdthabeīyn",
-"categorie": "ASSOCIATION",
-"elf": "FDRT",
+"elf": null,
 "total": 2,
 "actives": 2
 },
@@ -96,46 +112,6 @@
 "actives": 2
 },
 {
-"forme": "46FG",
-"libelle": "Cạngh̄wạd",
-"categorie": "AUTRE",
-"elf": "46FG",
-"total": 1,
-"actives": 1
-},
-{
-"forme": "6CHY",
-"libelle": "société par actions simplifiée",
-"categorie": "ACTIONS",
-"elf": "6CHY",
-"total": 1,
-"actives": 1
-},
-{
-"forme": "EAD0",
-"libelle": "Company Limited by Shares",
-"categorie": "LIMITEE",
-"elf": "EAD0",
-"total": 1,
-"actives": 1
-},
-{
-"forme": "JUEU",
-"libelle": "H̄̂āngh̄ûns̄̀wncảkạd",
-"categorie": "AUTRE",
-"elf": "JUEU",
-"total": 1,
-"actives": 1
-},
-{
-"forme": "DKUW",
-"libelle": "Osakeyhtiö",
-"categorie": "ACTIONS",
-"elf": "DKUW",
-"total": 1,
-"actives": 1
-},
-{
 "forme": "7OYN",
 "libelle": "Public Limited Company",
 "categorie": "ACTIONS",
@@ -144,10 +120,10 @@
 "actives": 1
 },
 {
-"forme": "7AS7",
-"libelle": "Exempted Companies Limited by Shares",
-"categorie": "LIMITEE",
-"elf": "7AS7",
+"forme": "XTIQ",
+"libelle": "Corporation",
+"categorie": "ACTIONS",
+"elf": "XTIQ",
 "total": 1,
 "actives": 1
 },
@@ -164,6 +140,22 @@
 "libelle": "Naamloze vennootschap",
 "categorie": "ACTIONS",
 "elf": "R85P",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "DKUW",
+"libelle": "Osakeyhtiö",
+"categorie": "ACTIONS",
+"elf": "DKUW",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "EAD0",
+"libelle": "Company Limited by Shares",
+"categorie": "LIMITEE",
+"elf": "EAD0",
 "total": 1,
 "actives": 1
 }

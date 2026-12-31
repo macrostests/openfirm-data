@@ -1,35 +1,83 @@
 [
 {
-"forme": "54M6",
-"libelle": "besloten vennootschap met beperkte aansprakelijkheid",
+"forme": "Besloten Vennootschap",
+"libelle": "Besloten Vennootschap",
 "categorie": "LIMITEE",
-"elf": "54M6",
-"total": 164306,
-"actives": 147087
+"elf": null,
+"total": 1317393,
+"actives": 1297320
+},
+{
+"forme": "Stichting",
+"libelle": "Stichting",
+"categorie": "FONDATION",
+"elf": "V44D",
+"total": 230470,
+"actives": 229328
+},
+{
+"forme": "Vereniging van Eigenaars",
+"libelle": "Vereniging van Eigenaars",
+"categorie": "ASSOCIATION",
+"elf": "GNXT",
+"total": 154006,
+"actives": 154005
+},
+{
+"forme": "Vereniging",
+"libelle": "Vereniging",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 125832,
+"actives": 125445
 },
 {
 "forme": "(société, forme non précisée)",
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 63855,
-"actives": 1297
+"total": 65103,
+"actives": 1215
 },
 {
-"forme": "Besloten Vennootschap",
-"libelle": "Besloten Vennootschap",
-"categorie": "LIMITEE",
+"forme": "(entreprise individuelle)",
+"libelle": "(entreprise individuelle)",
+"categorie": "INDIVIDUELLE",
 "elf": null,
-"total": 58419,
+"total": 34718,
 "actives": 0
 },
 {
-"forme": "V44D",
-"libelle": "stichting",
-"categorie": "FONDATION",
-"elf": "V44D",
-"total": 10735,
-"actives": 9164
+"forme": "Vennootschap Onder Firma",
+"libelle": "Vennootschap Onder Firma",
+"categorie": "PERSONNES",
+"elf": "62Y3",
+"total": 24877,
+"actives": 0
+},
+{
+"forme": "54M6",
+"libelle": "besloten vennootschap met beperkte aansprakelijkheid",
+"categorie": "LIMITEE",
+"elf": "54M6",
+"total": 18254,
+"actives": 1548
+},
+{
+"forme": "Coöperatie",
+"libelle": "Coöperatie",
+"categorie": "COOPERATIVE",
+"elf": "NFFH",
+"total": 9218,
+"actives": 9118
+},
+{
+"forme": "Kerkgenootschap",
+"libelle": "Kerkgenootschap",
+"categorie": "ASSOCIATION",
+"elf": "L7HX",
+"total": 7460,
+"actives": 7451
 },
 {
 "forme": "4QXM",
@@ -44,8 +92,8 @@
 "libelle": "vennootschap onder firma",
 "categorie": "PERSONNES",
 "elf": "62Y3",
-"total": 3139,
-"actives": 2181
+"total": 3137,
+"actives": 2179
 },
 {
 "forme": "9AAK",
@@ -56,27 +104,51 @@
 "actives": 2286
 },
 {
-"forme": "Stichting",
-"libelle": "Stichting",
-"categorie": "FONDATION",
-"elf": "V44D",
-"total": 2564,
-"actives": 0
+"forme": "Naamloze Vennootschap",
+"libelle": "Naamloze Vennootschap",
+"categorie": "ACTIONS",
+"elf": "B5PM",
+"total": 2693,
+"actives": 2593
 },
 {
 "forme": "CODH",
 "libelle": "commanditaire vennootschap",
 "categorie": "PERSONNES",
 "elf": "CODH",
-"total": 2423,
-"actives": 1866
+"total": 2421,
+"actives": 1864
 },
 {
 "forme": "(entreprise, forme non précisée)",
 "libelle": "(entreprise, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 2335,
+"total": 1988,
+"actives": 0
+},
+{
+"forme": "V44D",
+"libelle": "stichting",
+"categorie": "FONDATION",
+"elf": "V44D",
+"total": 1628,
+"actives": 70
+},
+{
+"forme": "Publiekrechtelijke Rechtspersoon",
+"libelle": "Publiekrechtelijke Rechtspersoon",
+"categorie": "AUTRE",
+"elf": "A0W7",
+"total": 949,
+"actives": 934
+},
+{
+"forme": "Commanditaire Vennootschap",
+"libelle": "Commanditaire Vennootschap",
+"categorie": "PERSONNES",
+"elf": "CODH",
+"total": 706,
 "actives": 0
 },
 {
@@ -84,95 +156,79 @@
 "libelle": "naamloze vennootschap",
 "categorie": "ACTIONS",
 "elf": "B5PM",
-"total": 1899,
-"actives": 1326
-},
-{
-"forme": "L7HX",
-"libelle": "kerkgenootschap",
-"categorie": "ASSOCIATION",
-"elf": "L7HX",
-"total": 1523,
-"actives": 1354
-},
-{
-"forme": "Vennootschap Onder Firma",
-"libelle": "Vennootschap Onder Firma",
-"categorie": "PERSONNES",
-"elf": "62Y3",
-"total": 1474,
-"actives": 0
-},
-{
-"forme": "33MN",
-"libelle": "vereniging met volledige rechtsbevoegdheid",
-"categorie": "ASSOCIATION",
-"elf": "33MN",
-"total": 1378,
-"actives": 1184
-},
-{
-"forme": "8VFX",
-"libelle": "vereniging met beperkte rechtsbevoegdheid",
-"categorie": "ASSOCIATION",
-"elf": "8VFX",
-"total": 794,
-"actives": 547
-},
-{
-"forme": "NFFH",
-"libelle": "coöperatie",
-"categorie": "COOPERATIVE",
-"elf": "NFFH",
-"total": 771,
-"actives": 583
+"total": 599,
+"actives": 71
 },
 {
 "forme": "JHK5",
 "libelle": "fonds voor gemene rekening",
 "categorie": "AUTRE",
 "elf": "JHK5",
-"total": 296,
-"actives": 272
+"total": 291,
+"actives": 267
 },
 {
-"forme": "Coöperatie",
-"libelle": "Coöperatie",
+"forme": "8VFX",
+"libelle": "vereniging met beperkte rechtsbevoegdheid",
+"categorie": "ASSOCIATION",
+"elf": "8VFX",
+"total": 247,
+"actives": 0
+},
+{
+"forme": "L7HX",
+"libelle": "kerkgenootschap",
+"categorie": "ASSOCIATION",
+"elf": "L7HX",
+"total": 230,
+"actives": 62
+},
+{
+"forme": "Besloten vennootschap",
+"libelle": "Besloten vennootschap",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 219,
+"actives": 0
+},
+{
+"forme": "NFFH",
+"libelle": "coöperatie",
 "categorie": "COOPERATIVE",
 "elf": "NFFH",
-"total": 275,
-"actives": 0
+"total": 205,
+"actives": 17
 },
 {
-"forme": "Naamloze Vennootschap",
-"libelle": "Naamloze Vennootschap",
-"categorie": "ACTIONS",
-"elf": "B5PM",
-"total": 226,
-"actives": 0
-},
-{
-"forme": "Commanditaire Vennootschap",
-"libelle": "Commanditaire Vennootschap",
-"categorie": "PERSONNES",
-"elf": "CODH",
-"total": 170,
-"actives": 0
-},
-{
-"forme": "A0W7",
-"libelle": "publiekrechtelijke rechtspersoon",
-"categorie": "AUTRE",
-"elf": "A0W7",
-"total": 129,
-"actives": 115
-},
-{
-"forme": "Vereniging",
-"libelle": "Vereniging",
+"forme": "33MN",
+"libelle": "vereniging met volledige rechtsbevoegdheid",
 "categorie": "ASSOCIATION",
+"elf": "33MN",
+"total": 197,
+"actives": 5
+},
+{
+"forme": "Onderlinge Waarborgmaatschappij",
+"libelle": "Onderlinge Waarborgmaatschappij",
+"categorie": "PERSONNES",
+"elf": "DEO1",
+"total": 162,
+"actives": 162
+},
+{
+"forme": "Overige Privaatrechtelijke Rechtspersoon",
+"libelle": "Overige Privaatrechtelijke Rechtspersoon",
+"categorie": "AUTRE",
+"elf": "M1IZ",
+"total": 98,
+"actives": 98
+},
+{
+"forme": "Kapitaalvennootschap buiten EER",
+"libelle": "Kapitaalvennootschap buiten EER",
+"categorie": "AUTRE",
 "elf": null,
-"total": 128,
+"total": 92,
 "actives": 0
 },
 {
@@ -184,20 +240,20 @@
 "actives": 64
 },
 {
-"forme": "DEO1",
-"libelle": "onderlinge waarborgmaatschappij",
-"categorie": "PERSONNES",
-"elf": "DEO1",
-"total": 73,
-"actives": 61
+"forme": "Kapitaalvennootschap binnen EER",
+"libelle": "Kapitaalvennootschap binnen EER",
+"categorie": "AUTRE",
+"elf": null,
+"total": 76,
+"actives": 0
 },
 {
-"forme": "GNXT",
-"libelle": "vereniging van eigenaars",
-"categorie": "ASSOCIATION",
-"elf": "GNXT",
-"total": 60,
-"actives": 60
+"forme": "Overige buitenlandse rechtspersoon of vennootschap",
+"libelle": "Overige buitenlandse rechtspersoon of vennootschap",
+"categorie": "AUTRE",
+"elf": null,
+"total": 43,
+"actives": 0
 },
 {
 "forme": "DQMJ",
@@ -216,12 +272,60 @@
 "actives": 16
 },
 {
-"forme": "BBEB",
-"libelle": "Europese naamloze vennootschap (Societas Europaea)",
+"forme": "Europese Vennootschap (SE)",
+"libelle": "Europese Vennootschap (SE)",
 "categorie": "ACTIONS",
-"elf": "BBEB",
-"total": 17,
+"elf": null,
+"total": 31,
+"actives": 31
+},
+{
+"forme": "Buitenlandse Rechtsvorm",
+"libelle": "Buitenlandse Rechtsvorm",
+"categorie": "AUTRE",
+"elf": null,
+"total": 30,
+"actives": 0
+},
+{
+"forme": "Publiekrechtelijke rechtspersoon",
+"libelle": "Publiekrechtelijke rechtspersoon",
+"categorie": "AUTRE",
+"elf": "A0W7",
+"total": 29,
+"actives": 0
+},
+{
+"forme": "Besloten vennootschap met gewone structuur",
+"libelle": "Besloten vennootschap met gewone structuur",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 16,
+"actives": 0
+},
+{
+"forme": "A0W7",
+"libelle": "publiekrechtelijke rechtspersoon",
+"categorie": "AUTRE",
+"elf": "A0W7",
+"total": 14,
+"actives": 1
+},
+{
+"forme": "MZB1",
+"libelle": "Besloten Vennootschap",
+"categorie": "LIMITEE",
+"elf": "MZB1",
+"total": 12,
 "actives": 11
+},
+{
+"forme": "DEO1",
+"libelle": "onderlinge waarborgmaatschappij",
+"categorie": "PERSONNES",
+"elf": "DEO1",
+"total": 12,
+"actives": 0
 },
 {
 "forme": "R85P",
@@ -232,12 +336,12 @@
 "actives": 12
 },
 {
-"forme": "MZB1",
-"libelle": "Besloten Vennootschap",
-"categorie": "LIMITEE",
-"elf": "MZB1",
-"total": 12,
-"actives": 11
+"forme": "(Lagere) overheidsorganisaties",
+"libelle": "(Lagere) overheidsorganisaties",
+"categorie": "AUTRE",
+"elf": null,
+"total": 11,
+"actives": 0
 },
 {
 "forme": "2HBR",
@@ -256,12 +360,28 @@
 "actives": 9
 },
 {
+"forme": "Buitenlandse rechtsvorm",
+"libelle": "Buitenlandse rechtsvorm",
+"categorie": "AUTRE",
+"elf": null,
+"total": 8,
+"actives": 0
+},
+{
 "forme": "3W7E",
 "libelle": "Besloten Vennootschap",
 "categorie": "LIMITEE",
 "elf": "3W7E",
 "total": 6,
 "actives": 6
+},
+{
+"forme": "BBEB",
+"libelle": "Europese naamloze vennootschap (Societas Europaea)",
+"categorie": "ACTIONS",
+"elf": "BBEB",
+"total": 6,
+"actives": 0
 },
 {
 "forme": "SGST",
@@ -272,10 +392,26 @@
 "actives": 6
 },
 {
+"forme": "Naamloze vennootschap",
+"libelle": "Naamloze vennootschap",
+"categorie": "ACTIONS",
+"elf": "B5PM",
+"total": 6,
+"actives": 0
+},
+{
 "forme": "UNJ2",
 "libelle": "rederij",
 "categorie": "AUTRE",
 "elf": "UNJ2",
+"total": 6,
+"actives": 6
+},
+{
+"forme": "K65D",
+"libelle": "SA à conseil d'administration (s.a.i.)",
+"categorie": "ACTIONS",
+"elf": "K65D",
 "total": 6,
 "actives": 6
 },
@@ -288,27 +424,19 @@
 "actives": 5
 },
 {
-"forme": "K65D",
-"libelle": "SA à conseil d'administration (s.a.i.)",
-"categorie": "ACTIONS",
-"elf": "K65D",
-"total": 6,
-"actives": 6
-},
-{
-"forme": "M1IZ",
-"libelle": "Overige Privaatrechtelijke Rechtspersoon",
-"categorie": "AUTRE",
-"elf": "M1IZ",
-"total": 6,
-"actives": 5
-},
-{
 "forme": "6QQB",
 "libelle": "Aktiengesellschaft",
 "categorie": "ACTIONS",
 "elf": "6QQB",
 "total": 5,
+"actives": 4
+},
+{
+"forme": "XJHM",
+"libelle": "Aktiebolag",
+"categorie": "ACTIONS",
+"elf": "XJHM",
+"total": 4,
 "actives": 4
 },
 {
@@ -328,28 +456,12 @@
 "actives": 3
 },
 {
-"forme": "EZQW",
-"libelle": "rechtspersoon in oprichting",
-"categorie": "AUTRE",
-"elf": "EZQW",
-"total": 4,
-"actives": 2
-},
-{
-"forme": "XJHM",
-"libelle": "Aktiebolag",
-"categorie": "ACTIONS",
-"elf": "XJHM",
-"total": 4,
-"actives": 4
-},
-{
-"forme": "6CHY",
-"libelle": "société par actions simplifiée",
-"categorie": "ACTIONS",
-"elf": "6CHY",
+"forme": "Vereniging met volledige rechtsbevoegdheid",
+"libelle": "Vereniging met volledige rechtsbevoegdheid",
+"categorie": "ASSOCIATION",
+"elf": "33MN",
 "total": 3,
-"actives": 3
+"actives": 0
 },
 {
 "forme": "XLWA",
@@ -360,66 +472,34 @@
 "actives": 3
 },
 {
-"forme": "HZEH",
-"libelle": "Limited Liability Company",
-"categorie": "LIMITEE",
-"elf": "HZEH",
+"forme": "6CHY",
+"libelle": "société par actions simplifiée",
+"categorie": "ACTIONS",
+"elf": "6CHY",
 "total": 3,
 "actives": 3
 },
 {
-"forme": "1A0A",
-"libelle": "Besloten vennootschap",
+"forme": "HZEH",
+"libelle": "Limited Liability Company",
 "categorie": "LIMITEE",
-"elf": "1A0A",
+"elf": "HZEH",
 "total": 2,
 "actives": 2
-},
-{
-"forme": "XTIQ",
-"libelle": "Corporation",
-"categorie": "ACTIONS",
-"elf": "XTIQ",
-"total": 2,
-"actives": 2
-},
-{
-"forme": "LGWG",
-"libelle": "Designated Activity Company",
-"categorie": "LIMITEE",
-"elf": "LGWG",
-"total": 2,
-"actives": 2
-},
-{
-"forme": "6EH6",
-"libelle": "company limited by shares",
-"categorie": "LIMITEE",
-"elf": "6EH6",
-"total": 2,
-"actives": 2
-},
-{
-"forme": "BYQJ",
-"libelle": "Bankaktiebolag",
-"categorie": "ACTIONS",
-"elf": "BYQJ",
-"total": 2,
-"actives": 2
-},
-{
-"forme": "B6ES",
-"libelle": "Public Limited Company",
-"categorie": "ACTIONS",
-"elf": "B6ES",
-"total": 2,
-"actives": 1
 },
 {
 "forme": "QVPB",
 "libelle": "Société anonyme",
 "categorie": "ACTIONS",
 "elf": "QVPB",
+"total": 2,
+"actives": 2
+},
+{
+"forme": "1A0A",
+"libelle": "Besloten vennootschap",
+"categorie": "LIMITEE",
+"elf": "1A0A",
 "total": 2,
 "actives": 2
 },
@@ -432,12 +512,28 @@
 "actives": 2
 },
 {
-"forme": "5VCF",
-"libelle": "SA à directoire (s.a.i.)",
+"forme": "BYQJ",
+"libelle": "Bankaktiebolag",
 "categorie": "ACTIONS",
-"elf": "5VCF",
-"total": 1,
-"actives": 1
+"elf": "BYQJ",
+"total": 2,
+"actives": 2
+},
+{
+"forme": "6EH6",
+"libelle": "company limited by shares",
+"categorie": "LIMITEE",
+"elf": "6EH6",
+"total": 2,
+"actives": 2
+},
+{
+"forme": "LGWG",
+"libelle": "Designated Activity Company",
+"categorie": "LIMITEE",
+"elf": "LGWG",
+"total": 2,
+"actives": 2
 },
 {
 "forme": "5RCH",
@@ -448,28 +544,12 @@
 "actives": 1
 },
 {
-"forme": "5WU6",
-"libelle": "Europees Economisch Samenwerkingsverband",
-"categorie": "AUTRE",
-"elf": "5WU6",
+"forme": "8Z6G",
+"libelle": "Kommanditgesellschaft",
+"categorie": "PERSONNES",
+"elf": "8Z6G",
 "total": 1,
 "actives": 1
-},
-{
-"forme": "INTY",
-"libelle": "Etaireia Periorismenis Efthynis me engyisi, kai pou echei metochiko kefalaio",
-"categorie": "AUTRE",
-"elf": "INTY",
-"total": 1,
-"actives": 0
-},
-{
-"forme": "ADF8",
-"libelle": "Coöperatie",
-"categorie": "COOPERATIVE",
-"elf": "ADF8",
-"total": 1,
-"actives": 0
 },
 {
 "forme": "92JZ",
@@ -480,10 +560,58 @@
 "actives": 0
 },
 {
-"forme": "8Z6G",
-"libelle": "Kommanditgesellschaft",
-"categorie": "PERSONNES",
-"elf": "8Z6G",
+"forme": "Buitenlandse ondernemingen",
+"libelle": "Buitenlandse ondernemingen",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Besloten Vennootschap i.o.",
+"libelle": "Besloten Vennootschap i.o.",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "B6ES",
+"libelle": "Public Limited Company",
+"categorie": "ACTIONS",
+"elf": "B6ES",
+"total": 1,
+"actives": 0
+},
+{
+"forme": "BPLS",
+"libelle": "Uždarosios akcinės bendrovės",
+"categorie": "AUTRE",
+"elf": "BPLS",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "ADF8",
+"libelle": "Coöperatie",
+"categorie": "COOPERATIVE",
+"elf": "ADF8",
+"total": 1,
+"actives": 0
+},
+{
+"forme": "5VCF",
+"libelle": "SA à directoire (s.a.i.)",
+"categorie": "ACTIONS",
+"elf": "5VCF",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "JXDX",
+"libelle": "Societas Europaea",
+"categorie": "ACTIONS",
+"elf": "JXDX",
 "total": 1,
 "actives": 1
 },
@@ -496,12 +624,12 @@
 "actives": 1
 },
 {
-"forme": "EQOV",
-"libelle": "Aktiengesellschaft",
-"categorie": "ACTIONS",
-"elf": "EQOV",
+"forme": "Europees economisch samenwerkingsverband",
+"libelle": "Europees economisch samenwerkingsverband",
+"categorie": "AUTRE",
+"elf": "5WU6",
 "total": 1,
-"actives": 1
+"actives": 0
 },
 {
 "forme": "DP3Q",
@@ -520,12 +648,28 @@
 "actives": 0
 },
 {
-"forme": "BPLS",
-"libelle": "Uždarosios akcinės bendrovės",
-"categorie": "AUTRE",
-"elf": "BPLS",
+"forme": "EQOV",
+"libelle": "Aktiengesellschaft",
+"categorie": "ACTIONS",
+"elf": "EQOV",
 "total": 1,
 "actives": 1
+},
+{
+"forme": "Europese naamloze vennootschap (SE)",
+"libelle": "Europese naamloze vennootschap (SE)",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "EZQW",
+"libelle": "rechtspersoon in oprichting",
+"categorie": "AUTRE",
+"elf": "EZQW",
+"total": 1,
+"actives": 0
 },
 {
 "forme": "KMFX",
@@ -536,26 +680,18 @@
 "actives": 0
 },
 {
-"forme": "JXDX",
-"libelle": "Societas Europaea",
-"categorie": "ACTIONS",
-"elf": "JXDX",
+"forme": "INTY",
+"libelle": "Etaireia Periorismenis Efthynis me engyisi, kai pou echei metochiko kefalaio",
+"categorie": "AUTRE",
+"elf": "INTY",
 "total": 1,
-"actives": 1
+"actives": 0
 },
 {
-"forme": "P65N",
-"libelle": "Naamloze vennootschap",
-"categorie": "ACTIONS",
-"elf": "P65N",
-"total": 1,
-"actives": 1
-},
-{
-"forme": "P418",
-"libelle": "Società Per Azioni",
-"categorie": "ACTIONS",
-"elf": "P418",
+"forme": "N5NT",
+"libelle": "Besloten vennootschap met beperkte aansprakelijkheid",
+"categorie": "LIMITEE",
+"elf": "N5NT",
 "total": 1,
 "actives": 1
 },
@@ -576,6 +712,30 @@
 "actives": 0
 },
 {
+"forme": "M1IZ",
+"libelle": "Overige Privaatrechtelijke Rechtspersoon",
+"categorie": "AUTRE",
+"elf": "M1IZ",
+"total": 1,
+"actives": 0
+},
+{
+"forme": "P65N",
+"libelle": "Naamloze vennootschap",
+"categorie": "ACTIONS",
+"elf": "P65N",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "P418",
+"libelle": "Società Per Azioni",
+"categorie": "ACTIONS",
+"elf": "P418",
+"total": 1,
+"actives": 1
+},
+{
 "forme": "NAQG",
 "libelle": "Local Company Limited by Shares",
 "categorie": "LIMITEE",
@@ -584,10 +744,10 @@
 "actives": 1
 },
 {
-"forme": "N5NT",
-"libelle": "Besloten vennootschap met beperkte aansprakelijkheid",
-"categorie": "LIMITEE",
-"elf": "N5NT",
+"forme": "VHIY",
+"libelle": "Cooperatie",
+"categorie": "COOPERATIVE",
+"elf": "VHIY",
 "total": 1,
 "actives": 1
 },
@@ -608,12 +768,12 @@
 "actives": 1
 },
 {
-"forme": "VHIY",
-"libelle": "Cooperatie",
-"categorie": "COOPERATIVE",
-"elf": "VHIY",
+"forme": "WBKH",
+"libelle": "Private Limited Company",
+"categorie": "LIMITEE",
+"elf": "WBKH",
 "total": 1,
-"actives": 1
+"actives": 0
 },
 {
 "forme": "W2SQ",
@@ -632,12 +792,12 @@
 "actives": 1
 },
 {
-"forme": "WBKH",
-"libelle": "Private Limited Company",
-"categorie": "LIMITEE",
-"elf": "WBKH",
+"forme": "XTIQ",
+"libelle": "Corporation",
+"categorie": "ACTIONS",
+"elf": "XTIQ",
 "total": 1,
-"actives": 0
+"actives": 1
 },
 {
 "forme": "Z0EY",
