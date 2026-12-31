@@ -39,22 +39,24 @@ def _js(R, P, base, b, motif=r"claim|api|core|search|liquid|unp"):
         print("    >", x[:260], flush=True)
 
 
+def _prog(R, P, u, motifs):
+    b = _essai(R, P, u, timeout=120); t = b.decode("utf-8", "replace")
+    A = sorted({x for x in re.findall(r"[\"'`]([^\"'`\s]{4,200})[\"'`]", t) if re.search(r"^https?://|^/?(?:spd|api|tech|odata|opendata|assets|portal)/|find\?|aggregate|collection", x)}); print("    adresses :", [a for a in A if "w3.org" not in a][:90], flush=True); vu = 0
+    for m in re.finditer(motifs, t):
+        vu += 1
+        if vu <= 14:
+            print("    ~", re.sub(r"\s+", " ", t[max(0, m.start() - 220):m.end() + 320]), flush=True)
+    return t
+
+
 def sonde(R):
-    # 31.12 : grp.nalog.gov.by (un numéro à la fois) répond 429 après cinq demandes : ne plus l'interroger.
+    # 31.12 : grp.nalog.gov.by (un numéro à la fois) répond 429 après cinq demandes : ne plus l'interroger. Registre des PME (lkfl) : captcha.
     P = R.Poli()
-    _essai(R, P, "https://justbel.info/robots.txt", voir=600); _essai(R, P, "https://core.justbel.info/robots.txt", voir=300)
-    T = b""
-    for u in ("https://justbel.info/claim", "https://justbel.info/claim/search", "https://justbel.info/claim/liquidation", "https://justbel.info/claim/acts", "https://justbel.info/journal"):
-        b = _essai(R, P, u); T += b
-        if b:
-            _liens(b, r"claim|page|pdf|journal"); print("    champs :", re.findall(r"<(?:input|select)[^>]*?(?:name|placeholder|id)=\"([^\"]{1,60})", b.decode("utf-8", "replace"))[:30], flush=True)
-    _js(R, P, "https://justbel.info/", T)
-    b = _essai(R, P, "https://lkfl.portal.nalog.gov.by/debtor/", voir=2500)
-    if b:
-        _liens(b, r"debt|xls|zip|csv|captcha")
-    b = _essai(R, P, "https://lkfl.portal.nalog.gov.by/en/smp-registry"); x = b.decode("utf-8", "replace"); print("    captcha :", len(re.findall("(?i)captcha", x)), "| champs :", re.findall(r"<(?:input|select)[^>]*?name=\"([^\"]{1,80})", x)[:20], flush=True)
-    for u in ("https://portal.eaeunion.org/robots.txt", "https://tech.eaeunion.org/robots.txt", "https://nsi.eaeunion.org/robots.txt", "https://opendata.eaeunion.org/robots.txt",
-              "https://portal.eaeunion.org/", "https://tech.eaeunion.org/", "https://nsi.eaeunion.org/", "https://opendata.eaeunion.org/", "https://tech.eaeunion.org/tech/registers/35-1/ru/registryList/conformityDocs"):
-        b = _essai(R, P, u, voir=500)
-        if b and not u.endswith("txt"):
-            _liens(b, r"regist|reestr|data|sites"); print("    programmes :", re.findall(r'src="([^"]+\.js[^"]*)"', b.decode("utf-8", "replace"))[:12], flush=True)
+    _prog(R, P, "https://tech.eaeunion.org/tech/registers/35-1/main.fbb5a395c00af5a0.js", r"spd/find|collection=|conformityDocs[\"'`]|spd/count")
+    _prog(R, P, "https://tech.eaeunion.org/main.a2ce1f28e1be27e5.js", r"spd/find|collection=")
+    _prog(R, P, "https://opendata.eaeunion.org/main.cf1822611b25a29d.js", r"spd/find|collection=|licen[cs]e|/odata")
+    _prog(R, P, "https://nsi.eaeunion.org/assets/index.5d4715e8.js", r"/api/v?\d?/?[a-z]+|baseURL")
+    b = _essai(R, P, "https://justbel.info/claim/search?name=" + urllib.parse.quote("ООО")); x = b.decode("utf-8", "replace")
+    print("    justbel : numéros à 9 chiffres", len(set(re.findall(r"\b\d{9}\b", x))), "| dates", len(re.findall(r"\d\d\.\d\d\.\d{4}", x)), "| page=", sorted(set(re.findall(r"page=\d+", x)))[:10], "| totaux", re.findall(r"(?i)(?:найдено|всего|total)[^<]{0,60}", x)[:8], flush=True)
+    print("    clés :", sorted(set(re.findall(r'\\\\?"([A-Za-z]{3,30})\\\\?":', x)))[:80], flush=True)
+    b = _essai(R, P, "https://lkfl.portal.nalog.gov.by/debtor/"); print("    page :", re.sub(r"\s+", " ", b.decode("utf-8", "replace"))[:1700], flush=True)
