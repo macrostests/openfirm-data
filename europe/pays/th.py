@@ -23,38 +23,38 @@ def _liens(b, u, motif):
 
 
 def sonde(R):
-    import io
+    import io, os, zipfile
     pd = R.pd
-    t = _voir(R, "https://huggingface.co/datasets/crjg/thailand-companies/raw/main/README.md").decode("utf-8", "replace")
-    for i in range(0, len(t), 800):
-        print("[lic]", t[i:i + 800].replace("\n", " // "), flush=True)
-    t = _voir(R, "https://huggingface.co/datasets/spicydog/open-public-company-info/raw/main/data/th/README.md").decode("utf-8", "replace")
-    for i in range(0, len(t), 800):
-        print("[spi]", t[i:i + 800].replace("\n", " // "), flush=True)
-    b = _voir(R, "https://huggingface.co/datasets/spicydog/open-public-company-info/resolve/main/data/th/dbd_public_companies.parquet")
-    d = pd.read_parquet(io.BytesIO(b)); print("[spi]", d.shape, list(d.columns), {c: d[c].astype(str).value_counts().head(5).to_dict() for c in d.columns if d[c].astype(str).nunique() < 15}, flush=True)
     masque = lambda v: re.sub(r"[A-Za-zก-๙]", "x", re.sub(r"\d", "9", str(v)))[:26]
-    b = _voir(R, "https://userdb.diw.go.th/factory/P40.xls", 0, 60_000_000); d = pd.read_excel(io.BytesIO(b), dtype=str)
-    for c in d.columns:
-        s = d[c].dropna(); print("[diw]", c, len(s), s.nunique(), [masque(v) for v in s.head(3)], flush=True)
-    for u in ("https://samutsakhon.gdcatalog.go.th/dataset/fdc0d1da-651f-492b-8de5-d275673fcfc6/resource/3c2025ff-7b5d-4f23-b5a0-6757fe6ea947/download/list_entrepreneur_registered.csv", "https://lopburi.gdcatalog.go.th/dataset/8321a256-80f7-4377-bcd8-5c8228185178/resource/cfbd4af6-d92e-4e9e-ba0f-f3bf95c27ae9/download/newniti.csv", "https://diw-dataset.diw.go.th/dataset/22b45c1b-052b-44bb-afcc-030b4bd10ade/resource/b0cd1509-7831-4ba8-8af4-794a4ab64957/download/fac-10scurve.csv"):
-        b = _voir(R, u, 0, 60_000_000)
-        for e in ("utf-8-sig", "cp874"):
-            try:
-                d = pd.read_csv(io.StringIO(b.decode(e)), dtype=str, on_bad_lines="skip"); print("[prov]", d.shape, list(d.columns)[:20], [masque(v) for v in d.iloc[0]][:15], flush=True); break
-            except Exception as x:
-                print("[prov]", type(x).__name__, flush=True)
-    for u in ("https://opendata.sme.go.th/dataset/", "https://opendata.sme.go.th/dataset/msme-financial-statements"):
-        b = _voir(R, u, 0); print("[sme]", _liens(b, u, r"(?i)download/|/dataset/[\w-]+$")[:40], flush=True); time.sleep(10)
-    if R.permis("https://thaismegp.sme.go.th/smes"):
-        p, n, g = R._chrome(); V = []
-        g.on("response", lambda r: V.append((r.status, r.request.method, r.url[:180], r.headers.get("content-type"))) if r.request.resource_type in ("xhr", "fetch", "document") else None)
+    print("[rd]", (_voir(R, "https://data.rd.go.th/robots.txt")).decode("utf-8", "replace")[:300], flush=True)
+    u = "https://data.rd.go.th/dataset/vat_taxpayeraddress_10_01"
+    b = _voir(R, u, 6000); L = _liens(b, u, r"(?i)download|/resource/|[.](csv|xlsx?|zip)"); print("[rd]", L, flush=True)
+    for v in [x for x in L if "/dataset/" in x and "/resource/" in x and "download" not in x][:2]:
+        time.sleep(10); c = _voir(R, v, 2500); L += _liens(c, v, r"(?i)[.](csv|xlsx?|zip)|/download")
+    F = sorted({x for x in L if re.search(r"(?i)[.](csv|xlsx?|zip)($|[?])|/download/", x)}); print("[rd] fichiers", F, flush=True)
+    for f in F[:3]:
         try:
-            g.goto("https://thaismegp.sme.go.th/smes", wait_until="domcontentloaded", timeout=60000); g.wait_for_timeout(12000)
-            print("[smegp]", V[:30], flush=True)
-            x = g.locator("body").inner_text(); print("[smegp]", len(x), g.locator("tbody tr").count(), g.locator("th").all_inner_texts()[:20], [masque(l) if re.search(r"จำกัด|บริษัท|\d{6}", l) else l[:90] for l in x.split("\n") if l.strip()][:60], [(i.get_attribute("placeholder"), i.get_attribute("type")) for i in g.locator("input").all()][:15], "captcha" in g.content().lower(), flush=True)
+            if not R.permis(f):
+                print("[rd] robots interdit", f, flush=True); continue
+            time.sleep(10); n = R.telecharger(f, "/tmp/v.bin"); t = open("/tmp/v.bin", "rb").read(400000); print("[rd]", n, t[:4], f[-60:], flush=True)
+            if t[:2] == b"PK":
+                z = zipfile.ZipFile("/tmp/v.bin"); I = [(i.filename, i.file_size) for i in z.infolist()]; print("[rd] zip", I[:10], len(I), flush=True); t = z.open(I[0][0]).read(400000)
+            for e in ("utf-8-sig", "cp874"):
+                try:
+                    s = t[:t.rfind(b"\n")].decode(e); break
+                except Exception:
+                    s = ""
+            l = s.split("\n"); print("[rd]", e, len(l), l[0][:500], [masque(x) for x in l[1].split(",")][:25] if len(l) > 1 else "", flush=True)
         except Exception as x:
-            print("[smegp]", V[:10], type(x).__name__, str(x)[:200], flush=True)
-        n.close(); p.stop()
-    else:
-        print("[smegp] robots interdit ou illisible", flush=True)
+            print("[rd]", type(x).__name__, str(x)[:200], flush=True)
+    for k in ("factype2", "factype3", "fac-eec-class3", "factype101-105-106", "dataset_chem", "dataset_o16"):
+        time.sleep(10); u = "https://diw-dataset.diw.go.th/dataset/" + k; b = _voir(R, u, 0); t = b.decode("utf-8", "replace")
+        L = _liens(b, u, r"(?i)/download/"); print("[diw]", k, L, re.findall(r"(?i)Open Data Common|Creative Commons[^<]*|License not specified", t)[:2], flush=True)
+        for f in L[:2]:
+            time.sleep(10); c = _voir(R, f, 0, 90_000_000)
+            for e in ("utf-8-sig", "cp874"):
+                try:
+                    d = pd.read_csv(io.StringIO(c.decode(e)), dtype=str, on_bad_lines="skip"); print("[diw]", d.shape, list(d.columns)[:30], flush=True); break
+                except Exception as x:
+                    print("[diw]", type(x).__name__, flush=True)
+    u = "https://data.moc.go.th/OpenData/Juristic"; b = _voir(R, u, 2500); print("[moc]", _liens(b, u, r"(?i)download|csv|api|juristic|xls")[:30], flush=True)
