@@ -1,5 +1,69 @@
 [
 {
+"forme": "ООО",
+"libelle": "ООО",
+"categorie": "AUTRE",
+"elf": null,
+"total": 20184,
+"actives": 0
+},
+{
+"forme": "УП",
+"libelle": "УП",
+"categorie": "AUTRE",
+"elf": null,
+"total": 7422,
+"actives": 0
+},
+{
+"forme": "ИП",
+"libelle": "ИП",
+"categorie": "AUTRE",
+"elf": null,
+"total": 6270,
+"actives": 0
+},
+{
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 4651,
+"actives": 8
+},
+{
+"forme": "ОАО",
+"libelle": "ОАО",
+"categorie": "AUTRE",
+"elf": null,
+"total": 2863,
+"actives": 0
+},
+{
+"forme": "ОДО",
+"libelle": "ОДО",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1095,
+"actives": 0
+},
+{
+"forme": "ЗАО",
+"libelle": "ЗАО",
+"categorie": "AUTRE",
+"elf": null,
+"total": 896,
+"actives": 0
+},
+{
+"forme": "(entreprise individuelle)",
+"libelle": "(entreprise individuelle)",
+"categorie": "INDIVIDUELLE",
+"elf": null,
+"total": 327,
+"actives": 0
+},
+{
 "forme": "(entreprise, forme non précisée)",
 "libelle": "(entreprise, forme non précisée)",
 "categorie": "AUTRE",
@@ -8,12 +72,44 @@
 "actives": 0
 },
 {
+"forme": "КУП",
+"libelle": "КУП",
+"categorie": "AUTRE",
+"elf": null,
+"total": 65,
+"actives": 0
+},
+{
+"forme": "РУП",
+"libelle": "РУП",
+"categorie": "AUTRE",
+"elf": null,
+"total": 49,
+"actives": 0
+},
+{
+"forme": "ЧУП",
+"libelle": "ЧУП",
+"categorie": "AUTRE",
+"elf": null,
+"total": 31,
+"actives": 0
+},
+{
 "forme": "AABD",
 "libelle": "Tavarystva z abmezhavanaj adkaznascyu",
 "categorie": "AUTRE",
 "elf": "AABD",
-"total": 20,
-"actives": 20
+"total": 19,
+"actives": 19
+},
+{
+"forme": "КФХ",
+"libelle": "КФХ",
+"categorie": "AUTRE",
+"elf": null,
+"total": 19,
+"actives": 0
 },
 {
 "forme": "106J",
@@ -32,12 +128,172 @@
 "actives": 12
 },
 {
-"forme": "(société, forme non précisée)",
-"libelle": "(société, forme non précisée)",
+"forme": "КСУП",
+"libelle": "КСУП",
 "categorie": "AUTRE",
 "elf": null,
-"total": 8,
-"actives": 8
+"total": 10,
+"actives": 0
+},
+{
+"forme": "ЧПУП",
+"libelle": "ЧПУП",
+"categorie": "AUTRE",
+"elf": null,
+"total": 7,
+"actives": 0
+},
+{
+"forme": "СПК",
+"libelle": "СПК",
+"categorie": "AUTRE",
+"elf": null,
+"total": 7,
+"actives": 0
+},
+{
+"forme": "ЧТУП",
+"libelle": "ЧТУП",
+"categorie": "AUTRE",
+"elf": null,
+"total": 7,
+"actives": 0
+},
+{
+"forme": "ГРУП",
+"libelle": "ГРУП",
+"categorie": "AUTRE",
+"elf": null,
+"total": 6,
+"actives": 0
+},
+{
+"forme": "СХУП",
+"libelle": "СХУП",
+"categorie": "AUTRE",
+"elf": null,
+"total": 6,
+"actives": 0
+},
+{
+"forme": "СООО",
+"libelle": "СООО",
+"categorie": "AUTRE",
+"elf": null,
+"total": 5,
+"actives": 0
+},
+{
+"forme": "ИООО",
+"libelle": "ИООО",
+"categorie": "AUTRE",
+"elf": null,
+"total": 4,
+"actives": 0
+},
+{
+"forme": "ЧТПУП",
+"libelle": "ЧТПУП",
+"categorie": "AUTRE",
+"elf": null,
+"total": 4,
+"actives": 0
+},
+{
+"forme": "ЧПТУП",
+"libelle": "ЧПТУП",
+"categorie": "AUTRE",
+"elf": null,
+"total": 3,
+"actives": 0
+},
+{
+"forme": "КСХУП",
+"libelle": "КСХУП",
+"categorie": "AUTRE",
+"elf": null,
+"total": 3,
+"actives": 0
+},
+{
+"forme": "РПХУП",
+"libelle": "РПХУП",
+"categorie": "AUTRE",
+"elf": null,
+"total": 2,
+"actives": 0
+},
+{
+"forme": "СЗАО",
+"libelle": "СЗАО",
+"categorie": "AUTRE",
+"elf": null,
+"total": 2,
+"actives": 0
+},
+{
+"forme": "ПТЧУП",
+"libelle": "ПТЧУП",
+"categorie": "AUTRE",
+"elf": null,
+"total": 2,
+"actives": 0
+},
+{
+"forme": "КХ",
+"libelle": "КХ",
+"categorie": "AUTRE",
+"elf": null,
+"total": 2,
+"actives": 0
+},
+{
+"forme": "КТУП",
+"libelle": "КТУП",
+"categorie": "AUTRE",
+"elf": null,
+"total": 2,
+"actives": 0
+},
+{
+"forme": "ПУП",
+"libelle": "ПУП",
+"categorie": "AUTRE",
+"elf": null,
+"total": 2,
+"actives": 0
+},
+{
+"forme": "ИУП",
+"libelle": "ИУП",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "КЖУП",
+"libelle": "КЖУП",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "ДУП",
+"libelle": "ДУП",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "ДСУП",
+"libelle": "ДСУП",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 0
 },
 {
 "forme": "SMCI",
@@ -46,5 +302,141 @@
 "elf": "SMCI",
 "total": 1,
 "actives": 1
+},
+{
+"forme": "КЖРЭУП",
+"libelle": "КЖРЭУП",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "КПСХУП",
+"libelle": "КПСХУП",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "РСДУП",
+"libelle": "РСДУП",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "РСКУП",
+"libelle": "РСКУП",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "ПРУП",
+"libelle": "ПРУП",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "ПТУП",
+"libelle": "ПТУП",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "НПЧУП",
+"libelle": "НПЧУП",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "РСУП",
+"libelle": "РСУП",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "СУП",
+"libelle": "СУП",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "ТЧУП",
+"libelle": "ТЧУП",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "ТРУП",
+"libelle": "ТРУП",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "ТПЧУП",
+"libelle": "ТПЧУП",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "ТАТГРУП",
+"libelle": "ТАТГРУП",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "СРДУП",
+"libelle": "СРДУП",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "ЧПКУП",
+"libelle": "ЧПКУП",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "ФЕСТГРУП",
+"libelle": "ФЕСТГРУП",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "ЧСУП",
+"libelle": "ЧСУП",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 0
 }
 ]

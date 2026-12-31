@@ -1,0 +1,130 @@
+[
+{
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 470,
+"actives": 118
+},
+{
+"forme": "ADV0",
+"libelle": "Sharika That Almasuliah Almahduda",
+"categorie": "AUTRE",
+"elf": "ADV0",
+"total": 242,
+"actives": 241
+},
+{
+"forme": "8888",
+"libelle": "nan",
+"categorie": "AUTRE",
+"elf": "8888",
+"total": 33,
+"actives": 32
+},
+{
+"forme": "9999",
+"libelle": "nan",
+"categorie": "AUTRE",
+"elf": "9999",
+"total": 32,
+"actives": 27
+},
+{
+"forme": "QZ84",
+"libelle": "Sharikat Almusahama Alaamah",
+"categorie": "AUTRE",
+"elf": "QZ84",
+"total": 31,
+"actives": 31
+},
+{
+"forme": "W50Q",
+"libelle": "Sharikat Almusahama Alkhasa",
+"categorie": "ACTIONS",
+"elf": "W50Q",
+"total": 22,
+"actives": 21
+},
+{
+"forme": "B4L0",
+"libelle": "Sharikat Almahasah",
+"categorie": "AUTRE",
+"elf": "B4L0",
+"total": 3,
+"actives": 3
+},
+{
+"forme": "RN1W",
+"libelle": "Sharikat Altawsia Blas'hoom",
+"categorie": "AUTRE",
+"elf": "RN1W",
+"total": 2,
+"actives": 2
+},
+{
+"forme": "K65D",
+"libelle": "SA à conseil d'administration (s.a.i.)",
+"categorie": "ACTIONS",
+"elf": "K65D",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "JGNU",
+"libelle": "Public Joint Stock Company",
+"categorie": "PUBLIC",
+"elf": "JGNU",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "78VH",
+"libelle": "sharikat musahama",
+"categorie": "ACTIONS",
+"elf": "78VH",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "Q0M5",
+"libelle": "Unregistered Company",
+"categorie": "LIMITEE",
+"elf": "Q0M5",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "K9L6",
+"libelle": "Idiotiki Etaireia Periorismenis Efthynis me metoches",
+"categorie": "AUTRE",
+"elf": "K9L6",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "VQV6",
+"libelle": "Public Limited Company (listed)",
+"categorie": "ACTIONS",
+"elf": "VQV6",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "XTIQ",
+"libelle": "Corporation",
+"categorie": "ACTIONS",
+"elf": "XTIQ",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "ZRPO",
+"libelle": "Aktieselskab",
+"categorie": "ACTIONS",
+"elf": "ZRPO",
+"total": 1,
+"actives": 1
+}
+]

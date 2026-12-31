@@ -1,10 +1,26 @@
 [
 {
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 25755,
+"actives": 16544
+},
+{
+"forme": "Limited",
+"libelle": "Limited",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 3703,
+"actives": 1417
+},
+{
 "forme": "(entreprise, forme non précisée)",
 "libelle": "(entreprise, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 1653,
+"total": 1470,
 "actives": 0
 },
 {
@@ -12,24 +28,32 @@
 "libelle": "Limited Company",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 966,
+"total": 793,
 "actives": 0
 },
 {
-"forme": "(société, forme non précisée)",
-"libelle": "(société, forme non précisée)",
-"categorie": "AUTRE",
+"forme": "Private Limited Company",
+"libelle": "Private Limited Company",
+"categorie": "LIMITEE",
 "elf": null,
-"total": 226,
-"actives": 226
+"total": 112,
+"actives": 0
 },
 {
 "forme": "Public Limited Company",
 "libelle": "Public Limited Company",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 4,
+"total": 84,
 "actives": 0
+},
+{
+"forme": "(entreprise individuelle)",
+"libelle": "(entreprise individuelle)",
+"categorie": "INDIVIDUELLE",
+"elf": null,
+"total": 52,
+"actives": 44
 },
 {
 "forme": "Limited Liability Company",

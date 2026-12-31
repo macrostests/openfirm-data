@@ -1,59 +1,123 @@
 [
 {
+"forme": "Empresa mercantil",
+"libelle": "Empresa mercantil",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 85437,
+"actives": 51987
+},
+{
 "forme": "Sociedad Anónima",
 "libelle": "Sociedad Anónima",
 "categorie": "ACTIONS",
 "elf": "XH5R",
-"total": 11890,
-"actives": 0
+"total": 85153,
+"actives": 77935
+},
+{
+"forme": "Sociedad mercantil",
+"libelle": "Sociedad mercantil",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1434,
+"actives": 1323
+},
+{
+"forme": "Comerciante individual",
+"libelle": "Comerciante individual",
+"categorie": "INDIVIDUELLE",
+"elf": null,
+"total": 1349,
+"actives": 1349
 },
 {
 "forme": "(entreprise, forme non précisée)",
 "libelle": "(entreprise, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 1043,
+"total": 970,
 "actives": 0
-},
-{
-"forme": "XH5R",
-"libelle": "Sociedad Anónima",
-"categorie": "ACTIONS",
-"elf": "XH5R",
-"total": 151,
-"actives": 121
 },
 {
 "forme": "Sociedad de Responsabilidad Limitada",
 "libelle": "Sociedad de Responsabilidad Limitada",
 "categorie": "LIMITEE",
 "elf": "RK88",
-"total": 121,
-"actives": 0
+"total": 428,
+"actives": 321
+},
+{
+"forme": "(entidad, forma no precisada)",
+"libelle": "(entidad, forma no precisada)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 271,
+"actives": 271
+},
+{
+"forme": "Cooperativa",
+"libelle": "Cooperativa",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 42,
+"actives": 42
+},
+{
+"forme": "XH5R",
+"libelle": "Sociedad Anónima",
+"categorie": "ACTIONS",
+"elf": "XH5R",
+"total": 41,
+"actives": 37
+},
+{
+"forme": "Sociedad de Emprendimiento",
+"libelle": "Sociedad de Emprendimiento",
+"categorie": "AUTRE",
+"elf": "YMB7",
+"total": 24,
+"actives": 24
 },
 {
 "forme": "(société, forme non précisée)",
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 15,
-"actives": 15
+"total": 12,
+"actives": 12
+},
+{
+"forme": "Asociación",
+"libelle": "Asociación",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 7,
+"actives": 7
+},
+{
+"forme": "Sociedad en Comandita por Acciones",
+"libelle": "Sociedad en Comandita por Acciones",
+"categorie": "ACTIONS",
+"elf": "F0IC",
+"total": 7,
+"actives": 6
 },
 {
 "forme": "RK88",
 "libelle": "Sociedad de Responsabilidad Limitada",
 "categorie": "LIMITEE",
 "elf": "RK88",
-"total": 4,
+"total": 3,
 "actives": 3
 },
 {
-"forme": "F0IC",
-"libelle": "Sociedad en Comandita por Acciones",
-"categorie": "ACTIONS",
-"elf": "F0IC",
-"total": 1,
-"actives": 1
+"forme": "Fundación",
+"libelle": "Fundación",
+"categorie": "FONDATION",
+"elf": "XDZ7",
+"total": 2,
+"actives": 2
 },
 {
 "forme": "DLUP",
@@ -72,18 +136,26 @@
 "actives": 1
 },
 {
-"forme": "XDZ7",
-"libelle": "Fundacion",
-"categorie": "FONDATION",
-"elf": "XDZ7",
+"forme": "Sociedad Colectiva",
+"libelle": "Sociedad Colectiva",
+"categorie": "PERSONNES",
+"elf": "GY0L",
 "total": 1,
 "actives": 1
 },
 {
-"forme": "YMB7",
-"libelle": "Sociedad de Emprendimiento",
-"categorie": "AUTRE",
-"elf": "YMB7",
+"forme": "Sociedad en Comandita Simple",
+"libelle": "Sociedad en Comandita Simple",
+"categorie": "PERSONNES",
+"elf": "W9T7",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "XDZ7",
+"libelle": "Fundacion",
+"categorie": "FONDATION",
+"elf": "XDZ7",
 "total": 1,
 "actives": 1
 },

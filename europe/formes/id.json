@@ -4,15 +4,15 @@
 "libelle": "(sans forme juridique dans la liste)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 356034,
-"actives": 23767
+"total": 354352,
+"actives": 23725
 },
 {
 "forme": "Persekutuan Komanditer (CV)",
 "libelle": "Persekutuan Komanditer (CV)",
 "categorie": "PERSONNES",
 "elf": null,
-"total": 60632,
+"total": 60410,
 "actives": 0
 },
 {
@@ -20,7 +20,7 @@
 "libelle": "Koperasi",
 "categorie": "COOPERATIVE",
 "elf": "72I6",
-"total": 27024,
+"total": 26907,
 "actives": 108
 },
 {
@@ -28,7 +28,7 @@
 "libelle": "Perseroan Terbatas",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 24036,
+"total": 23993,
 "actives": 0
 },
 {
@@ -36,7 +36,7 @@
 "libelle": "(entreprise, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 18233,
+"total": 18173,
 "actives": 0
 },
 {
@@ -44,15 +44,15 @@
 "libelle": "PT",
 "categorie": "LIMITEE",
 "elf": "UD1V",
-"total": 15010,
-"actives": 4488
+"total": 16794,
+"actives": 4530
 },
 {
 "forme": "CV",
 "libelle": "CV",
 "categorie": "PERSONNES",
 "elf": "B8VT",
-"total": 5162,
+"total": 7174,
 "actives": 1643
 },
 {
@@ -60,7 +60,7 @@
 "libelle": "UD",
 "categorie": "INDIVIDUELLE",
 "elf": null,
-"total": 3517,
+"total": 3595,
 "actives": 71
 },
 {
@@ -68,47 +68,47 @@
 "libelle": "Perseroan Terbatas Penanaman Modal Dalam Negeri",
 "categorie": "LIMITEE",
 "elf": "UD1V",
-"total": 863,
-"actives": 824
+"total": 853,
+"actives": 815
 },
 {
 "forme": "(société, forme non précisée)",
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 484,
-"actives": 472
+"total": 476,
+"actives": 464
 },
 {
 "forme": "Yayasan",
 "libelle": "Yayasan",
 "categorie": "FONDATION",
 "elf": "HELT",
-"total": 232,
+"total": 234,
 "actives": 24
-},
-{
-"forme": "JAJS",
-"libelle": "Perseroan Terbatas Penanaman Modal Asing",
-"categorie": "LIMITEE",
-"elf": "JAJS",
-"total": 180,
-"actives": 177
 },
 {
 "forme": "PD",
 "libelle": "PD",
 "categorie": "INDIVIDUELLE",
 "elf": null,
-"total": 177,
+"total": 196,
 "actives": 33
+},
+{
+"forme": "JAJS",
+"libelle": "Perseroan Terbatas Penanaman Modal Asing",
+"categorie": "LIMITEE",
+"elf": "JAJS",
+"total": 178,
+"actives": 175
 },
 {
 "forme": "BUMDes",
 "libelle": "BUMDes",
 "categorie": "PUBLIC",
 "elf": null,
-"total": 113,
+"total": 115,
 "actives": 6
 },
 {
@@ -116,8 +116,8 @@
 "libelle": "Perseroan Terbuka",
 "categorie": "ACTIONS",
 "elf": "AEZW",
-"total": 52,
-"actives": 52
+"total": 51,
+"actives": 51
 },
 {
 "forme": "Firma",

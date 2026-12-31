@@ -4,23 +4,23 @@
 "libelle": "(entreprise, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 192752,
-"actives": 90475
+"total": 200945,
+"actives": 96188
 },
 {
 "forme": "Sendirian Berhad (Sdn. Bhd.)",
 "libelle": "Sendirian Berhad (Sdn. Bhd.)",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 100102,
-"actives": 38916
+"total": 111410,
+"actives": 45993
 },
 {
 "forme": "(société, forme non précisée)",
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 4484,
+"total": 4450,
 "actives": 635
 },
 {
@@ -28,8 +28,8 @@
 "libelle": "Berhad (Bhd.)",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 1157,
-"actives": 480
+"total": 1304,
+"actives": 562
 },
 {
 "forme": "XEOV",
@@ -44,8 +44,8 @@
 "libelle": "Perkongsian Liabiliti Terhad (PLT)",
 "categorie": "PERSONNES",
 "elf": null,
-"total": 592,
-"actives": 251
+"total": 642,
+"actives": 288
 },
 {
 "forme": "7OYN",
@@ -54,6 +54,14 @@
 "elf": "7OYN",
 "total": 366,
 "actives": 361
+},
+{
+"forme": "Perniagaan (entreprise individuelle ou société de personnes)",
+"libelle": "Perniagaan (entreprise individuelle ou société de personnes)",
+"categorie": "INDIVIDUELLE",
+"elf": null,
+"total": 246,
+"actives": 246
 },
 {
 "forme": "ZWYK",
@@ -110,6 +118,14 @@
 "elf": "SP0A",
 "total": 5,
 "actives": 5
+},
+{
+"forme": "Koperasi",
+"libelle": "Koperasi",
+"categorie": "AUTRE",
+"elf": null,
+"total": 5,
+"actives": 2
 },
 {
 "forme": "JH78",
