@@ -66,6 +66,11 @@ def _documents(R):
                 x[k] = 1; G.append(m)
         elif GARDE.search(n) and not PAS.search(n) and not SAUTE.search(n) and n.lower().endswith(("pdf", "docx")):
             G.append(m)
+    try:   # liste trimestrielle des sociétés sans déclaration de bénéficiaires : liens affichés par le site, fichiers absents (404) le 31.12.2026, relus dès leur retour
+        for q in dict.fromkeys(H.unescape(q) for q in re.findall(r'href="([^"]+/uploads/20\d\d/\d\d/[A-Z]{1,2}-[A-Z]{1,2}[^"/]*[.]xlsx)"', _lire(R, B + "/?page_id=4745"))):
+            a = re.search(r"/(20\d\d)/(\d\d)/", q); G.append((f"{a[1]}-{a[2]}-01", q, "bo"))
+    except Exception as e:
+        print("[bénéficiaires]", type(e).__name__, str(e)[:100], flush=True)
     G += ARCHIVES; print(f"[médiathèque] {len(M)} documents, {len(G)} publications, {len(la)} textes déjà gardés", flush=True); t0 = time.time(); D = []; neufs = 0
     for m in G:
         k = CACHE + hashlib.md5(m[1].encode()).hexdigest() + ".txt.gz"
@@ -146,6 +151,13 @@ def _construire(R):
                 if m:
                     E.append((m[1], m[2], m[3], m[4], m[5], m[6], c[4], c[1][:10] if re.match(r"\d{4}-", c[1]) else d, "sauvetage", "", c[5].strip().title(), c[6].strip().title(), n))
             continue
+        if re.match(r"[A-Z]{1,2}-[A-Z]{1,2}[^/]*xlsx$", n):
+            for l in t.split("\n"):
+                m = CODE.search(l)
+                if m:
+                    c = [x.strip() for x in l[m.end():].split("\t") if x.strip()]; x = l.lower()
+                    E.append((m[1], m[2], m[3], m[4], m[5], m[6], c[0] if c else "", d, "active" if "in business" in x else "liquidation" if "liquidation" in x else "procedure" if "deregistration" in x else "inscrite", "", "", "", n))
+            continue
         if re.search(r"(?i)conversion", n):
             for m in re.finditer(r"\d+[.]\s+([^()]{3,150}?)\s*\((\d{4})/?(\d{5,6})/(\d\d)", t):
                 E.append(("", "", "", m[2], m[3], m[4], m[1], _date(t, n, d), "conversion", m[4], "", "", n))
@@ -182,8 +194,8 @@ def _construire(R):
     o["suf"] = e[e["suf"].isin(list(FORMES))].groupby("numero")["suf"].last().reindex(o.index); o["ville"] = e[e["ville"].ne("")].groupby("numero")["ville"].last().reindex(o.index); o["x_region"] = e[e["region"].ne("")].groupby("numero")["region"].last().reindex(o.index)
     sans = int(o["nom"].isna().sum()); o = o[o["nom"].notna()].reset_index(); print(f"[za] {len(o)} sociétés nommées, {sans} numéros sans nom écartés ; derniers états {o['etat'].value_counts().to_dict()}", flush=True)
     b = o["numero"].str.slice(1, 5) + "/" + o["numero"].str.slice(5); k = pd.DataFrame({"numero": o["numero"], "numero_registre": b + ("/" + o["suf"]).fillna(""), "nom": o["nom"], "forme_brute": o["suf"].map(FORMES).fillna("Company (type not stated)"),
-        "statut": o["etat"].map({"radiee": "radie", "retablie": "actif", "sauvetage": "actif"}).fillna("autre"), "date_fin": o["date"].where(o["etat"].eq("radiee")), "ville": o["ville"], "x_region": o["x_region"], "x_annee_inscription": b.str.slice(0, 4),
-        "x_etat": o["etat"].map({"radiee": "radiation publiée", "retablie": "rétablie au registre", "sauvetage": "business rescue (procédure ouverte)", "conversion": "coopérative en conversion", "procedure": "radiation engagée (avis publié)", "inscrite": "inscrite au registre à cette date", "liquidation": "avis lié à une liquidation"}), "x_date_etat": o["date"]})
+        "statut": o["etat"].map({"radiee": "radie", "retablie": "actif", "sauvetage": "actif", "active": "actif"}).fillna("autre"), "date_fin": o["date"].where(o["etat"].eq("radiee")), "ville": o["ville"], "x_region": o["x_region"], "x_annee_inscription": b.str.slice(0, 4),
+        "x_etat": o["etat"].map({"radiee": "radiation publiée", "retablie": "rétablie au registre", "sauvetage": "business rescue (procédure ouverte)", "conversion": "coopérative en conversion", "procedure": "radiation engagée (avis publié)", "active": "en activité (In Business)", "inscrite": "inscrite au registre à cette date", "liquidation": "avis lié à une liquidation"}), "x_date_etat": o["date"]})
     k["source"] = "Afrique du Sud, CIPC, publications officielles"
     if coop:
         L = coop[2].split("\n"); C = {}; print("[coop]", coop[1][-50:], [x.strip()[:90] for x in L[:80] if re.search(r"(?i)\b(name|date|number|datum|reg)\b", x) and not re.search(r"\d", x)][:4], flush=True)
@@ -220,21 +232,20 @@ def _reunir(R, k):
 
 
 def sonde(R):
-    _reunir(R, _construire(R))
-    for h, dep in (("https://www.npo.gov.za", "/"),):
-        try:
-            x = _lire(R, h + dep); J = list(dict.fromkeys(re.findall(r'"(/_next/static/chunks/[^"]+[.]js)"', x))); C = set()
-            for j in J:
-                y = _lire(R, h + j); C |= {c for c in re.findall(r"""["'`]((?:https?://|/)[A-Za-z0-9_./:${}?=&-]{4,140})["'`]""", y) if re.search(r"(?i)api|search|npo|public|regist", c) and not re.search(r"w3[.]org|[.]png|[.]svg|react", c)}
-            print("[npo]", len(J), sorted(C)[:150], flush=True)
-        except Exception as e:
-            print("[npo]", type(e).__name__, str(e)[:120], flush=True)
-    try:
-        x = _lire(R, "https://tools.sars.gov.za/webtools/Sec18aPage.aspx"); print("[s18a]", len(x), "captcha" in x.lower(), re.findall(r'<(?:input|select)[^>]*name="([^"]+)"', x)[:20], re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", re.sub(r"(?s)<(script|style)[ >].*?</\1>", "", x)))[:700], flush=True)
-    except Exception as e:
-        print("[s18a]", type(e).__name__, str(e)[:120], flush=True)
+    u = "https://www.npo.gov.za/"
+    if not (R.permis(u) and R.permis(u + "api/x")):
+        print("robots", flush=True); return
+    p, b, g = R._chrome(); hotes = set()
+    def note(r):
+        q = r.request
+        if q.resource_type in ("xhr", "fetch"):
+            print("   ", r.status, q.method, r.url[:230], flush=True); hotes.add(r.url.split("/")[2])
+    g.on("response", note); g.goto(u, wait_until="load", timeout=90000); time.sleep(12)
+    def etat(t):
+        x = g.evaluate("document.body.innerText"); print(f"[{t}]", g.url[:150], len(x), "captcha", "captcha" in g.content().lower(), re.sub(r"\s+", " ", x)[:900], flush=True)
+        print("   liens", g.evaluate("[...document.querySelectorAll('a,button')].map(a=>(a.innerText||'').trim().slice(0,40)+'>'+(a.getAttribute('href')||'')).filter(x=>x.length>2).slice(0,50)"), flush=True)
+    etat("accueil"); print("   robots des services", {h: R.permis(f"https://{h}/api/x") for h in hotes}, flush=True)
 
 
 def recolte(R):
-    R.ecrire("za", _reunir(R, _construire(R)), {"source": "CIPC (publications officielles : radiations, rétablissements, listes) ; CIDB, Register of Contractors ; GLEIF", "licence": "publications officielles, licence non précisée ; GLEIF CC0 1.0", "lu_le": time.strftime("%Y-%m-%d"), "registre": False, "partiel": True,
-             "note": "sociétés citées dans les publications du registre (radiations engagées ou publiées, rétablissements, listes de sociétés), plus les entreprises du bâtiment ; le registre complet demande un compte"})
+    raise RuntimeError("sonde seulement")
