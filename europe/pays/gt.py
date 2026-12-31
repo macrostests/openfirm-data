@@ -84,10 +84,21 @@ def avis(x):
     return o
 
 
-def semaine(P, a, b):
+ERR, PERDUS = [], []
+
+
+def semaine(P, a, b, essai=0):
     c, e, o = P.lire(E + "api/v1/busca_edictos", data=json.dumps({"cod_edicto": None, "status": None, "fecha_inicio": a.strftime("%d/%m/%Y"), "fecha_fin": b.strftime("%d/%m/%Y"), "texto_busqueda": None}).encode(), entetes={"Content-Type": "application/json", "Accept": "application/json"}, timeout=300)
-    if c != 200:
-        raise RuntimeError(f"gt : bulletin HTTP {c}")
+    if c != 200:   # erreur du serveur sur certaines périodes : une nouvelle demande plus tard, puis jour par jour
+        print(f"[gt] bulletin {a} au {b} : HTTP {c}", flush=True); ERR.append(a)
+        if len(ERR) > 40:
+            raise RuntimeError("gt : trop d'erreurs du bulletin")
+        time.sleep(20)
+        if a == b:
+            if essai:
+                PERDUS.append(str(a)); return []
+            return semaine(P, a, b, 1)
+        return [x for i in range((b - a).days + 1) for x in semaine(P, a + datetime.timedelta(i), a + datetime.timedelta(i))]
     L = json.loads(o).get("edictos_diarios")
     if not isinstance(L, list):
         raise RuntimeError("gt : réponse du bulletin inattendue")
@@ -186,7 +197,7 @@ def bulletin(P):
         if n % 40 == 0:
             print(f"[gt] {b} : {lus} avis, {len(V)} sociétés et entreprises", flush=True)
         a = b + datetime.timedelta(1)
-    print(f"[gt] bulletin : {n} semaines depuis {premier}, {lus} avis, {sum(T.values())} compris, {len(V)} sociétés et entreprises ; semaines vides {vides} ; {T.most_common()}", flush=True)
+    print(f"[gt] bulletin : {n} semaines depuis {premier}, {lus} avis, {sum(T.values())} compris, {len(V)} sociétés et entreprises ; semaines vides {vides} ; jours illisibles {PERDUS} ; {T.most_common()}", flush=True)
     if lus < 100000 or sum(T.values()) < 0.8 * lus or len(vides) > 8:
         raise RuntimeError("gt : lecture du bulletin incomplète")
     return V
