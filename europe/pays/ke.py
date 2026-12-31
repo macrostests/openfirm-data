@@ -44,14 +44,33 @@ def page(c, k=40):
     print("   titre", re.findall(r"<title>([^<]*)", c)[:1], "lignes", c.count("<tr"), "th", re.findall(r"<th[^>]*>\s*([^<]{1,40})", c)[:12], [x[-110:] for x in dict.fromkeys(l) if re.search(r"(?i)regist|licen|contract|list|page=|xls|csv|pdf|api|firm|enter", x) and not re.search("[.]css|googleapis", x)][:k], "captcha" if "captcha" in c.lower() else "", flush=True)
 
 
+def forme(c):
+    p = lambda x: re.sub(r"\s+", " ", re.sub("<[^>]+>", " ", x)).strip()
+    T = [[p(x) for x in re.findall(r"(?s)<t[dh][^>]*>(.*?)</t[dh]>", l)] for l in re.findall(r"(?s)<tr[^>]*>(.*?)</tr>", c)]
+    t = p(re.sub(r"(?s)<(script|style).*?</\1>", "", c))
+    print("   ", len(T), "lignes ; en-tête", T[:1], "; formes", [[masque(x)[:45] for x in l] for l in T[1:4]], "; pages", list(dict.fromkeys(re.findall(r'href="([^"]*(?:page|offset|start)[^"]*)"', c)))[-4:], re.findall(r"(?i)(?:showing|total|page \d+ of)[^A-Za-z]{0,3}[A-Za-z ]{0,30}[\d,]+[^<]{0,30}", t)[:4], "ajax", re.findall(r"(?:ajax|url|fetch)\W{1,6}['\"]([^'\"]{4,120})", c)[:6], "captcha" if "captcha" in c.lower() else "", flush=True)
+
+
 def sonde(R):
-    for u in ("https://registers.kmpdc.go.ke/", "https://kmpdc.go.ke/health-facilities/", "https://tra.go.ke/licensing-2/list-of-entities/", "https://licensing.tra.go.ke/", "https://www.sasra.go.ke/licensed-dt-saccos/", "https://licensing.nema.go.ke/", "https://licensing.nema.go.ke/public_opinion_applications", "https://practice.pharmacyboardkenya.org/LicenseStatus", "https://www.kisumu.go.ke/", "https://pbora.go.ke/list-prequalified-suppliers", "https://www.kra.go.ke/publications", "https://www.kra.go.ke/news-center/public-notices", "https://nema.go.ke/general-downloads/", "https://dataportal.odpc.go.ke/", "https://www.odpc.go.ke/data-protection-compliance/"):
-        b, _ = lire(R, u)
-        if b:
-            c = b.decode("utf-8", "replace"); l = re.findall(r'(?:href|src|action|data-url)="([^"#]+)"', c)
-            t = re.sub(r"\s+", " ", re.sub("<[^>]+>", " ", re.sub(r"(?s)<(script|style).*?</\1>", "", c)))
-            print("   lignes", c.count("<tr"), "th", re.findall(r"<th[^>]*>\s*([^<]{1,40})", c)[:14], "captcha" if "captcha" in c.lower() else "", "| ajax", re.findall(r"(?:ajax|url|fetch)\W{1,6}['\"]([^'\"]{4,120})", c)[:8], re.findall(r"(?i)(?:showing|total|entries|results)[^<]{0,60}\d[^<]{0,30}", t)[:3], flush=True)
-            print("   ", [x[-120:] for x in dict.fromkeys(l) if re.search(r"(?i)\.(pdf|xlsx?|csv)|page=|register|facilit|entit|iframe|licen[cs]ed|list", x) and not re.search("(?i)[.]css|[.]js|googleapis|tender-doc|charter|policy|guide|act-", x)][:45], flush=True)
+    for u in ("https://registers.kmpdc.go.ke/healthFacilities/getLicensedPrivateHealthFacilities/", "https://registers.kmpdc.go.ke/healthFacilities/getClosedHealthFacilities/", "https://practice.pharmacyboardkenya.org/LicenseStatus?register=facilities&ftype=wholesale", "https://practice.pharmacyboardkenya.org/LicenseStatus?register=facilities&ftype=retail", "https://pbora.go.ke/list-prequalified-suppliers", "https://tra.go.ke/licensing-2/tra-licensing-class-b/"):
+        b, _ = lire(R, u, 60000000)
+        b and forme(b.decode("utf-8", "replace"))
+    for h, qs in (("https://kerra.go.ke", ("Report", "reg", "register", "contractors", "prequalified", "suppliers")), ("https://www.kisumu.go.ke", ("suppliers", "registered", "list")), ("https://nakuru.go.ke", ("register", "business", "suppliers")), ("https://nema.go.ke", ("licensed", "register", "list")), ("https://tra.go.ke", ("licensed", "list")), ("https://kra.go.ke", ())):
+        for q in qs:
+            b, _ = lire(R, f"{h}/wp-json/wp/v2/media?per_page=100&_fields=source_url,date&search={q}")
+            if not b:
+                break
+            try:
+                print("   ", len(json.loads(b)), [(x["date"][:10], x["source_url"].split("/")[-1][:70]) for x in json.loads(b) if re.search("(?i)pdf|xls|csv", x["source_url"])][:70], flush=True)
+            except Exception as e:
+                print(type(e).__name__)
+    for u in ("https://kerra.go.ke/wp-content/uploads/2025/01/Report70134-reg-kiambu.pdf", "https://www.kisumu.go.ke/wp-content/uploads/UPDATED-KISUMU-LIST-OF-REGISTERED-SUPPLIERS-2025-2027.53.pdf", "https://www.kisumu.go.ke/wp-content/uploads/AGPO-Registration-List.3-1.pdf", "https://www.kisumu.go.ke/wp-content/uploads/KCRB-SUPPLIER-REGISTRATION-LIST-1.pdf", "https://www.kra.go.ke/images/publications/USHURU-MASHINANI-SERVICE-PARTNERS-TO-BE-PUBLISHED-AS-AT-10AUG26.pdf", "https://www.sasra.go.ke/download/list-of-licensed-and-authorized-sacco-societies-in-kenya-for-the-financial-year-ending-31st-december-2026/", "https://www.ku.ac.ke/wp-content/uploads/2025/09/PREQUALIFIED-SUPPLIERS-FOR-CONSULTANTS-AND-CONTRACTORS-FOR-THE-FINANCIAL-YEAR-2024-2025.pdf"):
+        b, ct = lire(R, u, 120000000)
+        if b and b[:4] == b"%PDF":
+            t, h = pdf(b, u[-40:]); L = [l for l in t.splitlines() if l.strip()]; print("   pages", t.count("\f"), "lignes", len(L), "LTD", len(re.findall(r"(?i)\b(?:ltd|limited)\b", t)), "PVT", len(re.findall(r"PVT|CPR", t)))
+            print("\n".join("      " + masque(l)[:170] for l in L[:9] + L[len(L) // 2:len(L) // 2 + 8]), flush=True)
+        elif b:
+            print("   ", re.findall(r"https?://[^\"' ]*wpdmdl=[^\"' ]+", b.decode("utf-8", "replace"))[:3])
 
 
 def recolte(R):
