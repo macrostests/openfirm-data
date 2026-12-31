@@ -22,33 +22,37 @@ def _texte(b):
 
 
 def sonde(R):
-    for h in ("https://www.ssm.com.my", "https://ssm.com.my"):
-        c, t, b = _lire(R, h + "/robots.txt", permis=False); print("robots", h, c, t, len(b), (b[:500] if isinstance(b, bytes) and "html" not in (t or "") else str(b)[:150]), flush=True)
-    P = []
-    for u in [SSM + "Status-308550.aspx", SSM + "Notification-549.aspx", "https://ssm.com.my/Pages/Services/Other-Services/Status-308550.aspx", "https://www.ssm.com.my/bm/Pages/Quick_Link/Status-308_550.aspx"]:
-        c, t, b = _lire(R, u); print("page", u, c, t, len(b), b if isinstance(b, str) else "", flush=True)
-        if c == 200:
-            x, tx = _texte(b); L = [urllib.parse.urljoin(u, html.unescape(q)) for q in re.findall(r'href="([^"]+\.(?:pdf|xlsx?|zip|csv)[^"]*)"', x, re.I)]
-            print("  liens", len(L), L[:25], L[-15:]); i = tx.lower().find("308"); print("  texte", tx[max(0, i - 200):i + 700]); P += L
-    for u in ["https://ssm.com.my/Pages/Services/Other-Services/Status%20308550/26102026.pdf"]:
-        c, t, b = _lire(R, u); print("pdf", c, t, len(b), flush=True)
-        if c == 200 and b[:4] == b"%PDF":
-            _pdf(b)
-    A = """https://liststg.mydata-ssm.com.my/ https://data.gov.my/data-catalogue https://archive.data.gov.my/data/en_US/dataset?q=syarikat https://archive.data.gov.my/data/api/3/action/package_search?q=syarikat&rows=100
-https://archive.data.gov.my/data/api/3/action/package_search?q=company&rows=100 https://archive.data.gov.my/data/api/3/action/package_search?q=lesen&rows=100 https://www.ssm-einfo.my/ https://mysst.customs.gov.my/ https://sst01.customs.gov.my/account/inquiry https://www.halal.gov.my/v4/
-https://myehalal.halal.gov.my/portal-halal/v1/index.php?data=ZGlyZWN0b3J5L2luZGV4X2RpcmVjdG9yeTs7Ozs= https://www.eperolehan.gov.my/ https://www.labuanfsa.gov.my/areas-of-business/labuan-structures/labuan-companies/labuan-company-search https://www.motac.gov.my/en/check/tobtab https://www.mdi.gov.my/ https://e-insolvensi.mdi.gov.my/
-https://lom.agc.gov.my/ https://www.skm.gov.my/ https://www.st.gov.my/ https://www.mcmc.gov.my/en/legal/registers https://www.matrade.gov.my/directory-hub https://www.moe.gov.my/ https://www.jtksm.gov.my/ https://quest3plus.bpfk.gov.my/pmo2/index.php https://www.mida.gov.my/ https://www.miti.gov.my/ https://www.doe.gov.my/""".split()
-    for u in A:
-        c, t, b = _lire(R, u, 3000000)
-        if not isinstance(b, bytes):
-            print("autre", u, c, b, flush=True); continue
-        x, tx = _texte(b); print("autre", u, c, t, len(b), "captcha" in x.lower(), tx[:200], flush=True)
-        if "package_search" in u and c == 200:
-            import json
-            try:
-                j = json.loads(b)["result"]; print("   ", j["count"], [(d["name"][:60], [r.get("format") for r in d["resources"]][:3]) for d in j["results"]])
-            except Exception as e:
-                print("   ", type(e).__name__)
+    def scripts(u, mots, forme=True, prof=6):
+        c, t, b = _lire(R, u); print("==", u, c, t, len(b), b if isinstance(b, str) else "", flush=True)
+        if c != 200:
+            return ""
+        x, tx = _texte(b); print("  texte", tx[:900])
+        if forme:
+            for f in re.findall(r"(?is)<form.*?</form>", x)[:4]:
+                print("  form", re.sub(r"\s+", " ", " ".join(re.findall(r"(?is)<(?:form|input|select|button)[^>]*>", f)))[:900])
+                print("  options", [o[:40] for o in re.findall(r"(?is)<option[^>]*>", f)][:25])
+        S = [urllib.parse.urljoin(u, html.unescape(q)) for q in re.findall(r'<script[^>]+src="([^"]+)"', x)]; h = urllib.parse.urlsplit(u).netloc
+        S = [q for q in S if urllib.parse.urlsplit(q).netloc.endswith(h.split(".", 1)[1]) and not re.search(r"jquery|bootstrap|swiper|slick", q)]; print("  scripts", S[:12])
+        for q in S[:prof]:
+            c, t, j = _lire(R, q)
+            if c == 200:
+                j = j.decode("utf-8", "replace"); print("   js", q[-60:], len(j), sorted({m[:140] for m in re.findall(mots, j)})[:40], flush=True)
+        for m in re.findall(r"(?is)<script(?![^>]*src)[^>]*>(.*?)</script>", x)[:12]:
+            if re.search(r"ajax|fetch\(|axios|captcha", m):
+                print("   js page", re.sub(r"\s+", " ", m)[:900])
+        return x
+    API = r"""["'`][^"'`\s]*(?:api/|/inquir|search|captcha|\.json|https://)[^"'`\s]*["'`]"""
+    scripts("https://liststg.mydata-ssm.com.my/", API)
+    scripts("https://sst01.customs.gov.my/account/inquiry", API)
+    scripts("https://myehalal.halal.gov.my/portal-halal/v1/index.php?data=ZGlyZWN0b3J5L2luZGV4X2RpcmVjdG9yeTs7Ozs=", API, prof=2)
+    scripts("https://www.labuanfsa.gov.my/areas-of-business/labuan-structures/labuan-companies/labuan-company-search", API, prof=2)
+    scripts("https://e-insolvensi.mdi.gov.my/", API, prof=2)
+    x = _texte(_lire(R, "https://data.gov.my/data-catalogue")[2] or b"")[0]
+    I = sorted(set(re.findall(r"/data-catalogue/([a-z0-9_]+)", x))); print("== catalogue", len(I), [i for i in I if re.search(r"compan|licen|regist|lookup|premise|business|entit|syarikat|operator|firm|supplier|procure|tender|pharma|factory|coop", i)], flush=True)
+    for u, m in [("https://www.skm.gov.my/", r"(?i)senarai|direktori|statistik|daftar"), ("https://www.st.gov.my/", r"(?i)list|regist|direct|contractor"), ("https://www.mida.gov.my/", r"(?i)list|director"), ("https://mysst.customs.gov.my/", r"(?i)list|regist|status")]:
+        x = _texte(_lire(R, u)[2] or b"")[0]; L = {(html.unescape(a)[:130], re.sub(r"<[^>]+>|\s+", " ", t).strip()[:50]) for a, t in re.findall(r'(?is)<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>', x)}
+        print("== liens", u, [q for q in L if re.search(m, q[0] + q[1])][:35], flush=True)
+    c, t, b = _lire(R, "https://archive.data.gov.my/robots.txt", permis=False); print("archive robots", c, t, b[:300], flush=True)
 
 
 def _pdf(b):
