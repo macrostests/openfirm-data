@@ -1,5 +1,5 @@
 """Ouganda : listes officielles publiées par l'Uganda Registration Services Bureau (URSB)."""
-import collections, io, json, os, re, subprocess, urllib.parse
+import collections, hashlib, html, json, re, subprocess
 
 B = "https://ursb.go.ug/wp-content/uploads/"
 PDF = {"2026-08-03": B + "2026/08/FInal-Deregistered-Company-Names.pdf", "2025-02-07": B + "2025/02/Deregistered_List_For_Publishing-07_02_2025.pdf",
@@ -87,8 +87,36 @@ def listes(R, P):
     return S
 
 
+SOCIETE = re.compile(r"(?i)\b(?:ltd|limited|company|co|tours?|travels?|safaris?|adventures?|expeditions?|holidays?|agency|agencies|smc|enterprises?|group|africa|uganda|international|services|trails?|treks?|tourism|ventures?|destinations?|explorers?|journeys|trips?|vacations?|camps?|consult\w*|car|rentals?|logistics)\b")
+
+
+def voyagistes(R, P):
+    """Uganda Tourism Board : voyagistes licenciés (nom seulement ; les adresses électroniques ne sont pas gardées)."""
+    U = "https://qasystem.utb.go.ug/display-licenced/tour-operators?page_num="; N = {}; ec = 0; n = 0; k = 1; fin = 1
+    try:
+        while k <= fin and ec < 5:
+            try:
+                c, e, b = P.lire(U + str(k), timeout=60)
+            except R.Refus:
+                raise
+            except Exception:
+                ec += 1; continue
+            h = b.decode("utf8", "replace"); fin = max([fin] + [int(x) for x in re.findall(r"tour-operators[?]page_num=([0-9]+)", h)]) if k == 1 else fin
+            for l in re.findall(r"(?s)<tr.*?</tr>", h):
+                t = [net(html.unescape(re.sub(r"<[^>]+>", " ", x))) for x in re.findall(r"(?s)<td.*?</td>", l)]
+                if len(t) >= 3 and t[0] and "@" not in t[0]:
+                    n += 1; N[cle(t[0])] = t[0]
+            k += 1
+    except R.Refus as r:
+        print("[ug] voyagistes :", r, flush=True)
+    G = {q: v for q, v in N.items() if SOCIETE.search(v)}
+    print(f"[ug] voyagistes : {k - 1} pages sur {fin}, {n} lignes, {len(N)} noms, {len(G)} entreprises gardées", flush=True)
+    return [{"id": "ug:UTB-" + hashlib.sha1(q.encode()).hexdigest()[:12], "pays": "ug", "numero": "UTB-" + hashlib.sha1(q.encode()).hexdigest()[:12], "nom": v, "forme_brute": "Limited company" if re.search(r"(?i)\b(?:ltd|limited)\b", v) else "(entreprise, forme non précisée)", "statut": "autre", "individuelle": False,
+             "activite_brute": "Tour operator", "source": "Uganda Tourism Board, licensed tour operators", "licence": "publication officielle, licence non précisée"} for q, v in G.items()]
+
+
 def recolte(R):
-    S = listes(R, R.Poli()); T = {}
+    P = R.Poli(); S = listes(R, P); T = {}
     attendu = {"2023-08-14": 180000, "2025-02-07": 950, "2025-09-01": 20000, "2025-12-30": 35000, "2026-06-18": 37000, "2026-08-03": 88000}
     for d, n in attendu.items():
         if len(set(e[0] for e in S[d])) < n:
@@ -119,8 +147,10 @@ def recolte(R):
     print(f"[ug] {len(d)} sociétés ; statuts {d['statut'].value_counts().to_dict()} ; avec date {int(d['date_debut'].notna().sum())} ; plusieurs noms pour un numéro {div}, {dict(nature)} ; années {d['date_debut'].str[:3].value_counts().sort_index().to_dict()} ; formes {d['forme_brute'].value_counts().to_dict()}", flush=True)
     neuves = set(d["id"]); cn = set(d["nom"].map(cle)); d = R.avec_ancienne("ug", d)
     dbl = ~d["id"].isin(neuves) & d["nom"].fillna("").map(cle).isin(cn); print(f"[ug] {int(dbl.sum())} sociétés d'avant retrouvées dans les listes de l'URSB (Ltd ou Limited) : une seule ligne ; total {len(d) - int(dbl.sum())}", flush=True)
-    R.ecrire("ug", d[~dbl].reset_index(drop=True), {"source": "Uganda Registration Services Bureau (URSB), listes de radiation et de rétablissement ; marchés publics et autres listes", "licence": "publication officielle, licence non précisée", "lu_le": R.time.strftime("%Y-%m-%d"), "partiel": True,
-             "note": "sociétés radiées ou rétablies par avis de l'URSB (2023 à 2026) ; les sociétés en activité ne sont connues que par les marchés publics, l'avis de rétablissement de 2025 et le LEI"})
+    d = d[~dbl]; V = R.pd.DataFrame(voyagistes(R, P), columns=R.COLS); connus = set(d["nom"].fillna("").map(cle)); V = V[~V["id"].isin(set(d["id"])) & ~V["nom"].map(cle).isin(connus)]; d = R.pd.concat([d, V], ignore_index=True)
+    print(f"[ug] {len(V)} voyagistes ajoutés ; total {len(d)} ; doublons de numéro {int(d['id'].duplicated().sum())} ; par source {d['source'].value_counts().to_dict()} ; statuts {d['statut'].value_counts().to_dict()}", flush=True)
+    R.ecrire("ug", d, {"source": "Uganda Registration Services Bureau (URSB), listes de radiation et de rétablissement ; marchés publics et autres listes", "licence": "publication officielle, licence non précisée", "lu_le": R.time.strftime("%Y-%m-%d"), "partiel": True,
+             "note": "sociétés radiées ou rétablies par avis de l'URSB (2023 à 2026) ; les sociétés en activité ne sont connues que par les marchés publics, les voyagistes licenciés, l'avis de rétablissement de 2025 et le LEI"})
 
 
 def sonde(R):
