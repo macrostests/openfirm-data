@@ -14,14 +14,14 @@ refus, debut = collections.Counter(), time.time()
 
 
 def lire(u):
-    for i in range(6):
+    for i in range(4):
         try:
-            return urllib.request.urlopen(urllib.request.Request(B + u, headers=UA), timeout=90).read()
+            return urllib.request.urlopen(urllib.request.Request(B + u, headers=UA), timeout=30).read()
         except OSError as e:
             refus[getattr(e, "code", type(e).__name__)] += 1
-            if i == 5 or getattr(e, "code", 500) in (400, 403, 404):
+            if i == 3 or getattr(e, "code", 500) in (400, 403, 404):
                 raise
-            time.sleep(5 * 2 ** i)
+            time.sleep(max(5 * 2 ** i, min(int((getattr(e, "headers", None) or {}).get("Retry-After") or 0), 300)))
 
 
 def un(x):
@@ -64,12 +64,12 @@ while j < datetime.date.today():
     j = f
 print("dépôts :", len(liste), "; sociétés :", len({k[0] for k in liste}), "; déjà lus :", len(faits), "; reprises", dict(refus), flush=True)
 suite, rates = sorted((x for k, x in liste.items() if k not in faits), key=lambda x: x["financialDate"], reverse=True), 0
-with cf.ThreadPoolExecutor(4) as pool:
-    for i in range(0, len(suite), 500):
+with cf.ThreadPoolExecutor(2) as pool:
+    for i in range(0, len(suite), 100):
         if time.time() - debut > 320 * 60:
             print("temps écoulé, suite au prochain passage"); break
         lot = []
-        for t in [pool.submit(un, x) for x in suite[i:i + 500]]:
+        for t in [pool.submit(un, x) for x in suite[i:i + 100]]:
             try:
                 lot += t.result()
             except Exception:
@@ -79,8 +79,8 @@ with cf.ThreadPoolExecutor(4) as pool:
         c.execute(f"CREATE OR REPLACE TABLE lot AS SELECT * FROM read_json('/tmp/l.jsonl', format='newline_delimited', columns={COLS})")
         c.execute("COPY lot TO '/tmp/t.parquet' (FORMAT parquet, COMPRESSION zstd)")
         s3.upload_file("/tmp/t.parquet", SEAU, f"{BRUT}{time.strftime('%Y%m%d-%H%M%S')}.parquet")
-        print(f"lus {min(i + 500, len(suite))}, ratés {rates}, reprises {dict(refus)}, {(time.time() - debut) / 60:.0f} min", flush=True)
-        if rates > 0.3 * (i + 500):
+        print(f"lus {min(i + 100, len(suite))}, ratés {rates}, reprises {dict(refus)}, {(time.time() - debut) / 60:.0f} min", flush=True)
+        if rates > 0.3 * (i + 100):
             raise RuntimeError("trop d'échecs")
 
 # Sens des codes, retrouvé sur un compte public complet et vérifié par les additions (30.12.2026) : actif = passif (x360 = x481),
