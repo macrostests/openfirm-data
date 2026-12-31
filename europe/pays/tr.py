@@ -2,7 +2,7 @@ import re, time, json, urllib.request, urllib.error, urllib.parse, http.cookieja
 
 # 31.12 : registre central MERSIS et journal du registre : captcha ou compte. Aucune liste nationale ouverte.
 # À la place : listes de membres publiées sans captcha par les chambres (inscription obligatoire pour les commerçants) et les unions d'exportateurs.
-# Laissés de côté parce qu'ils demandent un captcha : ub.tobb.org.tr (membres de toutes les chambres), BTSO, ASO, İSO.
+# Laissés de côté parce qu'ils demandent un captcha : ub.tobb.org.tr (membres de toutes les chambres), BTSO, ASO, İSO. Pazar : lu une fois, refus 403 ensuite (31.12), ne plus demander. OİB : tout est déjà dans UİB.
 
 
 def _robots(u):
@@ -341,7 +341,6 @@ def _sites(R):
         ("iskenderun", "İskenderun Ticaret ve Sanayi Odası", "Hatay", None, s(lambda S: _listes(R, S, "https://www.iskenderuntso.org.tr/tr/uye-listesi", r"(?i)uye[-_]listesi[^/]*[.]pdf", "iskenderun"))),
         ("kastamonu", "Kastamonu Ticaret ve Sanayi Odası", "Kastamonu", None, s(lambda S: _listes(R, S, "https://www.kastamonutso.org.tr/uye-listesi/", r"(?i)FAAL[^/]*[.]pdf", "kastamonu"))),
         ("aksehir", "Akşehir Ticaret ve Sanayi Odası", "Konya", None, s(lambda S: _listes(R, S, "https://www.aksehirtso.org.tr/sayfa-358-uyelerimiz.html", r"(?i)meslek.{1,3}grubu[^/]*[.]xlsx", "aksehir"))),
-        ("pazar", "Pazar Ticaret ve Sanayi Odası", "Rize", None, s(lambda S: _listes(R, S, "https://www.pazartso.org.tr/sayfa/meslek-gruplarina-gore-uyelerimiz", r"(?i)uye-[0-9]+-grup[^/]*[.]xlsx", "pazar"))),
         ("cayeli", "Çayeli Ticaret ve Sanayi Odası", "Rize", None, s(lambda S: _listes(R, S, "https://www.cayelitso.org.tr/sayfa/meslek-gruplarina-gore-uyelerimiz", r"(?i)^(?!.*(lobi|beyanname|nace)).*[.]xlsx?$", "cayeli"))),
         ("torbali", "Torbalı Ticaret Odası", "İzmir", "actif", s(lambda S: _listes(R, S, "https://torbalito.org.tr/sayfa/uye-firmalarimiz", r"(?i)faal[^/]*[.]xlsx", "torbali"))),
         ("bartin", "Bartın Ticaret ve Sanayi Odası", "Bartın", None, s(lambda S: _groupes(S, "https://bartintso.org.tr/uyelerimiz", r"bartintso.org.tr/uyelerimiz/[0-9]+-meslek-grubu$", "bartin"))),
@@ -353,7 +352,6 @@ def _sites(R):
         ("simav", "Simav Ticaret ve Sanayi Odası", "Kütahya", None, s(lambda S: _page_tables(_txt(S("https://www.simavtso.org.tr/Anasayfa/uyelistesi/logo"))))),
         ("boyabat", "Boyabat Ticaret ve Sanayi Odası", "Sinop", None, s(lambda S: _page_tables(_txt(S("https://www.boyabattso.org.tr/sayfa/uye-listesi.html"))))),
         ("uib", "Uludağ İhracatçı Birlikleri", None, None, s(lambda S: _export(S, "https://uib.org.tr/tr/members", "uib"))),
-        ("oib", "Uludağ Otomotiv Endüstrisi İhracatçıları Birliği", None, None, s(lambda S: _export(S, "https://oib.org.tr/tr/members.html", "oib"))),
     ]
 
 
@@ -420,9 +418,9 @@ def _lei(R, d):
     return R.pd.concat([d, a], ignore_index=True)
 
 
-def sonde(R):
-    d = assembler(R, _tout(R, ("hatay", "diyarbakir", "sanliurfa", "iskenderun", "kastamonu")))
-    print(f"[tr] total {len(_lei(R, d))}", flush=True)
+def sonde(R):   # contrôle de la base écrite, comptes seulement
+    R.r2().download_file("openfirm-site", "_state/europe/tr/entreprises.parquet", "/tmp/tr.parquet"); d = R.pd.read_parquet("/tmp/tr.parquet")
+    print(f"[tr] {len(d)} ; id uniques {d['id'].is_unique} ; noms vides {d['nom'].isna().mean():.4f} ; statuts {d['statut'].value_counts().to_dict()} ; individuelles {d['individuelle'].value_counts(dropna=False).to_dict()} ; remplies {d.notna().sum().to_dict()} ; villes {d['ville'].nunique()} ; formes {d['forme_brute'].value_counts().head(6).to_dict()}", flush=True)
 
 
 def recolte(R):
