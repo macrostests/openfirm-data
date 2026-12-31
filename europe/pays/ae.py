@@ -25,37 +25,44 @@ def forme(b, n=1500):   # balises de formulaire, noms de champs, adresses de scr
     print("    balises", t[:45]); print("    appels", list(dict.fromkeys(re.findall(r"""["'](?:https?:)?[/\w.:-]*(?:api|search|director|regist|remot)[\w./?=&-]*["']""", x, re.I)))[:30], "lignes", len(re.findall("<tr", x)), "options", len(re.findall("<option", x)), flush=True)
 
 
+def tableur(R, f, nom, n=3):   # feuilles : taille, en-têtes (textes communs des 14 premières lignes), formes masquées
+    import io
+    try:
+        o = R.pd.read_excel(io.BytesIO(f), sheet_name=None, header=None)
+    except Exception as e:
+        print("    ", nom, type(e).__name__, str(e)[:100]); return
+    for k, v in list(o.items())[:14]:
+        if len(v) < 40 and "ata" in k and "eta" in k: continue
+        lig = next((i for i in range(min(14, len(v))) if v.iloc[i].notna().sum() >= max(2, .7 * v.shape[1])), 0)
+        print("    ", nom[:50], "|", k[:30], v.shape, "titres", [str(q)[:40] for q in v.iloc[lig]][:18], "| formes", [R.masque(q)[:22] for q in v.iloc[min(lig + 2, len(v) - 1)]][:18], flush=True)
+
+
 def sonde(R):
-    P = R.Poli(); pd = R.pd; import io, html as H
-    b = lire(R, P, "https://www.dubaisouth.ae/api/sales-force/company-directory")
+    P = R.Poli(); import html as H
+    b = lire(R, P, "https://www.dhcc.ae/community_all_pagination?page=1", entetes={"X-Requested-With": "XMLHttpRequest"})
     if b:
-        d = json.loads(b); l = d["data"]; l = l if isinstance(l, list) else l.get("CompanyDirectory") or list(l.values())[0]
-        t = pd.DataFrame(l); print("[ae] Dubai South", len(t), list(t.columns))
-        for c in t.columns:
-            v = t[c].astype(str); print("   ", c, "distincts", v.nunique(), "vides", int(t[c].isna().sum() + v.eq("").sum()), v.map(R.masque).value_counts().head(4).to_dict())
-        print("    formes", t["legalFrame"].astype(str).value_counts().head(15).to_dict() if "legalFrame" in t else "")
-    b = lire(R, P, "https://www.dhcc.ae/community_all_pagination?page=1&search=&alpha=&activity=")
-    if b:
-        x = b.decode("utf-8", "replace"); print("    pages", max([int(q) for q in re.findall(r"page=(\d+)", x)] or [0]), "classes", pd.Series(re.findall(r'<(\w+ class="[^"]{1,60})"', x)).value_counts().head(25).to_dict()); print("    squelette", re.sub(r">[^<]+<", lambda m: ">" + R.masque(m.group(0)[1:-1].strip())[:20] + "<", re.sub(r"\s+", " ", re.sub(r'(href|src|alt|title)="[^"]*"', "", x)))[:1800])
+        x = b.decode("utf-8", "replace"); print("    pages", max([int(q) for q in re.findall(r"page=(\d+)", x)] or [0])); print("    squelette", re.sub(r">[^<]+<", lambda m: ">" + R.masque(m.group(0)[1:-1].strip())[:20] + "<", re.sub(r"\s+", " ", re.sub(r'(href|src|alt|title)="[^"]*"', "", x)))[:1800])
+    b = lire(R, P, "https://www.moiat.gov.ae/api/OpenDataDocumentLibrary/ICVSupplierExportToExcel/?icvsupplierscompany=&icvsupplierscategory=")
+    if b: print("    signature", b[:4]); tableur(R, b, "ICV")
+    vus = {}
+    for i in range(1, 27):
+        b = lire(R, P, f"https://www.moiat.gov.ae/en/open-data?page={i}")
+        if not b: break
+        x = b.decode("utf-8", "replace"); n0 = len(vus)
+        for h, t in re.findall(r'(?s)<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>', x):
+            if re.search(r"(?i)\.(xlsx?|csv)|/open-data/[a-z]|ExportTo", h): vus.setdefault(H.unescape(h), re.sub(r"\s+", " ", re.sub("<[^>]+>", " ", t)).strip()[:80])
+        if i > 1 and len(vus) == n0: break
+    print("    MOIAT", len(vus)); [print("      ", h[-130:], "|", t) for h, t in vus.items()]
     b = lire(R, P, "https://www.moet.gov.ae/en/moec-opendata?delta=60")
     if b:
-        L = [h for h in dict.fromkeys(H.unescape(q) for q in re.findall(r'href="([^"]*documents/[^"]+)"', b.decode("utf-8", "replace")))]
-        for u in L:
-            u = urllib.parse.urljoin("https://www.moet.gov.ae/", u); nom = urllib.parse.unquote(u).split("/")[-2 if re.search("[0-9a-f-]{36}", u.split("/")[-1]) else -1][:90]
-            if not re.search(r"(?i)\.(xlsx?|csv)", u):
-                print("    autre fichier", nom); continue
-            try:
-                c, h, f = P.lire(urllib.parse.quote(urllib.parse.unquote(u), safe=":/?&=%"), timeout=90)
-                o = pd.read_excel(io.BytesIO(f), sheet_name=None, header=None) if "csv" not in nom.lower() else {}
-                big = {k[:20]: v.shape for k, v in o.items()}; print("   ", nom, c, len(f), big if len(big) < 5 else list(big.items())[:4], flush=True)
-            except R.Refus as e:
-                print("    REFUS", e); break
-            except Exception as e:
-                print("   ", nom, type(e).__name__, str(e)[:80])
-    p, nav, g = R._chrome()
-    g.goto("https://newreg.adgm.com/s/search-results", timeout=90000, wait_until="domcontentloaded"); g.wait_for_timeout(15000); h = g.content()
-    print("[ae] ADGM captcha :", list(dict.fromkeys(re.sub(r"\s+", " ", q)[:160] for q in re.findall(r"(?i).{60}captcha.{60}", h)))[:14], "cadres", [f.url[:80] for f in g.frames])
-    print("    boutons", [re.sub(r"\s+", " ", q.inner_text())[:40] for q in g.query_selector_all("button, label, lightning-tab, h1, h2")][:60])
+        for u in dict.fromkeys(H.unescape(q) for q in re.findall(r'href="([^"]*documents/[^"]+)"', b.decode("utf-8", "replace"))):
+            nom = urllib.parse.unquote(u)
+            if re.search("final%20lists|final lists|2025.xlsx.*|2024.xlsx", nom) and re.search("final|فروع الشركات|الوكالات|المساهمة", nom):
+                f = lire(R, P, urllib.parse.quote(urllib.parse.unquote(urllib.parse.urljoin("https://www.moet.gov.ae/", u)), safe=":/?&=%"))
+                if f: tableur(R, f, nom.split("/")[-2])
+    for u in ("https://www.dha.gov.ae/en/open-data", "https://mohap.gov.ae/en/w/licensed-medical-facilities-data_2022", "https://mohap.gov.ae/en/open-data/mohap-open-data?page=1", "https://dubailand.gov.ae/en/eservices/all-services?id=17769", "https://centralbank.ae/media/4azoit5n/cb-register-august-of-2026.pdf"):
+        b = lire(R, P, u)
+        if b: print("   ", liens(b, r"(?i)\.(xlsx?|csv|pdf)|open-?data|licens|search-for|page=")[:60])
 
 
 def recolte(R):
