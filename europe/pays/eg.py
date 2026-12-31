@@ -1,4 +1,6 @@
-"""Égypte : listes officielles d'entreprises."""
+"""Égypte : le registre du commerce n'est ouvert qu'aux comptes de l'administration numérique. Base réunie à partir de listes publiques :
+importateurs autorisés (NFSA, numéro fiscal), établissements de la loi 5/2015 (fédération des industries, FEI), agences de voyages (ETAA), registres de l'autorité financière (FRA)."""
+import collections, hashlib, io, subprocess, sys, unicodedata
 import re, html, json, time, urllib.parse, urllib.request, urllib.error
 
 REFUS = set()
@@ -38,79 +40,229 @@ def page(R, u, montrer=True, mots=None):
     return s or b
 
 
-def forme(s):
-    """Structure d'une page : formulaires, champs, tableaux, adresses d'interface. Jamais de valeur de données."""
-    if not isinstance(s, str):
-        return
-    for f in re.findall(r"<form.*?</form>", s, re.S | re.I)[:4]:
-        print("    FORM", re.sub(r"\s+", " ", re.search(r"<form[^>]*>", f, re.I | re.S).group(0))[:300])
-        print("      champs", [re.sub(r"\s+", " ", x)[:130] for x in re.findall(r"<(?:input|select|button)[^>]*>", f, re.I) if "__VIEWSTATE" not in x and "__EVENTV" not in x][:18])
-        print("      choix", [len(re.findall("<option", x)) for x in re.findall(r"<select.*?</select>", f, re.S | re.I)])
-    for t in re.findall(r"<table.*?</table>", s, re.S | re.I)[:3]:
-        print("    TABLE lignes", len(re.findall("<tr", t, re.I)), [html.unescape(re.sub(r"<[^>]+>|\s+", " ", x)).strip()[:40] for x in re.findall(r"<th.*?</th>", t, re.S | re.I)][:15])
-    print("    scripts", [x[:110] for x in re.findall(r'<script[^>]+src="([^"]+)"', s) if not re.search("jquery|bootstrap|google|fontawesome", x, re.I)][:12])
-    print("    api", sorted(set(x[:150] for x in re.findall(r"""["'`]([^"'`\s<>]*(?:api|ajax|Handler|\.asmx|\.ashx|json|datatable|_layouts|GetList|admin-ajax)[^"'`\s<>]*)["'`]""", s, re.I)))[:20])
-    print("    pages", sorted(set(re.findall(r"[?&](?:page|p)=(\d+)", s)), key=int)[-3:])
+def propre(s):
+    s = unicodedata.normalize("NFKC", html.unescape(re.sub(r"<[^>]+>", " ", str(s or ""))))
+    s = re.sub(r"[\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff\u0640]", "", s); s = re.sub(r"\s+", " ", s).strip(" -–_.،,|*")
+    return s or None
 
 
-def liens_nfsa(R):
-    """PDF des listes blanches de l'autorité de sécurité alimentaire : [(rubrique, intitulé, adresse)]."""
-    s = page(R, "https://www.nfsa.gov.eg/", montrer=False); vus = {}
-    P = [a for a in dict.fromkeys(re.findall(r'<a[^>]+href="([^"#]+)"', s or "")) if re.search("القائمة|القائمه|قائمة|Exports|WhiteList", urllib.parse.unquote(a))]
-    for a in P:
-        q = page(R, urllib.parse.urljoin("https://nfsa.gov.eg/", html.unescape(a)), montrer=False)
-        for tr in re.findall(r"<tr.*?</tr>|<li.*?</li>|<p.*?</p>", q or "", re.S | re.I):
-            for u in re.findall(r'href="([^"]+\.pdf)"', tr, re.I):
-                u = urllib.parse.urljoin("https://nfsa.gov.eg/", html.unescape(u)).replace("http://", "https://")
-                vus.setdefault(u, (urllib.parse.unquote(a).split("/")[-1], re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", tr))).strip()[:90], u))
-    return list(vus.values())
+def cle(s):
+    s = re.sub(r"[\u064b-\u065f]", "", str(s or "").upper()); s = re.sub("[أإآٱ]", "ا", s).replace("ة", "ه").replace("ى", "ي")
+    s = re.sub(r"[^\w]+", " ", s).strip(); s = re.sub(r"^(شركه|مؤسسه|مصنع) ", "", s)
+    return re.sub(r"\s+", "", s)
 
 
-def masque(s, debut, long=3500, seuil=5):
-    """Squelette d'un morceau de page : seuls les textes répétés (intitulés) restent lisibles."""
-    import collections
-    s = re.sub(r"<script.*?</script>|<style.*?</style>|<svg.*?</svg>", "", s, flags=re.S | re.I); C = collections.Counter(x.strip() for x in re.findall(r">([^<>]+)<", s))
-    k = s.find(debut); m = re.sub(r">([^<>]+)<", lambda z: ">" + (z.group(1).strip() if C[z.group(1).strip()] >= seuil else "·%d·" % len(z.group(1).strip()) if z.group(1).strip() else "") + "<", s[max(k, 0):][:60000])
-    m = re.sub(r'(value|title|alt|href|data-[a-z-]+)="[^"]{25,}"', r'\1="…"', m); m = re.sub(r"\s+", " ", m)
-    print("    SQUELETTE", debut[:40], k, len(s)); [print("     ", m[j:j + 700]) for j in range(0, min(long, len(m)), 700)]
+FORMES = [(r"ش ?\.? ?ذ ?\.? ?م ?\.? ?م|ذات مسئ?ؤ?[وي]+ل[يى]ة محدودة|\bL\.? ?L\.? ?C\b", "ش.ذ.م.م"), (r"ش ?\. ?م ?\. ?م|شركة مساهمة|\bS\.? ?A\.? ?E\b", "ش.م.م"), (r"توص[يى]ة بالاسهم|توص[يى]ة بالأسهم", "توصية بالأسهم"),
+          (r"توص[يى]ة بس[يى]طة", "توصية بسيطة"), (r"شركة تضامن|تضامن$", "تضامن"), (r"شركة الشخص الواحد", "شركة الشخص الواحد"), (r"^جمع[يى]ة", "جمعية"), (r"صندوق", "صندوق")]
+MOTS = r"شرك|شركاه|مؤسس|مصنع|مصانع|للاست|والاست|استيراد|تصدير|للتجار|تجارة|التجاري|للصناع|صناعة|صناعات|توزيع|تور|سياح|جروب|مجموعة|جمعي|صندوق|بنك|فندق|للأغذ|للاغذ|غذائ|للتسويق|للتوريد|مكتب|هيئة|اخوان|أولاد|وشر|ترافيل|فارم|للأدوية|للخدم|للمواد|للزيوت|للحوم|الدولي|العالمي|ش\.|[A-Za-z]{3}|إيجيبت|ايجيبت|تريد|فود"
+
+
+def forme_de(n):
+    return next((f for m, f in FORMES if re.search(m, n or "")), None)
+
+
+def glyphes(police):
+    """Glyphe -> texte, par la table des caractères puis par les substitutions arabes (GSUB) de la police jointe au PDF."""
+    from fontTools.ttLib import TTFont
+    T = TTFont(io.BytesIO(police)); m = {}
+    for t in T["cmap"].tables:
+        for u, g in t.cmap.items():
+            m.setdefault(g, unicodedata.normalize("NFKC", chr(u)))
+    L = T["GSUB"].table.LookupList.Lookup if "GSUB" in T else []
+    for _ in range(5):
+        n = len(m)
+        for k in L:
+            for st in k.SubTable:
+                st = getattr(st, "ExtSubTable", st); ty = st.LookupType
+                if ty == 1:
+                    for a, b in st.mapping.items():
+                        if a in m:
+                            m.setdefault(b, m[a])
+                elif ty == 2:
+                    for a, b in st.mapping.items():
+                        if a in m and b:
+                            m.setdefault(b[0], m[a]); [m.setdefault(x, "") for x in b[1:]]
+                elif ty == 3:
+                    for a, b in st.alternates.items():
+                        if a in m:
+                            [m.setdefault(x, m[a]) for x in b]
+                elif ty == 4:
+                    for a, ls in st.ligatures.items():
+                        for l in ls:
+                            c = [a, *l.Component]
+                            if all(x in m for x in c):
+                                m.setdefault(l.LigGlyph, "".join(m[x] for x in c))
+        if len(m) == n:
+            break
+    return {T.getGlyphID(g): t for g, t in m.items()}
+
+
+def importateurs(R):
+    subprocess.run([sys.executable, "-m", "pip", "install", "-q", "pdfplumber", "fonttools", "pypdf"], check=True); import pdfplumber, pypdf
+    s = page(R, "https://www.nfsa.gov.eg/", montrer=False) or ""
+    a = next(a for a in re.findall(r'<a[^>]+href="([^"#]+)"', s) if "الواردات" in urllib.parse.unquote(a) and "القائم" in urllib.parse.unquote(a))
+    q = page(R, urllib.parse.urljoin("https://nfsa.gov.eg/", html.unescape(a)), montrer=False) or ""
+    u = next(urllib.parse.urljoin("https://nfsa.gov.eg/", x).replace("http://", "https://") for x in re.findall(r'href="([^"]+\.pdf)"', q, re.I) if "MyWebMedia" in x or "IMP" in x.upper())
+    b = page(R, u, montrer=False); G = {}
+    pdf = pypdf.PdfReader(io.BytesIO(b)); date = str(pdf.metadata.get("/CreationDate") or "")[2:10]
+    for p in pdf.pages:
+        for o in (p["/Resources"].get("/Font") or {}).values():
+            o = o.get_object(); n = o["/BaseFont"].lstrip("/")
+            if n not in G and "/DescendantFonts" in o:
+                f = o["/DescendantFonts"][0].get_object()["/FontDescriptor"].get_object().get("/FontFile2")
+                try:
+                    G[n] = glyphes(f.get_object().get_data()) if f else {}
+                except Exception as e:
+                    G[n] = {}; print("  police", n, type(e).__name__)
+    print("  polices", {k: len(v) for k, v in G.items()}); X = []; rate = collections.Counter(); ici = [0]
+
+    def texte(chars):
+        C = []
+        for c in chars:
+            m = re.fullmatch(r"\(cid:(\d+)\)", c["text"]); t = c["text"]
+            if m:
+                t = G.get(c["fontname"], {}).get(int(m.group(1)))
+                if t is None:
+                    rate[(c["fontname"], m.group(1))] += 1; t = "\ufffd"
+            C.append((c["top"], (c["x0"] + c["x1"]) / 2, unicodedata.normalize("NFKC", t)))
+        C.sort(); lignes = []
+        for y, x, t in C:
+            if not lignes or y - lignes[-1][0] > 4:
+                lignes.append((y, []))
+            lignes[-1][1].append((x, t))
+        r = []
+        for _, l in lignes:
+            l.sort(key=lambda z: -z[0]); T = [t for _, t in l]; o = []; i = 0
+            while i < len(T):   # les suites latines et les nombres se lisent dans l'autre sens
+                if re.match(r"[A-Za-z0-9]", T[i] or " "):
+                    j = i
+                    while j + 1 < len(T) and re.fullmatch(r"[A-Za-z0-9&.,'’/+() \-]*", T[j + 1] or ""):
+                        j += 1
+                    while j > i and not re.match(r"[A-Za-z0-9.)]", T[j] or ""):
+                        j -= 1
+                    o += T[i:j + 1][::-1]; i = j + 1
+                else:
+                    o.append(T[i]); i += 1
+            r.append("".join(o))
+        return " ".join(r)
+    with pdfplumber.open(io.BytesIO(b)) as d:
+        for P in d.pages:
+            for tb in P.find_tables():
+                for rg in tb.rows:
+                    c = [texte([k for k in P.chars if z[0] <= (k["x0"] + k["x1"]) / 2 < z[2] and z[1] <= (k["top"] + k["bottom"]) / 2 < z[3]]) if z else "" for z in rg.cells]
+                    n = re.sub(r"\D", "", c[0]) if len(c) == 4 else ""
+                    if len(n) >= 7:
+                        X.append((n, propre(c[2]), propre(c[1])))
+                    else:
+                        ici[0] += 1
+            P.close()
+    print("  importateurs", len(X), "numéros distincts", len({x[0] for x in X}), "longueurs", collections.Counter(len(x[0]) for x in X).most_common(5), "lignes écartées", ici[0], "glyphes inconnus", sum(rate.values()), rate.most_common(12))
+    print("  noms vides", sum(not x[1] for x in X), "avec glyphe inconnu", sum("\ufffd" in (x[1] or "") for x in X), "avec marque", sum(bool(x[2]) for x in X)); M = collections.Counter(w for x in X for w in (x[1] or "").split())
+    print("  mots les plus fréquents", [(w, k) for w, k in M.most_common(60) if k >= 40])
+    iso = f"{date[:4]}-{date[4:6]}-{date[6:8]}"
+    return [{"numero": n, "nom": m, "statut": "actif", "x_marque": q, "x_numero_fiscal": n if len(n) == 9 else None, "x_licence": "importateur alimentaire autorisé (NFSA), liste du " + iso, "source": "NFSA, liste des importateurs alimentaires autorisés, " + iso} for n, m, q in X if m]
+
+
+def fei(R):
+    O = []; n = 1; der = 1
+    while n <= der:
+        s = page(R, f"https://www.fei.org.eg/ar/law5/search?page={n}", montrer=False)
+        if not s:
+            raise RuntimeError(f"FEI : page {n} non lue")
+        der = max([der, *map(int, re.findall(r"[?&;]page=(\d+)", s))])
+        for c in re.split(r'<div class="card">', s)[1:]:
+            v = lambda l: propre((re.search(l + r"\s*:?\s*</strong>(.*?)</p>", c, re.S) or [0, ""])[1])
+            nom = v("اسم المنشئة")
+            if not nom:
+                continue
+            T = re.findall(r"<tbody>(.*?)</tbody>", c, re.S); L = [[propre(x) for x in re.findall(r"<td[^>]*>(.*?)</td>", r, re.S)] for t in T[:1] for r in re.findall(r"<tr>(.*?)</tr>", t, re.S)]
+            K = [[propre(x) for x in re.findall(r"<td[^>]*>(.*?)</td>", r, re.S)] for t in T[1:2] for r in re.findall(r"<tr>(.*?)</tr>", t, re.S)]
+            F = sorted(x[4] for x in K if len(x) > 4 and re.fullmatch(r"\d{4}-\d\d-\d\d", x[4] or "")); pr = list(dict.fromkeys(x[1] for x in L if len(x) > 1 and x[1])); ty = list(dict.fromkeys(x[1] for x in K if len(x) > 1 and x[1]))
+            O.append({"nom": nom, "ville": v("المدينة"), "x_adresse": v("العنوان"), "activite_brute": v("القطاع"), "x_produits": " ; ".join(pr[:25])[:900] or None, "x_licence": ("FEI : " + ", ".join(ty[:4]) + (f", valable jusqu'au {F[-1]}" if F else "")) if ty else None,
+                      "statut": "actif" if F and F[-1] >= time.strftime("%Y-%m-%d") else "autre", "source": "Fédération des industries égyptiennes (FEI), établissements de la loi 5/2015"})
+        n += 1
+    print("  FEI pages", der, "établissements", len(O), "villes", len({x["ville"] for x in O}), "secteurs", len({x["activite_brute"] for x in O}), "actifs", sum(x["statut"] == "actif" for x in O)); return O
+
+
+def etaa(R):
+    s = page(R, "https://www.etaa-egypt.org/SitePages/Companies.aspx", montrer=False) or ""; S = max(re.findall(r"<select.*?</select>", s, re.S), key=len); o = [(a.strip(), propre(b)) for a, b in re.findall(r'<option[^>]*value="([^"]*)"[^>]*>(.*?)</option>', S, re.S)]
+    o = [(a, b) for a, b in o if re.fullmatch(r"\d+", a) and a not in ("0", "-1") and b]; print("  ETAA", len(o), "identifiants distincts", len({a for a, _ in o}), "longueurs", collections.Counter(len(a) for a, _ in o).most_common(5), "bornes", min((int(a) for a, _ in o), default=0), max((int(a) for a, _ in o), default=0))
+    return [{"numero": "etaa-" + a, "nom": b, "statut": "actif", "activite_brute": "وكالة سفر وسياحة", "x_licence": "agence de voyages (ETAA)", "source": "ETAA, répertoire des agences de voyages"} for a, b in o]
+
+
+FRA = [("سجلات-لشركات-التمويل", "التمويل"), ("تسجيل-و-تحديث-سجلات-لشركات-سوق-المال", "سوق المال"), ("سجلات-في-مجال-التأمين", "التأمين"), ("سجلات-صناديق-التامين-الخاصة", "صناديق التأمين الخاصة"), ("الشركات-المرخص-لها-بمزاولة-نشاط-التكن", "التكنولوجيا المالية")]
+
+
+def fra(R):
+    s = page(R, "https://fra.gov.eg/updates/", montrer=False) or ""; LI = [html.unescape(u).replace("http://", "https://") for u in dict.fromkeys(re.findall(r'href="(https?://fra\.gov\.eg/[^"]+)"', s))]; O = []
+    for slug, dom in FRA:
+        base = next((u.split("?")[0].rstrip("/") + "/" for u in LI if slug in urllib.parse.unquote(u) and "/en/" not in u), None)
+        if not base:
+            print("  FRA sans page", dom); continue
+        s = page(R, base, montrer=False) or ""; ch = lambda nom: [(a, propre(b)) for a, b in re.findall(r'<option[^>]*value="([^"]*)"[^>]*>([^<]*)', (re.search(r'<select[^>]+name="' + nom + r'".*?</select>', s, re.S) or [""])[0]) if a and a != "all"]
+        tx, ty = ch("taxonomy_filter"), ch("filtered_type"); print("  FRA", dom, tx, ty)
+        for t, lib in ty or [("all", None)]:
+            n = 1; der = 1; av = len(O)
+            while n <= der and n < 80:
+                q = page(R, base + (f"page/{n}/" if n > 1 else "") + "?" + urllib.parse.urlencode({"taxonomy_filter": "all", "filtered_type": t, "description_search": ""}), montrer=False)
+                if not q:
+                    break
+                der = max([der, *map(int, re.findall(r"/page/(\d+)/", q))]); tb = max(re.findall(r"<table.*?</table>", re.sub(r"<!--.*?-->", "", q, flags=re.S), re.S) or [""], key=len); R_ = re.findall(r"<tr.*?</tr>", tb, re.S)
+                H = [propre(x) or "" for x in re.findall(r"<th.*?</th>", R_[0], re.S)] if R_ else []
+                for r in R_[1:]:
+                    d = dict(zip(H, re.findall(r"<td.*?</td>", r, re.S))); g = lambda m: propre(next((v for k, v in d.items() if re.search(m, k)), None))
+                    nom = g("اسم (الشركة|الصندوق|الجمعية|الجهة)")
+                    if nom:
+                        da = re.search(r"\d{4}-\d\d-\d\d", g("تاريخ") or ""); O.append({"nom": nom, "statut": "actif", "activite_brute": g("نوع النشاط") or lib or dom, "x_adresse": g("عنوان"), "x_licence": "FRA : " + (lib or dom) + (f", licence du {da.group(0)}" if da else ""), "source": "FRA, registres de l'autorité financière"})
+                n += 1
+            print("   ", dom, lib, "pages", der, "lignes", len(O) - av, "en-têtes", H)
+    return O
+
+
+def reunir(R):
+    P = []
+    for f in (importateurs, etaa, fra, fei):
+        P.append(f(R))
+    base = {}; parnom = {}; fus = collections.Counter()
+    for k, L in enumerate(P):
+        for x in L:
+            c = cle(x["nom"])
+            if not c:
+                continue
+            if "numero" in x:
+                if x["numero"] in base:
+                    fus["même numéro"] += 1; continue
+            y = parnom.get(c)
+            if y is not None and ("numero" not in x or k):   # même nom déjà connu par une autre liste : une seule fiche, champs complétés
+                fus["même nom"] += 1
+                for a, v in x.items():
+                    if a == "x_licence" and v and v not in (y.get(a) or ""):
+                        y[a] = (y[a] + " ; " if y.get(a) else "") + v
+                    elif a not in ("numero", "source") and v and not y.get(a):
+                        y[a] = v
+                if x["statut"] == "actif":
+                    y["statut"] = "actif"
+                continue
+            x.setdefault("numero", ("fei-" if "FEI" in x["source"] else "fra-") + hashlib.sha1((c + "|" + cle(x.get("ville"))).encode()).hexdigest()[:10])
+            if x["numero"] in base:
+                continue
+            base[x["numero"]] = x; parnom.setdefault(c, x)
+    d = R.pd.DataFrame(list(base.values())); d["pays"] = "eg"; d["id"] = "eg:" + d["numero"]; d["forme_brute"] = d["nom"].map(forme_de); d["licence"] = "licence non précisée"
+    imp = d["source"].str.startswith("NFSA"); d["individuelle"] = imp & d["x_marque"].isna() & ~d["nom"].str.contains(MOTS, regex=True) & d["nom"].str.split().str.len().between(2, 6)
+    print("  fusions", dict(fus), "total", len(d), d["source"].value_counts().to_dict(), "individuelles", int(d["individuelle"].sum()), "formes", d["forme_brute"].value_counts().to_dict(), "statuts", d["statut"].value_counts().to_dict())
+    return d
 
 
 def sonde(R):
-    import subprocess, sys, collections
-    try:
-        R.r2().download_file("openfirm-site", "_state/europe/eg/entreprises.parquet", "/tmp/anc.parquet"); a = R.pd.read_parquet("/tmp/anc.parquet"); print("BASE", len(a), a["source"].value_counts().to_dict(), a["statut"].value_counts().to_dict(), a["numero"].str.len().value_counts().head().to_dict())
-    except Exception as e:
-        print("pas de base", type(e).__name__, str(e)[:80])
-    for u in ("https://www.etaa-egypt.org/SitePages/Companies.aspx", "https://www.etaa-egypt.org/SitePages/CompaniesStatistics.aspx"):
-        s = page(R, u, montrer=False) or ""; forme(s); masque(s, "<table", 2500, 3); print("  captcha", re.findall(r'<div[^>]*g-recaptcha[^>]*>', s)[:2], "postback", sorted(set(re.findall(r"__doPostBack\(&#39;([^&]+)&#39;,&#39;([^&]*)", s)))[:12])
-        if "Stat" in u:
-            print("  textes", [html.unescape(x).strip()[:40] for x in re.findall(r">([^<>]+)<", re.sub(r"<script.*?</script>|<style.*?</style>", "", s, flags=re.S)) if x.strip()][60:150])
-    for u in ("https://www.feceg.com/", "https://aecegypt.com/", "https://www.ceiegypt.org/", "https://www.tra.gov.eg/en/", "https://www.egyptera.org/"):
-        page(R, u, mots="member|director|exporter|compan|licen|أعضاء|دليل|شركات|تراخيص|سجل")
-    s = page(R, "https://www.gafi.gov.eg/sitemap.xml", montrer=False); s = s if isinstance(s, str) else ""; print("  GAFI", [x[19:100] for x in re.findall(r"<loc>(.*?)</loc>", s) if "/ar" not in x][:150])
-    for q in ("egypt companies", "egyptian companies", "egypt business", "egypt company", "egypt factories", "شركات مصر", "wuzzuf companies"):
-        for u, f in (("https://huggingface.co/api/datasets?limit=40&search=", lambda j: [(x["id"], x.get("downloads"), [t for t in x.get("tags", []) if t.startswith("license")]) for x in j]),
-                     ("https://zenodo.org/api/records?size=10&type=dataset&q=", lambda j: [(x["metadata"]["title"][:80], x["id"], (x["metadata"].get("license") or {}).get("id")) for x in j["hits"]["hits"]]),
-                     ("https://api.github.com/search/repositories?per_page=30&q=", lambda j: [(x["full_name"], (x["description"] or "")[:60], (x["license"] or {}).get("spdx_id")) for x in j["items"]])):
-            b = page(R, u + urllib.parse.quote(q), montrer=False)
-            try:
-                print("   ", q, f(json.loads(b)))
-            except Exception as e:
-                print("   ", type(e).__name__)
-    subprocess.run([sys.executable, "-m", "pip", "install", "-q", "pdfplumber", "fonttools", "pypdf"], check=True)
-    import pdfplumber, pypdf, io
-    from fontTools.ttLib import TTFont
-    b = page(R, "https://nfsa.gov.eg/Images/App_PP/DeskTop/App_Web/1/MyWebMedia/PDF/IMP.pdf", montrer=False); r = pypdf.PdfReader(io.BytesIO(b)); vus = set()
-    for p in (r.pages[0], r.pages[60]):
-        for n, o in (p["/Resources"].get("/Font") or {}).items():
-            o = o.get_object()
-            if o["/BaseFont"] in vus or "/DescendantFonts" not in o:
-                continue
-            vus.add(o["/BaseFont"]); d = o["/DescendantFonts"][0].get_object(); f = d["/FontDescriptor"].get_object().get("/FontFile2"); print("  police", o["/BaseFont"], "ToUnicode" in str(o.keys()), d.get("/CIDToGIDMap"))
-            if f:
-                T = TTFont(io.BytesIO(f.get_object().get_data())); print("   tables", list(T.keys()), "glyphes", T["maxp"].numGlyphs, "cmap", len(T.getBestCmap() or {}) if "cmap" in T else None, [str(x) for x in T["name"].names[:5]] if "name" in T else None)
-    with pdfplumber.open(io.BytesIO(b)) as d:
-        C = collections.Counter(); 
-        for p in (0, 1, 60, 120, 177):
-            P = d.pages[p]; C.update((c["fontname"], c["text"]) for c in P.chars); t = P.extract_tables(); print("  page", p, P.width, P.height, [(len(x), len(x[0])) for x in t], P.chars[0]["upright"])
-        print("  non décodés", len([k for k in C if "cid" in k[1]]), sum(v for k, v in C.items() if "cid" in k[1]), "sur", sum(C.values())); print([(k, v) for k, v in C.most_common(400) if "cid" in k[1]][:90]); print("  décodés", sorted((k[1], v) for k, v in C.items() if "cid" not in k[1])[:140])
+    reunir(R)
+
+
+def recolte(R):
+    d = reunir(R)
+    for m, mini in (("NFSA", 3500), ("ETAA", 1800), ("FEI", 2000), ("Fédération", 2000), ("FRA", 300)):
+        n = int(d["source"].str.contains(m).sum()); 
+        if n < mini:
+            raise RuntimeError(f"eg : {m} trop court ({n}), rien n'est écrit")
+    d = R.avec_ancienne("eg", d)
+    R.ecrire("eg", d, {"source": "NFSA (importateurs alimentaires autorisés), FEI (établissements de la loi 5/2015), ETAA (agences de voyages), FRA (registres financiers), LEI, Banque mondiale", "licence": "licence non précisée (listes publiques officielles)", "lu_le": time.strftime("%Y-%m-%d"),
+                       "registre": False, "partiel": True, "note": "le registre du commerce n'est consultable qu'avec un compte de l'administration numérique ; base réunie à partir de listes publiques"})
