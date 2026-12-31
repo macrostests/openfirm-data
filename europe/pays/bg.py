@@ -56,13 +56,11 @@ masque = lambda c: re.sub(r"\d", "9", re.sub(r"[^\W\d_]", "x", c))[:40]
 
 # ИСУН 2020 (2020.eufunds.bg) et dfz.bg : « Request Rejected » (31.12) : ces deux sites ne sont plus interrogés.
 def sonde(R):
-    """Avancement de la lecture et contrôle des deux registres professionnels : comptes seulement."""
+    """Avancement de la lecture : comptes seulement."""
     from collections import Counter
     e = R.r2_json("bg-avance/etat.json") or {}; V = e.get("vus", {})
     print("[bg] avancement : reste", len(e.get("file", [])), "jours,", len(V), "numéros,", e.get("lignes"), "lignes,", e.get("req"), "demandes, illisibles", e.get("illisibles", 0), "prochain jour", (e.get("file") or [None])[0], flush=True)
     print("[bg] formes", Counter(forme(v[0]) for v in V.values()).most_common(16), "personnes", sum(personne(v[0], forme(v[0])) for v in V.values()), "tailles", Counter(v[4] for v in V.values()).most_common(8), "nuts", Counter(str(v[3])[:4] for v in V.values()).most_common(8), "villes", sum(bool(v[1]) for v in V.values()), flush=True)
-    T, C = transporteurs(R), constructeurs(R)
-    print("[bg] réunis", len({**V, **T, **C}), "transporteurs", len(T), "constructeurs", len(C), flush=True)
 
 
 def eik_valide(n):
