@@ -101,28 +101,24 @@ def liens_texte(nom, u, t, motif):   # menus : adresse et libellé général
         print(f"[{nom} liens] {L[i:i + 8]}", flush=True)
 
 
-CK = "https://opendata.az/api/3/action/"
+OD = "https://opendata.az"
 
 
-def catalogue(R, P):
-    """Tous les jeux du portail opendata.az (CKAN) : liste des paquets."""
-    J = []; debut = 0
-    while True:
-        c, e, b = P.lire(f"{CK}package_search?rows=500&start={debut}&sort=name+asc"); j = json.loads(b)["result"]
-        J += j["results"]; debut += 500
-        if not j["results"] or debut >= j["count"]:
-            print(f"[opendata] {len(J)} jeux lus sur {j['count']}", flush=True); return J
+def nd(b):   # données que la page porte elle-même
+    m = re.search(r'(?s)<script id="__NEXT_DATA__"[^>]*>(.*?)</script>', b.decode("utf-8", "replace")); return json.loads(m.group(1)) if m else None
 
 
 def sonde(R):
-    from collections import Counter
-    P = R.Poli()
-    print("[robots]", {u: R.permis("https://opendata.az" + u) for u in ("/api/3/action/package_search", "/dataset/x", "/uploads/x", "/search")}, flush=True)
-    c, e, b = P.lire("https://opendata.az/page/term-of-use"); print("[conditions]", txt(b.decode("utf-8", "replace"))[:2500], flush=True)
-    J = catalogue(R, P); json.dump(J, open("/tmp/az_cat.json", "w"))
-    print("[licences]", Counter((p.get("license_id"), p.get("license_title")) for p in J).most_common(12)); print("[formats]", Counter((r.get("format") or "").upper() for p in J for r in p["resources"]).most_common(20)); print("[hôtes]", Counter(urllib.parse.urlsplit(r.get("url") or "").netloc for p in J for r in p["resources"]).most_common(20)); print("[datastore]", Counter(bool(r.get("datastore_active")) for p in J for r in p["resources"]))
-    print("[organisations]", Counter((p.get("organization") or {}).get("title") for p in J).most_common(150))
-    K = re.compile(r"müəssis|şirkət|sahibkar|subyekt|hüquqi şəxs|vergi|kommersiya|cəmiyyət|lisenz|reyestr|operator|provayder|obyekt|apte[kc]|klinik|otel|mehmanxana|turizm agent|podrat|satınalma|tender|icazə|sertifikat|ixrac|idxal|fermer|təsərrüfat|bank|sığorta|istehsal|rezident|qht|assosiasiya|birlik|compan|firma|MMC|VÖEN", re.I)
-    S = [p for p in J if K.search(p["title"] + " " + (p.get("name") or ""))]; print(f"[choix] {len(S)} jeux", flush=True)
-    for i in range(0, len(S), 8):
-        print("[t]", " | ".join(f"{p['title'][:85]} <{'/'.join(sorted({(r.get('format') or '') for r in p['resources']}))}>" for p in S[i:i + 8]), flush=True)
+    P = R.Poli(); r = R.permis(OD + "/") and R.permis.__defaults__[0][OD]
+    print("[robots]", " | ".join(str(x).replace("\n", " ; ") for x in ([r.default_entry] if r.default_entry else []) + r.entries)[:1500], flush=True)
+    c, e, b = P.lire(OD + "/page/term-of-use"); t = txt(b.decode("utf-8", "replace")); print("[conditions]", t[900:7500], flush=True)
+    for u in ("/search", "/search?page=2", "/search?start=20", "/organizations", "/sitemap.xml"):
+        if not R.permis(OD + u):
+            print("[interdit]", u); continue
+        c, e, b = P.lire(OD + u); j = nd(b); t = b.decode("utf-8", "replace")
+        L = list(dict.fromkeys(re.findall(r'href="(/@[^"]+)"', t))); print(f"[page] {u} : {c}, {len(b)} o, {len(L)} jeux, empreinte {hash(tuple(L)) % 9999}, pages {sorted(set(re.findall(r'href="([^"]*page=[^"]*)"', t)))[:4]}", flush=True)
+        if j:
+            print("[page] forme", cles(j)[:1500], flush=True)
+        if u == "/search" and L:
+            c, e, b = P.lire(OD + L[0]); print(f"[jeu] {c}, {len(b)} o, forme {cles(nd(b) or {})[:2500]}", flush=True); t = b.decode("utf-8", "replace")
+            print("[jeu] liens", [urllib.parse.unquote(x)[-120:] for x in dict.fromkeys(re.findall(r'href="([^"]+)"', t)) if "_next" not in x][:50], flush=True)
