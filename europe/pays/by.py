@@ -61,18 +61,16 @@ def _un(v):
 
 
 def lire(R, P):
-    """Demandeurs et fabricants biélorusses des certificats et déclarations de conformité, regroupés par année : nom, ville, code postal, rue, numéro ; jamais de personne ni de contact."""
-    import time
-    L = []; D = "%s-01-01T00:00:00Z"; an = int(time.strftime("%Y"))
-    for x, y in [(None, 2008)] + [(a, a + 1) for a in range(2008, an + 1)] + [(an + 1, None), ("sans", None)]:
-        q = {"docStartDate": None} if x == "sans" else {"docStartDate": {**({"$gte": {"$date": D % x}} if x else {}), **({"$lt": {"$date": D % y}} if y else {})}}
+    """Demandeurs et fabricants biélorusses des certificats et déclarations de conformité, regroupés : nom, ville, code postal, rue, numéro ; jamais de personne ni de contact."""
+    L = []
+    for x in ("tout",):   # un filtre par date change d'index chez eux et dépasse trois minutes ; tout d'un coup répond en vingt secondes
         for qui, ch, pre in (("demandeur", "$applicantDetails.", []),
                              ("fabricant", "$f.", [{"$project": {"f": "$technicalRegulationObjectDetails.manufacturerDetails", "docStartDate": 1}}, {"$unwind": "$f"}, {"$match": {"f.unifiedCountryCode.value": "BY"}}])):
             g = {"n": ch + "businessEntityName", "i": ch + "businessEntityId.value", "t": ch + "businessEntityTypeName", "p": ch + "unifiedCountryCode.value"}
             garde = {"a." + k: 1 for k in ("cityName", "settlementName", "postCode", "regionName", "districtName", "streetName", "buildingNumberId", "unifiedCountryCode")}
-            r = _dem(R, P, f"/aggregate?collection={COL}", [{"$match": {"unifiedCountryCode.value": "BY", **q}}, *pre, {"$group": {"_id": g, "c": {"$sum": 1}, "d": {"$max": "$docStartDate"}, "a": {"$last": ch + ("subjectAddressDetails" if qui == "demandeur" else "addressV4Details")}}}, {"$project": {"c": 1, "d": 1, **garde}}])
+            r = _dem(R, P, f"/aggregate?collection={COL}", [{"$match": {"unifiedCountryCode.value": "BY"}}, *pre, {"$group": {"_id": g, "c": {"$sum": 1}, "d": {"$max": "$docStartDate"}, "a": {"$last": ch + ("subjectAddressDetails" if qui == "demandeur" else "addressV4Details")}}}, {"$project": {"c": 1, "d": 1, **garde}}])
             if r is None:
-                raise RuntimeError(f"by : {qui}, année {x} : pas de réponse, rien n'est écrit")
+                raise RuntimeError(f"by : {qui} : pas de réponse, rien n'est écrit")
             print(f"[by] {qui} {x} : {len(r)} groupes, {sum(z['c'] for z in r)} documents", flush=True)
             for z in r:
                 i = z["_id"]; a = z.get("a") or {}; a = a[0] if isinstance(a, list) and a else a; a = a if isinstance(a, dict) else {}
