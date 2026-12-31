@@ -9,6 +9,12 @@ def liens(b, base):
     x = b.decode("utf-8", "replace"); return [(urllib.parse.urljoin(base, H.unescape(u).strip()), txt(t)[:110]) for u, t in re.findall(r"""(?is)<a\b[^>]*?href=["']([^"']+)["'][^>]*>(.*?)</a>""", x)]
 
 
+def outils():
+    import shutil, sys
+    if not shutil.which("pdftotext"):
+        subprocess.run("sudo apt-get install -y -qq poppler-utils >/dev/null 2>&1", shell=True)
+
+
 def q(u):
     p = urllib.parse.urlsplit(u); return urllib.parse.urlunsplit((p.scheme, p.netloc, urllib.parse.quote(urllib.parse.unquote(p.path)), p.query, ""))
 
@@ -21,7 +27,7 @@ def essai(P, u, **k):
 
 
 def sonde(R):
-    P = R.Poli()
+    P = R.Poli(); outils()
     # fisc : annonces
     vus = {}
     for p in range(1, 8):
