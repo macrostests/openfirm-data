@@ -249,17 +249,12 @@ def recolte(R):
         L.fini()
 
 
-def sonde(R):
-    import collections, time
-    P = R.Poli(); cle = lambda x: re.sub(r"[^A-Z0-9]", "", str(x).upper())
-    for q in ("ZAPATOS", "zapato", "ZAPA", "ZAP", "QU", "ZA", "XY", "FOUNDATION", "ACERO ", "ZZ"):
+def sonde(R):   # les petites réponses qui remplacent un PDF : panne ou refus ?
+    P = R.Poli(pause=2.0)
+    for u in (DGI + "Ruc-moroso/Anexo 1 Ruc con Duplicidad.pdf", "https://cnbc.mef.gob.pa/wp-content/uploads/2023/04/RESOLUCION-201-5628.pdf"):
         try:
-            t = time.time(); d = chercher(P, q); n = [str(x["Nombre_Sociedad"]).upper() for x in d]
-            print(f"[pa] nom {q!r} : {len(d)} en {time.time() - t:.1f} s ; commencent {sum(x.startswith(q.upper()) for x in n)}, contiennent {sum(q.upper() in x for x in n)} ; {len(set((x['Numero_Folio_Real'], x['Modulo'], x['Nombre_Sociedad']) for x in d))} distinctes ; états {dict(collections.Counter(x['Status'] for x in d))} ; modules {collections.Counter(x['Modulo'] for x in d).most_common(8)} ; types {collections.Counter(x['Tipo_Registro'] for x in d).most_common(6)} ; dates {collections.Counter(R.masque(x['Fecha_Constitucion']) for x in d).most_common(4)}, premier nombre au plus {max([int(re.match('[0-9]+', str(x['Fecha_Constitucion'])).group()) for x in d if re.match('[0-9]+/[0-9]+/', str(x['Fecha_Constitucion']))] or [0])}", flush=True)
+            c, e, b = P.lire(urllib.parse.quote(u, safe=":/%?=&"), timeout=600); print(f"[pa] {u[-60:]} : HTTP {c}, {e.get('Content-Type')}, {len(b)} o, serveur {e.get('Server')}, début {b[:9]!r}", flush=True)
+            if b[:5] != b"%PDF-":
+                print("   ", re.sub(r"\s+", " ", b[:2600].decode("latin-1"))[:800] if b[:1] == b"<" else b[:60], flush=True)
         except Exception as x:
-            print(f"[pa] nom {q!r} : {type(x).__name__} {str(x)[:150]}", flush=True)
-    for f in ("3000", "999999"):
-        try:
-            print("[pa] folio", f, [(x["Status"], x["Modulo"], len(str(x["Numero_Folio_Real"]))) for x in chercher(P, folio=f)][:8], flush=True)
-        except Exception as x:
-            print(f"[pa] folio : {type(x).__name__} {str(x)[:150]}", flush=True)
+            print(f"[pa] {type(x).__name__} {str(x)[:150]}", flush=True)
