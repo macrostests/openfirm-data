@@ -154,26 +154,30 @@ def ressources(P, u):
 
 
 def sonde(R):
-    P = R.Poli(); RG = R.permis.__defaults__[0]; J = [u for u in jeux(P) if "/@dsk/" not in u]; N = lambda u: u.rsplit("/", 1)[1]
-    R.permis("https://admin.opendata.az/dataset/x"); r = RG["https://admin.opendata.az"]
-    print("[robots admin]", r.disallow_all, " | ".join(str(x).replace("\n", " ; ") for x in ([r.default_entry] if r.default_entry else []) + r.entries)[:1800], flush=True)
-    for u in [u for u in J if re.search(r"qida-(ob|sub)|azexport|ozel-tibb|xarici-qida|mehmanxanalar$|turizm-reyes|tehlukeli-meh|qida-teh", u.split("/@")[1])]:
-        d, Q = ressources(P, u)
-        print(f"[d] {N(u)[:80]} : licence {d.get('license_id')} / {d.get('license_title')} ; {[((r.get('format')), r['url'].split('?')[0][-130:], r.get('size'), r.get('datastore_active')) for r in Q]} ; notes {len(d.get('notes') or '')}", flush=True)
-        for r in Q:
-            if "admin.opendata" in r["url"] or "azexport" in N(u):
-                continue
-            try:
-                c, e, b = P.lire(r["url"], maxi=30000000); print(f"[d]   {c} {e.get('Content-Type')} {len(b)} o ; MMC {len(re.findall(rb'MMC', b))} ; n° {len(set(re.findall(rb'(?<!\\d)\\d{9}[12](?!\\d)', b)))}", flush=True)
-                if b.lstrip()[:1] in b"[{":
-                    print("[d]   forme", cles(json.loads(b))[:900], flush=True)
-            except Exception as x:
-                print("[d]  ", type(x).__name__, str(x)[:150], flush=True)
-    M = r"reyestr|reestr|siyah|lisenz|üzv|uzv|emitent|şirkət|sirket|müəssis|muessis|operator|daşıyıcı|dasiyici|agent|otel"
-    for nom, u in (("tourism", "https://data.tourism.gov.az/"), ("tourism2", "https://tourism.gov.az/page/statistics"), ("qht", "https://qht.gov.az/"), ("afsa ouvert", "https://afsa.gov.az/az/ictimaiyyetle-elaqeler/aciq-melumatlar"), ("customs", "https://customs.gov.az/az/sahibkarlar-ucun/sio"), ("smb ouvert", "https://smb.gov.az/az/nav/ictimai-aciq-melumat-bazasi"),
-                   ("eco ouvert", "https://eco.gov.az/index.php?ln=az&pg=701"), ("mincom ouvert", "https://mincom.gov.az/az/nazirlik/aciq-melumatlar"), ("economy ouvert", "https://economy.gov.az/az/page/aciq-melumatlar"), ("cbar invest", "https://www.cbar.az/page-200/investment-companies"), ("cbar credit", "https://www.cbar.az/page-188/credit-institutions"),
-                   ("its", "https://its.gov.az/"), ("regulator", "https://regulator.gov.az/en/tenzimlenen-muessiseler/lisenziyalar-ve-icazeler"), ("fhn", "https://fhn.gov.az/"), ("arxkom", "https://arxkom.gov.az/"), ("aztc", "https://portal.azertag.az/"), ("ses", "https://pharma.az/"), ("bfb", "https://www.bfb.az/bfb-data"), ("parks", "https://idda.az/"), ("aliz", "https://alatzone.com/"), ("economiczones", "https://economiczones.gov.az/"), ("asa", "https://asa.gov.az/")):
+    P = R.Poli(); import urllib.request, urllib.error
+    print("[base]", R.r2_json("az/stats.json"), flush=True)
+    try:
+        R.r2().download_file("openfirm-site", "_state/europe/az/entreprises.parquet", "/tmp/a.parquet"); a = R.pd.read_parquet("/tmp/a.parquet"); print("[base]", len(a), a["source"].value_counts().to_dict(), a["statut"].value_counts().to_dict(), a["numero_registre"].notna().sum(), flush=True)
+    except Exception as x:
+        print("[base]", type(x).__name__, str(x)[:100], flush=True)
+    for h in ("admin.opendata.az", "etender.gov.az"):   # motif : le fichier robots.txt lui-même
+        try:
+            with urllib.request.urlopen(urllib.request.Request(f"https://{h}/robots.txt", headers=R.UA), timeout=60) as x:
+                print(f"[motif] {h} {x.status} {x.headers.get('Content-Type')} {len(x.read())}", flush=True)
+        except Exception as x:
+            print(f"[motif] {h} {type(x).__name__} {str(x)[:200]}", flush=True)
+    for nom, u in (("objets", "https://afsa.gov.az/az/qida-obyektleri"), ("sujets", "https://afsa.gov.az/az/qida-subyektleri"), ("materiaux", "https://afsa.gov.az/az/qida-mehsullari-ile-temasda-olan-material-ve-memulatlarin-istehsalini-ve-emalini-heyata-keciren-obyektler"), ("etrangers", "https://afsa.gov.az/az/xarici-qida-obyektleri/xarici-qida-obyektlerinin-reyestri"), ("bfb", "https://www.bfb.az/az/emitentler"), ("tdr", "https://tdr.e-tikinti.gov.az/"), ("licences", "https://lisenziya.gov.az/license-search"), ("startup", "https://www.smb.gov.az/az/nav/startap-sehadetnamesi"), ("ayna", "https://ayna.gov.az/az/services")):
         t = forme(R, P, nom, u, 0)
-        if t:
-            liens_texte(nom, u, t, M)
-            F = [x[-120:] for x in dict.fromkeys(re.findall(r"""href=["']([^"']+\.(?:xlsx?|csv|pdf|json|docx?))["']""", t))]; print(f"[{nom}] fichiers {len(F)} {[urllib.parse.unquote(x)[-80:] for x in F[:25]]}", flush=True)
+        if not t:
+            continue
+        print(f"[{nom}] formulaires {[re.sub(r'\\s+', ' ', x)[:200] for x in re.findall(r'<form[^>]*>', t)][:6]} ; champs {re.findall(r'<(?:input|select)[^>]*name=.([^ >]+?).[ >]', t)[:30]} ; captcha {len(re.findall('(?i)recaptcha|captcha', t))}", flush=True)
+        c = re.sub(r"(?s)^.*?<body", "", t); print(f"[{nom}] textes {re.sub('[0-9]{5,}', 'N', txt(c))[-900:]}", flush=True)
+        for x in re.findall(r"(?s)<script(?![^>]*src)[^>]*>(.*?)</script>", t):
+            if re.search(r"ajax|fetch\(|axios|\$\.(get|post)|url\s*:", x):
+                print(f"[{nom}] script {re.sub(r'\\s+', ' ', x)[:1500]}", flush=True)
+        print(f"[{nom}] scripts {[x[-80:] for x in re.findall(r'src=.([^ >]+?[.]js[^ >]*).[ >]', t)][:20]}", flush=True)
+    c, e, b = P.lire("https://lisenziya.gov.az/"); s = re.findall(r'src="(main[^"]+)"', b.decode())
+    for x in s:
+        j = P.lire("https://lisenziya.gov.az/" + x)[2].decode("utf-8", "replace")
+        for m in list(re.finditer(r"license-search|/api/|recaptcha/api|executeRecaptcha|GetForPublic|[Pp]ublicLicen|LicenseSearch|SearchLicen", j))[:25]:
+            print("[lic js]", re.sub(r"\s+", " ", j[max(0, m.start() - 160):m.end() + 200]), flush=True)
