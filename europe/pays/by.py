@@ -20,25 +20,55 @@ def _liens(b, motif, base=""):
     print("    liens :", len(L), L[:40], flush=True); return L
 
 
+def cle(p8):
+    """UNP numérique : huit chiffres puis le chiffre de contrôle ; None si le numéro n'existe pas (reste 10)."""
+    r = sum(int(a) * b for a, b in zip(p8, (29, 23, 19, 17, 13, 7, 5, 3))) % 11
+    return None if r > 9 else p8 + str(r)
+
+
+API = "https://grp.nalog.gov.by/api/grp-public/data?unp=%s&charset=UTF-8&type=json"
+
+
 def sonde(R):
     P = R.Poli()
-    D = "djhjyjd46/belarus-business-registry-2026"
-    _essai(R, P, f"https://huggingface.co/datasets/{D}/raw/main/README.md", voir=5000)
-    b = _essai(R, P, f"https://huggingface.co/api/datasets/{D}/tree/main?recursive=true")
+    _essai(R, P, "https://grp.nalog.gov.by/robots.txt", voir=600)
+    b = _essai(R, P, API % "100582333")
+    try:
+        j = json.loads(b); r = j.get("ROW") or j.get("row") or j
+        print("    champs :", {k: R.masque(v) for k, v in (r[0] if isinstance(r, list) else r).items()}, flush=True)
+    except Exception as x:
+        print("    json", type(x).__name__, flush=True)
+    b = _essai(R, P, "https://www.portal.nalog.gov.by/grp/", voir=600)
+    for s in sorted(set(re.findall(r'(?:src|href)="([^"]+)"', b.decode("utf-8", "replace")))):
+        print("    ressource", s, flush=True)
+        if s.endswith(".js") and "main" in s or "index" in s or "app" in s:
+            t = _essai(R, P, urllib.parse.urljoin("https://www.portal.nalog.gov.by/grp/", s)).decode("utf-8", "replace")
+            print("    adresses :", sorted(set(re.findall(r"[\"'`](/?(?:api|grp)[^\"'`\s]{2,90}|https?://[^\"'`\s]{5,110})", t)))[:60], flush=True)
+            print("    captcha dans le programme :", len(re.findall("(?i)captcha", t)), flush=True)
+            print("    textes :", [x for x in sorted(set(re.findall(r"[А-Яа-я][А-Яа-я ,.()«»0-9-]{25,220}", t)))][:60], flush=True)
+    # accepte-t-elle plusieurs numéros, un début de numéro, et quels sont les numéros attribués ? (comptes seulement)
+    a = [x for x in (cle(f"1905{n:04d}") for n in range(8)) if x]
+    for q in ("%2C".join(a), a[0] + "&unp=" + a[1], "1905"):
+        b = _essai(R, P, API % q); print("    réponse : UNP rendus", len(re.findall(rb"(?i)vunp", b)), "| forme", R.masque(b[:60].decode("utf-8", "replace")), flush=True)
+    for d in ("10", "19", "1938", "29", "39", "49", "59", "69", "79", "80", "97"):
+        n = ok = 0; et = {}
+        for k in range(12):
+            x = cle((d + "00000000")[:4] + f"{(k * 397 + 1234) % 10000:04d}")
+            if not x:
+                continue
+            try:
+                c, e, b = P.lire(API % x, timeout=40)
+            except R.Refus as f:
+                print("[by] REFUS", str(f)[:120], flush=True); return
+            except Exception as f:
+                et[type(f).__name__] = et.get(type(f).__name__, 0) + 1; continue
+            n += 1; ok += b"VUNP" in b.upper(); et[c] = et.get(c, 0) + 1
+        print("[by] début", d, ":", n, "numéros essayés,", ok, "attribués, codes", et, flush=True)
+    for u, m in (("https://lkfl.portal.nalog.gov.by/en/smp-registry", r"."), ("https://nalog.gov.by/taxation/risk/", "xls|risk|reestr"), ("https://nalog.gov.by/debtors/", "xls|csv|zip"),
+                 ("https://justbel.info/", r"liquid|likvid|claim|pdf|xls"), ("https://park.by/residents/", r"resid|xls")):
+        b = _essai(R, P, u, voir=700)
+        if b:
+            _liens(b, m)
+    b = _essai(R, P, "https://nalog.gov.by/")
     if b:
-        print("    fichiers :", [(x.get("size"), x["path"]) for x in json.loads(b)][:30], flush=True)
-    for q in ("belarus", "egr.gov.by", "belarusian", "УНП"):
-        b = _essai(R, P, "https://huggingface.co/api/datasets?limit=60&search=" + urllib.parse.quote(q))
-        if b:
-            print("    jeux :", [d["id"] for d in json.loads(b)], flush=True)
-    for q in ("egr.gov.by", "belarus companies", "belarus registry", "ЕГР Беларусь", "grp.nalog.gov.by", "УНП"):
-        b = _essai(R, P, "https://api.github.com/search/repositories?per_page=30&q=" + urllib.parse.quote(q))
-        if b:
-            print("    dépôts :", [(d["full_name"], d["size"], (d.get("license") or {}).get("spdx_id"), (d["description"] or "")[:60]) for d in json.loads(b)["items"]], flush=True)
-    for u in ("https://egr.gov.by/api/v2/egr/getShortInfoByRegNum/100000000", "https://grp.nalog.gov.by/api/grp-public/data?unp=100582333&charset=UTF-8&type=json",
-              "https://www.portal.nalog.gov.by/grp/", "https://nalog.gov.by/", "https://data.gov.by/", "https://mart.gov.by/", "https://e-pasluga.by/", "https://portal.gov.by/",
-              "https://bankrot.gov.by/", "https://justbel.info/", "https://www.cci.by/", "https://www.belstat.gov.by/", "https://www.nbrb.by/", "https://api.nbrb.by/", "https://license.gov.by/",
-              "https://export.by/", "https://park.by/", "https://goszakupki.by/", "https://icetrade.by/", "https://minsk.gov.by/", "https://orsha.vitebsk-region.gov.by/torgovyj-reestr/en", "https://minjust.gov.by/", "https://www.ssf.gov.by/", "https://tsouz.belgiss.by/", "https://bcse.by/"):
-        b = _essai(R, P, u, timeout=25)
-        if b:
-            _liens(b, r"reestr|реестр|regist|perech|opendata|open-data|\.xlsx?|\.csv|\.zip|participant|company|firms|enterprise|catalog|rezident")
+        print("    menus :", [(re.sub(r"\s+", " ", re.sub("<[^>]+>", "", t)).strip()[:80], h[:110]) for h, t in re.findall(r'(?is)<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>', b.decode("utf-8", "replace")) if re.search("(?i)реестр|перечень|список|сведения|плательщик", t)][:40], flush=True)
