@@ -11,33 +11,55 @@ def _lire(R, u, t=120):
         return r.read().decode("utf-8", "replace")
 
 
+FICHIERS = ["A-D", "D-K", "K-M", "M-S", "A-U_chunk_001", "U-Z_chunk_002"]
+
+
 def sonde(R):
-    try:
-        print("[robots]", _lire(R, B + "/robots.txt")[:600].replace("\n", " | "), flush=True)
-    except Exception as e:
-        print("[robots]", type(e).__name__, str(e)[:100], flush=True)
-    F = {}
-    for u in ("/?page_id=4745", "/", "/?page_id=4447", "/wp-sitemap.xml", "/sitemap_index.xml", "/wp-json/wp/v2/pages?per_page=100&_fields=id,link,title", "/wp-json/wp/v2/pages?per_page=100&page=2&_fields=id,link,title",
-              "/wp-json/wp/v2/pages?per_page=100&page=3&_fields=id,link,title", "/wp-json/wp/v2/media?per_page=100&search=list&_fields=source_url,date", "/wp-json/wp/v2/media?per_page=100&search=xlsx&_fields=source_url,date",
-              "/wp-json/wp/v2/media?per_page=100&mime_type=application/vnd.openxmlformats-officedocument.spreadsheetml.sheet&_fields=source_url,date"):
+    import zipfile, os
+    vus = set()
+    def j(q):
         try:
-            x = _lire(R, B + u)
+            return json.loads(_lire(R, B + q))
         except urllib.error.HTTPError as e:
-            print(f"[page] {u} : HTTP {e.code}", flush=True)
+            print(f"[api] {q[:110]} : HTTP {e.code}", flush=True)
             if e.code in (403, 429):
-                break
-            continue
+                raise
         except Exception as e:
-            print(f"[page] {u} : {type(e).__name__} {str(e)[:150]}", flush=True); continue
-        x2 = x.replace("\\/", "/"); print(f"[page] {u} : {len(x)} car. ; captcha {'captcha' in x.lower()}", flush=True)
-        if "/pages?" in u:
-            print("   " + " ; ".join(f"{p['id']} {H.unescape(p['title']['rendered'])[:60]}" for p in json.loads(x)), flush=True)
-        for m in re.findall(r"""https?://[^"'<>\s]+?[.](?:xlsx?|zip|csv|pdf|xlsb|7z|rar)\b""", x2):
-            if m not in F and (not m.lower().endswith("pdf") or "4745" in u or re.search(r"(?i)list|dereg|entit", m)):
-                F[m] = u; print("   fichier", m, flush=True)
-        if "4745" in u:
-            t = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", re.sub(r"(?s)<(script|style)[ >].*?</\1>", "", x))); i = t.lower().find("beneficial"); print("   texte", t[max(0, i - 300):i + 2500], flush=True)
-            print("   liens", [q for q in re.findall(r'href="([^"]+)"', x2) if not re.search(r"cipc[.]co[.]za/(wp-|$)|facebook|twitter", q)][:120], flush=True)
+            print(f"[api] {q[:110]} : {type(e).__name__} {str(e)[:100]}", flush=True)
+        return []
+    for t in ("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "application/vnd.ms-excel", "text/csv", "application/zip", "application/vnd.ms-excel.sheet.binary.macroenabled.12"):
+        for p in range(1, 8):
+            r = j(f"/wp-json/wp/v2/media?per_page=100&page={p}&mime_type={t}&_fields=source_url,date,media_details")
+            if not isinstance(r, list):
+                break
+            for m in r:
+                u = m["source_url"]; k = (m.get("media_details") or {}); k = k.get("filesize") if isinstance(k, dict) else None
+                if u not in vus and "XBRL" not in u:
+                    vus.add(u); print("   media", m["date"][:10], k, u.split("uploads/")[-1], flush=True)
+            if len(r) < 100:
+                break
+    for q in ("deregistration", "non-compliant", "list of companies", "close corporations", "cooperatives"):
+        for m in j(f"/wp-json/wp/v2/media?per_page=100&search={q.replace(' ', '%20')}&_fields=source_url,date"):
+            u = m["source_url"]
+            if u not in vus and not re.search("[.](png|jpe?g)$", u):
+                vus.add(u); print("   media", q, m["date"][:10], u.split("uploads/")[-1], flush=True)
+    for f in FICHIERS:
+        u = f"{B}/wp-content/uploads/2026/09/{f}.xlsx"; time.sleep(2)
+        R.telecharger(u, "/tmp/z.xlsx"); z = zipfile.ZipFile("/tmp/z.xlsx")
+        print(f"[fichier] {f} : {os.path.getsize('/tmp/z.xlsx') / 1e6:.1f} Mo ; feuilles {[(i.filename, i.file_size) for i in z.infolist() if 'worksheets/sheet' in i.filename]}", flush=True)
+        import openpyxl
+        w = openpyxl.load_workbook("/tmp/z.xlsx", read_only=True)
+        for s in w.worksheets:
+            n = 0
+            for l in s.iter_rows(values_only=True):
+                n += 1
+                if n == 1:
+                    print("   entête", s.title[:40], [str(c)[:30] for c in l][:15], flush=True)
+                elif n < 4:
+                    print("   forme", [re.sub("[A-Za-z]", "a", re.sub("[0-9]", "9", str(c)))[:30] for c in l][:15], flush=True)
+                else:
+                    break
+            print("   dimension", s.max_row, flush=True)
 
 
 def recolte(R):
