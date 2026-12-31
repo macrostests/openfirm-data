@@ -22,39 +22,30 @@ def voir(R, P, u, liens=r"(?i)empres|contrat|provee|regist|listad|consult|autori
 
 def sonde(R):
     P = R.Poli()
-    try:
-        R.r2().download_file("openfirm-site", "_state/europe/ve/entreprises.parquet", "/tmp/a.parquet"); a = R.pd.read_parquet("/tmp/a.parquet")
-        print("[ve] base actuelle", len(a), a["source"].value_counts().to_dict(), "formes", a["numero"].map(R.masque).value_counts().head(5).to_dict(), flush=True)
-    except Exception as x:
-        print("[ve] base actuelle", type(x).__name__, str(x)[:100], flush=True)
-    for u in ("http://rncenlinea.snc.gob.ve/", "http://rncenlinea.snc.gob.ve/reportes/resumen_inscritos", "https://www.snc.gob.ve/", "https://www.bcv.org.ve/", "https://www.bcv.org.ve/system/files/resultadosubasta/no_adjudicados_subasta_cs-so-005-17.pdf",
-              "http://www.cencoex.gob.ve/", "https://www.sudeban.gob.ve/", "https://www.sudeaseg.gob.ve/", "https://www.sunaval.gob.ve/", "https://www.conatel.gob.ve/", "https://www.inac.gob.ve/", "https://www.mintur.gob.ve/",
-              "https://www.bolsadecaracas.com/", "https://www.conindustria.org/", "https://fedecamaras.org.ve/", "https://www.camaradecaracas.com/", "https://www.cavidea.org/", "https://www.cavecol.org/", "https://www.venamcham.org/",
-              "http://www.gacetaoficial.gob.ve/", "http://www.tsj.gob.ve/gaceta-oficial", "http://www.saren.gob.ve/", "https://www.seniat.gob.ve/", "http://www.sapi.gob.ve/", "https://sapi.gob.ve/", "http://www.inea.gob.ve/", "https://www.sunagro.gob.ve/", "https://www.ivss.gob.ve/", "http://www.ivss.gov.ve/", "https://www.inces.gob.ve/",
-              "http://www.ine.gob.ve/", "http://www.ine.gov.ve/", "https://www.mincomercionacional.gob.ve/", "https://www.sacs.gob.ve/", "http://www.sencamer.gob.ve/", "https://www.sundde.gob.ve/", "https://www.bancoex.gob.ve/", "https://www.vuce.gob.ve/", "http://www.insai.gob.ve/", "https://www.vicepresidencia.gob.ve/", "https://siex.gob.ve/", "https://www.intt.gob.ve/", "https://datos.gob.ve/"):
-        voir(R, P, u)
-    for q in ("venezuela empresas", "venezuela rif", "cadivi", "cencoex", "rnc venezuela contratistas", "seniat rif", "venezuela companies"):
-        b = voir(R, P, "https://api.github.com/search/repositories?per_page=30&q=" + urllib.parse.quote(q), muet=True)
+    import urllib.request
+    for h in ("http://rncenlinea.snc.gob.ve", "https://rncenlinea.snc.gob.ve", "http://www.snc.gob.ve", "https://www.bcv.org.ve", "https://bcv.org.ve", "http://www.cencoex.gob.ve", "http://www.cadivi.gob.ve", "https://www.sunaval.gob.ve", "http://www.sunaval.gob.ve", "https://www.bolsadecaracas.com", "http://www.saren.gob.ve",
+              "https://www.seniat.gob.ve", "http://www.seniat.gob.ve", "http://www.inea.gob.ve", "http://www.sunagro.gob.ve", "http://www.ine.gob.ve", "http://www.sencamer.gob.ve", "http://www.bancoex.gob.ve", "http://www.vuce.gob.ve", "http://siex.gob.ve", "http://datos.gob.ve", "http://www.minec.gob.ve", "http://www.pdvsa.com", "http://www.contraloria.gob.ve", "http://www.cgr.gob.ve"):
         try:
-            print("   ", [(x["full_name"], x["size"], (x.get("license") or {}).get("spdx_id"), (x["description"] or "")[:70]) for x in json.loads(b)["items"]], flush=True)
-        except Exception:
-            pass
-        b = voir(R, P, "https://huggingface.co/api/datasets?limit=30&search=" + urllib.parse.quote(q), muet=True)
+            time.sleep(1.2)
+            with urllib.request.urlopen(urllib.request.Request(h + "/robots.txt", headers=R.UA), timeout=25) as r:
+                print("[robots]", h, r.status, r.headers.get("Content-Type"), len(r.read(5000)), flush=True)
+        except Exception as x:
+            print("[robots]", h, type(x).__name__, str(x)[:120], flush=True)
+    W = dict(liens=r"(?i)empres|contrat|provee|regist|listad|consult|autoriz|operador|\.pdf|\.xls|\.csv|\.ods|busc|habilit|sociedad|corretaj|reasegur|api/|page|directorio|afiliad|miembro|camara", n=70)
+    for u in ("https://www.sudeaseg.gob.ve/otros-registros", "https://www.sudeaseg.gob.ve/api/access", "https://sudeban.gob.ve/index.php/registro-proveedores-puntos-de-venta/", "https://sudeban.gob.ve/index.php/operadores-cambiarios-fronterizos/", "https://www.sudeban.gob.ve/", "https://www.conatel.gob.ve/",
+              "https://sistemas.sacs.gob.ve/consultas/importaciones", "https://sistemas.sacs.gob.ve/consultas/alimento", "https://sistemas.sacs.gob.ve/consultas/clv", "https://sistemas.sacs.gob.ve/titulos/clv_sacs/modulos/empresas/", "http://www.insai.gob.ve/", "http://www.insai.gob.ve/contrataciones-publicas", "https://www.mintur.gob.ve/",
+              "https://www.camaradecaracas.com/", "https://www.conindustria.org/", "https://fedecamaras.org.ve/", "https://www.cavecol.org/", "https://www.venamcham.org/", "https://www.inac.gob.ve/", "https://www.intt.gob.ve/", "https://www.inces.gob.ve/", "https://www.sundde.gob.ve/", "https://sapi.gob.ve/", "https://www.sudeaseg.gob.ve/"):
+        voir(R, P, u, **({**W, "liens": "."} if "sudeaseg" in u or "sudeban" in u or "conatel" in u or "mintur" in u or "camarade" in u else W))
+    b = voir(R, P, "http://www.gacetaoficial.gob.ve/?" + urllib.parse.urlencode({"texto": "contribuyentes especiales RIF"}), liens=r"gacetas?/|page|pdf", n=20)
+    for q in ("cadivi rif filename:csv",):
+        pass
+    for rep in ("ovedatos/Data-Cadivi-2004-2012", "phillipadsmith/cadivi", "backgroundcheck/ve_cmp_list"):
+        b = voir(R, P, f"https://api.github.com/repos/{rep}", muet=True)
         try:
-            print("    HF", [x["id"] for x in json.loads(b)], flush=True)
-        except Exception:
-            pass
-        b = voir(R, P, "https://zenodo.org/api/records?size=15&type=dataset&q=" + urllib.parse.quote(q), muet=True)
-        try:
-            print("    ZEN", [(x["id"], x["metadata"]["title"][:80], (x["metadata"].get("license") or {}).get("id")) for x in json.loads(b)["hits"]["hits"]], flush=True)
-        except Exception:
-            pass
-    for q in ("venezuela empresas", "cadivi", "venezuela companies"):
-        b = voir(R, P, "https://data.humdata.org/api/3/action/package_search?rows=20&q=" + urllib.parse.quote(q), muet=True)
-        try:
-            print("    HDX", [(x["title"][:80], x.get("license_id")) for x in json.loads(b)["result"]["results"]], flush=True)
-        except Exception:
-            pass
+            j = json.loads(b); print("   ", rep, j["license"], j["pushed_at"], j["homepage"], j["description"][:200], flush=True)
+            t = json.loads(voir(R, P, f"https://api.github.com/repos/{rep}/git/trees/{j['default_branch']}?recursive=1", muet=True)); print("   ", [(x["path"], x.get("size")) for x in t["tree"]][:40], flush=True)
+        except Exception as x:
+            print("   ", type(x).__name__, flush=True)
 
 
 def recolte(R):
