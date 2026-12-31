@@ -121,8 +121,13 @@ def recolte(R):
 
 
 def sonde(R):
-    P = R.Poli(); base(R, lire(R, P))
-    B = "https://lkfl.portal.nalog.gov.by/debtor/debtoa/"; b = _essai(R, P, B + "debtoa.nocache.js?v=1.0.32").decode("utf-8", "replace"); H = sorted(set(re.findall(r"'([0-9A-F]{32})'", b))); print("    versions", len(H), flush=True)
-    for h in H[:1]:
-        t = _essai(R, P, B + h + ".cache.js").decode("utf-8", "replace"); print("    captcha", len(re.findall("(?i)captcha", t)), "| textes", [x[:160] for x in sorted(set(re.findall(r"'([^']*[а-я]{4}[^']*)'", t)))][:70], flush=True)
-        print("    adresses", sorted(set(re.findall(r"'([\w/.?=&-]*(?:\.xls|\.csv|\.zip|[Dd]ownload|[Ss]ervlet|[Rr]eport|Service)[\w/.?=&-]*)'", t)))[:40], flush=True)
+    P = R.Poli(); M = {"unifiedCountryCode.value": "BY"}; proj = {"docStartDate": 1, "applicantDetails.businessEntityName": 1, "applicantDetails.subjectAddressDetails.cityName": 1}; der = None
+    for lim in (1000, 5000, 5000):   # par identifiant croissant
+        r = _dem(R, P, f"/aggregate?collection={COL}", [{"$match": {**M, **({"_id": {"$gt": der}} if der else {})}}, {"$sort": {"_id": 1}}, {"$limit": lim}, {"$project": proj}])
+        print("[by] tri", lim, len(r or []), flush=True); der = r[-1]["_id"] if r else der
+    for sk in (0, 5000, 300000):
+        r = _dem(R, P, f"/aggregate?collection={COL}", [{"$match": M}, {"$skip": sk}, {"$limit": 5000}, {"$project": proj}]); print("[by] saut", sk, len(r or []), flush=True)
+    r = _dem(R, P, f"/aggregate?collection={COL}", [{"$match": M}, {"$group": {"_id": {"n": "$applicantDetails.businessEntityName"}, "c": {"$sum": 1}}}]); print("[by] noms", len(r or []), sum(x["c"] for x in r or []), flush=True)
+    if r:
+        N = [x["_id"].get("n") for x in r if x["_id"].get("n")][:100]
+        r = _dem(R, P, f"/aggregate?collection={COL}", [{"$match": {"applicantDetails.businessEntityName": {"$in": N}}}, {"$group": {"_id": "$applicantDetails.businessEntityName", "d": {"$max": "$docStartDate"}, "a": {"$first": "$applicantDetails.subjectAddressDetails"}}}]); print("[by] par noms", len(r or []), flush=True)
