@@ -45,33 +45,22 @@ def sonde(R):
         return o if isinstance(o, int) and k < 3 else type(o).__name__
     import http.cookiejar
     P = "https://myprocurement.treasury.gov.my/"
-    x = page(P + "archive/results-tender"); z = re.sub(r"\s+", " ", x); i = z.find("function procurements()"); print("  JS", z[i:i + 6500], flush=True)
-    # ECOS : formulaire des paramètres, puis une recherche vide
-    op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar())); op.addheaders = list(R.UA.items())
-    B = "https://ecos.st.gov.my/ms/senarai-kontraktor-elektrik-berdaftar"; x = op.open(B, timeout=90).read().decode("utf-8", "replace")
-    u = re.search(r'\$\.get\("([^"]+RESOURCE_PARAM_FORM[^"]*)"', x).group(1); time.sleep(1.2)
-    try:
-        j = op.open(u + "&uiId=2", timeout=90).read().decode("utf-8", "replace"); j = json.loads(j); print("== ecos", j.get("path"), [re.sub(r"\s+", " ", q.get("element", ""))[:700] for q in j["output"]], flush=True)
-    except Exception as e:
-        print("== ecos", type(e).__name__, str(e)[:100])
-    # MOTAC
-    for k in ("agensi-pelancongan-tobtab", "agensi-pelancongan-umrah", "hotel-berdaftar", "penggredan-hotel"):
-        time.sleep(1.2)
-        try:
-            j = json.loads(urllib.request.urlopen(urllib.request.Request("https://www.motac.gov.my/wp-admin/admin-ajax.php", data=urllib.parse.urlencode({"action": "motac_semakan_filter", "kategori": k, "search": "", "negeri": "", "klasifikasi": "", "jenis": "", "page": 2, "per_page": 200}).encode(), headers=R.UA), timeout=90).read())
-            d = j.get("data") or {}; h = d.get("html", ""); print("== motac", k, R.permis("https://www.motac.gov.my/wp-admin/admin-ajax.php"), j.get("success"), d.get("total"), d.get("showing"), "cartes", h.count('class="motac-card"'), collections.Counter(re.findall(r'class="([^"]+)"', h)).most_common(20), flush=True)
-        except Exception as e:
-            print("== motac", k, type(e).__name__, str(e)[:100], flush=True)
-    # FSQ
-    for w in ("senarai-pemegang-sijil-trust-mycatering", "senarai-pemegang-sijil-mesti", "senarai-pemegang-sijil-gmp", "senarai-pemegang-sijil-haccp", "senarai-premis-mendapat-pengiktirafan-bess"):
-        x = page("https://hq.moh.gov.my/fsq/" + w); print("  ", [q[0] for q in liens(x, r"dl\.php")])
-        for q in sorted({q[0] for q in liens(x, r"dl\.php.*xls")})[:1]:
-            c, t, d = _lire(R, "https://hq.moh.gov.my" + q.replace(" ", "%20"))
-            if c == 200:
-                import io
-                for nom, f in R.pd.read_excel(io.BytesIO(d), sheet_name=None, header=None, dtype=str).items():
-                    print("   ", f.shape, [str(v)[:25] for v in f.iloc[:6].values.ravel() if isinstance(v, str) and not re.search(r"(?i)sdn|bhd|\d{4}|enterprise", v)][:16])
-    x = page("https://hq.moh.gov.my/fsq/"); print("  ", [q[0] for q in liens(x, r"(?i)senarai|pemegang")])
+    for ty, ca in (("archive", "results-tender"), ("archive", "results-quotation"), ("results", "tender"), ("results", "quotation"), ("archive", "direct-negotiations")):
+        u = f"{P}procurements/fetch?type={ty}&category={ca}&itemsPerPage=100"; print("==", ty, ca, R.permis(u))
+        j = js(u)
+        if not j:
+            continue
+        h = j.pop("html", ""); print("  ", {k: v for k, v in j.items() if isinstance(v, int)}, len(h), "sdn", len(re.findall("(?i)sdn", h)), "numéros", len(re.findall(r"\b\d{12}\b|\b\d{3,7}-[A-Z]\b", h)))
+        t = [q.strip() for q in re.findall(r">([^<]+)<", h) if q.strip()]; c = collections.Counter(t); print("  étiquettes", [(k[:40], n) for k, n in c.most_common(40) if n >= 40 and not re.search("(?i)sdn|bhd", k)])
+        i = h.lower().find("sdn"); z = re.sub(r"\s+", " ", re.sub(r'(?:class|style|d)="[^"]*"', "", h)); i = z.lower().find("sdn"); print("  gabarit", re.sub(r">[^<]*(?i:sdn|enterprise|trading|bhd)[^<]*<", ">NOM<", z[max(0, i - 1300):i + 500]), flush=True)
+    A = "https://ecos.st.gov.my/ReportAdmin-portlet/html/reportcustom/ajax/getSenaraiKontraktorBerdaftar.jsp"; print("== ecos", R.permis(A))
+    if R.permis(A):
+        for q in ({}, {"P_NEGERI": "Perlis"}, {"P_KONTRAKTOR": "Kontraktor Perkhidmatan Elektrik"}):
+            q = {**{k: "" for k in ("P_PEJABATST", "P_KONTRAKTOR", "P_SYARIKAT", "P_SSM", "P_NEGERI", "P_NAMA", "P_SIJIL")}, **q}
+            c, t, b = _lire(R, A + "?" + urllib.parse.urlencode(q)); x = b.decode("utf-8", "replace") if isinstance(b, bytes) else b
+            print("  ", c, len(x), "tr", x.count("<tr"), "th", [re.sub(r"<[^>]+>|\s+", " ", v).strip()[:40] for v in re.findall(r"(?is)<th[^>]*>(.*?)</th>", x)][:16], re.sub(r">[^<]*[A-Za-z0-9]{4}[^<]*<", ">T<", re.sub(r"\s+", " ", x[-700:])), flush=True)
+    for w in ("senarai-pemegang-sijil-mesti", "senarai-pemegang-sijil-gmp", "senarai-pemegang-sijil-penyenaraian-homebased-food", "senarai-terkini"):
+        x = page("https://hq.moh.gov.my/fsq/" + w); i = x.find("itemprop"); print("  ", re.findall(r"(?i)<iframe[^>]*>", x)[:3], _texte(x.encode())[1][-1500:-900], [q for q in liens(x, r"(?i)dl\.php|drive|docs\.g|fosim|\.pdf|\.xls")][:14], re.search("(?i)404|tidak dijumpai", x) is not None)
 
 
 def _pdf(b):
