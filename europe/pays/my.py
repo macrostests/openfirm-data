@@ -29,29 +29,40 @@ def sonde(R):
         return _texte(b)[0] if c == 200 else ""
     def squelette(x, i, av=200, ap=1500):
         return re.sub(r"\s+", " ", re.sub(r">[^<]*[A-Za-z0-9]{3}[^<]*<", ">T<", x[max(0, i - av):i + ap]))
-    # TEDUH
-    T = "https://teduh.kpkt.gov.my/build/assets/"; j = _lire(R, T + "main-BTEUNtlp.js")[2].decode("utf-8", "replace")
-    F = sorted(set(re.findall(r"[A-Za-z0-9_-]+-[A-Za-z0-9_-]{8}\.js", j))); print("== teduh morceaux", len(F), F[:120], flush=True)
-    A = sorted(set(re.findall(r'path:"([^"]+)"', j))); print("  chemins", A[:90])
-    for f in [f for f in F if re.search(r"(?i)pemaju|swasta|projek|muat|semak|senarai", f)][:14]:
-        c, t, k = _lire(R, T + f); k = k.decode("utf-8", "replace") if c == 200 else ""
-        print("  ", f, len(k), sorted({m[:150] for m in re.findall(r"""["'`](?:https?:/)?/[^"'`]*["'`]""", k)})[:14], "captcha" in k.lower(), [k[max(0, m.start() - 60):m.end() + 160] for m in re.finditer(r"/api/", k)][:3], flush=True)
-    # résultats des marchés
-    x = page("https://myprocurement.treasury.gov.my/results/tender"); z = re.sub(r"\s+", " ", x)
-    for m in list(re.finditer(r"fetch\(|axios|x-data=|Livewire|/api/|\.json|\.get\(", z))[:14]:
-        print("   ..", z[max(0, m.start() - 80):m.end() + 260])
-    i = z.find("<main"); print("  corps", squelette(z, i, 0, 5000)); print("  scripts", re.findall(r'src="([^"]+)"', x)[:12])
-    print("  texte", _texte(x.encode())[1][-900:])
-    for u in ("agensi-pelancongan-tobtab", "hotel-berdaftar", "agensi-pelancongan-umrah"):
-        x = page("https://www.motac.gov.my/kategori-semakan-new/" + u + "/"); tx = _texte(x.encode())[1]; i = tx.lower().find("sdn")
-        print("  sdn", len(re.findall("(?i)sdn", tx)), "tr", x.count("<tr"), "th", [re.sub("<[^>]+>", "", q)[:30] for q in re.findall(r"(?is)<th[^>]*>(.*?)</th>", x)][:14], liens(x, r"page|\?")[:12], re.findall(r"(?i)(?:jumlah|total|showing|paparan)[^<]{0,50}", tx)[:5], "ajax", re.findall(r"[^\"' ]*admin-ajax[^\"' ]*|wpDataTable\w*|tablepress\w*|[^\"' ]*wp-json[^\"' ]*", x)[:8], flush=True)
-        for g in re.findall(r"(?is)<form.*?</form>", x)[:5]:
-            print("  form", re.sub(r"\s+", " ", " ".join(re.findall(r"(?is)<(?:form|input|select|button)[^>]*>", g)))[:500])
-    for u in ("mesti", "gmp", "haccp"):
-        x = page("https://hq.moh.gov.my/fsq/" + u); print("  ", liens(x, r"(?i)\.pdf|\.xls|senarai|drive|docs\.google")[:16])
-    x = page("https://ecos.st.gov.my/ms/senarai-pendaftaran"); tx = _texte(x.encode())[1]; print("  ", tx[:900], x.count("<tr"), re.findall(r"(?i)<(?:input|select|iframe|form)[^>]*>", x)[:14])
-    x = page("https://ecos.st.gov.my/ms/esenarai"); tx = _texte(x.encode())[1]; print("  ", tx[:900], x.count("<tr"), re.findall(r"(?i)<(?:input|select|iframe|form)[^>]*>", x)[:14], liens(x, "(?i)senarai|list|kontraktor")[:20])
-    x = page("https://mia.org.my/members-firm-search/"); print("  ", re.findall(r"(?i)<(?:iframe|form)[^>]*>", x)[:6], liens(x, "(?i)firm|search")[:10])
+    def js(u):
+        c, t, b = _lire(R, u)
+        if c != 200:
+            print("==", u, c, b if isinstance(b, str) else b[:150], flush=True); return None
+        try:
+            return json.loads(b)
+        except Exception:
+            print("==", u, "pas du JSON", b[:80], flush=True)
+    def forme(o, k=0):
+        if isinstance(o, dict):
+            return {q: (forme(v, k + 1) if k < 3 else type(v).__name__) for q, v in list(o.items())[:40]}
+        if isinstance(o, list):
+            return [len(o)] + ([forme(o[0], k + 1)] if o else [])
+        return o if isinstance(o, int) and k < 3 else type(o).__name__
+    T = "https://teduh.kpkt.gov.my"
+    for f, m in (("SenaraiProjekBerlesen-BJOnCLjZ.js", "URLSearchParams"), ("SemakanLesenPermit-NRDmmFzG.js", "search_type"), ("SemakanStatusKemajuan-TBpPynHU.js", "/api/projek-swasta")):
+        k = _lire(R, T + "/build/assets/" + f)[2].decode("utf-8", "replace")
+        for q in list(re.finditer(re.escape(m), k))[:3]:
+            print("  ", f[:12], k[max(0, q.start() - 300):q.end() + 500].replace("\n", " "))
+    for u in ("/api/developer-swasta?page=1&per_page=100", "/api/semakan-lesen-permit?page=1&per_page=100&q=&search_type=pemaju", "/api/projek-swasta?page=1&per_page=100", "/api/pemaju-digulung?page=1&per_page=100", "/api/pemaju-dibubarkan?page=1&per_page=100", "/api/portal/projects?page=1&per_page=100"):
+        print("==", u, forme(js(T + u)), flush=True)
+    # marchés
+    x = page("https://myprocurement.treasury.gov.my/archive/results-tender"); z = re.sub(r"\s+", " ", x); i = z.find("Pilih semua"); i = i if i > 0 else z.find("dari hasil carian")
+    ii = z.find("Paparan:"); print("  avant", re.sub(r">[^<{]{40,}<", ">T<", z[max(0, ii - 7000):ii + 3500]), flush=True)
+    # MOTAC
+    x = page("https://www.motac.gov.my/kategori-semakan-new/agensi-pelancongan-tobtab/"); z = re.sub(r"\s+", " ", x)
+    for q in list(re.finditer(r"action['\"]?\s*[:=,]\s*['\"][a-z_]+|load.?more|paged|semakan[-_]\w+", z))[:25]:
+        print("   ..", re.sub(r">[^<]*<", "><", z[max(0, q.start() - 60):q.end() + 120]))
+    i = z.lower().find("sdn"); print("  carte", squelette(z, i, 700, 1200))
+    # ECOS
+    x = page("https://ecos.st.gov.my/ms/esenarai"); z = re.sub(r"\s+", " ", x); print("  ", [(p[:260], q) for p, q in re.findall(r'(?is)<a[^>]+href="([^"]+)"[^>]*>\s*(?:<span>)?\s*(Senarai[^<]+)<', x)], re.findall(r"(?i)<(?:input|select)[^>]*>", z)[:20], re.findall(r'(?i)<iframe[^>]*>', z))
+    # FSQ
+    x = page("https://hq.moh.gov.my/fsq/mesti"); print("  ", [q for q in liens(x, r"(?i)senarai|sijil|mesti|premis|\.pdf|\.xls") if "makmal" not in q[0]])
+    x = page("https://hq.moh.gov.my/fsq/senarai-pemegang-sijil-trust-mycatering"); print("  ", x.count("<tr"), liens(x, r"(?i)\.pdf|\.xls|drive|docs\.g")[:10])
 
 
 def _pdf(b):
