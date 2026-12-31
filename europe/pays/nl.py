@@ -123,18 +123,34 @@ def socle(R):
 
 
 def sonde(R):
-    import collections
+    import collections, zipfile
     pd = R.pd; R.r2().download_file("openfirm-site", RELAIS, "/tmp/ok.parquet"); d = pd.read_parquet("/tmp/ok.parquet"); x = d["slug"].str.extract(r"^(?:(.*?)-)?(\d{8})$"); m = x[1].notna() & d["etab"].eq("")
     d.loc[m, "etab"] = d["kvk"][m]; d.loc[m, "kvk"] = x[1][m]; d.loc[m, "slug"] = x[0][m].fillna("")
-    for nom, e in (("principal", d[d["etab"].eq("")]), ("établissement", d[d["etab"].ne("")])):
-        t = e["slug"].str.split("-"); print("[nl]", nom, len(e), "premiers mots", t.str[0].value_counts().head(25).to_dict(), "derniers", t.str[-1].value_counts().head(40).to_dict(), "avant-derniers", t.str[-2].value_counts().head(12).to_dict(), "mots", t.str.len().value_counts().head(8).to_dict(), flush=True)
-    R.r2().download_file("openfirm-site", "_state/europe/nl/entreprises.parquet", "/tmp/nl0.parquet"); a = pd.read_parquet("/tmp/nl0.parquet"); a = a[a["numero"].str.fullmatch(r"\d{8}")].drop_duplicates("numero").set_index("numero"); a["k"] = cle(R, a["nom"])
-    for nom, e in (("principal", d[d["etab"].eq("")]), ("établissement", d[d["etab"].ne("")])):
-        e = e.drop_duplicates("kvk").set_index("kvk"); j = e.join(a[["k", "nom", "ville"]], how="inner"); s = j["slug"].str.replace("-", ""); w = lambda c: [bool(p) and p in q for p, q in zip(j["k"], s)]
-        deb = [bool(p) and q.startswith(p) for p, q in zip(j["k"], s)]; reste = [q[len(p):] for p, q in zip(j["k"], s) if p and q.startswith(p)]; v = cle(R, j["ville"]); print("[nl]", nom, "communs", len(j), "slug contient le nom", sum(w(0)), "commence par", sum(deb), "restes", collections.Counter(reste).most_common(12), "reste = ville", sum(bool(c) and q == p + c for p, q, c in zip(j["k"], s, v)), "sans espace ?", collections.Counter(len(set(p[:12]) & set(q[:12])) for p, q in zip(j["k"], s)).most_common(8), flush=True)
-        import difflib
-        # forme de l'écart, lettres masquées
-        print("     longueurs", [(len(p), len(q)) for p, q in list(zip(j["k"], s))[:15]], "ordre trié égal", sum(sorted(p) == sorted(q) for p, q in zip(j["k"], s)), "mots communs", sum(bool(set(str(p).lower().split()) & set(q.split("-"))) for p, q in zip(j["nom"], j["slug"])), flush=True)
+    R.r2().download_file("openfirm-site", "_state/europe/nl/entreprises.parquet", "/tmp/nl0.parquet"); a = pd.read_parquet("/tmp/nl0.parquet"); n = a["numero"].where(a["numero"].fillna("").str.fullmatch(r"\d{8}"), a["numero_registre"].fillna("").str.strip()); a = a.assign(n=n)[n.str.fullmatch(r"\d{8}")].drop_duplicates("n").set_index("n"); a["k"] = cle(R, a["nom"])
+    e = d[d["etab"].eq("")].drop_duplicates("kvk").set_index("kvk"); j = e.join(a[["k"]], how="inner"); C = collections.Counter(); C2 = collections.Counter()
+    for k, q in zip(j["k"], j["slug"]):
+        t = q.split("-")
+        for i in range(1, len(t)):
+            if "".join(t[i:]) == k:
+                C["-".join(t[:i])] += 1; break
+        else:
+            C["?"] += 1
+    print("[nl] préfixes", [(p, c) for p, c in C.most_common(60) if c > 4], flush=True)
+    for w in range(2, 9):
+        c = e["slug"].str.split("-").str[:w].str.join("-").value_counts(); print("     ", w, {p: int(v) for p, v in c.head(22).items() if v > 60}, flush=True)
+    e2 = e["slug"].str.split("-").str[0]; print("[nl] premiers", e2.value_counts().head(20).to_dict(), "maj par an", d["maj"].str[:4].value_counts().to_dict(), "numéros sans adresse principale", d["kvk"].nunique() - len(e), flush=True)
+    L = digimv(R)
+    for u, f0 in L[:1] + L[4:5]:
+        f = fichier(R, f0, "/tmp/dg.ods")
+        if f:
+            z = zipfile.ZipFile(f); n = 0; buf = b""; h = z.open("content.xml")
+            while n < 60:   # noms de feuilles et premières lignes d'en-tête seulement
+                c = h.read(1 << 22)
+                if not c:
+                    break
+                buf = buf[-200:] + c; n += 1
+                for m in re.finditer(rb'<table:table table:name="([^"]+)"[^>]*>', buf):
+                    r = re.findall(rb"<text:p>([^<]{1,60})</text:p>", buf[m.end():m.end() + 9000]); print("     ", m[1].decode(), [v.decode("utf8", "ignore")[:30] for v in r[:45] if not re.search(rb"\d{4,}|B\.?V|tichting", v)], flush=True)
 
 
 def now(R):
