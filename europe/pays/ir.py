@@ -35,8 +35,35 @@ def catalogues(R):
                 print(f"[ir] {n} « {s} » : {type(x).__name__} {str(x)[:90]}", flush=True)
 
 
+def kaggle(R):
+    P = R.Poli()
+    for r in ("invalizare/inc-reg-iranian-companies", "arshiakhodadadi/iranian-corporate-investment-and-industry-dataset", "tehranindex/iranian-tech-companies-registry-tehran-index", "hocohelper/securities-and-exchange-iran", "amirshnll/tsetmc-dataset"):
+        for k in ("view", "list", "metadata"):
+            try:
+                c, e, b = P.lire(f"https://www.kaggle.com/api/v1/datasets/{k}/{r}", timeout=60); d = json.loads(b); d = d.get("info", d) if isinstance(d, dict) else d
+                if k == "list":
+                    print("[ir]", r, "fichiers :", [(f.get("name"), f.get("totalBytes"), f.get("creationDate")) for f in d.get("datasetFiles", [])][:30], flush=True)
+                else:
+                    print("[ir]", r, c, k, {x: str(d.get(x))[:1500] for x in ("title", "subtitle", "licenseName", "licenses", "description", "lastUpdated", "totalBytes") if d.get(x)}, flush=True)
+            except Exception as x:
+                print("[ir]", r, k, type(x).__name__, str(x)[:120], flush=True)
+
+
+def liens(R):
+    for u in ("https://www.tccim.ir/", "https://tzccim.ir/", "https://www.icccoop.ir/", "https://iranopendata.org/", "https://www.irannsr.org/", "https://www.cbi.ir/", "https://rasm.io/"):
+        try:
+            c, e, b = R.Poli().lire(u, timeout=60); t = b.decode("utf-8", "replace"); vus = []
+            for h, l in re.findall(r'(?is)<a [^>]*href="([^"]+)"[^>]*>(.*?)</a>', t):
+                x = f"{txt(l)[:45]}={urllib.parse.unquote(h)[:80]}"
+                if x not in vus and re.search(r"(?i)عضو|اعضا|شرکت|کارت|بانک اطلاع|داده|member|compan|director|dataset|api|xls|تعاون|موسس", x):
+                    vus.append(x)
+            print("[ir]", u, c, len(vus), " | ".join(vus[:60])[:3500], flush=True)
+        except Exception as x:
+            print("[ir]", u, type(x).__name__, str(x)[:120], flush=True)
+
+
 def sonde(R):
-    sites(R); catalogues(R)
+    kaggle(R); liens(R)
 
 
 def recolte(R):
