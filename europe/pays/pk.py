@@ -36,6 +36,7 @@ PAGES = {
     "sindh": ["https://industries.sindh.gov.pk/"],
     "smeda": ["https://smeda.org/"],
 }
+SORTI = {}
 txt = lambda c: re.sub(r"\s+", " ", H.unescape(re.sub(r"<[^>]+>", " ", re.sub(r"(?s)<(script|style)[ >].*?</\1>", "", c)))).strip()
 
 
@@ -58,7 +59,7 @@ def pdf(b):   # forme seulement : lettres et chiffres masqués
 
 def sonde(R):
     def une(t):
-        nom, us = t; out = []
+        nom, us = t; out = SORTI.setdefault(nom, [])
         for u in us:
             if not R.permis(u):
                 q = urllib.parse.urlsplit(u); s = lire(R, f"{q.scheme}://{q.netloc}/robots.txt", 3000)
@@ -82,13 +83,18 @@ def sonde(R):
             g = [l for l in dict.fromkeys(L) if re.search(r"\.(xlsx?|csv|zip|pdf|docx?)\b|wpdmdl|member|director|list|taxpayer|licen|search|compan|registr|exporter", l[0] + l[1], re.I)]
             out.append("   titre " + txt(" ".join(re.findall(r"(?is)<title.*?</title>", x)))[:100] + f" ; tableaux {len(re.findall('<table', x))}, lignes {len(re.findall('<tr', x))} ; champs {re.findall(r'<(?:input|select)[^>]*name=.([^ >]+)', x)[:14]}")
             T = re.findall(r"(?is)<tr[^>]*>(.*?)</tr>", x)
-            out.append(f"   entêtes {[txt(c)[:30] for c in re.findall(r'(?is)<th[^>]*>(.*?)</th>', x)][:16]} ; cellules {len(re.findall('<td', T[1])) if len(T) > 1 else 0} ; formulaires {re.findall(r'<form[^>]*>', x)[:3]} ; api {[z[:140] for z in dict.fromkeys(re.findall(r'''(?:url|ajax|fetch\\(|axios[.a-z]*\\()\\s*:?\\s*["\']([^"\']{4,})["\']''', x))][:14]} ; pages {re.findall(r'href=.([^ >]*(?:page|start|offset|letter|alpha|cat)[=/][^ >]*)', x)[:12]}")
+            out.append(f"   entêtes {[txt(c)[:30] for c in re.findall(r'(?is)<th[^>]*>(.*?)</th>', x)][:16]} ; cellules {len(re.findall('<td', T[1])) if len(T) > 1 else 0} ; formulaires {re.findall(r'<form[^>]*>', x)[:3]} ; api {[z[:140] for z in dict.fromkeys(re.findall(r'''(?:url|ajax|fetch\(|axios[.a-z]*\()\s*:?\s*["\']([^"\']{4,})["\']''', x))][:14]} ; pages {re.findall(r'href=.([^ >]*(?:page|start|offset|letter|alpha|cat)[=/][^ >]*)', x)[:12]}")
             for a, c in g[:25]:
                 out.append(f"   {c} -> {a[:170]}")
         return "\n".join(out)
+    def sur(t):
+        try:
+            return une(t)
+        except Exception as e:
+            return "\n".join(SORTI.get(t[0], [])) + f"\n[{t[0]}] erreur {type(e).__name__} {str(e)[:200]}"
     subprocess.run([sys.executable, "-m", "pip", "install", "-q", "pdfplumber"], check=True)
     with ThreadPoolExecutor(12) as ex:
-        for o in ex.map(une, PAGES.items()):
+        for o in ex.map(sur, PAGES.items()):
             print(o, flush=True)
 
 
