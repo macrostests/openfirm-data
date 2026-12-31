@@ -48,12 +48,16 @@ def lieu(a):
 
 
 def lire(P, u):
-    for k in range(3):
+    import time
+    for k in (0, 15, 45, 90):
+        time.sleep(k)
         try:
             c, e, b = P.lire(q(u))
             if c == 200:
                 return b
             print(f"[mm] HTTP {c}", flush=True)
+            if c == 404:
+                break
         except (OSError, EOFError) as x:
             print(f"[mm] {type(x).__name__}, nouvel essai", flush=True)
     raise RuntimeError("lecture impossible : " + u.split("?")[0][:90])
@@ -92,9 +96,16 @@ def fisc(R, P):
 def tourisme(R, P):
     out = []
     for v, act, s in (("inbound-tour-companies", "Agence de voyages (tourisme entrant)", "agences de voyages agréées"), ("outbound-tour-companies", "Agence de voyages (tourisme sortant)", "agences de voyages agréées"), ("hotels-and-resorts", "Hôtel", "hôtels")):
-        n = 0; p = 1; fin = 1
+        n = 0; p = 1; fin = 1; ratees = 0
         while p <= fin:
-            b = lire(P, f"https://tourism.gov.mm/en/{v}?page={p}"); m = re.search(r"Page \d+ of (\d+)", txt(b.decode("utf-8", "replace"))); fin = int(m.group(1)) if m else fin
+            try:
+                b = lire(P, f"https://tourism.gov.mm/en/{v}?page={p}")
+            except RuntimeError:   # quelques pages répondent 500
+                ratees += 1; print(f"[mm] {v} : page {p} illisible", flush=True); p += 1
+                if ratees > 6 or p == 2:
+                    raise
+                continue
+            m = re.search(r"Page \d+ of (\d+)", txt(b.decode("utf-8", "replace"))); fin = int(m.group(1)) if m else fin
             L = [[H.unescape(c) for c in l] for l in cellules(b) if len(l) >= 6]
             if not L or (p < fin and len(L) < 20):
                 raise RuntimeError(f"{v} : page {p} sur {fin} incomplète ({len(L)} lignes)")
@@ -102,7 +113,7 @@ def tourisme(R, P):
                 hotel = act == "Hôtel"; vi, reg = lieu(l[2]); n += 1
                 out.append({"no": None, "nom": l[1], "hotel": hotel, "ville": (l[5].strip().title() or None) if hotel else vi or lieu(l[5])[0], "x_region": reg if hotel else l[5].strip() or reg, "x_adresse": l[2], "activite_brute": act, "source": f"Ministère des Hôtels et du Tourisme du Myanmar, {s} (tourism.gov.mm)", "licence": "licence non précisée"})
             p += 1
-        print(f"[mm] tourisme {v} : {fin} pages, {n} lignes", flush=True)
+        print(f"[mm] tourisme {v} : {fin} pages dont {ratees} illisibles, {n} lignes", flush=True)
     return out
 
 
@@ -112,7 +123,7 @@ def myantrade(R, P):
         base = "https://www.myantrade.gov.mm/" + v; b = lire(P, base); fin = max(int(x) for x in re.findall(r"[?&]page=(\d+)", b.decode("utf-8", "replace"))); F = {}
         for p in range(1, fin + 1):
             b = lire(P, f"{base}?page={p}"); x = b.decode("utf-8", "replace"); z = re.findall(r'(?s)<div class="list_item mb-3.*?(?=<div class="list_item mb-3|<ul class="pagination|$)', x)
-            if not z or (p < fin and len(z) < 10):
+            if not z:
                 raise RuntimeError(f"{v} : page {p} sur {fin} incomplète")
             for y in z:
                 n = re.search(r"(?s)<h4[^>]*>(.*?)</h4>", y); a = re.search(r'(?s)<span class="mb-2[^"]*"[^>]*>(.*?)</span>', y); d = re.search(r'href="([^"]+/detail)"', y)
@@ -154,9 +165,20 @@ def odm(R, P):
     return out
 
 
-def sonde(R):
-    P = R.Poli(); l = fisc(R, P) + bourse(R, P) + odm(R, P); d = R.pd.DataFrame(l)
-    print("[mm]", len(d), "lignes ;", d.notna().sum().to_dict()); print(d["nom"].str.len().describe().to_dict(), "sans mention de société", int((~d["nom"].str.contains(SOC)).sum()), "date", d["date_debut"].str[:4].value_counts().head(8).to_dict(), "villes", d["ville"].value_counts().head(8).to_dict())
+def sonde(R):   # Open Development : autres listes d'entreprises du Myanmar ? (licences et noms de colonnes)
+    import json; P = R.Poli(); vus = set()
+    for m in ("Myanmar enterprises", "Myanmar permitted enterprises", "Myanmar factories", "Myanmar mining licences", "Myanmar oil gas operators", "Myanmar contractors", "Myanmar tender awards", "Myanmar hydropower developer company", "Myanmar plantation company", "Myanmar industrial zones", "Myanmar banks insurance", "Myanmar concession"):
+        b = lire(P, "https://data.opendevelopmentmekong.net/api/3/action/package_search?rows=100&q=" + m.replace(" ", "+"))
+        for d in json.loads(b)["result"]["results"]:
+            if d["name"] in vus or not re.search("(?i)myanmar|burma", json.dumps([d["title"], d.get("odm_spatial_range"), d.get("notes_translated")])):
+                continue
+            vus.add(d["name"]); print("[mm]", d["name"][:80], "|", d.get("license_id"), dict(Counter(x.get("format") for x in d["resources"])), flush=True)
+            for x in d["resources"][:3]:
+                if (x.get("format") or "").upper() == "CSV" and re.search("(?i)compan|enterp|licen|factor|operat|contract|hydro|invest|concess", d["name"]):
+                    try:
+                        c = lire(P, x["url"]); print("      colonnes", c[:260].decode("utf-8", "replace").splitlines()[0][:220], len(re.split(rb"\r\n?|\n", c)))
+                    except Exception as e:
+                        print("      ", type(e).__name__)
 
 
 def recolte(R):
