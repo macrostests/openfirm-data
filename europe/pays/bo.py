@@ -56,26 +56,34 @@ def fichiers_sin(R, P):
     return N
 
 
-def sonde(R):   # annexes du fisc : lesquelles sont des listes ? ; médicaments, finances, télécoms : listes d'entreprises
-    P = R.Poli(); N = fichiers_sin(R, P); vus = set()
-    F = [u for u in sorted(N, key=lambda u: -N[u]) if u.lower().endswith(".pdf") and re.search(r"(?i)10-?(20|21|22|23|24|25|26)0000|graco|prico|anexo|rnd-?10-", u)]
-    print("[bo] fichiers", len(N), "à regarder", len(F))
-    for u in F:
+SIN = "https://www.impuestos.gob.bo/wp-content/uploads/"
+
+
+def sonde(R):   # forme des listes du fisc ; bases SIIP et douane
+    P = R.Poli(); N = fichiers_sin(R, P)
+    C = re.compile(r"(?i)ANEXO-NIT|ANEXO\.pdf|ANEXO-I-CONTRIB|graco-lpz|101800|102100000019|1022000000(10|11|24)|1023000000(19|20|22)|1024000000(03|04|05|12|25|41)|RND-10-011-14-a|RND-10-0009-16A|RND10-(0026-11|0023-10|0018-09|0047-05|0007-10|0023-06|0001-11|0002-06|0029-11|0009-06)|RND-10-009-14-a|2025/1[01]/(ANEXO-)?RND-\d{12}(-ANEXO-1)?\.pdf")
+    vus = set()
+    for u in sorted(N, key=lambda u: -N[u]):
+        if not C.search(u):
+            continue
         try:
             c, e, b = P.lire(u, timeout=90)
-            if c != 200 or b[:4] != b"%PDF" or hash(b) in vus:
+            if c != 200 or hash(b) in vus:
                 continue
             vus.add(hash(b)); T = pdf(b)
         except R.Refus as x:
             print("  ", x); break
         except Exception as x:
-            print("  ", type(x).__name__, u[-60:]); continue
-        t = "\n".join(T); k = set(re.findall(r"\b\d{7,12}\b", t))
-        if len(k) > 30 or len(t) < 120 * len(T):
-            print("   F", re.sub(r"(\d{6})(\d)", r"\1_\2", u.split("/uploads/")[-1]), "octets", len(b), "pages", len(T), "texte", len(t), "numéros", len(k), "sociétés(02x)", sum(bool(re.search(r"02\d$", x)) for x in k), flush=True)
-    page(R, P, "https://www.agemed.gob.bo/", ".")
-    for u in ("https://www.asfi.gob.bo/la/empresas-supervisadas", "https://www.asfi.gob.bo/pb/registros", "https://www.asfi.gob.bo/pb/registro-mercado-valores", "https://www.asfi.gob.bo/proveedores"):
-        page(R, P, u, r"pdf|xls|entidad|licencia|registro|casas|empresas|proveedor")
-    page(R, P, "https://www.att.gob.bo/", ".")
-    for u in ("https://www.att.gob.bo/index.php/en/nomina-de-proveedores-0", "https://www.autoridadempresas.gob.bo/?page_id=1067", "https://www.anh.gob.bo/", "https://www.minsalud.gob.bo/", "https://www.mintrabajo.gob.bo/", "https://www.aps.gob.bo/", "https://www.mmaya.gob.bo/", "https://www.ibce.org.bo/", "https://www.cainco.org.bo/", "https://www.cadexbolivia.org.bo/", "https://www.oopp.gob.bo/", "https://www.produccion.gob.bo/", "https://siip.produccion.gob.bo/", "https://www.produccionybienestar.gob.bo/", "https://www.aduana.gob.bo/", "https://www.minedu.gob.bo/", "https://www.dgac.gob.bo/"):
-        page(R, P, u, r"xls|csv|directorio|empresa|operador|padron|registro|lista|consulta|afiliad|socios|asociad|exportador|proveedor|importador")
+            print("  ", type(x).__name__); continue
+        t = "\n".join(T); k = set(re.findall(r"\b\d{7,12}\b", t)); so = sum(bool(re.search(r"02\d$", x)) for x in k)
+        if so < 40:
+            continue
+        L = [re.sub(r"\s+", " ", l).strip() for l in t.split("\n")]; D = [l for l in L if re.search(r"\b\d{7,12}\b", l)]
+        F = collections.Counter(re.sub(r"A{1,}", "A", re.sub(r"[^\W\d_]", "A", re.sub(r"\d+", "9", l)))[:70] for l in D)
+        noms = sum(len(re.sub(r"[^A-Za-zÁÉÍÓÚÑ]", "", l)) > 8 for l in D)
+        H = [l[:150] for l in L if re.search(r"(?i)raz[oó]n social|\bN\.?I\.?T\.?\b.*(nombre|contrib|depend|estado)|^nit$", l) and len(l) < 160 and not re.search(r"\d{5}", l)]
+        print("F", re.sub(r"(\d{6})(\d)", r"\1_\2", u.split("/uploads/")[-1]), "p", len(T), "n", len(k), "soc", so, "lignes", len(D), "avec texte", noms, "\n    formes", F.most_common(3), "\n    têtes", collections.Counter(H).most_common(3), "\n    objet", [l[:140] for l in L if re.search(r"(?i)^\W*(anexo|asunto|padr[oó]n|listado|n[oó]mina|relaci[oó]n de|contribuyentes)\b", l) and not re.search(r"\d{7}", l)][:4], flush=True)
+    for u in ("https://siip.produccion.gob.bo/repSIIP2/empresas-vigentes.php", "https://siip.produccion.gob.bo/baseempresarial/index.html", "https://data-bolivia.produccion.gob.bo/informacion-empresarial/empresas-activas", "https://siip.produccion.gob.bo/repSIIP2/lista-biblioteca.php?q=directorio", "https://portal.aduana.gob.bo/infosuma/operadores.php", "https://www.aduana.gob.bo/OPE_listaprios", "https://www.aduana.gob.bo/lista-de-proveedores", "https://inicio.aduana.gob.bo/consultas/", "https://www.asfi.gob.bo/pb/entidades-supervisadas-if", "https://www.asfi.gob.bo/pb/entidades-supervisadas-mv", "https://www.asfi.gob.bo/pb/entidades-inscritas-registro-del-mercado-valores"):
+        s = page(R, P, u, r"xls|csv|json|api|php|js$|2026|directorio|empresa|operador|padron|datos|licencia")
+        x = re.sub(r"(?is)<(script|style).*?</\1>", " ", s); print("   lignes de tableau", len(re.findall("(?i)<tr", x)), "th", [re.sub("<[^>]+>|\\s+", " ", h).strip()[:30] for h in re.findall(r"(?is)<th[^>]*>(.*?)</th>", x)][:14], "champs", re.findall(r'(?i)<(?:input|select)[^>]*name="([^"]+)', x)[:12])
+        print("   api", sorted(set(re.findall(r'["\'`]((?:https?://|/|\.\./|\./)?[\w./-]*(?:api|json|csv|ajax|\.php|xlsx)[\w./?=&-]*)["\'`]', s)))[:25], flush=True)
