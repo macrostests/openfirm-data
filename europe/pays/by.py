@@ -164,12 +164,9 @@ def recolte(R):
 
 def sonde(R):
     # 31.12, déjà vus : justbel.info (annonces de liquidation) : recherche ouverte par dates, mais robots.txt de core.justbel.info interdit la lecture ; data.gov.by, mart, bankrot, icetrade, goszakupki : muets.
-    P = R.Poli(); r = _dem(R, P, f"/aggregate?collection={COL}", [{"$match": {"unifiedCountryCode.value": "BY"}}, {"$count": "n"}]); print("[by] documents délivrés au Bélarus :", r, flush=True)
-    B = "https://lkfl.portal.nalog.gov.by/debtor/debtoa/"; b = _essai(R, P, B + "debtoa.nocache.js?v=1.0.32").decode("utf-8", "replace"); H = sorted(set(re.findall(r"'([0-9A-F]{32})'", b))); print("    versions", len(H), flush=True)
-    for h in H[:1]:
-        t = _essai(R, P, B + h + ".cache.js").decode("utf-8", "replace"); print("    captcha", len(re.findall("(?i)captcha", t)), "| textes", [x[:160] for x in sorted(set(re.findall(r"'([^']*[а-я]{4}[^']*)'", t)))][:70], flush=True)
-        print("    adresses", sorted(set(re.findall(r"'([\w/.?=&-]*(?:\.xls|\.csv|\.zip|[Dd]ownload|[Ss]ervlet|[Rr]eport|Service)[\w/.?=&-]*)'", t)))[:40], flush=True)
-    try:
-        R.telecharger("https://core.justbel.info/robots.txt", "/tmp/r.txt"); print("    règles de core.justbel.info :", re.sub(r"\s+", " ", open("/tmp/r.txt").read()), flush=True)
-    except Exception as x:
-        print("   ", type(x).__name__, flush=True)
+    P = R.Poli(); B = "https://lkfl.portal.nalog.gov.by/debtor/debtoa/"   # débiteurs du fisc : application sans captcha ?
+    t = _essai(R, P, B + "233CB8AE3F5E890080A66F57C0451E49.cache.js").decode("utf-8", "replace")
+    t = re.sub(r"\\u([0-9A-Fa-f]{4})|\\x([0-9A-Fa-f]{2})", lambda m: chr(int(m.group(1) or m.group(2), 16)), t)
+    print("    textes", [x[:200] for x in sorted(set(re.findall(r"'([^']*[а-я]{3}[^']*)'", t)))][:80], flush=True)
+    for m in list(re.finditer(r"\?[a-z]+=|XMLHttp|\.json|/api/|\.rpc|GET'|POST'", t))[:25]:
+        print("    ~", re.sub(r"\s+", " ", t[max(0, m.start() - 100):m.end() + 160]), flush=True)
