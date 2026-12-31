@@ -53,16 +53,34 @@ def forme(s):
     print("    pages", sorted(set(re.findall(r"[?&](?:page|p)=(\d+)", s)), key=int)[-3:])
 
 
+def liens_nfsa(R):
+    """PDF des listes blanches de l'autorité de sécurité alimentaire : [(rubrique, intitulé, adresse)]."""
+    s = page(R, "https://www.nfsa.gov.eg/", montrer=False); vus = {}
+    P = [a for a in dict.fromkeys(re.findall(r'<a[^>]+href="([^"#]+)"', s or "")) if re.search("القائمة|القائمه|قائمة|Exports|WhiteList", urllib.parse.unquote(a))]
+    for a in P:
+        q = page(R, urllib.parse.urljoin("https://nfsa.gov.eg/", html.unescape(a)), montrer=False)
+        for tr in re.findall(r"<tr.*?</tr>|<li.*?</li>|<p.*?</p>", q or "", re.S | re.I):
+            for u in re.findall(r'href="([^"]+\.pdf)"', tr, re.I):
+                u = urllib.parse.urljoin("https://nfsa.gov.eg/", html.unescape(u)).replace("http://", "https://")
+                vus.setdefault(u, (urllib.parse.unquote(a).split("/")[-1], re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", tr))).strip()[:90], u))
+    return list(vus.values())
+
+
 def sonde(R):
     v = lambda u, m=None: forme(page(R, u, mots=m))
-    s = page(R, "https://www.nfsa.gov.eg/", montrer=False)
-    if isinstance(s, str):
-        for a, t in dict(re.findall(r'<a[^>]+href="([^"#]+)"[^>]*>(.*?)</a>', s, re.S)).items():
-            t = html.unescape(re.sub(r"<[^>]+>|\s+", " ", t)).strip()
-            if re.search("القائمة|قائمة|Exports|Compliance", t + urllib.parse.unquote(a)):
-                print("==", t[:50], urllib.parse.unquote(a)[-70:]); forme(page(R, urllib.parse.urljoin("https://nfsa.gov.eg/", a), mots="xls|pdf|csv"))
-    for u in ("https://www.fei.org.eg/ar/law5/search", "https://eta.gov.eg/ar/einvoice-inquiry", "https://eta.gov.eg/ar/ereceipt-inquiry", "https://eta.gov.eg/ar/construction_taxoffices", "http://eservices.edaegypt.gov.eg/EDASearch/SearchLicences.aspx",
+    for u in ("https://www.fei.org.eg/ar/law5/search", "https://eta.gov.eg/ar/einvoice-inquiry", "https://eta.gov.eg/ar/construction_taxoffices", "http://eservices.edaegypt.gov.eg/EDASearch/SearchLicences.aspx",
               "https://fra.gov.eg/interactive-map/", "https://fra.gov.eg/updates/", "https://www.goeic.gov.eg/ar/documents/show/1941/preview", "https://www.goeic.gov.eg/ar/pages/show/184",
-              "https://www.goeic.gov.eg/ar/company-guide/registered-inspection-and-audit-companies", "https://www.ida.gov.eg/ar/activity-search", "https://itda.gov.eg/registry.aspx", "https://www.cbe.org.eg/", "https://www.itida.gov.eg/", "https://itida.gov.eg/English/Pages/default.aspx",
-              "https://msmeda.org.eg/", "https://data.gov.eg/", "https://www.ecs-egypt.com/", "https://www.egx.com.eg/robots.txt"):
-        print("##", u); v(u)
+              "https://www.ida.gov.eg/ar/activity-search", "https://itda.gov.eg/registry.aspx", "https://www.itida.gov.eg/",
+              "https://msmeda.org.eg/", "https://data.gov.eg/", "https://www.ecs-egypt.com/"):
+        print("##", u); v(u, "دليل|شركات|مصانع|قائمة|بحث|سجل|استعلام|xls|csv|director|search")
+    import io, pdfplumber
+    for rub, tit, u in liens_nfsa(R):
+        b = page(R, u, montrer=False)
+        if not isinstance(b, bytes) or b[:4] != b"%PDF":
+            continue
+        try:
+            with pdfplumber.open(io.BytesIO(b)) as d:
+                t = d.pages[0].extract_tables(); k = [len(x) for x in t]
+                print("   >>", rub[:40], "|", tit, "| pages", len(d.pages), "texte p1", len(d.pages[0].extract_text() or ""), "tables", k, "en-tête", [str(c)[:30].replace("\n", " ") for c in t[0][0]] if t else None)
+        except Exception as e:
+            print("   pdf illisible", type(e).__name__)
