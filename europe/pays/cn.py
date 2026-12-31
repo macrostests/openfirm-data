@@ -34,47 +34,42 @@ GD = "https://gddata.gd.gov.cn/backOpen/open/data"
 
 
 def sonde(R):
-    P = R.Poli()
-    vus = {}
+    P = R.Poli(); vus = {}
     try:
-        for q in ("市场主体", "工商", "企业登记", "企业基本信息", "营业执照", "企业名录", "注册登记", "法人", "商事主体", "统一社会信用代码", "个体工商户", "行政许可", "企业"):
-            for pg in range(1, 4 if q != "企业" else 9):
-                c, d = poster(P, GD + "/data/openCatalog/page", {"pageSize": 20, "pageNo": pg, "domainId": "", "orderBy": "", "keyword": q, "type": "1,2,3,4", "sortType": "visitsDesc"})
-                if pg == 1 and q == "市场主体":
-                    print("[cn] forme", c, forme(d)[:2500], flush=True)
-                x = d.get("data") or d
-                L = next((v for v in (x.values() if isinstance(x, dict) else [x]) if isinstance(v, list)), [])
-                if pg == 1:
-                    print("[cn] mot", q, c, {k: v for k, v in (x.items() if isinstance(x, dict) else []) if isinstance(v, int)}, len(L), flush=True)
-                for r in L:
-                    vus[str(r.get("resId") or r.get("id"))] = r
-                if len(L) < 20:
+        for q in ("市场主体", "工商", "企业登记", "企业基本信息", "营业执照", "企业名录", "注册登记", "法人", "商事主体", "统一社会信用代码", "个体工商户", "企业信息"):
+            for k in ("keyword", "resTitle", "searchValue"):
+                c, d = poster(P, GD + "/data/openCatalog/page", {"pageSize": 50, "pageNo": 1, "sortType": "visitsDesc", "catalogResType": "1", k: q})
+                x = (d.get("data") or {}).get("page") or {}; L = x.get("list") or []
+                if k == "keyword" and q == "市场主体" and L:
+                    print("[cn] champs", forme(L[0])[:1800], flush=True)
+                print("[cn] mot", q, k, c, x.get("total"), len(L), sum(q in json.dumps(r, ensure_ascii=False) for r in L), flush=True)
+                if (x.get("total") or 0) < 90000:
+                    for r in L:
+                        vus[str(r.get("resId") or r.get("id"))] = r
                     break
-        N = [k for k in next(iter(vus.values()), {}) if re.search("(?i)total|count|num|record", k)]
-        def nb(r):
-            return max([int(r[k]) for k in N if str(r.get(k) or "").isdigit()] + [0])
-        for k, r in sorted(vus.items(), key=lambda z: -nb(z[1]))[:60]:
-            print("[cn] jeu", k, {a: str(v)[:40] for a, v in r.items() if re.search("(?i)resTitle|resName|title|officeName|openMode|openLevel|record|dataUpdate|total|count", a) and v not in (None, "")}, flush=True)
+        N = sorted({k for r in vus.values() for k in r if re.search("(?i)total|count|num|record", k)})
+        nb = lambda r: max([int(r[k]) for k in N if str(r.get(k) or "").isdigit()] + [0])
+        for k, r in sorted(vus.items(), key=lambda z: -nb(z[1]))[:45]:
+            print("[cn] jeu", {a: str(v)[:44] for a, v in r.items() if re.search("(?i)^resId$|title|resName|office|openMode|openLevel|record|dataUpdate|total", a) and v not in (None, "")}, flush=True)
+        for k, r in list(vus.items())[:3]:
+            for u, a in (("/resFile/getFileListByResId", {"resId": k}), ("/data/openCatalog/selectDataCatalogByResId", {"resId": k})):
+                c, d = poster(P, GD + u, a); print("[cn]", u, c, "msg", str(d.get("msg"))[:60], forme(d)[:1500], flush=True)
     except Exception as x:
         print("[cn] gd", type(x).__name__, str(x)[:200], flush=True)
-    try:   # règle de téléchargement dans le code public
+    try:
         t = texte(P.lire("https://gddata.gd.gov.cn/")[2]); n = 0
         for f in dict.fromkeys(re.findall(r'(?:src|href)=["\']?([^"\' >]+[.]js)', t)):
-            if "vendors" in f or n > 14:
+            if "vendors" in f:
                 continue
             a = texte(P.lire(urllib.parse.urljoin("https://gddata.gd.gov.cn/", f))[2])
-            for m in re.finditer(r"openModelRadioVal|downParam|checkedTypes|downloadUrl|fileDown", a):
-                n += 1
-                if n <= 14:
-                    print("[cn] code", f[-28:], re.sub(r"\s+", " ", a[max(0, m.start() - 250):m.end() + 400]), flush=True)
+            for mot in (r"fileSize|fileName\)|fileType\)", r"openMode[\"']?\s*:", r"openModeChange\(\)?\{?"):
+                m = [z for z in re.finditer(mot, a) if "06a79e4a" in f or re.search("dataset|openMode", a)]
+                for z in m[:2]:
+                    n += 1
+                    if n <= 26:
+                        print("[cn] code", f[-28:], re.sub(r"\s+", " ", a[max(0, z.start() - 350):z.end() + 450]), flush=True)
     except Exception as x:
         print("[cn] gd code", type(x).__name__, str(x)[:200], flush=True)
-    try:
-        for q in ("企业", "市场主体", "工商"):
-            c, d = poster(P, "https://data.suzhou.gov.cn/rsd/cms/open/getResourcePage?current=1&size=20&resourceName=" + urllib.parse.quote(q) + "&isPublished=true", {"resourceName": q, "isPublished": True})
-            print("[cn] suzhou", q, c, forme(d)[:900], flush=True)
-    except Exception as x:
-        print("[cn] suzhou", type(x).__name__, str(x)[:200], flush=True)
 
 
 def recolte(R):
