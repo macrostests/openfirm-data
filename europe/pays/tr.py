@@ -136,54 +136,79 @@ def _masque_html(t):   # balises et attributs visibles, texte masqué
     return re.sub(r"\s+", " ", "".join(p if p.startswith("<") else M(p) for p in re.findall(r"<[^>]*>|[^<]+", t)))
 
 
+def _session(R):
+    j = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+    def f(u, d=None, h=None, n=60000000, delai=180):
+        if not R.permis(u):
+            raise RuntimeError("robots.txt : refus")
+        time.sleep(1.1)
+        b = urllib.parse.urlencode(d).encode() if isinstance(d, (dict, list)) else d
+        with j.open(urllib.request.Request(urllib.parse.quote(u, safe=":/?&=%+,;@#[]"), data=b, headers={**R.UA, **(h or {})}), timeout=delai) as r:
+            f.type = r.headers.get("Content-Type"); f.url = r.geturl(); return r.read(n)
+    return f
+
+
+def _champs(t):   # champs d'un formulaire ASP.NET, valeurs par défaut
+    import html as H
+    d = {}
+    for m in re.findall(r"<input[^>]*>", t):
+        a = {k.lower(): H.unescape(v) for k, v in re.findall(r"""([\w-]+)=["']([^"']*)["']""", m)}
+        if a.get("name") and a.get("type", "text").lower() in ("hidden", "text"):
+            d[a["name"]] = a.get("value", "")
+    for n, c in re.findall(r"""(?s)<select[^>]*name=["']([^"']+)["'][^>]*>(.*?)</select>""", t):
+        o = re.search(r"""<option[^>]*selected[^>]*value=["']([^"']*)""", c) or re.search(r"""<option[^>]*value=["']([^"']*)["'][^>]*selected""", c) or re.search(r"""<option[^>]*value=["']([^"']*)""", c)
+        d[n] = H.unescape(o.group(1)) if o else ""
+    return d
+
+
+def _essai(nom, f):
+    try:
+        f()
+    except urllib.error.HTTPError as e:
+        print(f"[{nom}] HTTP {e.code}", flush=True)
+    except Exception as e:
+        print(f"[{nom}] {type(e).__name__} {str(e)[:200]}", flush=True)
+
+
 def sonde(R):
-    import io, subprocess, sys
-    subprocess.run([sys.executable, "-m", "pip", "install", "-q", "openpyxl", "xlrd", "pdfplumber"], check=False)
-    for u in ("https://www.hataytso.org.tr/tr/uye-firmalar.html", "https://gso.org.tr/tr/uye-firmalar.html", "https://adiyamantso.org.tr/firmalar", "https://erzincantso.org.tr/uye-firmalar?page=2", "https://www.karabuktso.org.tr/uye-firmalar?page=2",
-              "https://koto.org.tr/uyelerimiz", "https://www.kso.org.tr/tr-TR/Company/Search/", "https://kirsehirtso.org.tr/uyelerimiz-2/", "https://www.malatyatso.org.tr/uyelerimiz?sayfa=2"):
-        try:
-            t = _brut(R, u).decode("utf-8", "replace"); k = [m.start() for m in re.finditer(r"(?i)ltd|limited ş|anonim ş", re.sub(r"(?s)<(script|style)[^>]*>.*?</\1>", lambda m: " " * len(m.group(0)), t))]
-            a = k[min(4, len(k) - 1)] if k else 0; b = re.sub(r"(?i)(href|title|alt|data-[a-z]+)=([\"'])([^\"']*)", lambda m: f"{m[1]}={m[2]}{M(m[3]) if 'title' in m[1].lower() or 'alt' in m[1].lower() else re.sub('[a-zA-Z-]{14,}', '~', m[3])}", t[max(0, a - 1300):a + 1300])
-            print(f"[h] {u} : {len(k)} ; {_masque_html(b)[:2300]}", flush=True)
-        except Exception as e:
-            print(f"[h] {u} : {type(e).__name__} {str(e)[:150]}", flush=True)
-    for u in ("https://www.sinoptso.org.tr/wp-content/uploads/2026/09/30.09.2026-faal-site.xlsx", "https://www.bodto.org.tr/d/file/2026-kasim-1nolu.xlsx", "https://www.ftso.org.tr/assets/upload/dosyalar/01-imalatcilar-grubu_37.xlsx"):
-        try:
-            for f, d in R.pd.read_excel(io.BytesIO(_brut(R, u)), header=None, dtype=str, sheet_name=None).items():
-                e = next((i for i in range(min(12, len(d))) if any(re.search("(?i)unvan|ünvan|firma", str(c)) for c in d.iloc[i])), 0)
-                print(f"[x] {u} : feuille {M(str(f))} {d.shape} ; en-tête ligne {e} : {[str(c)[:40] for c in d.iloc[e]]} ; suite {[M(str(c))[:40] for c in d.iloc[min(e + 1, len(d) - 1)]]}", flush=True)
-        except Exception as e:
-            print(f"[x] {u} : {type(e).__name__} {str(e)[:150]}", flush=True)
-    import pdfplumber
-    for u in ("https://www.iskenderuntso.org.tr/dokuman/02-meslek-grubu-uye-listesi-700088.pdf", "https://www.osmaniyetso.org.tr/wp-content/uploads/2021/12/2.-MESLEK-GRUBU.pdf", "https://dtso.org.tr/up_files/pdf/liste-web.pdf"):
-        try:
-            with pdfplumber.open(io.BytesIO(_brut(R, u))) as p:
-                g = p.pages[0]; tb = g.extract_table() or []
-                print(f"[p] {u} : {len(p.pages)} pages ; table {len(tb)} lignes, tête {tb[:1]} ; suite {[M(str(c)) for c in (tb[2] if len(tb) > 2 else [])]} ; texte {M((g.extract_text() or '')[:500])!r}", flush=True)
-        except Exception as e:
-            print(f"[p] {u} : {type(e).__name__} {str(e)[:150]}", flush=True)
-    for u, m in (("https://www.kto.org.tr/uyelerimiz.php", "usUnvanInput|usKomite"), ("https://koto.org.tr/uyelerimiz", "membersPerPage"), ("https://www.adaso.org.tr/uye-arama-3101", "TumUyeler"), ("https://amasyatso.org.tr/firma-ara/", "altsektorler")):
-        try:
-            t = _brut(R, u).decode("utf-8", "replace")
-            for z in [z for z in re.findall(r"(?s)<script[^>]*>(.*?)</script>", t) if re.search(m, z)][:2]:
-                print(f"[j] {u} : {len(z)} car. ; adresses {re.findall(chr(39) + '([^' + chr(39) + ' ]*(?:php|api|json|Json|JSON|ajax)[^' + chr(39) + ' ]*)' + chr(39), z)[:8]} ; {[re.sub(chr(92) + 's+', ' ', z[max(0, q.start() - 500):q.start() + 700]) for q in list(re.finditer('(?i)fetch[(]|ajax[(]|TumUyeler|slice[(]|membersPerPage', z))[:2]]}", flush=True)
-        except Exception as e:
-            print(f"[j] {u} : {type(e).__name__} {str(e)[:150]}", flush=True)
-    for u in ("https://www.sivastso.org.tr/tr/uyelerimiz", "https://bartintso.org.tr/uyelerimiz", "https://www.vantso.org.tr/guncel-uye-listesi", "https://gtso.org.tr/uye-listelerimiz/", "https://www.kastamonutso.org.tr/uye-listesi/", "https://www.altso.org.tr/odamiz-hakkinda/uyelerimiz/", "https://www.sutso.org.tr/online-islemler/uye-firma-sorgulama", "https://www.mtso.org.tr/menu/e/kayitli-firmalar/sektorel-sorgulama"):
-        try:
-            t = _brut(R, u).decode("utf-8", "replace"); L = [(h[-100:], re.sub(r"\s+", " ", re.sub("<[^>]+>", " ", a)).strip()[:50]) for h, a in re.findall(r"""(?s)<a[^>]*href=["']([^"']+)["'][^>]*>(.*?)</a>""", t) if re.search(r"(?i)uye|üye|grup|grub|liste|firma|komite|pdf|xls", h + a) and not re.search("(?i)meclis|tobb[.]org", h)]
-            print(f"[l] {u} : {len(L)} {list(dict.fromkeys(L))[:45]}", flush=True)
-        except Exception as e:
-            print(f"[l] {u} : {type(e).__name__} {str(e)[:150]}", flush=True)
-    import datetime
-    d = datetime.date(2026, 9, 1)
-    while d < datetime.date(2026, 12, 30):
-        try:
-            t = _brut(R, f"https://www.resmigazete.gov.tr/eskiler/{d:%Y/%m/%Y%m%d}.htm").decode("cp1254", "replace")
-            for h, a in re.findall(r"""(?s)<a[^>]*href=["']?([^"' >]+)["']?[^>]*>(.*?)</a>""", t):
-                a = re.sub(r"\s+", " ", re.sub("<[^>]+>", " ", a))
-                if re.search("(?i)te(ş|s)vik belge|TEŞVİK BELGE|belgelerine ait liste|belge.{0,20}liste", a):
-                    print(f"[rg] {d} {h} : {a[:200]}", flush=True)
-        except Exception as e:
-            print(f"[rg] {d} : {type(e).__name__} {str(e)[:60]}", flush=True)
-        d += datetime.timedelta(1)
+    from concurrent.futures import ThreadPoolExecutor
+    def izto():
+        S = _session(R); u = "https://eportal.izto.org.tr/web/Uye_Firmalar_Yeni.aspx"; t = S(u).decode("utf-8", "replace"); d = _champs(t)
+        bt = [re.sub(r'value="[^"]{80,}"', "", b)[:260] for b in re.findall(r"<(?:input|button|a)[^>]*(?:submit|button|image|__doPostBack)[^>]*>", t)][:12]
+        op = [(n, len(re.findall("<option", c)), re.findall(r'<option[^>]*value="([^"]*)"', c)[:4]) for n, c in re.findall(r"""(?s)<select[^>]*name=["']([^"']+)["'][^>]*>(.*?)</select>""", t)]
+        print(f"[izto] {len(t)} o ; captcha {_captcha(t)} ; champs {[(k, len(v)) for k, v in d.items()]} ; listes {op} ; boutons {bt} ; scripts {[re.sub(chr(92) + 's+', ' ', z)[:500] for z in re.findall('(?s)<script[^>]*>(.*?)</script>', t) if len(z) > 60][:6]}"[:6000], flush=True)
+    def iso():
+        S = _session(R)
+        for u in ("https://eoda.iso.org.tr/UyeArama/UyeArama",):
+            t = S(u).decode("utf-8", "replace"); print(f"[iso] {S.url} {len(t)} o ; captcha {_captcha(t)} ; champs {list(_champs(t))[:20]} ; form {re.findall('<form[^>]*>', t)[:3]}", flush=True)
+    def ebso():
+        S = _session(R); t = S("https://www.ebso.org.tr/uyeler/meslek-grubu").decode("utf-8", "replace"); L = list(dict.fromkeys(re.findall(r"meslek-grubu[?]oid=[0-9A-F]+", t))); print(f"[ebso] {len(t)} o ; {len(L)} groupes ; captcha {_captcha(t)[:2]}", flush=True)
+        t = S("https://www.ebso.org.tr/uyeler/" + (L[0] if L else "meslek-grubu?oid=81DA3B2B7458B5")).decode("utf-8", "replace"); k = re.search(r"(?i)ltd|a[.]ş|limited", re.sub(r"(?s)<(script|style)[^>]*>.*?</\1>", lambda m: " " * len(m.group(0)), t)); a = k.start() if k else 0
+        print(f"[ebso] groupe {len(t)} o ; tr {t.count('<tr')} ; LTD {len(re.findall('(?i)ltd|a[.]ş', t))} ; {_masque_html(t[max(0, a - 900):a + 900])}", flush=True)
+    def uib():
+        S = _session(R); t = S("https://uib.org.tr/tr/members").decode("utf-8", "replace"); a = t.find("kayıt bulun")
+        print(f"[uib] {len(t)} o ; captcha {_captcha(t)[:2]} ; form {re.findall('<form[^>]*>', t)[:3]} ; champs {list(_champs(t).items())[:12]} ; {_masque_html(t[a:a + 1800])} ; pages {re.findall('<a[^>]*page[^>]*>', t)[:3]} ; js {[re.sub(chr(92) + 's+', ' ', z)[:900] for z in re.findall('(?s)<script[^>]*>(.*?)</script>', t) if re.search('(?i)page|submit', z)][:2]}", flush=True)
+    def koto():
+        S = _session(R); t = S("https://koto.org.tr/uyelerimiz", {"ajax_members": "1", "page": "2", "per_page": "100"}).decode("utf-8", "replace")
+        print(f"[koto] {len(t)} o ; tr {t.count('<tr')} ; {_masque_html(t[:900])} ; fin {_masque_html(t[-900:])} ; pages {re.findall('data-page=.([0-9]+)', t)[-3:]}", flush=True)
+    def kto():
+        S = _session(R); t = S("https://www.kto.org.tr/uyelerimiz.php").decode("utf-8", "replace"); z = [z for z in re.findall(r"(?s)<script[^>]*>(.*?)</script>", t) if "usUnvanInput" in z]
+        print("[kto] js", [re.sub(r"\s+", " ", z[0][m.start() - 200:m.start() + 500]) for m in re.finditer(r"params.set\('ajax'", z[0])][:3], "; longueur min", re.findall(r"length\s*<\s*[0-9]+", z[0]), "; options", len(re.findall("<option", t)), re.findall(r'<option value="([^"]*)"', t)[:5], flush=True)
+        j = json.loads(S("https://www.kto.org.tr/uyelerimiz.php?ajax=ara&arama_tipi=unvan&unvan=TEKSTIL")); print("[kto]", str(_forme(j))[:900], {k: v for k, v in j.items() if isinstance(v, (int, bool))}, flush=True)
+    def adaso():
+        S = _session(R); j = json.loads(S("https://www.adaso.org.tr/Admin/TumUyeler/view_Uye_BilgileriJSON")); print("[adaso]", str(_forme(j))[:1500], flush=True)
+    def pages():
+        S = _session(R)
+        for u, m in (("https://uyetanitim.adasoportal.com/", ""), ("https://bartintso.org.tr/uyelerimiz/1-meslek-grubu", ""), ("https://www.vantso.org.tr/guncel-uye-listesi/1-1-meslek-komitesi-hayvansal-ve-tarimsal-urunlerin-uretim-ve-satis-faaliyetleri", ""), ("https://www.corlutso.org.tr/content-1426-2_meslek_grubu_uyeleri.html", ""),
+                     ("https://bileciktso.org.tr/1MeslekGrubu%C3%9CyeFirmalar/tabid/21872/Default.aspx", ""), ("https://www.tekirdagtso.org.tr/Sayfalar/Detay/ccb79061-393a-4edd-92b4-e222ee11a2ac", ""), ("https://eoda.altso.org.tr/index.asp?l=tr&f=2", ""), ("https://www.altso.org.tr/?page_id=8766", ""), ("https://www.izto.org.tr/en/tg/oda-sicil-rehberi", ""),
+                     ("https://www.hataytso.org.tr/tr/uye-firmalar.html?sayfa=9999", ""), ("https://gso.org.tr/tr/uye-firmalar.html?sayfa=9999", ""), ("https://www.kso.org.tr/tr-TR/Company/Search/?q=tekstil", ""), ("https://www.kmtso.org.tr/uye-sorgulama", ""), ("https://oib.org.tr/tr/members.html", ""), ("https://www.antalyaosb.org.tr/tr/firmalar", ""), ("https://www.gaosb.org/tr/osb-firmalari.html", ""), ("https://www.bosb.org.tr/bosb-firma-0-uye_firmalar.html", ""), ("https://www.aosb.org.tr/firmalarimiz", ""), ("https://www.kirsehirtso.org.tr/", ""),
+                     ("https://www.kastamonutso.org.tr/uye-listesi/", ""), ("https://gtso.org.tr/uye-listelerimiz/", ""), ("https://www.sivastso.org.tr/tr/uyelerimiz", "")):
+            try:
+                t = S(u).decode("utf-8", "replace"); v = re.sub(r"(?s)<(script|style)[^>]*>.*?</\1>", lambda m: " " * len(m.group(0)), t); k = [m.start() for m in re.finditer(r"(?i)ltd|limited ş|limited s|anonim ş|a[.]ş", v)]; a = k[len(k) // 2] if k else 0
+                fi = [h[-90:] for h in dict.fromkeys(re.findall(r"""href=["']([^"']+)""", t)) if re.search(r"(?i)[.](xlsx?|pdf)\b|drive[.]google|meslek|grup|grub", h)]
+                pg = sorted({int(n) for n in re.findall(r"(?i)(?:sayfa|page)[=/_-]([0-9]{1,5})\b", t)})[-2:]
+                print(f"[pg] {S.url[:120]} : {len(t)} o ; tr {t.count('<tr')} ; LTD {len(k)} ; captcha {bool(_captcha(t))} ; pages {pg} ; fichiers {len(fi)} {fi[:14]} ; extrait {_masque_html(t[max(0, a - 500):a + 400])[:800] if k else ''}", flush=True)
+            except Exception as e:
+                print(f"[pg] {u[:110]} : {type(e).__name__} {str(e)[:110]}", flush=True)
+    with ThreadPoolExecutor(8) as p:
+        list(p.map(lambda x: _essai(*x), [("izto", izto), ("iso", iso), ("ebso", ebso), ("uib", uib), ("koto", koto), ("kto", kto), ("adaso", adaso), ("pages", pages)]))
