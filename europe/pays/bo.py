@@ -52,8 +52,9 @@ DOCS = [("Banco Central de Bolivia (BCB)", f"https://www.bcb.gob.bo/webdocs/cont
     ("Autoridad de Regulación y Fiscalización de Telecomunicaciones y Transportes (ATT)", U_ATT + "sites/default/files/archivos_listados_pdf/2021-07-26/OPERADORES%20DE%20SERVICIOS%20PUBLICOS%20DE%20TELECOMUNICACIONES.pdf"),
     ("Servicio de Impuestos Nacionales (SIN)", U_SIN + "2025/11/ANEXO.pdf"), ("Servicio de Impuestos Nacionales (SIN)", U_SIN + "2025/10/RND10-0009-06.pdf")]
 NOM = r"(?i)raz[oó]n social|^nombre(?!s y ap|.*(represent|apod|legal))|prove+dor|^empresas?\b|nombre de la empresa|entidad|denominaci|^operador|^firma|instituci"
+TITRES = r"(?i)^(n[°ºo]?\.?|nro\.?|#|nit\b.*|tel[eé].*|direc.*|ciudad|departamento|rubro.*|objeto.*|tipo.*|modalidad.*|representante.*|categor.*|unidad administrativa|celular|correo.*|email|fax|sigla.*|estado.*|descripci.*|nombres y apellidos.*|raz[oó]n social|sigla)$"
 SOC = re.compile(r"(?i)\bS\.? ?A\.?(?: ?M\.?)?(?: |$|\W)|\bS\.? ?R\.? ?L\b|\bLTDA\b|LIMITADA|\bS\.? ?C\.? ?S\b|SOCIEDAD|COOPERATIVA|\bR\.? ?L\.?$|ASOCIACI|FUNDACI|BANCO\b|SEGUROS|CORPORACI|COMPAÑ|\b(CIA|INC|LLC|CORP|GMBH|EIRL|E\.?M\.?A)\b|SUCURSAL|CONSORCIO|UNIVERSIDAD|C[AÁ]MARA|FONDO|MUTUAL")
-COM = re.compile(r"(?i)UNIPERSONAL|EMPRESA|COMERCIAL|IMPORT|CONSTRUCTOR|CONSTRUCCI|HOTEL|IMPRENTA|SERVICIO|INDUSTRIA|LIBRER|CONSULTOR|TALLER|SEGURIDAD|LIMPIEZA|TECNOLOG|SOLUCION|SISTEMAS|TRANSPORT|DISTRIBUI|EDITORIAL|GR[AÁ]FIC|FERRETER|MUEBLE|AGENCIA|TURISMO|RADIO|TELEVISI|CANAL|RESTAURANT|CATERING|SUPERMERC|FARMACIA|LABORATORIO|CL[IÍ]NICA|CENTRO|GRUPO|GROUP|ESTACI[OÓ]N|MULTISERV|ELECTR|COMPUT|SERVICE|PUBLICIDAD|PRODUC|INGENIER|MOTOR|AUTO|TEXTIL|CONFECC|IMPRES|REPUEST|MADERA|CASA|TIENDA|STORE|DIARIO|PERI[OÓ]DIC|TELECOM|NET\b|TEC\b|CABLE|FLOR|LAVANDER|CARPINTER|PAPELER|EXTINTOR|COURIER|LOGISTIC|CONSULT|SOFT|COPIADORA")
+COM = re.compile(r"(?i)UNIPERSONAL|EMPRESA|COMERCIAL|IMPORT|CONSTRUCTOR|CONSTRUCCI|HOTEL|IMPRENTA|SERVICIO|INDUSTRIA|LIBRER|CONSULTOR|TALLER|SEGURIDAD|LIMPIEZA|TECNOLOG|SOLUCION|SISTEMAS|TRANSPORT|DISTRIBUI|EDITORIAL|GR[AÁ]FIC|FERRETER|MUEBLE|AGENCIA|TURISMO|RADIO\b|TELEVISI|CANAL\b|RESTAURANT|CATERING|SUPERMERC|FARMACIA|LABORATORIO|CL[IÍ]NICA|CENTRO|GRUPO|GROUP|ESTACI[OÓ]N|MULTISERV|ELECTR|COMPUT|SERVICE|PUBLICIDAD|PRODUC|INGENIER|MOTOR|AUTOM|AUTOP|TEXTIL|CONFECC|IMPRES|REPUEST|MADERER|CASA\b|TIENDA|STORE|DIARIO|PERI[OÓ]DIC|TELECOM|\bNET|TEC\b|CABLE|FLORER|LAVANDER|CARPINTER|PAPELER|EXTINTOR|COURIER|LOGISTIC|CONSULT|SOFT|COPIADORA")
 FORMES = [(r"S\.? ?R\.? ?L\b|\bLTDA\b|RESPONSABILIDAD LIMITADA", "Sociedad de Responsabilidad Limitada"), (r"\bS\.? ?A\.? ?M\b", "Sociedad Anónima Mixta"), (r"\bS\.? ?A\b\.?|SOCIEDAD AN[OÓ]NIMA", "Sociedad Anónima"), (r"COOPERATIVA|\bR\. ?L\b", "Cooperativa"), (r"UNIPERSONAL", "Empresa Unipersonal"), (r"ASOCIACI", "Asociación"), (r"FUNDACI", "Fundación")]
 
 
@@ -81,7 +82,7 @@ def lignes(tabs):
         for r in t:
             r = [net(c) for c in r]; w = len(r)
             i = next((k for k, c in enumerate(r) if re.search(NOM, c) and len(c) < 60 and not re.search(r"\d{4}", c) and not SOC.search(c)), None)
-            if i is not None and sum(bool(c) for c in r) >= 2 and all(len(c) < 60 for c in r):
+            if i is not None and all(len(c) < 60 and not re.search(r"\d{4}", c) for c in r) and any(k != i and re.search(TITRES, c) for k, c in enumerate(r)):
                 g = lambda x: next((k for k, c in enumerate(r) if k != i and re.search(x, c)), None)
                 M[w] = (i, g(r"(?i)\bNIT\b|IDENTIFICACI"), g(r"(?i)^(ciudad|departamento|localidad)"), g(r"(?i)^(rubro|tipo de (servicio|operador|entidad)|categor)")); continue
             if w in M and M[w][0] < w and r[M[w][0]]:
@@ -118,7 +119,9 @@ def collecte(R, P):
         if c != 200 or b[:4] != b"%PDF":
             continue
         try:
-            X = lignes(tableaux_pdf(b))
+            TB = tableaux_pdf(b); X = lignes(TB)
+            if src.startswith("Autoridad de Supervisión") and "PROVEED" not in u.upper():   # tableaux par département : toute cellule qui est une raison sociale
+                X = [(n, "", "", "") for n in dict.fromkeys(net(c) for t in TB for r in t for c in r) if SOC.search(n) and 6 < len(n) < 110 and not re.search(r"(?i)supervisad|licencia|entidades|empresas de|oficina|total|asfi|\d{4}", n)]
             if len(X) < 5:   # liste sans cadre : « n° NIT nom »
                 t = "\n".join(pdf(b)); X = [(m[2], m[1], "", "") for m in re.finditer(r"(?m)^\s*(?:\d{1,4}\s+)?(\d{6,12})\s+([^\W\d].{4,110}?)(?:\s{4,}\S.*)?$", t)]
             ajoute(src, X, src.startswith("Autoridad de Supervisión") and not re.search("(?i)proveedor|proceso", u))
@@ -128,12 +131,14 @@ def collecte(R, P):
         c, b = lire(R, P, u)
         if c == 200:
             T = tableaux_html(b.decode("utf-8", "replace")); print("   tableaux", len(T), "en-têtes", [[x[:25] for x in t[0]] for t in T[:3] if t and not re.search(r"\d{5}", " ".join(t[0]))]); ajoute(src, lignes(T))
-    X, prec = [], None
+    X, prec, vide = [], None, 0
     for p in range(0, 200):
         c, b = lire(R, P, U_ADU + f"lista-de-proveedores?page={p}"); y = lignes(tableaux_html(b.decode("utf-8", "replace"))) if c == 200 else []
-        if not y or y == prec:
+        vide = 0 if y and y != prec else vide + 1
+        if vide == 3:
             break
-        X += y; prec = y
+        if not vide:
+            X += y; prec = y
     print("[bo] douane, pages", p); ajoute("Aduana Nacional de Bolivia", X)
     parnom, S = {}, {}
     for nit, nom, *_ in L:
