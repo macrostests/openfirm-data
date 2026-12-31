@@ -2,7 +2,7 @@
 unités industrielles titulaires d'une licence du ministère de l'Industrie, des Mines et du Commerce (jusqu'à l'an 1403, soit mars 2025),
 jeu publié sous CC BY 4.0 par farmaanaa.ir sur Hugging Face, et entreprises iraniennes de Wikidata (CC0, par QLever).
 Téléphones et noms de dirigeants jamais gardés ; le nom du dirigeant sert seulement à reconnaître un exploitant individuel."""
-import re, json, hashlib, urllib.parse, urllib.request, urllib.error
+import re, time, json, hashlib, urllib.parse, urllib.request, urllib.error
 
 JEU = "Farmaanaa/iran_industrial_licenses_1403.csv"
 LIC = f"https://huggingface.co/datasets/{JEU}/resolve/main/iran_industrial_licenses_1403.csv"
@@ -97,7 +97,18 @@ def rrk(R):   # Journal officiel : le serveur oublie son certificat intermédiai
 
 
 def sonde(R):
-    P = rrk(R); txt = lambda c: re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", re.sub(r"(?s)<(script|style)[ >].*?</\1>", "", c))).strip()
+    P = rrk(R)
+    try:
+        with urllib.request.urlopen(urllib.request.Request("https://rrk.ir/robots.txt", headers=R.UA), timeout=60) as x:
+            print("[ir] robots rrk.ir", x.status, flush=True)
+    except urllib.error.HTTPError as x:
+        print("[ir] robots rrk.ir : code", x.code, flush=True)
+        if x.code not in (404, 410):
+            return
+    except Exception as x:
+        print("[ir] robots rrk.ir : sans réponse,", type(x).__name__, str(x)[:200], flush=True)
+    time.sleep(3)
+    txt = lambda c: re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", re.sub(r"(?s)<(script|style)[ >].*?</\1>", "", c))).strip()
     for u in ("https://rrk.ir/", "https://rrk.ir/News/NewsList.aspx", "https://rrk.ir/ads/", "https://rrk.ir/sitemap.xml"):
         try:
             c, e, b = P.lire(u, timeout=60, maxi=600000); t = b.decode("utf-8", "replace"); print("[ir]", u, c, e.get("Content-Type"), len(b), "titre", re.findall(r"(?is)<title[^>]*>(.*?)</title>", t)[:1], "captcha", len(re.findall("(?i)captcha|کد امنیتی|تصویر امنیتی", t)), flush=True)
