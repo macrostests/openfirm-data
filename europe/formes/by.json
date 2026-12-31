@@ -2,7 +2,7 @@
 {
 "forme": "ООО",
 "libelle": "ООО",
-"categorie": "AUTRE",
+"categorie": "LIMITEE",
 "elf": null,
 "total": 20184,
 "actives": 0
@@ -18,7 +18,7 @@
 {
 "forme": "ИП",
 "libelle": "ИП",
-"categorie": "AUTRE",
+"categorie": "INDIVIDUELLE",
 "elf": null,
 "total": 6270,
 "actives": 0
@@ -34,7 +34,7 @@
 {
 "forme": "ОАО",
 "libelle": "ОАО",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": null,
 "total": 2863,
 "actives": 0
@@ -42,7 +42,7 @@
 {
 "forme": "ОДО",
 "libelle": "ОДО",
-"categorie": "AUTRE",
+"categorie": "LIMITEE",
 "elf": null,
 "total": 1095,
 "actives": 0
@@ -50,7 +50,7 @@
 {
 "forme": "ЗАО",
 "libelle": "ЗАО",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": null,
 "total": 896,
 "actives": 0
@@ -74,7 +74,7 @@
 {
 "forme": "КУП",
 "libelle": "КУП",
-"categorie": "AUTRE",
+"categorie": "PUBLIC",
 "elf": null,
 "total": 65,
 "actives": 0
@@ -82,7 +82,7 @@
 {
 "forme": "РУП",
 "libelle": "РУП",
-"categorie": "AUTRE",
+"categorie": "PUBLIC",
 "elf": null,
 "total": 49,
 "actives": 0
@@ -98,7 +98,7 @@
 {
 "forme": "AABD",
 "libelle": "Tavarystva z abmezhavanaj adkaznascyu",
-"categorie": "AUTRE",
+"categorie": "LIMITEE",
 "elf": "AABD",
 "total": 19,
 "actives": 19

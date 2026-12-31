@@ -74,7 +74,7 @@
 {
 "forme": "PT6M",
 "libelle": "sharikat 'amwal",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": "PT6M",
 "total": 38,
 "actives": 38
@@ -98,7 +98,7 @@
 {
 "forme": "N10C",
 "libelle": "sharikat dhat ras mal qabil liltaghyir",
-"categorie": "AUTRE",
+"categorie": "LIMITEE",
 "elf": "N10C",
 "total": 8,
 "actives": 7
@@ -202,7 +202,7 @@
 {
 "forme": "BL60",
 "libelle": "alsharika almusahama aleama",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": "BL60",
 "total": 1,
 "actives": 1
@@ -218,7 +218,7 @@
 {
 "forme": "QZ84",
 "libelle": "Sharikat Almusahama Alaamah",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": "QZ84",
 "total": 1,
 "actives": 1

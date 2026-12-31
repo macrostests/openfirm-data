@@ -74,7 +74,7 @@
 {
 "forme": "Sociedad de Emprendimiento",
 "libelle": "Sociedad de Emprendimiento",
-"categorie": "AUTRE",
+"categorie": "LIMITEE",
 "elf": "YMB7",
 "total": 24,
 "actives": 24
@@ -130,7 +130,7 @@
 {
 "forme": "KPHM",
 "libelle": "Organizacion No Gubernamental",
-"categorie": "AUTRE",
+"categorie": "ASSOCIATION",
 "elf": "KPHM",
 "total": 1,
 "actives": 1

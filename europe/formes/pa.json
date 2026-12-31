@@ -194,7 +194,7 @@
 {
 "forme": "SOCIEDAD ACCIDENTAL",
 "libelle": "SOCIEDAD ACCIDENTAL",
-"categorie": "AUTRE",
+"categorie": "PERSONNES",
 "elf": null,
 "total": 3,
 "actives": 0
@@ -202,7 +202,7 @@
 {
 "forme": "JUNTA DE COPROPIETARIOS P.H.",
 "libelle": "JUNTA DE COPROPIETARIOS P.H.",
-"categorie": "AUTRE",
+"categorie": "ASSOCIATION",
 "elf": null,
 "total": 3,
 "actives": 0
@@ -258,7 +258,7 @@
 {
 "forme": "GDT9",
 "libelle": "Sociedad Civil",
-"categorie": "AUTRE",
+"categorie": "PERSONNES",
 "elf": "GDT9",
 "total": 2,
 "actives": 2
@@ -274,7 +274,7 @@
 {
 "forme": "NFYA",
 "libelle": "Consorcio",
-"categorie": "AUTRE",
+"categorie": "PERSONNES",
 "elf": "NFYA",
 "total": 1,
 "actives": 1
@@ -298,7 +298,7 @@
 {
 "forme": "SINDICATO",
 "libelle": "SINDICATO",
-"categorie": "AUTRE",
+"categorie": "ASSOCIATION",
 "elf": null,
 "total": 1,
 "actives": 0
@@ -306,7 +306,7 @@
 {
 "forme": "SOCIEDAD CIVIL",
 "libelle": "SOCIEDAD CIVIL",
-"categorie": "AUTRE",
+"categorie": "PERSONNES",
 "elf": "GDT9",
 "total": 1,
 "actives": 0

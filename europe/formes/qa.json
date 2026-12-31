@@ -10,7 +10,7 @@
 {
 "forme": "ADV0",
 "libelle": "Sharika That Almasuliah Almahduda",
-"categorie": "AUTRE",
+"categorie": "LIMITEE",
 "elf": "ADV0",
 "total": 242,
 "actives": 241
@@ -34,7 +34,7 @@
 {
 "forme": "QZ84",
 "libelle": "Sharikat Almusahama Alaamah",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": "QZ84",
 "total": 31,
 "actives": 31
@@ -50,7 +50,7 @@
 {
 "forme": "B4L0",
 "libelle": "Sharikat Almahasah",
-"categorie": "AUTRE",
+"categorie": "PERSONNES",
 "elf": "B4L0",
 "total": 3,
 "actives": 3
@@ -58,7 +58,7 @@
 {
 "forme": "RN1W",
 "libelle": "Sharikat Altawsia Blas'hoom",
-"categorie": "AUTRE",
+"categorie": "PERSONNES",
 "elf": "RN1W",
 "total": 2,
 "actives": 2

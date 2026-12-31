@@ -2,7 +2,7 @@
 {
 "forme": "C.A.",
 "libelle": "C.A.",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": null,
 "total": 20618,
 "actives": 866
@@ -34,7 +34,7 @@
 {
 "forme": "S.R.L.",
 "libelle": "S.R.L.",
-"categorie": "AUTRE",
+"categorie": "LIMITEE",
 "elf": null,
 "total": 69,
 "actives": 3
@@ -50,7 +50,7 @@
 {
 "forme": "Sociedad civil",
 "libelle": "Sociedad civil",
-"categorie": "AUTRE",
+"categorie": "PERSONNES",
 "elf": null,
 "total": 37,
 "actives": 1

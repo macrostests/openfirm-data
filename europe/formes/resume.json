@@ -1608,15 +1608,15 @@
  },
  "gt": {
   "formes": 21,
-  "classees_pct": 98.45,
+  "classees_pct": 98.47,
   "elf_trouves": 13,
   "actives_par_categorie": {
    "ACTIONS": 129966,
-   "AUTRE": 1631,
+   "AUTRE": 1606,
    "INDIVIDUELLE": 1349,
-   "LIMITEE": 324,
+   "LIMITEE": 348,
    "COOPERATIVE": 42,
-   "ASSOCIATION": 8,
+   "ASSOCIATION": 9,
    "FONDATION": 3,
    "PERSONNES": 2
   }
@@ -1638,10 +1638,10 @@
   "actives_par_categorie": {
    "ACTIONS": 4494,
    "FONDATION": 712,
-   "AUTRE": 415,
+   "AUTRE": 412,
    "LIMITEE": 94,
    "SUCCURSALE": 1,
-   "PERSONNES": 0,
+   "PERSONNES": 3,
    "ASSOCIATION": 2,
    "COOPERATIVE": 0
   }
@@ -1663,13 +1663,14 @@
   "classees_pct": 35.93,
   "elf_trouves": 14,
   "actives_par_categorie": {
-   "AUTRE": 96825,
+   "AUTRE": 96823,
    "LIMITEE": 46901,
    "ACTIONS": 1152,
    "PERSONNES": 322,
    "INDIVIDUELLE": 285,
    "ASSOCIATION": 5,
    "FONDATION": 5,
+   "COOPERATIVE": 2,
    "FIDUCIE": 1
   }
  },
@@ -1696,11 +1697,11 @@
  },
  "ae": {
   "formes": 75,
-  "classees_pct": 65.03,
+  "classees_pct": 71.86,
   "elf_trouves": 66,
   "actives_par_categorie": {
-   "LIMITEE": 4457,
-   "AUTRE": 10290,
+   "LIMITEE": 9873,
+   "AUTRE": 4874,
    "SUCCURSALE": 534,
    "INDIVIDUELLE": 68,
    "PERSONNES": 81,
@@ -1722,14 +1723,16 @@
  },
  "az": {
   "formes": 20,
-  "classees_pct": 1.48,
+  "classees_pct": 98.95,
   "elf_trouves": 9,
   "actives_par_categorie": {
-   "AUTRE": 75,
+   "INDIVIDUELLE": 0,
+   "LIMITEE": 22,
    "COOPERATIVE": 0,
-   "LIMITEE": 1,
-   "SUCCURSALE": 0,
-   "INDIVIDUELLE": 0
+   "AUTRE": 17,
+   "ACTIONS": 37,
+   "PUBLIC": 0,
+   "SUCCURSALE": 0
   }
  },
  "bd": {
@@ -1790,11 +1793,14 @@
  },
  "by": {
   "formes": 55,
-  "classees_pct": 0.74,
+  "classees_pct": 72.03,
   "elf_trouves": 4,
   "actives_par_categorie": {
-   "AUTRE": 52,
+   "LIMITEE": 19,
+   "AUTRE": 33,
    "INDIVIDUELLE": 0,
+   "ACTIONS": 0,
+   "PUBLIC": 0,
    "FONDATION": 1
   }
  },
@@ -1873,12 +1879,13 @@
  },
  "et": {
   "formes": 6,
-  "classees_pct": 66.7,
+  "classees_pct": 69.52,
   "elf_trouves": 0,
   "actives_par_categorie": {
    "INDIVIDUELLE": 1307,
    "LIMITEE": 883,
    "AUTRE": 481,
+   "ASSOCIATION": 0,
    "ACTIONS": 24
   }
  },
@@ -1927,11 +1934,15 @@
  },
  "ir": {
   "formes": 9,
-  "classees_pct": 25.6,
+  "classees_pct": 29.66,
   "elf_trouves": 0,
   "actives_par_categorie": {
    "AUTRE": 7,
-   "INDIVIDUELLE": 0
+   "INDIVIDUELLE": 0,
+   "COOPERATIVE": 0,
+   "ACTIONS": 0,
+   "LIMITEE": 0,
+   "PERSONNES": 0
   }
  },
  "ke": {
@@ -2035,13 +2046,13 @@
  },
  "ma": {
   "formes": 14,
-  "classees_pct": 99.83,
+  "classees_pct": 99.93,
   "elf_trouves": 2,
   "actives_par_categorie": {
    "LIMITEE": 362796,
    "ACTIONS": 7777,
-   "PERSONNES": 726,
-   "AUTRE": 511,
+   "PERSONNES": 1096,
+   "AUTRE": 141,
    "SUCCURSALE": 103
   }
  },
@@ -2085,11 +2096,11 @@
  },
  "mm": {
   "formes": 7,
-  "classees_pct": 56.28,
+  "classees_pct": 56.29,
   "elf_trouves": 1,
   "actives_par_categorie": {
-   "LIMITEE": 2,
-   "AUTRE": 6,
+   "LIMITEE": 3,
+   "AUTRE": 5,
    "PUBLIC": 6,
    "INDIVIDUELLE": 0
   }
@@ -2230,14 +2241,14 @@
  },
  "sa": {
   "formes": 31,
-  "classees_pct": 76.49,
+  "classees_pct": 76.82,
   "elf_trouves": 23,
   "actives_par_categorie": {
    "INDIVIDUELLE": 2,
-   "AUTRE": 1058,
-   "LIMITEE": 2667,
+   "AUTRE": 1011,
+   "LIMITEE": 2674,
    "PERSONNES": 1920,
-   "ACTIONS": 426,
+   "ACTIONS": 466,
    "PUBLIC": 1
   }
  },
@@ -2415,12 +2426,14 @@
  },
  "ve": {
   "formes": 9,
-  "classees_pct": 3.36,
+  "classees_pct": 90.27,
   "elf_trouves": 0,
   "actives_par_categorie": {
-   "AUTRE": 1265,
-   "ACTIONS": 89,
+   "ACTIONS": 955,
+   "AUTRE": 395,
+   "LIMITEE": 3,
    "COOPERATIVE": 10,
+   "PERSONNES": 1,
    "ASSOCIATION": 3
   }
  },
@@ -3405,13 +3418,14 @@
  },
  "qa": {
   "formes": 16,
-  "classees_pct": 3.44,
+  "classees_pct": 36.42,
   "elf_trouves": 15,
   "actives_par_categorie": {
-   "AUTRE": 455,
-   "ACTIONS": 26,
-   "PUBLIC": 1,
-   "LIMITEE": 1
+   "AUTRE": 178,
+   "LIMITEE": 242,
+   "ACTIONS": 57,
+   "PERSONNES": 5,
+   "PUBLIC": 1
   }
  }
 }
