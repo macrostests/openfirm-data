@@ -4,15 +4,15 @@
 "libelle": "3-101",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 513652,
-"actives": 467029
+"total": 539570,
+"actives": 490315
 },
 {
 "forme": "Sociedad Anónima",
 "libelle": "Sociedad Anónima",
 "categorie": "ACTIONS",
 "elf": "YOIW",
-"total": 1468,
+"total": 1456,
 "actives": 0
 },
 {
@@ -28,8 +28,8 @@
 "libelle": "Sociedad Anónima",
 "categorie": "ACTIONS",
 "elf": "YOIW",
-"total": 93,
-"actives": 89
+"total": 88,
+"actives": 84
 },
 {
 "forme": "(entreprise, forme non précisée)",

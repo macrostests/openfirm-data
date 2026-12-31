@@ -4,7 +4,7 @@
 "libelle": "LLC",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 1854597,
+"total": 1866017,
 "actives": 0
 },
 {
@@ -12,7 +12,7 @@
 "libelle": "DP",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 1101463,
+"total": 1106842,
 "actives": 0
 },
 {
@@ -20,7 +20,7 @@
 "libelle": "FR",
 "categorie": "SUCCURSALE",
 "elf": null,
-"total": 206094,
+"total": 207205,
 "actives": 0
 },
 {
@@ -28,7 +28,7 @@
 "libelle": "NP",
 "categorie": "ASSOCIATION",
 "elf": null,
-"total": 200156,
+"total": 201187,
 "actives": 0
 },
 {
@@ -36,7 +36,7 @@
 "libelle": "FLC",
 "categorie": "SUCCURSALE",
 "elf": null,
-"total": 131630,
+"total": 132564,
 "actives": 0
 },
 {
@@ -44,7 +44,7 @@
 "libelle": "PA",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 36694,
+"total": 36961,
 "actives": 0
 },
 {
@@ -52,7 +52,7 @@
 "libelle": "LP",
 "categorie": "PERSONNES",
 "elf": null,
-"total": 20823,
+"total": 20926,
 "actives": 0
 },
 {
@@ -60,7 +60,7 @@
 "libelle": "LLP",
 "categorie": "PERSONNES",
 "elf": null,
-"total": 11304,
+"total": 11374,
 "actives": 0
 },
 {
@@ -68,7 +68,7 @@
 "libelle": "DB",
 "categorie": "AUTRE",
 "elf": null,
-"total": 8505,
+"total": 8527,
 "actives": 0
 },
 {
@@ -76,7 +76,7 @@
 "libelle": "LF",
 "categorie": "SUCCURSALE",
 "elf": null,
-"total": 6819,
+"total": 6852,
 "actives": 0
 },
 {
@@ -84,7 +84,7 @@
 "libelle": "NF",
 "categorie": "SUCCURSALE",
 "elf": null,
-"total": 6811,
+"total": 6837,
 "actives": 0
 },
 {
@@ -92,7 +92,7 @@
 "libelle": "NV",
 "categorie": "SUCCURSALE",
 "elf": null,
-"total": 2035,
+"total": 2044,
 "actives": 0
 },
 {
@@ -100,7 +100,7 @@
 "libelle": "FLP",
 "categorie": "SUCCURSALE",
 "elf": null,
-"total": 1915,
+"total": 1924,
 "actives": 0
 },
 {
@@ -108,7 +108,7 @@
 "libelle": "GP",
 "categorie": "PERSONNES",
 "elf": null,
-"total": 66,
+"total": 67,
 "actives": 0
 },
 {

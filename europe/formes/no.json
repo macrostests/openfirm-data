@@ -4,48 +4,48 @@
 "libelle": "Enkeltpersonforetak",
 "categorie": "INDIVIDUELLE",
 "elf": "EXD7",
-"total": 466342,
-"actives": 466222
+"total": 466200,
+"actives": 466082
 },
 {
 "forme": "AS",
 "libelle": "Aksjeselskap",
 "categorie": "ACTIONS",
 "elf": "YI42",
-"total": 432652,
-"actives": 425199
+"total": 432671,
+"actives": 425262
 },
 {
 "forme": "FLI",
 "libelle": "Forening/lag/innretning",
 "categorie": "ASSOCIATION",
 "elf": null,
-"total": 129816,
-"actives": 129804
+"total": 129821,
+"actives": 129809
 },
 {
 "forme": "ESEK",
 "libelle": "Eierseksjonssameie",
 "categorie": "ASSOCIATION",
 "elf": "ZQ0Q",
-"total": 33709,
-"actives": 33709
+"total": 33711,
+"actives": 33711
 },
 {
 "forme": "UTLA",
 "libelle": "Utenlandsk enhet",
 "categorie": "SUCCURSALE",
 "elf": null,
-"total": 28866,
-"actives": 28866
+"total": 28886,
+"actives": 28886
 },
 {
 "forme": "NUF",
 "libelle": "Norskregistrert utenlandsk foretak",
 "categorie": "SUCCURSALE",
 "elf": "4ZRR",
-"total": 25781,
-"actives": 25771
+"total": 25779,
+"actives": 25769
 },
 {
 "forme": "BRL",
@@ -60,24 +60,24 @@
 "libelle": "Ansvarlig selskap med delt ansvar",
 "categorie": "PERSONNES",
 "elf": "CF5L",
-"total": 9861,
-"actives": 8969
+"total": 9856,
+"actives": 8968
 },
 {
 "forme": "KBO",
 "libelle": "Konkursbo",
 "categorie": "AUTRE",
 "elf": "PB3V",
-"total": 7789,
-"actives": 7789
+"total": 7781,
+"actives": 7781
 },
 {
 "forme": "SAM",
 "libelle": "Tingsrettslig sameie",
 "categorie": "PERSONNES",
 "elf": null,
-"total": 7333,
-"actives": 7333
+"total": 7332,
+"actives": 7332
 },
 {
 "forme": "SA",
@@ -92,7 +92,7 @@
 "libelle": "Ansvarlig selskap med solidarisk ansvar",
 "categorie": "PERSONNES",
 "elf": "326Y",
-"total": 6661,
+"total": 6659,
 "actives": 6104
 },
 {
@@ -100,16 +100,16 @@
 "libelle": "Stiftelse",
 "categorie": "FONDATION",
 "elf": "3C7U",
-"total": 5929,
-"actives": 5924
+"total": 5928,
+"actives": 5923
 },
 {
 "forme": "ANNA",
 "libelle": "Annen juridisk person",
 "categorie": "AUTRE",
 "elf": "GYY6",
-"total": 2970,
-"actives": 2970
+"total": 2981,
+"actives": 2981
 },
 {
 "forme": "ORGL",
@@ -140,8 +140,8 @@
 "libelle": "Verdipapirfond",
 "categorie": "AUTRE",
 "elf": "LJJW",
-"total": 378,
-"actives": 378
+"total": 379,
+"actives": 379
 },
 {
 "forme": "KOMM",
@@ -228,8 +228,8 @@
 "libelle": "Andre bo",
 "categorie": "AUTRE",
 "elf": null,
-"total": 59,
-"actives": 59
+"total": 60,
+"actives": 60
 },
 {
 "forme": "BBL",

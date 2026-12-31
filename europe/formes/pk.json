@@ -1,10 +1,58 @@
 [
 {
+"forme": "Association of Persons",
+"libelle": "Association of Persons",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 81016,
+"actives": 3468
+},
+{
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 77026,
+"actives": 39249
+},
+{
+"forme": "Private Limited",
+"libelle": "Private Limited",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 49760,
+"actives": 13772
+},
+{
+"forme": "Company",
+"libelle": "Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 7638,
+"actives": 53
+},
+{
+"forme": "Single Member Company",
+"libelle": "Single Member Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 4980,
+"actives": 3386
+},
+{
+"forme": "Limited",
+"libelle": "Limited",
+"categorie": "LIMITEE",
+"elf": "RKYF",
+"total": 3892,
+"actives": 564
+},
+{
 "forme": "(entreprise, forme non précisée)",
 "libelle": "(entreprise, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 1569,
+"total": 1203,
 "actives": 0
 },
 {
@@ -12,71 +60,79 @@
 "libelle": "Limited Company",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 583,
+"total": 508,
 "actives": 0
-},
-{
-"forme": "(société, forme non précisée)",
-"libelle": "(société, forme non précisée)",
-"categorie": "AUTRE",
-"elf": null,
-"total": 43,
-"actives": 42
-},
-{
-"forme": "4XMS",
-"libelle": "Private Limited Company (multi member)",
-"categorie": "LIMITEE",
-"elf": "4XMS",
-"total": 40,
-"actives": 40
-},
-{
-"forme": "VQV6",
-"libelle": "Public Limited Company (listed)",
-"categorie": "ACTIONS",
-"elf": "VQV6",
-"total": 36,
-"actives": 35
-},
-{
-"forme": "88OX",
-"libelle": "Private Limited Company (single member)",
-"categorie": "LIMITEE",
-"elf": "88OX",
-"total": 25,
-"actives": 25
-},
-{
-"forme": "RKYF",
-"libelle": "Public Limited Company (unlisted)",
-"categorie": "ACTIONS",
-"elf": "RKYF",
-"total": 8,
-"actives": 8
-},
-{
-"forme": "7IYW",
-"libelle": "Company Limited by Guarantee (having share capital)",
-"categorie": "LIMITEE",
-"elf": "7IYW",
-"total": 2,
-"actives": 2
 },
 {
 "forme": "Limited Liability Partnership",
 "libelle": "Limited Liability Partnership",
 "categorie": "PERSONNES",
 "elf": "XBK3",
-"total": 1,
-"actives": 0
+"total": 398,
+"actives": 379
+},
+{
+"forme": "(entreprise individuelle)",
+"libelle": "(entreprise individuelle)",
+"categorie": "INDIVIDUELLE",
+"elf": null,
+"total": 195,
+"actives": 50
+},
+{
+"forme": "Guarantee Limited",
+"libelle": "Guarantee Limited",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 41,
+"actives": 8
 },
 {
 "forme": "Limited Liability Company",
 "libelle": "Limited Liability Company",
 "categorie": "LIMITEE",
 "elf": null,
+"total": 35,
+"actives": 26
+},
+{
+"forme": "4XMS",
+"libelle": "Private Limited Company (multi member)",
+"categorie": "LIMITEE",
+"elf": "4XMS",
+"total": 20,
+"actives": 20
+},
+{
+"forme": "88OX",
+"libelle": "Private Limited Company (single member)",
+"categorie": "LIMITEE",
+"elf": "88OX",
+"total": 15,
+"actives": 15
+},
+{
+"forme": "VQV6",
+"libelle": "Public Limited Company (listed)",
+"categorie": "ACTIONS",
+"elf": "VQV6",
+"total": 6,
+"actives": 6
+},
+{
+"forme": "7IYW",
+"libelle": "Company Limited by Guarantee (having share capital)",
+"categorie": "LIMITEE",
+"elf": "7IYW",
 "total": 1,
-"actives": 0
+"actives": 1
+},
+{
+"forme": "RKYF",
+"libelle": "Public Limited Company (unlisted)",
+"categorie": "ACTIONS",
+"elf": "RKYF",
+"total": 1,
+"actives": 1
 }
 ]

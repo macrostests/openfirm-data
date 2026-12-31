@@ -50,11 +50,14 @@ def faire(cli, cc):
     tiroirs = [open(f"/tmp/t/{i:03d}", "w", encoding="utf-8") for i in range(256)]
     vus, actives = set(), 0
     # 23.12 : Macao (commerçants) et Zimbabwe (noms sans mot de société) : peut-être des particuliers, aucune fiche
-    sans_ind = cc in ("mo", "zw", "be")   # 30.12 : Belgique, personnes physiques marquées dans recolte.py
+    melange = os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), "pays", f"{cc}.py"))   # 31.12 : pays réunis à partir de plusieurs listes (europe/pays) : ni individuelle, ni nom sans forme dont on ignore si c'est une personne
+    sans_ind = melange or cc in ("mo", "zw", "be")   # 30.12 : Belgique, personnes physiques marquées dans recolte.py
     for lot in pf.iter_batches(batch_size=200000, columns=["id"] + CHAMPS + (["individuelle"] if sans_ind else [])):
         for r in lot.to_pylist():
-            if sans_ind and r.pop("individuelle", None):
-                continue
+            if sans_ind:
+                ind = r.pop("individuelle", None)
+                if ind or (melange and ind is None and (r.get("forme_brute") or "").strip().lower() in ("", "nan", "none", "(entreprise, forme non précisée)")):
+                    continue
             if cc == "mk" and r.get("forme_brute") in ("Земјоделец", "Самостојна дејност"):   # 24.12 : agriculteurs et indépendants du fichier fiscal, absents du registre du commerce : aucune fiche
                 continue
             if cc == "gr" and (r.get("forme_brute") or "").strip().lower() in ("", "non précisée", "none", "nan"):   # 30.12 : le registre mêle sociétés et personnes physiques : fiche seulement si le nom porte une forme de société

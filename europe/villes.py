@@ -179,6 +179,27 @@ def pays(cli, cc):
                 "Дорнод": "Чойбалсан", "Дундговь": "Мандалговь", "Завхан": "Улиастай", "Орхон": "Эрдэнэт", "Өвөрхангай": "Арвайхээр", "Өмнөговь": "Даланзадгад",
                 "Сүхбаатар": "Баруун-Урт", "Сэлэнгэ": "Сүхбаатар", "Төв": "Зуунмод", "Увс": "Улаангом", "Хөвсгөл": "Мөрөн", "Хэнтий": "Өндөрхаан"}
         d = d.assign(ville=d["ville"].map(lambda v: CHEF.get(str(v or "").strip(), v)))
+    # 31.12, première vague : la ville est un arrondissement, une province ou porte un préfixe ; ramenée au lieu, pour la carte seulement
+    LIEU = {
+        "nl": [(r"(?i)^['’]?s[- ]gravenhage$", "Den Haag"), (r"(?i)^['’]?s[- ]hertogenbosch$", "Den Bosch"), (r"(?i) (OV|GLD|NB|ZH|NH|LB|UT|GN|FR|DR|ZE)$", "")],
+        "th": [(r"^(อำเภอ|อ\.\s*)?เมือง(?=.)", "")],
+        "rs": [(r"(?i)^(Београд|Beograd|Novi Sad|Нови Сад|Niš|Ниш)\s*[-(].*$", r"\1"), (r"^.*, Ниш$", "Ниш"), (r"\s*\(варош\)$", "")],
+        "vn": [(r"^Long An$", "Tân An"), (r"^B[ìi]nh D[ưu][ơo]ng$", "Thủ Dầu Một"), (r"^(Bà Rịa.*|VUNG TAU CITY)$", "Vũng Tàu"), (r"^Thành phố ", ""), (r"^HOCHIMINH CITY$", "Ho Chi Minh City")],
+        "id": [(r"(?i)^(kab\.\s*|(kabupaten|kota( adm(inistrasi)?\.?)?)\s+)", ""), (r"(?i)^grobogan$", "Purwodadi"), (r"(?i)^banyumas$", "Purwokerto"), (r"(?i)^bandung barat$", "Padalarang"), (r"(?i)^(jakarta|adm\. jakarta).*$", "Jakarta")],
+        "eg": [(r"^الشرقية$", "الزقازيق"), (r"^القليوبية$", "بنها"), (r"^المنوفية$", "شبين الكوم"), (r"^البحيرة$", "دمنهور"), (r"^بن[ىي] سويف$", "Bani Suwayf"), (r"^الاسماع[ي]?لية$", "Ismailia"), (r"^الغربية$", "طنطا"), (r"^الدقهلية$", "المنصورة")],
+        "ng": [(r"(?i)^(victoria island|gbagada|ikoyi|ikeja|lekki)\b.*$", "Lagos"), (r"(?i)^(maitama|fct abuja|wuse.*|garki.*)$", "Abuja")],
+        "bg": [(r"^(Столична.*|гр\. София|София .*|р-н (Триадица|Младост).*)$", "София"), (r"^гр\. ", "")],
+        "za": [(r"(?i)^sandton$", "Johannesburg"), (r"(?i)^pretoria north$", "Pretoria"), (r"(?i)^pine town$", "Pinetown")],
+        "tr": [(r"(?i)^.*(/|-)\s*([^/-]+)$", r"\2"), (r"^(SARIYER|Sarıyer|BAĞCILAR)$", "Istanbul")],
+    }
+    if cc in LIEU:
+        def lieu(v):
+            if isinstance(v, str):
+                v = v.strip()
+                for m_, r_ in LIEU[cc]:
+                    v = re.sub(m_, r_, v)
+            return v
+        d = d.assign(ville=d["ville"].map(lieu))
     if cc in ("bl", "mf"):   # une seule commune par île -> son chef-lieu, pour la carte seulement
         d = d.assign(ville=d["ville"].map(lambda v: {"bl": "Gustavia", "mf": "Marigot"}[cc] if re.match(r"(saint|st) (barthelemy|martin)", norm(v)) else v))
     if cc in ("gp", "mq", "gf", "re", "pm", "yt") and pc is not None:
@@ -224,7 +245,7 @@ def pays(cli, cc):
                         brut.setdefault(a[:-1], (r.nom, r.lat, r.lon))
         m = reste["ville"].map(lambda x: idx.get(norm(x)) or brut.get(str(x).strip()) or brut.get(str(x).strip()[:-1])
                                or brut.get(norm_brut(x)))
-        print(f"[{cc}] villes non trouvées (les plus fréquentes) : {reste['ville'][~m.notna().values].value_counts().head(8).to_dict()}", flush=True)
+        print(f"[{cc}] villes non trouvées (les plus fréquentes) : {reste['ville'][~m.notna().values].value_counts().head(25).to_dict()}", flush=True)
         ok = m.notna()
         places = pd.concat([places, pd.DataFrame([{"lieu": a, "lat": b, "lon": c} for a, b, c in m[ok]])], ignore_index=True)
     out, places_n = agreger(cc, places)

@@ -1,83 +1,107 @@
 [
 {
-"forme": "W2SQ",
-"libelle": "anonim şirket",
-"categorie": "ACTIONS",
-"elf": "W2SQ",
-"total": 5382,
-"actives": 5216
-},
-{
-"forme": "5T3H",
-"libelle": "Fonlar",
-"categorie": "AUTRE",
-"elf": "5T3H",
-"total": 3965,
-"actives": 3646
-},
-{
-"forme": "R5UT",
-"libelle": "limited şirket",
-"categorie": "LIMITEE",
-"elf": "R5UT",
-"total": 1823,
-"actives": 1788
-},
-{
 "forme": "Limited Şirketi",
 "libelle": "Limited Şirketi",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 708,
-"actives": 0
-},
-{
-"forme": "(entreprise, forme non précisée)",
-"libelle": "(entreprise, forme non précisée)",
-"categorie": "AUTRE",
-"elf": null,
-"total": 404,
-"actives": 0
+"total": 178655,
+"actives": 36073
 },
 {
 "forme": "Anonim Şirketi",
 "libelle": "Anonim Şirketi",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 258,
-"actives": 0
+"total": 55725,
+"actives": 12425
+},
+{
+"forme": "(entreprise individuelle)",
+"libelle": "(entreprise individuelle)",
+"categorie": "INDIVIDUELLE",
+"elf": null,
+"total": 37177,
+"actives": 5991
+},
+{
+"forme": "Kooperatif",
+"libelle": "Kooperatif",
+"categorie": "COOPERATIVE",
+"elf": "8BXP",
+"total": 5489,
+"actives": 1115
 },
 {
 "forme": "(société, forme non précisée)",
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 37,
-"actives": 33
+"total": 2630,
+"actives": 336
+},
+{
+"forme": "5T3H",
+"libelle": "Fonlar",
+"categorie": "FIDUCIE",
+"elf": "5T3H",
+"total": 2492,
+"actives": 2264
+},
+{
+"forme": "(entreprise, forme non précisée)",
+"libelle": "(entreprise, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 403,
+"actives": 0
+},
+{
+"forme": "Kollektif Şirket",
+"libelle": "Kollektif Şirket",
+"categorie": "PERSONNES",
+"elf": "JMQU",
+"total": 152,
+"actives": 17
+},
+{
+"forme": "W2SQ",
+"libelle": "anonim şirket",
+"categorie": "ACTIONS",
+"elf": "W2SQ",
+"total": 40,
+"actives": 35
+},
+{
+"forme": "R5UT",
+"libelle": "limited şirket",
+"categorie": "LIMITEE",
+"elf": "R5UT",
+"total": 14,
+"actives": 14
 },
 {
 "forme": "RLSQ",
 "libelle": "vakif",
 "categorie": "FONDATION",
 "elf": "RLSQ",
-"total": 12,
-"actives": 12
+"total": 11,
+"actives": 11
 },
 {
 "forme": "W8V9",
 "libelle": "şahıs şirketi",
-"categorie": "AUTRE",
+"categorie": "INDIVIDUELLE",
 "elf": "W8V9",
 "total": 8,
 "actives": 8
 },
 {
-"forme": "JMQU",
-"libelle": "kollektif şirket",
+"forme": "Komandit Şirket",
+"libelle": "Komandit Şirket",
 "categorie": "PERSONNES",
-"elf": "JMQU",
-"total": 4,
-"actives": 4
+"elf": "ONVA",
+"total": 7,
+"actives": 0
 },
 {
 "forme": "54M6",
@@ -88,10 +112,10 @@
 "actives": 3
 },
 {
-"forme": "D4KQ",
-"libelle": "özel mevzuat ile kurulmuş kuruluş",
-"categorie": "AUTRE",
-"elf": "D4KQ",
+"forme": "JMQU",
+"libelle": "kollektif şirket",
+"categorie": "PERSONNES",
+"elf": "JMQU",
 "total": 2,
 "actives": 2
 },
@@ -104,18 +128,26 @@
 "actives": 2
 },
 {
+"forme": "D4KQ",
+"libelle": "özel mevzuat ile kurulmuş kuruluş",
+"categorie": "AUTRE",
+"elf": "D4KQ",
+"total": 2,
+"actives": 2
+},
+{
 "forme": "2DY1",
 "libelle": "kamu tüzel kişiliği",
-"categorie": "AUTRE",
+"categorie": "PUBLIC",
 "elf": "2DY1",
 "total": 1,
 "actives": 1
 },
 {
-"forme": "EAD0",
-"libelle": "Company Limited by Shares",
-"categorie": "LIMITEE",
-"elf": "EAD0",
+"forme": "K65D",
+"libelle": "SA à conseil d'administration (s.a.i.)",
+"categorie": "ACTIONS",
+"elf": "K65D",
 "total": 1,
 "actives": 1
 },
@@ -130,16 +162,8 @@
 {
 "forme": "LYA0",
 "libelle": "dernek",
-"categorie": "AUTRE",
+"categorie": "ASSOCIATION",
 "elf": "LYA0",
-"total": 1,
-"actives": 1
-},
-{
-"forme": "K65D",
-"libelle": "SA à conseil d'administration (s.a.i.)",
-"categorie": "ACTIONS",
-"elf": "K65D",
 "total": 1,
 "actives": 1
 },
@@ -148,14 +172,6 @@
 "libelle": "Société européenne",
 "categorie": "AUTRE",
 "elf": "TPNT",
-"total": 1,
-"actives": 1
-},
-{
-"forme": "WVIN",
-"libelle": "Ednolichno druzhestvo s ogranichena otgovornost",
-"categorie": "PERSONNES",
-"elf": "WVIN",
 "total": 1,
 "actives": 1
 }

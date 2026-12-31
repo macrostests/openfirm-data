@@ -4,8 +4,8 @@
 "libelle": "Sabiedrība ar ierobežotu atbildību",
 "categorie": "LIMITEE",
 "elf": "ES2D",
-"total": 340711,
-"actives": 141114
+"total": 340755,
+"actives": 141141
 },
 {
 "forme": "Zemnieku saimniecība",
@@ -20,24 +20,24 @@
 "libelle": "Biedrība",
 "categorie": "ASSOCIATION",
 "elf": null,
-"total": 30426,
-"actives": 26050
+"total": 30428,
+"actives": 26051
 },
 {
 "forme": "Individuālais komersants",
 "libelle": "Individuālais komersants",
 "categorie": "INDIVIDUELLE",
 "elf": "BS22",
-"total": 28393,
-"actives": 12146
+"total": 28394,
+"actives": 12143
 },
 {
 "forme": "Individuālais uzņēmums",
 "libelle": "Individuālais uzņēmums",
 "categorie": "INDIVIDUELLE",
 "elf": null,
-"total": 23443,
-"actives": 9701
+"total": 23442,
+"actives": 9699
 },
 {
 "forme": "Masu informācijas līdzeklis",
@@ -100,8 +100,8 @@
 "libelle": "Ārvalsts komersanta filiāle",
 "categorie": "SUCCURSALE",
 "elf": null,
-"total": 1418,
-"actives": 483
+"total": 1419,
+"actives": 484
 },
 {
 "forme": "(société, forme non précisée)",

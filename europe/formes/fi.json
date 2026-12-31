@@ -4,40 +4,40 @@
 "libelle": "Limited company",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 329991,
-"actives": 328279
+"total": 329759,
+"actives": 328089
 },
 {
 "forme": "Housing corporation",
 "libelle": "Housing corporation",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 91990,
-"actives": 91831
+"total": 91980,
+"actives": 91835
 },
 {
 "forme": "Limited partnership",
 "libelle": "Limited partnership",
 "categorie": "PERSONNES",
 "elf": null,
-"total": 21656,
-"actives": 21511
+"total": 21635,
+"actives": 21488
 },
 {
 "forme": "Mutual real estate limited company",
 "libelle": "Mutual real estate limited company",
 "categorie": "COOPERATIVE",
 "elf": null,
-"total": 10294,
-"actives": 10277
+"total": 10279,
+"actives": 10260
 },
 {
 "forme": "Partnership",
 "libelle": "Partnership",
 "categorie": "PERSONNES",
 "elf": null,
-"total": 7946,
-"actives": 7803
+"total": 7937,
+"actives": 7792
 },
 {
 "forme": "Cooperative",
@@ -45,30 +45,30 @@
 "categorie": "COOPERATIVE",
 "elf": null,
 "total": 3162,
-"actives": 3138
+"actives": 3137
 },
 {
 "forme": "Branch",
 "libelle": "Branch",
 "categorie": "SUCCURSALE",
 "elf": null,
-"total": 1325,
-"actives": 1212
+"total": 1322,
+"actives": 1208
 },
 {
 "forme": "Non-profit association",
 "libelle": "Non-profit association",
 "categorie": "ASSOCIATION",
 "elf": null,
-"total": 1125,
-"actives": 908
+"total": 1126,
+"actives": 909
 },
 {
 "forme": "Public limited company",
 "libelle": "Public limited company",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 275,
+"total": 274,
 "actives": 274
 },
 {
@@ -84,8 +84,8 @@
 "libelle": "Cooperative bank",
 "categorie": "COOPERATIVE",
 "elf": null,
-"total": 58,
-"actives": 57
+"total": 55,
+"actives": 54
 },
 {
 "forme": "Foreign organisation",
@@ -93,15 +93,15 @@
 "categorie": "AUTRE",
 "elf": null,
 "total": 36,
-"actives": 9
+"actives": 10
 },
 {
 "forme": "Mutual insurance company",
 "libelle": "Mutual insurance company",
 "categorie": "COOPERATIVE",
 "elf": null,
-"total": 31,
-"actives": 31
+"total": 30,
+"actives": 30
 },
 {
 "forme": "Tenant-owners´ society",

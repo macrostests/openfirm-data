@@ -4,15 +4,7 @@
 "libelle": "Limited Company",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 2340,
-"actives": 0
-},
-{
-"forme": "(entreprise, forme non précisée)",
-"libelle": "(entreprise, forme non précisée)",
-"categorie": "AUTRE",
-"elf": null,
-"total": 1647,
+"total": 20124,
 "actives": 0
 },
 {
@@ -20,15 +12,47 @@
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 306,
-"actives": 300
+"total": 11301,
+"actives": 286
+},
+{
+"forme": "Company",
+"libelle": "Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 4559,
+"actives": 14
+},
+{
+"forme": "Business name",
+"libelle": "Business name",
+"categorie": "INDIVIDUELLE",
+"elf": null,
+"total": 1941,
+"actives": 0
+},
+{
+"forme": "(entreprise, forme non précisée)",
+"libelle": "(entreprise, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1605,
+"actives": 0
 },
 {
 "forme": "Limited Liability Partnership",
 "libelle": "Limited Liability Partnership",
 "categorie": "PERSONNES",
 "elf": null,
-"total": 7,
+"total": 50,
+"actives": 0
+},
+{
+"forme": "(entreprise individuelle)",
+"libelle": "(entreprise individuelle)",
+"categorie": "INDIVIDUELLE",
+"elf": null,
+"total": 43,
 "actives": 0
 },
 {
@@ -36,7 +60,15 @@
 "libelle": "Public Limited Company",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 3,
+"total": 14,
+"actives": 0
+},
+{
+"forme": "Limited liability partnership",
+"libelle": "Limited liability partnership",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 9,
 "actives": 0
 },
 {
@@ -44,7 +76,23 @@
 "libelle": "Limited Liability Company",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 2,
+"total": 4,
+"actives": 0
+},
+{
+"forme": "Limited Partnership",
+"libelle": "Limited Partnership",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 3,
+"actives": 0
+},
+{
+"forme": "54M6",
+"libelle": "besloten vennootschap met beperkte aansprakelijkheid",
+"categorie": "LIMITEE",
+"elf": "54M6",
+"total": 1,
 "actives": 0
 },
 {
@@ -54,13 +102,5 @@
 "elf": "H0PO",
 "total": 1,
 "actives": 1
-},
-{
-"forme": "54M6",
-"libelle": "besloten vennootschap met beperkte aansprakelijkheid",
-"categorie": "LIMITEE",
-"elf": "54M6",
-"total": 1,
-"actives": 0
 }
 ]

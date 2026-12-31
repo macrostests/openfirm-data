@@ -1,18 +1,34 @@
 [
 {
+"forme": "(sans forme juridique dans la liste)",
+"libelle": "(sans forme juridique dans la liste)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 356034,
+"actives": 23767
+},
+{
 "forme": "Persekutuan Komanditer (CV)",
 "libelle": "Persekutuan Komanditer (CV)",
 "categorie": "PERSONNES",
 "elf": null,
-"total": 61430,
+"total": 60632,
 "actives": 0
+},
+{
+"forme": "Koperasi",
+"libelle": "Koperasi",
+"categorie": "COOPERATIVE",
+"elf": "72I6",
+"total": 27024,
+"actives": 108
 },
 {
 "forme": "Perseroan Terbatas",
 "libelle": "Perseroan Terbatas",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 24375,
+"total": 24036,
 "actives": 0
 },
 {
@@ -20,40 +36,96 @@
 "libelle": "(entreprise, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 18521,
+"total": 18233,
 "actives": 0
+},
+{
+"forme": "PT",
+"libelle": "PT",
+"categorie": "LIMITEE",
+"elf": "UD1V",
+"total": 15010,
+"actives": 4488
+},
+{
+"forme": "CV",
+"libelle": "CV",
+"categorie": "PERSONNES",
+"elf": "B8VT",
+"total": 5162,
+"actives": 1643
+},
+{
+"forme": "UD",
+"libelle": "UD",
+"categorie": "INDIVIDUELLE",
+"elf": null,
+"total": 3517,
+"actives": 71
 },
 {
 "forme": "UD1V",
 "libelle": "Perseroan Terbatas Penanaman Modal Dalam Negeri",
 "categorie": "LIMITEE",
 "elf": "UD1V",
-"total": 954,
-"actives": 912
+"total": 863,
+"actives": 824
 },
 {
 "forme": "(société, forme non précisée)",
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 519,
-"actives": 507
+"total": 484,
+"actives": 472
+},
+{
+"forme": "Yayasan",
+"libelle": "Yayasan",
+"categorie": "FONDATION",
+"elf": "HELT",
+"total": 232,
+"actives": 24
 },
 {
 "forme": "JAJS",
 "libelle": "Perseroan Terbatas Penanaman Modal Asing",
 "categorie": "LIMITEE",
 "elf": "JAJS",
-"total": 195,
-"actives": 191
+"total": 180,
+"actives": 177
+},
+{
+"forme": "PD",
+"libelle": "PD",
+"categorie": "INDIVIDUELLE",
+"elf": null,
+"total": 177,
+"actives": 33
+},
+{
+"forme": "BUMDes",
+"libelle": "BUMDes",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 113,
+"actives": 6
 },
 {
 "forme": "AEZW",
 "libelle": "Perseroan Terbuka",
 "categorie": "ACTIONS",
 "elf": "AEZW",
-"total": 59,
-"actives": 59
+"total": 52,
+"actives": 52
+},
+{
+"forme": "Firma",
+"libelle": "Firma",
+"categorie": "PERSONNES",
+"elf": "BJT3",
+"total": 29,
+"actives": 9
 },
 {
 "forme": "B8VT",
@@ -74,7 +146,7 @@
 {
 "forme": "F77L",
 "libelle": "Perusahaan Perseroan",
-"categorie": "AUTRE",
+"categorie": "PUBLIC",
 "elf": "F77L",
 "total": 7,
 "actives": 7
@@ -90,7 +162,7 @@
 {
 "forme": "V05A",
 "libelle": "Persekutuan Perdata",
-"categorie": "AUTRE",
+"categorie": "PERSONNES",
 "elf": "V05A",
 "total": 5,
 "actives": 5
@@ -100,32 +172,24 @@
 "libelle": "Perseroan Publik",
 "categorie": "INDIVIDUELLE",
 "elf": "2ZB3",
-"total": 5,
-"actives": 5
-},
-{
-"forme": "Koperasi",
-"libelle": "Koperasi",
-"categorie": "COOPERATIVE",
-"elf": "72I6",
 "total": 3,
-"actives": 0
+"actives": 3
 },
 {
 "forme": "XFHP",
 "libelle": "Usaha Dagang",
-"categorie": "AUTRE",
+"categorie": "INDIVIDUELLE",
 "elf": "XFHP",
 "total": 3,
 "actives": 3
 },
 {
-"forme": "62VJ",
-"libelle": "National Bank",
-"categorie": "AUTRE",
-"elf": "62VJ",
-"total": 2,
-"actives": 2
+"forme": "EPG7",
+"libelle": "Gong zhong gu fen you xian gong si",
+"categorie": "ACTIONS",
+"elf": "EPG7",
+"total": 1,
+"actives": 1
 },
 {
 "forme": "5AAO",
@@ -138,24 +202,8 @@
 {
 "forme": "72I6",
 "libelle": "Koperasi",
-"categorie": "AUTRE",
+"categorie": "COOPERATIVE",
 "elf": "72I6",
-"total": 1,
-"actives": 1
-},
-{
-"forme": "EPG7",
-"libelle": "Gong zhong gu fen you xian gong si",
-"categorie": "ACTIONS",
-"elf": "EPG7",
-"total": 1,
-"actives": 1
-},
-{
-"forme": "JC0Y",
-"libelle": "Osaühing",
-"categorie": "LIMITEE",
-"elf": "JC0Y",
 "total": 1,
 "actives": 1
 },
@@ -168,10 +216,10 @@
 "actives": 1
 },
 {
-"forme": "Q0M5",
-"libelle": "Unregistered Company",
+"forme": "JC0Y",
+"libelle": "Osaühing",
 "categorie": "LIMITEE",
-"elf": "Q0M5",
+"elf": "JC0Y",
 "total": 1,
 "actives": 1
 },
@@ -180,6 +228,14 @@
 "libelle": "kabusikigaisya",
 "categorie": "AUTRE",
 "elf": "T417",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "Q0M5",
+"libelle": "Unregistered Company",
+"categorie": "LIMITEE",
+"elf": "Q0M5",
 "total": 1,
 "actives": 1
 }
