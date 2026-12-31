@@ -79,31 +79,24 @@ def entete(b, R):   # ligne de titres (textes généraux) : la première ligne q
                 print("   titres, ligne", i, [re.sub(r"\s+", " ", x)[:40] for x in L], "suite", [[R.masque(x)[:45] for x in d.iloc[j]] for j in (i + 1, i + 50) if j < len(d)], flush=True); break
 
 
+def forme(u, n=60):   # structure d'une page : champs, scripts, liens ; texte général seulement
+    def f(b):
+        t = b.decode("utf-8", "replace"); x = re.sub(r"(?s)<(script|style|table)[ >].*?</\1>", "", t); L = liens(t, u)
+        print("   titre", re.findall(r"(?s)<title[^>]*>(.*?)</title>", t)[:1], "lignes", len(re.findall("<tr", t)), "champs", [q[:160] for q in re.findall(r"<(?:form|input|select|iframe|button)[^>]*>", x) if "VIEWSTATE" not in q][:20], "captcha", bool(re.search("captcha|turnstile", t, re.I)), "scripts", re.findall(r'<script[^>]+src=["\']([^"\']+)', t)[-12:], "texte", re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", x)).strip()[:900], flush=True)
+        for i in range(0, min(len(L), n), 8):
+            print("   ", " | ".join(f"{a} > {c}" for a, c in L[i:i + 8]), flush=True)
+    return f
+
+
 def sonde(R):
-    P = R.Poli(); S = "https://portal.sat.gob.gt/portal/"; D = "https://medicamentos.mspas.gob.gt/phocadownload/"; M = "https://medicamentos.mspas.gob.gt/index.php/"
-    for f in ("210313%20LISTADO%20DE%20FARMACIAS.xlsx", "laboratorios/laboratorios-farmaceuticos-cumplen-con-bpm-28-nov-2025.xlsx", "laboratorios/laboratorios-naturales-14-may-2024.xlsx"):
-        essai(P, D + f, lambda b: entete(b, R))
-    vus = set()
-    def fichiers(b):
-        for u in re.findall(r'href="([^"]*phocadownload/[^"]*\.xlsx?)"', b.decode("utf-8", "replace")):
-            u = urllib.parse.quote(urllib.parse.urljoin(D, H.unescape(u)), safe=":/%?=&")
-            if u not in vus and "FORMA" not in u and "F-S" not in u:
-                vus.add(u); essai(P, u, lambda x: entete(x, R))
-    for q in ("consultas/listado-de-productos-medicos", "consultas/listado-actualizado-de-productos-cancelados", "consultas/listado-de-productos-vencidos-a-la-fecha", "consultas/comites-de-etica-en-investigacion", "consultas/productos-con-patente-vigente"):
-        essai(P, M + q, fichiers)
-    essai(P, "https://medicamentos.mspas.gob.gt/servicios/consultas/registros/sanitarios-y-reconocimiento-mutuo", lambda b: (fichiers(b), noms(M, r"registro|consulta", 30)(b)))
-    essai(P, "https://www.inacop.gob.gt/wp-content/uploads/2024/08/LISTADO-DE-COOP.-DE-PRIMER-GRADO.pdf", page("https://www.inacop.gob.gt/", None, 5))
-    essai(P, "https://www.inacop.gob.gt/wp-json/wp/v2/media?per_page=60&_fields=date,mime_type,title,source_url&search=listado", wp)
-    def aux(b):
-        for u in sorted(set(re.findall(r'href="([^"]*/auxiliares-de-la-funcion-publica/9\d+/[^"]*)"', b.decode("utf-8", "replace")))):
-            print("  ", u[-70:]); essai(P, u, lambda x: pdf(x, R, 1) if x[:4] == b"%PDF" else entete(x, R))
-    essai(P, S + "auxiliares-de-la-funcion-publica/", aux)
-    essai(P, "https://rem.mineco.gob.gt/rem-web/publico/entes-inscritos.xhtml", lambda b: print("   lignes", len(re.findall(rb"<tr", b)), "titres", [re.sub(r"<[^>]+>", "", x)[:40] for x in re.findall(r"(?s)<th[^>]*>(.*?)</th>", b.decode("utf-8", "replace"))][:15], re.findall(rb"(?:rowCount|total)[^,;]{0,30}", b)[:4]))
-    for q in ("listado", "empresas", "licencias", "registro", "establecimientos"):
-        essai(P, "https://marn.gob.gt/wp-json/wp/v2/media?per_page=30&_fields=date,mime_type,title,source_url&search=" + q, wp)
-    essai(P, "https://dca.gob.gt/", noms("https://dca.gob.gt/", r"edict|legal|sumario|public|avis|anunci|sociedad", 60))
-    essai(P, "https://eportal.registromercantil.gob.gt/", lambda b: print("   texte", re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", re.sub(r"(?s)<(script|style)[ >].*?</\1>", "", b.decode("utf-8", "replace"))))[:900], "captcha", b"captcha" in b.lower(), re.findall(rb'(?:href|src|action)="([^"]+)"', b)[:50]))
-    essai(P, "https://sedevirtual.registromercantil.gob.gt/", lambda b: print("   ", b.decode("utf-8", "replace")[:810]))
+    P = R.Poli(); G = ".registromercantil.gob.gt/"
+    for h in ("https://sedevirtual" + G + "sedevirtual", "https://sedevirtual" + G + "sedevirtual/", "https://servicios" + G, "https://principal" + G + "nuevosprocesos/", "https://principal" + G + "inscripcion-de-sociedades-mercantiles/", "https://principal" + G + "modificaciones/", "https://principal" + G + "noticias/", "https://legal.dca.gob.gt/", "https://legal.dca.gob.gt/robots.txt"):
+        essai(P, h, forme(h))
+    for q in ("edicto", "boletin", "publicaciones", "consulta", "sociedades"):
+        essai(P, "https://principal" + G + "wp-json/wp/v2/search?per_page=50&search=" + q, wp)
+        essai(P, "https://principal" + G + "wp-json/wp/v2/media?per_page=30&_fields=date,mime_type,title,source_url&search=" + q, wp)
+    essai(P, "https://principal" + G + "wp-json/wp/v2/pages?per_page=100&_fields=date,title,link", wp)
+    essai(P, "https://principal" + G, lambda b: print("   adresses", sorted(set(re.findall(rb"https?:\\?/\\?/[a-z0-9.-]*registromercantil[^\"' <)]*", b)))[:80]))
 
 
 def recolte(R):
