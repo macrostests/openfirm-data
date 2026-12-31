@@ -2834,18 +2834,18 @@
   }
  },
  "us-ky": {
-  "formes": 49,
-  "classees_pct": 97.3,
+  "formes": 51,
+  "classees_pct": 97.49,
   "elf_trouves": 0,
   "actives_par_categorie": {
-   "LIMITEE": 233096,
-   "ACTIONS": 80276,
-   "AUTRE": 12930,
-   "PERSONNES": 3612,
-   "FIDUCIE": 94,
-   "COOPERATIVE": 57,
-   "ASSOCIATION": 73,
-   "PUBLIC": 31
+   "LIMITEE": 268580,
+   "ACTIONS": 90075,
+   "AUTRE": 13774,
+   "PERSONNES": 4148,
+   "FIDUCIE": 138,
+   "COOPERATIVE": 71,
+   "ASSOCIATION": 81,
+   "PUBLIC": 35
   }
  },
  "us-la": {
