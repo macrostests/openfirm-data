@@ -14,44 +14,117 @@ def texte(b):
     return open("/tmp/ug.txt", encoding="utf8", errors="replace").read()
 
 
+TITRES = {"2023-08-14": "Companies struck off the register by notice on 14 August 2023", "2025-02-07": "Companies deregistered by notice on 7 February 2025", "2025-09-01": "Companies restored to the register by notice on 1 September 2025",
+          "2025-12-30": "Deregistered companies on 30 December 2025", "2026-06-18": "Companies deregistered from the register on 18 June 2026", "2026-08-03": "Companies deregistered from the register on 3 August 2026"}
+NUM = re.compile(r"(?<![0-9])(8[0-9]{13})(?![0-9])")
+DATE = re.compile(r"(?<![0-9])(?:([0-9]{4})-([0-9]{1,2})-([0-9]{1,2})|([0-9]{1,2})[/-]([0-9]{1,2})[/-]([0-9]{4}))(?![0-9])")
+SOUS = re.compile(r"(?:^|\s)((?:private|public|unlimited|foreign|single)[a-z]*(?:-[a-z]*)+)\s*$")
+net = lambda n: re.sub(r"\s+", " ", n).strip(" .,;:|")
+cle = lambda n: re.sub(r"[^A-Z0-9]", "", re.sub(r"\bLIMITED\b", "LTD", n.upper()))
+LETTRES = re.compile(r"[A-Za-z]{2}|[A-Za-z]\W*[A-Za-z]")
+ENTETE = re.compile(r"(?i)^\s*(?:no\.?\s|s/?no|date\s+brn)|companies (?:de|struck|rest)|deregistered companies on|registra\w*ion (?:date|number)|reg\. number|company (?:sub-?type|name)\s*$")
+
+
+def lit(t, d):
+    """Une liste : (numéro, nom, date d'immatriculation, sous-type). Un nom trop long occupe plusieurs lignes : le sens du report se déduit de l'ordre alphabétique."""
+    L = [l for l in t.replace(chr(12), chr(10)).splitlines() if l.strip()]; E = []; libres = []
+    for l in L:
+        m = NUM.search(l)
+        if not m:
+            if E or libres or not ENTETE.search(l):
+                if LETTRES.search(l) and not ENTETE.search(l) and not re.search(r"[0-9]{12}", l):
+                    libres.append((len(E), l))
+            continue
+        av, ap = l[:m.start()], l[m.end():]; dt = DATE.search(av[-14:]) or DATE.search(ap[:14]); st = ""
+        if ap.strip() and not DATE.fullmatch(ap.strip()):
+            nom = ap
+        else:
+            nom = re.sub(r"^\s*[0-9]{1,6}(?=\s)", "", av); nom = nom[:nom.rfind(dt.group(0))] if dt and dt.group(0) in nom else nom
+        s = SOUS.search(nom)
+        if s and d == "2025-09-01":
+            st, nom = s.group(1), nom[:s.start()]
+        iso = ""
+        if dt:
+            a, b, c = (dt.group(1), dt.group(2), dt.group(3)) if dt.group(1) else (dt.group(6), dt.group(5), dt.group(4)); b, c = int(b), int(c)
+            iso = f"{a}-{b:02d}-{c:02d}" if 1 <= b <= 12 and 1 <= c <= 31 and "1890" < a <= d[:4] else ""
+        E.append([m.group(1), net(nom), iso, st])
+    avant = apres = 0; mot = lambda x: x.strip()[:4].upper()
+    for k, l in libres:
+        if 1 < k < len(E) - 1:
+            avant += mot(l) == mot(E[k + 1][1]) or mot(l) == mot(E[k - 1][1]); apres += mot(E[k][1]) == mot(E[k - 1][1]) or mot(E[k][1]) == mot(E[k + 1][1])
+    haut = avant > apres; ajout = collections.defaultdict(lambda: ["", ""])
+    for k, l in libres:
+        s = SOUS.search(l)
+        if s and d == "2025-09-01":
+            l = l[:s.start()]
+        if not l.strip():
+            continue
+        i = k if haut else k - 1
+        if 0 <= i < len(E):
+            ajout[i][0 if haut else 1] += " " + net(l)
+    for i, (a, b) in ajout.items():
+        E[i][1] = net(f"{a} {E[i][1]} {b}")
+    print(f"[ug] {d} : {len(E)} lignes, {len(set(e[0] for e in E))} numéros, {len(set((e[0], cle(e[1])) for e in E))} couples numéro et nom ; {len(libres)} lignes de suite (début au-dessus {avant}, suite au-dessous {apres}) ; noms vides {sum(not e[1] for e in E)}, courts {sum(0 < len(e[1]) < 4 for e in E)}, très longs {sum(len(e[1]) > 150 for e in E)} ; dates {sum(bool(e[2]) for e in E)} ; sous-types {collections.Counter(e[3] for e in E).most_common(6)} ; finissent par limited ou ltd {sum(bool(re.search(r'(?i)(limited|ltd)[ .)]*$', e[1])) for e in E)}", flush=True)
+    return E
+
+
+def listes(R, P):
+    Z = {"2026-08-03": PDF["2026-08-03"], "2025-02-07": PDF["2025-02-07"], "2023-08-14": PDF["2023-08-14"]}
+    for d, k in (("2026-06-18", "2026-06-18"), ("2025-12-30", "2025-12-30"), ("2025-09-01", "restaurees")):
+        h = P.lire(PAGES[k])[2].decode("utf8", "replace"); Z[d] = re.search(r"https://ursb[.]go[.]ug/wp-content/uploads/[^\"&<> ]+[.]pdf", h.replace("viewer.php?file=", " ")).group(0)
+    x = json.loads(P.lire("https://ursb.go.ug/wp-json/wp/v2/media?per_page=100&search=regist")[2]); neuf = [v["source_url"].split("/")[-1] for v in x if re.search(r"(?i)(?:de-?regist|struck|restored).*[.]pdf$", v["source_url"]) and v["source_url"] not in Z.values()]
+    print(f"[ug] autres listes parues, à ajouter au programme : {neuf}", flush=True); S = {}
+    for d in sorted(Z):
+        c, e, b = P.lire(Z[d], timeout=300)
+        if c != 200 or b[:4] != b"%PDF":
+            raise RuntimeError(f"ug : liste du {d} illisible (HTTP {c})")
+        S[d] = lit(texte(b), d)
+    return S
+
+
+def recolte(R):
+    S = listes(R, R.Poli()); T = {}
+    attendu = {"2023-08-14": 180000, "2025-02-07": 950, "2025-09-01": 20000, "2025-12-30": 35000, "2026-06-18": 37000, "2026-08-03": 88000}
+    for d, n in attendu.items():
+        if len(set(e[0] for e in S[d])) < n:
+            raise RuntimeError(f"ug : liste du {d} incomplète")
+    ref = {e[0]: e[2] for e in S["2023-08-14"] if e[2]}
+    for d in ("2025-02-07", "2026-06-18", "2026-08-03"):
+        c = [(ref[e[0]], e[2]) for e in S[d] if e[2] and e[0] in ref]; print(f"[ug] dates {d} et 2023 : {len(c)} comparées, {sum(a == b for a, b in c)} égales, {sum(a != b and a[:4] == b[:4] and a[5:7] == b[8:] and a[8:] == b[5:7] for a, b in c)} jour et mois inversés", flush=True)
+    for d in sorted(S):
+        vu = set()
+        for n, nom, dt, st in S[d]:
+            t = T.setdefault(n, {"noms": collections.Counter(), "ecrit": {}, "date": "", "st": "", "avis": []}); k = cle(nom)
+            if k:
+                t["noms"][k] += 1; t["ecrit"][k] = max(t["ecrit"].get(k, ""), nom, key=len)
+            t["date"] = t["date"] or dt; t["st"] = st or t["st"]
+            if n not in vu:
+                vu.add(n); t["avis"].append(d)
+    lig = []; div = 0
+    for n, t in T.items():
+        if not t["noms"]:
+            continue
+        k = t["noms"].most_common(1)[0][0]; nom = t["ecrit"][k]; a = t["avis"]; der = a[-1]; rad = der != "2025-09-01"; autres = [v for q, v in t["ecrit"].items() if q != k]; div += bool(autres)
+        f = {"g": "Company limited by guarantee", "p": "Public limited company", "u": "Unlimited company", "s": "Private company limited by shares"}
+        st = t["st"]; forme = f["g"] if "guarantee" in st or re.search(r"(?i)limited by guarantee", nom) else f["p"] if st.startswith("public") or re.search(r"(?i)\bplc\b", nom) else f["u"] if st.startswith("unlim") else "Foreign company" if st.startswith("foreign") else "Single member company (SMC)" if re.search(r"(?i)\bsmc\b", nom) else f["s"] if st.startswith("private") else "Limited company"
+        lig.append({"id": "ug:" + n, "pays": "ug", "numero": n, "nom": nom, "forme_brute": forme, "statut": "radie" if rad else "actif", "date_debut": t["date"] or None, "date_fin": der if rad else None, "individuelle": False,
+                    "source": "Uganda Registration Services Bureau (URSB), " + TITRES[der], "licence": "publication officielle, licence non précisée", "x_avis": " ; ".join(a), "x_date_premier_avis": a[0], "x_autres_noms": " ; ".join(autres[:5]) or None})
+    d = R.pd.DataFrame(lig).reindex(columns=list(dict.fromkeys(R.COLS + ["x_avis", "x_date_premier_avis", "x_autres_noms"])))
+    print(f"[ug] {len(d)} sociétés ; statuts {d['statut'].value_counts().to_dict()} ; avec date {int(d['date_debut'].notna().sum())} ; plusieurs noms pour un numéro {div} ; années {d['date_debut'].str[:3].value_counts().sort_index().to_dict()} ; formes {d['forme_brute'].value_counts().to_dict()}", flush=True)
+    neuves = set(d["id"]); cn = set(d["nom"].map(cle)); d = R.avec_ancienne("ug", d)
+    dbl = ~d["id"].isin(neuves) & d["nom"].fillna("").map(cle).isin(cn); print(f"[ug] {int(dbl.sum())} sociétés d'avant retrouvées dans les listes de l'URSB (Ltd ou Limited) : une seule ligne ; total {len(d) - int(dbl.sum())}", flush=True)
+    R.ecrire("ug", d[~dbl].reset_index(drop=True), {"source": "Uganda Registration Services Bureau (URSB), listes de radiation et de rétablissement ; marchés publics et autres listes", "licence": "publication officielle, licence non précisée", "lu_le": R.time.strftime("%Y-%m-%d"), "partiel": True,
+             "note": "sociétés radiées ou rétablies par avis de l'URSB (2023 à 2026) ; les sociétés en activité ne sont connues que par les marchés publics, l'avis de rétablissement de 2025 et le LEI"})
+
+
 def sonde(R):
-    P = R.Poli(); Z = dict(PDF)
-    try:
-        for q in ("deregist", "struck", "restored", "list", "companies", "names"):
-            c, e, b = P.lire(f"https://ursb.go.ug/wp-json/wp/v2/media?per_page=100&search={q}"); x = json.loads(b) if c == 200 else []
-            print(f"[ug] médias {q} : {c} {len(x)} ; {[v['source_url'].split('uploads/')[-1] for v in x if re.search('(?i)[.](pdf|xlsx?|csv|docx?)$', v['source_url'])][:40]}", flush=True)
-        for d in ("2026-06-18", "2025-12-30", "restaurees"):
-            h = P.lire(PAGES[d])[2].decode("utf8", "replace"); Z[d] = re.search(r"https://ursb[.]go[.]ug/wp-content/uploads/[^\"&<> ]+[.]pdf", h.replace("viewer.php?file=", " ")).group(0)
-        N = {}
-        for d, u in Z.items():
-            t = texte(P.lire(u)[2]); L = [l for l in t.splitlines() if l.strip()]; anc = [bool(re.search(r"(?<![0-9])[0-9]{13,14}(?![0-9])", l)) for l in L]
-            nus = sum(1 for l, a in zip(L, anc) if a and not re.search(r"[A-Za-z]{2}", l)); av = ap = 0
-            for k, (l, a) in enumerate(zip(L, anc)):
-                if not a:
-                    av += k > 0 and anc[k - 1] and bool(re.search(r"[A-Za-z]{2}", L[k - 1])); ap += k + 1 < len(L) and anc[k + 1] and bool(re.search(r"[A-Za-z]{2}", L[k + 1]))
-            N[d] = set(re.findall(r"(?<![0-9])[0-9]{14}(?![0-9])", t))
-            print(f"[ug] {d} : {sum(anc)} lignes à numéro ({len(N[d])} distincts), dont sans nom {nus} ; {len(anc) - sum(anc)} autres lignes, précédées d'un nom {av}, suivies d'un nom {ap} ; débuts des numéros {collections.Counter(x[:4] for x in N[d]).most_common(6)}", flush=True)
-            D = collections.Counter(); 
-            for a, s1, b1, c1 in re.findall(r"(?<![0-9])([0-9]{1,4})([/.-])([0-9]{1,2})[/.-]([0-9]{2,4})(?![0-9])", t):
-                D[("a" * len(a) if len(a) == 4 else ">12" if int(a) > 12 else "<=12") + s1 + (">12" if int(b1) > 12 else "<=12") + s1 + str(len(c1))] += 1
-            print("   dates", D.most_common(10), flush=True)
-            au = [re.sub(r"[0-9]", "9", re.sub(r"[A-Za-z]", "a", re.sub(r"\s{2,}", " ~ ", l.rstrip()))) for l, a in zip(L, anc) if not a]; print("   autres", au[5:12], au[len(au) // 2:len(au) // 2 + 4], flush=True)
-        for a in N:
-            print("   communs", a, {b: len(N[a] & N[b]) for b in N if b != a}, flush=True)
-        print("   total distinct", len(set().union(*N.values())), flush=True)
-    except R.Refus as r:
-        print("[ug] refus", r, flush=True)
-    for u in ("https://www.ppdaproviders.ug/providers?sl=2", "https://ngobureau.go.ug/en/updated-national-ngo-register", "https://registry.ucc.co.ug/", "https://qasystem.utb.go.ug/display-licenced/accommodation", "https://umra.go.ug/wp-json/wp/v2/media?per_page=100&search=licen", "https://umra.go.ug/wp-json/wp/v2/media?per_page=100&search=list", "https://ngobureau.go.ug/en/publications", "https://umra.go.ug/wp-content/uploads/2023/06/MFI.pdf"):
+    P = R.Poli()
+    for u in ("https://eemis.mglsd.go.ug/companies", "https://qasystem.utb.go.ug/display-licenced/tour-operators?page_num=2", "https://umra.go.ug/wp-content/uploads/2023/06/MFI.pdf", "https://umra.go.ug/wp-json/wp/v2/media?per_page=100&mime_type=application/pdf", "https://ngobureau.go.ug/en/updated-national-ngo-register", "https://www.ppda.go.ug/", "https://www.era.go.ug/", "https://ira.go.ug/", "https://www.finance.go.ug/", "https://www.bou.or.ug/"):
         try:
-            c, e, b = P.lire(u, timeout=60); h = b.decode("utf8", "replace")
-            print(f"[ug] {u} : {c} {e.get('Content-Type')} {len(b)} o ; tr {h.count('<tr')} ; th {[re.sub('<[^>]+>', '', x).strip()[:30] for x in re.findall('(?s)<th[ >].*?</th>', h)][:12]} ; fichiers {sorted(set(re.findall(r'https?:[^\" <>]+?[.](?:pdf|xlsx?|csv)', h)))[:30]} ; pages {sorted(set(re.findall(r'page(?:_num)?=[0-9]+', h)))[-6:]} ; liens {sorted(set(x for x in re.findall(r'href=.([^\" >]+)', h) if re.search('(?i)licen[cs]e|registe?r|supplier|provider|list|export|api', x)))[:14]}", flush=True)
+            c, e, b = P.lire(u, timeout=90)
+            if b[:4] == b"%PDF":
+                t = texte(b); L = [l for l in t.splitlines() if l.strip()]; print(f"[ug] {u} : {t.count(chr(12))} pages, {len(L)} lignes ; {[R.masque(re.sub(r' {2,}', ' ~ ', l.strip())) for l in L[10:15]]}", flush=True); continue
+            h = b.decode("utf8", "replace"); tx = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", re.sub(r"(?s)<(script|style)[ >].*?</\1>", "", h)))
+            print(f"[ug] {u} : {c} {len(b)} o ; classes {collections.Counter(re.findall(r'class=.([a-z0-9_ -]+)', h)).most_common(6)} ; pages {sorted(set(re.findall(r'page(?:_num)?=[0-9]+', h)))[-5:]} ; liens de sociétés {len(set(re.findall(r'/companies/[A-Za-z0-9_]+', h)))} ; cadres {re.findall(r'<iframe[^>]*src=.([^\" >]+)', h)[:4]} ; fichiers {sorted(set(v.split('/')[-1] for v in re.findall(r'https?:[^\" <>]+?[.](?:pdf|xlsx?|csv)', h) if re.search('(?i)licen|list|regist', v)))[:30]} ; texte {R.re.sub(r'[0-9]{5,}', '#', tx)[-350:] if 'ngobureau' in u else ''}", flush=True)
         except Exception as r:
             print(f"[ug] {u} : {type(r).__name__} {str(r)[:100]}", flush=True)
-
-
-def forme(j, n=0):
-    if isinstance(j, dict):
-        return {k: forme(v, n + 1) for k, v in list(j.items())[:30]} if n < 4 else "{}"
-    if isinstance(j, list):
-        return [len(j), forme(j[0], n + 1)] if j else []
-    return j if isinstance(j, (int, bool)) and abs(j) < 10**7 else type(j).__name__
