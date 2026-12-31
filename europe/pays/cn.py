@@ -58,27 +58,27 @@ def catalogue(R, P):
     return c
 
 
+DZ = "https://www.dazhoudata.cn/oportal"
+
+
 def sonde(R):
-    import socket
-    U = ["http://data.jinan.gov.cn/jinan/catalog/370148671", "http://data.weihai.gov.cn/weihai/catalog/3877572c86754d758a52a7943ec2341f", "https://data.ln.gov.cn/oportal/catalog/49e4ad462dc149c8b5c75f4906a46fb3", "https://data.luan.gov.cn/oportal/catalog/f456524453874ee19d7bc874e0de5078",
-         "http://jndata.sd.gov.cn/jinan/catalog/7319bca55f4f4ecfae9955bda65dff37", "http://rzdata.sd.gov.cn/rizhao/catalog/4bb7b3497a22409c9f13e1a796014f37", "https://www.scdata.net.cn/oportal/catalog/58e7e4c6cc234db28ecf707b40651fcd", "https://www.dazhoudata.cn/oportal/catalog/9b4fe94ca2e94995bbee91e432089eec"]
-    U += [f"http://{x}data.sd.gov.cn/" for x in "qd zb zz dy yt wf jining ta wh ly dz lc bz hz".split()] + [f"https://data.{x}.gov.cn/oportal/index" for x in "ah hefei fy bozhou chuzhou huaibei mas xuancheng huangshan wuhu suzhou1 my deyang luzhou leshan suining yibin nanchong mianyang zigong panzhihua guangyuan ganzi baotou huhhot wlcb ordos nmg yinchuan xining urumqi xinjiang shanxi taiyuan jl jilin changchun gansu lanzhou lasa xizang yunnan km".split()]
-    def une(u):
-        h = urllib.parse.urlsplit(u); p = 443 if h.scheme == "https" else 80
-        try:
-            socket.create_connection((h.netloc, p), 12).close()
-        except Exception as x:
-            return f"{h.netloc} : port {p} {type(x).__name__}"
-        try:
-            c, e, b = R.Poli().lire(u, timeout=60); t = texte(b); v = re.sub(r"\s+", " ", H.unescape(re.sub(r"<[^>]+>", " ", re.sub(r"(?s)<(script|style).*?</\1>", " ", t))))
-            q = sorted(set(re.findall(r"[\w/.?=&$-]*(?:[dD]ownload|downLoad)[\w/.?=&$({',-]{0,60}", t)))[:14]
-            m = {k: len(re.findall(k, t)) for k in ("登录", "实名", "无条件开放", "验证码", "统一社会信用代码", "企业")}
-            return f"{h.netloc}{h.path[:22]} : {c} {len(b)} o, {m}, téléchargement {q}, numérique {re.findall(r'(?:数据量|记录数|数据条数|条数)[^0-9]{0,12}[0-9,]+', v)[:3]}"
-        except Exception as x:
-            return f"{h.netloc} : port ouvert, {type(x).__name__} {str(x)[:110]}"
-    with ThreadPoolExecutor(24) as ex:
-        for r in ex.map(une, U):
-            print("[cn]", r, flush=True)
+    P = R.Poli(); u = DZ + "/catalog/9b4fe94ca2e94995bbee91e432089eec"
+    try:
+        t = texte(P.lire(u)[2]); vu = set()
+        J = [t] + [texte(P.lire(urllib.parse.urljoin(u, x))[2]) for x in dict.fromkeys(re.findall(r'src=["\']([^"\']+[.]js[^"\']*)', t)) if "dazhoudata" in urllib.parse.urljoin(u, x) and not re.search("(?i)jquery|bootstrap|echarts|layer|swiper|ueditor|zh_CN", x)][:25]
+        for a in J:
+            for m in re.finditer(r"batchDownloadFile|download_check|downloadFileLink|click-download|请先登录|未登录|isLogin", a):
+                z = re.sub(r"\s+", " ", a[max(0, m.start() - 150):m.end() + 420])
+                if z[:120] not in vu and len(vu) < 14:
+                    vu.add(z[:120]); print("[cn] code", z, flush=True)
+        for q in ("企业", "登记", "市场主体", "个体", "工商", "许可"):
+            c, e, b = P.lire(DZ + "/catalog/index?keywords=" + urllib.parse.quote(q) + "&page=1"); t = texte(b)
+            v = re.sub(r"\s+", " ", H.unescape(re.sub(r"<[^>]+>", " ", re.sub(r"(?s)<(script|style).*?</\1>", " ", t))))
+            L = [(k, re.sub(r"<[^>]+>|\s+", "", x)[:50]) for k, x in re.findall(r'(?s)<a[^>]+href=["\'][^"\']*/catalog/([0-9a-f]{20,})[^>]*>(.*?)</a>', t)]
+            print("[cn] dz", q, c, len(b), "total", re.findall(r"共[^0-9]{0,12}[0-9,]+[^0-9]{1,4}", v)[:4], "pages", re.findall(r"page=(\d+)", t)[-3:], "volumes", re.findall(r"数据量[^0-9]{0,8}([0-9,]+)", v)[:30], L[:24], flush=True)
+        print("[cn] pied", [x[:200] for x in re.findall(r'href=["\']([^"\']*(?:agree|terms|protocol|declar|about|law|licen)[^"\']*)', t)][:10], flush=True)
+    except Exception as x:
+        print("[cn] dz", type(x).__name__, str(x)[:200], flush=True)
 
 
 def recolte(R):
