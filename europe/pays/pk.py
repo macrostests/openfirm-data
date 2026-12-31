@@ -53,46 +53,47 @@ def sonde(R):
                             q = p.pages[i]; w = q.extract_text() or ""; t = q.extract_table()
                             o.append(f"   p{i + 1} : {len(w)} car. ; tableau {len(t) if t else 0} x {len(t[0]) if t else 0} ; {[[masque(c or '')[:40] for c in l] for l in (t or [])[:4]]} ; entête {[masque(l)[:0] or l[:120] for l in w.splitlines()[:2] if i == 0]} ; forme {[masque(l)[:130] for l in w.splitlines()[4:8]]}")
         return o
-    subprocess.run("sudo apt-get install -y -q poppler-utils > /dev/null 2>&1", shell=True)
-    def pdft(o, nom, u, pages=(3,)):
-        b = page(o, nom, u); f = f"/tmp/{nom}{abs(hash(u))}.pdf"; open(f, "wb").write(b)
-        for n in pages:
-            o.append(f"   p{n} " + masque(subprocess.run(f"pdftotext -layout -f {n} -l {n} {f} - | head -24 | cut -c1-230", shell=True, capture_output=True, text=True).stdout))
-        o.append("   " + subprocess.run(f"pdfinfo {f} | grep Pages", shell=True, capture_output=True, text=True).stdout)
-    def a():
-        o = []; pdft(o, "kcci", "https://www.kcci.com.pk/kccidownloads/election-2024-26/vl26corp.pdf"); pdft(o, "kcci", "https://www.kcci.com.pk/kccidownloads/election-2024-26/vl26asoci.pdf"); return o
-    def g():
-        o = []; pdft(o, "sialkot", "https://scci.com.pk/jotelab/2022/04/General-Body-Members-List.pdf", (1, 60)); return o
-    def e():
-        o = []; pdft(o, "tdap", "https://tdap.gov.pk/wp-content/uploads/2022/02/Chapter-03-FISH-AND-CRUSTACEANS.pdf", (2,)); return o
-    def f():
-        o = []; u = "https://gcci.org.pk/web/general_members_dt"
-        d = {"draw": 1, "start": 100, "length": 3, "order[0][column]": 0, "order[0][dir]": "asc", "search[value]": ""}
-        for i, n in enumerate(("id", "gcci_id", "rep_phone", "firm_address", "city")):
-            d.update({f"columns[{i}][data]": n, f"columns[{i}][searchable]": "true", f"columns[{i}][orderable]": "true", f"columns[{i}][search][value]": ""})
-        with urllib.request.urlopen(urllib.request.Request(u, data=urllib.parse.urlencode(d).encode(), headers=R.UA), timeout=60) as r:
-            o += ["[gcci] " + str([(k, masque(str(v))) for k, v in l.items()]) for l in json.loads(r.read())["data"][:3]]
-        return o
     def j():
-        o = []; x = page(o, "pseb", "https://techdestination.com/pseb/member-directory/").decode("utf-8", "replace")
-        for z in re.findall(r"(?s)<script[^>]*>(.*?)</script>", x):
-            if "th26" in z:
-                y = re.sub(r"\s+", " ", z); o.append(f"   script {len(y)} : " + (y if len(y) < 2600 else "")); script(o, y, r"fetch\(|XMLHttp|wp-json|ajaxurl|restUrl|apiUrl|https://api", 900)
-        o.append("   adresses " + str([u for u in dict.fromkeys(re.findall(r"https?:(?:\\?/)+[^\"'\s<>]+", x)) if re.search("api|ajax|json|portal", u)][:20])); k = x.find('class="th26-more"'); o.append("   " + re.sub(r"\s+", " ", x[k - 200:k + 300]))
-        o.append("   scripts " + str([u for u in re.findall(r"<script[^>]+src=[\"']([^\"']+)", x) if "wp-includes" not in u and "elementor" not in u][:20]))
-        r = page(o, "pseb", "https://techdestination.com/wp-json/").decode("utf-8", "replace"); o.append("   routes " + str([k for k in re.findall(r'"(\\?/[a-z0-9\\/_-]+)":\{"namespace"', r) if re.search("pseb|compan|wolf|td", k)][:20])); return o
-    def i():
-        o = []; p, b, g = R._chrome(); vu = []
-        g.goto("https://icci.app/ords/r/chamber/directory/directory", wait_until="load", timeout=90000); time.sleep(6); x = g.content()
-        o.append(f"[icci] {g.url[:60]} ; boutons {[re.sub(r' +', ' ', (l.inner_text() or l.get_attribute('title') or l.get_attribute('aria-label') or '')).strip()[:25] for l in g.locator('button').all()][:20]} ; champs {[l.get_attribute('id') for l in g.locator('input:visible,select:visible').all()]}"); rangs(o, x)
-        o.append("   " + masque(txt(x))[:600]); b.close(); return o
+        o = []; u = "https://techdestination.com/wp-json/wp/v2/"
+        for t in ("registered-companies", "ai-companies", "pseb-management"):
+            if R.permis(u + t):
+                time.sleep(1.5); s, b, h, f = lire(R, u + t + "?per_page=2"); o.append(f"[pseb] {t} {s} total {h.get('X-WP-Total') if h else ''} {masque(b.decode('utf-8', 'replace'))[:1200]}")
+                if b[:1] == b"[" and json.loads(b):
+                    o.append(f"   clés {list(json.loads(b)[0])} acf {list(json.loads(b)[0].get('acf') or [])}")
+        x = page(o, "pseb", "https://techdestination.com/pseb/member-directory/").decode("utf-8", "replace"); k = x.find("View profile"); o.append("   carte " + masque(re.sub(r"\s+", " ", x[k - 1500:k])))
+        import base64
+        for z in re.findall(r"<script[^>]+src=[\"']([^\"']+)", x):
+            y = base64.b64decode(z.split(",", 1)[1]).decode("utf-8", "replace") if z.startswith("data:") else page([], "", z).decode("utf-8", "replace") if "litespeed/js" in z else ""
+            if re.search("th26|company_search|member.directory", y):
+                o.append(f"   {z[:90]} {len(y)}"); script(o, y, r"th26[^;]{0,400}(?:ajax|fetch)|action\s*[:=]\s*.[a-z_]*(?:compan|member|filter|search)", 900)
+        return o
+    def ch():   # serveurs à chaîne incomplète
+        o = []
+        for u in ("https://verification.pec.org.pk/v/constructor", "https://www.srb.gos.pk/"):
+            if R.permis_chaine(u):
+                h = urllib.parse.urlsplit(u).netloc; time.sleep(2)
+                with urllib.request.urlopen(urllib.request.Request(u, headers=R.UA), timeout=60, context=R.contexte_chaine(h)) as r:
+                    x = r.read(3000000).decode("utf-8", "replace")
+                o.append(f"[{h}] {r.status} {len(x)} titre {txt(x)[:300]} ; champs {re.findall(r'<(?:input|select|textarea)[^>]*>', x)[:10]} ; formulaires {re.findall(r'<form[^>]*>', x)[:3]} captcha {bool(re.search('captcha|turnstile', x, re.I))}"); script(o, x, r"fetch\(|\$\.ajax|axios", 600)
+                o += [f"   {txt(c)[:60]} -> {a[:150]}" for a, c in re.findall(r"(?is)<a[^>]+href=[\"']([^\"']+)[\"'][^>]*>(.*?)</a>", x) if re.search("list|taxpayer|atl|regist", a + c, re.I)][:20]
+        return o
+    def z(nom, us):
+        o = []
+        for u in us:
+            x = page(o, nom, u).decode("utf-8", "replace")
+            if x:
+                o.append(f"   {txt(' '.join(re.findall(r'(?is)<title.*?</title>', x)))[:70]} ; lignes {len(re.findall('<tr', x))}")
+                o += [f"   {txt(c)[:60]} -> {a[:150]}" for a, c in dict.fromkeys(re.findall(r"(?is)<a[^>]+href=[\"']([^\"']+)[\"'][^>]*>(.*?)</a>", x)) if re.search("director|voter|member.?list|list.of|our.?member|all.?member|members", a + txt(c), re.I)][:12]
+        return o
+    A = {"sarhad": ["https://scci.org.pk/"], "multan": ["https://mccimultan.com/", "https://www.mcci.org.pk/"], "hyderabad": ["https://hcci.org.pk/", "https://hyderabadchamber.com/"], "quetta": ["https://qcci.org.pk/"], "gujrat": ["https://gtcci.com.pk/", "https://gtcci.org.pk/"], "abad": ["https://abad.com.pk/", "https://www.abad.com.pk/members"],
+         "kati": ["https://www.kati.com.pk/", "https://kati.pk/"], "site": ["https://sitesal.com/", "https://www.siteassociation.com.pk/"], "paapam": ["https://paapam.com/"], "ptea": ["https://ptea.org.pk/"], "tanneurs": ["https://pakistantanners.org/"], "oicci": ["https://www.oicci.org/"], "ppma": ["https://ppma.org.pk/"], "sukkur": ["https://sukkurchamber.com/"], "sheikhupura": ["https://sheikhupurachamber.com/"], "pasha": ["https://www.pasha.org.pk/"], "bahawalpur": ["https://bwpcci.com.pk/", "https://bcci.org.pk/"], "prgmea": ["https://prgmea.org/media-library"], "aptpma": ["https://aptpma.com.pk/"], "pcma": ["https://www.pcma.org.pk/"], "pfva": ["https://www.pfva.net/"], "rcci": ["https://rcci.org.pk/about-us/"], "simap": ["https://simap.org.pk/"], "fpcci": ["https://fpcci.org.pk/trade-bodies/"]}
     def sur(z):
         try:
             return "\n".join(z())
         except Exception as e:
             return f"[{z.__name__}] erreur {type(e).__name__} {str(e)[:200]}"
-    with ThreadPoolExecutor(7) as ex:
-        for o in ex.map(sur, (a, e, f, g, i, j)):
+    with ThreadPoolExecutor(12) as ex:
+        for o in ex.map(sur, [j, ch] + [(lambda n=n, us=us: z(n, us)) for n, us in A.items()]):
             print(o, flush=True)
 
 
