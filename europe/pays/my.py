@@ -22,48 +22,50 @@ def _texte(b):
 
 
 def sonde(R):
-    def scripts(u, mots, forme=True, prof=6):
+    def liens(x, m):
+        return sorted({(html.unescape(p)[:170], re.sub(r"<[^>]+>|\s+", " ", q).strip()[:50]) for p, q in re.findall(r'(?is)<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>', x) if re.search(m, p + q)})
+    def page(u):
         c, t, b = _lire(R, u); print("==", u, c, t, len(b), b if isinstance(b, str) else "", flush=True)
-        if c != 200:
-            return ""
-        x, tx = _texte(b); print("  texte", tx[:900])
-        if forme:
-            for f in re.findall(r"(?is)<form.*?</form>", x)[:4]:
-                print("  form", re.sub(r"\s+", " ", " ".join(re.findall(r"(?is)<(?:form|input|select|button)[^>]*>", f)))[:900])
-                print("  options", [o[:40] for o in re.findall(r"(?is)<option[^>]*>", f)][:25])
-        S = [urllib.parse.urljoin(u, html.unescape(q)) for q in re.findall(r'<script[^>]+src="([^"]+)"', x)]; h = urllib.parse.urlsplit(u).netloc
-        S = [q for q in S if urllib.parse.urlsplit(q).netloc.endswith(h.split(".", 1)[1]) and not re.search(r"jquery|bootstrap|swiper|slick", q)]; print("  scripts", S[:12])
-        for q in S[:prof]:
-            c, t, j = _lire(R, q)
-            if c == 200:
-                j = j.decode("utf-8", "replace"); print("   js", q[-60:], len(j), sorted({m[:140] for m in re.findall(mots, j)})[:40], flush=True)
-        for m in re.findall(r"(?is)<script(?![^>]*src)[^>]*>(.*?)</script>", x)[:12]:
-            if re.search(r"ajax|fetch\(|axios|captcha", m):
-                print("   js page", re.sub(r"\s+", " ", m)[:900])
-        return x
-    API = r"""["'`][^"'`\s]*(?:api/|/inquir|captcha|https://)[^"'`\s]*["'`]"""
-    scripts("https://dkoop.skm.gov.my/MakKopDaftar/", API)
-    scripts("https://sst01.customs.gov.my/", API)
-    c, t, b = _lire(R, "https://sst01.customs.gov.my/account/inquiry"); print(_texte(b or b"")[0][:1800] if isinstance(b, bytes) else b)
-    H = "https://myehalal.halal.gov.my/portal-halal/v1/index.php?data=ZGlyZWN0b3J5L2luZGV4X2RpcmVjdG9yeTs7Ozs="
-    for q in ({"negeri": "01", "category": "PE", "cari": ""}, {"negeri": "", "category": "", "cari": "sdn"}):
-        time.sleep(1.5)
-        try:
-            with urllib.request.urlopen(urllib.request.Request(H, data=urllib.parse.urlencode(q).encode(), headers=R.UA), timeout=120) as r:
-                x, tx = _texte(r.read())
-            print("== halal", q, len(x), "sdn", len(re.findall(r"(?i)sdn", tx)), [tx[m.start() - 60:m.end() + 40] for m in re.finditer(r"(?i)syarikat \(|produk \(|page|total|jumlah|records", tx)][:8], {re.sub(r"[A-Za-z0-9+/=]{30,}", "~", m)[:160] for m in re.findall(r"(?:href|onclick)=\"([^\"]*(?:page|data=)[^\"]*)\"", x, re.I)}, flush=True)
-            i = x.lower().find("sdn"); print("  gabarit", re.sub(r">[^<]*[A-Za-z]{3}[^<]*<", ">T<", x[max(0, i - 1500):i + 1200]))
-        except Exception as e:
-            print("== halal", type(e).__name__, str(e)[:100], flush=True)
+        return _texte(b)[0] if c == 200 else ""
+    def squelette(x, i, av=200, ap=1500):
+        return re.sub(r"\s+", " ", re.sub(r">[^<]*[A-Za-z0-9]{3}[^<]*<", ">T<", x[max(0, i - av):i + ap]))
+    # TEDUH
+    x = page("https://teduh.kpkt.gov.my/")
+    for q in re.findall(r'src="([^"]+\.js)"', x)[:3]:
+        c, t, j = _lire(R, urllib.parse.urljoin("https://teduh.kpkt.gov.my/", q)); j = j.decode("utf-8", "replace") if c == 200 else ""
+        print("  js", q, len(j), sorted({m for m in re.findall(r"""["'`][^"'`\s]*(?:api|pemaju|https://)[^"'`\s]*["'`]""", j) if len(m) < 140})[:70], flush=True)
+        for m in list(re.finditer(r"/api/|captcha|Authorization", j))[:14]:
+            print("    ..", j[max(0, m.start() - 90):m.end() + 130].replace("\n", " "))
+    # SST
+    j = _lire(R, "https://sst01.customs.gov.my/main-es2015.a8347755640f55c3bf70.js")[2]; j = j.decode("utf-8", "replace") if isinstance(j, bytes) else ""
+    for m in list(re.finditer(r"(?i)[a-z]*inquiry[a-z]*\(", j))[:12]:
+        print("  sst", j[max(0, m.start() - 60):m.end() + 260].replace("\n", " "), flush=True)
+    # résultats des marchés
+    for u in ("https://myprocurement.treasury.gov.my/results/tender", "https://myprocurement.treasury.gov.my/archive/results-tender", "https://myprocurement.treasury.gov.my/archive/results-quotation"):
+        x = page(u); print("  ", liens(x, r"page=|results/|archive/")[:15]); print("  th", re.findall(r"(?is)<th[^>]*>(.*?)</th>", x)[:12], "sdn", len(re.findall("(?i)sdn", x)), "wire", re.findall(r"wire:[a-z.]+=\"[^\"]{0,60}", x)[:8])
+        print("  jsn", re.findall(r"(?i)no\.? ?(?:pendaftaran|syarikat|ssm)[^<]{0,40}", x)[:4], [p[:120] for p in re.findall(r"(?i)(?:jumlah|daripada|showing|results)[^<]{0,60}", re.sub(r"<script.*?</script>", "", x, flags=re.S))][:8])
+        i = x.lower().find("sdn"); print("  gab", squelette(x, i, 900, 600))
+    # halal
+    x = page("https://myehalal.halal.gov.my/portal-halal/v1/index.php?data=ZGlyZWN0b3J5L2luZGV4X2RpcmVjdG9yeTs7Ozs=")
+    i = x.find("function do_menu1"); print("  menu", re.sub(r"\s+", " ", x[i:i + 600])); M = sorted(set(re.findall(r"do_menu1\('([^']+)','(\w+)'", x))); print("  ", [(p, y) for p, y in M][:3], [y for _, y in M])
+    for p, y in M[:12]:
+        for sep in ("&ty=",):
+            z = _lire(R, "https://myehalal.halal.gov.my/portal-halal/v1/" + html.unescape(p) + sep + y); 
+            if z[0] == 200:
+                v, tv = _texte(z[2]); print("   ", y, len(v), "sdn", len(re.findall("(?i)sdn", tv)), re.findall(r"(?i)fatal|total[^<]{0,30}|page[^<]{0,20}", tv)[:4], flush=True)
+    # divers
+    x = page("https://www.motac.gov.my/semakan"); print("  ", liens(x, r"semakan|senarai")[:40])
+    x = page("https://hq.moh.gov.my/fsq/"); print("  ", liens(x, r"(?i)senarai|mesti|haccp|gmp")[:40])
+    x = page("https://www.myhijau.my/directory/category"); print("  ", liens(x, r"directory")[:20])
+    x = page("https://mdec.my/malaysiadigital/companies"); print("  ", liens(x, r"(?i)compan|list")[:20])
+    x = page("https://ecos.st.gov.my/ms/senarai-pendaftaran"); print("  ", len(re.findall("(?i)captcha", x)), liens(x, r"(?i)senarai|kontraktor")[:12])
     for n in ("manufacturers", "wholesalers", "importers"):
-        c, t, b = _lire(R, f"https://api.data.gov.my/data-catalogue?id=pharmaceutical_{n}&limit=5"); print("== pharma", n, c, (list(json.loads(b)[0]) if c == 200 else b), flush=True)
-        c, t, b = _lire(R, f"https://data.gov.my/data-catalogue/pharmaceutical_{n}"); print(set(re.findall(r"https://storage[^\"\\]+", b.decode("utf-8", "replace"))) if c == 200 else c)
-    for u in """https://teduh.kpkt.gov.my/ https://teduh.kpkt.gov.my/pemaju-swasta https://teduh.kpkt.gov.my/project-swasta https://ecos.st.gov.my/ https://ipsk.span.gov.my/ https://www.span.gov.my/ https://mdec.my/malaysiadigital/companies https://mdec.my/ https://myprocurement.treasury.gov.my/ https://myprocurement.treasury.gov.my/results/tender https://www.myhijau.my/ https://dir.myhijau.my/ https://pukonsa.sabah.gov.my/ https://upkj.sarawak.gov.my/ https://mmdr.mda.gov.my/ https://medcast.mda.gov.my/ https://portal.mda.gov.my/ https://www.hrdcorp.gov.my/ https://fosim.moh.gov.my/ https://hq.moh.gov.my/fsq/ https://www.motac.gov.my/ https://www.kpdn.gov.my/ https://www.bnm.gov.my/ https://www.sc.com.my/ https://www.bursamalaysia.com/ https://www.mpob.gov.my/ https://www.dosh.gov.my/ https://www.apad.gov.my/ https://www.sarawak.gov.my/ https://catalog.sarawak.gov.my/ https://www.smecorp.gov.my/ https://www.mia.org.my/ https://search.myipo.gov.my/ https://www.fmm.org.my/ https://www.selangor.gov.my/ https://tenderselangor.gov.my/ https://perolehan.penang.gov.my/""".split():
-        c, t, b = _lire(R, u, 2000000)
-        if not isinstance(b, bytes) or c != 200:
-            print("autre", u, c, str(b)[:120], flush=True); continue
-        x, tx = _texte(b); L = {(html.unescape(p)[:120], re.sub(r"<[^>]+>|\s+", " ", q).strip()[:40]) for p, q in re.findall(r'(?is)<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>', x)}
-        print("autre", u, c, len(b), "captcha" in x.lower(), tx[:100], [q for q in L if re.search(r"(?i)senarai|director|direktori|search|semak|list|pemaju|keputusan|result", q[0] + q[1])][:14], flush=True)
+        c, t, b = _lire(R, f"https://storage.data.gov.my/healthcare/pharmaceutical_{n}.csv")
+        if c == 200:
+            import io
+            d = R.pd.read_csv(io.BytesIO(b), dtype=str); print("== pharma", n, d.shape, list(d.columns), [d[k].nunique() for k in d.columns])
+        else:
+            print("== pharma", n, c, b)
 
 
 def _pdf(b):
