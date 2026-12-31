@@ -32,22 +32,22 @@ def _liste(P, taille=2000, page=1, **f):
     return (tuple(map(int, m.groups())) if m else None), L, pers
 
 
-def _regles(R):
+def _regles(R, url=GZ):
     """Lit robots.txt par la voie commune et dit pourquoi il est illisible, le cas échéant (même demande, aucune en plus)."""
     o = R.urllib.request.urlopen; coupe = []
     def f(*a, **k):
         try:
-            r = o(*a, **k); print("[gz] robots.txt : HTTP", r.status, r.headers.get("Content-Type"), flush=True); return r
+            r = o(*a, **k); print("[règles] robots.txt : HTTP", r.status, r.headers.get("Content-Type"), flush=True); return r
         except Exception as x:
-            coupe.append(not isinstance(x, urllib.error.HTTPError)); print("[gz] robots.txt :", type(x).__name__, str(x)[:150], flush=True); raise
+            coupe.append(not isinstance(x, urllib.error.HTTPError)); print("[règles] robots.txt :", type(x).__name__, str(x)[:150], flush=True); raise
     R.urllib.request.urlopen = f
     try:
         for k in range(4):   # robots.txt non lu à cause d'une coupure : on le redemande plus tard ; sans lui, rien n'est lu
-            if R.permis(GZ):
+            if R.permis(url):
                 return True
             if k == 3 or not coupe[-1:] or not coupe[-1]:
                 return False
-            time.sleep((120, 300, 600)[k]); R.permis.__defaults__[0].pop("https://old.goszakup.gov.kz", None)
+            time.sleep((120, 300, 600)[k]); R.permis.__defaults__[0].pop("https://" + urllib.parse.urlsplit(url).netloc, None)
     finally:
         R.urllib.request.urlopen = o
 
@@ -96,9 +96,18 @@ def _forme_nom(n):
 
 def _stat(R):   # trois fichiers publiés par le bureau des statistiques (deux régions, état 2020-2021) ; la dernière colonne (dirigeant) n'est jamais lue
     import openpyxl, warnings; warnings.simplefilter("ignore")
-    P = R.Poli(); D = []
+    if not _regles(R, SBR):
+        raise RuntimeError("stat.gov.kz : robots.txt non lu, rien n'est demandé")
+    P = R.Poli(pause=5); D = []
     for g, jour in FICHIERS:
-        c, e, b = P.lire(SBR + g, timeout=300)
+        for k in range(4):
+            try:
+                c, e, b = P.lire(SBR + g, timeout=300); break
+            except (urllib.error.URLError, TimeoutError, ConnectionError) as x:
+                print(f"[stat] coupure : {type(x).__name__} {str(x)[:80]}", flush=True)
+                if k == 3:
+                    raise
+                time.sleep((60, 180, 360)[k])
         if c != 200 or b[:2] != b"PK":
             print(f"[stat] {jour} : HTTP {c}, {len(b)} o, pas un classeur"); continue
         f = openpyxl.load_workbook(io.BytesIO(b), read_only=True).worksheets[0]; f.reset_dimensions(); n = 0
