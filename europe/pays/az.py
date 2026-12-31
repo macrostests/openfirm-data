@@ -157,22 +157,12 @@ PAGES = {"sujets": "https://afsa.gov.az/az/qida-subyektleri", "objets": "https:/
 
 
 def sonde(R):
-    P = R.Poli(); A = {"Accept": "application/json"}; B = "https://afsa.gov.az/product-objects?"; Q = urllib.parse.urlencode
-    def lis(q):
-        t0 = time.time(); c, e, b = P.lire(B + Q(q), entetes=A, timeout=180); j = json.loads(b) if b[:1] == b"{" else {}; D = j.get("Data") or []
-        n = [str(x.get("IdentityNumber") or "") for x in D]; d = [str(x.get("RegistrationDate"))[:10] for x in D]
-        print(f"[objets] {q} : {c} {time.time() - t0:.1f} s ; total {j.get('DataCount')} pages {j.get('PageCount')} ; {len(D)} lignes, fin 1 : {sum(x.endswith('1') for x in n)} ; dates {min(d) if d else None} à {max(d) if d else None} triées {d == sorted(d, reverse=True)} {d == sorted(d)}", flush=True); return D
-    for q in ({"page": 1, "PageSize": 10, "SubjectName": "MMC"}, {"page": 1, "PageSize": 10, "SubjectName": "məhdud məsuliyyətli"}, {"page": 1, "PageSize": 10, "SubjectName": "səhmdar"}, {"page": 1, "PageSize": 10, "SubjectName": "ASC"}, {"page": 1, "PageSize": 10, "SubjectName": "QSC"}, {"page": 1, "PageSize": 10, "SubjectName": "kooperativ"}, {"page": 1, "PageSize": 10, "SubjectName": "oğlu"}, {"page": 1, "PageSize": 10, "SubjectName": "qızı"}, {"page": 1}, {"page": 4000}, {"page": 8765}, {"page": 8764}, {"page": 1, "pageSize": 100}):
-        try:
-            lis(q)
-        except Exception as x:
-            print("[objets]", q, type(x).__name__, str(x)[:150], flush=True)
-            if isinstance(x, R.Refus): break
-    T = "https://tdr.e-tikinti.gov.az"
-    try:
-        t = P.lire(T + "/")[2].decode(); m = re.search(r'src="(/static/js/main[^"]+)"', t); j = P.lire(T + m.group(1))[2].decode("utf-8", "replace"); i = j.find('get("/search"')
-        print("[tdr]", re.sub(r"\s+", " ", j[max(0, i - 2600):i + 100]), flush=True); print("[tdr] api permise", R.permis(T + "/api/search"), R.permis(T + "/api/districts"), flush=True)
-        for q in ("category=permission&limit=10&offset=0", "category=exploitation&limit=10&offset=0"):
-            c, e, b = P.lire(T + "/api/search?" + q); print("[tdr]", q, c, len(b), cles(json.loads(b))[:900] if b[:1] in b"[{" else "", flush=True)
-    except Exception as x:
-        print("[tdr]", type(x).__name__, str(x)[:200], flush=True)
+    from collections import Counter
+    P = R.Poli(); T = "https://tdr.e-tikinti.gov.az"; F = re.compile(r"\b(MMC|ASC|QSC|MTK)\b|məhdud|səhmdar|kooperativ", re.I)
+    j = P.lire(T + "/static/js/" + re.search(r'src="/static/js/(main[^"]+)"', P.lire(T + "/")[2].decode()).group(1))[2].decode("utf-8", "replace")
+    for m in list(re.finditer(r"class L\b|class q\b|this\.(?:page|limit|skip|take|perPage|size|offset)\w*\s*=|rowsPerPage", j))[:12]:
+        print("[tdr js]", re.sub(r"\s+", " ", j[max(0, m.start() - 100):m.end() + 260]), flush=True)
+    for k in ("permission", "reporting", "exploitation", "demolition"):
+        for q in ("", "&page=2", "&page=1&perPage=100", "&searchText=MMC"):
+            c, e, b = P.lire(f"{T}/api/search?category={k}{q}"); d = json.loads(b) if b[:1] == b"{" else {}; D = d.get("data") or []
+            print("[tdr]", k, q, c, "total", d.get("count"), len(D), "lignes ; 1er id", hash(str(D[0].get("id"))) % 997 if D else None, "; sociétés", {c: sum(bool(F.search(str(x.get(c) or ""))) for x in D) for c in ("customer", "owner", "contractor")}, list(D[0])[:12] if D else "", flush=True)
