@@ -629,7 +629,7 @@ def gleif():
     actifs = d[d["Entity.EntityStatus"] == "ACTIVE"]["Entity.LegalAddress.Country"].value_counts()
     ch = d[d["Entity.LegalAddress.Country"] == "CH"]
     # 20.12 (Louis : « TOUS les pays ») : socle mondial. Chaque pays sans registre national récolté reçoit ses entités GLEIF.
-    NATIONAUX = {"mh", "ru", "nz", "zm", "ph", "nl", "it", "ae", "my", "om", "tz", "tn", "vu", "cg", "ga", "td", "ch", "gb", "fr", "no", "ie", "ee", "lv", "fi", "cz", "sk", "se", "si", "au", "br", "ca", "sg", "jp", "ar", "pe", "ec",
+    NATIONAUX = {"za", "vn", "tr", "pk", "rs", "bg", "ke", "eg", "mh", "ru", "nz", "zm", "ph", "nl", "it", "ae", "my", "om", "tz", "tn", "vu", "cg", "ga", "td", "ch", "gb", "fr", "no", "ie", "ee", "lv", "fi", "cz", "sk", "se", "si", "au", "br", "ca", "sg", "jp", "ar", "pe", "ec",
                  "py", "il", "tw", "cl", "md", "cy", "mt", "mx", "co", "es", "pl", "us", "do",
                  "de", "lt", "ua", "is", "ro", "mn", "ba", "lu", "al", "hk", "tg", "li", "cm", "gn", "so", "am", "ws", "sb", "uz", "pf", "ne", "cu", "kr", "be", "ge", "bs", "pr", "mk", "nu", "ai", "na", "iq", "bb", "la", "cw", "vi", "lc", "dm", "vc", "gp", "mq", "gf", "re", "pm", "yt", "bl", "mf", "ax", "sj", "nf", "cx", "cc", "mu", "ml",
                  "lk", "fk", "uy", "fj", "ao", "bt", "jm", "gh", "ng", "lr", "gr", "pt", "dk", "hu", "hr", "id", "th", "in", "ug", "to", "cr", "kz", "aw", "fo", "me", "mc", "gg", "ls", "at", "bf", "ci"}   # 21.12 : sans eux, la mise à jour GLEIF du samedi écrasait leur registre national
@@ -5802,9 +5802,10 @@ def permis(u, regles={}):
         try:
             time.sleep(1)
             with urllib.request.urlopen(urllib.request.Request(b + "/robots.txt", headers=UA), timeout=60) as x:
-                r.parse([] if "html" in (x.headers.get("Content-Type") or "") else x.read(200000).decode("utf-8", "replace").splitlines())
+                t = x.read(200000).decode("utf-8-sig", "replace")   # 31.12 : marque BOM en tête ; « Disallow: /* » vaut « Disallow: / »
+                r.parse([] if "html" in (x.headers.get("Content-Type") or "") else [re.sub(r"(?i)^(\s*(?:dis)?allow\s*:\s*/)\*+\s*(?:#.*)?$", r"\1", l) for l in t.splitlines()])
         except urllib.error.HTTPError as e:
-            r.parse([]) if 400 <= e.code < 500 else setattr(r, "disallow_all", True)
+            r.parse([]) if e.code in (404, 410) or (400 <= e.code < 500 and e.code not in (401, 403, 429)) else setattr(r, "disallow_all", True)
         except Exception:
             r.disallow_all = True
         r.modified(); regles[b] = r
@@ -8433,6 +8434,8 @@ def ocds_groupe(*codes):
     """23.12 : plusieurs pays à la suite dans un seul job (peu de places cette nuit) ; un échec n'arrête pas les autres."""
     ok = []
     for cc in codes:
+        if par_pays(cc):
+            ok.append(cc); continue
         try:
             fournisseurs(cc, *OCDS[cc]); ok.append(cc)
         except Exception as e:
@@ -8450,6 +8453,8 @@ def ted(*codes):
         raise RuntimeError("ted : interdit par robots.txt")
     plat = lambda v: [str(w) for x in v.values() for w in (x if isinstance(x, list) else [x])] if isinstance(v, dict) else [str(w) for w in v] if isinstance(v, list) else [str(v)] if v else []
     for cc in codes:
+        if par_pays(cc):
+            ok.append(cc); continue
         a = r2_json(f"{cc}/stats.json") or {}
         if a and not a.get("partiel") and "GLEIF" not in str(a.get("source") or ""):   # 24.12 : le registre lui-même est lu (Autriche), les marchés publics ne le remplacent pas
             print(f"[{cc}] registre déjà lu, marchés publics non repris", flush=True); ok.append(cc); continue
@@ -13102,13 +13107,72 @@ PAYS = {"peppol-pays": peppol_pays, "sondes240": sondes240, "sondes239": sondes2
         "py": paraguay, "mx": mexique, "in": inde,
         "co": colombie, "us-ia": us_ia, "ca-bc": lambda: recent("ca-bc", 25) or ca_bc(), "do": rep_dominicaine, "mt": malte, "md": moldavie2, "jo": jordanie, "sondes": sondes_monde, "th": thailande, "de": allemagne_lei, "de-socle": allemagne, "es": espagne, "pl": pologne, "sondes5": sondes5, "sondes2": sondes2, "sondes3": sondes3, "is": islande, "sondes4": sondes4}
 
+class Refus(Exception):
+    pass
+
+
+class Poli:
+    """31.12 : lecture polie pour les fichiers par pays. robots.txt d'abord, une demande par seconde et par site, arrêt définitif du site au premier refus
+    (401, 403, 407, 418, 429, 451, 999, page anti-robot ou captcha même en code 200). Rend (code, en-têtes, octets). Un 404 ou un 500 est rendu, pas levé."""
+    REFUS = re.compile(rb"(?i)request rejected|access denied|attention required|just a moment\.\.\.|cf-chl|cf_chl|_incapsula_|sucuri website firewall|radware|captcha-delivery|px-captcha|unusual traffic|verify you are (?:a )?human")
+
+    def __init__(self, pause=1.1):
+        self.pause, self.vu, self.morts = pause, {}, {}
+
+    def lire(self, url, data=None, entetes=None, timeout=120, maxi=None):
+        h = urllib.parse.urlsplit(url).netloc
+        if h in self.morts:
+            raise Refus(f"{h} : arrêté ({self.morts[h]})")
+        if not permis(url):
+            raise Refus(f"{h} : robots.txt interdit ou illisible")
+        time.sleep(max(0, self.pause - (time.time() - self.vu.get(h, 0)))); self.vu[h] = time.time()
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, data=data, headers={**UA, **(entetes or {})}), timeout=timeout) as r:
+                b = r.read(maxi) if maxi else r.read(); c, e = r.status, r.headers
+        except urllib.error.HTTPError as x:
+            c, e, b = x.code, x.headers, x.read(20000)
+        if c in (401, 403, 407, 418, 429, 451, 999) or (len(b) < 60000 and self.REFUS.search(b)):
+            self.morts[h] = f"HTTP {c}"; raise Refus(f"{h} : refus, HTTP {c}")
+        return c, e, b
+
+
+class SortieMasquee:   # journaux publics : dans les fichiers par pays, ni numéro long, ni adresse électronique
+    def __init__(self, f):
+        self.f = f
+
+    def write(self, t):
+        t = re.sub(r"[\w.+-]+@[\w-]+\.[\w.]+", "(e-mail)", str(t))
+        return self.f.write(re.sub(r"(?<![\w])\+?\d[\d ./-]{8,}\d(?![\w])", lambda m: m.group(0) if re.search(r"\d{4}-\d\d-\d\d|\d\d\.\d\d\.\d{4}", m.group(0)) else "(numéro)", t))
+
+    def __getattr__(self, n):
+        return getattr(self.f, n)
+
+
+def masque(v):   # forme d'une valeur, sans la valeur : « Aaaa 999 »
+    return re.sub(r"[^\W\d_]", "a", re.sub(r"\d", "9", str(v)))[:60]
+
+
+def par_pays(cc):   # le pays a son propre fichier : les récoltes groupées (marchés publics) ne réécrivent pas sa base
+    return os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), "pays", f"{cc}.py"))
+
+
+def module_pays(code):   # 31.12 : un fichier par pays, europe/pays/<cc>.py : « s-<cc> » appelle sonde(R), « p-<cc> » appelle recolte(R) ; R = ce programme
+    import importlib.util
+    m = re.fullmatch(r"([sp])-([a-z]{2}(?:-[a-z]{2})?)", code)
+    f = os.path.join(os.path.dirname(os.path.abspath(__file__)), "pays", (m.group(2) if m else "") + ".py")
+    if not m or not os.path.exists(f):
+        raise KeyError(code)
+    sp = importlib.util.spec_from_file_location("pays_" + m.group(2).replace("-", "_"), f); o = importlib.util.module_from_spec(sp); sp.loader.exec_module(o); sys.stdout = SortieMasquee(sys.stdout)
+    (o.sonde if m.group(1) == "s" else o.recolte)(sys.modules[__name__])
+
+
 if __name__ == "__main__":
     choix = (sys.argv[1] if len(sys.argv) > 1 else "gb,no,ie,fr").split(",")
     echecs = 0
     for cc in choix:
         t0 = time.time()
         try:
-            PAYS[cc]()
+            PAYS[cc]() if cc in PAYS else module_pays(cc)
             for x in sorted(os.listdir(SORTIE)) if os.path.isdir(SORTIE) else []:   # 30.12 : même présentation partout
                 if re.fullmatch(r"[a-z]{2}(-[a-z]{2})?", x):
                     try:
