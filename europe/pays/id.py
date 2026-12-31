@@ -87,10 +87,10 @@ def propre(x):
     x = x.strip(" .,-_;:/'\"*")
     return "" if x.lower() in ("", "nan", "none", "null", "n/a", "0", "tidak ada", "belum ada") else x
 
-def coeur(nom):
+def coeur(nom, f=None):
     """Nom sans la forme ni la ponctuation : « PT. Abc », « Abc, PT » et « ABC PT » se rejoignent."""
     n = re.sub(r"[^\w]+", " ", nom.upper()).strip(); n = re.sub(r"^(?:P ?T|C ?V) (?=\S)|(?<=\S) (?:P ?T|C ?V)$", "", n)
-    return re.sub(r"\s+", "", n)
+    return re.sub(r"\s+", "", n) + ("#CV" if (f or forme(nom)) == "CV" else "")   # une CV et une PT de même nom sont deux entreprises
 
 def kabkota(x):
     x = re.sub(r"\s+", " ", propre(x)).title(); x = re.sub(r"(?i)^kab\.? |^kabupaten ", "Kab. ", x)
@@ -159,7 +159,7 @@ def lire_jateng(R, limite=4200):
                 if len(nom) < 3 or len(nom) > 160 or not re.search(r"[^\W\d_]{2}", nom) or re.match(r"(?i)^(nama|jumlah|total|sumber|catatan|keterangan|kecamatan |kabupaten )", nom):
                     continue
                 g = {k: L[i] for k, L in A.items()}; ka = kabkota(g.get("kab", "")) or (kt if "kab" not in I else "") or ""; g["kab"] = ka; f = forme(nom, g.get("bu", ""))
-                ka2 = re.sub(r"(?i)^kab\. |^kota ", "", ka).upper(); q = "|".join((coeur(nom), "" if f in SEUL else ka2, "" if f else (g.get("kec") or "").upper()))
+                ka2 = re.sub(r"(?i)^kab\. |^kota ", "", ka).upper(); q = "|".join((coeur(nom, f), "" if f in SEUL else ka2, "" if f else (g.get("kec") or "").upper()))
                 g["dbh"] = g.get("dbh", "")[:10]; g = {k: z[:200] for k, z in g.items() if z and k != "bu"}
                 with V:
                     o = D.setdefault(q, {"nom": nom, "f": f, "an": an})
@@ -337,8 +337,8 @@ def recolte(R):
         pse, jt, pom, hal = [f.result() for f in F]
     D = {}
     def mettre(nom, f, ville, kec, src, **k):
-        q = coeur(nom) + "|" + ("" if f in SEUL else re.sub(r"(?i)^kab\. |^kota ", "", ville or "").upper()) + "|" + ("" if f else (kec or "").upper())
-        if not coeur(nom):
+        q = coeur(nom, f) + "|" + ("" if f in SEUL else re.sub(r"(?i)^kab\. |^kota ", "", ville or "").upper()) + "|" + ("" if f else (kec or "").upper())
+        if len(coeur(nom)) < 2:
             return
         o = D.setdefault(q, {"q": q, "nom": nom, "forme_brute": f, "ville": ville or None, "statut": "autre", "source": src, "sources": []})
         if src not in o["sources"]:
