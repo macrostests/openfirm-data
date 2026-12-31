@@ -1,5 +1,5 @@
-"""Hongrie : listes officielles d'entreprises (sondes)."""
-import html as H, json, re, time, urllib.error, urllib.parse, urllib.request
+"""Hongrie : registres communaux des commerces (govcenter.hu), organismes bénéficiaires du 1 % (NAV), bénéficiaires d'aides européennes (atlatszo). Partiel."""
+import hashlib, html as H, io, json, os, re, time, urllib.error, urllib.parse, urllib.request
 
 MORTS = set()
 BLOQUE = {}
@@ -119,3 +119,133 @@ def sonde(R):
     b, h = voir(R, "https://www.enhat.mekh.hu/s/Nagyvallalati_regisztraciok_2021_20220215.xlsx", 9000000)
     if b:
         d = R.pd.read_excel(io.BytesIO(b), header=None, dtype=str); print("   mekh", d.shape, [[str(v)[:40] for v in l] for l in d.head(2).values.tolist()], flush=True)
+
+
+G = "https://www.govcenter.hu/uzlet/Public/Uzleteklista.aspx?onk_id="
+NAV = "https://nav.gov.hu"
+GFO = {"113": "Kft.", "114": "Zrt./Nyrt.", "116": "Kkt.", "117": "Bt.", "121": "Szövetkezet", "124": "Szövetkezet", "141": "Európai részvénytársaság", "226": "Külföldi vállalkozás fióktelepe", "231": "Egyéni vállalkozó", "228": "Egyéni cég"}
+RX = [("Kft.", r"\bkft\b|korl.tolt felel"), ("Bt.", r"\bbt\b|bet.ti t.rs"), ("Zrt./Nyrt.", r"\b(?:zrt|nyrt|rt)\b|r.szv.nyt.rs"), ("Kkt.", r"\bkkt\b|k.zkereseti"), ("Szövetkezet", r"sz.vetkezet|\bszov\b"), ("Alapítvány", r"alap.tv.ny"), ("Egyesület", r"egyes.let|\begylet|sz.vets.g|t.rsas.g|\bklub\b|\bk.r\b"),
+      ("Egyéni cég", r"\be[.]? ?c[.]|egy.ni c.g"), ("Egyéni vállalkozó", r"\be[.]? ?v[.]?(?:$|[ ,)])|egy.ni v.llalkoz|v.llalkoz.$|.stermel")]
+
+
+def forme_nom(n):
+    return next((f for f, r in RX if re.search(r, str(n), re.I)), None)
+
+
+def adoszam(v):
+    """Racine de huit chiffres d'un numéro fiscal, si sa clé de contrôle est juste."""
+    v = re.sub(r"\D", "", v)[:8]
+    return v if len(v) == 8 and v != "00000000" and (10 - sum(int(a) * b for a, b in zip(v, (9, 7, 3, 1, 9, 7, 3))) % 10) % 10 == int(v[7]) else None
+
+
+def lieu(a):
+    m = re.match(r"\s*(?:H-?)?(\d{4})[ ,.]+(.*)", a or "")
+    if not m:
+        return None, None, None
+    r = m.group(2).strip(); v = re.match(r"([^\W\d_][^\s,\d]*(?: [IVX]+[.]? ?ker[^ ,]*)?)[ ,]*(.*)", r)
+    return m.group(1), (v.group(1).strip(" ,.").title() if v else None), (v.group(2) if v else None) or None
+
+
+def boutiques(R):
+    L, vides, communes = [], 0, 0
+    for i in range(1, 3300):
+        time.sleep(1)
+        try:
+            x = urllib.request.urlopen(urllib.request.Request(G + str(i), headers=R.UA), timeout=120).read().decode("utf-8", "replace")
+        except urllib.error.HTTPError as e:
+            if e.code in (403, 429):
+                raise RuntimeError(f"govcenter répond {e.code}, arrêt")
+            print(f"[hu] onk_id {i} : HTTP {e.code}", flush=True); vides += 1; continue
+        except Exception as e:
+            print(f"[hu] onk_id {i} : {type(e).__name__}", flush=True); vides += 1; continue
+        t = re.findall(r"(?s)<table.*?</table>", x)
+        if len(t) < 2:
+            vides += 1
+            if vides >= 500:
+                break
+            continue
+        vides = 0; communes += 1
+        if len(re.findall("<tr", t[1])) >= 200:   # « Első 200 találat mutatása » : Nem
+            d = {k: H.unescape(v) for k, v in re.findall(r'<input type="hidden" name="([^"]+)"[^>]*value="([^"]*)"', x)}
+            d.update({"szurnevText": "", "szurcimText": "", "szuruzemeltetoText": "", "szuraktivDDL": "Mind", "szurdarabDDL": "False", "SzuresBtn": "Szűrés", "szurtermekDDL": H.unescape((re.findall(r'(?s)<select[^>]*szurtermekDDL.*?value="([^"]*)"', x) or [""])[0])})
+            time.sleep(1.5)
+            try:
+                y = urllib.request.urlopen(urllib.request.Request(G + str(i), data=urllib.parse.urlencode(d).encode(), headers=R.UA), timeout=300).read().decode("utf-8", "replace"); u = re.findall(r"(?s)<table.*?</table>", y); t = u if len(u) > 1 else t
+            except Exception as e:
+                print(f"[hu] onk_id {i} : liste entière non lue ({type(e).__name__} {getattr(e, 'code', '')}), 200 premières gardées", flush=True)
+        tr = re.findall(r"(?s)<tr.*?</tr>", t[1])
+        if communes == 1:
+            print("   sous-entêtes", [cellules(l) for l in tr[1:3]], flush=True)
+        L += [c[:30] for c in map(cellules, tr[3:]) if len(c) >= 22 and c[2].strip(" -.")]
+        if communes % 10 == 0:
+            print(f"[hu] {communes} communes, onk_id {i}, {len(L)} commerces", flush=True)
+    print(f"[hu] {communes} communes, {len(L)} commerces", flush=True)
+    return L
+
+
+def recolte(R):
+    pd = R.pd; lignes = []; S1 = "Registres communaux des commerces (210/2009. Korm. rendelet), govcenter.hu"; S2 = "NAV, civils bénéficiaires du 1 % de l'impôt"; S3 = "Bénéficiaires d'aides européennes 2004-2013, atlatszo.hu"
+    if not permis(R, G + "1"):
+        raise RuntimeError("govcenter.hu : robots.txt")
+    par_cj = {}; brut = []; K = {"stat": 0, "fiscal": 0, "cj": 0, "autre": 0}
+    for c in boutiques(R):
+        ids = " | ".join(c[4:6]); st = re.search(r"\b(\d{8})-?(\d{4})-?(\d{3})-?(\d{2})\b", ids); cj = re.search(r"\b(\d{2})[- ](\d{2})[- ](\d{6})\b", ids)
+        ad = adoszam(st.group(1)) if st else next((a for a in (adoszam(v) for v in re.findall(r"\b\d{8}(?:-\d-\d{2})?\b", ids)) if a), None); cj = "-".join(cj.groups()) if cj else None
+        ev = re.search(r"\b(?:[A-Z]{2}-?\d{5,7}|\d{5,9})\b", ids); K["stat" if st else "fiscal" if ad else "cj" if cj else "autre"] += 1
+        if ad and cj:
+            par_cj[cj] = ad
+        brut.append((c, st, ad, cj, ev.group(0) if ev else None))
+    print("[hu] numéros", K, flush=True)
+    for c, st, ad, cj, ev in brut:
+        cp, ville, rue = lieu(c[3]); f = GFO.get(st.group(3)) if st else None; f = forme_nom(c[2]) or f; g = st.group(3) if st else ""
+        ind = g in ("231", "232", "233", "234") or f == "Egyéni vállalkozó" or (not f and not cj); ad = ad or par_cj.get(cj)
+        num = ad or cj or ("ev-" + ev if ev else "n-" + hashlib.sha1(f"{c[2].upper()}|{cp}".encode()).hexdigest()[:12])
+        lignes.append({"numero": num, "nom": c[2].strip(), "forme_brute": f or ("Egyéni vállalkozó" if ind else None), "statut": "autre", "code_postal": cp, "ville": ville, "activite_brute": ("TEÁOR " + st.group(2)) if st and st.group(2) != "0000" else None, "source": S1, "licence": "licence non précisée (registre public communal)",
+                       "individuelle": bool(ind), "numero_registre": cj, "x_adresse": None if ind else rue, "x_enseigne": c[6].strip(" -") or None})
+    N = NAV + "/ado/szja1_1/kimutatasok_elszamolasok/civil-szervezetek/"; vus = set()
+    for a in range(2026, 2019, -1):
+        fs = []
+        for p in (f"egyszaz_kiut_{a}", f"felajanlasban-reszesult-szervezetek-{a}"):
+            b, h = voir(R, N + p); x = (b or b"").decode("utf-8", "replace"); fs += [H.unescape(v) for v in re.findall(r'href="([^"]*/pfile/file[^"]*regisztralt_civil[^"]*)"', x) if not v.lower().endswith(".pdf")]
+        if a == 2021:
+            fs.append("/pfile/file?path=/ado/szja1_1/kimutatasok_elszamolasok/civil-szervezetek/felajanlasban-reszesult-szervezetek-2021/Szja_1-os_felajanlasban_reszesult_regisztralt_civil_kedvezmenyezettek_2021__")
+        for f in dict.fromkeys(fs):
+            b, h = voir(R, urllib.parse.urljoin(NAV, f), 40000000)
+            if not b or b[:4] == b"%PDF":
+                continue
+            try:
+                d = pd.concat(pd.read_excel(io.BytesIO(b), header=None, dtype=str, sheet_name=None).values())
+            except Exception as e:
+                print(f"[hu] civils {a} : {type(e).__name__} {str(e)[:100]}", flush=True); continue
+            n0 = len(vus); lus = 0
+            for l in d.fillna("").values.tolist():
+                k = next((i for i, v in enumerate(l[:4]) if re.fullmatch(r"\d{8}(-\d-\d{2})?", str(v).strip())), None)
+                if k is None:
+                    continue
+                r = [str(v).strip() for v in l[k + 1:] if re.search(r"[^\W\d_]", str(v))]; ad = str(l[k]).strip()[:8]; lus += 1
+                if not r or ad in vus:
+                    continue
+                vus.add(ad); cp, ville, rue = lieu(r[1] if len(r) > 1 else "")
+                lignes.append({"numero": ad, "nom": r[0], "forme_brute": forme_nom(r[0]), "statut": "actif" if a >= 2025 else "autre", "code_postal": cp, "ville": ville, "source": S2, "licence": "licence non précisée (publication officielle NAV)", "individuelle": False, "x_adresse": rue})
+            print(f"[hu] civils {a} : {lus} lignes, {len(vus) - n0} nouvelles", flush=True); break
+    d = pd.DataFrame(lignes); print("[hu] avant regroupement", len(d), d["source"].value_counts().to_dict(), flush=True)
+    d["_p"] = d["statut"].ne("actif"); d = d.sort_values("_p", kind="stable"); ens = d.dropna(subset=["x_enseigne"]).groupby("numero")["x_enseigne"].agg(lambda s: " | ".join(dict.fromkeys(s))[:300]); nb = d[d["source"] == S1].groupby("numero").size()
+    p = d.groupby("numero", sort=False)[[c for c in d.columns if c not in ("numero", "individuelle", "_p")]].first(); p["individuelle"] = d.groupby("numero")["individuelle"].all(); d = p.reset_index(); d["x_enseigne"] = d["numero"].map(ens); d["x_commerces"] = d["numero"].map(nb).map(lambda v: str(int(v)) if v == v else None)
+    print("[hu] entités", len(d), "individuelles", int(d["individuelle"].sum()), flush=True)
+    cle = lambda s: re.sub(r"[^\w]", "", str(s).upper())
+    try:
+        R.r2().download_file("openfirm-site", "_state/europe/hu/entreprises.parquet", "/tmp/hu0.parquet"); a = pd.read_parquet("/tmp/hu0.parquet"); print("[hu] base d'avant", len(a), a["source"].value_counts().head(8).to_dict(), a["numero"].fillna("").map(forme).value_counts().head(6).to_dict(), flush=True); connus = set(a.loc[a["source"] != S3, "nom"].map(cle))
+    except Exception as e:
+        print(f"[hu] base d'avant illisible : {type(e).__name__}", flush=True); raise
+    connus |= set(d["nom"].map(cle)); eu = {}
+    b, h = voir(R, "https://raw.githubusercontent.com/atlatszo/data/master/eu-kereso/eu.csv", 80000000)
+    if b:
+        e = pd.read_csv(io.BytesIO(b), dtype=str); print("[hu] aides", len(e), "bénéficiaires différents", e["nyertes"].nunique(), flush=True)
+        for n, v in e[["nyertes", "varos"]].dropna(subset=["nyertes"]).values.tolist():
+            f = forme_nom(n); k = cle(n)
+            if f and k not in connus and k not in eu:
+                eu[k] = {"numero": "eu-" + hashlib.sha1(k.encode()).hexdigest()[:12], "nom": n.strip(), "forme_brute": f, "statut": "autre", "ville": v if isinstance(v, str) else None, "source": S3, "licence": "AGPL-3.0 (dépôt atlatszo/data)", "individuelle": f == "Egyéni vállalkozó"}
+        print("[hu] aides : ajoutées", len(eu), flush=True)
+    d = pd.concat([d, pd.DataFrame(eu.values())], ignore_index=True); d["pays"] = "hu"; d["id"] = "hu:" + d["numero"]; d = R.avec_ancienne("hu", d); d = d.drop_duplicates("id")
+    print("[hu] total", len(d), "noms vides", float(d["nom"].isna().mean()), "formes", d["forme_brute"].value_counts().head(14).to_dict(), "remplissage", {c: round(float(d[c].notna().mean()), 2) for c in d.columns}, flush=True)
+    R.ecrire("hu", d, {"source": f"{S1} ; {S2} ; {S3} ; marchés publics", "licence": "licence non précisée (sources officielles) ; AGPL-3.0 (aides européennes)", "lu_le": time.strftime("%Y-%m-%d"), "partiel": True, "note": "listes officielles partielles : commerces d'une partie des communes, associations et fondations, bénéficiaires d'aides, marchés publics ; le registre (e-cegjegyzek.hu) est sous captcha"})
