@@ -16,42 +16,43 @@ def lire(R, u, m=6000000, t=90, **h):
     return None, ""
 
 
+def masque(t):
+    return re.sub(r"[a-z]", "x", re.sub(r"[A-Z]", "X", re.sub(r"\d", "9", t)))
+
+
+def pdf(b, nom):
+    import subprocess
+    open("/tmp/g.pdf", "wb").write(b); subprocess.run("which pdftotext >/dev/null || (sudo apt-get -qq update && sudo apt-get -qq install -y poppler-utils) >/dev/null 2>&1; pdftotext -layout /tmp/g.pdf /tmp/g.txt; pdftotext /tmp/g.pdf /tmp/h.txt", shell=True)
+    t = open("/tmp/g.txt", encoding="utf8", errors="replace").read(); h = open("/tmp/h.txt", encoding="utf8", errors="replace").read()
+    print(f"   {nom} : texte {len(t)} ; Companies Act {len(re.findall('COMPANIES ACT', t))} ; dissol {len(re.findall('(?i)dissol', t))} ; struck {len(re.findall('(?i)struck off', t))}", flush=True)
+    return t, h
+
+
 def sonde(R):
-    s = R.r2_json("ke/stats.json"); print("[ke] base actuelle", s, flush=True)
-    try:
-        R.r2().download_file("openfirm-site", "_state/europe/ke/entreprises.parquet", "/tmp/a.parquet"); a = R.pd.read_parquet("/tmp/a.parquet")
-        print(len(a), a["source"].value_counts().head(8).to_dict(), a["numero"].str.replace(r"\d", "9", regex=True).str.replace("[A-Z]", "A", regex=True).value_counts().head(12).to_dict(), flush=True)
-    except Exception as e:
-        print(type(e).__name__, str(e)[:100])
-    for b in ("https://new.kenyalaw.org", "https://gazettes.africa", "https://tenders.go.ke", "https://www.kra.go.ke", "https://nca.go.ke", "https://www.epra.go.ke", "https://africaopendata.org", "https://open.africa"):
-        try:
-            time.sleep(1); print(b, "robots", re.sub(r"\s*\n\s*", " | ", R.get(b + "/robots.txt", 40).decode("utf-8", "replace"))[:700], flush=True)
-        except Exception as e:
-            print(b, "robots", type(e).__name__, str(e)[:100], flush=True)
-    for u in ("https://new.kenyalaw.org/gazettes/", "https://new.kenyalaw.org/gazettes/2026", "https://new.kenyalaw.org/akn/ke/officialGazette/2026-03-06/41/eng@2026-03-06", "https://new.kenyalaw.org/akn/ke/officialGazette/2026-03-06/41/eng@2026-03-06/source",
-              "https://gazettes.africa/gazettes/ke/", "https://gazettes.africa/gazettes/ke/2025",
-              "https://tenders.go.ke/", "https://tenders.go.ke/api/suppliers", "https://tenders.go.ke/api/active-tenders?perpage=5&page=1", "https://tenders.go.ke/api/ocds/tenders?fy=2023-2024",
-              "https://open.africa/api/3/action/package_search?q=kenya+companies&rows=30", "https://open.africa/api/3/action/package_search?q=kenya+business+licences&rows=30",
-              "https://www.kra.go.ke/helping-tax-payers/faqs/withholding-vat-agents", "https://nca.go.ke/contractors/", "https://www.epra.go.ke/licensees", "https://products.pharmacyboardkenya.org/ppb_admin/pages/public_view_premises.php", "https://practice.pharmacyboardkenya.org/"):
-        b, ct = lire(R, u, 40000000)
-        if not b:
-            continue
-        c = b[:3000000].decode("utf-8", "replace")
-        if "pdf" in ct:
-            open("/tmp/g.pdf", "wb").write(b); import subprocess
-            print(subprocess.run("which pdftotext; pip list 2>/dev/null | grep -i pdf; pdftotext -layout /tmp/g.pdf /tmp/g.txt; wc /tmp/g.txt; grep -icE 'dissol|struck' /tmp/g.txt; grep -oE '(PVT|CPR|C\\.|LLP|BN)[-/ .][A-Z0-9/ -]{3,14}' /tmp/g.txt | sed 's/[0-9]/9/g' | sort | uniq -c | sort -rn | head -20", shell=True, capture_output=True, text=True).stdout, flush=True); continue
-        if "json" in ct:
-            try:
-                j = json.loads(c); print("   clés", list(j)[:20] if isinstance(j, dict) else len(j))
-                if "result" in j:
-                    for p in j["result"]["results"]:
-                        print("   -", p["title"][:90], p.get("license_id"), p.get("num_resources"), p["name"][:80])
-                else:
-                    print("   ", {k: (v if isinstance(v, (int, str)) and len(str(v)) < 60 else type(v).__name__) for k, v in j.items()} if isinstance(j, dict) else list(j[0]))
-            except Exception as e:
-                print("  ", type(e).__name__)
-            continue
-        l = re.findall(r'(?:href|src|action)="([^"#]+)"', c); print("   titre", re.findall(r"<title>([^<]*)", c)[:1], len(l), "liens", [x[:110] for x in dict.fromkeys(l) if not re.search(r"\.(css|png|svg|ico|jpg)", x)][:45], "captcha" if "captcha" in c.lower() else "", flush=True)
+    b, _ = lire(R, "https://libraryir.parliament.go.ke/robots.txt"); print((b or b"")[:1500].decode("utf-8", "replace"))
+    for q in ("kenya gazette", "kenya gazette dissolution companies act"):
+        b, _ = lire(R, "https://libraryir.parliament.go.ke/server/api/discover/search/objects?dsoType=item&size=20&query=" + urllib.parse.quote(q))
+        if b:
+            r = json.loads(b)["_embedded"]["searchResult"]; print("   total", r["page"])
+            for o in r["_embedded"]["objects"][:12]:
+                x = o["_embedded"]["indexableObject"]; m = x["metadata"]; print("   -", x["name"][:80], x["uuid"], (m.get("dc.date.issued") or [{}])[0].get("value"), [v["value"][:60] for k, w in m.items() if "rights" in k or "citation" in k or "alternative" in k for v in w], flush=True)
+    b, _ = lire(R, "https://libraryir.parliament.go.ke/server/api/core/bitstreams/6b510924-6140-4e90-a662-ceff843a0138/content", 80000000)
+    if b:
+        t, h = pdf(b, "parlement"); i = t.find("COMPANIES ACT")
+        k = [m.start() for m in re.finditer("(?i)struck off|dissol", h)][:3]
+        for j in k:
+            print(masque(h[max(0, j - 500):j + 900])); print("=====")
+    b, _ = lire(R, "https://archive.gazettes.africa/robots.txt"); print((b or b"")[:600].decode("utf-8", "replace"))
+    b, _ = lire(R, "https://archive.gazettes.africa/archive/ke/2024/ke-government-gazette-dated-2024-05-24-no-71.pdf", 80000000)
+    if b:
+        t, h = pdf(b, "archive")
+        for j in [m.start() for m in re.finditer("(?i)struck off|dissol", h)][:2]:
+            print(masque(h[max(0, j - 500):j + 900])); print("=====")
+    for u in ("https://archive.gazettes.africa/archive/ke/", "https://archive.gazettes.africa/", "https://www.kebs.org/products-with-smarks/?index=9210", "https://www.kebs.org/products-with-smarks/", "https://www.ca.go.ke/node/255", "https://www.epra.go.ke/node/173", "https://brs.go.ke/", "https://agpo.go.ke/", "https://www.openduka.org/", "https://nca.go.ke/local-contractors", "https://kmhfl.health.go.ke/", "https://api.kmhfltest.health.go.ke/"):
+        b, ct = lire(R, u)
+        if b:
+            c = b.decode("utf-8", "replace"); l = re.findall(r'(?:href|src|action)="([^"#]+)"', c)
+            print("   titre", re.findall(r"<title>([^<]*)", c)[:1], "lignes", c.count("<tr"), "th", re.findall(r"<th[^>]*>\s*([^<]{1,40})", c)[:12], [x[-90:] for x in dict.fromkeys(l) if re.search(r"(?i)regist|licen|contract|list|index=|xls|csv|pdf|api", x)][:40], "captcha" if "captcha" in c.lower() else "", flush=True)
 
 
 def recolte(R):
