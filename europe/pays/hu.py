@@ -84,41 +84,12 @@ def forme(v):
 
 
 def sonde(R):
-    import io
-    G = "https://www.govcenter.hu/uzlet/Public/Uzleteklista.aspx?onk_id="
-    b, h = voir(R, G + "33"); x = b.decode("utf-8", "replace"); t = re.findall(r"(?s)<table.*?</table>", x)[1]; L = re.findall(r"(?s)<tr.*?</tr>", t)
-    print("   entêtes", cellules(L[0]), cellules(L[1]), flush=True); [print("   ", [forme(c) for c in cellules(l)], flush=True) for l in L[2:7]]
-    print("   listes", re.findall(r'(?s)<select[^>]*(?:aktiv|darab)[^>]*>.*?</select>', x), re.findall(r"<input[^>]*(?:submit|button)[^>]*>", x)[:4], flush=True); print("   haut", [forme(v) if 0 else v for v in re.findall(r"(?i)[^<>]{0,60}(?:tal.lat|els. 200|darab)[^<>]{0,60}", x)][:6], flush=True)
-    c = {k: H.unescape(v) for k, v in re.findall(r'<input type="hidden" name="([^"]+)"[^>]*value="([^"]*)"', x)}
-    n = lambda s_: next(iter(re.findall(r'<(?:select|input)[^>]*name="([^"]*' + s_ + r')"', x)), None)
-    o = re.search(r'(?s)<select[^>]*szurdarabDDL.*?</select>', x); v = re.findall(r'value="([^"]*)"[^>]*>([^<]*)', o.group(0)) if o else []; print("   options", v, flush=True)
-    d = {**c, n("szurnevText"): "", n("szurcimText"): "", n("szuruzemeltetoText"): "", n("szuraktivDDL"): (re.findall(r'(?s)<select[^>]*szuraktivDDL.*?value="([^"]*)"', x) or [""])[0], n("szurtermekDDL"): (re.findall(r'(?s)<select[^>]*szurtermekDDL.*?value="([^"]*)"', x) or [""])[0], n("SzuresBtn"): (re.findall(r'<input[^>]*SzuresBtn[^>]*value="([^"]*)"', x) or [""])[0]}
-    for val, lib in v[:3]:
+    for u in ("https://kernyilvantartas.zalajaras.hu/public/", "http://kernyilvantartas.zalajaras.hu/public/", "https://oknyir.kh.gov.hu/", "https://oknyir.kh.gov.hu/Kereses/Uzlet"):
+        print("[hu]", u, "autorisé" if permis(R, u) else "interdit ou illisible", flush=True)
         try:
-            time.sleep(2); y = urllib.request.urlopen(urllib.request.Request(G + "33", data=urllib.parse.urlencode({**d, n("szurdarabDDL"): val}).encode(), headers=R.UA), timeout=120).read().decode("utf-8", "replace")
-            q = re.findall(r"(?s)<table.*?</table>", y); print("   envoi", lib, len(y), [len(re.findall("<tr", z)) for z in q], flush=True)
+            urllib.request.urlopen(urllib.request.Request("/".join(u.split("/")[:3]) + "/robots.txt", headers=R.UA), timeout=30)
         except Exception as e:
-            print("   envoi", lib, type(e).__name__, str(e)[:100], flush=True)
-    r = {}
-    for i in list(range(3, 33)) + [40, 60, 80, 150, 200, 250, 300, 350, 400, 450, 550, 600, 700, 800, 900, 1100, 1500, 2000, 3000, 3100]:
-        try:
-            time.sleep(1); y = urllib.request.urlopen(urllib.request.Request(G + str(i), headers=R.UA), timeout=60).read().decode("utf-8", "replace"); r[i] = len(re.findall("<tr", y)) - 8
-        except Exception as e:
-            r[i] = type(e).__name__ + str(getattr(e, "code", ""))
-    print("   lignes par onk_id", r, flush=True)
-    N = "https://nav.gov.hu/pfile/file?path=/ado/szja1_1/kimutatasok_elszamolasok/civil-szervezetek/"
-    b, h = voir(R, N + "egyszaz_kiut_2026/Szja_1-os_felajanlasban_reszesult_regisztralt_civil_kedvezmenyezettek_2026.xlsx", 30000000)
-    if b:
-        d = R.pd.read_excel(io.BytesIO(b), header=None, dtype=str); print("   civil", d.shape, [[str(v)[:60] for v in l] for l in d.head(4).values.tolist()][:3], [forme(v) for v in d.iloc[len(d) // 2]], flush=True)
-    for f in ("eu-kereso/eu.csv", "CartoDB/EU_2007_2013_tamogatas.csv"):
-        b, h = voir(R, "https://raw.githubusercontent.com/atlatszo/data/master/" + f, 60000000)
-        if b:
-            l = b.decode("utf-8", "replace").splitlines(); print("   ", f, len(l), l[0][:500], "|", [forme(v) for v in re.split("[,;\t]", l[5])][:25], flush=True)
-    for u in ("https://nav.gov.hu/adatbazisok/jovedekei_engedelyesek_1417768231425", "https://nav.gov.hu/adatbazisok/bejelentkezesi_kotelezettseget_elmulaszto_adozok", "https://nav.gov.hu/adatbazisok/adoslista/archiv_listak"):
-        b, h = voir(R, u); x = (b or b"").decode("utf-8", "replace"); print("   scripts", [v for v in re.findall(r"""["'](https?://[^"' ]+|/[a-z][^"' ]{5,120})["']""", x) if re.search("(?i)adatb|csv|zip|xls|leker|kozzetetel|jovedek", v) and not v.startswith("/adatbazisok")][:20], len(re.findall("<table", x)), flush=True)
-    b, h = voir(R, "https://www.enhat.mekh.hu/s/Nagyvallalati_regisztraciok_2021_20220215.xlsx", 9000000)
-    if b:
-        d = R.pd.read_excel(io.BytesIO(b), header=None, dtype=str); print("   mekh", d.shape, [[str(v)[:40] for v in l] for l in d.head(2).values.tolist()], flush=True)
+            print("   ", type(e).__name__, str(e)[:120], flush=True)
 
 
 G = "https://www.govcenter.hu/uzlet/Public/Uzleteklista.aspx?onk_id="
@@ -152,6 +123,7 @@ def finir(R, d):
     gc = cj(g["Entity.RegistrationAuthority.RegistrationAuthorityEntityID"]); lei_cj = dict(zip(gc[gc.notna()], g.loc[gc.notna(), "LEI"])); cj_lei = {v: k for k, v in lei_cj.items()}
     lei = d["lei"].copy() if "lei" in d else pd.Series(None, index=d.index, dtype=object); reg = cj(d["numero_registre"]) if "numero_registre" in d else pd.Series(None, index=d.index, dtype=object)
     reg = reg.fillna(cj(d["numero"])).fillna(lei.map(cj_lei)); d["lei"] = lei.fillna(reg.map(lei_cj)); print("[hu] GLEIF", len(g), "avec numéro de registre", len(lei_cj), "; lignes avec registre", int(reg.notna().sum()), "avec LEI", int(d["lei"].notna().sum()), flush=True)
+    es = dict(zip(g["LEI"], g["Entity.EntityStatus"].where(g["Registration.RegistrationStatus"].isin(["ISSUED", "PENDING_TRANSFER", "PENDING_ARCHIVAL"])))); q = d["lei"].map(es).eq("ACTIVE") & d["statut"].eq("autre"); d.loc[q, "statut"] = "actif"; print("[hu] actives d'après GLEIF (inscription à jour)", int(q.sum()), flush=True)
     rang = d["source"].map({S1: 0, S2: 1}).fillna(2).where(d["source"] != S3, 3) + (~d["numero"].astype(str).str.fullmatch(r"\d{8}")) * 0.5
     n0 = len(d); d["_r"] = rang; d["_reg"] = reg; d = d.sort_values("_r", kind="stable"); garde = pd.Series(True, index=d.index); vers = {}
     def reunir(cle):   # la première ligne (meilleure source) reste ; les autres lui donnent leurs valeurs manquantes
