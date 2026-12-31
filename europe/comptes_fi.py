@@ -113,4 +113,5 @@ print("actif et passif égaux :", d.execute("SELECT count(*) FILTER (abs(total_a
 d.execute(f"""CREATE TABLE t AS SELECT 'fi' pays, numero, CASE WHEN NOT precedent THEN debut END debut, CASE WHEN precedent THEN CAST(cloture - INTERVAL 1 YEAR AS DATE) ELSE cloture END fin, false consolide, 'EUR' devise,
     {", ".join(E)}, NULL::DOUBLE ebitda, NULL::DOUBLE effectif, NULL::DOUBLE endettement_pct, false resultat_confidentiel, CASE WHEN NOT precedent THEN depose END depose_le,
     'PRH, tilinpäätökset (avoindata.prh.fi)' AS source, 'CC BY 4.0' licence FROM a WHERE unite LIKE '%EUR%' AND total_actif IS NOT NULL""")
+d.execute("DROP TABLE b; DROP TABLE a")
 finir(d, "fi")
