@@ -140,7 +140,7 @@ def _suivre(S, urls, lire, nom):
 
 def _sans_tete(rows, groupe=None):
     """Tableau sans en-tête : la colonne des noms est celle où les formes juridiques sont les plus fréquentes."""
-    rows = [[_net(c) for c in l] for l in rows if len(l) > 1]
+    rows = [[_net(c) for c in l] for l in rows if l]
     if len(rows) < 15:
         return []
     n = max(len(l) for l in rows); part = [sum(1 for l in rows if i < len(l) and l[i] and re.search(SOC, l[i])) / len(rows) for i in range(n)]
@@ -285,6 +285,7 @@ def _export(S, base, nom):   # unions d'exportateurs : nom et adresse, jamais le
 def _groupes(S, page, motif, nom, suite=None):   # une page HTML par groupe de métiers
     import html as H
     t = _txt(S(page)); u = _base(S, t); L = list(dict.fromkeys(urllib.parse.urljoin(u, H.unescape(h)) for h in re.findall(r"""href=["']([^"']+)""", t) if re.search(motif, urllib.parse.unquote(H.unescape(h))))); print(f"[tr] {nom} : {len(L)} groupes", flush=True)
+    L = [page] + [v for v in L if urllib.parse.unquote(v).split("://")[1] != urllib.parse.unquote(page).split("://")[1]] if suite is None else L   # la page de départ peut elle-même être un groupe
     def lire(v):
         out = []; vus = set()
         for p in range(1, 400):
@@ -341,8 +342,8 @@ def _sites(R):
         ("torbali", "Torbalı Ticaret Odası", "İzmir", "actif", s(lambda S: _listes(R, S, "https://torbalito.org.tr/sayfa/uye-firmalarimiz", r"(?i)faal[^/]*[.]xlsx", "torbali"))),
         ("bartin", "Bartın Ticaret ve Sanayi Odası", "Bartın", None, s(lambda S: _groupes(S, "https://bartintso.org.tr/uyelerimiz", r"bartintso.org.tr/uyelerimiz/[0-9]+-meslek-grubu$", "bartin"))),
         ("van", "Van Ticaret ve Sanayi Odası", "Van", None, s(lambda S: _groupes(S, "https://www.vantso.org.tr/guncel-uye-listesi", r"guncel-uye-listesi/[0-9][^?]*$", "van", "p"))),
-        ("corlu", "Çorlu Ticaret ve Sanayi Odası", "Tekirdağ", None, s(lambda S: _groupes(S, "https://www.corlutso.org.tr/content-181-meslek_komiteleri.html", r"(?i)meslek_grubu_?(uye|firma|liste)", "corlu"))),
-        ("bilecik", "Bilecik Ticaret ve Sanayi Odası", "Bilecik", None, s(lambda S: _groupes(S, "https://bileciktso.org.tr/1MeslekGrubu%C3%9CyeFirmalar/tabid/21872/Default.aspx", r"(?i)[0-9]+\.?MeslekGrubu.{0,8}yeFirmalar", "bilecik"))),
+        ("corlu", "Çorlu Ticaret ve Sanayi Odası", "Tekirdağ", None, s(lambda S: _groupes(S, "https://www.corlutso.org.tr/content-1426-2_meslek_grubu_uyeleri.html", r"(?i)meslek_grubu_uyeleri", "corlu"))),
+        ("bilecik", "Bilecik Ticaret ve Sanayi Odası", "Bilecik", None, s(lambda S: _groupes(S, "https://bileciktso.org.tr/1MeslekGrubu%C3%9CyeFirmalar/tabid/21872/Default.aspx", r"(?i)grubu.{0,8}yefirmalar", "bilecik"))),
         ("tire", "Tire Ticaret Odası", "İzmir", None, s(lambda S: _groupes(S, "https://tireto.org.tr/uye-islemleri/meslek-gruplari/1-meslek-grubu-uye-listesi/", r"[0-9]+-meslek-grubu-uye-listesi", "tire"))),
         ("yalvac", "Yalvaç Ticaret ve Sanayi Odası", "Isparta", None, s(lambda S: _page_tables(_txt(S("https://yalvactso.org.tr/uye-bilgi-sorgulama"))))),
         ("simav", "Simav Ticaret ve Sanayi Odası", "Kütahya", None, s(lambda S: _page_tables(_txt(S("https://www.simavtso.org.tr/Anasayfa/uyelistesi/logo"))))),
@@ -404,16 +405,8 @@ def _tout(R, codes=None):
 
 
 def sonde(R):
-    S = _session(R)
-    for u, m in (("https://tireto.org.tr/uye-islemleri/meslek-gruplari/2-meslek-grubu-uye-listesi/", "<table"), ("https://www.tarsustso.org.tr/uye-ara/", "<table|<form|ajax"), ("https://korfezto.org.tr/uyelerimiz", "(?i)ltd|limited ş"), ("https://www.corlutso.org.tr/content-181-meslek_komiteleri.html", "(?i)uyeleri|üyeleri"), ("https://www.cayelitso.org.tr/sayfa/meslek-gruplarina-gore-uyelerimiz", "(?i)[.]xls")):
-        try:
-            t = _txt(S(u)); M = lambda c: re.sub(r"[0-9]", "9", re.sub(r"[^\W\d_]", "x", c)); a = [x.start() for x in re.finditer(m, t)]
-            print(f"[d] {u} : {len(t)} o ; captcha {bool(_captcha(t))} ; {len(a)} ; {[re.sub(chr(92) + 's+', ' ', ''.join(p if p.startswith('<') else M(p) for p in re.findall('<[^>]*>|[^<]+', t[max(0, k - 200):k + 900]))) for k in (a[:1] + a[len(a) // 2:len(a) // 2 + 1])]}", flush=True)
-        except Exception as e:
-            print(f"[d] {u} : {type(e).__name__} {str(e)[:120]}", flush=True)
-    d = assembler(R, _tout(R, ("izmir-to", "adiyaman", "bilecik", "tire", "cayeli", "sanliurfa", "corlu")))
-    for c, g in d.groupby(d["numero"].str.rsplit("-", n=1).str[0]):
-        print(f"[tr] {c} : {len(g)} ; sociétés {int((~g['individuelle']).sum())} ; remplies {({k: int(g[k].notna().sum()) for k in ('ville', 'activite_brute', 'x_adresse', 'x_oda_sicil', 'x_ticaret_sicil', 'x_nace', 'x_ilce')})} ; numéros uniques {g['numero'].is_unique}", flush=True)
+    d = assembler(R, _tout(R, ("tire", "bilecik", "corlu", "cayeli")))
+    print(f"[tr] total {len(d)} ; sociétés {int((~d['individuelle']).sum())} ; numéros uniques {d['numero'].is_unique}", flush=True)
 
 
 def recolte(R):
