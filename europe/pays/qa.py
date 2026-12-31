@@ -1,24 +1,5 @@
-"""Qatar : portail national de données ouvertes (Opendatasoft) et listes officielles."""
+"""Qatar : listes officielles réunies (CRA, QFCRA, bourse, QDB, ministère de la Santé). Le registre du commerce (MOCI) ne répond pas."""
 import json, re, urllib.parse
-
-
-def essai(R, P, u, n=0, **k):
-    try:
-        c, e, b = P.lire(u, **k)
-        print(f"[qa] {u[:150]} : {c} {e.get('Content-Type')} {len(b)} octets", flush=True)
-        return c, e, b
-    except Exception as x:
-        print(f"[qa] {u[:150]} : {type(x).__name__} {str(x)[:160]}", flush=True)
-        return 0, {}, b""
-
-
-def squelette(R, x, mot, n=2, l=1800):
-    for m in list(re.finditer(mot, x))[:n]:
-        s = x[max(0, m.start() - 200):m.start() + l]
-        s = re.sub(r">([^<]+)<", lambda q: ">" + (R.masque(q.group(1).strip()) if q.group(1).strip() else "") + "<", s)
-        s = re.sub(r'((?:href|src|alt|title|value|data-[\w-]+|onclick)=")([^"]*)"', lambda q: q.group(1) + R.masque(q.group(2)) + '"', s)
-        s = s[s.find("<"):s.rfind(">") + 1]
-        print("   squelette", re.sub(r"\s+", " ", s)[:850], flush=True)
 
 
 import html as H
@@ -37,40 +18,115 @@ def champs(x):   # champs cachés et listes d'un formulaire ASP.NET
     return f
 
 
-def sonde(R):
-    P = R.Poli()
-    c, e, b = essai(R, P, "https://www.cra.gov.qa/en/Services/ICT-Business/ICT-Business-List/ICT-Business-Directory"); x = b.decode("utf-8", "replace")
-    squelette(R, x, r'class="details-part"', 1, 3200); print("   suite"); i = x.find('class="details-part"'); squelette(R, x[i + 700:], r'<', 1, 3200)
-    print("   cra pages", sorted({int(n) for n in re.findall(r"[?&]page=(\d+)", x)})[-3:], [txt(t)[:60] for t in re.findall(r'(?s)<(?:strong|label|b)[^>]*>(.*?)</', x[x.find("<main"):])][:14])
+CRA = "https://www.cra.gov.qa/en/Services/ICT-Business/ICT-Business-List/ICT-Business-Directory"
+CLE = lambda n: re.sub(r"(WLL|LLC|QPSC|QSC|QFZLLC|SPC|COMPANY|CO|LTD|LIMITED)$", "", re.sub(r"[^\w]", "", re.sub(r"\(.*?\)", " ", str(n)).upper()))
+
+
+def lire_cra(R, P):   # registre des entreprises du numérique (régulateur CRA) : numéro du registre du commerce publié
+    import collections
+    L, vus, etq, der, p = [], set(), collections.Counter(), 1, 1
+    while p <= der and p <= 400:
+        c, e, b = P.lire(f"{CRA}?page={p}"); x = b.decode("utf-8", "replace"); C = x.split('class="details-part"')[1:]
+        if c != 200 or not C:
+            print("[qa] cra : page", p, "HTTP", c, len(b), "sans fiche, arrêt"); break
+        der = max([der] + [int(n) for n in re.findall(r"[?&]page=(\d+)", x)]); neuf = 0
+        for t in C:
+            s = {txt(a): txt(v) for a, v in re.findall(r'(?s)class="Subitem"[^>]*>\s*<p>(.*?)</p>\s*<h6>(.*?)</h6>', t)}; etq.update(s.keys())
+            nom = txt((re.search(r"(?s)<h5[^>]*>(.*?)</h5>", t) or [0, ""])[1]); cr = next((v for k, v in s.items() if re.search(r"(?i)commercial reg", k)), "")
+            act = list(dict.fromkeys(txt(a) for a in re.findall(r'(?s)class="bages-wraper"[^>]*>(.*?)</div>', t))); k = (nom, cr)
+            if k not in vus:
+                vus.add(k); neuf += 1; L.append({"nom": nom, "cr": re.sub(r"\s", "", cr), "act": act, "lic": next((v for q, v in s.items() if re.search(r"(?i)licen|permit", q)), "")})
+        if not neuf:
+            print("[qa] cra : page", p, "sans nouveauté, arrêt"); break
+        p += 1
+    print("[qa] cra :", len(L), "entreprises, pages lues", p - 1, "sur", der, "| champs", dict(etq), "| numéros RC", {R.masque(q["cr"]) for q in L}, flush=True)
+    return [{"numero": q["cr"] if re.fullmatch(r"\d{1,7}(/\d+)?", q["cr"]) else "", "nom": q["nom"], "activite_brute": q["act"][0] if q["act"] else None, "x_activites": " ; ".join(q["act"]) or None, "x_licence_commerciale": q["lic"] or None, "source": "CRA (régulateur du numérique), annuaire des entreprises TIC"} for q in L]
+
+
+def lire_qfcra(R, P):
+    L = []
     for k in ("authorised", "dnfbp"):
-        c, e, b = essai(R, P, f"https://www.qfcra.com/public_registers/search-{k}-firms"); x = b.decode("utf-8", "replace")
-        L = [[txt(t) for t in re.findall(r"(?s)<td[^>]*>(.*?)</td>", r)] for r in re.split(r"<tr[^>]*>", x[x.find('id="tableData"'):])]; L = [l for l in L if len(l) >= 2]
-        print("  ", k, len(L), [txt(t) for t in re.findall(r"(?s)<th[^>]*>(.*?)</th>", x)][:8], "colonnes", {len(l) for l in L}, "| statut", R.pd.Series([l[2] for l in L if len(l) > 3 and len(l[2]) < 30]).value_counts().to_dict(), "| dates", {R.masque(l[3]) for l in L if len(l) > 4}, {R.masque(l[4]) for l in L if len(l) > 4})
-    c, e, b = essai(R, P, "https://www.qdb.qa/en/develop-your-business/access-to-global-markets/exporters-directory"); x = b.decode("utf-8", "replace")
-    m = re.search(r'(?s)<script id="__NEXT_DATA__"[^>]*>(.*?)</script>', x)
-    if m:
-        s = [q for q in json.loads(m.group(1))["props"]["pageProps"]["layoutData"]["sitecore"]["route"]["placeholders"]["jss-main"] if "exporter-set" in (q.get("fields") or {})][0]["fields"]["exporter-set"]
-        K = {}
-        for q in s:
-            for k, v in (q.get("fields") or {}).items():
-                v = v.get("value", "objet") if isinstance(v, dict) else type(v).__name__; K.setdefault(k, []).append(v)
-        print("   qdb", len(s), {k: (sum(1 for a in v if a), R.masque(next((a for a in v if a), "")) if not isinstance(v[0], dict) else "dict") for k, v in K.items()})
-    c, e, b = essai(R, P, "https://www.qe.com.qa/wp/mw_app/mw.php", data=b"f=MarketWatch", entetes={"Content-Type": "application/x-www-form-urlencoded"})
-    try:
-        d = json.loads(b)["rows"]; print("   qe", len(d), list(d[0]), R.pd.Series([q.get("CompType") for q in d]).value_counts().to_dict())
-    except Exception as z:
-        print("   qe", type(z).__name__)
-    c, e, b = essai(R, P, MOPH); x = b.decode("utf-8", "replace")
-    print("   moph types", [txt(t) for t in re.findall(r"(?s)<option[^>]*>(.*?)</option>", x)][:23]); print("   moph liens", [H.unescape(h)[-260:] for h in re.findall(r'href="(javascript:WebForm_DoP[^"]+)"', x)][-8:])
-    squelette(R, x, r'abroad-list-item', 1, 900)
-    f = champs(x); print("   champs", len(f), [n[-40:] for n in f if "ddl" in n]); G = [H.unescape(h) for h in re.findall(r'href="(javascript:WebForm_DoP[^"]+)"', x)]
-    g = [re.search(r'PostBackOptions\("([^"]+)", "([^"]*)"', h) for h in G]; g = [q for q in g if q]
-    print("   éléments page 1", x.count("abroad-list-item"))
-    if g:
-        f["__EVENTTARGET"], f["__EVENTARGUMENT"] = g[min(1, len(g) - 1)].groups()
-        c, e, b = essai(R, P, MOPH, data=urllib.parse.urlencode(f).encode(), entetes={"Content-Type": "application/x-www-form-urlencoded"}); y = b.decode("utf-8", "replace")
-        N = lambda z: [txt(t) for t in re.findall(r"(?s)abroad-list-item.*?<h4[^>]*>(.*?)</h4>", z)]; print("   page 2 :", len(N(y)), "communs avec la page 1 :", len(set(N(x)) & set(N(y))), "liens", len(re.findall(r'href="(javascript:WebForm_DoP[^"]+)"', y)))
+        c, e, b = P.lire(f"https://www.qfcra.com/public_registers/search-{k}-firms"); x = b.decode("utf-8", "replace")
+        for r in re.split(r"<tr[^>]*>", x[x.find('id="tableData"'):]):
+            l = [txt(t) for t in re.findall(r"(?s)<td[^>]*>(.*?)</td>", r)]
+            if len(l) >= 2 and l[0]:
+                st = l[2] if len(l) > 4 else ""
+                L.append({"numero": "QFC-" + l[1], "nom": l[0], "statut": "actif" if st == "Authorised" else "autre", "x_statut_agrement": st or None, "x_date_agrement": l[3] if len(l) > 4 else None, "activite_brute": "Services financiers" if k == "authorised" else "Profession désignée (DNFBP)", "source": "QFCRA, registre public des sociétés du Qatar Financial Centre"})
+    print("[qa] qfcra :", len(L), R.pd.Series([q["x_statut_agrement"] for q in L]).value_counts().to_dict(), flush=True); return L
+
+
+def lire_qe(R, P):
+    c, e, b = P.lire("https://www.qe.com.qa/wp/mw_app/mw.php", data=b"f=MarketWatch", entetes={"Content-Type": "application/x-www-form-urlencoded"})
+    L = [{"numero": "ISIN-" + str(q.get("ISIN") or q["Symbol"]), "nom": txt(q.get("CompanyLongEN") or q.get("CompanyEN")), "statut": "actif", "activite_brute": q.get("SectorEN"), "x_isin": q.get("ISIN"), "x_symbole": q.get("Symbol"), "x_nom_arabe": q.get("CompanyLongAR"), "source": "Qatar Stock Exchange, sociétés cotées"} for q in json.loads(b)["rows"] if q.get("CompType") in ("COMP", "QFC")]
+    print("[qa] bourse :", len(L), flush=True); return L
+
+
+def lire_qdb(R, P):   # ni dirigeant, ni téléphone, ni adresse électronique
+    c, e, b = P.lire("https://www.qdb.qa/en/develop-your-business/access-to-global-markets/exporters-directory")
+    d = json.loads(re.search(r'(?s)<script id="__NEXT_DATA__"[^>]*>(.*?)</script>', b.decode("utf-8", "replace")).group(1))
+    s = [q for q in d["props"]["pageProps"]["layoutData"]["sitecore"]["route"]["placeholders"]["jss-main"] if "exporter-set" in (q.get("fields") or {})][0]["fields"]["exporter-set"]; L = []
+    for q in s:
+        f = q["fields"]; v = lambda k: txt(str((f.get(k) or {}).get("value") or "")) if isinstance(f.get(k), dict) else ""
+        tags = [txt(str(((t.get("fields") or {}).get("tag-name") or (t.get("fields") or {}).get("title") or {}).get("value") or t.get("displayName") or "")) for t in (f.get("exporter-category-tags") or []) if isinstance(t, dict)] if isinstance(f.get("exporter-category-tags"), list) else [v("exporter-category-tags")]
+        L.append({"numero": "QDB-" + str(q["id"]).strip("{}").lower()[:13], "nom": v("exporter-name"), "activite_brute": next((t for t in tags if t), None), "x_type": v("exporter-type") or None, "x_adresse": v("address-value") or None, "x_codes_douaniers": v("hs-code-value") or None, "source": "Qatar Development Bank, annuaire des exportateurs"})
+    print("[qa] exportateurs :", len(L), "avec secteur", sum(1 for q in L if q["activite_brute"]), flush=True); return L
+
+
+def lire_moph(R, P):   # pages suivantes par les boutons du formulaire public, une à une
+    import hashlib
+    c, e, b = P.lire(MOPH); x = b.decode("utf-8", "replace"); L = {}; p = 1; faits = set()
+    while p <= 400:
+        n0 = len(L)
+        for t in x.split("abroad-list-item")[1:]:
+            nom, ty = (txt((re.search(rf"(?s)<{h}[^>]*>(.*?)</{h}>", t) or [0, ""])[1]) for h in ("h4", "h5")); zone = txt((re.search(r'(?s)fa-hospital".*?<span[^>]*>(.*?)</span>', t) or [0, ""])[1])
+            if nom:
+                L.setdefault(nom.upper(), {"numero": "MOPH-" + hashlib.sha1(nom.upper().encode()).hexdigest()[:12], "nom": nom, "activite_brute": ty or "Établissement de santé", "source": "Ministère de la Santé publique, établissements de santé"})
+        G = [(H.unescape(h), txt(t)) for h, t in re.findall(r'(?s)<a\b[^>]*href="(javascript:WebForm_DoP[^"]*(?:rptPaging|lnk)[^"]*)"[^>]*>(.*?)</a>', x)]
+        if p == 1:
+            print("[qa] santé : boutons", [(re.sub(r".*?ctl00\$rpt", "rpt", re.search(r'"([^"]+)"', h).group(1)), t[:12]) for h, t in G], flush=True)
+        g = next((h for h, t in G if t == str(p + 1)), None) or (next((h for h, t in G if t in (">", "»", "...", "Next", "›")), None) if G else None)
+        if not g or (p > 1 and len(L) == n0):
+            break
+        f = champs(x); f["__EVENTTARGET"] = re.search(r'"([^"]+)"', g).group(1); f["__EVENTARGUMENT"] = ""
+        c, e, b = P.lire(MOPH, data=urllib.parse.urlencode(f).encode(), entetes={"Content-Type": "application/x-www-form-urlencoded"}); x = b.decode("utf-8", "replace"); p += 1
+        if c != 200:
+            print("[qa] santé : HTTP", c); break
+    print("[qa] santé :", len(L), "établissements,", p, "pages", flush=True); return list(L.values())
+
+
+def assembler(R):
+    P = R.Poli(); T = []
+    for f in (lire_cra, lire_qfcra, lire_qe, lire_qdb, lire_moph):
+        try:
+            T += f(R, P)
+        except Exception as z:
+            print(f"[qa] {f.__name__} : {type(z).__name__} {str(z)[:160]}", flush=True)
+    vus, S = {}, []
+    for q in T:   # une société lue dans deux listes : une seule ligne, la première source prime
+        k = CLE(q["nom"])
+        if len(k) < 2:
+            continue
+        if not q["numero"]:
+            import hashlib; q["numero"] = "CRA-" + hashlib.sha1(k.encode()).hexdigest()[:12]
+        if k in vus:
+            for c, v in q.items():
+                if v and not vus[k].get(c):
+                    vus[k][c] = v
+            if q.get("statut") == "actif":
+                vus[k]["statut"] = "actif"
+            continue
+        vus[k] = q; S.append(q)
+    d = R.pd.DataFrame(S).drop_duplicates("numero"); d["pays"] = "qa"; d["id"] = "qa:" + d["numero"]; d["statut"] = d["statut"].fillna("autre"); d["licence"] = "licence non précisée"; d["individuelle"] = False
+    d["numero_registre"] = d["numero"].where(d["source"].str.startswith("CRA") & ~d["numero"].str.startswith("CRA-")); print("[qa] réunion :", len(T), "lignes lues,", len(d), "sociétés", d["source"].value_counts().to_dict(), "| avec numéro du registre du commerce", int(d["numero_registre"].notna().sum()), "| noms vides", int((d["nom"] == "").sum()), flush=True)
+    return d
+
+
+def sonde(R):
+    assembler(R)
 
 
 def recolte(R):
-    raise RuntimeError("pas encore écrit")
+    d = assembler(R)
+    if d["source"].nunique() < 4 or len(d) < 400:
+        raise RuntimeError("lecture incomplète, rien n'est écrit")
+    R.ecrire("qa", R.avec_ancienne("qa", d), {"source": "CRA, QFCRA, Qatar Stock Exchange, Qatar Development Bank, ministère de la Santé, GLEIF", "licence": "licence non précisée (GLEIF : CC0)", "lu_le": R.time.strftime("%Y-%m-%d"), "partiel": True, "note": "listes officielles réunies ; le registre du commerce (MOCI) n'est pas lisible"})
