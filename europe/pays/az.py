@@ -58,6 +58,10 @@ def aqta(R):
     if not k:
         raise RuntimeError("az : clé absente")
     P = R.Poli(3.0); L = R.Lente("az", [["product-subjects", 1], ["product-objects-with-activity", 1], ["product-objects", 1]], 0); V = L.e["vus"]; suite = 0; fini = True
+    sans = lambda u: None if re.fullmatch(r"\d{8,}", u or "") else u   # certains numéros d'enregistrement sont des VÖEN : jamais gardés pour une personne
+    for r in V.values():
+        if r["p"]:
+            r["u"] = sans(r["u"])
     try:
         while L.tour():
             ch, page = L.e["file"][0]; j = None
@@ -84,7 +88,7 @@ def aqta(R):
                 n = net(x.get("SubjectName")); v = re.sub(r"\D", "", str(x.get("IdentityNumber") or "")); I = ((x.get("Info") or {}).get("ActivityInfo")) or []
                 if not n:
                     continue
-                p = personne(n, v); r = {"n": n, "p": p, "v": "" if p else v, "g": hmac.new(k, (v or bas(n)).encode(), hashlib.sha256).hexdigest()[:24] if p else (v or "?" + bas(n)), "u": net(x.get("UnicalNumber")), "d": str(x.get("RegistrationDate") or "")[:10], "vi": ville(x.get("CurrentAddress")),
+                p = personne(n, v); r = {"n": n, "p": p, "v": "" if p else v, "g": hmac.new(k, (v or bas(n)).encode(), hashlib.sha256).hexdigest()[:24] if p else (v or "?" + bas(n)), "u": sans(net(x.get("UnicalNumber"))) if p else net(x.get("UnicalNumber")), "d": str(x.get("RegistrationDate") or "")[:10], "vi": ville(x.get("CurrentAddress")),
                                          "act": sorted({" / ".join(dict.fromkeys(q for q in (net(i.get("ActivityDirection")), net(i.get("ActivityType")), net(i.get("ActivityArea"))) if q)) for i in I} - {""})}
                 if not p:
                     r.update(a=net(x.get("CurrentAddress")), r=net(x.get("RegionalSectionName")), e=net(x.get("OrganizationName")))
@@ -125,11 +129,11 @@ def recolte(R):
         raise RuntimeError("az : lecture en cours, base non touchée")
     src = "AQTA (Agence de sécurité alimentaire), registre public des exploitants et établissements alimentaires"; L = {}
     for x in E:
-        L.setdefault(x["g"], {}).setdefault(x["u"] or x["n"], x)
+        L.setdefault(x["g"], {}).setdefault(x["u"] or json.dumps([x["d"], x["vi"], x["act"]]), x)
     O = []; cles = {}; numeros = set(); noms_p = set()
     for v, G in L.items():
         G = sorted(G.values(), key=lambda x: (x["d"] or "9", x["u"] or "")); x = G[-1]; n, v, p = x["n"], x["v"], x["p"]
-        num = v if not p and len(v) == 10 and v.endswith("1") else "AQTA-" + (G[0]["u"] or hashlib.sha1(bas(n).encode()).hexdigest()[:12]); A = list(dict.fromkeys(a for y in G for a in y["act"]))
+        num = v if not p and len(v) == 10 and v.endswith("1") else "AQTA-" + (next((y["u"] for y in G if y["u"]), None) or G[0]["g"][:16] if p else hashlib.sha1(cle(n).encode()).hexdigest()[:16]); A = list(dict.fromkeys(a for y in G for a in y["act"]))
         if num in numeros:
             num += "-" + hashlib.sha1(cle(n).encode()).hexdigest()[:6]
         numeros.add(num); o = {"numero": num, "nom": n, "forme_brute": "Fərdi sahibkar" if p else forme_de(n), "individuelle": p, "ville": x["vi"], "activite_brute": A[0][:200] if A else None, "source": src}
