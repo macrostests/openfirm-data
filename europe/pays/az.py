@@ -108,17 +108,25 @@ def nd(b):   # données que la page porte elle-même
     m = re.search(r'(?s)<script id="__NEXT_DATA__"[^>]*>(.*?)</script>', b.decode("utf-8", "replace")); return json.loads(m.group(1)) if m else None
 
 
+CHOIX = re.compile(r"mu[e]?ssise|sirket|sahibkar|subyekt|huquqi-sexs|vergi|kommersiya|cemiyyet|lisenz|re[ye]*estr|operator|provayder|obyekt|aptek|klinik|otel|mehmanxana|turizm-agent|podrat|satinalma|satinalin|tender|icaze|sertifikat|ixrac|idxal|fermer|teserrufat|bank|sigorta|istehsal|rezident|qht|assosiasiya|birlik|firma|mmc|voen|investor|dasiyici|laborator|auditor|restoran|zavod|fabrik|sexs", re.I)
+
+
+def jeux(P):   # le plan du site donne l'adresse de tous les jeux
+    c, e, b = P.lire(OD + "/sitemap.xml"); U = [H.unescape(x) for x in re.findall(r"<loc>([^<]+)</loc>", b.decode("utf-8", "replace"))]
+    return list(dict.fromkeys(OD + urllib.parse.urlsplit(u).path.replace("/az/", "/", 1) for u in U if "/@" in u and u.count("/") >= 4))
+
+
 def sonde(R):
-    P = R.Poli(); r = R.permis(OD + "/") and R.permis.__defaults__[0][OD]
-    print("[robots]", " | ".join(str(x).replace("\n", " ; ") for x in ([r.default_entry] if r.default_entry else []) + r.entries)[:1500], flush=True)
-    c, e, b = P.lire(OD + "/page/term-of-use"); t = txt(b.decode("utf-8", "replace")); print("[conditions]", t[900:7500], flush=True)
-    for u in ("/search", "/search?page=2", "/search?start=20", "/organizations", "/sitemap.xml"):
-        if not R.permis(OD + u):
-            print("[interdit]", u); continue
-        c, e, b = P.lire(OD + u); j = nd(b); t = b.decode("utf-8", "replace")
-        L = list(dict.fromkeys(re.findall(r'href="(/@[^"]+)"', t))); print(f"[page] {u} : {c}, {len(b)} o, {len(L)} jeux, empreinte {hash(tuple(L)) % 9999}, pages {sorted(set(re.findall(r'href="([^"]*page=[^"]*)"', t)))[:4]}", flush=True)
-        if j:
-            print("[page] forme", cles(j)[:1500], flush=True)
-        if u == "/search" and L:
-            c, e, b = P.lire(OD + L[0]); print(f"[jeu] {c}, {len(b)} o, forme {cles(nd(b) or {})[:2500]}", flush=True); t = b.decode("utf-8", "replace")
-            print("[jeu] liens", [urllib.parse.unquote(x)[-120:] for x in dict.fromkeys(re.findall(r'href="([^"]+)"', t)) if "_next" not in x][:50], flush=True)
+    from collections import Counter
+    P = R.Poli(); J = jeux(P); S = [u for u in J if CHOIX.search(u.rsplit("/", 1)[1])]
+    print(f"[plan] {len(J)} jeux, {len(S)} retenus", flush=True); O = Counter(u.split("/@")[1].split("/")[0] for u in J)
+    print("[org]", O.most_common(160), flush=True)
+    G = {}
+    for u in S:
+        o, n = u.split("/@")[1].split("/", 1); G.setdefault(o, []).append(n[:75])
+    for o in sorted(G, key=lambda o: -len(G[o])):
+        for i in range(0, len(G[o]), 10):
+            print(f"[jeux] {o} : {' | '.join(G[o][i:i + 10])}", flush=True)
+    for u in S[:3]:
+        c, e, b = P.lire(u); t = b.decode("utf-8", "replace"); print(f"[jeu] {c}, {len(b)} o, {cles(nd(b) or {})[:1500]}", flush=True)
+        print("[jeu] liens", [urllib.parse.unquote(x)[-140:] for x in dict.fromkeys(re.findall(r'href="([^"]+)"', t)) if re.search("download|resource|dataset|upload", x)][:15], flush=True)
