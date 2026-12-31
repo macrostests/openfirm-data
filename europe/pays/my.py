@@ -44,24 +44,34 @@ def sonde(R):
             return [len(o)] + ([forme(o[0], k + 1)] if o else [])
         return o if isinstance(o, int) and k < 3 else type(o).__name__
     import http.cookiejar
-    def net(z):
-        return re.sub(r">[^<{]{45,}<", ">T<", re.sub(r"JSON\.parse\('.*?'\)", "JSON", re.sub(r'(?:class|style|d)="[^"]*"', "", re.sub(r"\s+", " ", z))))
     P = "https://myprocurement.treasury.gov.my/"
-    x = page(P + "archive/results-tender"); z = net(x); i = z.find("procurement_number"); ii = z.find("Paparan:")
-    print("  A", z[max(0, i - 1800):i + 300]); print("  B", z[max(0, ii - 3500):ii + 2500], flush=True)
-    c, t, k = _lire(R, P + "build/assets/app-BpZ3Pvt8.js"); k = k.decode("utf-8", "replace") if c == 200 else ""; print("  js", len(k), sorted(set(re.findall(r"""["'`]/[a-z][^"'`\s]{3,80}["'`]""", k)))[:40])
-    for u in ("archive/results-tender?page=1", "archive/results-tender?procurement_number=&per_page=100&page=2", "archive/results-tender?perPage=100"):
-        x = page(P + u); print("   ", u, len(re.findall("(?i)sdn", x)), re.findall(r"dari\s+(?:<[^>]+>\s*)*[\d,]+[^<]{0,30}|[\d,]+\s*hasil", x)[:4])
+    x = page(P + "archive/results-tender"); z = re.sub(r"\s+", " ", x); i = z.find("function procurements()"); print("  JS", z[i:i + 6500], flush=True)
+    # ECOS : formulaire des paramètres, puis une recherche vide
+    op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar())); op.addheaders = list(R.UA.items())
+    B = "https://ecos.st.gov.my/ms/senarai-kontraktor-elektrik-berdaftar"; x = op.open(B, timeout=90).read().decode("utf-8", "replace")
+    u = re.search(r'\$\.get\("([^"]+RESOURCE_PARAM_FORM[^"]*)"', x).group(1); time.sleep(1.2)
+    try:
+        j = op.open(u + "&uiId=2", timeout=90).read().decode("utf-8", "replace"); j = json.loads(j); print("== ecos", j.get("path"), [re.sub(r"\s+", " ", q.get("element", ""))[:700] for q in j["output"]], flush=True)
+    except Exception as e:
+        print("== ecos", type(e).__name__, str(e)[:100])
     # MOTAC
-    x = page("https://www.motac.gov.my/kategori-semakan-new/agensi-pelancongan-tobtab/"); z = re.sub(r"\s+", " ", x)
-    for m in re.findall(r"(?is)<script[^>]*>(.*?)</script>", z):
-        if "motac" in m and re.search(r"ajax|fetch", m) and "semakan" in m:
-            print("  js", len(m), [m[max(0, q.start() - 250):q.end() + 450] for q in re.finditer(r"ajax\(|fetch\(|FormData\(", m)][:4])
-    print("  fichiers", [q for q in re.findall(r'src=[\'"]([^\'"]+\.js[^\'"]*)', z) if "semakan" in q]); i = z.find("motac-semakan-container\""); print("  bloc", net(z[i - 100:i + 4500])); i = z.find("motac-card-list"); 
-    print("  pagination", [z[q.start() - 80:q.end() + 300] for q in re.finditer(r"class=\"[^\"]*pagin[^\"]*\"", z)][:4], "data-", sorted(set(re.findall(r"data-(?:total|page|max|term|category|per)[a-z-]*=\"[^\"]*\"", z)))[:20], flush=True)
-    # ECOS
-    x = page("https://ecos.st.gov.my/ms/senarai-kontraktor-elektrik-berdaftar"); z = re.sub(r"\s+", " ", x)
-    print("  champs", re.findall(r"(?i)<(?:input|select|option|button)[^>]*>", z)[:60]); print("  js", [m[:3500] for m in re.findall(r"(?is)<script[^>]*>(.*?)</script>", z) if "pathajax" in m][:3], "captcha" in x.lower(), flush=True)
+    for k in ("agensi-pelancongan-tobtab", "agensi-pelancongan-umrah", "hotel-berdaftar", "penggredan-hotel"):
+        time.sleep(1.2)
+        try:
+            j = json.loads(urllib.request.urlopen(urllib.request.Request("https://www.motac.gov.my/wp-admin/admin-ajax.php", data=urllib.parse.urlencode({"action": "motac_semakan_filter", "kategori": k, "search": "", "negeri": "", "klasifikasi": "", "jenis": "", "page": 2, "per_page": 200}).encode(), headers=R.UA), timeout=90).read())
+            d = j.get("data") or {}; h = d.get("html", ""); print("== motac", k, R.permis("https://www.motac.gov.my/wp-admin/admin-ajax.php"), j.get("success"), d.get("total"), d.get("showing"), "cartes", h.count('class="motac-card"'), collections.Counter(re.findall(r'class="([^"]+)"', h)).most_common(20), flush=True)
+        except Exception as e:
+            print("== motac", k, type(e).__name__, str(e)[:100], flush=True)
+    # FSQ
+    for w in ("senarai-pemegang-sijil-trust-mycatering", "senarai-pemegang-sijil-mesti", "senarai-pemegang-sijil-gmp", "senarai-pemegang-sijil-haccp", "senarai-premis-mendapat-pengiktirafan-bess"):
+        x = page("https://hq.moh.gov.my/fsq/" + w); print("  ", [q[0] for q in liens(x, r"dl\.php")])
+        for q in sorted({q[0] for q in liens(x, r"dl\.php.*xls")})[:1]:
+            c, t, d = _lire(R, "https://hq.moh.gov.my" + q.replace(" ", "%20"))
+            if c == 200:
+                import io
+                for nom, f in R.pd.read_excel(io.BytesIO(d), sheet_name=None, header=None, dtype=str).items():
+                    print("   ", f.shape, [str(v)[:25] for v in f.iloc[:6].values.ravel() if isinstance(v, str) and not re.search(r"(?i)sdn|bhd|\d{4}|enterprise", v)][:16])
+    x = page("https://hq.moh.gov.my/fsq/"); print("  ", [q[0] for q in liens(x, r"(?i)senarai|pemegang")])
 
 
 def _pdf(b):
