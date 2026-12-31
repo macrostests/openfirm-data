@@ -54,55 +54,15 @@ def rangees(t):
 masque = lambda c: re.sub(r"\d", "9", re.sub(r"[^\W\d_]", "x", c))[:40]
 
 
+# ИСУН 2020 (2020.eufunds.bg) et dfz.bg : « Request Rejected » (31.12) : ces deux sites ne sont plus interrogés.
 def sonde(R):
-    # ИСУН 2020 (2020.eufunds.bg) et dfz.bg : « Request Rejected » (31.12) : ces deux sites ne sont plus interrogés.
-    import urllib.request, http.cookiejar
+    """Avancement de la lecture et contrôle des deux registres professionnels : comptes seulement."""
     from collections import Counter
-    nombre = lambda t: len(set(x for x in re.findall(r"(?<!\d)\d{9}(?!\d)", t) if eik_valide(x)))
-    op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar())); B = "https://newregister.bcci.bg"
-    ouvre = lambda u, d=None, h={}: (time.sleep(1.2), op.open(urllib.request.Request(u, data=urllib.parse.urlencode(d).encode() if d else None, headers={**R.UA, **h}), timeout=170).read().decode("utf-8", "replace"))[1]
-    try:
-        t = ouvre(B + "/edipub/"); f = t[t.index("<form"):t.index("</form>")]
-        j = ouvre(B + re.search(r'src="(/edipub/bundles/custom[^"]+)"', t).group(1)); i = j.find("Generate: function"); print("[bg] bcci js", re.sub(r"\s+", " ", j[i:i + 2600]), flush=True)
-        print("[bg] bcci page", [re.sub(r"\s+", " ", x)[:700] for x in re.findall(r"<script[^>]*>(.*?)</script>", t, re.S) if "Generate" in x][:2], flush=True)
-        ch = {k: "" for k in re.findall(r'<(?:input|select)[^>]*name="([^"]+)"', f)}; ch.update({"RegistrationAreaId": "VID", "BusinessAddressAreaId": "-1", "CountryForeignParticipationId": "-1", "__RequestVerificationToken": re.search(r'__RequestVerificationToken"[^>]*value="([^"]+)"', f).group(1)})
-        x = ouvre(B + "/edipub/CompanyReports/Generate", ch, {"X-Requested-With": "XMLHttpRequest"}); L = rangees(x)
-        print("[bg] bcci", len(x), len(L), nombre(x), [r for r in L[:2] if not re.search(r"\d{6}", " ".join(r))], [[masque(c) for c in r] for r in L[3:6]], Counter(re.sub(r"\d+", "N", h)[:90] for h in re.findall(r'(?:href|action|class)="([^"]+)"', x)).most_common(12), flush=True)
-    except Exception as e:
-        print("[bg] bcci", type(e).__name__, str(e)[:200], flush=True)
-    def suivre(u, motif, n):
-        try:
-            if not R.permis(u):
-                print("[bg] robots", u); return
-            time.sleep(1.2); t = lisible(R.get(u, 90))
-        except Exception as e:
-            print("[bg] refus", u, str(e)[:100], flush=True); return
-        vus = {}
-        for h, x in re.findall(r'<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>', t, re.S):
-            x = re.sub(r"<[^>]+>|\s+", " ", x).strip()
-            if re.search(motif, h + " " + x, re.I):
-                vus.setdefault(html.unescape(h), x)
-        print("[bg] page", u, len(t), nombre(t), [(h[-110:], x[:90]) for h, x in vus.items()][:45], flush=True)
-        for h in [h for h in vus if re.search(r"\.(?:xlsx?|csv|ods)(?:$|\?)", h, re.I)][:n]:
-            try:
-                time.sleep(1.2); v = urllib.parse.urljoin(u, h); b = R.get(urllib.parse.quote(v, safe=":/?&=%"), 120)
-                import io
-                d = R.pd.read_csv(io.BytesIO(b), dtype=str, sep=None, engine="python") if ".csv" in v else R.pd.concat(R.pd.read_excel(io.BytesIO(b), dtype=str, sheet_name=None, header=None).values())
-                print("[bg]    fichier", h[-80:], d.shape, nombre(" ".join(d.fillna("").astype(str).agg(" ".join, axis=1))), flush=True)
-            except Exception as e:
-                print("[bg]    fichier", h[-80:], type(e).__name__, str(e)[:100], flush=True)
-    M = r"регист|register|\.xlsx?|\.csv|списък"
-    q = lambda u: urllib.parse.quote(u, safe=":/")
-    suivre(q("https://www.bda.bg/bg/регистри/регистри-на-търговци-и-производители"), M + "|търгов|аптек|дрогер", 12)
-    suivre("https://www.moew.government.bg/bg/otpaduci/registri/", M, 6)
-    suivre("https://www.moew.government.bg/bg/ministerstvo/registri/", M, 4)
-    suivre("https://crc.bg/bg/rubriki/136/publichni-registri", M, 6)
-    suivre("https://www.mi.government.bg/registri/", M, 12)
-    suivre("https://www.me.government.bg/themes-c305.html", M, 6)
-    suivre("https://www.dker.bg/bg/registri/litsenzii.html", M, 6)
-    suivre("https://rta.government.bg/bg/670", M + "|permits", 6)
-    suivre("https://rta.government.bg/bg/671", M + "|permits|htm", 6)
-    suivre("https://www.tourism.government.bg/kategorii/sektori-v-turizma", M, 8)
+    e = R.r2_json("bg-avance/etat.json") or {}; V = e.get("vus", {})
+    print("[bg] avancement : reste", len(e.get("file", [])), "jours,", len(V), "numéros,", e.get("lignes"), "lignes,", e.get("req"), "demandes, illisibles", e.get("illisibles", 0), "prochain jour", (e.get("file") or [None])[0], flush=True)
+    print("[bg] formes", Counter(forme(v[0]) for v in V.values()).most_common(16), "personnes", sum(personne(v[0], forme(v[0])) for v in V.values()), "tailles", Counter(v[4] for v in V.values()).most_common(8), "nuts", Counter(str(v[3])[:4] for v in V.values()).most_common(8), "villes", sum(bool(v[1]) for v in V.values()), flush=True)
+    T, C = transporteurs(R), constructeurs(R)
+    print("[bg] réunis", len({**V, **T, **C}), "transporteurs", len(T), "constructeurs", len(C), flush=True)
 
 
 def eik_valide(n):
