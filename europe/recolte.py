@@ -3539,6 +3539,7 @@ def hong_kong():
     x = pd.DataFrame({"numero": x["num"], "en": x["en"], "zh": x["zh"], "date_debut": x["date"], "statut": "autre", "forme_brute": x["semaine"].str.endswith("F").map({True: "Registered Non-Hong Kong Company", False: None})})
     d = pd.concat([d, x], ignore_index=True); d["nom"] = d["en"].fillna("").where(d["en"].fillna("").ne(""), d["zh"])
     j = d["date_debut"].fillna("").astype(str).str.strip(); d["date_debut"] = pd.to_datetime(j, format="%d-%m-%Y", errors="coerce").fillna(pd.to_datetime(j.str[:10], format="%Y-%m-%d", errors="coerce")).fillna(pd.to_datetime(j, format="%d/%m/%Y", errors="coerce")).dt.strftime("%Y-%m-%d")
+    d["x_nom_zh"] = d["zh"].where(d["zh"].fillna("").ne("")); d["x_adresse"] = d["adr"].fillna("").str.replace(r"\s+", " ", regex=True).str.strip(" ,").replace("", None)   # 31.12
     d["pays"] = "hk"; d["id"] = "hk:" + d["numero"].astype(str); d["source"] = "Companies Registry, Hong Kong (data.gov.hk)"; d["licence"] = "DATA.GOV.HK, conditions d'utilisation (mention de la source)"
     print(f"[hk] base : {len(d)} dont {len(vus)} vues en vie ; villes {d['ville'].value_counts().head(5).to_dict()} ; dates lues {int(d['date_debut'].notna().sum())}", flush=True)
     if len(d) < 500000:
@@ -4664,6 +4665,7 @@ def catalyst(cc, u, lien, registres, source, mini, cherches=(*"aeiouy", *"012345
         raise RuntimeError(f"{cc} : {len(d)} entités seulement, rien n'est écrit")
     d["statut"] = d["etat"].fillna("").str.lower().map(lambda x: "actif" if re.match(actifs, x) else ("radie" if re.search("remov|ceased|de-?reg|struck|cancel|expired|dissol|revoked|withdrawn|terminat|merged|convert", x) else "autre")); d["forme_brute"] = d["type"].fillna(d["registre"])
     d["date_debut"] = pd.to_datetime(d["date_debut"], errors="coerce", dayfirst=True).dt.strftime("%Y-%m-%d"); d["individuelle"] = d["registre"].eq("Business Names"); d["pays"] = cc; d["id"] = cc + ":" + d["numero"]; d["numero_registre"] = d["numero"]; d["source"] = source; d["licence"] = "consultation publique gratuite"
+    ad = d["adr"].fillna("").astype(str).str.replace(r"\s+", " ", regex=True).str.strip(" ,"); d["x_adresse"] = ad.where(ad.ne("") & ~ad.str.contains("(?i)not provided|refer to registry")); d["x_situation"] = d["etat"]   # 31.12 : sociétés seulement (écrit par ecrire_details)
     m = d["adr"].fillna("").str.split(",").map(lambda v: [w.strip() for w in v if w.strip() and w.strip() not in ("Samoa", "Solomon Islands", "Vanuatu")]); d["ville"] = m.map(lambda v: (v[-2] if len(v) > 1 else v[0]) if v else None)
     if cc == "vu":   # 28.12 : l'avant-dernière partie est la rue ; ville connue cherchée dans toute l'adresse, sinon dernière partie
         k = d["adr"].fillna("").str.extract(r"(?i)\b(port[ -]?vila|luganville|santo|lenakel|isangel|lakatoro|norsup|saratamata|sola)\b")[0].str.lower().str.replace("-", " "); d["ville"] = k.map(lambda v: None if pd.isna(v) else {"santo": "Luganville", "port vila": "Port Vila", "portvila": "Port Vila"}.get(v, v.title())).fillna(m.map(lambda v: v[-1] if v and "not provided" not in v[-1].lower() else None))
@@ -4690,7 +4692,7 @@ def iles_vierges_us():
     d["individuelle"] = d["forme_brute"].fillna("").str.contains("(?i)sole prop"); print(f"[vi] villes {d['ville'].value_counts().to_dict()} ; statuts {d['etat'].value_counts().to_dict()} ; formes {d['forme_brute'].value_counts().head(40).to_dict()} ; {d['statut'].value_counts().to_dict()}", flush=True)
     if d["statut"].eq("actif").sum() < 2000:
         raise RuntimeError("vi : statuts non reconnus, rien n'est écrit")
-    d["x_adresse"] = d["adr"].where(d["adr"].fillna("").astype(str).str.strip().ne("") & ~d["forme_brute"].fillna("").str.contains("(?i)trade ?name|sole prop|partnership")); d["x_situation"] = d["etat"]   # 31.12 : adresse du siège, sociétés seulement
+    d["x_adresse"] = d["x_adresse"].where(~d["forme_brute"].fillna("").str.contains("(?i)trade ?name|sole prop|partnership"))   # 31.12 : adresse du siège, sociétés seulement
     ecrire("vi", avec_gleif("vi", d), {"note": "registre complet (sociétés et noms commerciaux) ; ville déduite du code postal"})
 
 
