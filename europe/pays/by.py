@@ -63,16 +63,42 @@ def _forme(R, o, k="", n=0, d=None):
     return d
 
 
+SPD, COL = "https://tech.eaeunion.org/spd2", "kbdallread.service-prop-35_1-conformityDocDetailsType"
+
+
 def sonde(R):
     # 31.12 : grp.nalog.gov.by (un numéro à la fois) répond 429 après cinq demandes : ne plus l'interroger. Registre des PME (lkfl) : captcha.
-    P = R.Poli(); J = "https://api.justbel.info/api/LiquidationAPI/FindMyRequest?"
-    for a, z in (("2026-12-01", "2026-12-07"), ("01.12.2026", "07.12.2026"), ("2015-03-01", "2015-03-07"), ("2010-03-01", "2010-03-31"), ("2007-01-01", "2007-12-31")):
-        b = _essai(R, P, J + urllib.parse.urlencode({"registrationNumber": "", "name": "", "publishDateFrom": a, "publishDateTo": z, "startLiquidationDateFrom": "", "startLiquidationDateTo": "", "entityState": "all"}))
+    import time, urllib.request, urllib.error
+    P = R.Poli()
+    try:
+        c, e, b = P.lire("https://api.justbel.info/api/LiquidationAPI/FindMyRequest?" + urllib.parse.urlencode({"registrationNumber": "", "name": "", "publishDateFrom": "2026-12-01", "publishDateTo": "2026-12-07", "startLiquidationDateFrom": "", "startLiquidationDateTo": "", "entityState": "all"}))
+        print("[by] justbel", c, b.decode("utf-8", "replace")[:300] if c != 200 else len(b), flush=True)
+    except Exception as x:
+        print("[by] justbel", type(x).__name__, str(x)[:100], flush=True)
+    T = {"Content-Type": "text/plain", "Accept": "application/json"}
+    def dem(ch, q, t=120):
+        d = time.time()
         try:
-            print("    ", a, _forme(R, json.loads(b)), flush=True)
+            c, e, b = P.lire(SPD + ch, data=json.dumps(q).encode(), entetes=T, timeout=t)
         except Exception as x:
-            print("    ", type(x).__name__, len(b), flush=True)
-    B = "https://tech.eaeunion.org/tech/registers/35-1/"
-    b = _essai(R, P, B + "assets/config.json"); t = re.sub(r"\s+", " ", b.decode("utf-8", "replace"))
-    for k in range(0, min(len(t), 6300), 700):
-        print("    réglages :", t[k:k + 700], flush=True)
+            print("[by] EAEU", ch[:90], type(x).__name__, str(x)[:120], f"{time.time() - d:.0f} s", flush=True); return None
+        print("[by] EAEU", c, len(b), ch[:60], f"{time.time() - d:.1f} s", b.decode("utf-8", "replace")[:200] if c != 200 else "", flush=True)
+        try:
+            return json.loads(b) if c == 200 else None
+        except Exception:
+            print("    pas du json", flush=True)
+    j = dem(f"/find?collection={COL}&limit=1", {"unifiedCountryCode.value": "BY"}); print("    ", _forme(R, j), flush=True)
+    a = {"applicantDetails": 1, "docStartDate": 1, "unifiedCountryCode": 1}
+    j = dem(f"/find?collection={COL}&limit=200&fields=" + urllib.parse.quote(json.dumps(a)), {"unifiedCountryCode.value": "BY"})
+    if isinstance(j, list) and j:
+        print("     champs", collections_compte(j), flush=True)
+    j = dem(f"/aggregate?collection={COL}", [{"$match": {"unifiedCountryCode.value": "BY"}}, {"$count": "n"}]); print("    total BY", j if j and len(str(j)) < 200 else R.masque(j), flush=True)
+    j = dem("/aggregate?collection=kbdallread.service-prop-35_1-conformityDocDetailsType-cache2", [{"$limit": 1}]); print("    ", _forme(R, j), flush=True)
+
+
+def collections_compte(L):
+    d = {}
+    for x in L:
+        for k, v in (x.get("applicantDetails") or {}).items():
+            d.setdefault(k, 0); d[k] += v not in (None, "", [], {})
+    return d
