@@ -34,6 +34,12 @@ GD = "https://gddata.gd.gov.cn/backOpen/open/data"
 
 
 def sonde(R):
+    import socket
+    for h in ("gddata.gd.gov.cn", "www.sse.com.cn"):
+        try:
+            socket.create_connection((h, 443), 20).close(); print("[cn] tcp", h, "ouvert", flush=True)
+        except Exception as x:
+            print("[cn] tcp", h, type(x).__name__, str(x)[:80], flush=True)
     P = R.Poli(); vus = {}
     try:
         for q in ("市场主体", "工商", "企业登记", "企业基本信息", "营业执照", "企业名录", "注册登记", "法人", "商事主体", "统一社会信用代码", "个体工商户", "企业信息"):
