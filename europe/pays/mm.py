@@ -34,50 +34,48 @@ def forme(R, b, n=3):
     print("      scripts", re.findall(r"""(?:url|ajax|fetch|action)\s*[:(=]\s*["']([^"'\s]{3,110})""", x)[:12], flush=True)
 
 
+def cellules(b):
+    x = b.decode("utf-8", "replace"); return [[txt(c) for c in re.findall(r"(?s)<td[^>]*>(.*?)</td>", r)] for r in re.findall(r"(?s)<tr[^>]*>(.*?)</tr>", x)]
+
+
 def sonde(R):
-    import sys, json
-    P = R.Poli(); subprocess.run([sys.executable, "-m", "pip", "install", "-q", "pdfplumber"])
-    import pdfplumber, logging; logging.getLogger("pdfminer").setLevel(logging.ERROR)
-    u = "https://ird.gov.mm/storage/announcements/6b194f96933f4-NOV (1) (1).pdf"; c, e, d = essai(P, u); open("/tmp/a.pdf", "wb").write(d)
-    n = 0; num = Counter(); lar = Counter()
-    with pdfplumber.open("/tmp/a.pdf") as pdf:
-        for i, p in enumerate(pdf.pages):
-            for t in p.extract_tables():
-                for l in t:
-                    n += 1; lar[len(l)] += 1; num[" / ".join(R.masque(re.sub(r"\s+", " ", x or ""))[:22] for x in l)[:200] if i in (3, 40) else ""] += 1
-    print("[mm] TIN :", n, "lignes de tableau, colonnes", dict(lar)); [print("     ", k) for k, v in list(num.items())[:16]]
-    u = "https://ird.gov.mm/announcement-lists/104"; c, e, b = essai(P, u)
-    for x in {l for l, t in liens(b, u) if "/storage/ann" in l}:
-        c, e, d = essai(P, x); open("/tmp/b.pdf", "wb").write(d)
-        with pdfplumber.open("/tmp/b.pdf") as pdf:
-            print("[mm] 104 :", len(pdf.pages), "pages, texte", [len(p.extract_text() or "") for p in pdf.pages][:20], "tableaux", [[(len(t), len(t[0])) for t in p.extract_tables()] for p in pdf.pages][:8])
-    for u in ("https://www.myantrade.gov.mm/exporter-directory", "https://www.myantrade.gov.mm/service-directory"):
-        c, e, b = essai(P, u); L = liens(b, u); pg = [int(m.group(1)) for l, t in L for m in [re.search(r"[?&]page=(\d+)", l)] if m]; print("[mm]", u, "dernière page", max(pg or [0]))
-        x = b.decode("utf-8", "replace"); k = x.find("list_item"); print("      bloc", re.sub(r">([^<]+)<", lambda m: ">" + R.masque(m.group(1).strip())[:30] + "<", re.sub(r"\s+", " ", x[k - 20:k + 1500])))
-        z = [l for l, t in L if "/detail" in l][0]; c, e, b = essai(P, z); x = b.decode("utf-8", "replace"); k = x.find("breadcrumb"); k2 = x.find("<footer"); y = re.sub(r"\s+", " ", re.sub(r"(?s)<script.*?</script>", "", x[k:k2 if k2 > 0 else k + 6000])); print("      fiche : libellés", [w for w in re.findall(r">\s*([A-Z][A-Za-z /]{2,30})\s*:?\s*</(?:th|label|b|strong|dt|span|h\d|td)>", y) if re.search(r"(?i)name|addr|regist|sector|product|phone|mail|web|year|capital|employ|type|city|township|about|contact|business|company", w)][:30])
-    for u in ("https://tourism.gov.mm/en/inbound-tour-companies", "https://tourism.gov.mm/en/hotels-and-resorts"):
-        c, e, b = essai(P, u); x = b.decode("utf-8", "replace"); m = re.search(r'(?s)<script id="__NEXT_DATA__"[^>]*>(.*?)</script>', x); print("[mm]", u, len(x), "next", bool(m), "pages", re.findall(r"(?i)(?:showing|total|page)[^<]{0,40}\d+", txt(x))[:5])
-        def arbre(o, p="", k=0):
-            if k > 5: return
-            if isinstance(o, dict):
-                for a, v in o.items():
-                    if not isinstance(v, (dict, list)): print("       ", p + "." + a, type(v).__name__, v if isinstance(v, int) and re.search("(?i)total|page|limit", a) else "") if re.search("(?i)compan|hotel|total|page|name|addr|licen", p + a) else None
-                    else: arbre(v, p + "." + a, k + 1)
-            elif isinstance(o, list) and o: print("       ", p, "liste", len(o)); arbre(o[0], p + "[]", k + 1)
-        if m: arbre(json.loads(m.group(1)).get("props", {}).get("pageProps", {}))
-        js = re.findall(r'src="([^"]+_next[^"]+\.js)"', x); print("      js", [q.split("/")[-1][:50] for q in js], "api", sorted(set(re.findall(r'https?://[\w./-]*api[\w./-]*', x)))[:8])
-        for q0 in js:
-            if re.search(r"pages/|app/", q0) and "_app" not in q0:
-                c, e, b = essai(P, urllib.parse.urljoin(u, q0)); print("      ", q0[-60:], c, len(b), sorted(set(re.findall(r'["`]((?:https?://|/)?[\w./${}?=&-]*(?:api|compan|hotel|page=)[\w./${}?=&-]*)["`]', b.decode("utf-8", "replace"))))[:20])
-    c, e, b = essai(P, "https://www.mol.gov.mm/")
+    import json
+    P = R.Poli(); outils(); M = lambda x: re.sub(r"[A-Za-z]", "a", re.sub(r"[0-9]", "9", x))
+    for u in ("https://tourism.gov.mm/en/inbound-tour-companies", "https://tourism.gov.mm/en/outbound-tour-companies", "https://tourism.gov.mm/en/hotels-and-resorts"):
+        k = []
+        for p in (1, 2, 500):
+            c, e, b = essai(P, f"{u}?page={p}"); q0 = [l for l in cellules(b) if len(l) > 3]; k.append({" ".join(l[1:3]) for l in q0}); x = b.decode("utf-8", "replace")
+            print("[mm]", u, p, c, len(b), re.findall(r"Page \d+ of \d+", txt(x)), len(q0), "n° ", [l[0] for l in q0[:1] + q0[-1:]], "th", [txt(h) for h in re.findall(r"(?s)<th\b[^>]*>(.*?)</th>", x)][:9])
+        print("      communs", len(k[0] & k[1])); [print("       ", [M(c)[:60] for c in l]) for l in q0[:0] or [l for l in cellules(b) if l][:2]]
+    c, e, b = essai(P, "https://tourism.gov.mm/en/inbound-tour-companies?page=2"); [print("       ", [R.masque(c)[:50] for c in l]) for l in cellules(b)[:4]]
+    u = "https://www.myantrade.gov.mm/exporter-directory?page=5"; c, e, b = essai(P, u); x = b.decode("utf-8", "replace"); z = re.findall(r'(?s)<div class="list_item.*?(?=<div class="list_item|<ul class="pagination|$)', x)
+    print("[mm] fiches/page", len(z)); print("     ", re.sub(r">([^<]+)<", lambda m: ">" + ("" if not m.group(1).strip() else R.masque(m.group(1).strip())[:40]) + "<", re.sub(r'(?:title|alt|src|href)="[^"]*"', "", re.sub(r"\s+", " ", z[1])))[:1800])
+    z0 = [l for l, t in liens(b, u) if "/detail" in l][0]; c, e, b = essai(P, z0); x = re.sub(r"(?s)<(script|style).*?</\1>", "", b.decode("utf-8", "replace")); k = x.find("SECTORS")
+    y = x[x.find("breadcrumb"):]; print("      fiche", re.sub(r">([^<]+)<", lambda m: ">" + (m.group(1).strip() if re.fullmatch(r"(?i)[\s:]*(sectors|main sector|agri products|contact person|phone no|email|website|products|address)[\s:]*", m.group(1)) else R.masque(m.group(1).strip())[:30]) + "<", re.sub(r'(?:title|alt|src|href|style)="[^"]*"', "", re.sub(r"\s+", " ", y)))[-5500:-1500])
+    c, e, b = essai(P, "https://www.mol.gov.mm/"); vus = set()
     for u, t in dict.fromkeys(liens(b, "https://www.mol.gov.mm/")):
-        if "လိုင်စင်" in t:
-            c, e, b = essai(P, u); print("[mm] mol", c, t[:60], len(b)); forme(R, b); print("       fichiers", [l[-70:] for l, _ in liens(b, u) if re.search(r"(?i)\.(pdf|xlsx?|docx?)$", l)][:12])
-    u = "https://www.umfcci.com.mm/business_partner_list.php"; c, e, b = essai(P, u); x = b.decode("utf-8", "replace"); x = x[x.find("Find Your"):]; print("[mm] umfcci champs", re.findall(r"(?i)<(?:input|select|form)\b[^>]*>", x)[-14:], "js", re.findall(r'src="([^"]+\.js[^"]*)"', x)); [print("       ", s0[:1500]) for s0 in re.findall(r"(?s)<script[^>]*>(.*?)</script>", x) if re.search("(?i)datatable|ajax|partner", s0)]
-    for h in ("http://www.myanmartradenet.com/directories.cfm", "https://ysx-mm.com/listing/company/", "https://www.frd.gov.mm/", "https://myanmareiti.org/", "https://mining.gov.mm/", "https://www.moee.gov.mm/"):
-        c, e, b = essai(P, h, timeout=40)
-        if c:
-            L = liens(b, h); print(f"[mm] {h} {c} {len(b)} o, {len(L)} liens", [(urllib.parse.unquote(u)[:100], t[:40]) for u, t in dict.fromkeys(L)][:100], flush=True)
+        if "လိုင်စင်" in t and u not in vus:
+            vus.add(u); c, e, b2 = essai(P, u); x = b2.decode("utf-8", "replace"); a = x[x.find("mg-blog-post-box"):x.find("<footer")]; L = [(l, t2) for l, t2 in liens(a.encode(), u) if not re.search("facebook|twitter|/category/|/author/", l)]
+            print("[mm] mol", t[:50], "| article", len(txt(a)), "liens", [(re.sub("[0-9]{6,}", "N", l)[-60:], R.masque(t2) if len(t2) < 1 else t2[:45]) for l, t2 in L][:20])
+            for l in [l for l, _ in L if l.endswith(".pdf")][:2]:
+                c, e, d = essai(P, l); open("/tmp/c.pdf", "wb").write(d); t3 = subprocess.run(["pdftotext", "-layout", "/tmp/c.pdf", "-"], capture_output=True, text=True).stdout.split("\n"); print("       pdf", c, len(d), len(t3), "lignes", [re.sub(r"[A-Za-z\u1000-\u109f]+", "a", re.sub("[0-9]", "9", q1))[:110] for q1 in t3 if q1.strip()][8:14])
+            for l in [l for l, _ in L if not l.endswith(".pdf") and "mol.gov.mm" in l][:2]:
+                c, e, b3 = essai(P, l); y = b3.decode("utf-8", "replace"); a3 = y[y.find("mg-blog-post-box"):y.find("<footer")]; print("       sous-page", c, "texte", len(txt(a3)), "tr", len(re.findall("<tr", a3)), "p", len(re.findall("<p", a3)), "img", re.findall(r'<img[^>]*src="[^"]*?([^/"]+)"', a3)[:0], len(re.findall("<img", a3)), "pdf", len(re.findall(r"\.pdf", a3)), [[re.sub(r"[A-Za-z\u1000-\u109f]+", "a", re.sub("[0-9]", "9", w))[:40] for w in r1] for r1 in cellules(a3.encode())[:4]])
+    c, e, b = essai(P, "https://www.frd.gov.mm/")
+    print("[mm] frd", [(u.split(".mm/")[-1], t[:50]) for u, t in dict.fromkeys(liens(b, "https://www.frd.gov.mm/"))][12:75])
+    for u in ("https://ysx-mm.com/listing/company/", "https://ysx-mm.com/plb-companies-info/"):
+        c, e, b = essai(P, u); x = b.decode("utf-8", "replace"); print("[mm]", u, c, "tr", len(re.findall("<tr", x)), [[M(w)[:30] for w in l] for l in cellules(b)[:5]], [M(u1)[-40:] for u1, t in liens(b, u) if "compan" in u1][:12])
+    for r0 in ("regis", "myanmar-jade-and-gems-mining-licences-2017-2018", "myanmar_eiti_report_december_2015_jade_mining_licenses"):
+        c, e, b = essai(P, "https://data.opendevelopmentmekong.net/api/3/action/package_show?id=" + r0)
+        if c == 200:
+            d = json.loads(b)["result"]; print("[mm] odm", r0, d.get("license_id"), d.get("license_title"), [(x.get("format"), x.get("url", "")[-60:]) for x in d["resources"]])
+            for x in d["resources"]:
+                if (x.get("format") or "").lower() == "csv":
+                    c, e, b = essai(P, x["url"]); print("       ", c, len(b), b.split(b"\n")[0][:300], len(b.split(b"\n")))
+    c, e, b = essai(P, "https://data.opendevelopmentmekong.net/api/3/action/package_search?q=myanmar+companies+list&rows=60")
+    if c == 200:
+        for d in json.loads(b)["result"]["results"]:
+            print("       odm", d["name"][:70], d.get("license_id"), Counter(x.get("format") for x in d["resources"]))
 
 
 def recolte(R):
