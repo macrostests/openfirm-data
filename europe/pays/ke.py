@@ -52,25 +52,35 @@ def forme(c):
 
 
 def sonde(R):
-    for u in ("https://registers.kmpdc.go.ke/healthFacilities/getLicensedPrivateHealthFacilities/", "https://registers.kmpdc.go.ke/healthFacilities/getClosedHealthFacilities/", "https://practice.pharmacyboardkenya.org/LicenseStatus?register=facilities&ftype=wholesale", "https://practice.pharmacyboardkenya.org/LicenseStatus?register=facilities&ftype=retail", "https://pbora.go.ke/list-prequalified-suppliers", "https://tra.go.ke/licensing-2/tra-licensing-class-b/"):
-        b, _ = lire(R, u, 60000000)
-        b and forme(b.decode("utf-8", "replace"))
-    for h, qs in (("https://kerra.go.ke", ("Report", "reg", "register", "contractors", "prequalified", "suppliers")), ("https://www.kisumu.go.ke", ("suppliers", "registered", "list")), ("https://nakuru.go.ke", ("register", "business", "suppliers")), ("https://nema.go.ke", ("licensed", "register", "list")), ("https://tra.go.ke", ("licensed", "list")), ("https://kra.go.ke", ())):
-        for q in qs:
-            b, _ = lire(R, f"{h}/wp-json/wp/v2/media?per_page=100&_fields=source_url,date&search={q}")
-            if not b:
+    b, _ = lire(R, "https://practice.pharmacyboardkenya.org/LicenseStatus?register=facilities&ftype=retail")
+    c = (b or b"").decode("utf-8", "replace"); print("   scripts", re.findall(r'src="([^"]+\.js[^"]*)"', c)[-12:]); j = "\n".join(re.findall(r"(?s)<script[^>]*>(.*?)</script>", c)); print("   appels", [masque(x) if "@" in x else x for x in re.findall(r"[^\n]*(?:fetch|ajax|axios|\.get\(|\.post\(|XMLHttp|url:|api)[^\n]*", j)][:14], flush=True)
+    t = re.sub(r"\s+", " ", re.sub("<[^>]+>", " ", re.sub(r"(?s)<(script|style).*?</\1>", "", c))); print("   ", [t[m.start():m.start() + 500] for m in re.finditer("Disclaimer", t)][:1])
+    n = {}
+    for q in ("Report", "registered", "contractors", "prequalified", "suppliers", "supplies", "register"):
+        for p in range(1, 6):
+            b, _ = lire(R, f"https://kerra.go.ke/wp-json/wp/v2/media?per_page=100&page={p}&_fields=source_url,date&search={q}")
+            if not b or not json.loads(b):
                 break
-            try:
-                print("   ", len(json.loads(b)), [(x["date"][:10], x["source_url"].split("/")[-1][:70]) for x in json.loads(b) if re.search("(?i)pdf|xls|csv", x["source_url"])][:70], flush=True)
-            except Exception as e:
-                print(type(e).__name__)
-    for u in ("https://kerra.go.ke/wp-content/uploads/2025/01/Report70134-reg-kiambu.pdf", "https://www.kisumu.go.ke/wp-content/uploads/UPDATED-KISUMU-LIST-OF-REGISTERED-SUPPLIERS-2025-2027.53.pdf", "https://www.kisumu.go.ke/wp-content/uploads/AGPO-Registration-List.3-1.pdf", "https://www.kisumu.go.ke/wp-content/uploads/KCRB-SUPPLIER-REGISTRATION-LIST-1.pdf", "https://www.kra.go.ke/images/publications/USHURU-MASHINANI-SERVICE-PARTNERS-TO-BE-PUBLISHED-AS-AT-10AUG26.pdf", "https://www.sasra.go.ke/download/list-of-licensed-and-authorized-sacco-societies-in-kenya-for-the-financial-year-ending-31st-december-2026/", "https://www.ku.ac.ke/wp-content/uploads/2025/09/PREQUALIFIED-SUPPLIERS-FOR-CONSULTANTS-AND-CONTRACTORS-FOR-THE-FINANCIAL-YEAR-2024-2025.pdf"):
-        b, ct = lire(R, u, 120000000)
+            for x in json.loads(b):
+                if x["source_url"].lower().endswith(".pdf"):
+                    n[x["source_url"]] = x["date"][:10]
+            if len(json.loads(b)) < 60:
+                break
+    N = {u: d for u, d in n.items() if re.search(r"(?i)report7013|regist|preq|suppl", u.split("/")[-1])}; print(len(n), "fichiers", len(N), "retenus", sorted((d, u.split("/")[-1][:60]) for u, d in N.items()), flush=True)
+    for u in [k for k in N if re.search("(?i)kiambu|HQ-registered-Supp|KILIFI-registered-contr|Kajiado-prequalified-list|EMBU-REGION-LIST", k)][:6]:
+        b, _ = lire(R, u, 100000000)
         if b and b[:4] == b"%PDF":
-            t, h = pdf(b, u[-40:]); L = [l for l in t.splitlines() if l.strip()]; print("   pages", t.count("\f"), "lignes", len(L), "LTD", len(re.findall(r"(?i)\b(?:ltd|limited)\b", t)), "PVT", len(re.findall(r"PVT|CPR", t)))
-            print("\n".join("      " + masque(l)[:170] for l in L[:9] + L[len(L) // 2:len(L) // 2 + 8]), flush=True)
+            t, h = pdf(b, u[-40:]); L = [l for l in t.splitlines() if l.strip()]; V = re.findall(r"\b([A-Z]{3,5}\d{3,8})\b\s{2,}(\S.*)", t)
+            print("   en-têtes", [re.sub(r"\s{3,}", " | ", l)[:300] for l in L if re.search("(?i)vendor|supplier n|expiry|category desc", l) and not re.search(r"\d", l)][:3], "codes", len(V), len({v[0] for v in V}), sorted({re.sub(r"\d", "", v[0]) for v in V})[:10], flush=True)
+            k = [i for i, l in enumerate(L) if re.search(r"\b[A-Z]{3,5}\d{3,8}\b\s{2,}", l)]; sauts = [L[i + 1] for i in k[:-1] if i + 1 < len(L) and not re.search(r"\b[A-Z]{3,5}\d{3,8}\b\s{2,}", L[i + 1])]
+            print("   suites", len(sauts), "\n".join("      " + masque(l)[:200] for l in sauts[5:25]), "\n   milieu\n", "\n".join("      " + masque(l)[:230] for l in L[len(L) // 3:len(L) // 3 + 14]), flush=True)
+    b, _ = lire(R, "https://nema.go.ke/wp-json/wp/v2/media?per_page=100&_fields=source_url,date&search=licensed")
+    for u in ("https://nema.go.ke/wp-content/uploads/2024/10/List-of-waste-transporters.xlsx", *[x["source_url"] for x in json.loads(b or b"[]") if "Collectors" in x["source_url"]]):
+        b, _ = lire(R, u)
+        if b and b[:4] == b"%PDF":
+            t, h = pdf(b, u[-40:]); print("\n".join("      " + masque(l)[:170] for l in t.splitlines()[:25] if l.strip()))
         elif b:
-            print("   ", re.findall(r"https?://[^\"' ]*wpdmdl=[^\"' ]+", b.decode("utf-8", "replace"))[:3])
+            import io; d = R.pd.read_excel(io.BytesIO(b), dtype=str, header=None); print("   ", d.shape, [[masque(str(x))[:30] for x in r] for r in d.head(5).values.tolist()])
 
 
 def recolte(R):
