@@ -4,7 +4,7 @@
 "libelle": "Limited Liability Company(LLC)",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 43589,
+"total": 52427,
 "actives": 0
 },
 {
@@ -12,7 +12,7 @@
 "libelle": "Corporation",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 19475,
+"total": 24800,
 "actives": 0
 },
 {
@@ -36,7 +36,7 @@
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 1765,
+"total": 2234,
 "actives": 0
 },
 {
@@ -68,7 +68,7 @@
 "libelle": "Limited Liability Partnership",
 "categorie": "PERSONNES",
 "elf": null,
-"total": 510,
+"total": 555,
 "actives": 0
 },
 {
@@ -88,19 +88,19 @@
 "actives": 0
 },
 {
+"forme": "Limited Partnership",
+"libelle": "Limited Partnership",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 106,
+"actives": 0
+},
+{
 "forme": "Cooperative",
 "libelle": "Cooperative",
 "categorie": "COOPERATIVE",
 "elf": null,
 "total": 90,
-"actives": 0
-},
-{
-"forme": "Limited Partnership",
-"libelle": "Limited Partnership",
-"categorie": "PERSONNES",
-"elf": null,
-"total": 78,
 "actives": 0
 },
 {
