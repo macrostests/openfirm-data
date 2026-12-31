@@ -89,14 +89,16 @@ def forme(u, n=60):   # structure d'une page : champs, scripts, liens ; texte g√
 
 
 def sonde(R):
-    P = R.Poli(); G = ".registromercantil.gob.gt/"
-    for h in ("https://sedevirtual" + G + "sedevirtual", "https://sedevirtual" + G + "sedevirtual/", "https://servicios" + G, "https://principal" + G + "nuevosprocesos/", "https://principal" + G + "inscripcion-de-sociedades-mercantiles/", "https://principal" + G + "modificaciones/", "https://principal" + G + "noticias/", "https://legal.dca.gob.gt/", "https://legal.dca.gob.gt/robots.txt"):
-        essai(P, h, forme(h))
-    for q in ("edicto", "boletin", "publicaciones", "consulta", "sociedades"):
-        essai(P, "https://principal" + G + "wp-json/wp/v2/search?per_page=50&search=" + q, wp)
-        essai(P, "https://principal" + G + "wp-json/wp/v2/media?per_page=30&_fields=date,mime_type,title,source_url&search=" + q, wp)
-    essai(P, "https://principal" + G + "wp-json/wp/v2/pages?per_page=100&_fields=date,title,link", wp)
-    essai(P, "https://principal" + G, lambda b: print("   adresses", sorted(set(re.findall(rb"https?:\\?/\\?/[a-z0-9.-]*registromercantil[^\"' <)]*", b)))[:80]))
+    P = R.Poli(); G = ".registromercantil.gob.gt/"; U = "https://sedevirtual" + G + "sedevirtual"; T = []
+    def sede(b):
+        t = b.decode("utf-8", "replace"); i = t.find('id="consultas"')
+        A = re.findall(r"https?://[^\"' <>)]+", t); T.extend(sorted({x for x in A if "registromercantil" in x})); print("   adresses", sorted(set(A)), flush=True)
+        print("   consultas :", re.sub(r"\s+", " ", re.sub(r"<(?!button|a )[^>]+>", " ", t[i:i + 9000]))[:3500], flush=True)
+        print("   fonctions", re.sub(r"\s+", " ", " ".join(re.findall(r"(?s)<script>(.*?)</script>", t)))[-2500:], flush=True)
+    essai(P, U, sede)
+    for u in T:
+        if re.search(r"(?i)edict|bolet|publica|consulta|expedient", u) and "eregistros" not in u.lower():
+            essai(P, u, forme(u, 24))
 
 
 def recolte(R):
