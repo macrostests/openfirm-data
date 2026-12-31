@@ -15,45 +15,32 @@ def texte(b):
 
 
 def sonde(R):
-    import socket, collections
-    def tcp(u):
-        h = urllib.parse.urlsplit(u).netloc; r = []
-        for p in (443, 80):
-            try:
-                socket.create_connection((h, p), 10).close(); r.append(f"{p} ouvert")
-            except Exception as x:
-                r.append(f"{p} {type(x).__name__}")
-        return h + " : " + ", ".join(r)
-    with ThreadPoolExecutor(20) as ex:
-        print("[cn] tcp", " | ".join(ex.map(tcp, PORTAILS)), flush=True)
-    def une(u):
-        P = R.Poli(); out = []
+    def une(t):
+        u, mots, large = t; P = R.Poli(); out = []
         try:
-            c, e, b = P.lire(u, timeout=60); t = texte(b)
-            js = [urllib.parse.urljoin(u, x) for x in re.findall(r'(?:src|href)=["\']?([^"\' >]+[.]js[^"\' >]*)', t) if "jquery" not in x.lower() and "bootstrap" not in x.lower()]
-            out.append(f"liens {sorted(set(re.findall(r'(?:href|action)=.([^ >]{3,90}?)[\x22\x27]', t)))[:45]}")
-            ap = collections.Counter(re.findall(r'[\x22\x27`](/?[a-zA-Z][\w./-]*/[\w./-]*)[\x22\x27`?]', t))
-            for x in list(dict.fromkeys(js))[:14]:
+            c, e, b = P.lire(u, timeout=60); t = texte(b); vus = 0
+            js = [urllib.parse.urljoin(u, x) for x in re.findall(r'(?:src|href)=["\']?([^"\' >]+[.]js[^"\' >]*)', t) if not re.search("(?i)jquery|bootstrap|swiper|echarts|vendors|layer", x)]
+            for x, corps in [(u, t)] + [(x, None) for x in list(dict.fromkeys(js))[:12]]:
                 if urllib.parse.urlsplit(x).netloc != urllib.parse.urlsplit(u).netloc:
                     continue
-                try:
-                    c, e, b = P.lire(x, timeout=90); ap.update(re.findall(r'[\x22\x27`](/?[a-zA-Z][\w./-]*/[\w./-]*)[\x22\x27`?]', texte(b)))
-                    if "config" in x:
-                        out.append("config " + re.sub(r"\s+", " ", texte(b))[:700])
-                except R.Refus:
-                    raise
-                except Exception as z:
-                    out.append(f"{x} {type(z).__name__}")
-            K = [k for k in ap if re.search(r"(?i)catalog|dataset|resource|download|search|list|login|open|file|api", k) and not re.search(r"(?i)[.](vue|png|svg|js|css|jpg|gif)$|^[.]|node_modules|^text/|^image/|^application/", k)]
-            out.append(f"chemins {len(K)} : {K[:110]}")
+                if corps is None:
+                    corps = texte(P.lire(x, timeout=90)[2])
+                for m in re.finditer(mots, corps):
+                    vus += 1
+                    if vus <= 16:
+                        out.append(x.split("/")[-1][:30] + " … " + re.sub(r"\s+", " ", corps[max(0, m.start() - large):m.end() + large]))
         except Exception as x:
             out.append(f"{type(x).__name__} {str(x)[:140]}")
         return u, out
-    with ThreadPoolExecutor(8) as ex:
-        for u, o in ex.map(une, ["https://opendata.sz.gov.cn/", "https://gddata.gd.gov.cn/", "https://data.zjzwfw.gov.cn/", "https://data.hangzhou.gov.cn/", "https://data.suzhou.gov.cn/", "https://data.hubei.gov.cn/", "https://data.hunan.gov.cn/"]):
+    S = [("https://gddata.gd.gov.cn/", r"openCatalog/findPageBySearch|openCatalog/page|resFile/getFileListByResId|resFile/\w*[dD]own\w*|opdata/base/api|baseURL", 260),
+         ("https://opendata.sz.gov.cn/data/dataSet/toDataSet", r"\$[.](?:ajax|post|getJSON)|url\s*:", 330),
+         ("https://opendata.sz.gov.cn/data/dataSet/toDataDetails/29200_00903509", r"\$[.](?:ajax|post|getJSON)|(?i:download)\w*\(", 330),
+         ("https://data.suzhou.gov.cn/", r"cms/open/getResourcePage|/file/download|baseURL|cms/catalog/list", 260),
+         ("https://data.hangzhou.gov.cn/tpl/dataOpen/dataList.html", r"[.]action", 260)]
+    with ThreadPoolExecutor(5) as ex:
+        for u, o in ex.map(une, S):
             for l in o:
-                for k in range(0, min(len(l), 5600), 800):
-                    print("[cn]", u[8:30], l[k:k + 800], flush=True)
+                print("[cn]", u[8:28], l[:850], flush=True)
 
 
 def recolte(R):
