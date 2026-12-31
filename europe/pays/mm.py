@@ -1,6 +1,6 @@
 """Myanmar : le registre (MyCO, DICA) demande un captcha. Base PARTIELLE réunie à partir de listes officielles ou libres :
 fisc (IRD, sociétés ayant demandé ou reçu un numéro d'impôt, liste mensuelle avec numéro du registre), annuaires de MyanTrade (exportateurs, prestataires),
-ministère du Tourisme (agences agréées, hôtels), bourse (YSX), Open Development Myanmar (sociétés publiques CC BY, titulaires de permis de jade CC BY).
+ministère du Tourisme (agences agréées, hôtels), bourse (YSX), Open Development Myanmar (sociétés publiques et permis de jade CC BY, permis de pierres et de perles CC BY-SA).
 Contacts, téléphones et courriels jamais gardés. Les listes mensuelles du fisc s'ajoutent : la source porte le mois."""
 import re, sys, io, csv, hashlib, subprocess, html as H, urllib.parse
 from collections import Counter
@@ -150,35 +150,27 @@ def bourse(R, P):
 
 def odm(R, P):
     out = []; api = "https://data.opendevelopmentmekong.net/api/3/action/package_show?id="
-    for nom, s in (("regis", "Open Development Myanmar, sociétés publiques enregistrées (DICA, août 2017)"), ("myanmar_eiti_report_december_2015_jade_mining_licenses", "Open Development Myanmar, titulaires de permis de jade (ITIE, décembre 2015)")):
+    for nom, s in (("regis", "Open Development Myanmar, sociétés publiques enregistrées (DICA, août 2017)"), ("myanmar_eiti_report_december_2015_jade_mining_licenses", "Open Development Myanmar, titulaires de permis de jade (ITIE, décembre 2015)"),
+                   ("myanmar-jade-and-gems-mining-licences-2017-2018", "Open Development Myanmar, permis de jade et de pierres précieuses (ITIE, 2017-2018)"), ("myanmar-pearl-cultivation-licences-2017-2018", "Open Development Myanmar, permis de culture perlière (ITIE, 2017-2018)")):
         d = __import__("json").loads(lire(P, api + nom))["result"]; vus = 0
-        if d.get("license_id") != "cc-by":
+        lic = {"cc-by": "CC BY", "cc-by-sa": "CC BY-SA"}.get(d.get("license_id"))
+        if not lic:
             print(f"[mm] {nom} : licence changée, non lu"); continue
         for x in d["resources"]:
-            if (x.get("format") or "").upper() != "CSV":
+            if (x.get("format") or "").upper() not in ("CSV", "DB_TABLE") or "/dump/" not in x["url"] and not x["url"].lower().endswith(".csv"):
                 continue
-            for r in csv.DictReader(io.StringIO(lire(P, x["url"]).decode("utf-8-sig", "replace"), newline=None)):
-                n = re.sub(r"\s+", " ", r.get("name_eng") or r.get("license_holder") or "").strip(); a = r.get("address")
+            t = csv.DictReader(io.StringIO(lire(P, x["url"]).decode("utf-8-sig", "replace"), newline=None)); K = [c for c in t.fieldnames if re.fullmatch(r"(?i)name_eng|license_holder|licen[sc]ee?_?(holder|name)?|(name_of_)?(the_)?compan(y|ies)(_?name)?(_?en(g|glish)?)?|name_?of_?co.*|holder|operator|compan.*", c)][:1]
+            print(f"[mm] {nom} : colonnes {t.fieldnames}, nom {K}", flush=True)
+            for r in t if K else []:
+                n = re.sub(r"\s+", " ", r.get(K[0]) or "").strip(); a = r.get("address")
                 if n and SOC.search(n):   # un titulaire sans mention de société peut être une personne : écarté
-                    vi, reg = lieu(a); vus += 1; out.append({"no": None, "x_ancien_numero": r.get("reg_no"), "nom": n, "date_debut": jour(r.get("reg_date")), "ville": vi, "x_region": reg or r.get("location_region"), "x_adresse": a, "activite_brute": "Extraction de jade" if "license_holder" in r else None, "source": s, "licence": "CC BY"})
+                    vi, reg = lieu(a); vus += 1; out.append({"no": None, "x_ancien_numero": r.get("reg_no"), "nom": n, "date_debut": jour(r.get("reg_date")), "ville": vi, "x_region": reg or r.get("location_region"), "x_adresse": a, "activite_brute": None if nom == "regis" else "Culture perlière" if "pearl" in nom else "Extraction de jade et de pierres précieuses", "source": s, "licence": lic})
         print(f"[mm] {nom} : {vus} lignes de sociétés", flush=True)
     return out
 
 
-def sonde(R):   # Open Development : autres listes d'entreprises du Myanmar ? (licences et noms de colonnes)
-    import json; P = R.Poli(); vus = set()
-    for m in ("Myanmar enterprises", "Myanmar permitted enterprises", "Myanmar factories", "Myanmar mining licences", "Myanmar oil gas operators", "Myanmar contractors", "Myanmar tender awards", "Myanmar hydropower developer company", "Myanmar plantation company", "Myanmar industrial zones", "Myanmar banks insurance", "Myanmar concession"):
-        b = lire(P, "https://data.opendevelopmentmekong.net/api/3/action/package_search?rows=100&q=" + m.replace(" ", "+"))
-        for d in json.loads(b)["result"]["results"]:
-            if d["name"] in vus or not re.search("(?i)myanmar|burma", json.dumps([d["title"], d.get("odm_spatial_range"), d.get("notes_translated")])):
-                continue
-            vus.add(d["name"]); print("[mm]", d["name"][:80], "|", d.get("license_id"), dict(Counter(x.get("format") for x in d["resources"])), flush=True)
-            for x in d["resources"][:3]:
-                if (x.get("format") or "").upper() == "CSV" and re.search("(?i)compan|enterp|licen|factor|operat|contract|hydro|invest|concess", d["name"]):
-                    try:
-                        c = lire(P, x["url"]); print("      colonnes", c[:260].decode("utf-8", "replace").splitlines()[0][:220], len(re.split(rb"\r\n?|\n", c)))
-                    except Exception as e:
-                        print("      ", type(e).__name__)
+def sonde(R):
+    P = R.Poli(); l = odm(R, P) + bourse(R, P); print("[mm]", len(l), "lignes", Counter(r["source"] for r in l))
 
 
 def recolte(R):
@@ -211,5 +203,5 @@ def recolte(R):
     if len(d) < 200:
         raise RuntimeError("mm : trop peu de lignes, rien n'est écrit")
     d = R.avec_ancienne("mm", R.avec_gleif("mm", d)); d["individuelle"] = d["individuelle"].fillna(False).astype(bool)
-    R.ecrire("mm", d, {"source": "listes officielles : fisc (IRD), MyanTrade, ministère du Tourisme, bourse (YSX) ; Open Development Myanmar", "licence": "licence non précisée (sources officielles) ; CC BY (Open Development Myanmar)", "partiel": True, "lu_le": __import__("time").strftime("%Y-%m-%d"),
+    R.ecrire("mm", d, {"source": "listes officielles : fisc (IRD), MyanTrade, ministère du Tourisme, bourse (YSX) ; Open Development Myanmar", "licence": "licence non précisée (sources officielles) ; CC BY et CC BY-SA (Open Development Myanmar)", "partiel": True, "lu_le": __import__("time").strftime("%Y-%m-%d"),
                        "note": "registre sous captcha ; base partielle ; statut au registre non fourni ; numéro du registre seulement pour les listes du fisc"})
