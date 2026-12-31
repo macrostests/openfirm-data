@@ -183,11 +183,11 @@ def construire(R):
         C[c] = C["rc"].map({k: v[i] for k, v in aj.items()})
     E = E[E["numero"].notna()]; m = E["numero"].isin(set(C["rc"])); E = E[~m]; D = pd.concat([C, E], ignore_index=True); K = set(D["nom"].map(cle)); x = D["rc"].isna() & D["nom"].map(cle).isin(set(D.loc[D["rc"].notna(), "nom"].map(cle))); print(f"[ng] sans numéro RC et déjà connues par le nom : {int(x.sum())} retirées", flush=True); D = D[~x]
     U = non_credites(R); U["k"] = U["nom"].map(cle); U = U[~U["k"].isin(K) & U["k"].str.len().gt(2)].drop_duplicates("k"); U["numero"] = "N" + U["k"].map(lambda v: hashlib.sha1(v.encode()).hexdigest()[:12]); print(f"[ng] employeurs non crédités ajoutés : {len(U)}", flush=True)
-    D = pd.concat([D, U], ignore_index=True).drop_duplicates("numero"); D["pays"] = "ng"; D["id"] = "ng:" + D["numero"]; D["numero_registre"] = D["rc"]; D["licence"] = SANS_LIC; D["individuelle"] = False; D["date_fin"] = None
+    D = pd.concat([D, U], ignore_index=True).drop_duplicates("numero"); D["pays"] = "ng"; D["id"] = "ng:" + D["numero"]; D["numero_registre"] = D["rc"].where(D["rc"] == D["numero"]); D["licence"] = SANS_LIC; D["individuelle"] = False; D["date_fin"] = None
     D["statut"] = D["etat"].map({"ACTIVE": "actif", "STRUCK-OFF": "radie"}).fillna("autre"); h = D["nom"].str.upper(); D["forme_brute"] = None
     for r, f in FORMES:
         D.loc[D["forme_brute"].isna() & h.str.contains(r), "forme_brute"] = f
-    D["date_debut"] = D["date_debut"].where(D["date_debut"].between("1900-01-01", "2026-12-31"))
+    D["date_debut"] = D["date_debut"].where(D["date_debut"].between("1912-01-01", "2026-12-31"))
     print(f"[ng] total {len(D)} ; formes {D['forme_brute'].value_counts(dropna=False).to_dict()} ; sources {D['source'].value_counts().to_dict()} ; dates {int(D['date_debut'].notna().sum())} ; effectif {int(D['x_effectif'].notna().sum())} ; longueur des noms {D['nom'].str.len().describe().round(1).to_dict()}", flush=True)
     return D.drop(columns=[c for c in D.columns if c not in R.COLS and not c.startswith("x_")]).reset_index(drop=True)
 
