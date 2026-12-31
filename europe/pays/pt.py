@@ -150,13 +150,24 @@ def grille(C, L, src, rang):
     return n
 
 
-def classeur(R, C, u, src, rang):
+def classeur(R, C, u, src, rang, prof=0):
     u = urllib.parse.quote(urllib.parse.unquote(u), safe=":/?=&+%")
     try:
         if not R.permis(u):
             print("[pt] interdit par robots.txt", u); return
         f = "/tmp/pt-classeur"; t = R.telecharger(u, f); av = len(C.d); n = 0; tete = open(f, "rb").read(60000)
-        if tete[:2] == b"PK" and b"opendocument" in tete[:200]:
+        if tete[:5].lower().lstrip() in (b"<!doc", b"<html"):   # page intermédiaire : lien du fichier
+            z = open(f, "rb").read().decode("utf8", "replace"); L = [x for x in re.findall(r'href="([^"]+)"', z) if re.search(r"(?i)[.](xlsx?|ods|pdf|zip)(\?|$)", x) and not re.search(r"(?i)formul", x)]; print("[pt] page", u[-60:], len(L), [x.rsplit("/", 1)[1][:50] for x in L][:5], flush=True)
+            if not prof:
+                for x in list(dict.fromkeys(L))[:3]:
+                    classeur(R, C, urllib.parse.urljoin(u, x), src, rang, 1)
+            return
+        if tete[:4] == b"%PDF":
+            import subprocess
+            subprocess.run("which pdftotext || (sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils)", shell=True, check=True, stdout=subprocess.DEVNULL)
+            for m in re.finditer(r"(?<![\d.,])(\d{9})[ \t]+([^\W\d_][^\n]*?)(?=[ \t]{2,}|\n|[ \t]\d|$)", subprocess.run(["pdftotext", "-layout", f, "-"], capture_output=True).stdout.decode("utf8", "replace")):
+                n += 1; C.ajouter(m.group(1), m.group(2), src, 0)
+        elif tete[:2] == b"PK" and b"opendocument" in tete[:200]:
             import itertools
             for k, g in itertools.groupby(ods(f), key=lambda x: x[0]):
                 n += grille(C, (l for _, l in g), src, rang)
@@ -167,6 +178,18 @@ def classeur(R, C, u, src, rang):
     except Exception as e:
         print("[pt] non lu", u[:140], type(e).__name__, str(e)[:120], flush=True)
     time.sleep(1)
+
+
+def igf(R, C):
+    """IGF : toutes les subventions publiques reçues par des entités privées, une liste par an (loi 64/2013)."""
+    U = "https://www.igf.gov.pt/subvencoes-publicas"; s, d, _ = lire(R, U, 5000000); t = d.decode("utf8", "replace"); L = []
+    for h, x in re.findall(r'(?is)<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>', t):
+        x = re.sub(r"\s+", " ", re.sub("<[^>]+>", " ", x)).strip()
+        if re.match(r"(?i)listagem (?:adicional )?das subven|subven[cç][oõ]es - \d|quadro a2\d", x):
+            L.append(urllib.parse.urljoin(U, __import__("html").unescape(h)))
+    L = list(dict.fromkeys(L)); print("[pt] IGF", s, len(L), "listes", flush=True)
+    for i, u in enumerate(L):
+        time.sleep(3); classeur(R, C, u, "IGF, subventions publiques", max(1, 12 - i // 2))
 
 
 def devedores(R, C):
@@ -203,6 +226,7 @@ def marches(R, C):
     print(f"[pt] Portal BASE : {n} mentions, +{len(C.d) - av}, cumul {len(C.d)}", flush=True)
 
 
+BUDGET = 120
 IMPIC = [(17, 1, "Alvará de empreiteiro de obras públicas"), (18, 1, "Alvará de empreiteiro de obras particulares"), (19, 1, "Certificado de empreiteiro de obras públicas"), (20, 1, "Certificado de empreiteiro de obras particulares"), (25, 1, "Licença de mediação imobiliária"), (23, 0, "Alvará ou certificado cancelado"), (27, 0, "Licença de mediação suspensa ou cancelada")]
 
 
@@ -211,7 +235,7 @@ def impic(R):
     U = IM + "ajax/call/impic_api/consultar/ajax/43"
     if not R.permis(U):
         return None
-    P = R.Lente("pt-impic", [[o, 1] for o, _, _ in IMPIC], 1.05); N = {o: (a, n) for o, a, n in IMPIC}; vide = 0; E = P.e["vus"]
+    P = R.Lente("pt-impic", [[o, 1] for o, _, _ in IMPIC], 1.05, BUDGET); N = {o: (a, n) for o, a, n in IMPIC}; vide = 0; E = P.e["vus"]
     while P.tour():
         o, p = P.e["file"].pop(0); P.attendre()
         for k in range(4):
@@ -246,7 +270,17 @@ def impic(R):
             P.e["file"].insert(0, [o, p + 1])
         else:
             print(f"[pt] IMPIC {o} fini à la page {p}, {len(E)} entreprises", flush=True)
-    return P
+    P.garder()
+
+
+def licences(R):
+    """Avancement de la lecture IMPIC ; ce qui est déjà lu sert même si le passage n'a pas suffi."""
+    try:
+        impic(R); fini = True
+    except RuntimeError as e:
+        print("[pt]", e, flush=True); fini = False
+    e = R.r2_json("pt-impic-avance/etat.json") or {}
+    return e.get("vus") or {}, fini
 
 
 def tourisme(R):
@@ -268,7 +302,6 @@ SOC = re.compile(r"(?i)\b(lda|limitada|unipessoal|s\.?\s?a|s\.?g\.?p\.?s|crl|c\.
 def recolte(R):
     pd = R.pd; import functools
     R.r2().download_file("openfirm-site", "_state/europe/pt/entreprises.parquet", "/tmp/av.parquet"); av = pd.read_parquet("/tmp/av.parquet"); C = Cumul(); LAT = "Autoridade Tributária, listes publiées"
-    deja = av["source"].fillna("").str.contains("Autoridade Tribut").any(); lic = impic(R) if deja else None   # premier passage : listes à télécharger ; ensuite, licences IMPIC en plus
     marches(R, C)
     for a, L in sorted(fichiers_at(R).items()):
         for u in L:
@@ -278,18 +311,22 @@ def recolte(R):
     B = "https://portugal2020.pt/wp-content/uploads/"; F = "Portugal 2020 et 2030, opérations financées"
     for f in ("PT2020-Lista-Operacoes-a-publicar_Relat-Finais.xlsx", "REACT-EU-Lista-Operacoes-a-publicar_Relat-Finais.xlsx"):
         classeur(R, C, B + f, F, 10)
-    for u in ("https://alentejo.portugal2030.pt/lista-de-operacoes-aprovadas/", "https://compete2030.gov.pt/operacoes/", "https://lisboa.portugal2030.pt/", "https://www.igf.gov.pt/subvencoes-publicas", "https://www.iapmei.pt/pt/sobre-o-iapmei/instrumentos-de-gestao/beneficios-concedidos-pelo-iapmei/"):
-        s, d, _ = lire(R, u, 5000000); time.sleep(1); t = d.decode("utf8", "replace"); L = list(dict.fromkeys(urllib.parse.urljoin(u, __import__("html").unescape(x)) for x in re.findall(r'href="([^"]+)"', t))); igf = "igf.gov" in u
-        L = [x for x in L if (re.search(r"(?i)[.](xlsx|xls|ods)(\?|$)", x) or igf and re.search(r"(?i)listage?m", x)) and not re.search(r"(?i)formul|doac|azores|mapa|\.pdf", x)]; print("[pt]", u, s, len(L), "classeurs", [x.rsplit("/", 1)[1][:60] for x in L][:30], flush=True)
+    for u in ("https://alentejo.portugal2030.pt/lista-de-operacoes-aprovadas/", "https://compete2030.gov.pt/operacoes/", "https://lisboa.portugal2030.pt/resultados/projetos-aprovados/", "https://sustentavel2030.gov.pt/operacoes-aprovadas/", "https://www.iapmei.pt/pt/sobre-o-iapmei/instrumentos-de-gestao/beneficios-concedidos-pelo-iapmei/"):
+        s, d, _ = lire(R, u, 5000000); time.sleep(1); t = d.decode("utf8", "replace"); L = list(dict.fromkeys(urllib.parse.urljoin(u, __import__("html").unescape(x)) for x in re.findall(r'href="([^"]+)"', t)))
+        L = [x for x in L if (re.search(r"(?i)[.](xlsx|xls|ods)(\?|$)", x)) and not re.search(r"(?i)formul|doac|azores|mapa|\.pdf", x)]; print("[pt]", u, s, len(L), "classeurs", [x.rsplit("/", 1)[1][:60] for x in L][:30], flush=True)
         for x in L:
-            classeur(R, C, x, "IGF, subventions publiques" if igf else F if "2030" in u else "IAPMEI, aides accordées", 12)
+            classeur(R, C, x, F if "2030" in u else "IAPMEI, aides accordées", 12)
+        if "iapmei" in u:
+            for x in re.findall(r'href="(/media/[^"]+(?:enefic|subvpub)[^"]*[.]pdf)"', t):
+                classeur(R, C, "https://www.iapmei.pt" + x, "IAPMEI, aides accordées", 9)
+    igf(R, C)
     # ---- réunion avec la base connue : une ligne par NIPC
     d = av.copy(); g = d["numero_registre"].fillna("").str.extract(r"(?<!\d)(\d{9})(?!\d)")[0].fillna(""); lettre = d["numero_registre"].fillna("").str.contains(r"(?i)(?:^|[ -])(?!PT)[A-Z]{2}-(?!NIPC|NIF)", regex=True)
     print("[pt] préfixes", d["numero_registre"].fillna("").str.extract(r"^([A-Z]+-[A-Z]+)")[0].value_counts().head(8).to_dict(), "personnes physiques", int(g.str.match(r"[123]").sum()), flush=True)
     ok = g.map(nif_ok) & ~lettre; d["_nif"] = g.where(ok, ""); d.loc[g.str.match(r"(?:[1238]|45)") & ~ok, "numero_registre"] = None
     S = {}; [S.setdefault(n, set()).update(re.split(r" \+ ", s)) for n, s in zip(d["_nif"], d["source"].fillna("")) if n]
     v = d[d["_nif"].ne("")].copy(); reste = d[d["_nif"].eq("")].drop(columns="_nif"); v["_l"] = v["lei"].isna(); v = v.sort_values("_l", kind="stable").groupby("_nif", sort=False).first(); base = v.to_dict("index"); print(f"[pt] base d'avant {len(av)} : {int(ok.sum())} avec NIPC valide, {len(base)} NIPC différents, {len(reste)} sans", flush=True)
-    LI = lic.e["vus"] if lic else {}; O = []; act = av.set_index("id")
+    LI, fini = licences(R); O = []; act = av.set_index("id")
     for n in dict.fromkeys(list(base) + list(C.d) + list(LI)):
         b = base.get(n) or {}; c = C.d.get(n) or {}; l = LI.get(n) or {}; t = lambda x: None if x is None or x != x or x == "" else x
         src = {x for x in S.get(n, set()) if x and not x.startswith("IMPIC, ")} | set(c.get("src") or ()) | ({"IMPIC, entreprises licenciées"} if l else set())
@@ -319,5 +356,5 @@ def recolte(R):
     o = pd.concat([o, r], ignore_index=True).drop_duplicates("id"); print(f"[pt] {len(o)} lignes ; {len(reste) - len(r)} lignes sans numéro retrouvées par le nom ; numéros écartés {C.exclus} ; code postal {int(o['code_postal'].notna().sum())}, ville {int(o['ville'].notna().sum())}, noms vides {int(o['nom'].isna().sum())}, premiers chiffres {o['numero'].str[0].value_counts().head(8).to_dict()}", flush=True)
     print("[pt] sources", {k: int(o["source"].fillna("").str.contains(k, regex=False).sum()) for k in ("BASE", "OCDS", "TED", "GLEIF", "Autoridade", "2020", "IGF", "IAPMEI", "IMPIC, ", "Turismo")}, flush=True)
     R.ecrire("pt", o, {"source": "Listes officielles réunies par NIPC : Portal BASE, Autoridade Tributária, fonds européens, IGF, IMPIC, Turismo de Portugal, TED, LEI", "licence": "CC BY 4.0, CC0, TED ; listes officielles sans licence précisée", "lu_le": time.strftime("%Y-%m-%d"), "partiel": True, "note": "le registre national n'est pas public en masse ; situation connue seulement pour les titulaires d'une licence IMPIC en vigueur"})
-    if lic:
-        lic.fini()
+    if fini:
+        R.r2().delete_object(Bucket="openfirm-site", Key="_state/europe/pt-impic-avance/etat.json")
