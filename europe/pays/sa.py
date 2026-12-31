@@ -1,28 +1,10 @@
-"""Arabie saoudite : le registre du commerce est fermé. Base réunie à partir de listes officielles publiques d'établissements."""
-import re, html, json, time, urllib.parse
+"""Arabie saoudite : le registre du commerce est fermé. Base réunie : fichiers ouverts de la SFDA (cosmétiques 2022, entrepôts), LEI, et sociétés déjà connues.
+Listes en ligne non lues, leurs conditions interdisent la copie : établissements autorisés (SFDA), entités sans but lucratif (NCNP)."""
+import hashlib, html, io, re, time, urllib.parse
 
 
 def texte(s):
     return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", re.sub(r"(?s)<(script|style)[ >].*?</\1>", "", s)))).strip()
-
-
-def voir(R, P, u, mots=r"xlsx?\b|csv|zip|api|licen|list|open.?data|قائمة|دليل|بيانات|منش", n=25, maxi=6_000_000, timeout=45):
-    try:
-        c, e, b = P.lire(u, maxi=maxi, timeout=timeout)
-    except R.Refus as x:
-        print("  REFUS", x, u[:110], flush=True); return None
-    except Exception as x:
-        P.morts[urllib.parse.urlsplit(u).netloc] = "injoignable"; print("  échec", type(x).__name__, str(x)[:90], u[:110], flush=True); return None
-    s = b.decode("utf-8", "replace"); t = re.search(r"(?s)<title[^>]*>(.*?)</title>", s)
-    print(f"  {c} {len(b)} {e.get('Content-Type')} {u[:140]} titre {t and texte(t.group(1))[:80]!r} captcha={'captcha' in s.lower()}", flush=True)
-    if n and "html" in (e.get("Content-Type") or ""):
-        L = {}
-        for a, x in re.findall(r'(?s)<a[^>]+href="([^"#]+)"[^>]*>(.*?)</a>', s):
-            if re.search(mots, a + " " + texte(x), re.I):
-                L.setdefault(a, texte(x)[:50])
-        for a, x in list(L.items())[:n]:
-            print("     ", a[:150], "|", x)
-    return s
 
 
 FORMES = [(r"^\s*مؤسس[ةه]|\bEST\b\.?|ESTABLISHMENT|\bFOUNDATION\b", "Establishment"), (r"مساهم[ةه] (?:مغلق|مقفل)|CLOSED JOINT|\bCJSC\b", "Closed Joint Stock Company"), (r"مساهم[ةه]|JOINT STOCK|\bJSC\b", "Joint Stock Company"),
@@ -33,13 +15,7 @@ def forme(n):
     return next((f for m, f in FORMES if re.search(m, n, re.I)), None)
 
 
-def structure(R, s):
-    print("      th", [texte(x)[:30] for x in re.findall(r"(?s)<th[ >].*?</th>", s)][:20], "tr", len(re.findall("<tr", s)), "champs", re.findall(r"<(?:input|select)[^>]+name=.([^\"' ]+)", s)[:20],
-          "pages", sorted({int(x) for x in re.findall(r"[?&;](?:page|p)=(\d+)", s)})[-3:], "scripts", [x[-70:] for x in re.findall(r"<script[^>]+src=.([^\"' ]+)", s)][-8:], "api", sorted(set(re.findall(r"[\"'](/?[\w/.:-]*api/[\w/.-]+)", s)))[:15])
-
-
 def ouvertes(R, P):   # fichiers de la page « données ouvertes » de la SFDA seulement ; la recherche d'établissements du même site interdit la copie : non lue
-    import io
     s = P.lire("https://www.sfda.gov.sa/en/open-data")[2].decode("utf-8", "replace"); D = {}
     for u in dict.fromkeys(re.findall(r'href="([^"]*/files/[^"]+\.xlsx?)"', s)):
         n = urllib.parse.unquote(u)
@@ -48,37 +24,55 @@ def ouvertes(R, P):   # fichiers de la page « données ouvertes » de la SFDA s
     return D
 
 
-def sonde(R):
-    import io
-    P = R.Poli()
-    s = voir(R, P, "https://ncnp.gov.sa/ar", n=0) or ""
-    for h, x in re.findall(r'(?s)<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>', s):
-        if re.search("الشروط والأحكام|طلب البيانات المفتوحة", x):
-            z = texte(voir(R, P, urllib.parse.urljoin("https://ncnp.gov.sa/", html.unescape(h)), n=0) or ""); print("   longueur", len(z))
-            for m in list(re.finditer("نسخ|حقوق|ملكية|إعادة|المفتوحة|آلي", z))[:14]:
-                print("     ..", z[max(0, m.start() - 130):m.start() + 200])
-    s = voir(R, P, "https://es.ncnp.gov.sa/v5/nonprofits?page=2", n=0) or ""
-    L = [m.start() for m in re.finditer(r'v5/nonprofits/\d+"', s)]; print("   fiches par page", len(L), "identifiants distincts", len(set(re.findall(r'v5/nonprofits/(\d+)"', s))))
-    if len(L) > 1:
-        c = s[L[0] - 600:L[1] + 100]; print("   ", re.sub(r">([^<]*)<", lambda m: ">" + R.masque(m.group(1).strip()) + "<", re.sub(r"\s+", " ", c))[:3500])
-    for u in ("https://bluepages.com.sa/ar/terms", "https://bluepages.com.sa/ar/terms-and-conditions", "https://bluepages.com.sa/en"):
-        s = voir(R, P, u, n=20, mots="term|شروط|سياس|privacy|about|عن") or ""; z = texte(s)
-        for m in list(re.finditer(r"(?i)copyright|reproduc|scrap|copy|نسخ|حقوق|ملكية", z))[:6]:
-            print("     ..", z[max(0, m.start() - 150):m.start() + 200])
-    for r in ("dahabaaly/saudi-government-contracts-dataset", "MohamedAhmedGalal/Saudi-Arabia-Companies-info", "saraii00/SaudiCompaniesDirectory", "HadiAsiri23/saudi-companies", "Lilnedaa/saudi-companies-directory", "jcctvjd-droid/saudi-companies-encyclopedia"):
-        try:
-            j = json.loads(P.lire("https://api.github.com/repos/" + r)[2]); t = json.loads(P.lire(f"https://api.github.com/repos/{r}/git/trees/{j['default_branch']}?recursive=1")[2]); print("  ", r, "licence", (j.get("license") or {}).get("spdx_id"), [(x["path"][:60], x.get("size")) for x in t.get("tree", []) if x.get("size", 0) > 3000][:12])
-        except Exception as x:
-            print("  ", r, type(x).__name__, str(x)[:80])
-    for u in ("https://momah.gov.sa/sites/default/files/2022-08/alrkhs-altjaryt-llrb-alawl-2022.xlsx", "https://momah.gov.sa/sites/default/files/2022-08/alrkhs-altjaryt-llrb-alrab-2021.xlsx"):
-        try:
-            c, e, b = P.lire(u)
-            for n, d in R.pd.read_excel(io.BytesIO(b), dtype=str, header=None, sheet_name=None).items():
-                print("  ", u[-40:], c, len(b), n, d.shape, [str(x)[:40] for x in d.iloc[0].tolist()][:14])
-        except Exception as x:
-            print("  ", type(x).__name__, str(x)[:90])
-    z = texte(voir(R, P, "https://www.sfda.gov.sa/ar/open-data", n=0) or ""); i = z.find("البيانات المفتوحة هي"); print("   définition SFDA", z[max(0, i - 200):i + 700])
+def cle(s):   # rapprochement prudent : lettres seulement, variantes d'écriture arabes réunies
+    s = re.sub(r"[\u064b-\u065f\u0640]", "", str(s or "").upper()); s = re.sub("[أإآٱ]", "ا", s).replace("ة", "ه").replace("ى", "ي")
+    return re.sub(r"[\W_]+", "", s)
+
+
+def region(s):
+    s = re.sub("[أإآ]", "ا", str(s or "")).replace("ة", "ه").replace("ـ", "")
+    return next((r for m, r in ((r"رياض|Riyadh", "Riyadh"), (r"مك|Makkah", "Makkah"), (r"شرقي|Eastern", "Eastern Province"), (r"مدينه|Madinah", "Madinah"), (r"قصيم|Qassim", "Qassim"), (r"عسير|Asir", "Asir"), (r"جازان|جيزان|Jazan", "Jazan"), (r"نجران|Najran", "Najran"),
+                                (r"تبوك|Tabuk", "Tabuk"), (r"حائل|حايل|Hail", "Hail"), (r"جوف|Jawf", "Jawf"), (r"حدود|شمالي|Northern", "Northern Borders"), (r"باحه|Baha", "Al Bahah")) if re.search(m, s)), None)
 
 
 def recolte(R):
-    raise RuntimeError("source à confirmer")
+    P = R.Poli(); D = ouvertes(R, P); c, m = D["c"].fillna(""), D["m"].fillna(""); G = {}; net = lambda x: re.sub(r"\s+", " ", str(x or "")).strip()
+    for F, L in ((c, "Cosmétiques"), (m, "Entrepôt de médicaments ou de cosmétiques")):
+        for t in F.to_dict("records"):
+            W = "WarehouseArabicName" in t; n = net(t["WarehouseArabicName" if W else "EstablishmentArabicName"]); e = net(t["WarehouseEnglishName" if W else "EstablishmentEnglishName"]); g = region(t["WarehouseProvince" if W else "AddressProvinceEnglish"])
+            if not cle(n or e):
+                continue
+            q = G.setdefault((cle(n or e), g), {"nom": n or e, "en": e, "act": [], "type": "", "orig": "", "ent": set()})
+            if L not in q["act"]:
+                q["act"].append(L)
+            q["en"] = q["en"] or e; q["type"] = q["type"] or t.get("OrganizationTypeEnglish", ""); q["orig"] = q["orig"] or t.get("OrganizationOriginEnglish", "")
+            if W and t["WarehouseCity"]:
+                q["ent"].add(net(t["WarehouseCity"]))
+    O = []
+    for (k, g), q in G.items():
+        num = "SFDA-" + hashlib.sha1(f"{k}|{g}".encode()).hexdigest()[:12].upper(); fb = "Establishment" if q["type"].startswith("Indiv") else forme(q["nom"]) or forme(q["en"])
+        if q["type"] == "Company" and fb in (None, "Establishment"):
+            fb = "(société, forme non précisée)"
+        O.append({"id": "sa:" + num, "pays": "sa", "numero": num, "nom": q["nom"], "forme_brute": fb, "statut": "autre", "activite_brute": " ; ".join(q["act"]), "source": "Saudi Food and Drug Authority (SFDA), données ouvertes", "licence": "données ouvertes sans restriction (page de la SFDA), licence non précisée",
+                  "individuelle": fb == "Establishment", "x_nom_anglais": q["en"] or None, "x_region": g, "x_origine_capital": q["orig"] or None, "x_villes_entrepots": " ; ".join(sorted(q["ent"])) or None})
+    d = R.pd.DataFrame(O); d = d.reindex(columns=R.COLS + [x for x in d.columns if x.startswith("x_")]); n0 = len(d)
+    print("[sa] SFDA :", len(c), "+", len(m), "lignes,", n0, "établissements ; identifiants distincts", d["id"].nunique(), "; noms distincts", d["nom"].map(cle).nunique(), "; formes", d["forme_brute"].value_counts(dropna=False).to_dict(), "; régions absentes", int(d["x_region"].isna().sum()), flush=True)
+    d = R.avec_gleif("sa", d); s = d.iloc[:n0].copy(); g = d.iloc[n0:].copy()   # même société sous son nom anglais : le LEI passe sur la ligne de la SFDA
+    a = s["x_nom_anglais"].map(cle); u = ~a.duplicated(keep=False) & a.str.len().gt(5) & s["lei"].isna(); I = dict(zip(a[u], s.index[u])); k = g["nom"].map(cle); ote = []
+    for j, q in k[~k.duplicated(keep=False)].items():
+        if q in I:
+            for x in ("lei", "numero_registre", "statut", "ville"):
+                s.loc[I[q], x] = g.loc[j, x]
+            ote.append(j)
+    d = R.pd.concat([s, g.drop(index=ote)], ignore_index=True); print("[sa] reliées par le nom anglais :", len(ote), flush=True)
+    d["individuelle"] = d["individuelle"].eq(True); d = R.avec_ancienne("sa", d); d["individuelle"] = d["individuelle"].eq(True)
+    print("[sa] total", len(d), "; doublons d'id", int(d["id"].duplicated().sum()), "; sans nom", int(d["nom"].isna().sum()), "; sources", d["source"].value_counts().to_dict(), "; statuts", d["statut"].value_counts().to_dict(), "; colonnes", {x: int(d[x].notna().sum()) for x in d.columns}, flush=True)
+    if n0 < 7500 or d["id"].duplicated().any():
+        raise RuntimeError("fichiers incomplets ou identifiants en double, rien n'est écrit")
+    R.ecrire("sa", d, {"source": "SFDA (données ouvertes) ; GLEIF", "licence": "SFDA : données ouvertes sans restriction, licence non précisée ; GLEIF : CC0", "lu_le": time.strftime("%Y-%m-%d"), "partiel": True,
+                       "note": "listes de la SFDA (cosmétiques 2022, entrepôts, publiées en décembre 2023) et sociétés ayant un LEI ; le registre du commerce est fermé ; statut inconnu pour la SFDA"})
+
+
+def sonde(R):   # les deux fichiers sont-ils toujours là, avec les mêmes colonnes ?
+    for c, d in ouvertes(R, R.Poli()).items():
+        print("  SFDA", c, len(d), {x: (int(d[x].notna().sum()), int(d[x].nunique())) for x in d.columns})
