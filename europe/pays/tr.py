@@ -26,7 +26,12 @@ def _session(R):
         time.sleep(1.1)
         b = urllib.parse.urlencode(d).encode() if isinstance(d, (dict, list)) else d
         with j.open(urllib.request.Request(urllib.parse.quote(u, safe=":/?&=%+,;@#[]"), data=b, headers={**R.UA, **(h or {})}), timeout=delai) as r:
-            f.type = r.headers.get("Content-Type"); f.url = r.geturl(); return r.read(n)
+            f.type = r.headers.get("Content-Type"); f.url = r.geturl(); b = r.read(n)
+        if len(b) < 60000 and re.search(rb"(?i)just a moment|challenge-form|bot verification|sgcaptcha|imunify360", b):
+            raise RuntimeError("contrôle anti-robot")
+        if re.search(r"(?i)[.]pdf$", u) and not b.startswith(b"%PDF"):
+            raise RuntimeError(f"pas un PDF : {f.type} {len(b)} o")
+        return b
     return f
 
 
@@ -118,7 +123,7 @@ def _fichiers(S, page, motif):
 
 
 def _arret(e):   # refus : on arrête ce site
-    return isinstance(e, urllib.error.HTTPError) and e.code in (401, 403, 418, 429)
+    return "anti-robot" in str(e) or isinstance(e, urllib.error.HTTPError) and e.code in (401, 403, 418, 429)
 
 
 def _suivre(S, urls, lire, nom):
@@ -334,7 +339,6 @@ def _sites(R):
         ("sanliurfa", "Şanlıurfa Ticaret ve Sanayi Odası", "Şanlıurfa", None, s(lambda S: _listes(R, S, "https://www.sutso.org.tr/online-islemler/uye-firma-sorgulama", r"(?i)komiteler/.*[.]xlsx", "sanliurfa"))),
         ("tekirdag", "Tekirdağ Ticaret ve Sanayi Odası", "Tekirdağ", None, s(lambda S: _listes(R, S, "https://www.tekirdagtso.org.tr/Sayfalar/Detay/ccb79061-393a-4edd-92b4-e222ee11a2ac", r"(?i)Meslek-Komitesi[^/]*[.]xlsx", "tekirdag"))),
         ("iskenderun", "İskenderun Ticaret ve Sanayi Odası", "Hatay", None, s(lambda S: _listes(R, S, "https://www.iskenderuntso.org.tr/tr/uye-listesi", r"(?i)uye[-_]listesi[^/]*[.]pdf", "iskenderun"))),
-        ("osmaniye", "Osmaniye Ticaret ve Sanayi Odası", "Osmaniye", None, s(lambda S: _listes(R, S, "https://www.osmaniyetso.org.tr/uye-listeleri-2/", r"(?i)MESLEK-GRUBU[^/]*[.]pdf", "osmaniye"))),
         ("kastamonu", "Kastamonu Ticaret ve Sanayi Odası", "Kastamonu", None, s(lambda S: _listes(R, S, "https://www.kastamonutso.org.tr/uye-listesi/", r"(?i)FAAL[^/]*[.]pdf", "kastamonu"))),
         ("aksehir", "Akşehir Ticaret ve Sanayi Odası", "Konya", None, s(lambda S: _listes(R, S, "https://www.aksehirtso.org.tr/sayfa-358-uyelerimiz.html", r"(?i)meslek.{1,3}grubu[^/]*[.]xlsx", "aksehir"))),
         ("pazar", "Pazar Ticaret ve Sanayi Odası", "Rize", None, s(lambda S: _listes(R, S, "https://www.pazartso.org.tr/sayfa/meslek-gruplarina-gore-uyelerimiz", r"(?i)uye-[0-9]+-grup[^/]*[.]xlsx", "pazar"))),
@@ -404,22 +408,25 @@ def _tout(R, codes=None):
         return list(p.map(un, V))
 
 
-def sonde(R):   # sites muets au dernier passage : une demande chacun
-    for u in ("https://www.hataytso.org.tr/tr/uye-firmalar.html", "https://dtso.org.tr/up_files/pdf/liste-web.pdf", "https://www.sutso.org.tr/online-islemler/uye-firma-sorgulama", "https://www.iskenderuntso.org.tr/tr/uye-listesi", "https://www.osmaniyetso.org.tr/uye-listeleri-2/", "https://www.kastamonutso.org.tr/uye-listesi/"):
-        try:
-            S = _session(R); b = S(u); t = _txt(b[:3000000]) if not b.startswith(b"%PDF") else ""
-            print(f"[m] {u} : {S.type} {len(b)} o ; {S.url[-60:]} ; titre {re.findall('(?s)<title[^>]*>(.*?)</title>', t)[:1]} ; captcha {_captcha(t)[:1]} ; défi {bool(re.search('(?i)just a moment|cf-chl|challenge-form|bot verification|sgcaptcha|imunify', t))} ; {(_net(re.sub('(?s)<(script|style).*?</[a-z]+>', '', t)) or '')[:200] if len(t) < 20000 else ''}", flush=True)
-        except Exception as e:
-            print(f"[m] {u} : {type(e).__name__} {str(e)[:120]} ; {_robots(u)[:200]}", flush=True)
-    a = R.pd.read_parquet(_base_r2(R)); print("[m] base", len(a), a["lei"].notna().sum(), a["source"].value_counts().head(5).to_dict(), a[a["lei"].notna()].notna().sum().to_dict(), flush=True)
+def _lei(R, d):
+    """LEI et numéro du registre du commerce (GLEIF, CC0) reliés par le nom ; les entités GLEIF absentes des listes sont ajoutées."""
+    R.r2().download_file("openfirm-site", "_state/europe/monde/lei.parquet", "/tmp/lei.parquet"); g = R.pd.read_parquet("/tmp/lei.parquet")
+    g = g[g["Entity.LegalAddress.Country"].eq("TR") & g["Entity.LegalName"].notna()].copy(); g["cle"] = g["Entity.LegalName"].map(_cle); u = g[g["cle"].ne("")].drop_duplicates("cle", keep=False).set_index("cle")
+    k = d["nom"].map(_cle).where(~d["individuelle"]); bon = k.notna() & ~k.duplicated(keep=False); d = d.copy()
+    d["lei"] = k.map(u["LEI"]).where(bon); d["numero_registre"] = k.map(u["Entity.RegistrationAuthority.RegistrationAuthorityEntityID"]).where(bon); n = g[~g["LEI"].isin(set(d["lei"].dropna()))]
+    a = R.pd.DataFrame({"id": "tr:" + n["LEI"], "pays": "tr", "numero": n["LEI"], "nom": n["Entity.LegalName"], "forme_brute": n["Entity.LegalName"].map(_forme_j), "statut": n["Entity.EntityStatus"].map({"ACTIVE": "actif", "INACTIVE": "radie"}).fillna("autre"),
+                        "code_postal": n["Entity.LegalAddress.PostalCode"], "ville": n["Entity.LegalAddress.City"], "source": "GLEIF, Golden Copy (identifiants LEI)", "licence": "CC0 1.0", "individuelle": False, "lei": n["LEI"], "numero_registre": n["Entity.RegistrationAuthority.RegistrationAuthorityEntityID"]})
+    print(f"[tr] GLEIF : {len(g)} entités, {int(d['lei'].notna().sum())} reliées par le nom, {len(a)} ajoutées", flush=True)
+    return R.pd.concat([d, a], ignore_index=True)
 
 
-def _base_r2(R):
-    R.r2().download_file("openfirm-site", "_state/europe/tr/entreprises.parquet", "/tmp/tr.parquet"); return "/tmp/tr.parquet"
+def sonde(R):
+    d = assembler(R, _tout(R, ("hatay", "diyarbakir", "sanliurfa", "iskenderun", "kastamonu")))
+    print(f"[tr] total {len(_lei(R, d))}", flush=True)
 
 
 def recolte(R):
-    lus = _tout(R); d = assembler(R, lus); vides = [x[0] for x, l in lus if not l]
-    d = R.avec_ancienne("tr", d)
+    lus = _tout(R); vides = [x[0] for x, l in lus if not l]; d = _lei(R, assembler(R, lus))
+    d = R.avec_ancienne("tr", d)   # titulaires de contrats, et chambres muettes ce jour-là
     R.ecrire("tr", d, {"source": "Chambres de commerce et d'industrie et unions d'exportateurs de Turquie, listes publiques de membres", "licence": "licence non précisée", "lu_le": time.strftime("%Y-%m-%d"), "partiel": True,
                        "note": f"{len(lus) - len(vides)} listes publiques de chambres et d'unions, pas le registre MERSIS (captcha ou compte) ; sans réponse : {', '.join(vides) or 'aucune'}"})
