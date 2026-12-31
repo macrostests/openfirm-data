@@ -116,8 +116,24 @@ def essais4(R):
             print("[ir] page", u, type(x).__name__, str(x)[:120], flush=True)
 
 
+LIC = "https://huggingface.co/datasets/Farmaanaa/iran_industrial_licenses_1403.csv/resolve/main/iran_industrial_licenses_1403.csv"
+
+
+def licences(R):
+    c, e, b = R.Poli().lire(LIC, maxi=2000); print("[ir] licences", c, len(b), flush=True)
+    R.telecharger(LIC, "/tmp/lic.csv"); return R.pd.read_csv("/tmp/lic.csv", dtype=str, on_bad_lines="skip")
+
+
 def sonde(R):
-    essais4(R)
+    P = R.Poli(); d = licences(R); forme_table(R, "licences", d)
+    for k in d.columns:
+        if 1 < d[k].nunique() < 60 and not re.search(r"(?i)name|nam|tel|phone|نام|تلفن", str(k)):
+            print("[ir]   valeurs", k, d[k].value_counts().head(40).to_dict(), flush=True)
+    j = json.loads(P.lire("https://huggingface.co/datasets/Farmaanaa/iran_industrial_licenses_1403.csv/raw/main/datapackage.json")[2])
+    print("[ir] datapackage", {k: str(v)[:200] for k, v in j.items() if k != "resources"}, [[f.get("name"), f.get("title"), str(f.get("description"))[:80]] for r in j.get("resources", []) for f in (r.get("schema") or {}).get("fields", [])], flush=True)
+    l = json.loads(P.lire("https://huggingface.co/api/datasets?author=Farmaanaa&limit=500")[2]); print("[ir] auteur", len(l), [x["id"].split("/")[1] for x in l], flush=True)
+    for q in ("industrial licenses", "پروانه بهره برداری", "iran mines", "iran license", "شرکت", "persian companies", "tehran", "iran tender", "iran export", "farsi business"):
+        l = json.loads(P.lire("https://huggingface.co/api/datasets?limit=60&search=" + urllib.parse.quote(q))[2]); print("[ir] hf", q, len(l), [x["id"] for x in l][:40], flush=True)
 
 
 def recolte(R):
