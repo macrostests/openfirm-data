@@ -130,35 +130,98 @@ def forme(b):
         return x if isinstance(x, (int, float, bool)) and abs(x) < 1e9 else type(x).__name__
     return str(f(j))[:700]
 
+NOM = re.compile(r"(?i)^(nama|nm)?[ _.]*(perusahaan|badan usaha|usaha|industri|koperasi|pt|unit usaha|pelaku usaha|ikm|umkm|toko|merk? usaha|perusahaan ?/ ?.*|badan hukum)$|^nama_?(perusahaan|usaha|badan|industri|koperasi)|^nama (perusahaan|usaha|badan|industri|koperasi)|^(perusahaan|company)$")
+
+def tables(R, ch, fmt):
+    """Tableaux d'un fichier : [(colonnes, lignes)] ; la ligne d'en-tête est cherchée dans les 15 premières."""
+    pd = R.pd; F = []
+    try:
+        F = list(pd.read_excel(ch, sheet_name=None, header=None, dtype=str).values())
+    except Exception:
+        for enc in ("utf-8-sig", "latin-1"):
+            for sep in (",", ";", "\t", "|"):
+                try:
+                    f = pd.read_csv(ch, header=None, dtype=str, sep=sep, encoding=enc, on_bad_lines="skip", engine="c", names=None)
+                    if f.shape[1] > 2:
+                        F = [f]; break
+                except Exception:
+                    pass
+            if F:
+                break
+    o = []
+    for f in F:
+        for k in range(min(15, len(f))):
+            c = [re.sub(r"\s+", " ", str(x)).strip() if isinstance(x, str) else "" for x in f.iloc[k]]
+            if sum(bool(x) for x in c) >= 3 and any(NOM.match(x) for x in c):
+                d = f.iloc[k + 1:].copy(); d.columns = range(d.shape[1]); o.append((c, d)); break
+    return o
+
+def catalogue(R):
+    vus = {}; g = []
+    for q in ("perusahaan", "nib", "industri", "koperasi", "umkm", "usaha", "izin", "tdp", "ikm", "hotel", "toko", "apotek", "konstruksi", "ekspor"):
+        j = json.loads(lire(R, "https://data.jatengprov.go.id/api/3/action/package_search?rows=1000&start=0&q=title:%s" % q, 90000000, 120)[0])["result"]; L = j["results"]
+        for d in range(1000, min(j["count"], 5000), 1000):
+            L += json.loads(lire(R, "https://data.jatengprov.go.id/api/3/action/package_search?rows=1000&start=%d&q=title:%s" % (d, q), 90000000, 120)[0])["result"]["results"]
+        for p in L:
+            vus[p["id"]] = p
+    for p in vus.values():
+        for r in p["resources"]:
+            f = (r.get("format") or "").lower().strip(". "); u = r.get("url") or ""
+            if u.startswith("https://") and (f in ("xlsx", "xls", "csv", "excel") or re.search(r"(?i)\.(xlsx?|csv)$", u)) and not re.search(r"(?i)PDRB|produk domestik|jumlah penduduk|dokumen|program dan kegiatan|laporan", p["title"]):
+                g.append({"u": u, "t": p["title"], "o": (p.get("organization") or {}).get("title", ""), "lic": p.get("license_title") or "", "maj": (r.get("last_modified") or r.get("created") or "")[:10], "n": r.get("size") or 0})
+    print(f"[id] Java central : {len(vus)} jeux, {len(g)} fichiers, hôtes {dict(collections.Counter(x['u'].split('/')[2] for x in g).most_common(40))}", flush=True)
+    return g
+
 def sonde(R):
-    def bpjph():
-        u = "https://bpjph.halal.go.id/cari/sertifikat"
-        def page(q):
-            t0 = time.time()
-            try:
-                b = lire(R, u + q, 20000000, 90)[0].decode("utf-8", "replace")
-            except Exception as e:
-                print(q, type(e).__name__, getattr(e, "code", e), flush=True); return
-            v = b.replace('\\"', '"'); n = re.findall(r'"nama_pelaku_usaha":"([^"]*)', v); k = q.split("=")[-1].replace("+", " ").upper()
-            print(q, round(time.time() - t0, 1), "s ;", re.findall(r'"(totalItems|totalPages)":(\d+)', v), "producteurs distincts", len(set(n)), "sur", len(n), "contient", sum(k in x.upper() for x in n), "nib", len(set(re.findall(r'"nib":"(\d+)', v))), dict(collections.Counter(re.findall(r'"skala_usaha":"([^"]*)', v))), flush=True)
-            return v
-        v = page("")
-        k = v.find('"nama_produk"'); w = v[max(0, k - 200):k + 1500]
-        print("  forme", re.sub(r':"[^"]*"', ':"x"', w), flush=True)
-        for q in ("?produsen=PT", "?produsen=PT+", "?produsen=PT.+", "?produsen=CV", "?produsen=PT&page=1000", "?produsen=indofood", "?produsen=PT+A", "?no_sertifikat_halal=ID3111", "?no_sertifikat_halal=ID31110000", "?no_regis=ID3111", "?produsen=koperasi", "?nama_produk=roti", "?produsen=UD", "?produsen=toko"):
-            page(q)
     def bpom():
-        s = lire(R, "https://cekbpom.pom.go.id/all-produk", 9000000)[0].decode("utf-8", "replace")
-        for m in list(re.finditer(r"dataTableUrl|initSelect2Ajax\('|columns:|customLength", s))[:9]:
-            print("  bpom", re.sub(r"\s+", " ", s[max(0, m.start() - 100):m.end() + 700]), flush=True)
+        import http.cookiejar
+        op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+        s = op.open(urllib.request.Request("https://cekbpom.pom.go.id/all-produk", headers=R.UA), timeout=60).read().decode("utf-8", "replace"); t = re.search(r'csrf-token" content="([^"]+)', s).group(1)
+        print("bpom robots", R.permis("https://cekbpom.pom.go.id/produk-dt/all"), flush=True)
+        for n, d in ((100, 0), (100, 50000), (1000, 0)):
+            time.sleep(2); t0 = time.time()
+            b = urllib.parse.urlencode({"draw": 1, "start": d, "length": n, "columns[0][data]": "PRODUCT_ID", "columns[1][data]": "PRODUCT_REGISTER", "columns[2][data]": "PRODUCT_NAME", "columns[3][data]": "MANUFACTURER_NAME", "search[value]": "", "search[regex]": "false", "product_register": "", "product_name": "", "product_brand": ""}).encode()
+            try:
+                x = op.open(urllib.request.Request("https://cekbpom.pom.go.id/produk-dt/all", data=b, headers=dict(R.UA, **{"X-CSRF-TOKEN": t, "X-Requested-With": "XMLHttpRequest", "Accept": "application/json"})), timeout=120).read(); j = json.loads(x)
+                print("bpom", n, d, round(time.time() - t0, 1), "s", len(x), {k: v for k, v in j.items() if isinstance(v, int)}, len(j.get("data", [])), list((j.get("data") or [{}])[0])[:60], flush=True)
+            except urllib.error.HTTPError as e:
+                print("bpom", n, d, e.code, txt(e.read(2000).decode("utf-8", "replace"))[:200], flush=True)
     def tkdn():
-        for q in ("/sertifikat", "/sertifikat?page=2", "/kapasitas"):
-            s = lire(R, "https://tkdn.kemenperin.go.id" + q, 9000000)[0].decode("utf-8", "replace"); i = s.find("<main"); k = s.find("<tr", s.find("<tbody")); t = s[k:s.find("</tr>", k)] if k > 0 else ""
-            print("tkdn", q, "lignes", s.count("<tr"), "main", txt(s[i:])[:500] if i > 0 else "", "| tableau", txt(s[s.find("<thead"):s.find("</thead")]), "| ligne", re.sub(r">[^<]{3,}<", ">x<", t)[:900], "| PT", len(re.findall(r"PT[ .]", s)), flush=True)
+        B = "https://tkdn.kemenperin.go.id"
+        for q in ("/kapasitas", "/kapasitas?tw=2", "/kapasitas?tw=2&page=2", "/kapasitas?kbli=10710", "/kapasitas/3m-indonesia", "/sertifikat?tab=tkdn&page=2", "/sertifikat?page=5"):
+            s = lire(R, B + q, 9000000)[0].decode("utf-8", "replace"); z = s[s.find("Direktori kapasitas"):] if "Direktori kapasitas" in s else s[s.find("<h1"):]
+            sl = set(re.findall(r'href="/kapasitas/([^"?#]+)', s)); lk = list(dict.fromkeys(re.findall(r'href="(/(?:kapasitas|sertifikat)[?/][^"#]*)"', s)))
+            print("tkdn", q, len(s), "sociétés", len(sl), "liens", [x for x in lk if "page=" in x][-3:], len(lk), "| th", txt(" ".join(re.findall(r"(?s)<th[ >].*?</th>", s)))[:300], "| dt", txt(" ".join(re.findall(r"(?s)<dt[ >].*?</dt>", s)))[:300], "|", txt(z)[:700] if "/3m" in q or q == "/kapasitas" else "", flush=True)
+            if "sertifikat" in q:
+                k = s.find("<article"); k = k if k > 0 else s.find("/sertifikat/"); print("   bloc", re.sub(r">[^<]{4,}<", ">x<", s[k - 300:k + 1800]), flush=True)
+    def jateng():
+        g = catalogue(R); h = collections.defaultdict(list)
+        for x in g:
+            h[x["u"].split("/")[2]].append(x)
+        T0 = time.time(); C = collections.Counter()
+        def hote(k):
+            if not R.permis(h[k][0]["u"]):
+                print("  jt hôte refusé", k, flush=True); return
+            for a, x in enumerate(sorted(h[k], key=lambda x: -x["n"])):
+                if time.time() - T0 > 1500 or C["ko:" + k] > 6:
+                    break
+                time.sleep(0 if k == "data.jatengprov.go.id" else 9)
+                ch = f"/tmp/jt_{k}_{a}"
+                try:
+                    b = lire(R, x["u"], 40000000, 90)[0]; open(ch, "wb").write(b); T = tables(R, ch, "")
+                except Exception as e:
+                    C["ko:" + k] += 1; C[type(e).__name__ + str(getattr(e, "code", ""))] += 1; continue
+                C["lu"] += 1
+                for c, d in T:
+                    if len(d) >= 40:
+                        C["lignes"] += len(d); print("  jt", len(d), "|", x["t"][:60], "|", x["o"][:25], "|", x["maj"], "|", [q[:22] for q in c if q][:16], flush=True)
+        with ThreadPoolExecutor(12) as ex:
+            list(ex.map(hote, h))
+        print("  jt bilan", dict(C), flush=True)
     def f(g):
         try:
             g()
         except Exception as e:
             print(g.__name__, type(e).__name__, str(e)[:150], flush=True)
     with ThreadPoolExecutor(8) as ex:
-        list(ex.map(f, (bpjph, bpom, tkdn)))
+        list(ex.map(f, (bpom, tkdn, jateng)))
