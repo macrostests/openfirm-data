@@ -111,26 +111,20 @@ def gabarit(T, seuil=0.6):   # texte type : seuls les mots présents dans la plu
 
 def sonde(R):
     import collections
-    P = R.Poli(); T = collections.defaultdict(list); A = {}
-    for d in ("15/02/2018", "13/02/2019", "12/02/2020", "10/02/2021", "09/02/2022", "15/02/2023", "14/02/2024", "12/02/2025", "11/02/2026", "10/11/2026"):
+    P = R.Poli(); T = []; Q = lambda a, b: poste(P, "busca_edictos", {"cod_edicto": None, "status": None, "fecha_inicio": a, "fecha_fin": b, "texto_busqueda": None})
+    for d in ("01/01/2017 31/12/2018", "01/01/2019 31/12/2019", "01/01/2020 30/06/2020", "01/07/2020 31/08/2020", "01/09/2020 15/10/2020", "01/11/2020 15/11/2020", "01/12/2020 10/12/2020", "04/01/2021 08/01/2021", "15/06/2022 15/06/2022", "14/06/2023 14/06/2023", "12/06/2024 12/06/2024", "11/06/2025 11/06/2025", "10/06/2026 10/06/2026"):
         try:
-            L = poste(P, "busca_edictos", {"cod_edicto": None, "status": None, "fecha_inicio": d, "fecha_fin": d, "texto_busqueda": None})
+            L = Q(*d.split()) or []
         except R.Refus as r:
             print("  ", r, flush=True); break
         except Exception as r:
-            print("  ", type(r).__name__, str(r)[:200], flush=True); continue
-        C = collections.Counter(re.sub(r"\s+", " ", str(x["titulo_edicto"])) for x in L or []); print("   ", d[-4:], [(k[:60], v) for k, v in C.most_common(14) if v > 1], "titres rares", sum(v == 1 for v in C.values()), flush=True)
-        for x in L or []:
-            T[re.sub(r"\s+", " ", str(x["titulo_edicto"]))].append(str(x["edicto"]))
-    try:
-        L = poste(P, "busca_edictos", {"cod_edicto": None, "status": None, "fecha_inicio": "02/11/2026", "fecha_fin": "08/11/2026", "texto_busqueda": None}); print("   semaine", len(L or []), "distincts", len({x["id_edicto_firma"] for x in L or []}), collections.Counter(x["fecha_publicacion"][:5] for x in L or []), flush=True)
-    except Exception as r:
-        print("  ", type(r).__name__, str(r)[:200], flush=True)
-    for k, v in sorted(T.items(), key=lambda q: -len(q[1]))[:12]:
-        if len(v) > 7:
-            print("  ##", k[:70], len(v), "longueur", sorted(map(len, v))[len(v) // 2], flush=True)
-            for g in gabarit(v):
-                print("     ", g, flush=True)
+            print("  ", d, type(r).__name__, str(r)[:200], flush=True); continue
+        print("   ", d[6:10], "mois", collections.Counter(x["fecha_publicacion"][3:] for x in L).most_common(8), flush=True); T += L
+    N = [re.sub(r"\s+", " ", str(x["edicto"])) for x in T if re.search(r"(?i)ESCRITURA", str(x["edicto"])[:200])]; print("   constitutions", len(N), flush=True)
+    C = collections.Counter(w for t in N for w in set(re.findall(r"[^\W\d_]+", t))); G = {w for w, c in C.items() if c >= 0.45 * len(N)}
+    for t in N[-6:]:
+        t = re.sub(r"(?i)((?:registrador|licenciad|notari)\w*)((?:\W+[^\W\d_]+){1,12})", lambda m: m.group(1) + " ~#~", t)
+        print("     ", re.sub(r"(?:~ ?)+", "~ ", re.sub(r"[^\W\d_]+", lambda m: m.group(0) if m.group(0) in G else "~", re.sub(r"\d", "9", t)))[:2200], flush=True)
 
 
 def recolte(R):
