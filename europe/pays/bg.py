@@ -58,31 +58,51 @@ def sonde(R):
     # ИСУН 2020 (2020.eufunds.bg) et dfz.bg : « Request Rejected » (31.12) : ces deux sites ne sont plus interrogés.
     import urllib.request, http.cookiejar
     from collections import Counter
-    for u in ("/upload/18918/mt.htm", "/upload/18919/mp.htm", "/upload/18920/bt.htm", "/upload/18921/bp.htm", "/upload/18913/category-v-permits.html"):
-        time.sleep(1.2); b = R.get("https://rta.government.bg" + u, 170); t = lisible(b); L = rangees(t)
-        print("[bg] rta", u, len(b), len(L), len(set(re.findall(r"(?<!\d)\d{9}(?!\d)", t))), [r for r in L[:3] if not re.search(r"\d{6}", " ".join(r))], [[masque(c) for c in r] for r in L[5:8]], flush=True)
-    d = {"Pod": "2", "GroupType": "11", "Podphp": "2", "GroupTypephp": "11", "filter": "Покажи строителите"}
-    with urllib.request.urlopen(urllib.request.Request("https://register.ksb.bg/listFirms.php", data=urllib.parse.urlencode(d).encode(), headers=R.UA), timeout=90) as z:
-        t = lisible(z.read())
-    L = rangees(t); print("[bg] ksb", [[masque(c) for c in r] for r in L[-6:-2]], [r[:6] for r in L if not re.search(r"\d{9}", " ".join(r))][-3:], flush=True)
-    m = re.search(r'pub_view\.php\?id_members=(\d+)', t)
-    if m:
-        time.sleep(1.2); v = lisible(R.get("https://register.ksb.bg/" + m.group(0))); print("[bg] ksb fiche", [[masque(c) if i or not c.endswith(":") else c for i, c in enumerate(r)] for r in rangees(v)][:25], flush=True)
-    print("[bg] ksb groupes", re.findall(r'new Array\("(\d+)"', t), re.findall(r'<option value="(\d+)"', t))
+    nombre = lambda t: len(set(x for x in re.findall(r"(?<!\d)\d{9}(?!\d)", t) if eik_valide(x)))
     op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar())); B = "https://newregister.bcci.bg"
     ouvre = lambda u, d=None, h={}: (time.sleep(1.2), op.open(urllib.request.Request(u, data=urllib.parse.urlencode(d).encode() if d else None, headers={**R.UA, **h}), timeout=170).read().decode("utf-8", "replace"))[1]
-    t = ouvre(B + "/edipub/"); f = t[t.index("<form"):t.index("</form>")]
-    ch = {k: "" for k in re.findall(r'<(?:input|select)[^>]*name="([^"]+)"', f)}; ch.update({"RegistrationAreaId": "VID", "BusinessAddressAreaId": "-1", "CountryForeignParticipationId": "-1", "__RequestVerificationToken": re.search(r'__RequestVerificationToken"[^>]*value="([^"]+)"', f).group(1)})
     try:
-        x = ouvre(B + "/edipub/CompanyReports/Generate", ch)
-        print("[bg] bcci résultat", len(x), len(re.findall("<tr", x)), len(set(re.findall(r"(?<!\d)\d{9}(?!\d)", x))), rangees(x)[:1], flush=True)
-        print("[bg] bcci texte", masque(re.sub(r"\s+", " ", re.sub(r"<script.*?</script>|<[^>]+>", " ", x, flags=re.S)))[:50], "| scripts", re.sub(r"\s+", " ", " ".join(re.findall(r"<script[^>]*>(.*?)</script>", x, re.S)))[:900], flush=True)
-        i = x.find('id="report"'); print("[bg] bcci report", re.sub(r"\s+", " ", re.sub(r"\d{6,}", "N", x[i:i + 500])))
-        time.sleep(1.2); j = ouvre(B + "/edipub/bundles/custom?v=SGZyJaBvl-3oT2mPykyjvUNwNQ6f2LMx2m3_kM0i-lA1"); print("[bg] bcci js", [j[max(0, m.start() - 250):m.start() + 350] for m in re.finditer("Generate|formSearchReport", j)][:3])
+        t = ouvre(B + "/edipub/"); f = t[t.index("<form"):t.index("</form>")]
+        j = ouvre(B + re.search(r'src="(/edipub/bundles/custom[^"]+)"', t).group(1)); i = j.find("Generate: function"); print("[bg] bcci js", re.sub(r"\s+", " ", j[i:i + 2600]), flush=True)
+        print("[bg] bcci page", [re.sub(r"\s+", " ", x)[:700] for x in re.findall(r"<script[^>]*>(.*?)</script>", t, re.S) if "Generate" in x][:2], flush=True)
+        ch = {k: "" for k in re.findall(r'<(?:input|select)[^>]*name="([^"]+)"', f)}; ch.update({"RegistrationAreaId": "VID", "BusinessAddressAreaId": "-1", "CountryForeignParticipationId": "-1", "__RequestVerificationToken": re.search(r'__RequestVerificationToken"[^>]*value="([^"]+)"', f).group(1)})
+        x = ouvre(B + "/edipub/CompanyReports/Generate", ch, {"X-Requested-With": "XMLHttpRequest"}); L = rangees(x)
+        print("[bg] bcci", len(x), len(L), nombre(x), [r for r in L[:2] if not re.search(r"\d{6}", " ".join(r))], [[masque(c) for c in r] for r in L[3:6]], Counter(re.sub(r"\d+", "N", h)[:90] for h in re.findall(r'(?:href|action|class)="([^"]+)"', x)).most_common(12), flush=True)
     except Exception as e:
-        print("[bg] bcci", type(e).__name__, str(e)[:300], flush=True)
-    for u in ("https://www.bda.bg/", "https://crc.bg/", "https://www.az.government.bg/", "https://www.nhif.bg/", "https://www.dker.bg/", "https://customs.bg/", "https://www.moew.government.bg/", "https://www.bnb.bg/", "https://iara.government.bg/", "https://www.mi.government.bg/", "https://www.me.government.bg/", "https://www.tourism.government.bg/", "https://www.aop.bg/", "https://www.noi.bg/", "https://nkr.government.bg/"):
-        t = essai(R, u, 60); liens(t, r"регистър|регистри|публични рег|\.xlsx?|\.csv")
+        print("[bg] bcci", type(e).__name__, str(e)[:200], flush=True)
+    def suivre(u, motif, n):
+        try:
+            if not R.permis(u):
+                print("[bg] robots", u); return
+            time.sleep(1.2); t = lisible(R.get(u, 90))
+        except Exception as e:
+            print("[bg] refus", u, str(e)[:100], flush=True); return
+        vus = {}
+        for h, x in re.findall(r'<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>', t, re.S):
+            x = re.sub(r"<[^>]+>|\s+", " ", x).strip()
+            if re.search(motif, h + " " + x, re.I):
+                vus.setdefault(html.unescape(h), x)
+        print("[bg] page", u, len(t), nombre(t), [(h[-110:], x[:90]) for h, x in vus.items()][:45], flush=True)
+        for h in [h for h in vus if re.search(r"\.(?:xlsx?|csv|ods)(?:$|\?)", h, re.I)][:n]:
+            try:
+                time.sleep(1.2); v = urllib.parse.urljoin(u, h); b = R.get(urllib.parse.quote(v, safe=":/?&=%"), 120)
+                import io
+                d = R.pd.read_csv(io.BytesIO(b), dtype=str, sep=None, engine="python") if ".csv" in v else R.pd.concat(R.pd.read_excel(io.BytesIO(b), dtype=str, sheet_name=None, header=None).values())
+                print("[bg]    fichier", h[-80:], d.shape, nombre(" ".join(d.fillna("").astype(str).agg(" ".join, axis=1))), flush=True)
+            except Exception as e:
+                print("[bg]    fichier", h[-80:], type(e).__name__, str(e)[:100], flush=True)
+    M = r"регист|register|\.xlsx?|\.csv|списък"
+    q = lambda u: urllib.parse.quote(u, safe=":/")
+    suivre(q("https://www.bda.bg/bg/регистри/регистри-на-търговци-и-производители"), M + "|търгов|аптек|дрогер", 12)
+    suivre("https://www.moew.government.bg/bg/otpaduci/registri/", M, 6)
+    suivre("https://www.moew.government.bg/bg/ministerstvo/registri/", M, 4)
+    suivre("https://crc.bg/bg/rubriki/136/publichni-registri", M, 6)
+    suivre("https://www.mi.government.bg/registri/", M, 12)
+    suivre("https://www.me.government.bg/themes-c305.html", M, 6)
+    suivre("https://www.dker.bg/bg/registri/litsenzii.html", M, 6)
+    suivre("https://rta.government.bg/bg/670", M + "|permits", 6)
+    suivre("https://rta.government.bg/bg/671", M + "|permits|htm", 6)
+    suivre("https://www.tourism.government.bg/kategorii/sektori-v-turizma", M, 8)
 
 
 def eik_valide(n):
