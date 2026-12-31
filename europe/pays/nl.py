@@ -45,58 +45,44 @@ def forme(R, d, nom):
 
 def sonde(R):
     pd = R.pd
-    for h in ("stagemarkt.nl", "api.stagemarkt.nl", "www.kvk.nl", "web-api.kvk.nl", "insolventies.rechtspraak.nl", "www.landelijkregisterkinderopvang.nl", "webgate.ec.europa.eu", "www.afm.nl", "www.dnb.nl", "www.niwo.nl", "openkvk.nl", "overheid.io", "www.zoeken.lrza.nl", "zoeken.lrza.nl", "digimv10.desan.nl", "english.nvwa.nl"):
-        robots(R, h)
-    for x in ("2021/register-derde", "2022/register-achtste"):
-        liens(R, f"https://www.uwv.nl/nl/wet-open-overheid/documenten/{x}-aanvraagperiode-now", "imagesdxa|binar|asset|media|xls|api|down|now")
-    for u, m in (("https://ind.nl/nl/openbaar-register-erkende-referenten", "register|xls|csv"), ("https://ind.nl/nl/openbaar-register-erkende-referenten/openbaar-register-arbeid", "xls|csv|pdf|down"), ("https://data.overheid.nl/dataset/europese-landbouwsubsidies", "rvo|csv|xls|zip"), ("https://www.niwo.nl/", "register|vergunn|zoek"),
-                 ("https://data.openstate.eu/dataset/", "dataset/"), ("https://www.jaarverantwoordingzorg.nl/", "gegevens|data|openbaar|raad"), ("https://www.afm.nl/nl-nl/sector/registers", "register"), ("https://www.skal.nl/", "zoek|bedrij|regist"), ("https://data.overheid.nl/dataset/jaarverantwoording--jeugd-zorg--verzameld-via-digimv-", "digimv|xls|csv|jaarver"),
-                 ("https://data.overheid.nl/dataset/81336-provinciaal-arbeidsplaatsen-register--par--2024", "wfs|geo"), ("https://data.overheid.nl/dataset/ontvangers-ict-uitgaven-2015-2022", "xls|csv|ods"), ("https://webgate.ec.europa.eu/competition/transparency/public?lang=en", "transp|search")):
-        liens(R, u, m)
-    import zipfile
-    f = fichier(R, "https://download.belastingdienst.nl/data/anbi/anbi.zip", "/tmp/anbi.zip")
-    if f:
-        z = zipfile.ZipFile(f); print("[nl] anbi", [(i.filename, i.file_size) for i in z.infolist()], flush=True)
-        for i in z.namelist()[:2]:
-            if i.lower().endswith("xlsx"):
-                forme(R, pd.read_excel(z.open(i), dtype=str), "anbi " + i)
-            else:
-                print("     balises", sorted(set(re.findall(rb"<(\w+)", z.open(i).read(3000000))))[:30], flush=True)
-    f = fichier(R, "https://www.rijksfinancien.nl/sites/default/files/bestanden/open_data/Financiele_instrumenten_2017-2024.csv", "/tmp/fi.csv")
+    for x in ("2021/register-derde", "2021/register-vierde", "2021/register-vijfde", "2022/register-eerste", "2022/register-tweede", "2022/register-zesde", "2022/register-zevende", "2022/register-achtste"):
+        t = R.get(f"https://www.uwv.nl/nl/wet-open-overheid/documenten/{x}-aanvraagperiode-now").decode("utf8", "ignore"); L = sorted(set(re.findall(r"/assets-kai/files/[^\"']+?\.xlsx", t))); print("[nl]", x, L, flush=True)
+        for u in L[:1]:
+            f = fichier(R, "https://www.uwv.nl" + u, "/tmp/now.xlsx")
+            if f:
+                for k, d in pd.read_excel(f, sheet_name=None, dtype=str, header=None).items():
+                    print("     ", k, d.shape, [[str(v)[:40] for v in d.iloc[i]] for i in range(0, min(len(d), 5)) if i < 5 and not re.search(r"\d{3}", " ".join(str(v) for v in d.iloc[i]))], flush=True)
+    f = fichier(R, "https://europese-subsidies.rvo.nl/nl/csv_export?year=210&regulation=All&page&_format=csv", "/tmp/eu.csv")
     if f:
         try:
-            forme(R, R.lire_csv(f), "instruments financiers")
+            d = R.lire_csv(f); forme(R, d, "subsides européens")
         except Exception as e:
-            print("[nl] fi", str(e)[:200], open(f, "rb").readline()[:400], flush=True)
-    f = fichier(R, "https://opendata.rdw.nl/api/views/5k74-3jha/rows.csv?accessType=DOWNLOAD", "/tmp/rdw.csv")
+            print("[nl] eu", str(e)[:200], flush=True)
+    d = pd.read_excel(fichier(R, "https://www.tenderned.nl/cms/sites/default/files/2025-03/Dataset_TenderNed_2010_2015.xlsx", "/tmp/tn.xlsx"), sheet_name=None, dtype=str)
+    for k, v in d.items():
+        print("[nl] tenderned", k, len(v), [(c, int(v[c].notna().sum())) for c in v.columns if re.search("(?i)gegund|onderneming|naam|kvk|identif|plaats|winn", str(c))], flush=True)
+    t = page(R, "https://ind.nl/nl/openbaar-register-erkende-referenten/openbaar-register-arbeid"); print("[nl] ind", len(re.findall("<tr", t)), re.findall(r"<th[^>]*>(.{1,80}?)</th>", t)[:6], len(set(re.findall(r">\s*(\d{8})\s*<", t))), flush=True)
+    for u in ("onderzoek", "studie", "uitwisseling"):
+        t = page(R, "https://ind.nl/nl/openbaar-register-erkende-referenten/openbaar-register-" + u); print("[nl] ind", u, len(re.findall("<tr", t)), flush=True)
+    for u, m in (("https://www.jaarverantwoordingzorg.nl/gegevens-bekijken/verantwoordingsgegevens-per-verslagjaar-datasets", "zip|xls|csv|dataset|digimv"), ("https://www.jaarverantwoordingzorg.nl/over-de-jaarverantwoording/gegevens-bekijken", "zip|xls|csv|dataset|digimv|bekijk"), ("https://openkvk.nl/", "."), ("https://overheid.io/", "."), ("https://openkvk.nl/sitemap.xml", "."), ("https://stagemarkt.nl/sitemap.xml", "."),
+                 ("https://www.niwo.nl/nl/bedrijven-zoeken/zoek-vergunninghouders-wegvervoer", "api|zoek|vergunn"), ("https://www.niwo.nl/nl/bedrijven-zoeken/zoek-vihb-lijst", "api|down|lijst"), ("https://www.skal.nl/over-biologisch/zoek-biologische-bedrijven/", "api|zoek|down"), ("https://www.afm.nl/nl-nl/sector/registers/vergunningenregisters", "register|export")):
+        t = liens(R, u, m); t.count("<loc>") and print("     loc", t.count("<loc>"), re.findall(r"<loc>(.*?)</loc>", t)[:4] if "sitemap" in t[:3000] else "", flush=True)
+    f = fichier(R, "https://download.geodata-utrecht.nl/download/vector/c60f9763-5bfd-49c1-8a86-f3e9552860e6", "/tmp/par")
     if f:
-        forme(R, pd.read_csv(f, dtype=str), "rdw")
-    f = fichier(R, "https://www.tenderned.nl/cms/sites/default/files/2026-10/Dataset_Tenderned-compleet-2021-01-01-2026-10-01.xlsx", "/tmp/tn.xlsx")
-    if f:
-        for k, d in pd.read_excel(f, sheet_name=None, dtype=str).items():
-            forme(R, d, "tenderned " + k)
-    f = fichier(R, "https://projecten.rvo.nl/sites/default/files/exported_projects_nl.csv", "/tmp/rvo.csv")
-    if f:
-        try:
-            forme(R, R.lire_csv(f), "rvo projets")
-        except Exception as e:
-            print("[nl] rvo", str(e)[:200], flush=True)
-    try:
-        q = urllib.parse.urlencode({"query": "SELECT (COUNT(*) AS ?n) WHERE {?x wdt:P3220 ?k}", "format": "json"}); print("[nl] wikidata P3220", json.loads(R.get("https://query.wikidata.org/sparql?" + q))["results"]["bindings"], flush=True)
-        j = json.loads(R.get("https://archive.org/advancedsearch.php?q=kvk+OR+openkvk+OR+handelsregister&fl%5B%5D=identifier&fl%5B%5D=title&fl%5B%5D=mediatype&rows=60&output=json")); print("[nl] archive.org", [(x["identifier"][:60], x.get("title", "")[:60]) for x in j["response"]["docs"] if x.get("mediatype") in ("data", "software", "other")], flush=True)
-    except Exception as e:
-        print("[nl] wd", str(e)[:100], flush=True)
-    for q in ("openkvk", "kvk nummer dataset", "kvk open dataset", "kvk companies", "leerbedrijven", "now subsidie uwv"):
-        try:
-            j = json.loads(R.get("https://api.github.com/search/repositories?per_page=30&q=" + urllib.parse.quote(q), 60)); time.sleep(7); print("[nl] github", q, [(x["full_name"], x["size"]) for x in j["items"]], flush=True)
-        except Exception as e:
-            print("[nl] github", str(e)[:100], flush=True)
-    vu = []; r = R._chrome(); p, n, g = r
-    g.on("request", lambda r: r.resource_type in ("xhr", "fetch") and not re.search("google|cookie|hotjar", r.url) and vu.append((r.method, r.url[:200], (r.post_data or "")[:300])))
-    for u in ("https://stagemarkt.nl/leerbedrijven", "https://www.uwv.nl/nl/wet-open-overheid/documenten/2022/register-achtste-aanvraagperiode-now", "https://www.kvk.nl/zoeken/"):
+        import zipfile
+        print("[nl] par", [(i.filename, i.file_size) for i in zipfile.ZipFile(f).infolist()][:15] if open(f, "rb").read(2) == b"PK" else open(f, "rb").read(300), flush=True)
+    p, n, g = R._chrome(); vu = []; rep = []
+    def note(r):
+        if r.request.resource_type in ("xhr", "fetch") and not re.search("google|cookie|hotjar|_nuxt|sentry|mopinion", r.url):
+            try:
+                x = r.text(); j = json.loads(x); k = lambda o, n=0: {a: k(b, n + 1) for a, b in list(o.items())[:30]} if isinstance(o, dict) and n < 5 else ([len(o)] + [k(o[0], n + 1)] if isinstance(o, list) and o else type(o).__name__ if not isinstance(o, (int, bool)) else o); rep.append((r.status, r.request.method, r.url[:260], (r.request.post_data or "")[:400], str(k(j))[:1500]))
+            except Exception:
+                rep.append((r.status, r.request.method, r.url[:260], (r.request.post_data or "")[:300]))
+    g.on("response", note)
+    for u in ("https://stagemarkt.nl/leerbedrijven/", "https://stagemarkt.nl/leerbedrijven/?locatie=Utrecht&page=2", "https://www.niwo.nl/nl/bedrijven-zoeken/zoek-vergunninghouders-wegvervoer", "https://webgate.ec.europa.eu/competition/transparency/public?lang=en", "https://www.jaarverantwoordingzorg.nl/gegevens-bekijken"):
         try:
             if R.permis(u):
-                g.goto(u, timeout=60000); time.sleep(8); t = g.inner_text("body"); print("[nl] chrome", u, len(t), "captcha" if re.search("captcha", g.content(), re.I) else "", vu[:15], [x for x in g.eval_on_selector_all("a", "e=>e.map(x=>x.href)") if re.search("xls|register|leerbedr|download", x)][:20], flush=True); vu.clear()
+                g.goto(u, timeout=60000); time.sleep(8); print("[nl] chrome", g.url, "captcha" if re.search("captcha", g.content(), re.I) else "", rep[:12], "champs", g.eval_on_selector_all("input,select,button", "e=>e.slice(0,25).map(x=>x.tagName+' '+(x.name||x.id||x.innerText||'').slice(0,40))"), [x for x in g.eval_on_selector_all("a", "e=>e.map(x=>x.href)") if re.search("leerbedrijf|xls|csv|dataset|page=|search", x)][:8], flush=True); rep.clear()
         except Exception as e:
             print("[nl] chrome", u, str(e)[:200], flush=True)
 
