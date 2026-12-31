@@ -101,20 +101,28 @@ def liens_texte(nom, u, t, motif):   # menus : adresse et libellé général
         print(f"[{nom} liens] {L[i:i + 8]}", flush=True)
 
 
+CK = "https://opendata.az/api/3/action/"
+
+
+def catalogue(R, P):
+    """Tous les jeux du portail opendata.az (CKAN) : liste des paquets."""
+    J = []; debut = 0
+    while True:
+        c, e, b = P.lire(f"{CK}package_search?rows=500&start={debut}&sort=name+asc"); j = json.loads(b)["result"]
+        J += j["results"]; debut += 500
+        if not j["results"] or debut >= j["count"]:
+            print(f"[opendata] {len(J)} jeux lus sur {j['count']}", flush=True); return J
+
+
 def sonde(R):
-    P = R.Poli(); RG = R.permis.__defaults__[0]
-    for u in ("https://etender.gov.az", "https://www.e-taxes.gov.az", "https://new.e-taxes.gov.az", "https://www.e-gov.az", "https://dsk.gov.az", "https://www.audit.org.az", "https://e-emdk.gov.az"):
-        ok = R.permis(u + "/"); r = RG.get(u); print(f"[robots] {u} : permis {ok}, illisible {r.disallow_all}, règles lues {len(r.entries) + bool(r.default_entry)}", flush=True)
-    M = r"reyestr|reestr|siyah|lisenz|üzv|uzv|emitent|şirkət|sirket|müəssis|muessis|icazə|icaze|operator|subyekt|statistik|data|açıq|aciq"
-    for nom, u, m in (("opendata", "https://opendata.az/az", "."), ("lisenziya", "https://lisenziya.gov.az/", None), ("azexport", "https://azexport.az/", "."), ("chambre", "https://chamber.az/static/tsp-nin-uzvleri", M),
-                      ("chambre2", "https://chamber.az/membership", M), ("afsa", "https://afsa.gov.az/", M), ("mincom", "https://mincom.gov.az/az/qanunvericilik/reyestrler", M), ("mincom2", "https://mincom.gov.az/az/qanunvericilik/lisenziyalasdirma", M), ("economy", "https://economy.gov.az/az/page/lisenziyalasdirma", M),
-                      ("economy2", "https://economy.gov.az/az/page/sahibkarliq/sahibkarliq-subyektlerinin-bolgusu", M), ("smb", "https://smb.gov.az/", M), ("kobim", "https://kobim.az/", r"reyestr|siyah|üzv|uzv|sirket|subyekt"), ("emlak", "https://emlak.gov.az/", M), ("bfb", "https://www.bfb.az/az/emitentler", M), ("cbar", "https://www.cbar.az/", M),
-                      ("eco", "https://eco.gov.az/", M), ("ayna", "https://ayna.gov.az/", M), ("customs", "https://customs.gov.az/", M), ("competition", "https://competition.gov.az/", M), ("tourism", "https://tourism.gov.az/", M), ("accr", "https://accreditation.gov.az/", M), ("stat", "https://www.stat.gov.az/", r"reyestr|reestr|regist|müəssis"),
-                      ("env", "https://lisenziya.gov.az/assets/env.js", None), ("justice", "https://justice.gov.az/az/open-info", M), ("export", "http://export.az/", M)):
-        t = forme(R, P, nom, u, 0)
-        if t and m:
-            liens_texte(nom, u, t, m)
-        if nom in ("opendata", "lisenziya", "azexport"):
-            scripts(R, P, nom, u, t)
-        if nom == "env" and t:
-            print("[env]", re.sub(r"\s+", " ", t)[:900], flush=True)
+    from collections import Counter
+    P = R.Poli()
+    print("[robots]", {u: R.permis("https://opendata.az" + u) for u in ("/api/3/action/package_search", "/dataset/x", "/uploads/x", "/search")}, flush=True)
+    c, e, b = P.lire("https://opendata.az/page/term-of-use"); print("[conditions]", txt(b.decode("utf-8", "replace"))[:2500], flush=True)
+    J = catalogue(R, P); json.dump(J, open("/tmp/az_cat.json", "w"))
+    print("[licences]", Counter((p.get("license_id"), p.get("license_title")) for p in J).most_common(12)); print("[formats]", Counter((r.get("format") or "").upper() for p in J for r in p["resources"]).most_common(20)); print("[hôtes]", Counter(urllib.parse.urlsplit(r.get("url") or "").netloc for p in J for r in p["resources"]).most_common(20)); print("[datastore]", Counter(bool(r.get("datastore_active")) for p in J for r in p["resources"]))
+    print("[organisations]", Counter((p.get("organization") or {}).get("title") for p in J).most_common(150))
+    K = re.compile(r"müəssis|şirkət|sahibkar|subyekt|hüquqi şəxs|vergi|kommersiya|cəmiyyət|lisenz|reyestr|operator|provayder|obyekt|apte[kc]|klinik|otel|mehmanxana|turizm agent|podrat|satınalma|tender|icazə|sertifikat|ixrac|idxal|fermer|təsərrüfat|bank|sığorta|istehsal|rezident|qht|assosiasiya|birlik|compan|firma|MMC|VÖEN", re.I)
+    S = [p for p in J if K.search(p["title"] + " " + (p.get("name") or ""))]; print(f"[choix] {len(S)} jeux", flush=True)
+    for i in range(0, len(S), 8):
+        print("[t]", " | ".join(f"{p['title'][:85]} <{'/'.join(sorted({(r.get('format') or '') for r in p['resources']}))}>" for p in S[i:i + 8]), flush=True)
