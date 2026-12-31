@@ -196,3 +196,6 @@ def recolte(R):
 
 def sonde(R):   # avancement seulement
     e = R.r2_json("az-avance/etat.json") or {}; s = R.r2_json("az/stats.json"); print("[az] reste", len(e.get("file") or []), "pages ;", len(e.get("vus") or {}), "établissements ; base", s, flush=True)
+    from collections import Counter
+    V = [x for x in (e.get("vus") or {}).values() if x["p"]]; D = re.compile(r"[0-9]{10}"); f = lambda t: re.sub(r"a+", "a", R.masque(t))[:24].replace("9", "#")
+    print("[az] personnes", len(V), "; numéro dans le nom", sum(bool(D.search(x["n"])) for x in V), "; dans le numéro d'enregistrement", sum(bool(D.search(x["u"] or "")) for x in V), "; formes", Counter(f(x["u"]) for x in V).most_common(8), Counter(f(x["n"]) for x in V if D.search(x["n"])).most_common(5), "; sans patronyme", sum(not PERS.search(bas(x["n"])) for x in V), flush=True)
