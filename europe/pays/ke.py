@@ -47,6 +47,7 @@ def nettoie(n):
     n = re.sub(r"(?i)\bP\s?[.,]?\s?O?\s?[.,]?\s*BOX\b[\s.:]*[\d,-]*\s*-?\s*(?=(?:ltd|limited|co|company)\b)", " ", n)
     n = re.sub(r"(?i)[\s,]*\b(?:P\s?[.,]?\s?O?\s?[.,]?\s*)?BOX\b.*$", "", n); n = re.sub(r"(?i)[\s,]+P\s?\.\s?O\.?\s*$", "", n)
     n = re.sub(r"(?i)(\b(?:ltd|limited)\b\.?)\s+\d{4,6}\b.*$", r"\1", n); n = propre(re.sub(r"[\s,/(-]*\+?\d[\d /-]{6,}\)?$", "", n))
+    n = re.sub(r"(?i)[\s-]+(?:non[\s-]*wdt|bosa|dt|wdt)[\s-]*(?:sacco|based|\w{5})?$", "", n) if re.search(r"(?i)sacco|society", n) else n
     if "@" in n or re.search(r"\d{4}\s?-\s?\d{4}|\d{7}", n) or re.match(r"(?i)(?:limited|ltd|company|co)\b", n) or re.match(r"[A-Z]{2,5}/[A-Z]{2,5}/", n):
         return ""
     return n
@@ -214,7 +215,7 @@ def lignes(R, limite=None):
             continue
         open("/tmp/g.pdf", "wb").write(b); subprocess.run(["pdftotext", "-layout", "/tmp/g.pdf", "/tmp/g.txt"]); Q = lit_kerra(open("/tmp/g.txt", encoding="utf8", errors="replace").read()); a0 = len(V)
         for r in Q:
-            v = V.setdefault(r["num"], {"noms": {}, "types": set(), "adr": "", "fin": None, "regions": set()}); n = re.sub(r"(?i)(\b(?:ltd|limited)\b\.?)(?:\s+[A-Z][\w']+){1,4}$", r"\1", nettoie(r["nom"])); v["noms"][n] = v["noms"].get(n, 0) + 1
+            v = V.setdefault(r["num"], {"noms": {}, "types": set(), "adr": "", "fin": None, "regions": set()}); n = re.sub(r"(?i)(\b(?:ltd|limited)\b\.?)\s+(?!\(|t/a|ta\b).*$", r"\1", nettoie(re.sub(r"\s\d{2,6}(?=\s|$)", " ", r["nom"]))); n = re.sub(r"(?i)\s(?:general post office|general|registered|supplier)\b.*\bkenya$", "", n); v["noms"][n] = v["noms"].get(n, 0) + 1
             v["types"] |= {r["type"].capitalize()} if r["type"].upper() in ("WORKS", "GOODS", "SERVICES", "SERVICE", "CONSULTANCY") else set(); v["fin"] = max(filter(None, (v["fin"], r["fin"])), default=None)
             if re.search(r"\d{5}", r["adr"]) and len(r["adr"]) < 90:
                 v["adr"] = v["adr"] or propre(r["adr"])
@@ -243,9 +244,15 @@ def controle(d):
 
 
 def sonde(R):
-    b, _ = lire(R, "https://practice.pharmacyboardkenya.org/LicenseStatus?register=facilities"); t = re.sub(r"\s+", " ", re.sub("<[^>]+>", " ", re.sub(r"(?s)<(script|style).*?</\1>", "", (b or b"").decode("utf-8", "replace"))))
-    print("   avis", [t[m.start():m.start() + 700] for m in re.finditer("(?i)disclaimer|terms|copyright", t)][:3])
-    controle(lignes(R, 6))
+    B = "https://practice.pharmacyboardkenya.org/ajax/public?fetch=facilities&ftype=retail&draw=1" + "".join(f"&columns%5B{k}%5D%5Bdata%5D={k}&columns%5B{k}%5D%5Bname%5D=&columns%5B{k}%5D%5Bsearchable%5D=true&columns%5B{k}%5D%5Borderable%5D=true&columns%5B{k}%5D%5Bsearch%5D%5Bvalue%5D=&columns%5B{k}%5D%5Bsearch%5D%5Bregex%5D=false" for k in range(4)) + "&search%5Bvalue%5D=&search%5Bregex%5D=false"
+    vus = set()
+    for o in ("&order%5B0%5D%5Bcolumn%5D=0&order%5B0%5D%5Bdir%5D=asc", ""):
+        for st, n in ((0, 100), (100, 100), (200, 100), (300, 100), (5000, 100), (8300, 100), (100, 25)):
+            b, _ = lire(R, B + o + f"&start={st}&length={n}", muet=True)
+            try:
+                D = json.loads(b)["data"]; N = {str(x[0]) for x in D}; print("   ", bool(o), st, n, "lignes", len(D), "nouvelles", len(N - vus), "ordre", [str(x[0]).strip()[:2] for x in (D[:1] + D[-1:])], flush=True); vus |= N
+            except Exception as e:
+                print("   ", st, type(e).__name__, len(b or b""))
 
 
 def recolte(R):
