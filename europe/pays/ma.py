@@ -195,16 +195,23 @@ def bilan(pd, d):
 
 
 def sonde(R):
-    pd = R.pd; P = R.Poli(); outils(); L = liste(R, P); D = {x[0]: x for x in L}; tout = []
-    for n in ("5592", "5650", "5698", "5750", "5803", "5850", "5899", "5930", "5954"):
-        t0 = time.time(); r, c = numero(P, D[n]); print("==", n, D[n][1], c, int(time.time() - t0), "s", flush=True)
-        if r:
-            bilan(pd, pd.DataFrame(r)); tout += r
-    d = pd.DataFrame(tout); g = d.dropna(subset=["rc", "tribunal"]).copy(); g["k"] = g["nom"].str.upper().str.replace(r"\W", "", regex=True); z = g.groupby(["tribunal", "rc"])
-    print("clés", z.ngroups, "à plusieurs annonces", int((z.size() > 1).sum()), "à noms différents", int((z["k"].nunique() > 1).sum()), "par source", {s: int((q.groupby(["tribunal", "rc"])["k"].nunique() > 1).sum()) for s, q in g.groupby("rcsrc")})
-    print("tribunaux", d["tribunal"].value_counts().head(70).to_dict())
-    k = d[d["evt"].eq("creation") & d["rc"].isna()]; print("créations sans RC", len(k), k["src"].value_counts().to_dict())
-    print("noms les plus fréquents (formes)", [(R.masque(x), int(n)) for x, n in d["nom"].value_counts().head(25).items()])
+    P = R.Poli(); outils(); L = liste(R, P); D = {x[0]: x for x in L}; q = lambda x: re.sub(r"\W", "", x).upper()
+    for n in ("5592", "5750", "5850"):
+        A = annonces(lignes(P, D[n][2])[0]); V = collections.Counter(w for _, a in A for l in a for w in re.findall(r"[ء-ي]+", l)); ok = {w for w, k in V.items() if k >= 150} | {"SARL", "AU", "MAROC", "FIDUCIAIRE", "SA"}
+        m = lambda l: re.sub(r"[^\W_]+", lambda z: z.group(0) if z.group(0) in ok else R.masque(z.group(0)), l)[:70]; vu = 0; st = collections.Counter()
+        for r, a in A[40:]:
+            y = lire_annonce(a, D[n][1])
+            if not y:
+                continue
+            if y["src"] == "label" and y["accord"] is False:
+                k = q(y["nom"]); pos = [i for i, l in enumerate(a[:25]) if q(l) and (q(l) == k or k.startswith(q(l)) and len(q(l)) > 3 or q(l).startswith(k))]; st["pos", pos[0] if pos else None] += 1; vu += 1
+                if vu <= 9:
+                    print("--", n, "nom", m(y["nom"])); print("\n".join(("*" if i in pos else "|") + m(l) for i, l in enumerate(a[:14])))
+            elif y["src"] == "tete":
+                h = q(y["nom"]); st["tete, revu dans le corps" if q("".join(a)).count(h) > 1 else "tete, vu une fois"] += 1; st["deposant", y.get("deposant")] += 1
+                if st["tete, vu une fois"] <= 14 and q("".join(a)).count(h) <= 1:
+                    print("-- T", n, "nom", m(y["nom"])); print("\n".join("|" + m(l) for l in a[:12]))
+        print(n, st.most_common(20), flush=True)
 
 
 def recolte(R):
