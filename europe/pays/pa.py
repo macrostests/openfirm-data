@@ -67,31 +67,28 @@ def lignes_pdf(t):   # numéro d'ordre facultatif, RUC, chiffre de contrôle fac
 
 
 def sonde(R):
-    import collections
-    P = R.Poli(); F = lambda x: re.sub("a+", "a", re.sub("9+", "9", R.masque(x)))
-    R.r2().download_file("openfirm-site", "_state/europe/pa/entreprises.parquet", "/tmp/a.parquet"); a = R.pd.read_parquet("/tmp/a.parquet"); o = a[a["source"].str.startswith("Achats")]
-    print("[pa] numéros des achats :", collections.Counter(R.re.sub("(9|a)+", "x", R.masque(x)) for x in o["numero"]).most_common(12), flush=True)
-    c, e, b = P.lire("https://registro-publico.gob.pa/foliossuspendidos/static/js/main.87858171.chunk.js"); t = b.decode("utf-8", "replace")
-    k = t.find("api.rp.gob.pa"); print("[pa] application des folios :", re.sub(r"[^\x20-\x7e]", " ", t[max(0, k - 900):k + 900]), flush=True); k = t.find("anotacionapi"); print("[pa]", t[max(0, k - 500):k + 1500], flush=True)
-    for u in ("ListadoM", "ListadoSocied", "Ruc-moroso/listado", "CCIC/Lis-CC"):
+    import collections, json, io, openpyxl
+    P = R.Poli(); F = lambda x: re.sub("a+", "a", re.sub("9+", "9", R.masque(x))).replace("-", "_")
+    for u in ("pdf/RUC_INACTIVOS_TU.xlsx", "pdf/Anexo1.xlsx"):
         try:
-            c, e, b = P.lire(DGI + u); t = titre(b); k = max(0, t.find("201-") - 200)
-            print(f"[pa] {u} : HTTP {c}, {len(b)} o ; {t[k:k + 800]} ; {[x for x in liens(b, DGI + u) if re.search('(?i)[.]pdf|xls', x)][:30]}", flush=True)
+            c, e, b = P.lire(DGI + u, timeout=600); print(f"[pa] {u} : HTTP {c}, {len(b)} o, modifié {e.get('Last-Modified')}", flush=True)
+            for f in openpyxl.load_workbook(io.BytesIO(b), read_only=True, data_only=True).worksheets:
+                L = [l for l in f.iter_rows(values_only=True) if any(x is not None for x in l)]; print("   feuille", R.masque(f.title), len(L), "lignes ; formes", [[F(x) for x in l] for l in L[:6]], flush=True)
+                for j in range(len(L[0]) if L else 0):
+                    v = [str(l[j]) for l in L if j < len(l) and l[j] is not None]; print(f"   col {j} : {len(v)}, {len(set(v))} distinctes, {collections.Counter(F(x)[:20] for x in v).most_common(6)}", flush=True)
         except Exception as x:
-            print(f"[pa] {u} : {type(x).__name__} {str(x)[:120]}", flush=True)
-    for u in ("resolucion-de-disolucion-de-personas-juridicas-2021/", "resolucion-de-disolucion-de-personas-juridicas-2022/", "resolucion-de-disolucion-de-personas-juridicas-suspendidas-2019/", "resolucion-de-personas-juridicas-suspendidas-2023/", "resoluciones-de-disolucion-de-personas-juridicas-2018/", "resoluciones-de-personas-juridicas-suspendidas-por-tasa-unica-2017/"):
-        try:
-            c, e, b = P.lire("https://cnbc.mef.gob.pa/" + u); L = [x for x in liens(b, "https://cnbc.mef.gob.pa/") if ".pdf" in x and "uploads" in x]; print(f"[pa] {u} : HTTP {c}, {len(L)} fichiers", flush=True)
-            for x in L:
-                print("      ", x.split("/uploads/")[1].replace("-", "_"), flush=True)
-        except Exception as x:
-            print(f"[pa] {u} : {type(x).__name__} {str(x)[:120]}", flush=True)
-    for u in ("Novedades/Listado-Ruc-201-3607.pdf", "pdf/ListadoRuc.pdf", "Ruc-moroso/Anexo 1 Ruc con Duplicidad.pdf", "Ruc-moroso/Anexo 2 Ruc no identificados en el Registro Público.pdf", "itbms/Pdf-Retencion/LISTADO AGENTES DE RETENCION 2026.pdf", "itbms/Pdf-Retencion/LISTA NUEVOS DESIGNADOS PERIODO-2027.pdf",
-              "graco/gcf/Listado de Grandes Contribuyentes 2023 - PUBLICACIÓN FINAL.pdf", "Novedades/Anexo-R-201-3240.pdf", "LDRd/Resoluciones/Resolución N° 201-3447-ANEXO TOMO I-15 de abril de 2025.pdf", "pdf/Empresas Inscrita-Agencia Panamá Pacifico al 19-01-2026.pdf"):
-        try:
-            n, t = pdf(P, DGI + u); L = [l for l in t.splitlines() if l.strip()]; S = lignes_pdf(t); r = [x[1] for x in S]
-            print(f"[pa] {u[-60:]} : {n} o, {t.count(chr(12))} pages, {len(L)} lignes, {len(S)} lues, {len(set(r))} RUC distincts, {sum(bool(CEDULE.match(x)) for x in r)} de forme personnelle", flush=True)
-            print("      formes", collections.Counter(re.sub("9+", "9", R.masque(x)).replace("-", "_") for x in r).most_common(12), "; non lues", collections.Counter(F(l.strip())[:60] for l in L if not lignes_pdf(l)).most_common(8), flush=True)
-            print("      milieu", [re.sub(" {2,}", lambda m: f"<{len(m.group())}>", R.masque(l)).replace("-", "_") for l in L[len(L) // 2:len(L) // 2 + 3]], flush=True)
-        except Exception as x:
-            print(f"[pa] {u[-60:]} : {type(x).__name__} {str(x)[:120]}", flush=True)
+            print(f"[pa] {u} : {type(x).__name__} {str(x)[:150]}", flush=True)
+    c, e, b = P.lire(DGI + "LDRd/R1"); print("[pa] tomes :", [x[-90:] for x in liens(b, DGI + "LDRd/R1") if re.search("344[789]|398[345]|324[012]|561\\d|TOMO", x)], flush=True)
+    A = "https://api.rp.gob.pa/folioanotacionapi/v1/BuscarAnotacion"
+    try:
+        print("[pa] api, permis :", R.permis(A), flush=True)
+        for q in ({"RUC": "", "Folio": "300000", "Nombre_Sociedad": ""}, {"RUC": "", "Folio": "300001", "Nombre_Sociedad": ""}, {"RUC": "", "Folio": "", "Nombre_Sociedad": "ZAPATO"}):
+            c, e, b = P.lire(A, data=json.dumps(q).encode(), entetes={"Content-Type": "application/json", "Accept": "application/json"}); t = b.decode("utf-8", "replace"); print(f"[pa] api : HTTP {c}, {len(b)} o, {e.get('Content-Type')}", flush=True)
+            try:
+                j = json.loads(t); d = j.get("data") if isinstance(j, dict) else j; print("   champs", list(j)[:9] if isinstance(j, dict) else "", type(d).__name__, len(d) if hasattr(d, "__len__") else "", [{k: F(v) for k, v in x.items()} for x in d[:2]] if isinstance(d, list) else R.masque(t[:200]), flush=True)
+                if isinstance(d, list) and d and isinstance(d[0], dict):
+                    print("   états", collections.Counter(str(x.get("Status")) for x in d).most_common(8), collections.Counter(str(x.get("Modulo")) for x in d).most_common(5), flush=True)
+            except ValueError:
+                print("  ", titre(b)[:200], flush=True)
+    except Exception as x:
+        print(f"[pa] api : {type(x).__name__} {str(x)[:150]}", flush=True)
