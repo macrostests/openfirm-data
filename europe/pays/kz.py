@@ -34,15 +34,20 @@ def _liste(P, taille=2000, page=1, **f):
 
 def _regles(R):
     """Lit robots.txt par la voie commune et dit pourquoi il est illisible, le cas échéant (même demande, aucune en plus)."""
-    o = R.urllib.request.urlopen
+    o = R.urllib.request.urlopen; coupe = []
     def f(*a, **k):
         try:
             r = o(*a, **k); print("[gz] robots.txt : HTTP", r.status, r.headers.get("Content-Type"), flush=True); return r
         except Exception as x:
-            print("[gz] robots.txt :", type(x).__name__, str(x)[:150], flush=True); raise
+            coupe.append(not isinstance(x, urllib.error.HTTPError)); print("[gz] robots.txt :", type(x).__name__, str(x)[:150], flush=True); raise
     R.urllib.request.urlopen = f
     try:
-        return R.permis(GZ)
+        for k in range(4):   # robots.txt non lu à cause d'une coupure : on le redemande plus tard ; sans lui, rien n'est lu
+            if R.permis(GZ):
+                return True
+            if k == 3 or not coupe[-1:] or not coupe[-1]:
+                return False
+            time.sleep((120, 300, 600)[k]); R.permis.__defaults__[0].pop("https://old.goszakup.gov.kz", None)
     finally:
         R.urllib.request.urlopen = o
 
@@ -50,7 +55,7 @@ def _regles(R):
 def sonde(R):
     if not _regles(R):
         return
-    P = R.Poli(pause=5.2)
+    P = R.Poli(pause=10)
     def voir(nom, **k):
         a, L, p = _liste(P, **k); n = {l[0] for l in L}; b = R.pd.Series([l[2] for l in L], dtype=str)
         print(f"[gz] {nom} : annoncé {a}, {len(L)} lignes sans IIN, {p} avec ; BIN de 12 chiffres {int(b.str.fullmatch(r'[0-9]{12}').sum())}, 5e signe {b[b.str.len() == 12].str[4].value_counts().to_dict()}", flush=True); return n
