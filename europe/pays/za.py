@@ -94,31 +94,38 @@ def _documents(R):
 
 
 def sonde(R):
-    import http.cookiejar
-    op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar())); mort = set()
-    for u in ("https://www.npo.gov.za/", "https://www.npo.gov.za/PublicNpo/Npo", "https://npo.dsd.gov.za/", "https://www.npo.gov.za/PublicNpo/Npo/NpoList?page=1", "https://www.ncr.org.za/register_of_registrants/registered_cp.php", "https://www.ncr.org.za/register_of_registrants/index.html",
-              "https://www.sars.gov.za/businesses-and-employers/tax-exempt-institutions/", "https://www.sars.gov.za/types-of-tax/public-benefit-organisations/", "https://www.fsca.co.za/Fais/Search_FSP.htm", "https://www.psira.co.za/", "https://www.medicalschemes.co.za/", "https://data.etenders.gov.za/", "https://www.etenders.gov.za/Home/opportunities?id=2", "https://www.thedtic.gov.za/", "https://www.liquor.gov.za/", "https://eservices.cipc.co.za/Search.aspx"):
-        h = u.split("/")[2]
-        if h in mort:
-            continue
+    import collections
+    D = _documents(R); masque = lambda l: re.sub("[a-z]", "a", re.sub("[A-Z]", "A", re.sub("[0-9]", "9", l)))[:130]
+    net = lambda t: re.sub(r"\s+", " ", " ".join(l for l in t.split("\n") if not re.search(r"(?i)adv[.]|commissioner|kommissaris|voller|ludin|registrar:|@|tel", l)))
+    for k in ("202602-ALIST", "202503.docx", "202510-B-LIST", "202310.pdf", "201902.pdf", "CIPC_PUBLICATION_201612", "Private_Companies_part_2", "B_List_CC_part_1", "Dereg_Gazz.pdf", "Dereg_Gazz_3", "Part_5_CC", "AR_Prt_4", "202105_AR_003-1-1", "AR_Final_Der_201611", "AR_FINAL_DEREGISTRATION_1", "AR_DEREGISTRATION_version_K", "version_2.1_B_opt", "201432", "2010192", "202307-AR-Private-Companies-Part-A", "2026-1508", "PART-3", "WITHOUT_ACCOUNTING_OFFICERS_26", "INSTATEMENTS_201907_002", "201429"):
+        x = next((x for x in D if k in x[1]), None)
+        if not x:
+            print("absent", k, flush=True); continue
+        L = x[2].split("\n"); pos = [i for i, l in enumerate(L) if CODE.search(l)] or [0]
+        print(f"[tête] {k} : {net(chr(10).join(L[:pos[0]]))[:900]}", flush=True)
+        for a, b in list(zip(pos, pos[1:])):
+            if b - a > 5:
+                print(f"    [entre {pos.index(a)}] {net(chr(10).join(L[a + 1:b]))[:330]}", flush=True)
+                if a > pos[0] + 3000:
+                    break
+        print("    ", [masque(L[i]) for i in pos[5:8]], flush=True)
+    for k in ("Part_10", "DEREGISTRATION-LIST-18", "version_K", "INSTATEMENTS_201907_002", "Part_5_CC"):
+        x = next((x for x in D if k in x[1]), None); L = [l for l in x[2].split("\n") if l.strip()]
+        print(f"[masque] {k}", flush=True)
+        for l in L[300:330] + L[len(L) // 2:len(L) // 2 + 12]:
+            print("     ", masque(l), flush=True)
+    for x in D:
+        if x[1].endswith(("csv", "xlsx")):
+            L = x[2].split("\n"); print("[table]", x[1][-40:], len(L), repr(L[0][:200]), repr(masque(L[5])), flush=True)
+            if x[1].endswith("csv"):
+                for c in (2, 3, 4):
+                    print("     ", c, collections.Counter(l.rstrip("\r").split(",")[-1][:30] for l in L[1:] if len(l.split(",")) > c).most_common(6), flush=True)
+    for u in ("https://www.sars.gov.za/businesses-and-employers/tax-exempt-institutions/approved-section18a-pbos/", "https://www.npo.gov.za/", "https://npo.eservices.gov.za/"):
         try:
-            if not R.permis(u):
-                print("[robots interdit]", u, flush=True); continue
-            time.sleep(1.2)
-            with op.open(urllib.request.Request(u, headers=R.UA), timeout=60) as r:
-                x = r.read(3000000).decode("utf-8", "replace"); f = r.geturl()
-        except urllib.error.HTTPError as e:
-            print(u, "HTTP", e.code, flush=True)
-            if e.code in (403, 429):
-                mort.add(h)
-            continue
+            x = _lire(R, u); t = net(H.unescape(re.sub(r"<[^>]+>", " ", re.sub(r"(?s)<(script|style)[ >].*?</\1>", "", x))))
+            print("[page]", u, len(x), t[2200:3200], [q for q in re.findall(r'(?:href|src)="([^"]+)"', x) if re.search(r"(?i)xls|csv|18a|[.]js|pbo", q)][-40:], flush=True)
         except Exception as e:
-            print(u, type(e).__name__, str(e)[:130], flush=True); mort.add(h); continue
-        t = re.sub(r"\s+", " ", H.unescape(re.sub(r"<[^>]+>", " ", re.sub(r"(?s)<(script|style)[ >].*?</\1>", "", x))))
-        print(f"[page] {u} -> {f[:120]} : {len(x)} car., captcha {'captcha' in x.lower()} ; {re.findall(r'(?i)(?:records? found|total|showing)[^<]{0,60}', t)[:4]}", flush=True)
-        print("   texte", t[:350] if "registrants/registered" not in u else "", flush=True)
-        print("   formulaires", re.findall(r'<form[^>]*action="([^"]*)"', x)[:5], [n for n in re.findall(r'<(?:input|select)[^>]*name="([^"]+)"', x) if "VIEWSTATE" not in n][:20], flush=True)
-        print("   liens", [q for q in dict.fromkeys(re.findall(r'href="([^"]+)"', x)) if re.search(r"(?i)xls|csv|18a|search|register|npo|list|page=|licen", q)][:35], flush=True)
+            print("[page]", u, type(e).__name__, str(e)[:120], flush=True)
 
 
 def recolte(R):
