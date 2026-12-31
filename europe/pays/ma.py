@@ -24,7 +24,7 @@ RE_T = re.compile(r"محكمة\s*(?:التجارية|الابتدائية)?\s*(?
 FORMES = (("SASU", r"شركة\s*(?:ال)?مساهمة\s*(?:ال)?مبسطة\s*ذات\s*(?:ال)?شريك\s*(?:ال)?وحيد|\bSASU\b"), ("SAS", r"مساهمة\s*(?:ال)?مبسطة|\bSAS\b"), ("SARL AU", r"مسؤ?و?لية\s*(?:ال)?محدودة\s*،?\s*(?:ذات|ل|ب)?\s*(?:ال)?(?:شريك|شريط)\s*(?:ال)?وحيد|محدودة\s*المسؤ?و?لية\s*(?:ذات|ب)?\s*(?:ال)?شريك|شريك\s*وحيد|ذات\s*الشريك\s*الوحيد|(?i:\bS\.?A\.?R\.?L\.?\s*[-/,(]*\s*(?:à\s*|D')?A\.?\s*U\b|SARLAU|associ[ée]\s+unique)"),
           ("SARL", r"مسؤ?و?لية\s*(?:ال)?محدودة|محدودة\s*(?:ال)?مسؤ?و?لية|ش\s*\.?\s*(?:ذ\s*\.?\s*)?م\s*\.?\s*م|(?i:\bS\.?A\.?R\.?L\b|responsabilit[ée]\s+limit[ée]e)"), ("SA", r"شركة\s*(?:ال)?مساهمة|مجهولة\s*(?:ال)?اسم|(?i:soci[ée]t[ée]\s+anonyme)|\bS\.?A\b"), ("SNC", r"شركة\s*(?:ال)?تضامن|\bSNC\b"), ("SCS", r"توصية"), ("GIE", r"نفع\s*(?:ال)?اقتصادي|\bGIE\b"), ("Société civile", r"شركة\s*(?:ال)?مدنية"), ("Succursale", r"فرع\s*(?:ال)?شركة"))
 FORMES = tuple((a, re.compile(b)) for a, b in FORMES)
-RE_LF = re.compile(r"^\W*(?:شركة\s*(?:ذات|محدودة|(?:ال)?مساهمة|(?:ال)?تضامن|(?:ال)?مدنية)|ش\s*\.\s*(?:ذ\s*\.\s*)?م|الشريك|مسؤولية|رأسمال|برأسمال|وعنوان|عنوان|مقرها|المقر|رقم\s*(?:ال)?(?:تقييد|سجل)|السجل|س\.ت|إعلان|تأسيس|حل|قفل|تصفية|تفويت|تحويل|تعيين|رفع|تعديل|تغيير|توسيع|استقالة|إحداث|بمقتضى|بموجب|تم |الجمع|RC\b|R\.C|ICE|I\.C\.E|CAPITAL|SI[EÈ]GE|CONSTITUTION)|^\W*(?i:S\.?A\.?R\.?L\.?(?:\s*[-/,(]*\s*A\.?\s*U\.?)?|S\.?A\.?S?|soci[ée]t[ée] (?:[àa] respo|anonyme).*|au capital.*|a? ?associ[ée].*)\W*$")
+RE_LF = re.compile(r"^\W*(?:شركة\s*(?:ذات|محدودة|(?:ال)?مساهمة|(?:ال)?تضامن|(?:ال)?مدنية)|ش\s*\.\s*(?:ذ\s*\.\s*)?م|الشريك|مسؤولية|رأسمال|برأسمال|وعنوان|عنوان|مقرها|المقر|رقم\s*(?:ال)?(?:تقييد|سجل)|السجل|س\.ت|إعلان|تأسيس|حل|قفل|تصفية|تفويت|تحويل|تعيين|رفع|الرفع|زيادة|الزيادة|نقل|إنهاء|ملاءمة|تمديد|تجديد|هبة|إقالة|اندماج|قرر |المؤرخ|محضر|بيع|فتح|إضافة|تعديل|تغيير|توسيع|استقالة|إحداث|بمقتضى|بموجب|تم |الجمع|RC\b|R\.C|ICE|I\.C\.E|CAPITAL|SI[EÈ]GE|CONSTITUTION)|^\W*(?i:S\.?A\.?R\.?L\.?(?:\s*[-/,(]*\s*A\.?\s*U\.?)?|S\.?A\.?S?|soci[ée]t[ée] (?:[àa] respo|anonyme).*|au capital.*|a? ?associ[ée].*)\W*$")
 PAYSL = re.compile(r"المغرب\W*$|(?i:\bmaroc)\W*$|(?i:morocco)")
 JETON = re.compile(r"(?i)^\W*(?:fiduciaire|cabinet|comptab|bureau|centre d.affaires|مكتب|ديوان|ائتمانية|موثق|الأستاذ|t[ée]l|fax|الهاتف|الفاكس|e-?mail)")
 
@@ -92,6 +92,27 @@ def propre(x):
     return re.sub(r"^(?:شركة|لشركة)\s+(?=[A-Za-z0-9])", "", x).strip(" .:،,;«»\"“”*-–_()[]/'|")
 
 
+LIEU = re.compile(r"(?i)شارع|زنقة|تجزئة|عمارة|شقة|الطابق|إقامة|الرقم|رقم \d|\b(?:rue|avenue|av|bd|boulevard|lot|imm|immeuble|appt?|étage|etage|résidence|residence|hay|n°|bp|tel|fax)\b|السيد|بمقتضى|المحكمة|القانون|الجمع|حصص|بتاريخ|الجريدة")
+lettres = lambda x: re.sub(r"[\W_]", "", x).upper()
+def entete(a):
+    """Nom de la société dans l'en-tête : les lignes qui précèdent la forme juridique, sans le déposant. Sûr si le même nom revient dans le corps de l'annonce."""
+    ks = [i for i, l in enumerate(a[:18]) if RE_LF.search(l)]
+    if not ks:
+        return None, False
+    for k in ([x for x in ks if x][:3]):
+        reste = lettres("".join(a[k:]))
+        for s in range(max(0, k - 5), k):
+            c = propre(" ".join(a[s:k])); q = lettres(c)
+            if len(q) >= 3 and len(c) <= 110 and q in reste and not LIEU.search(c):
+                return c, True
+    k = next((x for x in ks if x), None)
+    if not k:
+        return None, False
+    p = max([i for i, l in enumerate(a[:k]) if PAYSL.search(l) or JETON.search(l) or LIEU.search(l) or re.search(r"\d[\d ./-]{7,}|\b\d{5}\b", l)] or [-1])
+    c = propre(" ".join(a[p + 1:k][-3:])) if p + 1 < k else ""
+    return (c, False) if 2 <= len(c) <= 70 and not LIEU.search(c) else (None, False)
+
+
 def nombre(x):
     x = re.sub(r"[^\d.,]", "", x or "").strip(".,"); x = re.sub(r"[.,]\d{2}$", "", x) if re.search(r"[.,]\d{3}[.,]\d{2}$|^\d{4,}[.,]\d{2}$", x) else x
     x = re.sub(r"\D", "", x); return x if x and 0 < int(x) < 10 ** 12 else None
@@ -120,18 +141,11 @@ def lire_annonce(a, pub):
     if not forme:
         return None
     r = {"forme": forme, "pub": pub}
-    # en-tête : après l'adresse du déposant (« ... المغرب »), jusqu'à la forme juridique
-    k = next((i for i, l in enumerate(a[:16]) if RE_LF.search(l) and i and not (PAYSL.search(l))), None)
-    if k == 0 or k is None:
-        k = next((i for i, l in enumerate(a[:16]) if RE_LF.search(l) and i), None)
-    tete = None
-    if k:
-        h = a[:k]; p = max([i for i, l in enumerate(h) if PAYSL.search(l) or JETON.search(l) or re.search(r"\b\d{5}\b", l)] or [-1]); h = h[p + 1:] if p + 1 < len(h) else h[-1:]
-        r["deposant"] = p >= 0; tete = propre(" ".join(h[-3:]))
+    tete, sur = entete(a); r["sur"] = sur
     cree = bool(re.search(r"(?:تأسيس|إحداث|تكوين)\s*(?:ال)?شركة|إعداد\s*القانون|وضع\s*القانون|(?i:\bconstitution\b)", T)); nom = None; r["src"] = ""
     m = re.search(r"تسمية\s*الشركة.{0,70}?تسميتها" + CS + r"(.{2,140}?)\s*(?:\n\s*)?(?:غرض|موضوع|هدف|الغرض|الهدف|الموضوع|عنوان|المقر|شكل)", T, re.S)
     if m:
-        nom = propre(m.group(1)); r["src"] = "label"
+        nom = propre(re.sub(r"\s*:\s*\.?|(?<=\s)\.(?=\w\w)", " ", m.group(1))); r["src"] = "label"
     if not nom:
         m = re.search(r"(?:تقرر|تمت|تم)\s*(?:حل|تعيين.{0,60}?لشركة|قفل\s*تصفية|تحويل.{0,40}?لشركة|رفع\s*رأسمال)\s*(?:ال|ل)?(?:شركة)?\s+([A-Za-zÀ-ÿ0-9][^ء-ي]{1,90}?)\s*[،\-(]*\s*(?:شركة|الشريك|ش\.|مبلغ|مقرها|وعنوان)", T, re.S)
         if m:
@@ -144,7 +158,9 @@ def lire_annonce(a, pub):
             nom = propre(m.group(1)); r["src"] = "التسمية"
     if not nom or len(nom) < 2 or len(re.sub(r"[\W\d]", "", nom)) < 2:
         return None
-    r["nom"] = nom[:150]; r["accord"] = (re.sub(r"\W", "", nom).upper() == re.sub(r"\W", "", tete).upper()) if tete and r["src"] != "tete" else None
+    r["nom"] = nom[:150]; r["accord"] = (lettres(nom) == lettres(tete)) if tete and r["src"] != "tete" else None
+    if r["accord"]:
+        r["nom"] = tete
     # numéro du registre du commerce
     for s, m in (("entete", re.search(r"رقم\s*(?:ال)?تقييد\s*(?:في|ب)?\s*(?:ال)?" + SC + CS + r"(\d{1,7})(?![\d/])", T)),
                  ("inscrit", re.search(r"تم\s*(?:ال)?تقييد\s*(?:في|ب)?\s*(?:ال)?" + SC + r".{0,110}?رقم" + CS + r"(\d{1,7})(?![\d/])", T, re.S)),
@@ -191,27 +207,24 @@ def bilan(pd, d):
     print("   % : RC", p(d["rc"].notna()), "tribunal", p(d["tribunal"].notna()), "ICE", p(d["ice"].notna()), "adresse", p(d["adresse"].notna()), "ville", p(d["ville"].notna()), "capital", p(d["capital"].notna()), "date", p(d["acte"].notna()), "activité (créations)", p(d.loc[d["evt"] == "creation", "activite"].notna()),
           "| RC lu par", d["rcsrc"].value_counts().to_dict(), "| nom = en-tête", p(d.loc[d["accord"].notna(), "accord"].astype(bool)), "| nom latin", p(d["nom"].str.contains(LAT)), "long.", d["nom"].str.len().describe()[["25%", "50%", "75%", "max"]].to_dict(), flush=True)
     for c in ("evt", "src"):
-        print("   par", c, {k: (len(g), "RC", p(g["rc"].notna()), "trib", p(g["tribunal"].notna()), "nom>60", p(g["nom"].str.len() > 60)) for k, g in d.groupby(c)}, flush=True)
+        print("   en-tête confirmé", p(d["sur"]), "; accord si confirmé", p(d.loc[d["accord"].notna() & d["sur"], "accord"].astype(bool)), "; sinon", p(d.loc[d["accord"].notna() & ~d["sur"], "accord"].astype(bool)), {k: p(g["sur"]) for k, g in d.groupby("src")}) if c == "evt" else None; print("   par", c, {k: (len(g), "RC", p(g["rc"].notna()), "trib", p(g["tribunal"].notna()), "nom>60", p(g["nom"].str.len() > 60)) for k, g in d.groupby(c)}, flush=True)
 
 
 def sonde(R):
-    P = R.Poli(); outils(); L = liste(R, P); D = {x[0]: x for x in L}; q = lambda x: re.sub(r"\W", "", x).upper()
-    for n in ("5592", "5750", "5850"):
-        A = annonces(lignes(P, D[n][2])[0]); V = collections.Counter(w for _, a in A for l in a for w in re.findall(r"[ء-ي]+", l)); ok = {w for w, k in V.items() if k >= 150} | {"SARL", "AU", "MAROC", "FIDUCIAIRE", "SA"}
-        m = lambda l: re.sub(r"[^\W_]+", lambda z: z.group(0) if z.group(0) in ok else R.masque(z.group(0)), l)[:70]; vu = 0; st = collections.Counter()
-        for r, a in A[40:]:
-            y = lire_annonce(a, D[n][1])
-            if not y:
-                continue
-            if y["src"] == "label" and y["accord"] is False:
-                k = q(y["nom"]); pos = [i for i, l in enumerate(a[:25]) if q(l) and (q(l) == k or k.startswith(q(l)) and len(q(l)) > 3 or q(l).startswith(k))]; st["pos", pos[0] if pos else None] += 1; vu += 1
-                if vu <= 9:
-                    print("--", n, "nom", m(y["nom"])); print("\n".join(("*" if i in pos else "|") + m(l) for i, l in enumerate(a[:14])))
-            elif y["src"] == "tete":
-                h = q(y["nom"]); st["tete, revu dans le corps" if q("".join(a)).count(h) > 1 else "tete, vu une fois"] += 1; st["deposant", y.get("deposant")] += 1
-                if st["tete, vu une fois"] <= 14 and q("".join(a)).count(h) <= 1:
-                    print("-- T", n, "nom", m(y["nom"])); print("\n".join("|" + m(l) for l in a[:12]))
-        print(n, st.most_common(20), flush=True)
+    pd = R.pd; P = R.Poli(); outils(); L = liste(R, P); D = {x[0]: x for x in L}; tout = []
+    for n in ("5592", "5650", "5698", "5750", "5803", "5850", "5899", "5930", "5954"):
+        t0 = time.time(); r, c = numero(P, D[n]); print("==", n, D[n][1], c, int(time.time() - t0), "s", flush=True)
+        if r:
+            bilan(pd, pd.DataFrame(r)); tout += r
+    d = pd.DataFrame(tout); g = d.dropna(subset=["rc", "tribunal"]).copy(); g["k"] = g["nom"].str.upper().str.replace(r"\W", "", regex=True); z = g.groupby(["tribunal", "rc"])
+    print("clés", z.ngroups, "à plusieurs annonces", int((z.size() > 1).sum()), "à noms différents", int((z["k"].nunique() > 1).sum()), "par source", {s: int((q.groupby(["tribunal", "rc"])["k"].nunique() > 1).sum()) for s, q in g.groupby("rcsrc")})
+    n = 0
+    for (tr, rc), q in z:
+        if q["k"].nunique() > 1 and n < 25:
+            n += 1; print("   conflit", tr, len(rc), [(R.masque(x.nom), x.src, x.sur, x.rcsrc, x.evt, x.pub[:4]) for x in q.itertuples()][:4])
+    print("tribunaux", d["tribunal"].value_counts().head(70).to_dict())
+    k = d[d["evt"].eq("creation") & d["rc"].isna()]; print("créations sans RC", len(k), k["src"].value_counts().to_dict())
+    print("noms les plus fréquents (formes)", [(R.masque(x), int(n)) for x, n in d["nom"].value_counts().head(25).items()])
 
 
 def recolte(R):
