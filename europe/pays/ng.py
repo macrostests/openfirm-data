@@ -43,39 +43,23 @@ def texte(f):
 
 
 def sonde(R):
-    refus = set()
-    def essai(n, u):
-        h = urllib.parse.urlsplit(u).netloc
-        if h in refus:
-            print(f"[ng] {n} : site déjà refusé", flush=True); return
-        f = prendre(R, u, f"/tmp/ng_{n}")
-        if not f:
-            return
-        if u.endswith("csv"):
-            t = open(f, encoding="utf8", errors="replace").read(); L = t.splitlines(); print(f"[ng] {n} {len(L)} lignes ; tête {L[0][:200]} ; {[masque(x) for x in L[1:4]]}", flush=True)
-        elif u.endswith("xlsx"):
-            subprocess.run(["python3", "-m", "pip", "install", "-q", "openpyxl"], check=True)
-            for k, d in R.pd.read_excel(f, sheet_name=None, header=None, dtype=str).items():
-                print(f"[ng] {n} feuille {len(d)} lignes ; {[masque(x) for x in d.iloc[3:6].values.tolist()]} ; tête {d.iloc[0].tolist()[:8]}", flush=True)
-        else:
-            i, t = texte(f); L = [x for x in t.splitlines() if x.strip()]
-            print(f"[ng] {n} {re.findall('Pages: +([0-9]+)', i)} pages, {len(L)} lignes ; avec numéro {sum(bool(re.search('[0-9]{3,}', x)) for x in L)}", flush=True)
-            for a in L[:7] + L[len(L) // 2:len(L) // 2 + 7]:
-                print(f"[ng] {n} | {a[:200] if re.search('(?i)s/?n|name of|list of', a) and not re.search('[0-9]', a) else masque(a)[:200]}", flush=True)
-    L = "https://thenigerialawyer.com/wp-content/uploads/"
-    for n, u in (("4", W + "2024/12/List-of-Companies.xlsx"), ("3", W + "2024/07/AR-DEFAULT-JUL-16-2024-1.csv"), ("1l", L + "2023/07/strikeoff-list-batch-001-July-2023_tHENIGERIAlAWYER.pdf"),
-                 ("nov24", L + "2024/11/ANNUAL_RETURNS-Complied-Defaulters-CAC-TheNigeriaLawyer.pdf"), ("unc", P + "2026/04/UNCREDITED-CONTIBUTION-EMPLOYERS-LIST-2026.xlsx"),
-                 ("gs5.xlsx", "https://docs.google.com/spreadsheets/d/1BLS7Khm3MOcT5uy6Lk4Z4ApHgXJv3Dxf/export?format=xlsx"),
-                 ("firs", "https://www.firs.gov.ng/sites/Authoring/contentLibrary/e3683c47-98ea-4c8a-e2da-6f7fc91fec8dCONSOLIDATED%20TAX%20DEFAULTERS-.pdf")):
-        try:
-            essai(n, u)
-        except Exception as e:
-            print(f"[ng] {n} {type(e).__name__} {str(e)[:150]}", flush=True)
-    for u in ("https://thenigerialawyer.com/?p=404030", "https://thenigerialawyer.com/?p=392364", "https://thenigerialawyer.com/cac-issues-90-day-ultimatum-to-over-91000-dormant-companies-to-file-annual-returns-or-face-delisting/",
-              "https://thenigerialawyer.com/?s=strike+off+companies+list", "https://businessday.ng/?p=865882", "https://www.legit.ng/business-economy/industry/1568169-action-cac-moves-delete-names-91000-companies-database",
-              "https://www.legit.ng/business-economy/industry/1626498-cac-delist-companies-warns-nigerians-business-them", "https://reubenabati.com.ng/news/full-list-chisco-transport-zenon-petroleum-cac-to-delist-companies-dormant-for-10-years",
-              "https://legit.ng/business-economy/industry/1745435-cac-moves-delist-100000-firms-deadline-expires-how-check-business-affected", "https://businesspost.ng/?p=178693", "https://businesspost.ng/?p=207009",
-              "https://leadership.ng/?p=645031", "https://www.cac.gov.ng/resources", "https://www.cac.gov.ng/news"):
+    f = prendre(R, "https://thenigerialawyer.com/wp-content/uploads/2024/11/ANNUAL_RETURNS-Complied-Defaulters-CAC-TheNigeriaLawyer.pdf", "/tmp/a.pdf"); i, t = texte(f); print("[ng]", masque(i)[:300], flush=True)
+    P = t.split(chr(12)); types = [("n" if re.search("(?i)name", p.split(chr(10))[0]) else "s" if re.search("(?i)status|_", p.split(chr(10))[0]) else "?") for p in P]
+    print(f"[ng] pages {len(P)} ; suites {[(k, len(v)) for k, v in __import__('itertools').groupby(types) for v in [list(v)]][:20]}", flush=True)
+    for k in sorted({0, 1, len(P) // 2 - 1, len(P) // 2, len(P) - 3, len(P) - 2}):
+        L = [x for x in P[k].splitlines() if x.strip()]; print(f"[ng] page {k} : {len(L)} lignes ; {[masque(x) for x in L[:5]]}", flush=True)
+    T = re.findall(r"(?m)^ *[0-9]+ +(?=\S)(.+?)$", t); st = re.findall(r"(?m)^ *[0-9]+ +([A-Za-z]+(?: [A-Za-z]+)?) +([0-9/]*)$", t); print(f"[ng] {len(T)} lignes ; états {R.pd.Series([a for a, _ in st]).value_counts().head(12).to_dict()}", flush=True)
+    entete = [x for x in t.splitlines() if "_" in x][:3]; print(f"[ng] en-têtes {entete}", flush=True)
+    f = prendre(R, "https://businesspost.ng/wp-content/uploads/2026/07/List-of-100k-Companies-6th-Batch.xlsx", "/tmp/b.xlsx")
+    if f:
+        subprocess.run(["python3", "-m", "pip", "install", "-q", "openpyxl"], check=True)
+        for k, d in R.pd.read_excel(f, sheet_name=None, header=None, dtype=str).items():
+            print(f"[ng] lot 6 {len(d)} lignes ; {[[y if j < 0 else masque(y) for y in x] for j, x in enumerate(d.iloc[:6].values.tolist())]} ; valeurs {[d[c].value_counts().head(4).to_dict() for c in d.columns if 1 < d[c].nunique() < 30]} ; tête {[x for x in d.iloc[0].tolist()]}", flush=True)
+    f = prendre(R, "https://thenigerialawyer.com/wp-content/uploads/2026/07/CAC_100000_Companies_Batch_6.pdf", "/tmp/c.pdf"); i, t = texte(f); print("[ng] lot 6 pdf", [x.strip() for x in t.splitlines() if x.strip()][:18][6:9] and [re.sub(" +", " ", x) for x in t.splitlines() if re.search("(?i)company name|status|reg", x)][:6], flush=True)
+    for u in ("https://businesspost.ng/?s=CAC+100%2C000+companies", "https://thenigerialawyer.com/?s=CAC+100%2C000+companies", "https://nationaldailyng.com/cac-to-delist-100000-dormant-companies-over-non-compliance-with-cama-regulations/", "https://nationaldailyng.com/?p=339283",
+              "https://www.legit.ng/business-economy/industry/1666779-90-days-cac-delist-100000-inactive-companies-business-register", "https://www.newsexpressngr.com/news/211541/cac-to-delist-over-91000-companies-over-infractions", "https://economicconfidential.com/cac-delist-companies/",
+              "https://businessday.ng/?p=1162507", "https://businessday.ng/?p=1162241", "https://businessday.ng/?p=790224", "https://businessday.ng/?p=909325", "https://leadership.ng/?p=285824", "https://leadership.ng/?p=538781", "https://leadership.ng/?p=444906", "https://thenigerialawyer.com/?p=356397",
+              "https://www.mondaq.com/nigeria/directors-and-officers/1502494/striking-off-of-companies-from-the-register-insights-into-the-cacs-public-notice", "https://www.legit.ng/business-economy/industry/1568169-action-cac-moves-delete-names-91000-companies-database"):
         f = prendre(R, u, "/tmp/ng_x")
         if f:
-            t = open(f, encoding="utf8", errors="replace").read().replace(chr(92), ""); print(f"[ng] fichiers {sorted(set(re.findall(r'https?:[^\"<> ]+?[.](?:pdf|xlsx?|csv)|https?://(?:docs|drive)[.]google[^\"<> ]+', t)))[:30]} ; {sorted(set(re.findall(r'(?<=href=.)/(?:news|resources|api)/[^\"<> ]+', t)))[:30]}", flush=True)
+            t = open(f, encoding="utf8", errors="replace").read().replace(chr(92), ""); print(f"[ng] fichiers {sorted(set(re.findall(r'https?:[^\"<> ]+?[.](?:pdf|xlsx?|csv)|https?://(?:docs|drive)[.]google[^\"<> ]+', t)))[:30]} ; articles {sorted(set(re.findall(r'https?://[^\"<> ]*cac-[^\"<> ]*(?:list|strike|compan)[^\"<> ]*', t)))[:25] if '?s=' in u else ''}", flush=True)
