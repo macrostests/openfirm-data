@@ -19,27 +19,29 @@ def _voir(R, u, n=500, liens=r"(?i)\.(xlsx?|csv|zip|xml|json)\b|firma|uye|rehber
     return t
 
 
+def _robots(u):
+    q = urllib.parse.urlsplit(u)
+    try:
+        with urllib.request.urlopen(urllib.request.Request(f"{q.scheme}://{q.netloc}/robots.txt", headers={"User-Agent": "OpenFirm/1.0 (+https://openfirm.ch; contact@openfirm.ch)"}), timeout=30) as r:
+            return repr(r.read(3000).decode("utf-8", "replace")[:300])
+    except Exception as e:
+        return f"{type(e).__name__} {str(e)[:120]}"
+
+
+def _captcha(t):
+    return [t[max(0, m.start() - 90):m.end() + 90].replace("\n", " ") for m in list(re.finditer(r"(?i)captcha|turnstile|guvenlik ?kod|güvenlik ?kod|doğrulama kod", t))[:3]]
+
+
 def sonde(R):
-    for u in ("https://lisans.epdk.gov.tr/epvys-web/faces/pages/lisans/petrolBayilik/petrolBayilikOzetSorgula.xhtml",
-              "https://www.epdk.gov.tr/Detay/Icerik/3-0-86/elektronik-basvurulisans-islemleri",
-              "http://sanayi.tobb.org.tr/", "https://sanayi.tobb.org.tr/firma_ara.php", "http://sanayi.tobb.org.tr/ana_urun.php",
-              "https://www.sanayi.gov.tr/istatistikler/yatirim-istatistikleri/mi0803011622", "https://www.sanayi.gov.tr/destek-ve-tesvikler/yatirim-tesvik-sistemleri",
-              "https://ebelge.gib.gov.tr/efaturakayitlikullanicilar.html", "https://ebelge.gib.gov.tr/earsivkayitlikullanicilar.html", "https://sorgu.efatura.gov.tr/kullanicilar/xliste.php",
-              "https://ggbs.tarim.gov.tr/cis/servlet/StartCISPage?PAGEURL=/FSIS/ggbs.onayliIsletmeSorgula.html&POPUPTITLE=x",
-              "https://bilgibankasi.ito.org.tr/tr/bilgi-bankasi/firma-bilgileri", "https://www.ito.org.tr/tr/bilgi-bankasi/firma-bilgileri",
-              "https://www.atonet.org.tr/", "https://www.izto.org.tr/tr/firma-rehberi", "https://www.btso.org.tr/", "https://www.kap.org.tr/tr/bist-sirketler",
-              "https://www.tursab.org.tr/acenta-arama", "https://www.tursab.org.tr/tr/seyahat-acentalari", "https://ttbs.gtb.gov.tr/Home/BelgeSorgula", "https://ttbs.ticaret.gov.tr/",
-              "https://www.eticaret.gov.tr/siteprofil", "https://www.btk.gov.tr/yetkilendirilen-isletmeciler", "https://www.bddk.org.tr/Kurulus/Liste/77",
-              "https://www.kso.org.tr/", "https://www.kto.org.tr/", "https://www.kayso.org.tr/", "https://www.gso.org.tr/", "https://www.ebso.org.tr/", "https://www.iso.org.tr/", "https://www.aso.org.tr/",
-              "https://www.ostim.org.tr/firmalar", "https://www.iosb.org.tr/", "https://www.titck.gov.tr/dinamikmodul/43", "https://data.ibb.gov.tr/api/3/action/package_search?q=firma",
-              "https://acikveri.bizizmir.com/api/3/action/package_search?q=firma", "https://huggingface.co/api/datasets?search=turkish-compan&limit=50", "https://huggingface.co/api/datasets?search=sirket&limit=50",
-              "https://huggingface.co/api/datasets?search=ticaret&limit=50", "https://api.github.com/search/repositories?q=mersis+OR+%22ticaret+sicil%22&per_page=60", "https://zenodo.org/api/records?q=turkey+companies+registry&size=15",
-              "https://ticaret.gov.tr/ithalat/dahilde-isleme-rejimi", "https://www.opensanctions.org/datasets/tr_kap/"):
-        t = _voir(R, u)
-        try:
-            j = json.loads(t)
-            if isinstance(j, list): print("   ", [(d.get("id"), d.get("downloads")) for d in j], flush=True)
-            elif "items" in j: print("   ", [(d["full_name"], (d.get("license") or {}).get("spdx_id"), d["size"]) for d in j["items"]], flush=True)
-            elif "result" in j: print("   ", j["result"]["count"], [(d["name"], [(r.get("format")) for r in d["resources"]][:3]) for d in j["result"]["results"]], flush=True)
-        except Exception:
-            pass
+    for u in ("https://ebelge.gib.gov.tr/", "https://sorgu.efatura.gov.tr/", "https://ggbs.tarim.gov.tr/", "https://bilgibankasi.ito.org.tr/", "https://www.atonet.org.tr/", "https://ttbs.ticaret.gov.tr/", "https://www.eticaret.gov.tr/",
+              "https://www.titck.gov.tr/", "https://data.ibb.gov.tr/", "https://acikveri.bizizmir.com/", "https://ticaret.gov.tr/", "https://www.resmigazete.gov.tr/", "https://www.kap.org.tr/", "https://www.bddk.org.tr/", "https://lisans.epdk.gov.tr/", "https://uye.tobb.org.tr/"):
+        print(f"[tr] robots {u} : {_robots(u)}", flush=True)
+    V = {}
+    for u in ("https://uye.tobb.org.tr/organizasyon/firma-index.jsp", "https://www.btso.org.tr/hizmetler/online-islemler/kayitli-uyeler", "https://www.btso.org.tr/hizmetler/online-islemler/oda-sicil-no-sorgulama",
+              "https://www.kto.org.tr/uyelerimiz.php", "https://www.kayso.org.tr/tr/uyelerimiz", "https://gso.org.tr/tr/uye-firmalar.html", "https://www.ebso.org.tr/uyeler", "https://eoda.iso.org.tr/UyeArama/UyeArama",
+              "https://www.aso.org.tr/firmarehberi/", "https://www.kso.org.tr/tr-TR/Dynamic/Category/uyeler", "https://www.tursab.org.tr/uye-acentalar",
+              "https://lisans.epdk.gov.tr/epvys-web/faces/pages/lisans/petrolBayilik/petrolBayilikOzetSorgula.xhtml", "https://www.gto.org.tr/", "https://www.adaso.org.tr/", "https://www.ato.org.tr/", "https://www.atso.org.tr/",
+              "https://www.kocaeliso.org.tr/", "https://koto.org.tr/", "https://www.mtso.org.tr/", "https://www.dto.org.tr/", "https://www.dso.org.tr/", "https://www.eso.org.tr/", "https://www.kayserito.org.tr/", "https://www.samsuntso.org.tr/", "https://www.tim.org.tr/tr/"):
+        t = V[u] = _voir(R, u, 350, r"(?i)firma|uye|üye|rehber|sorgu|page=|sayfa|\.xlsx?|\.pdf")
+        if t:
+            print("    captcha :", _captcha(t), "; formulaires", [f[:260] for f in re.findall(r"<form[^>]*>", t)][:4], "; ajax", list(dict.fromkeys(re.findall(r"""["']((?:https?:)?/[^"'\s<>]*(?:api|ajax|getdata|search|ara|liste)[^"'\s<>]*)["']""", t, re.I)))[:10], flush=True)
