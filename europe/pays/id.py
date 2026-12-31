@@ -132,59 +132,63 @@ def forme(b):
 
 def sonde(R):
     def bpjph():
-        u = "https://bpjph.halal.go.id/cari/sertifikat"
+        u = "https://bpjph.halal.go.id/cari/sertifikat"; base = "https://bpjph.halal.go.id"
+        for c in ("", "?page=1&size=10", "?q=roti"):
+            for n in ("sertifikat", "data_sertifikat", "data_penyelia"):
+                essai(R, f"https://cmsbl.halal.go.id/api/search/{n}{c}")
         s = lire(R, u, 9000000)[0].decode("utf-8", "replace")
-        k = s.find("skala_usaha"); print("champs", sorted(set(re.findall(r'\\"([a-z_]{3,40})\\":', s)))[:80], flush=True)
-        base = "https://bpjph.halal.go.id"
+        for m in re.finditer(r"<input[^>]*>|<form[^>]*>", s):
+            print("  champ", m.group(0)[:300], flush=True)
         for j in dict.fromkeys(re.findall(r'(/_next/static/chunks/[^"\\]+\.js)', s)):
             c = lire(R, base + j, 6000000)[0].decode("utf-8", "replace")
-            for m in list(re.finditer(r"createServerReference\)?\(|nama_produk|pelaku_usaha|totalPages", c))[:3]:
-                print("  js", j[-20:], ":", c[max(0, m.start() - 200):m.end() + 450].replace("\n", " "), flush=True)
-        def page(q):
-            t0 = time.time()
-            try:
-                b = lire(R, u + q, 20000000, 90)[0].decode("utf-8", "replace")
-            except Exception as e:
-                print(q, type(e).__name__, getattr(e, "code", e), flush=True); return
-            ids = re.findall(r"ID\d{14,20}", b)
-            print(q, len(b), "o", round(time.time() - t0, 1), "s ; certificats", len(set(ids)), "; méta", re.findall(r'\\"(currentPage|totalItems|pageSize|totalPages)\\":(\d+)', b), "; empreinte", hash(tuple(ids[:3])) % 9999, "échelle", dict(collections.Counter(re.findall(r'skala_usaha\\":\\"([^"\\]*)', b))), flush=True)
-        for q in ("", "?page=2", "?page=2&pageSize=100", "?page=2&limit=100", "?page=2&page_size=100", "?page=2&size=100", "?page=1001", "?page=1350051", "?pelaku_usaha=PT", "?nama_pelaku_usaha=PT", "?nama_pelaku=PT", "?pelaku=PT", "?skala_usaha=JU.4", "?no_sertifikat=ID52"):
-            page(q)
+            for m in list(re.finditer(r"Nomor Sertifikat|URLSearchParams\(\)|\.set\(\"page\"", c))[:4]:
+                print("  js", j[-20:], ":", c[max(0, m.start() - 600):m.end() + 500].replace("\n", " "), flush=True)
     def pse():
-        U = "https://pse.komdigi.go.id/api/v1/tdpse/tdpse-list"
-        for n, d in ((10, 0), (100, 0), (1000, 0), (1000, 10000)):
-            essai(R, U, {"keyword": "", "length": n, "sort_by": [], "start": d})
-        s = lire(R, "https://pse.komdigi.go.id/pse", 9000000)[0].decode("utf-8", "replace")
-        for j in dict.fromkeys(re.findall(r'src="(/_next/static/chunks/[^"]+\.js)', s)):
-            c = lire(R, "https://pse.komdigi.go.id" + j, 6000000)[0].decode("utf-8", "replace")
-            for m in list(re.finditer(r"tdpse-list|/api/v1/", c))[:4]:
-                print("  js", ":", c[max(0, m.start() - 700):m.end() + 500].replace("\n", " "), flush=True)
+        U = "https://pse.komdigi.go.id/api/v1/tdpse/tdpse-list"; T = [{"column": "tanggal_terdaftar", "asc_desc": "ASC"}]
+        for q, n, d in (("PT ", 10, 0), ("PT.", 100, 0), ("com", 1000, 0), ("www", 10, 0), ("202", 10, 0), ("http", 1000, 10000)):
+            essai(R, U, {"keyword": q, "length": n, "sort_by": T, "start": d})
     def bpom():
         s = lire(R, "https://cekbpom.pom.go.id/", 9000000)[0].decode("utf-8", "replace")
-        print("bpom", re.findall(r'(?:href|action|url)\s*[=:]\s*["\']([^"\']+)', s)[:120], flush=True)
-        for m in list(re.finditer(r"ajax\s*[(:]|recaptcha|/captcha", s))[:5]:
-            print("  bpom", s[max(0, m.start() - 200):m.end() + 500].replace("\n", " "), flush=True)
-    def modi():
-        for d in ("modi.esdm.go.id", "momi.minerba.esdm.go.id"):
-            print(d, repr(lire(R, f"https://{d}/robots.txt", 5000)[0][:400]), flush=True)
+        for m in list(re.finditer(r"initSelect2Ajax\(|(?<![a-z])url\s*[:=]|DataTable\(", s))[1:12]:
+            print("  bpom", re.sub(r"\s+", " ", s[max(0, m.start() - 80):m.end() + 420]), flush=True)
+        s = lire(R, "https://cekbpom.pom.go.id/all-produk", 9000000)[0].decode("utf-8", "replace")
+        print("all-produk", len(s), "captcha" in s.lower(), txt(s)[-600:], flush=True)
+        for m in list(re.finditer(r"initSelect2Ajax\(|(?<![a-z])url\s*[:=]|DataTable\(", s))[:12]:
+            print("  bpom2", re.sub(r"\s+", " ", s[max(0, m.start() - 80):m.end() + 900]), flush=True)
     def tkdn():
-        s = lire(R, "https://tkdn.kemenperin.go.id/", 9000000)[0].decode("utf-8", "replace"); print("tkdn", list(dict.fromkeys(re.findall(r'href="(/[^"#]*)"', s)))[:80], repr(lire(R, "https://tkdn.kemenperin.go.id/robots.txt", 5000)[0][:500]), flush=True)
-    def autres():
-        s = lire(R, "https://spionam.dephub.go.id/", 9000000)[0].decode("utf-8", "replace"); print("spionam", list(dict.fromkeys(re.findall(r'(?:href|action)="([^"#]*)"', s)))[:60], flush=True)
-        s = lire(R, "https://simlala.dephub.go.id/", 9000000)[0].decode("utf-8", "replace")
-        for j in re.findall(r'src="([^"]+\.js)', s):
-            j = urllib.parse.urljoin("https://simlala.dephub.go.id/", j)
-            if "dephub" in j:
-                c = lire(R, j, 9000000)[0].decode("utf-8", "replace"); print("simlala", j, list(dict.fromkeys(re.findall(r'https?://[a-z.\-]*dephub[^"\'`]*|"/?api[^"]*"', c)))[:40], flush=True)
-        s = lire(R, "https://satudata.umkm.go.id/custom-dashboard/", 9000000)[0].decode("utf-8", "replace")
-        for j in re.findall(r'src="([^"]+\.js)', s):
-            j = urllib.parse.urljoin("https://satudata.umkm.go.id/custom-dashboard/", j)
-            if "umkm" in j:
-                c = lire(R, j, 9000000)[0].decode("utf-8", "replace"); print("umkm", j, list(dict.fromkeys(re.findall(r'https?://[a-z.\-]*umkm[^"\'`]*|"/?api[^"]*"', c)))[:40], flush=True)
+        for q in ("/sertifikat", "/inventarisasi", "/kapasitas", "/rekapitulasi"):
+            s = lire(R, "https://tkdn.kemenperin.go.id" + q, 9000000)[0].decode("utf-8", "replace"); print("tkdn", q, len(s), txt(s)[1200:1900], list(dict.fromkeys(re.findall(r'href="([^"#]*[?][^"]*)"', s)))[-15:], flush=True)
+        print(lire(R, "https://tkdn.kemenperin.go.id/sitemap.xml", 3000)[0][:1500], flush=True)
+    def umkm():
+        c = lire(R, "https://satudata.umkm.go.id/custom-dashboard/assets/index-G4JRWHGX.js", 9000000)[0].decode("utf-8", "replace")
+        for m in list(re.finditer(r"api-custom-dashboard/api/|api/token", c))[:4]:
+            print("  umkm", c[max(0, m.start() - 200):m.end() + 300], flush=True)
+        print("umkm chemins", list(dict.fromkeys(re.findall(r'\.(?:get|post)\([`"]([^`"]{2,80})', c)))[:60], flush=True)
+    def simlala():
+        c = lire(R, "https://simlala.dephub.go.id/static/js/main.995540e0.chunk.js", 9000000)[0].decode("utf-8", "replace")
+        print("simlala", [x for x in dict.fromkeys(re.findall(r'"/?api[^"]*"', c)) if re.search("(?i)notoken|public|perusahaan|siup", x)][:50], flush=True)
+    def jateng():
+        n = 0; col = collections.Counter(); g = []; tot = None; vus = set()
+        for q in ("perusahaan", "nib", "industri", "koperasi", "umkm", "usaha", "nama", "izin", "tdp"):
+            d = 0
+            while d < 4000:
+                j = json.loads(lire(R, "https://data.jatengprov.go.id/api/3/action/package_search?rows=1000&start=%d&q=title:%s" % (d, q), 60000000, 120)[0])["result"]; d += 1000
+                for p in j["results"]:
+                    if p["id"] in vus:
+                        continue
+                    vus.add(p["id"])
+                    for r in p["resources"]:
+                        g.append((r.get("size") or 0, p["title"][:70], r.get("format"), r["url"].split("/")[2] if "//" in r["url"] else "", (p.get("organization") or {}).get("title", "")[:30], p.get("license_id")))
+                if d >= j["count"]:
+                    break
+            print("jateng", q, j["count"], len(vus), flush=True)
+        g = [x for x in g if not re.search(r"(?i)^\W*(jumlah|persentase|banyaknya|nilai|indeks|rasio)", x[1])]
+        for x in sorted(g, key=lambda x: -x[0])[:110]:
+            print("  jt", x, flush=True)
     def f(g):
         try:
             g()
         except Exception as e:
             print(g.__name__, type(e).__name__, str(e)[:150], flush=True)
     with ThreadPoolExecutor(8) as ex:
-        list(ex.map(f, (bpjph, pse, bpom, modi, tkdn, autres)))
+        list(ex.map(f, (bpjph, pse, bpom, tkdn, umkm, simlala, jateng)))
