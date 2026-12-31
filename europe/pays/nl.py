@@ -152,12 +152,12 @@ def soins(R):
                         v += [" ".join("".join(p.itertext()) for p in c if q(p) == "p")] * min(int(at(c, "number-columns-repeated") or 1), 300)
                     if tete is None:   # les noms de colonnes ne sont pas toujours sur la première ligne
                         w = [c.strip().lower() for c in v]; n1 += 1
-                        if "kvknummer" not in w:
+                        if "qnawkvk" not in w:
                             if n1 < 4:
                                 print("     ligne", n1, len(v), "cases", [re.sub(r"\\d", "9", c)[:25] for c in v if re.search(r"(?i)kvk|naam$|postcode|plaats", c) and len(c) < 26][:12], flush=True)
                             continue
-                        tete = w; I = {k: next((tete.index(x) for x in k.split("|") if x in tete), None) for k in ("kvknummer", "naam", "postcode", "plaats|woonplaats|vestigingsplaats")}; print("     ", u[-60:], len(v), "colonnes", tete[:14], flush=True)
-                    elif I["kvknummer"] is not None:
+                        tete = w; I = {k: next((tete.index(x) for x in k.split("|") if x in tete), None) for k in ("qnawkvk", "qnawnaam", "qnawpostcodelrza", "qnawplaatslrza")}; print("     ", u[-60:], len(v), "colonnes", tete[:14], flush=True)
+                    elif I["qnawkvk"] is not None:
                         T.append(tuple(v[i].strip() if i is not None and i < len(v) else "" for i in I.values()))
                 e.clear()
         print("     ", len(T) - n0, "lignes", flush=True)
@@ -185,11 +185,18 @@ def construire(R):
     c = pd.concat(L, ignore_index=True); c = c[c["kvk"].str.fullmatch(r"\d{8}") & c["kvk"].ne("00000000") & c["nom"].str.len().gt(1)]; print("[nl] listes avec numéro", c["source"].value_counts().to_dict(), "numéros", c["kvk"].nunique(), "hors socle", c[~c["kvk"].isin(d.index)]["kvk"].nunique(), flush=True)
     R.r2().download_file("openfirm-site", "_state/europe/nl/entreprises.parquet", "/tmp/nl0.parquet"); a = pd.read_parquet("/tmp/nl0.parquet"); r = V(a["numero_registre"]).str.replace(r"^NL[- ]?|\D", "", regex=True); r = r.where(~r.str.fullmatch(r"\d{7}"), "0" + r); a["k"] = V(a["numero"]).where(V(a["numero"]).str.fullmatch(r"\d{8}"), r.where(r.str.fullmatch(r"\d{8}"), ""))
     a = a.assign(_l=a["lei"].isna(), _s=a["statut"].ne("actif")).sort_values(["_l", "_s"], kind="stable")
-    N = now(R); A = anbi(R)
+    N = now(R); A = anbi(R); rec = set(); an = pd.DataFrame(columns=["kvk", "nom"])
+    try:   # lecture d'avant : ne pas prendre un nom reconstitué pour un nom officiel, garder les autres noms connus
+        R.r2().download_file("openfirm-site", "_state/europe/nl/details.parquet", "/tmp/nld.parquet"); t = pd.read_parquet("/tmp/nld.parquet"); i = t["id"].str[3:]; rec = set(i[t["nom_reconstitue"].eq("oui")]) if "nom_reconstitue" in t else rec
+        if "autres_noms" in t:
+            an = pd.DataFrame({"kvk": i, "nom": t["autres_noms"].str.split(" ; ")}).dropna().explode("nom")
+    except Exception as x:
+        print("[nl] détails d'avant non lus :", type(x).__name__, str(x)[:100], flush=True)
     # orthographe officielle : même numéro d'abord, sinon même nom ; les noms tout en capitales ne servent pas
-    d["cle"] = d["ns"].str.replace("-", "", regex=False); ecrits = pd.concat([a[["k", "nom"]].rename(columns={"k": "kvk"}), c[["kvk", "nom"]], N[["nom"]].assign(kvk=""), A[["nom"]].assign(kvk="")], ignore_index=True); ecrits["nom"] = V(ecrits["nom"]); ecrits["cle"] = cle(R, ecrits["nom"]); ecrits = ecrits[ecrits["cle"].ne("")]
+    d["cle"] = d["ns"].str.replace("-", "", regex=False); ecrits = pd.concat([a[~a["k"].isin(rec)][["k", "nom"]].rename(columns={"k": "kvk"}), c[["kvk", "nom"]], an, N[["nom"]].assign(kvk=""), A[["nom"]].assign(kvk="")], ignore_index=True); ecrits["nom"] = V(ecrits["nom"]); ecrits["cle"] = cle(R, ecrits["nom"]); ecrits = ecrits[ecrits["cle"].ne("")]
     B = ecrits[ecrits["nom"].map(lambda x: x != x.upper() and x != x.lower())]; M = dict(zip(B["cle"][::-1], B["nom"][::-1])); d["nom"] = d["cle"].map(M); d["x_nom_reconstitue"] = d["nom"].isna().map({True: "oui", False: None}); d["nom"] = d["nom"].fillna(d["ns"].map(lisible))
     x = ecrits[ecrits["kvk"].isin(d.index)]; x = x[x["cle"].ne(x["kvk"].map(d["cle"]))].drop_duplicates(["kvk", "cle"]).groupby("kvk")["nom"].agg(lambda v: " ; ".join(list(v)[:4])); y = x.reindex(d.index); d["x_autres_noms"] = d["x_autres_noms"].where(y.isna(), y.where(d["x_autres_noms"].isna(), d["x_autres_noms"].fillna("") + " ; " + y.fillna("")))
+    d["x_autres_noms"] = d["x_autres_noms"].map(lambda v: " ; ".join({re.sub(r"\W", "", w).lower(): w for w in reversed(v.split(" ; "))}.values()) if isinstance(v, str) else None)
     o = pd.DataFrame({"numero": d.index, "nom": d["nom"].values, "forme_brute": d["forme"].values, "statut": "autre", "x_autres_noms": d["x_autres_noms"].values, "x_etablissements": d["x_etablissements"].map(lambda v: str(int(v)) if v == v and v else None).values, "x_nom_reconstitue": d["x_nom_reconstitue"].values, "source": OK_SRC, "licence": OK_LIC, "cle": d["cle"].values, "individuelle": False}, index=d.index)
     o["x_situation"] = d["ns"].str.contains(r"-in-liquidatie(?:-|$)", regex=True).map({True: "en liquidation (d'après le nom)", False: None})
     b = a[a["k"].ne("")].drop_duplicates("k").set_index("k"); com = b.reindex(o.index)
@@ -205,7 +212,7 @@ def construire(R):
     print("[nl] socle", len(o), "nom officiel", int(o["x_nom_reconstitue"].isna().sum()), "ville", int(o["ville"].notna().sum()), "ANBI", int(o["x_anbi_depuis"].notna().sum()), "LEI", int(o["lei"].notna().sum()), flush=True)
     # hors socle : base d'avant, puis les listes avec numéro, puis les listes sans numéro
     connus = set(o["cle"]) | set(cle(R, pd.Series([v for t in d["x_autres_noms"].dropna() for v in t.split(" ; ")]))); ok = set(o["numero"])
-    r1 = a[a["k"].ne("") & ~a["k"].isin(ok)]; r0 = a[a["k"].eq("") & (a["lei"].notna() | ~cle(R, a["nom"]).isin(connus))]; ok |= set(r1["k"]); print("[nl] base d'avant hors socle", len(r1), "avec numéro,", len(r0), "sans", flush=True)
+    r1 = a[a["k"].ne("") & ~a["k"].isin(ok)]; r0 = a[a["k"].eq("") & (a["lei"].notna() | ~cle(R, a["nom"]).isin(connus))]; r1 = r1.assign(statut=r1["statut"].where(r1["source"].ne(OK_SRC), "autre")); ok |= set(r1["k"]); print("[nl] base d'avant hors socle", len(r1), "avec numéro,", len(r0), "sans", flush=True)
     r2 = c[~c["kvk"].isin(ok)].drop_duplicates("kvk"); fo = r2["forme"].replace("", None); r2 = pd.DataFrame({"numero": r2["kvk"], "nom": r2["nom"], "forme_brute": fo, "statut": "autre", "ville": vide(r2["ville"]), "code_postal": vide(r2["cp"]), "source": r2["source"], "licence": r2["licence"], "individuelle": fo.fillna("").str.contains("(?i)eenmanszaak") | (fo.isna() & ~r2["nom"].str.contains(MORALE + r"|\b(?:v\.?o\.?f|maatschap|c\.?v)\b", regex=True))})
     connus |= set(cle(R, pd.concat([r1["nom"], r0["nom"], r2["nom"]])))
     z = A[~A["c"].isin(connus) & ~A["nom"].str.contains(MORALE, regex=True)]; r3 = pd.DataFrame({"numero": "RSIN" + z["rsin"], "nom": z["nom"], "statut": "autre", "ville": vide(z["ville"]), "x_anbi_depuis": vide(z["debut"]).where(z["fin"].eq("")), "x_site": vide(z["site"]), "source": "Belastingdienst, organismes d'utilité publique (ANBI)", "licence": "CC0", "individuelle": False}); connus |= set(z["c"])
