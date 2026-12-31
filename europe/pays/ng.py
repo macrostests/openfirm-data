@@ -92,18 +92,17 @@ def lot1(R):
 
 
 def lot3(R):
-    i, t = texte(exiger(R, LOT3, "/tmp/ng3.pdf")); n = []; e = []
-    for x in t.replace(chr(12), "\n").splitlines():
-        m = re.match(r"^\s*(\d{1,8})\s+(ACTIVE|INACTIVE|[A-Z][A-Z -]*?)?\s*(\d{1,5}|\d{1,2}/\d{1,2}/\d{4})?\s*$", x) if e or "rc_number" in x else None
-        if "rc_number" in x:
-            e.append(None); continue
-        if m:
-            e.append((m.group(1), (m.group(2) or "").strip(), m.group(3) or "")); continue
-        if not e:
-            m = re.match(r"^\s*(\d{1,8})\s+(\S.*?)\s*$", x)
-            if m:
-                n.append((m.group(1), m.group(2)))
-    e = e[1:]; noms = dict(n); meme = sum(a[0] == b[0] for a, b in zip(n, e)); txt = [v[2] for v in e if "/" in v[2]]; print(f"[ng] lot 3 : {len(n)} noms, {len(e)} états, {meme} dans le même ordre, dates texte {len(txt)} dont jour > 12 en premier {sum(int(v.split('/')[0]) > 12 for v in txt)}, dates chiffrées {sum(v[2].isdigit() for v in e)}", flush=True)
+    i, t = texte(exiger(R, LOT3, "/tmp/ng3.pdf")); G = [[x for x in p.splitlines() if x.strip()] for p in t.split(chr(12))]; G = G[:-1] if not G[-1] else G; h = next(k for k, p in enumerate(G) if p and "rc_number" in p[0]); e = []; ecart = 0   # la première colonne n'est pas le numéro RC ; le tableau est imprimé en deux moitiés, même page et même ligne
+    if len(G) != 2 * h:
+        raise RuntimeError(f"ng : lot 3, {len(G)} pages pour {h} de noms")
+    for p, q in zip(G[:h], G[h:]):
+        if len(p) != len(q):
+            ecart += 1; continue
+        for x, y in zip(p, q):
+            m = re.match(r"^\s*(\d{1,8})\s+(\S.*?)\s*$", x); v = re.match(r"^\s*(\d{1,8})\s+([A-Z][A-Z-]+)\s*(\d{1,5}|\d{1,2}/\d{1,2}/\d{4})?\s*$", y)
+            if m and v:
+                e.append((v.group(1), v.group(2), v.group(3) or "", m.group(2)))
+    txt = [v[2] for v in e if "/" in v[2]]; print(f"[ng] lot 3 : {len(e)} lignes, {ecart} pages décalées ignorées", flush=True)
     seconds = sum(int(v.split("/")[1]) > 12 for v in txt)
     def date(v):   # le tableur a lu les jours 1 à 12 comme des mois : jour et mois à remettre dans l'ordre
         try:
@@ -113,7 +112,7 @@ def lot3(R):
                 q = datetime.date(1899, 12, 30) + datetime.timedelta(int(v)); return (datetime.date(q.year, q.day, q.month) if txt and not seconds and q.day < 13 else q).isoformat()
         except ValueError:
             pass
-    d = R.pd.DataFrame([(noms.get(a), a, b, date(c)) for a, b, c in e if a in noms], columns=["nom", "rc", "etat", "date_debut"]); q = R.pd.Series([(datetime.date(1899, 12, 30) + datetime.timedelta(int(v[2]))).day for v in e if v[2].isdigit()]); print(f"[ng] lot 3 : {len(d)} réunies, jours chiffrés de {q.min()} à {q.max()}, années {d['date_debut'].str[:4].min()} à {d['date_debut'].str[:4].max()}", flush=True)
+    d = R.pd.DataFrame([(n, a, b, date(c)) for a, b, c, n in e], columns=["nom", "rc", "etat", "date_debut"]); q = R.pd.Series([(datetime.date(1899, 12, 30) + datetime.timedelta(int(v[2]))).day for v in e if v[2].isdigit()]); print(f"[ng] lot 3 : {len(d)} réunies, jours chiffrés de {q.min()} à {q.max()}, années {d['date_debut'].str[:4].min()} à {d['date_debut'].str[:4].max()}", flush=True)
     d["source"] = S_CAC + "novembre 2024"; d["x_situation_cac"] = "état " + d["etat"].str.capitalize() + ", liste des déclarations annuelles manquantes, novembre 2024"; return d
 
 
@@ -151,6 +150,9 @@ def non_credites(R):
 
 def construire(R):
     pd = R.pd; C = pd.concat([lot6(R), lot3(R), lot1(R)], ignore_index=True); C["rc"] = C["rc"].map(rc); C["nom"] = C["nom"].fillna("").map(net); C = C[C["rc"].notna()]
+    X = C.assign(s=C["source"].str[-13:]); 
+    for a, b in ((0, 1), (0, 2), (1, 2)):
+        u = [dict(zip(g["rc"], g["nom"])) for _, g in X.groupby("source")]; z = set(u[a]) & set(u[b]); print(f"[ng] listes {a} et {b} : {len(z)} numéros communs, noms proches {sum(proches(u[a][k], u[b][k]) for k in list(z)[:3000])} sur {min(3000, len(z))}", flush=True)
     n = len(C); C["_v"] = C["nom"].eq(""); C = C.sort_values("_v", kind="stable").drop_duplicates("rc"); print(f"[ng] CAC : {n} lignes, {len(C)} numéros, sans nom {int(C['nom'].eq('').sum())}", flush=True)
     C = C[C["nom"].ne("")].drop(columns="_v"); C["numero"] = C["rc"]; pris = dict(zip(C["rc"], C["nom"])); E = pencom(R); E["nom"] = E["nom"].map(net); num = []; aj = {}; conflit = 0
     for r, nm, code, ef, ea, ce in E[["rc", "nom", "code", "x_effectif", "x_effectif_annee", "x_certificats_pencom"]].itertuples(index=False):
@@ -162,6 +164,7 @@ def construire(R):
             aj.setdefault(r, (ef, ea, ce)); num.append(None)
         else:
             conflit += 1; num.append(code)
+    T = dict(zip(C["rc"], C["source"])); T = [(T[r][-13:], proches(n, pris[r])) for r, n in E[["rc", "nom"]].itertuples(index=False) if r in T]; print(f"[ng] accord des noms PenCom et CAC par liste : {pd.DataFrame(T, columns=['l', 'ok']).groupby('l')['ok'].agg(['size', 'mean']).round(3).to_dict()}", flush=True)
     E["numero"] = num; print(f"[ng] PenCom : {len(aj)} fusionnées avec un numéro connu, {conflit} numéros RC déjà pris par un autre nom, gardées sous leur code employeur", flush=True)
     for i, c in enumerate(("x_effectif", "x_effectif_annee", "x_certificats_pencom")):
         C[c] = C["rc"].map({k: v[i] for k, v in aj.items()})
@@ -184,9 +187,3 @@ def recolte(R):
 
 def sonde(R):
     construire(R)
-    for u in ("https://arbiterz.com/?p=46629", "https://techeconomy.ng/?p=163985", "https://techeconomy.ng/cac-to-delist-100000-dormant-companies/", "https://www.premiumtimesng.com/?p=895765", "https://economicconfidential.com/cac-companies-dormant/", "https://thenigerialawyer.com/?p=365917",
-              "https://www.legit.ng/business-economy/economy/1634388-cac-set-strike-100000-companies-register-compliance", "https://www.mondaq.com/nigeria/corporate-and-company-law/1499758/corporate-affairs-commission-notice-of-intention-to-strike-off-company-names-from-the-register",
-              "https://businesspost.ng/wp-content/uploads/2025/07/List-of-100k-Companies-5th-Batch.xlsx", "https://nigeriaminingcadastre.gov.ng/", "https://nogicjqs.gov.ng/", "https://ngxgroup.com/exchange/data/company-profile/"):
-        f = prendre(R, u, "/tmp/ng_x")
-        if f:
-            t = open(f, encoding="utf8", errors="replace").read().replace(chr(92), ""); print(f"[ng] fichiers {sorted(set(re.findall(r'https?:[^\"<> ]+?[.](?:pdf|xlsx?|csv)|https?://(?:docs|drive)[.]google[^\"<> ]+', t)))[:30]}", flush=True)
