@@ -165,8 +165,9 @@ def recolte(R):
 def sonde(R):
     # 31.12, déjà vus : justbel.info (annonces de liquidation) : recherche ouverte par dates, mais robots.txt de core.justbel.info interdit la lecture ; data.gov.by, mart, bankrot, icetrade, goszakupki : muets.
     P = R.Poli(); B = "https://lkfl.portal.nalog.gov.by/debtor/debtoa/"   # débiteurs du fisc : application sans captcha ?
-    t = _essai(R, P, B + "233CB8AE3F5E890080A66F57C0451E49.cache.js").decode("utf-8", "replace")
+    t = ""
+    for n in (1, 2, 3, 4, 5, 6):
+        x = _essai(R, P, f"{B}deferredjs/233CB8AE3F5E890080A66F57C0451E49/{n}.cache.js"); t += x.decode("utf-8", "replace")
     t = re.sub(r"\\u([0-9A-Fa-f]{4})|\\x([0-9A-Fa-f]{2})", lambda m: chr(int(m.group(1) or m.group(2), 16)), t)
-    print("    textes", [x[:200] for x in sorted(set(re.findall(r"'([^']*[а-я]{3}[^']*)'", t)))][:80], flush=True)
-    for m in list(re.finditer(r"\?[a-z]+=|XMLHttp|\.json|/api/|\.rpc|GET'|POST'", t))[:25]:
-        print("    ~", re.sub(r"\s+", " ", t[max(0, m.start() - 100):m.end() + 160]), flush=True)
+    print("    captcha", len(re.findall("(?i)captcha", t)), "| textes", [x[:200] for x in sorted(set(re.findall(r"'([^']*[а-я]{3}[^']*)'", t)))][:80], flush=True)
+    print("    adresses", sorted(set(re.findall(r"'((?:https?:/)?/?[\w./-]*(?:api|rest|json|xls|csv|service|debtor|data|report)[\w./?=&-]*)'", t)))[:80], flush=True)
