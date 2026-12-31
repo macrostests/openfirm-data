@@ -85,7 +85,7 @@ def cle_ok(n):   # clé du numéro fiscal à 10 chiffres
 
 def colonnes(l):   # position du numéro, du nom, de l'adresse, du statut, de la date dans une ligne d'en-têtes
     P = [plat(v).replace(" ", "") for v in l]; f = lambda *m: next((k for w in m for k, p in enumerate(P) if p.startswith(w)), None)
-    return {"n": f("masothue", "masodoanhnghiep", "mst", "msdn", "maso"), "nom": f("tennguoinopthue", "tennnt", "tendoanhngh", "tencongty", "tendn", "tentochuc"), "adr": f("diachikinhdoanh", "diachi", "truso"), "act": f("nganhnghe", "nganh", "linhvuc"), "deb": f("ngaythanhlap", "ngaycap", "ngaydangky", "ngaydk"), "cap": f("vondieule", "von")}
+    return {"n": f("masothue", "masodoanhnghiep", "mst", "msdn", "maso"), "nom": f("tennguoinopthue", "tennnt", "tendoanhngh", "tencongty", "tendn", "tentochuc"), "adr": f("diachikinhdoanh", "diachi", "truso", "sonha"), "a2": f("tenphuong"), "a3": f("tenquan"), "a4": f("tentinh"), "act": f("nganhnghe", "nganh", "linhvuc"), "deb": f("ngaythanhlap", "ngaycap", "ngaydangky", "ngaydk"), "cap": f("vondieule", "von")}
 
 
 def lignes(grille, src, lic, statut, detail, region, menage, bilan):
@@ -104,12 +104,12 @@ def lignes(grille, src, lic, statut, detail, region, menage, bilan):
         v = lambda q: (re.sub(r"\s+", " ", str(l[C[q]])).strip() or None) if C[q] is not None and C[q] < len(l) and l[C[q]] is not None and str(l[C[q]]) != "nan" else None
         n = re.sub(r"[^\d-]", "", re.sub(r"\.0$", "", v("n") or "")); nom = v("nom"); m = re.fullmatch(r"(\d{8,10})(?:-?(\d{3}))?", n if len(n) != 12 else "")
         if not m or not nom:
-            bilan["écartées (numéro personnel, vide ou illisible)"] += 1; continue
+            bilan["écartées " + ("sans nom" if not nom else re.sub(r"[^\\W\\d_]", "x", re.sub(r"\\d", "9", v("n") or "vide"))[:24])] += 1; continue
         b = m[1].zfill(10)
         if not cle_ok(b):
             bilan["clé fausse"] += 1; continue
         org = bool(re.search(ORG, nom)); ind = menage if menage is not None else (b[0] == "8" or not org)
-        a = v("adr"); num = b + (f"-{m[2]}" if m[2] else ""); ville = region; pa = plat(a)
+        a = ", ".join(w for w in (v("adr"), v("a2"), v("a3"), v("a4")) if w) or None; num = b + (f"-{m[2]}" if m[2] else ""); ville = region; pa = plat(a)
         if region == "Hồ Chí Minh":
             ville = "Bình Dương" if "binh duong" in pa else "Bà Rịa - Vũng Tàu" if "vung tau" in pa else region
         d = re.search(r"(\d{1,2})/(\d{1,2})/(\d{4})", v("deb") or ""); di = re.match(r"(\d{4})-(\d\d)-(\d\d)", v("deb") or ""); deb = f"{d[3]}-{int(d[2]):02d}-{int(d[1]):02d}" if d and int(d[2]) < 13 else di[0] if di else None
@@ -151,7 +151,12 @@ def sources(R):   # (octets, nom, source, licence, statut, détail, région)
         yield lire(R, DX + f"?download=1&id={i}", 60000000), f"đồng xoài {i}", FISC, "non précisée", "autre", D["03" if i == 1 else "06"], "Đồng Nai"
 
 
-VUES = """https://thuonghieucongluan.com.vn/thue-tp-ha-noi-huong-dan-cach-tra-cuu-ma-so-thue-o-trang-thai-03-06-a333254.html""".split()
+VUES = """https://vinhphu.nghean.gov.vn/thong-bao/cong-khai-danh-sach-nguoi-nop-thue-co-ma-so-thue-o-trang-thai-03-va-trang-thai-06-1036473
+https://yenthanh.nghean.gov.vn/tuyen-truyen/thu-ngo-vv-cong-khai-thong-tin-nnt-va-cong-khai-dau-moi-cong-chuc-ho-tro-chien-dich-lam-sach-ma--1035326
+https://opendata.thanhhoa.gov.vn/dataset?q=doanh+nghi%E1%BB%87p
+https://opendata.thanhhoa.gov.vn/dataset?q=danh+s%C3%A1ch+doanh+nghi%E1%BB%87p
+https://opendata.nghean.gov.vn/dataset?q=doanh+nghi%E1%BB%87p
+https://data.haiphong.gov.vn/dataset?q=doanh+nghi%E1%BB%87p""".split()
 
 
 def sonde(R):   # essai à blanc : comptes et colonnes, rien n'est écrit
@@ -160,7 +165,7 @@ def sonde(R):   # essai à blanc : comptes et colonnes, rien n'est écrit
         ecrire = staticmethod(lambda cc, d, x: print(f"[{cc}] à blanc : {len(d)} lignes, noms vides {d['nom'].isna().mean():.4f}, doublons {int(d['id'].duplicated().sum())}, adresses {int(d['x_adresse'].notna().sum())}, activités {int(d['activite_brute'].notna().sum())}, dates {int(d['date_debut'].notna().sum())}", flush=True))
     recolte(E)
     for u in VUES:
-        x = lire(R, u); c = (x or b"").decode("utf-8", "replace"); print("[vn] page", u.split("/")[2], u.split("/")[-1][:60], len(c), [k[:170] for k in liens(u, c) if "opensearch" not in k][:12], flush=True)
+        x = lire(R, u); c = (x or b"").decode("utf-8", "replace"); print("[vn] page", u.split("/")[2], u.split("/")[-1][:60], len(c), [k[:170] for k in liens(u, c) if "opensearch" not in k][:20], sorted(set(re.findall(r'href="/dataset/([\w-]+)"', c)))[:40], flush=True)
 
 
 def recolte(R):
