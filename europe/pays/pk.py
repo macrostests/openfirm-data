@@ -232,7 +232,9 @@ def pseb(R, pages=5000):
             try:
                 with urllib.request.urlopen(urllib.request.Request(u, headers=R.UA, data=urllib.parse.urlencode({"action": "tech_hub_2026_results", "type": "companies", "page": k, "search": "", "city": "", "expertise": ""}).encode()), timeout=90) as q:
                     J = json.loads(q.read())
-                break
+                if "<article" in (J.get("html") or "") or essai == 3:
+                    break
+                print(f"[pk] PSEB page {k} : réponse sans fiche, nouvel essai plus tard", flush=True); time.sleep(45)
             except urllib.error.HTTPError as e:
                 if e.code < 500 or essai == 3:
                     raise
@@ -240,15 +242,15 @@ def pseb(R, pages=5000):
                 if essai == 3:
                     raise
             time.sleep(15 * (essai + 1))
-        m = re.search(r"of ([\d,]+)", txt(J.get("summary") or "")); total = int(m.group(1).replace(",", "")) if m else total; av = len(V)
+        m = re.search(r"of ([\d,]+)", txt(J.get("summary") or "")); total = int(m.group(1).replace(",", "")) if m else total
         for c in re.split(r"(?i)<article", J.get("html") or "")[1:]:
             i = re.search(r"[?&;]id=([0-9a-f]{12,})", c); h = re.search(r"(?is)<h\d[^>]*>(.*?)</h\d>\s*(?:<p[^>]*>(.*?)</p>)?", c); a = re.search(r"\b(?:Founded|Since|Est\w*)\D{0,6}((?:19|20)\d\d)\b", txt(c))
             if i and h:
                 l = txt(h.group(2) or ""); V[i.group(1)] = {"no": i.group(1), "nom": propre(txt(h.group(1))), "ville": ville(l), "an_creation": a.group(1) if a else None, "activite": "IT / IT-enabled services", "actif": True}
-        vide = vide + 1 if len(V) == av else 0
+        vide = vide + 1 if '<article' not in (J.get("html") or "") else 0
         if k in (1, 50) or k % 200 == 0:
             print(f"[pk] PSEB page {k} : {len(V)} sur {total}", flush=True)
-        if vide >= 5 or (total and len(V) >= total):
+        if vide >= 5 or (total and k * 21 >= total + 21):
             break
     print(f"[pk] PSEB : {len(V)} sociétés sur {total}, {k} pages", flush=True); return list(V.values())
 
@@ -324,16 +326,7 @@ def reunir(R, D):
 
 
 def sonde(R):
-    I = {}
-    def q(k, **a):
-        time.sleep(1.5)
-        with urllib.request.urlopen(urllib.request.Request("https://techdestination.com/wp-admin/admin-ajax.php", headers=R.UA, data=urllib.parse.urlencode({"action": "tech_hub_2026_results", "type": "companies", "page": k, "search": "", "city": "", "expertise": "", **a}).encode()), timeout=90) as r:
-            J = json.loads(r.read())
-        n = set(re.findall(r"[?&;]id=([0-9a-f]{12,})", J.get("html") or "")); print(f"[pseb] page {k} {a} : {len(n)} fiches, communes {[(z, len(n & v)) for z, v in I.items() if n & v]}", flush=True); I[f"{k}{a.get('city', '')}"] = n
-    for k in (690, 695, 696, 697, 699, 710, 800, 1000, 1115):
-        q(k)
-    for k in (100, 200, 340):
-        q(k, city="Lahore")
+    v = pseb(R, 4); print("[pseb]", len(v), {c: sum(bool(e.get(c)) for e in v) for c in ("nom", "ville", "an_creation")}, sum(bool(forme(e["nom"])) for e in v))
 
 
 def recolte(R):
