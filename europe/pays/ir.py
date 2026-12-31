@@ -125,13 +125,45 @@ def sonde(R):
     l = [HH.unescape(h) for h in re.findall(r'href="([^"]+)"', t)]; l = [h for h in l if "داده-باز" in urllib.parse.unquote(h)]; print("[ir] liens vers les données ouvertes", len(l), [ses(urllib.parse.unquote(x)) for x in l[:3]], flush=True)
     u = urllib.parse.urljoin(H0, l[0]); u = urllib.parse.quote(urllib.parse.unquote(u), safe=":/?&=%-_") if not u.isascii() else u
     c, e, b = P.lire(u, timeout=120); t = b.decode("utf-8", "replace"); print("[ir] page", c, len(b), "captcha", len(re.findall("(?i)captcha|کد امنیتی|تصویر امنیتی|عبارت امنیتی", t)), re.findall(r"(?is)<title[^>]*>(.*?)</title>", t)[:1], flush=True)
-    for m in list(re.finditer(r"apex\.da\.initDaEventList|apex\.widget\.report|apex\.region\.|cardsRegion|classicReport|incrementalLoading|templateReport|native\.\w+|triggeringElement\"?:|apex\.submit|apex\.page\.submit|gReport|wwv_flow", t))[:80]:
-        print("[ir] js", m.start(), ses(re.sub(r"\s+", " ", t[m.start():m.start() + 170])), flush=True)
-    k = t.find("apex.da.initDaEventList"); print("[ir] da", len(t), k, flush=True)
-    x = ses(re.sub(r"\s+", " ", t[t.rfind("<script", 0, k if k > 0 else len(t)):]))
-    for a in range(0, min(len(x), 60000), 850):
-        print("[ir] code", a, x[a:a + 850], flush=True)
-    a = t.find("R14248011261966243"); print("[ir] région", ses(re.sub(r"\s+", " ", t[a - 200:a + 1500])), flush=True)
+    at = lambda g, a: (lambda m: HH.unescape(m.group(1)) if m else "")(re.search(r'(?:^|\s)' + a + r'="([^"]*)"', g))
+    print("[ir] formulaire", ses(re.search(r"<form[^>]*wwv_flow[^>]*>", t).group(0)), flush=True)
+    for g in re.findall(r"<[a-z-]+[^>]*P199_[A-Z_]*DATE[^>]*>|<[a-z-]+[^>]*P199_NEWSPAPER_TA[^>]*>|<input[^>]*type=\"hidden\"[^>]*>|<select[^>]*>", t)[:60]:
+        print("[ir] balise", ses(re.sub(r'(value|data-for)="[^"]{12,}"', r'\1="(long)"', g))[:330], flush=True)
+
+    def soumettre(t, valeurs, demande):
+        f = re.search(r"<form[^>]*wwv_flow[^>]*>", t).group(0); par = {}; items = []; ck = {}
+        T = re.findall(r"<(?:input|select|textarea|npx[\w-]*|a-date-picker|oj-[\w-]+)[^>]*>", t); tete = {at(g, "id"): at(g, "value") for g in T if at(g, "id").startswith("p")}
+        for g in T:
+            if at(g, "data-for"):
+                ck[at(g, "data-for")] = at(g, "value")
+        for g in T:
+            n = at(g, "name") or at(g, "id")
+            if re.match(r"P\d+_", n) and not at(g, "data-for") and n not in [x["n"] for x in items] and at(g, "type") not in ("radio", "checkbox"):
+                it = {"n": n, "v": valeurs.get(n, at(g, "value"))}
+                if n in ck:
+                    it["ck"] = ck[n]
+                items.append(it)
+        for n, v in valeurs.items():
+            if n not in [x["n"] for x in items]:
+                items.append({"n": n, "v": v})
+        for g in T:
+            n = at(g, "name")
+            if n.startswith("p_"):
+                par[n] = at(g, "value")
+        par["p_request"] = demande; par["p_json"] = json.dumps({"pageItems": {"itemsToSubmit": items, "protected": tete.get("pPageItemsProtected", ""), "rowVersion": tete.get("pPageItemsRowVersion", ""), "formRegionChecksums": []}, "salt": tete.get("pSalt", "")}, ensure_ascii=False)
+        a = urllib.parse.urljoin("https://rrk.ir/ords/", at(f, "action"));
+        if not a.startswith("https://rrk.ir/ords/"):
+            a = "https://rrk.ir/ords/" + at(f, "action")
+        c, e, b = P.lire(a, data=urllib.parse.urlencode(par).encode(), entetes={"Content-Type": "application/x-www-form-urlencoded; charset=UTF-8", "Referer": u}, timeout=180); return c, e.get("Content-Type"), b.decode("utf-8", "replace"), [x["n"] for x in items]
+    for nom, val, dem in (("un jour", {"P199_NEWSPAPERDATE_AZ": "1405/09/01", "P199_NEWSPAPER_TA": "1405/09/01"}, "btnSearch"), ("nom", {"P199_COMPANY_NAME": "فولاد"}, "btnSearch")):
+        c, ct, r, it = soumettre(t, val, dem); print("[ir] recherche", nom, c, ct, len(r), "objets", len(it), flush=True)
+        if len(r) < 3000:
+            print("[ir]   réponse", ses(re.sub(r"\s+", " ", txt(r) if "<" in r[:20] else r))[:500], flush=True)
+        if "json" in (ct or "") and "redirectURL" in r:
+            v = urllib.parse.urljoin("https://rrk.ir/ords/", json.loads(r)["redirectURL"]); v = urllib.parse.quote(urllib.parse.unquote(v), safe=":/?&=%-_") if not v.isascii() else v; c, e, b = P.lire(v, timeout=180); r = b.decode("utf-8", "replace"); print("[ir]   suite", c, len(r), flush=True)
+        if len(r) > 3000:
+            print("[ir]   lignes", len(re.findall("<tr", r)), "entêtes", [txt(x)[:30] for x in re.findall(r"(?is)<th[^>]*>(.*?)</th>", r)][:30], "détails", len(re.findall("lnk_detail_news", r)), "sociétés", len(re.findall(r'class="[^"]*COMPANY', r)), "captcha", len(re.findall("(?i)captcha", r)), "classes", __import__("collections").Counter(re.findall(r'class="((?:t-|a-|js-|lnk)[^"]{3,60})"', r)).most_common(25), flush=True)
+            k = r.find("lnk_detail_news"); print("[ir]   structure", re.sub(r">[^<]+<", ">…<", ses(re.sub(r"\s+", " ", r[max(0, k - 1500):k + 700]))) if k > 0 and k < len(r) * .5 else "", flush=True); print("[ir]   pagination", [txt(x)[:80] for x in re.findall(r'(?is)<(?:span|div)[^>]*class="[^"]*agination[^"]*"[^>]*>(.*?)</', r)][:8], flush=True)
 
 
 def recolte(R):
