@@ -26,23 +26,31 @@ def forme(b, n=1500):   # balises de formulaire, noms de champs, adresses de scr
 
 
 def sonde(R):
-    P = R.Poli(); import urllib.request, urllib.error
-    for h in ("dmccsf.my.salesforce-sites.com", "www.moet.gov.ae", "data.bayanat.ae", "opendata.fcsc.gov.ae", "data.sharjah.ae", "opendata.rak.ae", "www.ajmanded.ae", "newreg.adgm.com", "bayanat.ae", "dcdigitalservices.dubaichamber.com", "data.abudhabi"):
-        if h in ("x",): continue
-        try:   # le texte de robots.txt, pour savoir s'il interdit ou s'il est illisible
-            with urllib.request.urlopen(urllib.request.Request(f"https://{h}/robots.txt", headers=R.UA), timeout=40) as r:
-                t = r.read(3000).decode("utf-8", "replace"); print(f"[ae] robots {h} : {r.status} {r.headers.get('Content-Type')} {t[:350]!r}", flush=True)
-        except urllib.error.HTTPError as e:
-            print(f"[ae] robots {h} : HTTP {e.code}", flush=True)
+    P = R.Poli(); p, nav, g = R._chrome(); vu = []
+
+    def note(r):
+        if r.request.resource_type in ("xhr", "fetch", "document") and not re.search("google|linkedin|facebook|clarity|hotjar|intellimize", r.url):
+            try:
+                x = r.text(); cles = sorted(set(re.findall(r'"([A-Za-z_]\w{2,40})"\s*:', x)))[:45]
+            except Exception:
+                x, cles = "", []
+            vu.append((r.status, r.request.method, r.url[:230], R.masque((r.request.post_data or "")[:60]), re.findall(r'"(?:descriptor|classname|method)"%?3?A?:?"([^"]{3,120})"', urllib.parse.unquote(r.request.post_data or ""))[:6], len(x), cles if r.request.resource_type != "document" else ""))
+    g.on("response", note)
+    for u in ("https://newreg.adgm.com/s/search-results", "https://www.dubaisouth.ae/en/company-directory", "https://scc.ajman.ae/en/datasets", "https://dic.ae/the-community/community-directory"):
+        if not R.permis(u):
+            print("[ae] robots interdit", u); continue
+        del vu[:]
+        try:
+            r = g.goto(u, timeout=90000, wait_until="domcontentloaded"); g.wait_for_timeout(15000); h = g.content()
+            print(f"[ae] {u} : {r.status} {len(h)} o ; captcha {len(re.findall('(?i)captcha', h))} ; cloudflare {len(re.findall('cf-chl', h))}", flush=True)
+            for f in vu[:40]: print("    ", str(f)[:800])
+            print("    champs", [re.sub(r'value="[^"]*"', "", q)[:200] for q in re.findall(r"<(?:input|select|button|iframe)\b[^>]*>", h)][:30], "lignes", len(re.findall("<tr", h)), flush=True)
         except Exception as e:
-            print(f"[ae] robots {h} : {type(e).__name__} {str(e)[:100]}", flush=True)
-    for u in ("https://dic.ae/the-community/community-directory", "https://dmc.ae/the-community/community-directory", "https://www.dubaisouth.ae/en/company-directory", "https://www.dhcc.ae/patient/community-directory",
-              "https://newreg.adgm.com/s/sitemap.xml", "https://www.dubaichamber.com/robots.txt", "https://scc.ajman.ae/en/datasets", "https://data.abudhabi/opendata/search",
-              "https://www.uaecma.gov.ae/en/open-data/companies/financial-auditors-for-pjscs-and-mutual-funds", "https://www.dm.gov.ae/municipality-business/planning-and-construction/consultants-contractors-and-suppliers-data-3/", "https://afz.gov.ae/en/resources/open-data.html"):
-        b = lire(R, P, u)
-        if b:
-            print("    liens", liens(b, r"(?i)regist|director|\.csv|\.xls|\.pdf|open-?data|compan|page=|/api|\.js|dataset")[:40]); forme(b)
-            x = b.decode("utf-8", "replace"); print("    données", len(re.findall("__NEXT_DATA__|__NUXT", x)), re.findall(r"(?i)(?:of|total\w*)\W{1,5}[\d,]{2,7}|[\d,]{2,7} (?:results|companies)", x)[:12], flush=True)
+            print(f"[ae] {u} : {type(e).__name__} {str(e)[:150]}", flush=True)
+    b = lire(R, P, "https://www.dhcc.ae/js/communitycrm.js")
+    if b: print(re.sub(r"\s+", " ", b.decode("utf-8", "replace"))[:3000])
+    b = lire(R, P, "https://www.moet.gov.ae/en/moec-opendata?delta=60")
+    if b: print(len(liens(b, "documents/")))
 
 
 def recolte(R):
