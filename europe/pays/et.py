@@ -33,43 +33,46 @@ def texte(P, u, **k):
         print(f"[et] {u} : {type(x).__name__} {str(x)[:120]}", flush=True); return 0, ""
 
 
-def morceaux(R, P, base, runtime, nums, motif, large=300, maxn=10):
-    c, t = texte(P, base + runtime); noms = dict(re.findall(r'(\d+):"([0-9a-f]{16,24})"', t)); print(f"\n[et] {runtime} {c} : {len(noms)} morceaux ; {re.findall(r'.{0,40}[.]js.{0,30}', t)[:3]}")
-    for n in nums:
-        if n in noms:
-            c, y = texte(P, f"{base}{n}{'-es2015' if 'es2015' in runtime else ''}.{noms[n]}.js"); print(f"[et] morceau {n} : {c} {len(y)}")
-            for m in list(re.finditer(motif, y))[:maxn]:
-                print("   >", re.sub(r"\s+", " ", y[max(0, m.start() - large):m.end() + large]), flush=True)
+def pdf(P, u):
+    import subprocess
+    c, e, b = P.lire(urllib.parse.quote(u, safe=":/%?=&"), timeout=300); open("/tmp/a.pdf", "wb").write(b)
+    t = subprocess.run(["pdftotext", "-layout", "/tmp/a.pdf", "-"], capture_output=True).stdout.decode("utf-8", "replace"); i = subprocess.run(["pdfinfo", "/tmp/a.pdf"], capture_output=True).stdout.decode("utf-8", "replace")
+    print(f"\n[et] {urllib.parse.unquote(u)[-80:]} : HTTP {c} {len(b)} o ; pages {re.findall(r'Pages: +([0-9]+)', i)} ; texte {len(t)}", flush=True)
+    return t
+
+
+masq = lambda l: re.sub(r"[^\W\d_]", "a", re.sub(r"\d", "9", l))
 
 
 def sonde(R):
-    P = R.Poli(); M = "https://members.ethiopianchamber.com"
-    for u in ("/_next/static/chunks/8703999571500b54.js", "/_next/static/chunks/e509c1412190ee1a.js"):
-        c, y = texte(P, M + u); i = y.find('"/api/cities"'); print(f"\n[et] {u}", y[max(0, i - 200):i + 3500] if i > 0 else "")
-        print([y[max(0, m.start() - 200):m.end() + 300] for m in re.finditer(r"/api/(?!cities|regions|chambers)[\w/`$]|companies", y)][:6])
-    morceaux(R, P, "https://production.egp.gov.et/egp/", "runtime-es2015.7ecf3c750cfb5a377187.js", ["65", "0"], r"(?i)(?:get|public)[\w-]*supplier|supplier[\w-]*/api|api/[\w/-]*supplier|/api/", maxn=14)
-    c, t = texte(P, "https://eris.efda.gov.et/runtime.4f889280b2d83803f643.js"); print(t[:200], re.findall(r".{0,30}\.js.{0,20}", t)[:4])
-    morceaux(R, P, "https://eris.efda.gov.et/", "runtime.4f889280b2d83803f643.js", ["15", "2", "0", "3", "1", "11", "14"], r"(?i)baseUrl|iLicenseApiUrl|licensed.facilit", large=260, maxn=16)
-    for h in ("https://api.eris.efda.gov.et/", "https://ilicense.api.efda.gov.et/"):
-        print(h, R.permis(h))
-    c, t = texte(P, "https://www.eca.gov.et/registered-contractors/"); L = sorted(set(re.findall(r'href=["\'](https://www\.eca\.gov\.et/(?!wp-|feed|comments)[^"\'#]+)', t))); print("[et] ECA", [urllib.parse.unquote(x)[23:] for x in L])
-    for u in L:
-        if u != "https://www.eca.gov.et/" and not re.search("contact|about-us|/news|/services|documents|registered-contractors", u):
-            c, y = texte(P, u); z = re.sub(r"(?s)<[^>]+>", " ", y); print("  ", urllib.parse.unquote(u)[23:], c, len(y), "tables", y.count("<table"), "tr", y.count("<tr"), [re.sub("<[^>]+>", "", h).strip()[:40] for h in re.findall(r"(?s)<th[^>]*>(.*?)</th>", y)][:15], "fichiers", [urllib.parse.unquote(x)[-90:] for x in set(re.findall(r'["\']([^"\']+\.(?:pdf|xlsx?|csv|docx?))["\']', y))][:12], "cadres", [x[:150] for x in re.findall(r'<iframe[^>]+src=["\']([^"\']+)', y)][:4], flush=True)
-    T = {}
-    for p in range(1, 12):
-        c, t = texte(P, f"https://www.eca.gov.et/wp-json/wp/v2/media?per_page=100&page={p}&_fields=source_url,mime_type")
+    import subprocess
+    P = R.Poli()
+    subprocess.run("sudo apt-get -qq update && sudo apt-get -qq install -y poppler-utils", shell=True, capture_output=True)
+    c, y = texte(P, "https://production.egp.gov.et/egp/65-es2015." + re.findall(r'65:"([0-9a-f]+)"', texte(P, "https://production.egp.gov.et/egp/runtime-es2015.7ecf3c750cfb5a377187.js")[1])[0] + ".js")
+    for m in list(re.finditer(r"getEncrypt\w*\(\)\{|secretCode=|getCounter\(\)\{|current-server-time", y))[:9]:
+        print("   >", re.sub(r"\s+", " ", y[max(0, m.start() - 150):m.end() + 450]), flush=True)
+    G = {}
+    for p in (1, 2):
+        c, t = texte(P, f"https://www.eca.gov.et/wp-json/wp/v2/media?per_page=100&page={p}&_fields=source_url,mime_type,date")
         if c != 200 or t[:1] != "[":
             break
         for x in json.loads(t):
             if "image" not in x["mime_type"]:
-                T[x["source_url"]] = x["mime_type"]
-    print("[et] ECA médias", len(T), [urllib.parse.unquote(x)[-90:] for x in T][:80])
-    import subprocess
-    subprocess.run("sudo apt-get -qq update && sudo apt-get -qq install -y poppler-utils", shell=True, capture_output=True)
-    for f in ("2022/08/list-of-foreign-CSOs-1.pdf", "2024/03/Lists-of-CSOs-for-verification-of-existance.pdf", "2026/01/Lists-of-Non-Profit-Organizations-NPOs.pdf", "2026/02/List-of-Foreign-Civil-Society-Organizations-registered-in-ACSO.pdf", "2026/10/List-of-organizations-closed-because-of-re-registeration.pdf"):
+                G[x["source_url"]] = x["date"][:10]
+    print("[et] ECA médias", [(urllib.parse.unquote(x).split("/")[-1][:75], d) for x, d in G.items()])
+    for u in G:
+        if re.search(r"(?i)contractor|consultant|system-report|web-report|" + urllib.parse.quote("ምዝገባ") + "|ምዝገባ", u):
+            try:
+                t = pdf(P, u); L = [l for l in t.split("\n") if l.strip()]; print("   lignes", len(L), "entêtes", L[:3] if not re.search(r"\d{6}", " ".join(L[:3])) else "")
+                for l in L[3:13] + L[len(L) // 2:len(L) // 2 + 6]:
+                    print("     ", masq(l)[:230])
+            except Exception as x:
+                print(u[-60:], type(x).__name__, str(x)[:120])
+    for f in ("2024/03/Lists-of-CSOs-for-verification-of-existance.pdf", "2026/01/Lists-of-Non-Profit-Organizations-NPOs.pdf", "2026/02/List-of-Foreign-Civil-Society-Organizations-registered-in-ACSO.pdf", "2026/10/List-of-organizations-closed-because-of-re-registeration.pdf"):
         try:
-            c, e, b = P.lire("https://acso.gov.et/wp-content/uploads/" + f); open("/tmp/a.pdf", "wb").write(b); t = subprocess.run(["pdftotext", "-layout", "/tmp/a.pdf", "-"], capture_output=True, text=True).stdout
-            i = subprocess.run(["pdfinfo", "/tmp/a.pdf"], capture_output=True, text=True).stdout; print("[et] ACSO", f, c, len(b), "pages", re.findall(r"Pages:\s+(\d+)", i), "texte", len(t)); print("\n".join("     " + re.sub(r"\S(?=\S*)", lambda m: "9" if m.group(0).isdigit() else "a", l)[:150] for l in [l for l in t.split("\n") if l.strip()][2:14]))
+            t = pdf(P, "https://acso.gov.et/wp-content/uploads/" + f); L = [l for l in t.split("\n") if l.strip()]; print("   lignes", len(L))
+            for l in L[:14]:
+                print("     ", masq(l)[:200])
         except Exception as x:
             print(f, type(x).__name__, str(x)[:120])
+    essai(R, P, ["https://mfr.moh.gov.et/", "https://mfrv2.moh.gov.et/", "https://api.eris.efda.gov.et/api/public/health", "https://ilicense.eris.efda.gov.et/", "https://ilicense.efda.gov.et/", "https://eca.et/", "https://www.ecta.gov.et/", "https://ethiocoffeeexporters.org/", "https://ecma.gov.et/", "https://www.ppa.gov.et/documents", "https://www.ecc.gov.et/", "https://cocl.gov.et/", "https://investethiopia.gov.et/resources/publications/", "https://fmoh.gov.et/", "https://ethiopianshippinglines.com.et/", "https://www.insa.gov.et/"], liens=30)
