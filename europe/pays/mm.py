@@ -188,6 +188,6 @@ def recolte(R):
     print(f"[mm] sources lues : {ok} ; {len(l)} lignes, {len(d)} entreprises, {int(d['numero_registre'].notna().sum())} avec numéro du registre, {int(d['individuelle'].sum())} individuelles", flush=True)
     if len(d) < 200:
         raise RuntimeError("mm : trop peu de lignes, rien n'est écrit")
-    d = R.avec_ancienne("mm", d); d["individuelle"] = d["individuelle"].fillna(False).astype(bool)
+    d = R.avec_ancienne("mm", R.avec_gleif("mm", d)); d["individuelle"] = d["individuelle"].fillna(False).astype(bool)
     R.ecrire("mm", d, {"source": "listes officielles : fisc (IRD), MyanTrade, ministère du Tourisme, bourse (YSX) ; Open Development Myanmar", "licence": "licence non précisée (sources officielles) ; CC BY (Open Development Myanmar)", "partiel": True, "lu_le": __import__("time").strftime("%Y-%m-%d"),
                        "note": "registre sous captcha ; base partielle ; statut au registre non fourni ; numéro du registre seulement pour les listes du fisc"})
