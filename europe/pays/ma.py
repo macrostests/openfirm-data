@@ -245,15 +245,21 @@ def societes(R, d):
 
 
 def sonde(R):
-    pd = R.pd; P = R.Poli(); outils(); L = liste(R, P); D = {x[0]: x for x in L}; tout = []; V = collections.Counter()
-    for n in ("5592", "5650", "5803", "5930", "5954"):
-        r, c = numero(P, D[n]); print("==", n, D[n][1], c, flush=True); d = pd.DataFrame(r); tout += r; bilan(pd, d); V.update(w for x in d["activite"].dropna() for w in set(re.findall(r"[ء-ي]+", x)))
-        a = d[~d["nom"].str.contains(LAT)]; W = collections.Counter(w for x in a["nom"] for w in re.findall(r"[ء-ي]+", x)); print("   mots des noms arabes (30 annonces et plus)", [(w, k) for w, k in W.most_common(25) if k >= 12], flush=True)
-    d = pd.DataFrame(tout); r = societes(R, d); print(len(r), "sociétés", r["statut"].value_counts().to_dict(), "sans numéro", int(r["numero"].str.startswith("NOM-").sum()), {c: round(100 * float(r[c].notna().mean()), 1) for c in r.columns}, "noms répétés", [(R.masque(x), int(n)) for x, n in r["nom"].value_counts().head(12).items()], flush=True)
-    c, e, b = P.lire(D["5930"][2], timeout=900); open("/tmp/bo.pdf", "wb").write(b); t = subprocess.run(["pdftotext", "/tmp/bo.pdf", "-"], capture_output=True).stdout.decode("utf8", "replace").split("\f")
-    v = [i + 1 for i, x in enumerate(t) if len(x) < 250][:-1]; print("pages sans texte", len(v), "de", v[:1], "à", v[-1:], "longueurs", [len(t[i - 1]) for i in v[:12]])
-    if v:
-        i = v[len(v) // 2]; print(subprocess.run(["pdfimages", "-list", "-f", str(i), "-l", str(i + 1), "/tmp/bo.pdf"], capture_output=True, text=True).stdout[:900])
+    P = R.Poli(); outils(); L = liste(R, P); D = {x[0]: x for x in L}
+    A = annonces(lignes(P, D["5954"][2])[0]); V = collections.Counter(w for _, a in A for l in a for w in re.findall(r"[ء-ي]+", l)); ok = {w for w, k in V.items() if k >= 150} | {"SARL", "AU", "MAROC", "FIDUCIAIRE", "SA"}
+    m = lambda l: re.sub(r"[^\W_]+", lambda z: z.group(0) if z.group(0) in ok else R.masque(z.group(0)), l)[:80]; st = collections.Counter(); vu = collections.Counter()
+    for r, a in A[40:]:
+        y = lire_annonce(a, D["5954"][1]); g = "ok"
+        if y and re.search("المغرب|البيضاء|مراكش|فاس|طنجة", y["nom"]) and not LAT.search(y["nom"]):
+            g = "adresse"
+        elif not y and any(m_.search("\n".join(a)) for _, m_ in FORMES):
+            g = "rejet"
+        elif y and y["src"] == "tete" and not y["sur"]:
+            g = "faible"
+        st[g] += 1; vu[g] += 1
+        if g != "ok" and vu[g] % {"adresse": 12, "rejet": 14, "faible": 45}[g] == 1 and vu[g] < 330:
+            print("--", g, m(y["nom"]) if y else ""); print("\n".join("|" + m(l) for l in a[:22]), flush=True)
+    print(st)
 
 
 def recolte(R):
