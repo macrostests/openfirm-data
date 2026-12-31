@@ -83,34 +83,29 @@ def page(R, P, u, liens=None, n=40):
         print("ERR", u, type(x).__name__, str(x)[:100], flush=True)
 
 
+
+
 def sonde(R):
-    from concurrent.futures import ThreadPoolExecutor
-    P = R.Poli(); F = lambda f, *a: f(R, P, *a)
-    t = F(page, "https://orc.gov.gh/", "(?i)search|dissol|bulletin|publica|list|wp-json|sitemap", 60)
-    for u in ("https://orc.gov.gh/wp-json/", "https://orc.gov.gh/wp-sitemap.xml", "https://orc.gov.gh/index.php/publications/companies-bulletin", "https://orc.gov.gh/dissolved-companies-search.php", "https://orc.gov.gh/intended-dissolution-search.php", "https://orc.gov.gh/search-dissolved-companies.php", "https://orc.gov.gh/publications.php"):
-        F(page, u, r"(?i)bulletin|search|dissol|\.pdf|sitemap|ajax|\.js.*(?:diss|search)", 80)
-    for v in (2, 3, 40, 41, 42, 43, 44, 45):
-        F(voir_pdf, f"https://www.orc.gov.gh/pdf/bulletin/ORC%20BULLETIN%20VOLUME%20{v}.pdf" if v < 40 else f"https://orc.gov.gh/wp-content/uploads/2026/{'05' if v < 42 else '06'}/ORC-BULLETIN-VOLUME-{v}.pdf")
-    M = "https://mrh.gov.gh/wp-content/uploads/"
-    for f in ("2026/05/List-of-Contractors-in-good-standing-as-at-30th-April-2026.pdf", "2026/03/Consolidated-List.pdf", "2024/04/List-of-Contractors-in-NOT-good-standing-as-at-23rd-April-2024.pdf", "2021/12/RECLASSIFICATION-LIST-15th-December2021.pdf", "2021/08/List-of-Contractors-NOT-in-good-standing-as-of-18th-June-2021.pdf"):
-        F(voir_pdf, M + f)
-    D = "https://fdaghana.gov.gh/wp-content/uploads/"
-    for f in ("2026/05/LIST-OF-LICENSED-IMPORTERS-1-MAY-26.pdf", "2026/05/LICENSED-LOCAL-PHARMA-1-MAY-26.pdf", "2026/05/LIST-OF-LICENSED-STORAGE-FACILITIES-1-MAY-26.pdf", "2025/08/LIST-OF-REGISTERED-IMPORTERS-WITH-VALID-REGISTRATION-AS-AT-JULY-2025.pdf"):
-        F(voir_pdf, D + f)
-    F(voir_xls, "https://hefra.gov.gh/wp-content/uploads/2025/10/VALID-LICENCES-OF-FACILITIES.xlsx")
-    for f in ("2021/07/Small-Scale-Licence-1.xlsx", "2021/07/Small-Scale-Licence2.xlsx", "2021/07/Prospecting-Licence.xlsx", "2021/07/Reconnaissance-Licence.xlsx"):
-        F(voir_xls, "https://www.mincom.gov.gh/wp-content/uploads/" + f)
-    F(voir_pdf, "https://www.mincom.gov.gh/wp-content/uploads/2021/10/Companies-Fully-registered.pdf"); F(voir_pdf, "https://www.mincom.gov.gh/wp-content/uploads/2025/07/Defaulting-SSM-Licenses-Publish.pdf")
-    F(voir_xls, "https://www.petrocom.gov.gh/wp-content/uploads/2026/01/UPSTREAM-OPERATORS.xlsx")
-    for j in (1, 2):
+    P = R.Poli(); F = lambda f, *a: f(R, P, *a); m2 = lambda s, n=200: re.sub(r"a+", "a", re.sub(r"[^\W\d_]", "a", re.sub(r"\d", "9", s)))[:n]
+    for u in ("dissolved-companies-search.php", "intended-dissolution-search.php"):
         try:
-            import io, zipfile
-            c, e, b = P.lire(f"https://gra.gov.gh/wp-content/uploads/2024/05/DAY-{j}-List-of-VAT-registered-taxpayers-to-be-onboarded-on-the-E-VAT-system.docx"); x = zipfile.ZipFile(io.BytesIO(b)).read("word/document.xml").decode()
-            print("DOCX jour", j, "lignes de tableau", x.count("<w:tr "), x.count("<w:tr>"), "paragraphes", x.count("<w:p "), flush=True)
+            c, e, b = P.lire("https://orc.gov.gh/" + u); t = b.decode("utf-8", "replace")
+            for s in re.findall(r"(?is)<script[^>]*>(.*?)</script>", t):
+                if len(s) > 1500 or "fetch(" in s:
+                    print("SCRIPT", u, len(s), "fetch", re.findall(r"fetch\([^)]{0,120}", s)[:4], "const", re.findall(r"(?:const|let|var)\s+\w+\s*=\s*.{0,3}", s)[:12], "clés", sorted(set(re.findall(r"[\"']?(\w{2,20})[\"']?\s*:\s*[\"'\[{]", s)))[:14], flush=True)
+            i = max(t.find("<main"), 0); print("   classes", re.findall(r'<(?:li|div|tr|td|span)[^>]*(?:class|data-\w+)="([^"]{1,40})"', t)[-60:][:25]); print("   ltd", len(re.findall(r"(?i)limited|\bltd", t)), flush=True)
         except Exception as x:
-            print("DOCX", type(x).__name__, x, flush=True)
-    for u, l in (("https://ghaneps.gov.gh/", "(?i)epps|suppl|award|contract|\\.do"), ("https://www.ghaneps.gov.gh/epps/home.do", "(?i)\\.do"), ("https://www.ghaneps.gov.gh/epps/viewCaNotices.do", "(?i)\\.do"), ("https://tenders.ppa.gov.gh/", "(?i)suppl|contract|tender|csv|download"), ("https://tenders.ppa.gov.gh/contracts", "(?i)page|csv|download"),
-                 ("https://ppa.gov.gh/", "(?i)suppl|contract|list|regist|debar"), ("https://dataprotection.org.gh/", "(?i)regist|search|list|compl"), ("https://ghana.revenuedev.org/", "(?i)api|licen|compan|owner|csv|\\.js"), ("https://ghana.travel/", "(?i)licen|list|direct"), ("https://npa.gov.gh/", "(?i)licen|list|compan|regist"),
-                 ("https://www.csa.gov.gh/", "(?i)licen|list|accredit"), ("https://www.energycom.gov.gh/", "(?i)licen|list|regist"), ("https://hefra.gov.gh/", "(?i)licen|list|facilit"), ("https://www.gepaghana.org/", "(?i)export|direct|list"), ("https://agighana.org/", "(?i)member|direct"), ("https://www.gipc.gov.gh/", "(?i)regist|list|direct"),
-                 ("https://data.gov.gh/api/3/action/package_list", None), ("https://data.gov.gh/", "(?i)dataset|api|search"), ("https://statsghana.gov.gh/", "(?i)business|regist|ibes"), ("https://www.bog.gov.gh/", "(?i)licen|institut|list"), ("https://nca.org.gh/", None), ("https://www.gsa.gov.gh/", "(?i)certif|list|compan"), ("https://www.ghanachamber.org/", "(?i)member|direct")):
-        F(page, u, l, 25)
+            print("ORC", type(x).__name__, x, flush=True)
+    for v in ("48", "49"):
+        F(voir_pdf, f"https://orc.gov.gh/publications/companies-bulletin-v{v}.pdf")
+    t = F(page, "https://www.ghaneps.gov.gh/epps/viewAllAwardedContracts.do", r"(?i)award|page|d-\d+|supplier|\.do", 70)
+    if t:
+        s = re.sub(r"(?is)<(script|style).*?</\1>", "", t); r = re.findall(r"(?is)<tr[^>]*>(.*?)</tr>", s); print("lignes", len(r)); [print("  ", [m2(re.sub(r"<[^>]+>", " ", c).strip(), 50) for c in re.findall(r"(?is)<td[^>]*>(.*?)</td>", x)]) for x in r[1:4]]
+        print("pages", re.findall(r"(?i)(\d[\d,]*)\s+(items|results|records|of|to|contracts|found)", re.sub(r"<[^>]+>", " ", s))[:8], [re.sub(r"\s+", " ", x)[:200] for x in re.findall(r'(?is)<[^>]*pag(?:ination|ebanner|elinks)[^>]*>', s)][:5])
+    t = F(page, "https://www.ghaneps.gov.gh/epps/notices/viewPublishedNotices.do?formId=320", r"(?i)d-\d+|formId|page", 20)
+    F(page, "https://www.ghaneps.gov.gh/epps/quickSearchAction.do?searchSelect=6", r"(?i)d-\d+|formId|page", 20)
+    for u, l in (("https://suppliers.ppa.gov.gh/", "(?i)."), ("https://ppa.gov.gh/suppliers/overview", "(?i)suppl"), ("https://dataprotection.org.gh/services/due-diligence-search/", "(?i)search|regist|api"), ("https://npa.gov.gh/what-we-do/licensing", "(?i)licen|pdf|list"), ("https://www.csa.gov.gh/licence", "(?i)licen|pdf|list"),
+                 ("https://www.gepaghana.org/export-directory/", "(?i)export|direct"), ("https://ghana.revenuedev.org/main.d98759ed8ad9f11d.js", None), ("https://hefra.gov.gh/facilities/", "(?i)facil|licen")):
+        t = F(page, u, l, 40)
+        if t and "main." in u:
+            print("API", sorted(set(re.findall(r"""["'`]((?:https?://|/?api/)[^"'`\s]{3,120})""", t)))[:60], sorted(set(re.findall(r"""\.get\((?:[^()]{0,60}?)["'`]([^"'`]{3,80})""", t)))[:50])
