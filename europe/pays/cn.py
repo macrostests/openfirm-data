@@ -59,42 +59,26 @@ def catalogue(R, P):
 
 
 def sonde(R):
-    Q = urllib.parse.quote; P = R.Poli()
-    def js(u, **k):
+    import socket
+    U = ["http://data.jinan.gov.cn/jinan/catalog/370148671", "http://data.weihai.gov.cn/weihai/catalog/3877572c86754d758a52a7943ec2341f", "https://data.ln.gov.cn/oportal/catalog/49e4ad462dc149c8b5c75f4906a46fb3", "https://data.luan.gov.cn/oportal/catalog/f456524453874ee19d7bc874e0de5078",
+         "http://jndata.sd.gov.cn/jinan/catalog/7319bca55f4f4ecfae9955bda65dff37", "http://rzdata.sd.gov.cn/rizhao/catalog/4bb7b3497a22409c9f13e1a796014f37", "https://www.scdata.net.cn/oportal/catalog/58e7e4c6cc234db28ecf707b40651fcd", "https://www.dazhoudata.cn/oportal/catalog/9b4fe94ca2e94995bbee91e432089eec"]
+    U += [f"http://{x}data.sd.gov.cn/" for x in "qd zb zz dy yt wf jining ta wh ly dz lc bz hz".split()] + [f"https://data.{x}.gov.cn/oportal/index" for x in "ah hefei fy bozhou chuzhou huaibei mas xuancheng huangshan wuhu suzhou1 my deyang luzhou leshan suining yibin nanchong mianyang zigong panzhihua guangyuan ganzi baotou huhhot wlcb ordos nmg yinchuan xining urumqi xinjiang shanxi taiyuan jl jilin changchun gansu lanzhou lasa xizang yunnan km".split()]
+    def une(u):
+        h = urllib.parse.urlsplit(u); p = 443 if h.scheme == "https" else 80
         try:
-            c, e, b = P.lire(u, **k); return c, json.loads(b)
+            socket.create_connection((h.netloc, p), 12).close()
         except Exception as x:
-            print("[cn]", urllib.parse.urlsplit(u).netloc, type(x).__name__, str(x)[:120], flush=True); return 0, None
-    for q in ("企业", "工商", "公司名", "企业名录", "china enterprise", "chinese company", "uscc", "unified social credit"):
-        c, d = js("https://huggingface.co/api/datasets?limit=40&sort=downloads&search=" + Q(q))
-        for x in d or []:
-            print("[cn] hf", q, x.get("id"), [t for t in x.get("tags", []) if re.search("license|size_cat", t)], flush=True)
-    for q in ('"unified social credit"', 'china "firm registration"', "chinese enterprise registration", "企业 名录", "工商 注册 企业"):
-        c, d = js("https://zenodo.org/api/records?size=12&q=" + Q(q + " AND resource_type.type:dataset"))
-        for x in ((d or {}).get("hits") or {}).get("hits", []):
-            m = x.get("metadata", {}); print("[cn] zenodo", q, x.get("id"), (m.get("title") or "")[:110], (m.get("license") or {}).get("id"), sum(f.get("size", 0) for f in x.get("files", [])) // 1000, "ko", flush=True)
-        c, d = js("https://dataverse.harvard.edu/api/search?type=dataset&per_page=12&q=" + Q(q))
-        for x in ((d or {}).get("data") or {}).get("items", []):
-            print("[cn] dataverse", q, x.get("global_id"), (x.get("name") or "")[:110], flush=True)
-    c, d = js("https://query.wikidata.org/sparql?format=json&query=" + Q("SELECT (COUNT(DISTINCT ?i) AS ?n) WHERE { ?i wdt:P6795 ?c }"), timeout=90)
-    print("[cn] wikidata P6795", c, d and d["results"]["bindings"][0]["n"]["value"], flush=True)
-    c, d = js("https://query.sse.com.cn/sseQuery/commonQuery.do?isPagination=true&pageHelp.pageSize=25&pageHelp.pageNo=1&sqlId=COMMON_SSE_CP_GPJCTPZ_GPLB_GP_L&STOCK_TYPE=1&COMPANY_STATUS=2,4,5,7,8", entetes={"Referer": "https://www.sse.com.cn/"})
-    print("[cn] sse", c, ((d or {}).get("pageHelp") or {}).get("total"), list(((d or {}).get("result") or [{}])[0])[:40], flush=True)
-    for u in ("http://www.customs.gov.cn/", "https://www.miit.gov.cn/", "https://www.csrc.gov.cn/", "https://amr.sz.gov.cn/", "https://www.samr.gov.cn/", "https://data.hunan.gov.cn/", "https://data.hangzhou.gov.cn/"):
+            return f"{h.netloc} : port {p} {type(x).__name__}"
         try:
-            c, e, b = P.lire(u, timeout=60); t = texte(b)
-            L = {re.sub(r"<[^>]+>|\s+", "", x)[:30]: urllib.parse.urljoin(u, h)[:130] for h, x in re.findall(r'(?s)<a[^>]+href=["\']([^"\']+)["\'][^>]*>(.*?)</a>', t)}
-            print("[cn] liens", u, len(L), {k: v for k, v in L.items() if re.search("名单|名录|企业|数据|公司|备案|许可|查询|目录|注册|登记", k)}, flush=True)
+            c, e, b = R.Poli().lire(u, timeout=60); t = texte(b); v = re.sub(r"\s+", " ", H.unescape(re.sub(r"<[^>]+>", " ", re.sub(r"(?s)<(script|style).*?</\1>", " ", t))))
+            q = sorted(set(re.findall(r"[\w/.?=&$-]*(?:[dD]ownload|downLoad)[\w/.?=&$({',-]{0,60}", t)))[:14]
+            m = {k: len(re.findall(k, t)) for k in ("登录", "实名", "无条件开放", "验证码", "统一社会信用代码", "企业")}
+            return f"{h.netloc}{h.path[:22]} : {c} {len(b)} o, {m}, téléchargement {q}, numérique {re.findall(r'(?:数据量|记录数|数据条数|条数)[^0-9]{0,12}[0-9,]+', v)[:3]}"
         except Exception as x:
-            print("[cn]", u, type(x).__name__, str(x)[:120], flush=True)
-    for u in ("https://data.hunan.gov.cn/api/v1/portal/menus", "https://data.hunan.gov.cn/api/v1/portal/access-check/catalog-all"):
-        c, d = js(u); print("[cn] hunan", c, forme(d)[:400], str(d)[:500] if d else "", flush=True)
-    try:
-        r = R.r2().get_object(Bucket="openfirm-site", Key="_state/europe/cn/stats.json"); print("[cn] base actuelle", r["Body"].read().decode()[:600], flush=True)
-        R.r2().download_file("openfirm-site", "_state/europe/cn/entreprises.parquet", "/tmp/a.parquet"); a = R.pd.read_parquet("/tmp/a.parquet")
-        print("[cn] sources", a["source"].value_counts().head(8).to_dict(), "formes", a["numero"].map(R.masque).value_counts().head(6).to_dict(), a["numero_registre"].map(R.masque).value_counts().head(8).to_dict(), flush=True)
-    except Exception as x:
-        print("[cn] base", type(x).__name__, str(x)[:150], flush=True)
+            return f"{h.netloc} : port ouvert, {type(x).__name__} {str(x)[:110]}"
+    with ThreadPoolExecutor(24) as ex:
+        for r in ex.map(une, U):
+            print("[cn]", r, flush=True)
 
 
 def recolte(R):
