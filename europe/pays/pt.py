@@ -16,25 +16,13 @@ def lire(R, u, n=3000000, h=None):
 
 def sonde(R):
     pd = R.pd
-    R.r2().download_file("openfirm-site", "_state/europe/pt/entreprises.parquet", "/tmp/b.parquet"); b = pd.read_parquet("/tmp/b.parquet")
-    print("[pt] base", len(b), {c: int(b[c].notna().sum()) for c in b.columns}, b["source"].value_counts().to_dict(), b["licence"].value_counts().to_dict(), "formes de numéro", b["numero"].fillna("").str.replace(r"\d", "9", regex=True).str.replace(r"[A-Za-z]", "a", regex=True).value_counts().head(8).to_dict(), "1er chiffre", b["numero"].fillna("").str[0].value_counts().head(12).to_dict())
-    vus = {}
-    for q in ("empresas", "NIF", "NIPC", "entidades", "beneficiários", "PRR", "Portugal 2020", "Portugal 2030", "contratos", "alvará", "sociedades", "registo comercial", "alojamento local", "empreendimentos turísticos", "agentes de animação turística", "agências de viagens", "transportadores", "licenciamento", "estabelecimentos", "operadores", "certificados", "devedores", "fornecedores", "subvenções", "pagamentos", "PME", "indústria", "associações", "marcas", "farmácias", "saúde estabelecimentos", "importadores", "exportadores", "startups", "layoff", "beneficiários efetivos", "IPSS", "cooperativas", "fundações", "seguros mediadores", "imobiliárias"):
-        for p in (1, 2):
-            s, d, _ = lire(R, f"https://dados.gov.pt/api/1/datasets/?q={urllib.parse.quote(q)}&page_size=50&page={p}", 20000000); time.sleep(1)
-            if s != 200:
-                print("[pt] dados.gov", q, s); break
-            j = json.loads(d); L = j["data"]
-            for x in L:
-                x["_q"] = q; vus.setdefault(x["id"], x)
-            if len(L) < 50:
-                break
-    print("[pt] jeux", len(vus))
-    for x in vus.values():
-        o = (x.get("organization") or {}).get("name") or ""; rs = x.get("resources") or []; rs = rs.get("total") if isinstance(rs, dict) else len(rs)
-        if re.search(r"(?i)^instituto nacional de estat", o):
-            continue
-        print("[jeu]", x.get("slug", "")[:70], "|", o[:30], "|", rs, "|", x.get("license"), "|", str(x.get("last_modified"))[:10])
+    R.r2().download_file("openfirm-site", "_state/europe/pt/entreprises.parquet", "/tmp/b.parquet"); b = pd.read_parquet("/tmp/b.parquet"); g = b["numero_registre"].fillna("")
+    print("[pt] numero_registre", g.str.replace(r"\d", "9", regex=True).str.replace(r"[A-Za-z]", "a", regex=True).value_counts().head(12).to_dict()); print("[pt] id = numero_registre", int((b["numero"] == g).sum()), "9 chiffres valides", int(g.str.fullmatch(r"\d{9}").sum()), "1er chiffre", g[g.str.fullmatch(r"\d{9}")].str[0].value_counts().to_dict(), "individuelle", b["individuelle"].value_counts().to_dict())
+    import urllib.robotparser
+    for h in ("dados.gov.pt", "dadosabertos.turismodeportugal.pt", "dadosabertos.imt-ip.pt", "www.base.gov.pt", "www.impic.pt", "transparencia.gov.pt", "ppr.transparencia.gov.pt", "portugal2030.pt", "portugal2020.pt", "recuperarportugal.gov.pt", "www.ifap.pt", "www.sicae.pt", "www.seg-social.pt", "www.portaldasfinancas.gov.pt", "static.portaldasfinancas.gov.pt", "www.iapmei.pt", "rnt.turismodeportugal.pt", "registos.turismodeportugal.pt", "www.ers.pt", "www.citius.mj.pt", "dados.justica.gov.pt", "diretorio.fiz.co", "www.einforma.pt", "data.open-contracting.org", "geocatalogo.icnf.pt", "dadosabertos.cm-lisboa.pt", "opendata.porto.hosting", "www.imt-ip.pt", "www.asf.com.pt", "www.cmvm.pt", "www.bportugal.pt"):
+        s, d, k = lire(R, f"https://{h}/robots.txt", 5000)
+        t = d.decode("utf8", "replace")
+        print("[robots]", h, s, "|", " / ".join(x.strip() for x in t.splitlines() if x.strip() and not x.startswith("#"))[:700] if "<html" not in t.lower() else "page html")
 
 
 def recolte(R):
