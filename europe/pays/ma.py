@@ -218,6 +218,8 @@ RATTACHE = {"Bouskoura": "Casablanca", "Nouaceur": "Casablanca", "Médiouna": "C
 def societes(R, d):
     """Annonces -> une ligne par société. Clé : tribunal + numéro du registre ; à défaut, tribunal + nom."""
     pd = R.pd; d = d.sort_values(["pub", "bo"], kind="stable").reset_index(drop=True); d["k"] = d["nom"].map(lettres)
+    faux = d["nom"].map(lambda x: not LAT.search(x) and bool(re.search(r"المغرب|ص\.?\s*ب", x) or not re.sub(r"[\W\d_]", "", RE_V.sub("", x)) or LIEU.search(x) and not re.search("شركة", x)))
+    print(f"[ma] noms qui sont une adresse, écartés : {int(faux.sum())} annonces", flush=True); d = d[~faux].reset_index(drop=True)
     vt = d["ville"].replace(RATTACHE); d["trib_lu"] = d["tribunal"].notna(); d["tribunal"] = d["tribunal"].fillna(vt); d["sur"] = d["sur"].astype(bool) | d["src"].isin(["label", "corps"])
     # même numéro et même nom : même société, le tribunal nommé dans une annonce sert aux autres
     a = d[d["rc"].notna()]; lu = a[a["trib_lu"]].groupby(["rc", "k"])["tribunal"].agg(lambda s: s.value_counts().index[0]); m = a.set_index(["rc", "k"]).index.map(lu.to_dict().get); d.loc[a.index, "tribunal"] = pd.Series(m, index=a.index).where(lambda s: s.notna(), a["tribunal"])
@@ -233,6 +235,9 @@ def societes(R, d):
     # annonce sans numéro : rattachée si le nom, dans ce tribunal, ne désigne qu'une société
     n = d[cle.notna()].assign(c=cle).groupby(["tribunal", "k"])["c"].agg(["nunique", "first"]); u = n.loc[n["nunique"] == 1, "first"].to_dict(); x = cle.isna() & d["tribunal"].notna()
     cle[x] = [u.get(z) for z in zip(d.loc[x, "tribunal"], d.loc[x, "k"])]
+    # tribunal inconnu : rattachée si ce nom (assez long) ne désigne qu'une société dans tout le pays, et si le numéro ne le dément pas
+    n = d[cle.notna()].assign(c=cle).groupby("k")["c"].agg(["nunique", "first"]); u = n.loc[n["nunique"] == 1, "first"].to_dict(); x = cle.isna() & d["tribunal"].isna() & d["k"].str.len().ge(8)
+    cle[x] = [c if c and (not r or c.rsplit("-", 1)[1] == r) else None for c, r in ((u.get(k), r if isinstance(r, str) else None) for k, r in zip(d.loc[x, "k"], d.loc[x, "rc"]))]
     x = cle.isna(); cle[x] = "NOM-" + d.loc[x, "tribunal"].map(slug, na_action="ignore").fillna("MA") + "-" + d.loc[x, "k"].str[:60]
     d["numero"] = cle; d["q"] = (~d["sur"]).astype(int) + (d["src"].eq("التسمية")).astype(int)
     B = d.sort_values(["numero", "q", "pub"], ascending=[True, True, False], kind="stable").drop_duplicates("numero").set_index("numero"); D = d.sort_values("pub", ascending=False, kind="stable"); r = pd.DataFrame(index=B.index)
@@ -244,12 +249,19 @@ def societes(R, d):
     r["activite_brute"] = r["x_activites"].str[:200]; return r.reset_index()
 
 
+def lots(R, e):
+    T = []
+    for k in range(e["lots"]):
+        R.r2().download_file("openfirm-site", f"_state/europe/ma-annonces/v{VERSION}-lot-{k:04d}.parquet", "/tmp/l.parquet"); T.append(R.pd.read_parquet("/tmp/l.parquet"))
+    return R.pd.concat(T, ignore_index=True)
+
+
 def sonde(R):
-    pd = R.pd; P = R.Poli(); outils(); L = liste(R, P); D = {x[0]: x for x in L}; tout = []; V = collections.Counter()
-    for n in ("5592", "5650", "5803", "5930", "5954"):
-        r, c = numero(P, D[n]); print("==", n, D[n][1], c, flush=True); d = pd.DataFrame(r); tout += r; bilan(pd, d); V.update(w for x in d["activite"].dropna() for w in set(re.findall(r"[ء-ي]+", x)))
-        a = d[~d["nom"].str.contains(LAT)]; W = collections.Counter(w for x in a["nom"] for w in re.findall(r"[ء-ي]+", x)); print("   mots des noms arabes (30 annonces et plus)", [(w, k) for w, k in W.most_common(25) if k >= 12], flush=True)
-    d = pd.DataFrame(tout); r = societes(R, d); print(len(r), "sociétés", r["statut"].value_counts().to_dict(), "sans numéro", int(r["numero"].str.startswith("NOM-").sum()), {c: round(100 * float(r[c].notna().mean()), 1) for c in r.columns}, "noms répétés", [(R.masque(x), int(n)) for x, n in r["nom"].value_counts().head(12).items()], flush=True)
+    pd = R.pd; e = R.r2_json("ma-annonces/etat.json"); d = lots(R, e); r = societes(R, d); nom = r["numero"].str.startswith("NOM-"); k = r["nom"].map(lettres)
+    print(len(r), "sociétés ; sans clé de registre", int(nom.sum()), "dont tribunal inconnu", int(r["numero"].str.startswith("NOM-MA-").sum()), "avec numéro sans tribunal", int((nom & r["numero_registre"].notna()).sum()), "| statut", r["statut"].value_counts().to_dict())
+    print("sans clé et même nom qu'une société à clé", int((nom & k.isin(set(k[~nom]))).sum()), "; noms en double parmi les sociétés à clé", int(k[~nom].duplicated().sum()), "; même nom et même numéro, autre tribunal", int(r[~nom].assign(k=k).duplicated(["k", "numero_registre"]).sum()))
+    v = r["nom"].value_counts().head(12); print([(R.masque(x), int(n), "latin" if LAT.search(x) else "arabe", len(set(r.loc[r["nom"] == x, "x_tribunal"].dropna())), round(float(r.loc[r["nom"] == x, "numero_registre"].notna().mean()), 2)) for x, n in v.items()])
+    print("doublons id", int(r["numero"].duplicated().sum()), "bulletins par an", collections.Counter(x[-13:-9] if False else re.search(r"/(20\d\d)/", x).group(1) if re.search(r"/(20\d\d)/", x) else "?" for x in e["faits"]))
 
 
 def recolte(R):
@@ -277,10 +289,7 @@ def recolte(R):
         lot += r; faits.append((x[2], c)); [e["comptes"].__setitem__(k, e["comptes"].get(k, 0) + v) for k, v in c.items()]
         if len(faits) >= 25:
             garder(); print(f"[ma] {i + 1}/{len(reste)} numéros, {e['comptes']}, {int(time.time() - t0)} s", flush=True)
-    garder(); T = []
-    for k in range(e["lots"]):
-        R.r2().download_file("openfirm-site", f"_state/europe/{K}/v{VERSION}-lot-{k:04d}.parquet", "/tmp/l.parquet"); T.append(pd.read_parquet("/tmp/l.parquet"))
-    d = pd.concat(T, ignore_index=True); print(f"[ma] {len(e['faits'])} numéros lus, {e['comptes']}", flush=True); bilan(pd, d)
+    garder(); d = lots(R, e); print(f"[ma] {len(e['faits'])} numéros lus, {e['comptes']}", flush=True); bilan(pd, d)
     r = societes(R, d); r["pays"] = "ma"; r["id"] = "ma:" + r["numero"]; r["individuelle"] = False; r["source"] = "Bulletin officiel du Maroc, annonces légales (sgg.gov.ma)"; r["licence"] = "publication officielle, licence non précisée"
     a = r["numero"].str.startswith("NOM-"); print(f"[ma] {len(r)} sociétés ; sans numéro de registre {int(a.sum())} ; statut {r['statut'].value_counts().to_dict()} ; créations {int(r['date_debut'].notna().sum())} ; par année {r['date_debut'].str[:4].value_counts().sort_index().tail(9).to_dict()}", flush=True)
     print("[ma] remplissage %", {c: round(100 * float(r[c].notna().mean()), 1) for c in r.columns}, "tribunaux", r["x_tribunal"].value_counts().head(12).to_dict(), flush=True)
