@@ -1,8 +1,10 @@
-"""Iran : ni le registre (ilenc.ssaa.ir) ni le Journal officiel (rrk.ir) ne répondent depuis GitHub, comme presque tous les sites publics iraniens. Base PARTIELLE :
+"""Iran : le registre (ilenc.ssaa.ir) ne répond pas depuis GitHub, comme presque tous les sites publics iraniens. Le Journal officiel (rrk.ir) répond par moments
+(certificat intermédiaire oublié : R.contexte_chaine) et sa page « données ouvertes » cherche les annonces de sociétés, mais l'export en masse y est payant et tous droits
+y sont réservés : lecture à trancher par Louis, rien n'en est lu ici. Base PARTIELLE :
 unités industrielles titulaires d'une licence du ministère de l'Industrie, des Mines et du Commerce (jusqu'à l'an 1403, soit mars 2025),
 jeu publié sous CC BY 4.0 par farmaanaa.ir sur Hugging Face, et entreprises iraniennes de Wikidata (CC0, par QLever).
 Téléphones et noms de dirigeants jamais gardés ; le nom du dirigeant sert seulement à reconnaître un exploitant individuel."""
-import re, time, json, hashlib, urllib.parse, urllib.request, urllib.error
+import re, json, hashlib, urllib.parse
 
 JEU = "Farmaanaa/iran_industrial_licenses_1403.csv"
 LIC = f"https://huggingface.co/datasets/{JEU}/resolve/main/iran_industrial_licenses_1403.csv"
@@ -92,80 +94,8 @@ def assembler(R):
     return a
 
 
-def rrk(R):   # Journal officiel : le serveur oublie son certificat intermédiaire ; vérification entière, avec celui que publie l'autorité (Certum)
-    import socket; g = socket.getaddrinfo; t0 = time.time()
-    while True:   # les serveurs de noms de rrk.ir ne répondent pas toujours : on redemande au résolveur habituel, puis on garde sa réponse
-        try:
-            A = g("rrk.ir", 443, type=socket.SOCK_STREAM); break
-        except socket.gaierror:
-            if time.time() - t0 > 400:
-                raise RuntimeError("rrk.ir : nom non résolu pendant 400 s")
-            time.sleep(10)
-    socket.getaddrinfo = lambda h, *a, **k: A if h == "rrk.ir" else g(h, *a, **k); print(f"[ir] rrk.ir : nom résolu en {time.time() - t0:.0f} s, {len(A)} adresses", flush=True)
-    urllib.request.install_opener(urllib.request.build_opener(urllib.request.HTTPSHandler(context=R.contexte_chaine("rrk.ir")))); return R.Poli(2.0)
-
-
-def sonde(R):
-    P = rrk(R)
-    try:
-        with urllib.request.urlopen(urllib.request.Request("https://rrk.ir/robots.txt", headers=R.UA), timeout=60) as x:
-            print("[ir] robots rrk.ir", x.status, flush=True)
-    except urllib.error.HTTPError as x:
-        print("[ir] robots rrk.ir : code", x.code, flush=True)
-        if x.code not in (404, 410):
-            return
-    except Exception as x:
-        print("[ir] robots rrk.ir : sans réponse,", type(x).__name__, str(x)[:200], flush=True)
-    time.sleep(3)
-    txt = lambda c: re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", re.sub(r"(?s)<(script|style)[ >].*?</\1>", "", c))).strip()
-    import http.cookiejar
-    urllib.request.install_opener(urllib.request.build_opener(urllib.request.HTTPSHandler(context=R.contexte_chaine("rrk.ir")), urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar())))   # session anonyme ordinaire du site
-    ses = lambda x: re.sub(r"(session=|/)\d{9,}", r"\1x", re.sub(r"cs=[\w-]+", "cs=x", x))
-    H0 = "https://rrk.ir/ords/r/rrs/rrs-front/"; t = P.lire(H0 + "home", timeout=90)[2].decode("utf-8", "replace"); import html as HH
-    l = [HH.unescape(h) for h in re.findall(r'href="([^"]+)"', t)]; l = [h for h in l if "داده-باز" in urllib.parse.unquote(h)]; print("[ir] liens vers les données ouvertes", len(l), [ses(urllib.parse.unquote(x)) for x in l[:3]], flush=True)
-    u = urllib.parse.urljoin(H0, l[0]); u = urllib.parse.quote(urllib.parse.unquote(u), safe=":/?&=%-_") if not u.isascii() else u
-    c, e, b = P.lire(u, timeout=120); t = b.decode("utf-8", "replace"); print("[ir] page", c, len(b), "captcha", len(re.findall("(?i)captcha|کد امنیتی|تصویر امنیتی|عبارت امنیتی", t)), re.findall(r"(?is)<title[^>]*>(.*?)</title>", t)[:1], flush=True)
-    at = lambda g, a: (lambda m: HH.unescape(m.group(1)) if m else "")(re.search(r'(?:^|\s)' + a + r'="([^"]*)"', g))
-    print("[ir] formulaire", ses(re.search(r"<form[^>]*wwv_flow[^>]*>", t).group(0)), flush=True)
-    for g in re.findall(r"<[a-z-]+[^>]*P199_[A-Z_]*DATE[^>]*>|<[a-z-]+[^>]*P199_NEWSPAPER_TA[^>]*>|<input[^>]*type=\"hidden\"[^>]*>|<select[^>]*>", t)[:60]:
-        print("[ir] balise", ses(re.sub(r'(value|data-for)="[^"]{12,}"', r'\1="(long)"', g))[:330], flush=True)
-
-    def soumettre(t, valeurs, demande):
-        f = re.search(r"<form[^>]*wwv_flow[^>]*>", t).group(0); par = {}; items = []; ck = {}
-        T = re.findall(r"<(?:input|select|textarea|npx[\w-]*|a-date-picker|oj-[\w-]+)[^>]*>", t); tete = {at(g, "id"): at(g, "value") for g in T if at(g, "id").startswith("p")}
-        for g in T:
-            if at(g, "data-for"):
-                ck[at(g, "data-for")] = at(g, "value")
-        for g in T:
-            n = at(g, "name") or at(g, "id")
-            if re.match(r"P\d+_", n) and not at(g, "data-for") and n not in [x["n"] for x in items] and at(g, "type") not in ("radio", "checkbox"):
-                it = {"n": n, "v": valeurs.get(n, at(g, "value"))}
-                if n in ck:
-                    it["ck"] = ck[n]
-                items.append(it)
-        for n, v in valeurs.items():
-            if n not in [x["n"] for x in items]:
-                items.append({"n": n, "v": v})
-        for g in T:
-            n = at(g, "name")
-            if n.startswith("p_"):
-                par[n] = at(g, "value")
-        par["p_request"] = demande; par["p_json"] = json.dumps({"pageItems": {"itemsToSubmit": items, "protected": tete.get("pPageItemsProtected", ""), "rowVersion": tete.get("pPageItemsRowVersion", ""), "formRegionChecksums": []}, "salt": tete.get("pSalt", "")}, ensure_ascii=False)
-        a = urllib.parse.urljoin("https://rrk.ir/ords/", at(f, "action"));
-        if not a.startswith("https://rrk.ir/ords/"):
-            a = "https://rrk.ir/ords/" + at(f, "action")
-        c, e, b = P.lire(a, data=urllib.parse.urlencode(par).encode(), entetes={"Content-Type": "application/x-www-form-urlencoded; charset=UTF-8", "Referer": u}, timeout=180); return c, e.get("Content-Type"), b.decode("utf-8", "replace"), [x["n"] for x in items]
-    for nom, val, dem in (("un jour", {"P199_NEWSPAPERDATE_AZ": "1405/09/01", "P199_NEWSPAPER_TA": "1405/09/01"}, "btnSearch"), ("nom", {"P199_COMPANY_NAME": "فولاد"}, "btnSearch")):
-        c, ct, r, it = soumettre(t, val, dem); print("[ir] recherche", nom, c, ct, len(r), "objets", len(it), flush=True)
-        if len(r) < 3000:
-            print("[ir]   réponse", ses(re.sub(r"\s+", " ", txt(r) if "<" in r[:20] else r))[:500], flush=True)
-        if "json" in (ct or "") and "redirectURL" in r:
-            v = urllib.parse.urljoin("https://rrk.ir/ords/", json.loads(r)["redirectURL"]); v = urllib.parse.quote(urllib.parse.unquote(v), safe=":/?&=%-_") if not v.isascii() else v; c, e, b = P.lire(v, timeout=180); r = b.decode("utf-8", "replace"); print("[ir]   suite", c, len(r), flush=True)
-        if len(r) > 3000:
-            Z = re.sub(r"(?is)<td[^>]*>.*?</td>", "<td>", r); print("[ir]   lignes", len(re.findall("<tr", r)), "cellules", len(re.findall("<td", r)), "titres", [txt(x)[:60] for x in re.findall(r"(?is)<h[1-4][^>]*>(.*?)</h[1-4]>", Z)], flush=True)
-            for k in list(re.finditer(r"interactiveReport\(|interactiveGrid\(|a-IRR-header|a-IRR-pagination|\"columns\"|noDataFound|a-IRR-noData|PARDAKHT_REGION|irDownload|\"pagination\"|maxRow|download", r))[:40]:
-                z = re.sub(r"\s+", " ", re.sub(r"(?is)<td[^>]*>.*?</td>", "<td>", r[k.start():k.start() + 1500])); print("[ir]   repère", k.start(), ses(z)[:700 if "interactive" in k.group(0) else 200], flush=True)
-            x = r.find("<div", r.find('id="PARDAKHT_REGION"')); print("[ir]   paiement", txt(re.sub(r"(?is)<td[^>]*>.*?</td>", " ", r[x:x + 9000]))[:900], flush=True)
+def sonde(R):   # comptes seulement, rien n'est écrit
+    d = assembler(R); s = R.r2_json("ir/stats.json") or {}; print("[ir] formes", d["forme_brute"].value_counts().to_dict(), "; base actuelle", {k: s.get(k) for k in ("total", "actives", "radiees", "lu_le")}, flush=True)
 
 
 def recolte(R):
