@@ -32,27 +32,38 @@ def liens(x, rx, k=40):
 
 
 def sonde(R):
-    F = r"[.](zip|csv|xlsx?|txt|xml|pdf|ods)\b|letolt|download|export"
+    F = r"[.](zip|csv|xlsx?|txt|xml|ods|pdf|docx?)\b|/download|/documents/|file/|pfile"
+    for h in ("hvd.gov.hu", "adatportal.gov.hu", "opendata.hu", "www.palyazat.gov.hu", "ekr.gov.hu", "kivreg.mkik.hu", "kozpenzpalyazat.gov.hu", "web.okir.hu", "cegkozlony.hu", "www.cegkozlony.hu", "civil.info.hu", "zenodo.org", "kfkip.mkik.hu", "www.e-cegjegyzek.hu", "archive.palyazat.gov.hu", "ginapp.fair.gov.hu", "www.szechenyiterv.gov.hu"):
+        time.sleep(0.5)
+        try:
+            with urllib.request.urlopen(urllib.request.Request(f"https://{h}/robots.txt", headers=R.UA), timeout=30) as r:
+                print(f"[robots] {h} {r.status} {r.headers.get('Content-Type')} {r.read(500)!r}", flush=True)
+        except Exception as e:
+            print(f"[robots] {h} {type(e).__name__} {str(e)[:120]}", flush=True)
     N = "https://nav.gov.hu/"
-    for u in (N + "adatbazisok/adoslista/vegrehajtas_alattiak", N + "adatbazisok/adoslista/archiv_listak", N + "adatbazisok/felfuggeszt/felfuggeszttorolt", N + "adatbazisok/felfugg_adoszam_1200482076267",
-              N + "adatbazisok/megbizhato_adozok", N + "adatbazisok/adatbleker/afaalanyok", N + "adatbazisok/adatbleker/egyebszerv", N + "adatbazisok/jovedekei_engedelyesek_1417768231425", N + "adatbazisok/adatbleker/minositett_adozok",
-              N + "ado/szja1_1/felajanlasra-jogosultak/regisztralt_civil", N + "ado/szja1_1/kimutatasok_elszamolasok/civil-szervezetek/egyszaz_kiut_index", N + "adatbazisok/bejelentkezesi_kotelezettseget_elmulaszto_adozok",
-              "https://hvd.gov.hu/", "https://kozadat.hu/", "https://adatportal.gov.hu/", "https://opendata.hu/", "https://www.palyazat.gov.hu/", "https://www.palyazat.gov.hu/tamogatott-projektek", "https://kohesio.ec.europa.eu/hu/adatok",
-              "https://ekr.gov.hu/", "https://www.kozbeszerzes.hu/", "https://birosag.hu/civil-szervezetek-nevjegyzeke", "https://www.mvh.allamkincstar.gov.hu/", "https://www.allamkincstar.gov.hu/", "https://kivreg.mkik.hu/", "https://mkik.hu/",
-              "https://kozpenzpalyazat.gov.hu/", "https://portal.nebih.gov.hu/", "https://web.okir.hu/", "https://cegkozlony.hu/", "https://civil.info.hu/", "https://intezet.nti.hu/", "https://www.ksh.hu/gszr", "https://www.ksh.hu/regiszterek"):
+    for u in (N + "adatbazisok/jovedekei_engedelyesek_1417768231425", N + "ado/szja1_1/felajanlasra-jogosultak/regisztralt_civil", N + "ado/szja1_1/kimutatasok_elszamolasok/civil-szervezetek/egyszaz_kiut_index", N + "adatbazisok/adoslista/archiv_listak", N + "adatbazisok/bejelentkezesi_kotelezettseget_elmulaszto_adozok", N + "adatbazisok/reklamado_nyilvantartas", N + "adatbazisok/afad-tv.-szerinti-bizonytalan-es-megbizhatatlan-adatszolgaltatok",
+              "https://www.mvh.allamkincstar.gov.hu/kozzeteteli-listak2", "https://www.kozbeszerzes.hu/adatbazisok/", "https://portal.nebih.gov.hu/adatbazisok-elelmiszer", "https://portal.nebih.gov.hu/adatbazis-egyeb", "https://www.allamkincstar.gov.hu/Koltsegvetes/Torzskonyvi_nyilvantartas/ktorzs"):
         b, h = voir(R, u); x = (b or b"").decode("utf-8", "replace")
         if x:
-            print(f"   captcha={'captcha' in x.lower()} ; {txt(x)[:200]!r} ; {liens(x, F + '|adatb|nyilvantart|kereso|kedvezm|lista|jegyzek', 25)}", flush=True)
-    for q in ("hungarian companies", "hungary company", "magyar cegek", "hungary firms", "hungarian company registry"):
-        b, h = voir(R, "https://huggingface.co/api/datasets?limit=20&search=" + urllib.parse.quote(q))
-        print("   HF", [d["id"] for d in json.loads(b)] if b else None, flush=True)
-    for q in ("hungarian companies", "magyar cégek", "cégjegyzék", "adószám cég", "agrártámogatás", "hungary company data", "közbeszerzés"):
-        b, h = voir(R, "https://api.github.com/search/repositories?per_page=15&q=" + urllib.parse.quote(q), pause=7)
-        print("   GH", [(d["full_name"], (d["description"] or "")[:70], d["size"], (d["license"] or {}).get("spdx_id")) for d in json.loads(b)["items"]] if b else None, flush=True)
-    for q in ("hungarian companies", "hungary firm-level", "hungary procurement", "magyar cégek"):
-        b, h = voir(R, "https://zenodo.org/api/records?size=10&type=dataset&q=" + urllib.parse.quote(q))
-        print("   ZEN", [(d["id"], d["metadata"]["title"][:80], (d["metadata"].get("license") or {}).get("id")) for d in json.loads(b)["hits"]["hits"]] if b else None, flush=True)
-    for q in ("cég", "company register", "vállalkozások", "kedvezményezett", "nyilvántartás", "engedély"):
-        b, h = voir(R, "https://data.europa.eu/api/hub/search/search?filter=dataset&limit=25&facets=" + urllib.parse.quote('{"country":["hu"]}') + "&q=" + urllib.parse.quote(q))
-        if b:
-            r = json.loads(b)["result"]; print("   EU", q, r["count"], [(next(iter((d.get("title") or {"": ""}).values()))[:70], d["id"][:60]) for d in r["results"]], flush=True)
+            t = txt(x); k = t.rfind("Részletek"); print(f"   fichiers {liens(x, F, 30)}\n   liens {[l for l in liens(x, 'list|adatb|keres|jegyz|ny.lv', 400) if 'nav.gov' not in u][:60]}\n   cadres {re.findall(r'<(?:iframe|form)[^>]*(?:src|action)=.([^ >]+)', x)[:8]} ; texte {t[len(t)//2:len(t)//2+500]!r}", flush=True)
+    vus = {}
+    for p in range(0, 60):
+        b, h = voir(R, f"https://data.europa.eu/api/hub/search/search?filter=dataset&limit=100&page={p}&includes=id,title,catalog.id,distributions.format.id&facets=" + urllib.parse.quote('{"country":["hu"]}'), 9000000, 0.6)
+        if not b:
+            break
+        r = json.loads(b)["result"]; print("   total", r["count"]) if not p else None
+        for d in r["results"]:
+            vus[d["id"]] = ((d.get("title") or {}).get("hu") or next(iter((d.get("title") or {"": ""}).values())), (d.get("catalog") or {}).get("id"))
+        if len(r["results"]) < 100:
+            break
+    import collections
+    print("   catalogues", collections.Counter(v[1] for v in vus.values()).most_common(10), flush=True)
+    c = [(i[:40], t[:80]) for i, (t, _) in vus.items() if re.search(r"n.vjegyz|nyilv.ntart|jegyz.k|list.ja|c.gek|c.gjegy|enged.lyes|szolg.ltat.k|v.llalkoz.k|t.rsas.gok|kedvezm|t.mogat|szerz.d.s|register|adataalany|partner", t, re.I) and not re.search("%", t)]
+    for k in range(0, min(len(c), 300), 8):
+        print("   ", c[k:k + 8], flush=True)
+    b, h = voir(R, "https://api.github.com/repos/ceumicrodata/regi.kozbeszerzes.hu/git/trees/master?recursive=1")
+    if b:
+        t = json.loads(b)["tree"]; print("   GH", len(t), [(x["path"][:60], x.get("size")) for x in t[:15]], flush=True)
+    for q in ("user:ceumicrodata", "user:k-monitor", "user:atlatszo", "user:crcb"):
+        b, h = voir(R, "https://api.github.com/search/repositories?per_page=100&q=" + urllib.parse.quote(q), pause=7)
+        print("   GH", q, [(d["name"], (d["description"] or "")[:60], d["size"]) for d in json.loads(b)["items"]] if b else None, flush=True)
