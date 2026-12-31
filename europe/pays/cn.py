@@ -73,6 +73,14 @@ def noter():   # la cause exacte d'un échec de lecture (code HTTP ou panne rés
 
 
 def sonde(R):
+    import socket, time
+    for n in range(12):
+        try:
+            socket.create_connection(("www.dazhoudata.cn", 443), 10).close(); print("[cn] port ouvert à l'essai", n + 1, flush=True); break
+        except Exception as x:
+            time.sleep(30)
+    else:
+        print("[cn] dazhoudata injoignable pendant 8 minutes", flush=True); return
     noter(); P = R.Poli(); u = DZ + "/catalog/9b4fe94ca2e94995bbee91e432089eec"
     try:
         t = texte(P.lire(u)[2]); vu = set()
