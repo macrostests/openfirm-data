@@ -178,6 +178,7 @@ def marquer_individuelles(cc, df):
 # 30.12 (Louis : « On doit avoir toutes les informations extractables et après on choisit ce qu'on met ») : champs utiles que la base commune ne garde pas, dans <pays>/details.parquet.
 # Sociétés seulement : jamais une entreprise individuelle, ni dirigeant, agent, téléphone ou adresse électronique. Plusieurs colonnes pour un champ : réunies dans l'ordre.
 CHAMPS = {
+    "us-de": {"adresse": ["address 1", "address 2"], "region": ["state"], "nom_commercial": ["trade name"]},
     "ar": {"adresse": ["dom legal calle", "dom legal numero", "dom legal piso", "dom legal departamento"], "region": ["dom legal provincia"], "adresse_fiscale": ["dom fiscal calle", "dom fiscal numero", "dom fiscal cp", "dom fiscal localidad", "dom fiscal provincia"], "activite_libelle": ["actividad descripcion"], "numero_inscription": ["numero inscripcion"], "maj": ["fecha hora actualizacion"]},
     "do": {"nom_commercial": ["comercial"], "regime": ["regimen"]},
     "il": {"nom_en": ["שם באנגלית"], "adresse": ["שם רחוב", "מספר בית"], "pays_adresse": ["מדינה"], "objet": ["מטרת החברה"], "description": ["תאור חברה"], "dernier_rapport": ["שנה אחרונה של דוח שנתי שהוגש"], "limites": ["מגבלות"], "infraction": ["מפרה"], "sous_statut": ["תת סטטוס"], "publique": ["חברה ממשלתית"]},
@@ -4887,16 +4888,20 @@ def polynesie():
     """22.12 : Répertoire territorial des entreprises (RTE, ISPF), export journalier complet sur data.gouv.fr, ODbL. Entreprises actives et radiées.
     Une ligne par établissement ; active = pas de date de radiation, ou réinscrite après."""
     j = json.loads(get("https://www.data.gouv.fr/api/1/datasets/repertoire-des-entreprises/", 60)); r = next(q for q in j["resources"] if "export journalier" in q["title"].lower())
-    telecharger(r["url"], "/tmp/rte.csv"); garder = ["Numtah", "Nom_ENT", "code_Fjur", "NAF2008_ENT", "Code_Postal_ENT", "NumETA", "Com_ETAB_libelle", "Insc_ENT", "Rad_ENT", "Reins_ENT", "Rad_ETAB", "Reins_ETAB"]
+    telecharger(r["url"], "/tmp/rte.csv"); garder = ["Numtah", "Nom_ENT", "code_Fjur", "NAF2008_ENT", "Code_Postal_ENT", "NumETA", "Com_ETAB_libelle", "Insc_ENT", "Rad_ENT", "Reins_ENT", "Rad_ETAB", "Reins_ETAB", "Sigle_ENT", "Classe_Effectifs", "Nom_ETAB", "PK", "Quartier", "Num_adr", "Rue", "Immeuble"]
     d = pd.read_csv("/tmp/rte.csv", sep=";", dtype=str, encoding="utf-8", encoding_errors="replace", usecols=garder)
     dt = lambda c: pd.to_datetime(d[c], format="%d/%m/%Y", errors="coerce")
     ferme = lambda rad, re_: dt(rad).notna() & ~(dt(re_) > dt(rad))
     d["radie"] = ferme("Rad_ENT", "Reins_ENT"); d["eferme"] = ferme("Rad_ETAB", "Reins_ETAB"); d["i"] = dt("Insc_ENT").dt.strftime("%Y-%m-%d"); d["f"] = dt("Rad_ENT").dt.strftime("%Y-%m-%d")
+    d["ouverts"] = (~d["eferme"]).groupby(d["Numtah"]).transform("sum")
     d = d[d["Nom_ENT"].notna()].sort_values(["Numtah", "eferme", "NumETA"]).drop_duplicates("Numtah")   # siège : premier établissement encore ouvert
     c = d["code_Fjur"].fillna("").str[:2]; print(f"[pf] codes de forme sans libellé : {d.loc[~c.isin(CJ_INSEE), 'code_Fjur'].value_counts().to_dict()} ; villes {d['Com_ETAB_libelle'].value_counts().head(8).to_dict()}", flush=True)
     o = pd.DataFrame({"pays": "pf", "id": "pf:" + d["Numtah"].str.strip(), "numero": d["Numtah"].str.strip(), "nom": d["Nom_ENT"].str.replace(r"\s+", " ", regex=True).str.strip(), "forme_brute": c.map(CJ_INSEE).fillna(d["code_Fjur"]), "statut": d["radie"].map({True: "radie", False: "actif"}),
                       "date_debut": d["i"], "date_fin": d["f"].where(d["radie"]), "code_postal": d["Code_Postal_ENT"].str.extract(r"^(98\d{3})", expand=False), "ville": d["Com_ETAB_libelle"].str.strip().str.title(), "activite_brute": d["NAF2008_ENT"],
                       "source": "ISPF, Répertoire territorial des entreprises (data.gouv.fr)", "licence": "ODbL 1.0", "individuelle": c.isin(["10", "19"])})
+    net = lambda c: d[c].fillna("").str.replace(r"\s+", " ", regex=True).str.strip()   # 31.12 : champs en plus, écrits pour les sociétés seulement
+    ad = (net("Num_adr") + " " + net("Rue") + " " + net("Immeuble") + " " + ("PK " + net("PK")).where(net("PK").ne(""), "") + " " + net("Quartier")).str.replace(r"\s+", " ", regex=True).str.strip()
+    o["x_adresse"] = ad.where(ad.ne("")); o["x_sigle"] = net("Sigle_ENT").where(net("Sigle_ENT").ne("")); o["x_enseigne"] = net("Nom_ETAB").where(net("Nom_ETAB").ne("")); o["x_effectif"] = net("Classe_Effectifs").where(net("Classe_Effectifs").ne("")); o["x_etablissements_ouverts"] = d["ouverts"].astype("Int64").astype("string")
     if len(o) < 150000:
         raise RuntimeError(f"pf : {len(o)} entreprises seulement, fichier jugé incomplet")
     o = avec_gleif("pf", o); ecrire("pf", o, {"individuelles": int(o["individuelle"].fillna(False).sum()), "fichier_du": r.get("last_modified", "")[:10]})
@@ -5102,7 +5107,7 @@ def sondes63():   # 22.12 (16h15) : District de Columbia (couche « Corporate Re
 def us_dc():
     """22.12 : District de Columbia, Department of Licensing and Consumer Protection, couche ouverte « Corporate Registration » (CC BY 4.0). Ni agent (RA_*) ni courriel demandés."""
     U = "https://maps2.dcgis.dc.gov/dcgis/rest/services/DCGIS_DATA/Business_Licensing_and_Grants_WebMercator/FeatureServer/0/query?"
-    ch = ["OBJECTID", "FILE_NUMBER", "ENTITY_STATUS", "MODELTYPE", "BUSINESS_NAME", "SUFFIX", "BUSINESS_CITY", "BUSINESS_COUNTRY", "ZIPCODE", "EFFECTIVE_DATE", "DCS_LAST_MOD_DTTM"]
+    ch = ["OBJECTID", "FILE_NUMBER", "ENTITY_STATUS", "MODELTYPE", "BUSINESS_NAME", "SUFFIX", "BUSINESS_CITY", "BUSINESS_COUNTRY", "ZIPCODE", "EFFECTIVE_DATE", "DCS_LAST_MOD_DTTM", "LOCALE", "BUSNIESS_ADDRESS_LINE1", "BUSNIESS_ADDRESS_LINE2", "BUSINESS_STATE", "FOREIGN_DATEOF_ORGANIZATION", "NEXT_REPORTYEAR_DUE", "DATE_LAST_REPORT_FILED"]
     def lire(**k):
         for essai in range(5):
             time.sleep(1.5 + 15 * essai)
@@ -5134,6 +5139,11 @@ def us_dc():
     print(f"[us-dc] suffixes {sfx.value_counts().head(8).to_dict()} ; à ajouter au nom {sum(fin)} ; pays {d['BUSINESS_COUNTRY'].value_counts().head(5).to_dict()} ; sans ville {int(d['BUSINESS_CITY'].isna().sum())}", flush=True)
     o = pd.DataFrame({"pays": "us-dc", "id": "us-dc:" + d["FILE_NUMBER"], "numero": d["FILE_NUMBER"], "nom": nom.where(~pd.Series(fin, index=d.index), nom + " " + sfx), "forme_brute": d["MODELTYPE"], "statut": ["actif" if q.startswith("Active") else "radie" if q else "autre" for q in st],
                       "date_debut": t.dt.strftime("%Y-%m-%d").where(t.dt.year.between(1790, 2030)), "code_postal": d["ZIPCODE"].str.extract(r"^(\d{5})", expand=False), "ville": d["BUSINESS_CITY"].str.strip().str.title(), "source": "District of Columbia, DLCP, Corporate Registration (Open Data DC)", "licence": "CC BY 4.0", "individuelle": False})
+    # 31.12 : champs en plus ; pas d'adresse pour un nom commercial, qui peut être celui d'une personne
+    jour = lambda c: pd.to_datetime(d[c], unit="ms", errors="coerce").dt.strftime("%Y-%m-%d"); net = lambda c: d[c].fillna("").astype(str).str.replace(r"\s+", " ", regex=True).str.strip()
+    nc = d["MODELTYPE"].fillna("").str.contains("(?i)trade|name"); ad = (net("BUSNIESS_ADDRESS_LINE1") + " " + net("BUSNIESS_ADDRESS_LINE2")).str.strip()
+    o["x_adresse"] = ad.where(ad.ne("") & ~nc); o["x_region"] = net("BUSINESS_STATE").where(net("BUSINESS_STATE").ne("") & ~nc); o["x_pays_adresse"] = net("BUSINESS_COUNTRY").where(net("BUSINESS_COUNTRY").ne("") & ~nc)
+    o["x_origine"] = net("LOCALE").where(net("LOCALE").ne("")); o["x_situation"] = st.where(st.ne("")); o["x_creee_ailleurs_le"] = jour("FOREIGN_DATEOF_ORGANIZATION"); o["x_dernier_rapport"] = jour("DATE_LAST_REPORT_FILED"); o["x_rapport_attendu"] = net("NEXT_REPORTYEAR_DUE").where(net("NEXT_REPORTYEAR_DUE").ne(""))
     ecrire("us-dc", o)
 
 
@@ -5584,7 +5594,7 @@ def sondes75():   # 22.12 (21h45) : Géorgie, conditions d'usage des données de
 
 def georgie():
     """22.12 : Géorgie, registre statistique des entreprises de Geostat (br.geostat.ge), complet et à jour chaque mois. Conditions lues le 22.12 : réutilisation libre, commerciale comprise, source à citer.
-    Jamais gardés : numéro personnel, dirigeant, associés, courriel, téléphone, adresse exacte."""
+    Jamais gardés : numéro personnel, dirigeant, associés, courriel, téléphone ; adresse gardée pour les sociétés seulement (31.12)."""
     A = "https://br-api.geostat.ge/api/documents?lang=en&"; N = 2500; h0 = {"Referer": "https://br.geostat.ge/", "Accept": "application/json"}; L, t0 = {}, time.time()
     def lire(p):
         for essai in range(7):
@@ -5608,7 +5618,7 @@ def georgie():
     while True:
         j = lire(p); tot = j["pagination"]["total"]
         for r in j["data"]:
-            c = re.sub(r"\D", "", str(r.get("Legal_Code") or "")); L[r["Stat_ID"]] = (c if 0 < len(c) <= 9 else "", r.get("Full_Name"), r.get("Legal_Form"), r.get("ISActive"), str(r.get("Init_Reg_date") or r.get("Reg_Date") or "")[:10], r.get("Region_name"), r.get("City_name"), r.get("Activity_Name"))
+            c = re.sub(r"\D", "", str(r.get("Legal_Code") or "")); L[r["Stat_ID"]] = (c if 0 < len(c) <= 9 else "", r.get("Full_Name"), r.get("Legal_Form"), r.get("ISActive"), str(r.get("Init_Reg_date") or r.get("Reg_Date") or "")[:10], r.get("Region_name"), r.get("City_name"), r.get("Activity_Name"), *([None] * 5 if re.search("(?i)individual", str(r.get("Legal_Form") or "")) else [r.get("Address"), r.get("Ownership_Type"), r.get("Activity_Code"), r.get("Activity_2_Name"), r.get("Zoma")]))
         if p % 40 == 1:
             print(f"[ge] page {p}/{j['pagination']['totalPages']}, {len(L)} fiches sur {tot}, {int(time.time() - t0)} s", flush=True)
         if not j["data"] or p >= j["pagination"]["totalPages"]:
@@ -5616,7 +5626,10 @@ def georgie():
         p += 1
         if time.time() - t0 > 4.6 * 3600:
             raise RuntimeError("ge : trop long, rien n'est écrit")
-    d = pd.DataFrame([(k, *v) for k, v in L.items()], columns=["sid", "code", "nom", "forme_brute", "act", "date", "region", "commune", "activite_brute"])
+    d = pd.DataFrame([(k, *v) for k, v in L.items()], columns=["sid", "code", "nom", "forme_brute", "act", "date", "region", "commune", "activite_brute", "x_adresse", "x_propriete", "x_activite_code", "x_activite_2", "x_taille"])
+    for c in [c for c in d.columns if c.startswith("x_")]:   # 31.12 : sociétés seulement
+        d[c] = d[c].where(d[c].notna()).astype("string").str.replace(r"\s+", " ", regex=True).str.strip().replace("", None)
+    d["x_region"] = d["region"].where(d["region"].fillna("Unknown").ne("Unknown"))
     print(f"[ge] {len(d)} fiches distinctes sur {tot} ; sans nom {int(d['nom'].isna().sum())} ; actives {int(d['act'].eq(1).sum())} ; formes {d['forme_brute'].value_counts().head(20).to_dict()} ; régions {d['region'].value_counts().head(14).to_dict()}", flush=True)
     if len(d) < 0.98 * tot or tot < 1000000:
         raise RuntimeError("ge : lecture incomplète, rien n'est écrit")
@@ -9803,6 +9816,9 @@ def ridet():   # 23.12 : Nouvelle-Calédonie, entreprises actives au RIDET (ISEE
         raise RuntimeError("nc : numéro ou nom non reconnu, rien n'est écrit")
     v = lambda x: d[x] if x else None
     o = pd.DataFrame({"pays": "nc", "numero": d[num], "nom": d[nom], "forme_brute": v(forme), "statut": "actif", "ville": v(com), "activite_brute": v(naf), "date_debut": v(deb).str[:10] if deb else None}, index=d.index); o = o[o["nom"].notna() & o["numero"].notna()].drop_duplicates("numero")
+    for k, q in (("province", "province"), ("activite_libelle", "libelle_naf"), ("section_activite", "libelle_section_naf"), ("hors_nc", "hors_nc")):   # 31.12
+        if q in d.columns:
+            o["x_" + k] = d[q].reindex(o.index)
     o["individuelle"] = o["forme_brute"].fillna("").str.contains(r"(?i)physique|individuel|affaires? personnel|^1\d*$|patent"); o["id"] = "nc:" + o["numero"]; o["numero_registre"] = o["numero"]; o["source"] = "ISEE Nouvelle-Calédonie, RIDET (entreprises actives)"; o["licence"] = "Licence Ouverte 2.0"
     print(f"[nc] formes {o['forme_brute'].value_counts().head(25).to_dict()}", flush=True)
     print(f"[nc] {len(o)} entreprises, {int(o['individuelle'].sum())} individuelles", flush=True); ecrire("nc", avec_gleif("nc", o.reset_index(drop=True)), {"note": "entreprises actives seulement", "etat": str(d["date_entreprises_actives"].max())[:10]})
@@ -10167,7 +10183,10 @@ def us_de():   # 23.12 : Delaware, licences d'exploitation en cours (Division of
         m = d["business name"].str.upper(); d["forme"] = None
         for r, f in ((r"\bL\.? ?L\.? ?C\b", "LLC"), (r"\bL\.? ?L\.? ?P\b", "LLP"), (r"\bL\.? ?P\.?$", "LP"), (r"\bP\.? ?A\.?$|\bP\.? ?C\.?$", "PC"), (r"\bINC\b|\bCORP\b|CORPORATION|INCORPORATED|\bCO\.?$|\bLTD\b", "INC")):
             d.loc[d["forme"].isna() & m.str.contains(r, regex=True), "forme"] = f
-        ici = d["state"].eq("DE"); d["lieu"] = d["city"].where(ici); d["cp"] = d["zip"].where(ici); return d[["license number", "business name", "forme", "lieu", "cp", "business activity"]]
+        ici = d["state"].eq("DE"); d["lieu"] = d["city"].where(ici); d["cp"] = d["zip"].where(ici); 
+        for c in ("address 1", "address 2", "trade name", "state"):   # 31.12 : adresse et nom commercial seulement quand le nom porte une forme de société
+            d[c] = d[c].where(d["forme"].notna()) if c in d.columns else None
+        return d[["license number", "business name", "forme", "lieu", "cp", "business activity", "address 1", "address 2", "trade name", "state"]]
     socrata("us-de", "data.delaware.gov", "5zy2-grhr", prep=prep, source="Delaware Division of Revenue (Business Licenses, data.delaware.gov)", licence="données publiques de l'État du Delaware", num=("license number",), nom=("business name",), forme=("forme",), cp=("cp",), ville=("lieu",), act=("business activity",))
 
 
