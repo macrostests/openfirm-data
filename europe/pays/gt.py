@@ -84,25 +84,35 @@ def avis(x):
     return o
 
 
-ERR, PERDUS = [], []
+PERDUS = []   # jours que le serveur ne sait pas rendre d'un bloc
+MOTS = ("INSCRIBE BAJO REGISTRO", "CLAUSURA", "DIRECCION COMERCIAL", "DIRECCIÓN COMERCIAL", "DIRECCION FISCAL", "DIRECCIÓN FISCAL", "NOMBRE COMERCIAL DE LA EMPRESA", "CAPITAL DE LA ENTIDAD", "DISOLUCI", "LIQUIDA")
 
 
-def semaine(P, a, b, essai=0):
-    c, e, o = P.lire(E + "api/v1/busca_edictos", data=json.dumps({"cod_edicto": None, "status": None, "fecha_inicio": a.strftime("%d/%m/%Y"), "fecha_fin": b.strftime("%d/%m/%Y"), "texto_busqueda": None}).encode(), entetes={"Content-Type": "application/json", "Accept": "application/json"}, timeout=300)
-    if c != 200:   # erreur du serveur sur certaines périodes : une nouvelle demande plus tard, puis jour par jour
-        print(f"[gt] bulletin {a} au {b} : HTTP {c}", flush=True); ERR.append(a)
-        if len(ERR) > 40:
-            raise RuntimeError("gt : trop d'erreurs du bulletin")
-        time.sleep(20)
-        if a == b:
-            if essai:
-                PERDUS.append(str(a)); return []
-            return semaine(P, a, b, 1)
-        return [x for i in range((b - a).days + 1) for x in semaine(P, a + datetime.timedelta(i), a + datetime.timedelta(i))]
+def demande(P, a, b, mot=None):
+    c, e, o = P.lire(E + "api/v1/busca_edictos", data=json.dumps({"cod_edicto": None, "status": None, "fecha_inicio": a.strftime("%d/%m/%Y"), "fecha_fin": b.strftime("%d/%m/%Y"), "texto_busqueda": mot}).encode(), entetes={"Content-Type": "application/json", "Accept": "application/json"}, timeout=300)
+    if c != 200:
+        return None
     L = json.loads(o).get("edictos_diarios")
     if not isinstance(L, list):
         raise RuntimeError("gt : réponse du bulletin inattendue")
     return L
+
+
+def semaine(P, a, b):
+    """Une période ; quand le serveur répond en erreur (toujours les mêmes jours), jour par jour, puis par mots pour ces jours-là."""
+    L = demande(P, a, b)
+    if L is not None:
+        return L
+    time.sleep(10)
+    if a < b:
+        return [x for i in range((b - a).days + 1) for x in semaine(P, a + datetime.timedelta(i), a + datetime.timedelta(i))]
+    D, ko = {}, 0
+    for m in MOTS:
+        time.sleep(3); L = demande(P, a, b, m); ko += L is None; D.update({x["id_edicto_firma"]: x for x in L or []})
+    PERDUS.append((str(a), len(D), ko)); print(f"[gt] bulletin du {a} : erreur du serveur, {len(D)} avis lus par mots, {ko} mots sur {len(MOTS)} en erreur", flush=True)
+    if len(PERDUS) > 90 or [x[2] for x in PERDUS[-6:]] == [len(MOTS)] * 6:
+        raise RuntimeError("gt : trop d'erreurs du bulletin")
+    return list(D.values())
 
 
 def masquer(T, ref):   # texte type : mots fréquents seulement, jamais ceux qui suivent notaire, registraire, licencié
@@ -176,12 +186,16 @@ def auxiliaires(P):
 NUL = dict.fromkeys(["statut", "date_debut", "date_fin", "ville", "activite_brute", "lei", "code_postal", "x_adresse", "x_region", "x_objet", "x_capital", "x_nom_commercial", "x_ancien_nom", "x_nit", "x_situation", "x_dernier_avis"])
 
 
-def bulletin(P):
-    V = {}; a = datetime.date(2021, 2, 1); fin = datetime.date.today(); n = lus = 0; vides = []; T = collections.Counter(); premier = None
+def bulletin(R, P):
+    """Lecture par semaine, reprise là où elle s'est arrêtée (avancement dans R2, sans aucun nom de personne) ; les trois dernières semaines sont relues à chaque passage."""
+    e = R.r2_json("gt-avance/bulletin.json") or {}; V = e.get("vus", {}); T = collections.Counter({tuple(k.split("|")): v for k, v in e.get("genres", {}).items()}); lus, vides, premier = e.get("lus", 0), e.get("vides", []), e.get("premier"); PERDUS.extend(map(tuple, e.get("jours", [])))
+    a = datetime.date.fromisoformat(e["au"]) - datetime.timedelta(21) if e.get("au") else datetime.date(2021, 11, 1); a -= datetime.timedelta(a.weekday()); fin = datetime.date.today(); n = 0; print(f"[gt] bulletin : reprise au {a}, {len(V)} déjà lues", flush=True)
+    def garder(au):
+        R.r2().put_object(Bucket="openfirm-site", Key="_state/europe/gt-avance/bulletin.json", Body=json.dumps({"au": str(au), "vus": V, "genres": {"|".join(k): v for k, v in T.items()}, "lus": lus, "vides": vides, "premier": premier, "jours": PERDUS}, ensure_ascii=False).encode())
     while a <= fin:
         b = min(a + datetime.timedelta(6), fin); L = semaine(P, a, b); n += 1; lus += len(L); D = [avis(x) for x in L]
         if L:
-            premier = premier or a
+            premier = premier or str(a)
         elif premier:
             vides.append(str(a))
         for o in sorted((o for o in D if o and 1 < len(o["nom"]) < 180 and not re.search(r"(?i)\bnotari[oa]\b|\bescritura\b|present[oó] ", o["nom"])), key=lambda o: o["pub"]):
@@ -195,17 +209,17 @@ def bulletin(P):
             elif o["acte"] == "disolucion":
                 e["dis"] = o["pub"]
         if n % 40 == 0:
-            print(f"[gt] {b} : {lus} avis, {len(V)} sociétés et entreprises", flush=True)
+            print(f"[gt] {b} : {lus} avis, {len(V)} sociétés et entreprises", flush=True); garder(b)
         a = b + datetime.timedelta(1)
-    print(f"[gt] bulletin : {n} semaines depuis {premier}, {lus} avis, {sum(T.values())} compris, {len(V)} sociétés et entreprises ; semaines vides {vides} ; jours illisibles {PERDUS} ; {T.most_common()}", flush=True)
+    print(f"[gt] bulletin : {n} semaines depuis {premier}, {lus} avis, {sum(T.values())} compris, {len(V)} sociétés et entreprises ; semaines vides {vides} ; jours lus par mots {len(PERDUS)}, sans rien {sum(x[1] == 0 for x in PERDUS)} ; {T.most_common()}", flush=True)
     if lus < 100000 or sum(T.values()) < 0.8 * lus or len(vides) > 8:
         raise RuntimeError("gt : lecture du bulletin incomplète")
-    return V
+    garder(fin); return V
 
 
 def recolte(R):
     P = R.Poli(); pd = R.pd; J = []
-    for k, e in bulletin(P).items():
+    for k, e in bulletin(R, P).items():
         s = e["g"] == "S"; r, f, l = e["no"]
         J.append({**NUL, "numero": k, "nom": e["nom"], "forme_brute": (forme(e["nom"]) or "Sociedad mercantil") if s else "Empresa mercantil", "statut": "radie" if e.get("fin") else "autre" if e.get("dis") else "actif", "date_debut": e.get("debut"), "date_fin": e.get("fin"), "ville": e.get("ville"), "individuelle": bool(e.get("ind")) if not s else False,
                   "numero_registre": f"{'Sociedades' if s else 'Empresas'}, registro {r}, folio {f}, libro {l}", "x_adresse": e.get("adr"), "x_region": e.get("dep"), "x_objet": e.get("objet"), "x_capital": e.get("cap"), "x_nom_commercial": e.get("com"), "x_ancien_nom": e.get("avant"),
