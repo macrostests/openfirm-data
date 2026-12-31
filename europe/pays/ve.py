@@ -115,7 +115,7 @@ def assurances(R, P):
     J = [x for l in listes(s, "registros") for x in l if x.get("categoriaId") in cat]
     print("[ve] SUDEASEG", len(J), R.pd.Series([R.masque(x.get("identificacion")) for x in J]).value_counts().head(6).to_dict(), R.pd.Series([str(x.get("estado")) for x in J]).value_counts().to_dict(), flush=True)
     for x in J:
-        m = re.fullmatch(r"([JG])\D{0,2}(\d{7,8})\D?(\d)", str(x.get("identificacion") or "").strip()); nom = propre(x.get("nombre"))
+        m = re.fullmatch(r"([JG])\D{0,3}(\d{7,8})\D?(\d)", str(x.get("identificacion") or "").strip()); nom = propre(x.get("nombre"))
         rif = m.group(1) + m.group(2).zfill(8) + m.group(3) if m else None
         L.append({"nom": nom, "rif": rif, "statut": "actif" if re.match("(?i)activ", str(x.get("estado"))) else "autre", "act": "Seguros: " + cat[x["categoriaId"]], "source": S_SEG})
     s = flux(lire(R, P, "https://www.sudeaseg.gob.ve/otros-registros").decode("utf-8", "replace"))
@@ -123,7 +123,7 @@ def assurances(R, P):
     print("[ve] SUDEASEG autres", len(J), {c: R.pd.Series(["RIF société" if re.match("[JG]", str(x.get("rif"))) else R.masque(x.get("rif"))[:12] for x in J if x.get("categoriaId") == c]).value_counts().head(4).to_dict() for c in {x.get("categoriaId") for x in J}},
           sorted({k for x in J for k in x}), "constitution", R.pd.Series([R.masque(x.get("fechaConstitucion")) for x in J if x.get("fechaConstitucion")]).value_counts().head(3).to_dict(), flush=True)
     for x in J:
-        m = re.fullmatch(r"([JG])\D{0,2}(\d{7,8})\D?(\d)", str(x.get("rif") or "").strip()); nom = propre(x.get("nombre") or x.get("compania"))
+        m = re.fullmatch(r"([JG])\D{0,3}(\d{7,8})\D?(\d)", str(x.get("rif") or "").strip()); nom = propre(x.get("nombre") or x.get("compania"))
         if m and nom and "xtranjer" not in str(x.get("categoriaId")) and not x.get("apellido", "").strip("$undefined "):
             L.append({"nom": nom, "rif": m.group(1) + m.group(2).zfill(8) + m.group(3), "statut": "actif", "act": "Seguros: " + str(x.get("categoriaId")).replace("-", " "), "source": S_SEG})
     return L
@@ -202,7 +202,7 @@ def assemble(R, pas=1):
     for k in [k for k, g in G.items() if not g["rif"] and noms.get(cle(g["nom"])) not in (None, k)]:
         g = G.pop(k); G[noms[cle(g["nom"])]]["acts"] += g["acts"]
     for nom, ad, d, ins in A + [(n, "", None, None) for n in B]:
-        if len(cle(nom)) < 5 or len(nom) > 160 or not (FIN.search(nom) or MOT.search(nom)) or re.search(r"(?i)\bF\.? ?P\.?$|firma personal|c[eé]dula|\bdomicilio\b|solicitada", nom):
+        if len(cle(nom)) < 5 or len(nom) > 160 or not (FIN.search(nom) or MOT.search(nom)) or re.search(r"(?i)\bF\.? ?P\.?$|firma personal|c[eé]dula|\bdomicilio\b|solicitada|tramitante|:|\d{5}", nom):
             ecart += 1; continue
         c = cle(nom); k = noms.get(c, c); g = G.setdefault(k, {"nom": nom, "rif": None, "statut": "autre", "source": S_SAPI, "acts": []}); noms.setdefault(c, k)
         if ad and len(ad) > len(g.get("ad", "")):
@@ -225,9 +225,16 @@ def assemble(R, pas=1):
 
 def sonde(R):
     P = R.Poli()
-    t = lire(R, P, "https://www.inac.gob.ve/index.php/empresas/").decode("utf-8", "replace")
-    print("[ve] INAC", [q[-90:] for q in dict.fromkeys(re.findall(r'href="([^"#]+)"', t)) if re.search(r"(?i)empresa|omac|taller|listad|servicio|explotador|escuela|ciac", q)][:70], flush=True)
-    assemble(R, 9)
+    for n in ("Boletin_536", "Boletin_527", "Boletin_518-1"):
+        t = lire(R, P, "https://sapi.gob.ve/historico-boletines-sapi/").decode("utf-8", "replace") if n == "Boletin_536" else t
+        u = next(q for q in re.findall(r'https?:[^"\s<>]+\.pdf', t) if n in q).replace("http://", "https://")
+        c, e, b = P.lire(u, timeout=600); print("[ve]", n, c, len(b), e.get("Content-Type"), flush=True)
+        if b[:4] != b"%PDF":
+            continue
+        x = texte(b); l = [re.sub(r"\s{2,}", " | ", q.strip()) for q in x.splitlines() if q.strip()]
+        print("   ", {k: len(re.findall(k, x)) for k in (r"C\. ?A\.", "(?i)venezuela", "(?i)domicilio", "(?i)solicitad[ao] por", "(?i)titular", r"\(73\)", "(?i)pa[ií]s:")}, "étiquettes", {k: int(v) for k, v in R.pd.Series(re.findall(r"([A-ZÁÉÍÓÚÑa-záéíóúñ]{3,14}(?: [A-Za-zéóí]{2,12}){0,2}) ?:", x)).value_counts().head(25).items() if v > 60}, flush=True)
+        for q in (0.15, 0.3, 0.5, 0.7, 0.85):
+            k = int(len(l) * q); print("    ", q, [R.masque(y) for y in l[k:k + 14]], flush=True)
 
 
 def recolte(R):
