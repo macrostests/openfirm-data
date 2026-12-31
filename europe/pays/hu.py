@@ -31,39 +31,44 @@ def liens(x, rx, k=40):
     return sorted(set((H.unescape(a)[:170], txt(t)[:60]) for a, t in re.findall(r'(?s)<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>', x) if re.search(rx, a + " " + txt(t), re.I)))[:k]
 
 
+def voirc(R, u, n=6000000):
+    """Page d'un serveur dont la chaîne de certificats est incomplète (certificat vérifié avec l'intermédiaire publié par l'autorité)."""
+    hote = urllib.parse.urlsplit(u).hostname
+    if hote in MORTS:
+        return None, {}
+    time.sleep(1.5)
+    try:
+        if not R.permis_chaine(u):
+            print(f"[hu] {u[:120]} : robots.txt interdit ou illisible", flush=True); return None, {}
+        with urllib.request.urlopen(urllib.request.Request(u, headers=R.UA), timeout=90, context=R.contexte_chaine(hote)) as r:
+            b = r.read(n); print(f"[hu] {r.status} {len(b)} {r.headers.get('Content-Type')} {r.geturl()[:150]}", flush=True); return b, dict(r.headers)
+    except urllib.error.HTTPError as e:
+        print(f"[hu] {u[:140]} : HTTP {e.code}", flush=True)
+        if e.code in (403, 429):
+            MORTS.add(hote)
+    except Exception as e:
+        print(f"[hu] {u[:140]} : {type(e).__name__} {str(e)[:120]}", flush=True)
+    return None, {}
+
+
 def sonde(R):
-    F = r"[.](zip|csv|xlsx?|txt|xml|ods|pdf|docx?)\b|/download|/documents/|file/|pfile"
-    for h in ("hvd.gov.hu", "adatportal.gov.hu", "opendata.hu", "www.palyazat.gov.hu", "ekr.gov.hu", "kivreg.mkik.hu", "kozpenzpalyazat.gov.hu", "web.okir.hu", "cegkozlony.hu", "www.cegkozlony.hu", "civil.info.hu", "zenodo.org", "kfkip.mkik.hu", "www.e-cegjegyzek.hu", "archive.palyazat.gov.hu", "ginapp.fair.gov.hu", "www.szechenyiterv.gov.hu"):
-        time.sleep(0.5)
-        try:
-            with urllib.request.urlopen(urllib.request.Request(f"https://{h}/robots.txt", headers=R.UA), timeout=30) as r:
-                print(f"[robots] {h} {r.status} {r.headers.get('Content-Type')} {r.read(500)!r}", flush=True)
-        except Exception as e:
-            print(f"[robots] {h} {type(e).__name__} {str(e)[:120]}", flush=True)
-    N = "https://nav.gov.hu/"
-    for u in (N + "adatbazisok/jovedekei_engedelyesek_1417768231425", N + "ado/szja1_1/felajanlasra-jogosultak/regisztralt_civil", N + "ado/szja1_1/kimutatasok_elszamolasok/civil-szervezetek/egyszaz_kiut_index", N + "adatbazisok/adoslista/archiv_listak", N + "adatbazisok/bejelentkezesi_kotelezettseget_elmulaszto_adozok", N + "adatbazisok/reklamado_nyilvantartas", N + "adatbazisok/afad-tv.-szerinti-bizonytalan-es-megbizhatatlan-adatszolgaltatok",
-              "https://www.mvh.allamkincstar.gov.hu/kozzeteteli-listak2", "https://www.kozbeszerzes.hu/adatbazisok/", "https://portal.nebih.gov.hu/adatbazisok-elelmiszer", "https://portal.nebih.gov.hu/adatbazis-egyeb", "https://www.allamkincstar.gov.hu/Koltsegvetes/Torzskonyvi_nyilvantartas/ktorzs"):
+    for u in ("https://cegkozlony.hu/", "https://www.cegkozlony.hu/", "https://kozpenzpalyazat.gov.hu/"):
+        b, h = voirc(R, u); x = (b or b"").decode("utf-8", "replace")
+        if x:
+            print(f"   captcha={'captcha' in x.lower()} ; {txt(x)[:700]!r} ; {liens(x, '.', 40)} ; cadres {re.findall(r'<(?:iframe|form|script)[^>]*(?:src|action)=.([^ >]+)', x)[:15]}", flush=True)
+    for u in ("https://www.e-cegjegyzek.hu/?cegkozlony", "https://www.kozbeszerzes.hu/adatbazisok/core-publikus-kereso/", "https://www.kozbeszerzes.hu/adatbazisok/kozbeszerzesi-adatbazis/", "https://www.mvh.allamkincstar.gov.hu/kozzeteteli-listak2",
+              "https://ohp-20.asp.lgov.hu/nyitolap", "https://ohp-20.asp.lgov.hu/nyilvantartasok", "https://ohp.asp.lgov.hu/nyilvantartasok"):
         b, h = voir(R, u); x = (b or b"").decode("utf-8", "replace")
         if x:
-            t = txt(x); k = t.rfind("Részletek"); print(f"   fichiers {liens(x, F, 30)}\n   liens {[l for l in liens(x, 'list|adatb|keres|jegyz|ny.lv', 400) if 'nav.gov' not in u][:60]}\n   cadres {re.findall(r'<(?:iframe|form)[^>]*(?:src|action)=.([^ >]+)', x)[:8]} ; texte {t[len(t)//2:len(t)//2+500]!r}", flush=True)
-    vus = {}
-    for p in range(0, 60):
-        b, h = voir(R, f"https://data.europa.eu/api/hub/search/search?filter=dataset&limit=100&page={p}&includes=id,title,catalog.id,distributions.format.id&facets=" + urllib.parse.quote('{"country":["hu"]}'), 9000000, 0.6)
-        if not b:
-            break
-        r = json.loads(b)["result"]; print("   total", r["count"]) if not p else None
-        for d in r["results"]:
-            vus[d["id"]] = ((d.get("title") or {}).get("hu") or next(iter((d.get("title") or {"": ""}).values())), (d.get("catalog") or {}).get("id"))
-        if len(r["results"]) < 100:
-            break
-    import collections
-    print("   catalogues", collections.Counter(v[1] for v in vus.values()).most_common(10), flush=True)
-    c = [(i[:40], t[:80]) for i, (t, _) in vus.items() if re.search(r"n.vjegyz|nyilv.ntart|jegyz.k|list.ja|c.gek|c.gjegy|enged.lyes|szolg.ltat.k|v.llalkoz.k|t.rsas.gok|kedvezm|t.mogat|szerz.d.s|register|adataalany|partner", t, re.I) and not re.search("%", t)]
-    for k in range(0, min(len(c), 300), 8):
-        print("   ", c[k:k + 8], flush=True)
-    b, h = voir(R, "https://api.github.com/repos/ceumicrodata/regi.kozbeszerzes.hu/git/trees/master?recursive=1")
-    if b:
-        t = json.loads(b)["tree"]; print("   GH", len(t), [(x["path"][:60], x.get("size")) for x in t[:15]], flush=True)
-    for q in ("user:ceumicrodata", "user:k-monitor", "user:atlatszo", "user:crcb"):
+            t = txt(x); i = t.rfind("Támogatási adatok"); print(f"   captcha={'captcha' in x.lower()} ; {t[:300]!r} ... {t[-500:]!r} ; {liens(x, 't.mogat.si adat|keres|core|k.zl.ny|lgov|nyilv', 40)} ; cadres {re.findall(r'<(?:iframe|form|script)[^>]*(?:src|action)=.([^ >]+)', x)[:15]}", flush=True)
+    for i in ("100ea8c4-e5d4-46e3-937d-56b859e9f873", "9e02474c-fbce-487d-8602-3558e13be5a3", "c5e6a2ec-c341-4637-a8ae-49fc17516817", "7fcc5683-a51b-456b-8a64-13536f172fd8", "97e0e6b0-2fc6-4c53-9051-1d0f6a7f097a", "f03231a4-4fce-4097-8271-8f52f711d74f"):
+        b, h = voir(R, f"https://data.europa.eu/api/hub/search/datasets/{i}")
+        if b:
+            d = json.loads(b)["result"]; print("   ", d.get("title"), str(d.get("description"))[:300], d.get("modified"), [(x.get("access_url"), x.get("download_url"), (x.get("format") or {}).get("id"), (x.get("license") or {}).get("id")) for x in d.get("distributions") or []][:6], flush=True)
+    b, h = voir(R, "https://nav.gov.hu/ado/szja1_1/kimutatasok_elszamolasok/civil-szervezetek/egyszaz_kiut_index"); x = (b or b"").decode("utf-8", "replace")
+    print("   civil", [l for l in liens(x, "szja1_1", 80) if "civil" in l[0]], flush=True); t = txt(x); i = t.rfind("Kiutalásban részesült"); print("   ", t[i:i + 900], flush=True)
+    b, h = voir(R, "https://raw.githubusercontent.com/ceumicrodata/regi.kozbeszerzes.hu/master/README.md"); print("   GH", (b or b"")[:1500].decode("utf-8", "replace"), flush=True)
+    b, h = voir(R, "https://api.github.com/repos/ceumicrodata/regi.kozbeszerzes.hu/contents/"); print("   GH", [(x["name"], x["size"], x["type"]) for x in json.loads(b)][:30] if b else None, flush=True)
+    for q in ("user:ceumicrodata", "user:k-monitor", "user:atlatszo"):
         b, h = voir(R, "https://api.github.com/search/repositories?per_page=100&q=" + urllib.parse.quote(q), pause=7)
         print("   GH", q, [(d["name"], (d["description"] or "")[:60], d["size"]) for d in json.loads(b)["items"]] if b else None, flush=True)
