@@ -64,49 +64,192 @@ def tout(R, S):
 ck = lambda b, q, n=25: f"{b}/api/3/action/package_search?rows={n}&q={urllib.parse.quote(q)}"
 
 
-def sonde(R):
-    import collections, csv, io
-    def tete(u, n=3000000):
-        """Colonnes d'un CSV et taux de remplissage sur le début du fichier ; jamais une valeur."""
+# ---------------------------------------------------------------- lecture
+ZEN = "https://zenodo.org/records/11452793/files/{}?download=1"
+OCP = "https://data.open-contracting.org/en/publication/117/download?name=full.jsonl.gz"
+RNA = "https://raw.githubusercontent.com/ondata/registro_nazionale_aiuti_stato/HEAD/data/aiuti/parquet/OpenData_Aiuti_2025_{:02d}_aiuti.parquet"
+IPA = "https://indicepa.gov.it/ipa-dati/api/3/action/package_show?id=enti"
+CINQ = "https://www.agenziaentrate.gov.it/portale/web/guest/elenco-complessivo-dei-beneficiari"
+ANAC = "Italie, ANAC (autorité anticorruption), attributaires de marchés publics"
+SOA = "Italie, ANAC, attestations SOA (entreprises de travaux publics)"
+AIDES = "Italie, Registro nazionale aiuti (MIMIT), bénéficiaires d'aides, janvier et février 2025"
+CPM = "Italie, Agenzia delle Entrate, bénéficiaires du 5 pour mille"
+LIC = {ANAC: "CC BY-SA 4.0 (ANAC), copies publiées en CC BY 4.0 (Zenodo 11452793, Open Contracting Data Registry 117)", SOA: "CC BY-SA 4.0 (ANAC), copie publiée en CC BY 4.0 (Zenodo 11452793)", AIDES: "CC BY 4.0 (MIMIT), copie onData sans licence propre",
+       CPM: "licence non précisée (publication officielle)", "Italie, IndicePA (AgID), organismes publics": "CC BY 4.0"}
+# codice fiscale d'une personne : 16 signes, chiffres parfois remplacés par des lettres
+PERSO = r"(?i)[A-Z]{6}[0-9LMNPQRSTUV]{2}[A-EHLMPRST][0-9LMNPQRSTUV]{2}[A-Z][0-9LMNPQRSTUV]{3}[A-Z]"
+SOC = re.compile(r"(?i)\b(?:s\.? ?r\.? ?l\.?s?|s\.? ?p\.? ?a|s\.? ?n\.? ?c|s\.? ?a\.? ?s|s\.? ?a\.? ?p\.? ?a|s\.? ?s|s\.? ?t\.? ?p|soc\w*|coop\w*|consorzi\w*|associa\w*|asd|a\.s\.d|ssd|onlus|odv|aps|fondazione|comune|provincia|regione|comunit\w+|istitut\w+|ente|azienda|universit\w+|scuola|parrocchia|unione|camera|agenzia|federazione|circolo|comitato|ordine|collegio|condominio|gmbh|ltd|group|gruppo|studio associato|associati|e figli|f\.?lli|fratelli|eredi|banca|cassa|ospedale|rti|ati|impresa sociale|centro|club|pro loco|polisportiva|gruppi|istituzione|monastero|convento|diocesi|confraternita|croce|lega|sindacato|teatro|museo)(?=\W|$)")
+VOY = set("AEIOU")
+
+
+def valable(c):
+    """Numéro fiscal de 11 chiffres : clé de contrôle et code du bureau (chiffres 8 à 10)."""
+    if len(c) != 11 or not c.isdigit() or c[:7] == "0000000":
+        return False
+    b = int(c[7:10])
+    if not (1 <= b <= 100 or b in (120, 121, 888, 999)):
+        return False
+    t = 0
+    for i, x in enumerate(c):
+        v = int(x)
+        if i % 2:
+            v *= 2; v -= 9 * (v > 9)
+        t += v
+    return t % 10 == 0
+
+
+def code_prenom(m):
+    k = [x for x in m if x not in VOY]
+    k = [k[0], k[2], k[3]] if len(k) > 3 else k + [x for x in m if x in VOY]
+    return "".join((k + ["X"] * 3)[:3])
+
+
+def lire(R):
+    """Toutes les listes, une ligne par (numéro fiscal, nom, source). Les numéros de personnes ne servent qu'à reconnaître les prénoms, puis sont jetés."""
+    import collections, duckdb, gzip, os
+    pd = R.pd; N = {}; X = {}; PR = collections.Counter(); net = lambda n: re.sub(r"\s+", " ", str(n or "")).strip(" .,;-\"'")
+    def ajoute(c, n, s, k=1):
+        c = str(c or "").strip().upper(); n = net(n)
+        if not re.search(r"[^\W\d_]{2}", n) or re.search(PERSO, n):
+            return
+        if len(c) == 16:
+            for m in re.findall(r"[A-Z]{3,}", n.upper()):
+                if code_prenom(m) == c[3:6]:
+                    PR[m] += 1
+            return
+        if valable(c):
+            d = N.setdefault(c, {}); v = d.setdefault(n[:200], [0, s]); v[0] += k
+    def compte(q):
+        print(f"[it] {q} : {len(N)} entreprises en tout", flush=True)
+    def charge(u, ch):
         if not R.permis(u):
-            print(f"[it] {u[:120]} : robots.txt", flush=True); return
-        time.sleep(1.5)
+            raise RuntimeError("robots.txt : " + u[:90])
+        time.sleep(2); return R.telecharger(u, ch)
+    con = duckdb.connect(); con.execute("SET memory_limit='8GB'")
+    lx = "all_varchar=true, delim=';', header=true, quote='\"', ignore_errors=true, null_padding=true, parallel=false"
+    os.makedirs("/tmp/it", exist_ok=True); f = "/tmp/it/a.csv"
+    charge(ZEN.format("aggiudicatari_csv.csv"), f)
+    for c, n, k in con.execute(f"SELECT codice_fiscale, denominazione, count(*) FROM read_csv('{f}', {lx}) WHERE codice_fiscale IS NOT NULL AND length(trim(codice_fiscale)) IN (11, 16) GROUP BY 1, 2").fetchall():
+        ajoute(c, n, ANAC, k)
+    os.remove(f); compte("ANAC 2007-2023")
+    charge(ZEN.format("attestazioni-soa_csv.csv"), f)
+    for c, n, k, a, b in con.execute(f"SELECT cf_impresa, denom_impresa, count(*), min(substr(data_rilascio_originaria, 1, 10)), max(substr(data_scadenza_finale, 1, 10)) FROM read_csv('{f}', {lx}) WHERE length(trim(cf_impresa)) IN (11, 16) GROUP BY 1, 2").fetchall():
+        ajoute(c, n, SOA, k); c = str(c).strip()
+        if c in N and re.fullmatch(r"(19|20)\d\d-\d\d-\d\d", str(b)):
+            x = X.setdefault(c, {}); x["x_soa_jusqu_au"] = max(x.get("x_soa_jusqu_au", ""), b)
+    os.remove(f); compte("attestations SOA")
+    f = "/tmp/it/o.gz"; charge(OCP, f); der = ""; L = 0
+    with gzip.open(f, "rt", encoding="utf-8", errors="replace") as g:
+        for l in g:
+            try:
+                r = json.loads(l)
+            except Exception:
+                continue
+            r = r.get("compiledRelease") or r; L += 1; d = str(r.get("date") or "")[:10]; der = max(der, d if d[:4] <= time.strftime("%Y") else "")
+            for p in r.get("parties") or []:
+                if set(p.get("roles") or []) & {"supplier", "tenderer", "payee"}:
+                    c = str((p.get("identifier") or {}).get("id") or "").strip(); ajoute(c, p.get("name"), ANAC)
+                    if c in N:
+                        x = X.setdefault(c, {}); x["x_dernier_marche"] = max(x.get("x_dernier_marche", ""), d[:7])
+    os.remove(f); compte(f"ANAC par Open Contracting ({L} procédures, dernière {der})")
+    for m in (1, 2):
         try:
-            with ouvrir(R, u, 120, {"Range": f"bytes=0-{n}"}) as r:
-                x = r.read(n).decode("utf-8", "replace"); st = r.status; cl = r.headers.get("Content-Range") or r.headers.get("Content-Length")
-            l = x.split("\n")[0]; sep = max(";,|\t", key=l.count); L = list(csv.reader(io.StringIO(x[:x.rfind("\n")]), delimiter=sep)); T = L[0]; L = [q for q in L[1:] if len(q) == len(T)]
-            print(f"[it] {u[-70:]} {st} {cl} sep={sep!r} {len(L)} lignes ; " + " | ".join(f"{t[:40]} {100 * sum(bool(q[i].strip()) for q in L) // max(1, len(L))}%/{len({q[i] for q in L})}" for i, t in enumerate(T))[:3500], flush=True)
-            for i, t in enumerate(T):
-                v = collections.Counter(q[i] for q in L)
-                if len(v) < 25 and re.search(r"(?i)tipo|ruolo|flag|forma|natura", t):
-                    print(f"[it]    {t} {v.most_common(24)}"[:800], flush=True)
-                if re.search(r"(?i)fisc|iva|piva", t):
-                    print(f"[it]    {t} longueurs {collections.Counter((len(q[i]), q[i].isdigit()) for q in L).most_common(6)}", flush=True)
+            f = "/tmp/it/r.parquet"; charge(RNA.format(m), f)
+            for c, n, g, t, k in con.execute(f"SELECT CODICE_FISCALE_BENEFICIARIO, DENOMINAZIONE_BENEFICIARIO, max(REGIONE_BENEFICIARIO), max(DES_TIPO_BENEFICIARIO), count(*) FROM '{f}' GROUP BY 1, 2").fetchall():
+                ajoute(c, n, AIDES, k); c = str(c).strip()
+                if c in N:
+                    x = X.setdefault(c, {}); x["x_region"] = x.get("x_region") or (g if g and len(g) < 60 else None); x["x_taille"] = x.get("x_taille") or (t if t in ("PMI", "Grande impresa") else None)
+            compte(f"aides 2025-{m:02d}")
         except Exception as e:
-            print(f"[it] {u[-90:]} {type(e).__name__} {str(e)[:150]}", flush=True)
-    print("[it] robots zenodo " + re.sub(r"\\s*\\n\\s*", " | ", ouvrir(R, "https://zenodo.org/robots.txt").read(4000).decode())[:850], flush=True)
-    Z = "https://zenodo.org/records/{}/files/{}?download=1"
-    for i, f in ((11452793, "aggiudicatari_csv.csv"), (11452793, "attestazioni-soa_csv.csv"), (11452793, "subappalti_csv.csv"), (12179651, "ECONOMIC_OPERATOR.csv")):
-        tete(Z.format(i, f))
-    j = json.loads(ouvrir(R, "https://indicepa.gov.it/ipa-dati/api/3/action/package_show?id=enti").read())["result"]; print(f"[it] ipa {j.get('license_title')} {[(x['format'], x['url'], x.get('last_modified')) for x in j['resources']]}", flush=True)
-    for x in j["resources"]:
-        if x["format"] in ("CSV", "TXT", "TSV"):
-            tete(x["url"])
-    for u, m in (("https://www.agenziaentrate.gov.it/portale/web/guest/elenco-permanente-degli-iscritti", "documents/"), ("https://www.agenziaentrate.gov.it/portale/web/guest/elenco-complessivo-dei-beneficiari", "documents/|beneficiari|elenc"), ("https://www.dati.lombardia.it/", "."), ("https://opendata.inps.it/", "."), ("https://www.dati.gov.it/opendata/api/3/action/package_search?rows=60&q=%2A:%2A&fq=organization:anac", "."),
-                 ("https://www.dati.gov.it/opendata/api/3/action/package_search?rows=60&q=title:(imprese%20AND%20elenco)", "."), ("https://www.dati.gov.it/opendata/api/3/action/package_search?rows=60&q=title:(albo%20AND%20imprese)", "."), ("https://www.dati.gov.it/opendata/api/3/action/package_search?rows=60&q=title:(attivita%20AND%20commerciali)", "."), ("https://www.dati.gov.it/opendata/api/3/action/package_search?rows=60&q=title:aggiudicatari", ".")):
-        l = voir(R, u, m)
-        for k in range(0, min(len(l), 7000), 850):
-            print("[it] " + l[k:k + 850], flush=True)
-    for p in (117, 28):
-        u = f"https://data.open-contracting.org/en/publication/{p}/download?name=full.jsonl.gz"; print(f"[it] ocds {p} permis {R.permis(u)}", flush=True)
-        import zlib
-        with ouvrir(R, u, 120) as r:
-            x = zlib.decompressobj(31).decompress(r.read(3000000)).decode("utf-8", "replace").split("\n")[:-1]; print(f"[it] taille {r.headers.get('Content-Length')} ; {len(x)} avis", flush=True)
-        P = [q for l in x for q in (json.loads(l).get("parties") or [])]; K = collections.Counter()
-        for q in P:
-            i = q.get("identifier") or {}; v = str(i.get("id") or ""); K[(",".join(sorted(q.get("roles") or [])), i.get("scheme"), len(v), v.isdigit(), ",".join(sorted(q.keys())), ",".join(sorted((q.get("address") or {}).keys())))] += 1
-        print(f"[it] {K.most_common(12)}"[:2500], flush=True)
+            print(f"[it] aides {m} : {type(e).__name__} {str(e)[:150]}", flush=True)
+    try:
+        if not R.permis(IPA):
+            raise RuntimeError("robots.txt")
+        u = [x["url"] for x in json.loads(ouvrir(R, IPA).read())["result"]["resources"] if x["format"] == "XLSX"][0]; f = "/tmp/it/e.xlsx"; charge(u, f); d = pd.read_excel(f, dtype=str); print(f"[it] IndicePA {len(d)} ; {list(d.columns)}", flush=True)
+        q = {re.sub(r"\W", "_", c.lower()): c for c in d.columns}; g = lambda *m: next((d[q[k]] for k in m if k in q), pd.Series(None, index=d.index, dtype=object))
+        for c, n, t, a, z, w in zip(g("codice_fiscale_ente", "codice_fiscale"), g("denominazione_ente", "denominazione"), g("tipologia", "tipologia_istat"), g("indirizzo"), g("cap"), g("sito_istituzionale")):
+            ajoute(c, n, "Italie, IndicePA (AgID), organismes publics", 1000); c = str(c).strip()
+            if c in N:
+                X.setdefault(c, {}).update({k: v for k, v in (("forme_brute", t), ("x_adresse", a), ("code_postal", z), ("x_site", w)) if isinstance(v, str) and v.strip()})
+        compte("IndicePA")
+    except Exception as e:
+        print(f"[it] IndicePA : {type(e).__name__} {str(e)[:150]}", flush=True)
+    try:
+        if not R.permis(CINQ):
+            raise RuntimeError("robots.txt")
+        x = ouvrir(R, CINQ).read().decode("utf-8", "replace"); U = list(dict.fromkeys(re.findall(r'href="([^"]+5x1000[^"]+elenco-destinatari[^"]+)"', x))); print(f"[it] 5x1000 : {len(U)} fichiers", flush=True)
+        for u in U:
+            f = "/tmp/it/c.bin"; charge(urllib.parse.urljoin(CINQ, u), f); b = open(f, "rb").read(5)
+            if b[:4] == b"%PDF":
+                print(f"[it] {u[-40:]} : PDF {os.path.getsize(f)} o, laissé", flush=True); continue
+            if b[:2] == b"PK" or b[:4] == b"\xd0\xcf\x11\xe0":
+                d = pd.read_excel(f, dtype=str, header=None)
+            else:
+                t = open(f, "rb").read(); t = t.decode("utf-8") if b"\xc3" in t else t.decode("latin-1"); l = t.split("\n"); d = pd.DataFrame([y.strip().split(max(";|\t,", key=l[min(3, len(l) - 1)].count)) for y in l])
+            i = next((j for j in range(min(15, len(d))) if any(re.search(r"(?i)fiscale", str(v)) for v in d.iloc[j])), None)
+            if i is None:
+                print(f"[it] {u[-40:]} : en-tête introuvable, {d.shape}, début {b!r}", flush=True); continue
+            T = [re.sub(r"\s+", " ", str(v)).strip().lower() for v in d.iloc[i]]; print(f"[it] {u[-40:]} : {len(d)} lignes, colonnes {T}"[:600], flush=True); j = lambda m: next((k for k, v in enumerate(T) if re.search(m, v)), None)
+            ci, ni, vi, ri = j("fiscale"), j("denominazione|ragione"), j("comune|citt"), j("regione")
+            for r in d.iloc[i + 1:].itertuples(index=False):
+                c = str(r[ci] or "").strip(' "'); c = c.zfill(11) if c.isdigit() else c; ajoute(c, r[ni], CPM)
+                if c in N:
+                    y = X.setdefault(c, {}); y["ville"] = y.get("ville") or (str(r[vi]).strip(' "').title() if vi is not None and r[vi] else None); y["x_region"] = y.get("x_region") or (str(r[ri]).strip(' "').title() if ri is not None and r[ri] else None)
+        compte("5 pour mille")
+    except Exception as e:
+        print(f"[it] 5x1000 : {type(e).__name__} {str(e)[:150]}", flush=True)
+    F = {m for m, k in PR.items() if k >= 5}; print(f"[it] {len(F)} prénoms appris", flush=True)
+    def seul(n):   # commerçant ou professionnel : un nom de personne, ou « enseigne DI NOM PRÉNOM », sans mot de société
+        if SOC.search(n):
+            return False
+        t = re.findall(r"[^\W\d_]+", re.split(r"(?i)\bdi\b", n)[-1].upper())
+        return 2 <= len(t) <= 4 and any(m in F for m in t)
+    V = []
+    for c, d in N.items():
+        n, (k, s) = max(d.items(), key=lambda q: (q[1][0], len(q[0]))); e = seul(n); x = X.get(c, {}); V.append({"numero": c, "nom": n, "source": s, "individuelle": e, **({} if e else x)})
+    d = pd.DataFrame(V); d["id"] = "it:" + d["numero"]; d["numero_registre"] = d["numero"]; d["pays"] = "it"; d["statut"] = "autre"; d["licence"] = d["source"].map(LIC)
+    print(f"[it] {len(d)} entreprises lues ; individuelles {int(d['individuelle'].sum())} ; sources {d['source'].value_counts().to_dict()}", flush=True)
+    return d, der
+
+
+def reunir(R, d):
+    """La base d'avant reste ; ses lignes prennent le numéro fiscal quand il est connu, les variantes de nom d'un même numéro sont réunies, aucun numéro de personne n'est gardé."""
+    pd = R.pd; R.r2().download_file("openfirm-site", "_state/europe/it/entreprises.parquet", "/tmp/anc.parquet"); a = pd.read_parquet("/tmp/anc.parquet").reindex(columns=R.COLS); t = len(a)
+    try:
+        R.r2().download_file("openfirm-site", "_state/europe/it/details.parquet", "/tmp/anc-d.parquet"); z = pd.read_parquet("/tmp/anc-d.parquet").drop_duplicates("id"); z = z.rename(columns=lambda c: c if c == "id" else "x_" + c); print(f"[it] détails d'avant : {len(z)} {list(z.columns)}", flush=True); a = a.merge(z, on="id", how="left")
+    except Exception as e:
+        print(f"[it] pas de détails d'avant ({type(e).__name__} {str(e)[:60]})", flush=True)
+    a = a[~a["source"].fillna("").str.startswith("Annuaire Peppol") | a["numero"].fillna("").map(valable)].copy()
+    reg = a["numero_registre"].fillna("").astype(str).str.upper(); p = reg.str.contains(PERSO, regex=True) | a["numero"].fillna("").astype(str).str.fullmatch(PERSO)
+    print(f"[it] base d'avant : {t} lignes, {int(p.sum())} numéros de personne effacés", flush=True); a.loc[p, "numero_registre"] = None
+    cf = reg.str.extract(r"(?<![0-9])([0-9]{11})$")[0].fillna(""); cf = cf.where(cf.map(valable), ""); g = a["numero"].fillna("").astype(str); cf = cf.where(cf.ne(""), g.where(g.map(valable), ""))
+    cle = lambda s: s.fillna("").astype(str).str.upper().str.replace(r"[^\w]", "", regex=True); n = cle(d["nom"]); u = ~n.duplicated(keep=False); par = dict(zip(n[u], d["numero"][u])); tous = set(n); m = cle(a["nom"])
+    seul = cf.eq("") & ~m.duplicated(keep=False); nom = m.where(seul).map(par).fillna(""); print(f"[it] numéro fiscal connu {int(cf.ne('').sum())}, trouvé par le nom {int(nom.ne('').sum())}", flush=True); cf = cf.where(cf.ne(""), nom)
+    vide = cf.eq("") & m.isin(tous) & a["lei"].isna(); a["_cf"] = cf; a = a[~vide]; a["_o"] = a["lei"].isna().astype(int) * 2 + a["statut"].ne("actif").astype(int); a = a.sort_values("_o", kind="stable")
+    dbl = a["_cf"].ne("") & a.duplicated("_cf"); perdu = dbl & a["lei"].isna(); print(f"[it] variantes de nom réunies {int(perdu.sum())}, même nom sans numéro {int(vide.sum())}, autres LEI du même numéro gardés {int((dbl & ~perdu).sum())}", flush=True)
+    ok = a["_cf"].ne("") & ~dbl; a.loc[ok, "numero"] = a.loc[ok, "_cf"]; a.loc[ok, "numero_registre"] = a.loc[ok, "_cf"]; a.loc[ok, "id"] = "it:" + a.loc[ok, "_cf"]; a = a[~perdu].drop(columns=["_o", "_cf"])
+    s = d.set_index("numero"); k = a["numero"].where(a["numero"].isin(s.index))
+    for c in [c for c in d.columns if c.startswith("x_")] + ["ville", "code_postal", "forme_brute"]:
+        v = k.map(s[c]) if c in s else None
+        if v is not None:
+            o = a[c].astype(object) if c in a else pd.Series(None, index=a.index, dtype=object); o = o.where(o.notna() & ~o.astype(str).str.contains("non précisée"), None); a[c] = o.where(o.notna(), v)
+    v = k.map(s["individuelle"]); a["individuelle"] = a["individuelle"].astype(object).where(a["individuelle"].notna(), v).fillna(False).astype(bool) | (a["lei"].isna() & v.fillna(False).astype(bool)) | (p.reindex(a.index) & a["lei"].isna())
+    r = d[~d["numero"].isin(set(a["numero"]))]; print(f"[it] {len(a)} lignes d'avant gardées, {int(k.notna().sum())} complétées, {len(r)} nouvelles", flush=True)
+    o = pd.concat([a, r], ignore_index=True); o["individuelle"] = o["individuelle"].fillna(False).astype(bool)
+    if o["id"].duplicated().any() or o["numero_registre"].fillna("").astype(str).str.contains(PERSO, regex=True).any():
+        raise RuntimeError("it : numéro répété ou numéro de personne")
+    x = [c for c in o.columns if c.startswith("x_")]; o.loc[o["individuelle"], x] = None
+    print(f"[it] total {len(o)} ; remplis {({c: int(o[c].notna().sum()) for c in o.columns})}", flush=True)
+    return o
+
+
+def sonde(R):
+    d, der = lire(R); reunir(R, d)
 
 
 def recolte(R):
-    raise RuntimeError("it : pas encore")
+    d, der = lire(R)
+    if len(d) < 300000:
+        raise RuntimeError(f"it : {len(d)} entreprises lues, trop peu")
+    R.ecrire("it", reunir(R, d), {"source": "ANAC (attributaires, SOA), registre des aides (extrait), IndicePA, 5 pour mille, TED, GLEIF, Peppol", "licence": "CC BY-SA 4.0 et CC BY 4.0 selon la source, voir chaque ligne", "etat": der, "lu_le": time.strftime("%Y-%m-%d"), "partiel": True,
+                                  "note": "PARTIEL : entreprises connues par leur numéro fiscal (marchés publics depuis 2007, aides publiques, identifiants LEI, Peppol) ; pas le registre complet (payant) ; situation au registre connue seulement avec un LEI"})
