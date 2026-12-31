@@ -53,14 +53,39 @@ def chaines(R, hotes):   # serveurs qui oublient leur certificat intermédiaire 
     return ctx
 
 
+def cases(tb):
+    return [[re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", re.sub(r"(?i)<br\s*/?>|</p>|</div>", " ¦ ", c)))).strip(" ¦") for c in re.findall(r"(?is)<t[hd][^>]*>(.*?)</t[hd]>", l)] for l in re.findall(r"(?is)<tr.*?(?=<tr|</table|$)", tb)]
+
+
 def sonde(R):
+    import subprocess, sys, collections
     P = R.Poli()
-    for u in ["http://cbcctg.gov.bd/" + x + "/" for x in ("active-bond-license-list", "suspended-license-list", "bin-lock-list", "gb-lock-list", "close-bond-license-list", "cancel-bond-license-list")] + ["http://hospitaldghs.gov.bd/" + x + "/" for x in ("list-of-private-clinics", "list-of-private-diagnostics", "list-of-blood-bank", "list-of-dialysis-center", "list-of-icu-ccu-in-private-facility")] + ["https://www.sec.gov.bd/public-ltd-company", "https://www.sec.gov.bd/re-listing", "https://license.bb.org.bd", "https://www.bb.org.bd/en/index.php/financialactivity/bankfi"]:
-        t = voir(R, P, u, liens=r"(?i)private|listing|registered|licen[sc]e|page[=/]\d+|\.xls|\.pdf|\.csv|docs.google", n=25); forme(R, t)
-        if len(t) > 3000:
-            print("     ajax :", re.findall(r"""(?:url|ajax|ajaxurl|action)["']?\s*[:=(]\s*["']([^"']+)["']""", t)[:8], "options", len(re.findall("<option", t)), "li", len(re.findall("<li", t)), "p", len(re.findall("<p", t)), flush=True)
-    t = voir(R, P, "https://www.sec.gov.bd/", liens=r"(?i)compan|list|licen|intermed|broker|issuer|asset|merchant", n=60)
-    t = voir(R, P, "https://www.bepza.gov.bd/", liens=r"(?i)enterpr|investor|industr|zone|compan", n=60, menu=4000)
-    for a, b, z in (("contract-award", "contract-award-list", (600, 800, 900)), ("noa-award", "noa-award-list", (250, 300, 350, 400))):
-        for k in z:
-            t = voir(R, P, f"https://bppa.gov.bd/{a}/{b}.html?page={k}", liens=r"page=\d+", n=3); print("      ", (re.findall(r"awards-(\d+)\.html", t) or [0])[0], flush=True)
+    subprocess.run([sys.executable, "-m", "pip", "install", "-q", "pdfplumber"], check=True); import pdfplumber
+    for x in ("license/status-active", "license/status-suspended", "licenstatus/close", "licenstatus/cancel", "bin/lock-list", "gb/lock-list"):
+        t = voir(R, P, "https://www.cbcctg.gov.bd/wp-json/" + x)
+        try:
+            j = json.loads(t); j = j if isinstance(j, list) else next((v for v in j.values() if isinstance(v, list)), [j]) if isinstance(j, dict) else j
+            print("     ", len(j), type(j[0]).__name__, list(j[0])[:20] if isinstance(j[0], dict) else len(j[0]), [R.masque(v)[:50] for v in (j[0].values() if isinstance(j[0], dict) else j[0])][:14], flush=True)
+        except Exception as x:
+            print("      pas de JSON", type(x).__name__, flush=True)
+    B = "http://hospitaldghs.gov.bd/wp-content/uploads/2020/01/"
+    for f in ("Private-Hospital-Clinic-New-upto-14-January-2020.pdf", "Private-Hospital-Clinic-Renew-upto-14-January-2020.pdf", "Diagnostic-Center-New-upto-14-January-2020.pdf", "Diagnostic-Center-Renew-upto-14-January-2020.pdf", "Blood-Bank-New-upto-14-January-2020.pdf"):
+        try:
+            c, e, b = P.lire(B + f, timeout=200); open("/tmp/h.pdf", "wb").write(b)
+            with pdfplumber.open("/tmp/h.pdf") as d:
+                tb = d.pages[0].extract_tables(); tc = d.pages[len(d.pages) // 2].extract_tables(); print(f"[bd] {f} : {c} {len(b)} o, {len(d.pages)} pages, {[(len(x), len(x[0])) for x in tb + tc]} ; en-tête {tb[0][:1] if tb else (d.pages[0].extract_text() or '')[:80]}", flush=True)
+                for l in (tb[0][1:3] + tc[0][:2] if tb and tc else []):
+                    print("      ", [R.masque(x) for x in l], flush=True)
+        except Exception as x:
+            print(f"[bd] {f} : {type(x).__name__} {str(x)[:120]}", flush=True)
+    for u in ("https://www.sec.gov.bd/public-ltd-company", "https://www.sec.gov.bd/private-ltd-company"):
+        t = voir(R, P, u, liens=r"page=|ltd-company", n=20); T = [l for l in cases(t) if len(l) > 3]; print("     ", len(T), T[:1], collections.Counter(re.sub(r"[\d,./-]+", "9", l[2])[:30] for l in T).most_common(5), flush=True)
+    for a, k in (("contract-award", 0), ("contract-award", 100), ("contract-award", 300), ("noa-award", 0), ("noa-award", 200)):
+        t = voir(R, P, f"https://bppa.gov.bd/{a}/{a}-list.html?page={k}"); q = 6 if a[0] == "c" else 4
+        print("     ", [[R.masque(l[q])[:60], len(l[q])] for l in cases(t) if len(l) > 6 and l[0].strip().isdigit()][:10], flush=True)
+        n = (re.findall(r"awards-(\d+)\.html", t) or [0])[0]
+        if n and k < 101:
+            t = voir(R, P, f"https://bppa.gov.bd/{a}-details/{a}s-{n}.html"); L = [x for l in cases(t) for x in l if x and x != ":"]
+            print("      libellés :", [x[:40] if re.search("(?i)^(name|location|address|contract|consultant|supplier|date|status|was|if|procure|proposed|agency|ministry|evalu)", x) and len(x) < 60 and not re.search(r"\d", x) else "~" + str(len(x)) for x in L], flush=True)
+    t = voir(R, P, "https://nbr.gov.bd//frontend_controllers/efd_controller/index/eng"); T = [l for l in cases(re.findall(r"(?is)<table.*?</table>", t)[0]) if len(l) == 6]
+    print("      EFD", len(T), "catégories", collections.Counter(l[4] for l in T).most_common(12), "noms distincts", len({l[1].lower() for l in T}), "couples", len({(l[1].lower(), l[2].lower()) for l in T}), flush=True)
