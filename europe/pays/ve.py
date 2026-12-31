@@ -20,54 +20,65 @@ def voir(R, P, u, liens=r"(?i)empres|contrat|provee|regist|listad|consult|autori
     return b
 
 
-def chaine(R, *hotes):
-    """Serveurs qui n'envoient pas leur certificat intermédiaire : vérification entière avec l'intermédiaire publié par l'autorité, puis lecture ordinaire."""
-    import http.client, urllib.request
-    C = {}
-    for h in hotes:
+def pdft(b):
+    import subprocess
+    open("/tmp/g.pdf", "wb").write(b); subprocess.run("which pdftotext >/dev/null || (sudo apt-get -qq update && sudo apt-get -qq install -y poppler-utils) >/dev/null 2>&1; pdftotext -layout /tmp/g.pdf /tmp/g.txt", shell=True)
+    return open("/tmp/g.txt", encoding="utf8", errors="replace").read()
+
+
+def flux(t):   # données de la page (Next.js) remises bout à bout
+    return "".join(json.loads('"' + q + '"') for q in re.findall(r'self\.__next_f\.push\(\[1,"((?:[^"\\]|\\.)*)"\]\)', t))
+
+
+def objets(s, cle):
+    """Listes JSON qui suivent la clé donnée."""
+    d = json.JSONDecoder()
+    for m in re.finditer(r'"%s":(?=\[)' % cle, s):
         try:
-            C[h] = R.contexte_chaine(h)
-        except Exception as x:
-            print("[ve] chaîne", h, type(x).__name__, str(x)[:120], flush=True)
-    class H(urllib.request.HTTPSHandler):
-        def https_open(self, r):
-            c = C.get(r.host.split(":")[0]); return self.do_open(http.client.HTTPSConnection, r, **({"context": c} if c else {}))
-    urllib.request.install_opener(urllib.request.build_opener(H))
+            yield m.start(), d.raw_decode(s, m.end())[0]
+        except ValueError:
+            pass
+
+
+def forme(R, o, p="", n=0):
+    if isinstance(o, dict):
+        return "{" + ", ".join(f"{k}:{forme(R, v, k, n + 1)}" for k, v in list(o.items())[:30]) + "}"
+    if isinstance(o, list):
+        return f"[{len(o)}×{forme(R, o[0], p, n + 1) if o else ''}]"
+    return R.masque(o)[:25] if isinstance(o, str) else type(o).__name__
 
 
 def sonde(R):
-    chaine(R, "www.bcv.org.ve", "bcv.org.ve"); P = R.Poli()
-    voir(R, P, "https://www.bcv.org.ve/robots.txt", muet=True)
-    S = r"(?i)dicom|subasta|sicad|sicot|adjudic|resultado|listado"
-    vus = set(); f = ["https://www.bcv.org.ve/", "https://www.bcv.org.ve/sistema-de-divisas/dicom", "https://www.bcv.org.ve/c5/dicom/", "http://www.bcv.org.ve/c5/dicom/pdf/resultados/ADJUDICADOS-SUBASTA-CS-SO-004-17.pdf", "https://www.bcv.org.ve/system/files/resultadosubasta/no_adjudicados_subasta_cs-so-005-17.pdf",
-                      "https://www.bcv.org.ve/system/files/resultadosubasta/adjudicados_subasta_cs-so-005-17.pdf", "https://www.bcv.org.ve/sitemap.xml", "https://www.bcv.org.ve/system/files/documentos/comunicado_resultados_subasta_18_15.06.18_0.pdf"]; n = 0
-    while f and n < 45:
-        u = f.pop(0)
-        if u in vus:
-            continue
-        vus.add(u); n += 1; b = voir(R, P, u, liens=S, n=60, timeout=60)
-        if b[:4] == b"%PDF" or not b:
-            continue
-        t = b.decode("utf-8", "replace")
-        f += [v for v in dict.fromkeys(urllib.parse.urljoin(u, q) for q in re.findall(r'''href=["']([^"'#]+)''', t) if re.search(S, q)) if v not in vus and "bcv.org.ve" in v and not v.lower().endswith((".pdf", ".xls", ".xlsx"))]
-        if n == 1:
-            print("   menu", [q[:90] for q in dict.fromkeys(re.findall(r'''href=["']([^"'#]+)''', t))][:120], flush=True)
-    W = dict(liens=r"(?i)empres|regist|listad|autoriz|operador|\.pdf|\.xls|\.csv|habilit|sujetos|sociedad|corretaj|directorio|institucion|page=|rtn|prestador|agencia", n=70)
-    for u in ("https://www.sudeaseg.gob.ve/sujetos-regulados", "https://sudeban.gob.ve/index.php/wp-json/wp/v2/pages?per_page=100&_fields=slug,link", "https://conatel.gob.ve/wp-json/wp/v2/pages?per_page=100&_fields=slug,link", "https://www.mintur.gob.ve/rtn", "https://www.mintur.gob.ve/licencia", "https://turismonac.mintur.gob.ve", "https://www.mintur.gob.ve/categorizacion",
-              "http://www.bancoex.gob.ve/", "http://www.minec.gob.ve/", "https://conatel.gob.ve/telecomunicaciones/", "https://www.inac.gob.ve/index.php/wp-json/wp/v2/pages?per_page=100&_fields=slug,link", "https://www.sundde.gob.ve/index.php?rest_route=/wp/v2/pages&per_page=100&_fields=slug,link",
-              "https://sudeban.gob.ve/index.php/wp-json/wp/v2/media?per_page=100&media_type=application&_fields=source_url&search=listado", "https://conatel.gob.ve/wp-json/wp/v2/media?per_page=100&search=habilit&_fields=source_url", "https://conatel.gob.ve/wp-json/wp/v2/media?per_page=100&search=listado&_fields=source_url", "https://conatel.gob.ve/wp-json/wp/v2/media?per_page=100&search=operador&_fields=source_url"):
-        b = voir(R, P, u, **W)
-        if "wp" in u and b[:1] == b"[":
-            try:
-                print("    ", [(x.get("slug") or x.get("source_url", ""))[-70:] for x in json.loads(b)], flush=True)
-            except Exception:
-                pass
-    for u in ("https://www.sudeaseg.gob.ve/api/access", "https://www.sudeaseg.gob.ve/otros-registros", "https://www.sudeaseg.gob.ve/sujetos-regulados"):
-        t = voir(R, P, u, muet=True).decode("utf-8", "replace")
-        if t[:1] == "{":
-            print("    collections", list(json.loads(t).get("collections", {})), flush=True)
-        else:
-            print("    clés", sorted({k: 0 for k in re.findall(r'\\"([a-zA-Z_]{3,30})\\":', t)})[:120], "h", re.findall(r"<h[1-4][^>]*>([^<]{3,60})<", t)[:15], "lignes", t.count("<tr"), "fichiers", len(set(re.findall(r"/api/media/file/[^\"\\]+", t))), flush=True)
+    P = R.Poli()
+    for u in ("https://www.sudeaseg.gob.ve/sujetos-regulados", "https://www.sudeaseg.gob.ve/otros-registros"):
+        s = flux(voir(R, P, u, muet=True).decode("utf-8", "replace")); print("   flux", len(s), "J-", len(re.findall(r"\bJ-?\d{7,9}", s)), flush=True)
+        for k in ("titulo", "totalRegistrados", "tipoSujeto", "tipoPersona"):
+            print("   ", k, R.pd.Series(re.findall(r'"%s":("[^"]*"|\d+)' % k, s)).value_counts().head(40).to_dict() if k != "tipoSujeto" else len(re.findall(k, s)), flush=True)
+        for k in ("registros", "juridicas", "contenido", "categorias", "informacion", "especiales"):
+            for i, l in objets(s, k):
+                print("   ", k, i, len(l), forme(R, l[0])[:500] if l else "", flush=True)
+        for m in list(re.finditer(r'"(?:registros|juridicas|naturales|informacion)":', s))[:12]:
+            print("    près", R.masque(s[m.start():m.end() + 30]), flush=True)
+    L = json.loads(voir(R, P, "https://conatel.gob.ve/wp-json/wp/v2/media?per_page=100&search=PARA-LA-WEB&_fields=source_url", muet=True) or b"[]") + json.loads(voir(R, P, "https://conatel.gob.ve/wp-json/wp/v2/media?per_page=100&search=Operadores-EERT&_fields=source_url", muet=True) or b"[]")
+    L = [x["source_url"] for x in L if x["source_url"].endswith((".pdf", ".xls", ".xlsx"))]; print("   conatel", len(L), flush=True)
+    vu = set()
+    for u in L[:14]:
+        b = voir(R, P, u, muet=True); t = pdft(b) if b[:4] == b"%PDF" else ""
+        print("    ", u[-60:], "pages", t.count("\f"), "car.", len(t), "RIF", len(set(re.findall(r"[JG]\s?-?\s?\d{8}\s?-?\s?\d", t))), "C.A.", len(re.findall(r"C\.?\s?A\.?\b", t)), [R.masque(l)[:60] for l in t.splitlines() if l.strip()][6:10], flush=True)
+        l = [x for x in t.splitlines()[:25] if re.search(r"(?i)nombre|raz[oó]n|rif|operador", x)]; print("      en-tête", [re.sub(r"\s+", " ", x)[:150] for x in l[:2]], flush=True)
+    t = voir(R, P, "https://conatel.gob.ve/telecomunicaciones/", muet=True).decode("utf-8", "replace")
+    print("   conatel fichiers", [q[-75:] for q in dict.fromkeys(re.findall(r'href="([^"]+\.(?:pdf|xlsx?|csv|ods))"', t)) if not re.search("GUIA|Guia", q)][:60], flush=True)
+    for sl in ("casas-de-cambio", "sociedades-de-garantia", "sociedades-de-capitalizacion", "oficinas-de-representacion", "instituciones-de-tecnologia-financiera-del-sector-bamcario", "registro-proveedores-puntos-de-venta", "entidad-en-proceso-de-liquidacion", "bancario", "organismos-del-estado", "operadores-cambiarios-fronterizos", "registro-de-profesionales-externos", "directorio-bancario-intra"):
+        t = voir(R, P, f"https://sudeban.gob.ve/index.php/{sl}/", muet=True).decode("utf-8", "replace")
+        print("     tr", t.count("<tr"), "C.A.", len(re.findall(r"C\.\s?A\.", t)), "titres", len(re.findall(r"<h[2-6]", t)), "fichiers", [q[-60:] for q in dict.fromkeys(re.findall(r'href="([^"]+\.(?:pdf|xlsx?))"', t))][:8], flush=True)
+    for u in ("https://www.inac.gob.ve/index.php/empresas/", "https://www.inac.gob.ve/index.php/certificados/", "https://www.inac.gob.ve/index.php/certificaciones-aeronauticas/"):
+        t = voir(R, P, u, liens=r"(?i)empres|listad|\.pdf|xls").decode("utf-8", "replace"); print("     tr", t.count("<tr"), "C.A.", len(re.findall(r"C\.\s?A\.", t)), flush=True)
+    voir(R, P, "https://www.mintur.gob.ve/rtn", liens=".")
+    t = voir(R, P, "https://sapi.gob.ve/", muet=True).decode("utf-8", "replace"); print("   sapi", [q[:90] for q in dict.fromkeys(re.findall(r'href="([^"#]+)', t)) if not re.search(r"\.(?:css|png|jpg|svg|webp)", q)][:110], flush=True)
+    for u in ("https://webpi.sapi.gob.ve/", "https://sapi.gob.ve/boletines/", "https://sapi.gob.ve/wp-json/wp/v2/pages?per_page=100&_fields=slug", "https://sapi.gob.ve/wp-json/wp/v2/media?per_page=100&search=boletin&_fields=source_url", "http://www.imprentanacional.gob.ve/", "http://www.gacetaoficial.gob.ve/gacetas/filtro-avanzado"):
+        b = voir(R, P, u, liens=r"(?i)bolet|\.pdf|marca|consult"); 
+        if b[:1] == b"[":
+            print("    ", [list(x.values())[0][-70:] for x in json.loads(b)], flush=True)
 
 
 def recolte(R):
