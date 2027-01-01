@@ -6,7 +6,9 @@ CCIAS = "Chambre de commerce, d'industrie et d'agriculture de Saïda et du Liban
 IND = "Liban, ministère de l'Industrie (guide industriel, établissements licenciés)"
 PPA = "Liban, Autorité des marchés publics (fournisseurs)"
 LIC = "licence non précisée"
-LETTRES = "اeaoiuيوylrnstرمنلبدسعتحfhxkقكفشزجخطصضغظثذأإآةىئءdmcbgpvwjqz0123456789"
+RECHERCHES = [("work_type", m) for m in "aei"] + [("company_name", m) for m in "اeaoiuيوylrnstرمنلبدسعتdmcbgp0123"]
+ZAHLE = "Chambre de commerce, d'industrie et d'agriculture de Zahlé et de la Bekaa (annuaire des membres)"
+TITULAIRE = re.compile(r"\s*[-/(–،]*\s*\b(?:ل|و)?(?:صاحب|صاحبت|[اأ]صحاب)(?:ها|هما|هم|ه)\b.*$")   # « مؤسسة X لصاحبها Y » : le nom du propriétaire n'est pas gardé
 SOC = re.compile(r"(?i)شركة|شركات|ش\s*\.?\s*م\s*\.?\s*[لم]|\bs\.?\s*a\.?\s*l\b|\bs\.?\s*a\.?\s*r\.?\s*l\b|\bltd\b|\bllc\b|\bl\.l\.c|\binc\b|\bcompany\b|\bco\b|\bcorp|\bholding\b|\boffshore\b|\bgroup\b|\bbank\b|\bsté\b|\bst[eé] ")
 PUBLIC = re.compile(r"(?i)^\W*(?:وزارة|بلدية|اتحاد بلديات|إتحاد بلديات|محافظة|قائمقامية|قيادة الجيش|الجيش اللبناني|المديرية العامة|مديرية|رئاسة|مجلس (?:النواب|الوزراء)|ministry|municipality|municipalit[eé]|test\b)")
 
@@ -21,6 +23,10 @@ def lire(P, u, essais=3, timeout=300):
         if c == 200:
             return e, (gzip.decompress(b) if b[:2] == b"\x1f\x8b" else b).decode("utf-8", "replace")
     raise RuntimeError(f"HTTP {c}")
+
+
+def enseigne(n):
+    c = TITULAIRE.sub("", re.sub(r"^\s*السادة\s+", "", n or "")).strip(" -/()"); return c if len(c) > 3 else n
 
 
 def jour(v):
@@ -62,9 +68,9 @@ def industrie(P, T):
 
 def chambre(P, villes):
     S, sans, total = {}, 0, None
-    for m in LETTRES:
+    for c, m in RECHERCHES:
         try:
-            _, x = lire(P, "https://www.ccias.org.lb/directory?company_name=" + urllib.parse.quote(m), 1, 600)
+            _, x = lire(P, "https://www.ccias.org.lb/directory?" + c + "=" + urllib.parse.quote(m), 1, 600)
         except Exception as z:
             print(f"[lb] chambre, une lettre : {type(z).__name__} {str(z)[:100]}", flush=True)
             if type(z).__name__ == "Refus":
@@ -82,9 +88,27 @@ def chambre(P, villes):
             S[k] = {"numero": k, "nom": n, "forme_brute": t, "date_debut": jour(g("Establish Date")), "ville": v if cle(v) in villes else None, "activite_brute": (g("Works In") or "")[:400] or None, "source": CCIAS,
                     "individuelle": ind if t else None, "x_adresse": None if ind else a, "x_district": g("Districts"), "x_classe": g("Level")}
         sans = 0 if len(S) > av else sans + 1; print(f"[lb] chambre : +{len(S) - av}, {len(S)} sur {total}", flush=True)
-        if (total and len(S) >= total) or sans >= 12:
+        if (total and len(S) >= total) or sans >= 9:
             break
     return list(S.values())
+
+
+def zahle(P, villes):
+    import hashlib
+    S, p, fin = {}, 1, 1
+    while p <= fin:
+        _, x = lire(P, "https://www.cciaz.org.lb/english/membersearch.php?search=1&menu=127-local&parent=&lname=&ln_comm=&lkind=" + (f"&thispage={p}" if p > 1 else ""))
+        fin = max([fin] + [int(q) for q in re.findall(r"thispage=(\d+)", x)]); av = len(S); y = x[x.rfind("</form>"):]
+        for r in re.findall(r"(?is)<tr[^>]*>(.*?)</tr>", y):
+            c = [txt(q) for q in re.findall(r"(?is)<td[^>]*>(.*?)</td>", r)]
+            if len(c) != 5 or c[0] == "Company" or len(c[0]) < 2:
+                continue
+            k = "Z-" + hashlib.sha1((cle(c[0]) + "|" + cle(c[4])).encode()).hexdigest()[:10]; s = bool(SOC.search(c[0])); v = re.split(r"\s*[-–،,]\s*", c[4])[0].strip()
+            S[k] = {"numero": k, "nom": c[0], "ville": v if cle(v) in villes else None, "activite_brute": c[3][:400] or None, "source": ZAHLE, "individuelle": False if s else None, "x_adresse": (c[4] or None) if s else None}
+        if len(S) == av:   # page répétée ou vide : fin
+            print(f"[lb] Zahlé p{p} : rien de nouveau", flush=True); break
+        p += 1
+    print(f"[lb] Zahlé : {len(S)} membres, {fin} pages", flush=True); return list(S.values())
 
 
 def marches(P):
@@ -122,30 +146,21 @@ def marches(P):
 def recolte(R):
     P = R.Poli(); T = lieux(P); I = industrie(P, T)
     villes = {cle(n) for n, _ in T.values() if n and not n[0].isdigit()}
-    C, M = chambre(P, villes), marches(P); D, vus = [], set()
-    print(f"[lb] lus : chambre {len(C)}, industrie {len(I)}, marchés {len(M)}", flush=True)
-    if len(C) < 20000 or len(I) < 6000 or len(M) < 9000:
-        raise RuntimeError("une des trois listes est incomplète, rien n'est écrit")
-    for L in (C, I, M):   # même nom dans deux listes : la première l'emporte ; à l'intérieur d'une liste, chaque numéro reste
+    C, Z, M = chambre(P, villes), zahle(P, villes), marches(P); D, vus = [], set()
+    print(f"[lb] lus : chambre {len(C)}, Zahlé {len(Z)}, industrie {len(I)}, marchés {len(M)}", flush=True)
+    if len(C) < 8000 or len(Z) < 1000 or len(I) < 6000 or len(M) < 14000:   # 1er passage complet : 8 443, 6 927 et 15 835
+        raise RuntimeError("une des quatre listes est incomplète, rien n'est écrit")
+    for L in (C, Z, I, M):   # même nom dans deux listes : la première l'emporte ; à l'intérieur d'une liste, chaque numéro reste
+        for q in L:
+            q["nom"] = enseigne(q["nom"])
         k = [cle(q["nom"] or "") for q in L]; D += [q for q, c in zip(L, k) if len(c) < 6 or c not in vus]; vus |= set(k)
     d = R.pd.DataFrame(D); d["pays"] = "lb"; d["id"] = "lb:" + d["numero"]; d["statut"] = "autre"; d["licence"] = LIC
     d = d[d["nom"].fillna("").str.len() > 1].drop_duplicates("id").reset_index(drop=True); print(f"[lb] réunies {len(d)} ; {d['source'].value_counts().tolist()} ; sociétés {int((d['individuelle'] == False).sum())}, individuelles {int((d['individuelle'] == True).sum())} ; remplies {(d.notna().mean() * 100).round().astype(int).to_dict()}", flush=True)
     d = R.avec_ancienne("lb", d)
-    R.ecrire("lb", d, {"source": " ; ".join((CCIAS, IND, PPA)), "licence": LIC, "lu_le": "2027-01-01", "registre": False, "partiel": True,
-                       "note": "Trois listes officielles réunies, sans le registre du commerce : toutes les entreprises inscrites à la Chambre de Saïda et du Liban-Sud, établissements industriels licenciés de tout le pays, fournisseurs de l'État. Beyrouth, Mont-Liban, Nord et Bekaa très partiels. Statut non publié."})
+    R.ecrire("lb", d, {"source": " ; ".join((CCIAS, ZAHLE, IND, PPA)), "licence": LIC, "lu_le": "2027-01-01", "registre": False, "partiel": True,
+                       "note": "Quatre listes officielles réunies, sans le registre du commerce : inscrits visibles de la Chambre de Saïda et du Liban-Sud (environ 8 400, pour 27 676 annoncés sur sa page), membres de celle de Zahlé et de la Bekaa, établissements industriels licenciés de tout le pays, fournisseurs de l'État. Beyrouth, Mont-Liban et Nord très partiels. Statut non publié."})
 
 
-def sonde(R):
-    P = R.Poli(); Z = "https://www.cciaz.org.lb/english/membersearch.php?menu=127-local&parent=115-local"
-    def voir(u, data=None, n=1200):
-        try:
-            c, e, b = P.lire(u, data=data, timeout=90); x = b.decode("utf-8", "replace"); print("\n==", u[:150], c, len(b)); return x
-        except Exception as z:
-            print("\n==", u[:150], type(z).__name__, str(z)[:150]); return ""
-    B = "https://www.cciaz.org.lb/english/membersearch.php?search=1&menu=127-local&parent=&lname=&ln_comm=%s&lkind=%s"; Q = urllib.parse.quote_plus
-    for a, k in (("", "بنوك تجارية"), ("شركة", ""), ("ا", ""), ("", "")):
-        x = voir(B % (Q(a), Q(k))); j = x.rfind("</select>"); y = re.sub(r"\s+", " ", x[j:]); print(a, k, "captcha" in x.lower(), "lignes", len(re.findall("<tr", y)), "pages", re.findall(r"(?:page|start|offset)\w*=\d+", y)[-4:]); print(y[:2500 if k or a == "ا" else 600]); print("FIN", txt(y[-3000:])[:500])
-    M = re.compile(r"(?i)tva|vat|list|compan|taxpayer|search|شرك|لائح|لوائح|مكلف|استعلام|xls|pdf")
-    for u in ("https://www.finance.gov.lb/ar-lb/Taxation/Companies/VAT", "https://eservices.finance.gov.lb/Tax_SearchEngine.aspx", "https://eservices.finance.gov.lb/"):
-        x = voir(u); y = txt(re.sub(r"(?is)<(script|style).*?</\1>", " ", x)); print(len(y), y[-1500:] if "VAT" in u else y[:1500], re.findall(r"(?i)<(?:input|select)[^>]+>", x)[-12:] if "VAT" not in u else "")
-        print(list({urllib.parse.unquote(h)[:120]: txt(l)[:50] for h, l in re.findall(r"(?is)<a[^>]+href=[\"']([^\"']+)[^>]*>(.*?)</a>", x) if M.search(urllib.parse.unquote(h) + txt(l))}.items())[-30:])
+def sonde(R):   # contrôle des motifs, sans demande réseau
+    for n in ("مؤسسة النور لصاحبها فلان", "السادة بنك ش م ل", "مؤسسة النور لاصحابها أ و ب", "شركة صاحب"):
+        print(enseigne(n))
