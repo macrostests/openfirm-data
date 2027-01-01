@@ -3,6 +3,7 @@ import html as H, io, json, re, subprocess, urllib.parse
 
 
 def sonde(R):
+    subprocess.run("which pdftotext || (sudo apt-get update -qq && sudo apt-get install -yqq poppler-utils)", shell=True, stdout=subprocess.DEVNULL)
     P = R.Poli()
     T = "https://transparencia.gob.sv/"
     def lire(u, data=None, h=None, t=90, maxi=None):
