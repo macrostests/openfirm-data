@@ -2,7 +2,7 @@
 {
 "forme": "SL",
 "libelle": "SL",
-"categorie": "AUTRE",
+"categorie": "LIMITEE",
 "elf": null,
 "total": 5066,
 "actives": 17
@@ -34,7 +34,7 @@
 {
 "forme": "SAU",
 "libelle": "SAU",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": null,
 "total": 197,
 "actives": 2

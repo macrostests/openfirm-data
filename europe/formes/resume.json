@@ -3737,12 +3737,12 @@
  },
  "ad": {
   "formes": 8,
-  "classees_pct": 44.34,
+  "classees_pct": 95.25,
   "elf_trouves": 4,
   "actives_par_categorie": {
-   "AUTRE": 476,
-   "LIMITEE": 32,
-   "ACTIONS": 1
+   "LIMITEE": 49,
+   "ACTIONS": 3,
+   "AUTRE": 457
   }
  }
 }
