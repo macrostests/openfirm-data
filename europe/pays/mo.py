@@ -43,7 +43,8 @@ def lire(R, P, montre=False):
                     if "subsidiaryList" in x:
                         pile += x["subsidiaryList"]; r.append((x.get("nameTc"), x.get("namePt"), None, False))
                     else:
-                        r.append((x.get("CommericalNameChinese"), x.get("CommericalNamePortuguese"), str(x.get("ExpiredDate") or "")[:10] if x.get("Status") == "生效" else "0", bool(propre(x.get("ChineseName")) or propre(x.get("PortugueseName")))))
+                        a, p, fin = propre(x.get("ChineseName")), propre(x.get("PortugueseName")), str(x.get("ExpiredDate") or "")[:10] if x.get("Status") == "生效" else "0"; soc = SOC_ZH.search(a) or SOC_PT.search(p)   # titulaire : une société, ou une personne (écartée)
+                        r.append((a, p, fin, False) if soc else (x.get("CommericalNameChinese"), x.get("CommericalNamePortuguese"), fin, bool(a or p)))
                 if montre:
                     print(genre, "champs", dict(Counter(k for x in (j if isinstance(j, list) else []) for k in x)))
             elif f.endswith(".xml"):
@@ -63,7 +64,7 @@ def lire(R, P, montre=False):
                 print(genre, "fichier", f, len(o), o[:300])
             for a, p, fin, pers in r:
                 a, p = propre(a), propre(p)
-                if not pers and (SOC_ZH.search(a) or SOC_PT.search(p)) and not re.match("廣東|珠海|橫琴|香港|深圳|北京", a):
+                if not pers and (SOC_ZH.search(a) or SOC_PT.search(p)) and not re.match("廣東|珠海|橫琴|香港|深圳|北京", a) and not re.search("(?i)hengqin|zhuhai", p):
                     L.append({"zh": a, "pt": p, "genre": genre, "fin": fin})
         print(f"[mo] {genre} : {lus} lignes, {len(L) - n0} sociétés", flush=True)
     return L
