@@ -25,31 +25,17 @@ def sonde(R):
         else:
             print("  B:", b[:n])
         return b
-    import socket, urllib.request
-    vrai = urllib.request.urlopen
-    def suivi(q, *a, **k):
-        try:
-            return vrai(q, *a, **k)
-        except Exception as x:
-            print("   ", getattr(q, "full_url", q), type(x).__name__, str(x)[:140]); raise
-    urllib.request.urlopen = suivi
-    etat = {}
-    for h in "creationdentreprise.sn www.creationdentreprise.sn e-ninea.ansd.sn www.marchespublics.sn www.ansd.sn adepme.sn investinsenegal.com data.gouv.sn itie.sn artp.sn www.impotsetdomaines.gouv.sn rccm.sn".split():
-        try:
-            ip = socket.gethostbyname(h)
-        except Exception as x:
-            print(h, "DNS", x); etat[h] = "dns"; continue
-        ok = R.permis(f"https://{h}/"); r = R.permis.__defaults__[0][f"https://{h}"]
-        etat[h] = "illisible" if r.disallow_all else "regles"
-        print(h, "DNS ok ; permis", ok, "; illisible", r.disallow_all, "; règles", str(r)[:300].replace("\n", " | "))
-    v("https://www.data.gouv.fr/api/1/datasets/marches-publics-du-senegal-publies-par-l-armp/", 3500)
-    v("https://ditp.sec.gouv.sn/", 800, 60, "liste|agr|entrep|doc|pdf")
-    v("https://budget.sec.gouv.sn/", 800, 60, "liste|agr|entrep|doc|pdf|march")
-    v("https://www.senelec.sn/marches", 800, 60, "attrib|fourn|march|pdf")
-    v("https://cciad.sn/", 100, 90, "entrepr|annuaire|member|membre|liste|cciad.sn/[a-z-]+/$")
-    v("https://arcop.sn/", 100, 90, "attrib|march|rapport|liste|exclu|noire|donn")
-    v("https://www.dgid.sn/", 100, 80, "liste|entrep|ninea|contrib|publi|download")
-    v("https://www.bmn.sn/", 100, 90, "entrep|liste|consult|agr|projet")
-    v("https://www.vie-publique.sn/", 500, 90, "entre|soci|ninea|journal|robots|docum")
-    v("https://oapi.int/publications/", 300, 60, "bopi|pdf")
-    v("https://rccm.sn/", 600)
+    import io, csv, collections
+    c, e, b = P.lire("https://api.github.com/repos/aliounedia/bce-data/git/trees/master?recursive=1"); print([(q["path"], q.get("size")) for q in json.loads(b)["tree"]])
+    for q in ("README.md", "scripts/scraper.js"):
+        v("https://raw.githubusercontent.com/aliounedia/bce-data/master/" + q, 5000)
+    c, e, b = P.lire("https://raw.githubusercontent.com/aliounedia/bce-data/master/datas/data.csv"); print(c, len(b), b[:900].decode("utf-8", "replace"))
+    l = b.decode("utf-8", "replace").splitlines(); print(len(l), "lignes ; milieu", l[len(l) // 2:len(l) // 2 + 4], "fin", l[-3:])
+    print("virgules", collections.Counter(q.count(",") for q in l).most_common(8), "points-virgules", collections.Counter(q.count(";") for q in l).most_common(5), "remplacement", b.decode("utf-8", "replace").count("\ufffd"))
+    c, e, b = P.lire("https://api.github.com/repos/aliounedia/bce-data/commits?path=datas/data.csv"); print([q["commit"]["committer"]["date"] for q in json.loads(b)][:5])
+    c, e, b = P.lire("https://www.data.gouv.fr/api/1/datasets/marches-publics-du-senegal-publies-par-l-armp/"); j = json.loads(b)
+    for r in j["resources"]:
+        print({k: r.get(k) for k in ("title", "url", "latest", "filesize", "format", "description")})
+        b = v(r["url"], 2500)
+        if not b: b = v(r["latest"], 2500)
+        print(b.count(b"\n"), "lignes")
