@@ -34,22 +34,28 @@ def _voir(P, R, u, motif=None, n=400, liens=40):
 
 
 def sonde(R):
-    try:
-        R.r2().download_file("openfirm-site", "_state/europe/af/entreprises.parquet", "/tmp/a.parquet")
-        a = R.pd.read_parquet("/tmp/a.parquet"); print("base actuelle", len(a), a["source"].value_counts().to_dict())
-    except Exception as x:
-        print("pas de base", x)
-    P = R.Poli()
-    M = r"compan|licen|list|regist|شرکت|لست|لیست|pdf|xls|search|verif"
-    for u in ["https://www.acbrip.gov.af/companyverification/", "https://acbrip.gov.af/", "https://acbr.gov.af/", "https://moci.gov.af/", "https://afghanistan.revenuedev.org/",
-              "https://afghanistan.revenuedev.org/owner", "https://dab.gov.af/node/14910", "https://dab.gov.af/node/14912", "https://momp.gov.af/node/804", "https://moph.gov.af/",
-              "https://atra.gov.af/", "https://acci.org.af/", "https://npa.gov.af/", "https://ageops.net/", "https://aop.gov.af/", "https://mof.gov.af/", "https://ard.gov.af/", "https://afda.gov.af/"]:
-        _voir(P, R, u, M)
-    for q in ("afghanistan companies", "afghanistan business", "afghanistan procurement contracts", "afghan company"):
-        for base in ("https://huggingface.co/api/datasets?limit=30&search=", "https://api.github.com/search/repositories?per_page=30&q=", "https://data.humdata.org/api/3/action/package_search?rows=30&q=", "https://zenodo.org/api/records?size=20&q="):
-            try:
-                c, e, b = P.lire(base + urllib.parse.quote(q), timeout=60); j = json.loads(b)
-                r = j if isinstance(j, list) else j.get("items") or (j.get("result") or {}).get("results") or (j.get("hits") or {}).get("hits") or []
-                print("##", base[:40], q, [str(x.get("full_name") or x.get("title") or x.get("id"))[:70] for x in r])
-            except Exception as x:
-                print("##", base[:40], q, type(x).__name__, str(x)[:100])
+    P = R.Poli(); J = {"Content-Type": "application/json"}
+    for u in ("https://afghanistan.revenuedev.org/", "https://ageops.net/", "https://atra.gov.af/"):
+        b = _voir(P, R, u, "."); h = b.decode("utf-8", "replace"); S = re.findall(r"<script[^>]+src=[\"']?([^\"' >]+)", h); print("SCRIPTS", S, h[:300] if len(h) < 300 else "")
+        if "revenuedev" in u:
+            for s in S[:12]:
+                v = urllib.parse.urljoin(u, s)
+                if urllib.parse.urlsplit(v).netloc == "afghanistan.revenuedev.org":
+                    try:
+                        c, e, b = P.lire(v); t = b.decode("utf-8", "replace"); print("JS", c, len(b), v, sorted(set(re.findall(r"https?://[^\"'` )]{6,90}|[\"'`]/?(?:api|data|static|owner|license|dashboard)[/\w.-]{2,80}", t)))[:80])
+                    except Exception as x:
+                        print("JS", v, type(x).__name__, x)
+    f = lambda g, pl, p=1: json.dumps({"filters": {"time_period": [{"start_date": "2007-10-01", "end_date": "2026-09-30"}], "award_type_codes": g, pl: [{"country": "AFG"}]}, "category": "recipient", "limit": 100, "page": p}).encode()
+    for g in (["A", "B", "C", "D"], ["02", "03", "04", "05"]):
+        for pl in ("recipient_locations", "place_of_performance_locations"):
+            for p in (1, 30, 60):
+                try:
+                    c, e, b = P.lire("https://api.usaspending.gov/api/v2/search/spending_by_category/recipient/", data=f(g, pl, p), entetes=J); j = json.loads(b)
+                    print("USA", g, pl, p, c, len(j.get("results", [])), j.get("page_metadata"), j.get("results", [])[:3], j.get("messages"), str(j)[:200] if c != 200 else "")
+                except Exception as x:
+                    print("USA", g, pl, p, type(x).__name__, x)
+    for u in ("https://api.usaspending.gov/api/v2/recipient/count/", ):
+        try:
+            c, e, b = P.lire(u, data=json.dumps({"keyword": "AFGHAN"}).encode(), entetes=J); print(u, c, b[:200])
+        except Exception as x:
+            print(u, x)
