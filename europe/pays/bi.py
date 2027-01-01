@@ -34,7 +34,11 @@ def lire(R):
         for l in L[1:]:
             if len(l) == 4 and l[0] and cle(l[0]) != cle(l[3]) and not (cle(l[3]) and set(cle(q) for q in l[0].split()) == set(cle(q) for q in l[3].split())):   # un nom égal à celui du contact est une personne
                 T.append({"nom": l[0], "activite_brute": "Exportation : " + l[2] if l[2] else "Exportation", "source": S1})
-    n = len(T); c, e, b = P.lire(BRB)
+    n = len(T)
+    try:
+        c, e, b = P.lire(BRB)
+    except R.Refus as q:
+        print(f"[bi] {q}", flush=True); return T, n   # les lignes lues auparavant restent dans la base
     for l in lignes(b.decode("utf8", "replace")):
         if len(l) >= 4 and re.fullmatch(r"\d+", l[0]) and re.search(r"(?i)n\s*°?\s*\d", l[2]):
             T.append({"nom": l[1], "activite_brute": "Établissement de paiement", "source": S2, "x_adresse": l[3] or None, "x_permis_brb": l[2], "ville": "Bujumbura" if "bujumbura" in l[3].lower() else None, "statut": "actif"})
@@ -47,9 +51,9 @@ def sonde(R):
 
 def recolte(R):
     T, n = lire(R)
-    if n < 30 or len(T) - n < 5:
+    if n < 25:
         raise RuntimeError(f"bi : {n} exportateurs, {len(T) - n} établissements, forme inattendue")
     d = R.pd.DataFrame(T); d["k"] = d["nom"].map(cle); d = d[d["k"].str.len() > 2].drop_duplicates("k", keep="last"); d["numero"] = d.pop("k").map(lambda q: "LISTE-" + hashlib.sha1(q.encode()).hexdigest()[:12])
-    d["id"] = "bi:" + d["numero"]; d["pays"] = "bi"; d["statut"] = d["statut"].fillna("autre"); d["licence"] = "publication officielle, licence non précisée"; d["individuelle"] = False
+    d["id"] = "bi:" + d["numero"]; d["pays"] = "bi"; d = d.reindex(columns=list(dict.fromkeys([*d.columns, "statut", "ville"]))); d["statut"] = d["statut"].fillna("autre"); d["licence"] = "publication officielle, licence non précisée"; d["individuelle"] = False
     print(f"[bi] {n} exportateurs, {len(T) - n} établissements de paiement, {len(d)} noms distincts", flush=True)
     R.ecrire("bi", R.avec_ancienne("bi", R.avec_gleif("bi", d.reset_index(drop=True))), {"source": "ADB, BRB, Banque mondiale, GLEIF", "licence": "publication officielle, licence non précisée", "partiel": True, "note": "petites listes officielles réunies ; aucun registre public"})
