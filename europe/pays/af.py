@@ -93,10 +93,11 @@ def assembler(R, P, dire=print):
             k = cle(n); N[k][n] += 1; V[k].add(u.rsplit("/", 1)[1])
             if t:
                 T.setdefault(k, t)
-    for k, g in reunir(N, T).items():
+    vers = reunir(N, T)
+    for k, g in vers.items():
         if g != k:
             N[g].update(N[k]); V[g] |= V[k]
-    vers = reunir(N, T); N = {k: c for k, c in N.items() if vers.get(k) == k}
+    N = {k: c for k, c in N.items() if vers.get(k) == k}
     par = {}
     for k, t in {k: t for k, t in T.items() if k in N}.items():   # un numéro fiscal, deux orthographes : une seule société
         par.setdefault(t, []).append(k)
@@ -104,7 +105,7 @@ def assembler(R, P, dire=print):
         for k in K[1:]:
             N[K[0]].update(N.pop(k)); V[K[0]] |= V.pop(k); T.pop(k)
     d = R.pd.DataFrame([dict(k=k, nom=c.most_common(1)[0][0], x_tin=T.get(k), x_rapports=" ; ".join(sorted(V[k]))) for k, c in N.items()])
-    d["numero"] = [t or "AEITI-" + hashlib.sha1(k.encode()).hexdigest()[:10] for t, k in zip(d["x_tin"], d["k"])]
+    d["numero"] = [t if isinstance(t, str) else "AEITI-" + hashlib.sha1(k.encode()).hexdigest()[:10] for t, k in zip(d["x_tin"], d["k"])]
     d["id"] = "af:" + d["numero"]; d["pays"] = "af"; d["statut"] = "autre"; d["individuelle"] = False; d["activite_brute"] = "Secteur extractif"
     d["forme_brute"] = d["nom"].map(lambda x: "Limited" if re.search(r"(?i)\b(ltd|limited)$", x) else None)
     d["source"] = "AEITI (Afghanistan Extractive Industries Transparency Initiative), annexes des rapports"; d["licence"] = "licence non précisée"
@@ -120,7 +121,7 @@ def nouvelles(R, d):   # sans les sociétés déjà connues par une autre source
 
 
 def sonde(R):
-    d = assembler(R, R.Poli()); d, n = nouvelles(R, d); print(len(d), n, d["x_tin"].notna().sum(), d["id"].is_unique); print(d["nom"].sort_values().to_list())
+    d = assembler(R, R.Poli()); d, n = nouvelles(R, d); print(len(d), n, d["x_tin"].notna().sum(), d["id"].is_unique)
 
 
 def recolte(R):
