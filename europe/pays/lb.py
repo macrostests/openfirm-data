@@ -46,17 +46,26 @@ def sonde(R):
             print(u, type(z).__name__, str(z)[:140]); return ""
     def fiche(x):
         x = re.sub(r"(?is)<svg.*?</svg>", "", x); return re.sub(r"\s+", " ", x)
-    for h in ("www.ccias.org.lb", "www.ppa.gov.lb", "www.industry.gov.lb", "www.moph.gov.lb"):
-        print(h, re.sub(r"\s+", " ", l(f"https://{h}/robots.txt"))[:500])
-    x = l("https://www.ccias.org.lb/directory"); y = fiche(x); i = y.find("Member Number"); print(len(re.findall("Member Number", y)), y[i - 100:i + 3500]); i = y.find("data-count"); print("COMPTE", txt(y[i - 1500:i + 200]))
-    for q in ("company_name=a", "company_name=" + urllib.parse.quote("شركة"), "company_name=a&page=2", "page=2", "works_in=" + urllib.parse.quote("صيدا"), "member_number=100", "work_type=a"):
-        y = fiche(l("https://www.ccias.org.lb/directory?" + q)); n = re.findall(r"Member Number </th> <td>\s*(\d+)", y); print(q, len(y), len(n), n[:3], n[-3:], re.findall(r'id="search_result_title"[^>]*>([^<]+)', y), re.findall(r"[?&]page=\d+", y)[-3:])
-    for t in ("?per_page=3", ""):
+    import gzip, time
+    def gz(u):
+        c, e, b = P.lire(u, entetes={"Accept-Encoding": "gzip"}, timeout=300); n = len(b); b = gzip.decompress(b) if b[:2] == b"\x1f\x8b" else b; return n, b.decode("utf-8", "replace")
+    n, x = gz("https://www.ccias.org.lb/directory"); y = fiche(x); print("gzip", n, len(x)); Q = re.split(r'<div class="modal fade', y)[1:]
+    for q in Q[:60:20]:
+        print("FICHE", re.sub(r"</?(?:div|b|tbody|button|h5|span)[^>]*>", "", q)[:2600])
+    print("COMPTES", re.findall(r'data-count="(\d+)"', y)); i = y.find("Last 100 Registered"); print("CARTE", txt(y[-30000:])[:500])
+    vu = set()
+    for m in ("\u0627", "e"):
+        t = time.time()
         try:
-            c, e, b = P.lire("https://www.industry.gov.lb/wp-json/wp/v2/industrial_permits" + (t or "?per_page=1&page=5000")); print("PERMIS", c, e.get("X-WP-Total"), b.decode("utf-8", "replace")[:3500])
+            n, x = gz("https://www.ccias.org.lb/directory?company_name=" + urllib.parse.quote(m)); ids = set(re.findall(r'id="modalDirectory_(\d+)"', x)); vu |= ids; print(m, n, len(x), len(ids), len(vu), round(time.time() - t))
         except Exception as z:
-            print(type(z).__name__, str(z)[:150])
-    for p in (2, 172):
-        x = l(f"https://www.ppa.gov.lb/ar/suppliers?page={p}"); q = re.findall(r"(?is)<tr>(.*?)</tr>", x); print("PPA", p, len(q)); L = [[txt(c) for c in re.findall(r"(?is)<td>(.*?)</td>", r)] for r in q]; print([sum(bool(r[k]) for r in L if len(r) > k) for k in range(11)]); print([[c[:35] for c in r[:6]] for r in L[:60:6]])
-    print(fiche(l("https://www.ppa.gov.lb/en/suppliers/details/1271"))[-6000:-3000])
-    x = l("https://www.ccias.org.lb/membership/membership_guide"); print("GUIDE", txt(x)[:2500])
+            print(m, type(z).__name__, str(z)[:200])
+    for t in ("industrial_activity", "governorate", "district", "region", "isic", "permit_category"):
+        try:
+            c, e, b = P.lire(f"https://www.industry.gov.lb/wp-json/wp/v2/{t}?per_page=4&_fields=id,name,parent,slug,count"); print(t, c, e.get("X-WP-Total"), b.decode()[:500])
+        except Exception as z:
+            print(t, type(z).__name__, str(z)[:150])
+    x = l("https://www.industry.gov.lb/en/knowledge-repository/industries-directory/"); print("TETES", [txt(q) for q in re.findall(r"(?is)<th[^>]*>(.*?)</th>", x)], [q for q in re.findall(r"omsar_[a-z_]+|omsar-permits-[a-z-]+", x)][-30:])
+    x = l("https://www.industry.gov.lb/industrial_permits/heybibo-s-a-l/"); print("PERMIS", txt(x)[500:2500])
+    c, e, b = P.lire("https://www.cciaz.org.lb/"); x = b.decode("utf-8", "replace"); print("ZAHLE", x[:400], re.findall(r"(?i)<base[^>]+>|http-equiv=.refresh[^>]+", x), re.findall(r'[^"\s]*membersearch[^"\s]*', x))
+    a = R.avec_ancienne("lb", R.pd.DataFrame({c: [] for c in R.COLS})); print("ANCIENNE", len(a), a["source"].value_counts().to_dict(), a["numero"].head(3).tolist())
