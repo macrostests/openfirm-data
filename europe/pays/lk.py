@@ -21,14 +21,14 @@ def sonde(R):
         return b""
     D = "https://documents.gov.lk"
     subprocess.run("which pdftotext || (sudo apt-get update -qq && sudo apt-get install -yqq poppler-utils)", shell=True, stdout=subprocess.DEVNULL)
-    u = D + "/web/gazettes"; b = v(u); t = b.decode("utf-8", "replace")
-    for m in re.finditer(r"(?i)fetchDates|2026-12-25|weekly|gazetteType|dbTable|tableName|dateColumn|totalPages|apiUrl", t):
-        print("   page", m.start(), t[max(0, m.start() - 200):m.start() + 300].replace("\n", " ")[:500]); 
-    for k in sorted(set(re.findall(r"/_next/static/[\w./~-]+\.js", t))):
-        x = v(D + k, 7000000).decode("utf-8", "replace")
-        if "fetchDates" in x:
-            i = x.index("fetchDates"); print("FETCHDATES", x[i - 3500:i + 6500].replace("\n", " ")[:10000].replace(";", ";\n"))
-            i = x.index("TableDataAction"); print("TABLEDATA", x[i - 300:i + 200])
-            for m in list(re.finditer(r"content-file-proxy", x))[:1]:
-                print("TABLE", x[m.start() - 5000:m.start() + 300].replace(";", ";\n"))
-    u = "https://applications.slbfe.lk/feb/feo/jsearchnew.asp"; b = v(u); t = b.decode("utf-8", "replace"); print("   slbfe", txt(t)[:600], re.findall(r"(?i)<(?:form|input|select|option)[^>]*>[^<]{0,40}", t)[:40])
+    for d in ("2012-01-27", "2026-12-18", "2006-06-02", "2009-03-06", "2016-05-13", "2020-01-17", "2013-05-10"):
+        u = D + "/web/Gazette?date=" + d; b = v(u); t = b.decode("utf-8", "replace").replace('\\"', '"')
+        i = t.find("initialData"); print("   ", d, len(t), t[i:i + (1800 if d == "2012-01-27" else 300)].replace("\n", " "))
+        F = re.findall(r'"uploadedFile":"([^"]+)"', t); print("   ", len(F), F[:30], sorted(set(re.findall(r'"(?:section|partNo|language)":"([^"]+)"', t))), re.findall(r'"total":\d+', t)[:3])
+        for f in F:
+            if re.search(r"(?i)I[-_ ]*IIB.*E|IIB", f) and "E" in f:
+                p = v(D + "/api/content-file-proxy?file=/" + f, 60000000)
+                if p[:4] == b"%PDF":
+                    open("/tmp/a.pdf", "wb").write(p); x = subprocess.run(["pdftotext", "-layout", "/tmp/a.pdf", "-"], capture_output=True, text=True, errors="replace").stdout; q = x.split("\f"); print("   PDF", len(q), "pages", len(x), "numéros", len(set(re.findall(r"\b(?:P ?V|P ?B|GL|GA)[ .:/-]*\d{2,8}", x))))
+                    print("\n".join(l[:200] for l in MAIL.sub("(x)", "\n".join(q[2:4])).split("\n") if l.strip())[:3500])
+                break
