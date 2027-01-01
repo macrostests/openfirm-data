@@ -61,9 +61,14 @@ class Navigateur:   # liste « Sociétés inscrites », ouverte par le bouton pu
         self.controle()
 
     def controle(self):
-        t = self.g.content()
-        if "Security Page" in t or re.search(r"(?i)captcha|request rejected|access denied", t) or "getProcActivities" not in t:
-            raise RuntimeError(f"page inattendue, {len(t)} signes : arrêt")
+        g = self.g
+        for _ in range(20):   # la page peut encore se remplir
+            t = g.content(); mal = re.findall(r"(?i)Security Page|request rejected|access denied|captcha", texte(t))
+            if mal or "getProcActivities(" in t:
+                break
+            g.wait_for_timeout(1000)
+        if mal or "getProcActivities(" not in t:
+            self.fin(); raise RuntimeError(f"page inattendue, {len(t)} signes, {mal[:3]}, {g.url.split('?')[0] if not g.is_closed() else ''} : arrêt")
         self.t = t
 
     def page(self, k):
@@ -80,12 +85,6 @@ class Navigateur:   # liste « Sociétés inscrites », ouverte par le bouton pu
 
 def sonde(R):
     import time, collections, urllib.request
-    try:
-        with urllib.request.urlopen(urllib.request.Request("https://etendering.tenderboard.gov.om/robots.txt", headers=R.UA), timeout=60) as r:
-            b = r.read(3000); print("ROBOTS", r.status, r.headers.get("Content-Type"), b[:1500])
-    except Exception as x:
-        print("ROBOTS", type(x).__name__, str(x)[:300], getattr(x, "code", None))
-    time.sleep(1.2)
     for langue in ("RTL", "LTR"):
         try:
             N = Navigateur(R, langue); t = N.t; L = lignes_tb(t); print("TB", langue, len(L), L[1:3], L[-3:])
@@ -97,8 +96,13 @@ def sonde(R):
             print("TB", langue, type(x).__name__, str(x)[:300])
     P = R.Poli()
     try:
-        c, e, b = P.lire("https://fsa.gov.om/Home/AuthorizedAndAccredited?companyType=1"); t = b.decode("utf8", "replace")
-        for m in re.finditer(r"tblCompaniesList|fa-file-excel", t):
-            print("FSA", re.sub(r"\s+", " ", t[max(0, m.start() - 400):m.start() + 1500])); print()
+        P.lire("https://fsa.gov.om/Home/AuthorizedAndAccredited")
+        for k in (1, 2, 3, 4, 5, 6, 7, 9, 11, 12, 13, 20):
+            q = {"draw": 1, "columns": [{"data": c, "name": "", "searchable": True, "orderable": c == "CompanyNameEn", "search": {"value": "", "regex": False}} for c in ("Id", "", "CompanyNameEn")], "order": [{"column": 2, "dir": "asc"}], "start": 0, "length": 100, "search": {"value": "", "regex": False}, "companyType": str(k)}
+            c, e, b = P.lire("https://fsa.gov.om/Home/GetCompaniesList", data=json.dumps(q).encode(), entetes={"Content-Type": "application/json; charset=utf-8", "X-Requested-With": "XMLHttpRequest"})
+            try:
+                z = json.loads(b); L = z.get("data") or []; print("FSA", k, c, {a: v for a, v in z.items() if a != "data"}, len(L), {a: (sum(bool(r.get(a)) for r in L), R.masque(next((r[a] for r in L if r.get(a)), ""))) for a in (L[0] if L else {})})
+            except ValueError:
+                print("FSA", k, c, len(b), texte(b.decode("utf8", "replace"))[:200])
     except Exception as x:
         print("FSA", type(x).__name__, x)
