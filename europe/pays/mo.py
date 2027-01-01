@@ -16,17 +16,22 @@ def sonde(R):
         return b
     tx = lambda b: re.sub(r"\s+", " ", H.unescape(re.sub(r"(?s)<(script|style).*?</\1>|<[^>]+>", " ", b.decode("utf-8", "replace"))))
     L = lambda b, u: list(dict.fromkeys((urllib.parse.urljoin(u, h)[:170], re.sub(r"<[^>]+>|\s+", " ", x).strip()[:40]) for h, x in re.findall(r'(?is)<a[^>]+href=["\']([^"\']+)["\'][^>]*>(.*?)</a>', b.decode("utf-8", "replace"))))
-    y = lis("https://data.gov.mo/index.js?v=3.31", 0).decode("utf-8", "replace")
-    print(sorted(set(re.findall(r'[.]api,["\']([^"\']+)["\']|[.]api[)]?[.]?(?:concat)?[(]["\']([^"\']+)["\']', y)))[:120])
-    for m in list(re.finditer(r'platform/clause|/datadir/search|/datadir/list|/datadir/detail', y))[:6]:
-        print("   ", y[max(0, m.start() - 300):m.start() + 300])
-    print("permis api", R.permis("https://api.data.gov.mo/datadir/search"))
-    for u in ("https://api.data.gov.mo/datadir/search/download?api=false&categoryId=&deptId=&file=false&fileType=&key=&orderBy=asc&page=0&rows=10&sortBy=name&url=false&lang=TC", "https://api.data.gov.mo/datadir/search?page=1&rows=10&sortBy=hot&orderBy=&file=false&api=false&url=false&categoryId=&deptId=&fileType=&key=&lang=TC"):
+    q = {"page": 1, "rows": 1000, "sortBy": "name", "orderBy": "asc", "file": False, "api": False, "url": False, "categoryId": "", "deptId": "", "fileType": "", "key": ""}
+    for h, d in (({"Content-Type": "application/json", "Accept": "application/json"}, json.dumps(q).encode()), ({"Content-Type": "application/x-www-form-urlencoded", "Accept": "application/json"}, urllib.parse.urlencode(q).encode())):
         try:
-            c, e, b = P.lire(u); print(u[:70], c, e.get("Content-Type"), e.get("Content-Disposition"), len(b), b[:600] if b[:2] != b"PK" else "xlsx")
-            if c == 200 and b[:2] == b"PK":
-                open("/tmp/c.xlsx", "wb").write(b)
-                for n, d in R.pd.read_excel("/tmp/c.xlsx", sheet_name=None, header=None, dtype=str).items():
-                    print(n, d.shape); m = d.apply(lambda r: bool(re.search("准照|牌照|執照|名單|名錄|商號|企業|公司|場所|restaur", " ".join(map(str, r)))), axis=1); print(d.head(3).to_string(max_colwidth=60)[:1500]); print(d[m].to_string(max_colwidth=38, header=False)[:14000])
+            c, e, b = P.lire("https://api.data.gov.mo/datadir/search", data=d, entetes=h, timeout=90); print(c, e.get("Content-Type"), len(b), b[:900].decode("utf-8", "replace"))
+            j = json.loads(b); L = []
+            def va(o):
+                if isinstance(o, list):
+                    [va(v) for v in o] if not (o and isinstance(o[0], dict) and len(o) > 5) else L.append(o)
+                elif isinstance(o, dict):
+                    [va(v) for v in o.values()]
+            va(j); G = max(L, key=len) if L else []; print(len(G), list(G[0]) if G else "")
+            for v in G:
+                t = json.dumps(v, ensure_ascii=False)
+                if re.search("准照|牌照|執照|名單|名錄|商號|企業|公司|場所|登記", t):
+                    print("  ", t[:420])
+            if G:
+                break
         except Exception as x:
-            print(u[:70], type(x).__name__, str(x)[:200])
+            print(type(x).__name__, str(x)[:200])
