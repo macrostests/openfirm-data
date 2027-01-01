@@ -16,21 +16,32 @@ def sonde(R):
             print(f"== ECHEC {u} {type(x).__name__} {str(x)[:160]}"); return 0, b""
     def montre(b, n=1500):
         x = b.decode("utf-8", "replace"); x = re.sub(r"(?is)<(script|style|nav|header|footer)\b.*?</\1>", " ", x); print("   TXT", re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", x))[:n])
-    fich = []; file = [("rca", "https://www.rca.gov.rw/publications"), ("rppa", "https://www.rppa.gov.rw/publications")]; vus = set()
-    while file and len(vus) < 60:
-        q, u = file.pop(0)
-        if u in vus:
-            continue
-        vus.add(u); c, b = voir(u)
-        for h, t in liens(u, b):
-            if re.search(r"LIST_OF_REG|Categoris|STATISTICS", h) and "tx_filelist" in h and "sort" not in h:
-                file.append((q, h))
-            elif re.search(r"(?i)\.(pdf|xlsx?|csv|zip|docx?)$", h) and h not in fich:
-                fich.append(h); print("   F", h)
-    for u in ("https://www.rppa.gov.rw/all-registered-companies", "https://www.rppa.gov.rw/company-categorizations", "https://cmis.rca.gov.rw/", "https://rwandafda.gov.rw/registers/premises-lisences", "https://www.cma.rw/licensing/licensees", "https://data.gov.rw/", "https://www.rsb.gov.rw/index.php?id=133", "https://www.rsb.gov.rw/index.php?id=135", "https://licensing.rura.rw/", "https://www.umucyo.gov.rw/", "https://psf.org.rw/membership", "https://www.gmo.gov.rw/", "https://www.rmb.gov.rw/home", "https://www.rba.co.rw/"):
-        c, b = voir(u); montre(b); x = b.decode("utf-8", "replace")
-        print("   tables", x.count("<table"), "tr", x.count("<tr"), "iframes", re.findall(r'<iframe[^>]+src="([^"]+)', x)[:5], "scripts", re.findall(r'<script[^>]+src="([^"]+)', x)[:12], "forms", re.findall(r'<form[^>]+>', x)[:3])
-        if "rppa" in u or "licens" in u or "lisenc" in u or "rsb" in u or "cmis" in u:
-            for h, t in liens(u, b)[:400]:
-                if re.search(r"(?i)\.(pdf|xlsx?|csv)|page|categor|licen|cooperat|fileadmin", h):
-                    print("   ", t[:70], "|", h[:260])
+    import io, subprocess
+    A = "https://www.rca.gov.rw/fileadmin/user_upload/RCA/Publications/LIST_OF_REGISTERED_COOPERATIVES/"; C = "https://www.rppa.gov.rw/fileadmin/user_upload/RPPA/Publications/Companies_Categorisation/"; H = C + "Company_Categorization_History/"
+    def pdf(u):
+        c, b = voir(u)
+        if b[:4] != b"%PDF":
+            print("   pas un PDF"); return
+        open("/tmp/x.pdf", "wb").write(b)
+        n = re.search(r"Pages:\s+(\d+)", subprocess.run(["pdfinfo", "/tmp/x.pdf"], capture_output=True, text=True).stdout)
+        t = subprocess.run(["pdftotext", "-layout", "/tmp/x.pdf", "-"], capture_output=True, text=True).stdout; L = [x for x in t.split("\n") if x.strip()]
+        print("   pages", n and n.group(1), "lignes", len(L)); [print("   >", x[:230]) for x in L[:14] + L[len(L) // 2:len(L) // 2 + 5]]
+    import shutil; print("outils", shutil.which("pdftotext"), shutil.which("tesseract"))
+    if not shutil.which("pdftotext"):
+        subprocess.run("sudo apt-get install -y -q poppler-utils >/dev/null 2>&1", shell=True)
+    for u in [A + x for x in ("ubworozi.pdf", "saccos.pdf", "ubuhinziok.pdf", "List_of_Licensed_Microfinance_Institutions_UMURENGE_SACCOs_as_of_31_March_2017__2_-1.pdf", "unionsbon-2.pdf", "federationsok.pdf")] + [C + x for x in ("COMPANY_CATEGORIZATION_LIST__IN_THE_FIELD_OF_BUILDING__CIVIL_ENGINEERING_WORKS_NOVEMBER_2026.pdf", "COMPANY_CATEGORISASTION_LIST__IN_THE_FIELD_OF_BUILDING__CIVIL_ENGINEERING_FOR_CONSULTANCY_NOVEMBER_2026xlsx.pdf")] + [H + "17-03-2026_LIST_OF_CATEGORY_F.pdf", H + "OFFICIAL_UPDATED_LIST_OF_COMPANIES_CATEGORIZED_UNDER_CATEGORY_F.pdf", H + "New_Updated_List_of_Categorization_of_Construction_Companies_-_December_2025__1_.pdf"]:
+        pdf(u)
+    u = "https://rwandafda.gov.rw/registers/premises-lisences"; c, b = voir(u); sous = [(h, t) for h, t in liens(u, b) if re.search(r"(?i)licen[sc]|establish|operator|revoked", t + h)]
+    for h, t in dict.fromkeys(sous):
+        print("  ", t, "|", h)
+    for h in list(dict.fromkeys(h.split("#")[0] for h, t in sous))[:8]:
+        if h != u:
+            c, b = voir(h); f = [x for x, _ in liens(h, b) if re.search(r"(?i)\.pdf|xlsx|monitoring", x)]; print("   fichiers", len(f)); [print("    ", x[-210:]) for x in f[:60]]
+            x = b.decode("utf-8", "replace"); print("   iframes", re.findall(r'<iframe[^>]+src="([^"]+)', x)[:3])
+    for s_ in ("transport-services", "ict-services", "electricity", "gas-petroleum", "postal-services-e-commerce", "nuclear-and-radiation-protection", "water-and-sanitation", "e-waste"):
+        u = f"https://licensing.rura.rw/licenses/{s_}/license_list"; c, b = voir(u); x = b.decode("utf-8", "replace"); montre(b, 500); print("   tr", x.count("<tr"), [h for h, _ in liens(u, b) if "license" in h and h.count("/") > 4][:25], re.findall(r'url\s*:\s*["\'`]([^"\'`]+)|ajax\s*:\s*["\'`]([^"\'`]+)', x)[:6])
+    for u in ("https://www.umucyo.gov.rw/", "https://www.umucyo.gov.rw/index.do", "https://www.umucyo.gov.rw/js/common/crossdomain.js"):
+        c, b = voir(u); x = b.decode("utf-8", "replace"); print("   BRUT", x[:2500] if len(x) < 5000 else ""); print("   liens", list(dict.fromkeys(re.findall(r'["\'](/[\w/.-]+\.do[^"\']*)|goMenu\(([^)]*)\)', x)))[:80])
+    u = "https://data.gov.rw/"; c, b = voir(u); x = b.decode("utf-8", "replace")
+    for j in re.findall(r'<script[^>]+src="([^"]+)', x):
+        c, k = voir(urllib.parse.urljoin(u, j)); y = k.decode("utf-8", "replace"); z = sorted(set(re.findall(r'["\'`]((?:https?://[\w./-]*gov\.rw|/api|/v1)[\w./?=&{}$-]*)', y))); z and print("   api", z[:40])
