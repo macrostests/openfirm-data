@@ -44,10 +44,22 @@ def journal(R):   # cause exacte d'un robots.txt illisible : code ou erreur, san
     urllib.request.urlopen = f
 
 
-def sonde(R):
-    P = R.Poli(); c, b = lire(R, P, "https://mtti.gov.tt/registered-dealers-tnt/"); x = b.decode("utf8", "replace"); t = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", re.sub(r"(?s)<(script|style)[ >].*?</\1>", "", x)))
-    for m in re.finditer(r"(?i)terms of use|copyright|disclaimer|reproduc", t):
-        print(m.start(), t[max(0, m.start() - 100):m.start() + 900])
-    for m in re.finditer(r"(?i)terms of use", x):
-        print("SRC", re.sub(r"\s+", " ", x[max(0, m.start() - 400):m.start() + 100]))
-    r = [[net for net in (re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", q))).strip() for q in re.findall(r"(?s)<td[^>]*>(.*?)</td>", z))] for z in re.findall(r"(?s)<tr[^>]*>(.*?)</tr>", x)]; r = [q for q in r if len(q) == 4]; print(len(r), len({q[3] for q in r}), sum(bool(re.search(r"(?i)\b(?:ltd|limited)\b", q[0])) for q in r), sum(not q[3].isdigit() for q in r))
+S_MTI = "Trinité-et-Tobago, concessionnaires de véhicules enregistrés (Ministry of Trade, Investment and Tourism)"
+
+
+def recolte(R):
+    P = R.Poli(); c, e, b = P.lire("https://mtti.gov.tt/registered-dealers-tnt/"); x = b.decode("utf8", "replace"); net = lambda q: re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", q))).strip(" ,;")
+    l = [[net(q) for q in re.findall(r"(?s)<td[^>]*>(.*?)</td>", z)] for z in re.findall(r"(?s)<tr[^>]*>(.*?)</tr>", x)]; l = [q for q in l if len(q) == 4 and q[0] and q[3].isdigit()]
+    if c != 200 or len(l) < 200:
+        raise RuntimeError(f"tt : HTTP {c}, {len(l)} lignes, page jugée incomplète")
+    d = R.pd.DataFrame(l, columns=["nom", "a", "ville", "n"]).drop_duplicates("n"); so = d["nom"].str.contains(r"(?i)\b(?:ltd|limited|llc|inc)\b"); d["numero"] = "MTI-" + d["n"]; d["pays"] = "tt"; d["id"] = "tt:" + d["numero"]
+    d["ville"] = d["ville"].where(d["ville"].ne("")); d["statut"] = "actif"; d["individuelle"] = [False if q else None for q in so]; d["x_adresse"] = d["a"].where(so); d["activite_brute"] = "Foreign used vehicle dealer"; d["source"] = S_MTI; d["licence"] = "publication officielle, licence non précisée"
+    d = R.avec_ancienne("tt", d.drop(columns=["a", "n"]))
+    R.ecrire("tt", d, {"source": S_MTI, "licence": "publication officielle, licence non précisée", "lu_le": R.time.strftime("%Y-%m-%d"), "partiel": True, "note": "petite liste officielle ; le registre des sociétés et la Gazette ne sont pas lus"})
+
+
+def sonde(R):   # relecture de la base écrite, sans demande au site
+    R.r2().download_file("openfirm-site", "_state/europe/tt/entreprises.parquet", "/tmp/a.parquet"); d = R.pd.read_parquet("/tmp/a.parquet"); print(len(d), d["source"].value_counts().to_dict(), d["statut"].value_counts().to_dict(), d["individuelle"].value_counts(dropna=False).to_dict()); print({c: round(float(d[c].notna().mean()), 2) for c in d.columns}, "doublons id", int(d["id"].duplicated().sum()), "nom", int(d["nom"].duplicated().sum()))
+    e = d[d["individuelle"].ne(True)]; print("villes", d["ville"].value_counts().head(12).to_dict()); print(e.sample(min(70, len(e)), random_state=3)["nom"].tolist())
+    for s, g in e.groupby("source"):
+        print(s[:40], g.sample(min(40, len(g)), random_state=5)["nom"].tolist())
