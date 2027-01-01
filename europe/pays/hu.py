@@ -86,31 +86,57 @@ def forme(v):
 OK_HOTE = "oknyir.kh.gov.hu"   # registre national des commerces. 31.12.2026, 18 h 02 : Louis a autorisé cette lecture privée malgré le robots.txt (carte « Oui, ces cinq listes »). Ce seul hôte ; arrêt au premier refus ou captcha.
 
 
+OK_LISTES = ("Uzlet", "Kereskedo", "TarsashazKezelo", "IngatlanKezelo", "IngatlanKozvetito", "IngatlanVagyonErtekelo", "Piac", "Vasar", "HelyiTermeloiPiac", "BevasarloKozpont")
+
+
+def ok_page(P, nom):
+    """Page de recherche d'un des registres : adresse de la liste, colonnes, cookies de la session ouverte par le site."""
+    c, e, b = P.lire(f"https://{OK_HOTE}/Kereses/{nom}", timeout=90); x = b.decode("utf-8", "replace")
+    if c != 200 or "captcha" in x.lower():
+        raise RuntimeError(f"OKNYIR {nom} : HTTP {c} ou captcha, arrêt")
+    ck = "; ".join(k.split(";")[0] for k in (e.get_all("Set-Cookie") or []))
+    return x, re.search(r'"url":"(/Lista\?ListaKod=\d+)"', x).group(1), ck
+
+
+def ok_liste(P, url, ck, page, n=200, filtre=""):
+    q = urllib.parse.urlencode({"sort": "", "page": page, "pageSize": n, "group": "", "filter": filtre}).encode()
+    c, e, b = P.lire(f"https://{OK_HOTE}{url}", data=q, entetes={"Cookie": ck, "X-Requested-With": "XMLHttpRequest", "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8"}, timeout=180)
+    return c, e, b
+
+
 def sonde(R):
-    import subprocess
+    import subprocess, sys
     P = R.Poli(pause=2, accord=(OK_HOTE,)); B = f"https://{OK_HOTE}"
-    def v(u):
-        c, e, b = P.lire(u, timeout=60); print(f"[hu] {c} {len(b)} {e.get('Content-Type')} {u} cookies={[k.split('=')[0] for k in (e.get_all('Set-Cookie') or [])]}", flush=True); return b
-    b = v(B + "/documents/aszf.pdf"); open("/tmp/aszf.pdf", "wb").write(b)
     try:
-        t = subprocess.run(["pdftotext", "-layout", "/tmp/aszf.pdf", "-"], capture_output=True).stdout.decode("utf-8", "replace")
-    except Exception:
+        c, e, b = P.lire(B + "/documents/aszf.pdf"); subprocess.run([sys.executable, "-m", "pip", "install", "-q", "--target", "/tmp/pp", "pypdf"], check=True); sys.path.append("/tmp/pp"); import pypdf
+        t = re.sub(r"\s+", " ", " ".join(p.extract_text() or "" for p in pypdf.PdfReader(io.BytesIO(b)).pages)); print("[aszf]", len(t), t[:900], flush=True)
+        for m in re.finditer(r"(?i)robot|automatiz|let.lt|m.solat|m.sol.s|felhaszn.l.si felt|tilos|t.meges|szerz.i", t):
+            print("  ..", t[max(0, m.start() - 150):m.end() + 200], flush=True)
+    except R.Refus:
+        raise
+    except Exception as x:
+        print("[aszf]", type(x).__name__, str(x)[:200], flush=True)
+    for nom in OK_LISTES:
         try:
-            import pypdf; t = "\n".join(p.extract_text() for p in pypdf.PdfReader("/tmp/aszf.pdf").pages)
+            x, url, ck = ok_page(P, nom); t0 = time.time(); c, e, b = ok_liste(P, url, ck, 1); d = time.time() - t0
+            print(f"== {nom} {url} HTTP {c} {len(b)} {e.get('Content-Type')} {d:.1f} s", e.get("x-oknyir-hiba"), flush=True)
+            j = json.loads(b); l = j.get("Data") or []; print("   Total", j.get("Total"), "rendus", len(l), "erreurs", j.get("Errors"), str(j.get("Message"))[:300], flush=True)
+            if l:
+                print("   champs", {k: (sum(r.get(k) not in (None, "") for r in l), R.masque(next((r[k] for r in l if r.get(k) not in (None, "")), ""))) for k in l[0]}, flush=True)
+                for k in l[0]:
+                    if re.search(r"(?i)tipus|status|kod$", k):
+                        print("   ", k, R.pd.Series([str(r.get(k)) for r in l]).value_counts().head(8).to_dict(), flush=True)
+            if nom in ("Uzlet", "Kereskedo"):
+                m = re.search(r'"(/%s/Reszletek\?)#= (\w+)' % nom, x.replace("\\u0027", "'").replace('\\"', '"')); print("   détail", m and m.groups(), re.findall(r'<[^>]*(?:exportToCSV|CSVExportForm)[^>]*>', x)[:3], flush=True)
+                soc = [r for r in l if re.search(r"(?i)\bkft\b|\bzrt\b|korl.tolt", " ".join(str(v) for v in r.values()))][:2]
+                for r in soc:
+                    if m:
+                        c, e, b = P.lire(B + m.group(1) + str(r[m.group(2)]), entetes={"Cookie": ck}, timeout=60); y = b.decode("utf-8", "replace"); print("   fiche", c, len(b), re.sub(r"\d(?=\d{3})", "9", txt(y))[:3500], flush=True)
+                t0 = time.time(); k = max(2, (j.get("Total") or 0) // 200); c, e, b = ok_liste(P, url, ck, k); print("   page", k, c, len(b), f"{time.time() - t0:.1f} s", len(json.loads(b).get("Data") or []), flush=True)
+        except R.Refus as x:
+            print("REFUS", x, flush=True); raise
         except Exception as x:
-            t = f"{type(x).__name__}"
-    t = re.sub(r"[ \t]+", " ", t); print("[aszf]", len(t), flush=True)
-    for m in re.finditer(r"(?i)robot|automat|let.lt|m.sol|felhaszn.l.si|tilos|adatb.zis|t.meges|ism.telt", t):
-        print("  ..", t[max(0, m.start() - 120):m.end() + 160].replace("\n", " "), flush=True)
-    print(t[:1500].replace("\n", " "), flush=True)
-    s = v(B + "/js/site.js").decode("utf-8", "replace")
-    for l in re.findall(r"(?i)[^\n]*(?:ajax|url:|captcha|antiforg|\.post\(|export|excel)[^\n]*", s)[:60]:
-        print("  js", l.strip()[:300], flush=True)
-    x = v(B + "/Kereses/Kereskedo").decode("utf-8", "replace")
-    x = re.sub(r"[0-9A-F]{60,}", lambda m: "<" + m.group(0)[:6] + ">", x)
-    for q in re.findall(r"(?s)<script(?![^>]*src)[^>]*>(.*?)</script>", x):
-        q = re.sub(r"\s+", " ", q); print("== script", len(q), q[:7000], flush=True)
-    f = x[x.find("keresoform"):]; print("== form", re.sub(r"\s+", " ", re.sub(r"(?s)<script.*?</script>", "", f))[:9000], flush=True)
+            print(f"== {nom} : {type(x).__name__} {str(x)[:300]}", flush=True)
 
 
 G = "https://www.govcenter.hu/uzlet/Public/Uzleteklista.aspx?onk_id="
