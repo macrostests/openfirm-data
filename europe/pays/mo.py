@@ -46,7 +46,7 @@ def lire(R, P, montre=False):
                         a, p, fin = propre(x.get("ChineseName")), propre(x.get("PortugueseName")), str(x.get("ExpiredDate") or "")[:10] if x.get("Status") == "生效" else "0"; soc = SOC_ZH.search(a) or SOC_PT.search(p)   # titulaire : une société, ou une personne (écartée)
                         r.append((a, p, fin, False) if soc else (x.get("CommericalNameChinese"), x.get("CommericalNamePortuguese"), fin, bool(a or p)))
                 if montre:
-                    print(genre, "champs", dict(Counter(k for x in (j if isinstance(j, list) else []) for k in x)))
+                    print(genre, "états", Counter((str(x.get("Status")), str(x.get("ExpiredDate"))[:4]) for x in (j if isinstance(j, list) else [])).most_common(30)); print(genre, "champs", dict(Counter(k for x in (j if isinstance(j, list) else []) for k in x)))
             elif f.endswith(".xml"):
                 t = o.decode("utf-8-sig", "replace"); g = lambda x, k: next(iter(re.findall(rf"(?s)<{k}>(.*?)</{k}>", x)), None)
                 if montre:
