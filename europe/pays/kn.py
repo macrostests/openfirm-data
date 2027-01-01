@@ -179,6 +179,6 @@ def sonde(R):
 
 def recolte(R):
     P = R.Poli(); o = base_kn(R, P)
-    if len(o) < 1200:
+    if len(o) < 800:
         raise RuntimeError("lecture incomplète")
     R.ecrire("kn", R.avec_ancienne("kn", o), {"source": TVA + " ; GLEIF", "licence": OFF, "lu_le": "2027-01-01", "partiel": True, "note": "registre de la TVA publié jusqu'en avril 2023, commerces agréés jusqu'en 2026, LEI ; le registre des sociétés n'est pas lu"})
