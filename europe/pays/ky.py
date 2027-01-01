@@ -16,40 +16,43 @@ def voir(P, u, n=1500, liens=None, **k):
     return b
 
 
+def pdf(b, pages=None):
+    import fitz
+    d = fitz.open(stream=b, filetype="pdf")
+    return len(d), "\n".join(d[i].get_text() for i in range(len(d)) if pages is None or i in pages)
+
+
 def sonde(R):
     P = R.Poli()
-    for cc in ("ky", "vg", "bm", "gi", "tc"):
-        try:
-            print(cc, R.r2_json(f"{cc}/stats.json"))
-        except Exception as x:
-            print(cc, type(x).__name__, x)
-    for u in ("https://apps.irs.gov/app/fatcaFfiList/data/FFIListFull.csv", "https://www.sec.gov/Archives/edgar/daily-index/bulkdata/submissions.zip"):
-        voir(P, u, 600, maxi=3000)
-    voir(P, "https://apps.irs.gov/app/fatcaFfiList/flu.jsf", 1500, r"(?i)csv|xml|zip|flu|ffi")
-    b = voir(P, "https://download.companieshouse.gov.uk/en_output.html", 300, r"zip")
-    voir(P, "https://ciregistry.ky/", 1500, r".")
-    voir(P, "https://www.cima.ky/search-entities-cima", 2500, r"(?i)search|list|xls|csv|entit|regul")
-    voir(P, "https://www.dci.gov.ky/", 800, r"(?i)licen|list|pdf|xls")
-    voir(P, "https://www.gov.ky/gazettes", 1500, r"(?i)gazette|pdf")
-    voir(P, "https://www.gov.bm/notice-type/striking?page=13", 3000, r"(?i)notice|page=")
-    voir(P, "https://www.gov.bm/print/html/node/1237846", 3000)
-    voir(P, "https://www.bma.bm/regulated-entities", 1500, r"(?i)list|regul|xls|csv|pdf")
-    voir(P, "https://www.bvifsc.vg/regulated-entities", 2000, r"(?i)entit|list|xls|csv|page=")
-    voir(P, "https://www.bvifsc.vg/search?page=1607", 1500, r"(?i)page=|pdf")
-    voir(P, "https://eservices.gov.vg/gazette/", 1500, r".")
-    for n in ("C0013", "C0015", "NEWS075", "FOC26"):
-        voir(P, f"https://www.companieshouse.gi/publications/{n}.pdf", 100)
-    voir(P, "https://companieshouse.gi/NewsSel1", 4000, r".")
-    voir(P, "https://companieshouse.gi/COACTMiscSel", 3000, r".")
-    voir(P, "https://www.fsc.gi/regulated-entities", 1500, r"(?i)regul|page|csv|entit")
-    voir(P, "https://www.gibraltarlaws.gov.gi/gazette", 1500, r"(?i)gazette|pdf")
-    for n in ("Registry-Notice-2-of-2023-November-16-2023-Website-003-20240516235535", "Registry-Notice-1-of-2024-20241106201808"):
-        b = voir(P, f"https://www.tcifsc.tc/assets/documents/{n}.pdf", 100)
-        try:
-            import subprocess
-            open("/tmp/a.pdf", "wb").write(b)
-            t = subprocess.run(["pdftotext", "-layout", "/tmp/a.pdf", "-"], capture_output=True, text=True).stdout
-            print(len(t), t[:2500])
-        except Exception as x:
-            print(type(x).__name__, x)
-    voir(P, "https://www.tcifsc.tc/", 800, r"(?i)pdf|list|regist|licen|notice")
+    try:
+        import fitz; print("fitz", fitz.__doc__)
+    except ImportError as x:
+        print(x)
+    def doc(u, pages=(0, 1), n=1200):
+        b = voir(P, u)
+        if b[:4] == b"%PDF":
+            try:
+                k, t = pdf(b, pages); print("PAGES", k, len(t), t[:n])
+            except Exception as x:
+                print(type(x).__name__, x)
+    b = voir(P, "https://ciregistry.ky/", 10)
+    t = b.decode("utf-8", "replace")
+    L = {re.sub(r"<[^>]+>|\s+", " ", a[1]).strip(): a[0] for a in re.findall(r'(?s)<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>', t)}
+    for k, u in L.items():
+        if re.search(r"(?i)struck|strike|cancel|stat|privacy|public|online|disclaim|terms", k):
+            voir(P, u, 1500, r"(?i)document|pdf|xls|csv|struck|strike|terms|ajax")
+    voir(P, "https://www.ciregistry.ky/terms-of-use/", 1500)
+    b = voir(P, "https://www.cima.ky/search-entities-cima", 10)
+    t = b.decode("utf-8", "replace"); i = t.find("get_search_data"); print(t[max(0, i - 6000):i + 9000])
+    voir(P, "https://www.cima.ky/disclaimer", 2500)
+    for u in ("https://www.cima.ky/terms-of-use", "https://www.dci.gov.ky/disclaimer", "https://www.dci.gov.ky/sitemap"):
+        voir(P, u, 2000, r"(?i)report|document|licen|term")
+    for u in ("https://www.dci.gov.ky/licensing/trade-business-licence/reports", "https://www.dci.gov.ky/press/dci-publishes-list-of-t-b-licence-holders"):
+        voir(P, u, 1500, r"(?i)report|document")
+    doc("https://dci.gov.ky/documents/2020-04-08-23-08-52-TBL-2019.PDF")
+    doc("https://www.dci.gov.ky/documents/2022-09-13-10-31-43-LCCL-August-2022.pdf")
+    voir(P, "https://gazettes.cigarchives.gov.ky/home", 1500, r".")
+    voir(P, "https://gov.ky/w/2026-gazette-11", 500, r"(?i)documents")
+    voir(P, "https://gov.ky/terms", 1000)
+
+
