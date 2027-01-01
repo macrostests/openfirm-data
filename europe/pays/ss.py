@@ -8,11 +8,10 @@ def _td():
 
 def sonde(R):
     T = _td(); P = R.Poli(); v = lambda *a: T.voir(R, P, *a)
-    v("https://dr.211check.org/wp-content/uploads/2021/08/LCs-FINAL-AG-SUMARY-REPORT-TO-NLA-02-10-2015.pdf", 300); v("https://dr.211check.org/", 400, 60, r"list|compan|pdf|categ")
-    v("https://mojca.gov.ss/wp-json/wp/v2/media?per_page=100&media_type=application&_fields=source_url", 6000)
-    v("https://nac.gov.ss/wp-json/wp/v2/media?per_page=100&media_type=application&_fields=source_url", 6000)
-    v("https://boss.gov.ss/wp-json/wp/v2/media?per_page=100&media_type=application&_fields=source_url", 9000)
-    for s in ("bureau", "insurance", "companies", "licensed"):
-        v("https://boss.gov.ss/wp-json/wp/v2/search?per_page=50&_fields=title,url&search=" + s, 2500)
-    for u in ("https://brs.eservices.gov.ss/", "https://eservices.gov.ss/", "https://nra.gov.ss/", "https://ssra.gov.ss/", "https://ssccia.org/", "https://ssccia.com/", "https://mop.gov.ss/", "https://mom.gov.ss/", "https://portals.landfolio.com/southsudan/", "https://portals.landfolio.com/SouthSudan/", "https://mofp.gov.ss/", "https://ppdaa.gov.ss/", "https://nca.gov.ss/", "https://dfca.gov.ss/", "https://jubachamber.org/"):
-        v(u, 300, 50)
+    v("https://tenderportal.ppdaa.gov.ss/", 1200, 80); v("https://tenderportal.ppdaa.gov.ss/contract-awards", 1500, 60); v("https://tenderportal.ppdaa.gov.ss/awarded-contracts", 1500, 60)
+    v("https://boss.gov.ss/list-of-banks/", 3000, 5); v("https://boss.gov.ss/list-of-forex-bureaus/", 3000, 5)
+    v("https://boss.gov.ss/december-11th-2023-boss-public-announcement-for-foreign-exchange-auction-eligibility-for-commercial-banks-and-forex-bureaus-only/", 3000, 30, "uploads")
+    v("https://boss.gov.ss/wp-json/wp/v2/media?per_page=100&page=2&media_type=application&_fields=source_url", 9000)
+    v("https://boss.gov.ss/wp-content/uploads/2026/12/S07_Pa_FX_Auction_29122026.pdf", 2500)
+    v("https://www.nca.gov.ss/our-services/licensing", 2500, 60, r"pdf|licen|oper"); v("https://mop.gov.ss/partners", 1500, 5); v("https://mop.gov.ss/publications/audit-reports", 600, 40, "pdf|report|static|media")
+    v("https://nca.eservices.gov.ss/", 500, 20); v("https://accounts.eservices.gov.ss/", 500, 20)
