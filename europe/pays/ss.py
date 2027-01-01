@@ -14,11 +14,13 @@ def corps(b, motif=None, n=3000):   # texte utile d'une page, après le menu
 
 def sonde(R):
     T = _td(); P = R.Poli(); v = lambda *a: T.voir(R, P, *a)
-    U = "https://tenderportal.ppdaa.gov.ss/"
-    b = v(U + "active-providers", 50, 200, r"provider|page="); x = b.decode("utf8", "replace"); i = x.find("<table"); print(corps(b, "Active Providers", 2500)); print(x[i:i + 3000])
-    b = v(U + "suspended-providers", 50, 60, r"provider|page="); print(corps(b, "Suspended Providers", 800))
-    b = v(U + "awarded-contracts", 50, 200, r"award|page="); print(corps(b, "Awarded Contracts", 2500))
-    b = v(U + "490/contract_award/construction-gogrial-west-county-prison-warrap-state", 50, 5); print(corps(b, "Main Website", 2500))
-    b = v(U + "ngos", 50, 5); print(corps(b, None, 1500))
-    b = v("https://boss.gov.ss/list-of-forex-bureaus/", 50, 5); x = b.decode("utf8", "replace"); print(x.count("<tr")); i = x.find("<table"); print(x[i:i + 2500]); print(corps(b, None, 6000)[1][-3500:])
-    b = v("https://boss.gov.ss/list-of-banks/", 50, 5); x = b.decode("utf8", "replace"); print(x.count("<tr")); i = x.find("<table"); print(x[i:i + 2000])
+    U = "https://tenderportal.ppdaa.gov.ss/"; L = []
+    for p in range(0, 6):
+        b = v(U + f"awarded-contracts?page={p}", 20, 3, "page="); x = b.decode("utf8", "replace"); q = [h for h in dict.fromkeys(re.findall(r'href="(/\d+/contract_award/[^"]+)"', x)) if h not in L]; L += q; print(p, len(q))
+        if not q:
+            break
+    for h in L[1:4]:
+        b = v(U[:-1] + h, 20, 3, "page="); print(corps(b, None, 2500))
+    b = v(U + "active-providers?page=1", 20, 3, "page="); print(corps(b, "Active Providers", 1500))
+    for u in ("csos", "closed-bids", "sites/default/files/Registration_of_Suppliers_Final_10Jan2025.pdf"):
+        b = v(U + u, 1500, 20, "page="); print(corps(b, None, 1200) if b[:4] != b"%PDF" else "")
