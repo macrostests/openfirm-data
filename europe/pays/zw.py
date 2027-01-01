@@ -8,34 +8,63 @@ def _pdf(b, k="x"):
     return subprocess.run(["pdftotext", "-layout", f"/tmp/{k}.pdf", "-"], capture_output=True).stdout.decode("utf-8", "replace")
 
 
+GAZETTE = "https://zilslib.co.zw/wp-content/uploads/2026/09/Government-Gazette-Vol.-66-Extraordinary-PRAZ-Approved-List-4.9.26.pdf"
+
+
+def _gazette(b):
+    """Une ligne par inscription : nom, ville, catégorie. Ni adresse électronique ni téléphone ne sont gardés."""
+    L = _pdf(b).split("\n"); S = []; cat = ""; lib = ""; r = None; col = 0; tab = False; tampon = ""
+    for l in L:
+        s = l.strip()
+        if not s or "Government Gazette Extraordinary" in s:
+            continue
+        if re.match(r"(?i)NOTICE is hereby", s) or re.match(r"General Notice", s):
+            tab = False; tampon = ""; r = None
+        if re.match(r"(?i)no\.?\s+organi[sz]ation", s):
+            tab = True; m = re.search(r"(?i)categor(?:y|ies)\s*:?\s*([A-Z]{1,2}\s*/\s*[A-Z]{1,3}\s*/\s*\d+)", tampon)
+            if tampon:
+                cat = re.sub(r"\s", "", m.group(1)) if m else ""; k = re.search(r"(?i)registered\s+suppliers?\s+of\s+(.{3,160}?)\s*[—–-]*\s*\(", tampon); lib = k.group(1).strip(" —–-") if k else ""
+            tampon = ""; r = None; continue
+        if not tab:
+            tampon += " " + s; continue
+        n = re.match(r"\s*(\d{1,4})\s*\.?(?=\s|$)", l); x = l[n.end():] if n else l; dec = len(l) - len(x)
+        m = re.search(r"\S*@\S*", x)
+        if m:
+            r = {"no": n.group(1) if n else "", "nom": x[:m.start()].strip(), "cat": cat, "lib": lib, "ville": ""}; S.append(r); col = dec + m.start()
+            v = re.search(r"\d\s{2,}([A-Za-z][A-Za-z .'-]{2,30})$", x[m.end():].rstrip()); r["ville"] = v.group(1) if v else ""
+        else:
+            y = re.split(r"\s{3,}|(?<!\S)\+?\d{9,}", l[dec if n else 0:max(col - 1, 30)].strip())[0].strip() if r else ""
+            if n and r and not r["no"]:
+                r["no"] = n.group(1); r["nom"] += " " + y
+            elif n and y:
+                r = {"no": n.group(1), "nom": y, "cat": cat, "lib": lib, "ville": ""}; S.append(r)
+            elif r and y and re.search(r"[A-Za-z]{2}", y) and len(l) - len(l.lstrip()) < 30:
+                r["nom"] += " " + y
+    return S
+
+
+def _table(R, h):
+    import html as H
+    f = lambda k: re.sub(r"\s+", " ", H.unescape(re.sub(r"<[^>]+>", " ", k))).strip()
+    return [[f(k) for k in re.findall(r"(?s)<t[dh].*?</t[dh]>", y)] for x in re.findall(r"(?s)<table.*?</table>", h) for y in re.findall(r"(?s)<tr.*?</tr>", x)]
+
+
 def sonde(R):
-    P = R.Poli(); soc = r"(?i)\b(?:limited|ltd|p/l|pvt)\b"
-    R.r2().download_file("openfirm-site", "_state/europe/zw/entreprises.parquet", "/tmp/a.parquet"); a = R.pd.read_parquet("/tmp/a.parquet")
-    print(len(a), a["source"].value_counts().to_dict(), a["statut"].value_counts().to_dict(), a["individuelle"].value_counts(dropna=False).to_dict(), a["numero"].str[:5].value_counts().head(4).to_dict(), a["date_debut"].max(), a.columns.tolist(), flush=True)
-    try:
-        print(R.r2_json("zw/stats.json"))
-    except Exception as x:
-        print(x)
-    print(a["nom"].head(6).tolist(), a["ville"].value_counts().head(12).to_dict())
-    c, e, b = P.lire("https://zilslib.co.zw/wp-content/uploads/2026/09/Government-Gazette-Vol.-66-Extraordinary-PRAZ-Approved-List-4.9.26.pdf"); t = _pdf(b); L = [l for l in t.split("\n") if l.strip()]
-    sans = lambda l: re.sub(r"\S+@\S+", "@", re.sub(r"\+?\d{9,}", "TEL", l))[:170]
-    for i in (12, 9000, 20000, 33000, len(L) - 30):
-        print("--", i); print("\n".join(sans(l) for l in L[i:i + 28]), flush=True)
-    print("TITRES", R.pd.Series([l.strip()[:110] for l in L if not re.match(r"\s*\d+\s", l) and "@" not in l and len(l.strip()) > 12 and not re.search(soc, l)]).value_counts().head(70).to_dict(), flush=True)
-    for u in ("https://www.zera.co.zw/liquid-fuels-licensees/", "https://www.zera.co.zw/lpg-licensees/", "https://ipec.co.zw/regulated-entities/", "https://ipec.co.zw/regulated-entities-2/", "https://portal.mcaz.co.zw/licensing-establishment-li/", "https://www.praz.org.zw/debarment-list/"):
+    P = R.Poli(); cle = lambda s: re.sub(r"(PRIVATE|PVT|LIMITED|LTD|PL$|COMPANY)", "", re.sub(r"[^\w]", "", s.upper().split("TRADING AS")[0].split(" T/A ")[0]))
+    R.r2().download_file("openfirm-site", "_state/europe/zw/entreprises.parquet", "/tmp/a.parquet"); a = R.pd.read_parquet("/tmp/a.parquet"); K = set(a["nom"].fillna("").map(cle))
+    c, e, b = P.lire(GAZETTE); D = R.pd.DataFrame(_gazette(b)); D["k"] = D["nom"].map(cle)
+    print(len(D), "inscriptions", D["k"].nunique(), "noms ; nouveaux", len(set(D["k"]) - K), "villes vides", (D["ville"] == "").mean(), "sans no", (D["no"] == "").sum(), D["nom"].str.len().describe().to_dict())
+    print(D.groupby(["cat", "lib"]).size().sort_values(ascending=False).to_dict()); print(D["ville"].value_counts().head(40).to_dict(), D["ville"].nunique())
+    g = D.groupby("cat")["no"].apply(lambda s: (len(s), max([int(v) for v in s if v] or [0]))); print("lus/dernier no", g[g.map(lambda v: abs(v[0] - v[1]) > 3)].to_dict())
+    N = D[~D["k"].isin(K)].drop_duplicates("k"); print(N["nom"].sample(50, random_state=1).tolist()); print("LONGS", D[D["nom"].str.len() > 75]["nom"].head(12).tolist(), "COURTS", D[D["nom"].str.len() < 5]["nom"].head(20).tolist(), flush=True)
+    for u in ("https://www.zera.co.zw/liquid-fuels-licensees/", "https://www.zera.co.zw/lpg-licensees/"):
+        T = _table(R, P.lire(u)[2].decode("utf-8", "replace")); s = {cle(t[0]) for t in T if len(t) > 4}; print(u, len(T), len(s), len(s - K), R.pd.Series([t[2] for t in T if len(t) > 4]).value_counts().to_dict(), R.pd.Series([t[4] for t in T if len(t) > 4]).value_counts().head(25).to_dict(), R.pd.Series([t[5] for t in T if len(t) > 5]).value_counts().head(8).to_dict(), flush=True)
+    c, e, b = P.lire("https://www.zera.co.zw/wp-content/uploads/simple-file-list/Renewable-Energy-Service-Providers/REGISTERED-RE-SERVICE-PROVIDERS-AS-OF-25-November-2026.pdf"); t = _pdf(b, "re"); L = [l for l in t.split("\n") if l.strip()]; print("RE", len(b), len(L)); print("\n".join(re.sub(r"\S+@\S+", "@", l)[:170] for l in L[:16]))
+    c, e, b = P.lire("https://www.zimra.co.zw/downloads?download=4519:lcensed-agents-for-2026"); L = [l for l in _pdf(b, "ag").split("\n") if l.strip()]; print("AG", len([l for l in L if re.match(r"\s*2026\s+\d{9}", l)])); print("\n".join(re.sub(r"\S+@\S+", "@", l)[:150] for l in L[200:212]))
+    T = _table(R, P.lire("https://www.zimra.co.zw/domestic-taxes/vat/consolidated-list-of-value-added-withholding-tax-agents")[2].decode("utf-8", "replace")); print("VAT", len(T), T[:3])
+    for u in ("https://hpa.co.zw/registered-facilities/", "https://portal.mcaz.co.zw/licensing-establishment-li/", "https://ama.co.zw/", "https://www.zida.co.zw/"):
         try:
-            c, e, b = P.lire(u); h = b.decode("utf-8", "replace"); T = re.findall(r"(?s)<table.*?</table>", h)
-            print("==", u, c, len(b), len(T))
-            for x in T[:6]:
-                l = re.findall(r"(?s)<tr.*?</tr>", x); print("  ", len(l), [[re.sub(r"<[^>]+>|\s+", " ", k).strip()[:40] for k in re.findall(r"(?s)<t[dh].*?</t[dh]>", y)] for y in l[:4]], flush=True)
-            if len(T) == 0 or "ipec" in u:
-                print([(k[-130:], re.sub(r"<[^>]+>|\s+", " ", v).strip()[:50]) for k, v in re.findall(r'(?s)<a[^>]+href="([^"#]+)"[^>]*>(.*?)</a>', h) if re.search(r"(?i)pdf|xls|list|licens|premis|insur|broker", k + v)][:30])
-        except Exception as x:
-            print("==", u, type(x).__name__, str(x)[:150], flush=True)
-    for u in ("https://www.hpa.co.zw/", "https://www.zimbabwetourism.net/", "https://www.ama.co.zw/", "https://www.paab.org.zw/", "https://www.eac.co.zw/", "https://lawsociety.org.zw/", "https://www.caaz.co.zw/", "https://www.zncc.co.zw/", "https://www.czi.co.zw/", "https://www.ctc.co.zw/", "https://www.zimbabweyellowpages.com/", "https://www.zida.gov.zw/", "https://www.zimdef.org.zw/", "https://www.bcc.co.zw/", "https://www.hararecity.co.zw/", "https://www.veritaszim.net/taxonomy/term/3", "https://www.deedsoffice.gov.zw/", "https://egp.praz.org.zw/", "https://www.zimconnect.gov.zw/", "https://www.zela.org/", "https://www.zimeye.net/", "https://www.zcfu.org.zw/"):
-        try:
-            c, e, b = P.lire(u, timeout=30); h = b.decode("utf-8", "replace")
-            G = [(re.sub(r"<[^>]+>|\s+", " ", v).strip()[:45], k[:120]) for k, v in re.findall(r'(?s)<a[^>]+href="([^"#]+)"[^>]*>(.*?)</a>', h)]
-            print("==", u, c, len(b), list(dict.fromkeys(g for g in G if re.search(r"(?i)regist|list|member|licen|director|firms|operator|institution|award|merchant", " ".join(g))))[:14], flush=True)
-        except Exception as x:
-            print("==", u, type(x).__name__, str(x)[:110], flush=True)
+            c, e, b = P.lire(u); h = b.decode("utf-8", "replace"); T = _table(R, h); x = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", re.sub(r"(?s)<(script|style).*?</\1>", "", h)))
+            print("==", u, c, len(b), len(T), T[:4], [k for k in re.findall(r'href="([^"]+)"', h) if re.search(r"(?i)\.(pdf|xlsx?|csv)|list|regist", k)][:20], re.findall(r'(?:ajax|api|admin-ajax|wdt|table_id)[^\s"<>]{0,80}', h)[:10]); print(len(x), x[2500:4500], flush=True)
+        except Exception as q:
+            print("==", u, type(q).__name__, str(q)[:100])
