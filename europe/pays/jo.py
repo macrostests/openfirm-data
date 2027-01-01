@@ -5,33 +5,32 @@ import io, json, re, time, urllib.parse
 def sonde(R):
     P = R.Poli()
     def page(u, n=300, timeout=45, motif=None, k=25):
-        t = time.time()
+        t = time.time(); u = urllib.parse.quote(u, safe=":/?&=%#+,;@")
         try:
             c, e, b = P.lire(u, timeout=timeout)
-            x = b.decode("utf-8", "replace"); print("==", u[:160], c, e.get("Content-Type"), len(b), re.sub(r"\s+", " ", re.sub(r"(?s)<script.*?</script>|<style.*?</style>|<[^>]+>", " ", x))[:n])
+            x = b.decode("utf-8", "replace"); print("==", urllib.parse.unquote(u)[:160], c, e.get("Content-Type"), len(b), re.sub(r"\s+", " ", re.sub(r"(?s)<script.*?</script>|<style.*?</style>|<[^>]+>", " ", x))[-n:] if n else "")
         except Exception as x:
             print("==", u[:160], type(x).__name__, str(x)[:200], round(time.time() - t, 1), "s"); return ""
         if motif:
-            L = sorted({(urllib.parse.unquote(urllib.parse.urljoin(u, a))[:200], re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", z)).strip()[:80]) for a, z in re.findall(r'(?s)<a[^>]+href=["\']([^"\'#]+)["\'][^>]*>(.*?)</a>', x)})
+            L = sorted({(urllib.parse.unquote(urllib.parse.urljoin(u, a))[:200], re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", z)).strip()[:60]) for a, z in re.findall(r'(?s)<a[^>]+href=["\']([^"\'#]+)["\'][^>]*>(.*?)</a>', x)})
             for q in [q for q in L if re.search(motif, " ".join(q))][:k]:
                 print("   ", q)
+            print("   scripts", sorted(set(re.findall(r'src="([^"]+\.js[^"]*)"', x)))[:6], "api", sorted(set(re.findall(r'["\'](/?(?:api|wp-json|ajax)[^"\']{2,80})["\']', x)))[:10])
         return x
-    F = r"(?i)\.pdf|\.xlsx?|\.csv|جداول|كشوف|غرف"
-    page("https://iec.jo/ar/%D8%AC%D8%AF%D8%A7%D9%88%D9%84-%D8%A7%D9%84%D9%86%D8%A7%D8%AE%D8%A8%D9%8A%D9%86-%D8%A7%D9%84%D8%A3%D9%88%D9%84%D9%8A%D8%A9-%D9%84%D8%A7%D9%86%D8%AA%D8%AE%D8%A7%D8%A8%D8%A7%D8%AA-%D8%BA%D8%B1%D9%81-%D8%A7%D9%84%D8%B5%D9%86%D8%A7%D8%B9%D8%A9-2022", 1500, motif=F, k=60)
-    page("https://iec.jo/ar", 300, motif=F, k=40)
+    page("https://jci.org.jo/", 0, motif=r".", k=90)
+    page("https://www.zci.org.jo/", 0, motif=r"(?i)دليل|مصانع|directory|sector|قطاع|\.pdf|xls", k=40)
+    page("https://ici.org.jo/", 0, motif=r".", k=60)
+    page("https://www.jiec.com/", 0, motif=r".", k=40)
+    page("https://www.jfdz.jo/", 0, motif=r".", k=40)
+    page("https://jba.com.jo/دليل-الأعضاء/", 300, motif=r"(?i)page|member|عضو", k=10)
+    page("https://www.cbj.gov.jo/AR/List/دليل_قطاع_التمويل-1", 300, motif=r"(?i)شرك|pdf|xls", k=20)
+    x = page("https://www.jeagate.org/officesinq", 300, motif=r".", k=20); print(re.findall(r"(?s)<script[^>]*>(.*?)</script>", x)[-3:] and [s[:1500] for s in re.findall(r"(?s)<script[^>]*>(.*?)</script>", x)[-3:]])
+    for h in ("https://jitoa.org/", "https://www.jitoa.org/", "https://jordanhotels.org/", "https://www.johotels.org/", "https://www.jra.jo/", "https://jordanexporters.org/", "https://www.jea.org.jo/", "https://www.jif.jo/", "https://www.jordanimporters.com/", "https://www.mol.gov.jo/", "https://www.moh.gov.jo/", "https://www.memr.gov.jo/", "https://emrc.gov.jo/", "https://www.ltrc.gov.jo/", "https://www.jcc.org.jo/", "https://jordanchamber.com/", "https://www.zarqachamber.com/", "https://www.aqabacci.org/", "https://aqabacc.com/", "https://www.visitjordan.com/", "https://www.jtcc.org.jo/", "https://jif.org.jo/", "https://www.jogate.org/", "https://www.jordanyp.com/", "https://www.moe.gov.jo/", "https://www.moa.gov.jo/", "https://www.mma.gov.jo/", "https://www.carc.gov.jo/", "https://www.jma.gov.jo/", "https://www.jvc.gov.jo/", "https://www.jsmo.gov.jo/", "https://www.dos.gov.jo/"):
+        page(h, 0, motif=r"(?i)compan|director|members|شركات|أعضاء|اعضاء|منشآت|مكاتب|مرخص|منتسب", k=8)
     try:
-        c, e, b = P.lire("https://www.jocc.org.jo/Docs/MDEEN.pdf"); print("MDEEN", c, e.get("Content-Type"), len(b), e.get("Last-Modified"))
+        import subprocess
+        open("/tmp/m.pdf", "wb").write(P.lire("https://www.jocc.org.jo/Docs/MDEEN.pdf")[2])
+        import pypdf
+        r = pypdf.PdfReader("/tmp/m.pdf"); print("MDEEN pages", len(r.pages), [r.pages[i].extract_text()[:300] for i in (0, 1, 2)])
     except Exception as x:
-        print("MDEEN", x)
-    page("https://trc.gov.jo/AR/Pages/" + urllib.parse.quote("المرخص_لهم"), 1500, motif=r"(?i)\.pdf|xls|رخص")
-    page("https://intaj.net/association/intaj-members", 800, motif=r"(?i)member|page=")
-    page("https://www.sdc.com.jo/ar/publicShareholdingCompanies?member_cat=900&member_sub_cat=1", 800)
-    for h in ("https://aseza.jo/", "https://www.aci.org.jo/", "https://aci.org.jo/AllPublications.aspx?lang=en", "https://www.zci.org.jo/", "https://ici.org.jo/", "https://jci.org.jo/", "https://www.zcc.jo/", "https://www.irbidchamber.com/", "https://www.irbidcc.com/", "https://www.jiec.com/", "https://www.jfdz.jo/", "https://www.jea.com.jo/", "https://jba.com.jo/", "https://www.cbj.gov.jo/", "https://www.jordantrade.org/", "https://www.ammancity.gov.jo/", "https://maps.ammancity.gov.jo/", "https://www.jeagate.org/officesinq", "https://jpda.jo/", "https://www.pm.gov.jo/", "https://jordan.gov.jo/", "https://petra.gov.jo/", "https://exchange.jo/"):
-        page(h, 200, motif=r"(?i)compan|directory|members|شرك|أعضاء|اعضاء|منشآت|جريدة", k=8)
-    for q in ("jordan companies", "jordan company", "jordan business", "opendata.gov.jo", "amman companies"):
-        for u in ("https://huggingface.co/api/datasets?limit=30&search=", "https://zenodo.org/api/records?size=15&q=", "https://api.github.com/search/repositories?per_page=30&q=", "https://www.arcgis.com/sharing/rest/search?f=json&num=30&q="):
-            try:
-                j = json.loads(P.lire(u + urllib.parse.quote(q))[2])
-                print("##", u[8:30], q, [(d.get("id") if "huggingface" in u else d.get("full_name") or d.get("title") or (d.get("metadata") or {}).get("title")) for d in (j if isinstance(j, list) else j.get("items") or j.get("results") or j.get("hits", {}).get("hits", []))])
-            except Exception as x:
-                print("##", u[8:30], q, type(x).__name__, str(x)[:100])
+        print("MDEEN", type(x).__name__, x)
