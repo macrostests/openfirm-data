@@ -28,25 +28,44 @@ DISTRICTS = {cle(x): x for x in "Yaren Boe Aiwo Meneng Denigomodu Nibok Uaboe Ba
 SOC = re.compile(r"(?i)\b(limited|ltd|inc|incorporated|corporation|corp|company|co|pty|trust|authority|association|cooperative|holdings?|plc|llc|church|council|committee)\b\.?")
 
 
-def lignes(b):   # tableaux d'un avis : nom, titulaire, date d'expiration, district
-    import io, sys, subprocess
-    try:
-        import pdfplumber
-    except ImportError:
-        subprocess.run([sys.executable, "-m", "pip", "install", "-q", "pdfplumber"], check=True); import pdfplumber
-    S, rejets = [], 0
-    with pdfplumber.open(io.BytesIO(b)) as d:
-        for p in d.pages:
-            for t in p.extract_tables():
-                for l in t:
-                    c = [net(x) for x in l]; k = next((i for i, x in enumerate(c) if re.fullmatch(r"\d{1,2}\s*[/.-]\s*\d{1,2}\s*[/.-]\s*\d{2,4}", x)), None)
-                    if k is None or k < 2:
-                        rejets += bool(re.match(r"\d+\.?$", c[0] or "")); continue
-                    j = 1 if re.match(r"\d+\.?$", c[0]) else 0; q = [x for x in c[j:k]]; a, m, n = re.split(r"\s*[/.-]\s*", c[k])[::-1]
-                    a = a if len(a) == 4 else "20" + a; f = f"{a}-{int(m):02d}-{int(n):02d}" if int(m) < 13 and int(n) < 32 else None
-                    if q and q[0]:
-                        S.append((q[0], " ".join(q[1:]).strip(), f, DISTRICTS.get(cle(c[k + 1]) if len(c) > k + 1 else "")))
-    return S, rejets
+RANG = re.compile(r"^(\s*\d{1,3}\.?\s+)(\S.*?)\s+(\d{1,2}\s?[/.-]\s?\d{1,2}\s?[/.-]\s?\d{2,4})(?:\s+(.*?))?\s*$")
+HORS = re.compile(r"(?i)gazette|^\s*no\.|g\.n\.|-{4}|_{4}|^\s*-\s*\d+\s*-|notice|licen[cs]e|expir|proprietor|renew|submission|department|contact|section|dated|\$")
+
+
+def lignes(t):   # tableaux sans traits : colonnes lues par leur position ; les suites de case sur la ligne suivante sont rattachées
+    S, rejets, suites = [], 0, 0
+    for page in t.split("\f"):
+        L = page.split("\n"); T = []
+        for l in L:
+            m = RANG.match(l)
+            if m:
+                c = list(re.finditer(r"\S+(?: \S+)*", m[2])); T.append((l, m, c))
+        if not T:
+            continue
+        pos = sorted(m.start(2) + c[1].start() for l, m, c in T if len(c) > 1); col = pos[len(pos) // 2] if pos else 999; cour = None
+        for l in L:
+            m = RANG.match(l)
+            if m:
+                c = list(re.finditer(r"\S+(?: \S+)*", m[2])); d0 = m.start(2); cour = None
+                if len(c) > 1:
+                    nom, tit, dt = c[0][0], " ".join(x[0] for x in c[1:]), d0 + c[1].start()
+                elif d0 + c[0].end() <= col + 3:
+                    nom, tit, dt = c[0][0], "", col
+                else:   # nom et titulaire collés : séparés à la position de la colonne, sinon ligne écartée
+                    k = [i for i in range(len(l)) if l[i] == " " and abs(i + 1 - col) <= 1 and i > d0]
+                    if not k:
+                        rejets += 1; continue
+                    nom, tit, dt = l[d0:k[0]], l[k[0]:m.start(3)], k[0] + 1
+                a, mo, j = re.split(r"\s?[/.-]\s?", m[3])[::-1]; a = a if len(a) == 4 else "20" + a; f = f"{a}-{int(mo):02d}-{int(j):02d}" if 0 < int(mo) < 13 and 0 < int(j) < 32 and a[:3] == "202" else None
+                cour = [net(nom), net(tit), f, DISTRICTS.get(cle(m[4]))]; S.append(cour); ancre = (d0, dt); continue
+            if cour is None or not l.strip() or HORS.search(l):
+                cour = None; continue
+            c = list(re.finditer(r"\S+(?: \S+)*", l)); ok = len(c) <= 2 and all(min(abs(x.start() - ancre[0]), abs(x.start() - ancre[1])) <= 3 and len(x[0]) < 45 for x in c)
+            if not ok:
+                cour = None; continue
+            for x in c:
+                i = 0 if abs(x.start() - ancre[0]) < abs(x.start() - ancre[1]) else 1; cour[i] = net(cour[i] + " " + x[0]); suites += 1
+    return [tuple(x) for x in S if x[0]], rejets, suites
 
 
 def lire(R, P, annees, maxi=None, choix=None):
@@ -67,7 +86,7 @@ def lire(R, P, annees, maxi=None, choix=None):
                 C["pannes"] += 1; continue
             C["lus"] += 1; t = texte(b) if b[:4] == b"%PDF" else ""; C["sans texte"] += len(t.strip()) < 200
             if re.search(r"(?i)business licen[cs]es? act", t) and re.search(r"(?i)item(?: no\.?)?\s+business name", t):
-                C["avis"] += 1; r, q = lignes(b); C["lignes"] += len(r); C["rejets"] += q; att = len(re.findall(r"(?m)^\s*\d+\s+.*\d\d/\d\d/\d{2,4}", t)); C["attendues"] += att; S += [x + (an,) for x in r]
+                C["avis"] += 1; r, q, v = lignes(t); C["suites"] += v; C["lignes"] += len(r); C["rejets"] += q; att = len(re.findall(r"\d{1,2}\s?[/.-]\s?\d{1,2}\s?[/.-]\s?20\d\d", t)); C["attendues"] += att; S += [x + (an,) for x in r]
                 print("avis", an, "lignes", len(r), "sur", att, flush=True)
     print(dict(C), flush=True); return S
 
@@ -78,7 +97,7 @@ def table(R, S):
     d = d[d["nom"].str.len().gt(1) & ~d["nom"].str.match(r"(?i)business name")]; d["k"] = d["nom"].map(cle); d = d[d["k"].ne("")].sort_values(["x_licence_fin", "an"], na_position="first")
     n = d.groupby("k")["x_licence_fin"].nunique(); d = d.drop_duplicates("k", keep="last").copy(); d["x_avis_annees"] = d["k"].map(n).astype("Int64").astype(str)
     soc = d["nom"].str.contains(SOC) | d["tit"].str.contains(SOC); d["individuelle"] = [False if s else (True if t and not re.search(r"(?i)\band\b|&|,|/", t) else None) for s, t in zip(soc, d["tit"])]
-    d["x_titulaire"] = d["tit"].where(d["tit"].str.contains(SOC) & ~d["tit"].str.contains(r"(?i)\band\b|&|,|/"))   # seulement une société, jamais une personne
+    d["x_titulaire"] = d["tit"].where(d["tit"].str.contains(SOC) & ~d["tit"].str.contains(r"(?i)\band\b|&|,|/", regex=True))   # seulement une société, jamais une personne
     d["numero"] = ["L-" + hashlib.sha1(k.encode()).hexdigest()[:12] for k in d["k"]]; d["id"] = "nr:" + d["numero"]; d["pays"] = "nr"; d["statut"] = ["actif" if f and f >= lu else "autre" for f in d["x_licence_fin"]]
     d["source"] = "Republic of Nauru, Government Gazette, avis de licences commerciales"; d["licence"] = "licence non précisée (publication officielle)"
     print("entreprises", len(d), "; statuts", d["statut"].value_counts().to_dict(), "; individuelle", d["individuelle"].value_counts(dropna=False).to_dict(), "; sans district", int(d["ville"].isna().sum()), "; sans date", int(d["x_licence_fin"].isna().sum()), "; titulaires sociétés", int(d["x_titulaire"].notna().sum()), "; fin max", d["x_licence_fin"].max(), "; années", d["x_licence_fin"].str[:4].value_counts().to_dict(), flush=True)
@@ -87,7 +106,8 @@ def table(R, S):
 
 def sonde(R):
     P = R.Poli(); S = lire(R, P, (2026,), choix=r"-(35|88|116|151|199|272|304|337)-26") + lire(R, P, (2024,), choix=r" (75|77)-24"); d, lu = table(R, S)
-    print(d[~d["individuelle"].eq(True)][["nom", "ville", "x_licence_fin"]].head(25).to_string(), d["nom"].str.len().describe().to_dict())
+    print(d[~d["individuelle"].eq(True)][["nom", "ville", "x_licence_fin"]].iloc[::4].head(25).to_string(), d["nom"].str.len().describe().round(1).to_dict())
+    print([R.masque(x) for x in d["nom"][d["nom"].str.len() > 32].head(15)], "courts", [R.masque(x) for x in d["nom"][d["nom"].str.len() < 4].head(10)])
 
 
 def recolte(R):
