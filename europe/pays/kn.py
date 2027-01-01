@@ -93,14 +93,35 @@ def jour(v):
 
 
 def page_tva(p):
-    """Lignes d'une page du registre : les colonnes commencent aux mots de l'en-tête, une ligne commence par un numéro."""
-    M = [w[:5] for w in p.get_text("words")]; h = next((w for w in M if w[4] == "VTIN"), None)
-    if not h:
+    """Lignes d'une page du registre : numéro à gauche, puis colonnes repérées par l'alignement à gauche le plus fréquent."""
+    M = []
+    for w in p.get_text("words"):
+        import pymupdf
+        r = (pymupdf.Rect(w[:4]) * p.rotation_matrix).normalize() if p.rotation else w; M.append((r[0], r[1], r[2], r[3], w[4]))
+    D = [w for w in M if re.fullmatch(r"\d{1,2}-[A-Z]{3}-\d\d", w[4].upper())]
+    if not D:
         return []
-    T = {w[4]: w for w in M if abs(w[1] - h[1]) < 9 and w[4] in ("EFFECTIVE", "REGION", "REGISTERED", "TRADE", "ADDRESS")}
-    N = sorted((w for w in M if re.fullmatch(r"\d{6,10}", w[4]) and w[0] < T["EFFECTIVE"][0] and w[1] > h[1]), key=lambda w: w[1]); out = []
+    xd = sorted(w[0] for w in D)[len(D) // 2]; N = sorted((w for w in M if re.fullmatch(r"\d{6,10}", w[4]) and w[0] < xd), key=lambda w: w[1]); G = collections.Counter()
+    reg = sorted(w[0] for w in M if w[4].upper() in ("NEVIS", "ST.") and xd + 20 < w[0] < xd + 110 and any(abs(w[1] - d[1]) < 3 for d in D)); xr = reg[len(reg) // 2] if reg else xd + 45
+    L = collections.defaultdict(list)
+    for w in M:
+        L[round(w[1] / 2)].append(w)
+    for v in L.values():
+        v.sort(); fin = None
+        for w in v:
+            if w[0] > xr + 30 and (fin is None or w[0] - fin > 4.5):
+                G[round(w[0] / 2)] += 1
+            fin = w[2]
+    C = []
+    for x, n in G.most_common():
+        if len(C) < 3 and all(abs(x - c) > 12 for c in C):
+            C.append(x)
+    if len(C) < 3:
+        return []
+    a, b, c = (x * 2 - 3 for x in sorted(C)); out = []
     for i, n in enumerate(N):
-        bas = N[i + 1][1] - 2 if i + 1 < len(N) else n[1] + 22; out.append((n[4], [w for w in M if n[1] - 2.5 <= w[1] < bas and w is not n]))
+        haut = n[1] - 3; bas = N[i + 1][1] - 3 if i + 1 < len(N) else n[1] + 20; Z = sorted((w for w in M if haut <= w[1] < bas and w is not n), key=lambda w: (round((w[1] - n[1]) / 4), w[0])); col = lambda g, d: net(" ".join(w[4] for w in Z if g <= w[0] < d))
+        out.append((n[4], col(xd - 4, xr - 4), col(xr - 4, a), col(a, b), col(b, c), col(c, 1e9)))
     return out
 
 
@@ -111,11 +132,7 @@ def tva(R, P):
         if b[:4] != b"%PDF":
             raise RuntimeError("registre absent : " + f)
         for p in pdf(b):
-            for t in p.find_tables().tables:
-                for r in t.extract():
-                    r = [net(x) for x in r if x is not None]
-                    if len(r) >= 6 and re.fullmatch(r"\d{6,10}", r[0]):
-                        L.append((j, *r[:5], " ".join(r[5:]))); k += 1
+            r = page_tva(p); k += len(r); L += [(j, *x) for x in r if x[3]]
         print(f"[kn] registre {j} : {k} lignes", flush=True)
     return R.pd.DataFrame(L, columns=["vu", "vtin", "debut", "region", "nom", "enseigne", "adresse"])
 
@@ -147,7 +164,7 @@ def base_kn(R, P):
         k = cle(r.nom)
         if k in pris:
             O[pris[k]]["x_vu_le"] = max(r.vu, O[pris[k]]["x_vu_le"]); O[pris[k]]["statut"] = "actif" if r.vu >= "2025-01-01" else O[pris[k]]["statut"]
-        elif DUR.search(r.nom):
+        elif len(DUR.findall(r.nom)) == 1 and len(r.nom) < 75 and len(re.sub(DUR, '', r.nom)) > 4:
             O.append({"numero": "N" + hashlib.sha1(k.encode()).hexdigest()[:10], "nom": r.nom, "statut": "actif" if r.vu >= "2025-01-01" else "autre", "x_enseigne": r.enseigne if cle(r.enseigne) != k else None, "x_adresse": r.adresse or None, "x_vu_le": r.vu, "individuelle": False, "source": JOURS}); pris[k] = len(O) - 1
     o = R.pd.DataFrame(O); a = o["x_adresse"].fillna("").str.upper(); o["ville"] = None
     for v in ("Basseterre", "Charlestown"):
