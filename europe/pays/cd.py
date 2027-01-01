@@ -1,71 +1,85 @@
-"""République démocratique du Congo : listes officielles d'entreprises."""
-import html, re, urllib.parse
+"""République démocratique du Congo : annuaire des entreprises du ministère de l'Économie nationale (registre des immatriculations du Guichet unique, RCCM)."""
+import json, re, time
 
-MOTS = re.compile(r"(?i)liste|r[ée]pertoire|assujetti|contribuable|attribut|entreprise|soci[ée]t|titulaire|agr[ée]|annuaire|membre|operateur|sous-?trait|registre|\.(?:pdf|xlsx?|csv|zip)(?:$|\?)")
-SITES = """https://www.dgi.gouv.cd/ https://dgi.gouv.cd/ https://dgi.gouv.cd/wp-json/wp/v2/search?search=assujettis&per_page=50 https://dgi.webmodev.com/ https://arsp.cd/ https://www.arsp.cd/ https://arsp.gouv.cd/ https://arsp-rdc.cd/
-https://armp-rdc.cd/ https://www.armp-rdc.cd/ https://armp.cd/ https://www.armp-rdc.org/ https://dgcmp.gouv.cd/ https://cami.cd/ https://www.cami.cd/ https://drclicences.cami.cd/ https://portals.landfolio.com/drc/ https://fec-rdc.com/ https://www.fec-rdc.com/ https://fec.cd/ https://www.bcc.cd/
-https://www.itierdc.net/ https://itierdc.net/ https://www.arptc.gouv.cd/ https://arptc.gouv.cd/ https://www.cnss.cd/ https://cnss.cd/ https://www.investindrc.cd/ https://anapi.cd/ https://www.douane.gouv.cd/ https://douane.gouv.cd/ https://arca.cd/ https://www.arca.cd/
-https://www.ins.cd/ https://ins.cd/ https://caid.cd/ https://www.caid.cd/ https://caid.cd/mkengela/RAPPORT-RGE.pdf https://www.leganet.cd/ https://journalofficiel.cd/ https://www.journalofficiel.cd/ https://inpp.cd/ https://onem.cd/ https://www.onem.gouv.cd/ https://opendata.cd/ https://data.gouv.cd/ https://congomines.org/ https://minfin.gouv.cd/ https://finances.gouv.cd/ https://economie.gouv.cd/ https://commerce.gouv.cd/ https://occ.cd/ https://segucerdc.cd/ https://www.segucerdc.cd/ https://ccife-rdcongo.org/ https://www.ccife-rdcongo.org/ https://www.guichetunique.cd/ https://guichetunique.cd/""".split()
-
-
-def texte(b):
-    t = b.decode("utf-8", "replace")
-    return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", re.sub(r"(?is)<(script|style)\b.*?</\1>", " ", t)))).strip()
-
-
-def liens(b, u):
-    v = {}
-    for h, x in re.findall(r"""(?is)<a\b[^>]*?href=["']([^"']+)["'][^>]*>(.*?)</a>""", b.decode("utf-8", "replace")):
-        v.setdefault(urllib.parse.urljoin(u, html.unescape(h)), re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", x))).strip()[:70])
-    return v
-
-
-def voir(P, u, tous=False, n=25, t=150):
-    try:
-        c, e, b = P.lire(u, timeout=40, maxi=3000000)
-    except Exception as x:
-        print("##", u, type(x).__name__, str(x)[:130]); return None
-    L = liens(b, u); print("##", u, c, e.get("Content-Type"), e.get("Content-Length"), len(b), "|", texte(b)[:t] if b"<" in b[:500] else b[:60])
-    if c == 200:
-        for h, x in [q for q in L.items() if tous or MOTS.search(q[0] + " " + q[1])][:n]:
-            print("   ", h[:170], "|", x)
-    return b
-
-
-def js(P, u, motif, borne=12):
-    """Adresses de données citées dans les scripts d'une page (les scripts ne sont que lus)."""
-    try:
-        c, e, b = P.lire(u, timeout=40)
-    except Exception as x:
-        print("##", u, type(x).__name__, str(x)[:150]); return
-    t = b.decode("utf-8", "replace"); S = list(dict.fromkeys(re.findall(r'(?:src|href)="(/[^"]+\.js[^"]*)"', t) + re.findall(r'"(/assets/[^"]+\.js)"', t)))[:45]
-    print("##", u, c, len(t), "| scripts", len(S))
-    for q in S:
-        try:
-            j = P.lire(urllib.parse.urljoin(u, q), timeout=60)[2].decode("utf-8", "replace")
-        except Exception as x:
-            print("  ", q, type(x).__name__, str(x)[:100]); continue
-        v = [j[max(0, m.start() - 130):m.end() + 200].replace("\n", " ") for m in re.finditer(motif, j)][:borne]
-        if v:
-            print("  ", q, len(j))
-            for x in v:
-                print("      >", x)
+API = "https://economie.gouv.cd/api/annuaire/entreprises?"
+SOURCE = "Ministère de l'Économie nationale (RDC), annuaire des entreprises : registre des immatriculations du Guichet unique de création d'entreprise (RCCM)"
+LICENCE = "licence non précisée (annuaire officiel public)"
+CHAMPS = ["denomination", "nomCommercial", "sigle", "rccm", "numeroIdNat", "nif", "typeFiche", "secteurActivite", "activitePrincipale", "formeJuridique", "categorieJuridique", "typePersonne",
+          "capitalSocial", "adresseSiege", "ville", "province", "etat", "dateImmatriculation", "dateCreation", "antenne", "siteWeb"]   # ni téléphone, ni courriel
+SOCIETE = {"numeroIdNat", "nif", "adresseSiege", "siteWeb"}   # jamais gardés pour une personne physique
 
 
 def sonde(R):
-    import json, time
-    P = R.Poli(); A = "https://economie.gouv.cd/api/annuaire/entreprises?"
-    def api(q):
-        t0 = time.time()
-        try:
-            c, e, b = P.lire(A + q, entetes={"Accept": "application/json"}); j = json.loads(b); D = j.get("data") or []
-            print(q, c, f"{time.time() - t0:.2f}s", len(b), len(D), {k: v for k, v in j.items() if k != "data"}, [D[k]["dateImmatriculation"] for k in (0, -1)] if D else "", [D[k]["slug"][-22:] for k in (0, -1)] if D else ""); return D
-        except R.Refus:
-            raise
-        except Exception as x:
-            print(q, type(x).__name__, str(x)[:200])
-    for q in ("page=1", "page=2&tri=immatriculation", "page=500&tri=immatriculation", "page=11733&tri=immatriculation", "page=11734&tri=immatriculation", "page=6000", "page=1&parPage=100&tri=immatriculation", "page=1&etat=RADIE"):
-        D = api(q)
-    print(json.dumps((D or [None])[0], ensure_ascii=False)[:1500])
-    js(P, "https://economie.gouv.cd/entreprises", r"annuaire/entreprises", 6)
-    voir(P, "https://economie.gouv.cd/politique-de-confidentialite", False, 2, 7000)
+    """L'ordre des pages est-il stable ? Deux lectures des mêmes pages voisines (comptes seulement)."""
+    P = R.Poli(); V = []
+    for k in (3000, 3001, 3002, 3000, 3001):
+        c, e, b = P.lire(API + f"page={k}&tri=immatriculation", entetes={"Accept": "application/json"}); j = json.loads(b); V.append([d["slug"] for d in j["data"]]); print(k, c, len(V[-1]), j["meta"]["pagination"])
+    print("pages relues identiques", V[0] == V[3], V[1] == V[4], "; fiches distinctes sur trois pages", len(set(V[0] + V[1] + V[2])))
+
+
+def lignes(R, V):
+    pd = R.pd; d = pd.DataFrame.from_dict(V, orient="index", columns=CHAMPS, dtype="string"); d["uid"] = d.index; d = d.replace(r"^\s*$", pd.NA, regex=True)
+    d["ordre"] = pd.to_numeric(d["uid"].str.extract(r"(\d+)$")[0]); d = d.sort_values("ordre").reset_index(drop=True)
+    cle = lambda s: s.fillna("").str.upper().str.replace(r"[^\w]", "", regex=True)
+    d["rccm"] = d["rccm"].str.upper().str.replace(r"\s+", "", regex=True); d["nom"] = d["denomination"].fillna(d["nomCommercial"]).fillna(d["sigle"])
+    n = len(d); sans = int(d["rccm"].isna().sum())
+    d["_n"] = cle(d["nom"]); d["_a"] = d["etat"].ne("ACTIF"); m = d["rccm"].notna()
+    d = pd.concat([d[m].sort_values(["_a", "ordre"]).drop_duplicates(["rccm", "_n"]), d[~m]]).sort_values("ordre").reset_index(drop=True)
+    double = d["rccm"].notna() & d.duplicated("rccm"); d["numero"] = d["rccm"].fillna(d["uid"]).mask(double, d["rccm"] + " " + d["uid"])
+    print(f"[cd] {n} fiches lues ; {sans} sans numéro RCCM ; {n - len(d)} fiches doubles (même numéro, même nom) ; {int(double.sum())} numéros partagés par des noms différents", flush=True)
+    jour = lambda s: s.str.extract(r"^(\d{4}-\d\d-\d\d)")[0]
+    o = pd.DataFrame({"id": "cd:" + d["numero"], "pays": "cd", "numero": d["numero"], "nom": d["nom"], "forme_brute": d["formeJuridique"], "statut": d["etat"].map({"ACTIF": "actif", "RADIE": "radie"}).fillna("autre"),
+                      "date_debut": jour(d["dateImmatriculation"]).fillna(jour(d["dateCreation"])), "date_fin": None, "code_postal": None, "ville": d["ville"], "activite_brute": d["activitePrincipale"].fillna(d["secteurActivite"]),
+                      "source": SOURCE, "licence": LICENCE, "individuelle": d["typePersonne"].map(lambda t: None if pd.isna(t) else "physique" in t.lower())})
+    for a, b in (("adresse", "adresseSiege"), ("region", "province"), ("capital", "capitalSocial"), ("secteur", "secteurActivite"), ("nom_commercial", "nomCommercial"), ("sigle", "sigle"), ("id_national", "numeroIdNat"), ("nif", "nif"),
+                 ("categorie", "categorieJuridique"), ("etat_source", "etat"), ("date_creation", "dateCreation"), ("greffe", "antenne"), ("site", "siteWeb"), ("rccm", "rccm")):
+        o["x_" + a] = d[b]
+    return o
+
+
+def ecrit(R, L, complet):
+    V, n = L.e["vus"], L.e["annonce"]; d = lignes(R, V); print("[cd] statuts", d["statut"].value_counts().to_dict(), "; individuelles", d["individuelle"].value_counts(dropna=False).to_dict(), "; sans nom", int(d["nom"].isna().sum()), "; sans date", int(d["date_debut"].isna().sum()), flush=True)
+    R.ecrire("cd", R.avec_ancienne("cd", d), {"source": SOURCE, "licence": LICENCE, "lu_le": time.strftime("%Y-%m-%d"), "registre": complet, "partiel": not complet, **({} if complet else {"provisoire": True}),
+                                              "note": f"{len(V)} fiches lues sur {n} annoncées par l'annuaire ; plus les titulaires de contrats de la Banque mondiale et les LEI déjà connus, absents du registre"})
+
+
+def recolte(R):
+    """20 fiches par page, de la plus ancienne immatriculation à la plus récente ; une demande à la fois ; état gardé d'un passage à l'autre."""
+    P = R.Poli(); L = R.Lente("cd", [["immatriculation", 1]], 0); V = L.e["vus"]; faits = 0
+    while L.e["file"]:
+        if time.time() - L.t0 > L.budget - 900:   # fin du passage : base provisoire, la suite au passage suivant
+            L.garder(); ecrit(R, L, False); print(f"[cd] passage terminé, reprise à la page {L.e['file'][0][1]} sur {L.e.get('pages')}", flush=True); return
+        L.tour(); tri, page = L.e["file"][0]; j = None; motif = ""
+        for attente in (60, 300, 600, 0):
+            try:
+                c, e, b = P.lire(API + f"page={page}&tri={tri}", entetes={"Accept": "application/json"}, timeout=120); L.e["req"] += 1
+                if c == 200 and b[:1] == b"{":
+                    j = json.loads(b)
+                    if j.get("success") and j.get("data"):
+                        break
+                    j = None
+                motif = f"HTTP {c}, {len(b)} octets"
+            except R.Refus as x:
+                L.stop(str(x))
+            except Exception as x:
+                motif = type(x).__name__
+            print(f"[cd] page {page} : {motif}", flush=True); time.sleep(attente)
+        if j is None:
+            L.stop(f"page {page} sans réponse ({motif})")
+        q = j["meta"]["pagination"]
+        if q["page"] != page or not {"slug", "denomination", "rccm", "etat"} <= set(j["data"][0]):
+            L.stop("la forme de la réponse a changé")
+        L.e["annonce"], L.e["pages"] = q["count"], q["total_pages"]
+        for f in j["data"]:
+            m = re.search(r"ent-([a-z0-9]+-[a-z0-9]+-\d+)$", f["slug"] or ""); u = m.group(1).upper() if m else f["slug"]; phys = "physique" in str(f.get("typePersonne")).lower()
+            V[u] = [None if phys and k in SOCIETE else (f.get(k) or None) for k in CHAMPS]
+        faits += 1
+        if faits % 500 == 0:
+            print(f"[cd] {tri}, page {page} sur {q['total_pages']} : {len(V)} fiches, {time.time() - L.t0:.0f} s", flush=True)
+        if page < q["total_pages"]:
+            L.e["file"][0] = [tri, page + 1]
+        else:
+            L.e["file"].pop(0); print(f"[cd] tri {tri} terminé : {len(V)} fiches sur {q['count']}", flush=True)
+            if tri == "immatriculation" and len(V) < 0.995 * q["count"]:   # fiches manquées aux limites de pages : second parcours dans un autre ordre
+                L.e["file"].append(["nom", 1])
+    ecrit(R, L, len(V) >= 0.99 * L.e["annonce"]); L.fini()
