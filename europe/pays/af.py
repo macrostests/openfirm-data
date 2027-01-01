@@ -47,22 +47,30 @@ def _pdf(R, P, u):
 
 def sonde(R):
     P = R.Poli(); B = "https://afghanistan.revenuedev.org/"
-    try:
-        t = P.lire(B + "main.df279da6851e795a.js")[2].decode("utf-8", "replace")
-        for k in ("apihost", "getCurrectWSId()", "getCountryCode()", "current_ws", '"api/countries', "isSubdomain", '"AFG"', '"AF"'):
-            for m in list(re.finditer(re.escape(k), t))[:3]:
-                print("JS", k, "|", t[max(0, m.start() - 150):m.end() + 250].replace("\n", " "))
-    except Exception as x:
-        print("JS", x)
-    for u in ("https://ngo.gov.af/en/", "https://ngo.gov.af/", "https://ngo.gov.af/publication/Home/National_ngos/2200"):
-        _voir(P, R, u, ".", 800, 90)
-    E = "https://api.eiti.org/sites/default/files/attachments/"
-    for u in (E + "appendix_final_for_addendum_2020_13.pdf", E + "2014-2015_afghanistan_eiti_report_appendices.pdf", E + "7th_aeiti_report_1397-1398.pdf", E + "aeitireport1395-1396_2015-2017.pdf", E + "6th_aeiti_addendum_report_20200515.pdf",
-              E.replace("api.", "") + "5threconciliationfinalreport_1393-1394_2105201744057225553325325.pdf"):
+    t = P.lire(B + "main.df279da6851e795a.js")[2].decode("utf-8", "replace")
+    i = t.index('code:"AF",city:"Kabul"'); print("ENV", t[i - 40:i + 1500]); H = re.search(r'apihost:"([^"]*)"', t[i - 100:i + 3000]); H = H.group(1) if H else ""; print("HOTE", repr(H))
+    for k in ("data.privacy", "ata privacy", "erms of", "path:\"owner", "path:\"license", "canActivate"):
+        for m in list(re.finditer(re.escape(k), t))[:4]:
+            print("JS", k, "|", t[max(0, m.start() - 150):m.end() + 200].replace("\n", " "))
+    def forme(x, n=0):
+        if isinstance(x, dict):
+            return {k: forme(v, n + 1) for k, v in list(x.items())[:60]} if n < 4 else "{}"
+        return [len(x)] + [forme(v, n + 1) for v in x[:1]] if isinstance(x, list) else R.masque(x)
+    H = H if H.startswith("http") else B.rstrip("/") + H
+    for u in ("/api/api/countries/AF", "/api/countries/AF", "/api/owners/AF/ws/-1?from=0&size=2", "/api/licenses/AF/active/ws/-1", "/api/licenses/AF/ws/-1?from=0&size=2"):
         try:
-            G = _pdf(R, P, u); n = lambda g: len(re.findall(r"(?i)compan|ltd|\b\d{10}\b", g)); print("   TIN", len(set(re.findall(r"\b[19]\d{9}\b", " ".join(G)))))
-            N = sorted(range(len(G)), key=lambda k: -n(G[k]))[:25]; print("   pages riches", [(k + 1, n(G[k])) for k in N])
-            for k in N[:3]:
-                print("--- page", k + 1); print(G[k][:900])
+            c, e, b = P.lire(H + u, timeout=90)
+            print("API", c, len(b), e.get("Content-Type"), H + u)
+            try:
+                print("   ", str(forme(json.loads(b)))[:2500])
+            except ValueError:
+                print("   ", b[:200])
         except Exception as x:
-            print("PDF", u, type(x).__name__, x)
+            print("API", H + u, type(x).__name__, x)
+    G = _pdf(R, P, "https://api.eiti.org/sites/default/files/attachments/2014-2015_afghanistan_eiti_report_appendices.pdf")
+    for k in (79, 88, 90, 94, 111, 127, 209, 213, 216):
+        print("--- page", k); print(G[k - 1][:700])
+    G = _pdf(R, P, "https://api.eiti.org/sites/default/files/attachments/aeitireport1395-1396_2015-2017.pdf")
+    print("TIN par page", [(k + 1, len(re.findall(r"\b[1-9]\d{9}\b", g))) for k, g in enumerate(G) if re.search(r"\b[1-9]\d{9}\b", g)])
+    for k in (147, 156, 184, 193, 200):
+        print("--- page", k); print(G[k - 1][:900])
