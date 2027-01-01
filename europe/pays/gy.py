@@ -27,12 +27,13 @@ def liens(u, b):
 
 
 def sonde(R):
+    try:
+        R.r2().download_file("openfirm-site", "_state/europe/gy/entreprises.parquet", "/tmp/a.parquet"); a = R.pd.read_parquet("/tmp/a.parquet"); print("base d'avant", len(a), a["source"].value_counts().to_dict(), a["statut"].value_counts().to_dict())
+    except Exception as e:
+        print("base d'avant :", type(e).__name__, str(e)[:120])
     P = R.Poli(); txt = lambda b: re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", re.sub(r"(?s)<(script|style)[ >].*?</\1>", "", b.decode("utf8", "replace"))))
-    c, b = lire(R, P, "https://localcontent.gov.gy/registry"); x = b.decode("utf8", "replace"); i = x.find("Related sector"); print(txt(b)[1800:3000]); k = x.find("result", i); print(re.sub(r"\s+", " ", x[x.rfind("</form>"):])[:5000]); print(txt(b)[-900:])
-    for v in ("company", ):
-        print(re.findall(r'(?s)<option[^>]*value="([^"]*)"[^>]*>', x)[:60])
-    c, b = lire(R, P, "https://officialgazette.gov.gy/privacy"); print(txt(b)[:3500])
-    c, b = lire(R, P, "https://npta.gov.gy/terms/"); print(txt(b)[1000:5000])
-    c, b = lire(R, P, "https://npta.gov.gy/"); l = list(dict.fromkeys(liens("https://npta.gov.gy/", b))); print([y for y in l if re.search(r"(?i)award|minutes|bidder", y[0] + y[1])])
-    for u in [y[0] for y in l if re.search(r"(?i)award", y[1]) and "#" not in y[0]][:1]:
-        c, b = lire(R, P, u); l = list(dict.fromkeys(liens(u, b))); print(len(l), l[20:60], b.count(b"<tr"))
+    c, b = lire(R, P, "https://localcontent.gov.gy/registry"); x = re.sub(r"\s+", " ", b.decode("utf8", "replace")); i = x.find("LCSR-")
+    print("CARTE", x[i - 900:i + 200]); print("SUITE", x[i + 200:i + 1300])
+    c, b = lire(R, P, "https://npta.gov.gy/terms/"); t = txt(b); i = t.find("Your terms of service"); t = t[i:i + 12000]
+    for k in range(0, len(t), 1100):
+        print("T", t[k:k + 1100])
