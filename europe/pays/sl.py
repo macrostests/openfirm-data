@@ -37,10 +37,12 @@ def corps(b, n=2500):
 
 
 def sonde(R):
-    P = R.Poli()
-    for u in ("https://data.open-contracting.org/en/search/?countries=Sierra+Leone", "https://data.open-contracting.org/en/search/?q=sierra", "https://data.open-contracting.org/en/search/?countries=Liberia"):
-        b = voir(R, P, u, ".", 80); print("   TEXTE", corps(b, 1500)); print("   APPELS", sorted(set(re.findall(r"[\"']([\w/.-]+[.](?:php|json|csv|xlsx|zip)[^\"']{0,80})[\"']", b.decode("utf-8", "replace"))))[:40])
-    B = "https://sierraleone.revenuedev.org/"; print("robots rdf", R.robots(B).__dict__); c, e, b = P.lire(B + "dashboard"); x = b.decode("utf-8", "replace"); J = re.findall(r'<script[^>]+src="([^"]+[.]js)"', x); print("js", J)
-    for j in J:
-        if "main" in j:
-            c, e, b = P.lire(urllib.parse.urljoin(B, j)); y = b.decode("utf-8", "replace"); print(j, c, len(y)); print("   api", sorted(set(re.findall(r"[\"'`](https?://[\w./:-]{5,90})[\"'`]", y)))[:60]); print("   chemins", sorted(set(re.findall(r"[\"'`](/?(?:api|public|open|dashboard|license|licence|entit|compan|customer)[\w/?=&.$\{\}-]{2,80})[\"'`]", y)))[:160])
+    P = R.Poli(); print("ancienne", {k: v for k, v in (R.r2_json("sl/stats.json") or {}).items() if k in ("total", "source", "actives", "note", "partiel")})
+    B = "https://sierraleone.revenuedev.org/"; c, e, b = P.lire(B + "main.64d526db8c246c8c.js"); x = b.decode("utf-8", "replace")
+    for m in list(re.finditer(r"api/(?:owners|licenses|license-type|data-export)", x))[:12]:
+        print("   ctx", x[max(0, m.start() - 500):m.start() + 700].replace("\n", " ")); print()
+    for m in list(re.finditer(r"(?i)terms (?:of|and)|disclaimer|copyright|reproduc", x))[:12]:
+        print("   cond", x[max(0, m.start() - 150):m.start() + 400].replace("\n", " "))
+    c, e, b = P.lire("https://datacatalogapi.worldbank.org/dexapps/fone/api/apiservice?datasetId=DS00005&resourceId=RS00005&top=2&skip=0&type=json&filter=supplier_country%3D%27Sierra%20Leone%27"); print("WB", list(json.loads(b)["data"][0]))
+    for u in ("https://eiti.org/api/v2.0/", "https://eiti.org/api/v2.0/organisation?filter[country]=SL", "https://eiti.org/open-data"):
+        b = voir(R, P, u, "(?i)api|data|compan", 15)
