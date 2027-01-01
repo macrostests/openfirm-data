@@ -56,7 +56,7 @@ def titres(P, dit):   # dépositaire des titres (SDC) : sociétés par actions, 
                     if len(d) >= 5 and re.fullmatch(r"\d{4,8}", d[1]) and d[1] not in vu:
                         vu.add(d[1]); k += 1
                         if "سهم" in d[4]:
-                            o.setdefault(d[1], dict(numero="SDC-" + d[1], nom=d[3], x_isin=d[2] if re.fullmatch(r"JO[0-9A-Z]{10}", d[2]) else None, forme_brute={1: "شركة مساهمة عامة"}.get(sc, "(société par actions)"), statut="autre", individuelle=False, x_titre=s, source="Jordanie, dépositaire des titres (SDC)"))
+                            o.setdefault(d[1], dict(numero="SDC-" + d[1], nom=d[3], x_isin=d[2] if re.fullmatch(r"JO[0-9A-Z]{10}", d[2]) else None, forme_brute="شركة مساهمة عامة", statut="autre", individuelle=False, x_titre=s, source="Jordanie, dépositaire des titres (SDC)"))
                 if not k:
                     break
                 p += 1
@@ -84,4 +84,11 @@ def lire(R, dit=print):
 
 
 def sonde(R):
-    d = lire(R); print(d.groupby("source").head(4).to_string()); print(R.avec_ancienne("jo", d)["source"].value_counts())
+    d = lire(R); print(len(d), R.avec_ancienne("jo", d)["source"].value_counts())
+
+
+def recolte(R):   # la base du bâtiment (JCCA, lecture « jo » de recolte.py) est gardée telle quelle
+    d = R.avec_ancienne("jo", lire(R, lambda t: print(t, flush=True)))
+    print(f"[jo] total {len(d)}, noms vides {int(d['nom'].isna().sum())}, numéros en double {int(d['id'].duplicated().sum())}, colonnes {list(d.columns)}", flush=True)
+    R.ecrire("jo", d.drop_duplicates("id").reset_index(drop=True), {"source": "Jordanie : JCCA (bâtiment), chambres d'industrie (JCI, Zarqa), dépositaire des titres (SDC), GLEIF", "licence": "publication officielle, licence non précisée", "lu_le": "2027-01-01", "registre": False, "partiel": True,
+             "note": "bâtiment, industrie et sociétés cotées seulement ; situation au registre non connue"})
