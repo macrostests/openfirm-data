@@ -111,7 +111,7 @@ def joint(l):
 
 
 def etiquettes(S):   # blocs « étiquette : valeur »
-    R, cur, k, vx, n = [], {}, None, 0, 0
+    R, cur, k, vx, n, yp = [], {}, None, 0, 0, 0
     def ferme():
         nonlocal cur, k
         if cur: R.append(cur)
@@ -130,11 +130,13 @@ def etiquettes(S):   # blocs « étiquette : valeur »
             e, m = h; e0 = "nom" if e == "nouveau" else e
             if e0 in cur: 
                 d0 = cur.get("date"); ferme()
-            i = next((i for i, x in enumerate(l) if re.search(r"[:;]", x[4])), 0); s = [x for x in l[i + 1:]]; vx = s[0][0] if s else l[i][2] + 2; k = e0; cur[k] = m.group(1); n = 0
+            i = next((i for i, x in enumerate(l) if re.search(r"[:;]", x[4])), 0); s = [x for x in l[i + 1:]]; vx = s[0][0] if s else l[i][2] + 2; k = e0; cur[k] = m.group(1); n = 0; yp = y
             if e == "nouveau": cur["chg"] = 1
             continue
+        if k == "adr" and (0 > y - yp or y - yp > 17 or re.search(r"(?i)(?:[a-z]{3}|\d)\.$", cur[k]) and len(cur[k]) > 14):
+            k = None
         if k and n < 4:
-            s = [x for x in l if x[0] >= vx - 9]; n += 1
+            yp = y; s = [x for x in l if x[0] >= vx - 9]; n += 1
             if k in ("nom", "ancien") and FIN.match(t) and not re.search(r"(?i)\b(?:ltd|limited|plc)\.?$", cur[k]):
                 cur[k] += " " + t; continue
             if s and len(s) < len(l) and re.match(r"(?i)^(?:and\s+date|date)\s*:", joint(l)) is None and re.match(r"(?i)^(?:company|office|registered|of|the|address|incorporation|number|name)\b", t) or s and len(s) == len(l) and vx > min(x[0] for _, q in S[:1] for x in q) + 20:
@@ -177,17 +179,29 @@ def radiations(S):
     return R
 
 
+BRUIT = re.compile(r"(?i)^(?:(?:public|notice|in|the|matter|of|amalgamation|amalgamated|company|companies|whereas|and|that|between|by|voluntary|winding|up|under|members|creditors|liquidation|name|act|no|former|formerly|known|as|to|from|with|for|re|resolution|special|meeting|general|final|appointment|liquidator|pursuant|section|date|board|order|behalf|secretaries|extraordinary)\b[\s,.:;–-]*)+")
+
+
+def prose(S):   # « NOM (Private) Limited (PV 123) » dans un titre ou une phrase
+    t = re.sub(r"\s+", " ", " ".join(joint(l) for _, l in S)); R = []
+    for m in re.finditer(r"((?:[(“\"]?[A-Z0-9&][\w.’'&()/-]*,?\s+|(?:and|of|for|de)\s+){1,10}?(?:\(?(?:Private|PRIVATE|Pvt|PVT)\.?\)?\.?\s*)?(?:Limited|LIMITED|Ltd|LTD|PLC))\.?[”\"]?[\s,(–:-]*(?:\(?\s*(?:Company|COMPANY|Co|Reg|Registration|REGISTRATION|Registered|Incorporation|bearing|No|NO|Number|NUMBER|number|of|the)\b\.?[\s:.,()–-]*)*(?=P\s?\.?\s?[VB]|PQ|G\.?[AL])", t):
+        n = BRUIT.sub("", m.group(1).strip(" (“\"")); q = t[m.end():m.end() + 16]
+        if NUM.match(q) and len(cle(n)) > 2:
+            R.append({"nom": n, "num": q})
+    return R
+
+
 def avis(pdf, stat=None):
     out = {}
     def met(r, src):
         no, n = numero(r.get("num")), propre(r.get("nom"))
-        if not no or len(re.sub(r"[^A-Za-z]", "", n)) < 2 or len(n) > 130 or re.search(r"(?i)\b(?:section|hereby|whereas|registrar|notice is)\b", n):
+        if not no or len(re.sub(r"[^A-Za-z]", "", n)) < 2 or len(n) > 130 or re.search(r"(?i)\b(?:section|hereby|whereas|registrar|notice is|resolutions?|a\.m|p\.m|in which|ompany n)\b|^\(", n):
             if stat is not None: stat["rejet " + src + (" sans numéro" if not no else " nom")] += 1
             return
         o = out.setdefault(no, {"n": n}); d = date(r.get("date")) or (date(r.get("num")) if src == "étiquettes" else None)
         if r.get("rad"): o["r"] = 1
         if d and "d" not in o: o["d"] = d
-        a = propre(r.get("adr"))
+        a = re.sub(r"(?i)[\s,.(]*(?:\bby order\b|\b(?:company )?secretar|\bdirector|\bon behalf|\bassignments|\bregistered company\b|\btel).*$", "", propre(r.get("adr"))); a = re.sub(r"[\s:]+\d\d?\.\d\d?\.(?:19|20)\d\d.*$", "", re.sub(r"\s+(?:(?:Mr|Mrs|Ms|Miss)\b.*|(?:[A-Z]\.\s*)+[A-Z]? ?[A-Z]{4,}[A-Z ,]*)$", "", a)).strip(" ,.")
         if 8 < len(a) < 200 and "a" not in o: o["a"] = a
         if r.get("ancien") and "p" not in o: o["p"] = propre(r["ancien"])[:130]; o["n"] = n
         if stat is not None: stat["lu " + src] += 1
@@ -197,6 +211,13 @@ def avis(pdf, stat=None):
         for r in etiquettes(S): met(r, "étiquettes")
         for r in radiations(S): met(r, "radiations")
         for r in tableaux(L): met(r, "tableaux") if numero(r["num"]) not in out else None
+        for r in prose(S): met(r, "prose") if numero(r["num"]) not in out else None
+        if stat is not None:
+            x = re.sub(r"\s+", " ", " ".join(joint(l) for _, l in S))
+            for m in NUM.finditer(x):
+                q = numero(m.group(0))
+                if len(m.group(2)) > 2 and q not in out: stat["ctx"].append("MANQUE " + x[max(0, m.start() - 130):m.end() + 40])
+                elif q in out and not SOC.search(out[q]["n"]) and q[:2] in ("PV", "PB"): stat["ctx"].append("COURT " + out[q]["n"] + " <<< " + x[max(0, m.start() - 110):m.end() + 130])
     if stat is not None: stat["numéros vus"] += len(tous - {None}); stat["numéros lus"] += len(out); stat.setdefault("manque", []).extend(list(tous - {None} - set(out))[:3])
     return out
 
@@ -227,11 +248,11 @@ def numero_gazette(P, d, stat=None):
 def sonde(R):
     outils(); P = R.Poli()
     for d in ("2008-02-08", "2009-03-06", "2012-01-27", "2013-05-10", "2016-05-13", "2018-06-15", "2020-01-17", "2024-10-25", "2026-12-18"):
-        st = collections.Counter(); st = collections.defaultdict(int)
+        st = collections.defaultdict(int); st["ctx"] = []
         try:
             n, l, o = numero_gazette(P, d, st)
         except R.Refus as e:
             print("refus", e); break
-        V = list(o.items()); print("##", d, n, "fichiers", l, "lus", dict(st), "| dates", sum("d" in v for v in o.values()), "adresses", sum("a" in v for v in o.values()), "anciens noms", sum("p" in v for v in o.values()), "radiations", sum("r" in v for v in o.values()), "sans Ltd", sum(not SOC.search(v["n"]) for v in o.values()), flush=True)
-        for k, v in V[:6] + [x for x in V if not SOC.search(x[1]["n"])][:10] + [x for x in V if "p" in x[1]][:3]:
-            print("     ", k, json.dumps(v, ensure_ascii=False)[:330])
+        V = list(o.items()); print("##", d, n, "fichiers", l, "lus", {k: v for k, v in st.items() if k != "ctx"}, "| dates", sum("d" in v for v in o.values()), "adresses", sum("a" in v for v in o.values()), "anciens noms", sum("p" in v for v in o.values()), "radiations", sum("r" in v for v in o.values()), "sans Ltd", sum(not SOC.search(v["n"]) for v in o.values()), flush=True)
+        for x in st["ctx"][::max(1, len(st["ctx"]) // 9)][:9]: print("     ", x[:330])
+        for k, v in V[6::max(1, len(V) // 4)]: print("     ok", k, json.dumps(v, ensure_ascii=False)[:300])
