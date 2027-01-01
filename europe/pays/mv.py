@@ -43,11 +43,32 @@ def base(R, cc):
 
 
 def sonde(R):
-    base(R, "mv"); P = R.Poli()
-    t = voir(P, R, "https://www.tourism.gov.mv/en/registered/facilities", liens=60)
-    i = (t or "").find("<table"); print("TABLE", (t or "")[i:i + 2500] if i > 0 else "aucune")
-    for u in ("https://trade.gov.mv/wp-content/uploads/FI-Registry-September-2025-1.pdf", "https://finance.gov.mv/debarred-list", "https://mira.gov.mv/",
-              "https://mira.gov.mv/extended/NonCompliers?act=7", "https://trade.gov.mv/", "https://trade.gov.mv/wp-json/wp/v2/media?search=registry&per_page=50&_fields=source_url,date",
-              "https://trade.gov.mv/wp-json/wp/v2/media?search=list&per_page=50&_fields=source_url,date", "https://gazette.gov.mv/iulaan/213950", "https://gazette.gov.mv/robots.txt",
-              "https://myoffice.moe.gov.mv/robots.txt", "https://cmda.gov.mv/", "https://www.mma.gov.mv/", "https://www.caa.gov.mv/", "https://data.gov.mv/", "https://www.customs.gov.mv/"):
+    P = R.Poli()
+    t = voir(P, R, "https://www.tourism.gov.mv/en/registered/facilities", n=1, mots="nope")
+    for p in ("facilities", "travel_agencies", "dive_centers"):
+        t = voir(P, R, "https://www.tourism.gov.mv/en/registered/" + p, n=1, mots=r"csv|xls")
+        m = re.search(r"href=[\"']([^\"']+\.csv)", t or "")
+        if m:
+            u = urllib.parse.urljoin("https://www.tourism.gov.mv/", H.unescape(m.group(1)))
+            try:
+                c, e, b = P.lire(u); x = b.decode("utf-8", "replace"); print("CSV", c, len(b), x.count("\n"), "\n" + x[:900], flush=True)
+            except Exception as z:
+                print("CSV", type(z).__name__, z, flush=True)
+    voir(P, R, "https://www.tourism.gov.mv/en/page/privacy_policy", n=40, mots="nope")
+    t = voir(P, R, "https://trade.gov.mv/registrars-gazette-dv/", mots=r"uploads|gazette", liens=80)
+    voir(P, R, "https://trade.gov.mv/downloads-dv/", mots=r"uploads", liens=150)
+    for q in ("gazette", "dissol", "compan", "strike", "agent", "licen", "contractor", "exporter"):
+        try:
+            c, e, b = P.lire(f"https://trade.gov.mv/wp-json/wp/v2/media?search={q}&per_page=100&_fields=source_url"); print(q, c, e.get("X-WP-Total"), [x["source_url"].split("uploads/")[-1] for x in __import__("json").loads(b) if re.search(r"(?i)pdf|xls|csv", x["source_url"])][:60], flush=True)
+        except Exception as z:
+            print(q, type(z).__name__, z, flush=True)
+    for u in ("https://trade.gov.mv/wp-content/uploads/Maavadi-List-updated-December-2026.pdf", "https://trade.gov.mv/wp-content/uploads/Boat-Yard-List-December-2026.pdf"):
         voir(P, R, u)
+    t = voir(P, R, "https://www.customs.gov.mv/", n=1, mots="nope") or ""
+    i = t.find('companySearch"'); print("CUSTOMS", t[i - 200:i + 2500] if i > 0 else "", [x[:300] for x in re.findall(r".*(?i:companysearch|searchcompany).*", t)][:10], flush=True)
+    voir(P, R, "https://www.customs.gov.mv/Business/Brokers/b-broker-list")
+    t = voir(P, R, "https://gazette.gov.mv/iulaan/213950", n=1) or ""
+    L = re.findall(r"(?is)<tr\b.*?</tr>", t); print("GAZ", len(L), [net(x)[:150] for x in L[:5]], len(set(re.findall(r"\b[A-Z]{1,3}-\d{2,6}/\d{4}", t))), __import__("collections").Counter(x.split("-")[0] for x in re.findall(r"\b[A-Z]{1,3}-\d{2,6}/\d{4}", t)), flush=True)
+    voir(P, R, "https://storage.googleapis.com/gazette.gov.mv/docs/iulaan/103168.pdf")
+    voir(P, R, "https://gazette.gov.mv/iulaan/328546", n=30)
+    voir(P, R, "https://gazette.gov.mv/iulaan?type=&job-category=&office=MIRA&q=Non+Payers", n=40)
