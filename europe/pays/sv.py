@@ -62,39 +62,25 @@ def montre(R, i, b, n=6):
 
 
 def sonde(R):
-    t0 = time.time(); subprocess.run("which pdftotext || (sudo apt-get update -qq && sudo apt-get install -yqq poppler-utils)", shell=True, stdout=subprocess.DEVNULL)
+    subprocess.run("which pdftotext || (sudo apt-get update -qq && sudo apt-get install -yqq poppler-utils)", shell=True, stdout=subprocess.DEVNULL)
     P = R.Poli()
-    for i in (388670, 343021, 333729, 413444, 616217, 600436, 535770, 434915, 393517, 249410, 576085, 398341, 313868, 671622):
+    for i in (670410, 664084, 662454, 662441, 662393, 642375, 634501, 624630, 535770):
         try:
-            montre(R, i, P.lire(dl(i), timeout=300)[2])
+            b = P.lire(dl(i, i != 535770), timeout=300)[2]
+            for k, li in tableaux(R, b):
+                print("*", i, k[:60], len(li)); s = [x for x in li if SOC.search(" ".join(map(str, x)))]
+                for x in li[:9] + s[300:303]: print("    ", [str(y)[:70] for y in x][:18])
+                if len(li) > 30000: print("     uniques", [len({x[c] for x in li if c < len(x)}) for c in range(min(14, len(li[5])))])
         except R.Refus as x:
             print("REFUS", x); return
         except Exception as x:
             print("ERR", i, type(x).__name__, x)
-    vu = set()
-    for m in ("empresas", "directorio", "sociedades", "base de datos", "unidades económicas", "registro de empresas", "entidades registradas", "ONG", "cooperativas inscritas", "centros educativos privados"):
-        try:
-            r = chercher(P, m)
-        except Exception as x:
-            print("ERR", m, type(x).__name__, x); continue
-        print("##", m, len(r), flush=True)
-        for i, ins, an, est, nom, l in r:
-            if i in vu or not (an.isdigit() and int(an) >= 2024): continue
-            la = [H.unescape(u) for u in l if "_anexo" in u or ("Resoluciones" not in est and re.search(r"(?i)listado|directorio|entidades|registro|anexo", nom + est) and re.search(r"Banco Central|Nacional de Reg|Econom|Micro|Gobernac|Cooperat|Impuestos|Hacienda|Compras|Trabajo|Turismo|Sanitaria", ins))]
-            if la: vu.add(i)
-            for u in dict.fromkeys(la):
-                if time.time() - t0 > 2400: return
-                try:
-                    for k, li in tableaux(R, P.lire(u, timeout=200)[2]):
-                        if len(li) >= 300:
-                            soc = sum(bool(SOC.search(" ".join(map(str, x)))) for x in li)
-                            if soc > 60 or re.search("Gobernac|Cooperat", ins): print("+", i, "A" if "_anexo" in u else "", ins[:30], an, est[:25], nom[:90], "|", k[:50], len(li), "soc", soc, [str(y)[:25] for y in (li[0] + li[1] + li[2]) if str(y).strip()][:14], flush=True)
-                except R.Refus as x:
-                    print("REFUS", x); return
-                except Exception as x:
-                    print("ERR", i, type(x).__name__)
-    for p in (14620, 11879, 14217):
-        try:
-            c, e, b = P.lire(f"https://www.srs.gob.sv/?p={p}"); t = b.decode("utf8", "replace"); print("srs", p, c, sorted({a for a in re.findall(r'(?:href|src|data-downloadurl)="([^"]+)"', t) if re.search(r"(?i)download|wpdm|\.(pdf|xlsx?)|drive|docs\.google", a) and not re.search("antisob|regalos|etica|\\.css|\\.js|CartaD", a)})[:25])
-        except Exception as x:
-            print("ERR srs", type(x).__name__, x)
+    for k, li in tableaux(R, P.lire(dl(388670), timeout=300)[2]):
+        v = [str(x[0]).strip() for x in li]; m = [j for j, x in enumerate(v) if x in ("GRANDES", "MEDIANOS", "OTROS")]
+        print("*DGII", k, len(v), "marques", len(m), "écarts", collections.Counter(b - a for a, b in zip(m, m[1:])).most_common(8), v[:2])
+        for j in m[1000:1400]:
+            if SOC.search(v[j - 1]): print("    ", [y[:45] for y in v[j - 1:j + 7]])
+            if j > m[1060]: break
+    for u in ("https://www.srs.gob.sv/wp-content/uploads/2026/08/LISTADO-DE-ESTABLECIMIENTOS-AUTORIZADOS-2025-SRS.pdf", "https://www.srs.gob.sv/wp-content/uploads/2025/10/LISTADO-DE-ESTABLECIMIENTOS-INSCRITOS-2024.pdf"):
+        for k, li in tableaux(R, P.lire(u)[2]):
+            print("* srs", k, len(li)); [print("    ", [str(y)[:50] for y in x][:10]) for x in li[:14]]
