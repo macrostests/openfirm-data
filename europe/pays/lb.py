@@ -136,15 +136,14 @@ def recolte(R):
 
 
 def sonde(R):
-    P = R.Poli()
-    for h in ("www.ccib.org.lb", "www.finance.gov.lb", "www.bse.com.lb", "5index.com"):
-        for s in ("http", "https"):
-            try:
-                R.permis(f"{s}://{h}/"); r = R.permis.__defaults__[0][f"{s}://{h}"]; print(s, h, "illisible" if r.disallow_all else str(r)[:300])
-            except Exception as z:
-                print(h, type(z).__name__)
-    for u in ("https://www.cciaz.org.lb/english/membersearch.php?menu=127-local&parent=115-local", "https://www.cciaz.org.lb/en/membersearch.php?menu=127-local&parent=115-local", "https://www.cciaz.org.lb/website/membersearch.php?menu=127-local&parent=115-local", "https://www.moph.gov.lb/robots.txt", "https://cciat.org.lb/membership/"):
+    P = R.Poli(); Z = "https://www.cciaz.org.lb/english/membersearch.php?menu=127-local&parent=115-local"
+    def voir(u, data=None, n=1200):
         try:
-            c, e, b = P.lire(u); x = b.decode("utf-8", "replace"); print("\n==", u, c, len(b), txt(x)[:1800], re.findall(r"(?i)<(?:form|input|select)[^>]+>", x)[:20])
+            c, e, b = P.lire(u, data=data, timeout=90); x = b.decode("utf-8", "replace"); print("\n==", u[:150], c, len(b)); return x
         except Exception as z:
-            print(u, type(z).__name__, str(z)[:150])
+            print("\n==", u[:150], type(z).__name__, str(z)[:150]); return ""
+    x = voir(Z); i = x.find("<form", x.find("Member Search", 3000)); print([m.start() for m in re.finditer("<form", x)], re.findall(r"(?i)<form[^>]+>", x)); j = x.rfind("<form"); print(re.sub(r"\s+", " ", x[j:j + 6000])); print("captcha" in x.lower())
+    M = re.compile(r"(?i)tva|vat|list|compan|taxpayer|search|شرك|لائح|لوائح|مكلف|ضريبة|استعلام")
+    for u in ("https://www.finance.gov.lb/", "https://www.finance.gov.lb/en-us", "https://www.finance.gov.lb/ar-lb", "http://www.bse.com.lb/", "https://www.abl.org.lb/english/about-abl/members", "https://www.abl.org.lb/arabic/about-abl/members"):
+        x = voir(u); print(txt(re.sub(r"(?is)<(script|style).*?</\1>", " ", x))[:300])
+        print(list({urllib.parse.unquote(h)[:120]: txt(l)[:50] for h, l in re.findall(r"(?is)<a[^>]+href=[\"']([^\"']+)[^>]*>(.*?)</a>", x) if M.search(urllib.parse.unquote(h) + txt(l))}.items())[:40])
