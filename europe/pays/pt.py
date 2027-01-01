@@ -88,8 +88,38 @@ def ods(f, maxi=None):
                     return
 
 
+# Accord de Louis, 31.12.2026 à 18 h 02 (carte « Oui, ces cinq listes ») : lecture privée des listes PDF de transporteurs de l'IMT malgré son robots.txt.
+# L'accord vaut pour ce seul site et pour ces listes (marchandises et voyageurs). Arrêt au premier refus ou captcha.
+IMT_HOTE = "www.imt-ip.pt"
+IMT = [("Transporte de mercadorias", "https://www.imt-ip.pt/wp-content/uploads/2026/10/Empresas_Mercadorias_30-09-2026OrdEmp-1.pdf"),
+       ("Transporte público de passageiros", "https://www.imt-ip.pt/wp-content/uploads/2026/12/Empresas_PESPAS_Publico_OrdEmp.pdf"),
+       ("Transporte particular de passageiros", "https://www.imt-ip.pt/wp-content/uploads/2026/11/Empresas_PESPAS_Particular_30-09-2026_OrdEmp.pdf")]
+
+
+def imt_textes(R):
+    """Texte de chaque liste, mise en page gardée."""
+    import subprocess
+    subprocess.run("which pdftotext || (sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils)", shell=True, check=True, stdout=subprocess.DEVNULL)
+    P = R.Poli(pause=2, accord=(IMT_HOTE,))
+    for a, u in IMT:
+        try:
+            c, e, b = P.lire(u, timeout=300)
+        except R.Refus as x:
+            print("[pt] IMT arrêté :", x, flush=True); return
+        if c != 200 or b[:4] != b"%PDF":
+            print("[pt] IMT", a, "HTTP", c, len(b), "octets, pas un PDF, arrêt", flush=True); return
+        open("/tmp/imt.pdf", "wb").write(b); t = subprocess.run(["pdftotext", "-layout", "/tmp/imt.pdf", "-"], capture_output=True).stdout.decode("utf8", "replace"); print("[pt] IMT", a, len(b), "octets,", t.count("\f"), "pages", flush=True)
+        yield a, t
+
+
 def sonde(R):
-    e = R.r2_json("pt-impic-avance/etat.json") or {}; print("[pt] IMPIC", e.get("debut"), "demandes", e.get("req"), "reste", e.get("file"), "entreprises", len(e.get("vus") or {}))
+    for a, t in imt_textes(R):
+        L = [l for l in t.replace("\f", "\n").split("\n") if l.strip()]; nb = re.findall(r"(?<!\d)\d{9}(?!\d)", t)
+        print("lignes", len(L), "nombres de 9 chiffres", len(nb), "personnes morales", sum(map(nif_ok, nb)))
+        for l in L[:6]:
+            print("T|" + l[:220])
+        for l in L[6:30] + L[4000:4015]:
+            print("M|" + re.sub(r"[^\W\d_]", "a", re.sub(r"\d", "9", l))[:220])
 
 
 PM = re.compile(r"(?:[56]\d|7[12789]|9[0189])\d{7}")   # personnes morales et entités assimilées ; 1, 2, 3, 45, 70, 74, 75 et 8 : personnes physiques, successions, anciens indépendants
