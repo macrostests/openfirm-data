@@ -47,12 +47,15 @@ def sonde(R):
         return b
     b = v("https://www.marches-publics.bj/1-es2015.28aef1a1c9645bc63cc0.js", 10); x = b.decode("utf8", "replace")
     b = v("https://www.marches-publics.bj/2-es2015.b35c9e8c0062469f1bc3.js", 10); x += b.decode("utf8", "replace")
-    print(sorted(set(re.findall(r'URL(?:_OLD|_MEDIA)?\+[`"]([^"`]+)', x))))
-    for m in re.finditer(r"[a-zA-Z]+\([^()]*\)\{(?:(?!\}\w+\().){0,500}?URL(?:_OLD)?\+[`\"](portail/(?:avis|attrib|benef|liste|plan|pv|marche|appel|fourn|stat|home)[^\"`]*)", x): print("  M", m.group(0)[:620])
+    for m in list(re.finditer(r"\.(?:getAvisAttributions|getPvOuverture|filterAvisAttributions|getDocuments?|getJournaux|getListeRouge\w+)\(", x))[:10]: print("  C", x[max(0, m.start() - 500):m.end() + 300])
+    for m in list(re.finditer(r"(?i)attributaire|adjudicataire|titulaire|montantattrib|raisonsociale", x))[:25]: print("  F", x[max(0, m.start() - 120):m.end() + 160].replace("\n", " "))
     A = "https://api.marches-publics.bj/v2/api/"; O = "https://api.marches-publics.bj/api/"
-    for q in ("portail/homestats", "portail/beneficiaires?page=0&size=5", "portail/listerouge?page=0&size=5", "portail/avisattributions?page=0&size=5", "portail/plandepassation?page=0&size=5", "portail/autoritecontractante?page=0&size=3&search="):
-        v(A + q, 900)
-    b = v("http://siege.oapi.int/oapibopi/publication/nc/2024/bopi-2/20/", 3000, 30)
-    b = v("http://siege.oapi.int/oapibopi/publication/nc/2022/bopi-2/100/", 1500, 30)
-    b = v("http://siege.oapi.int/oapibopi/publication/marque/2024/bopi-5/", 300, 30)
-    b = v("https://armp.bj/?s=liste+rouge", 1500, 60, "rouge|exclu|liste")
+    def j(u, n=2500):
+        b = v(u, 10)
+        try:
+            z = json.loads(b); print("   ", {k: w for k, w in z.items() if k not in ("content",)} if isinstance(z, dict) else len(z)); c = z.get("content") or z if isinstance(z, dict) else z; print("   ", json.dumps(c[0] if isinstance(c, list) and c else c, ensure_ascii=False)[:n])
+        except Exception as e: print("   ?", e, b[:200])
+    for t in ("provisoire", "PROVISOIRE", "definitive", "definitif", "DEFINITIF", "1", "0", "2", "attribution", ""):
+        j(A + "portail/avisattributions?page=0&size=2&search=&type=" + t, 3500 if t in ("1", "provisoire") else 900)
+    j(A + "portail/listerougefournisseurs?page=0&size=2&search="); j(A + "portail/pvouverture?page=0&size=2&search="); j(A + "portail/journaux?page=0&size=2&search="); j(A + "portail/appelsoffres?page=0&size=2&search=")
+    j(O + "portail/avisattributions?page=0&size=2&search=&type=1"); j(O + "portail/homestats")
