@@ -80,7 +80,7 @@ def itie(R, P):   # rapports publics : nom et numéro d'identification fiscale s
             if len(G) == 2 and not forme(G[0]) or len(G) not in (1, 2, 3):
                 continue
             nom = re.sub(r"^\d{1,3}\s+", "", G[0])
-            if len(G) > 1 and not forme(nom) or len(cle(nom)) < 4 or cle(nom) in ("MADAGASCAR", "MINING", "MINERALS", "RESOURCES", "RESSOURCES") or re.match(r"(?i)(lot|villa|immeuble|lgt|logt|bp|rue|route|lots?|appt|parcelle)\b", nom):
+            if len(G) > 1 and not forme(nom) or len(cle(nom)) < 4 or cle(nom) in ("MADAGASCAR", "MINING", "MINERALS", "RESOURCES", "RESSOURCES", "DEVELOPPEMENT", "DEVELOPMENT") or re.match(r"(?i)(lot|villa|immeuble|lgt|logt|bp|rue|route|lots?|appt|parcelle)\b", nom):
                 continue
             N.setdefault(C[j], []).append(nom); n += 1
         print(f"[mg] rapport ITIE : {n} lignes lues", flush=True)
