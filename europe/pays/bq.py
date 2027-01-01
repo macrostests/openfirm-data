@@ -45,22 +45,31 @@ SELECT DISTINCT ?i ?n ?cl WHERE {{ ?i wdt:P17 wd:{q} . ?i wdt:P31 ?c . ?c wdt:P2
 
 
 def sonde(R):
-    P = R.Poli()
-    for k in ("WFMBESKI", "WFMBESGTK", "WFMBESPNF", "WFMBESTK", "WFMBESVZ", "WFMBESVERZ"):
+    import json, collections, os
+    P = R.Poli(); pd = R.pd
+    u = "https://www.rijksfinancien.nl/sites/default/files/bestanden/open_data/Financiele_instrumenten_2017-2024.csv"
+    c, e, b = P.lire(u, maxi=3000); print(c, e.get("Content-Length"), b[:1500]); R.telecharger(u, "/tmp/fi.csv")
+    sep = ";" if b[:600].count(b";") > b[:600].count(b",") else ","
+    d = pd.read_csv("/tmp/fi.csv", sep=sep, dtype=str, encoding="utf-8-sig", encoding_errors="replace", on_bad_lines="skip"); print(len(d), list(d.columns))
+    k = next(x for x in d.columns if "ontvanger" in x.lower()); print("col", k)
+    for cc, m in (("bq", r"(?i)bonair|\bsaba\b|statia|eustatius|kralendijk|\bbes\b|caribisch"), ("sx", r"(?i)(?:sint|st\.?) ?-?maarten|philipsburg|\bsxm\b"), ("sh", r"(?i)st\.? helena|ascension island|tristan da")):
+        for x in d.columns:
+            n = d[x].fillna("").str.contains(m, regex=True).sum()
+            if n: print(cc, x, int(n), d.loc[d[x].fillna("").str.contains(m, regex=True), k].nunique())
+        v = d.loc[d[k].fillna("").str.contains(m, regex=True), k].value_counts(); print(cc, len(v), list(v.index[:130]))
+    s = _voir(R, P, "https://www.tenderned.nl/cms/nl/aanbesteden-in-cijfers/datasets-aanbestedingen", r"\.json", 40, 10).decode("utf-8", "replace"); t = _txt(s); print([t[max(0, q.start() - 200):q.start() + 300] for q in re.finditer(r"(?i)licentie|CC0|CC-0|voorwaarden", t)][:3])
+    J = [H.unescape(x) for x in dict.fromkeys(re.findall(r'href="([^"]+\.json)"', s))]; print("json", len(J), J[-3:])
+    V = collections.Counter(); F = {}
+    for j in J:
         try:
-            c, e, b = P.lire("https://www.dnb.nl/nl-NL/registerdownload/csv/" + k); s = b.decode("utf-8-sig", "replace"); print("DNB", k, c, e.get("Content-Type"), len(s), s.count("\n")); print(s[:1800] if "<html" not in s[:500] else "html")
+            j = urllib.parse.urljoin("https://www.tenderned.nl", j); R.telecharger(j, "/tmp/t.json"); o = json.load(open("/tmp/t.json", encoding="utf-8")); rel = o.get("releases") or o.get("records") or [] if isinstance(o, dict) else o
+            for r in rel:
+                r = r.get("compiledRelease", r)
+                for p in r.get("parties") or []:
+                    a = p.get("address") or {}; cn = str(a.get("countryName") or a.get("country") or ""); V[cn] += 1
+                    if re.search(r"(?i)^(bq|sx|sh|bes|sxm|shn|an|ant)$|bonair|maarten|helena|eustat|caribi|antil", cn) or re.search(r"(?i)kralendijk|philipsburg|oranjestad|bonaire|eustatius|\bsaba\b", str(a.get("locality"))):
+                        F[(p.get("name"), cn, a.get("locality"), str(p.get("roles")))] = 1
+            print(j[-50:], len(rel), len(F), os.path.getsize("/tmp/t.json"))
         except Exception as x:
-            print(k, type(x).__name__, str(x)[:100])
-    _voir(R, P, "https://www.dnb.nl/openbare-registers-caribisch-nederland/openbaar-register-verzekeraars-caribisch-nederland/", r"registerdownload", 9, 10)
-    for u in ("https://www.rijksfinancien.nl/open-data/Financi%C3%ABle%20Instrumenten", "https://www.rijksfinancien.nl/open-data/overzicht-datasets", "https://www.rijksfinancien.nl/open-data/api-documentatie"):
-        _voir(R, P, u, r"(?i)csv|xls|json|instrument|ontvanger", 40, 1500)
-    s = _voir(R, P, "https://www.tenderned.nl/cms/nl/aanbesteden-in-cijfers/datasets-aanbestedingen", r"(?i)xlsx|json|csv", 40, 10).decode("utf-8", "replace")
-    import subprocess, sys; subprocess.run([sys.executable, "-m", "pip", "install", "-q", "pdfplumber"], check=True); import pdfplumber
-    c, e, b = P.lire("https://www.afm.nl/~/profmedia/files/doelgroepen/caribisch-nederland/register-caribisch-nederland.pdf")
-    with pdfplumber.open(io.BytesIO(b)) as p:
-        n = 0
-        for g in p.pages:
-            for T in g.extract_tables():
-                for l in T:
-                    n += 1; print("L", [re.sub(r"\s+", " ", str(z or ""))[:70] for i, z in enumerate(l) if i != 5])
-        print("lignes", n, len(p.pages))
+            print(j[-50:], type(x).__name__, str(x)[:120])
+    print(V.most_common(25)); [print("P", f) for f in list(F)[:150]]
