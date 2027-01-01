@@ -67,7 +67,7 @@ def lire_registre(R):
         l = [next(iter(q.values())) if len(q) == 1 else q for v in (j.get("_embedded") or {}).values() for q in v]
         return l, j["paging"]
     _, g = page("0", 1); total = g["totalresults"]; print(f"[sr] registre : {total} établissements annoncés (numéros contenant 0), {g['maxpages']} pages au plus", flush=True)
-    file = ["1", "2"]; manque = 0
+    file = ["1000", "2000"]; manque = 0
     while file:
         f = file.pop(0); l, g = page(f, 1); t = g["totalresults"]
         if t > 50 * min(10, g["maxpages"]) and len(f) < 10:
@@ -101,10 +101,11 @@ def table(R, vus, lib):
     return d[d["nom"].notna()]
 
 
-def sonde(R):
-    chaine(R); P = R.Poli(); k = session(P)
-    for q in ({"FIN": "0"}, {"FIN": "1"}, {"FIN": "2"}, {"FIN": "3"}, {"FIN": "200000"}, {"FIN": "2000005", "page": 2}):
-        j = api(P, k, pagesize=50, **q); z = [y for v in (j.get("_embedded") or {}).values() for y in v]; print(q, j["paging"], list((j.get("_embedded") or {})), len(z), str(z[:1])[:500])
+def sonde(R):   # relecture de la base écrite, sans demande au site
+    R.r2().download_file("openfirm-site", "_state/europe/sr/entreprises.parquet", "/tmp/a.parquet"); d = R.pd.read_parquet("/tmp/a.parquet"); print(len(d), d["source"].value_counts().to_dict(), d["statut"].value_counts().to_dict(), d["individuelle"].value_counts(dropna=False).to_dict()); print({c: round(float(d[c].notna().mean()), 2) for c in d.columns}, "doublons id", int(d["id"].duplicated().sum()), "nom", int(d["nom"].duplicated().sum()))
+    e = d[d["individuelle"].ne(True)]; print("villes", d["ville"].value_counts().head(12).to_dict()); print(e.sample(min(70, len(e)), random_state=3)["nom"].tolist())
+    for s, g in e.groupby("source"):
+        print(s[:40], g.sample(min(40, len(g)), random_state=5)["nom"].tolist())
 
 
 def recolte(R):
