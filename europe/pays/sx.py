@@ -45,6 +45,7 @@ SELECT DISTINCT ?i ?n ?cl WHERE {{ ?i wdt:P17 wd:{q} . ?i wdt:P31 ?c . ?c wdt:P2
 
 
 def sonde(R):
-    P = R.Poli(); _qlever(R, P, "Q26273")
-    for u in ("https://www.visitstmaarten.com/", "https://www.portstmaarten.com/", "https://www.btp.sx/", "https://www.sxmairport.com/", "https://data.sx/", "https://stats.sintmaartengov.org/", "https://www.stat.gov.sx/", "https://nrpbsxm.org/", "https://nrpbsxm.org/procurement/", "https://smdf.sx/"):
-        _voir(R, P, u, r"(?i)compan|licen|regist|director|business|contract|award|procure|xls|csv", 40, 300)
+    P = R.Poli()
+    s = _voir(R, P, "https://nrpbsxm.org/cans/", r"(?i)pdf|award|can|page", 120, 100).decode("utf-8", "replace"); t = _txt(s); print("TR", len(re.findall("<tr", s)), t[1500:9000])
+    s = _voir(R, P, "https://nrpbsxm.org/terms-of-use/", r"xx", 1, 900)
+    _voir(R, P, "https://www.btp.sx/providers", r"(?i)provider|licen|list", 40, 1500); _voir(R, P, "https://www.btp.sx/providers/", r"(?i)provider|licen|list", 40, 1500)
