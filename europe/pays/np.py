@@ -60,30 +60,9 @@ def pdf(P, u):
 
 def sonde(R):
     P = R.Poli()
-    for u, m in (("https://camis.ocr.gov.np/assets/index-0238c0ae.js", r"check-company-registration|[\"']/search-company[\"']|enableCaptcha"), ("https://camis.ocr.gov.np/assets/SearchCompany-5bb4b233.js", r"api|url"),
-                 ("https://www.bolpatra.gov.np/assets/index-BeY6-V6c.js", r"/api/v1/(?:tenders|presentation|pages)"), ("https://blacklist.ppmo.gov.np/assets/index-CzPRxb9j.js", r"/blacklisted")):
-        try:
-            c, e, b = P.lire(u); t = b.decode("utf-8", "replace"); print("\n##", c, len(t), u); ctx(t, m, 400 if "SearchC" not in u else 200, 7)
-        except Exception as x: print("ERR", u, x)
-    for u in """https://blacklist.ppmo.gov.np/api/blacklisted
-https://www.bolpatra.gov.np/api/v1/tenders?page=1
-https://www.bolpatra.gov.np/api/v1/tenders/summary
-https://old.ird.gov.np/
-https://hotel.dot.gov.np/
-https://foreignjob.dofe.gov.np/Home/RecruitmentAgency
-https://data.fncci.org/
-https://fncci.org/member/amOrgAll.php
-https://www.taan.org.np/member?letter=B
-https://www.deoc.gov.np/category/statistics/
-https://ocr.gov.np/category/notices
-https://ocr.gov.np/category/other-downloads
-https://ocr.gov.np/category/publication/
-https://ird.gov.np/category/pan/
-https://ird.gov.np/category/vat-2/
-https://ird.gov.np/category/miscellaneous/""".split():
-        voir(R, P, u, 1500, r"(?i)compan|कम्पनी|list|सूची|नामावली|खारेज|agenc|pdf|xls|csv|member|hotel|vat|मु.?अ")
-    t = pdf(P, "https://old.ird.gov.np/public/pdf/1776768569.pdf"); print(t[:1500])
-    for n in "1896651301 810703284 2064323966 1788382863 1770905334 843316251 2134552748 45438501 519013919 2059158893 16265341 227216368 637288139 861943123 171834033 1227564380".split():
-        pdf(P, f"https://old.ird.gov.np/public/pdf/{n}.pdf")
-    for u in ("https://www.swc.org.np/sites/default/files/19/NGOs-affiliated-with-SWC-%20upto%20F.Y.%202075_76.pdf", "https://doind.gov.np/uploads/notices/Notices-20210424174705980.pdf", "https://doind.gov.np/uploads/notices/Notices-20240107171617414.pdf", "https://doind.gov.np/uploads/notices/Notices-20210424190332609.pdf"):
-        t = pdf(P, u); print(t[3000:4000])
+    print(P.lire("https://camis.ocr.gov.np/assets/SearchCompany-5bb4b233.js")[2].decode()); t = P.lire("https://camis.ocr.gov.np/assets/index-0238c0ae.js")[2].decode("utf-8", "replace")
+    ctx(t, r"baseURL", 700, 5); ctx(t, r"Authorization", 300, 8); ctx(t, r"searchCompany:\{|searchCompany:\"", 500, 6); ctx(t, r"external/api/(?:office/minimal|fiscal-year)", 200, 2); ctx(t, r"companyId|companyRegistrationNumber", 150, 6)
+    try:
+        t = P.lire("https://foreignjob.dofe.gov.np/Home/RecruitmentAgency")[2].decode("utf-8", "replace"); ctx(t, r"(?i)ajax|\$\.(?:get|post)|url:", 500, 5)
+    except Exception as x: print(x)
+    t = P.lire("https://fncci.org/member/amOrgAll.php")[2].decode("utf-8", "replace"); print(len(re.findall("<tr", t)), len(re.findall("(?i)class=[\"'][^\"']*(?:member|card|panel|item)", t))); i = t.find("tundigroup"); print(t[max(0, i - 4000):i + 1500]); print(re.sub(r"\s+", " ", t[len(t) // 2:len(t) // 2 + 2500]))
