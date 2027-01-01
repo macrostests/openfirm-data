@@ -37,14 +37,8 @@ def corps(b, n=2500):
 
 
 def sonde(R):
-    P = R.Poli(); B = "https://eprocurement.ppcc.gov.lr/epps/"
-    for u, d in ((B + "quickSearchAction.do?searchType=org&isQuickSearch=true&quickSearchText=*", None), (B + "quickSearchAction.do", b"isQuickSearch=true&searchType=org&quickSearchText=*")):
-        try:
-            c, e, b = P.lire(u, data=d)
-        except Exception as x:
-            print(u, type(x).__name__, str(x)[:200]); break
-        x = b.decode("utf-8", "replace"); print("##", u, c, len(b), x.count("<tr")); i = x.find("<table"); print(re.sub(r"\s+", " ", x[i:i + 4500]) if i > 0 else corps(b, 1500)); print("PAGES", sorted(set(re.findall(r'href="([^"]*-p=\d+[^"]*)"', x)))[:12]); print("TOTAL", re.findall(r"(?i)[^<>]{0,60}(?:results|items|found)[^<>]{0,60}", x)[:6])
-    c, e, b = P.lire(B + "viewAllAwardedContracts.do"); x = b.decode("utf-8", "replace"); print("attribués", sorted(set(re.findall(r'(?:href|action|onclick|hx-get|value)="([^"]*(?:-p=|page)[^"]*)"', x)))[:12], re.findall(r"(?i)[^<>]{0,60}(?:results|of \d+|pagin)[^<>]{0,60}", x)[:10])
-    for u in ("https://eprocurement.ppcc.gov.lr/ocds/report/home.action", "https://eprocurement.ppcc.gov.lr/ocds/"):
-        b = voir(R, P, u, ".", 30); print("   TEXTE", corps(b, 900)); print("   APPELS", re.findall(r'src="([^"]+)"', b.decode("utf-8", "replace"))[:20])
-    voir(R, P, "https://data.open-contracting.org/en/publication/156", "(?i)licen|download|liberia", 20)
+    P = R.Poli(); print("ancienne", {k: v for k, v in (R.r2_json("lr/stats.json") or {}).items() if k in ("total", "source", "actives", "note", "partiel")})
+    for u in ("https://sba.moci.gov.lr", "https://www.cbl.org.lr/", "https://leiti.org.lr/index.php/general/publications", "https://leiti.org.lr/publications/document-type/companies?page=1", "https://leiti.org.lr/index.php/publications/document-type/reporting-templates", "https://leiti.org.lr/publications/document-type/concessions-contracts-and-agreements"):
+        voir(R, P, u, "(?i)sba|sme|director|licen[cs]ed|insur|bank|xlsx|list|compan|page=", 70)
+    for c in ("0", "1", "2"):
+        b = voir(R, P, "https://leiti.org.lr/index.php/publications/document-type/leiti-reports?page=" + c, "(?i)xlsx|compan|page=", 30)
