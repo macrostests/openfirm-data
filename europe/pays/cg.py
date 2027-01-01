@@ -35,11 +35,14 @@ def explorer(R, P, depart, maxi=7):   # page d'accueil, puis les pages dont le l
 
 def sonde(R):
     P = R.Poli(); import collections
-    for u in ("https://acpce.cg/mentions-legales/",):
-        c, e, b = P.lire(u); print(u, c, txt(b.decode("utf8", "replace"))[:600])
+    try:
+        R.r2().download_file("openfirm-site", "_state/europe/cg/entreprises.parquet", "/tmp/a.parquet"); a = R.pd.read_parquet("/tmp/a.parquet"); print("base", len(a), a["source"].value_counts().head(12).to_dict(), a["statut"].value_counts().to_dict(), list(a.columns), a["numero"].head(5).tolist())
+    except Exception as q: print('base', q)
     c, e, b = P.lire("https://acpce.cg/fichier-des-entreprises/"); x = b.decode("utf8", "replace")
     for u in sorted(set(re.findall(r"https://acpce.cg/wp-content/uploads/[^ \"']+[.]xlsx", x))):
         c, e, b = P.lire(u)
+        print(u[-20:], c, e.get("Content-Type"), e.get("Last-Modified"), len(b), b[:24])
+        if b[:2] != b"PK": print(txt(b.decode("utf8", "replace"))[:300]); continue
         for f, t in R.pd.read_excel(io.BytesIO(b), sheet_name=None, dtype=str, header=None).items():
             print(u[-20:], e.get("Last-Modified"), f, t.shape); print(t.head(6).to_string()[:2500] if t.shape[0] > 3 else "")
     c, e, b = P.lire("https://acpce.cg/liste-des-entreprises/"); x = b.decode("utf8", "replace"); L = [[txt(q) for q in re.findall(r"(?s)<t[dh][^>]*>(.*?)</t[dh]>", l)] for l in re.findall(r"(?s)<tr[^>]*>(.*?)</tr>", x)]
