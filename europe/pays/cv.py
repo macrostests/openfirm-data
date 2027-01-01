@@ -42,6 +42,27 @@ def forme(n):
     return None
 
 
+def reunir(R, cc, d):
+    """Réunit avec la base d'avant : aucune ligne connue ne disparaît, et une société déjà connue sous le même nom garde son identifiant (LEI, statut, source) en recevant les détails nouveaux."""
+    pd = R.pd; R.r2().download_file("openfirm-site", f"_state/europe/{cc}/entreprises.parquet", "/tmp/anc.parquet"); a = pd.read_parquet("/tmp/anc.parquet")
+    k = lambda s: s.fillna("").str.upper().str.replace(r"[^\w]", "", regex=True); d = d.copy(); v = a[~a["id"].isin(set(d["id"]))].assign(k=lambda t: k(t["nom"])); v = v[v["k"].ne("") & v["source"].ne(S)].drop_duplicates("k").set_index("k"); n = 0
+    for c in a.columns:
+        if c not in d.columns:
+            d[c] = None
+    for i, q in k(d["nom"]).items():
+        if q in v.index:
+            n += 1
+            for c in a.columns:
+                if c == "statut" and v.at[q, c] == "autre" or pd.isna(v.at[q, c]):
+                    continue
+                d.at[i, c] = v.at[q, c]
+    r = a[~a["id"].isin(set(d["id"]))]; o = pd.concat([d, r], ignore_index=True); manque = len(set(a["id"]) - set(o["id"])); forme = o["id"].duplicated().sum()
+    print(f"[{cc}] base d'avant {len(a)}, dont {n} retrouvées par le nom, {len(r)} autres gardées, {manque} perdues ; total {len(o)}, numéros en double {int(forme)}, noms vides {int(o['nom'].isna().sum())} ; statuts {o['statut'].value_counts().to_dict()} ; LEI {int(o['lei'].notna().sum())}", flush=True)
+    if manque or forme:
+        raise RuntimeError(f"{cc} : réunion incohérente, rien n'est écrit")
+    return o
+
+
 def assembler(R):
     P = R.Poli(); o = []
     b = page(P, "Enderecos dos Bancos/Paginas/EnderecosFAQs.aspx")   # un panneau par institution : titre, puis siège, puis dirigeants (jamais gardés)
@@ -80,14 +101,15 @@ def assembler(R):
     d["nom"] = d["nom"].str.replace(r"\s+,", ",", regex=True).str.strip(" ,"); cle = d["nom"].map(lambda n: re.sub(r"[^A-Z0-9]", "", unicodedata.normalize("NFKD", n.upper()).encode("ascii", "ignore").decode()))
     d["numero"] = cle.map(lambda k: "BCV-" + hashlib.sha1(k.encode()).hexdigest()[:10]); d = d.drop_duplicates("numero").reset_index(drop=True)
     d["forme_brute"] = d["nom"].map(forme); d["individuelle"] = [False if f or s != "agente de serviços de pagamento" else None for f, s in zip(d["forme_brute"], d["x_situation"])]; d["forme_brute"] = d["forme_brute"].fillna("(entreprise, forme non précisée)")
-    a = d["x_adresse"].fillna(""); d["ville"] = a.map(lambda x: next((v for v in VILLES if re.search(rf"\b{v}\b", x)), None)); d["x_region"] = a.str.extract(rf"[-–,]\s*({ILES})\W*$", expand=False).replace({"Boavista": "Boa Vista"})
+    a = d["x_adresse"].fillna("").str.replace(r"(?i)\b(?:rua|avenida)[^,]*,", "", regex=True); d["ville"] = a.map(lambda x: next((v for v in VILLES if re.search(rf"\b{v}\b", x)), None)); d["x_region"] = a.str.extract(rf"[-–,]\s*({ILES})\W*$", expand=False).replace({"Boavista": "Boa Vista"})
     d["activite_brute"] = None; d["pays"] = "cv"; d["id"] = "cv:" + d["numero"]; d["source"] = S; d["licence"] = "publication officielle, licence non précisée"
-    d = R.avec_ancienne("cv", d)
-    print(f"[cv] total {len(d)} ; noms vides {int(d['nom'].isna().sum())} ; numéros en double {int(d['id'].duplicated().sum())} ; statuts {d['statut'].value_counts().to_dict()} ; formes {d['forme_brute'].value_counts().head(8).to_dict()} ; remplissage " + ", ".join(f"{c} {100 * d[c].notna().mean():.0f}%" for c in d.columns), flush=True)
-    return d, reste, b
+    return reunir(R, "cv", d)
 
 
 def sonde(R):
-    d, r, b = assembler(R); R.pd.set_option("display.width", 400); R.pd.set_option("display.max_colwidth", 75)
-    print("TITRES", r); print(d[d["source"] == S][["nom", "statut", "forme_brute", "ville", "x_region", "date_debut", "x_adresse", "x_situation", "x_ancien_nom", "x_mandant"]].to_csv(sep="|", index=False))
-    print([(u, net(t)) for u, t in re.findall(r'(?s)<a\b[^>]*href="([^"]+)"[^>]*>(.*?)</a>', b) if re.search(r"(?i)termos|aviso legal|condi|disclaimer|privacidade|direitos", u + t)][:12]); print(re.findall(r"(?i)[^<>]{0,120}direitos reservados[^<>]{0,120}", b)[:3])
+    d = assembler(R); print(", ".join(f"{c} {100 * d[c].notna().mean():.0f}%" for c in d.columns))
+
+
+def recolte(R):
+    R.ecrire("cv", assembler(R), {"partiel": True, "source": S + " ; Banque mondiale ; GLEIF", "licence": "publication officielle, licence non précisée", "lu_le": "2027-01-01",
+                                  "note": "établissements financiers, agents de paiement et titulaires de contrats seulement ; situation au registre non connue"})
