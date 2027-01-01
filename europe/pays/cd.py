@@ -10,11 +10,10 @@ SOCIETE = {"numeroIdNat", "nif", "adresseSiege", "siteWeb"}   # jamais gardés p
 
 
 def sonde(R):
-    """L'ordre des pages est-il stable ? Deux lectures des mêmes pages voisines (comptes seulement)."""
-    P = R.Poli(); V = []
-    for k in (3000, 3001, 3002, 3000, 3001):
-        c, e, b = P.lire(API + f"page={k}&tri=immatriculation", entetes={"Accept": "application/json"}); j = json.loads(b); V.append([d["slug"] for d in j["data"]]); print(k, c, len(V[-1]), j["meta"]["pagination"])
-    print("pages relues identiques", V[0] == V[3], V[1] == V[4], "; fiches distinctes sur trois pages", len(set(V[0] + V[1] + V[2])))
+    """État de la lecture en cours (comptes seulement)."""
+    e = R.r2_json("cd-avance/etat.json"); print("avancement", e and (e["file"], e["req"], len(e["vus"]), e.get("annonce"), e.get("pages"))); print("base", R.r2_json("cd/stats.json"))
+    if e:
+        d = lignes(R, e["vus"]); print(len(d), d["statut"].value_counts().to_dict(), d["individuelle"].value_counts(dropna=False).to_dict()); print({c: round(float(d[c].notna().mean()), 3) for c in d.columns})
 
 
 def lignes(R, V):
