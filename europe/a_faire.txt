@@ -1,1 +1,1 @@
-cr,us-id,pl-details
+pl-details,cr,us-id
