@@ -34,14 +34,9 @@ def explorer(R, P, depart, maxi=7):   # page d'accueil, puis les pages dont le l
 
 
 def sonde(R):
-    R.r2().download_file("openfirm-site", "_state/europe/bi/entreprises.parquet", "/tmp/a.parquet"); a = R.pd.read_parquet("/tmp/a.parquet"); print("base", len(a), a["source"].value_counts().head(12).to_dict(), a["statut"].value_counts().to_dict(), list(a.columns), a["numero"].head(5).tolist())
-    P = R.Poli(); import collections
-    c, e, b = P.lire("https://www.obm.bi/publications/"); x = b.decode("utf8", "replace"); A = [(txt(t), h) for h, t in re.findall(r'(?s)<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>', x) if "uploads" in h]
-    N = collections.Counter(); autres = []
-    for t, h in A:
-        m = re.search(r"(?i)(?:en\s+faveur|au profit|pour la|attribu\w+)\s+(?:de\s+la|de\s+l.|du|des|de|d.)?\s*(.+)$", t)
-        m = m or re.search(r"(?i)((?:la )?(?:coop|soci[eé]t|entreprise|groupement|comptoir).+)$", t)
-        if m: N[m.group(1)[:90]] += 1
-        else: autres.append((t[-160:], h[-60:]))
-    print(len(A), len(N)); print([n for n, k in N.most_common(900) if not re.match(r"(?i)(de )?(monsieur|mr|madame)", n)]); print(len(autres), autres[:60])
-    c, e, b = P.lire("https://investburundi.bi/repertoires-des-exportateurs-burundais/"); x = b.decode("utf8", "replace"); print(x.count("<table"), x.count("<tr"), re.sub(r"\s+", " ", x[x.find("Aproco") - 2500:x.find("Aproco") + 600]))
+    P = R.Poli()
+    c, e, b = P.lire("https://investburundi.bi/repertoires-des-exportateurs-burundais/"); x = b.decode("utf8", "replace"); k = x.find("Aproco"); print(c, x.count("<table"), x.count("<tr"), x.count("wp-block-table"), re.sub(r"\s+", " ", x[k - 2000:k + 900]))
+    c, e, b = P.lire("https://investburundi.bi/"); x = b.decode("utf8", "replace"); print([(txt(t)[:60], h) for h, t in re.findall(r'(?s)<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>', x)][10:75])
+    for u in ("https://obr.bi/images/QUITUS_FISCAL_2025-2026_1_copy.pdf",):
+        c, e, b = P.lire(u); print(u, c, len(b), b[:5], e.get("Last-Modified")); t = R._pdf_texte(b) if b[:4] == b"%PDF" else ""; L = t.split("\n"); print(len(L), [R.masque(l) for l in L[:25]], L[:12])
+        M = [m for m in (re.match(r"^\s*\d+\s+(\d{9,10})\s+(\S.*?)(?:\s{2,}\S*)?\s*$", l) for l in L) if m]; print(len(M), sum(bool(R.SOCIETE.search(m.group(2))) for m in M))
