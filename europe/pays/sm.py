@@ -70,8 +70,8 @@ def recolte(R):
                 else:
                     z = re.sub(r"(?s)<!--.*?-->", "", x[k:]); ad = re.search(r'(?s)info-box-inner.*?<p>(.*?)<br', z); V[a]["f"] = {"ad": txt(ad.group(1)) if ad else None}
                     for l, v in re.findall(r"(?s)<strong[^>]*>(.*?)</strong>\s*<p>(.*?)</p>", z):
-                        l = txt(l)
-                        if not re.search(r"(?i)sito|web|social$|mail|telef|contatt|referent|titolar|amministr", l):
+                        l = re.sub(r"(?i)^descrizione\b.*?(?=(?:capitale sociale|numero dipendenti|anno di \w+|fascia di fatturato|codice ateco principale)$)", "", txt(l)); l = l if re.fullmatch(r"(?i)capitale sociale|numero dipendenti|anno .{0,25}|fascia di fatturato|codice ateco principale", l) else "autre"
+                        if l != "autre":
                             V[a]["f"][l] = txt(v)[:400]
         except R.Refus as x:
             L.stop(f"refus du site ({x})")
