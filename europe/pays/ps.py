@@ -23,9 +23,15 @@ def voir(R, P, u, n=45, tout=False):
     return b
 
 
+def corps(b, d=0, n=1800):
+    t = re.sub(r"(?is)<(script|style|svg)[ >].*?</\1>", "", b.decode("utf-8", "replace")); t = re.sub(r"\s+", " ", t); print("   HTML", t[d:d + n])
+
+
 def sonde(R):
     P = R.Poli()
-    for u in ("https://www.opendata.ps/dataset/", "https://www.mne.gov.ps/", "http://www.mne.gov.ps/", "https://www.pcu.ps/", "https://pcu.ps/", "https://www.shiraa.gov.ps/", "https://shiraa.gov.ps/",
-              "https://web.pex.ps/", "https://www.pex.ps/", "https://www.pma.ps/", "https://www.pcma.ps/", "https://www.paltrade.org/", "https://www.pita.ps/", "https://www.nablus-chamber.org/", "https://www.hebroncci.org/",
-              "https://www.ramallahcci.org/", "https://www.gazacham.ps/", "https://www.pal-chambers.org/", "https://www.pfi.ps/", "https://www.bethlehem-chamber.org/", "https://www.tulkarem-chamber.org/", "https://jeninchamber.ps/", "https://www.jcci.org/", "https://www.pipa.ps/", "https://www.palestinecabinet.gov.ps/"):
-        voir(R, P, u)
+    for u, cle in (("https://www.gazacham.ps/MembersDirectory/Index", "table"), ("https://www.gazacham.ps/MembersDirectory?typeCompany=" + urllib.parse.quote("شركة_مساهمة_عامة"), "table"), ("https://www.bethlehem-chamber.org/members-directory", "member"),
+                   ("https://www.nablus-chamber.org/index.php?lang=0&page=1&but_id=1", "member"), ("https://www.nablus-chamber.org/member.php?lang=0", "member"), ("https://nablus-chamber.org/participants.php?lang=0", "table"),
+                   ("http://hebroncci.org/new/?cat=545", "article"), ("https://www.pita.ps/ar/Company/List", "company"), ("https://paltrade.org/paltrade-members/en", "member")):
+        b = voir(R, P, u, 60, True)
+        if b:
+            t = re.sub(r"(?is)<(script|style|svg)[ >].*?</\1>", "", b.decode("utf-8", "replace")); i = t.lower().find("<form"); print("   FORMULAIRES", re.findall(r"(?is)<(?:form|select|input|option)[^>]*>", t)[:40]); m = re.search(r"(?i)<(?:main|table|article)", t); corps(t.encode(), m.start() if m else len(t) // 3)
