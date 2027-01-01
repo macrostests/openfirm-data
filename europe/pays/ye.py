@@ -1,74 +1,67 @@
-"""Yémen : sources officielles ouvertes (essais)."""
-import html, re, urllib.parse
+"""Yémen : annuaire commercial de la Fédération des chambres de commerce et banques agréées par la Banque centrale (Aden). Sociétés seulement ; ni propriétaire, ni téléphone."""
+import hashlib, html, json, re, urllib.parse
 
-MOTS = re.compile(r"(?i)compan|contract|director|member|regist|licen|tender|award|dataset|\.xls|\.csv|\.pdf|establish|classif|شرك|مقاول|دليل|أعضاء|اعضاء|سجل|ترخيص|مرخص|عطاء|منشآ|تصنيف|بيانات")
-
-
-def voir(R, P, u, n=45, tout=False):
-    try:
-        c, e, b = P.lire(u, timeout=45)
-    except R.Refus as x:
-        print("REFUS", u, str(x)[:150]); return None
-    except Exception as x:
-        print("ERREUR", u, type(x).__name__, str(x)[:120]); return None
-    t = b.decode("utf-8", "replace"); m = re.search(r"(?is)<title[^>]*>(.*?)</title>", t)
-    print(f"## {u} HTTP {c} {len(b)} o {e.get('Content-Type')} titre={html.unescape(m.group(1)).strip()[:90] if m else None}")
-    vus = set()
-    for h, x in re.findall(r"""(?is)<a[^>]+href=["']([^"']+)["'][^>]*>(.*?)</a>""", t):
-        x = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", x))).strip()[:70]; h = urllib.parse.urljoin(u, html.unescape(h))[:170]
-        if h not in vus and len(vus) < n and (tout or MOTS.search(urllib.parse.unquote(h) + " " + x)):
-            vus.add(h); print("  ", x, "|", urllib.parse.unquote(h))
-    if len(b) < 3000:
-        print("   corps", re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", t))[:300])
-    return b
+# Société certaine : le mot « société » ou une forme juridique dans le nom. Le reste (commerçants, ateliers, noms de personnes) est écarté.
+SOCIETE = re.compile(r"(?i)(?<!\w)(?:ال|لل)?شرك(?:ة|ه|ات)(?!\w)|(?<!\w)(?:ال)?مساهم[ةه](?!\w)|(?<!\w)(?:ال)?محدود[ةه](?!\w)|\b(?:company|co|ltd|limited|llc|plc|corp|corporation|inc)\b")
+propre = lambda x: re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", str(x or "")))).strip(" -،,.")
+cle = lambda n: re.sub(r"[\W_]|ـ", "", re.sub("[أإآ]", "ا", n.replace("ة", "ه").replace("ى", "ي"))).upper()
+court = lambda n: hashlib.sha1(cle(n).encode()).hexdigest()[:12]
+lignes = lambda t: [[propre(x) for x in re.findall(r"(?is)<td[^>]*>(.*?)</td>", r)] for r in re.split(r"(?i)<tr\b", t)[1:]]
 
 
-def net(b):
-    return re.sub(r"\s+", " ", re.sub(r"(?is)<(script|style|svg)[ >].*?</\1>|<option.*?</option>", "", b.decode("utf-8", "replace")))
+def texte(P, u, data=None):
+    c, e, b = P.lire(u, data=data, timeout=120)
+    if c != 200:
+        raise RuntimeError(f"HTTP {c}")
+    return b.decode("utf-8", "replace")
 
 
-def bloc(R, P, u, motif, n=1500, data=None, k=1):
-    try:
-        c, e, b = P.lire(u, data=data, timeout=60)
-    except Exception as x:
-        print("ERREUR", u[:120], type(x).__name__, str(x)[:120]); return None
-    t = net(b); m = list(re.finditer(motif, t)); print(f"## {urllib.parse.unquote(u)[:140]} HTTP {c} {len(b)} o ; motif {len(m)} fois ; page= {sorted(set(re.findall(r'page[=/](\d+)', t)), key=int)[-4:]}")
-    for q in m[:k]:
-        print("   >", t[q.start():q.start() + n])
-    return b
+def finir(R, cc, L, extra):
+    d = R.pd.DataFrame(L); n = len(d); d = d[d["nom"].str.len() > 3]; d = d[~d["nom"].map(cle).duplicated() & ~d["numero"].duplicated()]
+    d["pays"] = cc; d["id"] = cc + ":" + d["numero"]; d["individuelle"] = False; d["licence"] = "non précisée"
+    print(f"[{cc}] {n} lignes de sociétés, {len(d)} sans doublon ; {d['source'].value_counts().to_dict()} ; statuts {d['statut'].value_counts().to_dict()}", flush=True)
+    d = R.avec_ancienne(cc, d)
+    R.ecrire(cc, d, {"licence": "non précisée", "lu_le": R.time.strftime("%Y-%m-%d"), "registre": False, "partiel": True, **extra})
 
 
-def pdf(P, u, mode="-layout"):
-    import subprocess; subprocess.run("which pdftotext >/dev/null || (sudo apt-get -qq update && sudo apt-get -qq install -y poppler-utils) >/dev/null 2>&1", shell=True)
-    c, e, b = P.lire(u, timeout=120); open("/tmp/x.pdf", "wb").write(b)
-    t = subprocess.run(["pdftotext", mode, "/tmp/x.pdf", "-"], capture_output=True).stdout.decode("utf-8", "replace"); print(f"## {u} HTTP {c} {len(b)} o {b[:5]} ; {t.count(chr(12))} pages, {len(t)} caractères"); return t
+def federation(P):
+    L = []; vus = set()
+    for s in ("استيراد", "تصدير", "جملة", "تجزئة", "صناعي", "مهني", "خدمات", "استيراد وتصدير"):
+        d, n = 1000000, 0
+        for _ in range(400):
+            t = texte(P, "https://fycci-ye.org/forms.php?" + urllib.parse.urlencode({"lastId": d, "secName": s})).strip("\ufeff \r\n"); T = json.loads(t) if t[:1] in "[{" and t else []
+            T = list(T.values()) if isinstance(T, dict) else T; T = [x for x in T or [] if isinstance(x, dict) and str(x.get("did", "")).isdigit() and int(x["did"]) < d]
+            if not T:
+                break
+            n += len(T); d = min(int(x["did"]) for x in T)
+            for x in T:
+                nom = propre(x.get("dname")); i = str(x["did"])
+                if i not in vus and SOCIETE.search(nom):
+                    vus.add(i); L.append({"numero": "FYCCI-" + i, "nom": nom, "statut": "autre", "ville": propre(x.get("dgov")) or None, "activite_brute": propre(x.get("dselaa")) or propre(x.get("dservices")) or s, "x_categorie": s, "source": "Fédération des chambres de commerce et d'industrie du Yémen (annuaire commercial)"})
+        print("rubrique", len(s), "lettres :", n, "fiches", flush=True)
+    return L
 
 
-def conditions(P, u):
-    try:
-        t = P.lire(u, timeout=60)[2].decode("utf-8", "replace")
-    except Exception as x:
-        print("ERREUR", u, type(x).__name__, str(x)[:90]); return
-    print("   conditions de", u, ":", [(h[:120], re.sub(r"<[^>]+>|\s+", " ", x).strip()[:60]) for h, x in re.findall(r'(?is)<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>', t) if re.search("(?i)terms|privacy|condition|copyright|شروط|خصوصية|حقوق|إخلاء", urllib.parse.unquote(h) + x)], "|", [net(t.encode())[m.start() - 80:m.start() + 150] for m in list(re.finditer("(?i)copyright|©|حقوق", net(t.encode())))[:2]])
+def banques(P):   # liste des banques agréées, nom anglais et adresse
+    import subprocess
+    subprocess.run("which pdftotext >/dev/null || (sudo apt-get -qq update && sudo apt-get -qq install -y poppler-utils) >/dev/null 2>&1", shell=True)
+    open("/tmp/b.pdf", "wb").write(P.lire("https://cby-ye.com/files/6b1e963cc6b68.pdf", timeout=120)[2]); t = subprocess.run(["pdftotext", "-layout", "/tmp/b.pdf", "-"], capture_output=True).stdout.decode("utf-8", "replace"); L = []
+    for l in t.splitlines():
+        a = re.match(r"\s*([A-Z0-9][^\u0600-\u06ff\u202a-\u202e]*?Yemen)\b", l); n = re.search(r"(?:https?://\S+|www\.\S+)\s+([A-Z][A-Za-z&'’().,–\- ]*Bank[A-Za-z&'’().,–\- ]*|[A-Z][A-Za-z&'’().,–\- ]*)", l)
+        if n and re.search(r"(?i)bank|microfinance", n.group(1)):
+            nom = propre(n.group(1)); L.append({"numero": "CBY-" + court(nom), "nom": nom, "statut": "actif", "activite_brute": "Banque agréée", "x_adresse": propre(a.group(1)) if a else None, "source": "Banque centrale du Yémen, Aden (banques agréées)"})
+    return L
 
 
 def sonde(R):
-    P = R.Poli()
-    b = P.lire("https://fycci-ye.org/?act=dalil&feaa=" + urllib.parse.quote("صناعي"))[2].decode("utf-8", "replace"); S = re.findall(r'<script[^>]+src="([^"]+)"', b); print("scripts", S)
-    for s in re.findall(r"(?is)<script[^>]*>(.*?)</script>", b):
-        if "showMore" in s or "lastId" in s:
-            print("   INLINE", s[:2500])
-    for u in S:
-        if "fycci" in urllib.parse.urljoin("https://fycci-ye.org/", u) and "vendor" not in u:
-            x = P.lire(urllib.parse.urljoin("https://fycci-ye.org/", u))[2].decode("utf-8", "replace")
-            for m in list(re.finditer("showMore|lastId", x))[:2]:
-                print("   JS", u, x[max(0, m.start() - 300):m.start() + 1200])
-    b = P.lire("https://fycci-ye.org/?act=dalil&dsearch=" + urllib.parse.quote("شركة") + "&dfeaa=&gov=")[2].decode("utf-8", "replace"); print("recherche", re.findall(r"""href=["']([^"']*page[^"']*)""", b)[:5], len(re.findall("dalil&did=", b)))
-    bloc(R, P, "https://fycci-ye.org/?act=dalil&did=5166", "(?i)<table|<h2", 2500)
-    for h in ("6ab391c11043b", "6b1e963cc6b68", "615d6aedbf960", "615d6b5e11ba1"):
-        try:
-            x = pdf(P, f"https://cby-ye.com/files/{h}.pdf"); print(x[:3000]); print("   ...", x[len(x) // 2:len(x) // 2 + 1000])
-        except Exception as z:
-            print("   ", type(z).__name__, str(z)[:100])
-    for u in ("https://sfd-yemen.org/section/contractors", "https://pwpyemen.org/"):
-        voir(R, P, u, 60, True)
+    print("rien à essayer")
+
+
+def recolte(R):
+    P = R.Poli(); L = []
+    for f in (federation, banques):
+        x = f(P); print(f.__name__, len(x), "sociétés", flush=True)
+        if not x:
+            raise RuntimeError(f.__name__ + " : aucune société, rien n'est écrit")
+        L += x
+    finir(R, "ye", L, {"source": "Fédération des chambres de commerce du Yémen, Banque centrale du Yémen", "note": "annuaire de membres ; sociétés dont le nom porte une forme de société"})
