@@ -109,9 +109,10 @@ def _reunir(O):
 
 
 def sonde(R):
-    A = _reunir(_lire(R)); d = R.pd.DataFrame(A.values()); print(len(d), d["source"].value_counts().to_dict())
-    for s, g in d.groupby("source"):
-        print("==", s); print(g["nom"].sample(min(25, len(g)), random_state=3).tolist()); print("   villes", g["ville"].value_counts().head(20).to_dict())
+    for cc in ("sz", "bw"):
+        e = R.r2_json(f"{cc}-avance/etat.json"); s = R.r2_json(f"{cc}/stats.json"); print(cc, s and {k: s.get(k) for k in ("total", "actives", "radiees", "lu_le", "partiel")})
+        if e:
+            g = e.get("gain", []); print(len(e["vus"]), "lignes", len({k.split("|")[0] for k in e["vus"]}), "noms ; requêtes", e["req"], "restent", len(e["file"]), e["file"][:5], "tours", e.get("tours"), "sautées", len(e.get("trop", [])), e.get("trop", [])[:20]); print([(sum(x[0] for x in g[i:i + 25]), sum(x[1] for x in g[i:i + 25])) for i in range(0, len(g), 25)])
 
 
 def recolte(R):
