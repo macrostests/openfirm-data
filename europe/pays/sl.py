@@ -38,9 +38,17 @@ def corps(b, n=2500):
 
 def sonde(R):
     P = R.Poli()
-    print("robots egp", getattr(R.robots("https://egp.nppa.gov.sl/"), "__dict__", {}))
-    b = voir(R, P, "https://egp.nppa.gov.sl/vendors"); print(corps(b, 1800)); x = b.decode("utf-8", "replace")
-    i = x.find("<table"); print("TABLE", x[i:i + 2500] if i > 0 else None); print("SCRIPTS", re.findall(r'<script[^>]+src="([^"]+)"', x)[:25]); print("API", sorted(set(re.findall(r"[\"'](/?[\w/.-]*(?:api|vendor)[\w/.?=&-]*)[\"']", x)))[:40]); print("PAGES", sorted(set(re.findall(r"[?&]page=\d+", x)))[:10])
-    for u in ("https://egp.nppa.gov.sl/vendor/contracts", "https://nppa.gov.sl/contract-awards/", "https://www.statistics.sl/index.php/tenders/supplier-database.html", "https://www.statistics.sl/index.php/tenders/awarded-bids.html", "https://www.statistics.sl/index.php/open-license-agreement.html", "https://slbusinessconnect.com/", "https://slbconnect.localcontent.gov.sl", "https://search.localcontent.gov.sl/", "https://www.localcontent.gov.sl/index.php/industry-reports-research/", "https://sleiti.gov.sl/", "https://business-directory-ebon.vercel.app/about"):
-        b = voir(R, P, u, ".", 60 if "sleiti" in u or "connect" in u or "awards" in u else 12); print("   TEXTE", corps(b, 900))
-    b = voir(R, P, "https://sierraleone.revenuedev.org/dashboard"); print(b.decode("utf-8", "replace")[:3000])
+    c, e, b = P.lire("https://egp.nppa.gov.sl/vendors"); x = b.decode("utf-8", "replace").replace('\\"', '"')
+    print("egp", len(x), "clés", sorted(set(re.findall(r'"([A-Za-z_]{3,30})":', x)))[:150]); print("dépendances", sorted(set(re.findall(r"https?://[\w./-]+", x)))[:20])
+    for m in re.finditer(r"(?i)vendorlist|initialData|totalCount|totalPages|pageSize", x):
+        print("   ctx", x[max(0, m.start() - 150):m.start() + 250])
+    c, e, b = P.lire("https://nppa.gov.sl/contract-awards/"); R.pd.set_option("display.width", 250)
+    import io
+    for t in R.pd.read_html(io.BytesIO(b)):
+        print("TABLE", t.shape, [str(q)[:30] for q in t.columns], [R.masque(v) for v in t.iloc[min(2, len(t) - 1)].tolist()])
+    for u in ("https://citizenportal.nppa.gov.sl/nppa-rws/frmCitizenDashBoard.php", "https://data.open-contracting.org/en/search/?countries=Sierra+Leone", "https://data.open-contracting.org/en/search/?q=sierra", "https://data.open-contracting.org/en/search/?countries=Liberia"):
+        b = voir(R, P, u, ".", 80); print("   TEXTE", corps(b, 1500)); print("   APPELS", sorted(set(re.findall(r"[\"']([\w/.-]+[.](?:php|json|csv|xlsx|zip)[^\"']{0,80})[\"']", b.decode("utf-8", "replace"))))[:40])
+    B = "https://sierraleone.revenuedev.org/"; print("robots rdf", R.robots(B).__dict__); c, e, b = P.lire(B + "dashboard"); x = b.decode("utf-8", "replace"); J = re.findall(r'<script[^>]+src="([^"]+[.]js)"', x); print("js", J)
+    for j in J:
+        if "main" in j:
+            c, e, b = P.lire(urllib.parse.urljoin(B, j)); y = b.decode("utf-8", "replace"); print(j, c, len(y)); print("   api", sorted(set(re.findall(r"[\"'`](https?://[\w./:-]{5,90})[\"'`]", y)))[:60]); print("   chemins", sorted(set(re.findall(r"[\"'`](/?(?:api|public|open|dashboard|license|licence|entit|compan|customer)[\w/?=&.$\{\}-]{2,80})[\"'`]", y)))[:160])
