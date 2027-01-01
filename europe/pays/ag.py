@@ -168,12 +168,15 @@ def jour(v, avis):
 def base_ag(R, d):
     import hashlib
     d = d.copy(); d["cle"] = d["nom"].map(cle); d = d[d["nature"].notna()].sort_values("jour", kind="stable"); O = []
+    d = d[~(d["nature"].eq("renouvelée") & d["jour"].lt("2026-01-01")) & ~d["nom"].str.match(r"(?:[a-z]+ |\W)")]
+    d["num"] = d["num"].where(d["num"].str.fullmatch(r"\d{4,5}|\d{1,4}/\d\d"), "")
+    m = d["nature"].isin(["intention", "radiée"]) & d["jour"].between("2024-10-01", "2025-01-31") & ~d["num"].str.contains("/"); d.loc[m, "nature"] = "radiée, dissolution annoncée"   # listes de la FSRC : « struck prior to May 23rd, 2024, will be dissolved »
     parnum = d[d["num"].str.fullmatch(r"\d{4,6}")].groupby("num")["cle"].agg(lambda s: s.value_counts().index[0]).to_dict()   # une graphie par numéro
     d["cle"] = [parnum.get(n, k) for n, k in zip(d["num"], d["cle"])]
     for k, g in d.groupby("cle", sort=True):
         num = g["num"][g["num"].ne("")]; num = num.value_counts().index[0] if len(num) else None; e = g[g["nature"].ne("renouvelée")]; n = (e if len(e) else g).iloc[-1]; deb = [jour(x, j) for x, j in zip(g["date"][g["nature"].eq("immatriculée")], g["jour"][g["nature"].eq("immatriculée")])]; deb = [x for x in deb if x]
-        st = {"radiée": "radie", "dissoute": "radie", "immatriculée": "actif", "rétablie": "actif", "renouvelée": "actif"}.get(n["nature"], "autre")
-        O.append({"numero": num and (("IBC-" if "/" not in num else "LC-") + num) or "N" + hashlib.sha1(k.encode()).hexdigest()[:10], "numero_registre": num, "nom": g["nom"].iloc[-1], "statut": st, "date_debut": min(deb) if deb else None, "date_fin": (jour(n["date"], n["jour"]) or n["jour"]) if st == "radie" else None, "x_avis": n["nature"], "x_date_avis": n["jour"]})
+        st = {"radiée": "radie", "dissoute": "radie", "immatriculée": "actif", "rétablie": "actif", "renouvelée": "actif"}.get(n["nature"], "radie" if n["nature"].startswith("radiée") else "autre")
+        O.append({"numero": num and (("IBC-" if "/" not in num else "LC-") + num) or "N" + hashlib.sha1(k.encode()).hexdigest()[:10], "numero_registre": num, "nom": g["nom"].iloc[-1], "statut": st, "date_debut": min(deb) if deb else None, "date_fin": (jour(n["date"], n["jour"]) or n["jour"]) if st == "radie" and "annoncée" not in n["nature"] else None, "x_avis": n["nature"], "x_date_avis": n["jour"]})
     o = R.pd.DataFrame(O); o["pays"] = "ag"; o["id"] = "ag:" + o["numero"]; o["source"] = GAZ; o["licence"] = OFF; o["individuelle"] = False
     return o.sort_values("x_date_avis", kind="stable").drop_duplicates("id", keep="last")
 
@@ -190,6 +193,6 @@ def sonde(R):
 
 def recolte(R):
     P = R.Poli(); d, H, ex = gazettes(R, P); o = base_ag(R, d); print(f"[ag] {len(o)} sociétés ; {o['x_avis'].value_counts().to_dict()}", flush=True)
-    if len(o) < 4000:
+    if len(o) < 12000:
         raise RuntimeError("lecture incomplète")
     R.ecrire("ag", R.avec_ancienne("ag", o), {"source": GAZ + " ; GLEIF", "licence": OFF, "lu_le": "2027-01-01", "partiel": True, "note": "sociétés citées dans les avis publiés de 2017 à 2026, et LEI ; le registre complet n'est pas lu"})
