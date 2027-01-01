@@ -48,10 +48,34 @@ def wp(R, P, site, mots):
         except Exception as x:
             print("  ", type(x).__name__)
 
+def pdf(b):
+    import subprocess, sys
+    try:
+        import pymupdf
+    except ImportError:
+        subprocess.run([sys.executable, "-m", "pip", "install", "-q", "pymupdf"], check=True); import pymupdf
+    return pymupdf.open(stream=b, filetype="pdf")
+
+
+def voir(R, P, u, pages=(0, 1, 2), n=900):
+    c, b = lire(R, P, u)
+    if b[:4] != b"%PDF":
+        print("  pas un PDF", texte(b)[:200]); return
+    D = pdf(b); T = [p.get_text("text", sort=True) for p in D]; print("  pages", len(D), "caractères", sum(map(len, T)), "LIMITED", sum(len(re.findall(r"(?i)\b(?:ltd|limited|inc|corp|llc|s\.?a)\b", t)) for t in T), "images", sum(len(p.get_images()) for p in D))
+    for i in pages:
+        if i < len(T):
+            print(f"  --- p{i}", re.sub(r"[ \t]{3,}", "  |  ", T[i])[:n].replace("\n", " // "))
+    return T
+
 
 def sonde(R):
     P = R.Poli()
-    base(R, "ht")
-    accueil(R, P, ["https://cnmp.gouv.ht/", "https://www.mci.gouv.ht/", "https://mci.gouv.ht/", "https://dgi.gouv.ht/", "https://www.ccih.org.ht/", "https://cfihaiti.com/", "https://www.adih.ht/", "https://www.brh.ht/", "https://conatel.gouv.ht/", "https://cnigs.ht/"])
-    for s in ("https://dgi.gouv.ht", "https://www.mci.gouv.ht", "https://www.brh.ht", "https://conatel.gouv.ht"):
-        wp(R, P, s, ["liste", "entreprise", "societe"])
+    C = "https://cnmp.gouv.ht/"
+    for u in ("list_beneficiaire", "marches/marches-passes", "documents/type/avis_attr_definitive", "marches/liste-noire", "actualites/journal-des-marches-publics"):
+        c, b = lire(R, P, C + u); t = texte(b); i = t.find("Contact"); print("  ", len(t), t[1200:2600]); print([x for x in liens(C, b) if re.search(r"(?i)uploads|documents_|page=|\.pdf|benef", x[0])][:40])
+    c, b = lire(R, P, C); print([x for x in liens(C, b)][20:112])
+    voir(R, P, C + "public/marches/documents_beneficiaires/2025-06-18/marches-en-dessous-des-seuils-etat-durgence.pdf", (0, 1))
+    voir(R, P, C + "uploads/documents/1785943063_Rapport_Annuel_2023_2024.pdf", (40, 60), 600)
+    for u in ("https://adih.ht/members/", "https://www.mci.gouv.ht/"):
+        c, b = lire(R, P, u); t = texte(b); print("  ", len(t), t[600:1800]); print([x for x in liens(u, b) if x[0].startswith("https")][20:110])
+    wp(R, P, "https://conatel.gouv.ht", ["liste"])
