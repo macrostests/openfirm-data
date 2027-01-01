@@ -11,27 +11,38 @@ def texte(b, mise=True):
     return subprocess.run(["pdftotext"] + (["-layout"] if mise else []) + ["/tmp/pg.pdf", "-"], capture_output=True).stdout.decode("utf8", "replace")
 
 
+BASE = "https://www.ipa.gov.pg/Documentation/PG/PublicNotices/"
+FIN = re.compile(r"^(.*?)\s*(Companies)?\s+(\d{1,2}/\d{1,2}/\d{4})\s+(\w+)\s+(\w+)\s+(\d{1,2}/\d{1,2}/\d{4})?\s*$")
+NUM = re.compile(r"^\s*(\d+-\d+)\s+(.*?)\s{2,}(Companies|Overseas Companies)?\s*(\w+)\s+(\d\d-\d\d-\d{4})?\s*$")
+
+
 def sonde(R):
+    import collections
     outil(); P = R.Poli()
-    def va(u, n=900, liens=None):
+    t = texte(P.lire(BASE + "PG.EntitiesRemovedForLateAR.PDF", timeout=600)[2]); L = [l.replace("\f", "") for l in t.split("\n")]; L = [l for l in L if l.strip()]
+    ok = [FIN.match(l) for l in L]; print("radiées", len(L), sum(map(bool, ok)), collections.Counter((m[2], m[4], m[5], bool(m[6])) for m in ok if m).most_common(20))
+    print("dates fin", collections.Counter(m[3] for m in ok if m).most_common(60)); print("mois formation > 12", sum(int(m[6].split("/")[1]) > 12 for m in ok if m and m[6]))
+    print("noms vides", sum(not m[1].strip() for m in ok if m)); reste = collections.Counter(l.strip() for l, m in zip(L, ok) if not m); print("reste", len(reste), reste.most_common(8))
+    vu = 0
+    for i, m in enumerate(ok):
+        if (not m and L[i].strip() not in ("Overseas",) and "corptype" not in L[i]) or (m and not m[1].strip()):
+            print("\n".join(L[max(0, i-2):i+3])); print("--"); vu += 1
+            if vu > 14:
+                break
+    d = collections.Counter((m[1], m[6]) for m in ok if m); print("couples uniques", len(d), "noms uniques", len({m[1] for m in ok if m}), [k for k, v in d.items() if v > 1][:5])
+    t = texte(P.lire(BASE + "EntitiesToBeStruckOff.pdf")[2]); L = [l.replace("\f", "") for l in t.split("\n") if l.strip()]; q = [NUM.match(l) for l in L]
+    print("à radier", len(L), sum(map(bool, q)), collections.Counter((m[3], m[4], bool(m[5])) for m in q if m), "communs", len({m[2].strip() for m in q if m} & {m[1].strip() for m in ok if m}))
+    print([l for l, m in zip(L, q) if not m and not re.search("Entity|Registration|Number", l)][:25])
+    for u in [BASE + "Default-Companies.pdf", BASE + "Compliance-explanatory-notice-final-for-publication.pdf", "https://customs.gov.pg/trade/brokers/list", "https://www.pngx.com.pg/companies/listed-companies/",
+              "https://www.irc.gov.pg/pages/about-irc/list-of-gazette-notices", "https://png-data.sprep.org/dataset/118", "https://mra.gov.pg/regulatory/map-portal-registration/", "https://www.health.gov.pg/", "https://www.labour.gov.pg/", "https://sia.gov.pg/"]:
         try:
             c, e, b = P.lire(u)
         except R.Refus as x:
-            print("REFUS", u, x); return
+            print("REFUS", u, x); continue
         except Exception as x:
-            print("ERREUR", u, type(x).__name__, x); return
-        print("==", u, c, e.get("Content-Type"), len(b), e.get("Last-Modified"))
+            print("ERREUR", u, type(x).__name__, x); continue
+        print("==", u, c, e.get("Content-Type"), len(b))
         if b[:4] == b"%PDF":
-            t = texte(b); L = t.split("\n"); print("pages", t.count("\f"), "lignes", len(L)); print("\n".join(L[:70])); print("...milieu"); print("\n".join(L[len(L)//2:len(L)//2+25]))
+            x = texte(b); print(x.count("\f"), "pages", x[:1800])
         else:
-            t = b.decode("utf8", "replace"); print(re.sub(r"\s+", " ", re.sub(r"(?s)<script.*?</script>|<style.*?</style>|<[^>]+>", " ", t))[:n])
-            h = sorted(set(re.findall(r"""href=["']([^"']+)""", t)))
-            h = [x for x in h if re.search(liens or r"(?i)pdf|xls|csv|list|notice|award|contract|member|direct|licen|regist", x)]; print(len(h), "liens", h[:90])
-    for u in ["https://www.ipa.gov.pg/Documentation/PG/PublicNotices/Removed_Companies_List_and_Extension_of_Time_for_Administrative_Reinstatement_2_FEB_2026.pdf",
-              "https://www.ipa.gov.pg/Documentation/PG/PublicNotices/PG.EntitiesRemovedForLateAR.PDF", "https://www.ipa.gov.pg/Documentation/PG/PublicNotices/EntitiesToBeStruckOff.pdf",
-              "https://www.ipa.gov.pg/", "https://rms.paclii.org/robots.txt", "https://rms.paclii.org/pg/other/PGGovGaz/2025/50.pdf", "https://www.paclii.org/robots.txt",
-              "https://pacliirms.austlii.edu.au/robots.txt", "https://pacliirms.austlii.edu.au/pg/other/PGGovGaz/2025/50.pdf", "https://pacliirms.austlii.edu.au/pg/other/PGGovGaz/2025/137.pdf",
-              "https://pngiportal.org/directory/national-gazette-g701-800-2022", "https://customs.gov.pg/trade/brokers", "https://pngports.com.pg/licensed-service-providers",
-              "https://www.irc.gov.pg/", "https://www.procurement.gov.pg/", "https://procurement.gov.pg/", "https://www.pngx.com.pg/", "https://portal.mra.gov.pg/", "https://mra.gov.pg/",
-              "https://www.pngcci.org.pg/", "https://www.pomcci.com/", "https://www.nicta.gov.pg/", "https://www.bankpng.gov.pg/", "https://www.papuanewguinea.travel/", "https://devpolicy.org/png-databases/", "https://pngforests.gov.pg/", "https://smecorp.gov.pg/"]:
-        va(u)
+            x = b.decode("utf8", "replace"); print(re.sub(r"\s+", " ", re.sub(r"(?s)<script.*?</script>|<style.*?</style>|<[^>]+>", " ", x))[-3500:][:1800]); print(x.count("<tr"), "lignes de tableau", [h for h in re.findall(r"""(?:href|src)=["']([^"']+)""", x) if re.search(r"(?i)pdf|xls|csv|zip|shp|arcgis|list|gazet", h)][:40])
