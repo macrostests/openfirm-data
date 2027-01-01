@@ -116,6 +116,11 @@ def agreger(cc, pts):
         if us:
             plus_grande &= ~g["lieu"].isin(grandes).values; proche &= ~g["lieu"].isin(grandes).values
         j = np.where(plus_grande, k, j)
+        if us:   # un code postal de Houston porte déjà le nom de la ville : ramené au centre de la ville, même à 50 km
+            rang = {}
+            for q, n_ in enumerate(noms):
+                rang.setdefault(n_, q)
+            meme = np.array([rang.get(x, -1) for x in g["lieu"]]); ok_ = (meme >= 0) & (dist[np.arange(len(g)), np.maximum(meme, 0)] < 60); j = np.where(ok_, meme, j); proche = proche | ok_
         g["ville"] = np.where(proche, noms[j], g["lieu"])
         g["vlat"] = np.where(proche, vl[j], g["lat"]); g["vlon"] = np.where(proche, vo[j], g["lon"])
     else:
