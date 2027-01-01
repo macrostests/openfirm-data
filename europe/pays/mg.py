@@ -85,7 +85,7 @@ def itie(R, P):   # rapports publics : nom et numéro d'identification fiscale s
             N.setdefault(C[j], []).append(nom); n += 1
         print(f"[mg] rapport ITIE : {n} lignes lues", flush=True)
     for k, L in N.items():
-        nom = max(L, key=lambda x: (bool(forme(x)), len(x)))
+        nom = L[0]   # rapport le plus récent d'abord
         yield dict(k=cle(nom), nom=nom, num=k, nif=k, source="ITIE Madagascar, rapports", activite_brute="Secteur extractif")
 
 
@@ -102,7 +102,9 @@ def assembler(R):
                 a.update({c: v for c, v in r.items() if c.startswith("x_") or a.get(c) is None})
             else:
                 T[r["k"]] = r
-    d = R.pd.DataFrame(T.values()); d["x_nif"] = d.pop("nif")
+    d = R.pd.DataFrame(T.values()); n = len(d)   # un titulaire sans marque de société dans les rapports ITIE peut être une personne : écarté
+    d = d[~((d["source"] == "ITIE Madagascar, rapports") & d["x_permis_miniers"].isna() & d["nom"].map(lambda x: individu(x) is None and len(x.split()) > 1 and cle(x) != "BASETOLIARA"))].reset_index(drop=True); print(f"[mg] personnes possibles écartées : {n - len(d)}", flush=True)
+    d["x_nif"] = d.pop("nif")
     d["pays"] = "mg"; d["numero"] = d["num"]; d["id"] = "mg:" + d["num"]; d["statut"] = "autre"; d["licence"] = "licence non précisée"
     d["forme_brute"] = d["nom"].map(forme); d["individuelle"] = d["nom"].map(individu).astype(object)
     return d.reindex(columns=["k"] + R.COLS + [c for c in d.columns if c.startswith("x_")])
@@ -125,9 +127,7 @@ def controle(t):
 
 
 def sonde(R):
-    d = assembler(R); t = reunir(R, d); controle(t)
-    for s, g in d.groupby("source"):
-        print("##", s, len(g)); print("\n".join(" | ".join(str(x)[:70] for x in r) for r in g.sample(min(45, len(g)), random_state=1)[["nom", "forme_brute", "individuelle", "ville", "x_adresse", "x_region", "x_substances", "x_nif"]].values))
+    d = assembler(R); controle(reunir(R, d)); g = d[d["x_nif"].notna()]; print("\n".join(g["nom"] + " | " + g["individuelle"].map(str)))
 
 
 def recolte(R):
