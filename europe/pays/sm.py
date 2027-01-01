@@ -15,9 +15,10 @@ def net(t):
 
 def sonde(R):
     P = R.Poli(); B = "https://www.camcom.sm"
-    for q in ("text-impresa=srl", "text-impresa=srl&page=2", "text-impresa=", "text-impresa=sm0586", "text-coe=SM05864"):
-        t = voir(R, P, f"{B}/annuario-imprese/ricerca/?{q}", 10); k = t.find("ts-camcom-card-list"); I = [int(x) for x in re.findall(r"data-id=\"(\d+)\"|company=(\d+)", t) for x in x if x]
-        print(q, "ids", len(I), len(set(I)), sorted(set(I))[:5], sorted(set(I))[-5:], re.findall(r'href="([^"]*(?:page|pag=|ricerca/)[^"]*)"', t)[-12:])
-        x = re.sub(r"(\| *)+", "| ", net(t[k:])); print(len(x), x[:700], "....", x[-900:])
-        if q == "text-impresa=srl":
-            print("BRUT", t[k - 200:k + 4500])
+    for q in ("text-coe=SM", "text-coe=sm0", "text-impresa=a", "text-impresa=srl", "text-impresa=di", "text-address=via", "text-address=strada"):
+        t = voir(R, P, f"{B}/annuario-imprese/ricerca/?{q}", 10); p = [int(x) for x in re.findall(r"your-page=(\d+)", t)]; print(q, "pages", max(p or [0]), "fiches", len(re.findall(r'/scheda/[^"/]+-\d+/', t)))
+        n = max(p or [0])
+        if n > 1:
+            t = voir(R, P, f"{B}/annuario-imprese/ricerca/?{q}&your-page={n}&your-per_page=20", 10); print("  dernière page :", re.findall(r'/scheda/([^"/]+)/', t)[:25])
+    for s in re.findall(r"(?s)<select.*?</select>", t)[:3]:
+        print(re.sub(r"\s+", " ", s)[:900])
