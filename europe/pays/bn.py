@@ -4,7 +4,7 @@ Les avis de radiation du ministère des Finances (mof.gov.bn) ne sont PAS lus : 
 import re, json, subprocess, urllib.parse, hashlib, html as H
 
 MOD = "https://www.mod.gov.bn"
-LISTES = {"PEMBINA": "constructeur", "KONTRAKTOR-1": "entrepreneur", "PEMBEKAL-1": "fournisseur", "PENGIKLAN": "afficheur"}
+LISTES = {"Pembina (PDF)": "constructeur", "Kontraktor (PDF)": "entrepreneur", "Pembekal (PDF)": "fournisseur", "Pengiklan (PDF)": "afficheur"}   # libellés de la page « Syarikat & Profesional Berdaftar »
 S_MOD = "Ministère du Développement (Brunei), listes des entreprises inscrites"
 S_BDCB = "Brunei Darussalam Central Bank, List of BDCB Licensees"
 VILLES = ["Bandar Seri Begawan", "Kuala Belait", "Seria", "Lumut", "Labi", "Tutong", "Bangar", "Gadong", "Jerudong", "Muara", "Berakas", "Kilanas", "Sengkurong", "Kiulap"]
@@ -43,7 +43,7 @@ def fiches(t, genre):
             n = int(m.group(1)) if num else n + 1
             if not num:
                 sans.append(l)
-            cur = {"l": [m.group(2) if num else l.strip()], "suite": [], "av": not num and cur["suite"][-1:] if cur else []}; F.append(cur); continue
+            cur = {"l": [m.group(2) if num else re.sub(r"^\d{1,4}\.?\s{2,}", "", l.strip())], "suite": [], "av": not num and cur["suite"][-1:] if cur else []}; F.append(cur); continue
         if cur is not None and l.strip() and not re.search(r"(?i)muka surat|senarai (?:pendaftaran|syarikat)|di kementerian|nama ?syarikat|^\s*Tarikh", l):
             cur["suite"].append(l)
     fiches.sans = [(x, f["av"]) for x, f in zip(sans, [f for f in F if f["av"]])]; print(f"[bn] {genre} : dernier numéro d'ordre {n}, {len(sans)} en-têtes sans numéro lisible", flush=True)
@@ -61,7 +61,7 @@ def fiches(t, genre):
         for l in S:
             if re.search(r"(?i)no ?siri", l):
                 break
-            p = [x for x in re.split(r"\s{2,}", l.strip()) if not re.search(r"@|(?i:email|tel no|fax)|^[\d ,/-]{5,}$|\.(?:com|bn)$", x)]
+            p = [x for x in re.split(r"\s{2,}", l.strip()) if not re.search(r"@|^com$|^[A-Z]{1,3}\d\d\b|(?i:email|tel no|fax)|^[\d ,/-]{5,}$|\.(?:com|bn)$", x)]
             ad.append(p)
         col = [p[1] if len(p) > 1 else p[0] for p in ad if p]
         R.append({"nom": re.sub(r"\s+", " ", nom).strip(" ."), "kpn": kpn and kpn.group(0), "genre": genre, "du": dat(d[0]) if len(d) > 1 else None, "au": dat(d[-1]) if d else None, "cat": cat and cat.group(1).strip(", "),
@@ -70,12 +70,18 @@ def fiches(t, genre):
 
 
 def ministere(P):
-    T = []
+    T = []; c, e, b = P.lire(MOD + "/syarikat-profesional-berdaftar/"); L = {t: u for u, t in liens(b.decode("utf-8", "replace"), MOD)}
     for f, g in LISTES.items():
-        c, e, b = P.lire(f"{MOD}/wp-content/uploads/2026/03/SENARAI-SYARIKAT-{f}.pdf", timeout=300)
+        if f not in L:
+            raise RuntimeError(f"bn : lien {f} absent de la page du ministère")
+        c, e, b = P.lire(L[f], timeout=300)
         if c != 200 or b[:4] != b"%PDF":
             raise RuntimeError(f"bn : liste {f} absente (HTTP {c})")
-        t = texte(b); r = fiches(t, g); print(f"[bn] {g} : {len(r)} fiches, {t.count(chr(12))} pages, {len(set(x['kpn'] for x in r if x['kpn']))} numéros KPN ; numéros de série dans le texte {len(re.findall(r'(?i)no ?siri', t))} ; sans date {sum(not x['au'] for x in r)}", flush=True); T += r
+        t = texte(b); r = fiches(t, g); s = len(re.findall(r"(?i)no ?siri", t))
+        print(f"[bn] {g} : {len(r)} fiches, {s} numéros de série ; sans date {sum(not x['au'] for x in r)} ; nom illisible {sum(not re.search('[A-Za-z]{2}', x['nom']) for x in r)}", flush=True)
+        if s and abs(len(r) - s) > 0.02 * s:
+            raise RuntimeError(f"bn : liste {f} mal lue")
+        T += [x for x in r if re.search("[A-Za-z]{2}", x["nom"])]
     return T
 
 
@@ -105,13 +111,37 @@ def banque(P, maxi=200):
     return T
 
 
-def sonde(R):
-    P = R.Poli()
+def base(R, P):
+    import time
     subprocess.run("which pdftotext || (sudo apt-get update -qq && sudo apt-get install -yqq poppler-utils)", shell=True, stdout=subprocess.DEVNULL)
-    for f, g in LISTES.items():
-        t = texte(P.lire(f"{MOD}/wp-content/uploads/2026/03/SENARAI-SYARIKAT-{f}.pdf", timeout=300)[2]); r = fiches(t, g); d = R.pd.DataFrame(r)
-        print(g, len(r), "sans date", int(d["au"].isna().sum()), "KPN différents", d["kpn"].nunique(), "No Siri", len(re.findall(r"(?i)no ?siri", t)), "noms courts", list(d.loc[d["nom"].str.len().le(4), "nom"])[:10], "longs", list(d.loc[d["nom"].str.len().ge(48), "nom"])[:10])
-        for x, av in fiches.sans[:6]:
-            print("   sans numéro :", x[:150], "| avant :", [q[:120] for q in av])
-        L = t.split("\n"); k = [i for i, l in enumerate(L) if re.search(r"KPN-\d|\d{4}\s+\d{1,2} [A-Z][a-z]{2} \d{4}", l)][2:4]; print("\n".join(l[:160] for l in L[k[0] - 3:k[0] + 14]) if k else "")
-        print(d.sample(min(6, len(d)), random_state=3)[["nom", "kpn", "du", "au", "cat", "adr"]].to_string(max_colwidth=70)); del d
+    jour = time.strftime("%Y-%m-%d"); E = {}
+    for x in ministere(P):
+        r = E.setdefault(cle(x["nom"]), {"nom": x["nom"], "kpn": None, "au": None, "listes": [], "cats": set(), "adr": None, "tout": "", "src": S_MOD, "lic": "publication officielle, licence non précisée"})
+        r["kpn"] = r["kpn"] or x["kpn"]; r["au"] = max(r["au"] or "", x["au"] or "") or None; r["listes"].append(x["genre"]); r["adr"] = r["adr"] or x["adr"]; r["tout"] += " " + x["tout"]
+        r["cats"] |= set(re.findall(r"[A-Z]{1,3}\d\d", x["cat"] or ""))
+    for x in banque(P):
+        if len(x["nom"]) < 3:
+            continue
+        r = E.setdefault(cle(x["nom"]), {"nom": x["nom"], "kpn": None, "au": None, "listes": [], "cats": set(), "adr": None, "tout": "", "src": S_BDCB, "lic": "BDCB Terms of Use : réutilisation permise avec mention de la source"})
+        r["listes"].append(x["cat"]); r["adr"] = r["adr"] or x["adr"]; r["tout"] += " " + (x["adr"] or "")
+        if not re.search(r"(?i)ceased|withdrawn", x["cat"]):
+            r["au"] = max(r["au"] or "", "9999")
+    L = []
+    for k, r in E.items():
+        n = r["kpn"] or "N-" + hashlib.sha1(k.encode()).hexdigest()[:10]; soc = bool(SOC.search(r["nom"]) or re.search(r"(?i)\bbank\b|insurance company|perbadanan", r["nom"])); cp = re.search(r"\b([BKTP]) ?([A-Z]) ?(\d{4})\b", r["tout"])
+        L.append({"id": "bn:" + n, "pays": "bn", "numero": n, "nom": r["nom"], "forme_brute": "Sendirian Berhad" if re.search(r"(?i)\b(?:sdn|sendirian)\b", r["nom"]) else None, "statut": "actif" if (r["au"] or "") >= jour else "autre", "date_debut": None, "date_fin": None,
+                  "code_postal": "".join(cp.groups()) if cp else None, "ville": next((v for v in VILLES if re.search(rf"(?i)\b{v}\b", r["tout"])), None), "activite_brute": ", ".join(dict.fromkeys(r["listes"])), "source": r["src"], "licence": r["lic"], "individuelle": False if soc else None,
+                  "x_region": REGION[cp.group(1)] if cp else None, "x_adresse": r["adr"] if soc else None, "x_categories": ", ".join(sorted(r["cats"])) or None, "x_inscription_valable_jusqu_au": r["au"] if r["au"] and r["au"] < "9999" else None})
+    d = R.pd.DataFrame(L).drop_duplicates("id"); print(f"[bn] {len(L)} entreprises différentes, {len(d)} numéros ; sociétés {int(d['individuelle'].eq(False).sum())} ; ville {d['ville'].notna().mean():.0%}, code postal {d['code_postal'].notna().mean():.0%} ; {d['statut'].value_counts().to_dict()}", flush=True)
+    return d
+
+
+def sonde(R):
+    d = base(R, R.Poli()); print(d.sample(12, random_state=5)[["numero", "nom", "statut", "code_postal", "ville", "x_adresse", "x_categories"]].to_string(max_colwidth=50)); print(list(d.loc[d["nom"].str.len().le(5) | d["nom"].str.contains(r"^\d+ |[a-z]{3}@"), "nom"])[:20])
+    a = R.avec_ancienne("bn", d); print("réuni", len(a), a["source"].value_counts().to_dict())
+
+
+def recolte(R):
+    d = R.avec_ancienne("bn", base(R, R.Poli()))
+    R.ecrire("bn", d, {"source": S_MOD + " ; " + S_BDCB, "licence": "licence non précisée (ministère) ; réutilisation avec mention de la source (BDCB)", "lu_le": "2027-01-01", "partiel": True,
+                       "note": "listes d'entreprises inscrites ou agréées, pas le registre ; « actif » = inscription ou agrément en cours à la lecture ; registre ROCBN avec compte"})
