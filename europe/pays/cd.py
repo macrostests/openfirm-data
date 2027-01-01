@@ -53,15 +53,32 @@ def js(P, u, motif, borne=12):
 
 
 def sonde(R):
-    P = R.Poli(); B = "https://economie.gouv.cd"
-    print(P.lire(B + "/robots.txt")[2].decode()[:1500]); b = P.lire(B + "/sitemap.xml")[2]; print("SITEMAP", len(b), b[:600], b.count(b"<loc>"), b.count(b"/entreprises/"))
-    b = P.lire(B + "/entreprises")[2]; t = b.decode("utf-8", "replace"); i = t.find("<main"); m = re.sub(r'(?is)<svg.*?</svg>| class="[^"]*"', "", t[i:t.find("</main")])
-    print(re.sub(r"\s+", " ", m)[:14000])
-    print("SCRIPT", re.findall(r'<script[^>]+src="([^"]+)"', t)[:25], sorted(set(re.findall(r"(?i)captcha|turnstile|challenge", t))))
-    f = re.search(r'href="(/entreprises/[^"?]+)"', t) or re.search(r'href="https://economie.gouv.cd(/entreprises/[^"?]+)"', t)
-    if f:
-        voir(P, B + f.group(1), False, 5, 3500)
-    for u in ("/entreprises?page=2", "/entreprises?page=5000"):
-        x = P.lire(B + u); T = x[2].decode("utf-8", "replace"); print(u, x[0], len(T), len(set(re.findall(r"/entreprises/[a-z0-9-]+-ent-[a-z0-9-]+", T))), texte(x[2])[2200:3200])
-    for u in ("/aide/guide", "/politique-de-confidentialite", "/mentions-legales"):
-        voir(P, B + u, False, 3, 6000)
+    B = "https://economie.gouv.cd"
+    if not R.permis(B + "/entreprises"):
+        print("interdit"); return
+    p, n, g = R._chrome(); V = []
+    def note(r):
+        q = r.request
+        if "economie.gouv.cd" in r.url and q.resource_type in ("xhr", "fetch", "document") or r.status in (403, 429):
+            try:
+                x = r.text()
+            except Exception:
+                x = ""
+            V.append((q.method, r.status, r.url[:400], {k: v for k, v in q.headers.items() if k.lower() in ("accept", "content-type", "rsc", "next-action", "authorization", "x-api-key")}, (q.post_data or "")[:500], len(x), x[:2500]))
+    g.on("response", note)
+    def dit(t):
+        print("==", t, g.url)
+        for v in V:
+            print("  ", v[:6]); print("      ", v[6] if "document" not in t else "")
+        V.clear()
+    g.goto(B + "/entreprises", wait_until="domcontentloaded", timeout=90000); g.wait_for_timeout(6000); dit("document")
+    print("boutons", g.evaluate("()=>[...document.querySelectorAll('main button, main nav a, main section a')].map(a=>[a.tagName,a.textContent.trim().slice(0,40),a.getAttribute('aria-label'),a.getAttribute('href')]).slice(0,60)"))
+    print("tri", g.evaluate("()=>[...document.querySelectorAll('main section select')].map(s=>[...s.options].map(o=>[o.value,o.textContent]))"))
+    for sel in ("main section nav button:has-text('2')", "main section button[aria-label*=uivant]", "main section a[aria-label*=uivant]", "main section button:has-text('plus')"):
+        b = g.locator(sel)
+        if b.count():
+            g.wait_for_timeout(1500); b.first.click(); g.wait_for_timeout(5000); dit(sel); break
+    s = g.locator("main section select")
+    for k in range(min(3, s.count())):
+        v = s.nth(k).evaluate("s=>[...s.options].map(o=>o.value).slice(-1)[0]"); g.wait_for_timeout(1500); s.nth(k).select_option(v); g.wait_for_timeout(5000); dit(f"liste {k} = {v}")
+    n.close(); p.stop()
