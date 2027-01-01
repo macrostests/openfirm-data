@@ -14,7 +14,7 @@ def voir(P, u, motif=None, n=60, lignes=40):
         print("\n==", u[:160], type(x).__name__, str(x)[:160]); return b""
     print("\n==", u[:160], c, e.get("Content-Type"), len(b))
     if b[:4] == b"%PDF":
-        open("/tmp/a.pdf", "wb").write(b); import pdfplumber
+        open("/tmp/a.pdf", "wb").write(b); subprocess.run("pip install -q pdfplumber", shell=True, capture_output=True); import pdfplumber
         with pdfplumber.open("/tmp/a.pdf") as d:
             t = [p.extract_text() or "" for p in d.pages[:400]]
         print(len(t), "pages"); l = "\n".join(t).split("\n"); print(len(l), "lignes")
