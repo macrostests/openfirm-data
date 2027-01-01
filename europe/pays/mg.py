@@ -70,14 +70,25 @@ def texte(b, a=0, n=2500):
 
 
 def sonde(R):
-    P = R.Poli()
-    for u in ["https://edbm.mg/fr/avis-de-constitution", "https://annuaire.tourisme.gov.mg/", "https://annuaire.tourisme.gov.mg/robots.txt", "https://www.ccifm.mg/membres/annuaire-en-ligne.html", "https://madagascar-tourisme.com/fr/agence-de-voyage-et-to/",
-              "https://orinasa.edbm.mg/statistic", "https://orinasa.edbm.mg/ressources", "https://madazef.edbm.mg/", "https://micc.gov.mg/", "https://www.banky-foibe.mg/", "https://www.justice.mg/", "https://www.primature.gov.mg/", "https://eiti.org/countries/madagascar"]:
-        c, e, b = page(R, P, u, tout="edbm" in u or "annuaire" in u, n=70)
-        if b:
-            texte(b)
-            print("SCRIPTS", re.findall(rb'(?i)(?:src|action)="([^"]+?(?:\.js|/)[^"]*)"', b)[:12], re.findall(rb"(?i)[\"'](/?(?:api|ajax|search|list)[^\"' ]{2,80})[\"']", b)[:12], flush=True)
-    for u in ["https://annuaire.tourisme.gov.mg/api/", "https://edbm.mg/sitemap.xml"]:
-        page(R, P, u)
-    tableau(R, P, "https://www.douanes.gov.mg/srcs/uploads/2020/10/liste_transitaires_2019.xls")
-    medias(R, P, "www.douanes.gov.mg"); medias(R, P, "micc.gov.mg"); medias(R, P, "www.banky-foibe.mg")
+    P = R.Poli(); E = "https://edbm.mg"
+    sans = lambda t: re.sub(r'(?i)(g[ée]rants?|president|dirigeant|associ[ée]s?|administrateur)([\\": ]{1,8})[^",\\<|]{3,}', r"\1\2(personne)", t)
+    c, e, b = P.lire(E + "/robots.txt"); print("robots", c, b.decode("utf-8", "replace")[:500])
+    c, e, b = P.lire(E + "/fr/avis-de-constitution"); t = b.decode("utf-8", "replace")
+    i = t.find("ACROCHA"); n = 0
+    for m in re.finditer(r"RCS", t):
+        if n < 3:
+            print("CTX", m.start(), sans(t[max(0, m.start() - 500):m.start() + 700]), flush=True); n += 1
+    F = "".join(json.loads('"' + x + '"') for x in re.findall(r'self\.__next_f\.push\(\[1,"(.*?)"\]\)</script>', t, re.S)); print("FLUX", len(F))
+    for k in ("nif", "totalPages", "pagination", "total\""):
+        for m in list(re.finditer(k, F, re.I))[:3]:
+            print("F", k, m.start(), sans(F[max(0, m.start() - 300):m.start() + 500]), flush=True)
+    J = list(dict.fromkeys(re.findall(r"/_next/static/chunks/[\w./~-]+\.js", t))); print(len(J), "scripts")
+    for j in J:
+        c, e, b = P.lire(E + j); x = b.decode("utf-8", "replace")
+        for m in list(re.finditer(r"constitution|/api/|avis", x))[:12]:
+            print(" JS", j[-20:], x[max(0, m.start() - 120):m.start() + 200].replace("\n", " "), flush=True)
+    for u in ["?page=2", "?page=43"]:
+        c, e, b = P.lire(E + "/fr/avis-de-constitution" + u); x = b.decode("utf-8", "replace"); print(u, c, len(x), re.findall(r"Page\s*(?:<!-- -->)?\s*\d+[^A-Za-z]{1,40}", x)[:2], len(re.findall(r"publié le", x)), re.findall(r"NIF.{0,80}", x)[:2])
+    for u in ["/fr/mentions-legales", "/fr/conditions-d-utilisation"]:
+        c, e, b = P.lire(E + u); texte(b, 0, 7000)
+    c, e, b = P.lire(E + "/sitemap.xml"); L = re.findall(r"<loc>(.*?)</loc>", b.decode()); print(len(L), [x for x in L if "/fr/actualites/" not in x][:80])
