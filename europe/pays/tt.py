@@ -27,15 +27,18 @@ def liens(u, b):
 
 
 def sonde(R):
-    P = R.Poli()
-    for u in ("https://printery.gov.tt/", "https://printery.gov.tt/e-gazette/", "https://www.printery.gov.tt/e-gazette/", "https://news.gov.tt/", "https://www.news.gov.tt/archive/E-Gazette/", "https://www.news.gov.tt/archive/E-Gazette/Gazette%202016/Gazette/", "https://oprtt.org/", "https://www.ttsec.org.tt/"):
-        c, b = lire(R, P, u)
-        if c:
-            print("   robots", u, R.permis(u)); l = list(dict.fromkeys(liens(u, b))); print("  ", len(l), [x for x in l if re.search(r"(?i)gazet|20\d\d|regist|list|suppl", x[0] + x[1])][:45])
-    for u in ("https://www.news.gov.tt/archive/E-Gazette/Gazette%202016/Gazette/Gazette%20No.%2043%20of%202016.pdf", "https://news.gov.tt/archive/E-Gazette/Gazette%202012/Gazette/Gazette%20No.%20116%20of%202012.pdf", "https://printery.gov.tt/e-gazette/2023/Gazettes/Gazette%20No.%2039%20of%202023.pdf", "https://printery.gov.tt/e-gazette/2025/Gazette/Gazette_No._86_of_2025.pdf", "https://www.printery.gov.tt/e-gazette/2026/Gazette/Gazette_No._75_of_2026.pdf"):
-        c, b = lire(R, P, u)
-        if b[:4] == b"%PDF":
-            d = pdf(b); t = [p.get_text() for p in d]; print("  pages", len(t), "car.", sum(map(len, t)), "images", sum(len(p.get_images()) for p in d))
-            k = [i for i, x in enumerate(t) if re.search(r"(?i)companies act", x)]; print("  pages sociétés", k)
-            for i in k[:3]:
-                print(f"--- p{i}\n" + t[i][:1700])
+    import collections
+    P = R.Poli(); B = "https://www.printery.gov.tt/e-gazette/"
+    c, b = lire(R, P, B); L = list(dict.fromkeys(liens(B, b))); print(L)
+    print(re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", re.sub(r"(?s)<(script|style)[ >].*?</\1>", "", b.decode("utf8", "replace"))))[-1500:])
+    for a in range(2026, 2004, -1):
+        c, b = lire(R, P, f"{B}{a}/"); l = list(dict.fromkeys(x for x, _ in liens(f"{B}{a}/", b)))
+        q = [x for x in l if re.search(r"(?i)\.pdf", x)]; d = [x for x in l if x.endswith("/") and f"/{a}/" in x and x != f"{B}{a}/"]
+        for x in d[:6]:
+            c, b2 = lire(R, P, x); q2 = [y for y, _ in liens(x, b2) if re.search(r"(?i)\.pdf", y)]; print("    dossier", x, len(q2)); q += q2
+        q = list(dict.fromkeys(q)); g = [x for x in q if re.search(r"(?i)gazette(%20|_| )+no", x)]; print(a, "liens", len(l), "pdf", len(q), "gazettes", len(g), [x[-70:] for x in q[:2] + q[-2:]], collections.Counter(re.sub(r"^https?://[^/]+|[^/]*$", "", x) for x in q).most_common(6))
+        if a % 2 == 0 or a < 2012:
+            for x in g[len(g) // 2:len(g) // 2 + 2]:
+                c, y = lire(R, P, x.replace(" ", "%20"))
+                if y[:4] == b"%PDF":
+                    t = [p.get_text() for p in pdf(y)]; z = "\n".join(t); print("    pages", len(t), "car.", len(z), "avis", len(re.findall(r"(?i)defunct\s+compan", z)), "numéros", len(re.findall(r"[–—-]\s*[A-Z]\s?\d{1,13}", z)), "autres", sorted(set(re.sub(r"\s+", " ", m) for m in re.findall(r"(?i)[^\n]*(?:dissol|winding|liquidat|restor|external compan)[^\n]*", z)))[:8])
