@@ -1,55 +1,74 @@
-"""Turkménistan : essais de sources officielles."""
-import re, html as H, urllib.parse
+"""Turkménistan : aucun registre ouvert. Petite base PARTIELLE : entreprises présentées par la Chambre de commerce et d'industrie (marques locales, partenaires, offres de producteurs) et établissements de crédit listés par la Banque centrale.
+Téléphones, courriels et entrepreneurs individuels jamais gardés."""
+import re, hashlib, html as H
 
-txt = lambda c: re.sub(r"\s+", " ", H.unescape(re.sub(r"<[^>]+>", " ", re.sub(r"(?s)<(script|style)[ >].*?</\1>", "", c)))).strip()
-
-
-def voir(P, R, u, n=60, mot=None, texte=0):
-    try:
-        c, e, b = P.lire(u, timeout=50)
-    except R.Refus as x:
-        print("##", u, "REFUS", x); return b""
-    except Exception as x:
-        print("##", u, type(x).__name__, str(x)[:100]); return b""
-    t = b.decode("utf-8", "replace") if b[:4] != b"%PDF" else ""; m = re.search(r"(?is)<title[^>]*>(.*?)</title>", t)
-    L = list(dict.fromkeys((urllib.parse.urljoin(u, H.unescape(a).strip()), txt(s)[:80]) for a, s in re.findall(r"""(?is)<a\b[^>]*?href=["']([^"']+)["'][^>]*>(.*?)</a>""", t)))
-    L = [l for l in L if not mot or re.search(mot, l[0] + " " + l[1])]
-    print("##", u, c, len(b), e.get("Content-Type"), "|", (m.group(1).strip()[:90] if m else ""), "|", len(L), "liens")
-    if texte or len(L) < 4:
-        print("  texte", txt(t)[:texte or 400], "scripts", re.findall(r'src="([^"]+\.js[^"]*)"', t)[:6])
-    for l in L[:n]:
-        print("  ", l[0][:170], "|", l[1])
-    return b
+C = "https://cci.gov.tm/biz-info/"
+S_CCI = "Türkmenistanyň Söwda-senagat edarasy (Chambre de commerce et d'industrie du Turkménistan), entreprises présentées"
+S_CBT = "Türkmenistanyň Merkezi banky (Banque centrale du Turkménistan), établissements de crédit"
+LIC = "publication officielle, licence non précisée"
+VILLES = {"aşgabat": "Aşgabat", "ashgabat": "Aşgabat", "ашхабад": "Aşgabat", "türkmenabat": "Türkmenabat", "turkmenabat": "Türkmenabat", "daşoguz": "Daşoguz", "dashoguz": "Daşoguz", "balkanabat": "Balkanabat", "türkmenbaşy ş": "Türkmenbaşy", "mary ş": "Mary", "arkadag ş": "Arkadag", "tejen": "Tejen", "baýramaly": "Baýramaly"}
+txt = lambda c: re.sub(r"\s+", " ", H.unescape(re.sub(r"<[^>]+>", " ", c or ""))).strip()
+SIGLE = re.compile(r"(?i)\b(?:hojalyk jemgyýeti(?:niň)?|hususy kärhanasy|hususy kärhana|paýdarlar jemgyýeti|HJ|HK|ХО|ИП|хозяйственное общество|индивидуальное предприятие)\b")
+cle = lambda n: re.sub(r"\W+", "", SIGLE.sub(" ", n).lower())
 
 
-def js(P, R, u, mot=r"api|list|search|regis|tax|contract|compan|member"):   # chemins cités dans un script de site
-    try:
-        c, e, b = P.lire(u, timeout=90)
-    except Exception as x:
-        print("##", u, type(x).__name__, str(x)[:120]); return ""
-    t = b.decode("utf-8", "replace"); print("## JS", u, c, len(b))
-    S = list(dict.fromkeys(re.findall(r"""["'`]((?:https?://|/)[^"'`\s<>]{2,140})["'`]""", t))); print("  chemins", len(S), [s for s in S if re.search(mot, s, re.I)][:120])
-    print("  base", re.findall(r"(?i)base_?url[\"']?\s*[:=]\s*[^,;}]{3,90}", t)[:8])
-    return t
+def forme(t):
+    t = t.lower()
+    return "Hojalyk jemgyýeti" if re.search(r"hojalyk jemgyýet|\bhj\b|хозяйственн\w+ обществ", t) else "Hususy kärhana" if re.search(r"hususy kärhana|\bhk\b", t) else "Paýdarlar jemgyýeti" if "paýdarlar" in t else None
 
 
-def robot(R, *sites):
-    for s in sites:
-        r = R.robots(s + "/"); print("robots", s, {k: str(v)[:700] for k, v in vars(r).items()})
+def construire(R):
+    P = R.Poli(); L = []
+    for quoi in ("partners", "local-brands", "tm-offers"):
+        pg = fin = 1; n = 0
+        while pg <= fin and pg < 40:
+            c, _, b = P.lire(f"{C}{quoi}?page={pg}", timeout=90); x = b.decode("utf-8", "replace")
+            if c != 200:
+                raise RuntimeError(f"tm : {quoi}, page {pg}, HTTP {c}")
+            fin = max([fin] + [int(q) for q in re.findall(quoi + r"\?page=(\d+)", x)])
+            if quoi == "partners":
+                for bloc in x.split('<div class="adv')[1:]:
+                    m = re.search(r"(?is)<h3[^>]*>(.*?)</h3>", bloc); d = re.search(r'(?is)<p class="p1">(.*?)</p>', bloc); a = re.search(r'(?is)<p class="p3">(.*?)</p>', bloc)
+                    if m:
+                        n += 1; L.append((txt(m.group(1)), txt(d and d.group(1)), txt(a and a.group(1))))
+            elif quoi == "local-brands":
+                for m in re.finditer(r'(?is)<h4 class="card-title[^>]*>(.*?)</h4>\s*(?:<p class="card-text[^>]*>(.*?)</p>)?', x):
+                    n += 1; L.append((txt(m.group(1)), txt(m.group(2)), ""))
+            else:
+                for i, m in re.findall(r'(?is)<a\b[^>]*href="[^"]*/tm-offers/(\d+)"[^>]*>(.*?)</a>', x):
+                    h = re.search(r"(?is)<h\d[^>]*>(.*?)</h\d>", m); m = txt(h.group(1) if h else m)
+                    if m:
+                        n += 1; L.append((m, "", ""))
+            pg += 1
+        print(f"[tm] {quoi} : {fin} pages, {n} fiches", flush=True)
+    D, pers = {}, 0
+    for n, d, a in L:
+        if re.search(r"(?i)\btelekeçi|предприниматель|entrepreneur", n):
+            pers += 1; continue
+        k = cle(n)
+        if len(k) < 2:
+            continue
+        nom = re.sub(r"\s+", " ", re.sub(r"[“”„«»\"]", "", n)).strip(" -,."); v = next((w for q, w in VILLES.items() if q in a.lower()), None)
+        o = D.setdefault(k, {"numero": "CCI-" + hashlib.sha1(k.encode()).hexdigest()[:12], "nom": nom, "forme_brute": None, "ville": None, "source": S_CCI, "statut": "autre", "individuelle": None})
+        o["forme_brute"] = o["forme_brute"] or forme(n) or forme(d[:160]); o["ville"] = o["ville"] or v
+    c, _, b = P.lire("https://cbt.tm/tm/banklar.html"); x = b.decode("utf-8", "replace"); i = [m.start() for m in re.finditer("karz edaralary", x)]; t = txt(x[i[-1]:] if i else "").replace("karz edaralary", "", 1); nb = 0
+    for m in re.finditer(r"((?:Türkmenistanyň|Türkmen|«)[^()]{3,90}?)\s*BAB\s*(\d{9})", t):
+        nom = re.sub(r"\s+", " ", re.sub(r"[«»]", " ", m.group(1))).strip(); nb += 1; D["bab" + m.group(2)] = {"numero": "BAB-" + m.group(2), "nom": nom, "forme_brute": "Paýdarlar jemgyýeti" if "paýdarlar" in nom else None, "ville": "Aşgabat", "source": S_CBT, "statut": "actif", "individuelle": False, "activite_brute": "Bank"}
+    o = R.pd.DataFrame(D.values()); o.loc[o["forme_brute"].isin(["Hojalyk jemgyýeti", "Paýdarlar jemgyýeti"]), "individuelle"] = False; o["pays"] = "tm"; o["id"] = "tm:" + o["numero"]; o["licence"] = LIC; o["numero_registre"] = None
+    print(f"[tm] {len(L)} fiches lues, {pers} entrepreneurs individuels écartés, {len(o)} entreprises dont {nb} banques", flush=True)
+    return o
 
 
 def sonde(R):
-    P = R.Poli()
-    import json
-    for u in ("members?limit=5&offset=0&region=-1&category=-1", "members?limit=5&offset=0"):
-        try:
-            c, e, b = P.lire("https://tstb.gov.tm/api/" + u, timeout=100); print("##", u, c, len(b), b.decode("utf-8", "replace")[:3000])
-        except Exception as x:
-            print("##", u, type(x).__name__, str(x)[:100])
-    for u in ("https://cci.gov.tm/biz-info/local-brands?page=2", "https://cci.gov.tm/biz-info/partners", "https://cci.gov.tm/biz-info/brands/207", "https://cci.gov.tm/biz-info/tm-offers/40"):
-        b = voir(P, R, u, 30, mot="brands/|offers/|partners/").decode("utf-8", "replace"); i = b.find("brands/2") if "local" in u else b.find("container", b.find("breadcrumb")); x = re.sub(r"(?s)<(script|style|nav|header|footer)[ >].*?</\1>", "", b); print(re.sub(r"\s+", " ", x[len(x) // 2:len(x) // 2 + 3500]))
-    voir(P, R, "https://cbt.tm/tm/banklar.html", 30, mot="zz", texte=6000)
-    voir(P, R, "https://turkmenportal.com/directory", 90, mot="directory|catalog")
-    voir(P, R, "https://business.com.tm/information/3/terms", 1, texte=3500, mot="zz")
-    for u in ("https://textile.gov.tm/", "https://turkmenhali.gov.tm/", "https://natco.tm/", "https://shahsyotag.exchange.gov.tm/"):
-        voir(P, R, u, 50, texte=300)
+    o = construire(R); print(o.notna().mean().round(2).to_dict()); print(o["forme_brute"].value_counts().to_dict(), o["ville"].value_counts().to_dict())
+    for s, g in o.groupby("source"):
+        print(s, g["nom"].tolist())
+
+
+def recolte(R):
+    o = construire(R)
+    if len(o) < 100:
+        raise RuntimeError(f"tm : {len(o)}, trop peu")
+    o = R.avec_ancienne("tm", R.avec_gleif("tm", o))
+    R.ecrire("tm", o, {"source": "Chambre de commerce et d'industrie et Banque centrale du Turkménistan", "licence": LIC, "lu_le": "2027-01-01", "partiel": True,
+                       "note": "petite liste d'entreprises présentées par la Chambre de commerce, banques et titulaires d'un LEI ; aucun registre ouvert ; situation au registre non connue"})
