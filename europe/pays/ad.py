@@ -28,25 +28,28 @@ def texte(b, mode="-raw"):
 
 
 def sonde(R):
-    import collections, io
+    import io
     outils(); import pypdf
-    P = R.Poli(); C = collections.Counter(); ex = {}
-    for a, N in ((38, range(120, 156)), (37, (20, 60, 100, 140)), (36, (5, 30, 60, 90)), (34, (20, 60, 100)), (31, (10, 40, 70)), (28, (10, 30, 50)), (26, (20, 40))):
-        for n in N:
-            c, e, b = P.lire(f"{D}sumaris/{a:03d}/{a:03d}{n:03d}.pdf")
+    P = R.Poli(); vu = 0
+    for a, n in ((38, 149), (38, 145), (38, 155), (36, 30), (30, 50), (28, 30), (27, 20), (26, 40)):
+        c, e, b = P.lire(f"{D}sumaris/{a:03d}/{a:03d}{n:03d}.pdf")
+        if c != 200:
+            print(a, n, c); continue
+        L = []
+        for p in pypdf.PdfReader(io.BytesIO(b)).pages:
+            for x in (p.get("/Annots") or []):
+                u = str(x.get_object().get("/A", {}).get("/URI")); g = re.search(r"(?:doc=|Pagines/)([\w\-%]+)", u)
+                if g and g.group(1) not in L:
+                    L.append(g.group(1))
+        t = texte(b); print("==", a, n, len(L), "docs ;", sorted({x.split("_")[0][:6] for x in L})); k = 0
+        for g in L:
+            if k > 45:
+                break
+            u = f"{D}{a:03d}{n:03d}/html/{g}.html"; c, e, b = P.lire(u); k += 1
             if c != 200:
-                continue
-            t = re.sub(r"-\n\s*", "", texte(b)); t = re.sub(r"\n(?!\s*(?:»|[A-Z][\w’' ,·-]{2,60}\n))", " ", t); sec = ""
-            for l in t.split("\n"):
-                l = l.strip()
-                if not l.startswith("»"):
-                    sec = l[:50]; continue
-                if re.search(r"(?i)societats|comer[çc]|empres|inversi|mercantil|liquidaci|dissol|contribuent|obligats tributaris|radiaci|baixa|marca|establiment", sec + l) and not re.search(r"(?i)sentència|aute al|provid[èe]ncia|plec de c|licitaci|concurs ", l):
-                    k = re.sub(r"\d+", "9", l)[:130]; C[(sec, k)] += 1; ex[(sec, k)] = f"{a}{n}"
-    for k, v in C.most_common(120):
-        print(v, ex[k], k)
-    c, e, b = P.lire(D + "sumaris/038/038149.pdf"); r = pypdf.PdfReader(io.BytesIO(b)); print(len(r.pages))
-    L = sorted({str(x.get_object().get("/A", {}).get("/URI")).split("doc=")[-1] for p in r.pages for x in (p.get("/Annots") or [])}); G = [x for x in L if x.startswith("GR_2026_12_11")]; print(len(L), G[:60])
-    for g in G[:1]:
-        for u in (f"038149/pdf/{g}.pdf", f"xml/038149/{g}.xml", f"038149/xml/{g}.xml", f"038149/html/{g}.html"):
-            c, e, b = P.lire(D + u); print(u, c, e.get("Content-Type"), len(b), b[:1500] if b"<" in b[:5] else "")
+                print("  html", g, c); k += 10; continue
+            x = b.decode("utf-8", "replace"); T = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", x)); N = re.findall(r"\b(?:SLU|SL|SAU|SA|S\.L\.U?\.?|S\.A\.U?\.?)\b", T)
+            if re.search(r"(?i)liquidació\b.*societats|relació d.empreses|beneficiàri|avals", T[:700]) or len(N) > 12:
+                print("  --", g, len(T), "noms", len(N), T[:300])
+                if vu < 5:
+                    vu += 1; j = x.find("SL"); print("     BRUT", re.sub(r"\s+", " ", x[max(0, j - 900):j + 900]))
