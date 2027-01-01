@@ -418,9 +418,20 @@ def _lei(R, d):
     return R.pd.concat([d, a], ignore_index=True)
 
 
-def sonde(R):   # contrôle de la base écrite, comptes seulement
-    R.r2().download_file("openfirm-site", "_state/europe/tr/entreprises.parquet", "/tmp/tr.parquet"); d = R.pd.read_parquet("/tmp/tr.parquet")
-    print(f"[tr] {len(d)} ; id uniques {d['id'].is_unique} ; noms vides {d['nom'].isna().mean():.4f} ; statuts {d['statut'].value_counts().to_dict()} ; individuelles {d['individuelle'].value_counts(dropna=False).to_dict()} ; remplies {d.notna().sum().to_dict()} ; villes {d['ville'].nunique()} ; formes {d['forme_brute'].value_counts().head(6).to_dict()}", flush=True)
+def sonde(R):   # İTO (Istanbul) : mesure. Lecture privée acceptée par Louis le 31.12.2026 (carte « cinq listes »), pour ce seul site
+    P = R.Poli(pause=2, accord=("bilgibankasi.ito.org.tr",)); b0 = "https://bilgibankasi.ito.org.tr"
+    def v(u, **k):
+        c, e, b = P.lire(u, **k); t = b.decode("utf-8", "replace"); print(f"[ito] {u} : {c} {e.get('Content-Type')} {len(b)} o", flush=True); return t
+    try:
+        r = v(b0 + "/robots.txt"); print(r[:600], flush=True)
+        t = v(b0 + "/tr/bilgi-bankasi/firma-bilgileri"); print(t[:3500], flush=True); print("captcha :", _captcha(t), flush=True)
+        for s in list(dict.fromkeys(re.findall(r"""<script[^>]*src=["']([^"']+)""", t)))[:8]:
+            u = urllib.parse.urljoin(b0 + "/", s)
+            if urllib.parse.urlsplit(u).netloc != "bilgibankasi.ito.org.tr":
+                print("[ito] autre site, non lu :", u, flush=True); continue
+            x = v(u); print("  captcha", _captcha(x)[:6], flush=True); print("  adresses", list(dict.fromkeys(re.findall(r"""["'`]([^"'`\s]*(?:/api/|firma|uye|sicil|search|sorgu)[^"'`\s]{0,120})["'`]""", x, re.I)))[:80], flush=True)
+    except R.Refus as e:
+        print("[ito] refus :", e, flush=True)
 
 
 def recolte(R):
