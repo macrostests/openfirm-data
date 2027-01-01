@@ -73,26 +73,37 @@ def pdf(P, u, montre=0):
 
 
 def sonde(R):
-    import subprocess, io
-    subprocess.run("which pdftotext || sudo apt-get install -y -qq poppler-utils >/dev/null 2>&1", shell=True)
+    import subprocess, io, urllib.request, collections
+    subprocess.run("which pdftotext || sudo apt-get install -y -qq poppler-utils >/dev/null 2>&1; pip install -q pdfplumber", shell=True)
+    import pdfplumber
     P = R.Poli()
+    for h in ("www.nrb.org.np", "nrb.org.np"):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(f"https://{h}/robots.txt", headers=R.UA), timeout=40) as r: print("robots", h, r.status, r.headers.get("Content-Type"), r.read(400))
+        except Exception as x: print("robots", h, type(x).__name__, str(x)[:200])
     try:
-        R.r2().download_file("openfirm-site", "_state/europe/np/entreprises.parquet", "/tmp/anc.parquet"); a = R.pd.read_parquet("/tmp/anc.parquet"); print("base", len(a), a["source"].value_counts().to_dict(), a["statut"].value_counts().to_dict(), a["numero"].head(8).tolist())
-    except Exception as x: print("pas de base", str(x)[:100])
-    N = "https://doind.gov.np/uploads/notices/Notices-"
-    for n in "2025020420250239 20260225122533930 20210424174705980 2021042417452673 20210424175309817 20210424172552267 20210424175040797 20210424174026606 2021042417484791 20240107171617414 20210424173833620 202104241733286 2021042417313575 20211126104354967 202104241751527 20210424190332609 20210424174247519 2021042417444059 20210424172905754 20210703080541431".split():
-        pdf(P, N + n + ".pdf", 2)
-    for u in ("https://www.nrb.org.np/contents/uploads/2026/11/List-of-FX-Licensed-Entities-Ashoj-2083.pdf", "https://www.nrb.org.np/contents/uploads/2025/04/Additions-to-Standing-List-for-2081.82.pdf", "https://dda.gov.np/download/Pharmacy%20%20-%20Industry.pdf", "https://www.opmcm.gov.np/wp-content/uploads/2016/11/Listed_Companies2073-74.pdf"):
-        pdf(P, u, 6)
-    for u in ("https://www.nrb.org.np/fxm/licensed-entities-by-nrb-for-fx-transactions-as-on-asar-end-2083-july-16-2026/", "https://www.nrb.org.np/gsd/standing-list-2083-84-nepal-rastra-bank/", "https://nrb.org.np/fiu/goaml-member-list-mangshir-2081", "https://nrb.org.np/fiu/goaml-production-environment-member-list", "https://www.lawcommission.gov.np/content/13528/standing-list-2082-83/"):
-        voir(R, P, u, 300, r"(?i)\.pdf|\.xls|uploads|pdf_upload")
+        for u in ("https://foreignjob.dofe.gov.np/Home/GetStatus?flag=1", "https://foreignjob.dofe.gov.np/Home/Get_RecruitmentAgency?PermissionNo=&Name=&StatusID="):
+            c, e, b = P.lire(u); j = json.loads(b); print("dofe", c, len(b), len(j), list(j[0]), collections.Counter(str(q.get("statusName")) for q in j)); print({k: (v if k in ("permissionNo", "name", "address", "statusName", "id") else R.masque(v)) for k, v in j[0].items()})
+    except Exception as x: print("dofe", type(x).__name__, x)
     try:
-        t = P.lire("https://foreignjob.dofe.gov.np/Home/RecruitmentAgency")[2].decode("utf-8", "replace"); print("dofe", [re.sub(r"\s+", " ", q)[:2500] for q in re.findall(r"(?s)<script(?![^>]*src)[^>]*>(.*?)</script>", t)]); print(len(re.findall("<tr", t)))
-    except Exception as x: print(x)
+        t = P.lire("https://blacklist.ppmo.gov.np/assets/index-CzPRxb9j.js")[2].decode("utf-8", "replace"); print("ppmo", sorted(set(re.findall(r"\$\{\w+\}(/[\w/?=&${}.-]+)", t)))[:40])
+    except Exception as x: print("ppmo", x)
+    for q in ("ocr nepal company", "nepal company registrar", "nepal company names dataset", "nepal pan number dataset", "nepal registered companies scraper", "camis ocr nepal"):
+        try:
+            j = json.loads(P.lire("https://api.github.com/search/repositories?per_page=15&q=" + urllib.parse.quote(q))[2]); print("gh", q, j["total_count"], [(z["full_name"], z["size"], (z["license"] or {}).get("spdx_id"), (z["description"] or "")[:70]) for z in j["items"]])
+        except Exception as x: print("gh", q, x)
     try:
-        t = P.lire("https://nta.gov.np/page/licensee-list")[2].decode("utf-8", "replace"); T = re.findall(r"(?s)<table.*?</table>", t); print("nta", [(len(re.findall("<tr", q)), re.sub(r"\s+", " ", re.sub("<[^>]+>", " ", q))[:200]) for q in T][:40])
-    except Exception as x: print(x)
-    import urllib.request
-    try:
-        with urllib.request.urlopen(urllib.request.Request("https://old.ird.gov.np/robots.txt", headers=R.UA), timeout=40) as r: print("old.ird robots", r.status, r.read(300))
-    except Exception as x: print("old.ird robots", type(x).__name__, str(x)[:200])
+        t = P.lire("https://doind.gov.np/")[2].decode("utf-8", "replace"); print("stat", [(re.sub(r"\s+", " ", re.sub("<[^>]+>", " ", q)).strip()[:80], l) for l, q in re.findall(r'(?s)<a\b[^>]*href="([^"]+)"[^>]*>(.*?)</a>', t) if re.search("(?i)statistic|तथ्याङ्क|archiving", l + q)])
+        t = P.lire("https://doind.gov.np/archiving?cat_id=16")[2].decode("utf-8", "replace"); print("arch", [(re.sub(r"\s+", " ", re.sub("<[^>]+>", " ", q)).strip()[:80], l) for l, q in re.findall(r'(?s)<a\b[^>]*href="([^"]+)"[^>]*>(.*?)</a>', t) if re.search("(?i)statis|pdf|page", l + q)][:80])
+    except Exception as x: print("stat", x)
+    for n in ("2025020420250239", "20260225122533930", "20240107171617414", "20210424190332609", "20210424175309817", "20210424172552267"):
+        try:
+            c, e, b = P.lire("https://doind.gov.np/uploads/notices/Notices-" + n + ".pdf", timeout=300); d = pdfplumber.open(io.BytesIO(b)); H = {}
+            for i, p in enumerate(d.pages):
+                for T in p.extract_tables():
+                    if len(T) > 4 and len(T[0]) > 4:
+                        k = len(T[0]); H.setdefault(k, []).append((i + 1, len(T)))
+                        if len(H[k]) in (1, 4): print(n, "p", i + 1, k, "col", len(T), "l", [[re.sub(r"\s+", " ", str(z or ""))[:28] for z in l] for l in T[:3]])
+                p.flush_cache()
+            print(n, {k: (len(v), sum(q[1] for q in v), v[0][0], v[-1][0]) for k, v in H.items()}, flush=True)
+        except Exception as x: print(n, type(x).__name__, x)
