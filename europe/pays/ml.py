@@ -8,12 +8,17 @@ MOT = r"\b(?:SOCIETE|STE|COMPAGNIE|COMPANY|BANQUE|GROUPE?|AGENCE|OFFICE|CENTRE|C
 
 def net(n):
     n = re.sub(r"\s+", " ", html.unescape(str(n or ""))).strip(' "\'«»<>*;:.,_')
+    n = re.sub(r'(?<=\w)\s*"\s*(?=-?\s*S\.?A)', " ", n) if n.count('"') % 2 else n
     return n if len(re.findall(r"[^\W\d_]", n)) >= 2 and not re.fullmatch(r"\d{6,}[A-Z]?", n) else None
 
 
 def forme(n):
     f = re.sub(r"\.", "", n.upper())
     return next((v for r, v in FORME if re.search(r, f)), None)
+
+
+def sure(n):   # le nom dit lui-même qu'il s'agit d'une société ou d'un organisme
+    return bool(forme(n) or re.search(MOT, n.upper().replace(".", "")))
 
 
 class Tri:   # un contribuable inscrit « NOM, PRENOM » est un particulier ; les mots de ces noms servent à écarter les particuliers inscrits sans virgule
@@ -106,7 +111,7 @@ def noms_commerciaux(P, R, cc, T, muet=True):
         except Exception as e:
             print(f"[{cc}] bulletin {type(e).__name__}", flush=True); continue
         open("/tmp/nc.pdf", "wb").write(b); t = subprocess.run(["pdftotext", "/tmp/nc.pdf", "-"], capture_output=True).stdout.decode("utf-8", "replace")
-        t = t.replace("\f", "\n"); M = list(re.finditer(r"D[ée]p\.?\s+le\s+(\d\d)/(\d\d)/(\d{4})\s+sous\s+le\s+n\s*°\s*(\d[\d ]{6,12})\s+par\s+", t)); tot += len(M)
+        t = re.sub(r"(?:\d+\s+)?BOPI\s*0?\s*\d+\s*N\s*C\s*/\s*2\s*\d\s*\d\s*\d|NOMS COMMERCIAUX", " ", t.replace("\f", "\n")); M = list(re.finditer(r"D[ée]p\.?\s+le\s+(\d\d)/(\d\d)/(\d{4})\s+sous\s+le\s+n\s*°\s*(\d[\d ]{6,12})\s+par\s+", t)); tot += len(M)
         for k, m in enumerate(M):
             s = t[m.end():M[k + 1].start() if k + 1 < len(M) else m.end() + 1500]; z = re.search(r"\(\s*([A-Z]{2})\s*\)", s[:600])
             if not z or z.group(1) != cc.upper():
@@ -118,13 +123,13 @@ def noms_commerciaux(P, R, cc, T, muet=True):
                 if not q or re.match(r"(?i)\(?\d{3}\)?$|genre|lieu|BOPI|OAPI", q):
                     break
                 e.insert(0, q)
-            w = re.sub(r"\s+", " ", s[:z.start()]).strip(" ,"); g = re.split(r",\s*", w); n = net(g[0]); ens = net(" ".join(e[-3:]))
+            w = re.sub(r"\s+", " ", s[:z.start()]).strip(" ,"); g = re.split(r",\s*", w); n = net(g[0]); ens = net(re.sub(r"(?i)^.*n\s*°\s*d.enregistrement\s*:?\s*\d*", "", " ".join(e[-3:])))
             if len(g) > 1 and re.fullmatch(r"(?i)s\.?a\.?(?:r\.?l\.?|s\.?)?u?\.?", g[1].strip()):
                 n = net(g[0] + " " + g[1]); g.pop(1)
-            a = re.search(r"(?is)genre\s+d.activit[ée]s\s*:?\s*(.+?)(?:\n\s*\n|$)", s); ville = re.sub(r"\(.*|\d+", "", g[-1]).strip().title() if len(g) > 1 else None
-            soc = T(n); nom = n if soc else ens
+            a = re.search(r"(?is)genre\s+d.activit[ée]s\s*:?\s*(.+?)(?:\n\s*\n|$)", s); ville = g[-1].strip().title() if len(g) > 1 and re.fullmatch(r"[^\W\d_]+(?:[ '-][^\W\d_]+){0,2}", g[-1].strip()) and not re.match(r"(?i)rue|imm|bp|quartier|av|lot|face", g[-1].strip()) else None
+            soc = T(n) and sure(n); nom = n if soc else ens if T(ens) else None
             if nom:
-                o.append({"numero": "NC" + re.sub(r"\D", "", m.group(4)), "nom": nom, "ville": ville, "individuelle": False if soc or forme(nom) else None, "activite_brute": re.sub(r"\s+", " ", a.group(1)).strip()[:300] if a else None, "x_adresse": ", ".join(g[1:]) or None, "x_enseigne": ens if soc and ens and ens.upper() != nom.upper() else None,
+                o.append({"numero": "NC" + re.sub(r"\D", "", m.group(4)), "nom": nom, "ville": ville, "individuelle": False if sure(nom) else None, "activite_brute": re.split(r"(?i)\s*n\s*°\s*d.enreg", re.sub(r"\s+", " ", a.group(1)))[0].strip()[:300] if a else None, "x_adresse": ", ".join(g[1:]) or None, "x_enseigne": ens if soc and ens and ens.upper() != nom.upper() else None,
                           "x_depot_nom": f"{m.group(3)}-{m.group(2)}-{m.group(1)}", "source": "OAPI, bulletins officiels des noms commerciaux"})
     d = R.pd.DataFrame(o, columns=["numero", "nom", "ville", "individuelle", "activite_brute", "x_adresse", "x_enseigne", "x_depot_nom", "source"]).sort_values("numero")
     print(f"[{cc}] OAPI : {tot} dépôts tous pays, {len(d)} pour le pays, {d['numero'].nunique()} numéros, sociétés {int((d['individuelle'] == False).sum())}", flush=True)
@@ -151,22 +156,13 @@ def reunir(R, P):
             q = q[~cle(q["nom"]).isin(set(cle(o["nom"])))]; q = q[~cle(q["nom"]).duplicated()]
         print("[ml]", str(p["source"].iloc[0])[:60] if len(p) else "", ": lus", len(p), "nouveaux", len(q), flush=True); o = pd.concat([o, q], ignore_index=True)
     o["forme_brute"] = o["nom"].map(forme).fillna("(société, forme non précisée)"); o["pays"] = "ml"; o["id"] = "ml:" + o["numero"]; o["statut"] = "autre"
-    o["individuelle"] = o["individuelle"].where(o["numero"].str.startswith("NC"), False) if "individuelle" in o else False
+    o["individuelle"] = o["nom"].map(lambda n: False if sure(n) else None)
     o["numero_registre"] = [("NIF " + n) if not n.startswith("NC") else None for n in o["numero"]]; o["licence"] = "publication officielle, licence non précisée"
     return o
 
 
-def sonde(R):
-    P = R.Poli(); o = reunir(R, P)
-    print(len(o), o["source"].value_counts().to_dict(), o["forme_brute"].value_counts().to_dict()); print({c: int(o[c].notna().sum()) for c in o.columns})
-    for s, g in o[o["individuelle"] == False].groupby("source"):
-        f = g[g["forme_brute"] != "(société, forme non précisée)"]; print("##", s, len(g), f["nom"].sample(min(8, len(f)), random_state=1).tolist())
-    q = o[o["source"].str.startswith("OAPI") & (o["individuelle"] == False)]
-    for r in q.head(8)[["numero", "nom", "ville", "activite_brute", "x_adresse", "x_enseigne"]].values.tolist():
-        print("  ", r)
-    print("villes", o["ville"].value_counts().head(15).to_dict())
-    for u in ("https://oapi.int/mentions-legales/", "https://oapi.int/conditions-generales-dutilisation/", "https://itie.ml/mentions-legales/"):
-        try:
-            print(u, P.lire(u)[0])
-        except Exception as e:
-            print(u, str(e)[:80])
+def recolte(R):
+    o = reunir(R, R.Poli()); o = R.avec_ancienne("ml", R.avec_gleif("ml", o.reset_index(drop=True))); o = o.drop_duplicates("id").reset_index(drop=True)
+    print("[ml] total", len(o), "; sources", o["source"].value_counts().to_dict(), "; vides", int(o["nom"].isna().sum()), flush=True)
+    R.ecrire("ml", o, {"source": "Mali, Direction Générale des Impôts (listes des contribuables), annexes ITIE Mali, noms commerciaux OAPI", "licence": "publications officielles, licence non précisée", "lu_le": "2027-01-01", "partiel": True,
+                       "note": "sociétés et organismes des listes de contribuables (régime réel, impôt synthétique, moyennes entreprises), des annexes ITIE 2022 à 2025 et des bulletins OAPI ; listes fiscales de 2021 et 2023, situation actuelle non connue ; particuliers écartés"})
