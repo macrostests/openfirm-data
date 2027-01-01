@@ -17,17 +17,15 @@ def sonde(R):
                 print("   ", q)
             print("   scripts", sorted(set(re.findall(r'src="([^"]+\.js[^"]*)"', x)))[:6], "api", sorted(set(re.findall(r'["\'](/?(?:api|wp-json|ajax)[^"\']{2,80})["\']', x)))[:10])
         return x
-    page("https://jci.org.jo/الدليل-الصناعي/", 1500, motif=r"(?i)page|دليل|search|pdf|sector", k=40)
-    x = page("https://jci.org.jo/الهيئة-العامة/", 800, motif=r"(?i)pdf|xls|دليل", k=20)
-    x = page("https://www.zci.org.jo/ar/members/أ", 1500, motif=r"(?i)members", k=60)
-    page("https://www.jitoa.org/en/Members", 1000, motif=r"(?i)member", k=12)
-    page("https://johotels.org/members-2/", 800, motif=r"(?i)member|hotel", k=15)
-    page("https://www.jra.jo/", 0, motif=r".", k=60)
-    for s, u in (("jeagate", "https://www.jeagate.org/officesinq"), ("jiec", "https://www.jiec.com/"), ("jfdz", "https://www.jfdz.jo/")):
-        x = page(u, 0)
-        if s == "jeagate": print(x[-5000:])
-        for j in re.findall(r'src="([^"]+/(?:app|index)-[^"]+\.js)"', x)[:1]:
-            try:
-                b = P.lire(urllib.parse.urljoin(u, j))[2].decode("utf8", "replace"); print(s, len(b), sorted(set(re.findall(r'["\'`]((?:https?://[^"\'`]*|/)(?:api|v1|backend)[^"\'`]{0,100})["\'`]', b)))[:80]); print(sorted(set(re.findall(r'["\'`]([^"\'`\s]{0,60}(?:compan|investor|tenant|factor)[^"\'`\s]{0,60})["\'`]', b)))[:60])
-            except Exception as e:
-                print(s, e)
+    def brut(u, motif, av=200, ap=3500):
+        u = urllib.parse.quote(u, safe=":/?&=%#+,;@")
+        try:
+            c, e, b = P.lire(u); x = b.decode("utf8", "replace"); m = re.search(motif, x); print("==", u[:120], c, len(b)); print(x[max(0, m.start() - av):m.start() + ap] if m else "motif absent"); return x
+        except Exception as x:
+            print("==", u, type(x).__name__, x); return ""
+    x = brut("https://jci.org.jo/الدليل-الصناعي/?paged=2", r"(?i)<form(?=[^>]*>(?:(?!</form>).)*paged|)", 0, 10)
+    i = x.find("paged=74"); print(x[max(0, i - 9000):i + 100])
+    x = brut("https://www.zci.org.jo/ar/members/ا", r"\( 1 \)", 400, 2500); print("n", len(re.findall(r"اسم المنشأة", x)), re.findall(r'\?page=\d+', x)[-3:])
+    brut("https://www.jeagate.org/scripts.js", r".", 0, 4000)
+    x = brut("https://www.sdc.com.jo/ar/publicShareholdingCompanies?member_cat=900&member_sub_cat=1", r"(?i)<table|ISIN", 200, 4000); print(re.findall(r'publicShareholdingCompanies[^"\']*', x)[:20])
+    brut("https://www.sdc.com.jo/ar/members-info", r"(?i)member_cat", 200, 3000)
