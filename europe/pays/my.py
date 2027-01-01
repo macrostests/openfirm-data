@@ -1,8 +1,8 @@
 """31.12 : Malaisie. Le registre (SSM) est payant et son site ne répond pas à nos machines (délai dépassé). Base réunie à partir de listes officielles :
 CIDB (def malaisie de recolte.py, gardée telle quelle), Suruhanjaya Tenaga ECOS (entrepreneurs électriciens, avec le numéro SSM), MyProcurement (attributaires des marchés publics),
 TEDUH (promoteurs immobiliers), ministère de la Santé (pharmacie, restauration certifiée). PARTIEL. Ni téléphone, ni adresse électronique, ni personne compétente."""
-# MOTAC (www.motac.gov.my, agences de voyage et hôtels) : lecture privée acceptée par Louis le 31.12.2026 à 18 h 02 (carte « Oui, ces cinq listes »), pour ce seul site. PAS LU : le 01.01.2027, connexion refusée à la quatrième
-# ou cinquième demande d'un essai ; pas de nouvel essai sans décision. Listes : POST /wp-admin/admin-ajax.php (action motac_semakan_filter ; kategori agensi-pelancongan-tobtab, agensi-pelancongan-umrah, hotel-berdaftar, penggredan-hotel).
+# MOTAC (www.motac.gov.my, agences de voyage et hôtels) : lecture privée acceptée par Louis le 31.12.2026 à 18 h 02 (carte « Oui, ces cinq listes »), pour ce seul site. PAS LU : le 01.01.2027, connexion refusée à la
+# quatrième demande d'un essai ; pas de nouvel essai sans décision. Listes : POST /wp-admin/admin-ajax.php (action motac_semakan_filter ; kategori agensi-pelancongan-tobtab, agensi-pelancongan-umrah, hotel-berdaftar, penggredan-hotel).
 # Son robots.txt interdit /wp-admin/ mais autorise nommément /wp-admin/admin-ajax.php (R.permis rend False : il applique la première règle).
 import collections, hashlib, html, io, json, re, time, urllib.error, urllib.parse, urllib.request
 
