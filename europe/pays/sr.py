@@ -107,11 +107,15 @@ def table(R, vus, lib):
     return d[d["nom"].notna()]
 
 
-def sonde(R):   # relecture de la base écrite, sans demande au site
-    R.r2().download_file("openfirm-site", "_state/europe/sr/entreprises.parquet", "/tmp/a.parquet"); d = R.pd.read_parquet("/tmp/a.parquet"); print(len(d), d["source"].value_counts().to_dict(), d["statut"].value_counts().to_dict(), d["individuelle"].value_counts(dropna=False).to_dict()); print({c: round(float(d[c].notna().mean()), 2) for c in d.columns}, "doublons id", int(d["id"].duplicated().sum()), "nom", int(d["nom"].duplicated().sum()))
-    e = d[d["individuelle"].ne(True)]; print("villes", d["ville"].value_counts().head(12).to_dict()); print(e.sample(min(70, len(e)), random_state=3)["nom"].tolist())
-    for s, g in e.groupby("source"):
-        print(s[:40], g.sample(min(40, len(g)), random_state=5)["nom"].tolist())
+def sonde(R):   # chaîne de certificats du serveur : lecture seule
+    import subprocess, ssl
+    for k in range(2):
+        q = subprocess.run(["openssl", "s_client", "-connect", H + ":443", "-servername", H, "-showcerts"], input=b"", capture_output=True, timeout=60); o = q.stdout.decode("latin-1")
+        print("\n".join(l for l in o.splitlines() if re.match(r"\s*\d+ s:|\s+i:|\s+v:|Verif|subject|issuer", l)))
+        for c in re.findall(r"(?s)-----BEGIN CERTIFICATE-----.*?-----END CERTIFICATE-----", o):
+            t = subprocess.run(["openssl", "x509", "-noout", "-subject", "-issuer", "-dates", "-ext", "authorityInfoAccess"], input=c.encode(), capture_output=True).stdout.decode(); print("CERT", re.sub(r"\s+", " ", t))
+        R.time.sleep(3)
+    ctx = R.contexte_chaine(H); n0 = {str(x["subject"]) for x in ssl.create_default_context().get_ca_certs()}; print("ajoutés", [(str(x["subject"])[-120:], str(x["issuer"])[-120:], x["notAfter"]) for x in ctx.get_ca_certs() if str(x["subject"]) not in n0], ctx.cert_store_stats())
 
 
 def recolte(R):
