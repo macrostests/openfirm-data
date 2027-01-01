@@ -32,16 +32,18 @@ def banque(R, P, pays):
             voir(R, P, u)
 
 
+def corps(b, n=2500):
+    x = re.sub(r"(?s)<(script|style|svg)[ >].*?</\1>", " ", b.decode("utf-8", "replace")); return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", x)))[:n]
+
+
 def sonde(R):
+    import urllib.request
     P = R.Poli()
-    for u in ("https://lbr.gov.lr/", "https://lbr.gov.lr/search", "https://business.lbr.gov.lr/", "https://eliberia.gov.lr/", "https://ppcc.gov.lr/", "https://vr3.ppcc.gov.lr/", "https://www.moci.gov.lr/", "https://moci.gov.lr/", "https://revenue.lra.gov.lr/llms.txt", "https://revenue.lra.gov.lr/",
-              "https://lisgis.gov.lr/national_establishment_census.php", "https://leiti.org.lr/", "https://www.leiti.org.lr/", "https://portals.landfolio.com/liberia/", "https://mme.gov.lr/", "https://www.cbl.org.lr/", "https://www.nic.gov.lr/", "https://www.ehs.gov.lr/", "https://egp.ppcc.gov.lr/",
-              "https://api.github.com/search/repositories?q=liberia+business+registry", "https://api.github.com/search/repositories?q=liberia+companies"):
-        voir(R, P, u)
-    for s in ("?search=vendor&per_page=50&_fields=title,source_url", "?search=business&per_page=50&_fields=title,source_url", "?search=list&per_page=50&_fields=title,source_url"):
-        for h in ("ppcc.gov.lr", "revenue.lra.gov.lr", "www.moci.gov.lr"):
-            try:
-                c, e, b = P.lire(f"https://{h}/wp-json/wp/v2/media{s}"); print("## media", h, s[:20], c, e.get("X-WP-Total")); [print("   -", q["source_url"]) for q in json.loads(b)[:50]]
-            except Exception as x:
-                print("## media", h, type(x).__name__, str(x)[:120])
-    banque(R, P, "Liberia")
+    for h in ("lbr.gov.lr", "eliberia.gov.lr"):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(f"https://{h}/robots.txt", headers=R.UA), timeout=60) as r:
+                print("robots", h, r.status, r.read(300))
+        except Exception as x:
+            print("robots", h, type(x).__name__, str(x)[:200])
+    for u in ("https://ppcc.gov.lr/general/vendor-registry-division", "https://ppcc.gov.lr/publications/document-type/contract-award-info", "https://ppcc.gov.lr/document/circulars/notice-registered-bidders", "https://ppcc.gov.lr/general/e-services", "https://leiti.org.lr/publications/document-type/companies", "https://sba.moci.gov.lr", "https://portal.gstreg.lra.gov.lr/", "https://mme.gov.lr/", "https://www.egp.gov.lr/", "https://egp.gov.lr/", "https://eprocurement.gov.lr/"):
+        b = voir(R, P, u, "." if "gov.lr/p" in u or "mme" in u or "leiti" in u or "egp" in u or "sba" in u else "(?i)vendor|list|regist|egp", 160); x = corps(b, 20000); print("   TEXTE", x[:300], "...", x[-900:])
