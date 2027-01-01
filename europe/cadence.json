@@ -1869,5 +1869,13 @@
   "donne": [
    "fr"
   ]
+ },
+ "es-details": {
+  "freq": "quotidien",
+  "paquets_jour": 9,
+  "registre": "Espagne, BORME : domicile, objet et capital des sociétés (API ouverte du BOE, une demande par seconde), du plus récent au plus ancien, une quinzaine de passages",
+  "donne": [
+   "es"
+  ]
  }
 }
