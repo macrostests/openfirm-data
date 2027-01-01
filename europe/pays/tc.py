@@ -25,8 +25,25 @@ def avis(P):
     return list(L.values())
 
 
+B = "https://busreg.gov.tc/busreg/SearchBusinessLicence.aspx"
+
+
+def page(P, h=None, **k):   # recherche publique des licences : formulaire sans compte ni captcha
+    import urllib.parse
+    if h is None:
+        return P.lire(B)[2].decode("utf-8", "replace")
+    q = {x: re.search(rf'id="{x}" value="([^"]*)"', h)[1] for x in ("__VIEWSTATE", "__VIEWSTATEGENERATOR", "__EVENTVALIDATION")}
+    return P.lire(B, data=urllib.parse.urlencode({**q, **k}).encode())[2].decode("utf-8", "replace")
+
+
 def sonde(R):
-    L = avis(R.Poli()); print([x["nom"] for x in L[::300]], sum(not x["date_debut"] for x in L))
+    for c in ("ky", "vg", "bm", "gi", "tc"):
+        s = R.r2_json(f"{c}/stats.json"); print(c, s["total"], s["actives"], s["radiees"], s["lu_le"])
+    P = R.Poli()
+    for q in ("ltd", "limited", "", "a"):
+        h = page(P, page(P), TextBoxSearch=q, ButtonSearch="Search"); t = K.texte(h.encode())
+        r = re.findall(r"valid from[^<]*to the (\d+\w* day of \w+, \d{4})", h)
+        print(repr(q), len(h), len(r), sorted(set(x[-4:] for x in r)), re.findall(r"__doPostBack\([^)]*\)", h)[-14:], t[-250:])
 
 
 def recolte(R):
