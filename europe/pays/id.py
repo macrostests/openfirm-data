@@ -1,8 +1,8 @@
 """Indonésie : aucun registre complet lisible (AHU Online est derrière un captcha). Réunion de listes officielles ouvertes :
 - annuaire des systèmes électroniques privés (PSE, ministère de la Communication et du Numérique) ;
-- fichiers ouverts de Java central (industries, coopératives, petites entreprises, entreprises déclarées au travail) ;
+- fichiers ouverts de Java central (industries, coopératives, petites entreprises, entreprises déclarées au travail), lus le 31.12.2026, plus relus ;
 - fabricants des produits enregistrés à l'agence du médicament et de l'alimentation (BPOM) ;
-- sociétés titulaires d'un certificat halal (BPJPH), lecture lente en plusieurs passages.
+- sociétés titulaires d'un certificat halal (BPJPH), lecture commencée le 31.12.2026, suspendue.
 La base des marchés publics (OCDS) est gardée. Chaque source garde son avancement dans R2 (_state/europe/id-avance/)."""
 import collections, hashlib, html as H, http.cookiejar, json, os, re, threading, time, urllib.error, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
@@ -14,56 +14,18 @@ def lire(R, u, m=3000000, t=60, h=None):
     with urllib.request.urlopen(urllib.request.Request(u, headers=dict(R.UA, **(h or {}))), timeout=t) as r:
         return r.read(m), r.headers.get("Content-Type") or "", r.geturl()
 
-NOM = re.compile(r"(?i)^(nama|nm)?[ _.]*(perusahaan|badan usaha|koperasi|unit usaha|ikm|umkm|toko|usaha|industri|merk? usaha|perusahaan ?/ ?.*|badan hukum)$|^nama_?(perusahaan|usaha|badan|industri|koperasi)|^nama (perusahaan|usaha|badan|industri|koperasi)|^(perusahaan|company)$")
-
-def tables(R, ch, fmt):
-    """Tableaux d'un fichier : [(colonnes, lignes)] ; la ligne d'en-tête est cherchée dans les 15 premières."""
-    pd = R.pd; F = []
-    try:
-        F = list(pd.read_excel(ch, sheet_name=None, header=None, dtype=str).values())
-    except Exception:
-        for enc in ("utf-8-sig", "latin-1"):
-            for sep in (",", ";", "\t", "|"):
-                try:
-                    f = pd.read_csv(ch, header=None, dtype=str, sep=sep, encoding=enc, on_bad_lines="skip", engine="c", names=None)
-                    if f.shape[1] > 2:
-                        F = [f]; break
-                except Exception:
-                    pass
-            if F:
-                break
-    o = []
-    for f in F:
-        for k in range(min(15, len(f))):
-            c = [re.sub(r"\s+", " ", str(x)).strip() if isinstance(x, str) else "" for x in f.iloc[k]]
-            if sum(bool(x) for x in c) >= 3 and any(NOM.match(x) for x in c):
-                d = f.iloc[k + 1:].copy(); d.columns = range(d.shape[1]); o.append((c, d)); break
-    return o
-
-def catalogue(R):
-    vus = {}; g = []
-    for q in ("perusahaan", "nib", "industri", "koperasi", "umkm", "usaha", "izin", "tdp", "ikm", "hotel", "toko", "apotek", "konstruksi", "ekspor"):
-        j = json.loads(lire(R, "https://data.jatengprov.go.id/api/3/action/package_search?rows=1000&start=0&q=title:%s" % q, 90000000, 120)[0])["result"]; L = j["results"]
-        for d in range(1000, min(j["count"], 5000), 1000):
-            L += json.loads(lire(R, "https://data.jatengprov.go.id/api/3/action/package_search?rows=1000&start=%d&q=title:%s" % (d, q), 90000000, 120)[0])["result"]["results"]
-        for p in L:
-            vus[p["id"]] = p
-    for p in vus.values():
-        for r in p["resources"]:
-            f = (r.get("format") or "").lower().strip(". "); u = r.get("url") or ""
-            if u.startswith("https://") and (f in ("xlsx", "xls", "csv", "excel") or re.search(r"(?i)\.(xlsx?|csv)$", u)) and not re.search(r"(?i)PDRB|produk domestik|jumlah penduduk|dokumen|program dan kegiatan|laporan", p["title"]):
-                g.append({"u": u, "t": p["title"], "o": (p.get("organization") or {}).get("title", ""), "lic": p.get("license_title") or "", "maj": (r.get("last_modified") or r.get("created") or "")[:10], "n": r.get("size") or 0})
-    print(f"[id] Java central : {len(vus)} jeux, {len(g)} fichiers, hôtes {dict(collections.Counter(x['u'].split('/')[2] for x in g).most_common(40))}", flush=True)
-    return g
-
-
 # Accord de Louis, 31.12.2026 à 18 h 02 (carte « Oui, ces cinq listes ») : lecture privée du registre des sociétés minières MODI malgré son robots.txt.
 # L'accord vaut pour ce seul site (ni MOMI, ni TKDN). Arrêt au premier refus ou captcha.
+# 01.01.2027 : la liste n'est plus sur ce site. portal/dataPerusahaan renvoie (302) vers minerbaone.esdm.go.id/publik/badan-usaha/, dont le robots.txt interdit tout
+# et que l'accord ne nomme pas : rien n'y est lu. La sonde regarde seulement si la liste est revenue sur MODI.
 MODI = "modi.esdm.go.id"
 
 class MemeSite(urllib.request.HTTPRedirectHandler):   # un renvoi vers un autre site n'est jamais suivi : R.Poli rend alors le code 30x et l'adresse
     def redirect_request(self, q, fp, code, msg, h, neuf):
         return super().redirect_request(q, fp, code, msg, h, neuf) if urllib.parse.urlsplit(neuf).netloc == urllib.parse.urlsplit(q.full_url).netloc else None
+
+def poli(R, **k):
+    urllib.request.install_opener(urllib.request.build_opener(MemeSite)); return R.Poli(**k)
 
 CLE = "id-avance/"
 S_PSE = "Indonésie, ministère de la Communication et du Numérique, annuaire des PSE privés (pse.komdigi.go.id)"
@@ -110,14 +72,11 @@ def lire_pse(R):
     if v and time.time() - v["t"] < 20 * 86400:
         return v["d"]
     U = "https://pse.komdigi.go.id/api/v1/tdpse/tdpse-list"; D = {}; C = collections.Counter(); st = collections.Counter()
-    if not R.permis(U):
-        print("[id] pse : robots refuse", flush=True); return []
+    P = poli(R, pause=1.2)
     for q in ("202", "DJAI", "KOMDIGI", "PT ", "http", "com"):
         d = 0
         while True:
-            time.sleep(1.2)
-            r = urllib.request.Request(U, data=json.dumps({"keyword": q, "length": 1000, "sort_by": [{"column": "tanggal_terdaftar", "asc_desc": "ASC"}], "start": d}).encode(), headers=dict(R.UA, **{"Content-Type": "application/json", "Accept": "application/json"}))
-            j = json.loads(urllib.request.urlopen(r, timeout=120).read())["data"]; L = j["data"]
+            c, _, b = P.lire(U, json.dumps({"keyword": q, "length": 1000, "sort_by": [{"column": "tanggal_terdaftar", "asc_desc": "ASC"}], "start": d}).encode(), {"Content-Type": "application/json", "Accept": "application/json"}); j = json.loads(b)["data"]; L = j["data"]
             for x in L:
                 D[x.get("se_id") or x.get("nomor_tdpse")] = x
             d += len(L)
@@ -135,73 +94,9 @@ def lire_pse(R):
     r2_ecrire(R, "pse.json", {"t": time.time(), "d": o}); return o
 
 # ---------------------------------------------------------------- 2. Java central
-COLONNES = [("bu", r"^(bu|badan[ _]?usaha|bentuk badan( usaha| hukum)?|jenis badan usaha)$"), ("kab", r"^(kab|kabupaten|kabkota|kab ?/ ?kota|kabupaten ?/ ?kota|kota|kab/kota pabrik|kabkota pabrik|kabupaten[_ ]kota)$"), ("kec", r"^(kecamatan|kec|kecamatan (pabrik|usaha))\.?$"), ("desa", r"^(desa|kelurahan|desa ?/ ?kelurahan|kelurahan ?/ ?desa|desa/kel\.?|kel)$"),
-            ("adr", r"^(alamat|alamat[ _]?(perusahaan|pabrik|usaha|koperasi|lengkap|kantor)|lokasi( usaha)?)$"), ("kbli", r"^(kbli|kode|kode kbli|kbli 20\d\d)$"), ("act", r"^(komoditi|komoditas|bidang usaha|jenis usaha|sektor|jenis sektor|jenis produk|nama produk|jenis koperasi|kegiatan usaha|sektor usaha)$"),
-            ("ech", r"^(skala usaha|skala|klasifikasi usaha)$"), ("eff", r"^(jumlah tenaga kerja|total_tk|tenaga kerja|jumlah tk)$"), ("bh", r"^(no\.?|nomor) ?badan hukum$"), ("dbh", r"^(tanggal|tgl\.?) ?badan hukum$"), ("nib", r"^(nib|no\.? nib|nomor nib|nomor induk berusaha.*)$"), ("prov", r"^(propinsi|provinsi|provinsi pabrik)$")]
-ORDRE = [r"^nama[ _]*(perusahaan|badan usaha|badan hukum|koperasi)", r"^(perusahaan|koperasi|company)$", r"^nama[ _]*(usaha|unit usaha|industri|ikm|umkm|toko|merk? usaha|pt)", r"^(unit usaha|umkm|ikm|toko)$"]
-EXCLUS = {"data.cilacapkab.go.id", "opendata.patikab.go.id", "opendata.karanganyarkab.go.id", "data.purbalinggakab.go.id", "data.boyolali.go.id", "data.sukoharjokab.go.id", "docs.google.com", "drive.google.com"}   # refus (401/403) ou pannes répétées à la sonde du 31.12
-
-def lire_jateng(R, limite=4200):
-    v = r2_lire(R, "jateng.json")
-    if v and time.time() - v["t"] < 45 * 86400:
-        return v["d"]
-    T0 = time.time(); h = collections.defaultdict(list); D = {}; C = collections.Counter(); V = threading.Lock()
-    for x in catalogue(R):
-        k = x["u"].split("/")[2]
-        if k not in EXCLUS and not re.search(r"(?i)non-?\s?commercial|no-?\s?deriv|\bNC\b|\bND\b", x["lic"]) and (x["n"] != 0 or k == "data.jatengprov.go.id"):
-            h[k].append(x)
-    def garder(T, x):
-        an = (re.search(r"20[12]\d", x["t"]) or re.search(r"20[12]\d", x["maj"] or ""))
-        an = int(an.group(0)) if an else 0; m = re.search(r"(?i)\b(?:kab\.?|kabupaten|kota) ([a-z]+)", x["t"] if "jatengprov" in x["u"] else x["o"]); kt = (("Kota " if re.search(r"(?i)\bkota ", x["t"] if "jatengprov" in x["u"] else x["o"]) else "Kab. ") + m.group(1).title()) if m and not re.search(r"(?i)^(kota|di|se|dan)$", m.group(1)) else ""
-        for c, d in T:
-            cb = [q.lower().strip(" .:*") for q in c]; n = next((i for r in ORDRE for i, q in enumerate(cb) if re.search(r, q)), None)
-            if n is None:
-                C["sans nom"] += 1; continue
-            I = {}
-            for k, r in COLONNES:
-                i = next((i for i, q in enumerate(cb) if i != n and re.search(r, q)), None)
-                if i is not None:
-                    I[k] = i
-            A = {k: [propre(z) for z in d[i]] for k, i in I.items()}; N = [propre(z) for z in d[n]]
-            for i, nom in enumerate(N):
-                if len(nom) < 3 or len(nom) > 160 or not re.search(r"[^\W\d_]{2}", nom) or re.match(r"(?i)^(nama|jumlah|total|sumber|catatan|keterangan|kecamatan |kabupaten )", nom):
-                    continue
-                g = {k: L[i] for k, L in A.items()}; ka = kabkota(g.get("kab", "")) or (kt if "kab" not in I else "") or ""; g["kab"] = ka; f = forme(nom, g.get("bu", ""))
-                ka2 = re.sub(r"(?i)^kab\. |^kota ", "", ka).upper(); q = "|".join((coeur(nom, f), "" if f in SEUL else ka2, "" if f else (g.get("kec") or "").upper()))
-                g["dbh"] = g.get("dbh", "")[:10]; g = {k: z[:200] for k, z in g.items() if z and k != "bu"}
-                with V:
-                    o = D.setdefault(q, {"nom": nom, "f": f, "an": an})
-                    for k, z in g.items():
-                        if k not in o or an > o["an"]:
-                            o[k] = z
-                    o["an"] = max(an, o["an"]); o["f"] = o["f"] or f
-                    if "jatengprov" in x["u"] and re.search(r"(?i)^(data industri jateng|daftar perusahaan industri)", x["t"]) and an >= 2025:
-                        o["ok"] = 1
-                    if re.search(r"(?i)tenaga kerja|naker", x["o"]) or re.search(r"(?i)^(data industri jateng|daftar perusahaan industri)|penanaman modal|investasi", x["t"]):
-                        o["ent"] = 1   # liste d'entreprises déclarées : sans forme écrite, ce n'est pas forcément une personne seule
-    def hote(k):
-        if not R.permis(h[k][0]["u"]):
-            C["refus robots " + k] += 1; return
-        for a, x in enumerate(sorted(h[k], key=lambda x: -x["n"])):
-            if time.time() - T0 > limite:
-                C["temps " + k] += len(h[k]) - a; break
-            time.sleep(0 if k == "data.jatengprov.go.id" else 9)
-            ch = f"/tmp/jt_{k}_{a}"
-            try:
-                open(ch, "wb").write(lire(R, x["u"], 60000000, 120)[0]); garder(tables(R, ch, ""), x); C["lus"] += 1
-            except urllib.error.HTTPError as e:
-                C[f"{k} {e.code}"] += 1
-                if e.code in (401, 403, 429):
-                    break
-            except Exception as e:
-                C[type(e).__name__] += 1
-            finally:
-                if os.path.exists(ch):
-                    os.remove(ch)
-    with ThreadPoolExecutor(8) as ex:
-        list(ex.map(hote, h))
-    o = list(D.values()); print(f"[id] Java central : {len(o)} entreprises ; formes {dict(collections.Counter(x['f'] for x in o))} ; {dict(C)}", flush=True)
-    r2_ecrire(R, "jateng.json", {"t": time.time(), "d": o}); return o
+def lire_jateng(R):
+    """01.01.2027 : le robots.txt de data.jatengprov.go.id interdit l'API du catalogue, qui n'est plus appelée. La lecture du 31.12.2026, gardée dans R2, sert telle quelle."""
+    o = r2_lire(R, "jateng.json")["d"]; print(f"[id] Java central : {len(o)} entreprises, lecture gardée", flush=True); return o
 
 # ---------------------------------------------------------------- 3. BPOM
 def lire_bpom(R, fin):
@@ -210,29 +105,25 @@ def lire_bpom(R, fin):
         return e
     if e.get("fini"):
         e.update(pos=0, fini=None)
-    U = "https://cekbpom.pom.go.id/"
-    if not R.permis(U + "produk-dt/all") or not R.permis(U + "all-produk"):
-        print("[id] bpom : robots refuse", flush=True); return e
-    op = ses = None; ko = 0; sauve = time.time(); pays = collections.Counter()
+    U = "https://cekbpom.pom.go.id/"; P = poli(R); T = {}; ses = None; ko = 0; sauve = time.time(); pays = collections.Counter()
+    def demander(u, data=None, h=None):   # témoins de session rendus par le site, comme le ferait sa page
+        c, t, b = P.lire(U + u, data, {**(h or {}), **({"Cookie": "; ".join(f"{k}={v}" for k, v in T.items())} if T else {})}, 180)
+        T.update(x.split(";")[0].split("=", 1) for x in t.get_all("Set-Cookie") or [])
+        if c != 200:
+            raise ValueError(f"HTTP {c}")
+        return b
     while time.time() < fin and (e["total"] is None or e["pos"] < e["total"]):
         try:
-            if op is None:
-                op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar())); time.sleep(1.5)
-                ses = re.search(r'csrf-token" content="([^"]+)', op.open(urllib.request.Request(U + "all-produk", headers=R.UA), timeout=90).read().decode("utf-8", "replace")).group(1)
-            time.sleep(1.1)
+            if ses is None:
+                T.clear(); ses = re.search(r'csrf-token" content="([^"]+)', demander("all-produk").decode("utf-8", "replace")).group(1)
             b = urllib.parse.urlencode({"draw": 1, "start": e["pos"], "length": 100, "columns[0][data]": "PRODUCT_ID", "search[value]": "", "search[regex]": "false", "product_register": "", "product_name": "", "product_brand": ""}).encode()
-            j = json.loads(op.open(urllib.request.Request(U + "produk-dt/all", data=b, headers=dict(R.UA, **{"X-CSRF-TOKEN": ses, "X-Requested-With": "XMLHttpRequest", "Accept": "application/json"})), timeout=180).read())
-        except urllib.error.HTTPError as x:
-            if x.code in (401, 403, 429):
-                print(f"[id] bpom : {x.code} à {e['pos']}, arrêt", flush=True); break
-            op = None; ko += 1; time.sleep(30)
-            if ko > 8:
-                print(f"[id] bpom : {x.code} répété à {e['pos']}, arrêt", flush=True); break
-            continue
+            j = json.loads(demander("produk-dt/all", b, {"X-CSRF-TOKEN": ses, "X-Requested-With": "XMLHttpRequest", "Accept": "application/json"})); j["recordsTotal"]
+        except R.Refus as x:
+            print(f"[id] bpom : {x}, à {e['pos']}, arrêt", flush=True); break
         except Exception as x:
-            op = None; ko += 1; time.sleep(30)
-            if ko > 8:
-                print(f"[id] bpom : {type(x).__name__} répété à {e['pos']}, arrêt", flush=True); break
+            ses = None; ko += 1; time.sleep(30)
+            if ko > 4:
+                print(f"[id] bpom : {type(x).__name__} {str(x)[:40]} répété à {e['pos']}, arrêt", flush=True); break
             continue
         L = j.get("data") or []; e["total"] = j["recordsTotal"]; ko = 0
         if not L:
@@ -335,14 +226,14 @@ def lire_halal(R, fin):
 
 # ---------------------------------------------------------------- réunion
 def recolte(R):
-    pd = R.pd; T0 = time.time(); budget = int(3600 * (4.4 if r2_lire(R, "jateng.json") else 1.25))
+    pd = R.pd; T0 = time.time(); budget = int(3600 * 4.3)
     def sur(f, *a):
         try:
             return f(*a)
         except Exception as x:
             print(f"[id] {f.__name__} : {type(x).__name__} {str(x)[:200]}", flush=True); return None
-    with ThreadPoolExecutor(4) as ex:
-        F = [ex.submit(sur, lire_pse, R), ex.submit(sur, lire_jateng, R, 3900), ex.submit(sur, lire_bpom, R, T0 + budget), ex.submit(sur, lire_halal, R, T0 + budget)]
+    with ThreadPoolExecutor(4) as ex:   # halal : lecture suspendue (trop lente pour son apport), ce qui est déjà lu sert
+        F = [ex.submit(sur, lire_pse, R), ex.submit(sur, lire_jateng, R), ex.submit(sur, lire_bpom, R, T0 + budget), ex.submit(sur, lire_halal, R, T0)]
         pse, jt, pom, hal = [f.result() for f in F]
     KJ = "Banjarnegara Banyumas Batang Blora Boyolali Brebes Cilacap Demak Grobogan Jepara Karanganyar Kebumen Kendal Klaten Kudus Magelang Pati Pekalongan Pemalang Purbalingga Purworejo Rembang Semarang Sragen Sukoharjo Tegal Temanggung Wonogiri Wonosobo Salatiga Surakarta".split(); rk = re.compile(r"(?i)\b(?:(kota|kab(?:upaten)?)\b\.? ?)?(" + "|".join(KJ) + r")\b"); n0 = 0
     for x in jt or []:   # commune absente de la liste : dernière commune (kabupaten ou kota) nommée dans l'adresse
@@ -400,21 +291,8 @@ def recolte(R):
              "note": "AHU Online (registre) est derrière un captcha : réunion de listes officielles, numéro interne, situation au registre non connue ; " + (f"BPOM lu à {100 * pom['pos'] // max(1, pom['total'] or 1)} %" if pom else "BPOM non lu") + (f" ; halal : {len(hal['file'])} recherches restantes" if hal else "")})
 
 def sonde(R):
-    P = R.Poli(pause=2, accord=(MODI,)); B = f"https://{MODI}/"; urllib.request.install_opener(urllib.request.build_opener(MemeSite))
     try:
-        c, e, b = P.lire(B); b = b.decode("utf-8", "replace"); L = [x for x in dict.fromkeys(re.findall(r"""(?:href|src|action)=["']([^"']+)""", b)) if not re.search(r"(?i)\.(css|js|png|gif|jpe?g|ico)(\?|$)", x)]
-        for x in L:
-            print("  lien", x[:200], flush=True)
-        print("  appels", re.findall(r"""["'](?:https?://[^"']*|/[a-z][\w/-]+)["']""", "".join(re.findall(r"(?s)<script[^>]*>(.*?)</script>", b)))[:60], flush=True)
-        c, e, b = P.lire(B + "portal/dataPerusahaan"); v = e.get("Location") or ""; print("[modi] renvoi", c, v, flush=True)
-        h = urllib.parse.urlsplit(v)
-        if h.netloc:
-            z = R.robots(v); print("[renvoi] robots : refus", z.refus, "délai", z.delai, "règles", [(n, ok, r.pattern) for n, ok, r in z.regles][:20], "permis", z.can_fetch(None, v), flush=True)
+        c, e, b = poli(R, pause=2, accord=(MODI,)).lire(f"https://{MODI}/portal/dataPerusahaan"); print("[modi] liste :", c, e.get("Location"), len(b), flush=True)
     except R.Refus as x:
-        print("[modi] refus", x, flush=True)
-    try:
-        c, e, b = P.lire("https://cekbpom.pom.go.id/kebijakan-privasi"); t = txt(b.decode("utf-8", "replace")); print("[bpom] conditions", c, len(t), flush=True)
-        for k in range(0, min(len(t), 16000), 1000):
-            print("  ", t[k:k + 1000], flush=True)
-    except R.Refus as x:
-        print("[bpom] refus", x, flush=True)
+        print("[modi]", x, flush=True)
+    lire_bpom(R, time.time() + 90)
