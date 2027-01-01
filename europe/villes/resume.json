@@ -909,7 +909,7 @@
  },
  "us-ak": {
   "actives": 104516,
-  "placees": 103794
+  "placees": 103687
  },
  "us-al": {
   "actives": 22934,
@@ -921,23 +921,23 @@
  },
  "us-az": {
   "actives": 29485,
-  "placees": 29485
+  "placees": 29483
  },
  "us-ca": {
   "actives": 184564,
-  "placees": 184557
+  "placees": 184558
  },
  "us-co": {
-  "actives": 1058984,
-  "placees": 1046958
+  "actives": 1060491,
+  "placees": 1047943
  },
  "us-ct": {
   "actives": 447602,
-  "placees": 437456
+  "placees": 437392
  },
  "us-dc": {
   "actives": 122775,
-  "placees": 122354
+  "placees": 122146
  },
  "us-de": {
   "actives": 65667,
@@ -957,7 +957,7 @@
  },
  "us-ia": {
   "actives": 354368,
-  "placees": 341836
+  "placees": 341771
  },
  "us-id": {
   "actives": 125968,
@@ -965,7 +965,7 @@
  },
  "us-il": {
   "actives": 1056304,
-  "placees": 568039
+  "placees": 567938
  },
  "us-in": {
   "actives": 35783,
@@ -989,11 +989,11 @@
  },
  "us-md": {
   "actives": 39133,
-  "placees": 39133
+  "placees": 39132
  },
  "us-me": {
   "actives": 9206,
-  "placees": 9204
+  "placees": 9203
  },
  "us-mi": {
   "actives": 48618,
@@ -1001,15 +1001,15 @@
  },
  "us-mn": {
   "actives": 34514,
-  "placees": 34514
+  "placees": 34513
  },
  "us-mo": {
   "actives": 37152,
-  "placees": 37151
+  "placees": 37148
  },
  "us-ms": {
   "actives": 392822,
-  "placees": 378067
+  "placees": 378145
  },
  "us-mt": {
   "actives": 9660,
@@ -1017,7 +1017,7 @@
  },
  "us-nc": {
   "actives": 53215,
-  "placees": 53214
+  "placees": 53213
  },
  "us-nd": {
   "actives": 5673,
@@ -1033,7 +1033,7 @@
  },
  "us-nj": {
   "actives": 4046006,
-  "placees": 2861597
+  "placees": 2967432
  },
  "us-nm": {
   "actives": 10227,
@@ -1045,7 +1045,7 @@
  },
  "us-ny": {
   "actives": 4303481,
-  "placees": 4229547
+  "placees": 4229657
  },
  "us-oh": {
   "actives": 62808,
@@ -1057,11 +1057,11 @@
  },
  "us-or": {
   "actives": 572935,
-  "placees": 572778
+  "placees": 572628
  },
  "us-pa": {
   "actives": 2395094,
-  "placees": 2368445
+  "placees": 2363212
  },
  "us-ri": {
   "actives": 6204,
@@ -1069,11 +1069,11 @@
  },
  "us-sc": {
   "actives": 25240,
-  "placees": 25236
+  "placees": 25238
  },
  "us-sd": {
   "actives": 6311,
-  "placees": 6311
+  "placees": 6310
  },
  "us-tn": {
   "actives": 31775,
@@ -1081,7 +1081,7 @@
  },
  "us-tx": {
   "actives": 3587694,
-  "placees": 3582294
+  "placees": 3579685
  },
  "us-ut": {
   "actives": 11834,
@@ -1097,7 +1097,7 @@
  },
  "us-wa": {
   "actives": 38280,
-  "placees": 38280
+  "placees": 38279
  },
  "us-wi": {
   "actives": 31939,
@@ -1105,7 +1105,7 @@
  },
  "us-wv": {
   "actives": 9799,
-  "placees": 9794
+  "placees": 9791
  },
  "us-wy": {
   "actives": 5271,
