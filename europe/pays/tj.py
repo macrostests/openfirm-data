@@ -11,12 +11,16 @@ VIDE = re.compile(r"\b(?:" + "|".join(f for _, f in FORMES) + r"|МДО|МКО|�
 SRC = {"tt": "Portail commercial du Tadjikistan, producteurs (tajtrade.tj)", "ex": "Agence pour l'exportation du Tadjikistan, exportateurs (export.tj)", "bn": "Banque nationale du Tadjikistan, organismes agréés (nbt.tj)"}
 
 
+def haut(n):   # lettres latines glissées dans un nom en cyrillique
+    n = n.upper(); return n.translate(str.maketrans("OACEHKMPTX", "ОАСЕНКМРТХ")) if re.search("[А-Я]", n) else n
+
+
 def cle(n):
-    c = re.sub(r"[\W_]", "", VIDE.sub(" ", n.upper())); return c if len(c) >= 2 else re.sub(r"[\W_]", "", n.upper())
+    n = haut(n); c = re.sub(r"[\W_]", "", VIDE.sub(" ", n)); return c if len(c) >= 2 else re.sub(r"[\W_]", "", n)
 
 
 def forme(n):
-    return next((f for f, m in FORMES if re.search(r"(?<!\w)(?:" + m + r")(?!\w)", n.upper())), None)
+    return next((f for f, m in FORMES if re.search(r"(?<!\w)(?:" + m + r")(?!\w)", haut(n))), None)
 
 
 def ville(a):
@@ -54,8 +58,8 @@ def exportateurs(P):
     for n in range(1, max(N) + 1):
         y = lire(P, f"https://export.tj/ru/company/{n}")
         d = {r[0]: r[1] for r in lignes(y or "") if len(r) == 2}; nom = d.get("Название на русском") or d.get("Название на таджикском") or d.get("Название на английском")
-        if nom and len(nom) > 2:
-            v = d.get("Город"); out.append({"s": "ex", "nom": nom, "num": f"EX-{n}", "ville": re.sub(r"^(?:г\.|город|ш\.)\s*", "", v) if v and v != "-" else ville(d.get("Регион")), "statut": "autre",
+        if nom and len(nom) > 2 and not re.search(r"(?i)статистик", nom):
+            v = re.sub(r"(?i)^\s*район\s+|\s+район\s*$", "", (d.get("Город") or "").split(",")[0]).strip(); out.append({"s": "ex", "nom": nom, "num": f"EX-{n}", "ville": re.sub(r"^(?:г\.|город|ш\.)\s*", "", v) if v and v != "-" else ville(d.get("Регион")), "statut": "autre",
                         "x_region": d.get("Регион"), "x_adresse": d.get("Адрес"), "x_nom_tadjik": d.get("Название на таджикском"), "x_nom_anglais": d.get("Название на английском")})
     print(f"[tj] exportateurs : {len(N)} liens, {len(out)} fiches lues", flush=True)
     return out
