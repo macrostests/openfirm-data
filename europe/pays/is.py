@@ -34,18 +34,25 @@ def recolte(R):
 
 
 def sonde(R):
-    """Code public du portail island.is : quelles listes ouvertes donnent le numéro des sociétés ?"""
-    P = R.Poli(); B = "https://raw.githubusercontent.com/island-is/island.is/main/"
-    def l(u):
+    P = R.Poli(); B = "https://raw.githubusercontent.com/island-is/island.is/main/"; H = {"Content-Type": "application/json", "Accept": "application/json"}
+    def l(u, **k):
         try:
-            k, en, b = P.lire(u, timeout=60); return k, b.decode("utf-8", "replace")
+            c, en, b = P.lire(u, timeout=90, **k); return c, b.decode("utf-8", "replace")
         except Exception as x:
             return type(x).__name__, str(x)[:150]
-    k, t = l("https://api.github.com/repos/island-is/island.is/git/trees/main?recursive=1"); print("arbre", k, len(t))
+    txt = lambda t: re.sub(r"\s+", " ", re.sub(r"(?s)<(script|style).*?</\1>|<[^>]+>", " ", t))
+    for u in ("https://island.is/s/stafraent-island/notendaskilmalar-islandis-terms-and-conditions-stefnur-og-skilmalar-1/notendaskilmalar-island-is", "https://island.is/s/fjarsyslan/um-opna-reikninga-rikisins"):
+        k, t = l(u); t = txt(t); j = t.rfind("Hlusta"); print("==", u[-50:], k); [print("  ", t[j:j + 5500][a:a + 1100]) for a in range(0, 5500, 1100)]
+    k, t = l("https://api.github.com/repos/island-is/island.is/git/trees/main?recursive=1"); F = [x["path"] for x in json.loads(t)["tree"]] if k == 200 else []
+    G = [f for f in F if re.search(r"(?i)(?:api/domains|apps/web|libs/clients).*(?:invoice|open-?inv|financial-management)|apps/web.*(?:passenger|TransportAuth|exporter|operatorLic)|clients/.*(?:elfur|transport-authority)", f) and not re.search(r"(?i)test|stories|spec|\.svg|messages|index|jest|eslint|tsconfig|project\.json|README|babel", f) and re.search(r"\.(?:tsx?|json|ya?ml)$", f)]
+    for a in range(0, min(len(G), 90), 9): print(G[a:a + 9])
+    for f in [f for f in G if re.search(r"(?i)invoice", f) and re.search(r"(?i)queries|resolver|input|apps/web.*graphql", f) and "payment" not in f.lower()][:9]:
+        k, t = l(B + f); print("==", f, k, len(t)); print("\n".join(x[:150] for x in t.splitlines() if x.strip() and not x.startswith("import"))[:3000])
+    k, t = l("https://island.is/api/graphql", data=json.dumps({"operationName": "GetOperatingLicensesCSV", "variables": {}, "query": "query GetOperatingLicensesCSV { getOperatingLicensesCSV { value } }"}).encode(), entetes=H); print("csv", k, len(t))
     try:
-        F = [x["path"] for x in json.loads(t)["tree"]]
-    except Exception:
-        F = []; print(t[:200])
-    print(len(F), [f for f in F if re.search(r"(?i)invoice|syslumenn.*(?:model|resolver)|apps/web/.*(?:passenger|transport|licen[cs]e|exporter|broker)", f) and not re.search(r"(?i)test|stories|spec|\.svg", f)][:110])
-    for f, m in (("apps/web/screens/queries/Organization.tsx", r"(?i)licen|csv|invoice|transport"), ("libs/api/domains/syslumenn/src/lib/syslumenn.resolver.ts", r"@Query|async |@Directive"), ("libs/api/domains/syslumenn/src/lib/models/operatingLicensesCSV.ts", "."), ("apps/web/screens/Organization/Syslumenn/OperatingLicenses.tsx", r"(?i)csv|fields|header|kennit")):
-        k, t = l(B + f); print("==", f, k, len(t)); print("\n".join(x[:170] for x in t.splitlines() if re.search(m, x))[:5000])
+        v = json.loads(t)["data"]["getOperatingLicensesCSV"]["value"]; x = v.splitlines(); print(len(x), x[0][:900], "kennitala", len(set(KT.findall(v)))); print(R.masque(x[1]), R.masque(x[1][60:]))
+    except Exception as e:
+        print(type(e).__name__, t[:300])
+    k, t = l("https://island.is/listi-farthegaflutningar"); m = re.search(r'<script id="__NEXT_DATA__"[^>]*>(.*?)</script>', t, re.S)
+    if m:
+        x = m.group(1); j = x.find("farþegaflutninga"); g = [(a.start(), len(a.group(0))) for a in re.finditer(r'"(?:[^"\\\\]|\\\\.){20000,}"', x)]; print("grands textes", g[:5], collections.Counter(re.findall(r'"nodeType":"([a-z0-9-]+)"', x)).most_common(8)); z = [re.sub(r"\s+", " ", q) for q in re.findall(r'"value":"([^"]{2,60})"', x)]; print(len(z), z[40:60])
