@@ -99,41 +99,27 @@ def tables(b):   # pdf à bordures -> lignes de cellules
 
 
 def sonde(R):
-    import io, zipfile
+    import io
     P = R.Poli(); net = lambda c: re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", c)).strip()
-    def lire(u, q=False):
+    D = "https://data.gov.gh/sites/default/files/"
+    for f in ("clean%20data%202.xlsx", "TenderList_2005-2018.xlsx", "2012%20List%20Of%20Licensed%20Hotels-1.csv", "2012%20List%20License%20Accommodation%20Units_0.csv", "2011%20List%20License%20Accommodation%20Units_0.csv", "DATASET%203%20FINAL.csv", "DATASET%201%20FINAL.csv", "Open%20Tender%20Contracts%20from%202007-2012.csv",
+              "Open%20Tender%20Contract%202013.csv", "Restricted%20Tender%20Contract%20from%202008-2012.csv", "Restricted%20Contracts%202013.csv"):
         try:
-            c, e, b = P.lire(u); q or print("==", c, len(b), (e.get("Content-Type") or "")[:30], e.get("X-WP-Total"), u[:170], flush=True); return b if c == 200 else b""
+            c, e, b = P.lire(D + f); print("==", f, c, len(b), b[:4], flush=True)
+            if c != 200:
+                continue
+            X = R.pd.read_excel(io.BytesIO(b), sheet_name=None, header=None, dtype=str) if b[:2] == b"PK" else {"csv": R.pd.read_csv(io.BytesIO(b), header=None, dtype=str, encoding="latin-1", names=range(20), engine="python", on_bad_lines="skip")}
+            for n, d in X.items():
+                d = d.fillna("").loc[:, lambda q: q.ne("").any()]; print("F", n, d.shape)
+                for j in (0, 1, 2, 3, len(d) // 2):
+                    if j < len(d):
+                        print("  |", [str(x)[:32] for x in d.iloc[j]][:14])
         except Exception as x:
-            print("==", type(x).__name__, str(x)[:150], u[:100], flush=True); return b""
-    b = lire("https://data.gov.gh/api/3/action/package_list"); L = json.loads(b); L = L["result"] if isinstance(L, dict) else L
-    C = [x for x in L if re.search(r"(?i)registered-business|accommodation|hotel|list-registered-inv|tender|contract|2019-business|health-facilit|register(ed)?-|licen[sc]ed|compan|bank|estate|travel|tour|pharm|manufact", x)]; print(len(C), C)
-    for x in C[:34]:
-        b = lire("https://data.gov.gh/api/3/action/package_show?id=" + x, True)
-        try:
-            d = json.loads(b)["result"]; d = d[0] if isinstance(d, list) else d
-            print(x[:60], "|", d.get("license_title"), "|", [(r.get("format"), r.get("url", "")[-90:]) for r in d.get("resources", [])][:3], d.get("metadata_modified"), flush=True)
-        except Exception as q:
-            print(x, type(q).__name__)
-    for t in ("licensed_banks", "licensed_fx_bureaux", "rural_banks", "micro_finance_inst"):
-        b = lire(f"https://www.bog.gov.gh/wp-json/wp/v2/{t}?per_page=2")
-        if b[:1] == b"[":
-            for r in json.loads(b)[:1]:
-                print({k: (v if not isinstance(v, (dict, list)) else str(v)[:90]) for k, v in r.items() if k not in ("guid", "_links", "yoast_head", "yoast_head_json")})
-    B = "https://www.bog.gov.gh/supervision-regulation/register-of-licensed-institutions/"
-    for p in ("finance-and-leasing-companies/", "digital-lending-applications/", "remittance-companies/"):
-        t = lire(B + p).decode("utf-8", "replace"); print(t.count("<tr"), [net(x)[:25] for x in re.findall(r"(?is)<th[^>]*>(.*?)</th>", t)][:10], sorted(set(h for h in re.findall(r'href=["\\\']([^"\\\']+)', t) if re.search("register-of-lic|pdf|xls", h)))[:40])
-    for q in ("906:final-licence-register-2025-update", "907:list-of-active-bulk-customers-december-2026"):
-        b = lire("https://www.energycom.gov.gh/index.php/licensing/license-register?download=" + q); print(b[:4])
-        if b[:4] == b"%PDF":
-            try:
-                T = list(tables(b)); print(len(T)); [print("|", [c[:40] for c in r]) for r in T[:5] + T[len(T) // 2:len(T) // 2 + 4]]
-            except Exception as x:
-                print(x)
-        elif b[:2] == b"PK":
-            for n, d in R.pd.read_excel(io.BytesIO(b), sheet_name=None, header=None, dtype=str).items():
-                d = d.fillna(""); print("F", n, d.shape, [[x[:25] for x in d.iloc[j]][:12] for j in range(min(5, len(d)))])
-    b = lire("https://gra.gov.gh/wp-content/uploads/2024/05/DAY-1-List-of-VAT-registered-taxpayers-to-be-onboarded-on-the-E-VAT-system.docx")
-    x = zipfile.ZipFile(io.BytesIO(b)).read("word/document.xml").decode()
-    for r in re.findall(r"(?s)<w:tr[ >].*?</w:tr>", x)[3:10]:
-        print([net(re.sub(r"</w:p>", " ", c))[:40] for c in re.findall(r"(?s)<w:tc>.*?</w:tc>", r)])
+            print("==", f, type(x).__name__, str(x)[:150], flush=True)
+    try:
+        t = P.lire("https://www.bog.gov.gh/supervision-regulation/all-institutions")[2].decode("utf-8", "replace"); H = sorted(set(h for h in re.findall(r'href=["\']([^"\']+)', t) if re.search("register-of-licensed-inst|/ofisd/|all-institutions/.", h)))
+        for h in H:
+            t = P.lire(h)[2].decode("utf-8", "replace"); T = re.findall(r"(?is)<table.*?</table>", t)
+            print(h[-60:], "tables", [x.count("<tr") for x in T], [net(x)[:22] for x in re.findall(r"(?is)<th[^>]*>(.*?)</th>", T[0])][:8] if T else "", "wdt", "wpdatatable" in t.lower(), sorted(set(re.findall(r"[^\"']+\.(?:pdf|xlsx)", t)))[:3], flush=True)
+    except Exception as x:
+        print(type(x).__name__, x)
