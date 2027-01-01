@@ -14,21 +14,20 @@ def sonde(R):
             return t
         except Exception as x:
             print("==", u, type(x).__name__, str(x)[:150], flush=True)
-    M = r"(?i)bolet|legisl|download|pesquis|consult|entidad|regist|serie|gazet|busca"
-    import urllib.request
-    for h in ("www.imprensanacional.gov.mz", "www.inm.gov.mz", "archive.gazettes.africa", "www.crel.gov.mz", "www.dnrn.gov.mz", "www.portaldocidadao.gov.mz", "www.ebau.gov.mz", "www.ine.gov.mz", "www.anarme.gov.mz", "www.inatur.org.mz", "www.apiex.gov.mz", "www.bvm.co.mz", "registos.gov.mz", "www.registos.gov.mz", "www.mjcr.gov.mz", "www.mic.gov.mz", "www.mjacr.gov.mz", "www.bancomoc.mz", "www.anamoz.mz", "www.inp.gov.mz", "www.inami.gov.mz", "www.arene.org.mz", "www.incm.gov.mz", "www.issm.gov.mz", "www.itie.gov.mz", "www.eiti.gov.mz", "cta.org.mz", "www.ipi.gov.mz", "www.ipeme.gov.mz", "www.mcnet.co.mz", "egp.ufsa.gov.mz", "www.mopht.gov.mz", "dadosabertos.gov.mz", "www.misau.gov.mz"):
+    txt = lambda t: re.sub(r"\s+", " ", re.sub(r"(?s)<(style|script).*?</\1>|<[^>]+>", " ", t or ""))
+    B = "https://www.ufsa.gov.mz/"
+    for u in ("adjudicacoes.php", "ajustes_directos.php", "cadastro_unico.php", "cbs.php", "consultar_item_cbs.php", "cancelamentos.php", "AE", "App", "alertasAE.php", "query/Busca_inscritoscef.php?provincia=NIASSA&dado=2024"):
+        t = voir(B + u) or ""; print("LIENS", sorted(set(re.findall(r"""(?:href|action|src|url:|load\(|open\()\s*=?\s*["']([^"']+)""", t)))[-70:]); print("FORM", re.findall(r"<(?:input|select|option)[^>]*>", t)[:25]); x = txt(t); k = x.find("Adjudica"); print("TXT", len(x), x[1500:2600])
+    for u in ("Docs/BE Janeiro a Dezembro 2025.pdf", "Docs/BE Janeiro a Setembro 2026.pdf", "Docs/BenefiarioEfectivo2024.pdf", "Docs/Impedidas24.pdf"):
         try:
-            with urllib.request.urlopen(urllib.request.Request("https://" + h + "/robots.txt", headers=R.UA), timeout=25) as r:
-                b = r.read(3000).decode("utf-8", "replace"); print("robots", h, r.status, repr(b[:160] if "<" not in b[:50] else "(html)"), flush=True)
+            c, e, b = P.lire(B + urllib.parse.quote(u), timeout=300); open("/tmp/a.pdf", "wb").write(b); subprocess.run("which pdftotext || sudo apt-get install -y -q poppler-utils", shell=True, capture_output=True)
+            t = subprocess.run(["pdftotext", "-layout", "/tmp/a.pdf", "-"], capture_output=True, text=True).stdout; print("PDF", u, c, len(b), t.count("\f"), "pages", len(t), len(set(re.findall(r"\b4\d{8}\b", t))), "NUIT"); print(t[:1200])
         except Exception as x:
-            print("robots", h, type(x).__name__, str(x)[:110], flush=True)
-    t = voir("https://gazettes.africa/") or ""; print(re.sub(r"\s+", " ", re.sub(r"(?s)<style.*?</style>|<[^>]+>", " ", t))[:2500])
-    print(re.findall(r'href="([^"]+)"', t))
-    for u in ("https://africanlii.org/gazettes/", "https://africanlii.org/en/gazettes/", "https://africanlii.org/en/gazettes/mz/", "https://africanlii.org/en/gazettes/mz/2023/"):
-        t = voir(u, r"(?i)gazet|/mz"); print(re.sub(r"\s+", " ", re.sub(r"(?s)<(style|script).*?</\1>|<[^>]+>", " ", t or ""))[:500])
-    for u in ("https://www.portaldogoverno.gov.mz/?s=boletim+da+republica", "https://www.portaldogoverno.gov.mz/"):
-        t = voir(u); print(sorted(set(re.findall(r"href=['\"](https?://[^'\"]+)", t or "")))[:120])
-    for u in ("https://www.portaldogoverno.gov.mz/wp-json/wp/v2/media?per_page=100&mime_type=application/pdf&_fields=source_url,date",  "https://www.portaldogoverno.gov.mz/wp-json/wp/v2/media?per_page=100&search=SERIE&_fields=source_url,date"):
-        t = voir(u); print((t or "")[:1500])
-    t = voir("https://www.at.gov.mz/"); print((t or "")[:1900])
-    t = voir("https://www.ufsa.gov.mz/"); print(sorted(set(re.findall(r"href=['\"]([^'\"]+)", t or ""))))
+            print("PDF", u, type(x).__name__, str(x)[:200])
+    t = voir("https://www.at.gov.mz/assets/index-DuYMCs1q.js") or ""; print(sorted(set(re.findall(r"""["'`](https?://[^"'`\s]{5,120})["'`]""", t)))[:60]); print(sorted(set(re.findall(r"""["'`](/[a-z][\w/.-]{3,80})["'`]""", t)))[:200])
+    for m in list(re.finditer(r"(?i)nuit", t))[:12]: print("..", t[max(0, m.start() - 80):m.start() + 120])
+    for u in ("https://www.inami.gov.mz/", "https://www.incm.gov.mz/", "https://arene.org.mz/", "https://www.inp.gov.mz/", "https://cta.org.mz/", "https://www.ipi.gov.mz/", "https://www.bancomoc.mz/"):
+        t = voir(u) or ""; print("LIENS", sorted({x for x in re.findall(r'href="([^"]+)"', t) if re.search(r"(?i)licen|operador|empres|regist|cadast|list|membro|associad|supervis|institui|directori", x)})[:40])
+        if "bancomoc" not in u:
+            for q in ("lista", "licenciad", "empresas", "operadores"):
+                t = voir(u + "wp-json/wp/v2/media?per_page=60&_fields=source_url&search=" + q) or ""; print(re.findall(r'uploads[^"]+\.(?:pdf|xlsx?|csv)', t)[:60])
