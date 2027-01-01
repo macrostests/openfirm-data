@@ -72,14 +72,98 @@ def regle(R, h, u="/"):   # pourquoi un site est écarté : règle écrite ou fi
 
 
 B = "https://companies.govmu.org/cbrd/wp-content/uploads/"
+# listes du registre, de la plus récente à la plus ancienne : (date de la liste, fichier)
+LISTES = (("2026-12", "2026/12/Reg_Fees_2027_DOM.pdf"), ("2026-12", "2026/12/Reg_Fees_2027_GBC_GBCF.pdf"), ("2026-12", "2026/12/Reg_Fees_2027_GLB_GLBF.pdf"), ("2026-12", "2026/12/Reg_Fees_2027_AUTH.pdf"),
+          ("2025-12", "2025/12/List-of-Companies-with-Registration-Fees-Due-2026-as-at-16-December-2025.pdf"), ("2024-12", "2025/08/List-of-Companies-with-respective-registration-fee-for-year-2025.pdf"),
+          ("2024-12n", "2025/08/List-of-companies-with-NO-yearly-registration-fees-2025.pdf"))
+COMP = "2025/12/List-of-Compounding-fees-due-as-at-15.12.2025-website.pdf"
+TAXES = ("2025/09/Trade-Fees-Payable-for-Installment-July-2023-to-Dec-2023-Due-By-20.01.2024.pdf", "2025/09/Trade-Fees-Payable-for-Installment-July-2023-to-Dec-2023-Due-By-20.01.2024-part-2.pdf", "2025/09/Trade-Fees-Payable-for-Installment-January-2023-to-June-2023-Due-By-30.06.2023.pdf")
+AVIS = (("2020-10-20", "2025/09/NOTICE-UNDER-SECTION-311.-G-GAZ-20-oct.pdf"), ("2020-10-05", "2025/09/NOTICE-UNDER-SECTION-311.-G-GAZ-05-oct.pdf"), ("2020-03-02", "2025/09/NOTICE-UNDER-SECTION-311-dated-02-03-2020.pdf"), ("2020-09-02", "2025/09/NOTICE-UNDER-SECTION-311-1-CA.pdf"),
+        ("2021-03", "2025/09/NOTICE-march-21.pdf"), ("2021-01", "2025/09/notice-jan-2021.pdf"))
+CODES = "2025/09/Trade_code_NSIC_Active_Full-List-28-MAY-2024-12.09.24-updated.pdf"
+TVA = "https://www.mra.mu/download/ListofVATRegPersons.pdf"
+MOTIF = re.compile(r"^\s*([A-Z]{1,3}) ?(\d{1,7})\s+(\S.*)$")
+
+
+def norme(l, n):   # numéro de dossier du registre, sans zéros de tête
+    return f"{l}{int(n)}"
+
+
+def brn(x):   # numéro BRN (lettre, année sur 2 chiffres, dossier sur 6 chiffres) -> numéro de dossier
+    return norme(x[0], x[3:]) if re.fullmatch(r"[A-Z]\d{8}", x) else None
+
+
+def lit(P, u, cache={}):
+    if u not in cache:
+        c, e, b = P.lire(u if u[:4] == "http" else B + u, timeout=600)
+        if c != 200 or b[:4] != b"%PDF":
+            raise RuntimeError(f"mu : {u[-60:]} : HTTP {c}, {len(b)} o")
+        cache[u] = textes(b)
+    return cache[u]
+
+
+def simple(t):   # numéro, nom, catégorie, nature
+    D, rate = {}, 0
+    for l in t.replace(chr(12), "\n").split("\n"):
+        m = MOTIF.match(l)
+        if not m:
+            rate += bool(re.match(r"^\s*[A-Z]{1,3}\d{2,}", l)); continue
+        r = re.sub(r"\s+[\d,]+(?:\.\d\d)?(?:\s+20\d\d)?\s*$", "", m[3]).rstrip()
+        k = re.search(r"\s+(DOMF?|GBCF?|GLBF?|AUTHF?|GBC ?[12])(?:\s+([A-Z]{3}))?$", r)
+        nom = re.sub(r"\s+", " ", r[:k.start()] if k else r).strip()
+        D.setdefault(norme(m[1], m[2]), (nom, k[1] if k else "", (k[2] or "") if k else ""))
+    return D, rate
+
+
+def tva(t):
+    L = {}
+    for l in t.replace(chr(12), "\n").split("\n"):
+        m = re.match(r"^\s*(?:VAT)?(\d{7,8})\s+([A-Z]\d{6,9}[A-Z]?)\s+(\S.*)$", l)
+        if m and m[2][0] != "I":
+            p = re.split(r"\s{2,}", m[3].strip()); L[m[2]] = (p[0], p[1] if len(p) > 1 else "")
+    return L
+
+
+def taxes(t):   # BRN, nom (s'il tient sur la ligne), code d'activité ; jamais les particuliers
+    L = {}
+    for l in t.replace(chr(12), "\n").split("\n"):
+        m = re.match(r"^\s*([A-HJ-Z]\d{8})\s+(.*?)\s*\b(\d{5})\b", l)
+        if m:
+            n = L.setdefault(m[1], ["", []]); n[0] = n[0] or re.sub(r"\s+", " ", m[2]).strip(); m[3] in n[1] or n[1].append(m[3])
+    return L
+
+
+def comp(t):
+    return {norme(m[1], m[2]): (m[4], m[5], re.sub(r"\s+", " ", m[3]).strip()) for m in re.finditer(r"(?m)^\s*([A-Z]{1,3})(\d{1,7})\b(.*?)\b([A-Z]{2,5})\s+((?:19|20|18)\d\d-\d\d-\d\d)", t)}
 
 
 def sonde(R):
-    P = R.Poli()
-    for u in ("2026/12/Reg_Fees_2027_DOM.pdf", "2026/12/Reg_Fees_2027_GBC_GBCF.pdf", "2026/12/Reg_Fees_2027_GLB_GLBF.pdf", "2026/12/Reg_Fees_2027_AUTH.pdf", "2025/12/List-of-Companies-with-Registration-Fees-Due-2026-as-at-16-December-2025.pdf", "2025/12/List-of-Compounding-fees-due-as-at-15.12.2025-website.pdf",
-              "2025/08/List-of-Companies-with-respective-registration-fee-for-year-2025.pdf", "2025/08/List-of-companies-with-NO-yearly-registration-fees-2025.pdf", "2025/09/Trade-Fees-Payable-for-Installment-July-2023-to-Dec-2023-Due-By-20.01.2024.pdf", "2025/09/Trade-Fees-Payable-for-Installment-July-2023-to-Dec-2023-Due-By-20.01.2024-part-2.pdf",
-              "2025/09/Trade-Fees-Payable-for-Installment-January-2023-to-June-2023-Due-By-30.06.2023.pdf", "2026/07/CBRD-Payment-of-Trade-Fees-2026-2027_-1.pdf", "2025/09/NOTICE-UNDER-SECTION-311.-G-GAZ-20-oct.pdf", "2025/09/NOTICE-UNDER-SECTION-311.-G-GAZ-05-oct.pdf", "2025/09/NOTICE-UNDER-SECTION-311-dated-02-03-2020.pdf",
-              "2025/09/NOTICE-UNDER-SECTION-311-1-CA.pdf", "2025/09/NOTICE-march-21.pdf", "2025/09/notice-jan-2021.pdf", "2025/09/GN766.pdf", "2025/09/GENERAL-NOTICE-N1.pdf", "2025/09/GENERAL-NOTICE-N2.pdf", "2025/09/GENERAL-NOTICE-N3.pdf", "2025/09/Main_061021_pg-4260.pdf"):
-        t = voir(P, R, B + u, 8); print("    numéros", len(set(re.findall(r"(?m)^\s*(\S*\d\S*)", t))), "pages sans texte", sum(len(p.strip()) < 20 for p in t.split(chr(12))) - 1, flush=True)
-    for u in ("2026/05/updated-2026-Statistical-Highlights-April-2026.pdf", "2025/09/STATS-AS-AT-29.01.2023.pdf"):
-        print(voir(P, R, B + u, 1)[:3500], flush=True)
+    import collections
+    P = R.Poli(); S = {}; C = collections.Counter
+    cle = lambda x: re.sub(r"\W", "", x.upper())
+    for d, u in LISTES:
+        D, rate = simple(lit(P, u)); S[u] = D
+        print(u[-60:], len(D), "ratées", rate, "lettres", C(re.sub(r"\d", "", k) for k in D).most_common(6), "cat", C(v[1:] for v in D.values()).most_common(8), "vides", sum(not v[0] for v in D.values()), "long", max(len(v[0]) for v in D.values()), flush=True)
+    K = list(S); tout = {}
+    for a in K:
+        for k, v in S[a].items():
+            tout.setdefault(k, v)
+        print(a[-50:], "communs", [len(S[a].keys() & S[b].keys()) for b in K], "cumul", len(tout), flush=True)
+    V = tva(lit(P, TVA)); print("TVA", len(V), C(k[0] + str(len(k)) for k in V).most_common(9)); m = {brn(k): v for k, v in V.items() if brn(k)}
+    q = [k for k in m if k in tout]; print("TVA trouvés", len(q), "sur", len(m), "; même nom", sum(cle(m[k][0])[:12] == cle(tout[k][0])[:12] for k in q), "; lettres absentes", C(k[0] for k in m if k not in tout), flush=True)
+    for k in [k for k in q if cle(m[k][0])[:12] != cle(tout[k][0])[:12]][:12]:
+        print("   ", k, m[k][0][:50], "|", tout[k][0][:50])
+    print("   absents", [(k, v[0][:40]) for k, v in m.items() if k not in tout and k[0] == "C"][:8])
+    E = comp(lit(P, COMP)); print("COMP", len(E), C(v[0] for v in E.values()).most_common(8), "dans tout", len(E.keys() & tout.keys()), flush=True)
+    for s in C(v[0] for v in E.values()):
+        k = [x for x in E if E[x][0] == s]; print("    ", s, len(k), "dans liste 2025-12", len(set(k) & S[K[4]].keys()), "dates", min(E[x][1] for x in k), max(E[x][1] for x in k))
+    X = {}
+    for u in TAXES:
+        t = taxes(lit(P, u)); X.update(t); print("TAXES", len(t), C(k[0] for k in t).most_common(6), "sans nom", sum(not v[0] for v in t.values()), flush=True)
+    b = {brn(k): v for k, v in X.items() if brn(k)}; print("TAXES dans tout", len(b.keys() & tout.keys()), "sur", len(b), C(k[0] for k in b if k not in tout), "codes", C(c for v in b.values() for c in v[1]).most_common(5))
+    for d, u in AVIS:
+        D, rate = simple(lit(P, u)); print("AVIS", d, len(D), rate, "dans tout", len(D.keys() & tout.keys()), "dans 2024-12+", flush=True)
+    voir(P, R, B + CODES, 25)
+    n = [int(k[1:]) for k in tout if k[0] == "C"]; print("dossiers par tranche de 10 000", sorted(C(x // 10000 for x in n).items()))
+    for h in ("https://mauritiuslii.org/gazettes/", "https://mauritiuslii.org/en/gazettes/", "https://labour.govmu.org/Pages/Registry-of-Associations.aspx"):
+        page(P, R, h, 40, re.compile("(?i)gazette|list|regist"))
