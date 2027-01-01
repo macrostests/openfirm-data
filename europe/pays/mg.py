@@ -65,21 +65,19 @@ def tableau(R, P, u, n=6):
         print(f"## {u} {type(x).__name__} {str(x)[:130]}", flush=True)
 
 
+def texte(b, a=0, n=2500):
+    t = re.sub(r"(?is)<(script|style|nav|header)\b.*?</\1>", " ", b.decode("utf-8", "replace")); t = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", t))); print("TEXTE", len(t), t[a:a + n], flush=True)
+
+
 def sonde(R):
-    import socket
     P = R.Poli()
-    for u in SITES:   # existence du nom seulement
-        h = urllib.parse.urlsplit(u).netloc
-        try:
-            a = socket.gethostbyname(h)
-        except Exception as x:
-            a = type(x).__name__
-        print(h, a, flush=True)
-    for u in ["https://bcmm.mg/donnees-tabulaires-3/", "https://bcmm.mg/carres-a-liberer-12-08-2026/", "https://www.ccifm.mg/membres.html", "https://edbm.mg/fr/zone-et-entreprise-franches",
-              "https://www.douanes.gov.mg/entreprise/personnes-habilitees-a-declarer/", "https://orinasa.edbm.mg/", "https://www.cnlegis.gov.mg/", "https://zef.edbm.mg/", "https://madagascar-tourisme.com/fr/", "https://www.itie.mg/",
-              "https://www.minae.gov.mg/", "https://www.midac.gov.mg/", "https://www.minsan.gov.mg/", "https://www.banky-foiben.mg/", "https://www.presidence.gov.mg/", "https://www.agoa.mg/", "https://www.fthm.mg/", "https://www.bianco-mg.org/", "https://samifin.gov.mg/"]:
-        c, e, b = page(R, P, u, tout=True, n=90)
-        if "bcmm" in u or "ccifm" in u:
-            t = re.sub(r"(?is)<(script|style).*?</\1>", " ", b.decode("utf-8", "replace")); t = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", t)); print("TEXTE", t[1500:4000], flush=True)
-    for f in ["2023/07/20230531154815-1.xls", "2026/02/Bloc_1065c.xls", "2021/05/dt-27-05-2021-1.xls", "2023/05/20230427110103-2.xlsx"]:
-        tableau(R, P, "https://bcmm.mg/wp-content/uploads/" + f)
+    for u in ["https://edbm.mg/fr/avis-de-constitution", "https://annuaire.tourisme.gov.mg/", "https://annuaire.tourisme.gov.mg/robots.txt", "https://www.ccifm.mg/membres/annuaire-en-ligne.html", "https://madagascar-tourisme.com/fr/agence-de-voyage-et-to/",
+              "https://orinasa.edbm.mg/statistic", "https://orinasa.edbm.mg/ressources", "https://madazef.edbm.mg/", "https://micc.gov.mg/", "https://www.banky-foibe.mg/", "https://www.justice.mg/", "https://www.primature.gov.mg/", "https://eiti.org/countries/madagascar"]:
+        c, e, b = page(R, P, u, tout="edbm" in u or "annuaire" in u, n=70)
+        if b:
+            texte(b)
+            print("SCRIPTS", re.findall(rb'(?i)(?:src|action)="([^"]+?(?:\.js|/)[^"]*)"', b)[:12], re.findall(rb"(?i)[\"'](/?(?:api|ajax|search|list)[^\"' ]{2,80})[\"']", b)[:12], flush=True)
+    for u in ["https://annuaire.tourisme.gov.mg/api/", "https://edbm.mg/sitemap.xml"]:
+        page(R, P, u)
+    tableau(R, P, "https://www.douanes.gov.mg/srcs/uploads/2020/10/liste_transitaires_2019.xls")
+    medias(R, P, "www.douanes.gov.mg"); medias(R, P, "micc.gov.mg"); medias(R, P, "www.banky-foibe.mg")
