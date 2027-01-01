@@ -87,24 +87,30 @@ OK_HOTE = "oknyir.kh.gov.hu"   # registre national des commerces. 31.12.2026, 18
 
 
 def sonde(R):
+    import subprocess
     P = R.Poli(pause=2, accord=(OK_HOTE,)); B = f"https://{OK_HOTE}"
-    def v(u, n=2500):
+    def v(u):
+        c, e, b = P.lire(u, timeout=60); print(f"[hu] {c} {len(b)} {e.get('Content-Type')} {u} cookies={[k.split('=')[0] for k in (e.get_all('Set-Cookie') or [])]}", flush=True); return b
+    b = v(B + "/documents/aszf.pdf"); open("/tmp/aszf.pdf", "wb").write(b)
+    try:
+        t = subprocess.run(["pdftotext", "-layout", "/tmp/aszf.pdf", "-"], capture_output=True).stdout.decode("utf-8", "replace")
+    except Exception:
         try:
-            c, e, b = P.lire(u, timeout=60)
-        except R.Refus as x:
-            print("[hu] REFUS", x, flush=True); raise
+            import pypdf; t = "\n".join(p.extract_text() for p in pypdf.PdfReader("/tmp/aszf.pdf").pages)
         except Exception as x:
-            print(f"[hu] {u} : {type(x).__name__} {str(x)[:200]}", flush=True); return ""
-        x = b.decode("utf-8", "replace"); print(f"[hu] {c} {len(b)} {e.get('Content-Type')} {u} captcha={'captcha' in x.lower()}", flush=True); print("   ", txt(x)[:n], flush=True); return x
-    v(B + "/robots.txt", 600)
-    x = v(B + "/"); print(liens(x, ".", 60), flush=True); print(R.masque_html(x)[:5000], flush=True)
-    print(re.findall(r'<script[^>]+src="([^"]+)"', x), flush=True)
-    vus = {"/"}
-    for a, t in liens(x, r"keres|uzlet|lista|nyilv|felt.tel|adatv|jogi|aszf|t.j.koz", 12):
-        u = urllib.parse.urljoin(B + "/", a)
-        if urllib.parse.urlsplit(u).netloc != OK_HOTE or u in vus or re.search(r"(?i)login|belep|regiszt", u):
-            continue
-        vus.add(u); y = v(u, 3000); print(R.masque_html(y)[:6000], flush=True); print(re.findall(r'<script[^>]+src="([^"]+)"', y), flush=True)
+            t = f"{type(x).__name__}"
+    t = re.sub(r"[ \t]+", " ", t); print("[aszf]", len(t), flush=True)
+    for m in re.finditer(r"(?i)robot|automat|let.lt|m.sol|felhaszn.l.si|tilos|adatb.zis|t.meges|ism.telt", t):
+        print("  ..", t[max(0, m.start() - 120):m.end() + 160].replace("\n", " "), flush=True)
+    print(t[:1500].replace("\n", " "), flush=True)
+    s = v(B + "/js/site.js").decode("utf-8", "replace")
+    for l in re.findall(r"(?i)[^\n]*(?:ajax|url:|captcha|antiforg|\.post\(|export|excel)[^\n]*", s)[:60]:
+        print("  js", l.strip()[:300], flush=True)
+    x = v(B + "/Kereses/Kereskedo").decode("utf-8", "replace")
+    x = re.sub(r"[0-9A-F]{60,}", lambda m: "<" + m.group(0)[:6] + ">", x)
+    for q in re.findall(r"(?s)<script(?![^>]*src)[^>]*>(.*?)</script>", x):
+        q = re.sub(r"\s+", " ", q); print("== script", len(q), q[:7000], flush=True)
+    f = x[x.find("keresoform"):]; print("== form", re.sub(r"\s+", " ", re.sub(r"(?s)<script.*?</script>", "", f))[:9000], flush=True)
 
 
 G = "https://www.govcenter.hu/uzlet/Public/Uzleteklista.aspx?onk_id="
