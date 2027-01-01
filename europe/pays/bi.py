@@ -1,42 +1,55 @@
-"""Burundi : recherche de listes officielles d'entreprises."""
-import re, html, io, urllib.parse
+"""Burundi. Pas de registre du commerce en ligne. Petites listes officielles :
+- Agence de Développement du Burundi (investburundi.bi), répertoires des exportateurs ;
+- Banque de la République du Burundi (brb.bi), établissements de paiement agréés.
+Contacts et téléphones non gardés. La liste fiscale de l'OBR (quitus 2025-2026) répond 404 au 01.01.2027 ; l'Office des mines (obm.bi) a refusé la lecture : ne pas le relire."""
+import hashlib, html, re
 
-MOTS = r"(?i)entrepris|soci[eé]t[eé]s|liste|r[eé]pertoire|fichier|registre|contribuable|agr[eé]|titulaire|fournisseur|op[eé]rateur|statisti|annuaire|quitus|publication"
-DEPART = [["https://obr.bi/"], ["https://www.investburundi.bi/"], ["https://www.armp.bi/"], ["https://insbu.bi/"], ["https://www.isteebu.bi/"], ["https://www.brb.bi/"], ["https://cfcib.bi/"], ["https://www.obm.bi/"]]
+ADB = "https://investburundi.bi/repertoires-des-exportateurs-burundais/"
+BRB = "https://www.brb.bi/node/2928"
+S1 = "Agence de Développement du Burundi, répertoires des exportateurs"
+S2 = "Banque de la République du Burundi, établissements de paiement agréés"
 
 
 def txt(c):
-    return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", re.sub(r"(?s)<(script|style)[ >].*?</\1>", " ", c)))).strip()
+    return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", c))).strip()
 
 
-def explorer(R, P, depart, maxi=7):   # page d'accueil, puis les pages dont le lien parle d'entreprises
-    file, vus, fichiers = list(depart), set(), set()
-    while file and len(vus) < maxi:
-        u = file.pop(0)
-        if u in vus: continue
-        vus.add(u)
-        try:
-            c, e, b = P.lire(u, timeout=60)
-        except R.Refus as x:
-            print("REFUS", u, x); return
-        except Exception as x:
-            print("ERREUR", u, type(x).__name__, str(x)[:120]); continue
-        x = b.decode("utf-8", "replace"); print("==", u, c, len(b), e.get("Content-Type"), "|", txt(x)[:350], "| lignes de tableau", len(re.findall("<tr", x)))
-        L = {}
-        for h, t in re.findall(r"(?s)<a[^>]+href=[\"']([^\"'#]+)[\"'][^>]*>(.*?)</a>", x):
-            L[urllib.parse.urljoin(u, html.unescape(h)).replace(" ", "%20")] = txt(t)[:60]
-        print("   liens", len(L), [(t, h[-70:]) for h, t in L.items() if h not in vus][:45] if len(vus) == 1 else "")
-        for h, t in L.items():
-            if re.search(r"(?i)\.(pdf|xlsx?|csv|docx?)(\?|$)", h):
-                if h not in fichiers: fichiers.add(h); print("   FICHIER", t, h)
-            elif re.search(MOTS, t + " " + h) and urllib.parse.urlsplit(h).netloc.replace("www.", "") == urllib.parse.urlsplit(u).netloc.replace("www.", "") and h not in vus:
-                file.append(h)
+def cle(s):
+    return re.sub(r"[\W_]", "", str(s or "").upper())
+
+
+def lignes(x):
+    return [[txt(q) for q in re.findall(r"(?s)<t[dh][^>]*>(.*?)</t[dh]>", l)] for l in re.findall(r"(?s)<tr[^>]*>(.*?)</tr>", x)]
+
+
+def lire(R):
+    P = R.Poli(); T = []
+    for _ in range(3):   # le site rend parfois un 503 passager
+        c, e, b = P.lire(ADB); x = b.decode("utf8", "replace")
+        if c == 200: break
+        R.time.sleep(20)
+    for t in re.findall(r"(?s)<table[^>]*>.*?</table>", x):
+        L = lignes(t)
+        if not L or L[0][:1] != ["Entreprise"]: continue
+        for l in L[1:]:
+            if len(l) == 4 and l[0] and cle(l[0]) != cle(l[3]) and not (cle(l[3]) and set(cle(q) for q in l[0].split()) == set(cle(q) for q in l[3].split())):   # un nom égal à celui du contact est une personne
+                T.append({"nom": l[0], "activite_brute": "Exportation : " + l[2] if l[2] else "Exportation", "source": S1})
+    n = len(T); c, e, b = P.lire(BRB)
+    for l in lignes(b.decode("utf8", "replace")):
+        if len(l) >= 4 and re.fullmatch(r"\d+", l[0]) and re.search(r"(?i)n\s*°?\s*\d", l[2]):
+            T.append({"nom": l[1], "activite_brute": "Établissement de paiement", "source": S2, "x_adresse": l[3] or None, "x_permis_brb": l[2], "ville": "Bujumbura" if "bujumbura" in l[3].lower() else None, "statut": "actif"})
+    return T, n
 
 
 def sonde(R):
-    P = R.Poli()
-    c, e, b = P.lire("https://www.brb.bi/"); x = b.decode("utf8", "replace"); print([(txt(t)[:70], h) for h, t in re.findall(r'(?s)<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>', x) if re.search(r"(?i)banque|microfin|agr[eé]|liste|[eé]tablissement|change|paiement", t)][:50])
-    for u in ("https://www.brb.bi/node/119", "https://www.brb.bi/node/120", "https://www.brb.bi/node/2928", "https://cfcib.bi/grandeentreprise.aspx", "https://cfcib.bi/chambresectorielle.aspx", "https://investburundi.bi/exportateurs/", "https://investburundi.bi/rapport/", "https://investburundi.bi/annonces/"):
-        try:
-            c, e, b = P.lire(u); x = b.decode("utf8", "replace"); t = txt(x); print("==", u, c, len(b), x.count("<tr"), t[700:2800]); print(sorted(set(h for h in re.findall(r'href="([^"]+)"', x) if re.search(r"(?i)[.](pdf|xlsx?|docx?)|liste", h)))[:25])
-        except R.Refus as q: print(u, q)
+    T, n = lire(R); print(n, len(T) - n); print([t["nom"] for t in T])
+
+
+def recolte(R):
+    T, n = lire(R)
+    if n < 30 or len(T) - n < 5:
+        raise RuntimeError(f"bi : {n} exportateurs, {len(T) - n} établissements, forme inattendue")
+    d = R.pd.DataFrame(T); d["k"] = d["nom"].map(cle); d = d[d["k"].str.len() > 2].drop_duplicates("k", keep="last"); d["numero"] = d.pop("k").map(lambda q: "LISTE-" + hashlib.sha1(q.encode()).hexdigest()[:12])
+    d["id"] = "bi:" + d["numero"]; d["pays"] = "bi"; d["statut"] = d["statut"].fillna("autre"); d["licence"] = "publication officielle, licence non précisée"; d["individuelle"] = False
+    print(f"[bi] {n} exportateurs, {len(T) - n} établissements de paiement, {len(d)} noms distincts", flush=True)
+    R.ecrire("bi", R.avec_ancienne("bi", R.avec_gleif("bi", d.reset_index(drop=True))), {"source": "ADB, BRB, Banque mondiale, GLEIF", "licence": "publication officielle, licence non précisée", "partiel": True, "note": "petites listes officielles réunies ; aucun registre public"})
