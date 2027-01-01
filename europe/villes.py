@@ -198,6 +198,7 @@ def pays(cli, cc):
     # 31.12, première vague : la ville est un arrondissement, une province ou porte un préfixe ; ramenée au lieu, pour la carte seulement
     LIEU = {
         # 1.01.2027, troisième et quatrième vagues
+        "ag": [(r"(?i)^(st\.? ?john['’]?s?( antigua)?|mckinnons)$", "Saint John’s")], "jm": [(r"(?i)^st\.? ann['’]?s bay$", "Saint Ann's Bay"), (r"(?i)^saint andrew$", "Kingston")],
         "kz": [(r"(?i)^.*[ ,](г|с|п|а)\.\s*([^,.]+)$", r"\2")],
         "vg": [(r"(?i)^.*(road ?town|tortola).*$|^(罗德镇|路镇|托托拉.*)$", "Road Town")],
         "ky": [(r"(?i)^.*(ge(o|r)(r|o)ge ?town|grand cayman|camana bay|seven mile).*$|^大开曼.*$", "George Town")],
