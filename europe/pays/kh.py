@@ -28,25 +28,20 @@ def voir(P, R, u, n=60, mot=None):
 def sonde(R):
     import subprocess
     P = R.Poli()
-    for u in ("https://cccbic.org/directory-listing", "https://cccbic.org/business/1020/droppii-cambodia"):
-        b = voir(P, R, u, 25, "business/|page=|cid=")
-        if b:
-            t = txt(b.decode("utf-8", "replace")); print("TXT", len(t), t[1200:3200])
-    for u in ("https://www.cambodiaip.gov.kh/en/official-gazettes/", "https://www.cambodiaip.gov.kh/en/official-gazette-2026/", "https://www.cambodiaip.gov.kh/en/official-gazette-2025/", "https://www.cambodiaip.gov.kh/en/official-gazette-2022/"):
-        voir(P, R, u, 70, r"(?i)gazette|\.pdf|week")
-    for u in ("https://www.tax.gov.kh/en/tax-payer", "https://www.tax.gov.kh/en/public-service", "https://www.tax.gov.kh/en/e-service", "https://www.tax.gov.kh/en/notice", "https://www.tax.gov.kh/en/document-form"):
-        voir(P, R, u, 60, r"(?i)list|search|check|enterprise|vat|taxpayer|stream|បញ្ជី|ស្វែង")
-    b = voir(P, R, "https://cambodiatrade.com/", 5)
-    x = H.unescape(b.decode("utf-8", "replace")) if b else ""; i = x.find("data-page="); print("CT", x[i:i + 800]); print(sorted(set(re.findall(r"https://cambodiatrade\.com/[a-z/-]+", x.replace("\\/", "/"))))[:80]); print(set(re.findall(r'"([a-zA-Z_]+)":', x)))
-    b = voir(P, R, "https://www.taftac-cambodia.org/", 5); x = b.decode("utf-8", "replace") if b else ""
-    i = x.lower().find("check out our map"); print("TAF", x[i - 500:i + 1500]); print(re.findall(r"(?i)(?:lat|longitude)[^<]{0,200}", x)[:5])
-    for u in ("https://ecommercelicensing.moc.gov.kh/main.c9139b9d493daa95.js", "https://mot.gov.kh/main-RPQXMWWR.js"):
+    def pdf(u, n=2500, saut=0):
         try:
-            x = P.lire(u)[2].decode("utf-8", "replace"); print("JS", u, len(x), sorted(set(re.findall(r"""["'`](https?://[^"'`\s]{5,120}|/?(?:api|v1|public|website)/[^"'`\s]{2,80})""", x)))[:80])
-        except Exception as e:
-            print("JS", u, e)
-    try:
-        b = P.lire("https://betterwork.org/wp-content/uploads/BFC-Active-factory-list-16Jul2026.pdf")[2]; open("/tmp/bfc.pdf", "wb").write(b)
-        t = subprocess.run(["pdftotext", "-layout", "/tmp/bfc.pdf", "-"], capture_output=True, text=True).stdout; print("BFC", len(t), t.count("\f")); print(t[:2500])
-    except Exception as x:
-        print("pdftotext", x)
+            c, e, b = P.lire(u, timeout=300)
+        except Exception as x:
+            print("PDF", u[-70:], type(x).__name__, x); return ""
+        open("/tmp/k.pdf", "wb").write(b); t = subprocess.run(["pdftotext", "-layout", "/tmp/k.pdf", "-"], capture_output=True, text=True).stdout
+        print("##PDF", u[-70:], c, len(b), "pages", t.count("\f"), "texte", len(t), "LTD", len(re.findall(r"(?i)\bltd", t)), "Cambodia", len(re.findall(r"(?i)cambodia", t))); print(t[saut:saut + n]); return t
+    t = pdf("https://www.cambodiaip.gov.kh/wp-content/uploads/2026/12/DIP-Weekly-Official-Gazette-Week-44-of-2026-30-Oct-2026.pdf", 9000)
+    k = len(t) // 2; print("=====MILIEU"); print(t[k:k + 5000]); print("=====FIN"); print(t[-3000:])
+    for m in list(re.finditer(r"(?i)cambodia", t))[40:48]:
+        print("--", t[max(0, m.start() - 500):m.end() + 100])
+    pdf("http://cambodiaip.gov.kh/wp-content/uploads/DocResources/33bee9a8-3846-4170-bb08-b476e4574bd6_e9e18593-8994-4a44-818e-1c9f313dbe17-kh.pdf", 3000, 20000)
+    voir(P, R, "https://www.cambodiaip.gov.kh/en/official-gazettesofficial-gazettes-2015official-gazettes-2016official-gazettes-2017case-studyip-pororouseful-linklist-of-agentsworld-ip-d", 40, "(?i)pdf|gazette|distrib|agent")
+    for u in ("https://www.cambodiaip.gov.kh/en/", "https://www.cambodiaip.gov.kh/en/official-gazette-2023/", "https://www.cambodiaip.gov.kh/en/official-gazette-2024/"):
+        voir(P, R, u, 12, r"(?i)\.pdf|distrib|exclusive|agent|search")
+    for u in ("https://www.tax.gov.kh/en/tax-payer-large", "https://www.tax.gov.kh/en/tax-payer-medium", "https://www.tax.gov.kh/en/notice"):
+        b = P.lire(u)[2].decode("utf-8", "replace"); t = txt(b); i = t.find("Notice") ; print("GDT", u, len(t), t[600:3500])
