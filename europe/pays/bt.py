@@ -56,7 +56,9 @@ def avis(R):
                 if re.search(r"(?i)\b(?:limited|ltd)$", x) and 8 < len(x) < 110 and len(re.findall(r"(?i)\blimited\b", x)) == 1:
                     n += 1; S[cle(x)] = (x, fin) if fin or cle(x) not in S else S[cle(x)]
         print(f"[bt] avis {f[:45]} : {len(L)} lignes de tableau, {n} sociétés", flush=True)
-    return S
+    gen = re.compile(r"(?i)^(?:(?:group|of|companies|company|construction|developers?|private|pvt|limited|ltd)\W*)+$"); ks = list(S)
+    bout = {k for k in ks if gen.match(S[k][0]) or any(len(j) > len(k) and j.endswith(k) for j in ks)}   # fin d'un nom coupé sur deux lignes
+    print(f"[bt] avis : {len(S)} noms, {len(bout)} bouts de nom écartés", flush=True); return {k: v for k, v in S.items() if k not in bout}
 
 
 def construire(R, maxi=None):
