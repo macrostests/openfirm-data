@@ -1,5 +1,6 @@
 """Maurice : listes de sociétés publiées par le registre (Corporate and Business Registration Department : droits annuels par société, avis de radiation),
 réunies par numéro de dossier, et liste des assujettis à la TVA (MRA). La recherche en ligne du registre (captcha) n'est pas utilisée."""
+# MauritiusLII (Government Gazette) : ne pas lire, son robots.txt interdit /gazettes/ dans un second groupe que R.permis ne voit pas.
 import json, re, subprocess, html as H, urllib.parse
 
 MOTS = re.compile(r"(?i)list|regist|licen[cs]|gazette|compan|strik|struck|remov|defunct|contractor|consultant|supplier|operator|export|member|director|xls|csv|award|dataset|download")
@@ -237,7 +238,7 @@ def construire(R, P):
             if len(n) > len(nom) and n.upper().startswith(nom.upper()):
                 nom = n
         let = re.match(r"[A-Z]+", k)[0]; c = x.get("cat", ""); g = x.get("source", "")
-        actif = x.get("tva") or x.get("liste", "") >= an or x.get("sans")
+        actif = x.get("tva") or x.get("liste", "") >= an   # une société vue seulement sur la liste « sans droits » de 2024 reste « autre » : avec elles le total dépasserait celui que le registre publie
         L.append({"numero": k, "nom": nom, "forme_brute": NAT.get(x.get("nature")) or LET.get(let) or {"F": "Foundation / Association"}.get(let, "(société, forme non précisée)"), "statut": "radie" if x.get("radie") else "actif" if actif else "autre",
                   "date_debut": x.get("debut"), "activite_brute": (x.get("act") or [None])[0], "source": g, "licence": LIC, "individuelle": False, "pays": "mu", "numero_registre": k,
                   "x_brn": x.get("brn"), "x_enseigne": x.get("enseigne") or None, "x_categorie": (CAT.get(c.rstrip("F").replace("GBC 1", "GBC"), c) + (" (foreign)" if c.endswith("F") else "")) if c else None,
@@ -272,7 +273,7 @@ def recolte(R):
     d = d.reset_index(drop=True); vieux = d.index >= nb; d = d[~(vieux & d["numero"].fillna("").astype(str).map(lambda x: brn(x) in ids if brn(x) else False))]
     print(f"[mu] base d'avant : {len(d) - nb} gardées après rapprochement des numéros BRN ; noms vides {int(d['nom'].fillna('').eq('').sum())} ; numéros en double {int(d['numero'].duplicated().sum())} ; date_debut {int(d['date_debut'].notna().sum())}, activité {int(d['activite_brute'].notna().sum())}, LEI {int(d['lei'].notna().sum())}", flush=True)
     R.ecrire("mu", d.reset_index(drop=True), {"source": "Corporate and Business Registration Department (listes officielles de sociétés) et Mauritius Revenue Authority (TVA)", "licence": LIC, "lu_le": R.time.strftime("%Y-%m-%d"), "registre": False, "partiel": True,
-             "note": "sociétés en vie d'après les listes annuelles du registre (droits dus, sans droits, pénalités) et la liste TVA ; « autre » = plus sur les listes récentes ; sociétés civiles, commerçants individuels et la plupart des radiées absents"})
+             "note": "sociétés en vie d'après les listes annuelles du registre (droits dus, pénalités) et la liste TVA ; « autre » = plus sur les listes récentes, état actuel inconnu ; sociétés civiles, commerçants individuels et la plupart des radiées absents"})
 
 
 def sonde(R):
@@ -282,8 +283,3 @@ def sonde(R):
         print(c, o[c].dropna().sample(12, random_state=3).tolist())
     print("noms courts", o[o["nom"].str.len() < 6]["nom"].head(20).tolist(), "sans suffixe", int((~o["nom"].str.contains(r"(?i)l[i.]?t|inc|llc|fund|cie|pcc")).sum()))
     l = avec_lei(R, o); print(l.tail(5).to_dict("records")[:3])
-    for u in ("https://mauritiuslii.org/robots.txt", "https://mauritiuslii.org/terms-of-use/", "https://mauritiuslii.org/terms/", "https://mauritiuslii.org/about/", "https://mauritiuslii.org/gazettes/", "https://mauritiuslii.org/gazettes/2020"):
-        t = page(P, R, u, 12, re.compile("(?i)/gazettes/20[0-9]+$|officialgazette|licen|terms|copyright|creativecommons"))
-        if t:
-            x = re.sub(r"\s+", " ", re.sub(r"(?s)<script.*?</script>|<style.*?</style>|<[^>]+>", " ", t))
-            print("   années", sorted(set(re.findall(r"/gazettes/(\d{4})", t))), "avis", len(set(re.findall(r'href="(/akn[^"]+|/en/akn[^"]+)"', t))), list(dict.fromkeys(re.findall(r'href="([^"]*akn[^"]+)"', t)))[:3]); print("   ", [x[max(0, m.start() - 120):m.start() + 200] for m in re.finditer(r"(?i)creative commons|non-commercial|copyright|crawl-delay|licen[cs]ed under", x)][:5])
