@@ -223,9 +223,16 @@ def assembler(R, pages=None, fiches=None):
 
 
 def sonde(R):
-    d = assembler(R, pages=3, fiches=30); R.pd.set_option("display.width", 250)
-    for s, g in d.groupby("source"):
-        print(s); print(g[[c for c in ("numero", "nom", "forme_brute", "statut", "date_debut", "code_postal", "ville", "activite_brute", "x_zone", "x_statut_juridique", "x_inscription_marches_fin") if c in d]].head(8).to_string(max_colwidth=32))
+    N = Navigateur(R, "RTL"); g = N.g
+    for tour in ("liste", "accueil"):
+        if tour == "accueil":
+            g.goto(TB, wait_until="load"); g.wait_for_timeout(3000)
+        print(tour, g.evaluate("()=>[typeof switchLangauge, typeof switchLanguage, [...document.querySelectorAll('a')].filter(a=>/LTR|nglish|ENGLISH/.test(a.outerHTML)).map(a=>a.outerHTML.replace(/\\s+/g,' ').slice(0,330)+' VISIBLE '+(a.offsetParent!==null))]"))
+        t = g.content()
+        for m in re.finditer(r"(?i)function\s+\w*lang\w*\s*\(|CTRL_STRDIRECTION", t):
+            print("  ", re.sub(r"\s+", " ", t[max(0, m.start() - 80):m.start() + 420]))
+        print("  scripts", re.findall(r'<script[^>]+src="([^"]+)"', t))
+    N.fin()
 
 
 def recolte(R):
