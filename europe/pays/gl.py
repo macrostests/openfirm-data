@@ -4,17 +4,16 @@ import io, json, re
 
 def sonde(R):
     P = R.Poli()
-    import subprocess
-    for u in ("https://data.geus.dk/geonetwork/srv/api/records/00fcb7fa-757c-4b76-9cdd-6b42f64c1d24/formatters/xml?approved=true", "https://traveltrade.visitgreenland.com/provider-search/", "https://sulisitsisut.gl/en/members/", "https://sulisitsisut.gl/wp-json/wp/v2/types", "https://www.businessingreenland.gl/da/turismelicens", "https://www.businessingreenland.gl/da",
-              "https://aka.gl/da/erhverv/ny-virksomhed/find-virksomhed", "https://naalakkersuisut.gl/-/media/departementer/fiskeri_fangst/tac/da/fordeling-havgende-kvoter-2025_da.pdf", "https://naalakkersuisut.gl/-/media/departementer/fiskeri_fangst/tac/da/2023-oversigt-over-fordeling-af-havgende-kvoter-2023-dkdocx.pdf", "https://govmin.gl/supplier-platform/", "https://sulinal.nanoq.gl/"):
+    for u in ("https://www.businessingreenland.gl/da/turismelicens/turismelicens-og-dispensationer", "https://www.businessingreenland.gl/da/eksport-af-is-og-vand/tildelte-licenser", "https://traveltrade.visitgreenland.com/provider-search/", "https://sulisitsisut.gl/en/members/", "https://traveltrade.visitgreenland.com/providers/air-greenland/", "https://naalakkersuisut.gl/-/media/departementer/fiskeri_fangst/tac/da/fordeling-havgende-kvoter-2025_da.pdf"):
         try:
-            k, en, b = P.lire(u, entetes={"Accept": "application/xml"} if "geus" in u else None, timeout=60); print("==", k, len(b), en.get("Content-Type"), u)
+            k, en, b = P.lire(u, timeout=60); print("==", k, len(b), en.get("Content-Type"), u)
             if b[:4] == b"%PDF":
-                open("/tmp/q.pdf", "wb").write(b); t = subprocess.run(["pdftotext", "-layout", "/tmp/q.pdf", "-"], capture_output=True).stdout.decode("utf-8", "replace"); print(len(t), t[:2500]); continue
-            t = b.decode("utf-8", "replace")
-            if "json" in (en.get("Content-Type") or ""): print(list(json.loads(t))[:60]); continue
-            print("   liens", sorted({x for x in re.findall(r'(?:href|src|action|data-[a-z-]+)="([^"]+)"', t) if re.search(r"(?i)cvr|licen|liste|medlem|member|provider|xls|csv|api|wfs|supplier|directory", x) and len(x) < 250 and not re.search(r"\.(?:css|png|jpe?g|svg|webp)|linkedin|gstatic", x)})[:30])
-            print("   ", re.findall(r"https?://[^\s<>\"']*(?:wfs|ows|mapserver|download)[^\s<>\"']*", t)[:10], "CVR à 8 chiffres", len(set(re.findall(r"(?<!\d)\d{8}(?!\d)", t))))
-            print("   ", re.sub(r"\s+", " ", re.sub(r"(?s)<(script|style).*?</\1>|<[^>]+>", " ", t))[600:2300])
+                try:
+                    import pypdf; t = "\n".join(p.extract_text() for p in pypdf.PdfReader(io.BytesIO(b)).pages); print(len(t)); [print(t[a:a + 1000]) for a in range(0, 3000, 1000)]
+                except ImportError:
+                    print("pas de lecteur PDF")
+                continue
+            t = b.decode("utf-8", "replace"); print("tables", t.count("<table"), "lignes", t.count("<tr"), "fiches", len(set(re.findall(r"/providers/([a-z0-9-]+)/", t))), "ApS", len(re.findall(r"(?i)\b(?:aps|a/s|i/s|ivs)\b", t)), "fichiers", sorted(set(re.findall(r"https?://[^\"'\\\\ <>]+\.(?:pdf|xlsx?|csv)", t)))[:12], "dispositions", re.findall(r"(?i)(?:terms|privacy|copyright)[^<\"]{0,80}", t)[:4])
+            x = re.sub(r"\s+", " ", re.sub(r"(?s)<(script|style).*?</\1>|<[^>]+>", " ", t)); j = max(x.rfind("Læs op"), 0) or (x.find("Explore All") if "provider-search" in u else x.find("Overview") if "members" in u else 0); [print("  ", x[j:j + 3300][a:a + 1100]) for a in (0, 1100, 2200)]
         except Exception as x:
             print("==", u, type(x).__name__, str(x)[:120])
