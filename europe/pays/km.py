@@ -63,7 +63,7 @@ def garder_lei(R, cc, d):   # même nom dans la base d'avant : identifiant LEI, 
         raise
     cle = lambda s: s.fillna("").str.upper().str.replace(r"[^\w]", "", regex=True)
     a = a[a["lei"].notna()].assign(k=lambda x: cle(x["nom"])).drop_duplicates("k", keep=False).set_index("k"); k = cle(d["nom"]); seul = ~k.duplicated(keep=False)
-    for c in ("lei", "date_debut", "code_postal", "ville", "statut"):
+    for c in ("lei", "date_debut", "code_postal", "ville"):
         v = k.map(a[c]).where(seul); d[c] = v.where(v.notna(), d[c] if c in d else None)
     print(f"[{cc}] LEI repris de la base d'avant : {d['lei'].notna().sum()}", flush=True)
     return d

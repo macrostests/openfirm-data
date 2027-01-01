@@ -668,7 +668,7 @@ def gleif():
         if len(cc) != 2 or cc in NATIONAUX:
             continue
         a_nous = r2_json(f"{cc}/stats.json")   # 23.12 : une base nationale, même oubliée dans NATIONAUX, n'est jamais remplacée par le socle (une panne R2 arrête la tâche)
-        if a_nous and "GLEIF" not in (a_nous.get("source") or ""):
+        if a_nous and (par_pays(cc) or not (a_nous.get("source") or "").startswith("GLEIF (socle")):   # 1.01.2027 : « GLEIF » cité parmi les sources d'une base nationale ne la livre plus au socle
             proteges.append(cc); continue
         out = pd.DataFrame({"pays": cc, "numero": g["LEI"], "nom": g["Entity.LegalName"], "forme_brute": g["Entity.LegalForm.EntityLegalFormCode"],
                             "statut": g["Entity.EntityStatus"].map({"ACTIVE": "actif", "INACTIVE": "radie"}).fillna("autre"),
