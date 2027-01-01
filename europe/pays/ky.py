@@ -187,11 +187,13 @@ def reunir(R, cc, avis, note, sources):
     R_ = lambda s: s.fillna("").astype(str).str.upper().str.replace(r"^0+|[^\w]", "", regex=True)
     connus = set(R_(a["numero_registre"])) - {""}
     libre = ~d["_lei"].eq(True); d = d[~(libre & R_(d["numero"]).isin(connus))]
-    g = d[["nom", "_k"] + [x for x in ("x_giin", "x_cik", "x_sic", "x_adresse", "x_anciens_noms", "x_numero_uk", "activite_brute", "numero_registre") if x in d]]
+    g = d[["nom", "_k"] + [x for x in ("x_giin", "x_cik", "x_sic", "x_adresse", "x_anciens_noms", "x_numero_uk", "activite_brute", "numero_registre", "x_licence", "x_licence_fin", "x_noms_commerciaux") if x in d]]
     libre = ~d["_lei"].eq(True); d = d[~libre | (~d["_k"].duplicated() & d["_k"].ne(""))].copy()
-    for x in ("x_giin", "x_cik", "x_sic", "x_adresse", "x_anciens_noms", "x_numero_uk", "activite_brute", "numero_registre"):   # ce qu'une autre liste sait de la même société
+    for x in ("x_giin", "x_cik", "x_sic", "x_adresse", "x_anciens_noms", "x_numero_uk", "activite_brute", "numero_registre", "x_licence", "x_licence_fin", "x_noms_commerciaux"):   # ce qu'une autre liste sait de la même société
         if x in g:
             s = g.dropna(subset=[x]).drop_duplicates("_k").set_index("_k")[x]; d[x] = d[x].where(d[x].notna(), d["_k"].map(s))
+    if "x_licence_fin" in d:
+        d.loc[d["statut"].eq("autre") & (d["x_licence_fin"].fillna("") >= __import__("time").strftime("%Y-%m-%d")), "statut"] = "actif"
     d = d.drop_duplicates("numero"); d["pays"] = cc; d["id"] = cc + ":" + d["numero"].astype(str)
     i = d["individuelle"] if "individuelle" in d else None
     d["individuelle"] = [None if s == "nom" else False for s in (d["_type"] if "_type" in d else [""] * len(d))]
@@ -250,15 +252,7 @@ def tables_ky(R, P, voirplus=False):
 
 
 def sonde(R):
-    P = R.Poli(); v = lambda *a, **k: voir(P, *a, **k)
-    import urllib.parse
-    b = P.lire("https://busreg.gov.tc/busreg/SearchBusinessLicence.aspx")[2].decode("utf-8", "replace")
-    q = {k: re.search(rf'id="{k}" value="([^"]*)"', b)[1] for k in ("__VIEWSTATE", "__VIEWSTATEGENERATOR", "__EVENTVALIDATION")}
-    try:
-        b = P.lire("https://busreg.gov.tc/busreg/SearchBusinessLicence.aspx", data=urllib.parse.urlencode({**q, "TextBoxSearch": "ltd", "ButtonSearch": "Search"}).encode())[2].decode("utf-8", "replace")
-        print(len(b), re.findall(r"__doPostBack[^)]*[)]", b)[-15:], texte(b)[-900:])
-    except Exception as x:
-        print(type(x).__name__, x)
+    d = communs(R); print(d.groupby(["pays", "source"]).size())
 
 
 def recolte(R):
