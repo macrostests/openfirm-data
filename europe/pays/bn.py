@@ -34,14 +34,19 @@ def texte(b):
 
 
 def fiches(t, genre):
-    """Une fiche par numéro d'ordre attendu (1, 2, 3...) ; ni téléphone ni adresse électronique."""
-    F, n, cur = [], 1, None
+    """Une fiche par ligne d'en-tête (numéro KPN, deux dates, ou numéro d'ordre et date pour les afficheurs) ; ni téléphone ni adresse électronique."""
+    F, n, cur, sans = [], 0, None, []
+    D = r"\d{1,2} [A-Z][a-z]{2} \d{4}"
     for l in t.replace("\f", "\n").split("\n"):
-        m = re.match(r"\s{0,14}(\d{1,4})\.?\s{1,14}(\S.*)$", l)
-        if m and int(m.group(1)) == n and (re.search(r"KPN-\d|\d{1,2} [A-Z][a-z]{2} \d{4}", l)):
-            cur = {"l": [m.group(2)], "suite": []}; F.append(cur); n += 1; continue
+        m = re.match(r"\s{0,14}(\d{1,4})\.?\s{1,14}(\S.*)$", l); num = bool(m and n < int(m.group(1)) <= n + 4)
+        if re.search(r"KPN-\d", l) if genre in ("constructeur", "entrepreneur") else len(re.findall(D, l)) >= 2 if genre == "fournisseur" else num and re.search(D, l):
+            n = int(m.group(1)) if num else n + 1
+            if not num:
+                sans.append(l)
+            cur = {"l": [m.group(2) if num else l.strip()], "suite": [], "av": not num and cur["suite"][-1:] if cur else []}; F.append(cur); continue
         if cur is not None and l.strip() and not re.search(r"(?i)muka surat|senarai (?:pendaftaran|syarikat)|di kementerian|nama ?syarikat|^\s*Tarikh", l):
             cur["suite"].append(l)
+    fiches.sans = [(x, f["av"]) for x, f in zip(sans, [f for f in F if f["av"]])]; print(f"[bn] {genre} : dernier numéro d'ordre {n}, {len(sans)} en-têtes sans numéro lisible", flush=True)
     R = []
     for f in F:
         t1 = f["l"][0]; c = re.split(r"\s{2,}", t1)
@@ -103,16 +108,10 @@ def banque(P, maxi=200):
 def sonde(R):
     P = R.Poli()
     subprocess.run("which pdftotext || (sudo apt-get update -qq && sudo apt-get install -yqq poppler-utils)", shell=True, stdout=subprocess.DEVNULL)
-    T = ministere(P); d = R.pd.DataFrame(T); print(d.groupby("genre").agg(["count", "nunique"])[["nom", "kpn"]].to_string())
-    print(d.groupby("genre").tail(3)[["nom", "kpn", "du", "au", "cat", "adr"]].to_string(max_colwidth=70)); print(list(d.loc[d["nom"].str.len().ge(50) | d["nom"].str.len().le(5), "nom"])[:25], "sans adresse", int(d["adr"].eq("").sum()))
-    for f in LISTES:
-        t = texte(P.lire(f"{MOD}/wp-content/uploads/2026/03/SENARAI-SYARIKAT-{f}.pdf", timeout=300)[2]); g = [x for x in T if x["genre"] == LISTES[f]]; k = len(g) + 1
-        print(f, "suivant attendu", k, [l[:170] for l in t.replace("\f", "\n").split("\n") if re.match(rf"\s*{k}\.?\s", l)][:6])
-    x = P.lire(MOD + "/syarikat-profesional-berdaftar/")[2].decode("utf-8", "replace")
-    for u, t in liens(x, MOD):
-        if re.search(r"Khidmat|Makmal|Pemaju|Pengimport", t) and u.endswith(".pdf"):
-            try:
-                z = texte(P.lire(u, timeout=300)[2]); l = [q for q in z.split("\n") if q.strip()]; print("##", t, u.split("uploads/")[-1], z.count("\f"), "pages", len(l), "lignes"); print("\n".join(q[:190] for q in l[:22]))
-            except Exception as e:
-                print("##", t, type(e).__name__, str(e)[:100])
-    b = R.pd.DataFrame(banque(P)); print(b.groupby("cat").head(2).to_string(max_colwidth=60)); print(len(b), b["nom"].nunique(), "déjà au ministère", len(set(map(cle, b["nom"])) & set(map(cle, d["nom"]))))
+    for f, g in LISTES.items():
+        t = texte(P.lire(f"{MOD}/wp-content/uploads/2026/03/SENARAI-SYARIKAT-{f}.pdf", timeout=300)[2]); r = fiches(t, g); d = R.pd.DataFrame(r)
+        print(g, len(r), "sans date", int(d["au"].isna().sum()), "KPN différents", d["kpn"].nunique(), "No Siri", len(re.findall(r"(?i)no ?siri", t)), "noms courts", list(d.loc[d["nom"].str.len().le(4), "nom"])[:10], "longs", list(d.loc[d["nom"].str.len().ge(48), "nom"])[:10])
+        for x, av in fiches.sans[:6]:
+            print("   sans numéro :", x[:150], "| avant :", [q[:120] for q in av])
+        L = t.split("\n"); k = [i for i, l in enumerate(L) if re.search(r"KPN-\d|\d{4}\s+\d{1,2} [A-Z][a-z]{2} \d{4}", l)][2:4]; print("\n".join(l[:160] for l in L[k[0] - 3:k[0] + 14]) if k else "")
+        print(d.sample(min(6, len(d)), random_state=3)[["nom", "kpn", "du", "au", "cat", "adr"]].to_string(max_colwidth=70)); del d
