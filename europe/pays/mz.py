@@ -15,27 +15,12 @@ def sonde(R):
         except Exception as x:
             print("==", u, type(x).__name__, str(x)[:150], flush=True)
     txt = lambda t: re.sub(r"\s+", " ", re.sub(r"(?s)<(style|script).*?</\1>|<[^>]+>", " ", t or ""))
-    B = "https://www.ufsa.gov.mz/query/"
-    for h in ("https://inm.gov.mz/", "http://www.inm.gov.mz/", "https://portal.inm.gov.mz/", "https://www.justica.gov.mz/", "https://mozambiqueminingcadastre.revenuedev.org/"): voir(h, r"(?i)produt|shop|bolet", 30)
-    for u in ("Busca_adjudicacao.php?dado=", "Busca_ajustes_directos.php?dado=", "Busca_ajustes_directos.php?dado=2024", "Busca_adjudicacao.php?dado=LDA"):
-        t = voir(B + u) or ""; L = [l for l in R._lignes_html(t) if len(l) > 3]; print(len(L), R.pd.Series([len(l) for l in L]).value_counts().to_dict()); print(L[:3]); print(L[-2:])
-    T = {}
-    def lit(p, q):
-        try:
-            c, e, b = P.lire(B + "Busca_inscritoscef.php?" + urllib.parse.urlencode({"provincia": p, "dado": q}), timeout=180)
-        except Exception as x:
-            print(p, q, type(x).__name__, str(x)[:80]); return 0
-        L = [l for l in R._lignes_html(b.decode("latin-1")) if len(l) >= 5 and re.fullmatch(r"20\d\d[A-Z]\d+", l[0])]; av = len(T); T.update({l[0]: l[1:5] for l in L}); print(p, repr(q), c, len(b), len(L), "+", len(T) - av, flush=True); return len(L)
-    for p in ("CABO DELGADO", "CIDADE DE MAPUTO", "GAZA", "INHAMBANE", "MANICA", "MAPUTO", "NAMPULA", "NIASSA", "SOFALA", "TETE", "ZAMBÉZIA", ""):
-        if lit(p, "") >= 9990:
-            for y in range(2012, 2027):
-                if lit(p, str(y)) >= 9990:
-                    for a in "AB":
-                        lit(p, f"{y}{a}")
-    d = R.pd.DataFrame([(k, *v) for k, v in T.items()], columns=["cert", "nom", "nuit", "prov", "date"]); print(len(d), d["nuit"].nunique(), d["nuit"].str[0].value_counts().to_dict(), d["nuit"].str.len().value_counts().to_dict(), d["cert"].str[:5].value_counts().sort_index().to_dict())
-    R.r2().download_file("openfirm-site", "_state/europe/mz/entreprises.parquet", "/tmp/anc.parquet"); a = R.pd.read_parquet("/tmp/anc.parquet"); print("base", len(a), a["source"].value_counts().to_dict(), a["statut"].value_counts().to_dict())
-    n = set(d.loc[d["nuit"].str.match(r"4\d{8}$"), "nuit"]); k = set(a["numero"].astype(str)); print("NUIT 4 lus", len(n), "déjà connus", len(n & k), "nouveaux", len(n - k))
-    for u in ("https://api.github.com/repos/ANCIR/mozambique", "https://api.github.com/repos/ANCIR/mozambique/git/trees/HEAD?recursive=1"):
-        j = json.loads(voir(u) or "{}"); print(j.get("license"), j.get("description"), j.get("pushed_at"), [(x["path"], x.get("size")) for x in j.get("tree", []) if re.search(r"(?i)csv|json|xls|read|licen|sql", x["path"])][:60])
-    for q in ("contribuintes", "empresas", "lista", "devedor"):
-        t = voir("https://www.inss.gov.mz/wp-json/wp/v2/media?per_page=60&_fields=source_url&search=" + q) or ""; print(re.findall(r'uploads[^"]+\.(?:pdf|xlsx?|csv)', t)[:60])
+    G = "https://raw.githubusercontent.com/ANCIR/mozambique/HEAD/"
+    for u in ("README.md", "src/hermes_cleanup.sql", "src/flexicadastre_cleanup.sql", "src/corpwatch_cleanup.sql", "src/dedupe.sql", "src/setup.sql", "src/finalize.sql"):
+        c, e, b = P.lire(G + u); t = b.decode("utf-8", "replace"); print("=====", u, c, len(b)); [print(l[:700]) for l in t.splitlines()[:170]]
+    import io
+    for u in ("data/dedupe/companies.csv", "data/company_aliases.csv", "data/refine_out.csv", "data/dedupe/persons.csv"):
+        c, e, b = P.lire(G + u, timeout=200); d = R.pd.read_csv(io.BytesIO(b), dtype=str, on_bad_lines="skip"); print("=====", u, len(d)); print([(k, round(d[k].notna().mean(), 2), d[k].nunique()) for k in d.columns])
+        if "persons" not in u:
+            print([(k, d[k].value_counts().head(8).to_dict()) for k in d.columns if d[k].nunique() < 300]); print(d.head(4).to_dict("records") if "compan" in u else "")
+    t = P.lire("https://www.ufsa.gov.mz/query/Busca_adjudicacao.php?dado=", timeout=200)[2].decode("latin-1"); print(repr(t[:2500])); print(len(set(re.findall(r"\b4\d{8}\b", t))))
