@@ -44,7 +44,7 @@ def villes_geonames():
         b = get("https://download.geonames.org/export/dump/cities1000.zip")
         with zipfile.ZipFile(io.BytesIO(b)) as zf:
             _villes = pd.read_csv(zf.open("cities1000.txt"), sep="\t", header=None, dtype=str, quoting=3,
-                                  usecols=[1, 2, 3, 4, 5, 7, 8, 14], names=["nom", "ascii", "autres", "lat", "lon", "code", "pays", "pop"])
+                                  usecols=[1, 2, 3, 4, 5, 7, 8, 10, 14], names=["nom", "ascii", "autres", "lat", "lon", "code", "pays", "adm1", "pop"])
         _villes = _villes[_villes["code"] != "PPLX"]   # pas les quartiers (Soho, Kallio…) : seulement les villes
         _villes["pop"] = pd.to_numeric(_villes["pop"], errors="coerce").fillna(0)
     return _villes
@@ -75,8 +75,8 @@ def postaux(cc):
             continue
         with zipfile.ZipFile(io.BytesIO(b)) as zf:
             f = [n for n in zf.namelist() if n.lower().endswith((".txt", ".csv")) and "readme" not in n.lower()][0]
-            d = pd.read_csv(zf.open(f), sep="\t", header=None, dtype=str, quoting=3, usecols=[1, 2, 9, 10],
-                            names=["cp", "lieu", "lat", "lon"])
+            d = pd.read_csv(zf.open(f), sep="\t", header=None, dtype=str, quoting=3, usecols=[1, 2, 4, 9, 10],
+                            names=["cp", "lieu", "etat", "lat", "lon"])
         d["cle"] = d["cp"].str.upper().str.replace(r"\s+", "", regex=True)
         print(f"[{cc}] GeoNames {nom} : {len(d)} codes postaux", flush=True)
         return d.drop_duplicates("cle")
@@ -115,7 +115,10 @@ def agreger(cc, pts):
         g["vlat"] = np.where(proche, vl[j], g["lat"]); g["vlon"] = np.where(proche, vo[j], g["lon"])
     else:
         g["ville"], g["vlat"], g["vlon"] = g["lieu"], g["lat"], g["lon"]
-    h = g.groupby("ville").agg(lat=("vlat", "first"), lon=("vlon", "first"), n=("n", "sum")).sort_values("n", ascending=False)
+    if cc.startswith("us-"):   # 1.01.2027 : deux villes de même nom dans deux États ne sont plus réunies
+        h = g.assign(a=g["vlat"].round(), o=g["vlon"].round()).groupby(["ville", "a", "o"]).agg(lat=("vlat", "first"), lon=("vlon", "first"), n=("n", "sum")).sort_values("n", ascending=False).reset_index().set_index("ville")
+    else:
+        h = g.groupby("ville").agg(lat=("vlat", "first"), lon=("vlon", "first"), n=("n", "sum")).sort_values("n", ascending=False)
     return [[str(k), round(float(r.lon), 4), round(float(r.lat), 4), int(r.n)] for k, r in h.head(GARDER).iterrows()], int(len(pts))
 
 
@@ -255,7 +258,25 @@ def pays(cli, cc):
                     brut.setdefault(norm_brut(a), (r.nom, r.lat, r.lon))
                     if a[-1:] in ("市", "縣"):
                         brut.setdefault(a[:-1], (r.nom, r.lat, r.lon))
-        m = reste["ville"].map(lambda x: idx.get(norm(x)) or brut.get(str(x).strip()) or brut.get(str(x).strip()[:-1])
+        if cc.startswith("us-"):   # 1.01.2027 : un nom de ville est d'abord cherché dans l'État (« Newark » partait au Delaware, « Lakewood » dans l'État de Washington) ; ailleurs, seulement une ville de plus de 100 000 habitants
+            e = cc[3:].upper(); idx, brut = {}, {}; z = v[v["adm1"] == e]; A = {"twp": "township", "mt": "mount", "st": "saint", "ft": "fort", "n": "north", "s": "south", "e": "east", "w": "west", "so": "south", "no": "north", "hts": "heights", "spgs": "springs", "bch": "beach", "pk": "park", "jct": "junction", "ctr": "center", "vlg": "village", "boro": "borough"}
+            plein = lambda x: re.sub(r" (township|borough|" + e.lower() + r")$", "", " ".join(A.get(w, w) for w in norm(x).split()))
+            for w in z.itertuples():
+                for k in (norm(w.ascii), plein(w.ascii)):
+                    idx.setdefault(k, (w.nom, w.lat, w.lon))
+            q = postaux(cc); q = q[q["etat"] == e].dropna(subset=["lat", "lon", "lieu"])
+            for w in q.itertuples():
+                for k in (norm(w.lieu), plein(w.lieu)):
+                    idx.setdefault(k, (w.lieu, w.lat, w.lon))
+            hors = {}
+            for w in v[v["pop"] >= 100000].itertuples():
+                hors.setdefault(norm(w.ascii), (w.nom, w.lat, w.lon))
+            hors["new york"] = hors.get("new york city"); dedans = reste["ville"].map(lambda x: (norm(x) in idx) or (plein(x) in idx))
+            print(f"[{cc}] villes trouvées dans l'État {int(dedans.sum())}, ailleurs {int((~dedans & reste['ville'].map(lambda x: norm(x) in hors)).sum())}", flush=True)
+            idx = {**hors, **idx}; AB = plein
+        else:
+            AB = norm
+        m = reste["ville"].map(lambda x: idx.get(norm(x)) or idx.get(AB(x)) or brut.get(str(x).strip()) or brut.get(str(x).strip()[:-1])
                                or brut.get(norm_brut(x)))
         print(f"[{cc}] villes non trouvées (les plus fréquentes) : {reste['ville'][~m.notna().values].value_counts().head(25).to_dict()}", flush=True)
         ok = m.notna()
