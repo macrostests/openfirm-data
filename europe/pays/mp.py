@@ -1,12 +1,23 @@
-# Mariannes du Nord : annuaire public du registre des sociétés (portail de dépôt du registraire) ; listes officielles et fédérales à défaut
+# Mariannes du Nord : annuaire public du registre des sociétés (portail de dépôt du registraire)
 
 
 def sonde(R):
     import re, json
-    P = R.Poli(); B = "https://efs.registrar.cnmi.gov/assets/"; L = lambda x: P.lire(B + x)[2].decode("utf8", "replace")
-    def dit(s):
-        for i in range(0, len(s), 1000): print("|", s[i:i + 1000])
-    d = L("Directory-D3lkGBQp.js"); dit(d); s = L("core-CCb-fEHC.js")
-    i = s.find("async function $(e,t)"); dit(s[i - 3500:i + 9000])
-    for x in re.finditer(r"knackPublic|publicDirectory|searchDirectory|[Dd]irectory", s): print(">", s[max(0, x.start() - 150):x.end() + 250])
-    i = L("index-Bxv-Veki.js"); print([i[max(0, x.start() - 200):x.end() + 300] for x in re.finditer(r"/directory", i)][:4])
+    P = R.Poli(pause=3); U = "https://efs.registrar.cnmi.gov/api/apps/6ab5a00b8c3d57b3eb4c2f1a/functions/knackPortalRead"
+    def op(**q):
+        c, e, b = P.lire(U, data=json.dumps(q).encode(), entetes={"Content-Type": "application/json"}, timeout=90); print("##", q, c, len(b))
+        try:
+            return json.loads(b)
+        except ValueError:
+            print(b[:400]); return {}
+    for p in (1, 2):
+        j = op(op="publicDirectory", page=p, rowsPerPage=25, sortField="businessName", sortDir="asc"); print({k: (v if k != "records" else len(v)) for k, v in j.items()})
+        r = j.get("records") or []
+        for x in r[:3]: print(json.dumps(x)[:900])
+    if r:
+        j = op(op="publicBusiness", recordId=r[0]["id"]); print(json.dumps(j)[:1500])
+    for x in ("BusinessDetail-2N4_JI6b.js", "BusinessDetails-xxSrdG__.js"):
+        s = P.lire("https://efs.registrar.cnmi.gov/assets/" + x)[2].decode("utf8", "replace")
+        print(x, [s[max(0, m.start() - 300):m.end() + 1500] for m in re.finditer("publicBusiness", s)][:1])
+    s = P.lire("https://efs.registrar.cnmi.gov/assets/core-CCb-fEHC.js")[2].decode("utf8", "replace")
+    print([s[max(0, m.start() - 100):m.end() + 900] for m in re.finditer(r"business:\{", s)][:3])
