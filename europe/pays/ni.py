@@ -134,8 +134,23 @@ def lire_tout(R, P, persona):
     return [l for k in sorted(L) for l in L[k]]
 
 
+def repare(s):   # page des zones franches : le huitième bit des octets UTF-8 est perdu (« ó » devenu « C3 »), remis quand le contexte ne laisse pas de doute
+    s = re.sub(r"b[\x00-\x1f][\x00-\x3f]", " ", s or "")
+    s = re.sub(r"C([\x00-\x1f])", lambda m: bytes([0xC3, ord(m[1]) | 0x80]).decode(), s)
+    return re.sub(r"\s+", " ", re.sub(r"(?<=[a-z])C([!)\-31:<])(?=[a-z]|\b|$)", lambda m: bytes([0xC3, ord(m[1]) | 0x80]).decode(), s)).strip(" -:\n")
+
+
+def zones_franches(R, P):   # annuaire officiel des zones franches (CNZF) : ni gérants, ni contacts, ni téléphones
+    import json
+    c, e, b = P.lire("https://cnzf.gob.ni/Directorio-Zonas-Francas.html"); t = b.decode("utf-8", "replace")
+    z, _ = json.JSONDecoder(strict=False).raw_decode(t[t.index("const EMPRESAS = ") + 17:]); pd = R.pd
+    d = pd.DataFrame([{k: repare(str(x.get(k) or "")) or None for k in ("ruc", "nombre", "estatus", "tipo", "departamento", "municipio", "sector", "clasificacion", "pais", "fechaAprobacion", "direccion")} for x in z])
+    d["ruc"] = d["ruc"].fillna("").str.upper().str.replace(r"[^0-9A-Z]", "", regex=True); print("[ni] zones franches", len(d), "états", d["estatus"].value_counts().to_dict(), "formes", d["ruc"].map(R.masque).value_counts().head(6).to_dict(), "restes", int(d["nombre"].fillna("").str.contains(r"[a-z]C[^\w\s]|[\x00-\x1f]").sum()), flush=True)
+    return d[d["ruc"].str.fullmatch(r"J\d{13}") & d["nombre"].notna()].drop_duplicates("ruc")
+
+
 def recolte(R):
-    P = R.Poli(); L = [(*l, k) for k in ("JURIDICA", "ENTIDADPUBLICA") for l in lire_tout(R, P, k)]; pd = R.pd
+    P = R.Poli(); Z = zones_franches(R, P); L = [(*l, k) for k in ("JURIDICA", "ENTIDADPUBLICA") for l in lire_tout(R, P, k)]; pd = R.pd
     d = pd.DataFrame(L, columns=["ruc", "nom", "ville", "etat", "type"]); print("[ni] lignes", len(d), "états", d["etat"].value_counts().to_dict(), flush=True)
     d["ruc"] = d["ruc"].fillna("").str.upper().str.replace(r"[^0-9A-Z]", "", regex=True); print("[ni] formes de numéro", d["ruc"].map(R.masque).value_counts().head(12).to_dict(), "J :", int(d["ruc"].str.fullmatch(r"J\d{13}").sum()), flush=True)
     d = d[d["ruc"].str.fullmatch(r"J\d{13}|\d{10}")]   # RUC de société (J) ou ancien RUC à dix chiffres ; un numéro de cédula n'est pas gardé
@@ -144,22 +159,18 @@ def recolte(R):
     src = "SISCAE, Registro de Proveedores del Estado (Ministerio de Hacienda y Crédito Público)"; lic = "licence non précisée (registre public officiel)"
     o = pd.DataFrame({"id": "ni:" + d["ruc"], "pays": "ni", "numero": d["ruc"], "nom": d["nom"], "forme_brute": None, "statut": d["etat"].map({"Vigente": "actif"}).fillna("autre"), "date_debut": None, "date_fin": None,
                       "code_postal": None, "ville": d["ville"], "activite_brute": None, "source": src, "licence": lic, "individuelle": False, "x_etat_fournisseur": d["etat"], "x_type": d["type"].map({"JURIDICA": "Persona jurídica", "ENTIDADPUBLICA": "Entidad pública"})})
+    sz = "CNZF, Directorio de Zonas Francas"; Z["x_zone"] = "Zona franca : " + Z["tipo"].fillna("")
+    z = pd.DataFrame({"id": "ni:" + Z["ruc"], "pays": "ni", "numero": Z["ruc"], "nom": Z["nombre"], "statut": Z["estatus"].map(lambda s: "actif" if s == "Activo" else "autre"), "ville": Z["municipio"].where(~Z["municipio"].fillna("").str.contains("/")), "activite_brute": Z["clasificacion"].fillna(Z["sector"]), "source": sz, "licence": lic, "individuelle": False,
+                      "x_type": "Persona jurídica", "x_regime": Z["x_zone"], "x_adresse": Z["direccion"], "x_region": Z["departamento"], "x_secteur": Z["sector"], "x_pays_capital": Z["pais"], "x_date_zone_franche": Z["fechaAprobacion"]}).set_index("id")
+    o = o.set_index("id"); k = o.index.intersection(z.index); print("[ni] zones franches", len(z), "dont déjà inscrites au registre des fournisseurs", len(k), flush=True)
+    for c in [c for c in z.columns if c.startswith("x_") and c not in o.columns] + ["activite_brute"]:
+        o[c] = z[c].reindex(o.index)
+    o.loc[k[z.loc[k, "statut"] == "actif"], "statut"] = "actif"
+    o = pd.concat([o, z[~z.index.isin(o.index)]]).reset_index(); print("[ni] états", o["statut"].value_counts().to_dict(), "sources", o["source"].value_counts().to_dict(), flush=True)
     o = R.avec_ancienne("ni", o)
-    R.ecrire("ni", o, {"source": src, "licence": lic, "lu_le": R.time.strftime("%Y-%m-%d"), "registre": False, "partiel": True,
-                       "note": "Personnes morales et entités publiques inscrites ou ayant demandé leur inscription au registre des fournisseurs de l'État ; « actif » = inscription en vigueur, « autre » = expirée, annulée, refusée ou en cours. Ce n'est pas le registre du commerce."})
+    R.ecrire("ni", o, {"source": src + " ; " + sz, "licence": lic, "lu_le": R.time.strftime("%Y-%m-%d"), "registre": False, "partiel": True,
+                       "note": "Sociétés des zones franches (annuaire CNZF), et personnes morales et entités publiques inscrites ou ayant demandé leur inscription au registre des fournisseurs de l'État ; « actif » = inscription en vigueur, « autre » = expirée, annulée, refusée ou en cours. Ce n'est pas le registre du commerce."})
 
 
 def sonde(R):
-    import traceback
-    P = R.Poli()
-    def q1():
-        t = P.lire("https://cnzf.gob.ni/Directorio-Zonas-Francas.html")[2].decode("utf-8", "replace"); t = re.sub(r"data:[\w/+.-]+;base64,[A-Za-z0-9+/=]+", "B64", t); print("zf", len(t))
-        for s in re.findall(r"(?s)<script[^>]*>(.*?)</script>", t):
-            print("script", len(s), s[:1800], "....", s[len(s) // 2:len(s) // 2 + 600])
-    def q2():
-        x = pdf(P, "https://www.minsa.gob.ni/sites/default/files/publicaciones/Listado%20de%20Licencias%20de%20Establecimientos%20Reconocidos..pdf"); print("minsa", len(x), x.count("\f"), x[:2500]); print(x[len(x) // 2:][:1500])
-    for q in (q1, q2):
-        try:
-            q()
-        except Exception:
-            traceback.print_exc()
+    P = R.Poli(); Z = zones_franches(R, P); print(len(Z), Z["nombre"].head(25).tolist(), Z["municipio"].value_counts().head(25).to_dict(), Z["clasificacion"].value_counts().head(20).to_dict(), Z["direccion"].head(4).tolist())
