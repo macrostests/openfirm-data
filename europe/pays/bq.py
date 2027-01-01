@@ -9,8 +9,9 @@ FIN = "https://www.rijksfinancien.nl/open-data/Financi%C3%ABle%20Instrumenten"
 S_FIN = "Ministère néerlandais des Finances, bénéficiaires des instruments financiers"
 S_DNB, S_AFM = "De Nederlandsche Bank, registres publics Caribisch Nederland", "AFM, registre Wfm BES"
 ILES = r"(?i)bonair|kralendijk|\bsaba\b|eustatius|caribisch nederland"
-def cle(s):   # sans accents ni nom d'usage entre parenthèses, sauf si la parenthèse est suivie d'autre chose que la fin du nom
-    return re.sub(r"[\W_]", "", unicodedata.normalize("NFKD", re.sub(r"\s*\([^()]*\)\s*$", "", str(s or ""))).encode("ascii", "ignore").decode().upper())
+def cle(s):   # sans accents ni nom d'usage entre parenthèses, ni « Stichting », ni forme juridique finale
+    s = re.sub(r"(?i)^\s*stichting\s+|[\s,]+[NB]\.?\s?[VA]?\.?(?:\s+stuco)?\s*$", "", re.sub(r"\s*\([^()]*\)\s*$", "", str(s or "")))
+    return re.sub(r"[\W_]", "", unicodedata.normalize("NFKD", s).encode("ascii", "ignore").decode().upper())
 
 
 
@@ -62,7 +63,7 @@ def lire(R):
         raise RuntimeError("bq : fichier des instruments financiers introuvable")
     R.telecharger(u[0], "/tmp/fi.csv"); d = R.pd.read_csv("/tmp/fi.csv", sep=";", dtype=str, encoding="utf-8-sig", encoding_errors="replace", on_bad_lines="skip", usecols=["Ontvanger", "KVKnummer", "Rechtsvorm", "Plaats"]).drop_duplicates(); os.remove("/tmp/fi.csv"); n = len(d); o = d["Ontvanger"].fillna("")
     local = d["Plaats"].fillna("").str.contains(r"(?i)bonair|kralendijk|^saba$|eustatius|the bottom"); nomme = o.str.contains(r"(?i)\bbonair|\bsaba\b|\bstatia\b|eustatius|caribisch nederland") & d["KVKnummer"].fillna("").str.strip("0 ").eq("") & d["Plaats"].fillna("").str.strip().eq("")
-    d = d[(local | nomme) & ~o.str.contains(r"(?i)geanonimiseerd|openbaar lichaam|public entity|ontvanger|rijksdienst|^cft\b|natuurlijk persoon|particulier|^(?:dhr|mevr|mw|mr|mrs)\b")]
+    d = d[(local | nomme) & ~o.str.contains(r"(?i)geanonimiseerd|bestuurscollege|openbaar lichaam|public entity|ontvanger|rijksdienst|^cft\b|natuurlijk persoon|particulier|^(?:dhr|mevr|mw|mr|mrs)\b")]
     for r in d.to_dict("records"):
         poser(net(r["Ontvanger"]), net(r["Plaats"]) if r["Plaats"] == r["Plaats"] else "", net(r["Ontvanger"]) if not ville(net(r["Plaats"])) else "", S_FIN, statut="autre")
     for v in L.values():
