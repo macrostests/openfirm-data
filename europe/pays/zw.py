@@ -189,15 +189,9 @@ def construire(R):
 
 
 def sonde(R):
-    import urllib.request, urllib.error
-    for h in ("www.rbz.co.zw", "www.dcip.gov.zw", "www.cipz.gov.zw", "www.zida.co.zw", "www.cifoz.co.zw", "www.timb.co.zw", "data.gov.zw", "archive.gazettes.africa", "www.minesandminerals.gov.zw"):   # une seule vérification : réponse exacte de robots.txt
-        try:
-            with urllib.request.urlopen(urllib.request.Request(f"https://{h}/robots.txt", headers=R.UA), timeout=60) as r:
-                b = r.read(20000); print(h, r.status, r.headers.get("Content-Type"), len(b), b[:400], flush=True)
-        except urllib.error.HTTPError as x:
-            b = x.read(3000); print(h, "HTTP", x.code, x.headers.get("Server"), re.sub(rb"<[^>]+>|\s+", b" ", b)[:200], flush=True)
-        except Exception as x:
-            print(h, type(x).__name__, str(x)[:200], flush=True)
+    """Contrôle de la base écrite, sans demande aux sites."""
+    R.r2().download_file("openfirm-site", "_state/europe/zw/entreprises.parquet", "/tmp/a.parquet"); d = R.pd.read_parquet("/tmp/a.parquet")
+    print(len(d), d["id"].nunique(), d["nom"].isna().sum(), d["source"].value_counts().to_dict(), d["individuelle"].map(str).value_counts().to_dict(), d["nom"].str.contains(r"@|\d{7,}").sum(), d["nom"].map(_cle).duplicated().sum(), R.r2_json("zw/stats.json").get("total"), flush=True)
 
 
 def recolte(R):
