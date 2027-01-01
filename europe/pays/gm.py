@@ -39,8 +39,10 @@ def lire(R):
     return R.pd.DataFrame([{k: q.get(k) for k in CHAMPS} for q in L])
 
 
-def sonde(R):
-    d = lire(R); print(len(d), list(d.columns), d["typeOfBusiness"].value_counts().to_dict())
+def sonde(R):   # conditions d'utilisation du site
+    P = R.Poli(); x = P.lire("https://gppa.gm/suppliers/registered")[2].decode("utf8", "replace"); L = re.findall(r'(?s)<a[^>]+href="([^"]+)"[^>]*>\s*(Privacy Policy|Terms of Use|Accessibility)', x); print(L)
+    for h in sorted({h for h, t in L if h.startswith("/")}):
+        c, e, b = P.lire("https://gppa.gm" + h); print(h, c, re.sub(r"<[^>]+>", " ", re.sub(r"(?s)<(script|style).*?</\1>", " ", b.decode("utf8", "replace")))[-3500:])
 
 
 def recolte(R):
