@@ -57,6 +57,10 @@ def catalogue(R):
     return g
 
 
+# Accord de Louis, 31.12.2026 à 18 h 02 (carte « Oui, ces cinq listes ») : lecture privée du registre des sociétés minières MODI malgré son robots.txt.
+# L'accord vaut pour ce seul site (ni MOMI, ni TKDN). Arrêt au premier refus ou captcha.
+MODI = "modi.esdm.go.id"
+
 CLE = "id-avance/"
 S_PSE = "Indonésie, ministère de la Communication et du Numérique, annuaire des PSE privés (pse.komdigi.go.id)"
 S_JT = "Indonésie, portail ouvert de Java central (data.jatengprov.go.id), listes d'entreprises"
@@ -392,6 +396,29 @@ def recolte(R):
              "note": "AHU Online (registre) est derrière un captcha : réunion de listes officielles, numéro interne, situation au registre non connue ; " + (f"BPOM lu à {100 * pom['pos'] // max(1, pom['total'] or 1)} %" if pom else "BPOM non lu") + (f" ; halal : {len(hal['file'])} recherches restantes" if hal else "")})
 
 def sonde(R):
-    for a in (("PT", "ID", 1), ("PT", "ID3111", 1), ("PT", "ID31110000", 1), ("PT", "ID31110000", 2), ("CV", "ID33", 1)):
-        n, L = page_halal(R, *a); f = [(x.get("sertifikat") or {}).get("no_sertifikat") or "" for x in L]
-        print("[halal]", a, n, len(L), "certificats", len(set(f)), "préfixe tenu", sum(z.startswith(a[1]) for z in f), "forme tenue", sum(forme((x.get("pelaku_usaha") or {}).get("nama_pelaku_usaha") or "") == a[0] for x in L), "adresse", sum(bool((x.get("pabrik") or [{}])[0].get("alamat")) for x in L), flush=True)
+    P = R.Poli(pause=2, accord=(MODI,)); B = f"https://{MODI}/"
+    forme_page = lambda b: (len(b), "titre", txt((re.findall(r"(?s)<title>(.*?)</title>", b) or [""])[0])[:100], "captcha", bool(re.search("(?i)captcha|turnstile", b)), "tables", len(re.findall("<table", b)), "lignes", len(re.findall("<tr", b)))
+    try:
+        for u in ("", "portal/dataPerusahaan", "portal/dataPerusahaan?page=2"):
+            c, e, b = P.lire(B + u, maxi=3000000); b = b.decode("utf-8", "replace")
+            print("[modi]", u, c, e.get("Content-Type"), forme_page(b), flush=True)
+            print("  liens", list(dict.fromkeys(re.findall(r"""(?:href|src|action)=["']([^"']+)""", b)))[:70], flush=True)
+            print("  entêtes", [txt(x)[:50] for x in re.findall(r"(?s)<th[ >].*?</th>", b)][:30], "champs", re.findall(r"<(?:input|select)[^>]*>", b)[:12], flush=True)
+            print("  appels", re.findall(r"""(?:url|ajax|fetch)\W{1,6}["'][^"']+["']""", b)[:12], flush=True)
+            if u:
+                print("  lignes", [re.sub(r"\s+", " ", x)[:900] for x in re.findall(r"(?s)<tr.*?</tr>", b)[1:3]], flush=True)
+                print("  pied", txt(b)[-900:], flush=True)
+        d = re.findall(r"""["']([^"']*detailPerusahaan[^"']*)""", b)
+        if d:
+            c, e, b = P.lire(urllib.parse.urljoin(B, H.unescape(d[0]))); b = b.decode("utf-8", "replace")
+            print("[modi] détail", c, forme_page(b), "intitulés", [txt(x)[:50] for x in re.findall(r"(?s)<(?:th|label|h\d|strong|b)[ >].*?</(?:th|label|h\d|strong|b)>", b)][:80], flush=True)
+    except R.Refus as x:
+        print("[modi] refus", x, flush=True)
+    e = r2_lire(R, "bpom.json") or {}; print("[bpom] état", e.get("pos"), e.get("total"), len(e.get("d", {})), e.get("fini"), flush=True)
+    e = r2_lire(R, "halal.json") or {}; print("[halal] état", len(e.get("d", {})), len(e.get("file", [])), e.get("req"), flush=True)
+    try:
+        u = "https://cekbpom.pom.go.id/"; print("[bpom] délai", R.robots(u).delai, "permis", R.permis(u + "all-produk"), R.permis(u + "produk-dt/all"), flush=True)
+        c, h, b = P.lire(u + "all-produk"); b = b.decode("utf-8", "replace"); print("[bpom]", c, forme_page(b), "jeton", bool(re.search("csrf-token", b)), "témoins", [x.split("=")[0] for x in h.get_all("Set-Cookie") or []], flush=True)
+        print("  conditions", [x for x in re.findall(r'href="([^"]+)"', b) if re.search("(?i)syarat|ketentuan|terms|kebijakan|disclaimer|privacy", x)], re.findall(r"(?i).{80}(?:hak cipta|copyright|dilarang|ketentuan).{160}", txt(b))[:5], flush=True)
+    except R.Refus as x:
+        print("[bpom] refus", x, flush=True)
