@@ -4,7 +4,7 @@
 - fabricants des produits enregistrés à l'agence du médicament et de l'alimentation (BPOM) ;
 - sociétés titulaires d'un certificat halal (BPJPH), lecture commencée le 31.12.2026, suspendue.
 La base des marchés publics (OCDS) est gardée. Chaque source garde son avancement dans R2 (_state/europe/id-avance/)."""
-import collections, hashlib, html as H, http.cookiejar, json, os, re, threading, time, urllib.error, urllib.parse, urllib.request
+import collections, hashlib, html as H, json, os, re, time, urllib.error, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
 txt = lambda c: re.sub(r"\s+", " ", H.unescape(re.sub(r"<[^>]+>", " ", re.sub(r"(?s)<(script|style)[ >].*?</\1>", "", c)))).strip()
