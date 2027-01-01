@@ -1,4 +1,4 @@
-"""Hongrie : registres communaux des commerces (govcenter.hu), organismes bénéficiaires du 1 % (NAV), bénéficiaires d'aides européennes (atlatszo). Partiel."""
+"""Hongrie : registres communaux des commerces (govcenter.hu), organismes bénéficiaires du 1 % (NAV), bénéficiaires d'aides européennes (atlatszo), registre national des commerces (OKNYIR). Partiel."""
 import hashlib, html as H, io, json, os, re, time, urllib.error, urllib.parse, urllib.request
 
 MORTS = set()
@@ -116,7 +116,7 @@ def ok_choix(P, x, ck, fonction):
     """Valeurs d'une liste déroulante du formulaire (départements, arrondissements, types)."""
     i = re.search(r"\b%s:\s*function\s*\(\)\s*\{\s*return \$\(\"#(\w+)\"\)" % fonction, x).group(1); z = x[x.index(f'jQuery("#{i}").kendoDropDownList('):]
     u = re.search(r'"read":\{"url":"([^"]+)"', z).group(1).replace("\\u0026", "&"); O = []; p = 1
-    while p < 60:
+    while p < 200:
         c, e, b = P.lire(f"https://{OK_HOTE}{u}", data=urllib.parse.urlencode({"sort": "", "page": p, "pageSize": 32, "group": "", "filter": ""}).encode(), entetes={"Cookie": ck, "X-Requested-With": "XMLHttpRequest", "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8"}, timeout=90); j = json.loads(b)
         O += [(str(r["Kod"]), r["Szoveg"]) for r in j.get("Data") or []]; p += 1
         if not j.get("Data") or len(O) >= (j.get("Total") or 0):
@@ -140,12 +140,12 @@ class Oknyir:
             raise RuntimeError(f"OKNYIR {nom} : formulaire changé, arrêt")
         self.S[nom] = {"x": x, "url": url, "ck": ck, "F": F, "num": num, "n": 0}; return self.S[nom]
 
-    def demander(self, nom, kod, num="", tri=""):
+    def demander(self, nom, kod, num="", tri="", zone="ddt"):
         for essai in range(3):
             s = self.S.get(nom)
             if not s or s["n"] >= 400:
                 s = self.ouvrir(nom)
-            s["n"] += 1; self.req += 1; f = f"{s['F']['1']}~eq~'1'~and~{s['F']['ddt']}~eq~'{kod}'" + (f"~and~{s['num']}~contains~'{num}'" if num else "")
+            s["n"] += 1; self.req += 1; f = f"{s['F']['1']}~eq~'1'~and~{s['F'][zone]}~eq~'{kod}'" + (f"~and~{s['num']}~contains~'{num}'" if num else "")
             q = urllib.parse.urlencode({"sort": tri, "page": 1, "pageSize": 200, "group": "", "filter": f}).encode(); err = ""
             if self.attendre:
                 self.attendre()
@@ -161,15 +161,15 @@ class Oknyir:
             print(f"[hu] {nom} : réponse inattendue ({H.unescape(err)[:80]}), essai {essai + 1}", flush=True); self.S.pop(nom, None); time.sleep(30 * (essai + 1))
         raise RuntimeError(f"OKNYIR {nom} : trois réponses inattendues, arrêt")
 
-    def commune(self, nom, kod):
+    def commune(self, nom, kod, zone="ddt"):
         """Toutes les lignes d'une commune : (total annoncé, {code: ligne})."""
         T = {}; cle = lambda r: next((v for k, v in r.items() if k.endswith("Kod") and k[:-3] == nom), None) or r["NyilvantartasiSzam"]
         def q(num, prof):
-            n, l = self.demander(nom, kod, num); T.update((cle(r), r) for r in l)
+            n, l = self.demander(nom, kod, num, "", zone); T.update((cle(r), r) for r in l)
             if 200 < n and len(l) < n:
                 if n <= 400:
                     for t in ("NyilvantartasiSzam-asc", "NyilvantartasiSzam-desc"):
-                        l2 = self.demander(nom, kod, num, t)[1]; T.update((cle(r), r) for r in l2)
+                        l2 = self.demander(nom, kod, num, t, zone)[1]; T.update((cle(r), r) for r in l2)
                 elif num and prof < 4:
                     for d in "0123456789":
                         q(d + num, prof + 1)
@@ -178,23 +178,72 @@ class Oknyir:
         if len(T) < n:
             for suite in (["%d/" % d for d in range(10)], ["%02d" % d for d in range(100)]):
                 for c in suite:
-                    if len(T) < n:
+                    if len(T) < 0.985 * n:   # au-delà, le reste coûterait cent demandes pour quelques lignes
                         q(c, 1)
         return n, T
 
-    def communes(self, nom):
-        s = self.S.get(nom) or self.ouvrir(nom); return ok_choix(self.P, s["x"], s["ck"], "ddt")
+    def communes(self, nom, zone="ddt"):
+        s = self.S.get(nom) or self.ouvrir(nom); return ok_choix(self.P, s["x"], s["ck"], zone)
+
+
+S4 = "OKNYIR, registre national des commerces (oknyir.kh.gov.hu)"
+OK_LUES = {"Kereskedo": ("ddt", "Kereskedők nyilvántartása"), "IngatlanKezelo": ("ddj", "Ingatlankezelők nyilvántartása"), "TarsashazKezelo": ("ddj", "Társasházkezelők nyilvántartása"),
+           "IngatlanVagyonErtekelo": ("ddj", "Ingatlanvagyon-értékelők nyilvántartása"), "IngatlanKozvetito": ("ddj", "Ingatlanközvetítők nyilvántartása"), "Uzlet": ("ddt", "Üzletek nyilvántartása")}
+EV_FIN = re.compile(r"(?i)[ ,(]+(?:e[.]? ?v[.]?|egy.ni v.llalkoz.)\)?\s*$")
+
+
+def oknyir(R):
+    """Lecture d'OKNYIR en plusieurs passages ; chaque passage ajoute à la base ce qui est lu (repère stable tiré du nom). Le numéro fiscal n'est que dans les fiches, une par une : non lu."""
+    L = R.Lente("hu", [], 0); E = L.e; V = E["vus"]; t0 = time.time(); budget = 1500 if not E["req"] else 4.2 * 3600; O = Oknyir(R)   # premier passage court : la base écrite se contrôle tout de suite
+    E.setdefault("annonce", {}); E.setdefault("lu", {}); E.setdefault("ecartes", 0)
+    try:
+        if not E.get("pret"):
+            zt, zj = O.communes("Kereskedo"), O.communes("Kereskedo", "ddj"); print("[hu] OKNYIR : communes", len(zt), "arrondissements", len(zj), flush=True)
+            if len(zt) < 3000 or len(zj) < 150:
+                raise RuntimeError("OKNYIR : listes de communes incomplètes, arrêt")
+            E["file"] = [[n, k] for n, (z, _) in OK_LUES.items() for k, _ in (zt if z == "ddt" else zj)]; E["pret"] = True
+        while E["file"] and time.time() - t0 < budget:
+            nom, kod = E["file"][0]; n, T = O.commune(nom, kod, OK_LUES[nom][0]); E["annonce"][nom] = E["annonce"].get(nom, 0) + n; E["lu"][nom] = E["lu"].get(nom, 0) + len(T)
+            for q in T.values():
+                e = (q.get("KerNevTeljes") or q.get("SzolgaltatoNevTeljes") or "").strip(" -."); t = q.get("KereskedoTipusNev") or q.get("SzolgaltatoTipusNev") or ""; v = re.sub(r" \d+\. ker\.$", "", (q.get("TelepulesNev") or "").strip(" -")); j = (q.get("NyilvantartasbaVetelIdeje") or "")[:10]
+                if t == "Természetes személy" or not e:   # simple particulier inscrit, pas un entrepreneur : non gardé
+                    E["ecartes"] += 1; continue
+                ind = t in ("Egyéni vállalkozó", "Kistermelő"); k = ("p" if ind else "s") + cle_nom(EV_FIN.sub("", e) if ind else e) + ("|" + v.upper() if ind or not forme_nom(e) else "")
+                o = V.setdefault(k, [e, t, v, j, 0, []]); o[3] = min(x for x in (o[3], j) if x) if (o[3] or j) else ""; o[4] += nom == "Uzlet"
+                if nom not in o[5]:
+                    o[5].append(nom)
+            E["file"].pop(0); E["req"] += O.req; O.req = 0
+            if time.time() - L.sauve > 600:
+                L.garder(); print(f"[hu] OKNYIR : {E['req']} demandes, {len(V)} exploitants, reste {len(E['file'])}", flush=True)
+    except (R.Refus, RuntimeError) as x:
+        E["arret"] = time.strftime("%Y-%m-%d") + " " + str(x)[:150]; print("[hu] ARRÊT", E["arret"], flush=True)   # un arrêt noté n'est jamais repris tout seul
+    L.garder(); print("[hu] OKNYIR : demandes", E["req"], "; annoncées", E["annonce"], "; lues", E["lu"], "; particuliers écartés", E["ecartes"], "; exploitants", len(V), "; recherches restantes", len(E["file"]), flush=True)
+    if not V:
+        raise RuntimeError("OKNYIR : rien lu, base non touchée")
+    pd = R.pd
+    for f in ("entreprises", "details"):
+        R.r2().download_file("openfirm-site", f"_state/europe/hu/{f}.parquet", f"/tmp/hu-{f}.parquet")
+    a = pd.read_parquet("/tmp/hu-entreprises.parquet"); x = pd.read_parquet("/tmp/hu-details.parquet"); a = a.merge(x.rename(columns=lambda c: c if c == "id" else "x_" + c), on="id", how="left"); n0 = len(a)
+    a = a[a["source"] != S4]; ind = a["individuelle"].fillna(False).astype(bool); ks = a["nom"].fillna("").map(cle_nom); kp = a["nom"].fillna("").map(lambda n: cle_nom(EV_FIN.sub("", n))) + "|" + a["ville"].fillna("").str.upper()
+    soc = dict(zip(ks[~ind], a.index[~ind])); per = dict(zip(kp[ind], a.index[ind])); lig, deja = [], {}
+    for k, (e, t, v, j, nb, ls) in V.items():
+        p = k[0] == "p"; i = per.get(k[1:]) if p else soc.get(k[1:].split("|")[0]) if forme_nom(e) else None; reg = " | ".join(OK_LUES[n][1] for n in ls)
+        if i is not None:   # déjà dans la base : on complète seulement
+            deja[i] = (reg, str(nb) if nb else None, v); continue
+        lig.append({"id": "hu:ok-" + hashlib.sha1(k.encode()).hexdigest()[:14], "pays": "hu", "numero": "ok-" + hashlib.sha1(k.encode()).hexdigest()[:14], "nom": e, "forme_brute": t if p else forme_nom(e) or (t if t == "Költségvetési szerv" else None), "statut": "autre", "ville": v or None, "activite_brute": reg,
+                    "source": S4, "licence": "licence non précisée (registre public officiel, lecture privée)", "individuelle": p, "x_registres": None if p else reg, "x_commerces": str(nb) if nb and not p else None, "x_inscrit_depuis": None if p else j or None})
+    i = list(deja); a.loc[i, "x_registres"] = [deja[q][0] for q in i]; m = a["ville"].isna() & a.index.isin(i); a.loc[m, "ville"] = [deja[q][2] or None for q in a.index[m]]
+    m = a["activite_brute"].isna() & a.index.isin(i); a.loc[m, "activite_brute"] = [deja[q][0] for q in a.index[m]]
+    d = pd.concat([a, pd.DataFrame(lig)], ignore_index=True).drop_duplicates("id"); print(f"[hu] base d'avant {n0} ; exploitants déjà connus {len(deja)} ; ajoutés {len(lig)} dont individuels {sum(q['individuelle'] for q in lig)} ; total {len(d)} ; noms vides {d['nom'].isna().mean():.4f} ; formes ajoutées", pd.Series([q["forme_brute"] for q in lig]).value_counts(dropna=False).head(10).to_dict(), flush=True)
+    if len(d) < n0 * 0.99:
+        raise RuntimeError("base plus petite qu'avant, rien n'est écrit")
+    R.ecrire("hu", d, {**INFOS, "source": INFOS["source"] + " ; " + S4, "lu_le": time.strftime("%Y-%m-%d"), "oknyir": time.strftime("%Y-%m-%d") if not E["file"] else None, "oknyir_reste": len(E["file"])})
+    if E.get("arret"):
+        print("[hu] OKNYIR arrêté : ne pas relancer sans décision", flush=True)
 
 
 def sonde(R):
-    O = Oknyir(R); pd = R.pd
-    for nom in ("Uzlet", "Kereskedo", "IngatlanKozvetito"):
-        V = O.communes(nom); x = O.S[nom]["x"]; print("==", nom, "communes", len(V), V[:3], len({v for _, v in V}), "colonnes", [(H.unescape(a), b) for a, b in re.findall(r'"title":"([^"]*)"[^}]*?"field":"(\w+)"', re.sub(r'"template":"(?:[^"\\]|\\.)*",', "", x.replace('"attributes":{"Publikus":"True"},', "")))], flush=True)
-        D = dict((v, k) for k, v in V); choix = [n for n in ("Cegléd", "Budapest 13. ker.", "Budapest 05. ker.", "Budapest XIII. kerület", "Gyula") if n in D][:3] + [v for _, v in V[500:503]]; print("   Budapest", [v for _, v in V if "udapest" in v][:4], flush=True)
-        for v in choix[:5]:
-            t0, r0 = time.time(), O.req; n, T = O.commune(nom, D[v]); d = pd.DataFrame(T.values()); print("   ", v, "annoncés", n, "lus", len(T), "requêtes", O.req - r0, f"{time.time() - t0:.0f} s", flush=True)
-            if len(d):
-                print("      communes", {c: d[c].nunique() for c in d if c.startswith("TelepulesNev")}, {c: round(float(d[c].eq(v).mean()), 2) for c in d if c.startswith("TelepulesNev")}, "numéros", d["NyilvantartasiSzam"].map(R.masque).value_counts().head(8).to_dict(), flush=True)
+    E = R.r2_json("hu-avance/etat.json") or {}; print("[hu] avancement", {k: v for k, v in E.items() if k not in ("file", "vus")}, "reste", len(E.get("file", [])), "exploitants", len(E.get("vus", {})), flush=True)
 
 
 G = "https://www.govcenter.hu/uzlet/Public/Uzleteklista.aspx?onk_id="
@@ -306,7 +355,15 @@ INFOS = {"source": f"{S1} ; {S2} ; {S3} ; TED et GLEIF", "licence": "licence non
 
 
 def recolte(R):
-    pd = R.pd; lignes = []; st = R.r2_json("hu/stats.json") or {}
+    """OKNYIR d'abord, tant que sa lecture n'est pas finie (un passage par lancement) ; sinon les autres listes, et les lignes d'OKNYIR déjà dans la base restent."""
+    e = R.r2_json("hu-avance/etat.json") or {}
+    if not e.get("arret") and (not e.get("pret") or e.get("file")):
+        oknyir(R); return
+    autres(R)
+
+
+def autres(R):
+    pd = R.pd; lignes = []; st = R.r2_json("hu/stats.json") or {}; INFOS.update({k: st[k] for k in ("oknyir", "oknyir_reste") if k in st}); INFOS["source"] += " ; " + S4
     if st.get("lu_le") == time.strftime("%Y-%m-%d") and st.get("total", 0) > 200000:   # base déjà lue aujourd'hui : remise au net seulement, les sites ne sont pas relus
         for f in ("entreprises", "details"):
             R.r2().download_file("openfirm-site", f"_state/europe/hu/{f}.parquet", f"/tmp/hu-{f}.parquet")
