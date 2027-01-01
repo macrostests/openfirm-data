@@ -41,17 +41,37 @@ def chaine(R):   # le serveur n'envoie pas son certificat intermédiaire : il es
     urllib.request.urlopen = f
 
 
+def navigateur(R, P, vu, rep):   # les demandes de la page passent par la connexion vérifiée et par la lecture polie
+    p, n, g = R._chrome()
+
+    def servir(route):
+        r = route.request
+        if urllib.parse.urlsplit(r.url).netloc != H or re.search(r"\.(woff2?|ttf|eot|png|jpg|webp|svg)(\?|$)", r.url):
+            return route.abort()
+        h = {k: v for k, v in r.headers.items() if k.lower() in ("accept", "content-type", "x-requested-with", "cookie") or k.lower().startswith("x-")}
+        try:
+            c, e, b = P.lire(r.url, data=r.post_data_buffer, entetes=h)
+        except R.Refus as x:
+            print("REFUS", x); return route.abort()
+        if r.resource_type in ("xhr", "fetch"):
+            vu.append((r.method, r.url, r.post_data, h)); rep.append((c, e.get("Content-Type"), b))
+        route.fulfill(status=c, headers={k: v for k, v in e.items() if k.lower() in ("content-type", "set-cookie") or k.lower().startswith("x-")}, body=b)
+    g.route("**/*", servir)
+    return p, n, g
+
+
 def sonde(R):
+    chaine(R); P = R.Poli(); vu = []; rep = []; p, n, g = navigateur(R, P, vu, rep)
+
+    def etat(t):
+        i = g.locator("input:visible, select:visible, button:visible, a:visible"); print("##", t, g.url, "| tr", g.locator("tr").count(), "| champs", [(i.nth(k).evaluate("e => e.tagName + ' ' + (e.id || e.name || '')"), (i.nth(k).get_attribute("placeholder") or i.nth(k).inner_text() or "")[:40]) for k in range(min(40, i.count()))])
+        print("texte", re.sub(r"\s+", " ", g.inner_text("body"))[:1000])
+        while vu:
+            m, u, d, h = vu.pop(0); c, ct, b = rep.pop(0); print("  >", m, u[:250], str(d)[:500], {k: v[:60] for k, v in h.items()}); print("  <", c, ct, len(b), b[:900])
     try:
-        R.r2().download_file("openfirm-site", "_state/europe/sr/entreprises.parquet", "/tmp/a.parquet"); a = R.pd.read_parquet("/tmp/a.parquet"); print("base d'avant", len(a), a["source"].value_counts().to_dict(), a["statut"].value_counts().to_dict())
-    except Exception as e:
-        print("base d'avant :", type(e).__name__, str(e)[:120])
-    chaine(R); P = R.Poli(); txt = lambda b: re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", re.sub(r"(?s)<(script|style)[ >].*?</\1>", "", b.decode("utf8", "replace"))))
-    c, b = lire(R, P, U); x = b.decode("utf8", "replace")
-    try:
-        print("robots", R.urllib.request.urlopen(R.urllib.request.Request(f"https://{H}/robots.txt", headers=R.UA), timeout=60).read(600))
-    except Exception as e:
-        print("robots", str(e)[:100])
-    print(txt(b)[:1100]); print("tr", x.count("<tr"), re.findall(r"(?s)<(?:form|input|select|button)\b[^>]*>", x)[:40]); print("liens", [l for l in liens(U, b)][:40]); print(re.findall(r'<script[^>]+src="([^"]+)', x))
-    for k in range(0, min(len(x), 9000), 1100):
-        print("SRC", re.sub(r"\s+", " ", x[-9000:])[k:k + 1100])
+        g.goto(U, wait_until="domcontentloaded", timeout=120000); g.wait_for_timeout(30000); etat("page")
+        b = g.locator("button:visible").filter(has_text=re.compile("(?i)zoek|search|toon"))
+        if b.count():
+            b.first.click(); g.wait_for_timeout(12000); etat("recherche vide")
+    finally:
+        n.close(); p.stop()
