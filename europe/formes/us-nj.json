@@ -4,7 +4,7 @@
 "libelle": "LLC",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 1866017,
+"total": 2148433,
 "actives": 0
 },
 {
@@ -12,7 +12,7 @@
 "libelle": "DP",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 1106842,
+"total": 1192258,
 "actives": 0
 },
 {
@@ -20,7 +20,7 @@
 "libelle": "FR",
 "categorie": "SUCCURSALE",
 "elf": null,
-"total": 207205,
+"total": 227181,
 "actives": 0
 },
 {
@@ -28,7 +28,7 @@
 "libelle": "NP",
 "categorie": "ASSOCIATION",
 "elf": null,
-"total": 201187,
+"total": 225895,
 "actives": 0
 },
 {
@@ -36,7 +36,7 @@
 "libelle": "FLC",
 "categorie": "SUCCURSALE",
 "elf": null,
-"total": 132564,
+"total": 148319,
 "actives": 0
 },
 {
@@ -44,7 +44,7 @@
 "libelle": "PA",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 36961,
+"total": 39611,
 "actives": 0
 },
 {
@@ -52,7 +52,7 @@
 "libelle": "LP",
 "categorie": "PERSONNES",
 "elf": null,
-"total": 20926,
+"total": 23046,
 "actives": 0
 },
 {
@@ -60,7 +60,7 @@
 "libelle": "LLP",
 "categorie": "PERSONNES",
 "elf": null,
-"total": 11374,
+"total": 12594,
 "actives": 0
 },
 {
@@ -68,7 +68,7 @@
 "libelle": "DB",
 "categorie": "AUTRE",
 "elf": null,
-"total": 8527,
+"total": 8961,
 "actives": 0
 },
 {
@@ -76,7 +76,7 @@
 "libelle": "LF",
 "categorie": "SUCCURSALE",
 "elf": null,
-"total": 6852,
+"total": 7606,
 "actives": 0
 },
 {
@@ -84,7 +84,7 @@
 "libelle": "NF",
 "categorie": "SUCCURSALE",
 "elf": null,
-"total": 6837,
+"total": 7536,
 "actives": 0
 },
 {
@@ -92,7 +92,7 @@
 "libelle": "NV",
 "categorie": "SUCCURSALE",
 "elf": null,
-"total": 2044,
+"total": 2311,
 "actives": 0
 },
 {
@@ -100,7 +100,7 @@
 "libelle": "FLP",
 "categorie": "SUCCURSALE",
 "elf": null,
-"total": 1924,
+"total": 2125,
 "actives": 0
 },
 {
@@ -108,7 +108,7 @@
 "libelle": "GP",
 "categorie": "PERSONNES",
 "elf": null,
-"total": 67,
+"total": 79,
 "actives": 0
 },
 {
@@ -116,7 +116,7 @@
 "libelle": "FGP",
 "categorie": "SUCCURSALE",
 "elf": null,
-"total": 29,
+"total": 36,
 "actives": 0
 },
 {
@@ -141,6 +141,14 @@
 "categorie": "AUTRE",
 "elf": null,
 "total": 2,
+"actives": 0
+},
+{
+"forme": "NJR",
+"libelle": "NJR",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
 "actives": 0
 },
 {
