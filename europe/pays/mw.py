@@ -40,14 +40,19 @@ def robot(R, *sites):
 
 def sonde(R):
     P = R.Poli()
-    robot(R, "https://mbrs.gov.mw", "https://cira.mw", "https://ppda.mw", "https://www.mra.mw", "https://mccci.org", "https://www.macra.mw", "https://www.rbm.mw", "https://www.tourism.gov.mw")
-    b = voir(P, R, "https://mbrs.gov.mw/search", 60, texte=3000).decode("utf-8", "replace")
-    for f in re.findall(r"(?is)<(?:form|input|select|button)\b[^>]*>", b)[:60]:
-        print("  F", f[:260])
-    print("  scripts", re.findall(r'src="([^"]+\.js[^"]*)"', b)[:30]); print("  phx", re.findall(r"phx-[a-z]+=\"[^\"]{0,80}", b)[:20], "captcha", bool(re.search("captcha|turnstile", b, re.I)))
-    for u in ("registry", "registries/business-registry/dashboard", "resources", "faqs", "publications/mandatory-re-registration-of-companies-businesses-and-trustees-on-the-cripc-online-services-portal-cosp?events=true"):
-        voir(P, R, "https://mbrs.gov.mw/" + u, 50, texte=1800, mot="regist|pdf|download|upload|resource|term|search")
-    for u in ("supplier-registration", "award-notices", "intentions-to-award"):
-        voir(P, R, "https://ppda.mw/" + u, 60, mot="pdf|storage|page=|xls", texte=500)
-    js(P, R, "https://www.mra.mw/static/js/main.02b714af.js", ".")
-    voir(P, R, "https://www.pmra.mw/?page_id=277", 40, mot="pdf|upload|xls|page", texte=1200)
+    t = js(P, R, "https://www.mra.mw/static/js/main.02b714af.js", "zzz")
+    for m in list(re.finditer(r"approved|axios|baseURL|\.concat\(|fetch\(", t))[:400]:
+        s = t[max(0, m.start() - 60):m.end() + 200]
+        if re.search(r"http|api|vendor", s, re.I):
+            print("  ..", s.replace("\n", " ")[:260])
+    print(sorted(set(re.findall(r"https?://[\w./-]*mra[\w./-]*", t))))
+    print("chunks", re.findall(r'\{(?:\d+:"[0-9a-f]{8}",?)+\}', t)[:2])
+    for u in ("https://ppda.mw/storage/documents/resources/List%20of%20Registered%20Suppliers.pdf",):
+        try:
+            c, e, b = P.lire(u); print(u, c, len(b), e.get("Last-Modified"))
+        except Exception as x:
+            print(u, type(x).__name__, x)
+    for u in ("https://ppda.mw/resources", "https://ppda.mw/", "https://ppda.mw/reports", "https://ppda.mw/debarments", "https://ppda.mw/circulars"):
+        voir(P, R, u, 80, mot="pdf|xls|http(?!s://ppda)|resource|report")
+    for u in ("https://www.pmra.mw/", "https://mitc.mw/digital-services/", "https://mitc.mw/trade-with-malawi/"):
+        voir(P, R, u, 60, mot="register|director|export|list|pdf")
