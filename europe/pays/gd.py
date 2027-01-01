@@ -48,9 +48,35 @@ def wp(R, P, site, mots):
         except Exception as x:
             print("  ", type(x).__name__)
 
+def pdf(b):
+    import subprocess, sys
+    try:
+        import pymupdf
+    except ImportError:
+        subprocess.run([sys.executable, "-m", "pip", "install", "-q", "pymupdf"], check=True); import pymupdf
+    return pymupdf.open(stream=b, filetype="pdf")
+
+
+def voir(R, P, u, pages=(0, 1, 2), n=900):
+    c, b = lire(R, P, u)
+    if b[:4] != b"%PDF":
+        print("  pas un PDF", texte(b)[:200]); return
+    D = pdf(b); T = [p.get_text("text", sort=True) for p in D]; print("  pages", len(D), "caractères", sum(map(len, T)), "LIMITED", sum(len(re.findall(r"(?i)\b(?:ltd|limited|inc|corp|llc|s\.?a)\b", t)) for t in T), "images", sum(len(p.get_images()) for p in D))
+    for i in pages:
+        if i < len(T):
+            print(f"  --- p{i}", re.sub(r"[ \t]{3,}", "  |  ", T[i])[:n].replace("\n", " // "))
+    return T
+
 
 def sonde(R):
     P = R.Poli()
-    base(R, "gd")
-    accueil(R, P, ["https://gazettes.gov.gd/index.php/publications/2025", "https://gazettes.gov.gd/", "https://www.garfin.org/", "https://garfingrenada.org/", "https://caipo.gov.gd/", "https://www.caipo.gd/", "https://ird.gd/", "https://procurement.gov.gd/"])
-    wp(R, P, "https://grenadaparliament.gd", ["friday", "gazette"])
+    G = "https://gazettes.gov.gd/index.php/publications/"
+    c, b = lire(R, P, "https://gazettes.gov.gd/index.php/publications"); print([x for x in liens(G, b)][:60])
+    for a in ("no-57-of-2025-wednesday-december-24-2025/viewdocument/570", "no-56-of-2025-friday-december-19-2025/viewdocument/571"):
+        T = voir(R, P, G + a, (0, 1))
+        for t in T or []:
+            for m in list(re.finditer(r"(?i)compan(?:y|ies) act|incorporat|struck off|trademark|liquor|registrar of compan", t))[:2]:
+                print("   >>", re.sub(r"\s+", " ", t[max(0, m.start() - 150):m.end() + 350]))
+    for u in ("https://procurement.gov.gd/", "https://procurement.gov.gd/suppliers-registration/"):
+        c, b = lire(R, P, u); print([x for x in liens(u, b) if re.search(r"(?i)award|contract|supplier|regist|notice", " ".join(x))][:50])
+    wp(R, P, "https://procurement.gov.gd", ["award", "contract", "supplier", "list"])
