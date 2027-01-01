@@ -12,7 +12,6 @@ def voir(R, P, u, n=1500, **k):
 def sonde(R):
     P = R.Poli()
     c, e, b = P.lire("https://www.bopa.ad/static/js/main.9edcf698.js"); j = re.sub(r"code=[\w\-=]{20,}", "code=(clé du site)", b.decode("utf-8", "replace"))
-    for m in re.finditer(r"Qe\.jsx\)\(lm,|GetNewPaginatedNewsletter|GetDocumentsByBOPA\"|nomSumari|linkSumari|pathSumari|[Ss]umariPdf|UnAuthenticatedApi=|bopa-documents/\"\+", j):
-        print("..", m.start(), j[max(0, m.start() - 300):m.start() + 500].replace("\n", " "))
-    for n in ("GR20260105", "x"):
-        voir(R, P, "https://bopaazurefunctions.azurewebsites.net/api/GetDocumentByFileName?name=" + n, 600)
+    print(j[829900:831600])
+    c, e, b = P.lire("https://bopaazurefunctions.azurewebsites.net/api/GetNewPaginatedNewsletter", data=json.dumps({"sizePage": 25, "datesList": [], "skipToken": None, "anys": [], "numButlleti": None}).encode(), entetes={"Content-Type": "application/json"})
+    print(c, len(b), b[:1500])
