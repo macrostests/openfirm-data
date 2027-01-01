@@ -25,35 +25,35 @@ def voir(P, R, u, n=60, mot=None):
     return b
 
 
-def sonde(R):
+def pdf(b):
     import subprocess
-    subprocess.run('which pdftotext || (sudo apt-get update -qq; sudo apt-get install -y -qq poppler-utils)', shell=True, capture_output=True)
+    subprocess.run("which pdftotext >/dev/null || (sudo apt-get update -qq && sudo apt-get install -yqq poppler-utils)", shell=True, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    open("/tmp/kh.pdf", "wb").write(b); return subprocess.run(["pdftotext", "-layout", "/tmp/kh.pdf", "-"], capture_output=True).stdout.decode("utf-8", "replace")
+
+
+def sonde(R):
+    import io
     P = R.Poli()
-    def pdf(u, n=2500, saut=0):
+    O = "https://data.opendevelopmentcambodia.net/api/3/action/package_show?id="
+    for k in ("company-registration", "economiclandconcessions", "environmental-impacts-assessments-", "local-business-services", "mining-license-in-cambodia-1995-2014-type-dataset", "operators-operating-telecommunication-services", "sez-data-profile", "sme-dataset", "tracking-public-revenues-from-mining-in-cambodia"):
         try:
-            c, e, b = P.lire(u, timeout=300)
+            j = json.loads(P.lire(O + k)[2])["result"]; print("##ODC", k, j.get("license_id"), str(j.get("notes"))[:200])
+            for r in j["resources"]:
+                if re.search(r"(?i)csv|xls", r["format"]):
+                    b = P.lire(r["url"])[2]; d = R.pd.read_excel(io.BytesIO(b), dtype=str, header=None) if b[:2] == b"PK" else R.pd.read_csv(io.BytesIO(b), dtype=str, encoding_errors="replace", header=None)
+                    print("  res", r["url"], d.shape)
+                    for l in d.head(3).values.tolist():
+                        print("    ", [str(c)[:45] for c in l])
         except Exception as x:
-            print("PDF", u[-70:], type(x).__name__, x); return ""
-        open("/tmp/k.pdf", "wb").write(b); t = subprocess.run(["pdftotext", "-layout", "/tmp/k.pdf", "-"], capture_output=True, text=True).stdout
-        print("##PDF", u[-70:], c, len(b), "pages", t.count("\f"), "texte", len(t), "LTD", len(re.findall(r"(?i)\bltd", t)), "Cambodia", len(re.findall(r"(?i)cambodia", t))); print(t[saut:saut + n]); return t
-    t = pdf("https://www.cambodiaip.gov.kh/wp-content/uploads/2026/12/DIP-Weekly-Official-Gazette-Week-44-of-2026-30-Oct-2026.pdf", 9000)
-    k = len(t) // 2; print("=====MILIEU"); print(t[k:k + 5000]); print("=====FIN"); print(t[-3000:])
-    for m in list(re.finditer(r"(?i)cambodia", t))[40:48]:
-        print("--", t[max(0, m.start() - 500):m.end() + 100])
-    pdf("http://cambodiaip.gov.kh/wp-content/uploads/DocResources/33bee9a8-3846-4170-bb08-b476e4574bd6_e9e18593-8994-4a44-818e-1c9f313dbe17-kh.pdf", 3000, 20000)
-    voir(P, R, "https://www.cambodiaip.gov.kh/en/official-gazettesofficial-gazettes-2015official-gazettes-2016official-gazettes-2017case-studyip-pororouseful-linklist-of-agentsworld-ip-d", 40, "(?i)pdf|gazette|distrib|agent")
-    for u in ("https://www.cambodiaip.gov.kh/en/", "https://www.cambodiaip.gov.kh/en/official-gazette-2023/", "https://www.cambodiaip.gov.kh/en/official-gazette-2024/"):
-        voir(P, R, u, 12, r"(?i)\.pdf|distrib|exclusive|agent|search")
-    for u in ("https://www.tax.gov.kh/en/tax-payer-large", "https://www.tax.gov.kh/en/tax-payer-medium", "https://www.tax.gov.kh/en/notice"):
-        b = P.lire(u)[2].decode("utf-8", "replace"); t = txt(b); i = t.find("Notice") ; print("GDT", u, len(t), t[600:3500])
-    try:
-        x = P.lire("https://ecommercelicensing.moc.gov.kh/main.c9139b9d493daa95.js")[2].decode("utf-8", "replace")
-        for m in re.finditer(r"apiUrl|baseUrl|\.get\(|\.post\(|ec-api", x):
-            print("EC", x[max(0, m.start() - 60):m.end() + 140].replace("\n", " "))
-    except Exception as e:
-        print("EC", e)
-    b = P.lire("https://cambodiatrade.com/")[2].decode("utf-8", "replace"); m = re.search(r'data-page="([^"]+)"', b); j = json.loads(H.unescape(m.group(1)))["props"]
-    for k, v in j.items():
-        if isinstance(v, list) and v:
-            print("CT", k, len(v), str(v[0])[:600])
-    print("CT menu", str(j.get("menu"))[:1500], str(j.get("headerMenu"))[:1500])
+            print("ODC", k, type(x).__name__, str(x)[:200])
+    t = pdf(P.lire("https://betterwork.org/wp-content/uploads/BFC-Active-factory-list-16Jul2026.pdf")[2]); print("##BFC", len(t), t.count("\f"), "LTD", len(re.findall(r"(?i)\bltd", t))); print(t[:2500]); print(t[60000:61500])
+    x = P.lire("https://ecommercelicensing.moc.gov.kh/main.c9139b9d493daa95.js")[2].decode("utf-8", "replace"); i = x.find("window.__"); print("##EC", sorted(set(re.findall(r"\$\{[a-zA-Z]+\}/[a-zA-Z0-9/_?=-]+|path:\"[^\"]*\"|\.api_url[^,;]{0,80}|slug==?\"[^\"]*\"", x)))[:80])
+    b = P.lire("https://cambodiatrade.com/")[2].decode("utf-8", "replace"); j = json.loads(H.unescape(re.search(r'data-page="([^"]+)"', b).group(1)))["props"]
+    print("##CT", {k: (type(v).__name__, len(v) if hasattr(v, "__len__") else v) for k, v in j.items()}); print(str(j.get("listSupplier"))[:1500]); print([m for m in re.findall(r"'path': '([^']+)'|'url': '([^']+)'", str(j))][:60])
+    x = P.lire("https://cambodiatrade.com/build/assets/app-16d495ab.js")[2].decode("utf-8", "replace"); print("##CTJS", len(x), sorted(set(re.findall(r"Pages/[A-Za-z/]+|\"/?[a-z-]*supplier[a-z/-]*\"", x)))[:120])
+    for u in ("https://www.cambodiaip.gov.kh/en/exclusive-goods-for-2024/", "https://www.cambodiaip.gov.kh/en/list-of-agents/"):
+        voir(P, R, u, 25, r"(?i)DocResources|uploads/20")
+    t = pdf(P.lire("http://cambodiaip.gov.kh/wp-content/uploads/DocResources/727e7d51-9ff1-44cb-8625-e0cd6b905cfa_e9e18593-8994-4a44-818e-1c9f313dbe17-kh.pdf")[2]); print("##EXCL", len(t), t[:800])
+    n = 0
+    for p in range(1, 4):
+        b = P.lire(f"https://cccbic.org/directory-listing?page={p}")[2]; k = {l[0] for l in liens(b, "https://cccbic.org/") if "/business/" in l[0]}; print("##CCCBIC", p, len(k), re.findall(r"(?i)page=(\d+)", b.decode("utf-8", "replace"))[-3:], re.findall(r"(?i)[^<>]{0,40}(?:results|showing|total)[^<>]{0,40}", b.decode("utf-8", "replace"))[:5])
