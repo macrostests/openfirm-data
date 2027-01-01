@@ -111,7 +111,7 @@ def table(R, LC, N):
             L[j].update(x); commun += 1; continue
         nom = collections.Counter(v for v, _, _ in z).most_common(1)[0][0]; so = bool(re.search(r"(?i)\b(?:inc|incorporated|ltd|limited|corp|corporation|llc|plc)\b", nom))
         L[k] = {"nom": nom, "statut": "autre", "individuelle": False if so else None, "source": S_NP, **x}
-    d = R.pd.DataFrame(L.values()).drop(columns="_fin"); d["numero"] = ["NOM-" + k[:60] for k in L]; d["pays"] = "gy"; d["id"] = "gy:" + d["numero"]; d["licence"] = OFF; d = d.drop_duplicates("numero"); print(f"[gy] communs aux deux listes : {commun} ; {len(d)} entreprises, {d['source'].value_counts().to_dict()}, sociétés sûres {int((d['individuelle'] == False).sum())}", flush=True); return d
+    d = R.pd.DataFrame(L.values()).drop(columns="_fin", errors="ignore"); d["numero"] = ["NOM-" + k[:60] for k in L]; d["pays"] = "gy"; d["id"] = "gy:" + d["numero"]; d["licence"] = OFF; d = d.drop_duplicates("numero"); print(f"[gy] communs aux deux listes : {commun} ; {len(d)} entreprises, {d['source'].value_counts().to_dict()}, sociétés sûres {int((d['individuelle'] == False).sum())}", flush=True); return d
 
 
 def recolte(R):
@@ -119,5 +119,8 @@ def recolte(R):
     R.ecrire("gy", d, {"source": S_LC + " ; " + S_NP, "licence": OFF, "lu_le": R.time.strftime("%Y-%m-%d"), "partiel": True, "note": "fournisseurs locaux certifiés et titulaires de marchés publics ; le registre (DCRA) n'est pas lu ; noms de marchés parfois abrégés"})
 
 
-def sonde(R):
-    P = R.Poli(); N = marches(R, P); d = table(R, [], N); print(d["individuelle"].value_counts(dropna=False).to_dict()); print(d.sort_values("x_marches_publics", key=lambda s: -s.astype(int))["nom"].head(40).tolist()); print(d.sample(70, random_state=3)["nom"].tolist()); print(d.sample(60, random_state=5)["nom"].tolist())
+def sonde(R):   # relecture de la base écrite, sans demande au site
+    R.r2().download_file("openfirm-site", "_state/europe/gy/entreprises.parquet", "/tmp/a.parquet"); d = R.pd.read_parquet("/tmp/a.parquet"); print(len(d), d["source"].value_counts().to_dict(), d["statut"].value_counts().to_dict(), d["individuelle"].value_counts(dropna=False).to_dict()); print({c: round(float(d[c].notna().mean()), 2) for c in d.columns}, "doublons id", int(d["id"].duplicated().sum()), "nom", int(d["nom"].duplicated().sum()))
+    e = d[d["individuelle"].ne(True)]; print("villes", d["ville"].value_counts().head(12).to_dict()); print(e.sample(min(70, len(e)), random_state=3)["nom"].tolist())
+    for s, g in e.groupby("source"):
+        print(s[:40], g.sample(min(40, len(g)), random_state=5)["nom"].tolist())
