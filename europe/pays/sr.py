@@ -29,14 +29,24 @@ def liens(u, b):
 H = "register.belastingdienst.sr"; U = f"https://{H}/REG/btw-register/btw"
 
 
-def chaine(R):   # le serveur n'envoie pas son certificat intermédiaire : il est pris à l'adresse écrite dans le certificat, la vérification reste entière
-    import ssl, urllib.request
-    n0 = ssl.create_default_context().cert_store_stats()["x509"]
-    for essai in range(3):   # le serveur ne rend pas toujours son certificat du premier coup
-        ctx = R.contexte_chaine(H); n = ctx.cert_store_stats()["x509"] - n0; print(f"[sr] certificats intermédiaires ajoutés : {n}", flush=True)
-        if n > 0:
-            break
-        R.time.sleep(20)
+def chaine(R):   # le serveur envoie un mauvais certificat intermédiaire : le bon est pris à l'adresse écrite dans son certificat ; racine du système, nom et dates toujours vérifiés
+    import socket, ssl, subprocess, urllib.request
+
+    def court():   # intermédiaire seul, sans les certificats croisés
+        pem = subprocess.run(["openssl", "s_client", "-connect", f"{H}:443", "-servername", H], input=b"", capture_output=True, timeout=60).stdout
+        t = subprocess.run(["openssl", "x509", "-noout", "-text"], input=pem, capture_output=True).stdout.decode(); q = R.get(re.search(r"CA Issuers - URI:(http\S+)", t).group(1), 60)
+        c = ssl.create_default_context(); c.verify_flags &= ~ssl.VERIFY_X509_PARTIAL_CHAIN; c.load_verify_locations(cadata=q if not q.startswith(b"-----") else q.decode()); return c
+    ctx = None
+    for nom, f in (("intermédiaire seul", court), ("chaîne complète", lambda: R.contexte_chaine(H))):
+        try:
+            c = f()
+            with socket.create_connection((H, 443), timeout=60) as x, c.wrap_socket(x, server_hostname=H):
+                print(f"[sr] certificat vérifié ({nom})", flush=True); ctx = c; break
+        except Exception as e:
+            print(f"[sr] {nom} : {type(e).__name__} {str(e)[:120]}", flush=True)
+        R.time.sleep(2)
+    if not ctx:
+        raise RuntimeError("sr : certificat du serveur non vérifiable, rien n'est lu")
     o = urllib.request.urlopen
 
     def f(q, *a, **k):
@@ -107,15 +117,11 @@ def table(R, vus, lib):
     return d[d["nom"].notna()]
 
 
-def sonde(R):   # chaîne de certificats du serveur : lecture seule
-    import subprocess, ssl
-    for k in range(2):
-        q = subprocess.run(["openssl", "s_client", "-connect", H + ":443", "-servername", H, "-showcerts"], input=b"", capture_output=True, timeout=60); o = q.stdout.decode("latin-1")
-        print("\n".join(l for l in o.splitlines() if re.match(r"\s*\d+ s:|\s+i:|\s+v:|Verif|subject|issuer", l)))
-        for c in re.findall(r"(?s)-----BEGIN CERTIFICATE-----.*?-----END CERTIFICATE-----", o):
-            t = subprocess.run(["openssl", "x509", "-noout", "-subject", "-issuer", "-dates", "-ext", "authorityInfoAccess"], input=c.encode(), capture_output=True).stdout.decode(); print("CERT", re.sub(r"\s+", " ", t))
-        R.time.sleep(3)
-    ctx = R.contexte_chaine(H); n0 = {str(x["subject"]) for x in ssl.create_default_context().get_ca_certs()}; print("ajoutés", [(str(x["subject"])[-120:], str(x["issuer"])[-120:], x["notAfter"]) for x in ctx.get_ca_certs() if str(x["subject"]) not in n0], ctx.cert_store_stats())
+def sonde(R):   # relecture de la base écrite, sans demande au site
+    R.r2().download_file("openfirm-site", "_state/europe/sr/entreprises.parquet", "/tmp/a.parquet"); d = R.pd.read_parquet("/tmp/a.parquet"); print(len(d), d["source"].value_counts().to_dict(), d["statut"].value_counts().to_dict(), d["individuelle"].value_counts(dropna=False).to_dict()); print({c: round(float(d[c].notna().mean()), 2) for c in d.columns}, "doublons id", int(d["id"].duplicated().sum()), "nom", int(d["nom"].duplicated().sum()))
+    e = d[d["individuelle"].ne(True)]; print("villes", d["ville"].value_counts().head(12).to_dict()); print(e.sample(min(70, len(e)), random_state=3)["nom"].tolist())
+    for s, g in e.groupby("source"):
+        print(s[:40], g.sample(min(40, len(g)), random_state=5)["nom"].tolist())
 
 
 def recolte(R):
