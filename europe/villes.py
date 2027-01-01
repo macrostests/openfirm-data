@@ -98,6 +98,9 @@ def agreger(cc, pts):
     v = villes_geonames(); v = v[(v["pays"] == cc.split("-")[0].upper()) & (v["pop"] >= 15000)]
     if cc == "pe":   # déjà les chefs-lieux de province : pas de rattachement (Cusco serait pris pour « Santiago »)
         v = v.iloc[0:0]
+    us = cc.startswith("us-")
+    if us:   # 1.01.2027 : rattachement aux villes de l'État seulement (Jersey City et Hoboken partaient à New York)
+        grandes = set(v["nom"][(v["adm1"] == cc[3:].upper()) | (v["pop"] >= 100000)]); v = v[v["adm1"] == cc[3:].upper()]
     if len(v):
         vl, vo = pd.to_numeric(v["lat"]).values, pd.to_numeric(v["lon"]).values
         noms = v["nom"].values
@@ -110,6 +113,8 @@ def agreger(cc, pts):
         pop = v["pop"].values.astype(float)
         score = np.where(dist < 10, pop[None, :], 0.0); k = score.argmax(axis=1)
         plus_grande = (score[np.arange(len(g)), k] >= 10 * pop[j])
+        if us:
+            plus_grande &= False; proche &= ~g["lieu"].isin(grandes).values
         j = np.where(plus_grande, k, j)
         g["ville"] = np.where(proche, noms[j], g["lieu"])
         g["vlat"] = np.where(proche, vl[j], g["lat"]); g["vlon"] = np.where(proche, vo[j], g["lon"])
@@ -268,6 +273,10 @@ def pays(cli, cc):
             for w in q.itertuples():
                 for k in (norm(w.lieu), plein(w.lieu)):
                     idx.setdefault(k, (w.lieu, w.lat, w.lon))
+            if e == "NJ":   # communes sans bureau de poste à leur nom -> localité située dans la commune ou juste à côté
+                for k, w in {"branchburg": "neshanic station", "hamilton": "hamilton square", "manalapan": "englishtown", "east windsor": "hightstown", "west windsor": "princeton junction", "ocean": "oakhurst", "wall": "belmar", "galloway": "absecon", "delran": "riverside", "west trenton": "trenton", "green brook": "dunellen", "little egg harbor": "tuckerton", "ventnor": "ventnor city", "margate": "margate city", "west deptford": "woodbury", "westampton": "mount holly", "aberdeen": "matawan", "southampton": "vincentown"}.items():
+                    if k not in idx and w in idx:
+                        idx[k] = idx[w]
             hors = {}
             for w in v[v["pop"] >= 100000].itertuples():
                 hors.setdefault(norm(w.ascii), (w.nom, w.lat, w.lon))
