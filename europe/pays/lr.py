@@ -38,12 +38,13 @@ def corps(b, n=2500):
 
 def sonde(R):
     P = R.Poli(); B = "https://eprocurement.ppcc.gov.lr/epps/"
-    b = voir(R, P, B + "DisplayHeaderStaticTextAction.do", "(?i)term|condition|privacy|legal", 20); print(corps(b, 3000))
-    b = voir(R, P, "https://eprocurement.ppcc.gov.lr/", "(?i)term|condition|privacy"); x = b.decode("utf-8", "replace")
-    for f in re.findall(r"(?s)<form.*?</form>", x):
-        print("FORM", re.sub(r"\s+", " ", f)[:3500])
-    print("JS", [re.sub(r"\s+", " ", q)[:900] for q in re.findall(r"(?s)<script(?![^>]*src)[^>]*>(.*?)</script>", x) if "earch" in q][:4])
-    for u in (B + "viewAllAwardedContracts.do", B + "quickSearchAction.do?searchType=suspOrg", B + "quickSearchAction.do?searchType=orgFTS", B + "viewInfo.do?section=statistics", B + "viewInfo.do?section=legal"):
-        b = voir(R, P, u, ".", 200); x = b.decode("utf-8", "replace"); print("   TEXTE", corps(b, 2500)[-1500:])
-        for t in re.findall(r"(?s)<table.*?</table>", x)[:2]:
-            print("   TABLE", re.sub(r"\s+", " ", t)[:1800])
+    for u, d in ((B + "quickSearchAction.do?searchType=org&isQuickSearch=true&quickSearchText=*", None), (B + "quickSearchAction.do", b"isQuickSearch=true&searchType=org&quickSearchText=*")):
+        try:
+            c, e, b = P.lire(u, data=d)
+        except Exception as x:
+            print(u, type(x).__name__, str(x)[:200]); break
+        x = b.decode("utf-8", "replace"); print("##", u, c, len(b), x.count("<tr")); i = x.find("<table"); print(re.sub(r"\s+", " ", x[i:i + 4500]) if i > 0 else corps(b, 1500)); print("PAGES", sorted(set(re.findall(r'href="([^"]*-p=\d+[^"]*)"', x)))[:12]); print("TOTAL", re.findall(r"(?i)[^<>]{0,60}(?:results|items|found)[^<>]{0,60}", x)[:6])
+    c, e, b = P.lire(B + "viewAllAwardedContracts.do"); x = b.decode("utf-8", "replace"); print("attribués", sorted(set(re.findall(r'(?:href|action|onclick|hx-get|value)="([^"]*(?:-p=|page)[^"]*)"', x)))[:12], re.findall(r"(?i)[^<>]{0,60}(?:results|of \d+|pagin)[^<>]{0,60}", x)[:10])
+    for u in ("https://eprocurement.ppcc.gov.lr/ocds/report/home.action", "https://eprocurement.ppcc.gov.lr/ocds/"):
+        b = voir(R, P, u, ".", 30); print("   TEXTE", corps(b, 900)); print("   APPELS", re.findall(r'src="([^"]+)"', b.decode("utf-8", "replace"))[:20])
+    voir(R, P, "https://data.open-contracting.org/en/publication/156", "(?i)licen|download|liberia", 20)
