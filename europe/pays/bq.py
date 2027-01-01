@@ -26,16 +26,34 @@ def _voir(R, P, u, motif=r".", n=40, t=500):
     print("   liens", len(L), L[:n]); return b
 
 
+def _pdf(b, n=3000):
+    import subprocess; open("/tmp/x.pdf", "wb").write(b)
+    subprocess.run("which pdftotext || (sudo apt-get update -qq; sudo apt-get install -y -qq poppler-utils)", shell=True, capture_output=True)
+    t = subprocess.run(["pdftotext", "-layout", "/tmp/x.pdf", "-"], capture_output=True).stdout.decode(); print("   texte", len(t)); [print("   >", l[:400]) for l in t[:n].split("\n") if l.strip()]; return t
+
+
+def _qlever(R, P, q):
+    import json
+    Q = f"""PREFIX wdt: <http://www.wikidata.org/prop/direct/> PREFIX wd: <http://www.wikidata.org/entity/> PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT DISTINCT ?i ?n ?cl WHERE {{ ?i wdt:P17 wd:{q} . ?i wdt:P31 ?c . ?c wdt:P279* ?top . VALUES ?top {{ wd:Q4830453 wd:Q43229 }} ?i rdfs:label ?n . FILTER(LANG(?n)="en") ?c rdfs:label ?cl . FILTER(LANG(?cl)="en") }}"""
+    try:
+        c, e, b = P.lire("https://qlever.dev/api/wikidata?query=" + urllib.parse.quote(Q), entetes={"Accept": "application/sparql-results+json"}, timeout=200); j = json.loads(b)["results"]["bindings"]
+        D = {}; [D.setdefault(z["i"]["value"], []).append(z["cl"]["value"]) for z in j]; import collections
+        print("WIKIDATA", q, c, len(D), collections.Counter(k for v in D.values() for k in set(v)).most_common(60))
+    except Exception as x:
+        print("WIKIDATA", type(x).__name__, str(x)[:200])
+
+
 def sonde(R):
-    P = R.Poli(); _base(R, "bq")
-    S = "https://repository.overheid.nl/sru?operation=searchRetrieve&version=2.0&x-connection=officielepublicaties&maximumRecords={}&startRecord=1&query="
-    for q in ("dt.creator=Bonaire", "dt.creator=Saba", "dt.creator=\"Sint Eustatius\"", "dt.spatial=Bonaire", "cql.textAndIndexes=\"kamer van koophandel Bonaire\"", "dt.creator=Bonaire and dt.title=vergunning", "dt.creator=Bonaire and dt.title=\"B.V.\"", "dt.title=\"BES\" and dt.title=vergunning"):
-        try:
-            c, e, b = P.lire(S.format(5) + urllib.parse.quote(q), timeout=90); s = b.decode("utf-8", "replace")
-            print("SRU", q, c, re.findall(r"numberOfRecords>(\d+)", s), [_txt(z)[:200] for z in re.findall(r"(?s)<dcterms:title[^>]*>(.*?)</dcterms:title>", s)][:5], re.findall(r"(?s)<dcterms:type[^>]*>(.*?)</dcterms:type>", s)[:5], _txt(s)[:200] if c != 200 else "")
-        except Exception as x:
-            print("SRU", q, type(x).__name__, str(x)[:200])
-    for u in ("https://www.dnb.nl/openbare-registers-caribisch-nederland/", "https://www.dnb.nl/openbare-registers-caribisch-nederland/openbaar-register-trustkantoren-caribisch-nederland", "https://www.afm.nl/nl-nl/sector/registers/vergunningenregisters", "https://www.afm.nl/en/sector/registers/vergunningenregisters/bes", "https://www.afm.nl/nl-nl/sector/themas/caribisch-nederland"):
-        _voir(R, P, u, r"(?i)regist|carib|bes\b|csv|xls|xml", 60)
-    for u in ("https://bonairechamber.com/", "https://www.sabachamber.com/", "https://www.statiachamber.com/", "https://www.bonairegov.com/", "https://bonairegov.com/vergunningen", "https://www.sabagov.nl/", "https://www.statiagovernment.com/", "https://www.belastingdienst-cn.nl/", "https://www.rijksdienstcn.com/"):
-        _voir(R, P, u, r"(?i)regist|vergunn|licen|lijst|list|member|business|bedrijv|xls|csv|directory|openbar", 50, 250)
+    P = R.Poli()
+    b = _voir(R, P, "https://www.afm.nl/~/profmedia/files/doelgroepen/caribisch-nederland/register-caribisch-nederland.pdf")
+    if b[:4] == b"%PDF":
+        _pdf(b, 9000)
+    for u in ("https://www.afm.nl/en/sector/registers/vergunningenregisters/caribisch-nederland", "https://www.afm.nl/en/sector/caribisch-nederland/register-caribisch-nederland"):
+        s = _voir(R, P, u, r"(?i)pdf|csv|xls|xml|carib", 30).decode("utf-8", "replace"); print(len(re.findall("<tr", s)), _txt(s)[-3500:])
+    s = _voir(R, P, "https://www.dnb.nl/openbare-registers-caribisch-nederland/", r"(?i)openbaar-register-", 40).decode("utf-8", "replace")
+    for l in sorted(set(re.findall(r'href="(/openbare-registers-caribisch-nederland/openbaar-register[^"#?]+)', s))):
+        s = _voir(R, P, "https://www.dnb.nl" + l, r"(?i)csv|xls|xml|download|detail|relatie", 30, 10).decode("utf-8", "replace"); t = _txt(s); k = t.rfind("Ga verder naar hoofdinhoud"); print("TR", len(re.findall("<tr", s)), t[k + 400:k + 3400])
+    _qlever(R, P, "Q25227"); _qlever(R, P, "Q25279") if False else None
+    for u in ("https://data.overheid.nl/robots.txt", "https://data.overheid.nl/datasets?search=rijksbegroting%20ontvangers", "https://opendata.rijksbegroting.nl/", "https://www.rijksfinancien.nl/open-data", "https://www.rijksfinancien.nl/financiele-instrumenten", "https://data.rijksfinancien.nl/", "https://www.tenderned.nl/cms/nl/aanbesteden-in-cijfers/datasets-aanbestedingen", "https://www.rvo.nl/open-data", "https://zoek.officielebekendmakingen.nl/"):
+        _voir(R, P, u, r"(?i)csv|xls|json|dataset|ontvanger|instrument|api", 40, 400)
