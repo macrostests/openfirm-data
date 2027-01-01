@@ -69,12 +69,22 @@ def voir(R, P, u, pages=(0, 1, 2), n=900):
 
 
 def sonde(R):
-    P = R.Poli()
-    for u in ("http://gazette.laws.gov.ag/",):
-        accueil(R, P, [u], 60)
-    for u in ("https://abipco.gov.ag/statistics/", "https://abipco.gov.ag/online-journals/", "https://cip.gov.ag/how-to-apply/authorised-representatives/", "https://cip.gov.ag/investment-options/real-estate/approved-development-projects/", "https://cip.gov.ag/investment-options/business-investment/approved-business-projects/", "https://ab.gov.ag/detail_template.php?page=media/notices", "https://ird.gov.ag/index.php/antigua-and-barbuda-sales-tax/"):
-        c, b = lire(R, P, u); t = texte(b); print("  ", len(t), t[500:2200]); print([x for x in liens(u, b) if re.search(r"(?i)\.(pdf|xlsx?|csv)|list|regist|compan|agent|represent|gazette", " ".join(x))][:60])
-    c, b = lire(R, P, "https://abipco.gov.ag/"); print([x for x in liens("https://abipco.gov.ag/", b) if "abipco" in x[0]][12:90])
-    voir(R, P, "https://abipco.gov.ag/wp-content/uploads/2025/03/No.-79-Official-Gazette-26th-December-2024-1.pdf", (0, 1, 2, 3))
-    voir(R, P, "https://abipco.gov.ag/wp-content/uploads/2021/10/List-of-Licensed-CMTSPs-and-Holders-of-Exemption-Updated-August-2021.pdf", (0,))
-    wp(R, P, "https://abipco.gov.ag", ["journal", "regist", "stat", "business"])
+    P = R.Poli(); G = "http://gazette.laws.gov.ag"
+    for q in ("gazette", "struck", "compan"):
+        c, b = lire(R, P, f"{G}/wp-json/wp/v2/media?search={q}&per_page=100&_fields=source_url,date")
+        if c == 200:
+            J = json.loads(b); print(q, len(J), [x["source_url"][-80:] for x in J][:8])
+        else:
+            break
+    c, e, b = P.lire(f"{G}/wp-json/wp/v2/media?per_page=100&_fields=source_url,date"); print(c, e.get("X-WP-Total"), e.get("X-WP-TotalPages"))
+    c, b = lire(R, P, G + "/"); L = [x for x in liens(G, b)]; print(L); k = 0
+    for u, _ in L:
+        if ".pdf" in u and k < 5:
+            T = voir(R, P, u, (0,), 1300) or []; k += 1
+            for t in T:
+                for m in list(re.finditer(r"(?i)struck off|companies act|incorporated|vat|ABST", t))[:2]:
+                    print("   >>", re.sub(r"\s+", " ", t[max(0, m.start() - 200):m.end() + 300]))
+    for u in ("https://cip.gov.ag/how-to-apply/licensed-agents/",):
+        c, b = lire(R, P, u); s = b.decode("utf8", "replace"); i = s.find("<table"); print(s.count("<tr"), re.sub(r"\s+", " ", s[i:i + 1200]))
+    c, b = lire(R, P, "https://abipco.gov.ag/wp-content/uploads/2025/03/No.-79-Official-Gazette-26th-December-2024-1.pdf"); print(pdf(b)[32].get_text("text", sort=True)[:3000], len(pdf(b)[32].get_images()))
+    c, b = lire(R, P, "https://abipco.gov.ag/statistics/"); print(texte(b)[1900:5300])
