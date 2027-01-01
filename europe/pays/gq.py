@@ -34,10 +34,7 @@ def explorer(R, P, depart, maxi=7):   # page d'accueil, puis les pages dont le l
 
 
 def sonde(R):
+    R.r2().download_file("openfirm-site", "_state/europe/gq/entreprises.parquet", "/tmp/a.parquet"); a = R.pd.read_parquet("/tmp/a.parquet"); print("base", len(a), a["source"].value_counts().head(12).to_dict(), a["statut"].value_counts().to_dict(), list(a.columns), a["numero"].head(5).tolist())
     P = R.Poli()
-    for u in ("https://minhacienda-gob.com/oficina-nacional-de-registro-de-contratos", "https://minhacienda-gob.com/exoneraciones", "https://minhacienda-gob.com/exoneraciones-2", "https://minhacienda-gob.com/empresas-publicas-y-entidades-autonomas", "https://minhacienda-gob.com/oportunidades-sector-privado", "https://minhacienda-gob.com/datos-sector-hidrocarburos", "https://minhacienda-gob.com/"):
-        try:
-            c, e, b = P.lire(u); x = b.decode("utf8", "replace"); print("==", u, c, len(b), txt(x)[900:3200]); print([(txt(t)[:50], h) for h, t in re.findall(r'(?s)<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>', x) if re.search("storage|upload|pdf|descarg|xls|drive", h) or u.endswith("com/")][:80])
-        except Exception as q: print(u, type(q).__name__, str(q)[:100])
-    for d in (["https://guineaecuatorial.eregulations.org/"], ["https://www.cceibank.com/"], ["https://getesa.gq/"], ["https://www.guineaecuatorialpress.com/"], ["https://www.inseso.gq/"], ["https://gepetrol.gq/"], ["https://ortelge.org/"], ["https://autoridadaeronautica.gq/"]):
-        explorer(R, P, d, 2)
+    for u in ("https://minhacienda-gob.com/beneficiarios-finales-covid-7m", "https://minhacienda-gob.com/archivos", "https://minhacienda-gob.com/doing-bussines-en-eg", "https://www.guineaecuatorialpress.com/legal"):
+        c, e, b = P.lire(u); x = b.decode("utf8", "replace"); print("==", u, c, len(b), x.count("<tr"), txt(x)[900:6000]); print([(txt(t)[:80], h) for h, t in re.findall(r'(?s)<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>', x)][40:90])
