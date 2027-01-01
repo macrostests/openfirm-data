@@ -75,6 +75,7 @@ ABR = {"ОСОО": "ОсОО", "OCOO": "ОсОО", "ООО": "ОсОО", "ЖЧК
 PATR = r"(?:ВИЧ|ВНА|ЧНА|ШНА|ОГЛЫ|УУЛУ|КЫЗЫ)(?:\s*\(?ИП\)?)?\s*$"
 ORG = r"(?<!\w)(?:УЧРЕЖД\S*|ПРЕДПРИЯТИ\S*|ОБЩЕСТВ\S*|КОМПАНИ\S*|ФИЛИАЛ\S*|ЗАВОД|ФАБРИКА|LTD|LLC|КООПЕРАТИВ|ХОЗЯЙСТВО|ТОВАРИЩЕСТВО|УНИВЕРСИТЕТ|ШКОЛА|БОЛЬНИЦА|ЦЕНТР|ФОНД|АССОЦИАЦИЯ|АГЕНТСТВО|УПРАВЛЕНИЕ|ОТДЕЛ)(?!\w)"
 S_MP, S_EA = "Portail officiel des marchés publics du Kirghizistan (zakupki.gov.kg), registres des fournisseurs et des acheteurs", "Commission économique eurasiatique, registre unique des certificats et déclarations de conformité (demandeurs et fabricants kirghizes)"
+S_SO = "Ministère des Ressources naturelles du Kirghizistan, registre des licences du sous-sol"
 LIC = "licence non précisée (registre public officiel)"
 
 
@@ -154,6 +155,37 @@ def marches(P):
     print("[kg] marchés :", len(L), "gardés, genres de numéros", E, flush=True); return L
 
 
+def _adresse(v):
+    """Adresse de la société seule : coupée avant le téléphone ou le nom d'un responsable."""
+    a = _nom(v); a = re.split(r"(?i)\b(?:тел|факс|моб|рук|ген|дир|директор|гр|e-?mail|инн|паспорт|уч?ред)\b|[А-ЯЁ]\.\s?[А-ЯЁ]\.|\S*@|\+?\d[\d\s()-]{7,}|(?<!\d)\d{3}-\d", a)[0].strip(" ,;.:-(")
+    return a if 8 <= len(a) <= 160 and len(re.findall(r"[^\W\d_]", a)) > 5 else None
+
+
+def sous_sol(R, P):
+    """Registre des licences du sous-sol (ministère des Ressources naturelles) : licences en cours et annulées. Ni fondateurs, ni dirigeants, ni téléphones."""
+    import io
+    pd = R.pd; L = []; U = "https://mnr.gov.kg"
+    try:
+        b = P.lire(U + "/ru/page/edinyi-reestr-licenzii")[2].decode("utf-8", "replace"); X = list(dict.fromkeys(urllib.parse.unquote(x) for x in re.findall(r'href="([^"]+\.xlsx)"', b)))
+        an = lambda x: max([(int(c), int(m), int(j)) for j, m, c in re.findall(r"(\d{1,2})\.(\d{1,2})\.(20\d\d)", x)] or [(0, 0, 0)])
+        for debut, annule in (("Аннулированные", True), ("Общий-реестр", False)):
+            F_ = sorted((x for x in X if debut in x), key=an)
+            if not F_:
+                print("[kg] sous-sol : fichier introuvable", "annulées" if annule else "en cours", flush=True); continue
+            c, e, f = P.lire(U + urllib.parse.quote(F_[-1])); d = pd.read_excel(io.BytesIO(f), header=0, dtype=str); d.columns = [_nom(c) for c in d.columns]; k = lambda m: next(c for c in d.columns if re.search(m, c))
+            n0 = len(L)
+            for nom, inn, ad, mi, pa in zip(d["Недропользователь"], d["ИНН"], d[k("^Адрес")], d[k("полезного ископаемого")], d["Страны"]):
+                nom = _nom(nom) if isinstance(nom, str) else ""; num, g = _inn(re.sub(r"(?<=\d)\s+(?=\d)", "", str(inn)) if isinstance(inn, str) else ""); f_ = _forme(nom)[0]
+                if len(nom) < 4 or len(nom) > 200 or g == "P" or f_ == "ИП" or re.search(r"(?i)^(?:гр\.|ч/п|физ)", nom) or not (num or f_):
+                    continue
+                a = _adresse(ad) if isinstance(ad, str) else None; v = re.search(r"\bг\.\s?([А-ЯӨҮҢ][а-яёөүң]+(?:[- ][А-Я][а-яё]+)?)", a or "")
+                L.append({"inn": num, "nom": nom, "adresse": a, "ville": v.group(1) if v else None, "mineral": _nom(mi).lower() if isinstance(mi, str) and len(mi) < 60 else None, "annule": annule})
+            print("[kg] sous-sol :", "annulées" if annule else "en cours", "HTTP", c, len(d), "lignes,", len(L) - n0, "gardées", flush=True)
+    except Exception as x:   # source d'appoint : la base s'écrit sans elle
+        print("[kg] sous-sol : raté", type(x).__name__, str(x)[:120], flush=True)
+    return L
+
+
 def _garder(R, e):
     R.r2().put_object(Bucket="openfirm-site", Key="_state/europe/kg-ueea/etat.json", Body=json.dumps(e, ensure_ascii=False).encode())
 
@@ -161,7 +193,7 @@ def _garder(R, e):
 def conformite(R, P, budget):
     """Demandeurs et fabricants kirghizes des documents de conformité de l'UEEA, dans l'ordre des identifiants. L'avancement est gardé : chaque passage reprend où le précédent s'est arrêté, donc seuls les documents nouveaux sont lus une fois le tour fini."""
     import time
-    t0 = time.time(); e = R.r2_json("kg-ueea/etat.json") or {"der": None, "n": 0, "fini": False, "der2": None, "n2": 0, "fini2": False, "G": {}}; G = e["G"]; taille = 5000
+    t0 = time.time(); e = R.r2_json("kg-ueea/etat.json") or {"der": None, "n": 0, "fini": False, "der2": None, "n2": 0, "fini2": False, "G": {}}; G = e["G"]; taille = 1000   # leur serveur est lent : petits lots, et une pause aussi longue que la réponse
     code = lambda o: _un((o.get("unifiedCountryCode") or {}).get("value")) if isinstance(o.get("unifiedCountryCode"), dict) else None
     proj = {"docStartDate": 1, **{f"{b}.{c}": 1 for b in ("applicantDetails", F) for c in ("businessEntityName", "businessEntityId", "unifiedCountryCode")}, **{f"applicantDetails.subjectAddressDetails.{c}": 1 for c in AD}, **{f"{F}.addressV4Details.{c}": 1 for c in (*AD, "unifiedCountryCode")}}
     print("[kg] UEEA, reprise :", e["n"], "documents kirghizes,", e["n2"], "lots d'autres pays,", len(G), "groupes", flush=True)
@@ -189,13 +221,14 @@ def conformite(R, P, budget):
                 for o in m if isinstance(m, list) else [m]:
                     if isinstance(o, dict):
                         noter(o, "addressV4Details", "fabricant", jour)
-    echecs, sauve = 0, time.time()
+    echecs, sauve, lance = 0, time.time(), time.time()
 
     def suite(r):
-        nonlocal echecs, taille
+        nonlocal echecs, taille, lance
+        d = time.time() - lance; time.sleep(min(90, d)); lance = time.time()
         if r is None:
-            echecs += 1; taille = max(500, taille // 2); time.sleep(60); return False
-        echecs = 0; return True
+            echecs += 1; taille = max(250, taille // 2); time.sleep(60); lance = time.time(); return False
+        echecs = 0; taille = min(5000, taille * 2) if d < 30 else max(500, taille // 2) if d > 120 else taille; lance = time.time(); return True
     C = f"/aggregate?collection={COL}"
     while time.time() - t0 < budget and echecs < 5:   # 1. documents délivrés au Kirghizistan
         r = _dem(R, P, C, [{"$match": {"unifiedCountryCode.value": "KG", **({"_id": {"$gt": e["der"]}} if e["der"] else {})}}, {"$sort": {"_id": 1}}, {"$limit": taille}, {"$project": proj}], t=240)
@@ -228,7 +261,7 @@ def _ville(v):
     return None if not v or re.search(r"\d", v) or len(v) > 40 else v.title() if v.isupper() or v.islower() else v
 
 
-def base(R, M, G):
+def base(R, M, G, N=()):
     import hashlib
     pd = R.pd; O = {}; noms = {}
     jour = lambda s: pd.to_datetime(s, format="%d %B %Y %H:%M", errors="coerce")
@@ -242,6 +275,11 @@ def base(R, M, G):
         if not k[0].isalpha() and g.get("nom"):
             noms.setdefault(_cle(g["nom"]), k)
     lies = 0
+    for m in N:   # licences du sous-sol, les annulées d'abord
+        c = _cle(m["nom"]); k = m["inn"] or noms.get(c) or "N" + hashlib.sha1(c.encode()).hexdigest()[:12].upper(); noms.setdefault(c, k); v = O.setdefault(k, {"roles": set(), "nom": m["nom"], "ind": False, "source": S_SO})
+        v["roles"].add("titulaire d'une licence du sous-sol" + (" annulée" if m["annule"] else "")); v["adresse"] = m["adresse"] or v.get("adresse"); v["ville"] = m["ville"] or v.get("ville")
+        if m["mineral"]:
+            v.setdefault("minerais", {})[m["mineral"]] = 1
     for k, g in sorted(G.items()):
         if not g.get("nom"):
             continue
@@ -257,11 +295,11 @@ def base(R, M, G):
         ind = bool(v["ind"]); cp = re.sub(r"\D", "", str(v.get("cp") or "")); S = len(k) == 14 and k[0] == "0"
         L.append({"id": "kg:" + k, "pays": "kg", "numero": k, "nom": v["nom"], "forme_brute": _forme(v["nom"])[0] or ("ИП" if ind else v.get("type")), "statut": "autre", "date_debut": f"{k[5:9]}-{k[3:5]}-{k[1:3]}" if S else None, "date_fin": None,
                   "code_postal": cp if re.fullmatch(r"72\d{4}", cp) else None, "ville": _ville(v.get("ville")), "activite_brute": None, "source": v["source"], "licence": LIC, "individuelle": ind,
-                  "x_adresse": None if ind else _nom(" ".join(str(x) for x in (v.get("rue"), v.get("no")) if x)) or None, "x_region": None if ind else _nom(v.get("region")) or None, "x_district": None if ind else _nom(v.get("district")) or None,
+                  "x_licences_sous_sol": ", ".join(list(v.get("minerais") or {})[:12]) or None, "x_adresse": None if ind else v.get("adresse") or _nom(" ".join(str(x) for x in (v.get("rue"), v.get("no")) if x)) or None, "x_region": None if ind else _nom(v.get("region")) or None, "x_district": None if ind else _nom(v.get("district")) or None,
                   "x_role": ", ".join(sorted(v["roles"])), "x_inscription_marches": v.get("portail"), "x_etat_marches": v.get("etat"), "x_documents_conformite": str(v["docs"]) if v.get("docs") else None, "x_dernier_document": v.get("dernier") or None})
     o = pd.DataFrame(L).sort_values("id").reset_index(drop=True); i = o["individuelle"]
     print("[kg] base", len(o), "| numéros fiscaux de sociétés", int(o["numero"].str.fullmatch(r"0\d{13}").sum()), "| individuelles", int(i.sum()), "| fabricants reliés par le nom", lies, "| formes (sociétés)", o.loc[~i, "forme_brute"].where(o["forme_brute"].isin(list(ABR.values()))).fillna("autre ou aucune").value_counts().to_dict(),
-          "| villes", int(o["ville"].notna().sum()), "| adresses", int(o["x_adresse"].notna().sum()), "| codes postaux", int(o["code_postal"].notna().sum()), "| sources", [int(x) for x in (o["source"].eq(S_MP).sum(), o["source"].eq(S_EA).sum())], "| uniques", o["id"].is_unique,
+          "| villes", int(o["ville"].notna().sum()), "| adresses", int(o["x_adresse"].notna().sum()), "| codes postaux", int(o["code_postal"].notna().sum()), "| sources", [int(x) for x in (o["source"].eq(S_MP).sum(), o["source"].eq(S_EA).sum(), o["source"].eq(S_SO).sum())], "| uniques", o["id"].is_unique,
           "| numéros personnels restants", int((i & o["numero"].str.fullmatch(r"\d{14}")).sum()), flush=True)
     return o
 
@@ -270,21 +308,14 @@ def recolte(R):
     # Registre des sociétés (register. et record.minjust.gov.kg) : 451 ; sti.gov.kg : 403 ; data.gov.kg : robots.txt illisible ; trade.kg : recherche par champ, annoncée contre la copie en masse : ne plus les interroger.
     import time
     P = R.Poli(); M = marches(P); court = R.r2_json("kg-ueea/etat.json") is None   # premier passage court, pour écrire la base tout de suite
-    e = conformite(R, P, 900 if court else 4.3 * 3600); o = base(R, M, e["G"]); neuf = len(o); o = R.avec_ancienne("kg", o); print("[kg] lues", neuf, "| avec la base d'avant", len(o), flush=True)
-    R.ecrire("kg", o, {"source": S_MP + " ; " + S_EA, "licence": LIC, "lu_le": time.strftime("%Y-%m-%d"), "partiel": True,
-                       "note": "sociétés et commerçants inscrits aux marchés publics, et demandeurs ou fabricants de documents de conformité ; statut inconnu ; ce n'est pas le registre des sociétés ; date de début tirée du numéro fiscal ; sans numéro fiscal de société, le numéro est celui de la ligne (Z) ou une empreinte du nom (N)" + ("" if e["fini"] and e["fini2"] else " ; lecture des documents de conformité en cours")})
+    N = sous_sol(R, P); e = conformite(R, P, 900 if court else 4.3 * 3600); o = base(R, M, e["G"], N); neuf = len(o); o = R.avec_ancienne("kg", o); print("[kg] lues", neuf, "| avec la base d'avant", len(o), flush=True)
+    R.ecrire("kg", o, {"source": " ; ".join((S_MP, S_SO, S_EA)), "licence": LIC, "lu_le": time.strftime("%Y-%m-%d"), "partiel": True,
+                       "note": "sociétés et commerçants inscrits aux marchés publics, titulaires de licences du sous-sol, demandeurs ou fabricants de documents de conformité ; statut inconnu ; ce n'est pas le registre des sociétés ; date de début tirée du numéro fiscal ; sans numéro fiscal de société, le numéro est celui de la ligne (Z) ou une empreinte du nom (N)" + ("" if e["fini"] and e["fini2"] else " ; lecture des documents de conformité en cours")})
 
 
 def sonde(R):
-    """Registre unifié des licences du sous-sol et reprise du registre de l'UEEA."""
-    import io, time
-    P = R.Poli(); pd = R.pd
-    b = _essai(R, P, "https://mnr.gov.kg/ru/page/edinyi-reestr-licenzii")
-    for u in [x for x in sorted(set(re.findall(r'href="([^"]+\.xlsx)"', b.decode("utf-8", "replace")))) if "2026" in x]:
-        c, e, f = P.lire("https://mnr.gov.kg" + urllib.parse.quote(urllib.parse.unquote(u))); print("   ", c, len(f), urllib.parse.unquote(u)[-70:], flush=True)
-        if c == 200:
-            for n, d in pd.read_excel(io.BytesIO(f), sheet_name=None, header=None, dtype=str).items():
-                print("    feuille", n, d.shape, flush=True)
-                for r in d.head(6).fillna("").values.tolist():
-                    print("       ", [str(v)[:45] for v in r][:24], flush=True)
-    t = time.time(); r = _dem(R, P, f"/aggregate?collection={COL}", [{"$match": {"unifiedCountryCode.value": "KG"}}, {"$sort": {"_id": 1}}, {"$limit": 500}, {"$project": {"docStartDate": 1, "applicantDetails.businessEntityName": 1}}], t=120); print("    UEEA 500 :", None if r is None else len(r), f"{time.time() - t:.0f} s", flush=True)
+    """Essai court : sous-sol, puis petite demande à l'UEEA. Déjà vus le 01.01, à ne pas refaire : register. et record.minjust.gov.kg : 451 ; sti.gov.kg : 403 ; data.gov.kg, tunduk, minstroy, elicense, goszakupki.okmot.kg, salyk : robots.txt illisible ;
+    trade.kg : recherche annoncée contre la copie en masse ; budget.okmot.kg : paiements par numéro fiscal, sans nom ; fiches zakupki (adresse) : trois demandes par société ; UEEA : les regroupements dépassent quatre minutes."""
+    import time
+    P = R.Poli(); L = sous_sol(R, P); print("    exemples :", [(x["nom"][:30], x["adresse"], x["ville"]) for x in L if x["adresse"]][::400], flush=True)
+    t = time.time(); x = _dem(R, P, f"/aggregate?collection={COL}", [{"$match": {"unifiedCountryCode.value": "KG"}}, {"$sort": {"_id": 1}}, {"$limit": 500}, {"$project": {"docStartDate": 1, "applicantDetails.businessEntityName": 1}}], t=120); print("    UEEA 500 :", None if x is None else len(x), f"{time.time() - t:.0f} s", flush=True)
