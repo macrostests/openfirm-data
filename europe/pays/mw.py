@@ -41,18 +41,14 @@ def robot(R, *sites):
 def sonde(R):
     P = R.Poli()
     t = js(P, R, "https://www.mra.mw/static/js/main.02b714af.js", "zzz")
-    for m in list(re.finditer(r"approved|axios|baseURL|\.concat\(|fetch\(", t))[:400]:
-        s = t[max(0, m.start() - 60):m.end() + 200]
-        if re.search(r"http|api|vendor", s, re.I):
-            print("  ..", s.replace("\n", " ")[:260])
-    print(sorted(set(re.findall(r"https?://[\w./-]*mra[\w./-]*", t))))
-    print("chunks", re.findall(r'\{(?:\d+:"[0-9a-f]{8}",?)+\}', t)[:2])
-    for u in ("https://ppda.mw/storage/documents/resources/List%20of%20Registered%20Suppliers.pdf",):
-        try:
-            c, e, b = P.lire(u); print(u, c, len(b), e.get("Last-Modified"))
-        except Exception as x:
-            print(u, type(x).__name__, x)
-    for u in ("https://ppda.mw/resources", "https://ppda.mw/", "https://ppda.mw/reports", "https://ppda.mw/debarments", "https://ppda.mw/circulars"):
-        voir(P, R, u, 80, mot="pdf|xls|http(?!s://ppda)|resource|report")
-    for u in ("https://www.pmra.mw/", "https://mitc.mw/digital-services/", "https://mitc.mw/trade-with-malawi/"):
-        voir(P, R, u, 60, mot="register|director|export|list|pdf")
+    i = t.find('path:"/approved-vendors"'); m = re.search(r"G=\(?0?,?\(?[^;]{0,20}lazy\)?\(\(\(\)=>([^;]{0,300})", t); print("lazy", m and m.group(0)[:400]); print([t[x.start():x.end() + 140] for x in re.finditer(r"[,;]G=", t)][:5])
+    ids = re.findall(r"n\.e\((\d+)\)", (m.group(1) if m else "").split("),")[0] + ")") if m else []
+    tab = dict(re.findall(r'(\d+):"([0-9a-f]{8})"', max(re.findall(r'\{(?:\d+:"[0-9a-f]{8}",?)+\}', t), key=len)))
+    print(ids)
+    for k in ids:
+        if k in tab:
+            s = js(P, R, f"https://www.mra.mw/static/js/{k}.{tab[k]}.chunk.js", ".")
+            if len(s) < 60000:
+                print(s[:6000])
+    for u in ("https://www.maneps.mw/", "https://www.ncic.mw/", "https://ppda.mw/general-resources"):
+        voir(P, R, u, 60, texte=900)
