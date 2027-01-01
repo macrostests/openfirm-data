@@ -183,6 +183,111 @@ def assembler(d=None):
     print(json.dumps(st, ensure_ascii=False), flush=True)
 
 
+# ---------------------------------------------------------------- 1.01.2027 : champs en plus, sociétés seulement (domicile social, objet, capital). Jamais un nom d'associé ni d'administrateur.
+FIN = r"(?=\s*(?:\.\s*)?(?:Domicilio|Capital|Duraci[oó]n|Comienzo de operaciones|Objeto social|Declaraci[oó]n de unipersonalidad|Socio [uú]nico|Nombramientos|Ceses/Dimisiones|Revocaciones|Reelecciones|Datos registrales|Otros conceptos|Ampliaci[oó]n de capital|Reducci[oó]n de capital|Cambio de|Modificaci|P[aá]gina web|Fe de erratas|Extinci[oó]n|Disoluci[oó]n|Transformaci[oó]n|Fusi[oó]n|Escisi[oó]n|Situaci[oó]n concursal|Emisi[oó]n|Ampliacion del objeto|Desembolso|Sociedad unipersonal|P[eé]rdida|Art[ií]culo)\b|\Z)"
+
+
+def champs_acte(corps):
+    """Domicile, objet, capital et début d'activité d'un acte ; None si l'acte ne les donne pas."""
+    c = re.sub(r"\s+", " ", re.sub(r"(?m)^\s*(?:BOLET[IÍ]N OFICIAL DEL REGISTRO MERCANTIL|N[uú]m\. \d+ .*|cve: .*|Verificable en .*|P[aá]g\. \d+.*)$", " ", corps)).strip(); o = {}
+    c = re.split(r"\bDatos registrales\b", c)[0]
+    def un(m, k, maxi):
+        if m:
+            v = m.group(1).strip(" .;,"); o[k] = v[:maxi] if len(v) > 2 else None
+    un(re.search(r"Objeto social:\s*(.+?)\.?\s+(?=Domicilio:|Capital:|Duraci)", c) or re.search(r"Cambio de objeto social\.\s*(.+?)" + FIN, c), "objet", 1500)
+    un(re.search(r"Domicilio:\s*(.+?\([^()]{2,80}\))", c) or re.search(r"Domicilio:\s*(.{5,200}?)\.?\s+(?=Capital:|Objeto social:)", c) or re.search(r"Cambio de domicilio social\.\s*(.{5,200}?\([^()]{2,80}\))", c), "adresse", 250)
+    m = re.search(r"Resultante Suscrito:\s*([\d.]+(?:,\d+)?)\s*Euros", c, re.I) or re.search(r"(?<!de )Capital:\s*([\d.]+(?:,\d+)?)\s*Euros", c) if "Constituci" in c or "Resultante Suscrito" in c else None
+    if m:
+        o["capital"] = m.group(1).replace(".", "").replace(",", "."); o["monnaie"] = "EUR"
+    m = re.search(r"Comienzo de operaciones:\s*(\d{1,2})\.(\d{1,2})\.(\d{2,4})", c)
+    if m:
+        a = int(m.group(3)); a += (2000 if a < 50 else 1900) if a < 100 else 0; o["debut_activite"] = f"{a:04d}-{int(m.group(2)):02d}-{int(m.group(1)):02d}"
+    return {k: v for k, v in o.items() if v}
+
+
+def details(R, budget_s=4.2 * 3600, essai=False):
+    """Relit le BORME du plus récent au plus ancien, une demande par seconde ; avancement dans R2 (_state/europe/es-details/). Arrêt au premier refus."""
+    cli = client(); P = R.Poli(pause=1.0); K = "_state/europe/es-details/"; t0 = time.time(); H = {"Accept": "application/json"}
+    try:
+        faits = set(json.loads(cli.get_object(Bucket="openfirm-site", Key=K + "jours.json")["Body"].read()))
+    except cli.exceptions.NoSuchKey:
+        faits = set()
+    j = datetime.date.today(); file = []
+    while j >= datetime.date(2009, 1, 2):
+        if j.weekday() < 5 and j.isoformat() not in faits:
+            file.append(j)
+        j -= datetime.timedelta(days=1)
+    if essai:
+        file = [datetime.date(2026, 12, 15), datetime.date(2010, 3, 9)]
+    print(f"[es-details] {len(faits)} jours lus, {len(file)} à lire", flush=True); L, n, pdf, vus, motif, sauve = [], 0, 0, set(), "", time.time()
+    def garder():
+        nonlocal L, sauve
+        if essai:
+            return
+        if L:
+            pd.DataFrame(L).astype("string").to_parquet("/tmp/td.parquet", index=False, compression="zstd"); cli.upload_file("/tmp/td.parquet", "openfirm-site", K + f"{time.strftime('%Y%m%d%H%M%S')}.parquet")
+        cli.put_object(Bucket="openfirm-site", Key=K + "jours.json", Body=json.dumps(sorted(faits)).encode()); L = []; sauve = time.time()
+        print(f"[es-details] {n} jours, {pdf} bulletins dans ce passage ({int(time.time() - t0)} s)", flush=True)
+    stat = {"actes": 0, "constitutions": 0}
+    for j in file:
+        if time.time() - t0 > budget_s:
+            break
+        try:
+            c, _, b = P.lire(f"https://boe.es/datosabiertos/api/borme/sumario/{j:%Y%m%d}", entetes=H)
+            if c not in (200, 404):
+                raise RuntimeError(f"HTTP {c}")
+            U = []
+            for di in (lambda x: x if isinstance(x, list) else [x])(((json.loads(b).get("data") or {}).get("sumario") or {}).get("diario") or []) if c == 200 else []:
+                for s in (lambda x: x if isinstance(x, list) else [x])(di.get("seccion") or []):
+                    if str(s.get("codigo")) == "A":
+                        for it in (lambda x: x if isinstance(x, list) else [x])(s.get("item") or []):
+                            u = it.get("url_pdf"); u = u.get("texto") if isinstance(u, dict) else u
+                            if u:
+                                U.append(u)
+            J = []
+            for u in U[:6] if essai else U:
+                c, _, b = P.lire(u, timeout=180)
+                if c != 200 or b[:4] != b"%PDF":
+                    raise RuntimeError(f"bulletin : HTTP {c}")
+                pdf += 1; x = subprocess.run(["pdftotext", "-layout", "-", "-"], input=b, capture_output=True, timeout=90).stdout.decode("utf-8", "replace")
+                for m in ENTREE.finditer(x):
+                    h = HOJA.search(m.group(3)); stat["actes"] += 1; k = "Constitución" in m.group(3); stat["constitutions"] += k
+                    o = champs_acte(m.group(3))
+                    if h and o:
+                        J.append({"jour": j.isoformat(), "feuille": h.group(1) + "-" + h.group(2), **o})
+                        for q in o:
+                            stat[q] = stat.get(q, 0) + 1
+                            if k:
+                                stat[q + "_const"] = stat.get(q + "_const", 0) + 1
+            L += J; n += 1
+            if U or (datetime.date.today() - j).days > 3:
+                faits.add(j.isoformat())
+        except (R.Refus, subprocess.TimeoutExpired) as e:
+            motif = f"{type(e).__name__} {str(e)[:120]}"
+            if isinstance(e, R.Refus):
+                break
+        except Exception as e:   # panne : ce jour sera relu ; trois pannes de suite arrêtent le passage
+            motif = f"{type(e).__name__} {str(e)[:120]}"; vus.add(j)
+            if len(vus) >= 3:
+                break
+            time.sleep(60); continue
+        vus.clear()
+        if time.time() - sauve > 1800:
+            garder()
+    garder(); print(f"[es-details] {stat} ; arrêt : {motif or 'temps du passage ou fin de la liste'}", flush=True)
+    if essai:
+        d = pd.DataFrame(L); print("[es-details] longueurs médianes", {c: int(d[c].dropna().str.len().median()) for c in d.columns}, "; mots interdits", int(d.filter(["objet", "adresse"]).fillna("").apply(lambda s: s.str.contains(r"Socio|Adm\.|Nombramiento|Apoderado")).any(axis=1).sum())); return
+    F = [o["Key"] for pg in cli.get_paginator("list_objects_v2").paginate(Bucket="openfirm-site", Prefix=K) for o in pg.get("Contents", []) if o["Key"].endswith(".parquet")]; D = []
+    for k in F:
+        cli.download_file("openfirm-site", k, "/tmp/td.parquet"); D.append(pd.read_parquet("/tmp/td.parquet"))
+    if not D:
+        return
+    d = pd.concat(D, ignore_index=True).sort_values("jour", kind="stable"); d = d.reindex(columns=["feuille", "adresse", "objet", "capital", "monnaie", "debut_activite"]); d = d.groupby("feuille").last().reset_index()   # la dernière valeur connue de chaque champ
+    cli.download_file("openfirm-site", "_state/europe/es/entreprises.parquet", "/tmp/es.parquet"); i = set(pd.read_parquet("/tmp/es.parquet", columns=["id"])["id"])
+    d.insert(0, "id", "es:" + d.pop("feuille").astype(str)); d = d[d["id"].isin(i)]; d.to_parquet("/tmp/details.parquet", index=False, compression="zstd"); cli.upload_file("/tmp/details.parquet", "openfirm-site", "_state/europe/es/details.parquet")
+    print(f"[es-details] {len(d)} sociétés avec des champs en plus, { {c: str(round(100 * d[c].notna().mean())) + ' %' for c in d.columns if c != 'id'} } ; reste {len(file) - n} jours", flush=True)
+
+
 def sonde(jour):
     b = get(f"https://boe.es/datosabiertos/api/borme/sumario/{jour}")
     print(f"[es] réponse : {len(b or b'')} octets ; début : {(b or b'')[:1500]!r}", flush=True)

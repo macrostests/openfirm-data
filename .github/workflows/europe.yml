@@ -39,7 +39,7 @@ jobs:
         with: { python-version: "3.12" }
       - run: pip install -q pandas pyarrow boto3 openpyxl xlrd duckdb
       - name: pdftotext (Espagne, BORME)
-        if: matrix.pays == 'es'
+        if: startsWith(matrix.pays, 'es')
         run: sudo apt-get install -y -qq poppler-utils >/dev/null
       - name: Récolte
         # 22.12 : accès R2 pour les pays mis à jour par ajout (es, pl) ou récoltés en plusieurs fois (état gardé dans R2)
