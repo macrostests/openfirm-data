@@ -99,39 +99,41 @@ def tables(b):   # pdf à bordures -> lignes de cellules
 
 
 def sonde(R):
-    import io, zipfile, collections
+    import io, zipfile
     P = R.Poli(); net = lambda c: re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", c)).strip()
-    def lire(u):
+    def lire(u, q=False):
         try:
-            c, e, b = P.lire(u); print("==", c, len(b), u[:150], flush=True); return b if c == 200 else b""
+            c, e, b = P.lire(u); q or print("==", c, len(b), (e.get("Content-Type") or "")[:30], e.get("X-WP-Total"), u[:170], flush=True); return b if c == 200 else b""
         except Exception as x:
             print("==", type(x).__name__, str(x)[:150], u[:100], flush=True); return b""
-    net2 = lambda b: net(re.sub(r"(?is)<(script|style).*?</\1>", "", b.decode("utf-8", "replace")))
-    b = lire("https://hefra.gov.gh/wp-content/uploads/2025/10/VALID-LICENCES-OF-FACILITIES.xlsx")
-    if b[:2] != b"PK":
-        print("HEFRA", b[:60], net2(b)[:400])
-    else:
-        for n, d in R.pd.read_excel(io.BytesIO(b), sheet_name=None, header=None, dtype=str).items():
-            d = d.fillna(""); print("F", n, d.shape, [[x[:22] for x in d.iloc[j]][:12] for j in range(min(2, len(d)))])
-            if len(d) > 1000:
-                print("  ", [(c, d[c].str.upper().str.strip().value_counts().head(25).to_dict()) for c in (2, 3)])
-    for j in (1, 2):
-        b = lire(f"https://gra.gov.gh/wp-content/uploads/2024/05/DAY-{j}-List-of-VAT-registered-taxpayers-to-be-onboarded-on-the-E-VAT-system.docx")
-        if b:
-            x = zipfile.ZipFile(io.BytesIO(b)).read("word/document.xml").decode()
-            for r in re.findall(r"(?s)<w:tr[ >].*?</w:tr>", x)[:3]:
-                print([net(re.sub(r"</w:p>", " ", c))[:40] for c in re.findall(r"(?s)<w:tc>.*?</w:tc>", r)])
-    b = lire("https://data.gov.gh/api/3/action/package_list")
-    if b:
-        L = json.loads(b); L = L["result"] if isinstance(L, dict) else L; print(len(L), [x for x in L if re.search(r"(?i)compan|business|regist|licen|list|supplier|contract|hotel|accomod|facilit|farm|industr|manufact|bank|school|pharm", str(x))][:80])
-    for u, l in (("https://agighana.org/members/", r"/member/|page"), ("https://www.bog.gov.gh/supervision-regulation/all-institutions", "institut|page|xls|pdf"), ("https://www.energycom.gov.gh/index.php/licensing/license-register", r"regist|pdf|xls|licen"), ("https://www.energycom.gov.gh/index.php/initiatives/electrical-wiring/registered-electrical-contractors", r"pdf|xls|contractor"),
-                 ("https://www.csa.gov.gh/licensing_and_accreditation", "list|pdf|licen")):
-        t = lire(u).decode("utf-8", "replace"); H = sorted(set(re.findall(r'href=["\']([^"\']+)', t))); H = [h for h in H if re.search(l, h, re.I)]; print("  ", len(H), H[:30], "tr", t.count("<tr"), "th", [net(x)[:25] for x in re.findall(r"(?is)<th[^>]*>(.*?)</th>", t)][:10])
-        if "agighana" in u:
-            print(re.sub(r"\s+", " ", t[t.find("/member/") - 1500:t.find("/member/") + 1500]))
-        if "energycom" in u or "all-inst" in u or "csa" in u:
-            i = t.find("<table"); print(re.sub(r"\s+", " ", t[i:i + 1200]) if i > 0 else net2(t.encode())[1500:2600])
-    for h in ("agighana.org", "www.bog.gov.gh"):
-        b = lire(f"https://{h}/wp-json/wp/v2/types")
-        if b[:1] == b"{":
-            print({k: v.get("rest_base") for k, v in json.loads(b).items()})
+    b = lire("https://data.gov.gh/api/3/action/package_list"); L = json.loads(b); L = L["result"] if isinstance(L, dict) else L
+    C = [x for x in L if re.search(r"(?i)registered-business|accommodation|hotel|list-registered-inv|tender|contract|2019-business|health-facilit|register(ed)?-|licen[sc]ed|compan|bank|estate|travel|tour|pharm|manufact", x)]; print(len(C), C)
+    for x in C[:34]:
+        b = lire("https://data.gov.gh/api/3/action/package_show?id=" + x, True)
+        try:
+            d = json.loads(b)["result"]; d = d[0] if isinstance(d, list) else d
+            print(x[:60], "|", d.get("license_title"), "|", [(r.get("format"), r.get("url", "")[-90:]) for r in d.get("resources", [])][:3], d.get("metadata_modified"), flush=True)
+        except Exception as q:
+            print(x, type(q).__name__)
+    for t in ("licensed_banks", "licensed_fx_bureaux", "rural_banks", "micro_finance_inst"):
+        b = lire(f"https://www.bog.gov.gh/wp-json/wp/v2/{t}?per_page=2")
+        if b[:1] == b"[":
+            for r in json.loads(b)[:1]:
+                print({k: (v if not isinstance(v, (dict, list)) else str(v)[:90]) for k, v in r.items() if k not in ("guid", "_links", "yoast_head", "yoast_head_json")})
+    B = "https://www.bog.gov.gh/supervision-regulation/register-of-licensed-institutions/"
+    for p in ("finance-and-leasing-companies/", "digital-lending-applications/", "remittance-companies/"):
+        t = lire(B + p).decode("utf-8", "replace"); print(t.count("<tr"), [net(x)[:25] for x in re.findall(r"(?is)<th[^>]*>(.*?)</th>", t)][:10], sorted(set(h for h in re.findall(r'href=["\\\']([^"\\\']+)', t) if re.search("register-of-lic|pdf|xls", h)))[:40])
+    for q in ("906:final-licence-register-2025-update", "907:list-of-active-bulk-customers-december-2026"):
+        b = lire("https://www.energycom.gov.gh/index.php/licensing/license-register?download=" + q); print(b[:4])
+        if b[:4] == b"%PDF":
+            try:
+                T = list(tables(b)); print(len(T)); [print("|", [c[:40] for c in r]) for r in T[:5] + T[len(T) // 2:len(T) // 2 + 4]]
+            except Exception as x:
+                print(x)
+        elif b[:2] == b"PK":
+            for n, d in R.pd.read_excel(io.BytesIO(b), sheet_name=None, header=None, dtype=str).items():
+                d = d.fillna(""); print("F", n, d.shape, [[x[:25] for x in d.iloc[j]][:12] for j in range(min(5, len(d)))])
+    b = lire("https://gra.gov.gh/wp-content/uploads/2024/05/DAY-1-List-of-VAT-registered-taxpayers-to-be-onboarded-on-the-E-VAT-system.docx")
+    x = zipfile.ZipFile(io.BytesIO(b)).read("word/document.xml").decode()
+    for r in re.findall(r"(?s)<w:tr[ >].*?</w:tr>", x)[3:10]:
+        print([net(re.sub(r"</w:p>", " ", c))[:40] for c in re.findall(r"(?s)<w:tc>.*?</w:tc>", r)])
