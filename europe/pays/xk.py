@@ -20,42 +20,23 @@ def sonde(R):
         if liens:
             print("   liens", sorted({h for h in re.findall(r"(?:href|src)=[\"']([^\"']+)", b.decode("utf8", "replace")) if re.search(liens, h, re.I)})[:70])
         return b if c == 200 else None
-    try:
-        R.r2().download_file("openfirm-site", "_state/europe/xk/entreprises.parquet", "/tmp/a.parquet"); a = R.pd.read_parquet("/tmp/a.parquet")
-        print("BASE", len(a), a["source"].value_counts().to_dict(), a["licence"].value_counts().to_dict(), a["numero"].map(lambda v: R.masque(v)).value_counts().head(5).to_dict())
-    except Exception as x:
-        print("BASE", type(x).__name__, str(x)[:100])
-    b = lit("https://biznesetehapura.com/", 1500, ".")
+    lit("https://arbk.rks-gov.net/robots.txt", 300)
+    b = lit("https://arbk.rks-gov.net/OpenData", 1500, ".")
     if b:
-        for s in re.findall(r"src=[\"']([^\"']+\.js[^\"']*)", b.decode("utf8", "replace"))[:6]:
-            s = urllib.parse.urljoin("https://biznesetehapura.com/", s)
-            if "biznesetehapura" not in s:
-                continue
-            j = lit(s, 0)
-            if j:
-                t = j.decode("utf8", "replace")
-                print("   urls", sorted(set(re.findall(r"https?://[\w./:-]+", t)))[:60])
-                for m in list(re.finditer(r"(?i)licen[cs]e?|creative commons|terms of|kushtet", t))[:25]:
-                    print("   >", t[max(0, m.start() - 100):m.end() + 150].replace("\n", " "))
-    for u in ("https://opendata.rks-gov.net/", "https://opendata.rks-gov.net/api/3/action/package_list", "https://opendata.rks-gov.net/en/dataset"):
-        lit(u, 1200, "dataset|organiz|group|api")
-    lit("https://www.atk-ks.org/open-data/", 1500, r"xls|csv|zip|open|lista|debit")
-    lit("https://www.atk-ks.org/", 300, r"list|debit|borx|tvsh|open|regjist")
-    for q in ("kosovo", "arbk", "opendatakosovo"):
-        b = lit("https://api.github.com/search/repositories?per_page=60&q=" + q + ("" if q != "kosovo" else "+business"), 0)
-        if b:
-            for r in json.loads(b)["items"]:
-                print("   ", r["full_name"], "|", (r["description"] or "")[:110], "|", (r["license"] or {}).get("spdx_id"), r["size"], r["pushed_at"][:10])
-    b = lit("https://api.github.com/orgs/opendatakosovo/repos?per_page=100", 0)
+        t = b.decode("utf8", "replace")
+        print("   captcha", re.findall(r"(?i).{60}captcha.{60}", t)[:5], "scripts", re.findall(r"(?is)<script(?![^>]*src)[^>]*>(.{0,1500})", t)[:6])
+    lit("https://lejelicenca.rks-gov.net/", 800, ".")
+    b = lit("https://www.atk-ks.org/open-data/", 0)
     if b:
-        for r in json.loads(b):
-            print("   ", r["name"], "|", (r["description"] or "")[:90], "|", (r["license"] or {}).get("spdx_id"), r["size"])
-    for q in ("kosovo", "kosovo companies", "arbk"):
-        b = lit("https://huggingface.co/api/datasets?limit=60&search=" + urllib.parse.quote(q), 0)
+        print(sorted({urllib.parse.unquote(h.split("/")[-1]) for h in re.findall(r"href=[\"']([^\"']+(?:xlsx?|csv|zip|pdf))", b.decode("utf8", "replace"))}))
+        print([(h, x) for h, x in re.findall(r"<a[^>]+href=[\"']([^\"']+)[\"'][^>]*>([^<]{3,60})", b.decode("utf8", "replace")) if re.search("icencuar|aktiv|regjist|Lista", x)][:20])
+    for r in ("opendatakosovo/open-arbk", "burbuqebeqiraj/ARBKScraper", "opendatakosovo/csv-server", "opendatakosovo/arbk-data-mapper"):
+        b = lit(f"https://api.github.com/repos/{r}", 0)
+        if not b:
+            continue
+        b = lit(f"https://api.github.com/repos/{r}/git/trees/{json.loads(b)['default_branch']}?recursive=1", 0)
         if b:
-            print("   ", [r["id"] for r in json.loads(b)])
-    for q in ("kosovo business register", "kosovo enterprises", "kosovo companies NUI"):
-        b = lit("https://zenodo.org/api/records?size=20&type=dataset&q=" + urllib.parse.quote(q), 0)
+            T = [(t["path"], t.get("size")) for t in json.loads(b)["tree"] if t["type"] == "blob"]; print("   ", len(T), sorted(T, key=lambda q: -q[1])[:25])
+        b = lit(f"https://api.github.com/repos/{r}/readme", 0, entetes={"Accept": "application/vnd.github.raw"})
         if b:
-            for h in json.loads(b)["hits"]["hits"]:
-                print("   ", h["id"], h["metadata"]["title"][:110], (h["metadata"].get("license") or {}).get("id"))
+            print("   ", b.decode("utf8", "replace")[:900])
