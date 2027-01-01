@@ -121,7 +121,7 @@ def recolte(R):
         raise RuntimeError(f"{len(d)} noms seulement, une liste manque : rien n'est écrit")
     d["id"] = "bw:" + d["numero"]; d["pays"] = "bw"; d["licence"] = LIC; d["individuelle"] = None; d["lei"] = None; d["date_debut"] = None; d["code_postal"] = None
     d["individuelle"] = [False if R.SOCIETE.search(n) else None for n in d["nom"]]; d["forme_brute"] = ["Proprietary Limited" if re.search(r"(?i)\bpty\b|proprietary", n) else None for n in d["nom"]]
-    R.r2().download_file("openfirm-site", "_state/europe/bw/entreprises.parquet", "/tmp/bw_a.parquet"); a = pd.read_parquet("/tmp/bw_a.parquet"); a = a[~a["source"].isin(set(d["source"]))]
+    R.r2().download_file("openfirm-site", "_state/europe/bw/entreprises.parquet", "/tmp/bw_a.parquet"); a = pd.read_parquet("/tmp/bw_a.parquet")
     Z = {k: i for i, k in enumerate(A)}; n = 0
     for r in a.to_dict("records"):   # ce que la base d'avant savait déjà (LEI, date, ville) passe sur la société de même nom
         i = Z.get(_cle(r["nom"]))
@@ -132,6 +132,17 @@ def recolte(R):
                     d.at[i, c] = r[c]
             if r["statut"] in ("actif", "radie") and d.at[i, "statut"] == "autre":
                 d.at[i, "statut"] = r["statut"]
-    b = a[~a["nom"].map(_cle).isin(Z)]; print(f"[bw] {len(d)} noms lus ; base d'avant : {n} rapprochées, {len(b)} gardées", flush=True); d = pd.concat([d, b], ignore_index=True)
-    R.ecrire("bw", d, {"source": "BOCRA, Botswana Stock Exchange, Botswana Tourism Organisation, Real Estate Advisory Council, BITC ; GLEIF ; Banque mondiale", "licence": LIC + " (listes officielles) ; GLEIF et Banque mondiale : licences d'origine", "lu_le": time.strftime("%Y-%m-%d"), "registre": False, "partiel": True,
+    R.r2().download_file("openfirm-site", "_state/europe/monde/lei.parquet", "/tmp/lei.parquet"); g = pd.read_parquet("/tmp/lei.parquet", filters=[("Entity.LegalAddress.Country", "==", "BW")]); m = 0
+    for r in g.to_dict("records"):   # identifiants LEI (GLEIF, CC0)
+        i = Z.get(_cle(r["Entity.LegalName"]))
+        if i is not None:
+            m += 1; d.at[i, "lei"] = r["LEI"]
+            if r["Entity.EntityStatus"] == "ACTIVE":
+                d.at[i, "statut"] = "actif"
+            for c, k in (("ville", "City"), ("code_postal", "PostalCode")):
+                if isinstance(r[f"Entity.LegalAddress.{k}"], str) and not isinstance(d.at[i, c], str):
+                    d.at[i, c] = r[f"Entity.LegalAddress.{k}"]
+    print(f"[bw] GLEIF : {len(g)} entités, {m} rapprochées", flush=True)
+    b = a[~a["nom"].map(_cle).isin(Z) & ~a["source"].isin(set(d["source"]))]; print(f"[bw] {len(d)} noms lus ; base d'avant : {n} rapprochées, {len(b)} gardées", flush=True); d = pd.concat([d, b], ignore_index=True)
+    R.ecrire("bw", d, {"source": "BOCRA, Botswana Stock Exchange, Botswana Tourism Organisation, Real Estate Advisory Council, BITC ; Banque mondiale", "licence": LIC + " (listes officielles) ; GLEIF et Banque mondiale : licences d'origine", "lu_le": time.strftime("%Y-%m-%d"), "registre": False, "partiel": True,
                        "note": "petite partie des entreprises : titulaires de licences, sociétés cotées, tourisme, immobilier, exportateurs ; plusieurs noms sont des noms commerciaux ; numéro tiré du nom ; le registre (CIPA) refuse l'accès"})
