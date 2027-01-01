@@ -45,21 +45,7 @@ SELECT DISTINCT ?i ?n ?cl WHERE {{ ?i wdt:P17 wd:{q} . ?i wdt:P31 ?c . ?c wdt:P2
 
 
 def sonde(R):
-    P = R.Poli(); G = "https://www.sainthelena.gov.sh"; import json
-    s = _voir(R, P, G + "/public-services/registry/", r"xxx").decode(); t = _txt(s); [print("REG", t[max(0, m.start() - 300):m.start() + 900]) for m in list(re.finditer(r"(?i)companies ordinance|online|search the", t))[:3]]
-    b = _voir(R, P, G + "/app/uploads/2026/10/SHG-Contract-Register-30-September-2026.pdf")
-    if b[:4] == b"%PDF":
-        t = _pdf(b, 100); [print("  >", re.sub(r" {3,}", " | ", l)[:260]) for l in t.split("\n") if l.strip()]
-    V = {}
-    for q in ("liquor", "supplier", "licensed", "premises", "GST", "tax", "contractors", "companies", "business", "merchants", "struck", "approved", "directory", "holders"):
-        for g in ("media", "search"):
-            try:
-                c, e, b = P.lire(G + f"/wp-json/wp/v2/{g}?per_page=100&search={q}", timeout=60); j = json.loads(b); V.update({(z.get("source_url") or z.get("url")): q for z in j}); print("WP", q, g, e.get("X-WP-Total"))
-            except Exception as x:
-                print("WP", q, type(x).__name__, str(x)[:100])
-    for m in range(0, 1000, 8):
-        L = [u.replace(G, "") for u in V if re.search(r"(?i)liquor|supplier|list|director|licen|compan|business|merchant|contractor|struck|premis|regist", u)][m:m + 8]
-        if L: print("U", L)
-    _qlever(R, P, "Q192184")
-    for u in ("https://travelsthelena.com/", "https://www.ascension.gov.ac/business", "https://www.ascension.gov.ac/government/registry"):
-        _voir(R, P, u, r"(?i)business|director|regist|licen|accommod|compan|pdf", 50, 300)
+    P = R.Poli(); G = "https://www.sainthelena.gov.sh"
+    for u in ("/st-helena-launches-publicly-accessible-register-of-beneficial-ownership-parbo/", "/st-helena/government/portfolios/economic-development-portfolio/financial-services-and-company-registry-development/", "/expressions-of-interest-register-of-contractors/", "/public-services/liquor-licence/", "/liquor-licence-inspections/", "/liquor-licence-inspections-2/"):
+        s = _voir(R, P, G + u, r"(?i)parbo|compan|registry|cr\.gov|contractor", 30, 10).decode("utf-8", "replace"); m = re.search(r"(?s)<main.*?</main>|<article.*?</article>", s); t = _txt(m.group(0) if m else s); print("T", len(t), t[-3500:] if not m else t[:3500])
+    s = P.lire(G + "/public-services/registry/")[2].decode("utf-8", "replace"); print("EN LIGNE", re.findall(r"(?s).{200}accessed online.{100}|href=[^>]*>[^<]*online[^<]*<", s)[:4], sorted({h for h in re.findall(r'href="(https?://[^"]+)"', s) if "sainthelena.gov.sh" not in h})[:30])
