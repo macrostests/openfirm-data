@@ -85,7 +85,11 @@ def cle(v):
 
 def lignes_page(p, serie):
     """(numéro, ancien numéro, nom, date de radiation) d'une page : colonnes de numéros repérées par leur alignement, nom à leur droite, suite du nom aux lignes d'après."""
-    M = [w[:5] for w in p.get_text("words")]; h = [w[1] for w in M if w[4].upper() == "GAZETTE"]
+    M = []
+    for w in p.get_text("words"):   # page tournée : positions telles qu'on les lit
+        import pymupdf
+        r = (pymupdf.Rect(w[:4]) * p.rotation_matrix).normalize() if p.rotation else w; M.append((r[0], r[1], r[2], r[3], w[4]))
+    h = [w[1] for w in M if w[4].upper() == "GAZETTE"]
     M = sorted((w for w in M if not any(abs(w[1] - y) < 4 for y in h)), key=lambda w: (round(w[1]), w[0])); num = re.compile(r"^\d{9}$" if serie == "n" else r"^(?:\d{1,3}(?:,\d{3})+|\d{1,6})$")
     C = [w for w in M if num.match(w[4]) and not any(abs(v[1] - w[1]) < 3 and -1 < w[0] - v[2] < 9 for v in M if v is not w)]
     if not C:
@@ -129,7 +133,7 @@ def listes(R, P):
             raise RuntimeError(f"fichier absent : {f}")
         D = pdf(b)
         for p in D:
-            L, q = lignes_page(p, serie); n += len(L); v += q; T += [(serie, a, b_, nom, d, nature, jour) for a, b_, nom, d in L if nom]
+            L, q = lignes_page(p, serie); n += len(L); v += q; T += [(serie, a, b_, nom, d, nature, jour) for a, b_, nom, d in L if nom and not re.match(r"(?:BELIZE )?GAZETTE\b|[\d ]+$", nom)]
         print(f"[bz] {f} : {len(D)} pages, {n} numéros, {v} sans nom", flush=True)
     return R.pd.DataFrame(T, columns=["serie", "num", "ancien", "nom", "fin", "nature", "avis"])
 
@@ -161,9 +165,9 @@ def base_avis(R, P):
 
 
 def sonde(R):
-    P = R.Poli(); o = base_avis(R, P); print(len(o), o["source"].value_counts().to_dict(), o["statut"].value_counts().to_dict(), o["date_fin"].str[:7].value_counts().head(25).to_dict())
+    P = R.Poli(); D = pdf(lire(R, P, W + F[-1][0])[1]); print([(p.rotation, tuple(round(x) for x in p.rect), len(p.get_text("words"))) for p in D][:8], [tuple(w[:5]) for w in D[3].get_text("words")][:12]); o = base_avis(R, P); print(len(o), o["source"].value_counts().to_dict(), o["statut"].value_counts().to_dict(), o["date_fin"].str[:7].value_counts().head(25).to_dict())
     L = o["nom"].str.len(); print("longueurs", L.describe().to_dict(), "sans suffixe", int((~o["nom"].str.contains(r"(?i)(?:ltd|limited|inc|corp|corporation|llc|l\.l\.c|s\.?a|co|company|plc|p\.l\.l\.c|incorporated|ag|gmbh|foundation)\W*$")).sum()))
-    print(o.sample(40, random_state=1)[["numero", "x_ancien_numero", "nom", "date_fin", "x_avis"]].to_string())
+    print(o[o["x_date_avis"].eq("2026-04-13")].sample(30, random_state=1)[["numero", "x_ancien_numero", "nom", "date_fin", "x_avis"]].to_string())
     print(o.loc[L.sort_values(ascending=False).index[:12], ["numero", "nom"]].values.tolist()); print(o[~o["nom"].str.contains(r"(?i)(?:ltd|limited|inc|corp|corporation|llc|l\.l\.c|s\.?a|co|company|plc|p\.l\.l\.c|incorporated)\W*$")].sample(40, random_state=2)[["numero", "nom"]].values.tolist())
 
 
