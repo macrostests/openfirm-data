@@ -117,7 +117,7 @@ def sonde(R):
 
 def recolte(R):
     pd = R.pd; A = _reunir(_lire(R)); d = pd.DataFrame(list(A.values())); d["numero"] = [hashlib.sha1(k.encode()).hexdigest()[:12] for k in A]
-    if len(d) < 600:
+    if len(d) < 800:   # une liste manque (site muet) : la base d'avant reste
         raise RuntimeError(f"{len(d)} noms seulement, une liste manque : rien n'est écrit")
     d["id"] = "bw:" + d["numero"]; d["pays"] = "bw"; d["licence"] = LIC; d["individuelle"] = None; d["lei"] = None; d["date_debut"] = None; d["code_postal"] = None
     d["individuelle"] = [False if R.SOCIETE.search(n) else None for n in d["nom"]]; d["forme_brute"] = ["Proprietary Limited" if re.search(r"(?i)\bpty\b|proprietary", n) else None for n in d["nom"]]
