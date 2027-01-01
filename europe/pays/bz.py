@@ -48,9 +48,32 @@ def wp(R, P, site, mots):
         except Exception as x:
             print("  ", type(x).__name__)
 
+def pdf(b):
+    import subprocess, sys
+    try:
+        import pymupdf
+    except ImportError:
+        subprocess.run([sys.executable, "-m", "pip", "install", "-q", "pymupdf"], check=True); import pymupdf
+    return pymupdf.open(stream=b, filetype="pdf")
+
+
+def voir(R, P, u, pages=(0, 1, 2), n=900):
+    c, b = lire(R, P, u)
+    if b[:4] != b"%PDF":
+        print("  pas un PDF", texte(b)[:200]); return
+    D = pdf(b); T = [p.get_text("text", sort=True) for p in D]; print("  pages", len(D), "caractères", sum(map(len, T)), "LIMITED", sum(len(re.findall(r"(?i)\b(?:ltd|limited|inc|corp|llc|s\.?a)\b", t)) for t in T), "images", sum(len(p.get_images()) for p in D))
+    for i in pages:
+        if i < len(T):
+            print(f"  --- p{i}", re.sub(r"[ \t]{3,}", "  |  ", T[i])[:n].replace("\n", " // "))
+    return T
+
 
 def sonde(R):
     P = R.Poli()
-    base(R, "bz")
-    wp(R, P, "https://www.belizefsc.org.bz", ["strike", "struck", "gazette", "restor", "compan", "licen", "dissol"])
-    accueil(R, P, ["https://www.belizefsc.org.bz/", "https://bts.gov.bz/category/ibc-news"])
+    W = "https://www.belizefsc.org.bz/wp-content/uploads/"
+    for f in ("2026/03/2026-Struck-Off-List-supplement-no.-2-of-2026.pdf", "2024/02/gazette-supplement-no.-3-of-2024-Struck-Companies.pdf", "2024/01/gazette-supplement-no.-2-of-2024.pdf", "2025/01/gazette-supplement-no.-2-of-2025.pdf", "2025/01/gazette-supplement-no.-3-of-2025.pdf", "2026/05/supplement-no.-5-of-2026.pdf", "2024/01/776-of-2023-2018-dissolved-companies.pdf", "2025/12/Gazette-Extraordinary-Court-and-Administrative-Restorations-30-DECEMBER-2025.pdf", "2024/02/Gazette-notice-14-2-24.pdf", "2024/01/Public-Notice-Administrative-Strike-Off-of-Companies-PR-264-23.pdf"):
+        voir(R, P, W + f)
+    c, b = lire(R, P, W + "2024/01/licensedb1.csv"); print(b[:600])
+    for q in ("supplement", "dissolved", "2018", "list"):
+        wp(R, P, "https://www.belizefsc.org.bz", [q])
+    print([x for x in liens("https://www.belizefsc.org.bz/", lire(R, P, "https://www.belizefsc.org.bz/")[1]) if re.search(r"(?i)licen|regist|notice|terms|disclaim|compan|gazette", " ".join(x))])
