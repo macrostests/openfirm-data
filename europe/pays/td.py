@@ -31,26 +31,30 @@ def base(R, cc):
         print("BASE", cc, str(x)[:120])
 
 
-def sonde(R):
-    import json, collections
-    P = R.Poli(); M = {}
-    print("ROBOTS", voir(R, P, "https://oapi.int/robots.txt", 600)[:600])
-    for q in ("NC", "BOPI", "noms commerciaux", "nom commercial"):
+def fichiers(R, P):   # bulletins « Noms commerciaux » de l'OAPI
+    import json
+    M = {}
+    for q in ("NC", "BOPI"):
         for p in range(1, 9):
-            try:
-                c, e, b = P.lire("https://oapi.int/wp-json/wp/v2/media?per_page=100&media_type=application&_fields=source_url,date&search=" + urllib.parse.quote(q) + f"&page={p}")
-            except Exception as x:
-                print("MEDIA", q, p, str(x)[:150]); break
+            c, e, b = P.lire("https://oapi.int/wp-json/wp/v2/media?per_page=100&media_type=application&_fields=source_url,date&search=" + q + f"&page={p}")
             if c != 200:
-                print("MEDIA", q, p, c); break
-            j = json.loads(b); M.update({d["source_url"]: d["date"][:10] for d in j}); print("MEDIA", q, p, len(j), e.get("X-WP-Total"))
+                break
+            j = json.loads(b); M.update({d["source_url"]: d["date"][:10] for d in j})
             if len(j) < 100:
                 break
-    print(len(M), [(u.split("uploads/")[1], M[u]) for u in M if re.search(r"NC|nom", u.rsplit("/", 1)[1], re.I)])
-    print("AUTRES", [u.split("uploads/")[1] for u in M if not re.search(r"NC|nom|MQ|BR|DM", u.rsplit("/", 1)[1])][:80])
-    voir(R, P, "https://oapi.int/media/publications/", 800, 80, r"NC|nom|archiv|publication|pdf")
-    for a in range(2016, 2025):
-        voir(R, P, f"https://oapi.int/{a}/12/", 100, 20, r"nc-|nom|bopi")
-    voir(R, P, "https://www.inseed.td/index.php", 200, 40)
-    for u in ("https://anie.td/guichet-unique", "https://anie.td/documentheque", "https://anie-guce.td/"):
-        voir(R, P, u, 1200, 60)
+    return {u: d for u, d in M.items() if re.search(r"(?i)NC", u.rsplit("/", 1)[1]) and re.search(r"(?i)bopi|\d+_?NC", u.rsplit("/", 1)[1])}
+
+
+def sonde(R):
+    import collections
+    P = R.Poli(); F = fichiers(R, P); print(len(F), sorted(u.split("uploads/")[1] for u in F)); T = collections.Counter()
+    for u in sorted(F):
+        try:
+            c, e, b = P.lire(u, timeout=300); t = R._pdf_texte(b) if b[:4] == b"%PDF" else ""
+        except R.Refus as x:
+            print(x); break
+        except Exception as x:
+            print("ERR", u, str(x)[:100]); continue
+        k = collections.Counter(re.findall(r"\((TD|CF|BJ|BF|CM|CG|CI|GA|GN|GW|GQ|ML|MR|NE|SN|TG|KM)\)", t)); T.update(k); n = len(re.findall(r"(?i)N. d.enregistrement", t))
+        print(u.split("uploads/")[1], len(b), "car", len(t), "enr", n, "lieu Tchad", len(re.findall(r"activités\s*:\s*Tchad", t)), "lieu RCA", len(re.findall(r"activités\s*:\s*(?:République\s+)?centrafri", t, re.I)), dict(k.most_common(4)), [re.sub(r"\s+", " ", q) for q in re.findall(r"De\s+\d+\s+à\s+\d+", t)][:1])
+    print(T)
