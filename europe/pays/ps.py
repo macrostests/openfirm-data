@@ -1,69 +1,87 @@
-"""Palestine : sources officielles ouvertes (essais)."""
-import html, re, urllib.parse
+"""Palestine : annuaires des chambres de commerce (Gaza, Naplouse, Bethléem), de PITA et de PalTrade. Sociétés seulement ; ni dirigeant, ni téléphone, ni adresse électronique."""
+import hashlib, html, json, re, urllib.parse
 
-MOTS = re.compile(r"(?i)compan|contract|director|member|regist|licen|tender|award|dataset|\.xls|\.csv|\.pdf|establish|classif|شرك|مقاول|دليل|أعضاء|اعضاء|سجل|ترخيص|مرخص|عطاء|منشآ|تصنيف|بيانات")
-
-
-def voir(R, P, u, n=45, tout=False):
-    try:
-        c, e, b = P.lire(u, timeout=45)
-    except R.Refus as x:
-        print("REFUS", u, str(x)[:150]); return None
-    except Exception as x:
-        print("ERREUR", u, type(x).__name__, str(x)[:120]); return None
-    t = b.decode("utf-8", "replace"); m = re.search(r"(?is)<title[^>]*>(.*?)</title>", t)
-    print(f"## {u} HTTP {c} {len(b)} o {e.get('Content-Type')} titre={html.unescape(m.group(1)).strip()[:90] if m else None}")
-    vus = set()
-    for h, x in re.findall(r"""(?is)<a[^>]+href=["']([^"']+)["'][^>]*>(.*?)</a>""", t):
-        x = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", x))).strip()[:70]; h = urllib.parse.urljoin(u, html.unescape(h))[:170]
-        if h not in vus and len(vus) < n and (tout or MOTS.search(urllib.parse.unquote(h) + " " + x)):
-            vus.add(h); print("  ", x, "|", urllib.parse.unquote(h))
-    if len(b) < 3000:
-        print("   corps", re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", t))[:300])
-    return b
+# Société certaine : le mot « société » ou une forme juridique dans le nom. Le reste (commerçants, ateliers, noms de personnes) est écarté.
+SOCIETE = re.compile(r"(?i)(?<!\w)(?:ال|لل)?شرك(?:ة|ه|ات)(?!\w)|(?<!\w)(?:ال)?مساهم[ةه](?!\w)|(?<!\w)(?:ال)?محدود[ةه](?!\w)|\b(?:company|co|ltd|limited|llc|plc|corp|corporation|inc)\b")
+propre = lambda x: re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", str(x or "")))).strip(" -،,.")
+cle = lambda n: re.sub(r"[\W_]|ـ", "", re.sub("[أإآ]", "ا", n.replace("ة", "ه").replace("ى", "ي"))).upper()
+court = lambda n: hashlib.sha1(cle(n).encode()).hexdigest()[:12]
+lignes = lambda t: [[propre(x) for x in re.findall(r"(?is)<td[^>]*>(.*?)</td>", r)] for r in re.split(r"(?i)<tr\b", t)[1:]]
 
 
-def net(b):
-    return re.sub(r"\s+", " ", re.sub(r"(?is)<(script|style|svg)[ >].*?</\1>|<option.*?</option>", "", b.decode("utf-8", "replace")))
+def texte(P, u, data=None):
+    c, e, b = P.lire(u, data=data, timeout=120)
+    if c != 200:
+        raise RuntimeError(f"HTTP {c}")
+    return b.decode("utf-8", "replace")
 
 
-def bloc(R, P, u, motif, n=1500, data=None, k=1):
-    try:
-        c, e, b = P.lire(u, data=data, timeout=60)
-    except Exception as x:
-        print("ERREUR", u[:120], type(x).__name__, str(x)[:120]); return None
-    t = net(b); m = list(re.finditer(motif, t)); print(f"## {urllib.parse.unquote(u)[:140]} HTTP {c} {len(b)} o ; motif {len(m)} fois ; page= {sorted(set(re.findall(r'page[=/](\d+)', t)), key=int)[-4:]}")
-    for q in m[:k]:
-        print("   >", t[q.start():q.start() + n])
-    return b
+def finir(R, cc, L, extra):
+    d = R.pd.DataFrame(L); n = len(d); d = d[d["nom"].str.len() > 3]; d = d[~d["nom"].map(cle).duplicated() & ~d["numero"].duplicated()]
+    d["pays"] = cc; d["id"] = cc + ":" + d["numero"]; d["individuelle"] = False; d["licence"] = "non précisée"
+    print(f"[{cc}] {n} lignes de sociétés, {len(d)} sans doublon ; {d['source'].value_counts().to_dict()} ; statuts {d['statut'].value_counts().to_dict()}", flush=True)
+    d = R.avec_ancienne(cc, d)
+    R.ecrire(cc, d, {"licence": "non précisée", "lu_le": R.time.strftime("%Y-%m-%d"), "registre": False, "partiel": True, **extra})
 
 
-def pdf(P, u, mode="-layout"):
-    import subprocess; subprocess.run("which pdftotext >/dev/null || (sudo apt-get -qq update && sudo apt-get -qq install -y poppler-utils) >/dev/null 2>&1", shell=True)
-    c, e, b = P.lire(u, timeout=120); open("/tmp/x.pdf", "wb").write(b)
-    t = subprocess.run(["pdftotext", mode, "/tmp/x.pdf", "-"], capture_output=True).stdout.decode("utf-8", "replace"); print(f"## {u} HTTP {c} {len(b)} o {b[:5]} ; {t.count(chr(12))} pages, {len(t)} caractères"); return t
+def gaza(P):   # filtre « sociétés » de l'annuaire ; numéro d'opérateur 56... = société
+    L = []
+    for p in range(1, 200):
+        T = [x for x in lignes(texte(P, f"https://www.gazacham.ps/MembersDirectory/index?page={p}&typeCompany=" + urllib.parse.quote("شركة_مساهمة_عامة"))) if len(x) == 8 and re.fullmatch(r"\d{6,12}", x[0])]
+        if not T:
+            break
+        for x in T:
+            if re.fullmatch(r"56\d{7}", x[0]) and SOCIETE.search(x[1]):
+                L.append({"numero": x[0], "nom": x[1], "statut": "actif" if x[6] == "نشط" else "autre", "ville": "غزة", "activite_brute": x[3] or x[2], "x_secteur": x[2], "x_annee_fondation": x[4] if re.fullmatch(r"(?:19|20)\d\d", x[4]) else None, "x_quartier": x[5], "x_membre_chambre": x[6], "source": "Chambre de commerce et d'industrie de Gaza (annuaire des membres)"})
+    print("Gaza : pages", p - 1); return L
 
 
-def conditions(P, u):
-    try:
-        t = P.lire(u, timeout=60)[2].decode("utf-8", "replace")
-    except Exception as x:
-        print("ERREUR", u, type(x).__name__, str(x)[:90]); return
-    print("   conditions de", u, ":", [(h[:120], re.sub(r"<[^>]+>|\s+", " ", x).strip()[:60]) for h, x in re.findall(r'(?is)<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>', t) if re.search("(?i)terms|privacy|condition|copyright|شروط|خصوصية|حقوق|إخلاء", urllib.parse.unquote(h) + x)], "|", [net(t.encode())[m.start() - 80:m.start() + 150] for m in list(re.finditer("(?i)copyright|©|حقوق", net(t.encode())))[:2]])
+def naplouse(P):   # recherche publique de l'annuaire, sur le mot « société »
+    t = texte(P, "https://www.nablus-chamber.org/member.php?lang=0", urllib.parse.urlencode({"searchm": "شركة", "activ": "-1", "JOB": "-1", "c_type": "-1", "class_can": "-1", "submit": ""}).encode())
+    return [{"numero": "NB-" + court(x[1]), "nom": x[1], "statut": "autre", "ville": "نابلس", "x_adresse": x[2], "source": "Chambre de commerce et d'industrie de Naplouse (annuaire des membres)"} for x in lignes(t[max(0, t.find("الأسم التجاري")):]) if len(x) == 7 and x[0].isdigit() and SOCIETE.search(x[1])]
+
+
+def bethleem(P):
+    L = []
+    for c, a in (("commercial", "تجاري"), ("industrial-sector", "صناعي"), ("agricultural", "زراعي"), ("construction", "مقاولات"), ("crafts", "حرف"), ("services", "خدمات")):
+        vus = set()
+        for p in range(1, 80):
+            T = [(i, propre(n)) for i, n in re.findall(r'members-directory/(\d+)\.html"[^>]*?title="([^"]*)"', texte(P, f"https://www.bethlehem-chamber.org/members-directory/{c}?page={p}"))]; T = [x for x in T if x[0] not in vus]
+            if not T:
+                break
+            vus |= {x[0] for x in T}
+            L += [{"numero": "BL-" + i, "nom": n, "statut": "autre", "ville": "بيت لحم", "activite_brute": a, "source": "Chambre de commerce et d'industrie de Bethléem (annuaire des membres)"} for i, n in T if SOCIETE.search(n)]
+        print("Bethléem :", c, "pages", p - 1, "fiches", len(vus))
+    return L
+
+
+GENERIQUE = re.compile(r"(?i)(?<!\w)(?:لل\w{3,}|لتكنولوجيا|لتقنية|لأنظمة|مجموعة|تكنولوجيا|بنك|جامعة)|\b(?:tech\w*|solutions?|systems?|software|group|services?|trading|industr\w+|factory|products?|bank|international|consult\w+|media|digital|communications?|logistics|farms?|foods?|pharma\w*|manufactur\w+)\b")
+
+
+def pita(P):
+    L = []; vus = set()
+    for p in range(1, 60):
+        T = [(i, propre(n), propre(v)) for i, n, v in re.findall(r'(?s)<h4><a href="[^"]*Company/Details/(\d+)">(.*?)</a></h4>\s*<p class="location">(.*?)</p>', texte(P, f"https://www.pita.ps/ar/Company/List?page={p}"))]; T = [x for x in T if x[0] not in vus]
+        if not T:
+            break
+        vus |= {x[0] for x in T}; L += [{"numero": "PITA-" + i, "nom": n, "statut": "autre", "ville": v.split("-")[-1].strip() or None, "x_region": v.split("-")[0].strip() or None, "activite_brute": "تكنولوجيا المعلومات", "source": "PITA (sociétés palestiniennes de technologies de l'information)"} for i, n, v in T if SOCIETE.search(n) or GENERIQUE.search(n)]
+    print("PITA : pages", p - 1, "fiches", len(vus)); return L
+
+
+def paltrade(P):
+    T = [(propre(n), propre(v)) for n, v in re.findall(r'(?s)paltrade_members_title[^>]*>(.*?)</h2>\s*<div class="paltrade_members_city[^>]*>(.*?)</div>', texte(P, "https://paltrade.org/paltrade-members/en"))]; print("PalTrade : fiches", len(T))
+    return [{"numero": "PT-" + court(n), "nom": n, "statut": "autre", "ville": v or None, "source": "PalTrade (membres)"} for n, v in T if SOCIETE.search(n) or GENERIQUE.search(n)]
 
 
 def sonde(R):
-    P = R.Poli()
-    def post(**k):
-        b = P.lire("https://www.nablus-chamber.org/member.php?lang=0", data=urllib.parse.urlencode({"searchm": "", "activ": "-1", "JOB": "-1", "c_type": "-1", "class_can": "-1", "submit": "", **k}).encode())[2].decode("utf-8", "replace"); i = b.find("الأسم التجاري")
-        L = [[html.unescape(re.sub(r"<[^>]+>", "", x)).strip() for x in re.findall(r"(?is)<td[^>]*>(.*?)</td>", r)] for r in re.split(r"(?i)<tr", b[i:])[1:]]; L = [x for x in L if len(x) == 7]; print("Naplouse", k, len(b), len(L), L[0][:3] if L else None, L[-1][:3] if L else None, "préfixe société", sum(bool(re.match("شرك|الشرك", x[1])) for x in L)); return L
-    post(searchm="شركة"); post(searchm="شركه"); post(searchm="مؤسسة"); post(class_can="صناعي"); post(class_can="مقاولات")
-    b = bloc(R, P, "https://www.mopwh.ps/Constructions.aspx", r"(?i)<table|<form", 5000)
-    if b:
-        t = b.decode("utf-8", "replace"); print("   champs", re.findall(r'(?i)<(?:select|input|option|a)[^>]*(?:name|value|doPostBack)[^>]*>', t)[:60]); print("   tr", len(re.findall("(?i)<tr", t)))
-    b = bloc(R, P, "https://paltrade.org/exhibitor/en", "(?i)listing_item|class=.[a-z_]*exhib", 1500)
-    b = P.lire("https://paltrade.org/paltrade-members/en")[2].decode("utf-8", "replace"); print("PalTrade", b.count('paltrade_members_box'))
-    for k in range(2, 60):
-        b = P.lire(f"https://www.pita.ps/ar/Company/List?page={k}")[2].decode("utf-8", "replace"); n = len(set(re.findall(r"Company/Details/(\d+)", b)))
-        if n < 12:
-            print("PITA dernière page", k, n); break
+    print("rien à essayer")
+
+
+def recolte(R):
+    P = R.Poli(); L = []
+    for f in (gaza, naplouse, bethleem, pita, paltrade):
+        x = f(P); print(f.__name__, len(x), "sociétés", flush=True)
+        if not x:
+            raise RuntimeError(f.__name__ + " : aucune société, rien n'est écrit")
+        L += x
+    finir(R, "ps", L, {"source": "Chambres de commerce de Gaza, Naplouse et Bethléem, PITA, PalTrade", "note": "annuaires de membres ; sociétés dont le nom porte une forme de société"})
