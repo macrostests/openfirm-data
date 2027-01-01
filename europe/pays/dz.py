@@ -52,6 +52,8 @@ SOCIETE = r"(?i)\b(promo\w*|immo\w*|batis?\w*|constru\w*|entreprise|societe|ste|
 
 
 def forme(n):
+    if re.search(r"(?i)\bepe\W+spa\b", n or ""):
+        return "SPA"
     m = re.search(FORME, n or "")
     f = re.sub(r"\W", "", m.group(1)).upper() if m else None
     return f if f in SIGLES else None
@@ -129,7 +131,7 @@ def telecoms(R, P):
             if len(x) != len(h) or len(x[j]) < 3:
                 continue
             pp = bool(re.search(r"(?i)personne physique", x[j])); nom = re.sub(r"(?i)\s*[-–]?\s*\(?personne physique\)?", "", x[j]).strip(" -–"); ad = x[a] if a is not None else None; n += 1
-            m = re.search(r"[–-]\s*([^–\d,-]{3,30})\.?$", ad or "")
+            ad = re.sub("[\u200b-\u200f\u202a-\u202e]", "", ad or "").strip() or None; m = re.search(r"[–,-]\s*([^–\d,-]{3,30})\.?$", ad or "")
             yield {"nom": nom, "forme_brute": forme(nom), "individuelle": True if pp else False if forme(nom) else None, "activite_brute": act, "source": "ARPCE, titulaires d'autorisations (arpce.dz)", "x_adresse": ad or None, "x_region": m.group(1).strip(" .").title() if m else None}
         print("ARPCE", p, c, "colonnes", h, "lignes", n, flush=True)
 
@@ -214,8 +216,15 @@ def assembler(R):
                 y[c] = v
     print("réunies", fus, "; autres sources", len(F), flush=True)
     d = R.pd.DataFrame(A + F); d["pays"] = "dz"; d["id"] = "dz:" + d["numero"]; d["statut"] = "autre"; d["licence"] = "licence non précisée (source officielle)"
+    d.loc[d["individuelle"].isna(), ["x_adresse"]] = None   # peut-être un particulier : pas d'adresse
     print("doublons", int(d["id"].duplicated().sum()), "; personnes", d["individuelle"].value_counts(dropna=False).to_dict(), "; formes", d["forme_brute"].value_counts(dropna=False).to_dict(), "; remplies", {c: int(d[c].notna().sum()) for c in d})
     return d.drop_duplicates("id")
+
+
+def recolte(R):
+    d = assembler(R); d = R.avec_ancienne("dz", d)
+    R.ecrire("dz", d, {"source": "FGCMPI, ARPCE, COSOB et ALGEX", "licence": "licence non précisée (sources officielles)", "lu_le": time.strftime("%Y-%m-%d"), "partiel": True,
+                       "note": "partiel : promoteurs immobiliers affiliés au FGCMPI, titulaires d'autorisations ARPCE, sociétés cotées (COSOB), exportateurs (ALGEX, 2023/2024) ; numéro interne ou d'affiliation, pas celui du registre du commerce ; statut au registre inconnu"})
 
 
 def sonde(R):
