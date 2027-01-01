@@ -14,17 +14,11 @@ def corps(b, motif=None, n=3000):   # texte utile d'une page, après le menu
 
 def sonde(R):
     T = _td(); P = R.Poli(); v = lambda *a: T.voir(R, P, *a)
-    print("ROBOTS", P.lire("https://finances.gouv.cf/robots.txt")[2][:1500])
-    import urllib.parse, io
-    c, e, b = P.lire("https://www.finances.gouv.cf/marches-publics/avis-attributions"); L = list(dict.fromkeys(re.findall(r'href="([^"]*sites/default/files/[^"]+)"', b.decode("utf8", "replace")))); print(len(L)); k = 0
-    for u in L:
-        u = urllib.parse.urljoin("https://www.finances.gouv.cf/", u)
-        if re.search(r"(?i)dao|code|manuel", u):
-            continue
-        try:
-            c, e, b = P.lire(u, timeout=180); t = R._pdf_texte(b) if b[:4] == b"%PDF" else ""
-        except Exception as x:
-            print("ERR", u[-60:], str(x)[:100]); continue
-        print("==", c, u[-90:], len(b), "car", len(t), "pages", t.count("\f"))
-        if len(t) > 500 and k < 3:
-            k += 1; print(t[1000:3500])
+    import subprocess
+    for u in ("https://www.finances.gouv.cf/sites/default/files/2021-03/RAPPORT%20D%27ACTIVITES%202018.pdf", "https://www.finances.gouv.cf/sites/default/files/2021-03/RAPPORT%20D%27ACTIVITES%202017DGMP.pdf", "https://finances.gouv.cf/sites/default/files/2022-05/Audit-MP-2019-%2821-08-19%29%20%282%29.pdf", "https://api.eiti.org/sites/default/files/2024-01/Rapport%20ITIE%20RCA%202021.pdf", "https://eiti.org/sites/default/files/2023-02/CAR%202020%20EITI%20Report.pdf"):
+        b = v(u, 50)
+        if b[:4] == b"%PDF":
+            t = R._pdf_texte(b); print("SARL", len(re.findall(r"SARL|S\.A\.R\.L", t)), "attributaire", len(re.findall("(?i)attributaire", t)), "coop", len(re.findall("(?i)coop[ée]rative", t)), "NIF", len(re.findall("NIF", t)))
+            for m in list(re.finditer(r"(?i)attributaire|bureaux? d.achat", t))[3:9:2]:
+                print(">>", t[m.start():m.start() + 900])
+    print(subprocess.run("which tesseract; tesseract --list-langs", shell=True, capture_output=True, text=True))
