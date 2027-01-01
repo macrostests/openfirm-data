@@ -275,7 +275,7 @@ def recolte(R):
             V[k] = o
         else:
             V[k].update({c: v for c, v in o.items() if v and not V[k].get(c)})
-    d = R.pd.DataFrame([{**{c: v for c, v in o.items() if c[0] != "_"}, "numero": k, "id": "kh:" + k, "pays": "kh", "forme_brute": forme(o["nom"]), "individuelle": False if DUR.search(o["nom"]) or o["source"] != S_IP and "moyennes" not in o["source"] else None} for k, o in V.items()])
+    d = R.pd.DataFrame([{**{c: v for c, v in o.items() if c[0] != "_"}, "numero": k, "id": "kh:" + k, "pays": "kh", "forme_brute": forme(o["nom"]), "individuelle": False if DUR.search(o["nom"]) or o["source"] != S_IP and not re.search("moyennes|CambodiaTrade", o["source"]) else None} for k, o in V.items()])
     d["x_marques_publiees"] = d["x_marques_publiees"].where(d["x_marques_publiees"] > 0).astype("Int64").astype("string")
     for c in R.COLS:
         if c not in d:
