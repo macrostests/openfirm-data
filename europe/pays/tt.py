@@ -26,10 +26,32 @@ def liens(u, b):
     return [(urllib.parse.urljoin(u, html.unescape(l)), re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", t)).strip()) for l, t in re.findall(r'(?s)<a[^>]+href=["\']([^"\']+)["\'][^>]*>(.*?)</a>', b.decode("utf8", "replace"))]
 
 
+def journal(R):   # cause exacte d'un robots.txt illisible : code ou erreur, sans autre demande
+    import urllib.request
+    o = urllib.request.urlopen
+
+    def f(q, *a, **k):
+        u = q if isinstance(q, str) else q.full_url
+        try:
+            r = o(q, *a, **k)
+            if u.endswith("/robots.txt"):
+                print("   robots", u, r.status, r.headers.get("Content-Type"))
+            return r
+        except Exception as e:
+            if u.endswith("/robots.txt"):
+                print("   robots", u, type(e).__name__, str(e)[:200])
+            raise
+    urllib.request.urlopen = f
+
+
 def sonde(R):
+    journal(R)
     import collections
     P = R.Poli(); B = "https://www.printery.gov.tt/e-gazette/"
-    c, b = lire(R, P, B); L = list(dict.fromkeys(liens(B, b))); print(L)
+    c, b = lire(R, P, B)
+    if not c:
+        return
+    L = list(dict.fromkeys(liens(B, b))); print(L)
     print(re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", re.sub(r"(?s)<(script|style)[ >].*?</\1>", "", b.decode("utf8", "replace"))))[-1500:])
     for a in range(2026, 2004, -1):
         c, b = lire(R, P, f"{B}{a}/"); l = list(dict.fromkeys(x for x, _ in liens(f"{B}{a}/", b)))
