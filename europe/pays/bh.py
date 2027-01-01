@@ -1,28 +1,32 @@
-"""Bahreïn : recherche de listes officielles d'entreprises."""
-import json, re, subprocess, unicodedata, urllib.parse
-
-
-def texte(b, mode="-layout"):
-    open("/tmp/a.pdf", "wb").write(b); t = subprocess.run(["pdftotext", *([mode] if mode else []), "/tmp/a.pdf", "-"], capture_output=True).stdout.decode("utf-8", "replace")
-    return re.sub("[\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff\ufffd\u0640\x08\xad]", "", unicodedata.normalize("NFKC", t))
-
-
-def cache(t):   # noms de personnes masqués avant tout affichage
-    return re.sub(r"((?:ا?ل?سي?د(?:ة|ات|ه|ين)?|سادة|اسم المالك|الشيخ)\s*/?\s*:?)(.{2,160}?)(?=بصفت|مال[كك]|نياب|أصحاب|اصحاب|ا ?لشرك|مفو|$)", r"\1 ### ", t)
+"""Bahreïn : recherche de listes officielles d'entreprises. lloc.gov.bh a répondu 401 le 01.01.2027 : site arrêté, ne plus l'interroger."""
+import json, re, urllib.parse
 
 
 def sonde(R):
-    subprocess.run("which pdftotext || sudo apt-get install -y -qq poppler-utils", shell=True, stdout=subprocess.DEVNULL)
     P = R.Poli()
     T = lambda t: re.sub(r"\s+", " ", re.sub(r"(?s)<[^>]+>", " ", re.sub(r"(?s)<(script|style).*?</\1>", "", t)))
-    B = "https://www.lloc.gov.bh"
-    for p in ("الشروط والاحكام", "إخلاء المسؤولية"):
-        c, e, b = P.lire(B + "/page/" + urllib.parse.quote(p)); print("##", T(b.decode("utf-8", "replace"))[700:2100])
-    for n in (3920, 3845, 3700, 3550, 3450, 3299, 3200, 3100, 3000):
-        b = P.lire(f"{B}/OG/{n}.pdf", timeout=300)[2]
-        for m in ("", "-layout"):
-            t = texte(b, m); L = [i for i, x in enumerate(t.split("\f")) if re.search(r"القيد رقم|رقم القيد|قيد رقم", x)]; p = t.split("\f")
-            print("=====", n, m or "simple", "pages avec القيد", L[:30])
-            if L:
-                q = re.sub(r"[ \t]+", " ", p[L[len(L) // 2]] if n > 3000 else p[L[-1]]); q = re.sub(r"\n+", " / ", q) if not m else q
-                print(cache(q)[:2300 if not m else 1300])
+    def voir(u, **k):
+        try:
+            c, e, b = P.lire(u, **k); t = b.decode("utf-8", "replace")
+            print("##", u[:170], c, e.get("Content-Type"), len(b), flush=True); return t
+        except Exception as x:
+            print("##", u[:170], type(x).__name__, str(x)[:160], flush=True); return ""
+    for q in ("bahrain companies", "bahrain business", "sijilat", "bahrain"):
+        try:
+            print([(d["id"], d.get("tags", [])[:4]) for d in json.loads(voir("https://huggingface.co/api/datasets?limit=40&search=" + urllib.parse.quote(q)) or "[]")])
+        except Exception as x:
+            print(type(x).__name__)
+    for q in ("sijilat", "bahrain companies", "bahrain commercial registration"):
+        try:
+            print([(d["full_name"], (d.get("description") or "")[:80], (d.get("license") or {}).get("spdx_id")) for d in json.loads(voir("https://api.github.com/search/repositories?per_page=30&q=" + urllib.parse.quote(q)) or "{}").get("items", [])])
+        except Exception as x:
+            print(type(x).__name__)
+    try:
+        print([(d["id"], d["metadata"]["title"][:90]) for d in json.loads(voir("https://zenodo.org/api/records?size=25&q=" + urllib.parse.quote("title:bahrain AND (companies OR firms) AND type:dataset")) or "{}")["hits"]["hits"]])
+    except Exception as x:
+        print(type(x).__name__)
+    t = voir("https://bahrainbourse.com/"); print([q for q in dict.fromkeys(re.findall(r'href="([^"#]{2,160})"', t)) if re.search(r"(?i)equit|issuer|listed|member|broker|secur", q)][:30])
+    for u in ("https://www.btea.bh/en/tourism-licensing-services", "https://www.btea.bh/en/"):
+        t = voir(u); print([q for q in dict.fromkeys(re.findall(r'href="([^"#]{2,160})"', t)) if re.search(r"(?i)hotel|agenc|guide|director|restaur|xls|pdf|list", q)][:40])
+    Q = 'SELECT (COUNT(DISTINCT ?c) AS ?n) WHERE { ?c wdt:P17 wd:Q398 ; wdt:P31/wdt:P279* wd:Q4830453 . }'
+    print(voir("https://query.wikidata.org/sparql?format=json&query=" + urllib.parse.quote(Q))[:400])
