@@ -18,10 +18,25 @@ def lieu(a):
     k = re.sub(r"[^a-z]", "", (a or "").lower()); return next((VAR[v] for v in sorted(VAR, key=len, reverse=True) if v in k and len(v) > 3), None)
 
 
+def lent(R, P, u, d, ref, bon):   # serveur lent : trois essais au plus, une minute d'attente ; un refus arrête tout
+    for k in range(3):
+        try:
+            c, _, b = P.lire(u, d, {"Referer": ref}, timeout=280); t = b.decode("utf-8", "replace")
+            if c == 200 and bon(t):
+                return c, t
+            m = f"réponse incomplète, HTTP {c}, {len(b)} o"
+        except R.Refus:
+            raise
+        except Exception as x:
+            m = type(x).__name__
+        print(f"[bt] {u[-25:]} : {m}", flush=True); time.sleep(60)
+    raise RuntimeError("bt : e-GP ne répond pas")
+
+
 def inscrits(R, P):
     d = urllib.parse.urlencode({"procurementCategory": "", "type": "", "workCategory": "", "registrationYear": "", "bidderType": "", "dzongkhag": "", "generate": "Generate"}).encode()
-    c, _, b = P.lire(E + "BidderListPublic.jsp", d, {"Referer": E + "BidderListPublic.jsp"}, timeout=280)
-    L = [[l[1], l[3], l[4], l[5], l[6] if len(l) > 6 else None] for l in R._lignes_html(b.decode("utf-8", "replace")) if len(l) >= 6 and l[0].isdigit()]
+    c, t = lent(R, P, E + "BidderListPublic.jsp", d, E + "BidderListPublic.jsp", lambda t: len(t) > 2000000)
+    L = [[l[1], l[3], l[4], l[5], l[6] if len(l) > 6 else None] for l in R._lignes_html(t) if len(l) >= 6 and l[0].isdigit()]
     d = R.pd.DataFrame(L, columns=["nom", "date", "etat", "district", "cat"]); print(f"[bt] inscrits e-GP : HTTP {c}, {len(d)} ; pays {d['etat'].value_counts().head(3).to_dict()}", flush=True)
     d = d[d["etat"].eq("Bhutan") & d["nom"].str.len().gt(3)].copy(); d["nom"] = d["nom"].str.replace(r"\s+", " ", regex=True).str.strip()
     d["k"] = d["nom"].str.upper().str.replace(r"\W+", "", regex=True) + "|" + d["district"]; return d.drop_duplicates("k", keep="last")   # même identifiant que les lectures précédentes
@@ -30,10 +45,10 @@ def inscrits(R, P):
 def contrats(R, P, maxi=None):
     N, pg, total = {}, 1, 1; lus = sans = 0
     while pg <= min(total, maxi or 999):
-        c, _, b = P.lire(E + "SearchNoaServlet", urllib.parse.urlencode({"keyword": "", "pageNo": pg, "size": 500}).encode(), {"Referer": E + "resources/common/ContractListing.jsp"}, timeout=280); t = b.decode("utf-8", "replace")
+        c, t = lent(R, P, E + "SearchNoaServlet", urllib.parse.urlencode({"keyword": "", "pageNo": pg, "size": 500}).encode(), E + "resources/common/ContractListing.jsp", lambda t: 'id="totalPages"' in t)
         m = re.search(r'id="totalPages" value="(\d+)"', t); l = re.findall(r"(?is)<tr[^>]*>(.*?)</tr>", t)
         if c != 200 or not m or not l:
-            raise RuntimeError(f"bt : page de contrats {pg} inattendue (HTTP {c}, {len(b)} o)")
+            raise RuntimeError(f"bt : page de contrats {pg} inattendue (HTTP {c}, {len(t)} car.)")
         total = int(m.group(1))
         for q in l:
             s = re.findall(r"(?is)<td[^>]*>(.*?)</td>", q)
