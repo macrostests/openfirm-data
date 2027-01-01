@@ -4,24 +4,24 @@
 "libelle": "Enkeltpersonforetak",
 "categorie": "INDIVIDUELLE",
 "elf": "EXD7",
-"total": 466200,
-"actives": 466082
+"total": 466032,
+"actives": 465914
 },
 {
 "forme": "AS",
 "libelle": "Aksjeselskap",
 "categorie": "ACTIONS",
 "elf": "YI42",
-"total": 432671,
-"actives": 425262
+"total": 432655,
+"actives": 425316
 },
 {
 "forme": "FLI",
 "libelle": "Forening/lag/innretning",
 "categorie": "ASSOCIATION",
 "elf": null,
-"total": 129821,
-"actives": 129809
+"total": 129830,
+"actives": 129818
 },
 {
 "forme": "ESEK",
@@ -36,16 +36,16 @@
 "libelle": "Utenlandsk enhet",
 "categorie": "SUCCURSALE",
 "elf": null,
-"total": 28886,
-"actives": 28886
+"total": 28904,
+"actives": 28904
 },
 {
 "forme": "NUF",
 "libelle": "Norskregistrert utenlandsk foretak",
 "categorie": "SUCCURSALE",
 "elf": "4ZRR",
-"total": 25779,
-"actives": 25769
+"total": 25776,
+"actives": 25766
 },
 {
 "forme": "BRL",
@@ -60,7 +60,7 @@
 "libelle": "Ansvarlig selskap med delt ansvar",
 "categorie": "PERSONNES",
 "elf": "CF5L",
-"total": 9856,
+"total": 9852,
 "actives": 8968
 },
 {
@@ -68,16 +68,16 @@
 "libelle": "Konkursbo",
 "categorie": "AUTRE",
 "elf": "PB3V",
-"total": 7781,
-"actives": 7781
+"total": 7772,
+"actives": 7772
 },
 {
 "forme": "SAM",
 "libelle": "Tingsrettslig sameie",
 "categorie": "PERSONNES",
 "elf": null,
-"total": 7332,
-"actives": 7332
+"total": 7333,
+"actives": 7333
 },
 {
 "forme": "SA",
@@ -85,31 +85,31 @@
 "categorie": "COOPERATIVE",
 "elf": "K5P8",
 "total": 6836,
-"actives": 6760
+"actives": 6759
 },
 {
 "forme": "ANS",
 "libelle": "Ansvarlig selskap med solidarisk ansvar",
 "categorie": "PERSONNES",
 "elf": "326Y",
-"total": 6659,
-"actives": 6104
+"total": 6653,
+"actives": 6103
 },
 {
 "forme": "STI",
 "libelle": "Stiftelse",
 "categorie": "FONDATION",
 "elf": "3C7U",
-"total": 5928,
-"actives": 5923
+"total": 5927,
+"actives": 5922
 },
 {
 "forme": "ANNA",
 "libelle": "Annen juridisk person",
 "categorie": "AUTRE",
 "elf": "GYY6",
-"total": 2981,
-"actives": 2981
+"total": 2990,
+"actives": 2990
 },
 {
 "forme": "ORGL",
@@ -196,8 +196,8 @@
 "libelle": "Partrederi",
 "categorie": "AUTRE",
 "elf": "AEV1",
-"total": 91,
-"actives": 91
+"total": 90,
+"actives": 90
 },
 {
 "forme": "PK",

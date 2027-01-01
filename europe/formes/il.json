@@ -4,24 +4,24 @@
 "libelle": "ישראלית חברה פרטית",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 730591,
-"actives": 396072
+"total": 730837,
+"actives": 396170
 },
 {
 "forme": "חוץ חברה פרטית",
 "libelle": "חוץ חברה פרטית",
 "categorie": "SUCCURSALE",
 "elf": null,
-"total": 4147,
-"actives": 3275
+"total": 4152,
+"actives": 3278
 },
 {
 "forme": "ישראלית חברה ציבורית",
 "libelle": "ישראלית חברה ציבורית",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 810,
-"actives": 673
+"total": 811,
+"actives": 674
 },
 {
 "forme": "ישראלית חברה אגח",
@@ -29,7 +29,7 @@
 "categorie": "ACTIONS",
 "elf": null,
 "total": 80,
-"actives": 73
+"actives": 72
 },
 {
 "forme": "חוץ חברה ציבורית",

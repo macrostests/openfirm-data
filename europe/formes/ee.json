@@ -4,48 +4,48 @@
 "libelle": "Osaühing",
 "categorie": "LIMITEE",
 "elf": "JC0Y",
-"total": 298344,
-"actives": 289739
+"total": 298371,
+"actives": 289774
 },
 {
 "forme": "Korteriühistu",
 "libelle": "Korteriühistu",
 "categorie": "ASSOCIATION",
 "elf": "8ZQE",
-"total": 25750,
-"actives": 25698
+"total": 25751,
+"actives": 25699
 },
 {
 "forme": "Füüsilisest isikust ettevõtja",
 "libelle": "Füüsilisest isikust ettevõtja",
 "categorie": "INDIVIDUELLE",
 "elf": "3UPJ",
-"total": 24334,
-"actives": 24330
+"total": 24319,
+"actives": 24315
 },
 {
 "forme": "Mittetulundusühing",
 "libelle": "Mittetulundusühing",
 "categorie": "ASSOCIATION",
 "elf": "PRTB",
-"total": 23107,
-"actives": 22680
+"total": 23106,
+"actives": 22679
 },
 {
 "forme": "Usaldusühing",
 "libelle": "Usaldusühing",
 "categorie": "PERSONNES",
 "elf": "LVEQ",
-"total": 3678,
-"actives": 3520
+"total": 3680,
+"actives": 3523
 },
 {
 "forme": "Aktsiaselts",
 "libelle": "Aktsiaselts",
 "categorie": "ACTIONS",
 "elf": "9LJA",
-"total": 2004,
-"actives": 1890
+"total": 2002,
+"actives": 1889
 },
 {
 "forme": "Tulundusühistu",
@@ -68,8 +68,8 @@
 "libelle": "Täisühing",
 "categorie": "PERSONNES",
 "elf": "I1UP",
-"total": 1114,
-"actives": 1031
+"total": 1115,
+"actives": 1032
 },
 {
 "forme": "Sihtasutus",

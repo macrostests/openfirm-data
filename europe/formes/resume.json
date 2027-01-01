@@ -19,14 +19,14 @@
   "classees_pct": 98.97,
   "elf_trouves": 27,
   "actives_par_categorie": {
-   "INDIVIDUELLE": 466093,
-   "ACTIONS": 427069,
-   "ASSOCIATION": 164940,
-   "SUCCURSALE": 54655,
-   "COOPERATIVE": 16963,
+   "INDIVIDUELLE": 465925,
+   "ACTIONS": 427123,
+   "ASSOCIATION": 164949,
+   "SUCCURSALE": 54670,
+   "COOPERATIVE": 16962,
    "PERSONNES": 22508,
-   "AUTRE": 12100,
-   "FONDATION": 5923,
+   "AUTRE": 12099,
+   "FONDATION": 5922,
    "LIMITEE": 700,
    "PUBLIC": 387
   }
@@ -48,8 +48,8 @@
   "classees_pct": 99.97,
   "elf_trouves": 0,
   "actives_par_categorie": {
-   "ACTIONS": 645837,
-   "ASSOCIATION": 51297,
+   "ACTIONS": 645774,
+   "ASSOCIATION": 51345,
    "AUTRE": 139,
    "COOPERATIVE": 189
   }
@@ -127,8 +127,8 @@
   "classees_pct": 100.0,
   "elf_trouves": 0,
   "actives_par_categorie": {
-   "LIMITEE": 396072,
-   "SUCCURSALE": 3276,
+   "LIMITEE": 396170,
+   "SUCCURSALE": 3279,
    "ACTIONS": 746
   }
  },
@@ -182,11 +182,11 @@
   "classees_pct": 99.98,
   "elf_trouves": 13,
   "actives_par_categorie": {
-   "LIMITEE": 289739,
+   "LIMITEE": 289774,
    "ASSOCIATION": 48510,
-   "INDIVIDUELLE": 24330,
-   "PERSONNES": 4551,
-   "ACTIONS": 1904,
+   "INDIVIDUELLE": 24315,
+   "PERSONNES": 4555,
+   "ACTIONS": 1903,
    "COOPERATIVE": 1447,
    "PUBLIC": 1702,
    "FONDATION": 729,
@@ -205,7 +205,7 @@
    "AUTRE": 4350,
    "COOPERATIVE": 1430,
    "ACTIONS": 817,
-   "SUCCURSALE": 757,
+   "SUCCURSALE": 756,
    "FONDATION": 1572,
    "PUBLIC": 5,
    "PERSONNES": 698
@@ -281,14 +281,14 @@
   "classees_pct": 99.98,
   "elf_trouves": 0,
   "actives_par_categorie": {
-   "LIMITEE": 328100,
-   "ACTIONS": 92109,
-   "PERSONNES": 29281,
-   "COOPERATIVE": 13481,
+   "LIMITEE": 328142,
+   "ACTIONS": 92107,
+   "PERSONNES": 29283,
+   "COOPERATIVE": 13493,
    "SUCCURSALE": 1208,
    "ASSOCIATION": 917,
    "FONDATION": 101,
-   "AUTRE": 38,
+   "AUTRE": 36,
    "PUBLIC": 4
   }
  },
@@ -513,10 +513,10 @@
   "classees_pct": 99.24,
   "elf_trouves": 10,
   "actives_par_categorie": {
-   "LIMITEE": 2590692,
-   "ACTIONS": 100273,
-   "AUTRE": 19039,
-   "PERSONNES": 6303,
+   "LIMITEE": 2591341,
+   "ACTIONS": 100253,
+   "AUTRE": 19038,
+   "PERSONNES": 6301,
    "COOPERATIVE": 3
   }
  },
@@ -525,13 +525,13 @@
   "classees_pct": 99.72,
   "elf_trouves": 16,
   "actives_par_categorie": {
-   "LIMITEE": 677605,
-   "ASSOCIATION": 101924,
-   "FONDATION": 45598,
-   "PERSONNES": 68108,
-   "COOPERATIVE": 11123,
-   "ACTIONS": 13698,
-   "AUTRE": 2547,
+   "LIMITEE": 677742,
+   "ASSOCIATION": 101923,
+   "FONDATION": 45602,
+   "PERSONNES": 68107,
+   "COOPERATIVE": 11125,
+   "ACTIONS": 13706,
+   "AUTRE": 2546,
    "PUBLIC": 1339
   }
  },
