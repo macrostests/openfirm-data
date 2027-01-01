@@ -48,10 +48,33 @@ def wp(R, P, site, mots):
         except Exception as x:
             print("  ", type(x).__name__)
 
+def pdf(b):
+    import subprocess, sys
+    try:
+        import pymupdf
+    except ImportError:
+        subprocess.run([sys.executable, "-m", "pip", "install", "-q", "pymupdf"], check=True); import pymupdf
+    return pymupdf.open(stream=b, filetype="pdf")
+
+
+def voir(R, P, u, pages=(0, 1, 2), n=900):
+    c, b = lire(R, P, u)
+    if b[:4] != b"%PDF":
+        print("  pas un PDF", texte(b)[:200]); return
+    D = pdf(b); T = [p.get_text("text", sort=True) for p in D]; print("  pages", len(D), "caractères", sum(map(len, T)), "LIMITED", sum(len(re.findall(r"(?i)\b(?:ltd|limited|inc|corp|llc|s\.?a)\b", t)) for t in T), "images", sum(len(p.get_images()) for p in D))
+    for i in pages:
+        if i < len(T):
+            print(f"  --- p{i}", re.sub(r"[ \t]{3,}", "  |  ", T[i])[:n].replace("\n", " // "))
+    return T
+
 
 def sonde(R):
     P = R.Poli()
-    base(R, "ag")
-    accueil(R, P, ["https://abipco.gov.ag/", "https://ird.gov.ag/", "https://fsrc.gov.ag/", "https://www.fsrc.gov.ag/", "https://gazette.laws.gov.ag/", "https://laws.gov.ag/", "https://cip.gov.ag/", "https://ab.gov.ag/"])
-    for s in ("https://fsrc.gov.ag", "https://abipco.gov.ag", "https://ird.gov.ag", "https://gazette.laws.gov.ag", "https://laws.gov.ag"):
-        wp(R, P, s, ["struck", "list", "gazette", "compan"])
+    for u in ("http://gazette.laws.gov.ag/",):
+        accueil(R, P, [u], 60)
+    for u in ("https://abipco.gov.ag/statistics/", "https://abipco.gov.ag/online-journals/", "https://cip.gov.ag/how-to-apply/authorised-representatives/", "https://cip.gov.ag/investment-options/real-estate/approved-development-projects/", "https://cip.gov.ag/investment-options/business-investment/approved-business-projects/", "https://ab.gov.ag/detail_template.php?page=media/notices", "https://ird.gov.ag/index.php/antigua-and-barbuda-sales-tax/"):
+        c, b = lire(R, P, u); t = texte(b); print("  ", len(t), t[500:2200]); print([x for x in liens(u, b) if re.search(r"(?i)\.(pdf|xlsx?|csv)|list|regist|compan|agent|represent|gazette", " ".join(x))][:60])
+    c, b = lire(R, P, "https://abipco.gov.ag/"); print([x for x in liens("https://abipco.gov.ag/", b) if "abipco" in x[0]][12:90])
+    voir(R, P, "https://abipco.gov.ag/wp-content/uploads/2025/03/No.-79-Official-Gazette-26th-December-2024-1.pdf", (0, 1, 2, 3))
+    voir(R, P, "https://abipco.gov.ag/wp-content/uploads/2021/10/List-of-Licensed-CMTSPs-and-Holders-of-Exemption-Updated-August-2021.pdf", (0,))
+    wp(R, P, "https://abipco.gov.ag", ["journal", "regist", "stat", "business"])
