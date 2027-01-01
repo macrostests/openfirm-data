@@ -43,12 +43,12 @@ def construire(R):
         print(f"[tm] {quoi} : {fin} pages, {n} fiches", flush=True)
     D, pers = {}, 0
     for n, d, a in L:
-        if re.search(r"(?i)\btelekeçi|предприниматель|entrepreneur", n):
+        if re.search(r"(?i)\btelekeçi|предприниматель|entrepreneur", n) or (not forme(n) and re.search(r"(?i)\w(?:ow|owa|ew|ewa|ов|ова|ев|ева)\W*$", n)):
             pers += 1; continue
         k = cle(n)
         if len(k) < 2:
             continue
-        nom = re.sub(r"\s+", " ", re.sub(r"[“”„«»\"]", "", n)).strip(" -,."); v = next((w for q, w in VILLES.items() if q in a.lower()), None)
+        nom = re.sub(r"\s+", " ", re.sub(r"[“”„«»\"]|''", "", n)).strip(" -,."); v = next((w for q, w in VILLES.items() if q in a.lower()), None)
         o = D.setdefault(k, {"numero": "CCI-" + hashlib.sha1(k.encode()).hexdigest()[:12], "nom": nom, "forme_brute": None, "ville": None, "source": S_CCI, "statut": "autre", "individuelle": None})
         o["forme_brute"] = o["forme_brute"] or forme(n) or forme(d[:160]); o["ville"] = o["ville"] or v
     c, _, b = P.lire("https://cbt.tm/tm/banklar.html"); x = b.decode("utf-8", "replace"); i = [m.start() for m in re.finditer("karz edaralary", x)]; t = txt(x[i[-1]:] if i else "").replace("karz edaralary", "", 1); nb = 0
