@@ -14,7 +14,7 @@ def voir(P, u, motif=None, n=60, lignes=40):
         print("\n==", u[:160], type(x).__name__, str(x)[:160]); return b""
     print("\n==", u[:160], c, e.get("Content-Type"), len(b))
     if b[:4] == b"%PDF":
-        open("/tmp/a.pdf", "wb").write(b); import pdfplumber
+        open("/tmp/a.pdf", "wb").write(b); subprocess.run("pip install -q pdfplumber", shell=True, capture_output=True); import pdfplumber
         with pdfplumber.open("/tmp/a.pdf") as d:
             t = [p.extract_text() or "" for p in d.pages[:400]]
         print(len(t), "pages"); l = "\n".join(t).split("\n"); print(len(l), "lignes")
@@ -30,8 +30,11 @@ def voir(P, u, motif=None, n=60, lignes=40):
 
 
 def sonde(R):
-    P = R.Poli()
-    voir(P, "https://www.bcv.cv/", "supervis|institui|lista|segur|autoriz|registo|mediador", 80)
-    voir(P, "https://www.bcv.cv/pt/Supervisao/Paginas/Supervisao.aspx", "institui|lista|segur|autoriz|registo|mediador", 80)
-    for u in ("https://pe.efatura.cv/", "https://www.arme.cv/", "https://arme.cv/", "https://www.aac.cv/", "https://www.eris.cv/", "https://www.ccb.cv/", "https://ccb.org.cv/", "https://www.ccs.org.cv/", "https://www.cciss.cv/", "https://www.camaraturismo.cv/", "https://www.turismo.cv/", "https://www.bvc.cv/", "https://proempresa.cv/", "https://www.dgci.gov.cv/", "https://www.igae.cv/", "https://www.portaldogoverno.cv/", "https://datahub.io/@AlvaroLima/cabo-verde-datahub"):
-        voir(P, u, "empres|lista|registo|associad|membro|operador|licen|directorio|diretorio|farmac|compan", 40)
+    P = R.Poli(); S = "https://www.bcv.cv/pt/Supervisao/"; q = lambda u: urllib.parse.quote(u, safe=":/?=&%")
+    for u in ("MicroPrudencial/Bancos 2/Paginas/Bancos2.aspx", "MicroPrudencial/Seguros 2/Paginas/Seguros2.aspx", "Instituições Financeiras Supervisionadas/Enderecos dos Bancos/Paginas/EnderecosFAQs.aspx", "Instituições Financeiras Supervisionadas/ifarc/Paginas/instituicoesrevogadas.aspx"):
+        b = voir(P, q(S + u), "pdf|xls|lista|mediador|autoriz|registad|institui", 60).decode("utf-8", "replace"); t = txt(b); i = t.find("Supervisionadas"); print("CORPS", t[i:i + 200], "...", t[-5000:-800])
+    A = "https://www.arme.cv/index.php/"
+    for u in ("postal-2/operadores-empresas-reguladas", "combustiveis-2/operadores-empresas-reguladas", "agua/operadores-empresas-reguladas", "urbanos-de-passageiros/operadores-empresas-reguladas"):
+        b = voir(P, A + u, "operador|lista|pdf|download", 40).decode("utf-8", "replace"); print("CORPS", txt(b)[1500:3500])
+    for u in ("https://www.eris.cv/index.php/setor-farmaceutico/licenciamento-farmaceutico", "https://www.eris.cv/index.php/setor-alimentar/licenciamento-sanitario", "https://www.ccs.org.cv/index.php/pt/empresas-2/services-2", "https://www.ccs.org.cv/index.php/pt/component/sppagebuilder/page/369", "https://www.ccs.org.cv/index.php/pt/licenciamento-comercial", "https://www.aac.cv/operador-aereo"):
+        b = voir(P, u, "list|farmac|estabelec|associad|licen|pdf|download|termos|operador", 50).decode("utf-8", "replace"); print("CORPS", txt(b)[1000:4000])
