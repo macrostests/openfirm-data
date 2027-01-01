@@ -200,7 +200,8 @@ def assembler(R):
         except R.Refus as x:
             print(f.__name__, "refus", str(x)[:120])
         print(f.__name__, len(S) - n, "lignes", flush=True)
-    if sum("ALGEX" in x["source"] for x in S) < 300 or sum("ARPCE" in x["source"] for x in S) < 50:
+    deja = ((R.r2_json("dz/stats.json") or {}).get("total") or 0) > 12000   # le répertoire ALGEX ne change pas : déjà dans la base, avec_ancienne garde ses sociétés
+    if sum("ALGEX" in x["source"] for x in S) < 300 and not deja or sum("ARPCE" in x["source"] for x in S) < 50:
         raise RuntimeError("une source manque : rien n'est écrit")
     # une même société vue plusieurs fois : une seule fiche, activités réunies ; avec un promoteur, seulement si la wilaya est la même
     parc = {}; par_wilaya = {(cle(x["nom"]), plat(x["x_region"])): x for x in A if x["forme_brute"] and len(cle(x["nom"])) > 5}; F = []; fus = 0
