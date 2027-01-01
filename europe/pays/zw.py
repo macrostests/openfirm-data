@@ -89,7 +89,7 @@ def _solaire(t):
 
 
 def lire_listes(R, villes):
-    P = R.Poli(); O = []
+    P = R.Poli(); O = []; manque = []
     def une(nom, src, lic="licence non précisée", **k):
         n, c = _nom(nom)
         if "@" in n or re.search(r"\d{6,}", n) or re.fullmatch(r"(?i)(forwarding|complete|logistics|services|n/?a)", n):
@@ -101,7 +101,7 @@ def lire_listes(R, villes):
         try:
             f()
         except Exception as x:
-            del O[a:]; print(f"[zw] {f.__name__} : {type(x).__name__} {str(x)[:120]}", flush=True)
+            del O[a:]; manque.append(f.__name__); print(f"[zw] {f.__name__} : {type(x).__name__} {str(x)[:120]}", flush=True)
         print(f"[zw] {f.__name__} : {len(O) - a} lignes", flush=True)
     def texte(u):
         c, e, b = P.lire(u)
@@ -109,7 +109,10 @@ def lire_listes(R, villes):
             raise RuntimeError(f"HTTP {c}")
         return b
     def gazette():
-        for r in _gazette(texte(GAZETTE)):
+        b = texte(GAZETTE); G = _gazette(b) if b[:4] == b"%PDF" else []
+        if len(G) < 20000:
+            raise RuntimeError(f"réponse inattendue : {len(b)} octets, début {R.masque(b[:30])}, {len(G)} lignes")
+        for r in G:
             if ETRANGER.search(r["nom"]) or (_ville(r["ville"]) and _ville(r["ville"]) not in villes):   # fournisseurs établis hors du Zimbabwe
                 continue
             une(r["nom"], "Zimbabwe, Government Gazette no 66 du 04.09.2026, fournisseurs agréés par la PRAZ", ville=_ville(r["ville"]), activite_brute=r["lib"] or None, x_categories_praz=r["cat"] or None, societe=bool(R.SOCIETE.search(r["nom"])), perso=not R.SOCIETE.search(r["nom"]))
@@ -152,6 +155,8 @@ def lire_listes(R, villes):
             une(t[0], "Zimbabwe, Health Professions Authority, établissements de santé inscrits", ville=_ville(t[2]), activite_brute="health facility", perso=perso)
     for f in (gazette, carburants, solaire, douane, tva, assurances, sante):
         bloc(f)
+    if {"gazette", "sante"} & set(manque):   # une grande source absente : rien n'est réécrit
+        raise RuntimeError(f"zw : sources non lues {manque}")
     return R.pd.DataFrame(O).reindex(columns=["nom", "x_nom_commercial", "ville", "activite_brute", "x_categories_praz", "x_licence", "source", "licence", "societe", "perso"])
 
 
@@ -184,12 +189,13 @@ def construire(R):
 
 
 def sonde(R):
-    import urllib.request, urllib.error
-    for h in ("www.zera.co.zw", "hpa.co.zw", "zilslib.co.zw"):   # une seule vérification : réponse exacte de robots.txt
-        try:
-            with urllib.request.urlopen(urllib.request.Request(f"https://{h}/robots.txt", headers=R.UA), timeout=60) as r:
-                b = r.read(20000); print(h, r.status, r.headers.get("Content-Type"), r.headers.get("Server"), len(b), b[:500], flush=True)
-        except urllib.error.HTTPError as x:
-            b = x.read(3000); print(h, "HTTP", x.code, x.headers.get("Server"), x.headers.get("cf-mitigated"), re.sub(rb"<[^>]+>|\s+", b" ", b)[:400], flush=True)
-        except Exception as x:
-            print(h, type(x).__name__, str(x)[:200], flush=True)
+    d, o, _ = construire(R)
+    for s, q in o.groupby("source"):
+        print("--", s, len(q), q["nom"].sample(min(28, len(q)), random_state=3).tolist(), q["ville"].value_counts().head(25).to_dict(), flush=True)
+    print("longs", o[o["nom"].str.len() > 65]["nom"].head(15).tolist(), "courts", o[o["nom"].str.len() < 6]["nom"].head(30).tolist())
+
+
+def recolte(R):
+    d, o, praz = construire(R); listes = " ; ".join(sorted(d["source"].dropna().unique()))
+    R.ecrire("zw", d, {"source": listes, "licence": "publications officielles, licence non précisée ; GLEIF : CC0", "lu_le": time.strftime("%Y-%m-%d"), "praz_lu_le": praz, "registre": False, "partiel": True,
+                       "note": "réunion de listes officielles : fournisseurs de l'État (PRAZ), gazette du 04.09.2026, licences de carburants, établissements de santé, déclarants en douane, assurances ; pas le registre des sociétés, numéros internes, situation au registre non connue"})
