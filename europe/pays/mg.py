@@ -70,25 +70,27 @@ def texte(b, a=0, n=2500):
 
 
 def sonde(R):
-    P = R.Poli(); E = "https://edbm.mg"
-    sans = lambda t: re.sub(r'(?i)(g[ée]rants?|president|dirigeant|associ[ée]s?|administrateur)([\\": ]{1,8})[^",\\<|]{3,}', r"\1\2(personne)", t)
-    c, e, b = P.lire(E + "/robots.txt"); print("robots", c, b.decode("utf-8", "replace")[:500])
-    c, e, b = P.lire(E + "/fr/avis-de-constitution"); t = b.decode("utf-8", "replace")
-    i = t.find("ACROCHA"); n = 0
-    for m in re.finditer(r"RCS", t):
-        if n < 3:
-            print("CTX", m.start(), sans(t[max(0, m.start() - 500):m.start() + 700]), flush=True); n += 1
-    F = "".join(json.loads('"' + x + '"') for x in re.findall(r'self\.__next_f\.push\(\[1,"(.*?)"\]\)</script>', t, re.S)); print("FLUX", len(F))
-    for k in ("nif", "totalPages", "pagination", "total\""):
-        for m in list(re.finditer(k, F, re.I))[:3]:
-            print("F", k, m.start(), sans(F[max(0, m.start() - 300):m.start() + 500]), flush=True)
-    J = list(dict.fromkeys(re.findall(r"/_next/static/chunks/[\w./~-]+\.js", t))); print(len(J), "scripts")
-    for j in J:
-        c, e, b = P.lire(E + j); x = b.decode("utf-8", "replace")
-        for m in list(re.finditer(r"constitution|/api/|avis", x))[:12]:
-            print(" JS", j[-20:], x[max(0, m.start() - 120):m.start() + 200].replace("\n", " "), flush=True)
-    for u in ["?page=2", "?page=43"]:
-        c, e, b = P.lire(E + "/fr/avis-de-constitution" + u); x = b.decode("utf-8", "replace"); print(u, c, len(x), re.findall(r"Page\s*(?:<!-- -->)?\s*\d+[^A-Za-z]{1,40}", x)[:2], len(re.findall(r"publié le", x)), re.findall(r"NIF.{0,80}", x)[:2])
-    for u in ["/fr/mentions-legales", "/fr/conditions-d-utilisation"]:
-        c, e, b = P.lire(E + u); texte(b, 0, 7000)
-    c, e, b = P.lire(E + "/sitemap.xml"); L = re.findall(r"<loc>(.*?)</loc>", b.decode()); print(len(L), [x for x in L if "/fr/actualites/" not in x][:80])
+    import urllib.request, urllib.error, time
+    P = R.Poli()
+    print("chercher", R.permis("https://edbm.mg/fr/avis-de-constitution/recherche"))
+    c, e, b = P.lire("https://edbm.mg/fr/conditions-d-utilisation"); t = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", re.sub(r"(?is)<(script|style).*?</\1>", " ", b.decode("utf-8", "replace"))))); i = t.find("1. Objet")
+    for k in range(i, i + 4500, 1000):
+        print("COND", t[k:k + 1000])
+    for h in ["www.armp.mg", "annuaire.tourisme.gov.mg", "www.tourisme.gov.mg", "bcmm.mg", "www.artec.mg", "www.mef.gov.mg", "www.tresorpublic.mg", "www.cci.mg", "data.gov.mg", "micc.gov.mg", "www.ore.mg", "www.cnaps.mg", "www.sim.mg", "www.banky-foibe.mg", "www.justice.mg", "impots.mg", "armp.mg", "www.agmed.mg", "eitimadagascar.mg"]:
+        for sc in ("https", "http"):
+            time.sleep(1.2)
+            try:
+                with urllib.request.urlopen(urllib.request.Request(f"{sc}://{h}/robots.txt", headers=R.UA), timeout=30) as r:
+                    x = r.read(3000); print(h, sc, r.status, r.geturl()[:80], r.headers.get("content-type"), x[:160], flush=True); ok = True
+            except urllib.error.HTTPError as x:
+                print(h, sc, "HTTP", x.code, flush=True); ok = x.code
+            except Exception as x:
+                print(h, sc, type(x).__name__, str(x)[:110], flush=True); ok = False
+            if ok:
+                break
+        if ok is True or ok in (404, 410):
+            c, e, b = page(R, P, f"{sc}://{h}/", n=40)
+            if b"wp-content" in b and sc == "https":
+                medias(R, P, h)
+    for f in ["2023/07/20230531154815-1.xls", "2026/02/Bloc_1065c.xls", "2021/05/dt-27-05-2021-1.xls"]:
+        tableau(R, P, "https://bcmm.mg/wp-content/uploads/" + f)
