@@ -40,15 +40,28 @@ def robot(R, *sites):
 
 def sonde(R):
     P = R.Poli()
-    t = js(P, R, "https://www.mra.mw/static/js/main.02b714af.js", "zzz")
-    i = t.find('path:"/approved-vendors"'); m = re.search(r"G=\(?0?,?\(?[^;]{0,20}lazy\)?\(\(\(\)=>([^;]{0,300})", t); print("lazy", m and m.group(0)[:400]); print([t[x.start():x.end() + 140] for x in re.finditer(r"[,;]G=", t)][:5])
-    ids = re.findall(r"n\.e\((\d+)\)", (m.group(1) if m else "").split("),")[0] + ")") if m else []
-    tab = dict(re.findall(r'(\d+):"([0-9a-f]{8})"', max(re.findall(r'\{(?:\d+:"[0-9a-f]{8}",?)+\}', t), key=len)))
-    print(ids)
-    for k in ids:
-        if k in tab:
-            s = js(P, R, f"https://www.mra.mw/static/js/{k}.{tab[k]}.chunk.js", ".")
-            if len(s) < 60000:
-                print(s[:6000])
-    for u in ("https://www.maneps.mw/", "https://www.ncic.mw/", "https://ppda.mw/general-resources"):
-        voir(P, R, u, 60, texte=900)
+    import subprocess
+    t = ""
+    for k in ("2692.005ade1e",):
+        s = js(P, R, f"https://www.mra.mw/static/js/{k}.chunk.js", "."); print(s[:4000])
+    b = P.lire("https://www.maneps.mw/")[2].decode("utf-8", "replace"); S = re.findall(r'(?:src|href)="(/_next/static/chunks/[^"]+\.js[^"]*)"', b); print(len(S), "scripts"); print("liens", sorted(set(re.findall(r'\\?"(?:href|url|link)\\?":\\?"([^"\\]{1,120})', b)))[:80])
+    i = b.find("Registered Vendors"); print(re.sub(r"\s+", " ", b[i - 1500:i + 600]))
+    vus = set()
+    for s in dict.fromkeys(S):
+        try:
+            c, e, x = P.lire("https://www.maneps.mw" + s, timeout=60)
+        except Exception as q:
+            print(s, type(q).__name__); continue
+        x = x.decode("utf-8", "replace")
+        for m in re.finditer(r"(?i)vendors?[/\"`?]|registered-?vendor|supplier-?(?:list|director)|NEXT_PUBLIC|https?://[\w.-]*(?:maneps|ppda|perago)[\w./:-]*|terms", x):
+            z = x[max(0, m.start() - 100):m.end() + 160].replace("\n", " ")
+            if z[:60] not in vus and len(vus) < 60:
+                vus.add(z[:60]); print(s[-22:], "..", z)
+    for u in ("https://www.maneps.mw/robots.txt", "https://www.maneps.mw/about-us"):
+        voir(P, R, u, 20, texte=1500)
+    voir(P, R, "https://ppda.mw/general-resources?page=2", 30, mot="storage", texte=200)
+    def pdf(u):
+        c, e, b = P.lire(u.replace(" ", "%20")); open("/tmp/a.pdf", "wb").write(b); subprocess.run("which pdftotext >/dev/null || (sudo apt-get update -qq && sudo apt-get install -yqq poppler-utils)", shell=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        t = subprocess.run(["pdftotext", "-layout", "/tmp/a.pdf", "-"], capture_output=True).stdout.decode("utf-8", "replace"); print("##", u, c, len(b), e.get("Last-Modified"), "pages", t.count("\f"), "lignes", t.count("\n")); return t
+    for u in ("List of Registered Suppliers-October.pdf", "PPDA Training-List of MSMEs.pdf"):
+        t = pdf("https://ppda.mw/storage/documents/resources/" + u); print("\n".join(l[:200] for l in t.split("\n")[:25]))
