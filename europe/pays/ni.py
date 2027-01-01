@@ -174,9 +174,5 @@ def recolte(R):
                        "note": "Sociétés des zones franches (annuaire CNZF), et personnes morales et entités publiques inscrites ou ayant demandé leur inscription au registre des fournisseurs de l'État ; « actif » = inscription en vigueur, « autre » = expirée, annulée, refusée ou en cours. Ce n'est pas le registre du commerce."})
 
 
-def sonde(R):
-    P = R.Poli(); t, h = chercher(P, "", {"inicioRegForm:personaId": "JURIDICA"}); t = page(P, t, h, "idx2")
-    for l in re.split(r'<tr class="grid-(?:impar|par)">', t)[1:]:
-        if "nombreRazonV" not in l:
-            print(l[:3000])
-    t = aller(P, t, h, 93); x = lignes(t); print(courante(t), len(x), [a[0] is None for a in x])
+def sonde(R):   # comptes des deux sources
+    P = R.Poli(); print(len(zones_franches(R, P))); t, h = chercher(P, "", {"inicioRegForm:personaId": "JURIDICA"}); print(len(lignes(t)), max(indices(page(P, t, h, "last"))))
