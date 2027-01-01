@@ -32,18 +32,25 @@ def base(R, cc):
 
 
 def sonde(R):
-    P = R.Poli()
-    for cc in ("td", "cf", "sd", "ss"):
-        base(R, cc)
-    for p in ("", "page/2/", "page/3/"):
-        b = voir(R, P, "https://oapi.int/category/bopi/noms-commerciaux/" + p, 400, 60, r"publication|BOPI|page/|\.pdf")
-    x = b.decode("utf-8", "replace")
-    voir(R, P, "https://oapi.int/category/bopi/", 200, 60, r"publication|\.pdf|archive|20\d\d")
-    voir(R, P, "https://oapi.int/mentions-legales/", 2500, 5)
-    voir(R, P, "https://oapi.int/", 200, 120, r"mention|condition|legal|bopi|recherche|base|search")
-    b = voir(R, P, "https://oapi.int/wp-content/uploads/2026/08/BOPI_08NC2026.pdf", 100)
-    if b:
-        t = R._pdf_texte(b); i = t.find("183376"); print(t[i - 1500:i + 3500])
-        print({k: len(re.findall(r"\(" + k + r"\)", t)) for k in ("TD", "CF", "BJ", "ML", "CI", "CM")})
-    for u, m in (("https://anie.td/", "."), ("https://armp.td/", "."), ("https://www.armp.td/", "."), ("https://ocmp.td/", "."), ("https://finances.gouv.td/", "march|liste|entrep"), ("https://www.inseed.td/", "repert|entrep|rge"), ("https://cciama.td/", "."), ("https://ccima.td/", "."), ("https://itietchad.org/", "."), ("https://www.itie-tchad.org/", "."), ("https://dgi.td/", "."), ("https://impots.gouv.td/", ".")):
-        voir(R, P, u, 250, 40, m)
+    import json, collections
+    P = R.Poli(); M = {}
+    print("ROBOTS", voir(R, P, "https://oapi.int/robots.txt", 600)[:600])
+    for q in ("NC", "BOPI", "noms commerciaux", "nom commercial"):
+        for p in range(1, 9):
+            try:
+                c, e, b = P.lire("https://oapi.int/wp-json/wp/v2/media?per_page=100&media_type=application&_fields=source_url,date&search=" + urllib.parse.quote(q) + f"&page={p}")
+            except Exception as x:
+                print("MEDIA", q, p, str(x)[:150]); break
+            if c != 200:
+                print("MEDIA", q, p, c); break
+            j = json.loads(b); M.update({d["source_url"]: d["date"][:10] for d in j}); print("MEDIA", q, p, len(j), e.get("X-WP-Total"))
+            if len(j) < 100:
+                break
+    print(len(M), [(u.split("uploads/")[1], M[u]) for u in M if re.search(r"NC|nom", u.rsplit("/", 1)[1], re.I)])
+    print("AUTRES", [u.split("uploads/")[1] for u in M if not re.search(r"NC|nom|MQ|BR|DM", u.rsplit("/", 1)[1])][:80])
+    voir(R, P, "https://oapi.int/media/publications/", 800, 80, r"NC|nom|archiv|publication|pdf")
+    for a in range(2016, 2025):
+        voir(R, P, f"https://oapi.int/{a}/12/", 100, 20, r"nc-|nom|bopi")
+    voir(R, P, "https://www.inseed.td/index.php", 200, 40)
+    for u in ("https://anie.td/guichet-unique", "https://anie.td/documentheque", "https://anie-guce.td/"):
+        voir(R, P, u, 1200, 60)
