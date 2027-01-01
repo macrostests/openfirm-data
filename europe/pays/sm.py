@@ -15,10 +15,9 @@ def net(t):
 
 def sonde(R):
     P = R.Poli(); B = "https://www.camcom.sm"
-    for q in ("text-coe=SM", "text-coe=sm0", "text-impresa=a", "text-impresa=srl", "text-impresa=di", "text-address=via", "text-address=strada"):
-        t = voir(R, P, f"{B}/annuario-imprese/ricerca/?{q}", 10); p = [int(x) for x in re.findall(r"your-page=(\d+)", t)]; print(q, "pages", max(p or [0]), "fiches", len(re.findall(r'/scheda/[^"/]+-\d+/', t)))
-        n = max(p or [0])
-        if n > 1:
-            t = voir(R, P, f"{B}/annuario-imprese/ricerca/?{q}&your-page={n}&your-per_page=20", 10); print("  dernière page :", re.findall(r'/scheda/([^"/]+)/', t)[:25])
-    for s in re.findall(r"(?s)<select.*?</select>", t)[:3]:
-        print(re.sub(r"\s+", " ", s)[:900])
+    t = voir(R, P, f"{B}/annuario-imprese/ricerca/?text-impresa=srl", 10); F = re.findall(r'(?s)<h4 class="info-box-title.*?/annuario-imprese/scheda/[^"]+', t); print(len(F), F[2])
+    for g in re.findall(r"/annuario-imprese/scheda/[^\"]+", t)[2:14:3]:
+        x = voir(R, P, B + g, 10); k = x.find("ts-camcom-card-single"); h = re.findall(r'(?s)<h4 class="info-box-title.*?</div>', x[k:])[:1]; print(re.sub(r"\s+", " ", h[0]) if h else "")
+        print(re.findall(r"(?s)<strong[^>]*>(.*?)</strong>\s*(?:<!--.*?-->\s*)?<p>(.*?)</p>", x[k:])[:15])
+    for q in ("sm0", "sm1", "sm2", "sm3", "sm4"):
+        t = voir(R, P, f"{B}/annuario-imprese/ricerca/?text-coe={q}", 10); print(q, max([int(x) for x in re.findall(r"your-page=(\d+)", t)] or [0]))
