@@ -120,9 +120,9 @@ def ville_propre(v):
     return v
 
 
-def individuelle(nom, connu):
-    """Faux si le nom porte une forme de société ; sinon ce que dit la source ; sinon vide (inconnu)."""
-    if re.search(r"(?i)\b(?:ltd|limited|plc|llp|inc|sacco|co-?operative|society)\b", str(nom)):
+def individuelle(nom, connu, numero=None):
+    """Faux si le nom ou le numéro au registre porte une forme de société ; sinon ce que dit la source ; sinon vide (inconnu)."""
+    if re.search(r"(?i)\b(?:ltd|limited|plc|llp|inc|sacco|co-?operative|society)\b", str(nom)) or re.match(r"(?i)(?:PVT|CPR|CPF|PRV|PLC|LLP|C\.)\W?\w*\d?", str(numero or "")):
         return False
     return True if connu is True or connu == 1 else None
 
@@ -275,7 +275,7 @@ def finir(R, d):
     d["id"] = "ke:" + d["numero"].astype(str); d = d.drop_duplicates("id"); reste = a[~a["id"].isin(set(d["id"])) & ~a["_n"].isin(set(d["_n"]))]
     d = P.concat([d.drop(columns=["_k", "_n"]), reste.reindex(columns=[c for c in a.columns if c in R.COLS])], ignore_index=True)
     d["ville"] = P.Series([ville_propre(v) for v in d["ville"]], index=d.index, dtype=object)
-    d["individuelle"] = P.Series([individuelle(n, k) for n, k in zip(d["nom"], d["individuelle"])], index=d.index, dtype=object)
+    d["individuelle"] = P.Series([individuelle(n, k, m if isinstance(m, str) else None) for n, k, m in zip(d["nom"], d["individuelle"], d["numero_registre"])], index=d.index, dtype=object)
     print(f"[ke] ensemble {len(d)}, dont {len(reste)} lignes d'avant gardées ; doublons de numéro {int(d['id'].duplicated().sum())} ; noms vides {int(d['nom'].isna().sum())} ; villes remplies {int(d['ville'].notna().sum())}, avec chiffre {int(d['ville'].fillna('').str.contains(r'[0-9]').sum())} ; individuelle {d['individuelle'].value_counts(dropna=False).to_dict()}", flush=True)
     return d
 
