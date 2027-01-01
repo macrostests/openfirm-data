@@ -17,43 +17,41 @@ def forme(j, p=""):   # chemins et types d'un JSON, sans valeur
     v(j, p); return o
 
 
+def vue(u, b):
+    t = b.decode("utf-8", "replace"); x = re.sub(r"\s+", " ", H.unescape(re.sub(r"<[^>]+>", " ", re.sub(r"(?is)<(script|style|noscript|svg)[ >].*?</\1>", "", t))))
+    print("VUE", u, len(b), x[:900]); print("   FORM", re.findall(r"(?is)<form[^>]*>", t)[:4], [q[:170] for q in re.findall(r"(?is)<(?:input|select|textarea)[^>]*>", t)][:25]); print("   SRC", re.findall(r'(?i)src=["\']([^"\']+\.js[^"\']*)', t)[:15], "captcha" in t.lower())
+    print("   JS", re.findall(r"""(?i)["'`](?:https?:)?/?[\w./-]*(?:api|consulta|buscar|search|\.php|\.jsp|\.do)[\w./?=&-]*["'`]""", t)[:30])
+
+
 def sonde(R):
-    import collections, gzip
+    import collections
     P = R.Poli()
-    try:   # fournisseurs certifiés par l'ONCAE
-        c, e, b = P.lire("https://oncae.gob.hn/proveedores-certificados/", timeout=180); t = b.decode("utf-8", "replace"); L = re.findall(r"(?is)<tr[^>]*>(.*?)</tr>", t)
-        T = [[re.sub(r"\s+", " ", H.unescape(re.sub(r"<[^>]+>", " ", q))).strip() for q in re.findall(r"(?is)<t[dh][^>]*>(.*?)</t[dh]>", l)] for l in L]
-        print("ONCAE", len(T), collections.Counter(map(len, T)).most_common(4)); [print("   ", q[0][:150], "|", q[3:5]) for q in T[:3] + T[500::260]]
-        print("TIRAGE", L[3][:900])
-    except Exception as x:
-        print("ONCAE", type(x).__name__, str(x)[:150])
-    for u in ("https://oncae.gob.hn/datos-abiertos/", "https://www.sefin.gob.hn/datos-abiertos/", "https://www.sefin.gob.hn/exoneraciones/", "https://www.conatel.gob.hn/avisos?tipo=operadores", "https://www.conatel.gob.hn/informacion", "https://arsateca.arsa.hn/categoria/listados/", "https://arsateca.arsa.hn/categoria/listados/listado-oficial-de-productos-farmaceticos/", "https://arsateca.arsa.hn/categoria/listados/listado-oficial-de-direccion-de-alimentos-y-bebidas/", "https://arsateca.arsa.hn/listados-de-certificados-de-bpm-de-medicamentos-y-cosmeticos-vigentes/", "https://consucoop.hn/detalle-de-cooperativas-de-ahorro-y-credito-supervisadas/", "https://www.sefin.gob.hn/consulta-de-beneficiarios/"):
+    for u in ("https://sure.sinap.hn/imagenes/consInscripcionPub.jsp", "https://registromercantil.ccichonduras.org/app/consulta-registro-mercantil/", "https://registromercantil.ccichonduras.org/app/consulta-registro-mercantil/calculadora.html", "https://registromercantil.ccichonduras.org/", "https://registrospublicos.cnbs.gob.hn/IntermediariosSegurosFianzas", "https://registrospublicos.cnbs.gob.hn/Reaseguros", "https://registrospublicos.cnbs.gob.hn/Valuadores"):
         try:
-            c, e, b = P.lire(u, timeout=90); t = b.decode("utf-8", "replace"); A = [H.unescape(a) for a in dict.fromkeys(re.findall(r'href=["\']([^"\'#]+)', t))]
-            print("LIENS", u, c, len(A), " ; ".join(a for a in A if re.search(r"(?i)\.(xlsx?|csv|zip|json|pdf|jsonl|gz)\b|download|descarg|listado|storage|documento|datosabiertos|informacion", a) and not re.search("wp-json|plugins", a))[:4200])
+            c, e, b = P.lire(u, timeout=60); print(c); vue(u, b)
         except Exception as x:
-            print("LIENS", u, type(x).__name__, str(x)[:120])
+            print("VUE", u, type(x).__name__, str(x)[:130])
     try:
-        c, e, b = P.lire("https://datosabiertos.oncae.gob.hn/datosabiertos/data.json", timeout=90); print("DATAJSON", c, len(b), b[:1500])
+        c, e, b = P.lire("https://www.sefin.gob.hn/exoneraciones/", timeout=90); t = b.decode("utf-8", "replace")
+        print("EXO", re.findall(r'(?is)<input[^>]*(?:wdt|wpdatatable)[^>]*>', t)[:12]); print("EXO2", [H.unescape(q)[:2500] for q in re.findall(r"(?is)<input[^>]*_desc[^>]*value=[\"'](.*?)[\"'] ?/?>", t)][:2]); print("EXO3", re.findall(r"(?is)<table[^>]*>", t)[:3])
     except Exception as x:
-        print("DATAJSON", type(x).__name__, str(x)[:120])
-    for pub in (122, 25, 123, 113):   # marchés publics : que dit le numéro fiscal ? Le 5e chiffre 9 est celui d'une personne morale (à vérifier sur les formes sociales)
-        u = f"https://data.open-contracting.org/en/publication/{pub}/download?name=full.jsonl.gz"; ch = f"/tmp/o{pub}.gz"
+        print("EXO", type(x).__name__, str(x)[:130])
+    try:
+        c, e, b = P.lire("https://www.sefin.gob.hn/exoneraciones-y-franquicias-pameh/", timeout=90); t = b.decode("utf-8", "replace")
+        for k, q in enumerate(re.findall(r"(?is)<table.*?</table>", t)):
+            L = [[re.sub(r"\s+", " ", H.unescape(re.sub(r"<[^>]+>", " ", z))).strip()[:90] for z in re.findall(r"(?is)<t[dh][^>]*>(.*?)</t[dh]>", l)] for l in re.findall(r"(?is)<tr[^>]*>(.*?)</tr>", q)]
+            print("PAMEH", k, q[:200], len(L)); [print("    ", l) for l in L[:3] + L[3::max(1, len(L) // 6)]]
+        A = re.findall(r'(?is)<a[^>]*href="([^"]+)"[^>]*>(.*?)</a>', t); print("PAMEH liens", collections.Counter(re.sub(r"[^/]*$", "", a)[:90] for a, k in A).most_common(12)); print([(a[-90:], re.sub(r"<[^>]+>|\s+", " ", k).strip()[:80]) for a, k in A[60::130]])
+    except Exception as x:
+        print("PAMEH", type(x).__name__, str(x)[:130])
+    subprocess.run("which pdftotext || (sudo apt-get update -qq && sudo apt-get install -yqq poppler-utils)", shell=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    def doc(u):
+        c, e, b = P.lire(u, timeout=90); t = ""
+        if b[:4] == b"%PDF":
+            open("/tmp/d.pdf", "wb").write(b); t = subprocess.run(["pdftotext", "-layout", "/tmp/d.pdf", "-"], capture_output=True).stdout.decode("utf-8", "replace")
+        print("DOC", u[-90:], c, e.get("Content-Type"), len(b), b[:4], "car", len(t), "pages", t.count("\f"), "\n" + t[:1500])
+    for p, motif in (("https://consucoop.hn/detalle-de-cooperativas-de-ahorro-y-credito-supervisadas/", r"/download/13045"), ("https://consucoop.hn/documentos-de-interes/", r"/download/"), ("https://arsateca.arsa.hn/listados-de-certificados-de-bpm-de-medicamentos-y-cosmeticos-vigentes/", r"\.(?:pdf|xlsx?)|drive\.google|/download"), ("https://www.conatel.gob.hn/avisos?tipo=operadores", r"storage|\.pdf|/avisos/|uploads")):
         try:
-            if not R.permis(u):
-                print("OCDS", pub, "robots"); continue
-            R.telecharger(u, ch); n = 0; cinq = collections.Counter(); RT = {}; F = collections.Counter(); sch = collections.Counter(); ro = collections.Counter()
-            for l in gzip.open(ch, "rt", encoding="utf-8", errors="replace"):
-                r = json.loads(l); r = r.get("compiledRelease") or r; n += 1
-                if n <= 40:
-                    F.update(forme(r).keys())
-                for p in r.get("parties") or []:
-                    ro.update(p.get("roles") or []); i = p.get("identifier") or {}; z = re.sub(r"\D", "", str(i.get("id") or "")); sch[str(i.get("scheme"))] += 1; nom = str(p.get("name") or "")
-                    if set(p.get("roles") or []) & {"supplier", "tenderer", "payee"}:
-                        RT.setdefault(z if len(z) in (13, 14) else "X" + nom, [nom, bool(R.SOCIETE.search(nom)), p.get("address"), bool(p.get("contactPoint"))])
-            for z, v in RT.items():
-                cinq[(len(z) if z[:1] != "X" else 0, z[4:5] if z[:1] != "X" else "", v[1])] += 1
-            print("OCDS", pub, n, "dossiers", len(RT), "fournisseurs ; (longueur, 5e chiffre, mot de société)", cinq.most_common(20)); print("   schémas", sch.most_common(6), ro.most_common(8)); print("   champs", sorted(k for k in F if "part" in k or "supplier" in k)[:60])
-            print("   exemples", [v[0] for z, v in RT.items() if len(z) == 14 and z[4:5] == "9" and not v[1]][:25]); print("   adresses", [str(v[2])[:120] for z, v in RT.items() if z[4:5] == "9" and v[2]][:4])
+            c, e, b = P.lire(p, timeout=60); t = b.decode("utf-8", "replace"); A = [H.unescape(a) for a in dict.fromkeys(re.findall(r'(?:href|src|data)=["\']([^"\'#]+)', t)) if re.search(motif, a)]; print("PAGE", p, len(A), A[:12]); doc(urllib.parse.urljoin(p, A[0]))
         except Exception as x:
-            print("OCDS", pub, type(x).__name__, str(x)[:150])
+            print("PAGE", p, type(x).__name__, str(x)[:130])
