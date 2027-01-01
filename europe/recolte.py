@@ -325,6 +325,8 @@ def ecrire(cc, df, extra=None):
     st = {"pays": cc, "total": int(len(df)), "actives": int((df["statut"] == "actif").sum()),
           "radiees": int((df["statut"] == "radie").sum()), "lu_le": time.strftime("%Y-%m-%d")}
     st.update(extra or {})
+    if par_pays(cc):   # plusieurs fichiers de pays écrivent la date en dur
+        st["lu_le"] = time.strftime("%Y-%m-%d")
     json.dump(st, open(f"{SORTIE}/{cc}/stats.json", "w"), ensure_ascii=False, indent=1)
     print(json.dumps(st, ensure_ascii=False), flush=True)
 
@@ -13203,6 +13205,9 @@ PAYS = {"peppol-pays": peppol_pays, "sondes240": sondes240, "sondes239": sondes2
         "py": paraguay, "mx": mexique, "in": inde,
         "co": colombie, "us-ia": us_ia, "ca-bc": lambda: recent("ca-bc", 25) or ca_bc(), "do": rep_dominicaine, "mt": malte, "md": moldavie2, "jo": jordanie, "sondes": sondes_monde, "th": thailande, "de": allemagne_lei, "de-socle": allemagne, "es": espagne, "pl": pologne, "sondes5": sondes5, "sondes2": sondes2, "sondes3": sondes3, "is": islande, "sondes4": sondes4}
 
+_URLOPEN = urllib.request.urlopen   # un fichier de pays peut le remplacer (certificat intermédiaire manquant) : Poli suit alors son choix
+
+
 class Refus(Exception):
     pass
 
@@ -13233,7 +13238,7 @@ class Poli:
             raise Refus(f"{h} : robots.txt interdit ou illisible")
         time.sleep(max(0, max(self.pause, 0 if h in self.accord else min(robots(url).delai, 30)) - (time.time() - self.vu.get(h, 0)))); self.vu[h] = time.time()
         try:
-            with self.ouvre.open(urllib.request.Request(url, data=data, headers={**UA, **(entetes or {})}), timeout=timeout) as r:
+            with (self.ouvre.open if urllib.request.urlopen is _URLOPEN else urllib.request.urlopen)(urllib.request.Request(url, data=data, headers={**UA, **(entetes or {})}), timeout=timeout) as r:
                 b = r.read(maxi) if maxi else r.read(); c, e = r.status, r.headers
         except urllib.error.HTTPError as x:
             c, e, b = x.code, x.headers, x.read(20000)

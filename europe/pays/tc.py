@@ -85,15 +85,11 @@ def avis_licences(L):
 
 
 def sonde(R):
-    try:
-        licences(R, 300, 45)
-    except RuntimeError as x:
-        print(x)
     e = R.r2_json("tc-avance/etat.json"); print(e["file"], e["req"], list(e["vus"].values())[:4]); import collections; print(collections.Counter(v["fin"] for v in e["vus"].values()))
 
 
 def recolte(R):
-    L = licences(R)
+    class L:   # busreg.gov.tc a refusé (403) le 1.01.2027 : ne plus l'interroger sans décision ; les titulaires déjà lus restent utilisés
+        e = R.r2_json("tc-avance/etat.json") or {"vus": {}}
     K.reunir(R, "tc", avis(R.Poli()) + avis_licences(L), "Pas de registre ouvert (compte). Sociétés titulaires d'une licence commerciale depuis 2015, avis du registre de 2022 à 2024 (noms commerciaux et sociétés), institutions financières (liste FATCA), sociétés connues de Companies House.",
              "Listes officielles réunies : Turks and Caicos Islands FSC et Revenue Department, IRS (FATCA), SEC (EDGAR), Companies House, identifiants LEI")
-    L.fini()

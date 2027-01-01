@@ -195,4 +195,4 @@ def recolte(R):
     P = R.Poli(); d, H, ex = gazettes(R, P); o = base_ag(R, d); print(f"[ag] {len(o)} sociétés ; {o['x_avis'].value_counts().to_dict()}", flush=True)
     if len(o) < 12000:
         raise RuntimeError("lecture incomplète")
-    R.ecrire("ag", R.avec_ancienne("ag", o), {"source": GAZ + " ; GLEIF", "licence": OFF, "lu_le": "2027-01-01", "partiel": True, "note": "sociétés citées dans les avis publiés de 2017 à 2026, et LEI ; le registre complet n'est pas lu"})
+    R.ecrire("ag", R.avec_gleif("ag", R.avec_ancienne("ag", o)).drop_duplicates("id"), {"source": GAZ + " ; GLEIF", "licence": OFF, "lu_le": "2027-01-01", "partiel": True, "note": "sociétés citées dans les avis publiés de 2017 à 2026, et LEI ; le registre complet n'est pas lu"})

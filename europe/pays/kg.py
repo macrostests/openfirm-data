@@ -308,7 +308,8 @@ def recolte(R):
     # Registre des sociétés (register. et record.minjust.gov.kg) : 451 ; sti.gov.kg : 403 ; data.gov.kg : robots.txt illisible ; trade.kg : recherche par champ, annoncée contre la copie en masse : ne plus les interroger.
     import time
     P = R.Poli(); M = marches(P); court = R.r2_json("kg-ueea/etat.json") is None   # premier passage court, pour écrire la base tout de suite
-    N = sous_sol(R, P); e = conformite(R, P, 900 if court else 4.3 * 3600); o = base(R, M, e["G"], N); neuf = len(o); o = R.avec_ancienne("kg", o); print("[kg] lues", neuf, "| avec la base d'avant", len(o), flush=True)
+    N = sous_sol(R, P); e = R.r2_json("kg-ueea/etat.json") or {"G": {}, "fini": False};   # UEEA : muette cinq fois le 1.01.2027, conformite() n'est plus appelée
+    o = base(R, M, e["G"], N); neuf = len(o); o = R.avec_ancienne("kg", o); print("[kg] lues", neuf, "| avec la base d'avant", len(o), flush=True)
     R.ecrire("kg", o, {"source": " ; ".join((S_MP, S_SO, *([S_EA] if e["G"] else []))), "licence": LIC, "lu_le": time.strftime("%Y-%m-%d"), "partiel": True,
                        "note": "sociétés et commerçants inscrits aux marchés publics, titulaires de licences du sous-sol, demandeurs ou fabricants de documents de conformité ; statut inconnu ; ce n'est pas le registre des sociétés ; date de début tirée du numéro fiscal ; sans numéro fiscal de société, le numéro est celui de la ligne (Z) ou une empreinte du nom (N)" + ("" if e["fini"] and e["fini2"] else " ; lecture des documents de conformité en cours")})
 
