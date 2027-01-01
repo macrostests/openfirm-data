@@ -88,32 +88,82 @@ def pdf(P, u):
     return subprocess.run(["pdftotext", "-layout", "/tmp/ni.pdf", "-"], capture_output=True).stdout.decode("utf-8", "replace")
 
 
+def courante(t):   # page affichée : sa case est colorée
+    m = re.search(r'<td[^>]*background:#A0CFEC[^>]*>\s*<a[^>]*id="' + LF + r':paginadoridx(\d+)"', t)
+    return int(m[1]) if m else 1
+
+
+def indices(t):
+    return [int(x) for x in re.findall(r'id="' + LF + r':paginadoridx(\d+)"', t)]
+
+
+def aller(P, t, h, n):   # rejoint la page n par les numéros visibles
+    for _ in range(400):
+        c = courante(t)
+        if c == n:
+            return t
+        k = max([x for x in indices(t) if x <= n], default=0)
+        t = page(P, t, h, f"idx{k}" if k > c else "next")
+        if courante(t) <= c:
+            raise RuntimeError("pagination bloquée")
+    raise RuntimeError("page non atteinte")
+
+
+def lire_tout(R, P, persona):
+    import time
+    c = {"inicioRegForm:personaId": persona}; t, h = chercher(P, "", c); f = page(P, t, h, "last"); fin = max(indices(f)); nf = len([x for x in lignes(f) if x[0]])
+    print(f"[ni] {persona} : {fin} pages, {nf} lignes sur la dernière", flush=True)
+    L, n, rates, t = {}, 1, 0, None
+    while n <= fin:
+        try:
+            if t is None:
+                t, h = chercher(P, "", c)
+            t = aller(P, t, h, n); x = [l for l in lignes(t) if l[0] or l[1]]
+            if not x or (n < fin and len(x) < 15):
+                raise RuntimeError(f"page {n} : {len(x)} lignes")
+            L[n] = x; n += 1
+            if n % 50 == 0:
+                print(f"[ni] page {n}/{fin}, {sum(map(len, L.values()))} lignes", flush=True)
+        except R.Refus:
+            raise
+        except Exception as e:
+            rates += 1; print(f"[ni] page {n} : {type(e).__name__}, reprise {rates}", flush=True); t = None
+            if rates > 12:
+                raise
+            time.sleep(30)
+    return [l for k in sorted(L) for l in L[k]]
+
+
+def recolte(R):
+    P = R.Poli(); L = [(*l, k) for k in ("JURIDICA", "ENTIDADPUBLICA") for l in lire_tout(R, P, k)]; pd = R.pd
+    d = pd.DataFrame(L, columns=["ruc", "nom", "ville", "etat", "type"]); print("[ni] lignes", len(d), "états", d["etat"].value_counts().to_dict(), flush=True)
+    d["ruc"] = d["ruc"].fillna("").str.upper().str.replace(r"[^0-9A-Z]", "", regex=True); print("[ni] formes de numéro", d["ruc"].map(R.masque).value_counts().head(12).to_dict(), "J :", int(d["ruc"].str.fullmatch(r"J\d{13}").sum()), flush=True)
+    d = d[d["ruc"].str.fullmatch(r"J\d{13}|\d{10}")]   # RUC de société (J) ou ancien RUC à dix chiffres ; un numéro de cédula n'est pas gardé
+    d["nom"] = d["nom"].fillna("").str.replace(r"^[\s\"'.,;-]+|[\s\"',;-]+$", "", regex=True).str.replace(r"\s+", " ", regex=True); d = d[d["nom"].str.contains(r"[^\W\d_]{2}")]
+    d["_o"] = d["etat"].map({"Vigente": 0, "En Actualización": 1, "Vencido": 2}).fillna(3); d = d.sort_values("_o", kind="stable").drop_duplicates("ruc"); print("[ni] numéros uniques", len(d), flush=True)
+    src = "SISCAE, Registro de Proveedores del Estado (Ministerio de Hacienda y Crédito Público)"; lic = "licence non précisée (registre public officiel)"
+    o = pd.DataFrame({"id": "ni:" + d["ruc"], "pays": "ni", "numero": d["ruc"], "nom": d["nom"], "forme_brute": None, "statut": d["etat"].map({"Vigente": "actif"}).fillna("autre"), "date_debut": None, "date_fin": None,
+                      "code_postal": None, "ville": d["ville"], "activite_brute": None, "source": src, "licence": lic, "individuelle": False, "x_etat_fournisseur": d["etat"], "x_type": d["type"].map({"JURIDICA": "Persona jurídica", "ENTIDADPUBLICA": "Entidad pública"})})
+    o = R.avec_ancienne("ni", o)
+    R.ecrire("ni", o, {"source": src, "licence": lic, "lu_le": R.time.strftime("%Y-%m-%d"), "registre": False, "partiel": True,
+                       "note": "Personnes morales et entités publiques inscrites ou ayant demandé leur inscription au registre des fournisseurs de l'État ; « actif » = inscription en vigueur, « autre » = expirée, annulée, refusée ou en cours. Ce n'est pas le registre du commerce."})
+
+
 def sonde(R):
-    import time, traceback
-    P = R.Poli(); pers = "inicioRegForm:personaId"; es = "inicioRegForm:estadoProveedorPublicaId"
+    import traceback
+    P = R.Poli()
     def q1():
-        t, h = chercher(P, "", {pers: "JURIDICA", es: "2"}); act = re.findall(r'<a [^>]*?id="([^"]*listadoProveedores_2:[^"]*)"', t)
-        u, v, bt, li = formulaire(t, LF); v[LF + ":_link_hidden_"] = act[0]; d = poster(P, u, v, h)[2]
-        x = re.sub(r"(?s)<(script|style).*?</\1>", "", d); print("libellés", [re.sub("<.*?>", "", a) + " => " + R.masque(re.sub("<.*?>", "", b).strip())[:40] for a, b in re.findall(r"(?s)<label[^>]*>(.*?)</label>(.*?)</t[dr]>", x)])
-        print("liens détail", [re.sub("<.*?>", "", a) for a in re.findall(r"(?s)<a [^>]*>(.*?)</a>", x)][-15:])
+        for u in ("https://cnzf.gob.ni/Directorio-Zonas-Francas.html", "https://cnzf.gob.ni/ver-directorio/"):
+            b = essai(P, u, 2500); print(re.findall(r"(?i)[\w./:-]+\.(?:json|csv|xlsx?|pdf|js)\b", b.decode("utf-8", "replace"))[:60])
     def q2():
-        for k in ("8", "1", "2", "3", "4", "5", "9"):
-            t0 = time.time(); t, h = chercher(P, "", {pers: "JURIDICA", es: k}); n = len(lignes(t)); f = "last" if f'{LF}:paginadorlast"' in t else None
-            if f: t = page(P, t, h, "last")
-            print("état", k, n, "dernière", re.findall(LF + r':paginadoridx(\d+)"', t)[-1:], len(lignes(t)), {R.masque(l[0]) for l in lignes(t) if l[0]}, round(time.time() - t0, 1), "s", re.findall(r'(?s)<td[^>]*>\s*<a[^>]*id="' + LF + r':paginadoridx\d+"[^>]*>', t)[-1:][0][:30] if f else "")
+        for u in ("EstacionesServicio.aspx", "Hidrocarburos.aspx", "Minas.aspx"):
+            b = essai(P, "https://energiayminas.mem.gob.ni/" + u, 1500)
+        print(sorted({x for x in liens(P.lire("https://www.mem.gob.ni/")[2], "https://www.mem.gob.ni/") if "page_id" in x or ".pdf" in x}))
     def q3():
-        u0 = S + "proveedores-gestion/registrooferenteme/busquedapub?accion=init"; c, e, b = P.lire(u0); h = {"Cookie": "; ".join(x.split(";")[0] for x in e.get_all("Set-Cookie") or [])}
-        u, v, bt, li = formulaire(b.decode("iso-8859-1"), "inicioRegForm"); print(bt); v[bt[0][0]] = bt[0][1]; c, e, r = poster(P, u, v, h); i = r.find("textPanelData"); print("oferentes", c, len(r), titre(r.encode())[350:1500]); print([m[:90] for m in re.findall(r'id="[^"]*paginador[^"]*"', r)][-5:])
-        for g in re.findall(r"<form[^>]*>", r): print(g[:400])
-        print(re.sub(r"\d", "9", r[r.find('<tbody id'):][:3000]))
-    def q4():
-        for u in ("http://karplus.minsa.net.ni/kp-public/consultapublica/registroestablecimiento/indexConsultaLicencia.xhtml", "https://nicaraguaexporta.mific.gob.ni/Participantes.aspx", "https://energiayminas.mem.gob.ni/"):
-            essai(P, u, 900)
-        b = P.lire("https://cnzf.gob.ni/")[2]; print("cnzf", [x for x in liens(b, "https://cnzf.gob.ni/") if re.search("(?i)direct|empres|parque|usuari|oper", x)][:30])
-    def q5():
-        x = pdf(P, "https://www.mem.gob.ni/wp-content/uploads/2024/03/LISTA-CONCESIONES-MINERAS-Marzo-2024.pdf"); print("mem", len(x), x[:2500])
-        x = pdf(P, "https://nicaraguaexporta.mific.gob.ni/2026/EspOfertaExportable.pdf"); print("offre", len(x), x[:1500])
-    for q in (q1, q2, q3, q4, q5):
+        x = pdf(P, "https://www.mem.gob.ni/wp-content/uploads/2024/03/LISTA-CONCESIONES-MINERAS-Marzo-2024.pdf")
+        n = [m[1].strip() for m in re.finditer(r"(?m)^ *\d+ +\d+ +\S+(?: \S+)* +\d+ {2,}(\S+(?: \S+)*) {2,}", x)]; s = {a for a in n if re.search(r"(?i)s\. ?a|cooperativa|ltda|r\. ?l|c[ií]a|compa", a)}; print("titulaires", len(n), len(set(n)), "sociétés", len(s))
+        x = pdf(P, "https://nicaraguaexporta.mific.gob.ni/2026/CatalogoExpositoresEsp2026.pdf"); print("catalogue", len(x), R.masque(x[:60]), x[:1500])
+    for q in (q1, q2, q3):
         try:
             q()
         except Exception:
