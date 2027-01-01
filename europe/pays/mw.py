@@ -22,7 +22,32 @@ def voir(P, R, u, n=60, mot=None, texte=0):
     return b
 
 
+def js(P, R, u, mot=r"api|list|search|regis|tax|contract|compan|member"):   # chemins cités dans un script de site
+    try:
+        c, e, b = P.lire(u, timeout=90)
+    except Exception as x:
+        print("##", u, type(x).__name__, str(x)[:120]); return ""
+    t = b.decode("utf-8", "replace"); print("## JS", u, c, len(b))
+    S = list(dict.fromkeys(re.findall(r"""["'`]((?:https?://|/)[^"'`\s<>]{2,140})["'`]""", t))); print("  chemins", len(S), [s for s in S if re.search(mot, s, re.I)][:120])
+    print("  base", re.findall(r"(?i)base_?url[\"']?\s*[:=]\s*[^,;}]{3,90}", t)[:8])
+    return t
+
+
+def robot(R, *sites):
+    for s in sites:
+        r = R.robots(s + "/"); print("robots", s, {k: str(v)[:700] for k, v in vars(r).items()})
+
+
 def sonde(R):
     P = R.Poli()
-    for u in ("https://cira.mw/", "https://ppda.mw/", "https://www.mra.mw/", "https://www.mbrs.gov.mw/", "https://mbrs.gov.mw/", "https://malawi.portal.miningcadastre.com/", "https://mitc.mw/", "https://www.macra.mw/", "https://www.rbm.mw/", "https://mccci.org/", "https://www.nsomalawi.mw/", "https://malawilii.org/gazettes/", "https://archive.gazettes.africa/archive/mw/", "https://nrwb.mw/", "https://mera.mw/", "https://www.tourism.gov.mw/", "https://www.mbs.mw/", "https://pmra.mw/"):
-        voir(P, R, u, 90)
+    robot(R, "https://mbrs.gov.mw", "https://cira.mw", "https://ppda.mw", "https://www.mra.mw", "https://mccci.org", "https://www.macra.mw", "https://www.rbm.mw", "https://www.tourism.gov.mw")
+    b = voir(P, R, "https://mbrs.gov.mw/search", 60, texte=3000).decode("utf-8", "replace")
+    for f in re.findall(r"(?is)<(?:form|input|select|button)\b[^>]*>", b)[:60]:
+        print("  F", f[:260])
+    print("  scripts", re.findall(r'src="([^"]+\.js[^"]*)"', b)[:30]); print("  phx", re.findall(r"phx-[a-z]+=\"[^\"]{0,80}", b)[:20], "captcha", bool(re.search("captcha|turnstile", b, re.I)))
+    for u in ("registry", "registries/business-registry/dashboard", "resources", "faqs", "publications/mandatory-re-registration-of-companies-businesses-and-trustees-on-the-cripc-online-services-portal-cosp?events=true"):
+        voir(P, R, "https://mbrs.gov.mw/" + u, 50, texte=1800, mot="regist|pdf|download|upload|resource|term|search")
+    for u in ("supplier-registration", "award-notices", "intentions-to-award"):
+        voir(P, R, "https://ppda.mw/" + u, 60, mot="pdf|storage|page=|xls", texte=500)
+    js(P, R, "https://www.mra.mw/static/js/main.02b714af.js", ".")
+    voir(P, R, "https://www.pmra.mw/?page_id=277", 40, mot="pdf|upload|xls|page", texte=1200)
