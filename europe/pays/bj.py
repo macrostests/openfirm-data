@@ -11,7 +11,7 @@ def cle(s):
 
 
 def net(s):
-    return re.sub(r"\s+", " ", s or "").strip(" \"'«»“”,;:-")
+    return re.sub(r"\s+", " ", re.sub(r"<<|>>|[«»“”\"*]|\(?\b\d{9,}\b\)?|''", " ", s or "")).strip(" \"'«»“”,;:-")
 
 
 def lignes(t):   # une entrée : titre (nom commercial), « Dép. le … sous le n° … par déposant, adresse (pays) », lieu et genre d'activités
@@ -52,6 +52,7 @@ def oapi(P, R, essai=False):
             c, e, b = P.lire(u + f"{i}/")
             if c == 200: k += 1; t += texte_page(b) + "\n"
         t = re.sub(r"Table of Contents|Bulletin Officiel de la Propri[ée]t[ée] Industrielle \(BOPI\) des Noms commerciaux|BOPI\s+\d+\s*NC/\d{4}\s+(?:DEMANDES DES )?NOMS COMMERCIAUX(?:\s+\d{1,3}\b)?", "\n", t)
+        t = re.sub(r"Made with FlippingBook\s+\S+\s+\S+==|(?m:^[ \t]*\d{1,3}[ \t]*$)", "\n", t); t = re.sub(r"(?<=[a-zéèç)][.])[ \t]+(?=[A-ZÉÈ0-9«\"][^.]{2,90}Dép)", "\n\n", t)
         L = lignes(t); T += [(*q, u) for q in L]; print("  ", l, k, "pages sur", n, ";", len(re.findall(r"sous\s+le\s+n°", t)), "noms,", len(L), "au Bénin", flush=True)
         if essai: print(repr(t[2500:5500])); print([(q[0], q[2]) for q in L if re.search(MOT, q[3].split(',')[0])][:25])
     return T
@@ -92,6 +93,9 @@ def tout(P, R, essai=False):
     return d
 
 
-def sonde(R):
-    d = tout(R.Poli(), R, True)
-    for q, g in d[d.individuelle == False].groupby("source"): print(q, g[["nom", "x_nom_commercial", "ville", "activite_brute"]].tail(110).values.tolist())
+def recolte(R):
+    d = tout(R.Poli(), R)
+    if (d["source"] == OAPI).sum() < 60:
+        raise RuntimeError("bj : lecture de l'OAPI trop courte, rien n'est écrit")
+    R.ecrire("bj", R.avec_ancienne("bj", d), {"source": "OAPI (bulletins des noms commerciaux), portail des marchés publics du Bénin et sources ouvertes déjà lues", "licence": "licence non précisée (pied de page de l'OAPI : « All rights reserved by OAPI ») ; Banque mondiale : CC BY 4.0", "lu_le": "2027-01-01", "partiel": True,
+                            "note": "PARTIEL : déposants de noms commerciaux établis au Bénin (bulletins 2021 à 2026), attributaires de marchés publics. Ce n'est pas le registre. Statut actuel non fourni."})
