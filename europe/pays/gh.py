@@ -106,37 +106,15 @@ def sonde(R):
             c, e, b = P.lire(u); print("==", c, len(b), u[:150], flush=True); return b if c == 200 else b""
         except Exception as x:
             print("==", type(x).__name__, str(x)[:150], u[:100], flush=True); return b""
-    t = lire("https://www.ghaneps.gov.gh/epps/viewAllAwardedContracts.do").decode("utf-8", "replace")
-    if len(t) < 3000:
-        print(t)
+    net2 = lambda b: net(re.sub(r"(?is)<(script|style).*?</\1>", "", b.decode("utf-8", "replace")))
+    b = lire("https://hefra.gov.gh/wp-content/uploads/2025/10/VALID-LICENCES-OF-FACILITIES.xlsx")
+    if b[:2] != b"PK":
+        print("HEFRA", b[:60], net2(b)[:400])
     else:
-        i = t.find("Pagination"); print(re.sub(r"\s+", " ", t[i:i + 2500])); print([x for x in re.findall(r"d-\d+[^\"']*", t)][:12])
-    t = lire("https://orc.gov.gh/dissolved-companies-search.php").decode("utf-8", "replace"); i = t.find("stangency limited"); print(re.sub(r"\s+", " ", t[max(0, i - 700):i + 700]))
-    def tab(u, n=6):
-        b = lire(u)
-        if b[:4] == b"%PDF":
-            try:
-                T = list(tables(b)); print(len(T), "lignes", collections.Counter(len(r) for r in T).most_common(5))
-                for r in T[:n] + T[len(T) // 2:len(T) // 2 + n]:
-                    print("|", [c[:45] for c in r])
-            except Exception as x:
-                print(type(x).__name__, x)
-    for v in (48, 49):
-        tab(f"https://orc.gov.gh/publications/companies-bulletin-v{v}.pdf")
-    D = "https://fdaghana.gov.gh/wp-content/uploads/"
-    for f in ("2026/05/LIST-OF-LICENSED-IMPORTERS-1-MAY-26.pdf", "2026/09/LICENSED-LOCAL-PHARMA-SEPTEMBER-FOR-PUBLISHIING.-VERSION-3.0.pdf", "2026/05/LIST-OF-LICENSED-STORAGE-FACILITIES-1-MAY-26.pdf"):
-        tab(D + f)
-    W = "https://www.mincom.gov.gh/wp-content/uploads/"
-    tab(W + "2025/07/Defaulting-SSM-Licenses-Publish.pdf", 5); tab(W + "2025/10/TERMINATION-OF-ASM-LICENCES.pdf", 5)
-    def xl(b, k=1000):
         for n, d in R.pd.read_excel(io.BytesIO(b), sheet_name=None, header=None, dtype=str).items():
-            d = d.fillna("")
-            print("F", n, d.shape, [[x[:22] for x in d.iloc[j]][:12] for j in sorted({0, min(1, len(d) - 1), min(2, len(d) - 1)})])
-            if len(d) > k and d.shape[1] > 5:
-                print("  ", [(c, d[c].str.upper().str.strip().value_counts().head(25).to_dict()) for c in (2, 3) if c in d])
-    for f in ("2021/07/Small-Scale-Licence-1.xlsx", "2021/07/Small-Scale-Licence.xlsx", "2021/07/Prospecting-Licence.xlsx", "2021/07/Reconnaissance-Licence.xlsx"):
-        b = lire(W + f); b and xl(b)
-    b = lire("https://hefra.gov.gh/wp-content/uploads/2025/10/VALID-LICENCES-OF-FACILITIES.xlsx"); b and xl(b)
+            d = d.fillna(""); print("F", n, d.shape, [[x[:22] for x in d.iloc[j]][:12] for j in range(min(2, len(d)))])
+            if len(d) > 1000:
+                print("  ", [(c, d[c].str.upper().str.strip().value_counts().head(25).to_dict()) for c in (2, 3)])
     for j in (1, 2):
         b = lire(f"https://gra.gov.gh/wp-content/uploads/2024/05/DAY-{j}-List-of-VAT-registered-taxpayers-to-be-onboarded-on-the-E-VAT-system.docx")
         if b:
@@ -147,5 +125,13 @@ def sonde(R):
     if b:
         L = json.loads(b); L = L["result"] if isinstance(L, dict) else L; print(len(L), [x for x in L if re.search(r"(?i)compan|business|regist|licen|list|supplier|contract|hotel|accomod|facilit|farm|industr|manufact|bank|school|pharm", str(x))][:80])
     for u, l in (("https://agighana.org/members/", r"/member/|page"), ("https://www.bog.gov.gh/supervision-regulation/all-institutions", "institut|page|xls|pdf"), ("https://www.energycom.gov.gh/index.php/licensing/license-register", r"regist|pdf|xls|licen"), ("https://www.energycom.gov.gh/index.php/initiatives/electrical-wiring/registered-electrical-contractors", r"pdf|xls|contractor"),
-                 ("https://hefra.gov.gh/licensed-facilities/", r"xls|pdf|facil"), ("https://www.csa.gov.gh/licensing_and_accreditation", "list|pdf|licen")):
+                 ("https://www.csa.gov.gh/licensing_and_accreditation", "list|pdf|licen")):
         t = lire(u).decode("utf-8", "replace"); H = sorted(set(re.findall(r'href=["\']([^"\']+)', t))); H = [h for h in H if re.search(l, h, re.I)]; print("  ", len(H), H[:30], "tr", t.count("<tr"), "th", [net(x)[:25] for x in re.findall(r"(?is)<th[^>]*>(.*?)</th>", t)][:10])
+        if "agighana" in u:
+            print(re.sub(r"\s+", " ", t[t.find("/member/") - 1500:t.find("/member/") + 1500]))
+        if "energycom" in u or "all-inst" in u or "csa" in u:
+            i = t.find("<table"); print(re.sub(r"\s+", " ", t[i:i + 1200]) if i > 0 else net2(t.encode())[1500:2600])
+    for h in ("agighana.org", "www.bog.gov.gh"):
+        b = lire(f"https://{h}/wp-json/wp/v2/types")
+        if b[:1] == b"{":
+            print({k: v.get("rest_base") for k, v in json.loads(b).items()})
