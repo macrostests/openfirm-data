@@ -1,1 +1,1 @@
-cr,us-id,pl-details,es-details
+sondes262,pl-details
