@@ -48,10 +48,36 @@ def wp(R, P, site, mots):
         except Exception as x:
             print("  ", type(x).__name__)
 
+def pdf(b):
+    import subprocess, sys
+    try:
+        import pymupdf
+    except ImportError:
+        subprocess.run([sys.executable, "-m", "pip", "install", "-q", "pymupdf"], check=True); import pymupdf
+    return pymupdf.open(stream=b, filetype="pdf")
+
+
+def voir(R, P, u, pages=(0, 1, 2), n=900):
+    c, b = lire(R, P, u)
+    if b[:4] != b"%PDF":
+        print("  pas un PDF", texte(b)[:200]); return
+    D = pdf(b); T = [p.get_text("text", sort=True) for p in D]; print("  pages", len(D), "caractères", sum(map(len, T)), "LIMITED", sum(len(re.findall(r"(?i)\b(?:ltd|limited|inc|corp|llc|s\.?a)\b", t)) for t in T), "images", sum(len(p.get_images()) for p in D))
+    for i in pages:
+        if i < len(T):
+            print(f"  --- p{i}", re.sub(r"[ \t]{3,}", "  |  ", T[i])[:n].replace("\n", " // "))
+    return T
+
 
 def sonde(R):
     P = R.Poli()
-    base(R, "kn")
-    accueil(R, P, ["https://www.nevisfsrc.com/", "https://fsrc.kn/", "https://fsrc.kn/companies/winding-up-and-dissolution-of-companies", "https://www.sknird.com/upcoming-discounted-value-added-tax-rate-day-on-april-17-2026/", "https://ciu.gov.kn/"])
-    wp(R, P, "https://www.nevisfsrc.com", ["struck", "strike", "gazette", "list", "compan", "register", "dissol"])
-    wp(R, P, "https://www.sknird.com", ["list", "business", "particip", "register"])
+    S = "https://www.sknird.com/wp-content/uploads/"
+    for f in ("2026/08/DVRD-August-2026-Approved-Businesses-StKitts.pdf", "2026/08/DVRD-August-2026-Approved-Businesses-Nevis.pdf", "2024/08/AUG2024-DVRD-Approved-Businesses-TIN.pdf", "2024/04/APR2024-DVRD-Approved-Businesses.pdf", "2022/08/St.-Kitts-and-Nevis-Approved-List-August-2022.pdf", "2020/12/List-of-Approved-DVRD-2020-Participants.pdf"):
+        voir(R, P, S + f, (0,))
+    c, b = lire(R, P, S + "2026/04/DVRD-April-2026-Approved-Businesses.xlsx")
+    if b[:2] == b"PK":
+        for n, d in R.pd.read_excel(io.BytesIO(b), sheet_name=None, header=None, dtype=str).items():
+            print(n, d.shape, d.head(6).values.tolist())
+    for q in ("DVRD", "approved", "vat"):
+        wp(R, P, "https://www.sknird.com", [q])
+    for u in ("https://fsrc.kn/regulated-entities", "https://fsrc.kn/service-providers", "https://fsrc.kn/2015-11-19-14-16-32", "https://fsrc.kn/companies"):
+        c, b = lire(R, P, u); t = texte(b); print("  ", t[700:2600]); print([x for x in liens(u, b)][38:110])
