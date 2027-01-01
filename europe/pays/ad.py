@@ -18,6 +18,10 @@ def txt(x):
     return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", x or ""))).strip()
 
 
+def decode(b):   # certains avis sont servis en UTF-16
+    return b.decode("utf-16" if b[:2] in (b"\xff\xfe", b"\xfe\xff") else "utf-8", "replace")
+
+
 def outils():
     import shutil, subprocess
     if not shutil.which("pdftotext"):
@@ -99,20 +103,17 @@ def bulletin(P, a, n):
         c, e, b = P.lire(f"{D}{i}/html/{d}.html")
         if c != 200:
             continue
-        x = b.decode("utf-8", "replace"); y = txt(x); lus += 1; r = bool(re.search(r"(?i)reactivació de la societat", y[:600])); liq = bool(re.search(r"(?i)societats que es troben", y[:600]))
+        x = decode(b); y = txt(x); lus += 1; r = bool(re.search(r"(?i)reactivació de la societat", y[:600])); liq = bool(re.search(r"(?i)societats que es troben", y[:600]))
         for p, nrt, l in tableaux(x):
             ajoute(p, nrt, l or liq, r, "t")
         for q in re.findall(r"(?s)<p[^>]*>(.*?)</p>", re.sub(r"(?s)<table.*?</table>", "", x)) if liq else []:   # liste sans tableau : le début du paragraphe est la société
             m = re.match(r"^[\s\-–•“\"«]*(?:Societat:? )?" + NOM + r"[”\"»]?\s?,? ?" + FO + r"\.?(?=\W|$)", txt(q)); p = m and propre(m.group(1), m.group(2)); p and ajoute(p, liq=True, mode="t")
         for m in PHRASE.finditer(y):
             p = propre(m.group(1), m.group(2)); p and ajoute(p, rea=r)
-        if VOIR:
-            print('   DOC', d, len(x), 'table' in x, re.sub(r'\s+', ' ', x[x.find('Titol-3'):])[:200], '...', re.sub(r'\s+', ' ', x[max(0, x.find('liquidadors') - 100):])[:1300])
     return O, lus, len(L) == len(Z), len(L)
 
 
 R_ERR = Exception
-VOIR = []
 
 
 def numeros(P):   # dernier numéro de chaque année, liste publique du site
@@ -122,8 +123,39 @@ def numeros(P):   # dernier numéro de chaque année, liste publique du site
     return o
 
 
+def recolte(R):
+    outils(); P = R.Poli(); N = numeros(P); L = R.Lente("ad", [f"{a}|{n}" for a in sorted(N) for n in range(1, N[a] + 1)], 1.1); V = L.e["vus"]; C = L.e.setdefault("comptes", {"lus": 0, "absents": 0, "avis": 0, "erreurs": 0})
+    while L.tour():
+        a, n = map(int, L.e["file"][0].split("|")); L.attendre()
+        try:
+            r = bulletin(P, a, n); C["absents"] += r is None
+        except R.Refus as x:
+            L.stop(f"refus du site ({x})")
+        except Exception as x:   # un numéro illisible ne bloque pas la lecture, vingt si
+            r = None; C["erreurs"] += 1; print(f"[ad] {a}-{n} : {type(x).__name__}", flush=True)
+            if C["erreurs"] > 20:
+                L.stop("trop de numéros illisibles")
+        if r:
+            C["lus"] += 1; C["avis"] += r[1]
+            for k, o in r[0].items():
+                v = V.get(k)
+                if not v:
+                    V[k] = {**o, "p": o["a"], "c": 1}; continue
+                v.update({"a": o["a"], "b": o["b"], "c": v["c"] + 1, "f": o["f"], "nrt": o.get("nrt") or v.get("nrt"), "m": "t" if "t" in (v["m"], o["m"]) else "p"})
+                if v["n"].isupper() and not o["n"].isupper():
+                    v["n"] = o["n"]
+                if o.get("s"):
+                    v["s"] = o["s"]
+        L.e["file"].pop(0)
+    d = R.pd.DataFrame([{"id": "ad:B" + hashlib.sha1(k.encode()).hexdigest()[:12], "pays": "ad", "numero": "B" + hashlib.sha1(k.encode()).hexdigest()[:12], "nom": f"{v['n']}, {v['f']}", "forme_brute": v["f"], "statut": "actif" if v.get("s") == "R" else "autre",
+                         "source": SRC, "licence": LIC, "individuelle": False, "x_nrt": v.get("nrt"), "x_situation": {"L": "en liquidació", "R": "reactivada"}.get(v.get("s")), "x_premiere_mention": str(v["p"]), "x_derniere_mention": str(v["a"]), "x_dernier_bulletin": v["b"], "x_mentions": str(v["c"])} for k, v in V.items() if k])
+    print(f"[ad] bulletins {C} ; {len(d)} sociétés ; en liquidation {int((d['x_situation'] == 'en liquidació').sum())}, réactivées {int((d['x_situation'] == 'reactivada').sum())}, NRT {int(d['x_nrt'].notna().sum())} ; formes {d['forme_brute'].value_counts().to_dict()} ; longueur moyenne des noms {d['nom'].str.len().mean():.0f} ; par année de dernière mention {d['x_derniere_mention'].value_counts().sort_index().to_dict()}", flush=True)
+    d = R.avec_ancienne("ad", d)
+    R.ecrire("ad", d, {"source": SRC + " ; GLEIF", "licence": LIC + " ; GLEIF CC0", "lu_le": R.time.strftime("%Y-%m-%d"), "partiel": True, "note": "sociétés nommées au bulletin officiel de 1989 à aujourd'hui, statut inconnu sauf liquidation ou réactivation ; quelques sociétés étrangères citées sont possibles ; le registre (environ 17 800 sociétés actives fin 2025) demande un compte"})
+    L.fini()
+
+
 def sonde(R):
-    VOIR.append(1)
     outils(); P = R.Poli(); N = numeros(P); print(N, sum(N.values()))
     for a, n in ((38, 145), (28, 30), (37, 100), (34, 60)):
         r = bulletin(P, a, n)
