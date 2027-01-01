@@ -20,47 +20,30 @@ def _pdf(b, k="x"):
 
 
 def sonde(R):
-    P = R.Poli(); S = {}
-    f = lambda k: re.sub(r"\s+", " ", H.unescape(re.sub(r"<[^>]+>", " ", k))).strip()
-    for u in """https://ipms.ppadb.co.bw/
-https://www.burs.org.bw/images/img/Award Decision Published on 20th November 2025.pdf
-https://www.burs.org.bw/index.php/customsexcisemain/customs-clearance/licencing-of-customs-clearance-agents
-https://www.bse.co.bw/companies/
-https://www.bse.co.bw/list-of-members-and-participants/
-https://www.bse.co.bw/registered-advisors/
-https://www.bocra.org.bw/licensing
-https://customerportal.bocra.org.bw/OnlineLicenseVerification/verify
-http://customerportal.bocra.org.bw/licenseverification/
-https://botswanatourism.co.bw/sites/default/files/2025-08/Accomodation%20Directory%202024%20-%202025.pdf
-https://www.botswanatourism.co.bw/index.php/publications
-http://www.hatab.bw/index.php/members-listings/tour-operators
-https://www.statsbots.org.bw/other-publications
-https://www.bitc.co.bw/
-https://www.competitionauthority.co.bw/
-https://www.erb.org.bw/registered-members/
-https://registration.erb.org.bw/
-https://nic.net.bw/
-https://www.lea.co.bw/
-https://www.ceda.co.bw/
-https://www.bpc.bw/
-https://www.wuc.bw/
-https://www.debswana.com/
-https://eregulations.gov.bw/
-https://www.botswanatradeportal.org.bw/
-https://www.maz.co.bw/
-https://www.reac.co.bw/
-https://archive.gazettes.africa/archive/bw/
-https://archive.gazettes.africa/archive/sz/""".split("\n"):
+    P = R.Poli(); f = lambda k: re.sub(r"\s+", " ", H.unescape(re.sub(r"<[^>]+>", " ", k))).strip()
+    def essai(u, g):
         try:
-            c, e, b = P.lire(urllib.parse.quote(u, safe=":/?=&%"), timeout=90)
-            if b[:4] == b"%PDF":
-                t = [l for l in _pdf(b).split("\n") if l.strip()]; print("== PDF", u, len(b), len(t), "lignes"); print("\n".join("    " + l[:170] for l in t[:12] + t[len(t) // 2:len(t) // 2 + 14])); continue
-            h = b.decode("utf-8", "replace"); x = re.sub(r"(?is)<(script|style|nav|header|footer)[ >].*?</\1>", " ", h); T = re.findall(r"(?is)<tr.*?</tr>", x)
-            print("==", u, c, len(b), "tr", len(T), "| form", [re.sub(r"\s+", " ", q)[:200] for q in re.findall(r"(?is)<form[^>]*>", h)][:3], "| champs", re.findall(r"""(?i)<(?:input|select)[^>]*name=["']([^"']+)""", h)[:25], "| api", sorted(set(re.findall(r"""["']([^"'\s]*(?:api/|ajax|\.json|\.php\?)[^"'\s]*)["']""", h)))[:12], "| captcha" if re.search("(?i)captcha|turnstile", h) else "")
-            for q in T[:3] + T[len(T) // 2:len(T) // 2 + 2]:
-                print("   tr", [f(k)[:40] for k in re.findall(r"(?is)<t[dh].*?</t[dh]>", q)])
-            print("   texte", len(f(x)), f(x)[:500]); L = {a: t for a, t in _lie(h, u).items() if re.search(r"(?i)\.pdf|\.xls|\.csv|page=|/page/|term|condition|disclaim|direct|licens|member|award|list", a)}
-            for a, t in list(L.items())[:30]:
-                print("    ", t, "->", a[:170])
+            c, e, b = P.lire(u, timeout=150); print("==", u, c, len(b)); g(b)
         except Exception as x:
-            print("==", u, type(x).__name__, str(x)[:110])
+            print("==", u, type(x).__name__, str(x)[:200])
+    def xl(b):
+        import subprocess as s, sys; s.run([sys.executable, "-m", "pip", "install", "-q", "openpyxl"], check=True)
+        for n, d in R.pd.read_excel(io.BytesIO(b), sheet_name=None, header=None, dtype=str).items():
+            print("  feuille", n, d.shape)
+            for l in d.head(7).fillna("").values.tolist():
+                print("     ", [str(v)[:35] for v in l[:10]])
+    essai("https://www.bocra.org.bw/sites/default/files/LATEST%20BOCRA%20LICENSEE%20LIST%20AS%20%40%20END%20OF%20MARCH%202025....xlsx", xl)
+    def tour(b):
+        t = _pdf(b).split("\n"); q = [l for l in t if re.search(r"(?i)\(?pty|limited|\bltd", l)]; print("  pty", len(q), "mails", sum("@" in l for l in t)); print("\n".join("    " + l[:150] for l in q[:15])); k = [i for i, l in enumerate(t) if "@" in l]
+        for a in (len(k) // 5, len(k) // 2, len(k) * 4 // 5):
+            print("  ----"); print("\n".join("    " + l[:190] for l in t[k[a] - 14:k[a] + 14]))
+    essai("https://botswanatourism.co.bw/sites/default/files/2025-08/Accomodation%20Directory%202024%20-%202025.pdf", tour)
+    essai("https://www.bse.co.bw/wp-content/uploads/2026/10/141026-LIST-OF-BSE-REGISTERED-ADVISERS-1.pdf", lambda b: print("\n".join(l[:120] for l in _pdf(b).split("\n") if l.strip())[:2500]))
+    def bse(b):
+        h = b.decode("utf-8", "replace"); k = h.find("Listed Companies"); print(re.sub(r"\s+", " ", h[k:k + 1500])); print([f(t)[:60] for t in re.findall(r"(?is)<h[2-5][^>]*>(.*?)</h[2-5]>", h)][:90])
+    essai("https://www.bse.co.bw/companies/", bse)
+    def page(b):
+        h = b.decode("utf-8", "replace"); x = f(re.sub(r"(?is)<(script|style|nav|header|footer)[ >].*?</\\1>", " ", h)); print("   ", len(x), x[:900]); print([(t, a[:140]) for a, t in _lie(h, U[0]).items()][:30])
+    U = [""]
+    for u in ("https://www.reac.co.bw/reac-content/id/6/memberships/", "https://www.baoa.org.bw/", "https://www.caab.co.bw/", "https://www.fia.gov.bw/", "https://www.bih.co.bw/", "https://www.botswanapost.co.bw/", "https://www.botswanatourism.co.bw/", "https://www.brandbotswana.co.bw/", "https://www.bhconline.co.bw/", "https://www.botswanalawsociety.org.bw/", "https://lawsociety.org.bw/", "https://www.tradebotswana.co.bw/", "https://www.bitc.co.bw/procurement/register", "https://www.botswanatradeportal.org.bw/index.php?r=site/display&id=1", "https://www.egp.gov.bw/", "https://www.bamb.co.bw/", "https://www.bpopf.co.bw/", "https://data.misa.org/en/entity/3lbgktdbpxh?page=22"):
+        U[0] = u; essai(u, page)
