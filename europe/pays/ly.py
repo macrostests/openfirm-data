@@ -21,7 +21,7 @@ def simple(s):   # orthographe réduite : hamzas, ta marbouta, points fautifs fr
 
 
 def cle(s):
-    s = re.sub(r"(?:\b(?:دات|دو)\s+)?(?:ال)?مس\s?[وء]+ليه\s+(?:ال)?محدوده|\bد\s*م\s*م\b|\bش\s*م\s*ل?\b|\bل\s*ل?\s*م\b", " ", simple(s))
+    s = re.sub(r"(?:\b(?:دات|دو)\s+)?(?:ال)?مس\s?[وء]+ليه\s+(?:ال)?محدوده|\b(?:ال)?محدوده$|\bد\s*م\s*م\b|\bش\s*م\s*ل?\b|\bل\s*ل?\s*م\b", " ", simple(s))
     return re.sub(r"^(?:ال)?شركه", "", re.sub(r"\s+", "", s))
 
 
@@ -79,7 +79,7 @@ def recolte(R):
             if role == "applicant":
                 if propre(q.get("mark_name")): s["marques"].append(propre(q["mark_name"]))
                 if re.match(r"\d{4}-\d\d-\d\d$", q.get("order_date") or ""): s["dates"].append(q["order_date"])
-                s["classes"] |= {int(x) for x in re.findall(r"\((\d{1,2})\)", json.dumps(q.get("goods_and_services") or "")) if 1 <= int(x) <= 45}
+                s["classes"] |= {int(x) for x in re.findall(r"رقم\s*\(?\s*(\d{1,2})\b|الفئة\s*(\d{1,2})\b", json.dumps(q.get("goods_and_services") or "", ensure_ascii=False)) for x in x if x and 1 <= int(x) <= 45}
     print("[ly]", dict(C), "; sociétés", len(S), flush=True)
     lignes = []
     for k, s in S.items():
