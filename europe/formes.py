@@ -169,6 +169,7 @@ CODES = {c: {k.upper(): v for k, v in t.items()} for c, t in CODES.items()}   # 
 # 30.12 : formes restées « autre » au contrôle de toutes les bases ; motifs sur le texte brut, pays par pays (Lituanie, Ukraine… n'étaient presque pas classées)
 REGLES_PAYS = {
     # 1.01.2027, troisième et quatrième vagues
+    "ad": [("LIMITEE", r"^SLU?$"), ("ACTIONS", r"^SAU?$")],
     "kz": [("LIMITEE", r"^ТОО$"), ("PUBLIC", r"^(ГУ|КГП)$"), ("ASSOCIATION", r"^Общественное объединение"), ("SUCCURSALE", r"^Филиал"), ("COOPERATIVE", r"кооператив|^КСК$"), ("FONDATION", r"(?i)фонд$"), ("ACTIONS", r"^АО$")],
     "kg": [("INDIVIDUELLE", r"^ИП$"), ("LIMITEE", r"^ОсОО$"), ("PUBLIC", r"^Учреждени"), ("ACTIONS", r"^(ОАО|ЗАО)$"), ("ASSOCIATION", r"^ОО$"), ("FONDATION", r"^ОФ$")],
     "tj": [("LIMITEE", r"^ООО$"), ("ACTIONS", r"^(ЗАО|ОАО)$"), ("PUBLIC", r"^ГУП$"), ("SUCCURSALE", r"^Филиал"), ("FONDATION", r"^МКФ$")], "tm": [("LIMITEE", r"^Hojalyk jemg"), ("ACTIONS", r"^Paýdarlar")],
