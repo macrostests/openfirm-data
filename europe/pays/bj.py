@@ -45,17 +45,14 @@ def sonde(R):
         else:
             print("  B:", b[:n])
         return b
-    for n, h in {1: "28aef1a1c9645bc63cc0", 2: "b35c9e8c0062469f1bc3", 3: "50d4420622625e34ec66", 8: "2496a905ad48fb1e02d9", 9: "788d634c3633ee9a230c", 10: "f61fe5e3eaa15633b5fd"}.items():
-        b = v(f"https://www.marches-publics.bj/{n}-es2015.{h}.js", 10); x = b.decode("utf8", "replace")
-        print("  API", sorted(set(re.findall(r'.{0,60}\.URL(?:_OLD|_MEDIA)?\+.{0,110}', x)))[:60]); print("  CH", sorted(set(re.findall(r'path:"([^"]{3,80})"', x)))[:60], "decrypt" in x)
-    b = v("http://siege.oapi.int/oapibopi/", 10); x = b.decode("utf8", "replace")
-    L = list(dict.fromkeys(re.findall(r'href="(publication/[^"]+)"', x))); import collections
-    print(collections.Counter("/".join(l.split("/")[1:3]) for l in L)); print([l for l in L if "brevet" not in l and "marque" not in l and "dmi" not in l][:400:5])
-    N = [l for l in L if re.search(r"/(nc|nom)", l)]; print(len(N), N[:3], N[-3:])
-    for l in N[::max(1, len(N) // 9)]:
-        u = "http://siege.oapi.int/oapibopi/" + l; b = v(u, 300, 12)
-        for h in re.findall(r'(?:href|src|data)="([^"]+\.pdf[^"]*)"', b.decode("utf8", "replace") if b[:4] != b"%PDF" else "")[:1]: b = v(urllib.parse.urljoin(u + "/", h), 10)
-        if b[:4] == b"%PDF":
-            t = R._pdf_texte(b); print("  ##", l, len(t), collections.Counter(re.findall(r"\(\s*([A-Z]{2})\s*\)", t)).most_common(18), "n°", len(re.findall(r"(?i)N° d.enregistrement|\(111\)", t))); j = t.find("(BJ)"); print(t[max(0, j - 700):j + 500] if j > 0 else t[len(t) // 2:len(t) // 2 + 500])
-    for u in ("https://oapi.int/wp-content/uploads/2026/12/BOPI_12NC2026.pdf",):
-        b = v(u, 10); t = R._pdf_texte(b); j = t.find("(BJ)"); print(t[max(0, j - 2500):j + 2500])
+    b = v("https://www.marches-publics.bj/1-es2015.28aef1a1c9645bc63cc0.js", 10); x = b.decode("utf8", "replace")
+    b = v("https://www.marches-publics.bj/2-es2015.b35c9e8c0062469f1bc3.js", 10); x += b.decode("utf8", "replace")
+    print(sorted(set(re.findall(r'URL(?:_OLD|_MEDIA)?\+[`"]([^"`]+)', x))))
+    for m in re.finditer(r"[a-zA-Z]+\([^()]*\)\{(?:(?!\}\w+\().){0,500}?URL(?:_OLD)?\+[`\"](portail/(?:avis|attrib|benef|liste|plan|pv|marche|appel|fourn|stat|home)[^\"`]*)", x): print("  M", m.group(0)[:620])
+    A = "https://api.marches-publics.bj/v2/api/"; O = "https://api.marches-publics.bj/api/"
+    for q in ("portail/homestats", "portail/beneficiaires?page=0&size=5", "portail/listerouge?page=0&size=5", "portail/avisattributions?page=0&size=5", "portail/plandepassation?page=0&size=5", "portail/autoritecontractante?page=0&size=3&search="):
+        v(A + q, 900)
+    b = v("http://siege.oapi.int/oapibopi/publication/nc/2024/bopi-2/20/", 3000, 30)
+    b = v("http://siege.oapi.int/oapibopi/publication/nc/2022/bopi-2/100/", 1500, 30)
+    b = v("http://siege.oapi.int/oapibopi/publication/marque/2024/bopi-5/", 300, 30)
+    b = v("https://armp.bj/?s=liste+rouge", 1500, 60, "rouge|exclu|liste")
