@@ -86,7 +86,7 @@ def achats(R, P):
 
 def inau(R, P):
     L = [u for u in fichiers(P, "inau-entidades") if re.search(r"(?i)entidades[^/]*\.csv$", u)]
-    c, e, b = P.lire(L[-1], timeout=300); d = R.pd.read_csv(io.StringIO(texte(b)), dtype=str, sep=max(";,", key=texte(b[:2000]).count), on_bad_lines="skip"); d.columns = [x.strip().upper() for x in d.columns]
+    c, e, b = lire(P, L[-1]); d = R.pd.read_csv(io.StringIO(texte(b)), dtype=str, sep=max(";,", key=texte(b[:2000]).count), on_bad_lines="skip"); d.columns = [x.strip().upper() for x in d.columns]
     d["rut"] = d["RUT"].fillna("").str.replace(r"\D", "", regex=True); d = d[d["rut"].str.len().eq(12)].drop_duplicates("rut")
     print(f"[uy] INAU : {len(L)} fichiers, {len(d)} organismes avec RUT", flush=True)
     return d
@@ -110,17 +110,17 @@ def creations(R, P):
             q = "rut" if re.search(r"\brut\b", n) else "fecha" if "fecha" in n else "tipo" if "tipo" in n or "naturaleza" in n else "dep" if "depart" in n else "nom" if re.search(r"raz|nombre|denom", n) else None
             if q and q not in k:
                 k[q] = x
-        C[tuple(str(x).strip()[:30] for x in d.columns)[:8]] = C.get(tuple(str(x).strip()[:30] for x in d.columns)[:8], 0) + 1
+        q = tuple(sorted(k)); C[q] = C.get(q, 0) + 1   # noms reconnus seulement : un fichier sans en-tête ne doit rien montrer
         if c != 200 or not {"rut", "nom"} <= set(k):
             rate += 1; continue
         T.append(pd.DataFrame({q: d[x] for q, x in k.items()}))
-    print(f"[uy] créations : {len(T)} fichiers lus, {rate} non lus ; colonnes {list(C.items())[:12]}", flush=True)
+    print(f"[uy] créations : {len(T)} fichiers lus, {rate} non lus ; colonnes reconnues {C}", flush=True)
     d = pd.concat(T, ignore_index=True).reindex(columns=["rut", "nom", "tipo", "fecha", "dep"]); d["rut"] = d["rut"].fillna("").str.replace(r"\D", "", regex=True); n = len(d)
     d = d[d["rut"].str.len().eq(12) & d["nom"].fillna("").str.strip().ne("")].copy(); f = d["fecha"].fillna("").str.strip().str[:10]
     d["date"] = pd.to_datetime(f, format="%d/%m/%Y", errors="coerce").fillna(pd.to_datetime(f, format="%Y-%m-%d", errors="coerce")).dt.strftime("%Y-%m-%d"); d["tipo"] = d["tipo"].fillna("").str.strip()
     d = d.sort_values("date", na_position="last", kind="stable").drop_duplicates("rut")
     d["perso"] = d["tipo"].str.contains(r"(?i)unipersonal|monotribut|f[ií]sica|profesional|dom[eé]stic") | (d["tipo"].eq("") & ~d["nom"].map(lambda n: bool(R.SOCIETE.search(n) or AUTRES.search(n))))
-    print(f"[uy] créations : {n} lignes, {len(d)} RUT, particuliers {int(d['perso'].sum())}, avec date {int(d['date'].notna().sum())} ; types de société {d.loc[~d['perso'], 'tipo'].str.upper().value_counts().head(20).to_dict()}", flush=True)
+    print(f"[uy] créations : {n} lignes, {len(d)} RUT, particuliers {int(d['perso'].sum())}, avec date {int(d['date'].notna().sum())} ; types de société {d.loc[~d['perso'], 'tipo'].str.upper().str.extract(r'^(S ?\.? ?[AR] ?\.? ?[SL]?|COOP|ASOC|FUND|SOC|CONS)')[0].fillna('autre').value_counts().to_dict()}", flush=True)
     return d.set_index("rut")
 
 
