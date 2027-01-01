@@ -334,7 +334,7 @@ def cache(R, nom, v=None):   # avancement privé dans R2
     R.r2().put_object(Bucket="openfirm-site", Key=f"_state/europe/lk-avance/{nom}.json", Body=json.dumps(v, ensure_ascii=False).encode())
 
 
-BUDGET = 600   # secondes de lecture par passage
+BUDGET = 15000   # secondes de lecture par passage (environ 4 h 10)
 
 
 def lire_gazette(R, P, t0):
