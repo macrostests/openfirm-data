@@ -202,6 +202,8 @@ def assembler(R, B, lic):
     for num, z, k, C, q, autres, ind in T:
         adr = q["adr"].most_common(1)[0][0] if q["adr"] and ind is not True else None; U = sans(adr or "").upper(); v = next((v for r, v in VRE if r.search(U)), None); S = list(dict.fromkeys(NOM[s] for s in sorted(q["src"])))
         f = next((f for r, f in FORMES if re.search(r, k)), None) or ("Comerciante individual" if ind else "(entreprise, forme non précisée)")
+        if f.startswith("(") and any(re.search(r"(?i)\bS\. ?A\b", n) for n in C):
+            f = "Sociedad Anónima"; ind = False
         nom = sorted(C.items(), key=lambda c: (-c[1], c[0]))[0][0]; A = [a for a in dict.fromkeys(autres) if a != k and nu(a) != nu(k)][:5]
         O.append({"numero": num, "numero_registre": z, "nom": nom, "forme_brute": f, "statut": "autre", "ville": v, "individuelle": ind, "pays": "hn", "activite_brute": q["x"].get("activite"), "source": " + ".join(S), "licence": " ; ".join(([L1] if S_OCDS in S else []) + ([SANS] if set(S) - {S_OCDS} else [])),
                   "x_adresse": adr, "x_region": DEPS[int(z[:2]) - 1] if z else None, "x_autres_noms": " | ".join(A) or None, "x_derniere_mention": q["der"] or None, "x_regime_fiscal": q["x"].get("regime"), "x_certifie_oncae": q["x"].get("certifie_oncae")})
@@ -222,17 +224,11 @@ def avec_base(R, o, connus):   # une société de la base d'avant dont aucun nom
     return R.pd.concat([o, g.reindex(columns=[c for c in g.columns if c in R.COLS])], ignore_index=True)
 
 
-def sonde(R):
-    B, lic = lire_tout(R); print(lic); o, connus = assembler(R, B, lic); print("lignes", len(o), "avec RTN", int(o["numero_registre"].notna().sum()), "individuelle", o["individuelle"].value_counts(dropna=False).to_dict())
-    print(o.notna().mean().round(3).to_dict()); print(o["forme_brute"].value_counts().to_dict()); print(o["source"].value_counts().head(12).to_dict()); print("villes", o["ville"].value_counts().head(8).to_dict(), "doublons id", int(o["id"].duplicated().sum()))
-    c = ["numero", "nom", "forme_brute", "ville", "x_autres_noms", "x_regime_fiscal", "x_certifie_oncae", "individuelle"]; m = o["numero_registre"].notna()
-    print(o[m].sample(25, random_state=1)[c].to_string(max_colwidth=70)); print(o[~m & o["individuelle"].ne(True)].sample(40, random_state=2)[["nom", "forme_brute", "x_regime_fiscal", "x_certifie_oncae", "individuelle"]].to_string(max_colwidth=70))
-    a = avec_base(R, o, connus); print("total", len(a)); print(a[len(o):]["nom"].head(20).tolist())
-    P = R.Poli()
-    for u in ("https://sure.sinap.hn/robots.txt", "https://oficinavirtual.sar.gob.hn/robots.txt", "http://h1.honducompras.gob.hn/robots.txt", "https://www.ip.gob.hn/robots.txt", "https://datos.gob.hn/robots.txt", "https://www.gaceta.hn/robots.txt", "https://www.aduanas.gob.hn/robots.txt"):   # une vérification : pourquoi ces règles ne se lisent pas
-        import urllib.request
-        try:
-            with urllib.request.urlopen(urllib.request.Request(u, headers=R.UA), timeout=30) as r:
-                print("ROBOTS", u, r.status, r.read(300))
-        except Exception as x:
-            print("ROBOTS", u, type(x).__name__, str(x)[:160])
+def recolte(R):   # journal public : comptes et noms de colonnes seulement
+    B, lic = lire_tout(R); o, connus = assembler(R, B, lic); o = avec_base(R, o, connus); g = R.avec_gleif("hn", o); g.loc[g["source"].fillna("").str.startswith("GLEIF"), "individuelle"] = False
+    z = g["numero_registre"].dropna().astype(str); print(f"[hn] {len(g)} lignes, {int(z.map(lambda i: rtn(i)[0] == 'M').sum())} numéros de personne morale, {int(z.map(lambda i: rtn(i)[0] == 'P').sum())} de personne physique (doit être 0), ids en double {int(g['id'].duplicated().sum())}, individuelles {g['individuelle'].value_counts(dropna=False).to_dict()}", flush=True)
+    if z.map(lambda i: rtn(i)[0] == "P").any() or g["id"].duplicated().any():
+        raise RuntimeError("hn : contrôle des numéros")
+    print("[hn] remplissage", {c: round(float(v), 2) for c, v in g.notna().mean().items()}, g["forme_brute"].value_counts().head(8).to_dict(), flush=True)
+    R.ecrire("hn", g, {"source": "achats publics (ONCAE, SEFIN, IAIP), proveedores certificados (ONCAE), exoneraciones (SEFIN), CNBS, GLEIF", "licence": "CC BY 4.0 (achats publics) ; licence non précisée (listes officielles) ; CC0 (GLEIF)", "lu_le": "2027-01-01", "partiel": True,
+                      "note": "le registre mercantile n'est pas ouvert ; entreprises vues dans des sources officielles, réunies par numéro fiscal ; situation au registre inconnue"})
