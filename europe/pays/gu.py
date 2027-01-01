@@ -19,22 +19,28 @@ def sonde(R):
             for q in k[:n]:
                 print("   ", q[0][:170], "|", q[1])
         return b
-    for cc in ("gu", "mp", "fm", "as", "tv"):
-        print("base", cc, {k: v for k, v in (R.r2_json(f"{cc}/stats.json") or {}).items() if k in ("total", "actives", "source", "note", "lu_le")})
-    # locaux
-    for u in ("https://clb.guam.gov/", "https://clb.guam.gov/?p=115", "https://www.investguam.com/wp-content/uploads/2025/docs/Website_Compliance%20Status%20Listing%202024%20UPDATE%2011.25.25.pdf",
-              "https://www.cnmilicensing.gov.mp/", "https://www.cnmilicensing.gov.mp/wp-content/uploads/2026/08/BPL-COA-Corporation-List.pdf", "https://www.registrar.cnmi.gov/", "https://doc.as.gov/", "https://www.guamtax.com/",
-              "https://doj.gov.fm/registrar-of-corporations", "https://tvship.com/", "https://www.dol.gov/agencies/eta/foreign-labor/performance", "https://data.sba.gov/dataset/7-a-504-foia", "https://www.atf.gov/firearms/listing-federal-firearms-licensees", "https://www.epa.gov/frs/epa-state-combined-csv-download-files", "https://vessels.wcpfc.int/", "https://www.fns.usda.gov/snap/retailer/historical-data"):
-        page(u)
-    # fédéraux
-    for u in ("https://ordsext.epa.gov/FLA/www3/state_files/state_combined_gu.zip", "https://registry.faa.gov/database/ReleasableAircraft.zip", "https://data.fcc.gov/download/pub/uls/complete/l_LMcomm.zip", "https://www.irs.gov/pub/irs-soi/eo_gu.csv", "https://www.irs.gov/pub/irs-soi/eo4.csv", "https://data.sba.gov/api/3/action/package_show?id=7-a-504-foia"):
-        b = page(u, maxi=6000)
-        if b[:1] in (b"{", b"E"): print(b[:6000].decode("utf8", "replace")[:300] if b[:1] == b"E" else re.findall(rb'"url": ?"([^"]+)"', b)[:12])
-    U = "https://api.usaspending.gov/api/v2/search/spending_by_category/recipient/"
-    for loc in ({"country": "USA", "state": "GU"}, {"country": "USA", "state": "MP"}, {"country": "USA", "state": "AS"}, {"country": "FSM"}, {"country": "USA", "state": "FM"}, {"country": "TUV"}):
-        q = {"filters": {"recipient_locations": [loc], "time_period": [{"start_date": "2007-10-01", "end_date": "2026-12-31"}]}, "limit": 100, "page": 1}
-        b = page(U, data=json.dumps(q).encode(), h={"Content-Type": "application/json"})
+    import io
+    def pdf(u, n=25):
+        b = page(u)
         try:
-            j = json.loads(b); print(loc, len(j["results"]), j["page_metadata"], j.get("messages"), j["results"][:2])
+            import subprocess; open("/tmp/a.pdf", "wb").write(b); t = subprocess.run(["pdftotext", "-layout", "/tmp/a.pdf", "-"], capture_output=True).stdout.decode("utf8", "replace")
         except Exception as x:
-            print(loc, type(x).__name__, b[:300])
+            print("pdftotext", type(x).__name__); return
+        L = [x for x in t.split("\n") if x.strip()]; print("  lignes", len(L)); print("\n".join(x[:200] for x in L[:n]))
+    def texte(b, n=1500):
+        t = re.sub(r"(?s)<(script|style).*?</\1>", "", b.decode("utf8", "replace")); print(re.sub(r"<[^>]+>|\s+", " ", t).replace("  ", " ")[:n])
+    b = page("https://clb.guam.gov/contractors-listing/", motif="."); texte(b, 3000); print(re.findall(r'(?:iframe|src)[^>]+(?:google|docs|airtable|pdf)[^>]+', b.decode("utf8", "replace"))[:8], b.count(b"<tr"))
+    for u in ("https://www.guamtax.com/notices/TaxExemptforPublishingasofOct2026.pdf", "https://www.guamtax.com/rec/RealEstateDirectoryActiveExpiredInvalid_permanent.pdf", "https://www.investguam.com/wp-content/uploads/2025/docs/Website_Compliance%20Status%20Listing%202024%20UPDATE%2011.25.25.pdf", "https://www.cnmilicensing.gov.mp/wp-content/uploads/2026/08/BPL-COA-Corporation-List.pdf", "http://clb.guam.gov/wp-content/uploads/2025/08/Suspended-Contractors.pdf"):
+        pdf(u)
+    page("https://www.cnmilicensing.gov.mp/board-of-professional-licensing/", motif="list|coa|firm|corp")
+    b = page("https://registrar.cnmi.gov/terms-and-conditions/", 0); texte(b, 7000); b = page("https://registrar.cnmi.gov/acceptable-use-policy/", 0); texte(b, 5000)
+    b = page("https://registrar.cnmi.gov/efs/", motif="."); texte(b, 2500); page("https://registrar.cnmi.gov/resources/", motif="pdf|list|search")
+    b = page("https://tvship.com/verifyreg"); texte(b, 1500); page("https://tor.tvship.com/")
+    b = page("https://vessels.wcpfc.int/", motif="."); texte(b, 2500); print(re.findall(r"<(?:form|select|input)[^>]+>", b.decode("utf8", "replace"))[:25])
+    b = page("https://data.sba.gov/", 40, "foia|7a|504|dataset|loan"); page("https://data.sba.gov/en/dataset/7-a-504-foia"); page("https://data.sba.gov/en/dataset/?q=504")
+    b = page("https://www.dol.gov/agencies/eta/foreign-labor/performance", 0).decode("utf8", "replace")
+    print("\n".join(sorted(set(re.findall(r'href="([^"]*(?:CW-?1|H-?2B|LCA|H-1B)[^"]*\.xlsx?)"', b)))))
+    b = page("https://ordsext.epa.gov/FLA/www3/state_files/state_combined_gu.zip")
+    import zipfile; z = zipfile.ZipFile(io.BytesIO(b))
+    for i in z.infolist():
+        d = R.pd.read_csv(z.open(i), dtype=str, encoding_errors="replace", on_bad_lines="skip"); print(i.filename, len(d), list(d.columns)); print(d.head(2).to_dict("records") if "ORGANIZ" in i.filename.upper() else "")
