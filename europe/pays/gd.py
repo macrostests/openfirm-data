@@ -68,15 +68,29 @@ def voir(R, P, u, pages=(0, 1, 2), n=900):
     return T
 
 
+SUF = re.compile(r"(?i)\b(?:ltd|limited|inc|incorporated|llc|corp|corporation)\b")
+
+
 def sonde(R):
-    P = R.Poli()
-    G = "https://gazettes.gov.gd/index.php/publications/"
-    c, b = lire(R, P, "https://gazettes.gov.gd/index.php/publications"); print([x for x in liens(G, b)][:60])
-    for a in ("no-57-of-2025-wednesday-december-24-2025/viewdocument/570", "no-56-of-2025-friday-december-19-2025/viewdocument/571"):
-        T = voir(R, P, G + a, (0, 1))
-        for t in T or []:
-            for m in list(re.finditer(r"(?i)compan(?:y|ies) act|incorporat|struck off|trademark|liquor|registrar of compan", t))[:2]:
-                print("   >>", re.sub(r"\s+", " ", t[max(0, m.start() - 150):m.end() + 350]))
-    for u in ("https://procurement.gov.gd/", "https://procurement.gov.gd/suppliers-registration/"):
-        c, b = lire(R, P, u); print([x for x in liens(u, b) if re.search(r"(?i)award|contract|supplier|regist|notice", " ".join(x))][:50])
-    wp(R, P, "https://procurement.gov.gd", ["award", "contract", "supplier", "list"])
+    P = R.Poli(); G = "https://gazettes.gov.gd/index.php/publications"; V = {}
+    for a in range(2015, 2027):
+        s = 0
+        while True:
+            c, b = lire(R, P, f"{G}/{a}" + (f"?start={s}" if s else "")); n = len(V); V.update({x[0]: a for x in liens(G, b) if "viewdocument" in x[0]})
+            if c != 200 or len(V) == n or s > 200:
+                break
+            s += len(V) - n
+    print("numéros", len(V), collections.Counter(V.values())); mots = collections.Counter(); k = 0
+    for u, a in list(V.items())[::9]:
+        try:
+            c, e, b = P.lire(u)
+        except R.Refus as x:
+            print("REFUS", x); break
+        except Exception as x:
+            print(type(x).__name__); continue
+        if b[:4] != b"%PDF":
+            continue
+        t = "\n".join(p.get_text() for p in pdf(b)); k += 1; n = len(SUF.findall(t)); print(a, len(t), "suffixes", n, collections.Counter(x.upper() for x in re.findall(r"(?i)companies act|struck off|registrar of companies|amalgamat|alien|trade ?mark|dissol|winding.up|name of company", t)))
+        if n > 25:
+            i = SUF.search(t).start(); print("   >>", re.sub(r"\s+", " ", t[max(0, i - 600):i + 500]))
+    c, b = lire(R, P, "https://procurement.gov.gd/contract-award/"); print(texte(b)[800:3500])
