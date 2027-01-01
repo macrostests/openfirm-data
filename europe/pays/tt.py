@@ -45,22 +45,12 @@ def journal(R):   # cause exacte d'un robots.txt illisible : code ou erreur, san
 
 
 def sonde(R):
-    journal(R)
-    import collections
-    P = R.Poli(); B = "https://www.printery.gov.tt/e-gazette/"
-    c, b = lire(R, P, B)
-    if not c:
-        return
-    L = list(dict.fromkeys(liens(B, b))); print(L)
-    print(re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", re.sub(r"(?s)<(script|style)[ >].*?</\1>", "", b.decode("utf8", "replace"))))[-1500:])
-    for a in range(2026, 2004, -1):
-        c, b = lire(R, P, f"{B}{a}/"); l = list(dict.fromkeys(x for x, _ in liens(f"{B}{a}/", b)))
-        q = [x for x in l if re.search(r"(?i)\.pdf", x)]; d = [x for x in l if x.endswith("/") and f"/{a}/" in x and x != f"{B}{a}/"]
-        for x in d[:6]:
-            c, b2 = lire(R, P, x); q2 = [y for y, _ in liens(x, b2) if re.search(r"(?i)\.pdf", y)]; print("    dossier", x, len(q2)); q += q2
-        q = list(dict.fromkeys(q)); g = [x for x in q if re.search(r"(?i)gazette(%20|_| )+no", x)]; print(a, "liens", len(l), "pdf", len(q), "gazettes", len(g), [x[-70:] for x in q[:2] + q[-2:]], collections.Counter(re.sub(r"^https?://[^/]+|[^/]*$", "", x) for x in q).most_common(6))
-        if a % 2 == 0 or a < 2012:
-            for x in g[len(g) // 2:len(g) // 2 + 2]:
-                c, y = lire(R, P, x.replace(" ", "%20"))
-                if y[:4] == b"%PDF":
-                    t = [p.get_text() for p in pdf(y)]; z = "\n".join(t); print("    pages", len(t), "car.", len(z), "avis", len(re.findall(r"(?i)defunct\s+compan", z)), "numéros", len(re.findall(r"[–—-]\s*[A-Z]\s?\d{1,13}", z)), "autres", sorted(set(re.sub(r"\s+", " ", m) for m in re.findall(r"(?i)[^\n]*(?:dissol|winding|liquidat|restor|external compan)[^\n]*", z)))[:8])
+    try:
+        R.r2().download_file("openfirm-site", "_state/europe/tt/entreprises.parquet", "/tmp/a.parquet"); a = R.pd.read_parquet("/tmp/a.parquet"); print("base d'avant", len(a), a["source"].value_counts().to_dict(), a["statut"].value_counts().to_dict())
+    except Exception as e:
+        print("base d'avant :", type(e).__name__, str(e)[:120])
+    P = R.Poli(); txt = lambda b: re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", re.sub(r"(?s)<(script|style)[ >].*?</\1>", "", b.decode("utf8", "replace"))))
+    for u in ("https://www.ttsec.org.tt/industry/registration/list-of-registered-and-or-authorized-companies-and-individuals/", "https://oprtt.org/procurement-depository/", "https://oprtt.org/public-notices/", "https://www.ird.gov.tt/VAT", "https://www.central-bank.org.tt/", "https://tradeind.gov.tt/", "https://www.energy.gov.tt/", "https://www.finance.gov.tt/", "https://fiu.gov.tt/", "https://www.tntairports.com/", "https://data.gov.tt/"):
+        c, b = lire(R, P, u)
+        if c == 200:
+            l = list(dict.fromkeys(liens(u, b))); print("  ", len(l), "tr", b.count(b"<tr"), txt(b)[-300:], [y for y in l if re.search(r"(?i)award|regist|list|suppl|compan|contract|licen|\.xls|\.csv|dealer", y[0] + y[1])][:40])
