@@ -17,16 +17,18 @@ def sonde(R):
     tx = lambda b: re.sub(r"\s+", " ", H.unescape(re.sub(r"(?s)<(script|style).*?</\1>|<[^>]+>", " ", b.decode("utf-8", "replace"))))
     L = lambda b, u: list(dict.fromkeys((urllib.parse.urljoin(u, h)[:170], re.sub(r"<[^>]+>|\s+", " ", x).strip()[:40]) for h, x in re.findall(r'(?is)<a[^>]+href=["\']([^"\']+)["\'][^>]*>(.*?)</a>', b.decode("utf-8", "replace"))))
     y = lis("https://data.gov.mo/index.js?v=3.31", 0).decode("utf-8", "replace"); vu = set()
-    for m in re.finditer(r'.{90}/(?:datadir|api|file|document|platform|dataDir|category)/?.{130}', y):
-        if m.group(0)[90:130] not in vu:
-            vu.add(m.group(0)[90:130]); print("   >", m.group(0))
-    print([y[max(0, m.start() - 200):m.start() + 200] for m in re.finditer("openType", y)][:6])
+    for m in re.finditer(r'(?<![a-zA-Z])api[,+)][^;]{0,110}', y):
+        if m.group(0)[:45] not in vu and "/" in m.group(0):
+            vu.add(m.group(0)[:45]); print("   >", m.group(0)[:125])
+    for u in ("https://api.data.gov.mo/platform/clause/user",):
+        try:
+            c, e, b = P.lire(u); print(c, len(b), re.sub(r"<[^>]+>|\\s+", " ", b.decode("utf-8", "replace"))[:5000])
+        except Exception as x:
+            print(type(x).__name__, x)
     T = []
     for k in (1, 2):
         q = {"page": k, "rows": 1000, "sortBy": "name", "orderBy": "asc", "file": False, "api": False, "url": False, "categoryId": "", "deptId": "", "fileType": "", "key": ""}
         T += json.loads(P.lire("https://api.data.gov.mo/datadir/search", data=json.dumps(q).encode(), entetes={"Content-Type": "application/json", "Accept": "application/json"}, timeout=90)[2])["data"]["items"]
-    print(len(T), R.pd.Series([v["openType"] for v in T]).value_counts().to_dict())
     for v in T:
-        n = v["name"].split("☯")[0]
-        if re.search("准照|牌照|執照|名單|名錄|商號|企業|公司|場所|店|酒店|旅行社|餐|藥房|診所|銀行|保險|中介|供應商|承建|判給|採購|標", n) and not re.search("數目|統計|個案|總數|人數|指數|概況|年度|按.*劃分|20[0-9][0-9]年|http", n):
-            print("|".join([v["id"][:8], n[:60], v["deptName"].split(",")[0], str(v["openType"]), f"{v['isFile']}{v['isApi']}{v['isUrl']}", v["updateTime"][:10], str(v["mainField"]).split("☯")[0][:150]]))
+        if v["id"][:8] in ("a031f588", "9725f212", "8b759bf6", "090c30c9"):
+            print(v["id"], json.dumps({a: str(w)[:700] for a, w in v.items() if a not in ("telePhone", "email")}, ensure_ascii=False))
