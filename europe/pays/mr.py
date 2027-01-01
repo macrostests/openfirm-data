@@ -35,27 +35,23 @@ def wp(P, base, types=("pages", "posts", "media"), q=None, pages=6):
 
 
 def sonde(R):
-    P = R.Poli()
-    B = "https://cncmp.mr/cncmp-b/api/"; J = {"Accept": "application/json"}
-    for u in ("filesTypes", "menus", "categories"):
-        try:
-            b = P.lire(B + u, entetes=J)[2]; print("##", u, len(b), b.decode("utf-8", "replace")[:2500], flush=True)
-        except Exception as e:
-            print(u, type(e).__name__, str(e)[:100])
-    try:
-        T = json.loads(P.lire(B + "filesTypes", entetes=J)[2]); T = T if isinstance(T, list) else next((v for v in T.values() if isinstance(v, list)), [])
-        for t in T[:15]:
-            k = t.get("id") if isinstance(t, dict) else t; b = P.lire(f"{B}files/{k}/1", entetes=J)[2]; print("   type", k, len(b), b.decode("utf-8", "replace")[:500], flush=True)
-    except Exception as e:
-        print("cncmp", type(e).__name__, str(e)[:150])
-    t = P.lire("https://armp.mr/rapports")[2].decode("utf-8", "replace"); print("armp", list(dict.fromkeys(re.findall(r"[\w/.:%-]+\.(?:pdf|xlsx?)", t)))[:45], flush=True)
-    t = P.lire("https://armp.mr/liste-rouge")[2].decode("utf-8", "replace"); print("liste rouge NIF", len(set(re.findall(r"NIF\s*:?\s*(?:<[^>]+>)*\s*(\d{6,})", t))))
-    for u in ("https://admin.ansade.mr/wp-json/ansade/v1", "https://admin.ansade.mr/wp-json/wp/v2/media?per_page=100&search=entreprise&_fields=source_url", "https://admin.ansade.mr/wp-json/wp/v2/media?per_page=100&search=liste&_fields=source_url", "https://impots.gov.mr/DGI/teleservices.html", "https://eiti.org/countries/mauritania", "https://eiti.org/documents/mauritania-2023-eiti-report", "https://cnitie.mr/", "https://www.petrole.gov.mr/", "https://mines.gov.mr/", "https://www.peches.gov.mr/", "https://www.onispa.mr/", "https://finances.gov.mr/", "https://www.tresor.mr/fr/", "https://www.unpm.mr/", "https://patronat.mr/", "https://www.anrpts.gov.mr/"):
-        montre(P, R, u, n=60, txt=300, entetes=J if "json" in u else None, motif=r"(?i)entrep|soci|list|titre|cadast|licen|agr|rapport|annex|xls|pdf|nif|v1/")
-    for u in ("https://eiti.org/sites/default/files/2025_12_31_RAPPORT-ITIE-2023.pdf", "https://eiti.org/sites/default/files/2023-01/Rapport_2020_2021%20Mauritania_0.pdf", "https://api.eiti.org/sites/default/files/2023-10/Rapport2022_2.pdf", "https://eiti.org/sites/default/files/2022-04/rapport_itie_2019_mauritanie.pdf"):
-        try:
-            b = P.lire(u, timeout=200)[2]; t = R._pdf_texte(b); L = t.split("\n")
-            print("##", u[-50:], len(b), "pages", t.count("\f"), re.sub(r"\s+", " ", t[:300]), "| SARL/SA", len(set(re.findall(r"(?m)[A-Z][\w&' .-]{2,40} (?:SARL|SA|Sarl|S\.A)\b", t))), "NIF", len(re.findall(r"NIF", t)), flush=True)
-            print("   annexes", [re.sub(r"\s+", " ", l)[:110] for l in L if re.search(r"(?i)^\s*annexe\s*\d", l)][:60], flush=True)
-        except Exception as e:
-            print(u[-50:], type(e).__name__, str(e)[:100], flush=True)
+    P = R.Poli(); B = "https://cncmp.mr/cncmp-b/api/"; J = {"Accept": "application/json"}
+    b = P.lire(B + "files/proces-verbaux/1", entetes=J)[2]; j = json.loads(b); print(len(b), list(j), flush=True)
+    f = j.get("files"); f = f.get("data", f) if isinstance(f, dict) else f
+    print({k: v for k, v in (j["files"].items() if isinstance(j.get("files"), dict) else []) if k != "data"}, len(f), json.dumps(f[:3], ensure_ascii=False)[:1500])
+    x = P.lire("https://cncmp.mr/static/js/main.e5efbe1b.js")[2].decode("utf-8", "replace")
+    for m in list(re.finditer(r"/api/files/|/api/file/|storage/", x))[:8]:
+        print("js", x[max(0, m.start() - 150):m.start() + 200].replace("\n", " "))
+    cand = [v for q in f[:200:25] for v in q.values() if isinstance(v, str) and re.search(r"(?i)\.pdf", v)]; print(cand[:10])
+    for v in cand[:8]:
+        for base in ("https://cncmp.mr/cncmp-b/storage/", "https://cncmp.mr/cncmp-b/", "https://cncmp.mr/cncmp-b/storage/files/"):
+            u = v if v.startswith("http") else base + urllib.parse.quote(v.lstrip("/"))
+            try:
+                c, e, b = P.lire(u)
+            except Exception as z:
+                print(u[-70:], type(z).__name__, str(z)[:80]); continue
+            if b[:4] == b"%PDF":
+                t = R._pdf_texte(b); print("PDF", u, len(b), "pages", t.count("\f"), "texte", len(t), "attrib", len(re.findall(r"(?i)attribu", t)), "montant", len(re.findall(r"(?i)MRU|TTC", t)), flush=True); print("    ", re.sub(r"[ \t]+", " ", t)[1200:3200].replace("\n", " / ")); break
+            print("  non", u[-60:], c, e.get("Content-Type"))
+    t = R._pdf_texte(P.lire("https://eiti.org/sites/default/files/2022-04/rapport_itie_2019_mauritanie.pdf")[2]); k = [m.start() for m in re.finditer(r"Annexe 1 - Liste|Annexe 2 : Permis|Annexe 3 . R", t)]
+    print(k); print(t[k[-3]:k[-3] + 2500] if len(k) > 2 else ""); print(t[k[-2]:k[-2] + 1500] if len(k) > 2 else "")
