@@ -24,7 +24,10 @@ def propre(s):
 
 
 def assembler(R, M):   # une ligne par société ; la première source l'emporte
-    d = R.pd.concat(M, ignore_index=True); d["nom"] = propre(d["nom"]); d = d[d["nom"].str.len().gt(2)]; d["cle"] = cle(d["nom"]); d = d[d["cle"].str.len().gt(1) & d["numero"].notna()].drop_duplicates("cle").drop_duplicates("numero")
+    d = R.pd.concat(M, ignore_index=True); d["nom"] = propre(d["nom"]); d = d[d["nom"].str.len().gt(2)]; d["cle"] = cle(d["nom"]); d = d[d["cle"].str.len().gt(1) & d["numero"].notna()].reset_index(drop=True)
+    for c in {"ville", "code_postal", "activite_brute", "x_adresse"} & set(d.columns):   # une source sans ville prend celle d'une autre liste
+        d[c] = d[c].astype(object).where(d[c].notna(), d.assign(v=d[c].astype(object)).groupby("cle")["v"].transform("first"))
+    d = d[~d["cle"].duplicated() | d["source"].str.startswith("CNMI Registrar")].drop_duplicates("numero")   # registre : deux sociétés de même nom réduit (Inc et LLC) restent deux
     return d.astype(object).where(d.notna(), None).reset_index(drop=True)
 
 
