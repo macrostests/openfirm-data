@@ -49,22 +49,132 @@ def _table(R, h):
     return [[f(k) for k in re.findall(r"(?s)<t[dh].*?</t[dh]>", y)] for x in re.findall(r"(?s)<table.*?</table>", h) for y in re.findall(r"(?s)<tr.*?</tr>", x)]
 
 
-def sonde(R):
-    P = R.Poli(); cle = lambda s: re.sub(r"(PRIVATE|PVT|LIMITED|LTD|PL$|COMPANY)", "", re.sub(r"[^\w]", "", s.upper().split("TRADING AS")[0].split(" T/A ")[0]))
-    R.r2().download_file("openfirm-site", "_state/europe/zw/entreprises.parquet", "/tmp/a.parquet"); a = R.pd.read_parquet("/tmp/a.parquet"); K = set(a["nom"].fillna("").map(cle))
-    c, e, b = P.lire(GAZETTE); D = R.pd.DataFrame(_gazette(b)); D["k"] = D["nom"].map(cle)
-    print(len(D), "inscriptions", D["k"].nunique(), "noms ; nouveaux", len(set(D["k"]) - K), "villes vides", (D["ville"] == "").mean(), "sans no", (D["no"] == "").sum(), D["nom"].str.len().describe().to_dict())
-    print(D.groupby(["cat", "lib"]).size().sort_values(ascending=False).to_dict()); print(D["ville"].value_counts().head(40).to_dict(), D["ville"].nunique())
-    g = D.groupby("cat")["no"].apply(lambda s: (len(s), max([int(v) for v in s if v] or [0]))); print("lus/dernier no", g[g.map(lambda v: abs(v[0] - v[1]) > 3)].to_dict())
-    N = D[~D["k"].isin(K)].drop_duplicates("k"); print(N["nom"].sample(50, random_state=1).tolist()); print("LONGS", D[D["nom"].str.len() > 75]["nom"].head(12).tolist(), "COURTS", D[D["nom"].str.len() < 5]["nom"].head(20).tolist(), flush=True)
-    for u in ("https://www.zera.co.zw/liquid-fuels-licensees/", "https://www.zera.co.zw/lpg-licensees/"):
-        T = _table(R, P.lire(u)[2].decode("utf-8", "replace")); s = {cle(t[0]) for t in T if len(t) > 4}; print(u, len(T), len(s), len(s - K), R.pd.Series([t[2] for t in T if len(t) > 4]).value_counts().to_dict(), R.pd.Series([t[4] for t in T if len(t) > 4]).value_counts().head(25).to_dict(), R.pd.Series([t[5] for t in T if len(t) > 5]).value_counts().head(8).to_dict(), flush=True)
-    c, e, b = P.lire("https://www.zera.co.zw/wp-content/uploads/simple-file-list/Renewable-Energy-Service-Providers/REGISTERED-RE-SERVICE-PROVIDERS-AS-OF-25-November-2026.pdf"); t = _pdf(b, "re"); L = [l for l in t.split("\n") if l.strip()]; print("RE", len(b), len(L)); print("\n".join(re.sub(r"\S+@\S+", "@", l)[:170] for l in L[:16]))
-    c, e, b = P.lire("https://www.zimra.co.zw/downloads?download=4519:lcensed-agents-for-2026"); L = [l for l in _pdf(b, "ag").split("\n") if l.strip()]; print("AG", len([l for l in L if re.match(r"\s*2026\s+\d{9}", l)])); print("\n".join(re.sub(r"\S+@\S+", "@", l)[:150] for l in L[200:212]))
-    T = _table(R, P.lire("https://www.zimra.co.zw/domestic-taxes/vat/consolidated-list-of-value-added-withholding-tax-agents")[2].decode("utf-8", "replace")); print("VAT", len(T), T[:3])
-    for u in ("https://hpa.co.zw/registered-facilities/", "https://portal.mcaz.co.zw/licensing-establishment-li/", "https://ama.co.zw/", "https://www.zida.co.zw/"):
+import hashlib, html as H
+RE = "https://www.zera.co.zw/recommended-solar-companies/"
+SANS_NOM = re.compile(r"(?i)^(?:(?:the|new|dental|medical|private|general|eye|family|health|optical|physiotherapy|maternity|practice|surgery|clinic|pharmacy|laboratory|rooms?|consulting|practitioner|centre|hospital|nursing|home|and|&|n/?a|nil|none|test)\W*)+$")
+
+
+def _nom(s):
+    """Nom légal et nom commercial."""
+    s = re.sub(r"\s+", " ", re.sub(r"\(\s*\(", "(", H.unescape(str(s)))).strip(" ,;.-•\xa0")
+    p = re.split(r"(?i),?\s*(?:\btrading\s+as\b|(?<![A-Za-z])t\s?/\s?a(?![A-Za-z]))\s*:?\s*", s, maxsplit=1)
+    return (p[0].strip(" ,;.-") or p[-1].strip(" ,;.-"), p[1].strip(" ,;.-") if len(p) > 1 and p[0].strip() else None)
+
+
+def _cle(s):
+    s = re.sub(r"(?i)\(?\b(?:private|pvt|pbc|limited|ltd|p\s?/\s?l)\b\.?\)?", "", s.upper().replace("&", "AND"))
+    return re.sub(r"[^\w]", "", s)
+
+
+def _ville(s):
+    s = re.sub(r"\s+", " ", re.sub(r"(?i)\b(city|zimbabwe)\b|\d+", "", s or "")).strip(" ,.-'").title()
+    return s if 2 < len(s) < 31 else None
+
+
+def _solaire(t):
+    """Colonnes de la liste de la ZERA : numéro, nom (replié sur plusieurs lignes), services... Seul le nom est gardé."""
+    S = []; fin = 0
+    for l in t.split("\n"):
+        m = re.match(r"\s*No\.?\s+Company Name\s+(?=Services)", l)
+        if m:
+            fin = m.end(); continue
+        n = re.match(r"\s{0,4}(\d{1,3})\.\s+(?=\S)", l)
+        if not fin or not l.strip() or re.match(r"\s*Page \d+", l):
+            continue
+        if n:
+            S.append([re.split(r"\s{2,}|•", l[n.end():])[0].strip()])
+        elif S and len(l) - len(l.lstrip()) < 12 and not l.lstrip().startswith("•"):
+            S[-1].append(re.split(r"\s{2,}|•", l.strip())[0].strip())
+    return [" ".join(x) for x in S]
+
+
+def lire_listes(R):
+    P = R.Poli(); O = []
+    def une(nom, src, lic="licence non précisée", **k):
+        n, c = _nom(nom)
+        if len(n) > 2 and re.search(r"[A-Za-z]{2}", n) and len(n) < 160:
+            O.append({"nom": n, "x_nom_commercial": c, "source": src, "licence": lic, **k})
+    def bloc(f):
+        a = len(O)
         try:
-            c, e, b = P.lire(u); h = b.decode("utf-8", "replace"); T = _table(R, h); x = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", re.sub(r"(?s)<(script|style).*?</\1>", "", h)))
-            print("==", u, c, len(b), len(T), T[:4], [k for k in re.findall(r'href="([^"]+)"', h) if re.search(r"(?i)\.(pdf|xlsx?|csv)|list|regist", k)][:20], re.findall(r'(?:ajax|api|admin-ajax|wdt|table_id)[^\s"<>]{0,80}', h)[:10]); print(len(x), x[2500:4500], flush=True)
-        except Exception as q:
-            print("==", u, type(q).__name__, str(q)[:100])
+            f()
+        except Exception as x:
+            del O[a:]; print(f"[zw] {f.__name__} : {type(x).__name__} {str(x)[:120]}", flush=True)
+        print(f"[zw] {f.__name__} : {len(O) - a} lignes", flush=True)
+    def texte(u):
+        c, e, b = P.lire(u)
+        if c != 200:
+            raise RuntimeError(f"HTTP {c}")
+        return b
+    def gazette():
+        for r in _gazette(texte(GAZETTE)):
+            une(r["nom"], "Zimbabwe, Government Gazette no 66 du 04.09.2026, fournisseurs agréés par la PRAZ", ville=_ville(r["ville"]), activite_brute=r["lib"] or None, x_categories_praz=r["cat"] or None, societe=True)
+    def carburants():
+        for u in ("https://www.zera.co.zw/liquid-fuels-licensees/", "https://www.zera.co.zw/lpg-licensees/"):
+            T = [t for t in _table(R, texte(u).decode("utf-8", "replace")) if len(t) > 5 and t[0] and t[0].lower() != "registered name"]
+            if len(T) < 300:
+                raise RuntimeError(f"{len(T)} lignes")
+            for t in T:
+                une(t[0], "Zimbabwe, ZERA, titulaires de licences de carburants", activite_brute="licence " + t[2].lower(), x_licence=t[3] or None, societe=True)
+    def solaire():
+        h = texte(RE).decode("utf-8", "replace"); u = re.findall(r'href="([^"]+REGISTERED-RE-SERVICE-PROVIDERS[^"]+\.pdf)"', h)
+        for n in _solaire(_pdf(texte(u[0]), "re")):
+            une(n, "Zimbabwe, ZERA, entreprises d'énergie renouvelable inscrites", activite_brute="renewable energy services", societe=True)
+    def douane():
+        h = texte("https://www.zimra.co.zw/").decode("utf-8", "replace"); u = H.unescape(re.findall(r'href="([^"]+)"[^>]*>\s*(?:<[^>]+>\s*)*List of Registered Clearing Agents', h)[0])
+        for l in _pdf(texte(urllib.parse.urljoin("https://www.zimra.co.zw/", u)), "ag").split("\n"):
+            m = re.match(r"\s*20\d\d\s+(\d{8,10})?\s*(\S.*?)\s+R\s?\d{1,3}\b", l)
+            if m:
+                une(m.group(2), "Zimbabwe, ZIMRA, déclarants en douane agréés", activite_brute="customs clearing agent", societe=True)
+    def tva():
+        for t in _table(R, texte("https://www.zimra.co.zw/domestic-taxes/vat/consolidated-list-of-value-added-withholding-tax-agents").decode("utf-8", "replace")):
+            if len(t) == 3 and t[0].isdigit():
+                une(t[1], "Zimbabwe, ZIMRA, agents de retenue de la TVA", societe=True)
+    def assurances():
+        for t in _table(R, texte("https://ipec.co.zw/regulated-entities/").decode("utf-8", "replace")):
+            if len(t) > 2 and not re.search(r"(?i)^name|address|reassurers$|insurers$|assurers$|brokers$|agents?$", t[0]) and "address" not in t[1].lower():
+                une(t[0], "Zimbabwe, IPEC, entités d'assurance agréées", activite_brute="insurance", societe=True)
+    def sante():
+        T = [t for t in _table(R, texte("https://hpa.co.zw/registered-facilities/").decode("utf-8", "replace")) if len(t) == 5 and t[0] != "Facility Name"]
+        if len(T) < 2000:
+            raise RuntimeError(f"{len(T)} lignes")
+        for t in T:   # le nom du praticien ne sert qu'à reconnaître un cabinet personnel ; il n'est pas gardé
+            if SANS_NOM.match(t[0]) or len(t[0]) < 4:
+                continue
+            p = [w for w in re.split(r"[\s-]+", t[3] + " " + t[4]) if len(w) > 2]; perso = bool(re.search(r"(?i)^dr\b|\b(?:dr|mr|mrs|ms|sr)\.?\s", t[0])) or any(re.search(r"(?i)\b" + re.escape(w) + r"\b", t[0]) for w in p)
+            une(t[0], "Zimbabwe, Health Professions Authority, établissements de santé inscrits", ville=_ville(t[2]), activite_brute="health facility", perso=perso)
+    for f in (gazette, carburants, solaire, douane, tva, assurances, sante):
+        bloc(f)
+    return R.pd.DataFrame(O).reindex(columns=["nom", "x_nom_commercial", "ville", "activite_brute", "x_categories_praz", "x_licence", "source", "licence", "societe", "perso"])
+
+
+def construire(R):
+    pd = R.pd; R.r2().download_file("openfirm-site", "_state/europe/zw/entreprises.parquet", "/tmp/a.parquet"); a = pd.read_parquet("/tmp/a.parquet").reset_index(drop=True)
+    d = lire_listes(R); d["k"] = d["nom"].map(_cle); d = d[d["k"].str.len().gt(2)]; n0 = len(d)
+    uni = lambda s: " ; ".join(dict.fromkeys(v for v in s if isinstance(v, str) and v)) or None
+    prem = lambda s: next((v for v in s if isinstance(v, str) and v), None)
+    g = d.groupby("k", sort=False).agg({"nom": "first", "x_nom_commercial": uni, "ville": prem, "activite_brute": uni, "x_categories_praz": uni, "x_licence": uni, "source": "first", "licence": "first", "societe": lambda s: s.eq(True).any(), "perso": lambda s: s.eq(True).any()})
+    print(f"[zw] {n0} lignes, {len(g)} noms distincts", flush=True)
+    a["_k"] = a["nom"].fillna("").map(lambda s: _cle(_nom(s)[0])); K = set(a["_k"]) | set(a["nom"].fillna("").map(_cle))
+    for c in ("x_nom_commercial", "x_categories_praz", "x_licence", "activite_brute", "ville"):   # une société déjà connue garde sa ligne et son numéro, et reçoit ce qui lui manque
+        v = a["_k"].map(g[c]); a[c] = a[c].where(a[c].notna() & a[c].ne(""), v) if c in a.columns else v
+    sur = a["_k"].isin(set(g.index[g["societe"]])) & a["nom"].fillna("").str.contains(R.SOCIETE); a.loc[sur, "individuelle"] = False
+    o = g[~g.index.isin(K)].reset_index(); o["numero"] = "L-" + o["k"].map(lambda k: hashlib.sha1(k.encode()).hexdigest()[:12]); o["id"] = "zw:" + o["numero"]; o["pays"] = "zw"; o["statut"] = "autre"
+    f = o["nom"]; ste = f.str.contains(R.SOCIETE); o["individuelle"] = [True if p and not s else False if s or q else None for s, q, p in zip(ste, o["societe"], o["perso"])]
+    o["forme_brute"] = "(entreprise, forme non précisée)"; o.loc[f.str.contains(r"(?i)\b(?:pvt|private|p/l|limited|ltd)\b"), "forme_brute"] = "Private limited company (Pvt Ltd)"; o.loc[f.str.contains(r"(?i)\bpbc\b|private\)? business corp"), "forme_brute"] = "Private business corporation (PBC)"
+    d = pd.concat([a.drop(columns="_k"), o.drop(columns=["k", "societe", "perso"])], ignore_index=True).drop_duplicates("id")
+    print(f"[zw] base d'avant {len(a)}, ajoutés {len(o)} ; ajoutés par source {o['source'].value_counts().to_dict()} ; individuelle {o['individuelle'].map(str).value_counts().to_dict()} ; remplis " + ", ".join(f"{c} {int(d[c].notna().sum())}" for c in d.columns), flush=True)
+    return d, o
+
+
+def sonde(R):
+    d, o = construire(R); import collections
+    for s, q in o.groupby("source"):
+        print("--", s, len(q), q["nom"].sample(min(28, len(q)), random_state=3).tolist(), q["ville"].value_counts().head(25).to_dict(), flush=True)
+    print("longs", o[o["nom"].str.len() > 65]["nom"].head(15).tolist(), "courts", o[o["nom"].str.len() < 6]["nom"].head(30).tolist())
+    P = R.Poli()
+    for u in ("https://ama.co.zw/", "https://www.mcaz.co.zw/", "https://www.eac.co.zw/", "https://www.zncc.co.zw/index.php/membership.html", "https://tradezimbabwe.com/trade-directories/", "https://zimbabwetourism.net/registration-of-tourism-facilities-with-the-zimbabwe-tourism-authority-zta/", "https://www.ema.co.zw/"):
+        try:
+            c, e, b = P.lire(u); h = b.decode("utf-8", "replace"); print("==", u, c, len(b), list(dict.fromkeys((re.sub(r"<[^>]+>|\s+", " ", v).strip()[:45], k[:130]) for k, v in re.findall(r'(?s)<a[^>]+href="([^"#]+)"[^>]*>(.*?)</a>', h) if re.search(r"(?i)buyer|trader|broker|approved reg|premis|merchant|director(y|ies)|\.pdf|xls|operators|exporter|estate|firms", k + v)))[:30], flush=True)
+        except Exception as x:
+            print("==", u, type(x).__name__, str(x)[:100], flush=True)
