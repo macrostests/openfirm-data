@@ -24,7 +24,7 @@ def propre(s):
 
 
 def assembler(R, M):   # une ligne par société ; la première source l'emporte
-    d = R.pd.concat(M, ignore_index=True); d["nom"] = propre(d["nom"]); d = d[d["nom"].str.len().gt(2)]; d["cle"] = cle(d["nom"]); d = d[d["cle"].str.len().gt(1)].drop_duplicates("cle").drop_duplicates("numero")
+    d = R.pd.concat(M, ignore_index=True); d["nom"] = propre(d["nom"]); d = d[d["nom"].str.len().gt(2)]; d["cle"] = cle(d["nom"]); d = d[d["cle"].str.len().gt(1) & d["numero"].notna()].drop_duplicates("cle").drop_duplicates("numero")
     return d.astype(object).where(d.notna(), None).reset_index(drop=True)
 
 
@@ -139,7 +139,7 @@ def federal(R):
 
 
 def ecrire(R, cc, M, source, note, individuelle=None, licence=None):
-    d = assembler(R, M); n = len(d); d = R.garder_numeros(d, cc).drop_duplicates("numero"); S = d["nom"].str.upper().str.contains(SUFFIXE, regex=True)
+    d = assembler(R, M); n = len(d); d = R.garder_numeros(d.assign(etat=cc, cle=cc + "|" + d["nom"].str.upper().str.replace(R.CLE_US, "", regex=True)), cc).drop_duplicates("numero"); S = d["nom"].str.upper().str.contains(SUFFIXE, regex=True)
     if "individuelle" not in d:
         d["individuelle"] = None
     d["individuelle"] = d["individuelle"].astype(object).where(d["individuelle"].notna(), S.map({True: False, False: None}).astype(object)); d["ville"] = propre(d["ville"]).str.replace(r"[,.]*\s*(?:GU|GUAM|MP|CNMI|AS|FM)?[.,]?\s*\d*$", "", regex=True).str.strip().replace("", None).str.title()
