@@ -16,32 +16,25 @@ def sonde(R):
             print(f"== ECHEC {u} {type(x).__name__} {str(x)[:160]}"); return 0, b""
     def montre(b, n=1500):
         x = b.decode("utf-8", "replace"); x = re.sub(r"(?is)<(script|style|nav|header|footer)\b.*?</\1>", " ", x); print("   TXT", re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", x))[:n])
-    import io, subprocess
-    A = "https://www.rca.gov.rw/fileadmin/user_upload/RCA/Publications/LIST_OF_REGISTERED_COOPERATIVES/"; C = "https://www.rppa.gov.rw/fileadmin/user_upload/RPPA/Publications/Companies_Categorisation/"; H = C + "Company_Categorization_History/"
-    def pdf(u):
+    import io, subprocess, sys
+    u = "https://www.umucyo.gov.rw/pt/pcm/moveMainPageDetail.do"; c, b = voir(u); x = b.decode("utf-8", "replace"); montre(b, 2500)
+    print("   do", sorted(set(re.findall(r'[\w/.-]+\.do(?:\?[^"\'\s<>]*)?', x)))[:120]); print("   on", list(dict.fromkeys(re.findall(r'(?:onclick|href)\s*=\s*["\']((?:javascript:)?[^"\']{3,140})', x)))[:120])
+    for u in ("https://api.data.gov.rw/api/v1/datasets/public?limit=100", "https://api.data.gov.rw/api/v1/datasets?limit=100", "https://api.data.gov.rw/api/v1/organizations/public", "https://api.data.gov.rw/api/v1/datasets/public/search?q=company"):
+        c, b = voir(u); print("   ", b[:1500].decode("utf-8", "replace"))
+    for u in ("https://monitoring.rwandafda.gov.rw/register/pil_premise/",):
+        c, b = voir(u); x = b.decode("utf-8", "replace"); print(x[:1300])
+        for j in re.findall(r'src="([^"]+\.js)', x):
+            c, k = voir(urllib.parse.urljoin(u, j)); y = k.decode("utf-8", "replace"); print("   api", sorted(set(re.findall(r'https?://[\w./-]*rwandafda[\w./?=&-]*|["\'`]/?(?:api|public|register)/[\w./?=&-]*', y)))[:80])
+    try:
+        import pdfplumber
+    except ImportError:
+        print(subprocess.run([sys.executable, "-m", "pip", "install", "-q", "pdfplumber"], capture_output=True, text=True).stderr[-300:]); import pdfplumber
+    C = "https://www.rppa.gov.rw/fileadmin/user_upload/RPPA/Publications/Companies_Categorisation/"; H = C + "Company_Categorization_History/"
+    for u in (H + "17-03-2026_LIST_OF_CATEGORY_F.pdf", C + "COMPANY_CATEGORIZATION_LIST__IN_THE_FIELD_OF_BUILDING__CIVIL_ENGINEERING_WORKS_NOVEMBER_2026.pdf", H + "OCTOBER_2026_COMPANY_CATEGORISASTION_LIST_.pdf", H + "COMPANY_CATEGORISASTION_LIST__IN_WORKS_OCTOBER_2026xlsx.pdf", H + "2026-06-16th_UPDATED_LIST_OF_CATEGORISATION_IN_PROCUREMENT_OF_WORKS.pdf", H + "17-03-2026_UPDATED_LIST_OF_CATEGORISATION_IN_PROCUREMENT_OF_WORKS__6_.pdf", H + "1-04-2026_UPDATED_LIST_OF_CATEGORISATION_FOR_CONSULTING_FIRMS.pdf", "https://www.rca.gov.rw/fileadmin/user_upload/RCA/Publications/LIST_OF_REGISTERED_COOPERATIVES/ubuhinziok.pdf", "https://www.rca.gov.rw/fileadmin/user_upload/RCA/Publications/LIST_OF_REGISTERED_COOPERATIVES/ubworozi.pdf", "https://www.rca.gov.rw/fileadmin/user_upload/RCA/Publications/COOPERATIVE_STATISTICS/Statistics_of_cooperatives_in_Rwanda_as_March_2023.pdf"):
         c, b = voir(u)
-        if b[:4] != b"%PDF":
-            print("   pas un PDF"); return
-        open("/tmp/x.pdf", "wb").write(b)
-        n = re.search(r"Pages:\s+(\d+)", subprocess.run(["pdfinfo", "/tmp/x.pdf"], capture_output=True, text=True).stdout)
-        t = subprocess.run(["pdftotext", "-layout", "/tmp/x.pdf", "-"], capture_output=True, text=True).stdout; L = [x for x in t.split("\n") if x.strip()]
-        print("   pages", n and n.group(1), "lignes", len(L)); [print("   >", x[:230]) for x in L[:14] + L[len(L) // 2:len(L) // 2 + 5]]
-    import shutil; print("outils", shutil.which("pdftotext"), shutil.which("tesseract"))
-    if not shutil.which("pdftotext"):
-        subprocess.run("sudo apt-get install -y -q poppler-utils >/dev/null 2>&1", shell=True)
-    for u in [A + x for x in ("ubworozi.pdf", "saccos.pdf", "ubuhinziok.pdf", "List_of_Licensed_Microfinance_Institutions_UMURENGE_SACCOs_as_of_31_March_2017__2_-1.pdf", "unionsbon-2.pdf", "federationsok.pdf")] + [C + x for x in ("COMPANY_CATEGORIZATION_LIST__IN_THE_FIELD_OF_BUILDING__CIVIL_ENGINEERING_WORKS_NOVEMBER_2026.pdf", "COMPANY_CATEGORISASTION_LIST__IN_THE_FIELD_OF_BUILDING__CIVIL_ENGINEERING_FOR_CONSULTANCY_NOVEMBER_2026xlsx.pdf")] + [H + "17-03-2026_LIST_OF_CATEGORY_F.pdf", H + "OFFICIAL_UPDATED_LIST_OF_COMPANIES_CATEGORIZED_UNDER_CATEGORY_F.pdf", H + "New_Updated_List_of_Categorization_of_Construction_Companies_-_December_2025__1_.pdf"]:
-        pdf(u)
-    u = "https://rwandafda.gov.rw/registers/premises-lisences"; c, b = voir(u); sous = [(h, t) for h, t in liens(u, b) if re.search(r"(?i)licen[sc]|establish|operator|revoked", t + h)]
-    for h, t in dict.fromkeys(sous):
-        print("  ", t, "|", h)
-    for h in list(dict.fromkeys(h.split("#")[0] for h, t in sous))[:8]:
-        if h != u:
-            c, b = voir(h); f = [x for x, _ in liens(h, b) if re.search(r"(?i)\.pdf|xlsx|monitoring", x)]; print("   fichiers", len(f)); [print("    ", x[-210:]) for x in f[:60]]
-            x = b.decode("utf-8", "replace"); print("   iframes", re.findall(r'<iframe[^>]+src="([^"]+)', x)[:3])
-    for s_ in ("transport-services", "ict-services", "electricity", "gas-petroleum", "postal-services-e-commerce", "nuclear-and-radiation-protection", "water-and-sanitation", "e-waste"):
-        u = f"https://licensing.rura.rw/licenses/{s_}/license_list"; c, b = voir(u); x = b.decode("utf-8", "replace"); montre(b, 500); print("   tr", x.count("<tr"), [h for h, _ in liens(u, b) if "license" in h and h.count("/") > 4][:25], re.findall(r'url\s*:\s*["\'`]([^"\'`]+)|ajax\s*:\s*["\'`]([^"\'`]+)', x)[:6])
-    for u in ("https://www.umucyo.gov.rw/", "https://www.umucyo.gov.rw/index.do", "https://www.umucyo.gov.rw/js/common/crossdomain.js"):
-        c, b = voir(u); x = b.decode("utf-8", "replace"); print("   BRUT", x[:2500] if len(x) < 5000 else ""); print("   liens", list(dict.fromkeys(re.findall(r'["\'](/[\w/.-]+\.do[^"\']*)|goMenu\(([^)]*)\)', x)))[:80])
-    u = "https://data.gov.rw/"; c, b = voir(u); x = b.decode("utf-8", "replace")
-    for j in re.findall(r'<script[^>]+src="([^"]+)', x):
-        c, k = voir(urllib.parse.urljoin(u, j)); y = k.decode("utf-8", "replace"); z = sorted(set(re.findall(r'["\'`]((?:https?://[\w./-]*gov\.rw|/api|/v1)[\w./?=&{}$-]*)', y))); z and print("   api", z[:40])
+        with pdfplumber.open(io.BytesIO(b)) as d:
+            print("   pages", len(d.pages))
+            for k in (0, min(2, len(d.pages) - 1), len(d.pages) - 1):
+                p = d.pages[k]; T = p.extract_tables(); print("   page", k, "tables", [(len(t), len(t[0])) for t in T]); [print("     ", r) for t in T[:1] for r in t[:5] + t[-2:]]
+                if not T:
+                    print("     TXT", (p.extract_text() or "")[:400])
