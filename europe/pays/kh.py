@@ -1,5 +1,20 @@
-"""Cambodge : essais de sources officielles ou libres."""
-import re, json, html as H, urllib.parse
+"""Cambodge : le registre du ministère du Commerce demande un compte. Base PARTIELLE réunie à partir de publications officielles ou libres :
+bulletin officiel des marques (ministère du Commerce, département de la propriété intellectuelle, hebdomadaire depuis 2022 : titulaires et agents domiciliés au Cambodge),
+usines actives de Better Factories Cambodia (OIT et IFC), jeux d'Open Development Cambodia sous CC BY ou CC BY-SA.
+Seuls les noms portant une marque de société sont gardés : les personnes physiques, téléphones, courriels et dirigeants ne le sont jamais."""
+import re, io, json, hashlib, html as H, urllib.parse
+from collections import Counter
+
+IP = "https://www.cambodiaip.gov.kh/"
+ODC = "https://data.opendevelopmentcambodia.net/"
+S_IP = "Ministry of Commerce du Cambodge, Department of Intellectual Property, DIP Weekly Official Gazette"
+S_BFC = "Better Factories Cambodia (OIT et IFC), usines actives enregistrées"
+SOC = re.compile(r"(?i)\b(co|company|ltd|limited|lt|ltc|pte|pty|plc|llc|inc|corporation|corp|group|enterprises?|cooperative|co-operative|trading|industr\w+|import|export|bank|factory|hotel|restaurant|association|organization|institute|university|school|hospital|clinic|pharmacy|holdings?|investments?|services?|developments?|international|manufactur\w+|laborator\w+|agency|consult\w+|solutions?|technolog\w+|products?|logistics|construction|garment|apparel|ministry|department|partners(?:hip)?|centre|center|foundation|microfinance|insurance|media|studio|hypermarket|supermarket|mart)\b|\bG\.?I\.?E\b")
+PERS = re.compile(r"(?i)^\W*(mr|mrs|ms|miss|mister|madame|dr|oknha|lok|neak oknha|h\.?e)\b[. ]")
+DUR = re.compile(r"(?i)\b(co|company|ltd|limited|pte|pty|plc|llc|inc|corporation|corp|cooperative|bank|association|organization|ministry|university)\b")
+PROV = ["Phnom Penh", "Banteay Meanchey", "Battambang", "Kampong Cham", "Kampong Chhnang", "Kampong Speu", "Kampong Thom", "Kampot", "Kandal", "Kep", "Koh Kong", "Kratie", "Mondulkiri", "Oddar Meanchey", "Pailin", "Preah Vihear", "Prey Veng", "Pursat", "Ratanakiri", "Siem Reap", "Preah Sihanouk", "Stung Treng", "Svay Rieng", "Takeo", "Tboung Khmum"]
+VAR = {"sihanoukville": "Preah Sihanouk", "preahsihanoukville": "Preah Sihanouk", "kohkong": "Koh Kong", "siemreab": "Siem Reap", "mondolkiri": "Mondulkiri", "mondulkiri": "Mondulkiri", "rattanakiri": "Ratanakiri", "ratanakkiri": "Ratanakiri", "tbongkhmum": "Tboung Khmum", "tboungkhmum": "Tboung Khmum", "oddormeanchey": "Oddar Meanchey", "otdarmeanchey": "Oddar Meanchey", "kampongspueu": "Kampong Speu", "kampongspeu": "Kampong Speu", "kohkongprovince": "Koh Kong", "banteaymeancheay": "Banteay Meanchey", "takeov": "Takeo", "kompongcham": "Kampong Cham", "kompongspeu": "Kampong Speu", "kompongthom": "Kampong Thom", "kompongchhnang": "Kampong Chhnang", "kompot": "Kampot", "kracheh": "Kratie", "pursat": "Pursat", "pousat": "Pursat", "phnompenhcapital": "Phnom Penh", "phnompenhcity": "Phnom Penh", "phnumpenh": "Phnom Penh"}
+VAR.update({v.lower().replace(" ", ""): v for v in PROV})
 
 txt = lambda c: re.sub(r"\s+", " ", H.unescape(re.sub(r"<[^>]+>", " ", re.sub(r"(?s)<(script|style)[ >].*?</\1>", "", c)))).strip()
 
@@ -25,35 +40,167 @@ def voir(P, R, u, n=60, mot=None):
     return b
 
 
+
 def pdf(b):
     import subprocess
     subprocess.run("which pdftotext >/dev/null || (sudo apt-get update -qq && sudo apt-get install -yqq poppler-utils)", shell=True, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     open("/tmp/kh.pdf", "wb").write(b); return subprocess.run(["pdftotext", "-layout", "/tmp/kh.pdf", "-"], capture_output=True).stdout.decode("utf-8", "replace")
 
 
+
+def net(c):
+    return re.sub(r"\s+", " ", str(c or "").replace("\u200b", "")).strip(" ,;")
+
+
+def cle(n):
+    n = re.sub(r"\bPRIVATE\b", "PTE", re.sub(r"\bLIMITED\b", "LTD", re.sub(r"\bCOMPANY\b", "CO", n.upper().replace("&", " AND ")))); c = re.sub(r"[^A-Z0-9]", "", n)
+    return c if len(c) >= 3 else hashlib.md5(n.encode()).hexdigest()[:16].upper()
+
+
+def forme(n):
+    u = n.upper()
+    return "Public Limited Company" if re.search(r"\bPLC\b|\bPUBLIC\b", u) else "Private Limited Company" if re.search(r"\b(LTD|LIMITED|PTE)\b", u) else None
+
+
+def region(a):   # province : le dernier nom reconnu de l'adresse
+    m = re.search(r"(?i)phn[ou]m\s*penh(?!\s*(?:thm|tower|sez|special))", a or ""); r = None
+    for c in re.split(r"[,.;]", a or ""):
+        k = re.sub(r"[^a-z]", "", re.sub(r"(?i)\b(province|city|capital|municipality|krong|khet|cambodia|kingdom of)\b", "", c).lower()); r = VAR.get(k, r)
+    return r or ("Phnom Penh" if m else None)
+
+
+def ville(a, r):
+    if r == "Phnom Penh":
+        return r
+    m = re.findall(r"(?i)([A-Z][\w' ]{2,25}?)\s+(?:City|Municipality|Town)\b|\bKrong\s+([A-Z][\w' ]{2,25}?)(?=\s*[,.]|$)", a or "")
+    return net(next(x for x in m[-1] if x)).title() if m else None
+
+
+def jour(v):
+    m = re.fullmatch(r"\s*(\d{1,2})/(\d{1,2})/(\d{4})\s*", v or ""); return f"{m.group(3)}-{int(m.group(2)):02d}-{int(m.group(1)):02d}" if m and int(m.group(2)) < 13 and 0 < int(m.group(1)) < 32 else None
+
+
+def fiches(t):   # une fiche du bulletin : lignes numérotées de 1 à 14
+    t = re.sub(r"(?m)^.*DIP Weekly Official Gazette.*$|^\s*\d{1,4}\s*$|^\s*_+\s*$|\f", "", t); out = []; f = None; k = None
+    for l in t.split("\n"):
+        m = re.match(r"^\s{0,6}(\d{1,2})\s?-\s*(.*)$", l)
+        if m and 1 <= int(m.group(1)) <= 14 and (int(m.group(1)) == 1 or f is not None and int(m.group(1)) > (k or 0)):
+            k = int(m.group(1))
+            if k == 1:
+                f = {}; out.append(f)
+            f[k] = m.group(2).strip()
+        elif f is not None and k in (3, 4, 5, 6, 7) and l.strip():
+            f[k] += " " + l.strip()
+    return [x for x in out if 3 in x]
+
+
+def societe(n):
+    return bool(SOC.search(n) and not PERS.search(n))
+
+
+def bulletin(t):
+    """(nom, adresse, date, rôle) des sociétés domiciliées au Cambodge ; compteurs des fiches écartées."""
+    out = []; c = Counter()
+    for f in fiches(t):
+        c["fiches"] += 1
+        for n, a, p, role in ((f[3], f.get(4, ""), f.get(5, ""), "titulaire"), (f.get(6, ""), f.get(7, ""), "", "agent")):
+            n, a = net(n), net(a)
+            kh = re.search(r"(?i)cambodia", p) if role == "titulaire" else re.search(r"(?i)cambodia\W*$", a)
+            if not n or not kh:
+                c[role + " hors pays"] += 1; continue
+            if re.search(r"(?i)cambodia", p) and not re.search(r"(?i)cambodia|phnom\s*penh|province", a):
+                c["adresse étrangère"] += 1; continue
+            if not societe(n) or len(n) > 130 or not re.search(r"[A-Za-z]{2}", n):
+                c[role + " personne ou nom sans marque de société"] += 1; continue
+            out.append((n, a, jour(f.get(9)), role))
+    return out, c
+
+
+def usines(t):   # deux colonnes par page, nom parfois sur deux lignes (la première sans numéro)
+    out = []; sec = None; reste = []
+    for l in t.split("\n"):
+        m = re.search(r"(?i)(garment|footwear|travel goods?|bag)[\w &/,-]*factor\w+ list", l)
+        if m:
+            sec = m.group(1).title(); reste = []; continue
+        if re.search(r"(?i)factory name|updated on", l):
+            reste = []; continue
+        nv = []; pos = [(x.start(), x.group(0)) for x in re.finditer(r"\S+(?: {1,2}\S+)*", re.sub(r"(?<![^ ])(\d{1,4}) +(?=\S)", lambda y: y.group(1) + " " * max(3, len(y.group(0)) - len(y.group(1))) if y.start() == 0 or l[max(0, y.start() - 3):y.start()].strip() == "" else y.group(0), l))]
+        num = None
+        for x, c in pos:
+            if re.fullmatch(r"\d{1,4}", c):
+                num = c; continue
+            if num:
+                av = " ".join(c0 for x0, c0 in reste if abs(x0 - x) < 9); out.append((sec, net(av + " " + c))); num = None
+            else:
+                nv.append((x, c))
+        reste = nv if nv else ([] if pos else reste)
+    return out
+
+
+def odc(P, R, jeu, mot):   # un jeu d'Open Development Cambodia, fichier choisi par son nom
+    j = json.loads(P.lire(ODC + "api/3/action/package_show?id=" + jeu)[2])["result"]
+    u = next(r["url"] for r in j["resources"] if re.search(mot, r["url"])); return R.pd.read_csv(io.BytesIO(P.lire(u)[2]), dtype=str, encoding_errors="replace"), j.get("license_id")
+
+
+def libres(P, R):
+    out = []; vide = re.compile(r"(?i)^(not found|unknown|n/?a|nan|none|-)?$")
+    def v(l, c):
+        x = net(l.get(c)) if isinstance(l.get(c), str) else ""; return None if vide.match(x) else x
+    S = "Open Development Cambodia, "
+    for jeu, mot, nom, adr, prov, act, lib, lic in (
+            ("company-registration", r"companyname\.csv", "name", ("address_1", "address_2", "address_3", "province"), "province", None, "sociétés étudiées (2017)", "CC BY 4.0"),
+            ("sme-dataset", r"odc_sme_yeac\.csv", "Company's name", ("Address",), "Province", "Services/Products", "petites et moyennes entreprises (2024)", "CC BY-SA 4.0"),
+            ("operators-operating-telecommunication-services", r"telecom_operator_eng\.csv", "com_name", ("address",), "province", "license_cl", "opérateurs de télécommunications (2025)", "CC BY-SA 4.0"),
+            ("environmental-impacts-assessments-", r"english_revised_eia", "company_name", ("address_of_company",), None, "sector", "études d'impact (2025)", "CC BY-SA 4.0"),
+            ("mining-license-in-cambodia-1995-2014-type-dataset", r"clean_eng\.csv", "min_name_EN", (), None, "commodity", "sociétés minières (2025)", "CC BY 4.0"),
+            ("list-of-corporate-social-responsibility-csr-companies-in-cambodia", r"csr_en\.csv", "com_name", (), None, "in_sector", "sociétés ayant une politique de responsabilité sociale (2024)", "CC BY-SA 4.0")):
+        d, l0 = odc(P, R, jeu, mot); n = 0
+        for l in d.to_dict("records"):
+            x = v(l, nom)
+            if not x or PERS.search(x) or (jeu == "sme-dataset" and not societe(x)):
+                continue
+            x = re.sub(r"\s*\((?:previously|formerly)[^)]*\)?\s*$", "", x); a = ", ".join(q for q in (v(l, c) for c in adr) if q) or None
+            r = region(v(l, prov) or "") if prov else region(a or ""); dd = None; num = None; cap = None
+            if jeu.startswith("environmental"):
+                t = R.pd.to_datetime(v(l, "moc_registration_date"), errors="coerce", format="%d-%b-%y"); dd = t.strftime("%Y-%m-%d") if R.pd.notna(t) and t.year < 2027 else None; num = v(l, "moc_registration_code"); cap = v(l, "registrated_investment_capital")
+            if jeu == "company-registration":
+                num = v(l, "comp_reg_no")
+            n += 1; out.append({"nom": x, "x_adresse": a, "x_region": r, "ville": ville(a, r), "activite_brute": v(l, act) if act else None, "date_debut": dd, "numero_registre": num, "x_capital": cap, "source": S + lib, "licence": lic, "statut": "autre"})
+        print(f"[kh] {jeu} : {len(d)} lignes, {n} gardées, licence du portail {l0}", flush=True)
+    return out
+
+
+def bulletins(P):
+    L = {}
+    for an in range(2022, 2036):
+        c, e, b = P.lire(IP + f"en/official-gazette-{an}/")
+        if c == 404:
+            break
+        if c != 200:
+            raise RuntimeError(f"bulletin {an} : HTTP {c}")
+        n0 = len(L)
+        for u, t in liens(b, IP):
+            if u.lower().endswith(".pdf") and re.search(r"(?i)gazette|week|ព្រឹត្តិ", u + t):
+                L.setdefault(u.replace("http://cambodiaip", "https://cambodiaip"), an)
+        print(f"[kh] bulletin {an} : {len(L) - n0} numéros", flush=True)
+    return L
+
+
+def q(u):
+    p = urllib.parse.urlsplit(u); return urllib.parse.urlunsplit((p.scheme, p.netloc, urllib.parse.quote(urllib.parse.unquote(p.path)), p.query, ""))
+
+
 def sonde(R):
-    import io
-    P = R.Poli()
-    O = "https://data.opendevelopmentcambodia.net/api/3/action/package_show?id="
-    for k in ("company-registration", "economiclandconcessions", "environmental-impacts-assessments-", "local-business-services", "mining-license-in-cambodia-1995-2014-type-dataset", "operators-operating-telecommunication-services", "sez-data-profile", "sme-dataset", "tracking-public-revenues-from-mining-in-cambodia"):
-        try:
-            j = json.loads(P.lire(O + k)[2])["result"]; print("##ODC", k, j.get("license_id"), str(j.get("notes"))[:200])
-            for r in j["resources"]:
-                if re.search(r"(?i)csv|xls", r["format"]):
-                    b = P.lire(r["url"])[2]; d = R.pd.read_excel(io.BytesIO(b), dtype=str, header=None) if b[:2] == b"PK" else R.pd.read_csv(io.BytesIO(b), dtype=str, encoding_errors="replace", header=None)
-                    print("  res", r["url"], d.shape)
-                    for l in d.head(3).values.tolist():
-                        print("    ", [str(c)[:45] for c in l])
-        except Exception as x:
-            print("ODC", k, type(x).__name__, str(x)[:200])
-    t = pdf(P.lire("https://betterwork.org/wp-content/uploads/BFC-Active-factory-list-16Jul2026.pdf")[2]); print("##BFC", len(t), t.count("\f"), "LTD", len(re.findall(r"(?i)\bltd", t))); print(t[:2500]); print(t[60000:61500])
-    x = P.lire("https://ecommercelicensing.moc.gov.kh/main.c9139b9d493daa95.js")[2].decode("utf-8", "replace"); i = x.find("window.__"); print("##EC", sorted(set(re.findall(r"\$\{[a-zA-Z]+\}/[a-zA-Z0-9/_?=-]+|path:\"[^\"]*\"|\.api_url[^,;]{0,80}|slug==?\"[^\"]*\"", x)))[:80])
-    b = P.lire("https://cambodiatrade.com/")[2].decode("utf-8", "replace"); j = json.loads(H.unescape(re.search(r'data-page="([^"]+)"', b).group(1)))["props"]
-    print("##CT", {k: (type(v).__name__, len(v) if hasattr(v, "__len__") else v) for k, v in j.items()}); print(str(j.get("listSupplier"))[:1500]); print([m for m in re.findall(r"'path': '([^']+)'|'url': '([^']+)'", str(j))][:60])
-    x = P.lire("https://cambodiatrade.com/build/assets/app-16d495ab.js")[2].decode("utf-8", "replace"); print("##CTJS", len(x), sorted(set(re.findall(r"Pages/[A-Za-z/]+|\"/?[a-z-]*supplier[a-z/-]*\"", x)))[:120])
-    for u in ("https://www.cambodiaip.gov.kh/en/exclusive-goods-for-2024/", "https://www.cambodiaip.gov.kh/en/list-of-agents/"):
-        voir(P, R, u, 25, r"(?i)DocResources|uploads/20")
-    t = pdf(P.lire("http://cambodiaip.gov.kh/wp-content/uploads/DocResources/727e7d51-9ff1-44cb-8625-e0cd6b905cfa_e9e18593-8994-4a44-818e-1c9f313dbe17-kh.pdf")[2]); print("##EXCL", len(t), t[:800])
-    n = 0
-    for p in range(1, 4):
-        b = P.lire(f"https://cccbic.org/directory-listing?page={p}")[2]; k = {l[0] for l in liens(b, "https://cccbic.org/") if "/business/" in l[0]}; print("##CCCBIC", p, len(k), re.findall(r"(?i)page=(\d+)", b.decode("utf-8", "replace"))[-3:], re.findall(r"(?i)[^<>]{0,40}(?:results|showing|total)[^<>]{0,40}", b.decode("utf-8", "replace"))[:5])
+    P = R.Poli(); L = bulletins(P); U = list(L); print(len(U))
+    for u in (U[0], U[len(U) // 4], U[len(U) // 2], U[3 * len(U) // 4], U[-2]):
+        c, e, b = P.lire(q(u), timeout=300); t = pdf(b); S, n = bulletin(t); print("##", u[-60:], c, len(b), len(t), dict(n), len(S), len({cle(s[0]) for s in S}))
+        for s in list({cle(x[0]): x for x in S}.values())[:25]:
+            print("   ", s, region(s[1]), "|", ville(s[1], region(s[1])))
+        i = t.find("CANCELLATION", 9000); k = [m.start() for m in re.finditer(r"(?i)assign|change of|merger|cancell", t)][6:9]
+        for x in k:
+            print("   == ", t[max(0, x - 300):x + 500])
+    F = usines(pdf(P.lire("https://betterwork.org/wp-content/uploads/BFC-Active-factory-list-16Jul2026.pdf")[2])); print("BFC", len(F), Counter(f[0] for f in F), len({cle(f[1]) for f in F})); print(F[:16], F[-20:]); print("sans ltd", [f for f in F if not DUR.search(f[1])][:30])
+    O = libres(P, R); print(len(O), O[:2], O[-2:], Counter(o["x_region"] for o in O))
+    b = P.lire("https://cambodiatrade.com/")[2].decode("utf-8", "replace"); d = json.loads(H.unescape(re.search(r'data-page="([^"]+)"', b).group(1)))["props"]["data"]
+    print("CT", {k: (len(v) if hasattr(v, "__len__") else v) for k, v in d.items()}); print(str(d.get("listSupplier"))[:1500])
+    x = P.lire("https://cambodiatrade.com/build/assets/app-16d495ab.js")[2].decode("utf-8", "replace"); print(sorted(set(re.findall(r"Pages/(?:Supplier|Store|Shop|Site)[A-Za-z/]*", x))), [x[max(0, m.start() - 120):m.end() + 120] for m in re.finditer(r'"suppliers"|client\.suppl', x)][:5])
