@@ -1,5 +1,5 @@
 """Suriname : listes officielles publiées de sociétés."""
-import re, html, urllib.parse
+import re, html, json, collections, urllib.parse
 
 
 def lire(R, P, u, **k):
@@ -41,36 +41,20 @@ def chaine(R):   # le serveur n'envoie pas son certificat intermédiaire : il es
     urllib.request.urlopen = f
 
 
-def navigateur(R, P, vu, rep):   # les demandes de la page passent par la connexion vérifiée et par la lecture polie
-    p, n, g = R._chrome()
+def api(P, cookie, **q):
+    c, e, b = P.lire(U + "?" + urllib.parse.urlencode(q), entetes={"accept": "application/json", "content-type": "application/json", "x-requested-with": "XMLHttpRequest", "cookie": cookie})
+    if c != 200 or "json" not in (e.get("Content-Type") or ""):
+        raise RuntimeError(f"sr : réponse inattendue, HTTP {c}, {len(b)} octets")
+    return json.loads(b)["BTW"]
 
-    def servir(route):
-        r = route.request
-        if urllib.parse.urlsplit(r.url).netloc != H or re.search(r"\.(woff2?|ttf|eot|png|jpg|webp|svg)(\?|$)", r.url):
-            return route.abort()
-        h = {k: v for k, v in r.headers.items() if k.lower() in ("accept", "content-type", "x-requested-with", "cookie") or k.lower().startswith("x-")}
-        try:
-            c, e, b = P.lire(r.url, data=r.post_data_buffer, entetes=h)
-        except R.Refus as x:
-            print("REFUS", x); return route.abort()
-        if r.resource_type in ("xhr", "fetch"):
-            vu.append((r.method, r.url, r.post_data, h)); rep.append((c, e.get("Content-Type"), b))
-        route.fulfill(status=c, headers={k: v for k, v in e.items() if k.lower() in ("content-type", "set-cookie") or k.lower().startswith("x-")}, body=b)
-    g.route("**/*", servir)
-    return p, n, g
+
+def session(P):   # la page remet un cookie de session, comme à tout visiteur
+    c, e, b = P.lire(U); return "; ".join(x.split(";")[0] for x in e.get_all("Set-Cookie") or [])
 
 
 def sonde(R):
-    chaine(R); P = R.Poli(); vu = []; rep = []; p, n, g = navigateur(R, P, vu, rep)
-
-    def etat(t):
-        i = g.locator("input:visible, select:visible, button:visible, a:visible"); print("##", t, g.url, "| tr", g.locator("tr").count(), "| champs", [(i.nth(k).evaluate("e => e.tagName + ' ' + (e.id || e.name || '')"), (i.nth(k).get_attribute("placeholder") or i.nth(k).inner_text() or "")[:40]) for k in range(min(40, i.count()))])
-        print("texte", re.sub(r"\s+", " ", g.inner_text("body"))[:1000])
-        while vu:
-            m, u, d, h = vu.pop(0); c, ct, b = rep.pop(0); print("  >", m, u[:250], str(d)[:500], {k: v[:60] for k, v in h.items()}); print("  <", c, ct, len(b), b[:1100] if b'dynamicschema' not in b[:900] else b'...' + b[-3500:])
-    try:
-        g.goto(U, wait_until="domcontentloaded", timeout=120000); g.wait_for_timeout(25000); vu.clear(); rep.clear()
-        for champ, v in (("Belastingplichtige", "bouw"), ("Belastingplichtige", "a"), ("Belastingplichtige", "N.V.")):
-            i = g.locator(f'input[name="BTW~{champ}"]:visible, input[id="BTW~{champ}"]:visible').first; i.fill(v); g.locator("button:visible", has_text="Filter toepassen").first.click(); g.wait_for_timeout(9000); etat(f"{champ}={v}")
-    finally:
-        n.close(); p.stop()
+    chaine(R); P = R.Poli(); k = session(P); print("cookies", re.sub(r"=[^;]+", "=…", k))
+    for q in ({"FIN": "200"}, {"FIN": "100"}, {"Belastingplichtige": "bouw"}):
+        j = api(P, k, pagesize=50, **q); print(q, {a: (v if a in ("_links", "page", "paging", "total", "offset") else type(v).__name__) for a, v in j.items()}); z = j["_embedded"]["BTWRegister_Overzicht"] if "_embedded" in j else []; print(len(z), str(z[:2])[:900]); print({a: (v if isinstance(v, (int, str)) else str(v)[:300]) for a, v in j.items() if a not in ("_embedded", "dynamicschema")})
+        if "dynamicschema" in j:
+            print({a: (len(v), v[:8]) for a, v in j["dynamicschema"].items()})
