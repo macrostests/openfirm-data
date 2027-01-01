@@ -1,5 +1,6 @@
-"""Seychelles : listes officielles de sociétés (avis du Journal officiel, entités agréées). La recherche du registre répond par une erreur 500."""
-import html as H, re, subprocess, urllib.parse
+"""Seychelles : entités agréées publiées par l'autorité financière (FSA) et répertoire officiel des produits touristiques (ministère du Tourisme),
+réunis avec la base d'avant (GLEIF, marchés publics). La recherche du registre répond par une erreur 500. Ni responsables, ni guides, ni agents commissionnés : ce sont des personnes."""
+import hashlib, html as H, io, re, subprocess, urllib.parse
 
 
 def textes(b, n="/tmp/sc_s.pdf"):
@@ -42,41 +43,87 @@ def base(R, cc):
         print("BASE", cc, type(x).__name__, x, flush=True)
 
 
-def sonde(R):
-    import io
-    P = R.Poli(); D = {}
-    for p in range(1, 5):
-        try:
-            t = P.lire(f"https://tourism.gov.sc/?post_type=ova_doc&paged={p}")[2].decode("utf-8", "replace")
-            for h, x in re.findall(r"(?is)<a\b[^>]*href=[\"']([^\"']*ova_doc=[^\"'&]+)[\"'][^>]*>(.*?)</a>", t):
-                D.setdefault(H.unescape(h), "")
-        except Exception as z:
-            print(p, z)
-    print(len(D), [d.split("=")[-1] for d in D], flush=True); F = {}
-    for h in D:
-        if re.search(r"(?i)minimum|polic|master|sop|study|vacan", h):
-            continue
-        t = P.lire(h)[2].decode("utf-8", "replace")
-        for f in re.findall(r"href=[\"']([^\"']+wp-content/uploads/[^\"']+\.(?:xlsx?|csv|pdf))", t):
-            F[f.replace(":443", "")] = h.split("=")[-1]
-    for f, h in F.items():
-        print("FICHIER", h[:60], f, flush=True)
-    for f in F:
-        if re.search(r"(?i)xls|csv|DOP|director", f):
-            try:
-                b = P.lire(f)[2]
-                if b[:4] == b"%PDF":
-                    voir(P, R, f); continue
-                for n, d in R.pd.read_excel(io.BytesIO(b), sheet_name=None, header=None, dtype=str).items():
-                    print("XLS", f.split("/")[-1], n, d.shape, flush=True)
-                    for r in d.head(4).fillna("").values.tolist():
-                        print("   ", [q[:40] for q in r][:14], flush=True)
-            except Exception as z:
-                print("ERR", f[-60:], type(z).__name__, str(z)[:200], flush=True)
-    for h in ("capital-markets", "fiduciary", "international-trade-zone", "insurance", "collective-investment-scheme", "gambling", "hire-purchase-and-credit-sales"):
-        t = P.lire("https://fsaseychelles.sc/regulated-entities/" + h)[2].decode("utf-8", "replace")
-        q = re.split(r'<div class="tab-pane tab-pane[^"]*" id="tab-', t)[1:]; print(h, [(z.split('"')[0], len(re.findall(r"<h5>(.*?)</h5>", z, re.S))) for z in q], flush=True)
-    t = P.lire("https://fsaseychelles.sc/regulated-entities/collective-investment-scheme")[2].decode("utf-8", "replace"); print(re.findall(r"(?s)<spanbdl>\s*\S.*?</spanbdl>", t)[:30], flush=True)
-    for h in ("terms-conditions", "disclaimer"):
-        t = P.lire("https://fsaseychelles.sc/" + h)[2].decode("utf-8", "replace"); i = t.find('id="sp-main-body"'); print("COND", h, net(re.sub(r"(?is)<(script|style).*?</\1>", " ", "<" + t[i:]))[:3500], flush=True)
-    voir(P, R, "https://fsaseychelles.sc/vasp/licensed-vasps", n=5)
+FSA = "FSA Seychelles, entités agréées"
+TOUR = "Ministère du Tourisme des Seychelles, répertoire des produits touristiques"
+DUR = "ministère du Tourisme des Seychelles, établissements durables reconnus"
+SOCIETE = r"(?i)\b(?:ltd|limited|pty|proprietary|plc|inc|llc|llp|corp|company|bank|authority)\b"
+ILES = {"mahe": "Mahé", "mahé": "Mahé", "praslin": "Praslin", "la digue": "La Digue", "ladigue": "La Digue"}
+
+
+def cle(n):
+    return re.sub(r"[^a-z0-9]", "", re.sub(r"(?i)\b(?:pty|ltd|limited|proprietary)\b", "", str(n)).lower())
+
+
+def lire_fsa(P):
+    L = []
+    for p in ("capital-markets", "fiduciary", "international-trade-zone", "insurance", "collective-investment-scheme", "gambling", "hire-purchase-and-credit-sales"):
+        t = P.lire("https://fsaseychelles.sc/regulated-entities/" + p)[2].decode("utf-8", "replace"); k = 0
+        for z in re.split(r'<div class="tab-pane tab-pane[^"]*" id="tab-', t)[1:]:
+            g = z.split('"')[0]
+            if "representative" in g or "sub-agents" in g:   # des personnes
+                continue
+            for c in re.split(r'<div class="card">', z)[1:]:
+                m = re.search(r"(?s)<h5>(.*?)</h5>", c)
+                if not m or not net(m.group(1)):
+                    continue
+                a = re.search(r'(?s)fa-map"></span>(.*?)(?:<p class="bd">|$)', c); w = re.search(r'(?s)fa-globe"></span>\s*<a href="[^"]*"[^>]*>(.*?)</a>', c)
+                L.append({"nom": net(m.group(1)), "activite_brute": g.replace("-", " "), "x_adresse": net(re.sub(r"<br\s*/?>", ", ", a.group(1))).strip(" ,") if a else None, "x_site": net(w.group(1)) if w else None, "source": FSA, "soc": True}); k += 1
+        print(f"[sc] FSA {p} : {k}", flush=True)
+    return L
+
+
+def lire_tourisme(P, R):
+    L = []; pages = ("directory-of-tourism-products", "sustainable-seychelles-recognition-and-certification-document")
+    for p in pages:
+        t = P.lire("https://tourism.gov.sc/?ova_doc=" + p)[2].decode("utf-8", "replace")
+        for f in dict.fromkeys(re.findall(r"href=[\"']([^\"']+wp-content/uploads/[^\"']+\.xlsx)", t)):
+            b = P.lire(re.sub(r"^https?://tourism\.gov\.sc(?::443)?", "https://tourism.gov.sc", f))[2]
+            for o, d in R.pd.read_excel(io.BytesIO(b), sheet_name=None, dtype=str).items():
+                if re.search(r"(?i)guide|commission|gbb", o):
+                    continue
+                d.columns = [re.sub(r"\s+", " ", str(c)).strip().lower() for c in d.columns]
+                n = next((c for c in d.columns if c in ("operators", "operator", "business name", "name of establishment")), None)
+                if not n:
+                    print("[sc] feuille sans nom reconnu :", o, list(d.columns), flush=True); continue
+                v = lambda r, c: re.sub(r"\s+", " ", str(r[c])).strip() if c in d.columns and isinstance(r[c], str) else None; k = 0
+                for _, r in d.iterrows():
+                    x = v(r, n)
+                    if not x or len(x) < 2 or x.isdigit():
+                        continue
+                    a = v(r, "address") or v(r, "location"); ile = v(r, "island") or next((q for q in ILES if a and q in a.lower()), None)
+                    act = v(r, "license type") or v(r, "category") or (o if "ertified" not in o else "Tourism establishment")
+                    L.append({"nom": x, "activite_brute": act, "x_adresse": a, "x_region": ILES.get((ile or "").lower(), ile), "source": TOUR if p == pages[0] else DUR, "soc": bool(re.search(SOCIETE, x))}); k += 1
+                print(f"[sc] tourisme {p[:12]} {o} : {k}", flush=True)
+    return L
+
+
+def recolte(R):
+    P = R.Poli(); L = lire_fsa(P) + lire_tourisme(P, R); G = {}
+    for r in L:
+        g = G.setdefault(cle(r["nom"]) or r["nom"], dict(r, acts=[]))
+        for c in ("x_adresse", "x_region", "x_site"):
+            g[c] = g.get(c) or r.get(c)
+        g["soc"] = g["soc"] or r["soc"]
+        if r["activite_brute"] and r["activite_brute"] not in g["acts"]:
+            g["acts"].append(r["activite_brute"])
+    print(f"[sc] {len(L)} lignes lues, {len(G)} entreprises distinctes", flush=True)
+    if len(G) < 500:
+        raise RuntimeError("lecture trop courte")
+    R.r2().download_file("openfirm-site", "_state/europe/sc/entreprises.parquet", "/tmp/sc_a.parquet"); a = R.pd.read_parquet("/tmp/sc_a.parquet")
+    a = a[~a["source"].isin([FSA, TOUR, DUR])]; connus = {cle(n): i for i, n in zip(a["id"], a["nom"])}
+    N = []; plus = {}
+    for k, g in G.items():
+        x = {"x_adresse": g.get("x_adresse"), "x_region": g.get("x_region"), "x_site": g.get("x_site"), "x_activites": " ; ".join(g["acts"]) or None}
+        if k in connus:   # déjà connue par son identifiant LEI : complétée, pas doublée
+            plus[connus[k]] = dict(x, activite_brute=x["x_activites"]); continue
+        num = "L" + hashlib.sha1(k.encode()).hexdigest()[:12]
+        N.append({"id": "sc:" + num, "pays": "sc", "numero": num, "nom": g["nom"], "statut": "actif", "activite_brute": g["acts"][0] if g["acts"] else None, "source": g["source"],
+                  "licence": "licence non précisée (source officielle)", "individuelle": False if g["soc"] else None, **x})
+    a = a.copy()
+    for c in ("x_adresse", "x_region", "x_site", "x_activites"):
+        a[c] = [plus.get(i, {}).get(c) for i in a["id"]]
+    a["activite_brute"] = [v if isinstance(v, str) and v else plus.get(i, {}).get("activite_brute") for i, v in zip(a["id"], a["activite_brute"])]
+    d = R.pd.concat([R.pd.DataFrame(N), a], ignore_index=True)
+    print(f"[sc] nouvelles {len(N)}, déjà connues complétées {len(plus)}, base d'avant gardée {len(a)} ; doublons d'id {int(d['id'].duplicated().sum())} ; sources {d['source'].value_counts().to_dict()}", flush=True)
+    R.ecrire("sc", d, {"source": "FSA Seychelles (entités agréées), ministère du Tourisme (répertoire, mars 2026), GLEIF, Banque mondiale", "licence": "licence non précisée (sources officielles) ; GLEIF : CC0", "lu_le": "2027-01-01", "partiel": True,
+                       "note": "Listes sectorielles officielles ; le registre des sociétés n'est pas consultable en masse."})
