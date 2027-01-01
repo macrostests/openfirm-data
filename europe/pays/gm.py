@@ -34,8 +34,14 @@ def explorer(R, P, depart, maxi=7):   # page d'accueil, puis les pages dont le l
 
 
 def sonde(R):
-    P = R.Poli()
-    for u in ("https://gppa.gm/suppliers/registered", "https://gppa.gm/suppliers/deregistered", "https://gppa.gm/tenders/awarded-contracts"):
-        c, e, b = P.lire(u); x = b.decode("utf8", "replace"); t = txt(x); i = x.find("<main"); print("==", u, c, len(b), "|", t[700:3500]); print([h for h in re.findall(r'(?:href|action|src|hx-get|data-url)="([^"]+)"', x) if re.search("regist|page=|api|json|xls|csv|supplier", h)][:40])
-        for s in re.findall(r"(?s)<script(?![^>]*src)[^>]*>(.*?)</script>", x): print("SCRIPT", len(s), re.sub(r"\s+", " ", s)[:900])
-        j = x.find("<tbody"); print("TABLE", re.sub(r"\s+", " ", x[j:j + 2500]) if j > 0 else "aucune", "TR", x.count("<tr"))
+    try:
+        R.r2().download_file("openfirm-site", "_state/europe/gm/entreprises.parquet", "/tmp/a.parquet"); a = R.pd.read_parquet("/tmp/a.parquet"); print("base", len(a), a["source"].value_counts().head(12).to_dict(), a["statut"].value_counts().to_dict(), list(a.columns), a["numero"].head(5).tolist())
+    except Exception as q: print('base', q)
+    P = R.Poli(); c, e, b = P.lire("https://gppa.gm/suppliers/registered"); x = b.decode("utf8", "replace"); J = sorted(set(re.findall(r"/_next/static/chunks/[\w.-]+[.]js", x))); print(J)
+    for j in J:
+        c, e, b = P.lire("https://gppa.gm" + j); y = b.decode("utf8", "replace")
+        k = sorted(set(re.findall(r'["`](https?://[^"`\s]{5,120}|/?api/[^"`\s]{2,100}|/?[\w/-]*suppliers?[\w/?=&${}.-]*)["`]', y)))
+        print(j[-20:], len(y), k[:60])
+        for m in re.finditer(r"(?i)registered-?suppliers|baseURL", y): print("   ..", y[max(0, m.start() - 200):m.start() + 300].replace("\n", " "))
+    for u in ("https://gppa.gm/terms-of-use", "https://gppa.gm/terms"):
+        c, e, b = P.lire(u); print(u, c, txt(b.decode("utf8", "replace"))[700:5000])
