@@ -222,7 +222,7 @@ def construire(R, P):
     print(f"[mu] TVA {len(V)} ; activités {len(X)} BRN, {len(lib)} libellés, codes sans libellé {len({c for v in X.values() for c in v[1]} - set(lib))}, {seuls} vus seulement là", flush=True)
     av = 0
     for u in A:
-        for k, (nom, c, n) in simple(lit(P, u)).items():
+        for k, (nom, c, n) in simple(lit(P, u))[0].items():
             r = re.search(r"(?m)^\s*" + k[0] + r"?0*" + k[1:] + r"\s+(.+)$", lit(P, u)); nom = re.split(r"\s{2,}", r[1].strip())[0] if r else nom
             if k not in E and re.match(r"C\d", k):
                 mettre(k, nom, source=f"Corporate and Business Registration Department, {u.split('/')[-1]}")["radie"] = True; av += 1
