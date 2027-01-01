@@ -34,13 +34,14 @@ def explorer(R, P, depart, maxi=7):   # page d'accueil, puis les pages dont le l
 
 
 def sonde(R):
+    R.r2().download_file("openfirm-site", "_state/europe/bi/entreprises.parquet", "/tmp/a.parquet"); a = R.pd.read_parquet("/tmp/a.parquet"); print("base", len(a), a["source"].value_counts().head(12).to_dict(), a["statut"].value_counts().to_dict(), list(a.columns), a["numero"].head(5).tolist())
     P = R.Poli(); import collections
-    c, e, b = P.lire("https://www.obm.bi/entreprises/"); x = b.decode("utf8", "replace"); L = [[txt(q) for q in re.findall(r"(?s)<t[dh][^>]*>(.*?)</t[dh]>", l)] for l in re.findall(r"(?s)<tr[^>]*>(.*?)</tr>", x)]; print(len(L), L[:8], L[30:33])
     c, e, b = P.lire("https://www.obm.bi/publications/"); x = b.decode("utf8", "replace"); A = [(txt(t), h) for h, t in re.findall(r'(?s)<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>', x) if "uploads" in h]
-    print(len(A)); K = collections.Counter(re.sub(r"[-_%0-9].*", "", h.split("/")[-1])[:20] for t, h in A); print(K.most_common(40)); print(sorted(collections.Counter(re.search(r"uploads/(\d{4})", h).group(1) for t, h in A if re.search(r"uploads/(\d{4})", h)).items()))
-    for t, h in A[30:1400:32]: print("-", t[:420], "|", h.split("/")[-1][:110])
-    print([h for h in re.findall(r'href="([^"]+)"', x) if re.search("page/|publications", h)][:10])
-    for u in ("https://investburundi.bi/repertoires-des-exportateurs-burundais/", "https://www.obr.bi/index.php/fr/", "https://www.obr.bi/"):
-        try:
-            c, e, b = P.lire(u); x = b.decode("utf8", "replace"); print("==", u, c, len(b), txt(x)[1300:4000]); print(sorted(set(h for h in re.findall(r'href="([^"]+)"', x) if re.search(r"(?i)quitus|liste|[.]pdf|xls|contribuable", h)))[:60])
-        except Exception as q: print(u, type(q).__name__, str(q)[:100])
+    N = collections.Counter(); autres = []
+    for t, h in A:
+        m = re.search(r"(?i)(?:en\s+faveur|au profit|pour la|attribu\w+)\s+(?:de\s+la|de\s+l.|du|des|de|d.)?\s*(.+)$", t)
+        m = m or re.search(r"(?i)((?:la )?(?:coop|soci[eé]t|entreprise|groupement|comptoir).+)$", t)
+        if m: N[m.group(1)[:90]] += 1
+        else: autres.append((t[-160:], h[-60:]))
+    print(len(A), len(N)); print([n for n, k in N.most_common(900) if not re.match(r"(?i)(de )?(monsieur|mr|madame)", n)]); print(len(autres), autres[:60])
+    c, e, b = P.lire("https://investburundi.bi/repertoires-des-exportateurs-burundais/"); x = b.decode("utf8", "replace"); print(x.count("<table"), x.count("<tr"), re.sub(r"\s+", " ", x[x.find("Aproco") - 2500:x.find("Aproco") + 600]))
