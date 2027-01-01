@@ -1,75 +1,68 @@
-import re, html as H, io, urllib.parse
+"""01.01.2027 : Pays-Bas caribéens (Bonaire, Saba, Saint-Eustache). Pas de registre ouvert : registres publics du secteur financier de la DNB (CSV) et de l'AFM (PDF),
+réunis avec la base d'avant. Ne sont gardés que les établissements qui ont leur siège ou une adresse aux îles BES. Partiel, mensuel."""
+import csv, hashlib, io, re, subprocess, sys
+
+DNB = "https://www.dnb.nl/nl-NL/registerdownload/csv/"
+AFM = "https://www.afm.nl/~/profmedia/files/doelgroepen/caribisch-nederland/register-caribisch-nederland.pdf"
+S_DNB, S_AFM = "De Nederlandsche Bank, registres publics Caribisch Nederland", "AFM, registre Wfm BES"
+ILES = r"(?i)bonair|kralendijk|\bsaba\b|eustatius|caribisch nederland"
+cle = lambda s: re.sub(r"[\W_]", "", str(s or "").upper())
+net = lambda s: re.sub(r"\s+", " ", str(s or "")).strip()
 
 
-def _txt(x):
-    return re.sub(r"\s+", " ", H.unescape(re.sub(r"<[^>]+>", " ", re.sub(r"(?s)<(script|style)[ >].*?</\1>", "", x)))).strip()
+def ville(t):
+    return "Saba" if re.search(r"(?i)\bsaba\b|windward ?side|the bottom", t) else "Oranjestad" if re.search(r"(?i)eustatius", t) else "Kralendijk" if re.search(r"(?i)kralendijk|bonaire", t) else None
 
 
-def _base(R, cc):
-    try:
-        R.r2().download_file("openfirm-site", f"_state/europe/{cc}/entreprises.parquet", "/tmp/a.parquet"); a = R.pd.read_parquet("/tmp/a.parquet")
-        print("BASE", cc, len(a), a["source"].value_counts().to_dict(), a["statut"].value_counts().to_dict(), a["id"].head(3).tolist())
-    except Exception as e:
-        print("BASE", cc, type(e).__name__, str(e)[:100])
+def jour(t):
+    m = re.fullmatch(r"(\d{1,2})-(\d{1,2})-(\d{4})", net(t)); return f"{m.group(3)}-{int(m.group(2)):02d}-{int(m.group(1)):02d}" if m else None
 
 
-def _voir(R, P, u, motif=r".", n=40, t=500):
-    try:
-        c, e, b = P.lire(u, timeout=60)
-    except Exception as x:
-        print("##", u, type(x).__name__, str(x)[:150]); return b""
-    s = b.decode("utf-8", "replace"); print("##", u, c, e.get("Content-Type"), len(b), "|", _txt(s)[:t] if b[:4] != b"%PDF" else "pdf")
-    L = []
-    for l, z in re.findall(r"(?s)<a[^>]*href=[\"']([^\"']+)[^>]*>(.*?)</a>", s):
-        if re.search(motif, l + " " + _txt(z)) and (l, _txt(z)[:60]) not in L:
-            L.append((l[:160], _txt(z)[:60]))
-    print("   liens", len(L), L[:n]); return b
-
-
-def _pdf(b, n=3000):
-    import subprocess; open("/tmp/x.pdf", "wb").write(b)
-    subprocess.run("which pdftotext || (sudo apt-get update -qq; sudo apt-get install -y -qq poppler-utils)", shell=True, capture_output=True)
-    t = subprocess.run(["pdftotext", "-layout", "/tmp/x.pdf", "-"], capture_output=True).stdout.decode(); print("   texte", len(t)); [print("   >", l[:400]) for l in t[:n].split("\n") if l.strip()]; return t
-
-
-def _qlever(R, P, q):
-    import json
-    Q = f"""PREFIX wdt: <http://www.wikidata.org/prop/direct/> PREFIX wd: <http://www.wikidata.org/entity/> PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
-SELECT DISTINCT ?i ?n ?cl WHERE {{ ?i wdt:P17 wd:{q} . ?i wdt:P31 ?c . ?c wdt:P279* ?top . VALUES ?top {{ wd:Q4830453 wd:Q43229 }} ?i rdfs:label ?n . FILTER(LANG(?n)="en") ?c rdfs:label ?cl . FILTER(LANG(?cl)="en") }}"""
-    try:
-        c, e, b = P.lire("https://qlever.dev/api/wikidata?query=" + urllib.parse.quote(Q), entetes={"Accept": "application/sparql-results+json"}, timeout=200); j = json.loads(b)["results"]["bindings"]
-        D = {}; [D.setdefault(z["i"]["value"], []).append(z["cl"]["value"]) for z in j]; import collections
-        print("WIKIDATA", q, c, len(D), collections.Counter(k for v in D.values() for k in set(v)).most_common(60))
-    except Exception as x:
-        print("WIKIDATA", type(x).__name__, str(x)[:200])
+def lire(R):
+    P = R.Poli(); L = {}
+    def poser(nom, adresse, siege, source, **x):
+        k = cle(nom)
+        if k and k not in L:
+            f = re.search(r"\b(N\.V\.|B\.V\.|B\.A\.|Ltd)", nom)
+            L[k] = {"numero": "R-" + hashlib.sha1(k.encode()).hexdigest()[:12], "nom": nom, "forme_brute": f.group(1) if f else None, "ville": ville(adresse) or ville(siege), "source": source, "individuelle": False, "x_adresse": adresse or None, "x_siege": siege or None, **x}
+    for c in ("WFMBESKI", "WFMBESGTK", "WFMBESPNF", "WFMBESTK", "WFMBESVE"):
+        code, e, b = P.lire(DNB + c); t = b.decode("utf-8-sig", "replace"); n = 0
+        if code != 200 or not t.startswith("Deelregister;"):
+            raise RuntimeError(f"bq : {c}, réponse inattendue (code {code}, {len(t)} car.)")
+        for r in csv.DictReader(io.StringIO(t), delimiter=";"):
+            n += 1; a = net(f"{r['AdresVestiging']} {r['PlaatsVestiging']}"); s = net(f"{r['StatutairePlaats']}, {r['StatutairLand']}")
+            if r["LandCodeVestiging"] == "BQ" or re.search(ILES, a + " " + s):
+                poser(net(r["StatutaireNaam"]), a, s, S_DNB, statut="autre" if r["Inliquidatie"] == "Ja" or r["Einddatum"] else "actif", activite_brute=net(r["Deelregister"]), x_date_licence=jour(r["Begindatum"]), x_nom_commercial=net(r["Handelsnaam"]) or None)
+        print(f"[bq] DNB {c} : {n} lignes, {len(L)} retenues au total", flush=True)
+    code, e, b = P.lire(AFM)
+    if code != 200 or b[:4] != b"%PDF":
+        raise RuntimeError(f"bq : AFM, réponse inattendue (code {code})")
+    subprocess.run([sys.executable, "-m", "pip", "install", "-q", "pdfplumber"], check=True); import pdfplumber; n = 0
+    with pdfplumber.open(io.BytesIO(b)) as p:
+        for l in (l for g in p.pages for T in g.extract_tables() for l in T):
+            if len(l) != 8 or net(l[0]) in ("", "Naam"):
+                continue
+            n += 1; a, s, br = net(l[2]), net(l[3]), net(l[7])
+            if re.search(ILES, a + " " + s + " " + br):
+                poser(net(l[0]), a if re.search(ILES, a) or not br else br, s, S_AFM, statut="actif", activite_brute="Services financiers (Wfm BES)", x_date_licence=jour(l[4]))
+    if n < 30:
+        raise RuntimeError(f"bq : AFM, {n} lignes seulement")
+    print(f"[bq] AFM : {n} lignes, {len(L)} retenues au total", flush=True); return R.pd.DataFrame(L.values())
 
 
 def sonde(R):
-    import json, collections, os
-    P = R.Poli(); pd = R.pd
-    u = "https://www.rijksfinancien.nl/sites/default/files/bestanden/open_data/Financiele_instrumenten_2017-2024.csv"
-    c, e, b = P.lire(u, maxi=3000); print(c, e.get("Content-Length"), b[:1500]); R.telecharger(u, "/tmp/fi.csv")
-    sep = ";" if b[:600].count(b";") > b[:600].count(b",") else ","
-    d = pd.read_csv("/tmp/fi.csv", sep=sep, dtype=str, encoding="utf-8-sig", encoding_errors="replace", on_bad_lines="skip"); print(len(d), list(d.columns))
-    k = next(x for x in d.columns if "ontvanger" in x.lower()); print("col", k)
-    for cc, m in (("bq", r"(?i)bonair|\bsaba\b|statia|eustatius|kralendijk|\bbes\b|caribisch"), ("sx", r"(?i)(?:sint|st\.?) ?-?maarten|philipsburg|\bsxm\b"), ("sh", r"(?i)st\.? helena|ascension island|tristan da")):
-        for x in d.columns:
-            n = d[x].fillna("").str.contains(m, regex=True).sum()
-            if n: print(cc, x, int(n), d.loc[d[x].fillna("").str.contains(m, regex=True), k].nunique())
-        v = d.loc[d[k].fillna("").str.contains(m, regex=True), k].value_counts(); print(cc, len(v), list(v.index[:130]))
-    s = _voir(R, P, "https://www.tenderned.nl/cms/nl/aanbesteden-in-cijfers/datasets-aanbestedingen", r"\.json", 40, 10).decode("utf-8", "replace"); t = _txt(s); print([t[max(0, q.start() - 200):q.start() + 300] for q in re.finditer(r"(?i)licentie|CC0|CC-0|voorwaarden", t)][:3])
-    J = [H.unescape(x) for x in dict.fromkeys(re.findall(r'href="([^"]+\.json)"', s))]; print("json", len(J), J[-3:])
-    V = collections.Counter(); F = {}
-    for j in J:
-        try:
-            j = urllib.parse.urljoin("https://www.tenderned.nl", j); R.telecharger(j, "/tmp/t.json"); o = json.load(open("/tmp/t.json", encoding="utf-8")); rel = o.get("releases") or o.get("records") or [] if isinstance(o, dict) else o
-            for r in rel:
-                r = r.get("compiledRelease", r)
-                for p in r.get("parties") or []:
-                    a = p.get("address") or {}; cn = str(a.get("countryName") or a.get("country") or ""); V[cn] += 1
-                    if re.search(r"(?i)^(bq|sx|sh|bes|sxm|shn|an|ant)$|bonair|maarten|helena|eustat|caribi|antil", cn) or re.search(r"(?i)kralendijk|philipsburg|oranjestad|bonaire|eustatius|\bsaba\b", str(a.get("locality"))):
-                        F[(p.get("name"), cn, a.get("locality"), str(p.get("roles")))] = 1
-            print(j[-50:], len(rel), len(F), os.path.getsize("/tmp/t.json"))
-        except Exception as x:
-            print(j[-50:], type(x).__name__, str(x)[:120])
-    print(V.most_common(25)); [print("P", f) for f in list(F)[:150]]
+    d = lire(R); print(len(d), d["ville"].value_counts(dropna=False).to_dict(), d["source"].value_counts().to_dict()); print(d[["nom", "ville", "x_siege"]].to_string())
+
+
+def recolte(R):
+    pd = R.pd; d = lire(R); d["pays"] = "bq"; d["id"] = "bq:" + d["numero"]; d["licence"] = "non précisée (registres publics officiels)"
+    R.r2().download_file("openfirm-site", "_state/europe/bq/entreprises.parquet", "/tmp/a.parquet"); a = pd.read_parquet("/tmp/a.parquet")
+    try:   # champs de détail déjà connus
+        R.r2().download_file("openfirm-site", "_state/europe/bq/details.parquet", "/tmp/ad.parquet"); x = pd.read_parquet("/tmp/ad.parquet"); a = a.merge(x.rename(columns={c: "x_" + c for c in x.columns if c != "id"}), on="id", how="left")
+    except Exception as e:
+        if "404" not in str(e) and "NoSuchKey" not in str(e):
+            raise
+    a = a[~a["source"].isin([S_DNB, S_AFM])]; n = len(d); d = d[~d["nom"].map(cle).isin(set(a["nom"].map(cle)))]
+    print(f"[bq] base d'avant {len(a)} ; lues {n} ; ajoutées {len(d)}", flush=True)
+    R.ecrire("bq", pd.concat([a, d], ignore_index=True), {"source": "GLEIF ; DNB et AFM, registres Caribisch Nederland", "licence": "CC0 (GLEIF) ; non précisée (DNB, AFM)", "lu_le": "2027-01-01", "partiel": True,
+             "note": "Pas le registre du commerce : identifiants LEI et établissements financiers surveillés aux îles BES, sièges et succursales."})
