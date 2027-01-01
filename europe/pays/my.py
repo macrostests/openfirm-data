@@ -1,6 +1,9 @@
 """31.12 : Malaisie. Le registre (SSM) est payant et son site ne répond pas à nos machines (délai dépassé). Base réunie à partir de listes officielles :
 CIDB (def malaisie de recolte.py, gardée telle quelle), Suruhanjaya Tenaga ECOS (entrepreneurs électriciens, avec le numéro SSM), MyProcurement (attributaires des marchés publics),
 TEDUH (promoteurs immobiliers), ministère de la Santé (pharmacie, restauration certifiée). PARTIEL. Ni téléphone, ni adresse électronique, ni personne compétente."""
+# MOTAC (www.motac.gov.my, agences de voyage et hôtels) : lecture privée acceptée par Louis le 31.12.2026 à 18 h 02 (carte « Oui, ces cinq listes »), pour ce seul site. PAS LU : le 01.01.2027, connexion refusée à la
+# quatrième demande d'un essai ; pas de nouvel essai sans décision. Listes : POST /wp-admin/admin-ajax.php (action motac_semakan_filter ; kategori agensi-pelancongan-tobtab, agensi-pelancongan-umrah, hotel-berdaftar, penggredan-hotel).
+# Son robots.txt interdit /wp-admin/ mais autorise nommément /wp-admin/admin-ajax.php : d'après la RFC 9309, cette adresse est donc permise.
 import collections, hashlib, html, io, json, re, time, urllib.error, urllib.parse, urllib.request
 
 ECOS = "https://ecos.st.gov.my/ReportAdmin-portlet/html/reportcustom/ajax/getSenaraiKontraktorBerdaftar.jsp"
@@ -16,20 +19,26 @@ class Refus(Exception):
     pass
 
 
+POLI = []
+
+
 def lire(R, u, essais=5):
-    if not R.permis(u):
-        raise Refus("robots.txt")
+    """R.Poli fait les contrôles (robots.txt, rythme, arrêt du site au premier refus) ; seules une panne de réseau ou une erreur 5xx sont retentées."""
+    if not POLI:
+        POLI.append(R.Poli(pause=1.3))
     for k in range(essais):
-        time.sleep(1.3 if not k else 40 * k)
+        time.sleep(40 * k)
         try:
-            with urllib.request.urlopen(urllib.request.Request(u, headers={**R.UA, "Accept": "*/*"}), timeout=240) as r:
-                return r.read()
-        except urllib.error.HTTPError as e:
-            if e.code in (401, 403, 404, 429):
-                raise Refus(f"HTTP {e.code}")
-            print(f"[my] HTTP {e.code}, nouvel essai", flush=True)
+            c, _, b = POLI[0].lire(u, entetes={"Accept": "*/*"}, timeout=240)
+        except R.Refus as e:
+            raise Refus(str(e))
         except Exception as e:
-            print(f"[my] {type(e).__name__}, nouvel essai", flush=True)
+            print(f"[my] {type(e).__name__}, nouvel essai", flush=True); continue
+        if c == 200:
+            return b
+        if c < 500:
+            raise Refus(f"HTTP {c}")
+        print(f"[my] HTTP {c}, nouvel essai", flush=True)
     raise Refus("sans réponse")
 
 
@@ -162,7 +171,7 @@ def attributaires(x):
     return S
 
 
-def marches(R):
+def marches(R, heures=3):
     """Environ 1 700 pages la première fois ; ensuite, seulement les résultats affichés depuis la dernière lecture. Noms gardés dans R2 (jamais public)."""
     C = "my-marches/etat.json"; E = R.r2_json(C) or {"noms": {}, "page": {}, "jusqua": {}, "vu": {}}
     garder = lambda: R.r2().put_object(Bucket="openfirm-site", Key="_state/europe/" + C, Body=json.dumps(E, ensure_ascii=False).encode()); t0 = time.time(); sauve = t0; print(f"[my] marchés : {len(E['noms'])} noms déjà lus", flush=True)
@@ -170,9 +179,13 @@ def marches(R):
         for ty, ca in CATEGORIES:
             k = ty + "/" + ca; p = E["page"].get(k, 1); lim = E["jusqua"].get(k, "0"); n = p; lus = 0
             while p <= n:
-                if time.time() - t0 > 3 * 3600:
+                if time.time() - t0 > heures * 3600:
                     raise Refus("temps écoulé, suite au prochain passage")
-                j = json.loads(lire(R, MARCHES.format(ty, ca, p))); n = j["lastPage"]; A = attributaires(j["html"]); lus += len(A); D = [d for _, d in A if d]
+                try:
+                    j = json.loads(lire(R, MARCHES.format(ty, ca, p)))
+                except ValueError:
+                    raise Refus("réponse d'une autre forme")
+                n = j["lastPage"]; A = attributaires(j["html"]); lus += len(A); D = [d for _, d in A if d]
                 for nom, d in A:
                     E["noms"][nom] = max(E["noms"].get(nom) or "", d or "")
                 if D and max(D) > E["vu"].get(k, "0"):
@@ -244,9 +257,23 @@ def reunir(R, L):
     return d
 
 
+INDIV_NOM = re.compile(r"(?i)\b(?:SDN|SENDIRIAN|S/B|BHD|BERHAD|PLT|LLP|KOPERASI|LIMITED|LTD)\b")
+INDIV_FORMES = {"Sendirian Berhad (Sdn. Bhd.)", "Berhad (Bhd.)", "Perkongsian Liabiliti Terhad (PLT)", "Koperasi"}
+
+
+def individuelles(R, d):
+    """individuelle = False quand la source montre une société : forme dans le nom, ou numéro SSM de société (12 chiffres de type 01, 02, 04, 05 ou 06 ; LLP ; ancien numéro de 4 à 7 chiffres et une lettre, 99 % de sociétés au CIDB,
+    moins net chez ECOS, donc non retenu là). Type 03 = entreprise individuelle OU société de personnes : laissé vide, comme tout le reste."""
+    t = d["numero_registre"].fillna("").astype(str).str.strip(); n = d["nom"].fillna("").astype(str); ecos = d["source"].fillna("").str.contains("Suruhanjaya Tenaga"); affaire = t.str.match(r"(?:18|19|20)\d{2}03\d{6}(?!\d)")
+    M = {"nom": n.str.contains(INDIV_NOM), "forme": d["forme_brute"].isin(INDIV_FORMES), "numéro": t.str.match(r"(?:18|19|20)\d{2}0[12456]\d{6}(?!\d)") | t.str.contains(r"^LLP\d|\(LLP\d") | (t.str.fullmatch(r"\d{4,7}-[A-Z]") & ~ecos)}
+    m = (M["nom"] | M["forme"] | M["numéro"]) & ~(affaire & ~M["nom"]); d = d.copy(); v = d["individuelle"].astype(object).where(d["individuelle"].notna(), None); v[m] = False; d["individuelle"] = v
+    print(f"[my] individuelle : {int(m.sum())} sociétés sur {len(d)} ({ {k: int(x.sum()) for k, x in M.items()} }, numéro seul {int((M['numéro'] & ~M['nom'] & ~M['forme']).sum())}), {int(d['individuelle'].isna().sum())} vides", flush=True)
+    return d
+
+
 def listes(R, avec_marches):
-    L = []
-    for f in (electriciens, sante, promoteurs) + ((marches,) if avec_marches else ()):
+    L = []; E = R.r2_json("my-marches/etat.json") or {}; suite = avec_marches and any(ty + "/" + ca not in E.get("jusqua", {}) for ty, ca in CATEGORIES)   # première lecture des marchés pas finie : tout le temps pour elle ; les promoteurs (77 minutes) gardent leur ligne d'avant
+    for f in (electriciens, sante) + (() if suite else (promoteurs,)) + (((lambda R: marches(R, 4.2)) if suite else marches,) if avec_marches else ()):
         try:
             t0 = time.time(); L += f(R, 4) if f is promoteurs and not avec_marches else f(R); print(f"[my] {f.__name__} : {time.time() - t0:.0f} s", flush=True)
         except Refus as e:
@@ -255,11 +282,14 @@ def listes(R, avec_marches):
 
 
 def sonde(R):
-    """Lecture à blanc : tout sauf les marchés, quatre pages de TEDUH, rien n'est écrit."""
-    d = reunir(R, listes(R, False)); print(f"[my] colonnes {[(c, int(d[c].notna().sum())) for c in d.columns]} ; statuts {d['statut'].value_counts().to_dict()} ; formes {d['forme_brute'].value_counts().head(8).to_dict()}", flush=True)
+    """Essai de individuelles() sur la base en place ; rien n'est écrit."""
+    E = R.r2_json("my-marches/etat.json") or {}; print("[my] marchés", len(E.get("noms", {})), E.get("page"), E.get("jusqua"), "délai demandé", R.robots("https://myprocurement.treasury.gov.my/").delai)
+    R.r2().download_file("openfirm-site", "_state/europe/my/entreprises.parquet", "/tmp/a.parquet"); a = R.pd.read_parquet("/tmp/a.parquet"); d = individuelles(R, a); print(R.pd.crosstab(d["source"].str[:60], d["individuelle"].isna()).to_string())
+    d.to_parquet("/tmp/b.parquet", index=False); print(R.pd.read_parquet("/tmp/b.parquet")["individuelle"].value_counts(dropna=False).to_dict())
 
 
 def recolte(R):
-    d = reunir(R, listes(R, True)); print(f"[my] sources {d['source'].value_counts().to_dict()} ; colonnes {[(c, int(d[c].notna().sum())) for c in d.columns]}", flush=True)
+    d = individuelles(R, reunir(R, listes(R, True))); print(f"[my] sources {d['source'].value_counts().to_dict()} ; colonnes {[(c, int(d[c].notna().sum())) for c in d.columns]}", flush=True)
     R.ecrire("my", d, {"source": "listes officielles réunies (CIDB, Suruhanjaya Tenaga, Kementerian Kewangan, KPKT, Kementerian Kesihatan)", "licence": "publications officielles, licence non précisée ; data.gov.my : CC BY 4.0", "lu_le": time.strftime("%Y-%m-%d"), "registre": False, "partiel": True,
                        "note": "le registre (SSM) est payant ; entreprises du bâtiment, électriciens, promoteurs, attributaires de marchés publics, pharmacie et restauration certifiée, annuaire Peppol, LEI ; actif veut dire inscription ou licence en cours dans une de ces listes"})
+    f = f"{R.SORTIE}/my/entreprises.parquet"; individuelles(R, R.pd.read_parquet(f)).to_parquet(f, index=False, compression="zstd")   # R.ecrire vient d'ajouter les lignes de l'annuaire Peppol

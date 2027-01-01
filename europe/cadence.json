@@ -449,9 +449,8 @@
   ]
  },
  "mu": {
-  "freq": "mensuel",
-  "jour": 11,
-  "registre": "Mauritius Revenue Authority, liste des assujettis TVA (trimestrielle), partiel"
+  "freq": "jamais",
+  "registre": "Maurice, ancienne lecture (remplacée par la récolte p- du pays)"
  },
  "fk": {
   "freq": "mensuel",
@@ -459,14 +458,12 @@
   "registre": "Malouines, registre des sociétés (liste officielle complète)"
  },
  "lk": {
-  "freq": "mensuel",
-  "jour": 12,
-  "registre": "Sri Lanka, liste officielle, partiel"
+  "freq": "jamais",
+  "registre": "Sri Lanka, ancienne lecture (remplacée par la récolte p- du pays)"
  },
  "uy": {
-  "freq": "mensuel",
-  "jour": 12,
-  "registre": "Uruguay, RUPE (fournisseurs de l'État), partiel"
+  "freq": "jamais",
+  "registre": "Uruguay, ancienne lecture (remplacée par la récolte p- du pays)"
  },
  "fj": {
   "freq": "mensuel",
@@ -482,14 +479,12 @@
   ]
  },
  "bt": {
-  "freq": "mensuel",
-  "jour": 13,
-  "registre": "Bhoutan, soumissionnaires inscrits, partiel"
+  "freq": "jamais",
+  "registre": "ancienne lecture, remplacée par p-bt"
  },
  "jm": {
-  "freq": "mensuel",
-  "jour": 13,
-  "registre": "Jamaïque, fournisseurs inscrits, partiel"
+  "freq": "jamais",
+  "registre": "Jamaïque, ancienne lecture (remplacée par la récolte p- du pays)"
  },
  "to": {
   "freq": "mensuel",
@@ -497,12 +492,8 @@
   "registre": "Tonga, inscrits à la taxe à la consommation, partiel"
  },
  "ocds-0": {
-  "freq": "mensuel",
-  "jour": 14,
-  "registre": "Marchés publics OCDS : Ghana, Nigeria, partiel",
-  "donne": [
-   "gh"
-  ]
+  "freq": "jamais",
+  "registre": "Ghana, Nigeria (marchés publics), ancienne lecture (remplacée par la récolte p- du pays)"
  },
  "ocds-1": {
   "freq": "mensuel",
@@ -582,14 +573,12 @@
   "registre": "Malaisie, CIDB seul (remplacé par p-my)"
  },
  "zw": {
-  "freq": "mensuel",
-  "jour": 19,
-  "registre": "Zimbabwe, PRAZ (fournisseurs inscrits), partiel"
+  "freq": "jamais",
+  "registre": "Zimbabwe, ancienne lecture (remplacée par la récolte p- du pays)"
  },
  "mz": {
-  "freq": "mensuel",
-  "jour": 19,
-  "registre": "Mozambique, UFSA (fournisseurs inscrits), partiel"
+  "freq": "jamais",
+  "registre": "Mozambique, ancienne lecture (remplacée par la récolte p- du pays)"
  },
  "ga": {
   "freq": "mensuel",
@@ -601,9 +590,8 @@
   "registre": "Afrique du Sud, CIDB seul (remplacé par p-za)"
  },
  "jo": {
-  "freq": "mensuel",
-  "jour": 20,
-  "registre": "Jordanie, JCCA (entreprises du bâtiment), partiel"
+  "freq": "jamais",
+  "registre": "Jordanie, ancienne lecture (remplacée par la récolte p- du pays)"
  },
  "cr": {
   "freq": "quotidien",
@@ -614,15 +602,8 @@
   "registre": "Costa Rica, ministère des Finances (interface publique, une demande par seconde, un numéro à la fois) ; environ 130 passages, puis à revoir ; « partiels » à retirer quand la base est écrite"
  },
  "kz-aifc": {
-  "freq": "mensuel",
-  "jour": 16,
-  "donne": [
-   "kz"
-  ],
-  "partiels": [
-   "kz"
-  ],
-  "registre": "Kazakhstan, registre public du centre financier d'Astana (AIFC), partiel"
+  "freq": "jamais",
+  "registre": "Kazakhstan (AIFC), ancienne lecture (remplacée par la récolte p- du pays)"
  },
  "ca-odb": {
   "freq": "mensuel",
@@ -689,9 +670,8 @@
   ]
  },
  "mw": {
-  "freq": "mensuel",
-  "jour": 15,
-  "registre": "Malawi, fournisseurs de l'État, partiel"
+  "freq": "jamais",
+  "registre": "ancienne lecture, remplacée par p-mw"
  },
  "mc": {
   "freq": "mensuel",
@@ -1241,6 +1221,646 @@
   "registre": "Qatar, listes officielles, très partiel",
   "donne": [
    "qa"
+  ]
+ },
+ "p-kz": {
+  "freq": "mensuel",
+  "jour": 24,
+  "registre": "Kazakhstan, participants aux marchés publics et registre statistique de deux régions, partiel",
+  "donne": [
+   "kz"
+  ]
+ },
+ "p-gh": {
+  "freq": "mensuel",
+  "jour": 5,
+  "registre": "Ghana, listes officielles, partiel",
+  "donne": [
+   "gh"
+  ]
+ },
+ "p-dz": {
+  "freq": "mensuel",
+  "jour": 6,
+  "registre": "Algérie, listes officielles, partiel",
+  "donne": [
+   "dz"
+  ]
+ },
+ "p-lk": {
+  "freq": "mensuel",
+  "jour": 7,
+  "registre": "Sri Lanka, Gazette et listes officielles, partiel",
+  "donne": [
+   "lk"
+  ]
+ },
+ "p-kw": {
+  "freq": "mensuel",
+  "jour": 8,
+  "registre": "Koweït, listes officielles, partiel",
+  "donne": [
+   "kw"
+  ]
+ },
+ "p-om": {
+  "freq": "mensuel",
+  "jour": 9,
+  "registre": "Oman, conseil des marchés et listes officielles, partiel",
+  "donne": [
+   "om"
+  ]
+ },
+ "p-jo": {
+  "freq": "mensuel",
+  "jour": 10,
+  "registre": "Jordanie, listes officielles, partiel",
+  "donne": [
+   "jo"
+  ]
+ },
+ "p-lb": {
+  "freq": "mensuel",
+  "jour": 11,
+  "registre": "Liban, chambres et listes officielles, partiel",
+  "donne": [
+   "lb"
+  ]
+ },
+ "p-ly": {
+  "freq": "mensuel",
+  "jour": 12,
+  "registre": "Libye, registre des marques, partiel",
+  "donne": [
+   "ly"
+  ]
+ },
+ "p-np": {
+  "freq": "mensuel",
+  "jour": 13,
+  "registre": "Népal, listes officielles, partiel",
+  "donne": [
+   "np"
+  ]
+ },
+ "p-kh": {
+  "freq": "mensuel",
+  "jour": 14,
+  "registre": "Cambodge, listes officielles, partiel",
+  "donne": [
+   "kh"
+  ]
+ },
+ "p-sn": {
+  "freq": "mensuel",
+  "jour": 15,
+  "registre": "Sénégal, listes officielles, partiel",
+  "donne": [
+   "sn"
+  ]
+ },
+ "p-rw": {
+  "freq": "mensuel",
+  "jour": 16,
+  "registre": "Rwanda, listes officielles, partiel",
+  "donne": [
+   "rw"
+  ]
+ },
+ "p-mg": {
+  "freq": "mensuel",
+  "jour": 17,
+  "registre": "Madagascar, listes officielles, partiel",
+  "donne": [
+   "mg"
+  ]
+ },
+ "p-cd": {
+  "freq": "mensuel",
+  "jour": 18,
+  "registre": "RD Congo, registre des immatriculations (GUCE), lu en deux passages",
+  "donne": [
+   "cd"
+  ]
+ },
+ "p-hn": {
+  "freq": "mensuel",
+  "jour": 19,
+  "registre": "Honduras, marchés publics et listes officielles, partiel",
+  "donne": [
+   "hn"
+  ]
+ },
+ "p-ni": {
+  "freq": "mensuel",
+  "jour": 20,
+  "registre": "Nicaragua, fournisseurs de l'État et zones franches, partiel",
+  "donne": [
+   "ni"
+  ]
+ },
+ "p-sv": {
+  "freq": "mensuel",
+  "jour": 21,
+  "registre": "Salvador, listes officielles, partiel",
+  "donne": [
+   "sv"
+  ]
+ },
+ "p-kg": {
+  "freq": "mensuel",
+  "jour": 22,
+  "registre": "Kirghizistan, marchés publics et sous-sol, partiel",
+  "donne": [
+   "kg"
+  ]
+ },
+ "p-tj": {
+  "freq": "mensuel",
+  "jour": 23,
+  "registre": "Tadjikistan, portail commercial officiel, partiel",
+  "donne": [
+   "tj"
+  ]
+ },
+ "p-mu": {
+  "freq": "mensuel",
+  "jour": 24,
+  "registre": "Maurice, listes du registre (CBRD), partiel",
+  "donne": [
+   "mu"
+  ]
+ },
+ "p-jm": {
+  "freq": "mensuel",
+  "jour": 25,
+  "registre": "Jamaïque, marchés publics et listes officielles, partiel",
+  "donne": [
+   "jm"
+  ]
+ },
+ "p-mz": {
+  "freq": "mensuel",
+  "jour": 26,
+  "registre": "Mozambique, UFSA, partiel",
+  "donne": [
+   "mz"
+  ]
+ },
+ "p-zw": {
+  "freq": "mensuel",
+  "jour": 5,
+  "registre": "Zimbabwe, listes officielles, partiel",
+  "donne": [
+   "zw"
+  ]
+ },
+ "p-uy": {
+  "freq": "mensuel",
+  "jour": 6,
+  "registre": "Uruguay, RUPE et créations, partiel",
+  "donne": [
+   "uy"
+  ]
+ },
+ "p-xk": {
+  "freq": "mensuel",
+  "jour": 7,
+  "registre": "Kosovo, marchés publics et banque centrale, partiel",
+  "donne": [
+   "xk"
+  ]
+ },
+ "p-pg": {
+  "freq": "mensuel",
+  "jour": 8,
+  "registre": "Papouasie-Nouvelle-Guinée, listes du registre (IPA), partiel",
+  "donne": [
+   "pg"
+  ]
+ },
+ "p-mv": {
+  "freq": "mensuel",
+  "jour": 4,
+  "registre": "Maldives, listes du registre et du tourisme, partiel",
+  "donne": [
+   "mv"
+  ]
+ },
+ "p-sc": {
+  "freq": "mensuel",
+  "jour": 5,
+  "registre": "Seychelles, entités agréées et tourisme, partiel",
+  "donne": [
+   "sc"
+  ]
+ },
+ "p-je": {
+  "freq": "mensuel",
+  "jour": 6,
+  "registre": "Jersey, sources ouvertes britanniques et américaines, partiel",
+  "donne": [
+   "je"
+  ]
+ },
+ "p-im": {
+  "freq": "mensuel",
+  "jour": 7,
+  "registre": "Île de Man, sources ouvertes britanniques et américaines, partiel",
+  "donne": [
+   "im"
+  ]
+ },
+ "p-is": {
+  "freq": "mensuel",
+  "jour": 8,
+  "registre": "Islande, registre lu à 20 %, fournisseurs de l'État, partiel",
+  "donne": [
+   "is"
+  ]
+ },
+ "p-gl": {
+  "freq": "mensuel",
+  "jour": 9,
+  "registre": "Groenland, licences de tourisme, partiel",
+  "donne": [
+   "gl"
+  ]
+ },
+ "p-af": {
+  "freq": "mensuel",
+  "jour": 10,
+  "registre": "Afghanistan, rapports AEITI, partiel",
+  "donne": [
+   "af"
+  ]
+ },
+ "p-gm": {
+  "freq": "mensuel",
+  "jour": 11,
+  "registre": "Gambie, fournisseurs inscrits, partiel",
+  "donne": [
+   "gm"
+  ]
+ },
+ "p-cg": {
+  "freq": "mensuel",
+  "jour": 12,
+  "registre": "Congo, ACPCE et ARMP, partiel",
+  "donne": [
+   "cg"
+  ]
+ },
+ "p-bi": {
+  "freq": "mensuel",
+  "jour": 13,
+  "registre": "Burundi, exportateurs et agréments, partiel",
+  "donne": [
+   "bi"
+  ]
+ },
+ "p-km": {
+  "freq": "mensuel",
+  "jour": 14,
+  "registre": "Comores, chambre de commerce, partiel",
+  "donne": [
+   "km"
+  ]
+ },
+ "p-dj": {
+  "freq": "mensuel",
+  "jour": 15,
+  "registre": "Djibouti, agréments, partiel",
+  "donne": [
+   "dj"
+  ]
+ },
+ "p-bq": {
+  "freq": "mensuel",
+  "jour": 16,
+  "registre": "Pays-Bas caribéens, registres financiers, partiel",
+  "donne": [
+   "bq"
+  ]
+ },
+ "p-cv": {
+  "freq": "mensuel",
+  "jour": 17,
+  "registre": "Cap-Vert, agréments, partiel",
+  "donne": [
+   "cv"
+  ]
+ },
+ "p-gw": {
+  "freq": "mensuel",
+  "jour": 18,
+  "registre": "Guinée-Bissau, agréments, partiel",
+  "donne": [
+   "gw"
+  ]
+ },
+ "p-lr": {
+  "freq": "mensuel",
+  "jour": 19,
+  "registre": "Liberia, LEITI et marchés publics, partiel",
+  "donne": [
+   "lr"
+  ]
+ },
+ "p-ml": {
+  "freq": "mensuel",
+  "jour": 20,
+  "registre": "Mali, DGI et ITIE, partiel",
+  "donne": [
+   "ml"
+  ]
+ },
+ "p-mr": {
+  "freq": "mensuel",
+  "jour": 21,
+  "registre": "Mauritanie, ITIE, partiel",
+  "donne": [
+   "mr"
+  ]
+ },
+ "p-mw": {
+  "freq": "mensuel",
+  "jour": 22,
+  "registre": "Malawi, fournisseurs inscrits, partiel",
+  "donne": [
+   "mw"
+  ]
+ },
+ "p-bt": {
+  "freq": "mensuel",
+  "jour": 23,
+  "registre": "Bhoutan, e-GP et avis du registre, partiel",
+  "donne": [
+   "bt"
+  ]
+ },
+ "p-tm": {
+  "freq": "mensuel",
+  "jour": 24,
+  "registre": "Turkménistan, chambre de commerce, partiel",
+  "donne": [
+   "tm"
+  ]
+ },
+ "p-cf": {
+  "freq": "mensuel",
+  "jour": 25,
+  "registre": "Centrafrique, OAPI et ITIE, partiel",
+  "donne": [
+   "cf"
+  ]
+ },
+ "p-td": {
+  "freq": "mensuel",
+  "jour": 26,
+  "registre": "Tchad, OHADA et OAPI, partiel",
+  "donne": [
+   "td"
+  ]
+ },
+ "p-sd": {
+  "freq": "mensuel",
+  "jour": 27,
+  "registre": "Soudan, agréments, partiel",
+  "donne": [
+   "sd"
+  ]
+ },
+ "p-ss": {
+  "freq": "mensuel",
+  "jour": 4,
+  "registre": "Soudan du Sud, agréments, partiel",
+  "donne": [
+   "ss"
+  ]
+ },
+ "p-ps": {
+  "freq": "mensuel",
+  "jour": 5,
+  "registre": "Palestine, chambres, partiel",
+  "donne": [
+   "ps"
+  ]
+ },
+ "p-ye": {
+  "freq": "mensuel",
+  "jour": 6,
+  "registre": "Yémen, chambres, partiel",
+  "donne": [
+   "ye"
+  ]
+ },
+ "p-sy": {
+  "freq": "mensuel",
+  "jour": 7,
+  "registre": "Syrie, agréments, partiel",
+  "donne": [
+   "sy"
+  ]
+ },
+ "p-sr": {
+  "freq": "mensuel",
+  "jour": 8,
+  "registre": "Suriname, registre TVA, partiel",
+  "donne": [
+   "sr"
+  ]
+ },
+ "p-gy": {
+  "freq": "mensuel",
+  "jour": 9,
+  "registre": "Guyana, contenu local et marchés publics, partiel",
+  "donne": [
+   "gy"
+  ]
+ },
+ "p-tt": {
+  "freq": "mensuel",
+  "jour": 10,
+  "registre": "Trinité, concessionnaires, partiel",
+  "donne": [
+   "tt"
+  ]
+ },
+ "p-ky": {
+  "freq": "mensuel",
+  "jour": 6,
+  "registre": "Caïmans, FATCA, SEC, avis de radiation, partiel",
+  "donne": [
+   "ky"
+  ]
+ },
+ "p-vg": {
+  "freq": "mensuel",
+  "jour": 8,
+  "registre": "Îles Vierges britanniques, FATCA, SEC, partiel",
+  "donne": [
+   "vg"
+  ]
+ },
+ "p-bm": {
+  "freq": "mensuel",
+  "jour": 8,
+  "registre": "Bermudes, FATCA, SEC, Gazette, partiel",
+  "donne": [
+   "bm"
+  ]
+ },
+ "p-gi": {
+  "freq": "mensuel",
+  "jour": 8,
+  "registre": "Gibraltar, FATCA, SEC, partiel",
+  "donne": [
+   "gi"
+  ]
+ },
+ "p-tc": {
+  "freq": "mensuel",
+  "jour": 8,
+  "registre": "Turques-et-Caïques, avis et licences, partiel",
+  "donne": [
+   "tc"
+  ]
+ },
+ "p-bn": {
+  "freq": "mensuel",
+  "jour": 16,
+  "registre": "Brunei, listes du bâtiment, partiel",
+  "donne": [
+   "bn"
+  ]
+ },
+ "p-mo": {
+  "freq": "mensuel",
+  "jour": 17,
+  "registre": "Macao, Boletim Oficial jusqu'en 2024 et licences, partiel",
+  "donne": [
+   "mo"
+  ]
+ },
+ "p-nr": {
+  "freq": "mensuel",
+  "jour": 18,
+  "registre": "Nauru, Gazette, partiel",
+  "donne": [
+   "nr"
+  ]
+ },
+ "p-ck": {
+  "freq": "mensuel",
+  "jour": 19,
+  "registre": "Îles Cook, tourisme et agréments, partiel",
+  "donne": [
+   "ck"
+  ]
+ },
+ "p-bj": {
+  "freq": "mensuel",
+  "jour": 20,
+  "registre": "Bénin, OAPI et marchés publics, partiel",
+  "donne": [
+   "bj"
+  ]
+ },
+ "p-gu": {
+  "freq": "mensuel",
+  "jour": 4,
+  "registre": "Guam, listes locales et fédérales, partiel",
+  "donne": [
+   "gu"
+  ]
+ },
+ "p-mp": {
+  "freq": "mensuel",
+  "jour": 7,
+  "registre": "Mariannes du Nord, annuaire du registre (sociétés actives), partiel",
+  "donne": [
+   "mp"
+  ]
+ },
+ "p-as": {
+  "freq": "mensuel",
+  "jour": 7,
+  "registre": "Samoa américaines, listes fédérales, partiel",
+  "donne": [
+   "as"
+  ]
+ },
+ "p-fm": {
+  "freq": "mensuel",
+  "jour": 7,
+  "registre": "Micronésie, listes fédérales, partiel",
+  "donne": [
+   "fm"
+  ]
+ },
+ "p-sz": {
+  "freq": "mensuel",
+  "jour": 25,
+  "registre": "Eswatini, recherche de noms du registre (données de 2020), partiel",
+  "donne": [
+   "sz"
+  ]
+ },
+ "p-bw": {
+  "freq": "mensuel",
+  "jour": 26,
+  "registre": "Botswana, licences et tourisme, partiel",
+  "donne": [
+   "bw"
+  ]
+ },
+ "p-sm": {
+  "freq": "mensuel",
+  "jour": 27,
+  "registre": "Saint-Marin, annuaire de la chambre, partiel",
+  "donne": [
+   "sm"
+  ]
+ },
+ "p-ad": {
+  "freq": "mensuel",
+  "jour": 4,
+  "registre": "Andorre, Bulletin officiel, partiel",
+  "donne": [
+   "ad"
+  ]
+ },
+ "p-bz": {
+  "freq": "mensuel",
+  "jour": 5,
+  "registre": "Belize, avis de radiation, partiel",
+  "donne": [
+   "bz"
+  ]
+ },
+ "p-ag": {
+  "freq": "mensuel",
+  "jour": 6,
+  "registre": "Antigua, Gazette, partiel",
+  "donne": [
+   "ag"
+  ]
+ },
+ "p-kn": {
+  "freq": "mensuel",
+  "jour": 7,
+  "registre": "Saint-Christophe, TVA, partiel",
+  "donne": [
+   "kn"
+  ]
+ },
+ "p-gd": {
+  "freq": "mensuel",
+  "jour": 8,
+  "registre": "Grenade, Gazette et marchés publics, partiel",
+  "donne": [
+   "gd"
   ]
  }
 }

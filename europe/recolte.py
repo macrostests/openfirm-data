@@ -325,6 +325,8 @@ def ecrire(cc, df, extra=None):
     st = {"pays": cc, "total": int(len(df)), "actives": int((df["statut"] == "actif").sum()),
           "radiees": int((df["statut"] == "radie").sum()), "lu_le": time.strftime("%Y-%m-%d")}
     st.update(extra or {})
+    if par_pays(cc):   # plusieurs fichiers de pays écrivent la date en dur
+        st["lu_le"] = time.strftime("%Y-%m-%d")
     json.dump(st, open(f"{SORTIE}/{cc}/stats.json", "w"), ensure_ascii=False, indent=1)
     print(json.dumps(st, ensure_ascii=False), flush=True)
 
@@ -662,13 +664,14 @@ def gleif():
     NATIONAUX = {"ma", "pa", "gt", "ir", "az", "by", "bd", "ve", "et", "sa", "mm", "bo", "qa", "za", "vn", "tr", "pk", "rs", "bg", "ke", "eg", "mh", "ru", "nz", "zm", "ph", "nl", "it", "ae", "my", "om", "tz", "tn", "vu", "cg", "ga", "td", "ch", "gb", "fr", "no", "ie", "ee", "lv", "fi", "cz", "sk", "se", "si", "au", "br", "ca", "sg", "jp", "ar", "pe", "ec",
                  "py", "il", "tw", "cl", "md", "cy", "mt", "mx", "co", "es", "pl", "us", "do",
                  "de", "lt", "ua", "is", "ro", "mn", "ba", "lu", "al", "hk", "tg", "li", "cm", "gn", "so", "am", "ws", "sb", "uz", "pf", "ne", "cu", "kr", "be", "ge", "bs", "pr", "mk", "nu", "ai", "na", "iq", "bb", "la", "cw", "vi", "lc", "dm", "vc", "gp", "mq", "gf", "re", "pm", "yt", "bl", "mf", "ax", "sj", "nf", "cx", "cc", "mu", "ml",
-                 "lk", "fk", "uy", "fj", "ao", "bt", "jm", "gh", "ng", "lr", "gr", "pt", "dk", "hu", "hr", "id", "th", "in", "ug", "to", "cr", "kz", "aw", "fo", "me", "mc", "gg", "ls", "at", "bf", "ci"}   # 21.12 : sans eux, la mise à jour GLEIF du samedi écrasait leur registre national
+                 "lk", "fk", "uy", "fj", "ao", "bt", "jm", "gh", "ng", "lr", "gr", "pt", "dk", "hu", "hr", "id", "th", "in", "ug", "to", "cr", "kz", "aw", "fo", "me", "mc", "gg", "ls", "at", "bf", "ci",
+                 "ad", "af", "ag", "as", "bi", "bj", "bm", "bn", "bq", "bw", "bz", "cd", "cf", "ck", "cv", "dj", "dz", "er", "fm", "gd", "gi", "gl", "gm", "gu", "gw", "gy", "hn", "im", "je", "jo", "kg", "kh", "km", "kn", "kw", "ky", "lb", "ly", "mg", "mo", "mp", "mr", "mv", "mw", "mz", "ni", "np", "nr", "pg", "ps", "rw", "sc", "sd", "sm", "sn", "sr", "ss", "sv", "sy", "sz", "tc", "tj", "tm", "tt", "vg", "xk", "ye", "zw"}   # 21.12 : sans eux, la mise à jour GLEIF du samedi écrasait leur registre national
     socle = {}; proteges = []
     for cc, g in d.groupby(d["Entity.LegalAddress.Country"].fillna("").str.lower()):
         if len(cc) != 2 or cc in NATIONAUX:
             continue
         a_nous = r2_json(f"{cc}/stats.json")   # 23.12 : une base nationale, même oubliée dans NATIONAUX, n'est jamais remplacée par le socle (une panne R2 arrête la tâche)
-        if a_nous and "GLEIF" not in (a_nous.get("source") or ""):
+        if a_nous and (par_pays(cc) or not (a_nous.get("source") or "").startswith("GLEIF (socle")):   # 1.01.2027 : « GLEIF » cité parmi les sources d'une base nationale ne la livre plus au socle
             proteges.append(cc); continue
         out = pd.DataFrame({"pays": cc, "numero": g["LEI"], "nom": g["Entity.LegalName"], "forme_brute": g["Entity.LegalForm.EntityLegalFormCode"],
                             "statut": g["Entity.EntityStatus"].map({"ACTIVE": "actif", "INACTIVE": "radie"}).fillna("autre"),
@@ -5841,24 +5844,62 @@ def sondes81():   # 22.12 (17h15) : Bolivie, la page « Directorio de Unidades E
         b, h, d = voir("bo", u, h={"Referer": "https://miempresa.seprec.gob.bo/", "Accept": "application/json"}); c = (b or b"").decode("utf-8", "replace"); print(f"[bo] direct {u} : {d:.1f}s {len(c)} ; {re.findall(r'\"(?:total|count|cantidad)[A-Za-z]*\":[0-9]+', c)[:4]} ; clés {sorted(set(re.findall(r'\"([A-Za-z_]+)\":', c[:60000])))[:60]} ; {masque(c[:700])}", flush=True)
 
 
-def permis(u, regles={}):
-    """22.12 : lit robots.txt avant toute demande et l'applique (la sonde 82 a interrogé /api/ de deux portails, Panama et Tây Ninh, malgré leur robots.txt : rien n'a été gardé).
-    Fichier absent (4xx) = permis ; fichier illisible = refus."""
-    import urllib.robotparser
+class Robots:
+    """1.01.2027 : règles de robots.txt selon la RFC 9309. Le lecteur de Python ignorait les groupes « User-agent: * » répétés et les jokers au milieu d'une règle (Maurice, Madagascar).
+    Groupes du même agent réunis, jokers * et $, la règle la plus longue gagne, Allow à égalité."""
+
+    def __init__(self, texte="", refus=False):
+        self.refus, self.regles, self.delai = refus, [], 0
+        nom = UA["User-Agent"].split("/")[0].strip().lower(); G, agents, suite = {}, [], False
+        for l in texte.splitlines():
+            k, _, v = l.split("#")[0].partition(":"); k, v = k.strip().lower(), v.strip()
+            if k == "user-agent":
+                agents = agents + [v.lower()] if suite else [v.lower()]; suite = True
+                for a in agents:
+                    G.setdefault(a, [])
+            elif k in ("allow", "disallow", "crawl-delay"):
+                suite = False
+                for a in agents:
+                    G[a].append((k, v))
+        for k, v in next((G[a] for a in G if a != "*" and a and a == nom), G.get("*", [])):
+            if k == "crawl-delay":
+                try:
+                    self.delai = max(self.delai, float(v.replace(",", ".")))
+                except ValueError:
+                    pass
+            elif v:
+                fin = v.endswith("$"); w = self.norme(v[:-1] if fin else v)
+                self.regles.append((len(w.rstrip("*")), k == "allow", re.compile(".*".join(re.escape(x) for x in w.split("*")) + ("$" if fin else ""))))
+
+    @staticmethod
+    def norme(c):
+        return urllib.parse.quote(urllib.parse.unquote(c), safe="/*?=&;:@!$'()+,~%#[]")
+
+    def can_fetch(self, _, u):
+        if self.refus:
+            return False
+        q = urllib.parse.urlsplit(u); c = self.norme((q.path or "/") + ("?" + q.query if q.query else ""))
+        m = [(n, ok) for n, ok, r in self.regles if r.match(c)]
+        return max(m)[1] if m else True
+
+
+def robots(u, regles={}):   # Robots du site de u, lu une fois ; absent (4xx) = permis ; 401, 403, 429 ou illisible = refus
     q = urllib.parse.urlsplit(u); b = f"{q.scheme}://{q.netloc}"
     if b not in regles:
-        r = urllib.robotparser.RobotFileParser()
         try:
             time.sleep(1)
             with urllib.request.urlopen(urllib.request.Request(b + "/robots.txt", headers=UA), timeout=60) as x:
-                t = x.read(200000).decode("utf-8-sig", "replace")   # 31.12 : marque BOM en tête ; « Disallow: /* » vaut « Disallow: / »
-                r.parse([] if "html" in (x.headers.get("Content-Type") or "") else [re.sub(r"(?i)^(\s*(?:dis)?allow\s*:\s*/)\*+\s*(?:#.*)?$", r"\1", l) for l in t.splitlines()])
+                t = x.read(200000).decode("utf-8-sig", "replace"); regles[b] = Robots("" if "html" in (x.headers.get("Content-Type") or "") else t)
         except urllib.error.HTTPError as e:
-            r.parse([]) if e.code in (404, 410) or (400 <= e.code < 500 and e.code not in (401, 403, 429)) else setattr(r, "disallow_all", True)
+            regles[b] = Robots(refus=not (400 <= e.code < 500 and e.code not in (401, 403, 429)))
         except Exception:
-            r.disallow_all = True
-        r.modified(); regles[b] = r
-    return regles[b].can_fetch(UA["User-Agent"], u)
+            regles[b] = Robots(refus=True)
+    return regles[b]
+
+
+def permis(u):
+    """22.12 : lit robots.txt avant toute demande et l'applique (la sonde 82 a interrogé /api/ de deux portails, Panama et Tây Ninh, malgré leur robots.txt : rien n'a été gardé)."""
+    return robots(u).can_fetch(None, u)
 
 
 def grouper(S, n=10):   # sonde groupée : robots.txt d'abord, puis la page ; formes seulement (liens de fichiers, champs, texte général de la page)
@@ -13165,6 +13206,9 @@ PAYS = {"peppol-pays": peppol_pays, "sondes240": sondes240, "sondes239": sondes2
         "py": paraguay, "mx": mexique, "in": inde,
         "co": colombie, "us-ia": us_ia, "ca-bc": lambda: recent("ca-bc", 25) or ca_bc(), "do": rep_dominicaine, "mt": malte, "md": moldavie2, "jo": jordanie, "sondes": sondes_monde, "th": thailande, "de": allemagne_lei, "de-socle": allemagne, "es": espagne, "pl": pologne, "sondes5": sondes5, "sondes2": sondes2, "sondes3": sondes3, "is": islande, "sondes4": sondes4}
 
+_URLOPEN = urllib.request.urlopen   # un fichier de pays peut le remplacer (certificat intermédiaire manquant) : Poli suit alors son choix
+
+
 class Refus(Exception):
     pass
 
@@ -13172,10 +13216,20 @@ class Refus(Exception):
 class Poli:
     """31.12 : lecture polie pour les fichiers par pays. robots.txt d'abord, une demande par seconde et par site, arrêt définitif du site au premier refus
     (401, 403, 407, 418, 429, 451, 999, page anti-robot ou captcha même en code 200). Rend (code, en-têtes, octets). Un 404 ou un 500 est rendu, pas levé."""
-    REFUS = re.compile(rb"(?i)request rejected|access denied|attention required|just a moment\.\.\.|cf-chl|cf_chl|_incapsula_|sucuri website firewall|radware|captcha-delivery|px-captcha|unusual traffic|verify you are (?:a )?human")
+    REFUS = re.compile(rb"(?i)request rejected|access denied|attention required|just a moment\.\.\.|cf-chl|cf_chl|_incapsula_|sucuri website firewall|radware|captcha-delivery|px-captcha|unusual traffic|one moment, please|request is being verified|you are being redirected|verify you are (?:a )?human")
 
     def __init__(self, pause=1.1, accord=()):   # accord : sites dont Louis a autorisé la lecture malgré leur robots.txt (carte, date notée dans le fichier du pays)
         self.pause, self.accord, self.vu, self.morts = pause, set(accord), {}, {}
+        P = self
+
+        class Renvoi(urllib.request.HTTPRedirectHandler):   # 1.01 : un renvoi vers un autre site (ou un dossier interdit) est contrôlé comme une demande directe
+            def redirect_request(self, req, fp, code, msg, headers, newurl):
+                h = urllib.parse.urlsplit(newurl).netloc
+                if h in P.morts or (h not in P.accord and not permis(newurl)):
+                    raise Refus(f"{h} : renvoi non suivi, robots.txt interdit ou illisible")
+                P.vu[h] = time.time()
+                return super().redirect_request(req, fp, code, msg, headers, newurl)
+        self.ouvre = urllib.request.build_opener(Renvoi)
 
     def lire(self, url, data=None, entetes=None, timeout=120, maxi=None):
         h = urllib.parse.urlsplit(url).netloc
@@ -13183,13 +13237,13 @@ class Poli:
             raise Refus(f"{h} : arrêté ({self.morts[h]})")
         if h not in self.accord and not permis(url):
             raise Refus(f"{h} : robots.txt interdit ou illisible")
-        time.sleep(max(0, self.pause - (time.time() - self.vu.get(h, 0)))); self.vu[h] = time.time()
+        time.sleep(max(0, max(self.pause, 0 if h in self.accord else min(robots(url).delai, 30)) - (time.time() - self.vu.get(h, 0)))); self.vu[h] = time.time()
         try:
-            with urllib.request.urlopen(urllib.request.Request(url, data=data, headers={**UA, **(entetes or {})}), timeout=timeout) as r:
+            with (self.ouvre.open if urllib.request.urlopen is _URLOPEN else urllib.request.urlopen)(urllib.request.Request(url, data=data, headers={**UA, **(entetes or {})}), timeout=timeout) as r:
                 b = r.read(maxi) if maxi else r.read(); c, e = r.status, r.headers
         except urllib.error.HTTPError as x:
             c, e, b = x.code, x.headers, x.read(20000)
-        if c in (401, 403, 407, 418, 429, 451, 999) or (len(b) < 60000 and self.REFUS.search(b)):
+        if c in (401, 403, 407, 418, 429, 451, 999) or (c == 202 and len(b) < 5000) or (len(b) < 60000 and self.REFUS.search(b)):
             self.morts[h] = f"HTTP {c}"; raise Refus(f"{h} : refus, HTTP {c}")
         return c, e, b
 
