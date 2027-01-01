@@ -130,6 +130,13 @@ def esef():
     # Le dépôt de l'exercice prime sur la colonne comparative du suivant
     c.execute("""COPY (SELECT * EXCLUDE (depot), depot, 'filings.xbrl.org (rapports ESEF officiels)' AS source FROM brut QUALIFY row_number() OVER (PARTITION BY lei, fin ORDER BY exercice_du_depot DESC, depot DESC) = 1
         ORDER BY lei, fin) TO '/tmp/f.parquet' (FORMAT parquet, COMPRESSION zstd)""")
+    # Erreurs d'échelle dans les rapports eux-mêmes : la ligne reste, marquée « suspect », pour ne jamais l'afficher sans relecture
+    c.execute('''COPY (WITH f AS (SELECT * FROM '/tmp/f.parquet'), m AS (SELECT lei, median(total_actif) m, count(total_actif) n FROM f GROUP BY 1)
+        SELECT f.*, coalesce((n >= 3 AND total_actif > 0 AND (total_actif > 100 * m OR total_actif < m / 100)) OR (total_actif > 0 AND chiffre_affaires > 200 * total_actif)
+            OR (devise IN ('EUR', 'USD', 'GBP', 'CHF', 'DKK', 'SEK', 'NOK', 'PLN') AND greatest(coalesce(total_actif, 0), coalesce(chiffre_affaires, 0)) > 2e13), false) AS suspect
+        FROM f JOIN m USING (lei) ORDER BY lei, fin) TO '/tmp/g.parquet' (FORMAT parquet, COMPRESSION zstd)''')
+    os.replace("/tmp/g.parquet", "/tmp/f.parquet")
+    print("lignes, suspectes :", c.execute("SELECT count(*), count_if(suspect) FROM '/tmp/f.parquet'").fetchone())
     print("comptes, groupes, avec chiffre d'affaires, avec actif :", c.execute("SELECT count(*), count(DISTINCT lei), count(DISTINCT CASE WHEN chiffre_affaires IS NOT NULL THEN lei END), count(DISTINCT CASE WHEN total_actif IS NOT NULL THEN lei END) FROM '/tmp/f.parquet'").fetchone())
     s3.upload_file("/tmp/f.parquet", SEAU, f"{RACINE}monde/comptes_lei.parquet")
 
