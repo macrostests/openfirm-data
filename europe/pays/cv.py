@@ -30,11 +30,13 @@ def voir(P, u, motif=None, n=60, lignes=40):
 
 
 def sonde(R):
-    P = R.Poli(); S = "https://www.bcv.cv/pt/Supervisao/"; q = lambda u: urllib.parse.quote(u, safe=":/?=&%")
-    for u in ("MicroPrudencial/Bancos 2/Paginas/Bancos2.aspx", "MicroPrudencial/Seguros 2/Paginas/Seguros2.aspx", "Instituições Financeiras Supervisionadas/Enderecos dos Bancos/Paginas/EnderecosFAQs.aspx", "Instituições Financeiras Supervisionadas/ifarc/Paginas/instituicoesrevogadas.aspx"):
-        b = voir(P, q(S + u), "pdf|xls|lista|mediador|autoriz|registad|institui", 60).decode("utf-8", "replace"); t = txt(b); i = t.find("Supervisionadas"); print("CORPS", t[i:i + 200], "...", t[-5000:-800])
-    A = "https://www.arme.cv/index.php/"
-    for u in ("postal-2/operadores-empresas-reguladas", "combustiveis-2/operadores-empresas-reguladas", "agua/operadores-empresas-reguladas", "urbanos-de-passageiros/operadores-empresas-reguladas"):
-        b = voir(P, A + u, "operador|lista|pdf|download", 40).decode("utf-8", "replace"); print("CORPS", txt(b)[1500:3500])
-    for u in ("https://www.eris.cv/index.php/setor-farmaceutico/licenciamento-farmaceutico", "https://www.eris.cv/index.php/setor-alimentar/licenciamento-sanitario", "https://www.ccs.org.cv/index.php/pt/empresas-2/services-2", "https://www.ccs.org.cv/index.php/pt/component/sppagebuilder/page/369", "https://www.ccs.org.cv/index.php/pt/licenciamento-comercial", "https://www.aac.cv/operador-aereo"):
-        b = voir(P, u, "list|farmac|estabelec|associad|licen|pdf|download|termos|operador", 50).decode("utf-8", "replace"); print("CORPS", txt(b)[1000:4000])
+    P = R.Poli(); S = "https://www.bcv.cv/pt/Supervisao/Instituições Financeiras Supervisionadas/"; q = lambda u: urllib.parse.quote(u, safe=":/?=&%")
+    b = P.lire(q(S + "Enderecos dos Bancos/Paginas/EnderecosFAQs.aspx"))[2].decode("utf-8", "replace")
+    print("DATES", len(re.findall("Data de Constitui", b)), "SEDE", len(re.findall("Sede", b)))
+    for m in list(re.finditer("Data de Constitui", b))[:3] + list(re.finditer("Data de Constitui", b))[-2:]:
+        print("BRUT", re.sub(r"\s+", " ", b[max(0, m.start() - 900):m.start() + 500]), "\n")
+    print("TITRES", [(a, txt(c)[:110]) for a, c in re.findall(r"(?is)<(h[1-6]|button|summary)\b[^>]*>(.*?)</\1>", b)][:150])
+    b = P.lire(q(S + "ifarc/Paginas/instituicoesrevogadas.aspx"))[2].decode("utf-8", "replace"); i = b.find("Promotora"); print("\nREVOG", re.sub(r"\s+", " ", b[i - 800:i + 2500])); t = txt(b); i = t.find("A Promotora"); print("TEXTE", t[i:i + 7000])
+    b = P.lire(q(S + "Agentes prestadores de serviço de pagamento/Paginas/Agentes-Prestadores-de-Serviços-de-Pagamento-.aspx"))[2].decode("utf-8", "replace"); t = txt(b); i = t.rfind("Agentes Prestadores de Serviço de Pagamento"); print("\nAGENTS", len(t), t[i:i + 3000]); print(re.findall(r'(?i)href="([^"]+\.(?:pdf|xlsx?|docx?)[^"]*)"', b)[:20])
+    for u in ("https://www.eris.cv/index.php/setor-saude/estabelecimentos-prestadores-de-cuidados-de-saude", "https://www.eris.cv/index.php/setor-farmaceutico/regulacao-economica"):
+        b = voir(P, u, "farmac|estabelec|list|download", 60).decode("utf-8", "replace"); t = txt(b); i = t.find("Linkedin Share"); print("CORPS", t[i:i + 2500])
