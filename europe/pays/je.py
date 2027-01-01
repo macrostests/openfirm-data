@@ -174,7 +174,7 @@ def assembler(R, cc):
                     r["numero_registre"] = n
             inscrire(r, n, autres)
         print(f"[{cc}] {lire.__name__} : {len(S)} lues, {pn} déjà connues par le numéro, {pm} par le nom ou le LEI, {nv} ajoutées ; base {len(B)}", flush=True)
-    d = pd.DataFrame(B); d = d.drop_duplicates("id"); d["ville"] = d["ville"].map(ville); X = [c for c in d.columns if c.startswith("x_")]; d = d[R.COLS + X]
+    d = pd.DataFrame(B, dtype="object"); d = d.where(d.notna(), None); d = d.drop_duplicates("id"); d["ville"] = [ville(v) if isinstance(v, str) else None for v in d["ville"]]; X = [c for c in d.columns if c.startswith("x_")]; d = d[R.COLS + X]
     print(f"[{cc}] total {len(d)}, avec numéro de registre {int(d['numero_registre'].notna().sum())}, sans nom {int(d['nom'].isna().sum())}, ville {int(d['ville'].notna().sum())}, statuts {d['statut'].value_counts().to_dict()} ; remplissage {({c: int(d[c].notna().sum()) for c in X})}", flush=True)
     return d
 
