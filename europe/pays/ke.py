@@ -7,19 +7,20 @@ Ni dirigeant, ni téléphone, ni adresse électronique."""
 import hashlib, io, re, json, subprocess, time, urllib.request, urllib.error, urllib.parse
 
 
-def lire(R, u, m=6000000, t=90, muet=False, **h):
-    if not R.permis(u):
-        print(f"[ke] {u} : robots.txt interdit", flush=True); return None, ""
-    time.sleep(1.2)
+POLI = []
+
+
+def lire(R, u, muet=False):
+    """Toutes les demandes passent par R.Poli : robots.txt, une seconde par site, arrêt définitif du site au premier refus."""
+    POLI or POLI.append(R.Poli())
     try:
-        with urllib.request.urlopen(urllib.request.Request(u, headers={**R.UA, **h}), timeout=t) as r:
-            b = r.read(m); muet or print(f"[ke] {u} : {r.status} {r.headers.get('Content-Type')} {len(b)} o ; {r.geturl() if r.geturl() != u else ''}", flush=True)
-            return b, r.headers.get("Content-Type") or ""
-    except urllib.error.HTTPError as e:
-        print(f"[ke] {u} : HTTP {e.code} {e.headers.get('server')} {e.headers.get('cf-mitigated')}", flush=True)
-    except Exception as e:
-        print(f"[ke] {u} : {type(e).__name__} {str(e)[:120]}", flush=True)
-    return None, ""
+        c, e, b = POLI[0].lire(u)
+    except R.Refus as x:
+        muet or print(f"[ke] {x}", flush=True); return None, ""
+    except Exception as x:
+        print(f"[ke] {u} : {type(x).__name__}", flush=True); return None, ""
+    muet or print(f"[ke] {u.split('?wpdmdl')[0]} : {c} {len(b)} o", flush=True)
+    return (b, e.get("Content-Type") or "") if c == 200 else (None, "")
 
 
 def masque(t):
@@ -30,7 +31,6 @@ def pdf(b, nom):
     import subprocess
     open("/tmp/g.pdf", "wb").write(b); subprocess.run("which pdftotext >/dev/null || (sudo apt-get -qq update && sudo apt-get -qq install -y poppler-utils) >/dev/null 2>&1; pdftotext -layout /tmp/g.pdf /tmp/g.txt; pdftotext /tmp/g.pdf /tmp/h.txt", shell=True)
     t = open("/tmp/g.txt", encoding="utf8", errors="replace").read(); h = open("/tmp/h.txt", encoding="utf8", errors="replace").read()
-    print(f"   {nom} : texte {len(t)} ; Companies Act {len(re.findall('COMPANIES ACT', t))} ; dissol {len(re.findall('(?i)dissol', t))} ; struck {len(re.findall('(?i)struck off', t))}", flush=True)
     return t, h
 
 
@@ -112,6 +112,21 @@ def lieu(a):
     return (m.group(1), propre(m.group(2) or "").upper() or None) if m else (None, None)
 
 
+def ville_propre(v):
+    """Le nom seul : vide si la case contient un chiffre (date, boîte postale) ou un mois."""
+    v = re.sub(r"(?i)\s+city$", "", propre(v)) if isinstance(v, str) else ""
+    if len(v) < 3 or re.search(r"\d", v) or re.match(r"(?i)(?:january|february|march|april|may|june|july|august|september|october|november|december|limited|ltd|p\.?\s?o)\b", v):
+        return None
+    return v
+
+
+def individuelle(nom, connu):
+    """Faux si le nom porte une forme de société ; sinon ce que dit la source ; sinon vide (inconnu)."""
+    if re.search(r"(?i)\b(?:ltd|limited|plc|llp|inc|sacco|co-?operative|society)\b", str(nom)):
+        return False
+    return True if connu is True or connu == 1 else None
+
+
 def fichiers_kerra(R):
     n = {}
     for q in ("Report", "registered", "prequalified", "suppliers", "supplies"):
@@ -129,14 +144,11 @@ def fichiers_kerra(R):
     return F
 
 
-COMTES = "Baringo Bomet Bungoma Busia Marakwet Embu Garissa Homa Isiolo Kajiado Kakamega Kericho Kiambu Kilifi Kirinyaga Kisii Kisumu Kitui Kwale Laikipia Lamu Machakos Makueni Mandera Marsabit Meru Migori Mombasa Muranga Nairobi Nakuru Nandi Narok Nyamira Nyandarua Nyeri Samburu Siaya Taita Tana Tharaka Nzoia Turkana Uasin Vihiga Wajir Pokot".split()
-
-
 def pharmacies(R, ajoute, LP):
-    """Pharmacy and Poisons Board : registre public des établissements (page LicenseStatus). La liste sans recherche s'arrête à environ 240 lignes : on cherche comté par comté."""
+    """Pharmacy and Poisons Board : registre public des établissements (page LicenseStatus). La liste sans recherche s'arrête à environ 240 lignes ; la recherche par comté n'en donne pas plus."""
     for f in ("retail", "wholesale", "manufacturer"):
         vus = set(); total = 0
-        for q in [""] + (COMTES if f != "manufacturer" else []):
+        for q in [""]:
             for i in range(0, 1000, 100):
                 b, _ = lire(R, f"https://practice.pharmacyboardkenya.org/ajax/public?fetch=facilities&ftype={f}&draw=1&start={i}&length=100&search%5Bvalue%5D={q}&search%5Bregex%5D=false", muet=True)
                 try:
@@ -163,11 +175,11 @@ def lignes(R, limite=None):
             return
         L.append({"numero": numero or interne(nom), "nom": nom, "source": source, "licence": licence, **k})
     # 1. fournisseurs de l'État 2019 (numéro au registre)
-    b, _ = lire(R, "https://open.africa/dataset/c73fc0c9-2deb-42d9-92ed-65928c683ac7/resource/882cbae3-6547-4039-9f83-4970a4224d58/download/ke_registered_suppliers-03-2019.csv", 60000000)
+    b, _ = lire(R, "https://open.africa/dataset/c73fc0c9-2deb-42d9-92ed-65928c683ac7/resource/882cbae3-6547-4039-9f83-4970a4224d58/download/ke_registered_suppliers-03-2019.csv")
     d = P.read_csv(io.BytesIO(b), dtype=str, encoding_errors="replace"); print("[ke] types", d["Business Type"].value_counts().to_dict(), "numéros", d["Business No."].map(lambda x: masque(str(x))[:18]).value_counts().head(12).to_dict(), flush=True)
     for r in d.to_dict("records"):
         n, t = str(r["Business No."]).strip(), str(r["Business Type"] or "")
-        ajoute("Public Procurement Information Portal, fournisseurs inscrits, mars 2019 (openAFRICA)", "Creative Commons Attribution", str(r["Name"]), n if re.search(r"\d{3}", n) else None, numero_registre=n, forme_brute="Business name" if n.upper().startswith("BN") else "Limited liability partnership" if n.upper().startswith("LLP") else "Company" if re.match(r"(?i)(PVT|CPR|C\.|CPF|PRV|PLC)", n) else None, date_debut=r["Reg. Date"] if re.fullmatch(r"(?:19|20)\d\d-\d\d-\d\d", str(r["Reg. Date"])) else None, x_region=r["County"], individuelle=n.upper().startswith("BN"))
+        ajoute("Public Procurement Information Portal, fournisseurs inscrits, mars 2019 (openAFRICA)", "Creative Commons Attribution", str(r["Name"]), n if re.search(r"\d{3}", n) else None, numero_registre=n, forme_brute="Business name" if n.upper().startswith("BN") else "Limited liability partnership" if n.upper().startswith("LLP") else "Company" if re.match(r"(?i)(PVT|CPR|C\.|CPF|PRV|PLC)", n) else None, date_debut=r["Reg. Date"] if re.fullmatch(r"(?:19|20)\d\d-\d\d-\d\d", str(r["Reg. Date"])) else None, x_region=r["County"], individuelle=True if n.upper().startswith("BN") else None)
     # 2. eau et forages 2018
     A = "https://open.africa/dataset/e49facbd-cd90-4997-805d-47a7be2b65a6/resource/"
     for u, act in (("6f53da3e-d89a-419b-8a0a-fdd03356ade4/download/borehole_drilling_contractors_2018.csv", "Borehole drilling contractor"), ("dd76cee5-7bd8-4899-a985-74409a717000/download/licenced_dam_contractors_2018.csv", "Dam construction contractor"), ("08aa2285-c208-4f72-b286-688caed10594/download/water_supply_sewerage_irigation_contractors_2018.csv", "Water supply, sewerage and irrigation contractor")):
@@ -180,12 +192,12 @@ def lignes(R, limite=None):
     LP = "licence non précisée (liste officielle publiée)"
     # 3. établissements de santé privés
     for u in ("getLicensedPrivateHealthFacilities", "getLicensedFaithBasedHealthFacilities", "getClosedHealthFacilities"):
-        b, _ = lire(R, f"https://registers.kmpdc.go.ke/healthFacilities/{u}/", 60000000); c = (b or b"").decode("utf-8", "replace"); k = 0
+        b, _ = lire(R, f"https://registers.kmpdc.go.ke/healthFacilities/{u}/"); c = (b or b"").decode("utf-8", "replace"); k = 0
         for l in re.findall(r"(?s)<tr[^>]*>(.*?)</tr>", c):
             import html as H
             v = [propre(H.unescape(re.sub("<[^>]+>", " ", x))) for x in re.findall(r"(?s)<td[^>]*>(.*?)</td>", l)]
             if len(v) >= 9 and v[0].isdigit() and "PUBLIC" not in v[4].upper():
-                p = lieu(v[3]); k += 1; ajoute("Kenya Medical Practitioners and Dentists Council, établissements de santé", LP, v[1], interne(v[1], v[7]), activite_brute=v[5], code_postal=p[0], ville=p[1], x_region=v[7], x_niveau=v[6], x_situation_licence=v[8], individuelle=bool(re.match(r"(?i)(dr|prof)\b", v[1])))
+                p = lieu(v[3]); k += 1; ajoute("Kenya Medical Practitioners and Dentists Council, établissements de santé", LP, v[1], interne(v[1], v[7]), activite_brute=v[5], code_postal=p[0], ville=p[1], x_region=v[7], x_niveau=v[6], x_situation_licence=v[8], individuelle=True if re.match(r"(?i)(dr|prof)\b", v[1]) else None)
         print(f"[ke] KMPDC {u} : {k}", flush=True)
     pharmacies(R, ajoute, LP)
     # 4. listes numérotées
@@ -199,7 +211,7 @@ def lignes(R, limite=None):
     k = "https://www.kra.go.ke/images/publications/"
     for us, src, act in ((kis, "Comté de Kisumu, fournisseurs inscrits", None), (ca, "Communications Authority of Kenya, registre des titulaires de licences", "Communications (licensee)"), ([k + "Customs-Agents-2024.pdf"], "Kenya Revenue Authority, agents en douane", "Customs agent"), ([k + "AEO-List-2026.pdf"], "Kenya Revenue Authority, opérateurs économiques agréés", None), (sas, "SASRA, coopératives d'épargne et de crédit autorisées", "SACCO society")):
         for u in us:
-            b, _ = lire(R, u, 120000000)
+            b, _ = lire(R, u)
             if not b or b[:4] != b"%PDF":
                 continue
             t, h = pdf(b, u[-50:]); Q = lit_numerotee(t); k0 = len(L)
@@ -213,7 +225,7 @@ def lignes(R, limite=None):
     # 5. KeRRA
     V = {}; F = fichiers_kerra(R)
     for u in F[:limite]:
-        b, _ = lire(R, u, 120000000)
+        b, _ = lire(R, u)
         if not b or b[:4] != b"%PDF":
             continue
         open("/tmp/g.pdf", "wb").write(b); subprocess.run(["pdftotext", "-layout", "/tmp/g.pdf", "/tmp/g.txt"]); Q = lit_kerra(open("/tmp/g.txt", encoding="utf8", errors="replace").read()); a0 = len(V)
@@ -238,40 +250,37 @@ def lignes(R, limite=None):
 
 
 def controle(d):
-    mots = re.compile(r"(?i)^(?:ltd|limited|company|co|contractors?|construction|enterprises?|general|services?|supplies|suppliers|investments?|kenya|and|&|of|the|works|clinic|medical|centre|p\.?o\.?|box|region|agencies|group|building|page|list|category|road|roads|supply|hospital|t/a|ta|holdings|solutions)$")
-    m = lambda n: " ".join(w if mots.match(w) else masque(w) for w in n.split())
     print("[ke] uniques", len(d), "par source", d["source"].value_counts().to_dict(), flush=True)
-    print("   longueurs", d["nom"].str.len().describe().round(1).to_dict(), "avec chiffres", int(d["nom"].str.contains(r"\d").sum()), "ltd", int(d["nom"].str.contains(r"(?i)\b(?:ltd|limited)\b").sum()), "remplis", d.notna().mean().round(2).to_dict(), flush=True)
-    for s, g in d.groupby("source"):
-        print("   ", s[:50], "| finissent par", g["nom"].str.split().str[-1].map(m).value_counts().head(14).to_dict(), "| longs", [m(x)[:150] for x in g["nom"].sort_values(key=lambda x: -x.str.len()).head(5)], "| hasard", [m(x) for x in g["nom"].sample(min(8, len(g)), random_state=1)], "| villes", g["ville"].nunique() if "ville" in g else 0, flush=True)
+    print("   longueur des noms", d["nom"].str.len().describe().round(1).to_dict(), "avec chiffres", int(d["nom"].str.contains(r"\d").sum()), "remplis", d.notna().mean().round(2).to_dict(), flush=True)
 
 
 def sonde(R):
-    B = "https://practice.pharmacyboardkenya.org/ajax/public?fetch=facilities&ftype=retail&draw=1" + "".join(f"&columns%5B{k}%5D%5Bdata%5D={k}&columns%5B{k}%5D%5Bname%5D=&columns%5B{k}%5D%5Bsearchable%5D=true&columns%5B{k}%5D%5Borderable%5D=true&columns%5B{k}%5D%5Bsearch%5D%5Bvalue%5D=&columns%5B{k}%5D%5Bsearch%5D%5Bregex%5D=false" for k in range(4)) + "&search%5Bvalue%5D=&search%5Bregex%5D=false"
-    vus = set()
-    for o in ("&order%5B0%5D%5Bcolumn%5D=0&order%5B0%5D%5Bdir%5D=asc", ""):
-        for st, n in ((0, 100), (100, 100), (200, 100), (300, 100), (5000, 100), (8300, 100), (100, 25)):
-            b, _ = lire(R, B + o + f"&start={st}&length={n}", muet=True)
-            try:
-                D = json.loads(b)["data"]; N = {str(x[0]) for x in D}; print("   ", bool(o), st, n, "lignes", len(D), "nouvelles", len(N - vus), "ordre", [str(x[0]).strip()[:2] for x in (D[:1] + D[-1:])], flush=True); vus |= N
-            except Exception as e:
-                print("   ", st, type(e).__name__, len(b or b""))
+    d = lignes(R, 3); controle(d); print(finir(R, d).tail(3).to_string())
+
+
+def finir(R, d):
+    """Réunion avec la base d'avant : une entreprise connue par une autre source garde son identifiant, aucune ligne ne disparaît."""
+    P = R.pd; d["pays"] = "ke"; d["statut"] = "autre"
+    R.r2().download_file("openfirm-site", "_state/europe/ke/entreprises.parquet", "/tmp/a.parquet"); a = P.read_parquet("/tmp/a.parquet")
+    print("[ke] avant correction : villes avec chiffre", int(a["ville"].fillna("").str.contains(r"\d").sum()), "; individuelle", a["individuelle"].value_counts(dropna=False).to_dict(), flush=True)
+    a["_n"] = a["nom"].fillna("").map(cle); d["_n"] = d["nom"].map(cle); a["_o"] = a["source"].fillna("").str.split(" + ", regex=False).str[0]; sources = set(d["source"])
+    u = a[~a["_o"].isin(sources)].drop_duplicates("_n").set_index("_n"); com = d["_n"].isin(u.index) & ~d["_n"].duplicated(); cles = d["_n"].where(com)
+    print(f"[ke] base d'avant {len(a)} ; {int(com.sum())} entreprises retrouvées par le nom", flush=True)
+    for c in ("lei", "numero_registre", "date_debut", "date_fin", "ville", "code_postal", "forme_brute"):
+        d[c] = d[c].astype(object) if c in d else None
+        d[c] = d[c].where(d[c].notna(), cles.map(u[c]))
+    d.loc[com, "numero"] = d.loc[com, "_n"].map(u["numero"]); x = cles.map(u["statut"]); d["statut"] = x.where(x.notna(), d["statut"])
+    f, l = cles.map(u["_o"]), cles.map(u["licence"].fillna("").str.split(" ; ", regex=False).str[0])
+    d["source"] = d["source"].where(f.isna(), f + " + " + d["source"]); d["licence"] = d["licence"].where(f.isna(), l + " ; " + d["licence"])
+    d["id"] = "ke:" + d["numero"].astype(str); d = d.drop_duplicates("id"); reste = a[~a["id"].isin(set(d["id"])) & ~a["_n"].isin(set(d["_n"]))]
+    d = P.concat([d.drop(columns=["_k", "_n"]), reste.reindex(columns=[c for c in a.columns if c in R.COLS])], ignore_index=True)
+    d["ville"] = P.Series([ville_propre(v) for v in d["ville"]], index=d.index, dtype=object)
+    d["individuelle"] = P.Series([individuelle(n, k) for n, k in zip(d["nom"], d["individuelle"])], index=d.index, dtype=object)
+    print(f"[ke] ensemble {len(d)}, dont {len(reste)} lignes d'avant gardées ; doublons de numéro {int(d['id'].duplicated().sum())} ; noms vides {int(d['nom'].isna().sum())} ; villes remplies {int(d['ville'].notna().sum())}, avec chiffre {int(d['ville'].fillna('').str.contains(r'[0-9]').sum())} ; individuelle {d['individuelle'].value_counts(dropna=False).to_dict()}", flush=True)
+    return d
 
 
 def recolte(R):
-    P = R.pd; d = lignes(R); controle(d); d["pays"] = "ke"; d["statut"] = "autre"
-    d["individuelle"] = d["individuelle"].fillna(False).astype(bool) if "individuelle" in d else False
-    R.r2().download_file("openfirm-site", "_state/europe/ke/entreprises.parquet", "/tmp/a.parquet"); a = P.read_parquet("/tmp/a.parquet"); a["_n"] = a["nom"].fillna("").map(cle); d["_n"] = d["nom"].map(cle)
-    miennes = a["source"].fillna("").isin(set(d["source"])); u = a[~miennes].drop_duplicates("_n").set_index("_n"); prem = ~d["_n"].duplicated(); com = d["_n"].isin(u.index) & prem   # une entreprise déjà connue par une autre source garde son identifiant (LEI, Banque mondiale)
-    print(f"[ke] base d'avant {len(a)} ; {int(com.sum())} entreprises retrouvées par le nom", flush=True)
-    for c in ("lei", "numero_registre", "date_debut", "date_fin", "ville", "code_postal", "forme_brute"):
-        if c not in d:
-            d[c] = None
-        d[c] = d[c].astype(object).where(d[c].notna(), d["_n"].where(com).map(u[c]) if c in u else None)
-    d.loc[com, "numero"] = d.loc[com, "_n"].map(u["numero"]); s = d["_n"].where(com).map(u["statut"]); d["statut"] = s.where(s.notna(), d["statut"])
-    f = d["_n"].where(com).map(u["source"]); d["_s"] = d["source"]; d["source"] = d["source"].where(f.isna(), f + " + " + d["source"]); f = d["_n"].where(com).map(u["licence"]); d["licence"] = d["licence"].where(f.isna(), f + " ; " + d["licence"])
-    d["id"] = "ke:" + d["numero"].astype(str); d = d.drop_duplicates("id"); reste = a[~a["id"].isin(set(d["id"])) & ~a["_n"].isin(set(d["_n"]))]
-    d = P.concat([d.drop(columns=["_k", "_n", "_s"]), reste.reindex(columns=[c for c in a.columns if c in R.COLS])], ignore_index=True); d["individuelle"] = d["individuelle"].fillna(False).astype(bool)
-    print(f"[ke] ensemble {len(d)}, dont {len(reste)} lignes d'avant gardées telles quelles ; doublons de numéro {int(d['id'].duplicated().sum())} ; noms vides {int(d['nom'].isna().sum())}", flush=True)
+    d = lignes(R); controle(d); d = finir(R, d)
     R.ecrire("ke", d, {"source": "KeRRA, KMPDC, PPIP 2019 (openAFRICA), Communications Authority, KRA, SASRA, comté de Kisumu, Banque mondiale, GLEIF", "licence": "CC BY pour openAFRICA ; CC0 pour GLEIF ; licence non précisée pour les listes officielles", "lu_le": time.strftime("%Y-%m-%d"), "registre": False, "partiel": True,
                       "note": "listes officielles d'entreprises inscrites, autorisées ou titulaires de contrats ; registre des sociétés (BRS) non lu ; situation au registre non connue"})
