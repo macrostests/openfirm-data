@@ -1,4 +1,4 @@
-"""Palestine : annuaires des chambres de commerce (Gaza, Naplouse, Bethléem), de PITA et de PalTrade. Sociétés seulement ; ni dirigeant, ni téléphone, ni adresse électronique."""
+"""Palestine : annuaires des chambres de commerce (Gaza, Naplouse), de PITA et de PalTrade. Sociétés seulement ; ni dirigeant, ni téléphone, ni adresse électronique."""
 import hashlib, html, json, re, urllib.parse
 
 # Société certaine : le mot « société » ou une forme juridique dans le nom. Le reste (commerçants, ateliers, noms de personnes) est écarté.
@@ -41,20 +41,7 @@ def naplouse(P):   # recherche publique de l'annuaire, sur le mot « société �
     return [{"numero": "NB-" + court(x[1]), "nom": x[1], "statut": "autre", "ville": "نابلس", "x_adresse": x[2], "source": "Chambre de commerce et d'industrie de Naplouse (annuaire des membres)"} for x in lignes(t[max(0, t.find("الأسم التجاري")):]) if len(x) == 7 and x[0].isdigit() and SOCIETE.search(x[1])]
 
 
-def bethleem(P):
-    L = []
-    for c, a in (("commercial", "تجاري"), ("industrial-sector", "صناعي"), ("agricultural", "زراعي"), ("construction", "مقاولات"), ("crafts", "حرف"), ("services", "خدمات")):
-        vus = set()
-        for p in range(1, 80):
-            T = [(i, propre(n)) for i, n in re.findall(r'members-directory/(\d+)\.html"[^>]*?title="([^"]*)"', texte(P, f"https://www.bethlehem-chamber.org/members-directory/{c}?page={p}"))]; T = [x for x in T if x[0] not in vus]
-            if not T:
-                break
-            vus |= {x[0] for x in T}
-            L += [{"numero": "BL-" + i, "nom": n, "statut": "autre", "ville": "بيت لحم", "activite_brute": a, "source": "Chambre de commerce et d'industrie de Bethléem (annuaire des membres)"} for i, n in T if SOCIETE.search(n)]
-        print("Bethléem :", c, "pages", p - 1, "fiches", len(vus))
-    return L
-
-
+# La chambre de Bethléem a répondu par une page de refus le 01.01.2027 : son annuaire n'est pas lu.
 GENERIQUE = re.compile(r"(?i)(?<!\w)(?:لل\w{3,}|لتكنولوجيا|لتقنية|لأنظمة|مجموعة|تكنولوجيا|بنك|جامعة)|\b(?:tech\w*|solutions?|systems?|software|group|services?|trading|industr\w+|factory|products?|bank|international|consult\w+|media|digital|communications?|logistics|farms?|foods?|pharma\w*|manufactur\w+)\b")
 
 
@@ -79,9 +66,9 @@ def sonde(R):
 
 def recolte(R):
     P = R.Poli(); L = []
-    for f in (gaza, naplouse, bethleem, pita, paltrade):
+    for f in (gaza, naplouse, pita, paltrade):
         x = f(P); print(f.__name__, len(x), "sociétés", flush=True)
         if not x:
             raise RuntimeError(f.__name__ + " : aucune société, rien n'est écrit")
         L += x
-    finir(R, "ps", L, {"source": "Chambres de commerce de Gaza, Naplouse et Bethléem, PITA, PalTrade", "note": "annuaires de membres ; sociétés dont le nom porte une forme de société"})
+    finir(R, "ps", L, {"source": "Chambres de commerce de Gaza et Naplouse, PITA, PalTrade", "note": "annuaires de membres ; sociétés dont le nom porte une forme de société"})
