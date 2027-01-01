@@ -174,21 +174,7 @@ def lignes(R, limite=None):
         if len(nom) < 3 or not re.search(r"[^\W\d_]{2}", nom):
             return
         L.append({"numero": numero or interne(nom), "nom": nom, "source": source, "licence": licence, **k})
-    # 1. fournisseurs de l'État 2019 (numéro au registre)
-    b, _ = lire(R, "https://open.africa/dataset/c73fc0c9-2deb-42d9-92ed-65928c683ac7/resource/882cbae3-6547-4039-9f83-4970a4224d58/download/ke_registered_suppliers-03-2019.csv")
-    d = P.read_csv(io.BytesIO(b), dtype=str, encoding_errors="replace"); print("[ke] types", d["Business Type"].value_counts().to_dict(), "numéros", d["Business No."].map(lambda x: masque(str(x))[:18]).value_counts().head(12).to_dict(), flush=True)
-    for r in d.to_dict("records"):
-        n, t = str(r["Business No."]).strip(), str(r["Business Type"] or "")
-        ajoute("Public Procurement Information Portal, fournisseurs inscrits, mars 2019 (openAFRICA)", "Creative Commons Attribution", str(r["Name"]), n if re.search(r"\d{3}", n) else None, numero_registre=n, forme_brute="Business name" if n.upper().startswith("BN") else "Limited liability partnership" if n.upper().startswith("LLP") else "Company" if re.match(r"(?i)(PVT|CPR|C\.|CPF|PRV|PLC)", n) else None, date_debut=r["Reg. Date"] if re.fullmatch(r"(?:19|20)\d\d-\d\d-\d\d", str(r["Reg. Date"])) else None, x_region=r["County"], individuelle=True if n.upper().startswith("BN") else None)
-    # 2. eau et forages 2018
-    A = "https://open.africa/dataset/e49facbd-cd90-4997-805d-47a7be2b65a6/resource/"
-    for u, act in (("6f53da3e-d89a-419b-8a0a-fdd03356ade4/download/borehole_drilling_contractors_2018.csv", "Borehole drilling contractor"), ("dd76cee5-7bd8-4899-a985-74409a717000/download/licenced_dam_contractors_2018.csv", "Dam construction contractor"), ("08aa2285-c208-4f72-b286-688caed10594/download/water_supply_sewerage_irigation_contractors_2018.csv", "Water supply, sewerage and irrigation contractor")):
-        b, _ = lire(R, A + u)
-        if b:
-            d = P.read_csv(io.BytesIO(b), dtype=str, encoding_errors="replace"); a = next(c for c in d.columns if c.startswith("Postal"))
-            for r in d.to_dict("records"):
-                if S(str(r["Name"])):
-                    p = lieu(str(r[a])); ajoute("Ministry of Water, entreprises autorisées, 2018 (openAFRICA)", "Creative Commons Attribution", str(r["Name"]), activite_brute=act, code_postal=p[0], ville=p[1], x_adresse="P.O. Box " + str(r[a]) if isinstance(r[a], str) else None)
+    # 1 et 2. openAFRICA (fournisseurs de l'État 2019, eau et forages 2018) : lu le 31.12.2026 ; le site refuse depuis le 01.01.2027 (403), il n'est plus demandé. Ces lignes restent, reprises de la base.
     LP = "licence non précisée (liste officielle publiée)"
     # 3. établissements de santé privés
     for u in ("getLicensedPrivateHealthFacilities", "getLicensedFaithBasedHealthFacilities", "getClosedHealthFacilities"):
@@ -274,6 +260,13 @@ def finir(R, d):
     d["source"] = d["source"].where(f.isna(), f + " + " + d["source"]); d["licence"] = d["licence"].where(f.isna(), l + " ; " + d["licence"])
     d["id"] = "ke:" + d["numero"].astype(str); d = d.drop_duplicates("id"); reste = a[~a["id"].isin(set(d["id"])) & ~a["_n"].isin(set(d["_n"]))]
     d = P.concat([d.drop(columns=["_k", "_n"]), reste.reindex(columns=[c for c in a.columns if c in R.COLS])], ignore_index=True)
+    try:   # champs détaillés déjà connus (région, adresse) : repris quand la lecture du jour ne les donne pas
+        R.r2().download_file("openfirm-site", "_state/europe/ke/details.parquet", "/tmp/d.parquet"); v = P.read_parquet("/tmp/d.parquet").drop_duplicates("id").set_index("id"); n = 0
+        for c in v.columns:
+            x = "x_" + c; t = d["id"].map(v[c]).astype(object); d[x] = d[x].astype(object).where(d[x].notna(), t) if x in d else t; n += int(t.notna().sum())
+        print(f"[ke] détails d'avant : {len(v)} sociétés, {n} valeurs reprises ou confirmées", flush=True)
+    except Exception as e:
+        print("[ke] détails d'avant non relus :", type(e).__name__, flush=True)
     d["ville"] = P.Series([ville_propre(v) for v in d["ville"]], index=d.index, dtype=object)
     d["individuelle"] = P.Series([individuelle(n, k, m if isinstance(m, str) else None) for n, k, m in zip(d["nom"], d["individuelle"], d["numero_registre"])], index=d.index, dtype=object)
     print(f"[ke] ensemble {len(d)}, dont {len(reste)} lignes d'avant gardées ; doublons de numéro {int(d['id'].duplicated().sum())} ; noms vides {int(d['nom'].isna().sum())} ; villes remplies {int(d['ville'].notna().sum())}, avec chiffre {int(d['ville'].fillna('').str.contains(r'[0-9]').sum())} ; individuelle {d['individuelle'].value_counts(dropna=False).to_dict()}", flush=True)
