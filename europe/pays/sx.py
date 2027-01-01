@@ -45,7 +45,9 @@ SELECT DISTINCT ?i ?n ?cl WHERE {{ ?i wdt:P17 wd:{q} . ?i wdt:P31 ?c . ?c wdt:P2
 
 
 def sonde(R):
-    P = R.Poli()
-    s = _voir(R, P, "https://nrpbsxm.org/cans/", r"(?i)pdf|award|can|page", 120, 100).decode("utf-8", "replace"); t = _txt(s); print("TR", len(re.findall("<tr", s)), t[1500:9000])
-    s = _voir(R, P, "https://nrpbsxm.org/terms-of-use/", r"xx", 1, 900)
-    _voir(R, P, "https://www.btp.sx/providers", r"(?i)provider|licen|list", 40, 1500); _voir(R, P, "https://www.btp.sx/providers/", r"(?i)provider|licen|list", 40, 1500)
+    P = R.Poli(); s = P.lire("https://nrpbsxm.org/cans/")[2].decode("utf-8", "replace"); L = list(dict.fromkeys(H.unescape(x) for x in re.findall(r'href="([^"]+\.pdf)"', s))); print(len(L))
+    for u in L[:60]:
+        try:
+            u = urllib.parse.quote(u, safe=":/%"); b = P.lire(u)[2]; print("CAN", u[-90:]); t = _pdf(b, 1); i = t.lower().find("award"); print(re.sub(r"[ \n]+", " ", t)[:1300])
+        except Exception as x:
+            print(type(x).__name__, str(x)[:100])
