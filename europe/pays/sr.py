@@ -30,8 +30,14 @@ H = "register.belastingdienst.sr"; U = f"https://{H}/REG/btw-register/btw"
 
 
 def chaine(R):   # le serveur n'envoie pas son certificat intermédiaire : il est pris à l'adresse écrite dans le certificat, la vérification reste entière
-    import urllib.request
-    ctx = R.contexte_chaine(H); o = urllib.request.urlopen
+    import ssl, urllib.request
+    n0 = ssl.create_default_context().cert_store_stats()["x509"]
+    for essai in range(3):   # le serveur ne rend pas toujours son certificat du premier coup
+        ctx = R.contexte_chaine(H); n = ctx.cert_store_stats()["x509"] - n0; print(f"[sr] certificats intermédiaires ajoutés : {n}", flush=True)
+        if n > 0:
+            break
+        R.time.sleep(20)
+    o = urllib.request.urlopen
 
     def f(q, *a, **k):
         u = q if isinstance(q, str) else q.full_url
