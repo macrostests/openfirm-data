@@ -118,9 +118,9 @@ def gazette(R, P):
             print("[gd]", type(x).__name__, flush=True); continue
         m = re.search(r"-([a-z]+)-(\d{1,2})(?:st|nd|rd|th)?-(20\d\d)|-(\d{1,2})(?:st|nd|rd|th)?-([a-z]+)-(20\d\d)", u); jour = date_fr(f"{m[1]} {m[2]}, {m[3]}" if m[1] else f"{m[5]} {m[4]}, {m[6]}") if m else None; jour = jour or f"{a}-12-31"
         for m in NUM.finditer(t):
-            av = t[max(0, m.start() - 130):m.start()]; av = re.split(r"(?:of the(?: said)? Act\.?|of Companies\.?|\b(?:19|20)\d\d\.?(?: ?[-–—] ?\d{2,6})?|Effective Date[^:]*:|\b\d{1,2}\.|[•●:]|COMPANY NAME| the Companies Act\.?)\s+(?=\S)", av)[-1].strip(" -–,."); ctx = t[max(0, m.start() - 1500):m.start()]; k = max((ctx.lower().rfind(x), v) for x, v in (("struck off", "radiée"), ("strike-off", "radiée"), ("dissol", "dissoute"), ("winding", "liquidation"), ("restor", "rétablie"), ("revive", "rétablie"), ("change of name", "changement de nom"), ("amalgamat", "fusion")))
-            av = re.sub(r"^.*?(?:GAZETTE,.*?— \(No\. \d+\) ?\d*|NOTICE) ", "", av)
-            if not (4 < len(av) < 90) or k[0] < 0 or not re.search(r"[A-Z]{2}", av):
+            av = t[max(0, m.start() - 130):m.start()]; av = re.split(r"(?:of the(?: said)? Act\.?|of Companies\.?|\b(?:19|20)\d\d\.?(?: ?[-–—] ?\d{2,6})?|Effective Date[^:]*:|\b\d{1,2}\.|[•●:]|COMPANY NAME| the Companies Act\.?)\s+(?=\S)", av)[-1].strip(" -–,."); ctx = t[max(0, m.start() - 1500):m.start()]; k = max((ctx.lower().rfind(x), v) for x, v in (("struck off", "radiée"), ("strike-off", "radiée"), ("dissol", "dissoute"), ("winding", "liquidation"), ("been restored", "rétablie"), ("been revived", "rétablie"), ("restored to", "rétablie"), ("change of name", "changement de nom"), ("amalgamat", "fusion")))
+            av = re.sub(r"^.*?(?:GAZETTE,.*?— \(No\. \d+\) ?\d*|NOTICE|— \\(No\\. \\d+\\)|pursuant to [Ss]ection [\\d()a-z]+\\.) ", "", av)
+            if not (4 < len(av) < 90) or k[0] < 0 or not re.search(r"[A-Z]{2}", av) or av == "OF DISSOLUTION":
                 r += 1; continue
             ef = date_fr((re.match(r".{0,12}Effective Date[^:]{0,20}: ?(.{6,25})", t[m.end():m.end() + 70]) or [0, ""])[1]) or next((date_fr(x) for x in re.findall(r"(?i)(?:effective|effect from)(?: the)? (.{6,35})", ctx)[-1:]), None)
             O.append({"numero": f"{m[2]}-{int(m[1])}", "nom": av, "avis": k[1], "jour": jour, "fin": ef, "x_numero_interne": m[3]})
@@ -163,7 +163,7 @@ def base_gd(R, P, maxi=None):
     D = R.pd.DataFrame(gazette(R, P)).sort_values("jour", kind="stable"); O = []
     for k, g in D.groupby("numero"):
         x = g.iloc[-1]; st = {"radiée": "radie", "dissoute": "radie", "fusion": "autre", "rétablie": "actif", "changement de nom": "actif"}.get(x["avis"], "autre"); h = re.match(r"(\d{4})-", k)
-        O.append({"numero": k, "numero_registre": k, "nom": x["nom"], "statut": st, "date_fin": (x["fin"] or x["jour"]) if st == "radie" else None, "x_annee_immatriculation": h and h[1], "x_numero_interne": x["x_numero_interne"] if isinstance(x["x_numero_interne"], str) else None, "x_avis": x["avis"], "x_date_avis": x["jour"], "source": GAZ})
+        O.append({"numero": k, "numero_registre": k, "nom": x["nom"], "statut": st, "date_fin": (x["fin"] if isinstance(x["fin"], str) else x["jour"]) if st == "radie" else None, "x_annee_immatriculation": h and h[1], "x_numero_interne": x["x_numero_interne"] if isinstance(x["x_numero_interne"], str) else None, "x_avis": x["avis"], "x_date_avis": x["jour"], "source": GAZ})
     vus = {cle(o["nom"]) for o in O}
     for k, (n, d) in marches(R, P, maxi).items():
         if k not in vus:
@@ -172,11 +172,6 @@ def base_gd(R, P, maxi=None):
 
 
 def sonde(R):
-    P = R.Poli(); o = base_gd(R, P, 8); print(len(o), o["source"].value_counts().to_dict(), o["x_avis"].value_counts().to_dict(), {c: int(o[c].notna().sum()) for c in o.columns}); print(o[["numero", "nom", "statut", "date_fin", "x_avis"]].to_string())
-
-
-def recolte(R):
-    P = R.Poli(); o = base_gd(R, P)
-    if len(o) < 150:
-        raise RuntimeError("lecture incomplète")
-    R.ecrire("gd", R.avec_ancienne("gd", o), {"source": GAZ + " ; " + MAR + " ; GLEIF", "licence": OFF, "lu_le": "2027-01-01", "partiel": True, "note": "sociétés citées dans les avis de 2015 à 2026 et titulaires de marchés publics ; le registre n'est pas lu"})
+    P = R.Poli(); c, b = lire(R, P, "https://procurement.gov.gd/wp-json/wp/v2/contract-award?per_page=5&page=3"); J = json.loads(b)
+    for x in J[:3]:
+        print({k: str(v)[:250] for k, v in x.items() if k not in ("guid", "date_gmt", "modified_gmt", "_links")}); c, b = lire(R, P, x["link"]); t = texte(b); i = t.find("Sale of Assets", 1200); print(len(t), t[1500:2900]); print([re.sub(r"\\s+", " ", b.decode("utf8", "replace")[m.start() - 60:m.start() + 260]) for m in re.finditer("(?i)awarded|awd to|contractor:|supplier:", b.decode("utf8", "replace"))][:5])
