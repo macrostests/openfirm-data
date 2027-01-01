@@ -17,37 +17,33 @@ def sonde(R):
         else:
             print("   ", t[:n])
         return t
+    import subprocess, sys, io, csv, zipfile
+    subprocess.run([sys.executable, "-m", "pip", "install", "-q", "pymupdf"], check=True); import pymupdf
+    P = R.Poli(pause=10.5)   # robots.txt des deux sites : Crawl-Delay 10
     B = "https://catalogodatos.gub.uy"
-    b = P.lire(B + "/robots.txt")[2].decode("utf-8", "replace"); print(b[:1500])
-    vus = {}
-    for q in ("empresas", "RUT", "razon social", "proveedores", "RUPE", "adjudicaciones", "contribuyentes", "sociedades", "operadores turisticos", "establecimientos", "habilitaciones", "importadores", "exportadores", "industrias", "transporte", "farmacias", "cooperativas", "licencias", "impositiva", "certificado pyme", "asociaciones civiles", "comercios", "prestadores"):
-        for pg in (1, 2, 3):
-            u = B + "/dataset?" + urllib.parse.urlencode({"q": q, "page": pg})
-            try:
-                t = P.lire(u, timeout=60)[2].decode("utf-8", "replace")
-            except Exception as x:
-                print("!!", q, type(x).__name__, str(x)[:150]); break
-            k = re.findall(r'(?s)<h\d class="[^"]*heading[^"]*">.*?<a href="(/[^"]*dataset/[^"]+)"[^>]*>(.*?)</a>', t) or re.findall(r'<a href="(/dataset/[^"/]+)"[^>]*>([^<]+)</a>', t)
-            if pg == 1: print("##", q, len(t), re.findall(r"(?i)[\d.]+ (?:conjuntos? de datos|datasets?)[^<]{0,30}", t)[:1])
-            for a, n in k:
-                if a not in vus: vus[a] = 1; print("-", a[:80], "|", txt(n)[:90])
-            if len(k) < 15: break
-        if B[8:] in P.morts: break
-    Q = R.Poli(pause=10.5)   # robots.txt : Crawl-Delay 10
-    for a in ("2026/12/15/avisos.pdf", "2026/12/15/indice.pdf", "2012/05/23/avisos.pdf"):
+    for a in ("2026/12/15/avisos.pdf", "2012/05/23/avisos.pdf", "2003/05/22/avisosdeldia.pdf"):
         u = "https://www.impo.com.uy/diariooficial/" + a
         try:
-            c, e, b = Q.lire(u, timeout=90)
+            c, e, b = P.lire(u, timeout=90)
         except Exception as x:
             print("!!", a, type(x).__name__, str(x)[:150]); continue
         print("==", c, len(b), e.get("Content-Type"), a)
         if b[:4] == b"%PDF":
-            import subprocess; open("/tmp/a.pdf", "wb").write(b)
+            d = pymupdf.open(stream=b, filetype="pdf"); t = "\n".join(p.get_text() for p in d)
+            print("pages", len(d), "texte", len(t)); L = [l.strip() for l in t.splitlines()]
+            print([l for l in L if re.fullmatch(r"[A-ZÁÉÍÓÚÑ ,.Y()]{8,70}", l) and not re.search("JUZGADO|LETRADO", l)][:70])
+            for m in list(re.finditer(r"SOCIEDADES DE|Sociedades de Resp|DISOLUCI|Disoluci[oó]n|ESTATUTOS|S\.?A\.?S\.?\b|S\.R\.L", t))[:25]: print("   ~", re.sub(r"\s+", " ", t[max(0, m.start() - 90):m.start() + 200]))
+    for n in ("arce-registro-unico-de-proveedores-del-estado-rupe-2026", "arce-registro-unico-de-proveedores-del-estado-rupe-2024", "acce-registro-unico-de-proveedores-del-estado-rupe-2020", "acce-rupe-2018", "arce-datos-historicos-de-compras", "intendencia-montevideo-empresas-alimentarias", "intendencia-montevideo-habilitacion-registro-de-locales-y-empresas-alim", "defensa-del-consumidor-sanciones-a-empresas", "ministerio-de-turismo-registro-de-operadores-turisticos-para-inmobiliar", "inau-entidades", "agesic-creacion-de-empresas-a-traves-de-empresa-en-el-dia"):
+        try:
+            t = P.lire(B + "/dataset/" + n, timeout=60)[2].decode("utf-8", "replace")
+        except Exception as x:
+            print("!!", n, str(x)[:150]); continue
+        F = list(dict.fromkeys(re.findall(r'href="([^"]+/download/[^"]+)"', t))); print("##", n, len(F), [x.split("/")[-1] for x in F][:45], txt(" ".join(re.findall(r"(?i)licen[cs]ia[^<]{4,120}", t)))[:200])
+        print("   ressources sans fichier", len(set(re.findall(r'href="(/dataset/[^"]+/resource/[^"]+)"', t))))
+        G = [x for x in F if x.lower().endswith((".csv", ".zip"))]
+        for x in (G[:1] if "historicos" not in n else G[:1] + G[-1:]):
             try:
-                import fitz; d = fitz.open("/tmp/a.pdf"); t = "\n".join(p.get_text() for p in d); print("fitz", len(d))
-            except ImportError:
-                try: t = subprocess.run(["pdftotext", "/tmp/a.pdf", "-"], capture_output=True).stdout.decode("utf-8", "replace")
-                except FileNotFoundError: t = ""; print("pas de lecteur pdf")
-            print(len(t)); L = [l.strip() for l in t.splitlines()]
-            print([l for l in L if re.fullmatch(r"[A-ZÁÉÍÓÚÑ ,.Y]{8,60}", l)][:60])
-            for m in list(re.finditer(r"(?i)sociedades de responsabilidad|estatutos|disoluci|S\.?A\.?S\b", t))[:12]: print("   ~", re.sub(r"\s+", " ", t[max(0, m.start() - 60):m.start() + 130]))
+                c, e, b = P.lire(urllib.parse.urljoin(B, x), timeout=90, maxi=300000)
+                print("   >", c, e.get("Content-Length"), e.get("Content-Type"), x.split("/")[-1]); print("\n".join(b.decode("latin-1").splitlines()[:3])[:1200] if b[:2] != b"PK" else "zip")
+            except Exception as y:
+                print("!!", str(y)[:150])
