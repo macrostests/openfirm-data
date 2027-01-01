@@ -35,5 +35,7 @@ def explorer(R, P, depart, maxi=7):   # page d'accueil, puis les pages dont le l
 
 def sonde(R):
     P = R.Poli()
-    for d in DEPART:
-        explorer(R, P, d)
+    for u in ("https://gppa.gm/suppliers/registered", "https://gppa.gm/suppliers/deregistered", "https://gppa.gm/tenders/awarded-contracts"):
+        c, e, b = P.lire(u); x = b.decode("utf8", "replace"); t = txt(x); i = x.find("<main"); print("==", u, c, len(b), "|", t[700:3500]); print([h for h in re.findall(r'(?:href|action|src|hx-get|data-url)="([^"]+)"', x) if re.search("regist|page=|api|json|xls|csv|supplier", h)][:40])
+        for s in re.findall(r"(?s)<script(?![^>]*src)[^>]*>(.*?)</script>", x): print("SCRIPT", len(s), re.sub(r"\s+", " ", s)[:900])
+        j = x.find("<tbody"); print("TABLE", re.sub(r"\s+", " ", x[j:j + 2500]) if j > 0 else "aucune", "TR", x.count("<tr"))
