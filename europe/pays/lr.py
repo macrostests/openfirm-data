@@ -37,13 +37,34 @@ def corps(b, n=2500):
 
 
 def sonde(R):
-    import urllib.request
+    import io
     P = R.Poli()
-    for h in ("lbr.gov.lr", "eliberia.gov.lr"):
+    print("robots egp", R.robots("https://eprocurement.ppcc.gov.lr/").__dict__)
+    b = voir(R, P, "https://eprocurement.ppcc.gov.lr/", ".", 80); print("   TEXTE", corps(b, 1500)); print("   APPELS", sorted(set(re.findall(r"[\"'](/?[\w/.-]*(?:api|vendor|supplier|award|contract)[\w/.?=&-]*)[\"']", b.decode("utf-8", "replace"))))[:60]); print(re.findall(r'<script[^>]+src="([^"]+)"', b.decode("utf-8", "replace"))[:20])
+    for u in ("https://leiti.org.lr/sites/default/files/documents/updated_companies_database.xlsx", "https://ppcc.gov.lr/sites/default/files/documents/Contract%20Award%20Report%20Information%202023.xlsx"):
         try:
-            with urllib.request.urlopen(urllib.request.Request(f"https://{h}/robots.txt", headers=R.UA), timeout=60) as r:
-                print("robots", h, r.status, r.read(300))
+            c, e, b = P.lire(u); print("##", u, c, len(b), e.get("Last-Modified"))
+            for n, t in R.pd.read_excel(io.BytesIO(b), sheet_name=None, header=None).items():
+                print("  feuille", n, t.shape); [print("    ", [str(v)[:28] for v in r if str(v) != "nan"][:16]) for r in t.head(7).values.tolist()]
         except Exception as x:
-            print("robots", h, type(x).__name__, str(x)[:200])
-    for u in ("https://ppcc.gov.lr/general/vendor-registry-division", "https://ppcc.gov.lr/publications/document-type/contract-award-info", "https://ppcc.gov.lr/document/circulars/notice-registered-bidders", "https://ppcc.gov.lr/general/e-services", "https://leiti.org.lr/publications/document-type/companies", "https://sba.moci.gov.lr", "https://portal.gstreg.lra.gov.lr/", "https://mme.gov.lr/", "https://www.egp.gov.lr/", "https://egp.gov.lr/", "https://eprocurement.gov.lr/"):
-        b = voir(R, P, u, "." if "gov.lr/p" in u or "mme" in u or "leiti" in u or "egp" in u or "sba" in u else "(?i)vendor|list|regist|egp", 160); x = corps(b, 20000); print("   TEXTE", x[:300], "...", x[-900:])
+            print("##", u, type(x).__name__, str(x)[:200])
+    D = {}
+    for p in range(0, 39):
+        try:
+            c, e, b = P.lire(f"https://ppcc.gov.lr/publications/document-type/contract-award-info?page={p}")
+        except Exception as x:
+            print("page", p, type(x).__name__, str(x)[:100]); break
+        for n, u in liens(b, "https://ppcc.gov.lr/")[1]:
+            if "/documents/" in u:
+                D[u] = n
+    print("documents", len(D)); [print("   -", n, "|", u.split("/documents/")[1]) for u, n in D.items()]
+    for p in ("circulars", "reports-and-documents", "no-objections"):
+        for k in range(4):
+            try:
+                c, e, b = P.lire(f"https://ppcc.gov.lr/publications/document-type/{p}?page={k}")
+            except Exception as x:
+                break
+            for n, u in liens(b, "https://ppcc.gov.lr/")[1]:
+                if "/documents/" in u and re.search("(?i)vendor|debar|regist|list|award|xls|suppl|busin", n + u):
+                    print("   +", p, n, "|", u.split("/documents/")[1])
+    voir(R, P, "https://mme.gov.lr/", ".", 150)
