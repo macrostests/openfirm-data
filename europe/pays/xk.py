@@ -64,7 +64,7 @@ def lire_marches(R):
 
 def base(R):
     E = lire_marches(R); D = {}; C = collections.Counter()
-    PRE = {k for k, v in collections.Counter(propre(x).split()[0].upper() for v in E.values() for x in v[0] if ";" not in x and FORMES[4][2].search(x) and propre(x)).items() if v > 1}   # prénoms vus en tête des noms d'entreprises d'une personne
+    PRE = {k for k, v in collections.Counter(propre(x).split()[0].upper() for v in E.values() for x in v[0] if ";" not in x and FORMES[5][2].search(x) and propre(x)).items() if v > 1}   # prénoms vus en tête des noms d'entreprises d'une personne
     for noms, offres, gagnes, der in E.values():
         for brut in list(noms)[:1]:
             q = GROUPE.sub("", brut); seul = ";" not in brut and q == brut
@@ -117,7 +117,7 @@ def banque(R):
             if re.match(r"\s*\d+\.\s", z):
                 break
             v = v or re.search(r"\b([1-7]\d{4})\b,?\s+([^\W\d_][^,\d(]{2,30})", z)
-        f = forme(n); o.append((cle(n), n, f[1], False if f[0] is None or f[0] < 4 else f[2], v.group(1) if v else None, re.sub(r"\s*(?:[–-]|Republika|Kosov[ëe]).*", "", v.group(2)).strip(" .") or None if v else None, t))
+        f = forme(n); o.append((cle(n), n, f[1], False if f[0] is None or f[0] < 4 else f[2], v.group(1) if v else None, re.sub(r"\s*(?:[–-]|Republika|(?<!Fushë )Kosov[ëe]).*", "", v.group(2)).strip(" .") or None if v else None, t))
     return R.pd.DataFrame(o, columns=["cle", "nom", "forme_brute", "individuelle", "code_postal", "ville", "x_licence"]).drop_duplicates("cle")
 
 
