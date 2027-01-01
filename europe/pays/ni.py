@@ -59,12 +59,42 @@ def poster(P, url, v, h):
     return c, e, b.decode("iso-8859-1")
 
 
-def sonde(R):
-    P = R.Poli()
+LF = "mostrarResultadoView:listadoProvForm"
+
+
+def lignes(t):
+    out = []
+    for l in re.split(r'<tr class="grid-(?:impar|par)">', t)[1:]:
+        g = lambda k: (lambda m: re.sub(r"\s+", " ", html.unescape(html.unescape(m[1]))).strip() if m else None)(re.search(rf'(?s)listadoProveedores_\d+:{k}"[^>]*>(.*?)</span>', l))
+        out.append((g("rucColV"), g("nombreRazonV"), g("tipoProvV"), g("estadoV")))
+    return out
+
+
+def chercher(P, chemin, choix):
     t, h = ouvrir(P); u, v, bt, li = formulaire(t, "inicioRegForm")
-    print("cookies", [x.split("=")[0] for x in h.get("Cookie", "").split("; ")], "\nchamps", v, "\nboutons", bt, "\nlistes", li)
-    k = next(n for n in li if "persona" in n); v[k] = next(a for a, l in li[k] if "Jur" in l)
-    b = next(x for x in bt if re.search("(?i)buscar|consult", x[1]) and x[2] != "reset"); v[b[0]] = b[1]
-    c, e, r = poster(P, u, v, h); print("POST", c, len(r), e.get_all("Set-Cookie"))
-    i = r.find("Criterios"); print(titre(r.encode())[500:3500]); print("=====", r[max(0, i - 200):i + 9000])
-    j = r.rfind("listadoProvForm_SUBMIT"); print("===== fin", r[j - 7000:j + 800])
+    v.update(choix); b = next(x for x in bt if x[1] == "Buscar"); v[b[0]] = b[1]
+    return poster(P, u, v, h)[2], h
+
+
+def page(P, t, h, quoi):   # quoi : suffixe du lien de pagination (idx2, next, last...)
+    u, v, bt, li = formulaire(t, LF); v[LF + ":paginador"] = quoi; v[LF + ":_link_hidden_"] = LF + ":paginador" + quoi
+    return poster(P, u, v, h)[2]
+
+
+def sonde(R):
+    P = R.Poli(); pers = "inicioRegForm:personaId"
+    t, h = chercher(P, "", {pers: "JURIDICA"})
+    liens_ = lambda t: [(a, re.sub("<.*?>", "", b)) for a, b in re.findall(r'(?s)id="' + LF + r':paginador([^"]*)"[^>]*>(.*?)</a>', t)]
+    L = lignes(t); print(len(L), liens_(t), titre(t[t.rfind("grid-par"):].encode())[-500:])
+    act = re.findall(r'<a [^>]*?id="([^"]*listadoProveedores_2:[^"]*)"', t); print("actions", act, re.findall(r"(?s)listadoProveedores_2:.{0,40}__id1[67].{0,900}", t)[:2])
+    t2 = page(P, t, h, "idx2"); print("p2", len(lignes(t2)), liens_(t2), lignes(t2)[:3])
+    f = [a for a, b in liens_(t) if a in ("last", "ultimo", "lst")] or [a for a, b in liens_(t) if not a.startswith("idx")][-1:]
+    if f:
+        t3 = page(P, t2, h, f[0]); print("fin", f, len(lignes(t3)), liens_(t3), lignes(t3)[-2:])
+    for k in ("ENTIDADPUBLICA",):
+        t4, h4 = chercher(P, "", {pers: k}); print(k, len(lignes(t4)), liens_(t4), lignes(t4)[:3])
+    t, h = chercher(P, "", {pers: "JURIDICA", "inicioRegForm:estadoProveedorPublicaId": "2"}); print("vigentes", len(lignes(t)), liens_(t), lignes(t)[:2])
+    if act:
+        u, v, bt, li = formulaire(t, LF); v[LF + ":_link_hidden_"] = act[0]; d = poster(P, u, v, h)[2]; x = titre(d.encode()); print("détail", len(d), re.sub(r"\d", "9", x)[400:3500])
+    for u in ("https://nicaraguaexporta.mific.gob.ni/", "https://pml.mific.gob.ni/", "https://www.dgi.gob.ni/Enlaces", "https://www.mem.gob.ni/wp-content/uploads/2024/03/LISTA-CONCESIONES-MINERAS-Marzo-2024.pdf", "https://rpi.mific.gob.ni", "https://www.minsa.gob.ni/", "https://cnzf.gob.ni/", "https://www.ipsa.gob.ni/", "https://www.lagaceta.gob.ni/", "https://www.inss.gob.ni/"):
+        essai(P, u, 500)
