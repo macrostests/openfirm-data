@@ -18,13 +18,20 @@ def texte(b):
 
 
 def lire(P, u, timeout=900):
-    """le serveur coupe parfois un gros fichier : trois essais au plus (jamais après un refus)"""
-    for n in range(3):
+    """le serveur coupe les gros fichiers : on redemande la suite (Range), douze essais au plus, jamais après un refus"""
+    t = b""
+    for n in range(12):
         try:
-            return P.lire(u, timeout=timeout)
-        except (http.client.IncompleteRead, TimeoutError, ConnectionError) as x:
-            print(f"[uy] lecture coupée ({type(x).__name__}), essai {n + 1}", flush=True); err = x; time.sleep(30)
-    raise err
+            c, e, b = P.lire(u, entetes={"Range": f"bytes={len(t)}-"} if t else None, timeout=timeout)
+            return (200, e, t + b) if t and c == 206 else (c, e, b)
+        except http.client.IncompleteRead as x:
+            r = x.partial; suite = not t or len(t) > 0 and r[:4] != b"PK\x03\x04"   # sans reprise possible, le fichier repart du début
+            t = t + r if suite else r
+            print(f"[uy] lecture coupée, {len(t)} octets reçus, essai {n + 1}", flush=True)
+        except (TimeoutError, ConnectionError) as x:
+            print(f"[uy] lecture coupée ({type(x).__name__}), essai {n + 1}", flush=True)
+        time.sleep(15)
+    raise RuntimeError("uy : fichier coupé douze fois")
 
 
 def fichiers(P, jeu):
