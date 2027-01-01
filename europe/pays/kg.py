@@ -157,8 +157,8 @@ def marches(P):
 
 def _adresse(v):
     """Adresse de la société seule : coupée avant le téléphone ou le nom d'un responsable."""
-    a = _nom(v); a = re.split(r"(?i)\b(?:тел|факс|моб|рук|ген|дир|директор|гр|e-?mail|инн|паспорт|уч?ред)\b|[А-ЯЁ]\.\s?[А-ЯЁ]\.|\S*@|\+?\d[\d\s()-]{7,}|(?<!\d)\d{3}-\d", a)[0].strip(" ,;.:-(")
-    return a if 8 <= len(a) <= 160 and len(re.findall(r"[^\W\d_]", a)) > 5 else None
+    a = _nom(v); a = re.split(r"(?i:\b(?:тел|факс|моб|сот|рук\w*|ген\w*|дир\w*|гр|e-?mail|инн|паспорт|учред\w*|нач\w*|пред\w*|през\w*|зам|конт\w*|исп\w*|отв\w*|фио|г-н|г-жа|упр\w*|гл)\b)|[А-ЯЁ][а-яё]+\s+[А-ЯЁ]\.\s?[А-ЯЁ]|[А-ЯЁ]\.\s?[А-ЯЁ]\.|\S*@|\+?\d[\d\s()-]{7,}|(?<!\d)\d{3}-\d|(?<=\d)[.,;]?\s+(?=[А-ЯЁ][а-яё]{2})", a)[0].strip(" ,;.:-(")
+    return a if 8 <= len(a) <= 160 and len(re.findall(r"[^\W\d_]", a)) > 5 and not re.search(r"(?i)(?:вич|вна|уулу|кызы|оглы)\b", a) else None
 
 
 def sous_sol(R, P):
