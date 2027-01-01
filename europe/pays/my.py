@@ -255,8 +255,24 @@ def listes(R, avec_marches):
 
 
 def sonde(R):
-    """Lecture à blanc : tout sauf les marchés, quatre pages de TEDUH, rien n'est écrit."""
-    d = reunir(R, listes(R, False)); print(f"[my] colonnes {[(c, int(d[c].notna().sum())) for c in d.columns]} ; statuts {d['statut'].value_counts().to_dict()} ; formes {d['forme_brute'].value_counts().head(8).to_dict()}", flush=True)
+    """MOTAC : conditions du site et forme des cartes ; base actuelle : numéros SSM et formes."""
+    pd = R.pd; s3 = R.r2(); s3.download_file("openfirm-site", "_state/europe/my/entreprises.parquet", "/tmp/a.parquet"); a = pd.read_parquet("/tmp/a.parquet")
+    print("base", len(a), a["individuelle"].isna().sum(), a["forme_brute"].value_counts(dropna=False).head(12).to_dict())
+    f = a["numero_registre"].fillna("").map(lambda t: "type " + t[4:6] if re.fullmatch(r"\d{12}", t) else re.sub(r"[A-Z]", "A", re.sub(r"\d", "9", t))); corp = a["nom"].fillna("").str.contains(r"(?i)\b(?:SDN|BHD|BERHAD|PLT)\b")
+    print(pd.crosstab([a["source"].str[:45], f], corp).sort_values(True, ascending=False).head(45).to_string())
+    E = R.r2_json("my-marches/etat.json") or {}; print("marchés", len(E.get("noms", {})), E.get("page"), E.get("jusqua"), E.get("vu"))
+    P = R.Poli(pause=2, accord=("www.motac.gov.my",)); B = "https://www.motac.gov.my/"
+    c, _, b = P.lire(B + "robots.txt"); print("robots", c, b[:800].decode("utf-8", "replace"))
+    c, _, b = P.lire(B + "kategori-semakan-new/hotel-berdaftar/"); x = b.decode("utf-8", "replace"); U = sorted({u for u in re.findall(r'href="([^"]+)"', x) if re.search(r"(?i)dasar|penafian|terma|hak-?cipta|disclaimer|policy|privasi", u)}); print("page", c, len(b), "recaptcha" in x.lower(), U)
+    for u in U[:6]:
+        u = urllib.parse.urljoin(B, u)
+        if urllib.parse.urlsplit(u).netloc == "www.motac.gov.my":
+            c, _, b = P.lire(u); t = net(re.sub(r"(?is)<(script|style)\b.*?</\1>", " ", b.decode("utf-8", "replace"))); print("==", u, c, [t[max(0, m.start() - 300):m.end() + 400] for m in re.finditer(r"(?i)hak ?cipta|salin|disalin|copyright|reproduc", t)][:5])
+    for k in ("agensi-pelancongan-tobtab", "agensi-pelancongan-umrah", "hotel-berdaftar", "penggredan-hotel"):
+        c, _, b = P.lire(B + "wp-admin/admin-ajax.php", data=urllib.parse.urlencode({"action": "motac_semakan_filter", "kategori": k, "search": "", "negeri": "", "klasifikasi": "", "jenis": "", "page": 1, "per_page": 200}).encode())
+        d = json.loads(b)["data"]; h = d["html"]; K = h.split('<div class="motac-card">')[1:]; print("##", k, c, d.get("total"), len(K))
+        for q in K[:3]:
+            print(re.sub(r"\s+", " ", re.sub(r'(?is)<svg.*?</svg>|<div class="company-phone">.*?</div>', "", q))[:1300])
 
 
 def recolte(R):
