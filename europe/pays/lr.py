@@ -36,9 +36,20 @@ def corps(b, n=2500):
     x = re.sub(r"(?s)<(script|style|svg)[ >].*?</\1>", " ", b.decode("utf-8", "replace")); return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", x)))[:n]
 
 
+LEITI = "https://leiti.org.lr/sites/default/files/documents/"
+
+
 def sonde(R):
-    P = R.Poli(); print("ancienne", {k: v for k, v in (R.r2_json("lr/stats.json") or {}).items() if k in ("total", "source", "actives", "note", "partiel")})
-    for u in ("https://sba.moci.gov.lr", "https://www.cbl.org.lr/", "https://leiti.org.lr/index.php/general/publications", "https://leiti.org.lr/publications/document-type/companies?page=1", "https://leiti.org.lr/index.php/publications/document-type/reporting-templates", "https://leiti.org.lr/publications/document-type/concessions-contracts-and-agreements"):
-        voir(R, P, u, "(?i)sba|sme|director|licen[cs]ed|insur|bank|xlsx|list|compan|page=", 70)
-    for c in ("0", "1", "2"):
-        b = voir(R, P, "https://leiti.org.lr/index.php/publications/document-type/leiti-reports?page=" + c, "(?i)xlsx|compan|page=", 30)
+    import io, subprocess, sys
+    subprocess.run([sys.executable, "-m", "pip", "install", "-q", "xlrd"])
+    P = R.Poli()
+    for f in ("Annexes%20to%20the%2018th%20LEITI%20Report%20%E2%80%93%20Fiscal%20Year%202025.xlsx", "Annexes%20to%20the%2017th%20LEITI%20Report%20%E2%80%93%20Fiscal%20Year%202024_0.xlsx", "copy_of_leitti_2016_18_mme_revisedcoordinate.xlsx", "FY2019-2020%20Liberia%20Summary%20Data%202.0.xlsx", "LEITI%20Validation%20Transparency_template.xlsx"):
+        try:
+            c, e, b = P.lire(LEITI + f); print("##", f, c, len(b))
+            for n, t in R.pd.read_excel(io.BytesIO(b), sheet_name=None, header=None).items():
+                print("  feuille", repr(n), t.shape)
+                k = [i for i in range(len(t)) if t.iloc[i].astype(str).str.contains(r"(?i)company|compan|holder|entity|payer|name", regex=True).any()][:2]
+                for i in sorted(set(k + [j + 1 for j in k if j + 1 < len(t)])):
+                    print("    ", i, [(j, str(v)[:30]) for j, v in enumerate(t.iloc[i]) if str(v) != "nan"][:12])
+        except Exception as x:
+            print("##", f, type(x).__name__, str(x)[:200])
