@@ -124,34 +124,77 @@ def ok_choix(P, x, ck, fonction):
     return [o for o in O if o[0] != "-1"]
 
 
+class Oknyir:
+    """Recherche publique d'OKNYIR, une commune à la fois. Le site montre 200 lignes par recherche et demande d'affiner : on affine donc par commune, puis par le tri
+    et par des chiffres du numéro d'enregistrement (critères du formulaire), jamais en demandant une page que l'interface n'offre pas."""
+    def __init__(self, R, attendre=None):
+        self.R, self.P, self.attendre, self.S, self.req = R, R.Poli(pause=2, accord=(OK_HOTE,)), attendre, {}, 0
+
+    def ouvrir(self, nom):
+        x, url, ck = ok_page(self.P, nom); F = ok_champs(x); cs = re.findall(r'"(k[0-9A-F]{20,})",\s*operators\.getByValue\(8\)\.Op,\s*\$\("#([0-9A-F]+)"\)', x); num = None
+        for k, i in cs:
+            m = re.search(r'(?s)<label[^>]*for="%s"[^>]*>(.*?)</label>' % i, x); p = x.find(f'id="{i}"')
+            if re.search("yilv.ntart.si sz.m$", (txt(m.group(1)) if m else re.sub(r"\s+", " ", txt(x[max(0, p - 900):p]))[-60:]).strip()):
+                num = k
+        if not num or "ddt" not in F or "1" not in F:
+            raise RuntimeError(f"OKNYIR {nom} : formulaire changé, arrêt")
+        self.S[nom] = {"x": x, "url": url, "ck": ck, "F": F, "num": num, "n": 0}; return self.S[nom]
+
+    def demander(self, nom, kod, num="", tri=""):
+        for essai in range(3):
+            s = self.S.get(nom)
+            if not s or s["n"] >= 400:
+                s = self.ouvrir(nom)
+            s["n"] += 1; self.req += 1; f = f"{s['F']['1']}~eq~'1'~and~{s['F']['ddt']}~eq~'{kod}'" + (f"~and~{s['num']}~contains~'{num}'" if num else "")
+            q = urllib.parse.urlencode({"sort": tri, "page": 1, "pageSize": 200, "group": "", "filter": f}).encode(); err = ""
+            if self.attendre:
+                self.attendre()
+            try:
+                c, e, b = self.P.lire(f"https://{OK_HOTE}{s['url']}", data=q, entetes={"Cookie": s["ck"], "X-Requested-With": "XMLHttpRequest", "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8"}, timeout=180)
+                if b"captcha" in b.lower():
+                    raise RuntimeError("OKNYIR : captcha, arrêt")
+                err = e.get("x-oknyir-hiba") or ""; j = json.loads(b)
+                if c == 200 and isinstance(j.get("Data"), list) and not err and "hiba" not in str(j.get("Message") or ""):
+                    return j.get("Total") or 0, j["Data"]
+            except (ValueError, OSError) as x:
+                err = type(x).__name__
+            print(f"[hu] {nom} : réponse inattendue ({H.unescape(err)[:80]}), essai {essai + 1}", flush=True); self.S.pop(nom, None); time.sleep(30 * (essai + 1))
+        raise RuntimeError(f"OKNYIR {nom} : trois réponses inattendues, arrêt")
+
+    def commune(self, nom, kod):
+        """Toutes les lignes d'une commune : (total annoncé, {code: ligne})."""
+        T = {}; cle = lambda r: next((v for k, v in r.items() if k.endswith("Kod") and k[:-3] == nom), None) or r["NyilvantartasiSzam"]
+        def q(num, prof):
+            n, l = self.demander(nom, kod, num); T.update((cle(r), r) for r in l)
+            if 200 < n and len(l) < n:
+                if n <= 400:
+                    for t in ("NyilvantartasiSzam-asc", "NyilvantartasiSzam-desc"):
+                        l2 = self.demander(nom, kod, num, t)[1]; T.update((cle(r), r) for r in l2)
+                elif num and prof < 4:
+                    for d in "0123456789":
+                        q(d + num, prof + 1)
+            return n
+        n = q("", 0)
+        if len(T) < n:
+            for suite in (["%d/" % d for d in range(10)], ["%02d" % d for d in range(100)]):
+                for c in suite:
+                    if len(T) < n:
+                        q(c, 1)
+        return n, T
+
+    def communes(self, nom):
+        s = self.S.get(nom) or self.ouvrir(nom); return ok_choix(self.P, s["x"], s["ck"], "ddt")
+
+
 def sonde(R):
-    P = R.Poli(pause=2, accord=(OK_HOTE,)); B = f"https://{OK_HOTE}"; pd = R.pd
-    for nom in OK_LISTES:
-        try:
-            x, url, ck = ok_page(P, nom); F = ok_champs(x); g = re.sub(r"\s+", " ", x[x.find("Kereses: function"):][:1800]); g = re.sub(r"([0-9A-F]{8})[0-9A-F]{40,}", r"\1#", g); print("==", nom, g[g.find("filters = Kereso"):][:800], flush=True)
-            cs = re.findall(r'"(k[0-9A-F]{20,})",\s*operators\.getByValue\(8\)\.Op,\s*\$\("#([0-9A-F]+)"\)', x); lab = {}
-            for k, i in cs:
-                m = re.search(r'(?s)<label[^>]*for="%s"[^>]*>(.*?)</label>' % i, x); lab[k] = txt(m.group(1)) if m else re.sub(r"\s+", " ", txt(x[max(0, x.find(f'id="{i}"') - 900):x.find(f'id="{i}"')]))[-60:]
-            print("   textes", {k[:9]: v for k, v in lab.items()}, "grille paginée", '"pageable"' in x, flush=True)
-            n = next((k for k, v in lab.items() if "yilv" in v and "sz" in v), None)
-            if not n:
-                continue
-            fixe = f"{F['1']}~eq~'1'~and~" if "1" in F else ""; tot = {}
-            for suf in [f"{d}/" for d in range(10)] + ["00/", "37/", "99/", "037/", "537/", "837/", "4537/"]:
-                c, e, b = ok_liste(P, url, ck, 1, 200, fixe + f"{n}~contains~'{suf}'"); j = json.loads(b); l = j.get("Data") or []; tot[suf] = j.get("Total")
-                if suf == "7/" and l:
-                    d = pd.DataFrame(l); print("   formes", d["NyilvantartasiSzam"].map(R.masque).value_counts().to_dict(), "fin", d["NyilvantartasiSzam"].str.replace(r"^\d+", "", regex=True).value_counts().head(12).to_dict(), "bon suffixe", float(d["NyilvantartasiSzam"].str.contains("7/", regex=False).mean()), list(d.columns), flush=True)
-                    t = next((k for k in d if k.endswith("TipusNev")), None); t and print("   types", d[t].value_counts().to_dict(), flush=True)
-                    s = d[d[t].eq("Gazdálkodó szervezet")] if t else d
-                    for r in s.head(2 if nom == "Uzlet" else 1).to_dict("records"):
-                        c, e, b = P.lire(f"{B}/{nom}/Reszletek?{r['ProtectedLinkParameter']}", entetes={"Cookie": ck}, timeout=60); y = b.decode("utf-8", "replace"); y = re.sub(r"(?s)<script.*?</script>", "", y)
-                        print("   fiche", c, len(b), [(txt(l_)[:50], R.masque(H.unescape(v))) for l_, v in re.findall(r'(?s)<label[^>]*>(.*?)</label>(?:(?!<label).)*?value="([^"]*)"', y) if v][:60], flush=True)
-                        k = y.find("Cégjegyzék"); print("   html", re.sub(r"\d", "9", re.sub(r"[0-9A-F]{40,}", "#", re.sub(r"\s+", " ", y[max(0, k - 1500):k + 900]))), flush=True)
-            print("   totaux", tot, "somme des dix", sum(tot[f"{d}/"] or 0 for d in range(10)), flush=True)
-        except R.Refus as x:
-            print("REFUS", x, flush=True); raise
-        except Exception as x:
-            print(f"== {nom} : {type(x).__name__} {str(x)[:300]}", flush=True)
+    O = Oknyir(R); pd = R.pd
+    for nom in ("Uzlet", "Kereskedo", "IngatlanKozvetito"):
+        V = O.communes(nom); x = O.S[nom]["x"]; print("==", nom, "communes", len(V), V[:3], len({v for _, v in V}), "colonnes", [(H.unescape(a), b) for a, b in re.findall(r'"title":"([^"]*)"[^}]*?"field":"(\w+)"', re.sub(r'"template":"(?:[^"\\]|\\.)*",', "", x.replace('"attributes":{"Publikus":"True"},', "")))], flush=True)
+        D = dict((v, k) for k, v in V); choix = [n for n in ("Cegléd", "Budapest 13. ker.", "Budapest 05. ker.", "Budapest XIII. kerület", "Gyula") if n in D][:3] + [v for _, v in V[500:503]]; print("   Budapest", [v for _, v in V if "udapest" in v][:4], flush=True)
+        for v in choix[:5]:
+            t0, r0 = time.time(), O.req; n, T = O.commune(nom, D[v]); d = pd.DataFrame(T.values()); print("   ", v, "annoncés", n, "lus", len(T), "requêtes", O.req - r0, f"{time.time() - t0:.0f} s", flush=True)
+            if len(d):
+                print("      communes", {c: d[c].nunique() for c in d if c.startswith("TelepulesNev")}, {c: round(float(d[c].eq(v).mean()), 2) for c in d if c.startswith("TelepulesNev")}, "numéros", d["NyilvantartasiSzam"].map(R.masque).value_counts().head(8).to_dict(), flush=True)
 
 
 G = "https://www.govcenter.hu/uzlet/Public/Uzleteklista.aspx?onk_id="
