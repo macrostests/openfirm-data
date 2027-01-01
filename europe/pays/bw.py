@@ -29,16 +29,12 @@ def sonde(R):
     def xl(b):
         for n, d in R.pd.read_excel(io.BytesIO(b), sheet_name=None, header=None, dtype=str).items():
             print("  feuille", n, d.shape)
-            for l in d.head(5).fillna("").values.tolist():
-                print("     ", [R.masque(v)[:25] if re.search(r"\d{5}|@", str(v)) else str(v)[:28] for v in l[:12]])
+            for l in d.iloc[5:16].fillna("").values.tolist():
+                print("     ", [R.masque(v)[:40] if len(str(v)) > 2 and i not in (0,) and not re.search("(?i)name|company|categor|address|firm", str(v)) else str(v)[:40] for i, v in enumerate(l[:12])])
+            print("   mots de société par colonne", {c: int(d[c].fillna("").str.contains(r"(?i)\bpty\b|ltd|limited|propert").sum()) for c in d.columns})
     essai("https://www.reac.co.bw/common_up/reac/files/REAL%20ESTATE%20PROFESSIONAL%20LIST%202026%2027%20(8).xlsx", xl)
-    def tour(b):
-        t = _pdf(b); G = t.split("\f"); print("pages", len(G))
-        for g in G[20:190:6]:
-            l = [q.strip() for q in g.split("\n") if q.strip()]; print("   ", [q[:45] for q in l[:5]])
-        k = t.find("Liquid Giraffe"); print(t[k - 3500:k + 2500])
-    essai("https://botswanatourism.co.bw/sites/default/files/2025-08/Accomodation%20Directory%202024%20-%202025.pdf", tour)
-    def adv(b):
-        for l in _pdf(b).split("\n"):
-            l.strip() and re.match(r"\s{0,3}\S|.*CATEGORY", l) and print("   ", l[:60])
-    essai("https://www.bse.co.bw/wp-content/uploads/2026/10/141026-LIST-OF-BSE-REGISTERED-ADVISERS-1.pdf", adv)
+    def cat(b):
+        t = _pdf(b); l = [q for q in t.split("\n") if q.strip()]; print("pages", t.count("\f"), len(l)); q = [x for x in l if re.search(r"(?i)\bpty\b|\bltd\b|limited", x)]; print(len(q)); print("\n".join("   " + x[:140] for x in q[:30])); print("\n".join("   " + x[:140] for x in l[200:260]))
+    essai("https://bitc.co.bw/Views/areas/main/export/home/media/catalogue.pdf", cat)
+    for u in ("https://www.ub.bw/connect/tenders", "https://www.competitionauthority.co.bw/mergers-and-monopolies", "https://www.competitionauthority.co.bw/merger-decisions", "https://www.bamb.co.bw/publications", "https://www.statsbots.org.bw/latest-publications"):
+        essai(u, lambda b: print([(t, a[-110:]) for a, t in _lie(b.decode("utf-8", "replace"), u).items()][:40]))
