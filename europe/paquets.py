@@ -65,6 +65,8 @@ def faire(cli, cc):
             num = str(r.get("numero") or "").strip(); ident = str(r.pop("id", None) or "")
             if not num and ":~" in ident:   # 30.12 : société sans numéro dans la source : fiche sous un repère à nous (« ~ » et 16 signes), à ne pas afficher comme un numéro officiel
                 num = ident.split(":", 1)[1]
+            if cc == "tc" and r.get("forme_brute") == "Business name":   # 1.01.2027 : enseignes, peut-être des personnes : aucune fiche
+                continue
             if (cc == "hu" and num.startswith("ok-")) or (cc == "pt" and num.startswith("IMT-")):   # 1.01.2027 : listes lues avec l'accord de Louis pour une lecture privée seulement (OKNYIR, IMT) : aucune fiche
                 continue
             if not num or num in vus:

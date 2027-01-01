@@ -45,6 +45,7 @@ def villes_geonames():
         with zipfile.ZipFile(io.BytesIO(b)) as zf:
             _villes = pd.read_csv(zf.open("cities1000.txt"), sep="\t", header=None, dtype=str, quoting=3,
                                   usecols=[1, 2, 3, 4, 5, 7, 8, 10, 14], names=["nom", "ascii", "autres", "lat", "lon", "code", "pays", "adm1", "pop"])
+        global _quartiers; _quartiers = _villes[_villes["code"] == "PPLX"]
         _villes = _villes[_villes["code"] != "PPLX"]   # pas les quartiers (Soho, Kallio…) : seulement les villes
         _villes["pop"] = pd.to_numeric(_villes["pop"], errors="coerce").fillna(0)
     return _villes
@@ -96,7 +97,7 @@ def agreger(cc, pts):
     pts = pts.assign(cle=pts["lieu"].astype(str) + "|" + (pts["lat"] * 2).round().astype(int).astype(str) + "|" + (pts["lon"] * 2).round().astype(int).astype(str))
     g = pts.groupby("cle").agg(lieu=("lieu", "first"), lat=("lat", "median"), lon=("lon", "median"), n=("lat", "size")).reset_index(drop=True)
     v = villes_geonames(); v = v[(v["pays"] == cc.split("-")[0].upper()) & (v["pop"] >= 15000)]
-    if cc == "pe":   # déjà les chefs-lieux de province : pas de rattachement (Cusco serait pris pour « Santiago »)
+    if cc in ("pe", "gu"):   # Guam : villages proches les uns des autres ; Pérou : déjà les chefs-lieux de province : pas de rattachement (Cusco serait pris pour « Santiago »)
         v = v.iloc[0:0]
     us = cc.startswith("us-")
     if us:   # 1.01.2027 : rattachement aux villes de l'État seulement (Jersey City et Hoboken partaient à New York)
@@ -140,6 +141,8 @@ def pays(cli, cc):
         d = d[d["statut"] == "actif"]
     actives = len(d)   # registre sans statut (Argentine) : toutes les sociétés inscrites
     pc = ubigeo_pe() if cc == "pe" else postaux(cc)
+    if cc == "tc":   # un seul code postal pour tout le territoire : le nom de la ville est plus précis
+        d = d.assign(code_postal=None)
     if cc == "tw":   # adresse complète en chinois : la ville ou le comté est au début (« 臺北市大安區… »)
         d = d.assign(ville=d["ville"].fillna("").astype(str).str.extract(r"^(.{2}[市縣])", expand=False).str.replace("台", "臺"))
     if cc == "ba":   # « Sarajevo Dio » (partie de Sarajevo) -> Sarajevo, pour la carte seulement
@@ -194,6 +197,35 @@ def pays(cli, cc):
         d = d.assign(ville=d["ville"].map(lambda v: CHEF.get(str(v or "").strip(), v)))
     # 31.12, première vague : la ville est un arrondissement, une province ou porte un préfixe ; ramenée au lieu, pour la carte seulement
     LIEU = {
+        # 1.01.2027, troisième et quatrième vagues
+        "kz": [(r"(?i)^.*[ ,](г|с|п|а)\.\s*([^,.]+)$", r"\2")],
+        "vg": [(r"(?i)^.*(road ?town|tortola).*$|^(罗德镇|路镇|托托拉.*)$", "Road Town")],
+        "ky": [(r"(?i)^.*(ge(o|r)(r|o)ge ?town|grand cayman|camana bay|seven mile).*$|^大开曼.*$", "George Town")],
+        "tc": [(r"(?i)^grand turk$", "Cockburn Town"), (r"(?i)^(prov[ie]den?ciale?s?|provenciales|grace bay|leeward.*)$", "Providenciales")],
+        "kn": [(r"(?i)^(.*nevis|ch\w*l\w*st\w+|gingerland|jessups.*)$", "Charlestown"), (r"(?i)^(st\.? kitts|frigate bay)$", "Basseterre")],
+        "sc": [(r"(?i)^.*(victoria|eden island|providence|mont fleuri|ile du port).*$", "Victoria")],
+        "je": [(r"(?i)^(st\.? hel?l?[ie]+l?[ie]?[rl]*|helier|esplanade|castle street|grenville street)$", "Saint Helier")],
+        "ck": [(r"(?i)^(.*ra[rt][ao]\w*(tong|ron)\w*.*|nikao|avaura)$", "Avarua")], "lr": [(r"(?i)^(city of )?m\w+(via|vla)( .*)?$", "Monrovia")],
+        "bz": [(r"(?i)^(.*belizi?e cit.*|(new )?belize( district)?|coney drive.*|newtown barracks)$", "Belize City"), (r"(?i)^city of belmopan$", "Belmopan")],
+        "gd": [(r"(?i)^st\.? george.*$", "Saint George's")], "cg": [(r"(?i)^pointe?[- ]?noire$", "Pointe-Noire"), (r"(?i)^(braz+aville|kintele)$", "Brazzaville")],
+        "km": [(r"(?i)^(iconi|grande? comore)$", "Moroni"), (r"(?i)^(mwali|.*moheli)$", "Fomboni"), (r"(?i)^(anjouan|.*mutsamudu|mustamudu)$", "Moutsamoudou")],
+        "bq": [(r"(?i)^(bonaire|kralendjk)$", "Kralendijk"), (r"(?i)^saba$", "The Bottom")], "ps": [(r"(?i)^al-bireh$", "Al Birah"), (r"(?i)^deir al[- ]balah$", "Dayr al Balah"), (r"(?i)^rammallah$", "Ramallah")],
+        "sr": [(r"(?i)^(paramaribo .*|blauwgrond|rainville|flora|munder|beekhuizen|tammenga|weg naar zee|latour|livorno|pontbuiten|welgelegen)$", "Paramaribo"), (r"(?i)^(de nieuwe grond|houttuin|kwatta|koewarasan|domburg|saramacca polder)$", "Lelydorp"), (r"(?i)^(westelijke|oostelijke) polders$", "Nieuw Nickerie")],
+        "bn": [(r"(?i)^(gadong|berakas|kilanas|kiulap|brunei muara|bandar seri begawna|darussalam)$", "Bandar Seri Begawan")], "mw": [(r"^Limbe$", "Blantyre")],
+        "zw": [(r"(?i)^mt darwin$", "Mount Darwin"), (r"(?i)^gokwe (south|north)$", "Gokwe"), (r"(?i)^seke$", "Chitungwiza"), (r"(?i)^esgodini$", "Esigodini")],
+        "uy": [(r"(?i)^brio\.?\s+", ""), (r"(?i)^minas\s+lavalleja$", "Minas"), (r"(?i)^montevideo\b.*$|^(parque miramar|aeropuerto de carrasco)$", "Montevideo")],
+        "kh": [(r"(?i)^.*(phnom penh|chamkar ?mon).*$|^.*(ភ្នំពេញ|ដូនពេញ|ចំការមន|ទួលគោក|មានជ័យ).*$", "Phnom Penh"), (r"(?i)^.*sihanouk.*$", "Sihanoukville")],
+        "hn": [(r"(?i)^(comayag[uü]ela|tegucigalpa.*)$", "Tegucigalpa"), (r"(?i)^roat[aá]n$", "Coxen Hole")],
+        "kg": [(r"(?i)^бишкен?к\b.*$", "Бишкек"), (r"(?i)^карабалта$", "Кара-Балта"), (r"(?i)^таш-?кум?о?м?[уы]р$", "Таш-Кумыр"), (r"(?i)^ош(ская)?$", "Ош"), (r"(?i)^джалал-абадская$", "Джалал-Абад"), (r"(?i)^с[юу]л[юу]кт[ау]$", "Сулюкта"), (r"(?i)^кызылкия$", "Кызыл-Кия"), (r"(?i)^кочкор ?ата$", "Кочкор-Ата")],
+        "gh": [(r"(?i)^(ablekuma|ayawaso|okaikwei|osu|adentan|accra|mallam|wejia)\b.*$", "Accra"), (r"(?i)^(tema west)$", "Tema"), (r"(?i) (metropolitan|municipal)( district)?$", ""), (r"(?i)^asokwa$", "Kumasi")],
+        "cd": [(r"(?i)^territoire d(e |')", "")], "lk": [(r"(?i)^(nugegoda|dehiwala|rajagiriya|pannipitiya|piliyandala|boralesgamuwa|malabe|kadawatha|kaduwela|ragama|thalawathugoda|athurugiriya|wellampitiya|kiribathgoda|kottawa|biyagama)$", "Colombo"), (r"(?i)^seeduwa$", "Negombo")],
+        "dz": [(r"(?i)^(kouba|draria|dely ibrahim|bir mourad ra[iï]s|djasr kasentina|hydra|el achour|ouled fayet|bouzareah|baba hassen|khra[iï]ssia|staoueli)$", "Algiers"), (r"(?i)^el bouni$", "Annaba"), (r"(?i)^boumerdes$", "Boumerdas"), (r"(?i)^ouled ya[iï]ch$", "Blida"), (r"(?i)^(el kerma|sidi chahmi)$", "Oran")],
+        "np": [(r"(?i)^(budhanilkhantha|tokha|tarakeshwor|gokarneshwor|nagarjun|chandragiri|kageshwori manahara|dakshinkali)$", "Kathmandu"), (r"(?i)^(pokhara.*|kaski)$", "Pokhara"), (r"(?i)^(suryabinayak|changunarayan)$", "Bhaktapur"), (r"(?i)^(mahalaxmi|godawari)$", "Patan")],
+        "lb": [(r"^زحلة .*$", "زحلة")], "jo": [(r"^البلقاء$", "السلط"), (r"^الطفيله$", "الطفيلة"), (r"(?i)^(abdoun.*|khalda|تلاع العلي|.*, amman)$", "Amman")], "mz": [(r"(?i)^cidade de maputo$", "Maputo")],
+        "om": [(r"(?i)^.*(ruwi|bou?sher|khuwair|qurm|rusayl|azaiba|ghoubra|muscat|wadi adi).*$|^مطرح$", "Muscat"), (r"(?i)^al[- ]seeb$", "Seeb")], "kw": [(r"(?i)^(al[- ]?|as)?(safat( kuwait)?|shar[eq]+q?|qi?e?bla?h?|asimah|kuwayit)$", "Kuwait City"), (r"(?i)^(as )?sal[im]+i?ya[h]?$", "As Salimiyah"), (r"(?i)^(central|east) ahmadi$", "Al Ahmadi")],
+        "rw": [(r"(?i)^(gasabo|kicukiro|nyarugenge|umujyi wa kigali)$", "Kigali"), (r"(?i)^gicumbi$", "Byumba"), (r"(?i)^bugesera$", "Nyamata"), (r"(?i)^huye$", "Butare"), (r"(?i)^karongi$", "Kibuye"), (r"(?i)^rubavu$", "Gisenyi"), (r"(?i)^ngoma$", "Kibungo"), (r"(?i)^nyamagabe$", "Gikongoro"), (r"(?i)^muhanga$", "Gitarama"), (r"(?i)^musanze$", "Ruhengeri"), (r"(?i)^rusizi$", "Cyangugu")],
+        "tj": [(r"^Б\. Гафуров$", "Ghafurov"), (r"^Канибадом$", "Konibodom"), (r"^Бахтар$", "Бохтар"), (r"^Хамадони$", "Moskovskiy"), (r"^Дж\. Расулов$", "Proletar")],
+        "bt": [(r"^Bumthang$", "Jakar"), (r"^Dagana$", "Daga"), (r"^Lhuntse$", "Lhuentse"), (r"^Trashiyangtse$", "Trashi Yangtse")], "sm": [(r"^FALCIANO$", "Falciano"), (r"^MARINO$", "San Marino")],
         "ma": [(r"^La[âa]youne$", "Laayoune"), (r"^Biougra$", "Biougra"), (r"(?i)^(anfa casablanca)$", "Casablanca"), (r"(?i)^(souissi|hay ryad)$", "Rabat"), (r"(?i)^tanger\W.*$", "Tanger")],
         "pa": [(r"(?i)^(rep(ublica|ublic)?\.? (de|of) panama|(city|c[iu]+dad) (of|de) panama|panam[ay] (city|\d+)|marbella.*|.*marbella|punta pac[ií]fica|obarrio.*|costa del este|el dorado|santa maria business.*)$", "Panamá"), (r"(?i)^colon city$", "Colón")],
         "gt": [(r"(?i)^(la )?antigua guatemala$", "Antigua Guatemala"), (r"(?i)^gu(a?temal?a?|atemla|temala)$", "Ciudad de Guatemala"), (r"(?i)^ciudad flores$", "Flores"), (r"(?i)^santa luc.a cotz.*$", "Santa Lucía Cotzumalguapa"), (r"(?i)^san felipe reu$", "San Felipe"), (r"(?i)^tec[uú]n um[aá]n$", "Ciudad Tecún Umán")],
@@ -268,6 +300,13 @@ def pays(cli, cc):
                     brut.setdefault(norm_brut(a), (r.nom, r.lat, r.lon))
                     if a[-1:] in ("市", "縣"):
                         brut.setdefault(a[:-1], (r.nom, r.lat, r.lon))
+        nu = lambda x: re.sub(r"(^|\s)ال(?=\S{3})", r"\1", norm_brut(x)).replace("ة", "ه").replace("-", " ")   # 1.01.2027 : noms arabes avec ou sans article
+        for k, w in list(brut.items()):
+            if re.search(r"[\u0600-\u06ff]", k):
+                brut.setdefault("nu:" + nu(k), w)
+        q = _quartiers[_quartiers["pays"] == cc.split("-")[0].upper()]; q = q.assign(k=q["ascii"].map(norm)); q = q[~q["k"].duplicated(keep=False)]
+        for r in q.itertuples():   # 1.01.2027 : quartier au nom unique dans le pays, seulement si aucune ville ne porte ce nom ; agreger() le rattache à sa ville
+            idx.setdefault(r.k, (r.nom, r.lat, r.lon))
         if cc.startswith("us-"):   # 1.01.2027 : un nom de ville est d'abord cherché dans l'État (« Newark » partait au Delaware, « Lakewood » dans l'État de Washington) ; ailleurs, seulement une ville de plus de 100 000 habitants
             e = cc[3:].upper(); idx, brut = {}, {}; z = v[v["adm1"] == e]; A = {"twp": "township", "mt": "mount", "st": "saint", "ft": "fort", "n": "north", "s": "south", "e": "east", "w": "west", "so": "south", "no": "north", "hts": "heights", "spgs": "springs", "bch": "beach", "pk": "park", "jct": "junction", "ctr": "center", "vlg": "village", "boro": "borough"}
             plein = lambda x: re.sub(r" (township|borough|" + e.lower() + r")$", "", " ".join(A.get(w, w) for w in norm(x).split()))
@@ -291,7 +330,7 @@ def pays(cli, cc):
         else:
             AB = norm
         m = reste["ville"].map(lambda x: idx.get(norm(x)) or idx.get(AB(x)) or brut.get(str(x).strip()) or brut.get(str(x).strip()[:-1])
-                               or brut.get(norm_brut(x)))
+                               or brut.get(norm_brut(x)) or brut.get("nu:" + nu(x)))
         print(f"[{cc}] villes non trouvées (les plus fréquentes) : {reste['ville'][~m.notna().values].value_counts().head(25).to_dict()}", flush=True)
         ok = m.notna()
         places = pd.concat([places, pd.DataFrame([{"lieu": a, "lat": b, "lon": c} for a, b, c in m[ok]])], ignore_index=True)
