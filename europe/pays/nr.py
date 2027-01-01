@@ -28,6 +28,7 @@ DISTRICTS = {cle(x): x for x in "Yaren Boe Aiwo Meneng Denigomodu Nibok Uaboe Ba
 SOC = re.compile(r"(?i)\b(limited|ltd|inc|incorporated|corporation|corp|company|co|pty|trust|authority|association|cooperative|holdings?|plc|llc|church|council|committee)\b\.?")
 
 
+LIBRE = re.compile(r"^(\s*)([^\W\d].*?)\s{2,}(\d{1,2}\s?[/.-]\s?\d{1,2}\s?[/.-]\s?\d{2,4})\s+([A-Za-z ]+?)\s*$")   # ligne dont le rang est écrit plus haut ou plus bas
 RANG = re.compile(r"^(\s*\d{1,3}\.?\s+)(\S.*?)\s+(\d{1,2}\s?[/.-]\s?\d{1,2}\s?[/.-]\s?\d{2,4})(?:\s+(.*?))?\s*$")
 HORS = re.compile(r"(?i)gazette|^\s*no\.|g\.n\.|-{4}|_{4}|^\s*-\s*\d+\s*-|notice|licen[cs]e|expir|proprietor|renew|submission|department|contact|section|dated|\$")
 
@@ -43,8 +44,13 @@ def lignes(t):   # tableaux sans traits : colonnes lues par leur position ; les 
         if not T:
             continue
         pos = sorted(m.start(2) + c[1].start() for l, m, c in T if len(c) > 1); col = pos[len(pos) // 2] if pos else 999; cour = None
+        noms = sorted(m.start(2) for l, m, c in T); noms = noms[len(noms) // 2]
         for l in L:
             m = RANG.match(l)
+            if not m:
+                m = LIBRE.match(l)
+                if m and (cle(m[4]) not in DISTRICTS or abs(m.start(2) - noms) > 3):
+                    rejets += 1; cour = None; continue
             if m:
                 c = list(re.finditer(r"\S+(?: \S+)*", m[2])); d0 = m.start(2); cour = None
                 if len(c) > 1:
