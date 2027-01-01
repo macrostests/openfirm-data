@@ -27,17 +27,15 @@ def liens(u, b):
 
 
 def sonde(R):
-    P = R.Poli()
-    for u in ("https://officialgazette.gov.gy/", "https://officialgazette.gov.gy/index.php/publications?start=360", "https://lcregister.petroleum.gov.gy/", "https://petroleum.gov.gy/", "https://nre.gov.gy/", "https://npta.gov.gy/", "https://nptab.gov.gy/", "https://www.gra.gov.gy/", "https://ggmc.gov.gy/", "https://gyeiti.org/", "https://goinvest.gov.gy/", "https://dcra.gov.gy/robots.txt", "https://gcci.gy/", "https://guyanatourism.com/", "https://deeds.gov.gy/"):
-        c, b = lire(R, P, u)
-        if c:
-            l = list(dict.fromkeys(liens(u, b))); print("  ", len(l), [x for x in l if re.search(r"(?i)gazet|20\d\d|regist|list|suppl|compan|contract|licen|director|member|publica", x[0] + x[1])][:40])
-    c, b = lire(R, P, "https://officialgazette.gov.gy/index.php/publications?start=360")
-    n = 0
-    for l, t in liens("https://officialgazette.gov.gy/", b):
-        if re.search(r"(?i)\.pdf|download", l) and n < 4:
-            n += 1; c, q = lire(R, P, l)
-            if q[:4] == b"%PDF":
-                d = pdf(q); x = [p.get_text() for p in d]; print("  ", t, "pages", len(x), "car.", sum(map(len, x))); k = [i for i, y in enumerate(x) if re.search(r"(?i)companies act|incorporat|struck", y)]; print("   pages", k)
-                for i in k[:2]:
-                    print("---\n" + x[i][:1200])
+    P = R.Poli(); txt = lambda b: re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", re.sub(r"(?s)<(script|style)[ >].*?</\1>", "", b.decode("utf8", "replace"))))
+    for u in ("https://localcontent.gov.gy/registry", "https://localcontent.gov.gy/terms", "https://officialgazette.gov.gy/publications", "https://officialgazette.gov.gy/about", "https://www.npta.gov.gy/news/debarred-companies/list-of-debarred-companies/", "https://npta.gov.gy/", "https://gcci.gy/members-by-industry/", "https://eiti.gy/contracts-licenses/", "https://guyanatourism.com/licensing-regulations/"):
+        c, b = lire(R, P, u); x = b.decode("utf8", "replace")
+        if not c: continue
+        l = list(dict.fromkeys(liens(u, b))); print("  ", len(l), "tr", x.count("<tr"), [y for y in l if re.search(r"(?i)\.pdf|\.xls|\.csv|page=|term|privacy|registry|publications/|contract|licen|industry", y[0] + y[1])][:30])
+        print("  txt", txt(b)[:1800]); print("  champs", re.findall(r"(?s)<(?:form|input|select)\b[^>]*>", x)[:12])
+        if "localcontent" in u:
+            print("  src", re.findall(r'<script[^>]+src="([^"]+)', x)[:20], sorted(set(re.findall(r'["\'](/?api/[^"\']+|https?://[^"\']*api[^"\']*)["\']', x)))[:20])
+    for u in ("https://guyanatourism.com/wp-content/uploads/2026/10/GTA_Licensed_Tourism_Service_Providers_2026-5.pdf",):
+        c, q = lire(R, P, u)
+        if q[:4] == b"%PDF":
+            y = [p.get_text() for p in pdf(q)]; print("pages", len(y), sum(map(len, y))); print(y[1][:1500] if len(y) > 1 else y[0][:1500])
