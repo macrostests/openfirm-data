@@ -40,29 +40,37 @@ def js(R, P, base, motif):
         print(len(t), u, [z for z in q if not re.search("w3.org|reactjs|angular|github", z)][:220]); print("captcha", re.findall(r'.{60}captcha.{60}', t, re.I)[:5])
 
 
-def ctx(t, motif, n=250, k=12):
-    for m in list(re.finditer(motif, t))[:k]:
-        print("  ..", t[max(0, m.start() - n):m.end() + n].replace("\n", " "))
+URL = "https://camis.ocr.gov.np/gateway/external/api/company-registration/search-company-details"
 
 
-def pdf(P, u):
-    import subprocess
+def cherche(P, nom="", num="", nep="", **k):
+    c, e, b = P.lire(URL, data=json.dumps({"companyNameEnglish": nom, "companyNameNepali": nep, "companyRegistrationNumber": num, **k}).encode(), entetes={"Content-Type": "application/json", "Accept": "application/json", "Accept-Language": "en"}, timeout=180)
     try:
-        c, e, b = P.lire(u, timeout=300)
-    except Exception as x:
-        print("ERR", u, type(x).__name__, str(x)[:120]); return ""
-    open("/tmp/x.pdf", "wb").write(b); t = ""
-    if b[:4] == b"%PDF":
-        subprocess.run(["pdftotext", "-layout", "/tmp/x.pdf", "/tmp/x.txt"]); t = open("/tmp/x.txt", encoding="utf8", errors="replace").read()
-    print(c, len(b), b[:4], u, "pages", t.count("\f"), "9 chiffres", len(set(re.findall(r"\b\d{9}\b", t))), re.sub(r"\s+", " ", t)[:200], flush=True)
-    return t
+        j = json.loads(b)
+    except ValueError:
+        return c, None, b[:300]
+    return c, j, len(b)
 
 
 def sonde(R):
+    import time
     P = R.Poli()
-    print(P.lire("https://camis.ocr.gov.np/assets/SearchCompany-5bb4b233.js")[2].decode()); t = P.lire("https://camis.ocr.gov.np/assets/index-0238c0ae.js")[2].decode("utf-8", "replace")
-    ctx(t, r"baseURL", 700, 5); ctx(t, r"Authorization", 300, 8); ctx(t, r"searchCompany:\{|searchCompany:\"", 500, 6); ctx(t, r"external/api/(?:office/minimal|fiscal-year)", 200, 2); ctx(t, r"companyId|companyRegistrationNumber", 150, 6)
     try:
-        t = P.lire("https://foreignjob.dofe.gov.np/Home/RecruitmentAgency")[2].decode("utf-8", "replace"); ctx(t, r"(?i)ajax|\$\.(?:get|post)|url:", 500, 5)
-    except Exception as x: print(x)
-    t = P.lire("https://fncci.org/member/amOrgAll.php")[2].decode("utf-8", "replace"); print(len(re.findall("<tr", t)), len(re.findall("(?i)class=[\"'][^\"']*(?:member|card|panel|item)", t))); i = t.find("tundigroup"); print(t[max(0, i - 4000):i + 1500]); print(re.sub(r"\s+", " ", t[len(t) // 2:len(t) // 2 + 2500]))
+        c, e, b = P.lire("https://camis.ocr.gov.np/robots.txt"); print("robots", c, e.get("Content-Type"), b[:300])
+    except Exception as x: print("robots", x)
+    vu = False
+    for kw in ({"num": "100000"}, {"num": "1000"}, {"num": "100"}, {"num": "10"}, {"num": "1"}, {"nom": "everest"}, {"nom": "ab"}, {"nom": "a"}, {"num": "350000"}, {"num": "390000"}, {"num": "400000"}, {"num": "420000"}, {"num": "1000", "page": 1, "pageNumber": 1, "size": 5}):
+        t0 = time.time()
+        try:
+            c, j, n = cherche(P, **kw)
+        except R.Refus as x:
+            print("REFUS", x); break
+        except Exception as x:
+            print(kw, type(x).__name__, x); continue
+        if j is None: print(kw, c, n); continue
+        d = j.get("data") if isinstance(j, dict) else j
+        if not isinstance(d, list): print(kw, c, str(j)[:500]); continue
+        N = [str(q.get("companyRegistrationNumberEn")) for q in d]
+        print(kw, c, n, "octets", len(d), "lignes", round(time.time() - t0, 1), "s", {k: v for k, v in j.items() if k != "data"}, N[:6], N[-3:])
+        if d and not vu:
+            vu = True; print(list(d[0])); print(json.dumps(d[:2], ensure_ascii=False)[:2500])
