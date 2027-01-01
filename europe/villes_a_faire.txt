@@ -1,1 +1,1 @@
-rs,id
+ir,eg,iq

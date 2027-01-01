@@ -4,7 +4,7 @@
 "libelle": "Limited Liability Company",
 "categorie": "LIMITEE",
 "elf": "RWVW",
-"total": 26153,
+"total": 29961,
 "actives": 0
 },
 {
@@ -12,23 +12,31 @@
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 14886,
-"actives": 4886
+"total": 23346,
+"actives": 4870
 },
 {
 "forme": "Free Zone Company",
 "libelle": "Free Zone Company",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 13030,
+"total": 14489,
 "actives": 0
+},
+{
+"forme": "DWC-LLC",
+"libelle": "DWC-LLC",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 5692,
+"actives": 5416
 },
 {
 "forme": "Limited Company",
 "libelle": "Limited Company",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 3850,
+"total": 3968,
 "actives": 0
 },
 {
@@ -36,16 +44,16 @@
 "libelle": "Limited Liability Company",
 "categorie": "LIMITEE",
 "elf": "RWVW",
-"total": 2752,
-"actives": 2724
+"total": 2723,
+"actives": 2695
 },
 {
 "forme": "70EO",
 "libelle": "Private Company Limited by Shares",
 "categorie": "LIMITEE",
 "elf": "70EO",
-"total": 868,
-"actives": 852
+"total": 867,
+"actives": 851
 },
 {
 "forme": "OSE2",
@@ -56,12 +64,36 @@
 "actives": 450
 },
 {
+"forme": "Branch of a foreign company",
+"libelle": "Branch of a foreign company",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 399,
+"actives": 282
+},
+{
+"forme": "DWC-Branch",
+"libelle": "DWC-Branch",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 274,
+"actives": 252
+},
+{
 "forme": "WR09",
 "libelle": "Private Joint Stock Company",
 "categorie": "LIMITEE",
 "elf": "WR09",
 "total": 116,
 "actives": 114
+},
+{
+"forme": "(entreprise individuelle)",
+"libelle": "(entreprise individuelle)",
+"categorie": "INDIVIDUELLE",
+"elf": null,
+"total": 111,
+"actives": 1
 },
 {
 "forme": "B13W",
@@ -84,7 +116,7 @@
 "libelle": "(entreprise, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 99,
+"total": 98,
 "actives": 0
 },
 {
@@ -140,7 +172,7 @@
 "libelle": "Limited Liability Partnership",
 "categorie": "PERSONNES",
 "elf": "9U6F",
-"total": 34,
+"total": 37,
 "actives": 0
 },
 {
@@ -200,14 +232,6 @@
 "actives": 8
 },
 {
-"forme": "3P03",
-"libelle": "Open Ended Investment Company",
-"categorie": "LIMITEE",
-"elf": "3P03",
-"total": 7,
-"actives": 7
-},
-{
 "forme": "LOL8",
 "libelle": "Simple Commandite Company",
 "categorie": "PERSONNES",
@@ -220,6 +244,14 @@
 "libelle": "Protected Cell Company",
 "categorie": "LIMITEE",
 "elf": "RWX4",
+"total": 7,
+"actives": 7
+},
+{
+"forme": "3P03",
+"libelle": "Open Ended Investment Company",
+"categorie": "LIMITEE",
+"elf": "3P03",
 "total": 7,
 "actives": 7
 },
@@ -248,14 +280,6 @@
 "actives": 4
 },
 {
-"forme": "K65D",
-"libelle": "SA à conseil d'administration (s.a.i.)",
-"categorie": "ACTIONS",
-"elf": "K65D",
-"total": 3,
-"actives": 3
-},
-{
 "forme": "ECAK",
 "libelle": "qi ye",
 "categorie": "AUTRE",
@@ -272,10 +296,18 @@
 "actives": 3
 },
 {
-"forme": "MVII",
-"libelle": "Company limited by shares",
+"forme": "K65D",
+"libelle": "SA à conseil d'administration (s.a.i.)",
+"categorie": "ACTIONS",
+"elf": "K65D",
+"total": 3,
+"actives": 3
+},
+{
+"forme": "6EH6",
+"libelle": "company limited by shares",
 "categorie": "LIMITEE",
-"elf": "MVII",
+"elf": "6EH6",
 "total": 2,
 "actives": 2
 },
@@ -288,18 +320,10 @@
 "actives": 2
 },
 {
-"forme": "6EH6",
-"libelle": "company limited by shares",
+"forme": "MVII",
+"libelle": "Company limited by shares",
 "categorie": "LIMITEE",
-"elf": "6EH6",
-"total": 2,
-"actives": 2
-},
-{
-"forme": "G7H0",
-"libelle": "Private Company",
-"categorie": "LIMITEE",
-"elf": "G7H0",
+"elf": "MVII",
 "total": 2,
 "actives": 2
 },
@@ -308,6 +332,14 @@
 "libelle": "Société anonyme",
 "categorie": "ACTIONS",
 "elf": "5GGB",
+"total": 2,
+"actives": 2
+},
+{
+"forme": "G7H0",
+"libelle": "Private Company",
+"categorie": "LIMITEE",
+"elf": "G7H0",
 "total": 2,
 "actives": 2
 },
@@ -352,14 +384,6 @@
 "actives": 1
 },
 {
-"forme": "DSII",
-"libelle": "Corporation",
-"categorie": "ACTIONS",
-"elf": "DSII",
-"total": 1,
-"actives": 1
-},
-{
 "forme": "FHRL",
 "libelle": "Segregated Portfolio Company",
 "categorie": "LIMITEE",
@@ -376,18 +400,10 @@
 "actives": 1
 },
 {
-"forme": "7AS7",
-"libelle": "Exempted Companies Limited by Shares",
-"categorie": "LIMITEE",
-"elf": "7AS7",
-"total": 1,
-"actives": 1
-},
-{
-"forme": "78VH",
-"libelle": "sharikat musahama",
+"forme": "6TPA",
+"libelle": "Sociedad Anónima",
 "categorie": "ACTIONS",
-"elf": "78VH",
+"elf": "6TPA",
 "total": 1,
 "actives": 1
 },
@@ -408,6 +424,14 @@
 "actives": 1
 },
 {
+"forme": "7AS7",
+"libelle": "Exempted Companies Limited by Shares",
+"categorie": "LIMITEE",
+"elf": "7AS7",
+"total": 1,
+"actives": 1
+},
+{
 "forme": "B5TO",
 "libelle": "Società a Responsabilità Limitata con Unico Socio",
 "categorie": "LIMITEE",
@@ -416,18 +440,18 @@
 "actives": 0
 },
 {
-"forme": "B6ES",
-"libelle": "Public Limited Company",
-"categorie": "ACTIONS",
-"elf": "B6ES",
-"total": 1,
-"actives": 1
-},
-{
 "forme": "BRO8",
 "libelle": "Business Corporation",
 "categorie": "ACTIONS",
 "elf": "BRO8",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "B6ES",
+"libelle": "Public Limited Company",
+"categorie": "ACTIONS",
+"elf": "B6ES",
 "total": 1,
 "actives": 1
 },
@@ -440,10 +464,18 @@
 "actives": 1
 },
 {
-"forme": "6TPA",
-"libelle": "Sociedad Anónima",
+"forme": "DSII",
+"libelle": "Corporation",
 "categorie": "ACTIONS",
-"elf": "6TPA",
+"elf": "DSII",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "78VH",
+"libelle": "sharikat musahama",
+"categorie": "ACTIONS",
+"elf": "78VH",
 "total": 1,
 "actives": 1
 },

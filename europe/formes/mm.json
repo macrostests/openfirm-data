@@ -1,11 +1,35 @@
 [
 {
+"forme": "Private Company Limited by Shares",
+"libelle": "Private Company Limited by Shares",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 4029,
+"actives": 2
+},
+{
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 3366,
+"actives": 5
+},
+{
 "forme": "Limited Company",
 "libelle": "Limited Company",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 294,
+"total": 291,
 "actives": 0
+},
+{
+"forme": "Public Company Limited",
+"libelle": "Public Company Limited",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 58,
+"actives": 6
 },
 {
 "forme": "(entreprise, forme non précisée)",
@@ -16,17 +40,17 @@
 "actives": 0
 },
 {
-"forme": "(société, forme non précisée)",
-"libelle": "(société, forme non précisée)",
-"categorie": "AUTRE",
+"forme": "(entreprise individuelle)",
+"libelle": "(entreprise individuelle)",
+"categorie": "INDIVIDUELLE",
 "elf": null,
-"total": 5,
-"actives": 5
+"total": 25,
+"actives": 0
 },
 {
 "forme": "T3FE",
 "libelle": "1 9 5 0 hkunhait aahtuu kumpane aaatupadayaar a hcu aarr hpyint tar 0 n k ant saathtarr saeet a myarrnhaint masaatsine saeet kumpane",
-"categorie": "AUTRE",
+"categorie": "LIMITEE",
 "elf": "T3FE",
 "total": 1,
 "actives": 1

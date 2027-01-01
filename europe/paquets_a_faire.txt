@@ -1,1 +1,1 @@
-nl,za,th,vn,it,pt,ng,tr,hu,pk,rs,bg,ke,eg,id
+ma,pa,ug,gt,ae,ir,az,by,bd,ve,et,sa,mm,bo,qa,my,id

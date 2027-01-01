@@ -1243,5 +1243,13 @@
   "donne": [
    "qa"
   ]
+ },
+ "p-kz": {
+  "freq": "mensuel",
+  "jour": 24,
+  "registre": "Kazakhstan, participants aux marchés publics et registre statistique de deux régions, partiel",
+  "donne": [
+   "kz"
+  ]
  }
 }

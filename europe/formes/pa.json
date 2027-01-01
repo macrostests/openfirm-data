@@ -1,18 +1,82 @@
 [
 {
-"forme": "6TPA",
-"libelle": "Sociedad Anónima",
+"forme": "Sociedades Anónimas",
+"libelle": "Sociedades Anónimas",
 "categorie": "ACTIONS",
-"elf": "6TPA",
-"total": 4822,
-"actives": 4543
+"elf": null,
+"total": 513354,
+"actives": 153
 },
 {
 "forme": "Sociedad Anónima",
 "libelle": "Sociedad Anónima",
 "categorie": "ACTIONS",
 "elf": "6TPA",
-"total": 4101,
+"total": 114157,
+"actives": 1095
+},
+{
+"forme": "SOCIEDAD ANONIMA",
+"libelle": "SOCIEDAD ANONIMA",
+"categorie": "ACTIONS",
+"elf": "6TPA",
+"total": 101611,
+"actives": 53
+},
+{
+"forme": "SOCIEDAD ANONIMA OFF-SHORE",
+"libelle": "SOCIEDAD ANONIMA OFF-SHORE",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 37289,
+"actives": 30
+},
+{
+"forme": "Fundaciones",
+"libelle": "Fundaciones",
+"categorie": "FONDATION",
+"elf": null,
+"total": 23441,
+"actives": 26
+},
+{
+"forme": "Fundación",
+"libelle": "Fundación",
+"categorie": "FONDATION",
+"elf": null,
+"total": 5800,
+"actives": 19
+},
+{
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 4815,
+"actives": 411
+},
+{
+"forme": "6TPA",
+"libelle": "Sociedad Anónima",
+"categorie": "ACTIONS",
+"elf": "6TPA",
+"total": 3564,
+"actives": 3161
+},
+{
+"forme": "Sociedades de Responsabilidad Limitada",
+"libelle": "Sociedades de Responsabilidad Limitada",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1318,
+"actives": 1
+},
+{
+"forme": "Sociedades Extranjeras",
+"libelle": "Sociedades Extranjeras",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 1244,
 "actives": 0
 },
 {
@@ -20,23 +84,55 @@
 "libelle": "Fundación de Interés Privado",
 "categorie": "FONDATION",
 "elf": "UNCO",
-"total": 796,
-"actives": 721
+"total": 747,
+"actives": 666
 },
 {
-"forme": "(société, forme non précisée)",
-"libelle": "(société, forme non précisée)",
-"categorie": "AUTRE",
+"forme": "FUNDACIONES DE INTERÉS PRIVADO",
+"libelle": "FUNDACIONES DE INTERÉS PRIVADO",
+"categorie": "FONDATION",
 "elf": null,
-"total": 634,
-"actives": 521
+"total": 603,
+"actives": 1
+},
+{
+"forme": "Sociedad de Responsabilidad Limitada",
+"libelle": "Sociedad de Responsabilidad Limitada",
+"categorie": "LIMITEE",
+"elf": "JS13",
+"total": 572,
+"actives": 28
 },
 {
 "forme": "(entreprise, forme non précisée)",
 "libelle": "(entreprise, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 511,
+"total": 490,
+"actives": 0
+},
+{
+"forme": "SOCIEDAD COLECTIVA",
+"libelle": "SOCIEDAD COLECTIVA",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 259,
+"actives": 0
+},
+{
+"forme": "SUCURSALES O AGENCIAS DE SOCIEDADES EXTRANJERAS",
+"libelle": "SUCURSALES O AGENCIAS DE SOCIEDADES EXTRANJERAS",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 223,
+"actives": 1
+},
+{
+"forme": "RESPONSABILIDAD LIMITADA",
+"libelle": "RESPONSABILIDAD LIMITADA",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 206,
 "actives": 0
 },
 {
@@ -44,48 +140,80 @@
 "libelle": "Sociedad de Responsabilidad Limitada",
 "categorie": "LIMITEE",
 "elf": "JS13",
-"total": 88,
-"actives": 84
+"total": 73,
+"actives": 63
 },
 {
-"forme": "Sociedad de Responsabilidad Limitada",
-"libelle": "Sociedad de Responsabilidad Limitada",
-"categorie": "LIMITEE",
-"elf": "JS13",
-"total": 15,
-"actives": 0
-},
-{
-"forme": "Fundación",
-"libelle": "Fundación",
-"categorie": "FONDATION",
+"forme": "SOCIEDAD EXTRANJERA",
+"libelle": "SOCIEDAD EXTRANJERA",
+"categorie": "SUCCURSALE",
 "elf": null,
-"total": 4,
+"total": 34,
 "actives": 0
 },
 {
-"forme": "6EH6",
-"libelle": "company limited by shares",
-"categorie": "LIMITEE",
-"elf": "6EH6",
+"forme": "Duplicado Sociedades Anónimas",
+"libelle": "Duplicado Sociedades Anónimas",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 26,
+"actives": 0
+},
+{
+"forme": "Comunes",
+"libelle": "Comunes",
+"categorie": "AUTRE",
+"elf": null,
+"total": 24,
+"actives": 0
+},
+{
+"forme": "SOCIEDAD EN COMANDITA POR ACCIONES",
+"libelle": "SOCIEDAD EN COMANDITA POR ACCIONES",
+"categorie": "ACTIONS",
+"elf": "PY5Y",
+"total": 14,
+"actives": 0
+},
+{
+"forme": "ASOCIACION SIN FINES DE LUCRO",
+"libelle": "ASOCIACION SIN FINES DE LUCRO",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 10,
+"actives": 0
+},
+{
+"forme": "SOCIEDAD EN COMANDITA SIMPLE",
+"libelle": "SOCIEDAD EN COMANDITA SIMPLE",
+"categorie": "PERSONNES",
+"elf": "V5VG",
+"total": 6,
+"actives": 0
+},
+{
+"forme": "SOCIEDAD ACCIDENTAL",
+"libelle": "SOCIEDAD ACCIDENTAL",
+"categorie": "PERSONNES",
+"elf": null,
 "total": 3,
-"actives": 3
+"actives": 0
+},
+{
+"forme": "JUNTA DE COPROPIETARIOS P.H.",
+"libelle": "JUNTA DE COPROPIETARIOS P.H.",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 3,
+"actives": 0
 },
 {
 "forme": "PY5Y",
 "libelle": "Sociedad en Comandita por acciones",
 "categorie": "ACTIONS",
 "elf": "PY5Y",
-"total": 3,
-"actives": 3
-},
-{
-"forme": "BSN7",
-"libelle": "Asociación",
-"categorie": "ASSOCIATION",
-"elf": "BSN7",
-"total": 3,
-"actives": 3
+"total": 2,
+"actives": 1
 },
 {
 "forme": "BSZ8",
@@ -96,12 +224,60 @@
 "actives": 0
 },
 {
+"forme": "BSN7",
+"libelle": "Asociación",
+"categorie": "ASSOCIATION",
+"elf": "BSN7",
+"total": 2,
+"actives": 2
+},
+{
+"forme": "6EH6",
+"libelle": "company limited by shares",
+"categorie": "LIMITEE",
+"elf": "6EH6",
+"total": 2,
+"actives": 2
+},
+{
+"forme": "Colectivos",
+"libelle": "Colectivos",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 2,
+"actives": 0
+},
+{
+"forme": "SAT",
+"libelle": "SAT",
+"categorie": "AUTRE",
+"elf": null,
+"total": 2,
+"actives": 0
+},
+{
 "forme": "GDT9",
 "libelle": "Sociedad Civil",
-"categorie": "AUTRE",
+"categorie": "PERSONNES",
 "elf": "GDT9",
 "total": 2,
 "actives": 2
+},
+{
+"forme": "COOPERATIVA",
+"libelle": "COOPERATIVA",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "NFYA",
+"libelle": "Consorcio",
+"categorie": "PERSONNES",
+"elf": "NFYA",
+"total": 1,
+"actives": 1
 },
 {
 "forme": "ECAK",
@@ -112,20 +288,36 @@
 "actives": 1
 },
 {
-"forme": "NFYA",
-"libelle": "Consorcio",
+"forme": "Fincas",
+"libelle": "Fincas",
 "categorie": "AUTRE",
-"elf": "NFYA",
+"elf": null,
 "total": 1,
-"actives": 1
+"actives": 0
 },
 {
-"forme": "V5VG",
-"libelle": "Sociedad en Comandita simple",
-"categorie": "PERSONNES",
-"elf": "V5VG",
+"forme": "SINDICATO",
+"libelle": "SINDICATO",
+"categorie": "ASSOCIATION",
+"elf": null,
 "total": 1,
-"actives": 1
+"actives": 0
+},
+{
+"forme": "SOCIEDAD CIVIL",
+"libelle": "SOCIEDAD CIVIL",
+"categorie": "PERSONNES",
+"elf": "GDT9",
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Sociedades en Comandita",
+"libelle": "Sociedades en Comandita",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 1,
+"actives": 0
 },
 {
 "forme": "YOIW",

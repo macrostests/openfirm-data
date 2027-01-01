@@ -1,27 +1,75 @@
 [
 {
+"forme": "Limited company",
+"libelle": "Limited company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 188459,
+"actives": 250
+},
+{
 "forme": "Limited Company",
 "libelle": "Limited Company",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 29684,
+"total": 26736,
 "actives": 0
+},
+{
+"forme": "Private company limited by shares",
+"libelle": "Private company limited by shares",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 15262,
+"actives": 15196
 },
 {
 "forme": "(entreprise, forme non précisée)",
 "libelle": "(entreprise, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 7290,
+"total": 8873,
 "actives": 0
+},
+{
+"forme": "Company limited by guarantee",
+"libelle": "Company limited by guarantee",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 3499,
+"actives": 3345
+},
+{
+"forme": "Single member company (SMC)",
+"libelle": "Single member company (SMC)",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1285,
+"actives": 1271
+},
+{
+"forme": "Foreign company",
+"libelle": "Foreign company",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 141,
+"actives": 139
 },
 {
 "forme": "(société, forme non précisée)",
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 90,
-"actives": 88
+"total": 86,
+"actives": 84
+},
+{
+"forme": "Public limited company",
+"libelle": "Public limited company",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 21,
+"actives": 3
 },
 {
 "forme": "Limited Liability Company",

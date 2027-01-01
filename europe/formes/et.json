@@ -1,26 +1,26 @@
 [
 {
-"forme": "(entreprise, forme non précisée)",
-"libelle": "(entreprise, forme non précisée)",
-"categorie": "AUTRE",
+"forme": "(entreprise individuelle)",
+"libelle": "(entreprise individuelle)",
+"categorie": "INDIVIDUELLE",
 "elf": null,
-"total": 3780,
-"actives": 0
+"total": 8510,
+"actives": 1307
 },
 {
 "forme": "Private Limited Company",
 "libelle": "Private Limited Company",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 1177,
-"actives": 0
+"total": 4428,
+"actives": 883
 },
 {
-"forme": "Share Company",
-"libelle": "Share Company",
-"categorie": "ACTIONS",
+"forme": "(entreprise, forme non précisée)",
+"libelle": "(entreprise, forme non précisée)",
+"categorie": "AUTRE",
 "elf": null,
-"total": 22,
+"total": 3681,
 "actives": 0
 },
 {
@@ -28,7 +28,23 @@
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 16,
-"actives": 16
+"total": 2256,
+"actives": 481
+},
+{
+"forme": "Civil Society Organization",
+"libelle": "Civil Society Organization",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 550,
+"actives": 0
+},
+{
+"forme": "Share Company",
+"libelle": "Share Company",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 55,
+"actives": 24
 }
 ]

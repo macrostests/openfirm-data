@@ -1,5 +1,45 @@
 [
 {
+"forme": "Fərdi sahibkar",
+"libelle": "Fərdi sahibkar",
+"categorie": "INDIVIDUELLE",
+"elf": null,
+"total": 38818,
+"actives": 0
+},
+{
+"forme": "Məhdud Məsuliyyətli Cəmiyyət",
+"libelle": "Məhdud Məsuliyyətli Cəmiyyət",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 7871,
+"actives": 0
+},
+{
+"forme": "Kooperativ",
+"libelle": "Kooperativ",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 513,
+"actives": 0
+},
+{
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 385,
+"actives": 14
+},
+{
+"forme": "Açıq Səhmdar Cəmiyyəti",
+"libelle": "Açıq Səhmdar Cəmiyyəti",
+"categorie": "ACTIONS",
+"elf": "K81Q",
+"total": 184,
+"actives": 0
+},
+{
 "forme": "(entreprise, forme non précisée)",
 "libelle": "(entreprise, forme non précisée)",
 "categorie": "AUTRE",
@@ -16,6 +56,22 @@
 "actives": 0
 },
 {
+"forme": "Qapalı Səhmdar Cəmiyyəti",
+"libelle": "Qapalı Səhmdar Cəmiyyəti",
+"categorie": "ACTIONS",
+"elf": "M4LU",
+"total": 104,
+"actives": 0
+},
+{
+"forme": "Publik Hüquqi Şəxs",
+"libelle": "Publik Hüquqi Şəxs",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 84,
+"actives": 0
+},
+{
 "forme": "Limited Company",
 "libelle": "Limited Company",
 "categorie": "LIMITEE",
@@ -24,36 +80,52 @@
 "actives": 0
 },
 {
+"forme": "Filial",
+"libelle": "Filial",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 32,
+"actives": 0
+},
+{
 "forme": "K81Q",
 "libelle": "Açıq səhmdar cəmiyyəti",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": "K81Q",
-"total": 23,
-"actives": 23
+"total": 22,
+"actives": 22
 },
 {
 "forme": "6JHZ",
 "libelle": "Məhdud məsuliyyətli cəmiyyəti",
-"categorie": "AUTRE",
+"categorie": "LIMITEE",
 "elf": "6JHZ",
 "total": 21,
 "actives": 21
 },
 {
-"forme": "(société, forme non précisée)",
-"libelle": "(société, forme non précisée)",
-"categorie": "AUTRE",
-"elf": null,
-"total": 15,
-"actives": 14
-},
-{
 "forme": "M4LU",
 "libelle": "Qapalı səhmdar cəmiyyəti",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": "M4LU",
 "total": 15,
 "actives": 15
+},
+{
+"forme": "Səhmdar Cəmiyyəti",
+"libelle": "Səhmdar Cəmiyyəti",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 12,
+"actives": 0
+},
+{
+"forme": "Nümayəndəlik",
+"libelle": "Nümayəndəlik",
+"categorie": "INDIVIDUELLE",
+"elf": null,
+"total": 6,
+"actives": 0
 },
 {
 "forme": "H0PO",

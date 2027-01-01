@@ -1,5 +1,37 @@
 [
 {
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 56219,
+"actives": 7
+},
+{
+"forme": "(entreprise individuelle)",
+"libelle": "(entreprise individuelle)",
+"categorie": "INDIVIDUELLE",
+"elf": null,
+"total": 20559,
+"actives": 0
+},
+{
+"forme": "تعاونی",
+"libelle": "تعاونی",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 2637,
+"actives": 0
+},
+{
+"forme": "سهامی خاص",
+"libelle": "سهامی خاص",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 494,
+"actives": 0
+},
+{
 "forme": "(entreprise, forme non précisée)",
 "libelle": "(entreprise, forme non précisée)",
 "categorie": "AUTRE",
@@ -8,11 +40,35 @@
 "actives": 0
 },
 {
-"forme": "(société, forme non précisée)",
-"libelle": "(société, forme non précisée)",
+"forme": "موسسه",
+"libelle": "موسسه",
 "categorie": "AUTRE",
 "elf": null,
-"total": 8,
-"actives": 8
+"total": 83,
+"actives": 0
+},
+{
+"forme": "با مسئولیت محدود",
+"libelle": "با مسئولیت محدود",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 69,
+"actives": 0
+},
+{
+"forme": "سهامی عام",
+"libelle": "سهامی عام",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 32,
+"actives": 0
+},
+{
+"forme": "تضامنی",
+"libelle": "تضامنی",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 22,
+"actives": 0
 }
 ]

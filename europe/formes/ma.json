@@ -1,43 +1,99 @@
 [
 {
-"forme": "(société, forme non précisée)",
-"libelle": "(société, forme non précisée)",
-"categorie": "AUTRE",
+"forme": "SARL AU",
+"libelle": "SARL AU",
+"categorie": "LIMITEE",
 "elf": null,
-"total": 213,
-"actives": 210
-},
-{
-"forme": "(entreprise, forme non précisée)",
-"libelle": "(entreprise, forme non précisée)",
-"categorie": "AUTRE",
-"elf": null,
-"total": 189,
-"actives": 0
+"total": 242422,
+"actives": 209286
 },
 {
 "forme": "SARL",
 "libelle": "SARL",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 61,
-"actives": 0
+"total": 181474,
+"actives": 153510
 },
 {
 "forme": "SA",
 "libelle": "SA",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 15,
+"total": 6457,
+"actives": 5850
+},
+{
+"forme": "SAS",
+"libelle": "SAS",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 1663,
+"actives": 1598
+},
+{
+"forme": "SNC",
+"libelle": "SNC",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 868,
+"actives": 523
+},
+{
+"forme": "SASU",
+"libelle": "SASU",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 344,
+"actives": 328
+},
+{
+"forme": "SCS",
+"libelle": "SCS",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 271,
+"actives": 238
+},
+{
+"forme": "Société civile",
+"libelle": "Société civile",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 238,
+"actives": 203
+},
+{
+"forme": "GIE",
+"libelle": "GIE",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 172,
+"actives": 132
+},
+{
+"forme": "(entreprise, forme non précisée)",
+"libelle": "(entreprise, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 170,
 "actives": 0
 },
 {
-"forme": "5RDO",
-"libelle": "Sociedad Anonima",
-"categorie": "ACTIONS",
-"elf": "5RDO",
-"total": 1,
-"actives": 1
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 142,
+"actives": 141
+},
+{
+"forme": "Succursale",
+"libelle": "Succursale",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 108,
+"actives": 103
 },
 {
 "forme": "OV32",
@@ -48,11 +104,11 @@
 "actives": 0
 },
 {
-"forme": "SAS",
-"libelle": "SAS",
+"forme": "5RDO",
+"libelle": "Sociedad Anonima",
 "categorie": "ACTIONS",
-"elf": null,
+"elf": "5RDO",
 "total": 1,
-"actives": 0
+"actives": 1
 }
 ]

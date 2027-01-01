@@ -4,15 +4,31 @@
 "libelle": "Sociedad de Responsabilidad Limitada",
 "categorie": "LIMITEE",
 "elf": "PM48",
-"total": 376,
+"total": 1158,
+"actives": 36
+},
+{
+"forme": "(entreprise individuelle)",
+"libelle": "(entreprise individuelle)",
+"categorie": "INDIVIDUELLE",
+"elf": null,
+"total": 629,
 "actives": 0
+},
+{
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 548,
+"actives": 11
 },
 {
 "forme": "(entreprise, forme non précisée)",
 "libelle": "(entreprise, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 307,
+"total": 301,
 "actives": 0
 },
 {
@@ -20,7 +36,31 @@
 "libelle": "Sociedad Anónima",
 "categorie": "ACTIONS",
 "elf": "5T3W",
-"total": 45,
+"total": 249,
+"actives": 27
+},
+{
+"forme": "Cooperativa",
+"libelle": "Cooperativa",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 44,
+"actives": 38
+},
+{
+"forme": "Asociación",
+"libelle": "Asociación",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 20,
+"actives": 0
+},
+{
+"forme": "Empresa Unipersonal",
+"libelle": "Empresa Unipersonal",
+"categorie": "ACTIONS",
+"elf": "38JQ",
+"total": 20,
 "actives": 0
 },
 {
@@ -28,24 +68,32 @@
 "libelle": "Sociedad Anónima",
 "categorie": "ACTIONS",
 "elf": "5T3W",
-"total": 28,
-"actives": 28
+"total": 16,
+"actives": 16
+},
+{
+"forme": "Fundación",
+"libelle": "Fundación",
+"categorie": "FONDATION",
+"elf": null,
+"total": 15,
+"actives": 1
 },
 {
 "forme": "PM48",
 "libelle": "Sociedad de Responsabilidad Limitada.",
 "categorie": "LIMITEE",
 "elf": "PM48",
-"total": 15,
-"actives": 13
+"total": 14,
+"actives": 12
 },
 {
-"forme": "(société, forme non précisée)",
-"libelle": "(société, forme non précisée)",
-"categorie": "AUTRE",
-"elf": null,
-"total": 8,
-"actives": 8
+"forme": "Sociedad Anónima Mixta",
+"libelle": "Sociedad Anónima Mixta",
+"categorie": "ACTIONS",
+"elf": "LJYQ",
+"total": 2,
+"actives": 1
 },
 {
 "forme": "B6ES",
