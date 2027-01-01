@@ -1,36 +1,5 @@
-"""Afghanistan : sources officielles (registre, licences, listes ministérielles)."""
-import json, re, urllib.parse
-
-
-def _txt(b):
-    import html
-    t = b.decode("utf-8", "replace")
-    t = re.sub(r"(?s)<(script|style)[ >].*?</\1>", " ", t)
-    return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", t))).strip()
-
-
-def _voir(P, R, u, motif=None, n=400, liens=40):
-    try:
-        c, e, b = P.lire(u, timeout=60, maxi=3000000)
-    except R.Refus as x:
-        print("REFUS", u, x); return b""
-    except Exception as x:
-        print("ERREUR", u, type(x).__name__, str(x)[:150]); return b""
-    print("==", c, len(b), e.get("Content-Type"), u)
-    if "html" in (e.get("Content-Type") or ""):
-        print("   ", _txt(b)[:n])
-        h = b.decode("utf-8", "replace")
-        for m in re.findall(r"(?s)<form.*?</form>", h)[:4]:
-            print("   FORM", re.findall(r"(?:action|method|name)=[\"']([^\"']*)", m)[:20])
-        if motif:
-            L = []
-            for a, t in re.findall(r"(?s)<a [^>]*href=[\"']([^\"']+)[\"'][^>]*>(.*?)</a>", h):
-                t = re.sub(r"<[^>]+>", " ", t).strip()
-                if re.search(motif, a + " " + t, re.I) and a not in [x[0] for x in L]:
-                    L.append((a, t[:90]))
-            for x in L[:liens]:
-                print("   ", *x)
-    return b
+"""Afghanistan : sociétés citées dans les annexes des rapports AEITI (secteur extractif), réunies à la base d'avant ; le registre (ACBR) n'est pas lisible."""
+import re
 
 
 def _pdf(R, P, u):
@@ -56,6 +25,36 @@ BRUIT = re.compile(r"(?i)\b(names?|contractors?|companies|total|taxes|revenues?|
 
 def cle(x):
     return re.sub(r"[^A-Z0-9]", "", SANS.sub(" ", x).upper())
+
+
+METIER = re.compile(r"(?i)\b(min(?:e|es|ing|d?e|gang)|extractions?|exploitations?|constr?u?a?ction|contruction|build(?:ing)?|road|trad(?:e|ing)|treading|general|genereal|process(?:ing|or)?|production|manufacturing|materials?|industrial|industries|regretion|regration|regeration|stones?|marble|coal|services?|center|logistics?|group|business|extractive|steel|metal|housing|house|minerals?|investment|enterprise|personal|e|a)\b")
+HORS = re.compile(r"(?i)^(ended|mr\b|extended|cancelled|suspended|active$)|s/o|chief|china national petroleum")
+
+
+def radical(x):   # transcriptions du dari : consonnes seulement
+    x = re.sub(r"[^a-z]", "", METIER.sub(" ", SANS.sub(" ", x)).lower())
+    for a, b in (("sh", "1"), ("ch", "1"), ("gh", "g"), ("kh", "k"), ("ph", "f"), ("q", "k"), ("c", "k"), ("z", "s"), ("v", "w"), ("j", "1")):
+        x = x.replace(a, b)
+    return re.sub(r"(.)\1+", r"\1", re.sub(r"[aeiouyhw]", "", x[1:])) if not x else x[0].replace("e", "i") + re.sub(r"(.)\1+", r"\1", re.sub(r"[aeiouyhw]", "", x[1:]))
+
+
+def reunir(N, T):   # {clé: noms}, {clé: numéro fiscal} -> {clé: clé gardée}
+    import difflib
+    K, par, vers = [], {}, {}
+    for k in sorted(N, key=lambda k: (k not in T, -sum(N[k].values()), k)):
+        n = max(N[k], key=lambda x: (N[k][x], x)); m = re.sub(r"[^a-z]", "", METIER.sub(" ", SANS.sub(" ", n)).lower())
+        if HORS.search(n) or len(m) < 4 and k not in T:
+            continue
+        if m in ("afghan", "afghanistan", "kabul", "herat", "mega", "jamal", "tpafghanistan") or len(m) < 4:   # trop général sans le mot du métier
+            m = k.lower()
+            r = m
+        else:
+            r = radical(n); r = r if len(r) >= 4 else m
+        g = next((q for q, mq, rq in K if (rq == r or len(m) >= 8 and difflib.SequenceMatcher(None, m, mq).ratio() >= 0.9) and not (T.get(q) and T.get(k) and T[q] != T[k])), None)
+        vers[k] = g or k
+        if not g:
+            K.append((k, m, r))
+    return vers
 
 
 def lignes(G):   # tableaux des rapports : (nom, numéro fiscal, page)
@@ -88,14 +87,18 @@ def assembler(R, P, dire=print):
         try:
             G = _pdf(R, P, u)
         except R.Refus as x:
-            dire("REFUS", x); continue
+            dire("REFUS", x); raise
         Y = list(lignes(G)); dire("   lignes", len(Y), "pages", dict(collections.Counter(p for *_, p in Y)))
         for n, t, _ in Y:
             k = cle(n); N[k][n] += 1; V[k].add(u.rsplit("/", 1)[1])
             if t:
                 T.setdefault(k, t)
+    for k, g in reunir(N, T).items():
+        if g != k:
+            N[g].update(N[k]); V[g] |= V[k]
+    vers = reunir(N, T); N = {k: c for k, c in N.items() if vers.get(k) == k}
     par = {}
-    for k, t in T.items():   # un numéro fiscal, deux orthographes : une seule société
+    for k, t in {k: t for k, t in T.items() if k in N}.items():   # un numéro fiscal, deux orthographes : une seule société
         par.setdefault(t, []).append(k)
     for t, K in par.items():
         for k in K[1:]:
@@ -108,9 +111,22 @@ def assembler(R, P, dire=print):
     return d
 
 
-def sonde(R):
-    P = R.Poli(); d = assembler(R, P); print(len(d), "avec numéro", d["x_tin"].notna().sum())
+SOURCE = "AEITI (Afghanistan Extractive Industries Transparency Initiative), annexes des rapports"
+
+
+def nouvelles(R, d):   # sans les sociétés déjà connues par une autre source
     R.r2().download_file("openfirm-site", "_state/europe/af/entreprises.parquet", "/tmp/a.parquet"); a = R.pd.read_parquet("/tmp/a.parquet")
-    print("déjà connues", d["k"].isin(set(a["nom"].fillna("").map(cle))).sum()); print(" | ".join(d.sort_values("nom")["nom"]))
-    for u in ("https://data.adb.org/", "https://data.adb.org/api/3/action/package_search?q=contract+awards", "https://www.adb.org/terms-use", "https://www.adb.org/projects/tenders/country/afg/status/awarded-1576"):
-        _voir(P, R, u, "contract|award|procure", 500)
+    a = a[a["source"] != SOURCE]; c = set(a["nom"].fillna("").map(cle)); return d[~d["k"].isin(c)].reset_index(drop=True), len(a)
+
+
+def sonde(R):
+    d = assembler(R, R.Poli()); d, n = nouvelles(R, d); print(len(d), n, d["x_tin"].notna().sum(), d["id"].is_unique); print(d["nom"].sort_values().to_list())
+
+
+def recolte(R):
+    d = assembler(R, R.Poli()); d, n = nouvelles(R, d); print(f"[af] {len(d)} sociétés nouvelles, {d['x_tin'].notna().sum()} avec numéro fiscal ; {n} dans la base d'avant", flush=True)
+    if len(d) < 300 or not d["id"].is_unique:
+        raise RuntimeError("af : rapports lus en partie, rien n'est écrit")
+    d = R.avec_ancienne("af", d.drop(columns="k")); print(f"[af] réunion : {len(d)}, doublons {d['id'].duplicated().sum()}", flush=True)
+    R.ecrire("af", d, {"source": SOURCE + " ; Banque mondiale, titulaires de contrats ; GLEIF", "licence": "AEITI : licence non précisée ; autres sources : voir chaque ligne", "lu_le": "2027-01-01", "registre": False, "partiel": True,
+                       "note": "registre ACBR illisible ; rapports AEITI 2011 à 2017, statut inconnu"})
