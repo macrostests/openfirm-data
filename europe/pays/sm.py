@@ -15,13 +15,9 @@ def net(t):
 
 def sonde(R):
     P = R.Poli(); B = "https://www.camcom.sm"
-    t = voir(R, P, f"{B}/annuario-imprese/", 10)
-    for x in re.findall(r"(?s)<script[^>]*>(.*?)</script>", t):
-        if "text-impresa" in x or "wpcf7mailsent" in x or "wpcf7submit" in x:
-            k = x.find("wpcf7"); print("SCRIPT", len(x), x[2200:9000])
-    print([u for u in re.findall(r'src="([^"]+\.js[^"]*)"', t) if "ts-camcom" in u or "camcom-child" in u])
-    for f in re.findall(r"(?s)<form.*?</form>", t)[1:2]:
-        print("CHAMPS", re.findall(r"<(?:input|select|option)[^>]*>", f)[:60])
-    t = voir(R, P, f"{B}/privacy-policy/", 10); x = net(t); print(len(x)); [print("..", x[max(0, m.start() - 300):m.start() + 500]) for m in list(re.finditer(r"(?i)copyright|riprodu|riutilizz|propriet. intell", x))[:6]]
-    for u in ("https://registroimprese.camcom.sm/robots.txt", "https://registroimprese.camcom.sm/"):
-        t = voir(R, P, u, 2500); print(re.findall(r'(?s)<(?:form|input|select|a) [^>]*>', t)[:60])
+    for q in ("text-impresa=srl", "text-impresa=srl&page=2", "text-impresa=", "text-impresa=sm0586", "text-coe=SM05864"):
+        t = voir(R, P, f"{B}/annuario-imprese/ricerca/?{q}", 10); k = t.find("ts-camcom-card-list"); I = [int(x) for x in re.findall(r"data-id=\"(\d+)\"|company=(\d+)", t) for x in x if x]
+        print(q, "ids", len(I), len(set(I)), sorted(set(I))[:5], sorted(set(I))[-5:], re.findall(r'href="([^"]*(?:page|pag=|ricerca/)[^"]*)"', t)[-12:])
+        x = re.sub(r"(\| *)+", "| ", net(t[k:])); print(len(x), x[:700], "....", x[-900:])
+        if q == "text-impresa=srl":
+            print("BRUT", t[k - 200:k + 4500])
