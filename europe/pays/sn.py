@@ -26,19 +26,15 @@ def sonde(R):
             print("  B:", b[:n])
         return b
     # e-ninea.ansd.sn : recherche publique, mais la réponse change de forme après dix demandes (01.01) : site arrêté, à trancher avant toute nouvelle demande
-    import collections, io
-    chaines(R, ("itie.sn", "www.itie.sn", "artp.sn"))
-    d = bce(P, R); print(len(d)); print(d.notna().mean().to_dict()); print(d.forme_brute.value_counts().head(25).to_dict()); print(d.x_capital.head(8).tolist(), d.numero_registre.str.replace(r"\d+", "9", regex=True).value_counts().head(12).to_dict()); print(d.date_debut.str[:4].value_counts().sort_index().to_dict(), d.activite_brute.value_counts().head(12).to_dict()); print(d.ville.value_counts().head(12).to_dict()); print(d[~d.numero_registre.fillna("").str.match(r"SN")].head(5).to_dict("records"))
-    a = armp(P, R); print(len(a)); print(a.nom.sample(60, random_state=1).tolist()); print(a[a.individuelle.isna()].nom.sample(60, random_state=1).tolist())
-    R.subprocess.run([R.sys.executable, "-m", "pip", "install", "-q", "openpyxl"], check=True) if hasattr(R, "subprocess") else __import__("subprocess").run([__import__("sys").executable, "-m", "pip", "install", "-q", "openpyxl"], check=True)
-    try:
-        c, e, b = P.lire("https://www.itie.sn/wp-content/uploads/2026/12/Rapport-Final_Annexe_ITIE_Senegal_2025-V071226.xlsx"); print(c, len(b))
-        for n, t in R.pd.read_excel(io.BytesIO(b), sheet_name=None, header=None, dtype=str).items():
-            k = [r for r in t.fillna("").values.tolist() if re.search("(?i)ninea|soci[ée]t|entreprise|titulaire|rccm", " ".join(r))][:2]; print("F", n, t.shape, [[q[:35] for q in r if q][:14] for r in k])
-    except Exception as x: print("itie", type(x).__name__, str(x)[:200])
-    for u in ("https://www.itie.sn/liste-des-permis-et-concessions/", "https://www.itie.sn/liste-des-permis/", "https://artp.sn/la-regulation/reseaux-et-services/installateurs-agrees", "https://artp.sn/la-regulation/reseaux-et-services/agrements"):
-        b = v(u, 200, 40, "xls|csv|pdf|page="); x = b.decode("utf-8", "replace"); L = re.findall(r"(?s)<tr[^>]*>(.*?)</tr>", x); print("lignes", len(L), [[texte(k.encode())[:40] for k in re.findall(r"(?s)<t[hd][^>]*>(.*?)</t[hd]>", l)] for l in L[:3]])
+    d = tout(P, R); print(d.source.value_counts().to_dict(), d.individuelle.value_counts(dropna=False).to_dict(), d.forme_brute.value_counts().head(20).to_dict()); print(d.x_capital.dropna().sample(15, random_state=2).tolist())
+    for q, g in d.groupby("source"): print(q, g.nom.sample(25, random_state=3).tolist()); print(g[g.individuelle.isna()].nom.head(40).tolist())
+    print(d[d.source.str.contains("ITIE")].head(4).to_dict("records"))
 
+
+def recolte(R):
+    d = R.avec_ancienne("sn", tout(R.Poli(), R))
+    R.ecrire("sn", d, {"source": "BCE (bce-data), ARMP, cadastre minier (ITIE Sénégal) et sources ouvertes déjà lues", "licence": "PDDL 1.0 ; ODbL ; ITIE Sénégal : licence non précisée", "lu_le": "2027-01-01", "partiel": True,
+                        "note": "PARTIEL : sociétés créées au guichet unique de Dakar de 2009 à mars 2014, titulaires de marchés publics de 2010 à début 2013, titulaires de titres miniers (2025). Statut actuel non fourni."})
 
 def chaines(R, H):   # serveurs qui n'envoient pas leur certificat intermédiaire : vérification entière, intermédiaire pris à l'adresse écrite dans le certificat
     import urllib.request
@@ -98,7 +94,9 @@ def bce(P, R):
     d["individuelle"] = [True if re.search(r"^SN[A-Z]+\d{4}A", n or "") or re.search("(?i)individu", f or "") else False if f else None for n, f in zip(d["numero_registre"].fillna(""), d["forme_brute"].fillna(""))]
     d["numero"] = d["numero_registre"].fillna("BCE-" + d["lien"].str.rstrip("/").str.rsplit("/", n=1).str[-1].str.upper()); d = d.drop(columns="lien").drop_duplicates(["numero", "nom"])
     k = d.groupby("numero").cumcount(); d.loc[k > 0, "numero"] = d["numero"] + "-" + d["nom"].map(plat).str[:40]   # même RCCM saisi pour deux sociétés : les deux restent
-    d = d.drop_duplicates("numero"); d["source"] = "BCE Sénégal (guichet unique de création), jeu bce-data (GitHub)"; d["licence"] = "PDDL 1.0"
+    d = d.drop_duplicates("numero")
+    d["x_capital"] = [re.sub(r"\D", "", re.sub(r"[.,]00?\s*(?=\D*$)", "", c)) + " XOF" if re.fullmatch(r"[\d.,\s]+(?:F\.?|DE)?\s*(?:F|FRANCS?)?\s*(?:CFA|XOF)?\.?", c, re.I) and re.search(r"[1-9]", c) else c for c in d["x_capital"].fillna("")]; d["x_capital"] = d["x_capital"].replace("", None)
+    d["source"] = "BCE Sénégal (guichet unique de création), jeu bce-data (GitHub)"; d["licence"] = "PDDL 1.0"
     return d
 
 
@@ -108,9 +106,55 @@ def armp(P, R):
     c, e, b = P.lire("http://www.nosdonnees.fr/storage/f/2013-05-24T071441/attribution_marche_armp_senegal_2010_a_trimestre12013.csv")
     if c != 200 or len(b) < 1000000: raise RuntimeError(f"sn : fichier ARMP inattendu, HTTP {c}, {len(b)} octets")
     d = R.pd.read_csv(io.BytesIO(b), dtype=str, on_bad_lines="skip"); n0 = len(d)
-    d["nom"] = d["titulaire"].fillna("").str.replace(r"\s+", " ", regex=True).str.strip(" .,;-"); d = d[d["nom"].str.len().between(2, 120)]
+    d["nom"] = d["titulaire"].fillna("").str.replace(r"(?i)[,;]?\s*(RC|RCCM|NINEA)\s*:.*$", "", regex=True).str.replace(r"\s+", " ", regex=True).str.strip(" .,;-"); d = d[d["nom"].str.len().between(2, 120)]
     d["x_dernier_marche"] = d["date"]; d = d.sort_values("date", ascending=False); d["k"] = d["nom"].map(plat); g = d.groupby("k"); d["x_marches"] = g["k"].transform("size").astype(str); d = d[d["k"].str.len().ge(3)].drop_duplicates("k")
-    d["individuelle"] = d["nom"].map(lambda n: False if re.search(MOT, n) else None); d["forme_brute"] = d["nom"].map(forme); d["numero"] = "ARMP-" + d["k"].str[:60]; d = d.drop_duplicates("numero")
-    print(f"[sn] ARMP : {n0} marchés, {len(d)} titulaires, dont {int(d['individuelle'].isna().sum())} sans mot de société", flush=True)
+    d = d[d["nom"].map(societe) & ~d["nom"].str.contains(r"(?i)^(?:groupement|gpt|consortium)\b(?!.*\bgie\b)|\s/\s")]; d["individuelle"] = d["nom"].map(genre); d["forme_brute"] = d["nom"].map(forme); d["numero"] = "ARMP-" + d["k"].str[:60]; d = d.drop_duplicates("numero")
+    print(f"[sn] ARMP : {n0} marchés, {len(d)} titulaires, dont {int(d['individuelle'].isna().sum())} de nature incertaine", flush=True)
     d["source"] = "ARMP Sénégal, attributions de marchés publics 2010-2013 (nosdonnees.fr, data.gouv.fr)"; d["licence"] = "ODbL"
     return d[["numero", "nom", "forme_brute", "individuelle", "x_dernier_marche", "x_marches", "source", "licence"]]
+
+
+def societe(n):   # écarte ce qui peut être le nom d'une personne : il faut un mot de société ou un sigle d'un seul mot
+    return bool(forme(n) or re.search(MOT, n) or (" " not in n and len(plat(n)) >= 3)) and not re.match(r"(?i)(m|mr|mme|mlle|monsieur|madame|dr|me)\b\.?\s", n)
+
+
+def genre(n):   # « Entreprise Untel », « Ets Untel » : souvent une affaire individuelle, on ne tranche pas
+    return False if forme(n) or re.search(MOT, re.sub(r"(?i)\b(entreprises?|ets|[ée]tablissements?|soc|sen|dakar|touba)\b", " ", n)) else None
+
+
+def mines(P, R):
+    """Titulaires de titres miniers, annexe du rapport ITIE 2025 (extrait du cadastre minier, source officielle)."""
+    import io, subprocess, sys
+    subprocess.run([sys.executable, "-m", "pip", "install", "-q", "openpyxl"], check=True); chaines(R, ("itie.sn", "www.itie.sn"))
+    c, e, b = P.lire("https://www.itie.sn/wp-content/uploads/2026/12/Rapport-Final_Annexe_ITIE_Senegal_2025-V071226.xlsx", timeout=300)
+    if c != 200 or b[:2] != b"PK": raise RuntimeError(f"sn : annexe ITIE inattendue, HTTP {c}, {len(b)} octets")
+    L = {}; n = 0; F = R.pd.read_excel(io.BytesIO(b), sheet_name=["9", "18-1"], header=None, dtype=str)
+    for t in F.values():
+        for r in t.fillna("").values.tolist():
+            for q in r:
+                for nom in re.findall(r"([^,;()%]{3,110}?(?:\([^()%]*\)[^,;()%]*)?)\s*\(\s*\d+(?:[.,]\d+)?\s*%\s*\)", q):
+                    nom = re.sub(r"\s+", " ", nom).strip(" .,;-"); n += 1
+                    if not societe(nom): continue
+                    o = L.setdefault(plat(nom), {"nom": nom, "x_region": None, "x_titres_miniers": 0, "S": set()}); o["x_titres_miniers"] += 1
+                    o["x_region"] = o["x_region"] or next((v for v in r if v in ("Dakar", "Thiès", "Saint-Louis", "Kaolack", "Ziguinchor", "Diourbel", "Louga", "Tambacounda", "Kolda", "Fatick", "Matam", "Kaffrine", "Kédougou", "Sédhiou")), None); o["S"] |= {v for v in r if v in ("sable de dune", "latérite", "basalte", "calcaire", "or", "phosphate", "phosphates", "grès", "argile")}
+    d = R.pd.DataFrame([{**o, "numero": "MINES-" + k[:60], "x_titres_miniers": str(o["x_titres_miniers"]), "x_substances": " ; ".join(sorted(o["S"])) or None} for k, o in L.items()]).drop(columns="S").drop_duplicates("numero")
+    print(f"[sn] cadastre minier : {n} titulaires cités, {len(d)} retenus", flush=True)
+    d["forme_brute"] = d["nom"].map(forme); d["individuelle"] = d["nom"].map(genre); d["activite_brute"] = "Titulaire de titre minier ou de carrière"; d["source"] = "Cadastre minier, annexe du rapport ITIE Sénégal 2025"; d["licence"] = "licence non précisée"
+    return d
+
+
+def tout(P, R):
+    D = [bce(P, R)]
+    for g in (armp, mines):
+        try:
+            D.append(g(P, R))
+        except Exception as x:
+            print(f"[sn] {g.__name__} non lu : {type(x).__name__}", flush=True)
+    d = R.pd.concat(D, ignore_index=True)
+    k = d["nom"].map(lambda n: plat(re.sub(r"(?i)\b(s\.?a\.?r\.?l|s\.?u\.?a\.?r\.?l|surl|s\.?a\.?s|s\.?a|g\.?i\.?e)\b\.?", " ", n)) or plat(n)); bm = d["source"].str.startswith("BCE")
+    d = d[bm | ~(k.duplicated() & k.str.len().ge(4))]   # deux sociétés du guichet unique gardent chacune leur numéro ; les autres sources complètent
+    d["pays"] = "sn"; d["id"] = "sn:" + d["numero"]; d["statut"] = "autre"; d["date_fin"] = None; d["code_postal"] = None
+    for c in d.columns:
+        if d[c].dtype == object: d[c] = d[c].where(d[c].notna(), None)
+    print(f"[sn] réunis : {len(d)}, numéros uniques {d['id'].is_unique}, noms vides {int(d['nom'].fillna('').eq('').sum())}", flush=True)
+    return d
