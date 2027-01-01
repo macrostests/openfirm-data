@@ -47,30 +47,28 @@ def champs(b):
 
 
 def sonde(R):
-    import urllib.request
+    import subprocess
+    subprocess.run([sys.executable, "-m", "pip", "install", "-q", "pdfplumber"], check=True); import pdfplumber
     P = R.Poli()
-    for u in ("https://www.fgcmpi.org.dz/Affiliation_ar", "https://www.fgcmpi.org.dz/Affiliation", "https://www.fgcmpi.org.dz/Promoteur_defaillants_ar", "https://www.fgcmpi.org.dz/Recherche_Projet_ar", "https://directory.anae.dz/", "https://www.caci.dz/", "https://www.mcepe.gov.dz/Catalogue-potentiel", "https://www.inapi.org/bdd"):
-        champs(voir(R, P, u))
-    b = voir(R, P, "https://sidjilcom.cnrc.dz/web/sidjilcom/rechercheambulant", False); champs(b)
-    b = voir(R, P, "https://www.arpce.dz/fr", False) or b""
-    for a in sorted(set(re.findall(r'href="(/fr/[^"#]+)"', b.decode("utf-8", "replace"))))[:70]:
-        print("     ", a[:90])
-    b = voir(R, P, "https://cosob.dz/", False) or b""
-    for a in sorted(set(re.findall(r'href="(https://cosob.dz/[^"#]+)"', b.decode("utf-8", "replace"))))[:90]:
-        if not re.search("wp-|feed|/20[12]", a):
-            print("     ", a[:110])
-    try:
-        c, e, b = P.lire("https://www.ambassade-algerie.ch/economie/algerie-exportateurs.pdf", timeout=300); open("/tmp/exp.pdf", "wb").write(b); import subprocess
-        t = subprocess.run(["pdftotext", "-layout", "/tmp/exp.pdf", "-"], capture_output=True).stdout.decode("utf-8", "replace"); L = t.splitlines()
-        print("PDF exportateurs", len(b), "octets", t.count(chr(12)), "pages", len(t), "car.", "NIF", len(re.findall(r"(?i)\bNIF\b", t)), "SARL", len(re.findall(r"\b(?:SARL|EURL|SPA)\b", t)), "fax", len(re.findall("(?i)fax", t)), "dates", collections.Counter(re.findall(r"\b20[012]\d\b", t)).most_common(5))
-        for x in [x for x in L if x.strip()][3000:3040]:
-            print("      ", re.sub(r"[^\W\d_]", "a", re.sub(r"\d", "9", x))[:150])
-    except Exception as x:
-        print("PDF exportateurs", type(x).__name__, str(x)[:200])
-    for h in ("commerce.gov.dz", "www.commerce.gov.dz", "www.algex.dz", "algex.dz", "www.mta.gov.dz", "mta.gov.dz", "www.miph.gov.dz", "miph.gov.dz", "www.industrie.gov.dz", "www.mhuv.gov.dz", "www.mfdgi.gov.dz", "nif.mfdgi.gov.dz", "www.sante.gov.dz", "data.gov.dz", "bomop.anep.dz", "www.onpo.dz", "www.cnrc.dz", "www.douane.gov.dz"):
-        time.sleep(1.1)   # robots.txt seulement : pourquoi est-il illisible ?
+    st = R.r2_json("dz/stats.json") or {}; print("base actuelle", {k: v for k, v in st.items() if k != "journal"})
+    def html_de(u):
+        b = voir(R, P, u, False); return (b or b"").decode("utf-8", "replace")
+    for u in ("Liste_Affiliation", "Promoteur_defaillants", "Resultat_Projet?Promoteur=&intitule=&Wilaya=&type="):
+        s = html_de("https://www.fgcmpi.org.dz/" + u); champs(s.encode())
+        for r in re.findall(r"(?is)<tr\b.*?</tr>", s)[:6]:
+            print("    ligne", [propre(x)[:45] for x in re.findall(r"(?is)<t[dh]\b[^>]*>(.*?)</t[dh]>", r)])
+        m = re.search(r"(?is)</nav>(.*)", s); print("    texte", propre(m.group(1) if m else s)[:1200])
+    for p in ("fai", "audiotex", "call", "gmpcs", "agr", "voip", "vsat", "cloud", "crypt"):
+        s = html_de("https://www.arpce.dz/fr/service/" + p); print("    ", s.count("<li"), "texte", propre(s)[1000:2200]); print("    ", sorted(set(re.findall(r'href="([^"]*(?:/file|/doc|pdf|xls)[^"]*)"', s)))[:10])
+    for u in ("https://cosob.dz/emetteurs/", "https://cosob.dz/entreprises-et-professionnels-du-marche/"):
+        s = html_de(u); print("    texte", propre(s)[-5000:-2500]); print("    ", sorted(set(re.findall(r'href="(https://cosob.dz/[^"#]*(?:emet|inter|societ|liste|capital|titre)[^"#]*)"', s)))[:40])
+    for nom, u in (("exportateurs", "https://www.ambassade-algerie.ch/economie/algerie-exportateurs.pdf"), ("groupes", "https://www.mcepe.gov.dz/assets/img/doc/Consolide%20potentiel%20d%20exportation%20IATF2025.pdf")):
         try:
-            with urllib.request.urlopen(urllib.request.Request(f"https://{h}/robots.txt", headers=R.UA), timeout=20) as r:
-                print("robots", h, r.status, r.headers.get("Content-Type"), re.findall(r"(?i)disallow:[^\n]*", r.read(5000).decode("utf-8", "replace"))[:4])
+            c, e, b = P.lire(u, timeout=600); print("PDF", nom, c, len(b), e.get("Last-Modified"))
+            with pdfplumber.open(io.BytesIO(b)) as d:
+                n = len(d.pages); print("  pages", n, d.metadata.get("CreationDate"))
+                for k in sorted({0, 1, 2, 5, 10, n // 3, n // 2, n - 2}):
+                    if 0 <= k < n:
+                        t = d.pages[k].extract_text() or ""; print("  --- page", k, len(t), "tableaux", len(d.pages[k].find_tables()), "images", len(d.pages[k].images)); print(t[:1100])
         except Exception as x:
-            print("robots", h, type(x).__name__, str(x)[:130])
+            print("PDF", nom, type(x).__name__, str(x)[:200])
