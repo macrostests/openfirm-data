@@ -26,18 +26,25 @@ def _voir(R, P, u, motif=r".", n=40, t=500):
     print("   liens", len(L), L[:n]); return b
 
 
+def _pdf(b, n=3000):
+    import subprocess; open("/tmp/x.pdf", "wb").write(b)
+    subprocess.run("which pdftotext || (sudo apt-get update -qq; sudo apt-get install -y -qq poppler-utils)", shell=True, capture_output=True)
+    t = subprocess.run(["pdftotext", "-layout", "/tmp/x.pdf", "-"], capture_output=True).stdout.decode(); print("   texte", len(t)); [print("   >", l[:400]) for l in t[:n].split("\n") if l.strip()]; return t
+
+
+def _qlever(R, P, q):
+    import json
+    Q = f"""PREFIX wdt: <http://www.wikidata.org/prop/direct/> PREFIX wd: <http://www.wikidata.org/entity/> PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT DISTINCT ?i ?n ?cl WHERE {{ ?i wdt:P17 wd:{q} . ?i wdt:P31 ?c . ?c wdt:P279* ?top . VALUES ?top {{ wd:Q4830453 wd:Q43229 }} ?i rdfs:label ?n . FILTER(LANG(?n)="en") ?c rdfs:label ?cl . FILTER(LANG(?cl)="en") }}"""
+    try:
+        c, e, b = P.lire("https://qlever.dev/api/wikidata?query=" + urllib.parse.quote(Q), entetes={"Accept": "application/sparql-results+json"}, timeout=200); j = json.loads(b)["results"]["bindings"]
+        D = {}; [D.setdefault(z["i"]["value"], []).append(z["cl"]["value"]) for z in j]; import collections
+        print("WIKIDATA", q, c, len(D), collections.Counter(k for v in D.values() for k in set(v)).most_common(60))
+    except Exception as x:
+        print("WIKIDATA", type(x).__name__, str(x)[:200])
+
+
 def sonde(R):
-    P = R.Poli(); _base(R, "sx"); G = "https://www.sintmaartengov.org"
-    _voir(R, P, G + "/robots.txt")
-    _voir(R, P, G + "/", r"(?i)gazette|landscourant|licen|business|tender|register", 60)
-    for u in ("/government/Pages/National-Gazette.aspx", "/Pages/National-Gazette.aspx", "/Documents/Forms/AllItems.aspx", "/Ministries/Departments/Pages/Department-of-Economic-Licenses.aspx"):
-        _voir(R, P, G + u, r"(?i)gazette|landscourant|pdf|xls|licen", 60)
-    for u in ("/Documents/National%20Gazette/21%20Landscourant%2016%20augustus%202024.pdf", "/Documents/National%20Gazette/17%20Landscourant%2005%20augustus%202022.pdf"):
-        b = _voir(R, P, G + u)
-        if b[:4] == b"%PDF":
-            open("/tmp/x.pdf", "wb").write(b); import subprocess
-            subprocess.run("which pdftotext || (sudo apt-get update -qq; sudo apt-get install -y -qq poppler-utils)", shell=True, capture_output=True)
-            t = subprocess.run(["pdftotext", "-layout", "/tmp/x.pdf", "-"], capture_output=True).stdout.decode(); print(len(t), t[:5000])
-    _voir(R, P, "https://www.centralbank.cw/supervision/registers", r"(?i)regist|pdf|xls|institution", 60)
-    _voir(R, P, "https://www.centralbank.cw/", r"(?i)regist|supervis|institution", 60)
-    _voir(R, P, "https://www.shta.com/", r"(?i)member|director", 30)
+    P = R.Poli(); _qlever(R, P, "Q26273")
+    for u in ("https://www.visitstmaarten.com/", "https://www.portstmaarten.com/", "https://www.btp.sx/", "https://www.sxmairport.com/", "https://data.sx/", "https://stats.sintmaartengov.org/", "https://www.stat.gov.sx/", "https://nrpbsxm.org/", "https://nrpbsxm.org/procurement/", "https://smdf.sx/"):
+        _voir(R, P, u, r"(?i)compan|licen|regist|director|business|contract|award|procure|xls|csv", 40, 300)
