@@ -35,8 +35,8 @@ def explorer(R, P, depart, maxi=7):   # page d'accueil, puis les pages dont le l
 
 def sonde(R):
     P = R.Poli()
-    c, e, b = P.lire("https://investburundi.bi/repertoires-des-exportateurs-burundais/"); x = b.decode("utf8", "replace"); k = x.find("Aproco"); print(c, x.count("<table"), x.count("<tr"), x.count("wp-block-table"), re.sub(r"\s+", " ", x[k - 2000:k + 900]))
-    c, e, b = P.lire("https://investburundi.bi/"); x = b.decode("utf8", "replace"); print([(txt(t)[:60], h) for h, t in re.findall(r'(?s)<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>', x)][10:75])
-    for u in ("https://obr.bi/images/QUITUS_FISCAL_2025-2026_1_copy.pdf",):
-        c, e, b = P.lire(u); print(u, c, len(b), b[:5], e.get("Last-Modified")); t = R._pdf_texte(b) if b[:4] == b"%PDF" else ""; L = t.split("\n"); print(len(L), [R.masque(l) for l in L[:25]], L[:12])
-        M = [m for m in (re.match(r"^\s*\d+\s+(\d{9,10})\s+(\S.*?)(?:\s{2,}\S*)?\s*$", l) for l in L) if m]; print(len(M), sum(bool(R.SOCIETE.search(m.group(2))) for m in M))
+    c, e, b = P.lire("https://www.brb.bi/"); x = b.decode("utf8", "replace"); print([(txt(t)[:70], h) for h, t in re.findall(r'(?s)<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>', x) if re.search(r"(?i)banque|microfin|agr[eé]|liste|[eé]tablissement|change|paiement", t)][:50])
+    for u in ("https://www.brb.bi/node/119", "https://www.brb.bi/node/120", "https://www.brb.bi/node/2928", "https://cfcib.bi/grandeentreprise.aspx", "https://cfcib.bi/chambresectorielle.aspx", "https://investburundi.bi/exportateurs/", "https://investburundi.bi/rapport/", "https://investburundi.bi/annonces/"):
+        try:
+            c, e, b = P.lire(u); x = b.decode("utf8", "replace"); t = txt(x); print("==", u, c, len(b), x.count("<tr"), t[700:2800]); print(sorted(set(h for h in re.findall(r'href="([^"]+)"', x) if re.search(r"(?i)[.](pdf|xlsx?|docx?)|liste", h)))[:25])
+        except R.Refus as q: print(u, q)
