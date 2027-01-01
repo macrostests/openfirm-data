@@ -1,42 +1,56 @@
-"""Gambie : recherche de listes officielles d'entreprises."""
-import re, html, io, urllib.parse
+"""Gambie. Pas de registre du commerce en ligne (Companies Division, ministère de la Justice : aucune recherche publique au 01.01.2027).
+Source : annuaire public des fournisseurs inscrits à la Gambia Public Procurement Authority (gppa.gm/suppliers/registered, 3 276 inscrits au 01.01.2027).
+La réponse du service porte aussi des champs sur les personnes (propriétaire, âge, sexe, téléphone, e-mail) : ils ne sont ni gardés ni affichés."""
+import hashlib, json, re
 
-MOTS = r"(?i)compan|business|supplier|regist|licen|operator|member|director|list|taxpayer|vendor|download|publication"
-DEPART = [["https://gppa.gm/"], ["https://moj.gov.gm/?p=4040", "https://moj.gov.gm/"], ["https://www.moj.gm/companies-division", "https://www.moj.gm/company-registration"], ["https://www.gra.gm/"], ["https://giepa.gm/"], ["https://pura.gm/"], ["https://www.cbg.gm/"], ["https://www.gcci.gm/"], ["https://www.gbosdata.org/"], ["https://gtboard.gm/"], ["https://www.visitthegambia.gm/"]]
+URL = "https://api.gppa.gm/api/v1/bussinessRegistration/getBusinessRegisteration/?filters%5BsupplierStatus%5D%5B%24eq%5D=registered"   # demande de la page publique
+CHAMPS = ["nameOfBusiness", "address1", "city", "country", "typeOfBusiness", "natureOfBusiness", "experteAreaOfBusiness", "businessStatus", "createdAt"]
+SOURCE = "Gambia Public Procurement Authority (GPPA), fournisseurs inscrits"
+FORMES = {"sole proprietorship": "Sole proprietorship", "limited liability": "Limited liability company", "limited liability company": "Limited liability company", "partnership": "Partnership"}
+REGION = r"(?i)^(?:west coast|central river|upper river|lower river|north bank|wcr|crr|urr|lrr|nbr|the gambia|gambia|ksmd|senegambia)\b"
 
 
-def txt(c):
-    return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", re.sub(r"(?s)<(script|style)[ >].*?</\1>", " ", c)))).strip()
+def propre(s):
+    return re.sub(r"\s+", " ", str(s or "")).strip(" .,;-") or None
 
 
-def explorer(R, P, depart, maxi=7):   # page d'accueil, puis les pages dont le lien parle d'entreprises
-    file, vus, fichiers = list(depart), set(), set()
-    while file and len(vus) < maxi:
-        u = file.pop(0)
-        if u in vus: continue
-        vus.add(u)
-        try:
-            c, e, b = P.lire(u, timeout=60)
-        except R.Refus as x:
-            print("REFUS", u, x); return
-        except Exception as x:
-            print("ERREUR", u, type(x).__name__, str(x)[:120]); continue
-        x = b.decode("utf-8", "replace"); print("==", u, c, len(b), e.get("Content-Type"), "|", txt(x)[:350], "| lignes de tableau", len(re.findall("<tr", x)))
-        L = {}
-        for h, t in re.findall(r"(?s)<a[^>]+href=[\"']([^\"'#]+)[\"'][^>]*>(.*?)</a>", x):
-            L[urllib.parse.urljoin(u, html.unescape(h)).replace(" ", "%20")] = txt(t)[:60]
-        print("   liens", len(L), [(t, h[-70:]) for h, t in L.items() if h not in vus][:45] if len(vus) == 1 else "")
-        for h, t in L.items():
-            if re.search(r"(?i)\.(pdf|xlsx?|csv|docx?)(\?|$)", h):
-                if h not in fichiers: fichiers.add(h); print("   FICHIER", t, h)
-            elif re.search(MOTS, t + " " + h) and urllib.parse.urlsplit(h).netloc.replace("www.", "") == urllib.parse.urlsplit(u).netloc.replace("www.", "") and h not in vus:
-                file.append(h)
+def cle(s):
+    return re.sub(r"[\W_]", "", str(s or "").upper())
+
+
+def ville(s):
+    s = propre(re.sub(r"(?i),.*$|\bmunic\w*|\b(?:west coast|region|city|town|council)\b.*", " ", s or ""))
+    if not s or re.search(REGION, s) or len(s) < 3: return None
+    s = s.title(); return {"Kanifng": "Kanifing", "Barikama": "Brikama", "Briakama": "Brikama", "Serekunda": "Serrekunda", "Janjangbureh": "Janjanbureh"}.get(s, s)
+
+
+def nature(s):
+    try: v = json.loads(s)
+    except Exception: v = [s]
+    return propre(", ".join(str(q).strip() for q in v if q)) if isinstance(v, list) else propre(v)
+
+
+def lire(R):
+    c, e, b = R.Poli().lire(URL, timeout=180)
+    j = json.loads(b) if c == 200 else {}
+    L = j.get("data") or []
+    if len(L) < 2500 or j.get("numberOfBusinessRegistrations") != len(L):
+        raise RuntimeError(f"gm : HTTP {c}, {len(L)} inscrits, réponse inattendue")
+    return R.pd.DataFrame([{k: q.get(k) for k in CHAMPS} for q in L])
 
 
 def sonde(R):
-    import json
-    P = R.Poli(); c, e, b = P.lire("https://api.gppa.gm/api/v1/bussinessRegistration/getBusinessRegisteration/?filters%5BsupplierStatus%5D%5B%24eq%5D=registered"); D = R.pd.DataFrame(json.loads(b)["data"])
-    for k in ("typeOfBusiness", "businessStatus", "paymentStatus", "groupCompany", "fullOwned", "country"): print(k, D[k].astype(str).value_counts().to_dict())
-    print(D["city"].value_counts().head(60).to_dict()); print(D["natureOfBusiness"].value_counts().head(15).to_dict()); print(D["experteAreaOfBusiness"].head(8).tolist()); print(D["nameOfBusiness"].sample(25, random_state=2).tolist()); print(D["createdAt"].str[:7].value_counts().sort_index().to_dict()); print(D[["address1", "postBox"]].head(12).to_dict("list"))
-    print(R.pd.crosstab(D["typeOfBusiness"], D["nameOfBusiness"].str.contains(r"(?i)\b(?:ltd|limited|plc|company)\b")))
-    p, n, g = R._chrome(); g.goto("https://gppa.gm/suppliers/registered", wait_until="networkidle", timeout=90000); g.wait_for_timeout(5000); t = re.sub(r"\s+", " ", g.inner_text("body")); i = t.find("Browse the directory"); print("PAGE", len(t), t[i:i + 2200]); n.close(); p.stop()
+    d = lire(R); print(len(d), list(d.columns), d["typeOfBusiness"].value_counts().to_dict())
+
+
+def recolte(R):
+    d = lire(R); n = len(d); d = d[d["country"].fillna("The Gambia").str.contains("(?i)gambia") & d["businessStatus"].eq("registered")]; m = len(d)
+    d["nom"] = d["nameOfBusiness"].map(propre); d["k"] = d["nom"].map(cle); d = d[d["k"].str.len() > 1].sort_values("createdAt", ascending=False).drop_duplicates("k")
+    t = d["typeOfBusiness"].fillna("").str.strip().str.lower()
+    o = R.pd.DataFrame({"pays": "gm", "numero": d["k"].map(lambda q: "GPPA-" + hashlib.sha1(q.encode()).hexdigest()[:12]), "nom": d["nom"], "forme_brute": t.map(FORMES), "statut": "autre", "ville": d["city"].map(ville),
+                        "activite_brute": d["natureOfBusiness"].map(nature), "individuelle": t.map({"sole proprietorship": True, "limited liability": False, "limited liability company": False, "partnership": False}).astype(object),
+                        "source": SOURCE, "licence": "publication officielle, licence non précisée", "x_adresse": d["address1"].map(propre), "x_activites": d["experteAreaOfBusiness"].map(propre), "x_inscrit_gppa_le": d["createdAt"].str[:10]}).reset_index(drop=True)
+    o["id"] = "gm:" + o["numero"]; o["individuelle"] = o["individuelle"].where(o["individuelle"].notna(), None)
+    print(f"[gm] {n} inscrits lus, {m} en Gambie, {len(o)} noms distincts ; formes {o['forme_brute'].fillna('(vide)').value_counts().to_dict()} ; villes vides {int(o['ville'].isna().sum())}, {o['ville'].nunique()} distinctes", flush=True)
+    o = R.avec_ancienne("gm", R.avec_gleif("gm", o))
+    R.ecrire("gm", o, {"source": SOURCE, "licence": "publication officielle, licence non précisée", "partiel": True, "note": "fournisseurs inscrits aux marchés publics depuis janvier 2024, surtout des entreprises individuelles ; l'inscription ne dit pas le statut légal"})
