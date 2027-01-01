@@ -15,22 +15,27 @@ def sonde(R):
         except Exception as x:
             print("==", u, type(x).__name__, str(x)[:150], flush=True)
     txt = lambda t: re.sub(r"\s+", " ", re.sub(r"(?s)<(style|script).*?</\1>|<[^>]+>", " ", t or ""))
-    B = "https://www.ufsa.gov.mz/"; import hashlib
-    for u in ("historico-cef.php", "adjudicacoes.php", "ajustes_directos.php"):
-        t = voir(B + u) or ""
-        for m in list(re.finditer(r"""\.php\?|\.load\(|\$\.(?:get|post|ajax)|XMLHttp|\.open\(""", t))[:12]: print("..", repr(t[max(0, m.start() - 200):m.start() + 160]))
-        print("JS", re.findall(r'src="([^"]+\.js)"', t)); print([x for x in re.findall(r"<(?:input|select|option|iframe)[^>]*>", t)][:30])
-    for u in ("query/Busca_adjudicacoes.php?dado=", "query/Busca_ajustes.php?dado="): voir(B + u)
-    t = voir(B + "query/inscritoscef_detalhes.php?referencia=2024B000022837") or ""; print(txt(t)[:600])
-    L = R._lignes_html(voir(B + "query/Busca_inscritoscef.php?provincia=NIASSA&dado=") or ""); print(len(L), L[:1], sorted({l[0][:4] for l in L if l}), len([1 for l in L if len(l) > 2 and l[2].startswith("4")]))
-    voir("https://portaldogoverno.gov.mz/por/content/download/15136/123753/version/1/file/BR_240_III_SERIE_2020.pdf")
-    for h in ("https://www.bvm.co.mz/", "https://portals.landfolio.com/mozambique/en/", "https://www.portalcomercioexterno.gov.mz/", "https://portalcomercioexterno.gov.mz/", "https://registo.incm.gov.mz/", "https://portal.at.gov.mz/", "https://www.inss.gov.mz/", "https://www.mireme.gov.mz/", "https://www.mic.gov.mz/", "https://www.mitess.gov.mz/", "https://www.mta.gov.mz/", "https://www.mtl.gov.mz/", "https://www.mef.gov.mz/", "https://www.igepe.org.mz/", "https://acismoz.com/", "https://www.ccmusa.co.mz/", "https://www.empresa.gov.mz/", "https://portal.bau.gov.mz/", "https://bau.gov.mz/", "https://ebau.mic.gov.mz/"):
-        voir(h, r"(?i)empres|licen|lista|consult|pesquis|regist|membr|associ|cadastr", 25)
-    for u in ("https://huggingface.co/api/datasets?search=mozambique&limit=100", "https://huggingface.co/api/datasets?search=mocambique&limit=100"):
-        t = voir(u); print([(d["id"]) for d in json.loads(t or "[]")][:100])
-    for q in ("mozambique+companies", "mozambique+empresas", "mocambique+empresas", "boletim+republica+mocambique", "mozambique+business+registry", "NUIT+mocambique"):
-        t = voir("https://api.github.com/search/repositories?per_page=20&q=" + q); print([(d["full_name"], (d["description"] or "")[:80]) for d in json.loads(t or '{"items":[]}').get("items", [])])
-    for q in ("mozambique+companies", "mozambique+firms", "%22boletim+da+republica%22+mozambique"):
-        t = voir("https://zenodo.org/api/records?size=20&type=dataset&q=" + q); print([(d["title"][:90]) for d in json.loads(t or "{}").get("hits", {}).get("hits", [])])
-    t = voir("https://data.humdata.org/api/3/action/package_search?rows=60&fq=groups:moz&q=business+OR+company+OR+enterprise+OR+market"); print([d["title"] for d in json.loads(t or "{}").get("result", {}).get("results", [])])
-    t = voir("https://africaopendata.org/api/3/action/package_search?rows=60&q=mozambique"); print((t or "")[:300])
+    B = "https://www.ufsa.gov.mz/query/"
+    for h in ("https://inm.gov.mz/", "http://www.inm.gov.mz/", "https://portal.inm.gov.mz/", "https://www.justica.gov.mz/", "https://mozambiqueminingcadastre.revenuedev.org/"): voir(h, r"(?i)produt|shop|bolet", 30)
+    for u in ("Busca_adjudicacao.php?dado=", "Busca_ajustes_directos.php?dado=", "Busca_ajustes_directos.php?dado=2024", "Busca_adjudicacao.php?dado=LDA"):
+        t = voir(B + u) or ""; L = [l for l in R._lignes_html(t) if len(l) > 3]; print(len(L), R.pd.Series([len(l) for l in L]).value_counts().to_dict()); print(L[:3]); print(L[-2:])
+    T = {}
+    def lit(p, q):
+        try:
+            c, e, b = P.lire(B + "Busca_inscritoscef.php?" + urllib.parse.urlencode({"provincia": p, "dado": q}), timeout=180)
+        except Exception as x:
+            print(p, q, type(x).__name__, str(x)[:80]); return 0
+        L = [l for l in R._lignes_html(b.decode("latin-1")) if len(l) >= 5 and re.fullmatch(r"20\d\d[A-Z]\d+", l[0])]; av = len(T); T.update({l[0]: l[1:5] for l in L}); print(p, repr(q), c, len(b), len(L), "+", len(T) - av, flush=True); return len(L)
+    for p in ("CABO DELGADO", "CIDADE DE MAPUTO", "GAZA", "INHAMBANE", "MANICA", "MAPUTO", "NAMPULA", "NIASSA", "SOFALA", "TETE", "ZAMBÉZIA", ""):
+        if lit(p, "") >= 9990:
+            for y in range(2012, 2027):
+                if lit(p, str(y)) >= 9990:
+                    for a in "AB":
+                        lit(p, f"{y}{a}")
+    d = R.pd.DataFrame([(k, *v) for k, v in T.items()], columns=["cert", "nom", "nuit", "prov", "date"]); print(len(d), d["nuit"].nunique(), d["nuit"].str[0].value_counts().to_dict(), d["nuit"].str.len().value_counts().to_dict(), d["cert"].str[:5].value_counts().sort_index().to_dict())
+    R.r2().download_file("openfirm-site", "_state/europe/mz/entreprises.parquet", "/tmp/anc.parquet"); a = R.pd.read_parquet("/tmp/anc.parquet"); print("base", len(a), a["source"].value_counts().to_dict(), a["statut"].value_counts().to_dict())
+    n = set(d.loc[d["nuit"].str.match(r"4\d{8}$"), "nuit"]); k = set(a["numero"].astype(str)); print("NUIT 4 lus", len(n), "déjà connus", len(n & k), "nouveaux", len(n - k))
+    for u in ("https://api.github.com/repos/ANCIR/mozambique", "https://api.github.com/repos/ANCIR/mozambique/git/trees/HEAD?recursive=1"):
+        j = json.loads(voir(u) or "{}"); print(j.get("license"), j.get("description"), j.get("pushed_at"), [(x["path"], x.get("size")) for x in j.get("tree", []) if re.search(r"(?i)csv|json|xls|read|licen|sql", x["path"])][:60])
+    for q in ("contribuintes", "empresas", "lista", "devedor"):
+        t = voir("https://www.inss.gov.mz/wp-json/wp/v2/media?per_page=60&_fields=source_url&search=" + q) or ""; print(re.findall(r'uploads[^"]+\.(?:pdf|xlsx?|csv)', t)[:60])
