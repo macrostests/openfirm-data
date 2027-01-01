@@ -43,12 +43,16 @@ def base(R, cc):
 
 
 def sonde(R):
-    base(R, "sc"); P = R.Poli()
-    for u in ("https://egov.sc/documents/Suppliers.pdf", "https://www.gazette.sc/", "https://www.gazette.sc/gazettes", "https://www.gazette.sc/sites/default/files/2025-12/Gazette%20No%2089%20-%2029th%20December%202025.pdf",
-              "https://www.gazette.sc/sites/default/files/2026-04/Gazette%20No%2028%20-%2013th%20April%202026.pdf", "https://fsaseychelles.sc/regulated-entities", "https://fsaseychelles.sc/", "https://www.sla.gov.sc/", "https://www.gov.sc/Business/Licenses.aspx",
-              "https://tourism.gov.sc/", "https://www.cbs.sc/", "https://www.scci.sc/", "https://www.investinseychelles.com/", "https://www.registrargeneral.gov.sc/", "https://www.pou.gov.sc/", "https://src.gov.sc/",
-              "https://src.gov.sc/wp-json/wp/v2/media?search=list&per_page=50&_fields=source_url,date", "https://tourism.gov.sc/wp-json/wp/v2/media?search=list&per_page=50&_fields=source_url,date"):
-        t = voir(P, R, u)
-        if t and "Gazette%20No" in u:
-            for m in list(re.finditer(r"(?i)struck off|strike off|companies act|dissol", t))[:8]:
-                print("   @", re.sub(r"[ \t]+", " ", t[max(0, m.start() - 200):m.start() + 500]), flush=True)
+    P = R.Poli()
+    t = voir(P, R, "https://fsaseychelles.sc/regulated-entities", n=1, mots=r"(?i)regulated|struck|ibc|terms|disclaim|privacy", liens=80) or ""
+    L = sorted(set(re.findall(r"href=[\"']([^\"'#]*(?:regulated-entities/|struck)[^\"'#]*)", t))); print(L, flush=True)
+    for h in L[:30]:
+        u = urllib.parse.urljoin("https://fsaseychelles.sc/", h); x = voir(P, R, u, n=3, mots=r"(?i)page=|start=|limit|export|csv|xls") or ""
+        T = re.findall(r"(?is)<tr\b.*?</tr>", x); print("   TR", len(T), [net(q)[:200] for q in T[:3]], "FORM", re.findall(r"(?is)<form[^>]*>", x)[:4], re.findall(r"(?is)<(?:input|select)[^>]*>", x)[:12], flush=True)
+    for h in ("terms-of-use", "disclaimer", "terms-and-conditions", "privacy-policy"):
+        voir(P, R, "https://fsaseychelles.sc/" + h, n=60, mots="nope")
+    t = voir(P, R, "https://www.pou.gov.sc/", n=1, mots=r"(?i)award|vendor|stat|archiv", liens=40) or ""
+    for h in sorted(set(re.findall(r"href=[\"']([^\"'#]*(?i:award|vendor)[^\"'#]*)", t)))[:6]:
+        voir(P, R, urllib.parse.urljoin("https://www.pou.gov.sc/", h), n=25, mots=r"(?i)award|pdf|xls|page", liens=40)
+    for u in ("https://www.egov.sc/", "https://www.nbs.gov.sc/", "https://www.seylii.org/gazettes/", "https://seylii.org/gazettes/2025", "https://tourism.gov.sc/?post_type=ova_doc", "https://www.employment.gov.sc/", "https://www.health.gov.sc/", "https://www.puc.sc/"):
+        voir(P, R, u, n=8)
