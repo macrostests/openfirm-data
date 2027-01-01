@@ -2,16 +2,22 @@
 import io, json, os, re, time, urllib.request, urllib.error, urllib.parse
 
 
+POLI = []
+
+
+def poli(R):
+    if not POLI:
+        POLI.append(R.Poli())
+    return POLI[0]
+
+
 def lire(R, u, n=3000000, h=None):
     try:
-        if not R.permis(u):
-            return "robots", b"", {}
-        with urllib.request.urlopen(urllib.request.Request(u, headers={**R.UA, **(h or {})}), timeout=60) as r:
-            return r.status, r.read(n), dict(r.headers)
-    except urllib.error.HTTPError as e:
-        return e.code, b"", {}
-    except Exception as e:
-        return type(e).__name__ + " " + str(e)[:80], b"", {}
+        c, e, b = poli(R).lire(u, entetes=h, maxi=n); return c, (b if c == 200 else b""), dict(e)
+    except R.Refus as x:
+        return f"refus ({x})", b"", {}
+    except Exception as x:
+        return type(x).__name__ + " " + str(x)[:80], b"", {}
 
 
 def page(R, u, n=900, motif=None, limite=60):
@@ -62,8 +68,10 @@ MASQUE = lambda x: re.sub(r"[A-Za-zÀ-ÿ]", "a", re.sub(r"\d", "9", x))
 
 def impic_page(R, u, o, y, p, n):
     q = f"id_type={y}&id_object={o}&pesquisar=true&loadTable=1&pageSearch={p}"
-    with urllib.request.urlopen(urllib.request.Request(IM + "ajax/call/impic_api/consultar/ajax/" + n, data=q.encode(), headers={**R.UA, "Content-Type": "application/x-www-form-urlencoded", "X-Requested-With": "XMLHttpRequest", "Referer": u}), timeout=90) as r:
-        return r.read().decode("utf8", "replace")
+    c, e, b = poli(R).lire(IM + "ajax/call/impic_api/consultar/ajax/" + n, data=q.encode(), entetes={"Content-Type": "application/x-www-form-urlencoded", "X-Requested-With": "XMLHttpRequest", "Referer": u}, timeout=90)
+    if c != 200:
+        raise RuntimeError(f"HTTP {c}")
+    return b.decode("utf8", "replace")
 
 
 def ods(f, maxi=None):
@@ -96,30 +104,120 @@ IMT = [("Transporte de mercadorias", "https://www.imt-ip.pt/wp-content/uploads/2
        ("Transporte particular de passageiros", "https://www.imt-ip.pt/wp-content/uploads/2026/11/Empresas_PESPAS_Particular_30-09-2026_OrdEmp.pdf")]
 
 
-def imt_textes(R):
-    """Texte de chaque liste, mise en page gardée."""
-    import subprocess
-    subprocess.run("which pdftotext || (sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils)", shell=True, check=True, stdout=subprocess.DEVNULL)
-    P = R.Poli(pause=2, accord=(IMT_HOTE,))
+CLE_IMT = "_state/europe/pt-imt/lignes.json"
+
+
+def imt_lignes(R):
+    """Lignes des trois listes : gardées dans R2 (privé) après la première lecture, pour ne pas redemander le site."""
+    e = R.r2_json("pt-imt/lignes.json")
+    if e:
+        return e["lignes"]
+    import subprocess, sys
+    subprocess.run([sys.executable, "-m", "pip", "install", "-q", "pdfplumber"], check=True); import pdfplumber
+    P = R.Poli(pause=2, accord=(IMT_HOTE,)); O = []
     for a, u in IMT:
-        try:
-            c, e, b = P.lire(u, timeout=300)
-        except R.Refus as x:
-            print("[pt] IMT arrêté :", x, flush=True); return
+        c, _, b = P.lire(u, timeout=300)   # R.Refus : arrêt, rien n'est gardé
         if c != 200 or b[:4] != b"%PDF":
-            print("[pt] IMT", a, "HTTP", c, len(b), "octets, pas un PDF, arrêt", flush=True); return
-        open("/tmp/imt.pdf", "wb").write(b); t = subprocess.run(["pdftotext", "-layout", "/tmp/imt.pdf", "-"], capture_output=True).stdout.decode("utf8", "replace"); print("[pt] IMT", a, len(b), "octets,", t.count("\f"), "pages", flush=True)
-        yield a, t
+            raise RuntimeError(f"IMT : HTTP {c}, {len(b)} octets, pas un PDF")
+        n = 0; pages = 0
+        with pdfplumber.open(io.BytesIO(b)) as d:
+            for g in d.pages:
+                pages += 1
+                for T in g.extract_tables():
+                    for l in T:
+                        l = [net(x) for x in l]
+                        if len(l) < 4 or re.search(r"(?i)designa[cç]", l[0]) or not l[0]:
+                            continue
+                        cp = next((x for x in l[1:] if re.match(r"\d{4}-\d{3}", x)), ""); alv = l[3] if re.fullmatch(r"\d{4,8}", l[3]) else ""
+                        O.append({"nom": l[0], "rue": l[1] if l[1] != cp else "", "cp": cp[:8], "ville": net(cp[8:]), "alv": alv, "typ": a, "amb": l[4] if len(l) > 4 and alv else "", "n": len(l)}); n += 1
+                g.close()
+        print(f"[pt] IMT {a} : {len(b)} octets, {pages} pages, {n} lignes", flush=True)
+    R.r2().put_object(Bucket="openfirm-site", Key=CLE_IMT, Body=json.dumps({"lu_le": time.strftime("%Y-%m-%d"), "lignes": O}, ensure_ascii=False).encode()); return O
+
+
+def cle_nom(x):
+    """Nom et forme juridique, sans accents ni ponctuation ; « unipessoal » ignoré."""
+    import unicodedata
+    x = "".join(c for c in unicodedata.normalize("NFD", str(x or "")) if not unicodedata.combining(c)).upper(); x = re.sub(r"\bLIMITADA\b", "LDA", re.sub(r"\bUNIPESSOAL\b", "", x)); return re.sub(r"[\W_]+", "", x)
+
+
+ORG = re.compile(r"(?i)\b(lda|limitada|unipessoal|s\.?\s?a|sgps|crl|cooperativa|sociedade|e\.?\s?m|eim|associa\w+|funda\w+|munic[ií]pio|c[aâ]mara|junta|freguesia|uni[aã]o|centro|santa casa|miseric[oó]rdia|clube?|grupo|escola|col[eé]gio|instituto|bombeiros|lar|casa do povo|sporting|futebol|desportiv\w+|parochial|paroquial|universidade|externato|jardim|banda|filarm[oó]nica|rancho|sucursal|empresa|transportes|construc\w+|constru[cç]\w+|hotel|hot[eé]is|turismo|viagens|ltd|gmbh|s\.?l|ace|cruz vermelha|confer[eê]ncia|irmandade|sindicato|liga|obra|patronato|funda[cç])\b\.?")
+
+
+def ajouter_imt(R, o):
+    """Transporteurs de l'IMT (listes sans NIPC) : rattachés par le nom complet, sinon ajoutés avec le numéro de licence. Sans mot de société : sans doute une personne, écarté."""
+    import hashlib
+    pd = R.pd; L = imt_lignes(R); S = "IMT, transporteurs licenciés"; o = o.reset_index(drop=True).copy(); idx = {}
+    for c in ("x_adresse", "x_activites", "x_region"):
+        o[c] = o[c].astype(object) if c in o else None
+    for i, x in enumerate(o["nom"]):
+        idx.setdefault(cle_nom(x), []).append(i)
+    cl = {c: o.columns.get_loc(c) for c in o.columns}; G = {}; pers = 0
+    for x in L:
+        k = cle_nom(x["nom"])
+        if len(k) < 4:
+            continue
+        g = G.setdefault(k, {**x, "typs": []}); [g["typs"].append(y) for y in [x["typ"]] if y not in g["typs"]]
+        for c in ("rue", "cp", "ville", "alv"):
+            g[c] = g[c] or x[c]
+    lies = flous = 0; N = {}; vide = lambda v: v is None or v != v or v == ""
+    for k, g in G.items():
+        h = idx.get(k) or []; act = " ; ".join(g["typs"])
+        if len(h) > 1 and g["cp"]:
+            m = [i for i in h if str(o.iat[i, cl["code_postal"]] or "")[:4] == g["cp"][:4]]; h = m if len(m) == 1 else h
+        if len(h) > 1:   # même nom plusieurs fois : la ligne à NIPC, si elle est seule
+            m = [i for i in h if re.fullmatch(r"\d{9}", str(o.iat[i, cl["numero"]]))]; h = m if len(m) == 1 else h
+        if len(h) == 1:
+            i = h[0]; lies += 1
+            for c, v in (("code_postal", g["cp"]), ("ville", g["ville"]), ("x_adresse", g["rue"])):
+                if v and vide(o.iat[i, cl[c]]):
+                    o.iat[i, cl[c]] = v
+            for c in ("activite_brute", "x_activites"):
+                v = o.iat[i, cl[c]]; o.iat[i, cl[c]] = act if vide(v) else v if act in str(v) else f"{v} ; {act}"
+            if S not in str(o.iat[i, cl["source"]]):
+                o.iat[i, cl["source"]] = f"{o.iat[i, cl['source']]} + {S}"
+            if g["alv"] and o.iat[i, cl["statut"]] == "autre":
+                o.iat[i, cl["statut"]] = "actif"
+        elif h:
+            flous += 1
+        elif not ORG.search(g["nom"]):
+            pers += 1
+        else:
+            n = "IMT-" + (g["alv"] or "P" + hashlib.sha1(k.encode()).hexdigest()[:12])
+            N.setdefault(n, {"id": "pt:" + n, "pays": "pt", "numero": n, "nom": g["nom"], "statut": "actif" if g["alv"] else "autre", "code_postal": g["cp"] or None, "ville": g["ville"] or None, "activite_brute": act, "source": S, "licence": "licence non précisée (publication officielle)", "individuelle": False, "x_adresse": g["rue"] or None, "x_activites": act})
+    print(f"[pt] IMT : {len(L)} lignes, {len(G)} noms ; {lies} rattachés, {flous} ambigus laissés de côté, {pers} sans mot de société écartés, {len(N)} ajoutés", flush=True)
+    return pd.concat([o, pd.DataFrame(list(N.values()))], ignore_index=True)
+
+
+def avec_details(R, o):
+    """Remet les champs x_ déjà connus (details.parquet) que la lecture du jour n'a pas redonnés."""
+    try:
+        R.r2().download_file("openfirm-site", "_state/europe/pt/details.parquet", "/tmp/det.parquet")
+    except Exception as e:
+        if "404" in str(e) or "NoSuchKey" in str(e):
+            print("[pt] pas de détails connus", flush=True); return o
+        raise
+    d = R.pd.read_parquet("/tmp/det.parquet").set_index("id"); o = o.reset_index(drop=True).copy()
+    for c in d.columns:
+        v = o["id"].map(d[c].astype(object)); o["x_" + c] = o["x_" + c].astype(object).where(o["x_" + c].notna(), v) if "x_" + c in o else v
+    print(f"[pt] détails connus : {len(d)} sociétés, colonnes {list(d.columns)}", flush=True); return o
+
+
+EXTRA = {"source": "Listes officielles réunies par NIPC : Portal BASE, Autoridade Tributária, fonds européens, IGF, IMPIC, IMT, Turismo de Portugal, TED, LEI", "licence": "CC BY 4.0, CC0, TED ; listes officielles sans licence précisée", "partiel": True, "note": "le registre national n'est pas public en masse ; situation connue seulement pour les titulaires d'une licence IMPIC ou IMT en vigueur"}
+
+
+def base_connue(R):
+    R.r2().download_file("openfirm-site", "_state/europe/pt/entreprises.parquet", "/tmp/av.parquet"); return R.pd.read_parquet("/tmp/av.parquet")
 
 
 def sonde(R):
-    for a, t in imt_textes(R):
-        L = [l for l in t.replace("\f", "\n").split("\n") if l.strip()]; nb = re.findall(r"(?<!\d)\d{9}(?!\d)", t)
-        print("lignes", len(L), "nombres de 9 chiffres", len(nb), "personnes morales", sum(map(nif_ok, nb)))
-        for l in L[:6]:
-            print("T|" + l[:220])
-        for l in L[6:30] + L[4000:4015]:
-            print("M|" + re.sub(r"[^\W\d_]", "a", re.sub(r"\d", "9", l))[:220])
+    print("IMPIC avancement", {k: v for k, v in (R.r2_json("pt-impic-avance/etat.json") or {}).items() if k in ("req", "file", "debut")})
+    av = base_connue(R); print("base", len(av), av["statut"].value_counts().to_dict(), {k: int(av["source"].fillna("").str.contains(k, regex=False).sum()) for k in ("IMPIC, ", "IMT, ", "Turismo")})
+    L = imt_lignes(R); n = lambda f: sum(map(bool, map(f, L))); print("lignes", len(L), "adresse", n(lambda x: x["rue"]), "cp", n(lambda x: x["cp"]), "ville", n(lambda x: x["ville"]), "licence", n(lambda x: x["alv"]), "colonnes", R.pd.Series([x["n"] for x in L]).value_counts().to_dict(), "types", R.pd.Series([x["typ"] for x in L]).value_counts().to_dict(), "licences différentes", len({x["alv"] for x in L if x["alv"]}))
+    for x in [x for x in L if ORG.search(x["nom"])][1000:1004]:
+        print("T|", x)
+    q = [x for x in L if not ORG.search(x["nom"])]; print("sans mot de société", len(q), [re.sub(r"[^\W\d_]", "a", x["nom"]) for x in q[:25]])
+    o = ajouter_imt(R, avec_details(R, av)); print(len(o), o["statut"].value_counts().to_dict(), "id doubles", int(o["id"].duplicated().sum()), {c: int(o[c].notna().sum()) for c in o.columns if c.startswith("x_") or c in ("code_postal", "ville")})
 
 
 PM = re.compile(r"(?:[56]\d|7[12789]|9[0189])\d{7}")   # personnes morales et entités assimilées ; 1, 2, 3, 45, 70, 74, 75 et 8 : personnes physiques, successions, anciens indépendants
@@ -267,9 +365,8 @@ def impic(R):
         for k in range(4):
             try:
                 x = impic_page(R, IM + "pt-pt/consultar/empresas-titulares-de-alvara-de-empreiteiro-de-obras-publicas", o, 8, p, "43"); break
-            except urllib.error.HTTPError as e:
-                if e.code in (401, 403, 429) or k == 3:
-                    P.e["file"].insert(0, [o, p]); P.stop(f"HTTP {e.code}")
+            except R.Refus as e:
+                P.e["file"].insert(0, [o, p]); P.stop(str(e))
             except Exception as e:
                 if k == 3:
                     P.e["file"].insert(0, [o, p]); P.stop(type(e).__name__)
@@ -327,7 +424,10 @@ SOC = re.compile(r"(?i)\b(lda|limitada|unipessoal|s\.?\s?a|s\.?g\.?p\.?s|crl|c\.
 
 def recolte(R):
     pd = R.pd; import functools
-    R.r2().download_file("openfirm-site", "_state/europe/pt/entreprises.parquet", "/tmp/av.parquet"); av = pd.read_parquet("/tmp/av.parquet"); C = Cumul(); LAT = "Autoridade Tributária, listes publiées"
+    av = base_connue(R); vu = av["source"].fillna("")
+    if vu.str.contains("IMPIC, ").sum() > 10000 and not vu.str.contains("IMT, ").any():   # ajout des transporteurs seuls : rien d'autre n'est relu
+        R.ecrire("pt", ajouter_imt(R, avec_details(R, av)), {**EXTRA, "lu_le": time.strftime("%Y-%m-%d")}); return
+    C = Cumul(); LAT = "Autoridade Tributária, listes publiées"
     marches(R, C)
     for a, L in sorted(fichiers_at(R).items()):
         for u in L:
@@ -357,7 +457,7 @@ def recolte(R):
         b = base.get(n) or {}; c = C.d.get(n) or {}; l = LI.get(n) or {}; t = lambda x: None if x is None or x != x or x == "" else x
         src = {x for x in S.get(n, set()) if x and not x.startswith("IMPIC, ")} | set(c.get("src") or ()) | ({"IMPIC, entreprises licenciées"} if l else set())
         fb = t(b.get("forme_brute")); fb = None if fb and fb.startswith("(") else fb
-        O.append({"numero": n, "nom": c.get("nom") or l.get("nom") or b.get("nom"), "forme_brute": fb, "statut": "actif" if l.get("ok") else "autre" if not t(b.get("statut")) or b["statut"] == "actif" and fini and not any("GLEIF" in x for x in S.get(n, ())) else b["statut"], "date_debut": t(b.get("date_debut")), "date_fin": t(b.get("date_fin")),
+        O.append({"numero": n, "nom": c.get("nom") or l.get("nom") or b.get("nom"), "forme_brute": fb, "statut": "actif" if l.get("ok") else "autre" if not t(b.get("statut")) or b["statut"] == "actif" and fini and not any("GLEIF" in x or "IMT, " in x for x in S.get(n, ())) else b["statut"], "date_debut": t(b.get("date_debut")), "date_fin": t(b.get("date_fin")),
                   "code_postal": l.get("cp") or t(b.get("code_postal")) or c.get("cp"), "ville": l.get("ville") or t(b.get("ville")) or c.get("ville"), "activite_brute": " ; ".join(l["act"]) if l else t(b.get("activite_brute")), "source": " + ".join(sorted(src)), "licence": "sources réunies : CC BY 4.0 (BASE/OCDS, Turismo de Portugal), CC0 (LEI), TED (réutilisation autorisée) ; listes officielles sans licence précisée", "lei": t(b.get("lei")), "numero_registre": n,
                   "x_adresse": l.get("rue") or None, "x_region": l.get("lieu") or None, "x_activites": " ; ".join(l["act"]) if l else None})
     o = pd.DataFrame(O); T = TT; norme = lambda s: re.sub(r"\W+", "", re.sub(r"(?i)\b(unipessoal|lda|limitada|sa|s\.a\.?)\b", "", str(s))).upper(); idx = {}
@@ -381,6 +481,6 @@ def recolte(R):
     connus = set(o["nom"].map(norme)); r = reste[~(reste["numero_registre"].isna() & reste["nom"].map(norme).isin(connus) & reste["lei"].isna())]; r = r[~r["id"].isin(set(o["id"]))]
     o = pd.concat([o, r], ignore_index=True).drop_duplicates("id"); print(f"[pt] {len(o)} lignes ; {len(reste) - len(r)} lignes sans numéro retrouvées par le nom ; numéros écartés {C.exclus} ; code postal {int(o['code_postal'].notna().sum())}, ville {int(o['ville'].notna().sum())}, noms vides {int(o['nom'].isna().sum())}, premiers chiffres {o['numero'].str[0].value_counts().head(8).to_dict()}", flush=True)
     print("[pt] sources", {k: int(o["source"].fillna("").str.contains(k, regex=False).sum()) for k in ("BASE", "OCDS", "TED", "GLEIF", "Autoridade", "2020", "IGF", "IAPMEI", "IMPIC, ", "Turismo")}, flush=True)
-    R.ecrire("pt", o, {"source": "Listes officielles réunies par NIPC : Portal BASE, Autoridade Tributária, fonds européens, IGF, IMPIC, Turismo de Portugal, TED, LEI", "licence": "CC BY 4.0, CC0, TED ; listes officielles sans licence précisée", "lu_le": time.strftime("%Y-%m-%d"), "partiel": True, "note": "le registre national n'est pas public en masse ; situation connue seulement pour les titulaires d'une licence IMPIC en vigueur"})
+    R.ecrire("pt", avec_details(R, o), {**EXTRA, "lu_le": time.strftime("%Y-%m-%d")})
     if fini:
         R.r2().delete_object(Bucket="openfirm-site", Key="_state/europe/pt-impic-avance/etat.json")
