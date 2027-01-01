@@ -27,12 +27,6 @@ def liens(u, b):
 
 
 def sonde(R):
-    P = R.Poli(); u = "https://www.npta.gov.gy/tenders-awarded/"; c, b = lire(R, P, u); x = re.sub(r"[ \t\r]+", " ", b.decode("utf8", "replace"))
-    print({t: x.count("<" + t) for t in ("tr", "table", "li", "article", "script", "iframe", "p")}, len(re.findall(r"(?i)\b(?:inc|ltd|limited)\b", x)))
-    for m in re.finditer(r"(?i)<table[^>]*>", x):
-        print("table", m.group(0)[:200], re.sub(r"\s+", " ", x[m.end():m.end() + 1000])); break
-    i = len(x) // 2
-    for k in range(3):
-        print("MILIEU", re.sub(r"\s+", " ", x[i + k * 1500:i + k * 1500 + 1500])[:1150])
-    l = re.findall(r"(?s)<tr[^>]*>(.*?)</tr>", x); d = [[re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", q))).strip() for q in re.findall(r"(?s)<t[dh][^>]*>(.*?)</t[dh]>", r)] for r in l]; print(len(d), d[:3], d[len(d) // 2:len(d) // 2 + 3], d[-2:])
-    u = "https://eiti.gy/contracts-licenses/"; c, b = lire(R, P, u); print([y for y in dict.fromkeys(liens(u, b)) if re.search(r"(?i)\.xls|\.csv|licen|permit|\.pdf", y[0] + y[1])][:25])
+    P = R.Poli(); u = "https://localcontent.gov.gy/registry?type=company"; c, b = lire(R, P, u); x = b.decode("utf8", "replace"); print(re.findall(r"page=(\d+)", x)[-3:]); l = [a for a, _ in liens(u, b) if "/certificate/" in a]; print(len(l), len(set(l)))
+    c, b = lire(R, P, l[3]); t = re.sub(r"\s+", " ", re.sub(r"(?s)<(script|style)[ >].*?</\1>", "", b.decode("utf8", "replace"))); i = t.find("<main"); print("FICHE", t[i:i + 1150]); print("FICHE", t[i + 1150:i + 2300]); print("FICHE", t[i + 2300:i + 3400])
+    c, b = lire(R, P, "https://localcontent.gov.gy/registry?page=40"); x = b.decode("utf8", "replace"); print({k: x.count(k) for k in ("registry-card\"", "Current register", "Legacy", "Active", "Expired", "Landlord", "Sole Proprietor")}, sorted(set(re.findall(r'class="(?:source-pill|status-badge)[^"]*">([^<]+)', x))))
