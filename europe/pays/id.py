@@ -61,6 +61,10 @@ def catalogue(R):
 # L'accord vaut pour ce seul site (ni MOMI, ni TKDN). Arrêt au premier refus ou captcha.
 MODI = "modi.esdm.go.id"
 
+class MemeSite(urllib.request.HTTPRedirectHandler):   # un renvoi vers un autre site n'est jamais suivi : R.Poli rend alors le code 30x et l'adresse
+    def redirect_request(self, q, fp, code, msg, h, neuf):
+        return super().redirect_request(q, fp, code, msg, h, neuf) if urllib.parse.urlsplit(neuf).netloc == urllib.parse.urlsplit(q.full_url).netloc else None
+
 CLE = "id-avance/"
 S_PSE = "Indonésie, ministère de la Communication et du Numérique, annuaire des PSE privés (pse.komdigi.go.id)"
 S_JT = "Indonésie, portail ouvert de Java central (data.jatengprov.go.id), listes d'entreprises"
@@ -396,29 +400,21 @@ def recolte(R):
              "note": "AHU Online (registre) est derrière un captcha : réunion de listes officielles, numéro interne, situation au registre non connue ; " + (f"BPOM lu à {100 * pom['pos'] // max(1, pom['total'] or 1)} %" if pom else "BPOM non lu") + (f" ; halal : {len(hal['file'])} recherches restantes" if hal else "")})
 
 def sonde(R):
-    P = R.Poli(pause=2, accord=(MODI,)); B = f"https://{MODI}/"
-    forme_page = lambda b: (len(b), "titre", txt((re.findall(r"(?s)<title>(.*?)</title>", b) or [""])[0])[:100], "captcha", bool(re.search("(?i)captcha|turnstile", b)), "tables", len(re.findall("<table", b)), "lignes", len(re.findall("<tr", b)))
+    P = R.Poli(pause=2, accord=(MODI,)); B = f"https://{MODI}/"; urllib.request.install_opener(urllib.request.build_opener(MemeSite))
     try:
-        for u in ("", "portal/dataPerusahaan", "portal/dataPerusahaan?page=2"):
-            c, e, b = P.lire(B + u, maxi=3000000); b = b.decode("utf-8", "replace")
-            print("[modi]", u, c, e.get("Content-Type"), forme_page(b), flush=True)
-            print("  liens", list(dict.fromkeys(re.findall(r"""(?:href|src|action)=["']([^"']+)""", b)))[:70], flush=True)
-            print("  entêtes", [txt(x)[:50] for x in re.findall(r"(?s)<th[ >].*?</th>", b)][:30], "champs", re.findall(r"<(?:input|select)[^>]*>", b)[:12], flush=True)
-            print("  appels", re.findall(r"""(?:url|ajax|fetch)\W{1,6}["'][^"']+["']""", b)[:12], flush=True)
-            if u:
-                print("  lignes", [re.sub(r"\s+", " ", x)[:900] for x in re.findall(r"(?s)<tr.*?</tr>", b)[1:3]], flush=True)
-                print("  pied", txt(b)[-900:], flush=True)
-        d = re.findall(r"""["']([^"']*detailPerusahaan[^"']*)""", b)
-        if d:
-            c, e, b = P.lire(urllib.parse.urljoin(B, H.unescape(d[0]))); b = b.decode("utf-8", "replace")
-            print("[modi] détail", c, forme_page(b), "intitulés", [txt(x)[:50] for x in re.findall(r"(?s)<(?:th|label|h\d|strong|b)[ >].*?</(?:th|label|h\d|strong|b)>", b)][:80], flush=True)
+        c, e, b = P.lire(B); b = b.decode("utf-8", "replace"); L = [x for x in dict.fromkeys(re.findall(r"""(?:href|src|action)=["']([^"']+)""", b)) if not re.search(r"(?i)\.(css|js|png|gif|jpe?g|ico)(\?|$)", x)]
+        for x in L:
+            print("  lien", x[:200], flush=True)
+        print("  appels", re.findall(r"""["'](?:https?://[^"']*|/[a-z][\w/-]+)["']""", "".join(re.findall(r"(?s)<script[^>]*>(.*?)</script>", b)))[:60], flush=True)
+        c, e, b = P.lire(B + "portal/dataPerusahaan"); v = e.get("Location") or ""; print("[modi] renvoi", c, v, flush=True)
+        h = urllib.parse.urlsplit(v)
+        if h.netloc:
+            z = R.robots(v); print("[renvoi] robots : refus", z.refus, "délai", z.delai, "règles", [(n, ok, r.pattern) for n, ok, r in z.regles][:20], "permis", z.can_fetch(None, v), flush=True)
     except R.Refus as x:
         print("[modi] refus", x, flush=True)
-    e = r2_lire(R, "bpom.json") or {}; print("[bpom] état", e.get("pos"), e.get("total"), len(e.get("d", {})), e.get("fini"), flush=True)
-    e = r2_lire(R, "halal.json") or {}; print("[halal] état", len(e.get("d", {})), len(e.get("file", [])), e.get("req"), flush=True)
     try:
-        u = "https://cekbpom.pom.go.id/"; print("[bpom] délai", R.robots(u).delai, "permis", R.permis(u + "all-produk"), R.permis(u + "produk-dt/all"), flush=True)
-        c, h, b = P.lire(u + "all-produk"); b = b.decode("utf-8", "replace"); print("[bpom]", c, forme_page(b), "jeton", bool(re.search("csrf-token", b)), "témoins", [x.split("=")[0] for x in h.get_all("Set-Cookie") or []], flush=True)
-        print("  conditions", [x for x in re.findall(r'href="([^"]+)"', b) if re.search("(?i)syarat|ketentuan|terms|kebijakan|disclaimer|privacy", x)], re.findall(r"(?i).{80}(?:hak cipta|copyright|dilarang|ketentuan).{160}", txt(b))[:5], flush=True)
+        c, e, b = P.lire("https://cekbpom.pom.go.id/kebijakan-privasi"); t = txt(b.decode("utf-8", "replace")); print("[bpom] conditions", c, len(t), flush=True)
+        for k in range(0, min(len(t), 16000), 1000):
+            print("  ", t[k:k + 1000], flush=True)
     except R.Refus as x:
         print("[bpom] refus", x, flush=True)
