@@ -50,19 +50,31 @@ def page(R, P, u, n=3500, tous=False):
     print("  LIENS", " | ".join(L)[:3500]); print("  TEXTE", x[:n]); return t
 
 
+def pdf(b, f="/tmp/dj.pdf"):
+    import subprocess
+    subprocess.run("which pdftotext >/dev/null || sudo apt-get install -y -qq poppler-utils", shell=True, check=True, stdout=subprocess.DEVNULL)
+    open(f, "wb").write(b); return subprocess.run(["pdftotext", "-layout", f, "-"], capture_output=True).stdout.decode("utf-8", "replace")
+
+
 def sonde(R):
-    P = R.Poli()
-    for u, n in [("https://ccd.dj/annuaire-des-entreprises/", 4000), ("https://ccd.dj/gestion-et-developpement-dentreprises/developper-votre-activite-commerciale/acceder-a-nos-fichiers-dentreprises/", 3000), ("https://ccd.dj/formulaire-annuaire-des-entreprises/", 1500),
-                 ("https://ccd.dj/elections-ccd-2024-1er-affichage-des-listes-electorales/", 3000), ("https://ccd.dj/elections-ccd-2024-cloture-des-inscriptions-sur-les-listes-electorales/", 3000), ("https://ccd.dj/recensement-des-entreprises-du-btp/", 2500),
-                 ("https://ccd.dj/annonce-importante-professionnels-du-btp-a-djibouti-rejoignez-le-repertoire-national-numerique/", 2500), ("https://ccd.dj/la-sgtd-et-la-ccd-presentent-la-plateforme-fournisseurs-aux-operateurs-economiques-plateforme-fournisseurs-la-sgtd-et-la-ccd-reunissent-une-centaine-doperateurs-au/", 2500),
-                 ("https://www.journalofficiel.dj/annonces", 3500), ("https://www.journalofficiel.dj/mentions-legales", 4000), ("https://www.journalofficiel.dj/parutions", 1500), ("https://e-guichet.net/", 1500), ("https://cnss.dj/", 1500), ("https://odpic.dj/presentation-du-registre-de-commerce-et-des-societes-rcs/", 2500), ("https://dpfza.gov.dj/services/fz-company-registration/", 1000)]:
-        page(R, P, u, n)
-    page(R, P, "https://www.instad.dj/", 500, True)
-    try:
-        for m in ("elector", "electorales", "annuaire", "btp", "entreprise", "liste"):
-            for g in ("media", "pages"):
-                c, e, b = P.lire(f"https://ccd.dj/wp-json/wp/v2/{g}?per_page=100&_fields=date,link,source_url&search={m}"); print(m, g, c, e.get("X-WP-Total"), [q.get("source_url") or q["link"] for q in json.loads(b) if not re.search(r"(?i)\.(png|jpe?g|webp)$", q.get("source_url") or "")][:40])
-        c, e, b = P.lire("https://ccd.dj/wp-json/"); j = json.loads(b); print(j["namespaces"]); print([x for x in j["routes"] if re.search(r"(?i)direct|listing|annu|entrep|business|table", x)][:40])
-        c, e, b = P.lire("https://ccd.dj/wp-json/wp/v2/types"); print({k: v.get("rest_base") for k, v in json.loads(b).items()})
-    except Exception as x:
-        print(type(x).__name__, x)
+    P = R.Poli(); t = page(R, P, "https://www.journalofficiel.dj/mentions-legales", 100)
+    x = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", re.sub(r"(?is)<(script|style|svg)[^>]*>.*?</\1>", " ", t)))
+    for m in re.finditer(r"(?i)r[ée]utilis|extraction|automatis|robot|aspir", x):
+        print("  CGU ...", x[max(0, m.start() - 150):m.start() + 350])
+    for u in ["https://www.journalofficiel.dj/wp-content/uploads/2025/04/Rapport_Annuel_CNMP_2024_FINAL.pdf", "https://ccd.dj/wp-content/uploads/2022/06/Annuaire_Statistique_2021.pdf", "https://ccd.dj/wp-content/uploads/2022/06/prestataires-de-services.pdf", "https://ccd.dj/wp-content/uploads/2022/06/Panorama_du_secteur_prive_2021.pdf"]:
+        try:
+            c, e, b = P.lire(u); print("==", u, c, e.get("Content-Type"), len(b))
+            if b[:4] == b"%PDF":
+                y = pdf(b); L = y.splitlines(); print("  lignes", len(L)); print("\n".join(L[:12]))
+                k = [n for n, l in enumerate(L) if re.search(r"(?i)attributaire|titulaire|entreprises? retenue|raison sociale|nombre d.entreprises|immatricul", l)]; print("  occurrences", len(k))
+                for n in k[:12]:
+                    print("   --", n, " / ".join(re.sub(r"\s{2,}", "  ", l) for l in L[n:n + 5])[:420])
+        except Exception as z:
+            print(type(z).__name__, str(z)[:200])
+    for u in ["https://e-guichet.net/", "https://www.instad.dj/"]:
+        try:
+            c, e, b = P.lire(u); t = b.decode("utf-8", "replace")
+            for j in re.findall(r"""<script[^>]*src=["']([^"']+)""", t)[:6]:
+                c, e, b = P.lire(urllib.parse.urljoin(u, j)); z = b.decode("utf-8", "replace"); print("JS", j, len(z)); print("  ", sorted(set(re.findall(r"""["'`](/?(?:api|public|search|recherche|annuaire|entrepr|verif|societ|data|publication|recensement)[\w/${}.?=&-]*)["'`]""", z)))[:80], sorted(set(re.findall(r"https?://[\w.:/-]+", z)))[:40], sorted(set(re.findall(r"""path:\s*["']([^"']+)""", z)))[:80])
+        except Exception as z:
+            print(type(z).__name__, str(z)[:200])
