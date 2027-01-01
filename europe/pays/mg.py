@@ -69,28 +69,45 @@ def texte(b, a=0, n=2500):
     t = re.sub(r"(?is)<(script|style|nav|header)\b.*?</\1>", " ", b.decode("utf-8", "replace")); t = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", t))); print("TEXTE", len(t), t[a:a + n], flush=True)
 
 
+SOC = re.compile(r"(?i)\b(s\.?\s?a\.?\s?r\.?\s?l\.?(?:\s?u\.?)?|s\.?a\.?(?:u\.?)?|soci[eé]t[eé]|soci[eé]dad|ste|ets|[eé]tablissements?|etabs?|entreprise|company|co|compagnie|cie|ltd|limited|inc|corp\w*|group\w*|holdings?|mining|mines?|mini[eè]re|min[eé]ra\w*|resources?|ressources?|international|madagascar|malagasy|madagasikara|exploitation|exploration|import|export|graphite|gold|gems?|stones?|trading|coop[eé]rative|association|gie|consult\w*|invest\w*|industr\w*|services?|travaux|construction|energy|petroleum|oil|uranium|nickel|cement|ciment\w*|sarl\w*|eurl|sas|snc|gmbh|plc|pty|projet|office|consortium|carri[eè]re\w*|transport\w*|d[eé]veloppement|metals?|[eé]nergie|bois|brique\w*|commune|ong)\b")
+ITIE = ["https://eiti.org/sites/default/files/2025_12_31_RAPPORT-ITIE-2023.pdf", "https://eiti.org/sites/default/files/2024_12_30_RAPPORT-ITIE-2022.pdf", "https://api.eiti.org/sites/default/files/2024-02/Madagascar_rapport-ITIE-2021-0602_2024.pdf",
+        "https://api.eiti.org/sites/default/files/2022-07/EITI_Annexes%20du%20rapport%20assoupli.pdf", "https://eiti.org/sites/default/files/attachments/eiti_2017_-_annexes_au_rapport_final_11112019.pdf",
+        "https://eiti.org/sites/default/files/attachments/eiti_2018_-_rapport_final_du_13122019.pdf", "https://eiti.org/sites/default/files/attachments/2014_madagascar_eiti_report_fr_annex.pdf",
+        "https://eiti.org/sites/default/files/attachments/2013_madagascar_eiti_report_annex_fr.pdf", "https://eiti.org/sites/default/files/attachments/2012_madagascar_eiti_report_annex_fr.pdf"]
+
+
+def pdf(b):
+    import subprocess
+    subprocess.run("which pdftotext >/dev/null || sudo apt-get install -y -qq poppler-utils", shell=True, check=True, stdout=subprocess.DEVNULL)
+    open("/tmp/mg.pdf", "wb").write(b)
+    return subprocess.run(["pdftotext", "-layout", "/tmp/mg.pdf", "-"], capture_output=True).stdout.decode("utf-8", "replace")
+
+
 def sonde(R):
-    import urllib.request, urllib.error, time
-    P = R.Poli()
-    print("chercher", R.permis("https://edbm.mg/fr/avis-de-constitution/recherche"))
-    c, e, b = P.lire("https://edbm.mg/fr/conditions-d-utilisation"); t = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", re.sub(r"(?is)<(script|style).*?</\1>", " ", b.decode("utf-8", "replace"))))); i = t.find("1. Objet")
-    for k in range(i, i + 4500, 1000):
-        print("COND", t[k:k + 1000])
-    for h in ["www.armp.mg", "annuaire.tourisme.gov.mg", "www.tourisme.gov.mg", "bcmm.mg", "www.artec.mg", "www.mef.gov.mg", "www.tresorpublic.mg", "www.cci.mg", "data.gov.mg", "micc.gov.mg", "www.ore.mg", "www.cnaps.mg", "www.sim.mg", "www.banky-foibe.mg", "www.justice.mg", "impots.mg", "armp.mg", "www.agmed.mg", "eitimadagascar.mg"]:
-        for sc in ("https", "http"):
-            time.sleep(1.2)
-            try:
-                with urllib.request.urlopen(urllib.request.Request(f"{sc}://{h}/robots.txt", headers=R.UA), timeout=30) as r:
-                    x = r.read(3000); print(h, sc, r.status, r.geturl()[:80], r.headers.get("content-type"), x[:160], flush=True); ok = True
-            except urllib.error.HTTPError as x:
-                print(h, sc, "HTTP", x.code, flush=True); ok = x.code
-            except Exception as x:
-                print(h, sc, type(x).__name__, str(x)[:110], flush=True); ok = False
-            if ok:
-                break
-        if ok is True or ok in (404, 410):
-            c, e, b = page(R, P, f"{sc}://{h}/", n=40)
-            if b"wp-content" in b and sc == "https":
-                medias(R, P, h)
-    for f in ["2023/07/20230531154815-1.xls", "2026/02/Bloc_1065c.xls", "2021/05/dt-27-05-2021-1.xls"]:
-        tableau(R, P, "https://bcmm.mg/wp-content/uploads/" + f)
+    import io, collections
+    P = R.Poli(); pd = R.pd
+    c, e, b = page(R, P, "https://bcmm.mg/donnees-tabulaires-3/"); texte(b, 0, 1000); print(re.findall(rb'(?i)(?:href|src)="([^"]+\.(?:xlsx?|csv|pdf|json)[^"]*)"', b)[:10], re.findall(rb"<iframe[^>]+", b)[:4], b.count(b"<tr"))
+    for u in ["https://bcmm.mg/mentions-legales/", "https://eiti.org/terms-use", "https://eiti.org/disclaimer", "https://eiti.org/privacy-policy"]:
+        c, e, b = page(R, P, u, n=0); t = re.sub(r"<[^>]+>", " ", b.decode("utf-8", "replace")); print([t[max(0, m.start() - 150):m.start() + 250] for m in re.finditer(r"(?i)creative commons|licen[cs]e|reproduc|copyright", t)][:4])
+    T = set()
+    for f in ["2023/07/20230531154815-1.xls", "2023/07/20230531154815.xls", "2023/05/20230505153749.xls", "2023/05/20230427110103-2.xlsx", "2023/07/20230531154815_map.xls", "2021/05/dt-27-05-2021-1.xls"]:
+        c, e, b = P.lire("https://bcmm.mg/wp-content/uploads/" + f); d = pd.read_excel(io.BytesIO(b), dtype=str); d.columns = [str(x).strip().lower() for x in d.columns]
+        print("##", f, d.shape, list(d.columns), flush=True)
+        if "titulaire" not in d.columns:
+            continue
+        for k in ("type", "classification", "en_cours", "dernier_fa"):
+            if k in d.columns:
+                print("  ", k, d[k].value_counts(dropna=False).head(12).to_dict())
+        N = {re.sub(r"\s+", " ", str(x)).strip() for x in d["titulaire"].dropna()}; print("  titulaires", len(N), "reconnus", sum(bool(SOC.search(x)) for x in N), "nouveaux", len(N - T)); T |= N
+    reste = [x for x in T if not SOC.search(x)]; print("total", len(T), "reste", len(reste))
+    print("nombre de mots", collections.Counter(len(x.split()) for x in reste).most_common(10))
+    print("mots du reste", [k for k in collections.Counter(w.upper() for x in reste for w in re.findall(r"[^\W\d_]+", x)).most_common(220)])
+    print("sans minuscules, un mot", sorted(x for x in reste if len(x.split()) == 1)[:300])
+    for u in ITIE:
+        try:
+            c, e, b = P.lire(u); t = pdf(b); L = [l for l in t.splitlines() if re.search(r"(?<!\d)[1-9]\d{9}(?!\d)", l)]; F = {m for l in L for m in re.findall(r"(?<!\d)[1-9]\d{9}(?!\d)", l)}
+            print("ITIE", u.split("/")[-1][:60], c, len(b), t.count(chr(12)), "p ; lignes NIF", len(L), "NIF", len(F)); print("\n".join("    " + re.sub(r" {3,}", "  |  ", l)[:170] for l in L[2:12] + L[len(L) // 2:len(L) // 2 + 4]), flush=True)
+        except R.Refus as x:
+            print("REFUS", x)
+        except Exception as x:
+            print("ERR", u[-50:], type(x).__name__, str(x)[:120], flush=True)
