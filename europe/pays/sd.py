@@ -14,12 +14,16 @@ def corps(b, motif=None, n=3000):   # texte utile d'une page, après le menu
 
 def sonde(R):
     T = _td(); P = R.Poli(); v = lambda *a: T.voir(R, P, *a)
-    import urllib.parse, json
-    b = v("https://cbos.gov.sd/en", 50, 200, r"node|locator|exchange|bureau|prices|branches"); x = b.decode("utf8", "replace"); print([(h, re.sub("<[^>]+>", "", t).strip()[:60]) for h, t in re.findall(r'(?s)<a [^>]*href="([^"]+)"[^>]*>(.*?)</a>', x)][:160])
-    b = v("https://cbos.gov.sd/en/commercial-bank-locator", 50, 30, "page=|bank"); print(corps(b, None, 9000)[1][-5000:])
-    for q in ("files/index/30", "files/index/29"):
-        b = v("https://moj.gov.sd/" + q, 50, 60, r"download|assets|index"); print(corps(b, "مركز التحميل", 1500))
-    for h in ("tax.gov.sd", "tpra.gov.sd"):
-        c, e, b = P.lire(f"https://{h}/wp-json/wp/v2/media?per_page=100&media_type=application&_fields=source_url"); print(h, [urllib.parse.unquote(d["source_url"].rsplit("/", 1)[1]) for d in json.loads(b)])
-        for s in ("شركات", "الشركات المرخصة", "قائمة"):
-            c, e, b = P.lire(f"https://{h}/wp-json/wp/v2/search?per_page=40&_fields=title,url&search=" + urllib.parse.quote(s)); print(h, s, [(d["title"][:90], urllib.parse.unquote(d["url"])[-50:]) for d in json.loads(b)][:40])
+    import subprocess, collections
+    for i in (153, 134, 127, 18, 19, 20):
+        try:
+            c, e, b = P.lire(f"https://moj.gov.sd/files/download/{i}", timeout=300)
+        except Exception as x:
+            print("ERR", i, str(x)[:120]); continue
+        print("==", i, c, len(b), e.get("Content-Type"), e.get("Content-Disposition"), b[:8])
+        if b[:4] == b"%PDF":
+            t = R._pdf_texte(b); open("/tmp/x.pdf", "wb").write(b); print("pages", t.count("\f"), "car", len(t), "شركة", t.count("شركة"), "ltd", len(re.findall(r"(?i)\bltd|limited", t)))
+            print(t[2000:4500]); print("...", t[len(t) // 2:len(t) // 2 + 2000])
+            print(subprocess.run(["pdfimages", "-list", "/tmp/x.pdf"], capture_output=True, text=True).stdout[:600])
+    for u in ("content/authorized-exchange-bureaus", "content/operating-banks-sudan", "commercial-bank-locator"):
+        b = v("https://cbos.gov.sd/en/" + u, 50, 10, "page=|upload|files"); x = b.decode("utf8", "replace"); print(x.count("<tr"), x.count("views-row")); i = x.find("<table"); print(corps(b[i if i > 0 else 0:] if i > 0 else b, None, 3000)); print(corps(b, "Operating Banks", 2500))
