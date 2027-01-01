@@ -104,35 +104,55 @@ def ok_liste(P, url, ck, page, n=200, filtre=""):
     return c, e, b
 
 
+def ok_champs(x):
+    """Champs de filtre de la recherche, lus dans la page (leurs noms changent) : {fonction du formulaire: nom du champ}, et valeur fixe envoyée par le formulaire."""
+    f = {}
+    for k, v in re.findall(r'"(k[0-9A-F]{20,})",\s*operators\.getByValue\(\d\)\.Op,\s*(Kereso\.\w+\(\)|"1")', x):
+        f.setdefault(v.replace("Kereso.", "").strip('()"'), k)
+    return f
+
+
+def ok_choix(P, x, ck, fonction):
+    """Valeurs d'une liste déroulante du formulaire (départements, arrondissements, types)."""
+    i = re.search(r"\b%s:\s*function\s*\(\)\s*\{\s*return \$\(\"#(\w+)\"\)" % fonction, x).group(1); z = x[x.index(f'jQuery("#{i}").kendoDropDownList('):]
+    u = re.search(r'"read":\{"url":"([^"]+)"', z).group(1).replace("\\u0026", "&"); O = []; p = 1
+    while p < 60:
+        c, e, b = P.lire(f"https://{OK_HOTE}{u}", data=urllib.parse.urlencode({"sort": "", "page": p, "pageSize": 32, "group": "", "filter": ""}).encode(), entetes={"Cookie": ck, "X-Requested-With": "XMLHttpRequest", "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8"}, timeout=90); j = json.loads(b)
+        O += [(str(r["Kod"]), r["Szoveg"]) for r in j.get("Data") or []]; p += 1
+        if not j.get("Data") or len(O) >= (j.get("Total") or 0):
+            break
+    return [o for o in O if o[0] != "-1"]
+
+
 def sonde(R):
-    import subprocess, sys
     P = R.Poli(pause=2, accord=(OK_HOTE,)); B = f"https://{OK_HOTE}"
-    try:
-        c, e, b = P.lire(B + "/documents/aszf.pdf"); subprocess.run([sys.executable, "-m", "pip", "install", "-q", "--target", "/tmp/pp", "pypdf"], check=True); sys.path.append("/tmp/pp"); import pypdf
-        t = re.sub(r"\s+", " ", " ".join(p.extract_text() or "" for p in pypdf.PdfReader(io.BytesIO(b)).pages)); print("[aszf]", len(t), t[:900], flush=True)
-        for m in re.finditer(r"(?i)robot|automatiz|let.lt|m.solat|m.sol.s|felhaszn.l.si felt|tilos|t.meges|szerz.i", t):
-            print("  ..", t[max(0, m.start() - 150):m.end() + 200], flush=True)
-    except R.Refus:
-        raise
-    except Exception as x:
-        print("[aszf]", type(x).__name__, str(x)[:200], flush=True)
     for nom in OK_LISTES:
         try:
-            x, url, ck = ok_page(P, nom); t0 = time.time(); c, e, b = ok_liste(P, url, ck, 1); d = time.time() - t0
-            print(f"== {nom} {url} HTTP {c} {len(b)} {e.get('Content-Type')} {d:.1f} s", e.get("x-oknyir-hiba"), flush=True)
-            j = json.loads(b); l = j.get("Data") or []; print("   Total", j.get("Total"), "rendus", len(l), "erreurs", j.get("Errors"), str(j.get("Message"))[:300], flush=True)
-            if l:
-                print("   champs", {k: (sum(r.get(k) not in (None, "") for r in l), R.masque(next((r[k] for r in l if r.get(k) not in (None, "")), ""))) for k in l[0]}, flush=True)
-                for k in l[0]:
-                    if re.search(r"(?i)tipus|status|kod$", k):
-                        print("   ", k, R.pd.Series([str(r.get(k)) for r in l]).value_counts().head(8).to_dict(), flush=True)
-            if nom in ("Uzlet", "Kereskedo"):
-                m = re.search(r'"(/%s/Reszletek\?)#= (\w+)' % nom, x.replace("\\u0027", "'").replace('\\"', '"')); print("   détail", m and m.groups(), re.findall(r'<[^>]*(?:exportToCSV|CSVExportForm)[^>]*>', x)[:3], flush=True)
-                soc = [r for r in l if re.search(r"(?i)\bkft\b|\bzrt\b|korl.tolt", " ".join(str(v) for v in r.values()))][:2]
-                for r in soc:
-                    if m:
-                        c, e, b = P.lire(B + m.group(1) + str(r[m.group(2)]), entetes={"Cookie": ck}, timeout=60); y = b.decode("utf-8", "replace"); print("   fiche", c, len(b), re.sub(r"\d(?=\d{3})", "9", txt(y))[:3500], flush=True)
-                t0 = time.time(); k = max(2, (j.get("Total") or 0) // 200); c, e, b = ok_liste(P, url, ck, k); print("   page", k, c, len(b), f"{time.time() - t0:.1f} s", len(json.loads(b).get("Data") or []), flush=True)
+            x, url, ck = ok_page(P, nom); F = ok_champs(x); print("==", nom, "filtres", {k: v[:9] for k, v in F.items()}, flush=True)
+            if nom == "Uzlet":
+                print("   fonction", re.sub(r"\s+", " ", re.sub(r"[0-9A-F]{40,}", "#", x[x.find("addOrRemoveFilter:"):][:1800])), flush=True)
+            M = ok_choix(P, x, ck, "ddm"); print("   départements", len(M), M[:25], flush=True)
+            print("   listes", re.findall(r'"read":\{"url":"[^"]+"(?:,"data":([\w.]+))?', x), flush=True)
+            somme = 0
+            for cle in [k for k in ("ddm", "kddm", "uddm") if k in F and (k == "ddm" or nom in ("Kereskedo", "Uzlet"))]:
+                for z, (kod, lib) in enumerate(M if nom in ("Uzlet", "Kereskedo") and cle == "ddm" else M[1:3]):
+                    fi = (f"{F['1']}~eq~'1'~and~" if "1" in F else "") + f"{F[cle]}~eq~'{kod}'"; t0 = time.time(); c, e, b = ok_liste(P, url, ck, 1, 200, fi); d = time.time() - t0
+                    try:
+                        j = json.loads(b)
+                    except Exception:
+                        print("   ", cle, kod, c, len(b), R.masque(b[:60]), flush=True); break
+                    l = j.get("Data") or []; somme += j.get("Total") or 0
+                    print("   ", cle, kod, c, len(b), f"{d:.1f} s Total {j.get('Total')} rendus {len(l)}", H.unescape(e.get("x-oknyir-hiba") or ""), H.unescape(str(j.get("Message")))[:200], str(j.get("Errors"))[:200], flush=True)
+                    if z == 0 and l:
+                        print("   champs", {k: (sum(r.get(k) not in (None, "") for r in l), R.masque(next((r[k] for r in l if r.get(k) not in (None, "")), ""))) for k in l[0]}, flush=True)
+                        for k in l[0]:
+                            if re.search(r"(?i)tipus|status|st.tus|kod$|eltilt", k):
+                                print("      ", k, R.pd.Series([str(r.get(k)) for r in l]).value_counts().head(8).to_dict(), flush=True)
+                        if nom in ("Uzlet", "Kereskedo"):
+                            for r in [r for r in l if re.search(r"(?i)\bkft\b|\bzrt\b|korl.tolt", " ".join(str(v) for v in r.values()))][:2]:
+                                c, e, b = P.lire(B + f"/{nom}/Reszletek?" + str(r["ProtectedLinkParameter"]), entetes={"Cookie": ck}, timeout=60); y = b.decode("utf-8", "replace"); print("   fiche", c, len(b), txt(y)[:3000], flush=True)
+                            c, e, b = ok_liste(P, url, ck, 3, 200, fi); print("   page 3", c, len(b), len(json.loads(b).get("Data") or []), flush=True)
+            print("   somme", somme, flush=True)
         except R.Refus as x:
             print("REFUS", x, flush=True); raise
         except Exception as x:
