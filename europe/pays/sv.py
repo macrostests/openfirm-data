@@ -39,36 +39,62 @@ def tableaux(R, b, nom=""):
         yield nom + ":" + repr(b[:8]), [l.split(",") for l in b.decode("latin1").split("\n")[:200000]] if b.count(b"\n") > 300 and b[:1] != b"<" else []
 
 
+def dl(i, anexo=False):
+    import base64
+    return f"{T}descarga_archivo{'_anexo' if anexo else ''}.php?id={urllib.parse.quote(base64.b64encode(str(i).encode()).decode())}&inst={i}"
+
+
+SOC = re.compile(r"(?i)\bS\.? ?A\.?\b.{0,8}C\.? ?V|SOCIEDAD|LTDA|\bS\.? ?A\.? ?S\b")
+
+
+def montre(R, i, b, n=6):
+    for k, li in tableaux(R, b):
+        if len(li) < 100:
+            print("   -", i, k[:70], len(li)); continue
+        ns = [sum(bool(str(x[c]).strip()) for x in li if c < len(x)) for c in range(min(20, max(map(len, li[:50]))))]
+        print("*", i, k[:70], "lignes", len(li), "remplies", ns)
+        for x in li[:5]: print("      T", [str(y)[:40] for y in x if str(y).strip()][:16])
+        s = [x for x in li if SOC.search(" ".join(map(str, x)))]
+        for x in s[200:200 + n] or s[:n]: print("      S", [str(y)[:60] for y in x][:16])
+        a = [x for x in li[5:] if any(str(y).strip() for y in x) and not SOC.search(" ".join(map(str, x)))]
+        for x in a[100:100 + n]: print("      M", [R.masque(y)[:40] for y in x][:16])
+        print("      non vides", len(a) + len(s), "sociétés", len(s), flush=True)
+
+
 def sonde(R):
     t0 = time.time(); subprocess.run("which pdftotext || (sudo apt-get update -qq && sudo apt-get install -yqq poppler-utils)", shell=True, stdout=subprocess.DEVNULL)
-    P = R.Poli(); docs = {}
-    for m in ("sociedades", "empresas", "directorio de unidades", "directorio económico", "directorio de empresas", "matrícula", "registro de comercio", "comerciantes", "balances", "establecimientos comerciales", "contribuyentes", "listado de proveedores", "personas jurídicas", "asociaciones cooperativas", "fundaciones", "importadores", "exportadores"):
+    P = R.Poli()
+    for i in (388670, 343021, 333729, 413444, 616217, 600436, 535770, 434915, 393517, 249410, 576085, 398341, 313868, 671622):
+        try:
+            montre(R, i, P.lire(dl(i), timeout=300)[2])
+        except R.Refus as x:
+            print("REFUS", x); return
+        except Exception as x:
+            print("ERR", i, type(x).__name__, x)
+    vu = set()
+    for m in ("empresas", "directorio", "sociedades", "base de datos", "unidades económicas", "registro de empresas", "entidades registradas", "ONG", "cooperativas inscritas", "centros educativos privados"):
         try:
             r = chercher(P, m)
         except Exception as x:
             print("ERR", m, type(x).__name__, x); continue
+        print("##", m, len(r), flush=True)
         for i, ins, an, est, nom, l in r:
-            if l and "Anexos" in est and re.search(r"Centro Nacional de Reg|Econom|Banco Central|Micro y|Impuestos|Hacienda|Gobernaci", ins) or (l and re.search("Nacional de Compras", ins) and "PROVEEDORES" in nom.upper()):
-                docs.setdefault(i, (ins, an, nom, l))
-        print("##", m, len(r), len(docs), flush=True)
-    print(collections.Counter(v[0][:30] for v in docs.values())); types = collections.Counter()
-    for i, (ins, an, nom, l) in sorted(docs.items(), key=lambda x: -int(x[0])):
-        if time.time() - t0 > 3300:
-            print("temps écoulé à", i); break
-        for u in dict.fromkeys(l):
-            try:
-                c, e, b = P.lire(H.unescape(u), timeout=180)
-                if c != 200:
-                    types[f"HTTP {c}"] += 1; continue
-                for k, li in tableaux(R, b):
-                    types[re.sub(r"^.*:(pdf)?.*", r"\1", k) or "feuille"] += 1
-                    if len(li) < 250: continue
-                    large = collections.Counter(len([y for y in x if str(y).strip()]) for x in li[:400]).most_common(1)[0][0]
-                    tete = next((x for x in li[:25] if len([y for y in x if str(y).strip()]) >= max(2, large - 1)), li[0])
-                    soc = sum(bool(re.search(r"S\.? ?A\.?,? DE C\.? ?V|SOCIEDAD|LTDA", " ".join(map(str, x)), re.I)) for x in li)
-                    print("*", i, ins[:22], an, nom[:110], "|", len(b), k[:60], "lignes", len(li), "soc", soc, "| tête", [str(y)[:28] for y in tete if str(y).strip()][:16], "| forme", [R.masque(y)[:24] for y in li[min(len(li)-1, 60)] if str(y).strip()][:12], flush=True)
-            except R.Refus as x:
-                print("REFUS", x); return
-            except Exception as x:
-                types[type(x).__name__] += 1
-    print(types)
+            if i in vu or not (an.isdigit() and int(an) >= 2024): continue
+            la = [H.unescape(u) for u in l if "_anexo" in u or ("Resoluciones" not in est and re.search(r"(?i)listado|directorio|entidades|registro|anexo", nom + est) and re.search(r"Banco Central|Nacional de Reg|Econom|Micro|Gobernac|Cooperat|Impuestos|Hacienda|Compras|Trabajo|Turismo|Sanitaria", ins))]
+            if la: vu.add(i)
+            for u in dict.fromkeys(la):
+                if time.time() - t0 > 2400: return
+                try:
+                    for k, li in tableaux(R, P.lire(u, timeout=200)[2]):
+                        if len(li) >= 300:
+                            soc = sum(bool(SOC.search(" ".join(map(str, x)))) for x in li)
+                            if soc > 60 or re.search("Gobernac|Cooperat", ins): print("+", i, "A" if "_anexo" in u else "", ins[:30], an, est[:25], nom[:90], "|", k[:50], len(li), "soc", soc, [str(y)[:25] for y in (li[0] + li[1] + li[2]) if str(y).strip()][:14], flush=True)
+                except R.Refus as x:
+                    print("REFUS", x); return
+                except Exception as x:
+                    print("ERR", i, type(x).__name__)
+    for p in (14620, 11879, 14217):
+        try:
+            c, e, b = P.lire(f"https://www.srs.gob.sv/?p={p}"); t = b.decode("utf8", "replace"); print("srs", p, c, sorted({a for a in re.findall(r'(?:href|src|data-downloadurl)="([^"]+)"', t) if re.search(r"(?i)download|wpdm|\.(pdf|xlsx?)|drive|docs\.google", a) and not re.search("antisob|regalos|etica|\\.css|\\.js|CartaD", a)})[:25])
+        except Exception as x:
+            print("ERR srs", type(x).__name__, x)
