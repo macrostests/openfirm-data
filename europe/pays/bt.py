@@ -40,33 +40,21 @@ def robot(R, *sites):
 
 def sonde(R):
     P = R.Poli()
-    def inertia(u):
+    import json
+    def page(u):
+        c, e, b = P.lire(u, timeout=90); m = re.search(r'data-page="([^"]+)"', b.decode("utf-8", "replace")); j = json.loads(H.unescape(m.group(1))) if m else {}
+        p = {k: v for k, v in (j.get("props") or {}).items() if k not in ("ziggy", "errors", "auth")}; return c, len(b), j.get("component"), p
+    c, n, k, p = page("https://services.bhutan.travel/search/dashboard"); print(k, json.dumps(p)[:1500])
+    for s in ("tour-operator", "hotel", "homestay", "restaurant", "handicraft", "other"):
         try:
-            c, e, b = P.lire(u, timeout=90)
+            c, n, k, p = page("https://services.bhutan.travel/search/" + s); print("##", s, c, n, k, {a: (type(v).__name__, len(v) if hasattr(v, "__len__") else v) for a, v in p.items()})
+            for a, v in p.items():
+                if isinstance(v, dict) and "data" in v:
+                    q = v["data"]; print("  ", a, {x: y for x, y in v.items() if x not in ("data", "links")}); print("  cles", list(q[0]) if q else None); print("  ", {x: (R.masque(y) if re.search("name|phone|mobile|mail|cid|owner|contact", x) else str(y)[:60]) for x, y in (q[0] if q else {}).items()})
         except Exception as x:
-            print("##", u, type(x).__name__, str(x)[:100]); return None
-        t = b.decode("utf-8", "replace"); m = re.search(r'data-page="([^"]+)"', t); print("##", u, c, len(b), bool(m))
-        if m:
-            import json
-            j = json.loads(H.unescape(m.group(1))); print("  ", j.get("component"), json.dumps(j.get("props"))[:2500]); return j
-        print(txt(t)[:600])
-    inertia("https://services.bhutan.travel/search/dashboard")
-    import subprocess
-    for u in ("Defunct-List-Final.pdf", "Public-Notice-for-Defunct-Companies-May-9th-2025-1.pdf", "Updated-Public-Notice-for-Defunct-Companies-18th-April2025.pdf", "Public-Notice-for-Defunct-Companies-4th-April2025-3.pdf"):
-        try:
-            c, e, b = P.lire("https://www.cra.gov.bt/wp-content/uploads/2026/04/" + u)
-            subprocess.run("which pdftotext >/dev/null || (sudo apt-get update -qq && sudo apt-get install -yqq poppler-utils)", shell=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); open("/tmp/a.pdf", "wb").write(b)
-            t = subprocess.run(["pdftotext", "-layout", "/tmp/a.pdf", "-"], capture_output=True).stdout.decode("utf-8", "replace"); print("##", u, c, len(b), len(t), t.count("\n"), t.count("\f")); print(t[:1800]); print("...", t[-500:])
-        except Exception as x:
-            print(u, type(x).__name__, x)
-    voir(P, R, "https://www.cra.gov.bt/announcements/", 60, mot="upload|page")
-    voir(P, R, "https://www.egp.gov.bt/Terms.jsp", 5, texte=2500)
-    b = voir(P, R, "https://www.egp.gov.bt/resources/common/ContractListing.jsp", 5, texte=1500).decode("utf-8", "replace")
-    for f in re.findall(r"(?is)<(?:form|input|select)\b[^>]*>", b)[:60]:
-        print("  F", f[:220])
-    print("  ajax", re.findall(r"""(?is)\$\.(?:post|ajax|get)\(.{0,500}""", b)[:4])
-    for h, l in (("http://ezotin.bcta.gov.bt/", None), ("https://members.bcci.org.bt/", None), ("https://system.cra.gov.bt/", None), ("https://ibls.systems.gov.bt/", None)):
-        b = voir(P, R, h, 30, texte=500).decode("utf-8", "replace")
-        for s in re.findall(r'src="([^"]+\.js[^"]*)"', b):
-            if not s.startswith("http") and re.search("main|index|app", s):
-                js(P, R, urllib.parse.urljoin(h, s), "api|list|public|contract|dashb|verif|member|http")
+            print("##", s, type(x).__name__, str(x)[:200])
+    for pg in (1, 2):
+        d = urllib.parse.urlencode({"keyword": "", "pageNo": pg, "size": 50}).encode(); c, e, b = P.lire("https://www.egp.gov.bt/SearchNoaServlet", d, {"Referer": "https://www.egp.gov.bt/resources/common/ContractListing.jsp"}); t = b.decode("utf-8", "replace")
+        l = re.findall(r"(?is)<tr[^>]*>(.*?)</tr>", t); print("## NOA", pg, c, len(b), len(l), re.findall(r"(?i)<input[^>]*>", t)[-3:]); print([[txt(x)[:160] for x in re.findall(r"(?is)<td[^>]*>(.*?)</td>", q)] for q in l[:3]])
+    b = voir(P, R, "https://www.egp.gov.bt/resources/common/ContractListing.jsp", 0).decode("utf-8", "replace"); i = b.find("resultTable"); print(txt(b[b.rfind("<table", 0, b.rfind('id="resultTable"')):][:3000])[:600])
+    c, e, b = P.lire("https://www.egp.gov.bt/Terms.jsp"); t = txt(b.decode("utf-8", "replace")); i = t.find("Terms and Conditions for e-GP System User Agreement"); print("CONDITIONS", [t[max(0, m.start() - 200):m.end() + 300] for m in re.finditer(r"(?i)copyright|reproduc|scrap|robot|copied|download", t[i:])][:8])
