@@ -53,10 +53,15 @@ def js(P, u, motif, borne=12):
 
 
 def sonde(R):
-    P = R.Poli()
-    for u in ("https://rccm.cd/robots.txt", "https://rccm.cd/", "https://www.rccm.cd/", "https://guichetunique.cd/journal-annonces", "https://guichetunique.cd/investisseurs", "https://eguce.net/sitemap.xml", "https://arsp.cd/sitemap.xml", "https://api.arsp.cd/robots.txt", "https://arsp.cd/terms"):
-        b = voir(P, u, True, 40, 2500)
-        if b and u.startswith("https://rccm.cd/") or b and "sitemap" in u:
-            print(b.decode("utf-8", "replace")[:5000])
-    js(P, "https://arsp.cd/registre-des-entreprises-enregistrees", r"(?i)fetch\(|axios|https?://[a-z0-9.-]*arsp[^\"']*|/api/|NEXT_PUBLIC")
-    js(P, "https://rccm.cd/", r"(?i)fetch\(|axios\.|/api/|captcha|turnstile", 8)
+    P = R.Poli(); B = "https://economie.gouv.cd"
+    print(P.lire(B + "/robots.txt")[2].decode()[:1500]); b = P.lire(B + "/sitemap.xml")[2]; print("SITEMAP", len(b), b[:600], b.count(b"<loc>"), b.count(b"/entreprises/"))
+    b = P.lire(B + "/entreprises")[2]; t = b.decode("utf-8", "replace"); i = t.find("<main"); m = re.sub(r'(?is)<svg.*?</svg>| class="[^"]*"', "", t[i:t.find("</main")])
+    print(re.sub(r"\s+", " ", m)[:14000])
+    print("SCRIPT", re.findall(r'<script[^>]+src="([^"]+)"', t)[:25], sorted(set(re.findall(r"(?i)captcha|turnstile|challenge", t))))
+    f = re.search(r'href="(/entreprises/[^"?]+)"', t) or re.search(r'href="https://economie.gouv.cd(/entreprises/[^"?]+)"', t)
+    if f:
+        voir(P, B + f.group(1), False, 5, 3500)
+    for u in ("/entreprises?page=2", "/entreprises?page=5000"):
+        x = P.lire(B + u); T = x[2].decode("utf-8", "replace"); print(u, x[0], len(T), len(set(re.findall(r"/entreprises/[a-z0-9-]+-ent-[a-z0-9-]+", T))), texte(x[2])[2200:3200])
+    for u in ("/aide/guide", "/politique-de-confidentialite", "/mentions-legales"):
+        voir(P, B + u, False, 3, 6000)
