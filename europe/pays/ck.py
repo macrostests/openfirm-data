@@ -16,14 +16,56 @@ def voir(P, u, n=700, motif="", m=60):
         print("==", u, type(x).__name__, str(x)[:200])
 
 
+net = lambda v: re.sub(r"\s+", " ", __import__("html").unescape(re.sub(r"<[^>]+>", " ", v)).replace("\xa0", " ").replace("’", "'")).strip()
+SOC = re.compile(r"(?i)\b(limited|ltd|inc|corporation|company|partnership|bank)\b")
+
+
+def tourisme(P):
+    S = {}
+    for chemin, act in (("where-to-stay", "Accommodation"), ("things-to-do", "Activities")):
+        for page in ("", "?page=1", "?page=2"):
+            c, e, b = P.lire(f"https://cookislands.travel/{chemin}{page}"); t = b.decode("utf8", "replace"); n = 0; avant = len(S)
+            if c != 200 or len(t) < 50000:
+                raise RuntimeError(f"{chemin}{page} : HTTP {c}, {len(t)} car.")
+            for m in re.finditer(r'(?s)<a class="views-row" href="/supplier/([\w%-]+)">(.*?)</a>', t):
+                nom = re.search(r'(?s)views-field-title"><span class="field-content">(.*?)</span>', m[2]); ile = re.search(r'(?s)class="island">(.*?)</div>', m[2]); n += 1
+                if nom and net(nom[1]):
+                    x = S.setdefault(m[1], [net(nom[1]), net(ile[1]) if ile else "", set()]); x[2].add(act)
+            print(chemin, page, "cartes", n, "nouvelles", len(S) - avant, flush=True)
+            if len(S) == avant:
+                break
+    return S
+
+
+def agrements(P):
+    S = []
+    for cn, act in (("Banks", "Bank"), ("Insurers", "Insurance"), ("MoneyChanging", "Money-changing and remittance"), ("TrusteeCompanies", "Trustee company")):
+        c, e, b = P.lire("https://www.fsc.gov.ck/public/content.aspx?cn=" + cn); t = net(re.sub(r"(?is)<(script|style).*?</\1>", " ", re.sub(r"(?i)<br\s*/?>|</(p|div|li)>", " ¶ ", b.decode("utf8", "replace")))); t = re.split(r"Supervision of ", t)[0]
+        L = [re.sub(r"\s*\(trading as.*", "", x).strip() for x in re.findall(r"\*\s*([^*¶]+)", t)]; L = [x for x in L if SOC.search(x) and len(x) < 90 and not re.search(r"New Zealand|\bNZ\b", x)]; print(cn, c, len(L), flush=True); S += [(x, act) for x in L]
+    return S
+
+
+def table(R, P):
+    import hashlib, time
+    T, F = tourisme(P), agrements(P); pd = R.pd; cle = lambda v: re.sub(r"\W", "", v.upper()); L = []
+    for k, (nom, ile, act) in T.items():
+        L.append({"numero": "T-" + k, "nom": nom, "ville": ile or None, "activite_brute": " ; ".join(sorted(act)), "statut": "autre", "individuelle": False if SOC.search(nom) else None, "source": "Cook Islands Tourism Corporation, annuaire des prestataires"})
+    G = {}
+    for nom, act in F:
+        G.setdefault(cle(nom), [nom, set()])[1].add(act)
+    for k, (nom, act) in G.items():
+        L.append({"numero": "F-" + hashlib.sha1(k.encode()).hexdigest()[:12], "nom": nom, "ville": None, "activite_brute": " ; ".join(sorted(act)), "statut": "actif", "individuelle": False, "source": "Cook Islands Financial Supervisory Commission, établissements agréés"})
+    d = pd.DataFrame(L); d["id"] = "ck:" + d["numero"]; d["pays"] = "ck"; d["licence"] = "licence non précisée (site public officiel)"
+    print("total", len(d), "; sources", d["source"].value_counts().to_dict(), "; îles", d["ville"].value_counts().to_dict(), "; noms vides", int(d["nom"].eq("").sum()), "; doubles de nom", int(d["nom"].map(cle).duplicated().sum()), flush=True)
+    return d, time.strftime("%Y-%m-%d")
+
+
 def sonde(R):
-    P = R.Poli(); t = voir(P, "https://cookislands.travel/where-to-stay", 200, r"supplier|page=|term|privacy|copyright|disclaimer|things|water|land|dining|service|shop", 120)
-    i = t.find("/supplier/"); print(t[i - 2500:i + 1500])
-    for u in ["/on-water", "/on-land", "/dining-nightlife", "/local-services", "/markets-shopping", "/things-to-do", "/where-to-stay?page=1", "/privacy-policy"]:
-        t = voir(P, "https://cookislands.travel" + u, 300, r"page=") or ""; print("   suppliers", len(set(re.findall(r"/supplier/[\w-]+", t))))
-    for cn in ["Banks", "Insurers", "MoneyChanging", "Money-Changing", "TrusteeCompanies"]:
-        voir(P, "https://www.fsc.gov.ck/public/content.aspx?cn=" + cn, 900, r"cn=")
-    for u in ["https://mfed.gov.ki/publications", "https://www.palaugov.pw/foreign-investment-board/", "https://www.palaugov.pw/executive-branch/ministries/finance/", "https://pristineparadisepalau.com/pandemic-safety-certification", "https://www.pristineparadisepalau.com/palau-visitors-authority", "https://www.ropfic.org/", "https://www.reservebank.to/", "https://www.finance.gov.to/", "https://www.tongaholiday.com/", "https://tourism.gov.to/", "https://www.mted.gov.to/", "https://mted.gov.to/", "https://www.visitkiribati.travel/", "https://www.kiribatitourism.gov.ki/", "https://www.cookislands.gov.ck/", "https://www.mfem.gov.ck/", "https://procurement.gov.ck/", "https://tonga.tradeportal.org/", "https://businessregistries.gov.to/?p=268"]:
-        voir(P, u, 900, r"(?i)\.pdf|xls|csv|docx|regist|licen|compan|member|director|gazet|notice|publication|accommod|stay|award|tender|procure|operator|contract")
-    t = voir(P, "https://mfed.gov.ki/", 0, r"(?i)procure|cpu|licen|award") or ""
-    t = voir(P, "https://mtcic.gov.ki/moneylending-registration/", 0) or ""; print("   lignes", t.count("<tr"))
+    P = R.Poli(); d, lu = table(R, P); print(d[["numero", "nom", "ville", "activite_brute"]].iloc[::18].to_string()); t = P.lire("https://cookislands.travel/")[2].decode("utf8", "replace"); i = t.find("<footer"); print(net(t[i:])[:1500], re.findall(r'href="([^"]+)"', t[i:])[:40])
+
+
+def recolte(R):
+    P = R.Poli(); d, lu = table(R, P)
+    if len(d) < 250:
+        raise RuntimeError("liste incomplète")
+    R.ecrire("ck", R.avec_ancienne("ck", d), {"source": "Cook Islands Tourism Corporation ; Financial Supervisory Commission", "licence": "licence non précisée (sites publics officiels)", "lu_le": lu, "registre": False, "partiel": True, "note": "prestataires touristiques et établissements financiers agréés seulement ; le registre des sociétés a un captcha"})
