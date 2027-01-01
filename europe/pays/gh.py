@@ -85,46 +85,58 @@ def page(R, P, u, liens=None, n=40):
 
 
 
+def tables(b):   # pdf à bordures -> lignes de cellules
+    import io, subprocess, sys
+    try:
+        import pdfplumber
+    except ImportError:
+        subprocess.run([sys.executable, "-m", "pip", "install", "-q", "pdfplumber"], check=True, stdout=subprocess.DEVNULL); import pdfplumber
+    with pdfplumber.open(io.BytesIO(b)) as p:
+        for g in p.pages:
+            for t in g.extract_tables():
+                for r in t:
+                    yield [re.sub(r"\s+", " ", c or "").strip() for c in r]
+
+
 def sonde(R):
-    import io, zipfile
+    import io, zipfile, collections
     P = R.Poli(); net = lambda c: re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", c)).strip()
     def lire(u):
         try:
             c, e, b = P.lire(u); print("==", c, len(b), u[:150], flush=True); return b if c == 200 else b""
         except Exception as x:
             print("==", type(x).__name__, str(x)[:150], u[:100], flush=True); return b""
-    G = "https://www.ghaneps.gov.gh/epps/viewAllAwardedContracts.do"
-    t = lire(G).decode("utf-8", "replace")
-    print([x for x in re.findall(r'href="([^"]*d-\d+[^"]*)"', t)][:12]); i = t.find("Pagination"); print(net(t[i:i + 2500])[:300]); print(re.sub(r"\s+", " ", t[i:i + 1800]))
-    for r in re.findall(r"(?is)<tr[^>]*>(.*?)</tr>", t)[1:3]:
-        print([net(c)[:60] for c in re.findall(r"(?is)<td[^>]*>(.*?)</td>", r)][1:5])
-    t = lire("https://orc.gov.gh/dissolved-companies-search.php").decode("utf-8", "replace"); i = t.lower().find("limited", t.lower().find("data-name")); print(re.sub(r"\s+", " ", t[i - 900:i + 900])); print("data-name", len(re.findall("data-name=", t)))
-    def pdf(u, a=12, m=True):
+    t = lire("https://www.ghaneps.gov.gh/epps/viewAllAwardedContracts.do").decode("utf-8", "replace")
+    if len(t) < 3000:
+        print(t)
+    else:
+        i = t.find("Pagination"); print(re.sub(r"\s+", " ", t[i:i + 2500])); print([x for x in re.findall(r"d-\d+[^\"']*", t)][:12])
+    t = lire("https://orc.gov.gh/dissolved-companies-search.php").decode("utf-8", "replace"); i = t.find("stangency limited"); print(re.sub(r"\s+", " ", t[max(0, i - 700):i + 700]))
+    def tab(u, n=6):
         b = lire(u)
         if b[:4] == b"%PDF":
-            L = [l for l in textes(b).splitlines() if l.strip()]; print(len(L), "lignes")
-            for l in L[:a] + (L[len(L) // 2:len(L) // 2 + a] if m else []):
-                print("|", l[:230])
+            try:
+                T = list(tables(b)); print(len(T), "lignes", collections.Counter(len(r) for r in T).most_common(5))
+                for r in T[:n] + T[len(T) // 2:len(T) // 2 + n]:
+                    print("|", [c[:45] for c in r])
+            except Exception as x:
+                print(type(x).__name__, x)
     for v in (48, 49):
-        pdf(f"https://orc.gov.gh/publications/companies-bulletin-v{v}.pdf", 14)
-    M = "https://mrh.gov.gh/wp-content/uploads/"
-    for f in ("2026/05/List-of-Contractors-in-good-standing-as-at-30th-April-2026.pdf", "2024/04/List-of-Contractors-in-NOT-good-standing-as-at-23rd-April-2024.pdf", "2021/08/List-of-Contractors-NOT-in-good-standing-as-of-18th-June-2021.pdf"):
-        pdf(M + f, 8)
+        tab(f"https://orc.gov.gh/publications/companies-bulletin-v{v}.pdf")
     D = "https://fdaghana.gov.gh/wp-content/uploads/"
-    for f in ("2026/05/LIST-OF-LICENSED-IMPORTERS-1-MAY-26.pdf", "2026/05/LICENSED-LOCAL-PHARMA-1-MAY-26.pdf", "2026/05/LIST-OF-LICENSED-STORAGE-FACILITIES-1-MAY-26.pdf"):
-        pdf(D + f, 12)
+    for f in ("2026/05/LIST-OF-LICENSED-IMPORTERS-1-MAY-26.pdf", "2026/09/LICENSED-LOCAL-PHARMA-SEPTEMBER-FOR-PUBLISHIING.-VERSION-3.0.pdf", "2026/05/LIST-OF-LICENSED-STORAGE-FACILITIES-1-MAY-26.pdf"):
+        tab(D + f)
     W = "https://www.mincom.gov.gh/wp-content/uploads/"
-    pdf(W + "2025/07/Defaulting-SSM-Licenses-Publish.pdf", 10); pdf(W + "2021/10/Companies-Fully-registered.pdf", 6)
-    for f in ("2021/07/Small-Scale-Licence-1.xlsx", "2021/07/Prospecting-Licence.xlsx", "2021/07/Reconnaissance-Licence.xlsx"):
-        b = lire(W + f)
-        if b:
-            d = R.pd.read_excel(io.BytesIO(b), header=None); print(d.iloc[[0, 1, 2, len(d) // 2]].astype(str).apply(lambda r: [x[:25] for x in r], axis=1).tolist())
-    b = lire("https://hefra.gov.gh/wp-content/uploads/2025/10/VALID-LICENCES-OF-FACILITIES.xlsx")
-    if b:
-        for n, d in R.pd.read_excel(io.BytesIO(b), sheet_name=None, header=None).items():
-            print("F", n, d.shape, [str(x)[:22] for x in d.iloc[min(1, len(d) - 1)]][:12])
-            if len(d) > 1000:
-                print("  tête", [str(x)[:25] for x in d.iloc[0]], "types", [d[c].nunique() for c in d.columns], d[2].astype(str).str.upper().str.strip().value_counts().head(25).to_dict(), d[3].astype(str).str.upper().str.strip().value_counts().head(6).to_dict())
+    tab(W + "2025/07/Defaulting-SSM-Licenses-Publish.pdf", 5); tab(W + "2025/10/TERMINATION-OF-ASM-LICENCES.pdf", 5)
+    def xl(b, k=1000):
+        for n, d in R.pd.read_excel(io.BytesIO(b), sheet_name=None, header=None, dtype=str).items():
+            d = d.fillna("")
+            print("F", n, d.shape, [[x[:22] for x in d.iloc[j]][:12] for j in sorted({0, min(1, len(d) - 1), min(2, len(d) - 1)})])
+            if len(d) > k and d.shape[1] > 5:
+                print("  ", [(c, d[c].str.upper().str.strip().value_counts().head(25).to_dict()) for c in (2, 3) if c in d])
+    for f in ("2021/07/Small-Scale-Licence-1.xlsx", "2021/07/Small-Scale-Licence.xlsx", "2021/07/Prospecting-Licence.xlsx", "2021/07/Reconnaissance-Licence.xlsx"):
+        b = lire(W + f); b and xl(b)
+    b = lire("https://hefra.gov.gh/wp-content/uploads/2025/10/VALID-LICENCES-OF-FACILITIES.xlsx"); b and xl(b)
     for j in (1, 2):
         b = lire(f"https://gra.gov.gh/wp-content/uploads/2024/05/DAY-{j}-List-of-VAT-registered-taxpayers-to-be-onboarded-on-the-E-VAT-system.docx")
         if b:
@@ -133,7 +145,7 @@ def sonde(R):
                 print([net(re.sub(r"</w:p>", " ", c))[:40] for c in re.findall(r"(?s)<w:tc>.*?</w:tc>", r)])
     b = lire("https://data.gov.gh/api/3/action/package_list")
     if b:
-        L = json.loads(b)["result"]; print(len(L), [x for x in L if re.search(r"(?i)compan|business|regist|licen|list|supplier|contract|hotel|accomod|facilit|farm|industr|manufact|bank|school|pharm", x)][:80])
+        L = json.loads(b); L = L["result"] if isinstance(L, dict) else L; print(len(L), [x for x in L if re.search(r"(?i)compan|business|regist|licen|list|supplier|contract|hotel|accomod|facilit|farm|industr|manufact|bank|school|pharm", str(x))][:80])
     for u, l in (("https://agighana.org/members/", r"/member/|page"), ("https://www.bog.gov.gh/supervision-regulation/all-institutions", "institut|page|xls|pdf"), ("https://www.energycom.gov.gh/index.php/licensing/license-register", r"regist|pdf|xls|licen"), ("https://www.energycom.gov.gh/index.php/initiatives/electrical-wiring/registered-electrical-contractors", r"pdf|xls|contractor"),
-                 ("https://hefra.gov.gh/licensed-facilities/", r"xls|pdf|facil"), ("https://ppa.gov.gh/suppliers/barred-suppliers", "pdf"), ("https://visitghana.com/", "direct|hotel|list"), ("https://www.csa.gov.gh/licensing_and_accreditation", "list|pdf|licen")):
+                 ("https://hefra.gov.gh/licensed-facilities/", r"xls|pdf|facil"), ("https://www.csa.gov.gh/licensing_and_accreditation", "list|pdf|licen")):
         t = lire(u).decode("utf-8", "replace"); H = sorted(set(re.findall(r'href=["\']([^"\']+)', t))); H = [h for h in H if re.search(l, h, re.I)]; print("  ", len(H), H[:30], "tr", t.count("<tr"), "th", [net(x)[:25] for x in re.findall(r"(?is)<th[^>]*>(.*?)</th>", t)][:10])
