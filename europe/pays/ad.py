@@ -11,15 +11,9 @@ def voir(R, P, u, n=1500, **k):
 
 def sonde(R):
     P = R.Poli()
-    for u in ("https://www.bopa.ad/robots.txt", "https://bopaazurefunctions.azurewebsites.net/robots.txt", "https://dadesobertes.govern.ad/robots.txt", "https://www.ccis.ad/robots.txt"):
-        try:
-            print(u, R.get(u, 40)[:900])
-        except Exception as x:
-            print(u, repr(x)[:200])
-    t = voir(R, P, "https://www.bopa.ad/", 3000)
-    L = [urllib.parse.urljoin("https://www.bopa.ad/", s) for s in re.findall(r'(?:src|href)="([^"]+\.js[^"]*)"', t)]; print(L)
-    for s in L[:8]:
-        if "bopa.ad" in s:
-            j = voir(R, P, s, 100); print(sorted(set(re.findall(r'https?://[^"\'`\\\s<>]{6,150}', j)))[:80]); print(sorted(set(re.findall(r'["\'`/]([Aa]pi/[^"\'`\\\s]{2,120}|Get[A-Z]\w+[^"\'`\s]{0,60})', j)))[:80])
-    for u in ("https://www.ccis.ad/", "https://www.estadistica.ad/", "https://dadesobertes.govern.ad/"):
-        t = voir(R, P, u, 200); print(sorted(set(re.findall(r'href="([^"]+)"', t)))[:150])
+    c, e, b = P.lire("https://www.bopa.ad/static/js/main.9edcf698.js"); j = re.sub(r"code=[\w\-=]{20,}", "code=(clé du site)", b.decode("utf-8", "replace"))
+    print(sorted(set(re.findall(r'api/[A-Z][^"\'`]{2,160}', j))))
+    for m in re.finditer(r"documents\.bopa\.ad|GetDocumentByFileName|sumaris/|\.xml\b|GetMonthButlletins|GetDocumentsByBOPA", j):
+        print("..", m.start(), j[max(0, m.start() - 250):m.start() + 450].replace("\n", " "))
+    for m in list(re.finditer(r"(?i)av[ií]s legal|reutilitz|condicions d.?[úu]s|dades obertes|web ?scrap|propietat intel", j))[:20]:
+        print("CGU", m.start(), j[max(0, m.start() - 200):m.start() + 900].replace("\n", " "))
