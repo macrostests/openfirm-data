@@ -20,8 +20,11 @@ net = lambda v: re.sub(r"\s+", " ", __import__("html").unescape(re.sub(r"<[^>]+>
 SOC = re.compile(r"(?i)\b(limited|ltd|inc|corporation|company|partnership|bank)\b")
 
 
+OFFRE = re.compile(r"(?i)\b(?:at|with|by)\b|island night|buffet|guided tour$|\bclass(?:es)?$|\blessons?$|conservation area|cross.island|\btrail$|\bmarket$|church")   # une visite ou une soirée, pas un prestataire
+
+
 def tourisme(P):
-    S = {}
+    S, ecartees = {}, 0
     for chemin, act in (("where-to-stay", "Accommodation"), ("things-to-do", "Activities")):
         for page in ("", "?page=1", "?page=2"):
             c, e, b = P.lire(f"https://cookislands.travel/{chemin}{page}"); t = b.decode("utf8", "replace"); n = 0; avant = len(S)
@@ -29,12 +32,14 @@ def tourisme(P):
                 raise RuntimeError(f"{chemin}{page} : HTTP {c}, {len(t)} car.")
             for m in re.finditer(r'(?s)<a class="views-row" href="/supplier/([\w%-]+)">(.*?)</a>', t):
                 nom = re.search(r'(?s)views-field-title"><span class="field-content">(.*?)</span>', m[2]); ile = re.search(r'(?s)class="island">(.*?)</div>', m[2]); n += 1
+                if nom and act == "Activities" and OFFRE.search(net(nom[1])):
+                    ecartees += 1; continue
                 if nom and net(nom[1]):
                     x = S.setdefault(m[1], [net(nom[1]), net(ile[1]) if ile else "", set()]); x[2].add(act)
             print(chemin, page, "cartes", n, "nouvelles", len(S) - avant, flush=True)
             if len(S) == avant:
                 break
-    return S
+    print("offres qui ne sont pas des entreprises, écartées :", ecartees, flush=True); return S
 
 
 def agrements(P):
