@@ -36,16 +36,64 @@ def page(P, h=None, **k):   # recherche publique des licences : formulaire sans 
     return P.lire(B, data=urllib.parse.urlencode({**q, **k}).encode())[2].decode("utf-8", "replace")
 
 
+FORME = re.compile(r"(?i)\b(ltd|limited|llc|inc|incorporated|corp|corporation|plc|company|l\.?p|partnership)\b")
+
+
+def licences(R, budget=4.3 * 3600, maxi=None):
+    """Registre public des licences commerciales (Revenue Department), lu page après page. Titulaires qui portent une forme de société seulement ; la licence la plus récente fait foi."""
+    import html as H
+    P = R.Poli(); L = R.Lente("tc", [["ltd", 1], ["limited", 1], ["inc", 1], ["llc", 1], ["corp", 1]], 0, budget); lues = 0
+    aller = lambda h, n: page(P, h, TextBoxSearch=q, __EVENTTARGET="GridBusinessLicSearch", __EVENTARGUMENT=f"Page${n}")
+    a = lambda h, n: f"Page${n}&#39;" in h
+    while L.e["file"]:
+        q, n = L.e["file"][0]
+        try:
+            h = page(P, page(P), TextBoxSearch=q, ButtonSearch="Search"); k = 1
+            while k < n:   # reprise : la barre de pages avance de dix en dix
+                k = k + 10 if (k - 1) // 10 < (n - 1) // 10 and a(h, (k - 1) // 10 * 10 + 11) else n
+                k = (k - 1) // 10 * 10 + 1 if k < n else n; h = aller(h, k)
+            while True:
+                r = [[H.unescape(re.sub(r"<[^>]+>", "", c)).replace("\xa0", " ").strip() for c in re.findall(r"(?s)<td[^>]*>(.*?)</td>", t)] for t in re.findall(r"(?s)<tr.*?</tr>", h)]
+                r = [c for c in r if len(c) >= 6 and re.fullmatch(r"\d{4}/\d{4}", c[0])]
+                if not r:
+                    L.stop(f"page sans ligne ({q}, page {n}, {len(h)} o)")
+                for c in r:
+                    nom = re.sub(r"\s+", " ", c[2]); an = int(c[0][5:])
+                    if FORME.search(nom) and K.cle(nom):
+                        v = L.e["vus"].setdefault(K.cle(nom), {"nom": nom, "fin": 0, "debut": an, "noms": []}); v["debut"] = min(v["debut"], an)
+                        if an >= v["fin"]:
+                            v.update(nom=nom, fin=an, act=re.sub(r"\s+", " ", c[4]), lic=c[1])
+                        if c[3] and c[3] != nom and c[3] not in v["noms"] and len(v["noms"]) < 6:
+                            v["noms"].append(c[3])
+                lues += 1; L.e["req"] += 1
+                if not a(h, n + 1):
+                    print("recherche", q, "finie, pages", n, "; sociétés", len(L.e["vus"]), flush=True); L.e["file"].pop(0); break
+                n += 1; L.e["file"][0][1] = n
+                if maxi and lues >= maxi:
+                    L.stop("essai limité")
+                L.tour(); h = aller(h, n)
+        except R.Refus as x:
+            L.stop(str(x)[:120])
+    return L
+
+
+def avis_licences(L):
+    import time
+    an = int(time.strftime("%Y")) + (time.strftime("%m") > "03")
+    return [{"nom": v["nom"], "numero": K.sans_numero(v["nom"]), "statut": "actif" if v["fin"] >= an else "autre", "forme_brute": "Company", "activite_brute": v.get("act") or None, "x_licence": v.get("lic"),
+             "x_licence_fin": f"{v['fin']}-03-31", "x_noms_commerciaux": " | ".join(v["noms"]) or None, "source": "Turks and Caicos Islands Revenue Department, licences commerciales", "licence": "licence non précisée", "_type": ""} for v in L.e["vus"].values()]
+
+
 def sonde(R):
-    for c in ("ky", "vg", "bm", "gi", "tc"):
-        s = R.r2_json(f"{c}/stats.json"); print(c, s["total"], s["actives"], s["radiees"], s["lu_le"])
-    P = R.Poli()
-    for q in ("ltd", "limited", "", "a"):
-        h = page(P, page(P), TextBoxSearch=q, ButtonSearch="Search"); t = K.texte(h.encode())
-        r = re.findall(r"valid from[^<]*to the (\d+\w* day of \w+, \d{4})", h)
-        print(repr(q), len(h), len(r), sorted(set(x[-4:] for x in r)), re.findall(r"__doPostBack\([^)]*\)", h)[-14:], t[-250:])
+    try:
+        licences(R, 300, 45)
+    except RuntimeError as x:
+        print(x)
+    e = R.r2_json("tc-avance/etat.json"); print(e["file"], e["req"], list(e["vus"].values())[:4]); import collections; print(collections.Counter(v["fin"] for v in e["vus"].values()))
 
 
 def recolte(R):
-    K.reunir(R, "tc", avis(R.Poli()), "Pas de registre ouvert (compte). Avis du registre de 2022 à 2024 (noms commerciaux et sociétés), institutions financières (liste FATCA), sociétés connues de Companies House.",
-             "Listes officielles réunies : Turks and Caicos Islands FSC, IRS (FATCA), SEC (EDGAR), Companies House, identifiants LEI")
+    L = licences(R)
+    K.reunir(R, "tc", avis(R.Poli()) + avis_licences(L), "Pas de registre ouvert (compte). Sociétés titulaires d'une licence commerciale depuis 2015, avis du registre de 2022 à 2024 (noms commerciaux et sociétés), institutions financières (liste FATCA), sociétés connues de Companies House.",
+             "Listes officielles réunies : Turks and Caicos Islands FSC et Revenue Department, IRS (FATCA), SEC (EDGAR), Companies House, identifiants LEI")
+    L.fini()
