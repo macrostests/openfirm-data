@@ -5,21 +5,47 @@ import collections, io, json, re, urllib.parse
 KT = re.compile(r"(?<![\d-])([4-7]\d{5}) ?-? ?(\d{4})(?!\d)")
 
 
+FORMES = re.compile(r"(?i)[\s,.](ehf|ohf|slhf|svf|slf|ses|bs|hf|sf)\b\.?(?=\s*(?:$|,|\())")
+NOTE = ("lecture du registre (Fyrirtækjaskrá) commencée le 23.12.2026 et arrêtée quand le site a cessé de répondre : numéros dont le mois d'inscription est janvier, février et une partie de mars, soit environ un cinquième du registre ; "
+        "complétée par l'annuaire Peppol et les identifiants LEI")
+
+
+def recolte(R):
+    """Aucune demande au registre : l'avancement déjà lu est seulement relu dans R2 et n'est pas modifié."""
+    pd = R.pd; V = (R.r2_json("is-avance/etat.json") or {}).get("vus") or {}
+    d = pd.DataFrame([(k, *v) for k, v in V.items()], columns=["numero", "nom", "statut", "x_adresse"])
+    d = d[d["numero"].str.fullmatch(r"[4-7]\d{9}") & d["nom"].fillna("").str.strip().ne("")].drop_duplicates("numero")   # jour + 40 : jamais une personne physique
+    if len(d) < 35000:
+        raise RuntimeError(f"is : avancement trop petit ({len(d)}), rien n'est écrit")
+    m = d["x_adresse"].fillna("").str.extract(r"(?:^|\s)(\d{3})\s+([^\d,]+)$"); d["code_postal"], d["ville"] = m[0], m[1].str.strip()
+    d["x_adresse"] = d["x_adresse"].where(d["x_adresse"].fillna("").str.strip().ne(""), None)
+    d["forme_brute"] = d["nom"].str.extract(FORMES)[0].str.lower() + "."
+    d["pays"] = "is"; d["id"] = "is:" + d["numero"]; d["individuelle"] = False
+    d["source"] = "Skatturinn, Fyrirtækjaskrá (recherche publique)"; d["licence"] = "licence non précisée"
+    print(f"[is] registre déjà lu : {len(d)} ; statuts {d['statut'].value_counts().to_dict()} ; forme {d['forme_brute'].notna().mean():.2f}, code postal {d['code_postal'].notna().mean():.2f}", flush=True)
+    R.r2().download_file("openfirm-site", "_state/europe/is/entreprises.parquet", "/tmp/anc.parquet"); a = pd.read_parquet("/tmp/anc.parquet"); n0 = len(a)
+    a = a[~a["id"].isin(d["id"]) & ~a["numero"].isin(d["numero"]) & (a["source"] != d["source"].iloc[0])]; cle = lambda s: s.fillna("").str.upper().str.replace(r"[^\w]", "", regex=True)
+    lei = ~a["numero"].fillna("").str.fullmatch(r"[4-7]\d{9}"); actifs = d[d["statut"] == "actif"]; u = cle(actifs["nom"]); u = set(u[~u.duplicated(keep=False)])
+    double = lei & cle(a["nom"]).isin(u)   # même nom qu'une seule société active du registre : l'identifiant LEI est reporté sur elle
+    l = a[double].assign(c=lambda x: cle(x["nom"])).drop_duplicates("c").set_index("c")["lei"]; d["lei"] = cle(d["nom"]).where(d["statut"] == "actif").map(l)
+    a = a[~double]; print(f"[is] base d'avant {n0} : {len(a)} gardées, {int(double.sum())} réunies à leur société par le nom, {int(d['lei'].notna().sum())} LEI reportés", flush=True)
+    d = pd.concat([d, a.reindex(columns=[c for c in a.columns if c in R.COLS])], ignore_index=True).drop_duplicates("id")
+    R.ecrire("is", d, {"source": "Fyrirtækjaskrá (lecture partielle), Peppol, GLEIF", "licence": "licence non précisée (registre) ; Peppol et GLEIF selon leurs conditions", "lu_le": "2027-01-01", "partiel": True, "provisoire": True, "note": NOTE})
+
+
 def sonde(R):
-    P = R.Poli()
-    U = ["https://island.is/opnir-reikningar-rikisins", "https://island.is/listi-farthegaflutningar", "https://island.is/s/syslumenn/frett/rekstrarleyfi-adgengileg-med-csv-skra", "https://island.is/rekstrarleyfi-veitingastada/utgefin-rekstrarleyfi-veitingastada", "https://island.is/s/skatturinn/listi-yfir-vidurkennda-utflytjendur",
-         "https://island.is/s/fjarsyslan/um-opna-reikninga-rikisins", "https://island.is/s/syslumenn/heimagisting", "https://island.is/skilmalar-island-is", "https://gogn.fiskistofa.is/", "https://utbodsvefur.is/birgjalisti-fyrir-ut-verktaka/", "https://reykjavik.is/starfsleyfi-i-gildi-i-reykjavik", "https://reykjavik.is/heilbrigdiseftirlit/starfsleyfi-i-gildi",
-         "https://www.ferdamalastofa.is/is/leyfi", "https://www.ferdamalastofa.is/is/gogn/landupplysingar-kortagogn/gagnagrunnur-um-thonustuadila", "https://gagnagatt.reykjavik.is/api/3/action/package_list", "https://gogn.reykjavik.is/api/3/action/package_list", "https://www.mast.is/is/matvaelafyrirtaeki", "https://www.fme.is/leyfisveitingar/starfsleyfi-og-skraningar/", "https://opinskjol.reykjavik.is/", "https://island.is/robots.txt"]
-    for u in U:
+    """Code public du portail island.is : quelles listes ouvertes donnent le numéro des sociétés ?"""
+    P = R.Poli(); B = "https://raw.githubusercontent.com/island-is/island.is/main/"
+    def l(u):
         try:
-            k, en, b = P.lire(u, timeout=60); t = b.decode("utf-8", "replace"); n = set(KT.findall(t))
-            print("==", k, len(b), en.get("Content-Type"), u, re.findall(r"<title[^>]*>([^<]*)", t)[:1], "kennitala", len(n))
-            print("   liens", sorted({x for x in re.findall(r'href="([^"]+)"', t) if re.search(r"(?i)leyfisha|listi|xls|csv|json|leyfi|download|skilm", x)})[:25])
-            m = re.search(r'<script id="__NEXT_DATA__"[^>]*>(.*?)</script>', t, re.S)
-            if m:
-                x = m.group(1); print("   next", len(x), collections.Counter(re.findall(r'"__typename":"(\w+)"', x)).most_common(12), re.findall(r'"componentType":"([^"]+)"|"configJson":(\{.{0,300})', x)[:5])
-            if n:
-                p = KT.search(t).start(); print("   autour", re.sub(r"\s+", " ", t[max(0, p - 300):p + 300]))
-            if k == 200 and ("json" in (en.get("Content-Type") or "") or "robots" in u or "reikninga" in u or "skilm" in u or "csv-skra" in u or "fiskistofa" in u): print("   ", re.sub(r"\s+", " ", re.sub(r"(?s)<(script|style).*?</\1>|<[^>]+>", " ", t))[:3000])
+            k, en, b = P.lire(u, timeout=60); return k, b.decode("utf-8", "replace")
         except Exception as x:
-            print("==", u, type(x).__name__, str(x)[:120])
+            return type(x).__name__, str(x)[:150]
+    k, t = l("https://api.github.com/repos/island-is/island.is/git/trees/main?recursive=1"); print("arbre", k, len(t))
+    try:
+        F = [x["path"] for x in json.loads(t)["tree"]]
+    except Exception:
+        F = []; print(t[:200])
+    print(len(F), [f for f in F if re.search(r"(?i)invoice|syslumenn.*(?:model|resolver)|apps/web/.*(?:passenger|transport|licen[cs]e|exporter|broker)", f) and not re.search(r"(?i)test|stories|spec|\.svg", f)][:110])
+    for f, m in (("apps/web/screens/queries/Organization.tsx", r"(?i)licen|csv|invoice|transport"), ("libs/api/domains/syslumenn/src/lib/syslumenn.resolver.ts", r"@Query|async |@Directive"), ("libs/api/domains/syslumenn/src/lib/models/operatingLicensesCSV.ts", "."), ("apps/web/screens/Organization/Syslumenn/OperatingLicenses.tsx", r"(?i)csv|fields|header|kennit")):
+        k, t = l(B + f); print("==", f, k, len(t)); print("\n".join(x[:170] for x in t.splitlines() if re.search(m, x))[:5000])
