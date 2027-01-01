@@ -73,11 +73,11 @@ def derogations(R, P):
         U += [v["source_url"] for v in json.loads(b)] if c == 200 else []
     for u in [u for u in dict.fromkeys(U) if u.lower().endswith(".pdf")]:
         try:
-            c, b = P.lire(u)
+            c, _, b = P.lire(urllib.parse.quote(u, safe=":/%"))
         except R.Refus as x:
             print(f"[jm] REFUS {x}"); break
         except Exception as x:
-            print("[jm]", type(x).__name__); continue
+            print("[jm]", type(x).__name__, str(x)[:60]); continue
         if b[:4] != b"%PDF":
             continue
         try:
@@ -112,11 +112,11 @@ def statiques(R, P):
         c, b = lire(R, P, u)
         if b[:4] == b"%PDF":
             ajoute(morceaux(b), src)
-    c, b = lire(R, P, "https://boj.org.jm/?p=30705"); ajoute([x for l in R._lignes_html(b.decode("utf8", "replace")) for x in l], "Jamaïque, Bank of Jamaica, institutions de microcrédit")
+    c, b = lire(R, P, "https://boj.org.jm/?p=30705"); ajoute(re.split(r"<[^>]+>", b.decode("utf8", "replace")), "Jamaïque, Bank of Jamaica, institutions de microcrédit")
     def pages(u, t):
         out, tot, i = [], None, 0
         while tot is None or i * 100 < tot:
-            i += 1; c, b = P.lire(G + u + f"&T01_ps=100&{t}-p={i}"); x = b.decode("utf8", "replace"); m = re.search(r"([\d,]+)\s+results in total", re.sub(r"<[^>]+>", " ", x)); tot = int(m[1].replace(",", "")) if m else (tot or 0)
+            i += 1; c, _, b = P.lire(G + u + f"&T01_ps=100&{t}-p={i}"); x = b.decode("utf8", "replace"); m = re.search(r"([\d,]+)\s+results in total", re.sub(r"<[^>]+>", " ", x)); tot = int(m[1].replace(",", "")) if m else (tot or 0)
             out += [l for l in R._lignes_html(x) if l and l[0].isdigit()]
         print(f"[jm] {u[:60]} : {len(out)} lignes sur {tot}", flush=True); return out
     try:
@@ -172,7 +172,7 @@ def avis(R, P, budget):
     try:
         connus = set(E["vus"]) | set(E["file"]); neuf, tot, i = [], None, 0
         while (tot is None or i * 100 < tot) and i < 400:
-            i += 1; c, b = P.lire(G + f"viewCaNotices.do?T01_ps=100&d-16531-p={i}"); x = b.decode("utf8", "replace"); m = re.search(r"([\d,]+)\s+results in total", re.sub(r"<[^>]+>", " ", x)); tot = int(m[1].replace(",", "")) if m else tot
+            i += 1; c, _, b = P.lire(G + f"viewCaNotices.do?T01_ps=100&d-16531-p={i}"); x = b.decode("utf8", "replace"); m = re.search(r"([\d,]+)\s+results in total", re.sub(r"<[^>]+>", " ", x)); tot = int(m[1].replace(",", "")) if m else tot
             if not m:
                 raise RuntimeError("liste des avis illisible")
             ids = [f"{r}|{t}" for r, t in re.findall(r"downloadNoticeForES\.do\?resourceId=(\d+)&(?:amp;)?noticeType=([\w.]+)", x)]; n = [q for q in dict.fromkeys(ids) if q not in connus]; neuf += n; connus.update(n)
@@ -183,7 +183,7 @@ def avis(R, P, budget):
         while E["file"] and time.time() - t0 < budget:
             q = E["file"][0]; r, t = q.split("|")
             try:
-                c, b = P.lire(G + f"notices/downloadNoticeForES.do?resourceId={r}&noticeType={t}&lang=EN", timeout=60); ok = c == 200 and b[:4] == b"%PDF"
+                c, _, b = P.lire(G + f"notices/downloadNoticeForES.do?resourceId={r}&noticeType={t}&lang=EN", timeout=60); ok = c == 200 and b[:4] == b"%PDF"
             except R.Refus:
                 raise
             except Exception:
