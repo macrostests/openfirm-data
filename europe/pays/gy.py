@@ -27,13 +27,12 @@ def liens(u, b):
 
 
 def sonde(R):
-    try:
-        R.r2().download_file("openfirm-site", "_state/europe/gy/entreprises.parquet", "/tmp/a.parquet"); a = R.pd.read_parquet("/tmp/a.parquet"); print("base d'avant", len(a), a["source"].value_counts().to_dict(), a["statut"].value_counts().to_dict())
-    except Exception as e:
-        print("base d'avant :", type(e).__name__, str(e)[:120])
-    P = R.Poli(); txt = lambda b: re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", re.sub(r"(?s)<(script|style)[ >].*?</\1>", "", b.decode("utf8", "replace"))))
-    c, b = lire(R, P, "https://localcontent.gov.gy/registry"); x = re.sub(r"\s+", " ", b.decode("utf8", "replace")); i = x.find("LCSR-")
-    print("CARTE", x[i - 900:i + 200]); print("SUITE", x[i + 200:i + 1300])
-    c, b = lire(R, P, "https://npta.gov.gy/terms/"); t = txt(b); i = t.find("Your terms of service"); t = t[i:i + 12000]
-    for k in range(0, len(t), 1100):
-        print("T", t[k:k + 1100])
+    P = R.Poli(); u = "https://www.npta.gov.gy/tenders-awarded/"; c, b = lire(R, P, u); x = re.sub(r"[ \t\r]+", " ", b.decode("utf8", "replace"))
+    print({t: x.count("<" + t) for t in ("tr", "table", "li", "article", "script", "iframe", "p")}, len(re.findall(r"(?i)\b(?:inc|ltd|limited)\b", x)))
+    for m in re.finditer(r"(?i)<table[^>]*>", x):
+        print("table", m.group(0)[:200], re.sub(r"\s+", " ", x[m.end():m.end() + 1000])); break
+    i = len(x) // 2
+    for k in range(3):
+        print("MILIEU", re.sub(r"\s+", " ", x[i + k * 1500:i + k * 1500 + 1500])[:1150])
+    l = re.findall(r"(?s)<tr[^>]*>(.*?)</tr>", x); d = [[re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", q))).strip() for q in re.findall(r"(?s)<t[dh][^>]*>(.*?)</t[dh]>", r)] for r in l]; print(len(d), d[:3], d[len(d) // 2:len(d) // 2 + 3], d[-2:])
+    u = "https://eiti.gy/contracts-licenses/"; c, b = lire(R, P, u); print([y for y in dict.fromkeys(liens(u, b)) if re.search(r"(?i)\.xls|\.csv|licen|permit|\.pdf", y[0] + y[1])][:25])
