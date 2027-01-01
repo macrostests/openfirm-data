@@ -64,24 +64,13 @@ def rangs(x):
 
 
 def sonde(R):
-    import collections, time
-    P = R.Poli()
-    for page in ("suppliers.xhtml", "procurementEntities.xhtml"):
-        z = Registre(P, page); print("[kg]", page, z.n, "session", bool(z.ck), z.champs, flush=True)
-        for d, n in ((10, 10), (0, 100), (1000, 500), (z.n - 30, 500), (2000, 2000)):
-            t = time.time(); c, x = z.lot(d, n); L = rangs(x); print("   lot", d, n, "->", c, len(x), len(L), f"{time.time() - t:.1f} s", "" if L else x[:500], flush=True)
-            if L:
-                print("      colonnes", collections.Counter(len(l) for l in L), "INN", collections.Counter(l[1][:1] + "/" + str(len(l[1])) for l in L).most_common(8), "types", collections.Counter(l[3] for l in L).most_common(12), "statuts", collections.Counter(l[4] for l in L), "dates", L[0][-1], L[-1][-1], flush=True)
-        s = next((l for l in L if l[1].startswith("0")), None) if L else None
-        if page == "suppliers.xhtml":
-            z = Registre(P, page); _, x = z.lot(0, 100); S = [(i, l) for i, l in enumerate(rangs(x)) if l[1].startswith("0")]
-            m = re.search(r"'(table:%d:j_idt\d+)'" % S[0][0], x) if S else None
-            if m:
-                c, y = z.envoyer({m.group(1): m.group(1)}, ajax=False); T = re.sub(r"(?is)<(script|style).*?</\1>|<[^>]+>", " ", y); T = re.sub(r"\s+", " ", T); print("    fiche", c, len(y), [T[max(0, T.find(S[0][1][1]) - 700):][:1200]], re.findall(r'action="([^"]+)"', y)[:4], flush=True)
-    for u in ("https://goszakupki.okmot.kg/robots.txt", "https://goszakupki.okmot.kg/public/", "https://mnr.gov.kg/ru/posts/registries-of-licenses-and-permissions", "https://trade.kg/registry", "https://budget.okmot.kg/assets/index-ee26b5c7.js", "https://cci.kg/reestry/reestr-dobrosovestnykh-predprinimatelejj.html", "https://data.gov.kg/robots.txt",
-              "https://economist.kg/biznes/2026/11/13/gns-spisok-kompanii-ip.md"):
-        b = _essai(R, P, u, voir=2500 if "economist" in u or "trade" in u else 700)
-        if b:
-            _liens(b, r"reest|реестр|regist|api|suppl|\.xls|\.csv|\.js|\.pdf|drive|salyk|sti")
-            if ".js" in u:
-                print("    api :", sorted(set(re.findall(rb'["`](/?(?:api|https?:)[^"`\s]{2,90})["`]', b)))[:60], flush=True)
+    P = R.Poli(); B = "https://budget.okmot.kg"
+    b = _essai(R, P, B + "/robots.txt", voir=300)
+    b = _essai(R, P, B + "/assets/index-ee26b5c7.js"); x = b.decode("utf-8", "replace")
+    for m in list(re.finditer(r"/api/(?:income|home)/", x)):
+        print("    api :", x[max(0, m.start() - 300):m.end() + 300].replace("\n", " "), flush=True)
+    for m in list(re.finditer(r"(?i)tin\b", x))[:25]:
+        print("    tin :", x[max(0, m.start() - 120):m.end() + 160].replace("\n", " "), flush=True)
+    for u in ("https://trade.kg/registry?tab=ALCOHOL_LICENCE.alcoholLicence", "https://trade.kg/registry?tab=STATE_REGISTRATION.stateRegistration", "https://trade.kg/registry?tab=TO.inspections", "https://mnr.gov.kg/ru/posts/registries-of-licenses-and-permissions/licenses", "https://cci.kg/reestry/reestr-ehksporterov.html"):
+        b = _essai(R, P, u); y = b.decode("utf-8", "replace"); y = re.sub(r"(?is)<(script|style|head|header|nav).*?</\1>|<[^>]+>", " ", y); y = re.sub(r"\s+", " ", y); print("    texte :", len(y), y[900:3300], flush=True)
+        _liens(b, r"page|xls|pdf|doc|api|licen")
