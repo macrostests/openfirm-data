@@ -114,7 +114,7 @@ def agreger(cc, pts):
         score = np.where(dist < 10, pop[None, :], 0.0); k = score.argmax(axis=1)
         plus_grande = (score[np.arange(len(g)), k] >= 10 * pop[j])
         if us:
-            plus_grande &= False; proche &= ~g["lieu"].isin(grandes).values
+            plus_grande &= ~g["lieu"].isin(grandes).values; proche &= ~g["lieu"].isin(grandes).values
         j = np.where(plus_grande, k, j)
         g["ville"] = np.where(proche, noms[j], g["lieu"])
         g["vlat"] = np.where(proche, vl[j], g["lat"]); g["vlon"] = np.where(proche, vo[j], g["lon"])
