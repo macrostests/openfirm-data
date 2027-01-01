@@ -15,19 +15,22 @@ def sonde(R):
         except Exception as x:
             print("==", u, type(x).__name__, str(x)[:150], flush=True)
     txt = lambda t: re.sub(r"\s+", " ", re.sub(r"(?s)<(style|script).*?</\1>|<[^>]+>", " ", t or ""))
-    B = "https://www.ufsa.gov.mz/"
-    for u in ("adjudicacoes.php", "ajustes_directos.php", "cadastro_unico.php", "cbs.php", "consultar_item_cbs.php", "cancelamentos.php", "AE", "App", "alertasAE.php", "query/Busca_inscritoscef.php?provincia=NIASSA&dado=2024"):
-        t = voir(B + u) or ""; print("LIENS", sorted(set(re.findall(r"""(?:href|action|src|url:|load\(|open\()\s*=?\s*["']([^"']+)""", t)))[-70:]); print("FORM", re.findall(r"<(?:input|select|option)[^>]*>", t)[:25]); x = txt(t); k = x.find("Adjudica"); print("TXT", len(x), x[1500:2600])
-    for u in ("Docs/BE Janeiro a Dezembro 2025.pdf", "Docs/BE Janeiro a Setembro 2026.pdf", "Docs/BenefiarioEfectivo2024.pdf", "Docs/Impedidas24.pdf"):
-        try:
-            c, e, b = P.lire(B + urllib.parse.quote(u), timeout=300); open("/tmp/a.pdf", "wb").write(b); subprocess.run("which pdftotext || sudo apt-get install -y -q poppler-utils", shell=True, capture_output=True)
-            t = subprocess.run(["pdftotext", "-layout", "/tmp/a.pdf", "-"], capture_output=True, text=True).stdout; print("PDF", u, c, len(b), t.count("\f"), "pages", len(t), len(set(re.findall(r"\b4\d{8}\b", t))), "NUIT"); print(t[:1200])
-        except Exception as x:
-            print("PDF", u, type(x).__name__, str(x)[:200])
-    t = voir("https://www.at.gov.mz/assets/index-DuYMCs1q.js") or ""; print(sorted(set(re.findall(r"""["'`](https?://[^"'`\s]{5,120})["'`]""", t)))[:60]); print(sorted(set(re.findall(r"""["'`](/[a-z][\w/.-]{3,80})["'`]""", t)))[:200])
-    for m in list(re.finditer(r"(?i)nuit", t))[:12]: print("..", t[max(0, m.start() - 80):m.start() + 120])
-    for u in ("https://www.inami.gov.mz/", "https://www.incm.gov.mz/", "https://arene.org.mz/", "https://www.inp.gov.mz/", "https://cta.org.mz/", "https://www.ipi.gov.mz/", "https://www.bancomoc.mz/"):
-        t = voir(u) or ""; print("LIENS", sorted({x for x in re.findall(r'href="([^"]+)"', t) if re.search(r"(?i)licen|operador|empres|regist|cadast|list|membro|associad|supervis|institui|directori", x)})[:40])
-        if "bancomoc" not in u:
-            for q in ("lista", "licenciad", "empresas", "operadores"):
-                t = voir(u + "wp-json/wp/v2/media?per_page=60&_fields=source_url&search=" + q) or ""; print(re.findall(r'uploads[^"]+\.(?:pdf|xlsx?|csv)', t)[:60])
+    B = "https://www.ufsa.gov.mz/"; import hashlib
+    for u in ("historico-cef.php", "adjudicacoes.php", "ajustes_directos.php"):
+        t = voir(B + u) or ""
+        for m in list(re.finditer(r"""\.php\?|\.load\(|\$\.(?:get|post|ajax)|XMLHttp|\.open\(""", t))[:12]: print("..", repr(t[max(0, m.start() - 200):m.start() + 160]))
+        print("JS", re.findall(r'src="([^"]+\.js)"', t)); print([x for x in re.findall(r"<(?:input|select|option|iframe)[^>]*>", t)][:30])
+    for u in ("query/Busca_adjudicacoes.php?dado=", "query/Busca_ajustes.php?dado="): voir(B + u)
+    t = voir(B + "query/inscritoscef_detalhes.php?referencia=2024B000022837") or ""; print(txt(t)[:600])
+    L = R._lignes_html(voir(B + "query/Busca_inscritoscef.php?provincia=NIASSA&dado=") or ""); print(len(L), L[:1], sorted({l[0][:4] for l in L if l}), len([1 for l in L if len(l) > 2 and l[2].startswith("4")]))
+    voir("https://portaldogoverno.gov.mz/por/content/download/15136/123753/version/1/file/BR_240_III_SERIE_2020.pdf")
+    for h in ("https://www.bvm.co.mz/", "https://portals.landfolio.com/mozambique/en/", "https://www.portalcomercioexterno.gov.mz/", "https://portalcomercioexterno.gov.mz/", "https://registo.incm.gov.mz/", "https://portal.at.gov.mz/", "https://www.inss.gov.mz/", "https://www.mireme.gov.mz/", "https://www.mic.gov.mz/", "https://www.mitess.gov.mz/", "https://www.mta.gov.mz/", "https://www.mtl.gov.mz/", "https://www.mef.gov.mz/", "https://www.igepe.org.mz/", "https://acismoz.com/", "https://www.ccmusa.co.mz/", "https://www.empresa.gov.mz/", "https://portal.bau.gov.mz/", "https://bau.gov.mz/", "https://ebau.mic.gov.mz/"):
+        voir(h, r"(?i)empres|licen|lista|consult|pesquis|regist|membr|associ|cadastr", 25)
+    for u in ("https://huggingface.co/api/datasets?search=mozambique&limit=100", "https://huggingface.co/api/datasets?search=mocambique&limit=100"):
+        t = voir(u); print([(d["id"]) for d in json.loads(t or "[]")][:100])
+    for q in ("mozambique+companies", "mozambique+empresas", "mocambique+empresas", "boletim+republica+mocambique", "mozambique+business+registry", "NUIT+mocambique"):
+        t = voir("https://api.github.com/search/repositories?per_page=20&q=" + q); print([(d["full_name"], (d["description"] or "")[:80]) for d in json.loads(t or '{"items":[]}').get("items", [])])
+    for q in ("mozambique+companies", "mozambique+firms", "%22boletim+da+republica%22+mozambique"):
+        t = voir("https://zenodo.org/api/records?size=20&type=dataset&q=" + q); print([(d["title"][:90]) for d in json.loads(t or "{}").get("hits", {}).get("hits", [])])
+    t = voir("https://data.humdata.org/api/3/action/package_search?rows=60&fq=groups:moz&q=business+OR+company+OR+enterprise+OR+market"); print([d["title"] for d in json.loads(t or "{}").get("result", {}).get("results", [])])
+    t = voir("https://africaopendata.org/api/3/action/package_search?rows=60&q=mozambique"); print((t or "")[:300])
