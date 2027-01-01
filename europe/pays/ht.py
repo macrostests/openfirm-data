@@ -1,3 +1,4 @@
+"""Haïti : opérateurs économiques inscrits et bénéficiaires de marchés publiés par la Commission nationale des marchés publics. Le registre du commerce n'est pas lu (contrôle anti-robot)."""
 import re, html, json, io, collections, urllib.parse
 
 
@@ -68,14 +69,33 @@ def voir(R, P, u, pages=(0, 1, 2), n=900):
     return T
 
 
+C = "https://cnmp.gouv.ht/"
+
+
+def ocr(b, n=4):
+    import subprocess, shutil, os, tempfile
+    if not shutil.which("tesseract"):
+        subprocess.run("sudo apt-get update -qq && sudo apt-get install -y -qq tesseract-ocr tesseract-ocr-fra", shell=True, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    T = []
+    for i, p in enumerate(pdf(b)):
+        if i >= n:
+            break
+        f = tempfile.mktemp(suffix=".png"); p.get_pixmap(dpi=250).save(f); T.append(subprocess.run(["tesseract", f, "-", "-l", "fra", "--psm", "6"], capture_output=True, text=True).stdout); os.remove(f)
+    return T
+
+
 def sonde(R):
-    P = R.Poli(); C = "https://cnmp.gouv.ht/"
-    c, b = lire(R, P, C + "page/conditions-generales-d-utilisation"); print(texte(b)[600:5000])
-    for u, m in (("acteurs/operateurs_economiques", "XEOS"), ("list_beneficiaire", "Bénéficiaire ?: M"), ("marches/marches-passes", "Télécharger"), ("actualites/journal-des-marches-publics?marches_page=2", "Télécharger")):
-        c, b = lire(R, P, C + u); s = b.decode("utf8", "replace"); k = [x.start() for x in re.finditer(m, s)]; print("  ", len(k)); i = k[0] if k else 0; print(re.sub(r"\s+", " ", s[max(0, i - 1200):i + 1800]))
-        if "operateurs" in u:
-            d = re.search(r'href="([^"]+)"[^>]*>\s*(?:<[^>]+>\s*)*Détails', s); print("détails", d and d[1]); c, b = lire(R, P, d[1]) if d and d[1].startswith("http") else (0, b""); print(texte(b)[600:2500])
-    for f in ("1786286951_FAES.pdf", "1783017106_PNCS001.pdf", "1769708161_MICT_260129_013456.pdf"):
-        voir(R, P, C + "uploads/documents/" + f, (0, 1), 1500)
-    for p in (2, 3):
-        c, b = lire(R, P, C + f"marches/etat-urgence?page={p}"); print(texte(b)[800:2600]); print([x[0] for x in liens(C, b) if ".pdf" in x[0]])
+    P = R.Poli(); c, b = lire(R, P, C + "page/conditions-generales-d-utilisation"); t = texte(b)
+    for i in range(1500, 16000, 1100):
+        if t[i:]:
+            print("CGU", t[i:i + 1100])
+    for p in (1, 2, 20, 47):
+        c, b = lire(R, P, C + f"acteurs/operateurs_economiques?page={p}"); print(re.findall(r'(?s)avis-card-title h5">\s*(.*?)\s*</h2>', b.decode("utf8", "replace")))
+    for p in (1, 8, 20, 31):
+        c, b = lire(R, P, C + f"list_beneficiaire?page={p}"); print(re.findall(r'(?s)company-name mt-3">\s*(.*?)\s*</h5>', b.decode("utf8", "replace")))
+    for p in (1, 15, 35):
+        c, b = lire(R, P, C + f"marches/marches-passes?page={p}"); print([x[0].rsplit("/", 1)[-1] for x in liens(C, b) if "/uploads/marches/" in x[0]])
+    for f in ("1786286951_FAES.pdf", "1783017106_PNCS001.pdf", "1769708161_MICT_260129_013456.pdf", "1758722004_MTPTC_250901_031027.pdf", "1797525035_SEPTEMBRE_2026_March__s_valid__s_CNMP.pdf"):
+        c, b = lire(R, P, C + "uploads/documents/" + f)
+        for x in ocr(b, 2) if b[:4] == b"%PDF" else []:
+            print("  ---", x[:1100].replace("\n", " // "))
