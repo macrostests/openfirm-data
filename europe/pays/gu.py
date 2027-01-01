@@ -26,19 +26,21 @@ def sonde(R):
         b = page(u); open("/tmp/a.pdf", "wb").write(b); t = subprocess.run(["pdftotext", "-layout", "/tmp/a.pdf", "-"], capture_output=True).stdout.decode("utf8", "replace")
         L = [x for x in t.split("\n") if x.strip()]; print("  lignes", len(L), "pages", t.count("\f")); print("\n".join(x[:230] for x in L[:n] + L[len(L) // 2:len(L) // 2 + 8]))
     b = page("https://clb.guam.gov/contractors-listing/", 0).decode("utf8", "replace")
-    K = [x.replace("&#038;", "&") for x in dict.fromkeys(re.findall(r'href=[\'"]([^\'"]+)[\'"]', b)) if re.search(r"\.(pdf|xlsx?|csv)|docs\.google|drive|202[67]", x, re.I)]; print(K)
-    i = b.find("2027 CONTRACTOR"); print(b[i - 700:i + 300])
-    for u in [x for x in K if re.search("list|contractor", x, re.I)][:3]:
+
+    K = [x.replace("\\/", "/") for x in re.findall(r'"url":"([^"]+)"', b[b.find("et_link_options_data"):][:6000])]; print("liens CLB", K)
+    for u in [x for x in K if re.search(r"pdf|xls|list", x, re.I)][:3]:
         pdf(u)
-    for u in ("https://www.guamtax.com/notices/TaxExemptforPublishingasofOct2026.pdf", "https://www.guamtax.com/rec/RealEstateDirectoryActiveExpiredInvalid_permanent.pdf", "https://www.investguam.com/wp-content/uploads/2025/docs/Website_Compliance%20Status%20Listing%202024%20UPDATE%2011.25.25.pdf", "https://www.cnmilicensing.gov.mp/wp-content/uploads/2026/08/BPL-COA-Corporation-List.pdf"):
-        pdf(u)
-    b = page("https://registrar.cnmi.gov/efs/", 0).decode("utf8", "replace"); print(re.findall(r'(?:iframe|script)[^>]+src=[\'"]([^\'"]+)', b)[:20], re.findall(r'https?://[^"\'\s<>]*(?:efs|portal|turnkey|search)[^"\'\s<>]*', b)[:15]); i = b.find("<body"); print(len(b), re.sub(r"\s+", " ", b[-3500:-500]))
-    page("https://vessels.wcpfc.int/browse-rfv", motif="csv|export|xls|page=|flag")
-    page("https://data.sba.gov/dataset", 60, "dataset|7a|504")
-    b = page("https://www.dol.gov/sites/dolgov/files/ETA/oflc/pdfs/FY26Q4/CW-1_Disclosure_Data_FY2026_Q4.xlsx")
-    d = R.pd.read_excel(io.BytesIO(b), dtype=str); print(len(d), list(d.columns)); k = [c for c in d.columns if "EMPLOYER" in c.upper()]; print({c: d[c].nunique() for c in k}); print(d[[c for c in k if re.search("NAME|CITY|FEIN|TRADE", c)][:5]].head(3).to_dict("records"))
-    F = "https://datahub.transportation.gov/resource/kjg3-diqy.csv?" + urllib.parse.urlencode({"$select": "dot_number,legal_name,phy_city,phy_state,phy_zip", "$where": "phy_state in('GU','MP','AS','FM','TV')", "$limit": 50000})
-    b = page(F); d = R.pd.read_csv(io.BytesIO(b), dtype=str); print(len(d), d["phy_state"].value_counts().to_dict())
+    b = page("https://efs.registrar.cnmi.gov/", motif="."); texte = lambda b, n: print(re.sub(r"<[^>]+>|\s+", " ", re.sub(r"(?s)<(script|style).*?</\1>", "", b.decode("utf8", "replace")))[:n]); texte(b, 1500); print(b[:2500])
+    js = re.findall(r'src="([^"]+\.js[^"]*)"', b.decode("utf8", "replace")); print(js)
+    for x in js[:4]:
+        s = page(urllib.parse.urljoin("https://efs.registrar.cnmi.gov/", x)).decode("utf8", "replace"); print(sorted(set(re.findall(r'["\'`](/?(?:api|public|search|business|entity|entities)[\w/\-.?=${}]*)["\'`]', s)))[:80]); print(sorted(set(re.findall(r'path:"([^"]+)"', s)))[:80])
+    for x in ("covid-19-eidl", "covid-19-eidl-advance", "svog", "ppp-foia", "rrf-foia", "sba-foia-quarterly-reports"):
+        page("https://data.sba.gov/dataset/" + x, 30, r"\.csv|\.xls|\.zip")
+    page("https://data.sba.gov/oca-datasets", 40, "csv|xls|zip|foia|7|504")
+    try:
+        R.r2().download_file("openfirm-site", "_state/europe/us/complements/us-transport.parquet", "/tmp/fm.parquet"); d = R.pd.read_parquet("/tmp/fm.parquet"); print(list(d.columns), {e: int((d["etat"].fillna("").str.strip().str.upper() == e).sum()) for e in ("GU", "MP", "AS", "FM", "TV")})
+    except Exception as x:
+        print(type(x).__name__, str(x)[:200])
     q = {"filters": {"recipient_locations": [{"country": "USA", "state": "GU"}], "time_period": [{"start_date": "2007-10-01", "end_date": "2026-12-31"}], "award_type_codes": ["A", "B", "C", "D", "02", "03", "04", "05", "07", "08", "09", "11"]}, "columns": [], "file_format": "csv"}
     b = page("https://api.usaspending.gov/api/v2/download/awards/", data=json.dumps(q).encode(), h={"Content-Type": "application/json"}); print(b[:1500])
     try:
