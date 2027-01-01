@@ -52,22 +52,17 @@ def lire_marches(R):
 
 
 def sonde(R):
-    E = lire_marches(R); print("sans nom", sum(not v[0] for v in E.values()), "plusieurs noms", sum(len(v[0]) > 1 for v in E.values()), "clés", len({cle(x) for v in E.values() for x in list(v[0])[:1]}), "dates", min(v[3] for v in E.values()), max(v[3] for v in E.values()))
-    N = [v[0].most_common(1)[0][0] for v in E.values() if v[0]]; F = collections.Counter(forme(n)[0] for n in N); print(F)
-    S = [n for n in N if not forme(n)[0]]; G = [n for n in S if R.SOCIETE.search(n) or MOTS.search(n)]; Z = [n for n in S if n not in set(G)]
-    print("étrangères", sum(bool(HORS.search(n)) for n in N), collections.Counter(m.group(0).lower() for n in N for m in [HORS.search(n)] if m).most_common(25))
-    print("sans forme", len(S), "avec mot", len(G), "reste", len(Z), "mots du reste", collections.Counter(len(n.split()) for n in Z).most_common(8))
-    print("fins fréquentes", collections.Counter(re.split(r"\s+", n)[-1].upper() for n in S).most_common(60)); print("débuts", collections.Counter(re.split(r"\s+", n)[0].upper() for n in S).most_common(60))
-    print("plusieurs formes", sum(len(FORMES[0][2].findall(n)) > 1 for n in N), "longs", sum(len(n) > 90 for n in N)); print("avec mot, exemples", [n for n in G if R.SOCIETE.search(n)][:25])
-    print("ntp", collections.Counter(m.group(0).upper() for n in N if forme(n)[1] is None and forme(n)[0] for m in [FORMES[-1][2].search(n)]).most_common(40))
+    E = lire_marches(R); N = sorted({v[0].most_common(1)[0][0] for v in E.values() if v[0]})
+    A = [n for n in N if len(FORMES[0][2].findall(n)) > 1 and len(n) <= 90]; B = [n for n in N if len(n) > 90]
+    print(len(A), len(B)); print("\n".join(A[::max(1, len(A) // 25)])); print("---- longs"); print("\n".join(B[::max(1, len(B) // 30)])); print("---- une forme"); C = [n for n in N if len(FORMES[0][2].findall(n)) == 1]; print("\n".join(C[::len(C) // 25]))
+    print("longueurs", sorted({len(n) for n in N})[-5:], "séparateurs", {s: sum(s in n for n in N) for s in (";", "&", " - ", "/", "|", "+", ",", "(", "#", '"')})
+    for m in ("N.N", "N.P", "N.T.SH", "N.N.T"):
+        print(m, [n for n in N if n.upper().startswith(m + ".")][:3])
+    print("op", [n for n in N if forme(n)[0] and forme(n)[0].startswith("O.P")][:12]); print("sha", [n for n in N if forme(n)[0] and forme(n)[0].startswith("SH.A")][:25]); print("hors", [n for n in N if re.search(r"(?i)\ba\.?b\b|\bnv\b|s\.as|\bsas\b|\binc\b", n)][:30])
+    t = collections.Counter(v[1] for v in E.values()); print("offres par numéro", t.most_common(5))
     P = R.Poli()
     try:
-        c, e, b = P.lire("https://bqk-kos.org/wp-content/uploads/2026/07/Lista-e-institucioneve-financiare-09.07.2026-ALB.pdf"); t = R._pdf_texte(b); L = t.split("\n")
-        print("BQK", len(L), "titres", [l[:90] for l in L if re.match(r"^\S", l) and not re.match(r"(?i)rr|tel|fax|web|e-?mail|\d|adres|mob|www", l)][:60]); print("numérotées", sum(bool(re.match(r"\s*\d+\.\s", l)) for l in L)); print("\n".join(L[150:190]))
+        c, e, b = P.lire("https://bqk-kos.org/wp-content/uploads/2026/07/Lista-e-institucioneve-financiare-09.07.2026-ALB.pdf"); L = R._pdf_texte(b).split("\n"); K = [(i, l.strip()) for i, l in enumerate(L) if re.match(r"\s*\d+\.\s", l)]
+        print("BQK", [(x[:60], next((m.group(0) for q in L[i:i + 6] for m in [re.search(r"\b\d{5}\b.{0,40}", q)] if m), None)) for i, x in K]); print("BQK titres", [l.strip()[:80] for l in L if re.search(r"(?i)regjistruara|licencuara|^\s*(sigur|broker|agjen|ndërmjet|fond|kompanit)", l)])
     except Exception as x:
         print(type(x).__name__, str(x)[:150])
-    for u in ("https://www.ero-ks.org/", "https://www.arkep-rks.org/", "https://kosovo-mining.org/", "https://www.oek-kcc.org/", "https://www.pak-ks.org/", "https://ask.rks-gov.net/"):
-        try:
-            c, e, b = P.lire(u); t = b.decode("utf8", "replace"); print("##", u, c, len(b), [(h[-110:], re.sub(r"\s+", " ", x)[:50]) for h, x in re.findall(r"(?s)<a[^>]+href=[\"']([^\"']+)[\"'][^>]*>([^<]{3,80})", t) if re.search(r"(?i)licen|regjist|lista|operator|an[ëe]tar|member|regist", h + x)][:25])
-        except Exception as x:
-            print("##", u, type(x).__name__, str(x)[:120])
