@@ -226,15 +226,14 @@ def assembler(R, pages=None, fiches=None):
         print("[om] Madayn :", type(x).__name__, str(x)[:200], flush=True)
     d = R.pd.DataFrame(list(S.values())).drop(columns=["cle"]); d["pays"] = "om"; d["id"] = "om:" + d["numero"]; d["licence"] = "licence non précisée"; d["date_fin"] = None
     d["forme_brute"] = [forme(a, b) for a, b in zip(d["nom"], d["x_nom_arabe"])]; d["individuelle"] = [False if f or str(a) not in ("nan", "None") else None for f, a in zip(d["forme_brute"], d["x_agrement"])]
+    if "x_statut_juridique" in d:   # villes industrielles : forme juridique publiée
+        j = d["x_statut_juridique"].fillna(""); d["forme_brute"] = d["forme_brute"].where(d["forme_brute"].notna(), j.where(~j.isin(["", "Others"]), None)); print("[om] formes Madayn :", j[j != ""].value_counts().to_dict(), flush=True)
+        seul = j.str.contains(r"(?i)sole|individual|proprietor"); d["individuelle"] = [True if s else False if x not in ("", "Others") else v for v, x, s in zip(d["individuelle"], j, seul)]
     print("[om] réunion :", len(d), "numéros uniques", d["numero"].nunique(), d["source"].value_counts().to_dict(), d["statut"].value_counts().to_dict(), "| remplies", d.notna().sum().to_dict(), "| longueurs de numéro", d["numero"].str.len().value_counts().to_dict(), flush=True); return d
 
 
 def sonde(R):
-    try:
-        L = lire_tb(R, "LTR", 2); print(list(L.values())[:6])
-    except Exception as x:
-        print("LTR", type(x).__name__, str(x)[:300])
-    S = lire_madayn(R, R.Poli(), 1, 30); d = R.pd.DataFrame(list(S.values())); print(d.notna().sum().to_dict()); print(d[[c for c in d if c != "source"]].head(12).to_string(max_colwidth=28)); print(d["x_zone"].value_counts().to_dict())
+    assembler(R, pages=2, fiches=20)
 
 
 def recolte(R):
