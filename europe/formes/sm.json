@@ -2,7 +2,7 @@
 {
 "forme": "S.R.L.",
 "libelle": "S.R.L.",
-"categorie": "AUTRE",
+"categorie": "LIMITEE",
 "elf": null,
 "total": 2954,
 "actives": 2954
@@ -18,7 +18,7 @@
 {
 "forme": "S.P.A.",
 "libelle": "S.P.A.",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": null,
 "total": 264,
 "actives": 264

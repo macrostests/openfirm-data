@@ -10,7 +10,7 @@
 {
 "forme": "N.V.",
 "libelle": "N.V.",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": null,
 "total": 24,
 "actives": 20
@@ -42,7 +42,7 @@
 {
 "forme": "B.V.",
 "libelle": "B.V.",
-"categorie": "AUTRE",
+"categorie": "LIMITEE",
 "elf": null,
 "total": 3,
 "actives": 2

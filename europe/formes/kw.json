@@ -10,7 +10,7 @@
 {
 "forme": "QZCG",
 "libelle": "Sharika That Almasuliah Almahduda",
-"categorie": "AUTRE",
+"categorie": "LIMITEE",
 "elf": "QZCG",
 "total": 64,
 "actives": 64
@@ -18,7 +18,7 @@
 {
 "forme": "5OKA",
 "libelle": "Sharikat almusaھmat almuqfala",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": "5OKA",
 "total": 26,
 "actives": 25
@@ -34,7 +34,7 @@
 {
 "forme": "7CAL",
 "libelle": "Sharikat musahima",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": "7CAL",
 "total": 15,
 "actives": 15
@@ -50,7 +50,7 @@
 {
 "forme": "3GQ5",
 "libelle": "Milkiat fardia",
-"categorie": "AUTRE",
+"categorie": "INDIVIDUELLE",
 "elf": "3GQ5",
 "total": 6,
 "actives": 6
@@ -58,7 +58,7 @@
 {
 "forme": "8CIC",
 "libelle": "Alsharikat ghayr alھadifat lilrabhi.",
-"categorie": "AUTRE",
+"categorie": "ASSOCIATION",
 "elf": "8CIC",
 "total": 5,
 "actives": 5

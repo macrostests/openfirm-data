@@ -2,7 +2,7 @@
 {
 "forme": "SH.P.K. (Shoqëri me përgjegjësi të kufizuar)",
 "libelle": "SH.P.K. (Shoqëri me përgjegjësi të kufizuar)",
-"categorie": "AUTRE",
+"categorie": "LIMITEE",
 "elf": null,
 "total": 5828,
 "actives": 0
@@ -34,7 +34,7 @@
 {
 "forme": "SH.A. (Shoqëri aksionare)",
 "libelle": "SH.A. (Shoqëri aksionare)",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": null,
 "total": 110,
 "actives": 0
@@ -58,7 +58,7 @@
 {
 "forme": "O.P. (Ortakëri e përgjithshme)",
 "libelle": "O.P. (Ortakëri e përgjithshme)",
-"categorie": "AUTRE",
+"categorie": "PERSONNES",
 "elf": null,
 "total": 31,
 "actives": 0

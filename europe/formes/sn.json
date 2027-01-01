@@ -10,7 +10,7 @@
 {
 "forme": "SUARL",
 "libelle": "SUARL",
-"categorie": "AUTRE",
+"categorie": "LIMITEE",
 "elf": null,
 "total": 2042,
 "actives": 0
@@ -42,7 +42,7 @@
 {
 "forme": "GIE",
 "libelle": "GIE",
-"categorie": "AUTRE",
+"categorie": "PERSONNES",
 "elf": null,
 "total": 222,
 "actives": 0

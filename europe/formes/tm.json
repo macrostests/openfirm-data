@@ -2,7 +2,7 @@
 {
 "forme": "Hojalyk jemgyýeti",
 "libelle": "Hojalyk jemgyýeti",
-"categorie": "AUTRE",
+"categorie": "LIMITEE",
 "elf": null,
 "total": 73,
 "actives": 0
@@ -26,7 +26,7 @@
 {
 "forme": "Paýdarlar jemgyýeti",
 "libelle": "Paýdarlar jemgyýeti",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": null,
 "total": 7,
 "actives": 5

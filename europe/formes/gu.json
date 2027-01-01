@@ -10,7 +10,7 @@
 {
 "forme": "Tax-exempt organization",
 "libelle": "Tax-exempt organization",
-"categorie": "AUTRE",
+"categorie": "ASSOCIATION",
 "elf": null,
 "total": 1507,
 "actives": 568
@@ -34,7 +34,7 @@
 {
 "forme": "LLC",
 "libelle": "LLC",
-"categorie": "AUTRE",
+"categorie": "LIMITEE",
 "elf": null,
 "total": 193,
 "actives": 193
@@ -66,7 +66,7 @@
 {
 "forme": "Exempt organization",
 "libelle": "Exempt organization",
-"categorie": "AUTRE",
+"categorie": "ASSOCIATION",
 "elf": null,
 "total": 54,
 "actives": 54
@@ -90,7 +90,7 @@
 {
 "forme": "Sole w/RME",
 "libelle": "Sole w/RME",
-"categorie": "AUTRE",
+"categorie": "INDIVIDUELLE",
 "elf": null,
 "total": 29,
 "actives": 29
@@ -122,7 +122,7 @@
 {
 "forme": "Sole W/RME",
 "libelle": "Sole W/RME",
-"categorie": "AUTRE",
+"categorie": "INDIVIDUELLE",
 "elf": null,
 "total": 14,
 "actives": 14
@@ -138,7 +138,7 @@
 {
 "forme": "Sole w/rme",
 "libelle": "Sole w/rme",
-"categorie": "AUTRE",
+"categorie": "INDIVIDUELLE",
 "elf": null,
 "total": 7,
 "actives": 7
@@ -226,7 +226,7 @@
 {
 "forme": "Sole",
 "libelle": "Sole",
-"categorie": "AUTRE",
+"categorie": "INDIVIDUELLE",
 "elf": null,
 "total": 1,
 "actives": 1

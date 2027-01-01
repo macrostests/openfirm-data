@@ -18,7 +18,7 @@
 {
 "forme": "ApS",
 "libelle": "ApS",
-"categorie": "AUTRE",
+"categorie": "LIMITEE",
 "elf": null,
 "total": 35,
 "actives": 0
@@ -34,7 +34,7 @@
 {
 "forme": "I/S",
 "libelle": "I/S",
-"categorie": "AUTRE",
+"categorie": "PERSONNES",
 "elf": null,
 "total": 7,
 "actives": 0

@@ -26,7 +26,7 @@
 {
 "forme": "SARLU",
 "libelle": "SARLU",
-"categorie": "AUTRE",
+"categorie": "LIMITEE",
 "elf": null,
 "total": 65,
 "actives": 0
@@ -42,7 +42,7 @@
 {
 "forme": "SAU",
 "libelle": "SAU",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": null,
 "total": 9,
 "actives": 0

@@ -2,7 +2,7 @@
 {
 "forme": "Personne physique commerçante",
 "libelle": "Personne physique commerçante",
-"categorie": "AUTRE",
+"categorie": "INDIVIDUELLE",
 "elf": null,
 "total": 156401,
 "actives": 155340
@@ -74,7 +74,7 @@
 {
 "forme": "Personne physique commerçante (succursale)",
 "libelle": "Personne physique commerçante (succursale)",
-"categorie": "SUCCURSALE",
+"categorie": "INDIVIDUELLE",
 "elf": null,
 "total": 672,
 "actives": 672
@@ -90,7 +90,7 @@
 {
 "forme": "Personne physique commerçante (établissement secondaire)",
 "libelle": "Personne physique commerçante (établissement secondaire)",
-"categorie": "AUTRE",
+"categorie": "INDIVIDUELLE",
 "elf": null,
 "total": 453,
 "actives": 453

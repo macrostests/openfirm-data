@@ -10,7 +10,7 @@
 {
 "forme": "LLC",
 "libelle": "LLC",
-"categorie": "AUTRE",
+"categorie": "LIMITEE",
 "elf": null,
 "total": 3108,
 "actives": 806
@@ -18,7 +18,7 @@
 {
 "forme": "SPC",
 "libelle": "SPC",
-"categorie": "AUTRE",
+"categorie": "LIMITEE",
 "elf": null,
 "total": 268,
 "actives": 93
@@ -34,7 +34,7 @@
 {
 "forme": "SAOC",
 "libelle": "SAOC",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": null,
 "total": 41,
 "actives": 24
@@ -58,7 +58,7 @@
 {
 "forme": "SAOG",
 "libelle": "SAOG",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": null,
 "total": 25,
 "actives": 13

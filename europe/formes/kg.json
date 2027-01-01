@@ -2,7 +2,7 @@
 {
 "forme": "ИП",
 "libelle": "ИП",
-"categorie": "AUTRE",
+"categorie": "INDIVIDUELLE",
 "elf": null,
 "total": 24349,
 "actives": 0
@@ -10,7 +10,7 @@
 {
 "forme": "ОсОО",
 "libelle": "ОсОО",
-"categorie": "AUTRE",
+"categorie": "LIMITEE",
 "elf": null,
 "total": 21369,
 "actives": 0
@@ -18,7 +18,7 @@
 {
 "forme": "Учреждение – республиканский бюджет",
 "libelle": "Учреждение – республиканский бюджет",
-"categorie": "AUTRE",
+"categorie": "PUBLIC",
 "elf": null,
 "total": 2680,
 "actives": 0
@@ -34,7 +34,7 @@
 {
 "forme": "Учреждение - местные бюджеты",
 "libelle": "Учреждение - местные бюджеты",
-"categorie": "AUTRE",
+"categorie": "PUBLIC",
 "elf": null,
 "total": 888,
 "actives": 0
@@ -58,7 +58,7 @@
 {
 "forme": "ОАО",
 "libelle": "ОАО",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": null,
 "total": 242,
 "actives": 0
@@ -66,7 +66,7 @@
 {
 "forme": "Учреждение - бюджет Фонда обязательного медицинского страхования",
 "libelle": "Учреждение - бюджет Фонда обязательного медицинского страхования",
-"categorie": "AUTRE",
+"categorie": "PUBLIC",
 "elf": null,
 "total": 239,
 "actives": 0
@@ -74,7 +74,7 @@
 {
 "forme": "Учреждения - финансируемые за счет собственных средств",
 "libelle": "Учреждения - финансируемые за счет собственных средств",
-"categorie": "AUTRE",
+"categorie": "PUBLIC",
 "elf": null,
 "total": 235,
 "actives": 0
@@ -90,7 +90,7 @@
 {
 "forme": "ОО",
 "libelle": "ОО",
-"categorie": "AUTRE",
+"categorie": "ASSOCIATION",
 "elf": null,
 "total": 219,
 "actives": 0
@@ -98,7 +98,7 @@
 {
 "forme": "ЗАО",
 "libelle": "ЗАО",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": null,
 "total": 186,
 "actives": 0
@@ -106,7 +106,7 @@
 {
 "forme": "ОФ",
 "libelle": "ОФ",
-"categorie": "AUTRE",
+"categorie": "FONDATION",
 "elf": null,
 "total": 154,
 "actives": 0
@@ -178,7 +178,7 @@
 {
 "forme": "Учреждение - бюджет Социального фонда",
 "libelle": "Учреждение - бюджет Социального фонда",
-"categorie": "AUTRE",
+"categorie": "PUBLIC",
 "elf": null,
 "total": 28,
 "actives": 0

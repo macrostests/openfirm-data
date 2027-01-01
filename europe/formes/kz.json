@@ -2,7 +2,7 @@
 {
 "forme": "ТОО",
 "libelle": "ТОО",
-"categorie": "AUTRE",
+"categorie": "LIMITEE",
 "elf": null,
 "total": 175393,
 "actives": 27
@@ -10,7 +10,7 @@
 {
 "forme": "ГУ",
 "libelle": "ГУ",
-"categorie": "AUTRE",
+"categorie": "PUBLIC",
 "elf": null,
 "total": 16906,
 "actives": 2
@@ -34,7 +34,7 @@
 {
 "forme": "КГП",
 "libelle": "КГП",
-"categorie": "AUTRE",
+"categorie": "PUBLIC",
 "elf": null,
 "total": 4981,
 "actives": 0
@@ -42,7 +42,7 @@
 {
 "forme": "Общественное объединение",
 "libelle": "Общественное объединение",
-"categorie": "AUTRE",
+"categorie": "ASSOCIATION",
 "elf": null,
 "total": 4222,
 "actives": 0
@@ -50,7 +50,7 @@
 {
 "forme": "Филиал",
 "libelle": "Филиал",
-"categorie": "AUTRE",
+"categorie": "SUCCURSALE",
 "elf": null,
 "total": 3572,
 "actives": 0
@@ -58,7 +58,7 @@
 {
 "forme": "Производственный кооператив",
 "libelle": "Производственный кооператив",
-"categorie": "AUTRE",
+"categorie": "COOPERATIVE",
 "elf": null,
 "total": 2838,
 "actives": 0
@@ -66,7 +66,7 @@
 {
 "forme": "Общественный фонд",
 "libelle": "Общественный фонд",
-"categorie": "AUTRE",
+"categorie": "FONDATION",
 "elf": null,
 "total": 1446,
 "actives": 0
@@ -82,7 +82,7 @@
 {
 "forme": "АО",
 "libelle": "АО",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": null,
 "total": 677,
 "actives": 66
@@ -90,7 +90,7 @@
 {
 "forme": "КСК",
 "libelle": "КСК",
-"categorie": "AUTRE",
+"categorie": "COOPERATIVE",
 "elf": null,
 "total": 537,
 "actives": 0
@@ -106,7 +106,7 @@
 {
 "forme": "Фонд",
 "libelle": "Фонд",
-"categorie": "AUTRE",
+"categorie": "FONDATION",
 "elf": null,
 "total": 272,
 "actives": 0

@@ -90,7 +90,7 @@
 {
 "forme": "LLC",
 "libelle": "LLC",
-"categorie": "AUTRE",
+"categorie": "LIMITEE",
 "elf": null,
 "total": 55,
 "actives": 0
@@ -98,7 +98,7 @@
 {
 "forme": "7HCE",
 "libelle": "Exempted LLC",
-"categorie": "AUTRE",
+"categorie": "LIMITEE",
 "elf": "7HCE",
 "total": 24,
 "actives": 22
@@ -178,7 +178,7 @@
 {
 "forme": "UZWE",
 "libelle": "Local LLC",
-"categorie": "AUTRE",
+"categorie": "LIMITEE",
 "elf": "UZWE",
 "total": 6,
 "actives": 5

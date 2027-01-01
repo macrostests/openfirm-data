@@ -2,7 +2,7 @@
 {
 "forme": "ООО",
 "libelle": "ООО",
-"categorie": "AUTRE",
+"categorie": "LIMITEE",
 "elf": null,
 "total": 2946,
 "actives": 45
@@ -18,7 +18,7 @@
 {
 "forme": "ЗАО",
 "libelle": "ЗАО",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": null,
 "total": 242,
 "actives": 21
@@ -42,7 +42,7 @@
 {
 "forme": "ГУП",
 "libelle": "ГУП",
-"categorie": "AUTRE",
+"categorie": "PUBLIC",
 "elf": null,
 "total": 45,
 "actives": 3
@@ -58,7 +58,7 @@
 {
 "forme": "Филиал",
 "libelle": "Филиал",
-"categorie": "AUTRE",
+"categorie": "SUCCURSALE",
 "elf": null,
 "total": 27,
 "actives": 1
@@ -66,7 +66,7 @@
 {
 "forme": "МКФ",
 "libelle": "МКФ",
-"categorie": "AUTRE",
+"categorie": "FONDATION",
 "elf": null,
 "total": 24,
 "actives": 21
@@ -74,7 +74,7 @@
 {
 "forme": "ОАО",
 "libelle": "ОАО",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": null,
 "total": 9,
 "actives": 5

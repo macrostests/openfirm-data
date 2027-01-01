@@ -2,7 +2,7 @@
 {
 "forme": "ehf.",
 "libelle": "ehf.",
-"categorie": "AUTRE",
+"categorie": "LIMITEE",
 "elf": "M8SS",
 "total": 20181,
 "actives": 11840
@@ -34,7 +34,7 @@
 {
 "forme": "sf.",
 "libelle": "sf.",
-"categorie": "AUTRE",
+"categorie": "PERSONNES",
 "elf": null,
 "total": 2057,
 "actives": 445
@@ -42,7 +42,7 @@
 {
 "forme": "hf.",
 "libelle": "hf.",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": "E4KB",
 "total": 1572,
 "actives": 205
@@ -50,7 +50,7 @@
 {
 "forme": "slf.",
 "libelle": "slf.",
-"categorie": "AUTRE",
+"categorie": "PERSONNES",
 "elf": "8T79",
 "total": 1525,
 "actives": 1038

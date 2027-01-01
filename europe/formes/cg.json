@@ -18,7 +18,7 @@
 {
 "forme": "SARLU",
 "libelle": "SARLU",
-"categorie": "AUTRE",
+"categorie": "LIMITEE",
 "elf": null,
 "total": 485,
 "actives": 0
@@ -98,7 +98,7 @@
 {
 "forme": "SAU",
 "libelle": "SAU",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": null,
 "total": 18,
 "actives": 0
@@ -114,7 +114,7 @@
 {
 "forme": "GIE",
 "libelle": "GIE",
-"categorie": "AUTRE",
+"categorie": "PERSONNES",
 "elf": null,
 "total": 9,
 "actives": 6

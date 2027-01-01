@@ -2,7 +2,7 @@
 {
 "forme": "شركة ذات مسؤولية محدودة",
 "libelle": "شركة ذات مسؤولية محدودة",
-"categorie": "AUTRE",
+"categorie": "LIMITEE",
 "elf": null,
 "total": 463,
 "actives": 0
@@ -18,7 +18,7 @@
 {
 "forme": "شركة مساهمة",
 "libelle": "شركة مساهمة",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": null,
 "total": 45,
 "actives": 0

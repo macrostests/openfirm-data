@@ -34,7 +34,7 @@
 {
 "forme": "SPA",
 "libelle": "SPA",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": null,
 "total": 255,
 "actives": 0
@@ -50,7 +50,7 @@
 {
 "forme": "OPGI",
 "libelle": "OPGI",
-"categorie": "AUTRE",
+"categorie": "PUBLIC",
 "elf": null,
 "total": 55,
 "actives": 0
