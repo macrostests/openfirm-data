@@ -3,6 +3,8 @@ import re, time, json, urllib.request, urllib.error, urllib.parse, http.cookieja
 # 31.12 : registre central MERSIS et journal du registre : captcha ou compte. Aucune liste nationale ouverte.
 # À la place : listes de membres publiées sans captcha par les chambres (inscription obligatoire pour les commerçants) et les unions d'exportateurs.
 # Laissés de côté parce qu'ils demandent un captcha : ub.tobb.org.tr (membres de toutes les chambres), BTSO, ASO, İSO. Pazar : lu une fois, refus 403 ensuite (31.12), ne plus demander. OİB : tout est déjà dans UİB.
+# İTO (bilgibankasi.ito.org.tr) : lecture privée malgré robots.txt acceptée par Louis le 31.12.2026 à 18 h 02 (carte « cinq listes »), pour ce seul site.
+# Mesuré le 01.01.2027 : il n'a en fait pas de robots.txt (page d'erreur HTML en code 200), mais le formulaire de recherche exige un reCAPTCHA. Arrêt, rien lu, ne plus demander.
 
 
 def _robots(u):
@@ -418,20 +420,9 @@ def _lei(R, d):
     return R.pd.concat([d, a], ignore_index=True)
 
 
-def sonde(R):   # İTO (Istanbul) : mesure. Lecture privée acceptée par Louis le 31.12.2026 (carte « cinq listes »), pour ce seul site
-    P = R.Poli(pause=2, accord=("bilgibankasi.ito.org.tr",)); b0 = "https://bilgibankasi.ito.org.tr"
-    def v(u, **k):
-        c, e, b = P.lire(u, **k); t = b.decode("utf-8", "replace"); print(f"[ito] {u} : {c} {e.get('Content-Type')} {len(b)} o", flush=True); return t
-    try:
-        r = v(b0 + "/robots.txt"); print(r[:600], flush=True)
-        t = v(b0 + "/tr/bilgi-bankasi/firma-bilgileri"); print(t[:3500], flush=True); print("captcha :", _captcha(t), flush=True)
-        for s in list(dict.fromkeys(re.findall(r"""<script[^>]*src=["']([^"']+)""", t)))[:8]:
-            u = urllib.parse.urljoin(b0 + "/", s)
-            if urllib.parse.urlsplit(u).netloc != "bilgibankasi.ito.org.tr":
-                print("[ito] autre site, non lu :", u, flush=True); continue
-            x = v(u); print("  captcha", _captcha(x)[:6], flush=True); print("  adresses", list(dict.fromkeys(re.findall(r"""["'`]([^"'`\s]*(?:/api/|firma|uye|sicil|search|sorgu)[^"'`\s]{0,120})["'`]""", x, re.I)))[:80], flush=True)
-    except R.Refus as e:
-        print("[ito] refus :", e, flush=True)
+def sonde(R):   # contrôle de la base écrite, comptes seulement
+    R.r2().download_file("openfirm-site", "_state/europe/tr/entreprises.parquet", "/tmp/tr.parquet"); d = R.pd.read_parquet("/tmp/tr.parquet")
+    print(f"[tr] {len(d)} ; id uniques {d['id'].is_unique} ; noms vides {int(d['nom'].isna().sum())} ; statuts {d['statut'].value_counts().to_dict()} ; adresses Istanbul {int(d['ville'].fillna('').str.contains('stanbul|STANBUL').sum())}", flush=True)
 
 
 def recolte(R):
