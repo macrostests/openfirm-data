@@ -53,13 +53,12 @@ def conditions(P, u):
 
 
 def sonde(R):
-    P = R.Poli()
-    b = P.lire("https://cb.gov.sy/publications/2")[2].decode("utf-8", "replace"); L = re.findall(r'(?is)<tr data-date="([^"]+)"><td>(.*?)</td>.*?href="(/media[^"]+)"', b)
-    for d, t, h in L:
-        print(d, t)
-        try:
-            x = pdf(P, "https://cb.gov.sy" + h); print(x[:2500] if "دليل" in t else x[:1800])
-        except Exception as z:
-            print("   ", type(z).__name__, str(z)[:100])
-    for u in ("https://aci.org.sy/", "https://aci.org.sy/est", "https://www.moh.gov.sy/services/" + urllib.parse.quote("خدمات-المنشآت-الصحية")):
-        voir(R, P, u, 60, True); conditions(P, u)
+    P = R.Poli(); A = "https://aci.org.sy/industrial-directory"
+    b = bloc(R, P, A, r"(?i)<h1|<form|<table", 1800, k=3)
+    if b:
+        t = b.decode("utf-8", "replace"); L = [(urllib.parse.unquote(h)[:110], re.sub(r"<[^>]+>|\s+", " ", x).strip()[:60]) for h, x in re.findall(r'(?is)<a[^>]+href="([^"]*(?:director|page=|compan|factor|member)[^"]*)"[^>]*>(.*?)</a>', t)]; print("liens", len(L), L[:30]); print("ajax", re.findall(r"""(?i)(?:url|action|fetch\()\s*[:=(]?\s*["']([^"']+)""", t)[:20])
+        q = [h for h, x in L if "industrial-directory/" in h]
+        if q:
+            bloc(R, P, urllib.parse.urljoin(A, urllib.parse.quote(q[0], safe=":/?=&%")), r"(?i)<h1|<table", 1800, k=2)
+    for u in ("https://cb.gov.sy/pages/1373", "https://cb.gov.sy/pages/1372"):
+        t = P.lire(u)[2].decode("utf-8", "replace"); i = t.find("<h1"); T = [re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", x))).strip() for x in re.findall(r"(?is)<td[^>]*>(.*?)</td>|class='SubDoc'[^>]*>(.*?)</a>", t[i:]) for x in x if x]; N = [x for x in T if re.match("شركة|مكتب|بنك|مصرف", x) and len(x) < 90]; print(u, len(T), len(N), N[:12], N[-12:])
