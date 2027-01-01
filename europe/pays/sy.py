@@ -25,7 +25,15 @@ def finir(R, cc, L, extra):
 
 
 def sonde(R):
-    print("rien à essayer")
+    t = texte(R.Poli(), "https://cb.gov.sy/pages/1373"); t = t[t.find("<h1"):]; n = 0
+    for k, x in re.findall(r"(?is)<(table|h[1-4]|caption|b|p|div|td)\b[^>]*>((?:(?!<(?:table|h[1-4]|p|div|td)\b).)*?)</\1>", t):
+        x = propre(x)
+        if re.match(r"شركة\s.*(?:صرافة|تحويل)", x) and len(x) < 90:
+            n += 1
+            if n % 6 == 1:
+                print("  ", n, x)
+        elif re.search("شركات|مكاتب|ملغ|إلغاء|الغاء|شطب|سحب|مرخص|متوقف|إيقاف|تصفية|فروع|أولا|ثاني|ثالث", x) and len(x) < 260:
+            print("##", n, k, x)
 
 
 def recolte(R):
