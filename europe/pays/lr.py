@@ -37,34 +37,13 @@ def corps(b, n=2500):
 
 
 def sonde(R):
-    import io
-    P = R.Poli()
-    print("robots egp", R.robots("https://eprocurement.ppcc.gov.lr/").__dict__)
-    b = voir(R, P, "https://eprocurement.ppcc.gov.lr/", ".", 80); print("   TEXTE", corps(b, 1500)); print("   APPELS", sorted(set(re.findall(r"[\"'](/?[\w/.-]*(?:api|vendor|supplier|award|contract)[\w/.?=&-]*)[\"']", b.decode("utf-8", "replace"))))[:60]); print(re.findall(r'<script[^>]+src="([^"]+)"', b.decode("utf-8", "replace"))[:20])
-    for u in ("https://leiti.org.lr/sites/default/files/documents/updated_companies_database.xlsx", "https://ppcc.gov.lr/sites/default/files/documents/Contract%20Award%20Report%20Information%202023.xlsx"):
-        try:
-            c, e, b = P.lire(u); print("##", u, c, len(b), e.get("Last-Modified"))
-            for n, t in R.pd.read_excel(io.BytesIO(b), sheet_name=None, header=None).items():
-                print("  feuille", n, t.shape); [print("    ", [str(v)[:28] for v in r if str(v) != "nan"][:16]) for r in t.head(7).values.tolist()]
-        except Exception as x:
-            print("##", u, type(x).__name__, str(x)[:200])
-    D = {}
-    for p in range(0, 39):
-        try:
-            c, e, b = P.lire(f"https://ppcc.gov.lr/publications/document-type/contract-award-info?page={p}")
-        except Exception as x:
-            print("page", p, type(x).__name__, str(x)[:100]); break
-        for n, u in liens(b, "https://ppcc.gov.lr/")[1]:
-            if "/documents/" in u:
-                D[u] = n
-    print("documents", len(D)); [print("   -", n, "|", u.split("/documents/")[1]) for u, n in D.items()]
-    for p in ("circulars", "reports-and-documents", "no-objections"):
-        for k in range(4):
-            try:
-                c, e, b = P.lire(f"https://ppcc.gov.lr/publications/document-type/{p}?page={k}")
-            except Exception as x:
-                break
-            for n, u in liens(b, "https://ppcc.gov.lr/")[1]:
-                if "/documents/" in u and re.search("(?i)vendor|debar|regist|list|award|xls|suppl|busin", n + u):
-                    print("   +", p, n, "|", u.split("/documents/")[1])
-    voir(R, P, "https://mme.gov.lr/", ".", 150)
+    P = R.Poli(); B = "https://eprocurement.ppcc.gov.lr/epps/"
+    b = voir(R, P, B + "DisplayHeaderStaticTextAction.do", "(?i)term|condition|privacy|legal", 20); print(corps(b, 3000))
+    b = voir(R, P, "https://eprocurement.ppcc.gov.lr/", "(?i)term|condition|privacy"); x = b.decode("utf-8", "replace")
+    for f in re.findall(r"(?s)<form.*?</form>", x):
+        print("FORM", re.sub(r"\s+", " ", f)[:3500])
+    print("JS", [re.sub(r"\s+", " ", q)[:900] for q in re.findall(r"(?s)<script(?![^>]*src)[^>]*>(.*?)</script>", x) if "earch" in q][:4])
+    for u in (B + "viewAllAwardedContracts.do", B + "quickSearchAction.do?searchType=suspOrg", B + "quickSearchAction.do?searchType=orgFTS", B + "viewInfo.do?section=statistics", B + "viewInfo.do?section=legal"):
+        b = voir(R, P, u, ".", 200); x = b.decode("utf-8", "replace"); print("   TEXTE", corps(b, 2500)[-1500:])
+        for t in re.findall(r"(?s)<table.*?</table>", x)[:2]:
+            print("   TABLE", re.sub(r"\s+", " ", t)[:1800])
