@@ -46,15 +46,37 @@ def voir(P, R, u, n=6, cle=None):
     return ""
 
 
+def medias(P, R, b, pages=40, mots=None):
+    n = 0
+    try:
+        for p in range(1, pages + 1):
+            c, e, o = P.lire(f"{b}/wp-json/wp/v2/media?per_page=100&page={p}&media_type=application&_fields=source_url,date")
+            if c != 200 or o[:1] != b"[":
+                print(f"[{b}] médias p{p} : HTTP {c}, {len(o)} o", flush=True); break
+            L = json.loads(o); n += len(L)
+            for x in L:
+                if not mots or mots.search(x["source_url"]):
+                    print("   ", x["source_url"][:190], flush=True)
+            if len(L) < 100:
+                break
+        print(f"[{b}] {n} documents", flush=True)
+    except R.Refus as x:
+        print("REFUS", x, flush=True)
+    except Exception as x:
+        print("ERR", b, type(x).__name__, str(x)[:120], flush=True)
+
+
+def regle(R, h, u="/"):   # pourquoi un site est écarté : règle écrite ou fichier illisible (aucune demande en plus)
+    ok = R.permis(f"https://{h}{u}"); r = R.permis.__defaults__[0].get(f"https://{h}")
+    print(f"ROBOTS {h} : permis {ok} ; illisible {getattr(r, 'disallow_all', None)} ; règles {str(r)[:500]!r}", flush=True)
+
+
 def sonde(R):
     P = R.Poli()
-    for u in ("https://archive.gazettes.africa/", "https://archive.gazettes.africa/robots.txt", "https://gazettes.africa/robots.txt", "https://gazettes.africa/gazettes/mu/", "https://gazettes.africa/en/gazettes/mu/", "https://gazettes.africa/gazettes/mu/2020", "https://gazettes.africa/about/", "https://gazettes.africa/terms/"):
-        page(P, R, u, 60, re.compile("(?i)mu|terms|licen|about|20[0-9][0-9]"))
-    t = voir(P, R, "https://archive.gazettes.africa/archive/mu/2020/mu-government-gazette-dated-2020-05-23-no-63.pdf")
-    k = t.find("File No"); print(t[max(0, k - 1500):k + 1500])
-    t = voir(P, R, "https://archive.gazettes.africa/archive/mu/2016/mu-government-gazette-dated-2016-12-10-no-107.pdf")
-    k = t.find("File No"); print(t[max(0, k - 600):k + 900])
-    for u in ("ListofVATRegistereredPersonsQ311223.pdf", "ListofVATRegistereredPersonsQuarterMar23.pdf", "ListofVATRegistereredPersonsPNov2022.pdf", "LstofVATRegPersons-Ju26.pdf", "ListofVATRegPersons.pdf"):
-        voir(P, R, "https://www.mra.mu/download/" + u)
-    for u in ("https://companies.govmu.org/", "https://companies.govmu.org/cbrd/", "https://data.govmu.org/", "https://data.govmu.org/dkan/data.json", "https://data.govmu.org/data.json", "https://www.fscmauritius.org/en/supervision/register-of-licensees", "https://www.cidb.mu/", "https://cidb.govmu.org/", "https://edbmauritius.org/", "https://ppo.govmu.org/", "https://publicprocurement.govmu.org/", "https://tourismauthority.mu/", "https://www.tourismauthority.mu/licences/", "https://smemu.org/", "https://www.stockexchangeofmauritius.com/", "https://www.bom.mu/financial-stability/supervision/licensees/list-of-licensees", "https://www.mcci.org/", "https://ncb.govmu.org/", "https://mauritiustrade.mu/", "https://cooperatives.govmu.org/", "https://registrarassociations.govmu.org/", "https://ncsr.mu/", "https://pmo.govmu.org/"):
-        page(P, R, u, 30)
+    for h in ("archive.gazettes.africa", "data.govmu.org", "cidb.govmu.org", "publicprocurement.govmu.org", "registrarassociations.govmu.org", "www.bom.mu", "ncsr.mu", "africanlii.org", "mauritiuslii.org", "www.fscmauritius.org", "insolvency.govmu.org", "gpo.govmu.org"):
+        regle(R, h)
+    GZ = re.compile("(?i)gazette|/mu")
+    page(P, R, "https://africanlii.org/en/gazettes/mu/", 80, GZ); page(P, R, "https://africanlii.org/en/gazettes/mu/2020/", 30, GZ)
+    medias(P, R, "https://companies.govmu.org/cbrd"); medias(P, R, "https://tourismauthority.mu", 20, MOTS); medias(P, R, "https://edbmauritius.org", 20, re.compile("(?i)direct|list|export|regist"))
+    for u in ("https://www.mra.mu/", "https://edbmauritius.org/newsroom/mauritius-e-export-directory", "https://ppo.govmu.org/Pages/ICTCompany.aspx", "https://cooperatives.govmu.org/pages/directory/product-category.aspx", "https://mdpa.govmu.org/mdpa/index.php/ict-directory/", "https://www.mcci.org/en/membership/members-directory/", "https://insolvency.govmu.org/", "https://gpo.govmu.org/", "https://www.icta.mu/", "https://www.gra.govmu.org/", "https://www.cebmauritius.com/", "https://labour.govmu.org/", "https://ncss.govmu.org/", "https://health.govmu.org/", "https://business.govmu.org/", "https://industry.govmu.org/", "https://www.sme.mu/", "https://www.smemu.mu/", "https://www.eprocurement.govmu.org/", "https://eproc.publicprocurement.govmu.org/", "https://attorneygeneral.govmu.org/", "https://www.freeport.mu/"):
+        page(P, R, u, 45)
