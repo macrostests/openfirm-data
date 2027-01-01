@@ -54,7 +54,12 @@ def chaine(R):   # le serveur envoie un mauvais certificat intermédiaire : le b
         if urllib.parse.urlsplit(u).netloc == H:
             k["context"] = ctx
         return o(q, *a, **k)
-    urllib.request.urlopen = f
+    urllib.request.urlopen = f   # pour robots.txt
+    P = R.Poli()   # ce lecteur ne sert qu'à ce site ; le contrôle des renvois reste en place
+    for g in P.ouvre.handlers:
+        if isinstance(g, urllib.request.HTTPSHandler):
+            g._context = ctx
+    return P
 
 
 def api(P, cookie, **q):
@@ -73,7 +78,7 @@ S_BTW = "Suriname, registre TVA (Belastingdienst, BTW Geregistreerde bedrijven)"
 
 def lire_registre(R):
     """Recherche publique par numéro fiscal, 50 lignes par page et 10 pages au plus par recherche : le numéro est allongé d'un chiffre tant qu'il reste trop de réponses."""
-    chaine(R); P = R.Poli(); k = session(P); vus = {}; lib = {}; n = 0
+    P = chaine(R); k = session(P); vus = {}; lib = {}; n = 0
 
     def page(f, i):
         nonlocal n
