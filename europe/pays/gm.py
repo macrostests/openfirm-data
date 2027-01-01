@@ -34,16 +34,9 @@ def explorer(R, P, depart, maxi=7):   # page d'accueil, puis les pages dont le l
 
 
 def sonde(R):
-    import json, collections
-    P = R.Poli(); c, e, b = P.lire("https://gppa.gm/suppliers/registered"); x = b.decode("utf8", "replace")
-    for j in sorted(set(re.findall(r"/_next/static/chunks/[\w.-]+[.]js", x))):
-        y = P.lire("https://gppa.gm" + j)[2].decode("utf8", "replace")
-        if re.search("getBusinessRegisteration|supplierStatus|business_name|businessName", y): print(j[-20:], [y[max(0, m.start() - 300):m.start() + 500] for m in re.finditer("supplierStatus|[bB]usiness_?[nN]ame", y)][:6])
-    c, e, b = P.lire("https://gppa.gm/robots.txt"); print("robots", c, b[:400]); print("api permis", R.permis("https://api.gppa.gm/api/v1/bussinessRegistration/getBusinessRegisteration/"))
-    for u in ("https://api.gppa.gm/api/v1/bussinessRegistration/getBusinessRegisteration/?filters%5BsupplierStatus%5D%5B%24eq%5D=registered",):   # demande telle que la page publique la fait, sans clé
-        c, e, b = P.lire(u, maxi=3000000); print(c, e.get("Content-Type"), len(b))
-        try: d = json.loads(b)
-        except Exception as q: print("pas de JSON complet", b[:200]); continue
-        if isinstance(d, dict): print({k: (type(v).__name__, len(v) if hasattr(v, "__len__") else v) for k, v in d.items()}); d = next((v for v in d.values() if isinstance(v, list)), [])
-        print(len(d)); D = R.pd.json_normalize(d)
-        for k in D.columns: print(k, int(D[k].notna().sum()), D[k].astype(str).nunique(), R.masque(D[k].dropna().iloc[0]) if D[k].notna().any() else "")
+    import json
+    P = R.Poli(); c, e, b = P.lire("https://api.gppa.gm/api/v1/bussinessRegistration/getBusinessRegisteration/?filters%5BsupplierStatus%5D%5B%24eq%5D=registered"); D = R.pd.DataFrame(json.loads(b)["data"])
+    for k in ("typeOfBusiness", "businessStatus", "paymentStatus", "groupCompany", "fullOwned", "country"): print(k, D[k].astype(str).value_counts().to_dict())
+    print(D["city"].value_counts().head(60).to_dict()); print(D["natureOfBusiness"].value_counts().head(15).to_dict()); print(D["experteAreaOfBusiness"].head(8).tolist()); print(D["nameOfBusiness"].sample(25, random_state=2).tolist()); print(D["createdAt"].str[:7].value_counts().sort_index().to_dict()); print(D[["address1", "postBox"]].head(12).to_dict("list"))
+    print(R.pd.crosstab(D["typeOfBusiness"], D["nameOfBusiness"].str.contains(r"(?i)\b(?:ltd|limited|plc|company)\b")))
+    p, n, g = R._chrome(); g.goto("https://gppa.gm/suppliers/registered", wait_until="networkidle", timeout=90000); g.wait_for_timeout(5000); t = re.sub(r"\s+", " ", g.inner_text("body")); i = t.find("Browse the directory"); print("PAGE", len(t), t[i:i + 2200]); n.close(); p.stop()
