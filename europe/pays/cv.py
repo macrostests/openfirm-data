@@ -22,7 +22,7 @@ def lignes(b):
 
 def page(P, u):
     c, e, b = P.lire(urllib.parse.quote(B + u, safe=":/"), timeout=180)
-    if c != 200 or len(b) < 150000:
+    if c != 200 or len(b) < 50000:
         raise RuntimeError(f"cv : page inattendue, HTTP {c}, {len(b)} octets")
     return b.decode("utf-8", "replace")
 
