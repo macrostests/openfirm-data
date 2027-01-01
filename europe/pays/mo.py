@@ -14,10 +14,12 @@ def sonde(R):
             L = [(urllib.parse.urljoin(u, h)[:130], re.sub(r"<[^>]+>|\s+", " ", x).strip()[:50]) for h, x in re.findall(r'(?is)<a[^>]+href=["\']([^"\']+)["\'][^>]*>(.*?)</a>', t)]
             print("liens", len(L), [q for q in dict.fromkeys(L) if re.search(r"(?i)list|dataset|licen|名單|牌照|准照|商號|企業|公司|empres|xlsx|csv|cat/", q[0] + q[1])][:45])
         return b
-    for u in ("https://data.gov.mo/", "https://data.gov.mo/Datasets", "https://api.data.gov.mo/", "https://dateno.io/registry/catalog/cdi00004953/", "https://www.io.gov.mo/cn/entities/priv/cat/industry", "https://www.io.gov.mo/cn/entities/priv/",
-              "https://www.macaotourism.gov.mo/zh-hant/dining", "https://www.iam.gov.mo/", "https://www.dsscu.gov.mo/", "https://www.dsf.gov.mo/", "https://www.dsedt.gov.mo/", "https://www.ipim.gov.mo/", "https://www.dsal.gov.mo/", "https://www.ihm.gov.mo/", "https://www.amcm.gov.mo/", "https://www.dst.gov.mo/", "https://www.isaf.gov.mo/"):
-        lis(u, 300)
-    subprocess.run("which pdftotext || (sudo apt-get update -qq && sudo apt-get install -yqq poppler-utils)", shell=True, stdout=subprocess.DEVNULL)
-    b = lis("https://www.gov.mo/zh-hant/wp-content/uploads/sites/4/2024/09/" + urllib.parse.quote("本澳持有私人保安執照之企業名單.pdf"))
-    if b[:4] == b"%PDF":
-        open("/tmp/a.pdf", "wb").write(b); t = subprocess.run(["pdftotext", "-layout", "/tmp/a.pdf", "-"], capture_output=True).stdout.decode("utf-8", "replace"); print(t[:800])
+    for base in ("https://data.gov.mo/", "https://www.dsscu.gov.mo/", "https://www.dsal.gov.mo/", "https://www.iam.gov.mo/", "https://www.ipim.gov.mo/"):
+        x = lis(base, 0).decode("utf-8", "replace"); print(x[:700] if len(x) < 6000 else x[:200])
+        for j in [urllib.parse.urljoin(base, h) for h in re.findall(r'<script[^>]+src=["\']?([^"\' >]+)', x)][:8]:
+            if urllib.parse.urlsplit(j).netloc != urllib.parse.urlsplit(base).netloc:
+                print("autre site", j); continue
+            y = lis(j, 0).decode("utf-8", "replace"); print(len(y), sorted(set(re.findall(r'["\'`]((?:https?://[a-z.]*gov\.mo)?/?[a-zA-Z0-9_./-]*(?:api|dataset|search|licen|list)[a-zA-Z0-9_./?=-]*)["\'`]', y)))[:60])
+    for u in ("https://www.dst.gov.mo/", "https://www.dsedt.gov.mo/", "https://www.ihm.gov.mo/", "https://www.macaotourism.gov.mo/zh-hant/dining"):
+        b = lis(u, 0).decode("utf-8", "replace"); L = [(urllib.parse.urljoin(u, h)[:140], re.sub(r"<[^>]+>|\s+", " ", x).strip()[:40]) for h, x in re.findall(r'(?is)<a[^>]+href=["\']([^"\']+)["\'][^>]*>(.*?)</a>', b)]
+        print(len(L), [q for q in dict.fromkeys(L) if re.search(r"(?i)名單|名录|名錄|清單|查詢|場所|旅行社|中介業務|使用條款|版權|restaur|hotel", q[1] + q[0]) and not re.search("ps-[0-9]+", q[0])][:60])
