@@ -34,41 +34,35 @@ def _voir(P, R, u, motif=None, n=400, liens=40):
 
 
 def _pdf(R, P, u):
-    import subprocess
-    c, e, b = P.lire(u, timeout=180); f = "/tmp/af_" + re.sub(r"\W", "", u)[-40:] + ".pdf"; open(f, "wb").write(b)
-    t = subprocess.run(["pdftotext", "-layout", f, "-"], capture_output=True).stdout.decode("utf-8", "replace")
-    print("PDF", c, len(b), len(t), u); return t
+    import io, subprocess, sys
+    c, e, b = P.lire(u, timeout=180)
+    try:
+        import pdfplumber
+    except ImportError:
+        subprocess.run([sys.executable, "-m", "pip", "install", "-q", "pdfplumber"], check=True); import pdfplumber
+    with pdfplumber.open(io.BytesIO(b)) as d:
+        G = [x.extract_text() or "" for x in d.pages]
+    print("PDF", c, len(b), len(G), u); return G
 
 
 def sonde(R):
-    import shutil
-    P = R.Poli(); print("pdftotext", shutil.which("pdftotext"))
-    B = "https://afghanistan.revenuedev.org/"
+    P = R.Poli(); B = "https://afghanistan.revenuedev.org/"
     try:
         t = P.lire(B + "main.df279da6851e795a.js")[2].decode("utf-8", "replace")
-        for k in ('"api/owners', '"api/licenses', '"api/data-export', '"api/map/geojson', "terms", "apiUrl", "environment"):
-            for m in list(re.finditer(re.escape(k), t))[:7]:
-                print("JS", k, "|", t[max(0, m.start() - 130):m.end() + 170].replace("\n", " "))
+        for k in ("apihost", "getCurrectWSId()", "getCountryCode()", "current_ws", '"api/countries', "isSubdomain", '"AFG"', '"AF"'):
+            for m in list(re.finditer(re.escape(k), t))[:3]:
+                print("JS", k, "|", t[max(0, m.start() - 150):m.end() + 250].replace("\n", " "))
     except Exception as x:
         print("JS", x)
-    for u in ("https://atra.gov.af/main-SEKJKOHO.js",):
-        try:
-            t = P.lire(u)[2].decode("utf-8", "replace"); print("ATRA", len(t), sorted(set(re.findall(r"https?://[^\"'` )]{6,90}|[\"'`]/?(?:api|data|static|assets|license|en|ps)/[/\w.-]{2,80}", t)))[:150])
-            for m in list(re.finditer(r"(?i)licen[cs]e(?:e|d|s)", t))[:25]:
-                print("   ", t[max(0, m.start() - 60):m.end() + 60].replace("\n", " "))
-        except Exception as x:
-            print("ATRA", x)
-    _voir(P, R, "https://ard.gov.af/", ".", 200, 120)
-    _voir(P, R, "https://eiti.org/terms-use", None, 2500)
-    _voir(P, R, "https://eiti.org/countries/afghanistan", r"pdf|xls|open|annex|append", 300, 80)
+    for u in ("https://ngo.gov.af/en/", "https://ngo.gov.af/", "https://ngo.gov.af/publication/Home/National_ngos/2200"):
+        _voir(P, R, u, ".", 800, 90)
     E = "https://api.eiti.org/sites/default/files/attachments/"
     for u in (E + "appendix_final_for_addendum_2020_13.pdf", E + "2014-2015_afghanistan_eiti_report_appendices.pdf", E + "7th_aeiti_report_1397-1398.pdf", E + "aeitireport1395-1396_2015-2017.pdf", E + "6th_aeiti_addendum_report_20200515.pdf",
               E.replace("api.", "") + "5threconciliationfinalreport_1393-1394_2105201744057225553325325.pdf"):
         try:
-            t = _pdf(R, P, u); print("   pages", t.count("\f"), "LTD/Company", len(re.findall(r"(?i)\b(?:ltd|limited|compan(?:y|ies)|co\.)", t)), "TIN", len(re.findall(r"\b\d{10}\b", t)))
-            G = t.split("\f"); N = sorted(range(len(G)), key=lambda k: -len(re.findall(r"(?i)compan|ltd|\b\d{10}\b", G[k])))[:6]
-            print("   pages riches", [(k + 1, len(re.findall(r"(?i)compan|ltd|\b\d{10}\b", G[k]))) for k in N])
-            for k in N[:2]:
-                print("\n".join(x[:190] for x in G[k].splitlines() if x.strip())[:1800])
+            G = _pdf(R, P, u); n = lambda g: len(re.findall(r"(?i)compan|ltd|\b\d{10}\b", g)); print("   TIN", len(set(re.findall(r"\b[19]\d{9}\b", " ".join(G)))))
+            N = sorted(range(len(G)), key=lambda k: -n(G[k]))[:25]; print("   pages riches", [(k + 1, n(G[k])) for k in N])
+            for k in N[:3]:
+                print("--- page", k + 1); print(G[k][:900])
         except Exception as x:
             print("PDF", u, type(x).__name__, x)
