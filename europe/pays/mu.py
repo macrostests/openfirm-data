@@ -71,12 +71,15 @@ def regle(R, h, u="/"):   # pourquoi un site est écarté : règle écrite ou fi
     print(f"ROBOTS {h} : permis {ok} ; illisible {getattr(r, 'disallow_all', None)} ; règles {str(r)[:500]!r}", flush=True)
 
 
+B = "https://companies.govmu.org/cbrd/wp-content/uploads/"
+
+
 def sonde(R):
     P = R.Poli()
-    for h in ("archive.gazettes.africa", "data.govmu.org", "cidb.govmu.org", "publicprocurement.govmu.org", "registrarassociations.govmu.org", "www.bom.mu", "ncsr.mu", "africanlii.org", "mauritiuslii.org", "www.fscmauritius.org", "insolvency.govmu.org", "gpo.govmu.org"):
-        regle(R, h)
-    GZ = re.compile("(?i)gazette|/mu")
-    page(P, R, "https://africanlii.org/en/gazettes/mu/", 80, GZ); page(P, R, "https://africanlii.org/en/gazettes/mu/2020/", 30, GZ)
-    medias(P, R, "https://companies.govmu.org/cbrd"); medias(P, R, "https://tourismauthority.mu", 20, MOTS); medias(P, R, "https://edbmauritius.org", 20, re.compile("(?i)direct|list|export|regist"))
-    for u in ("https://www.mra.mu/", "https://edbmauritius.org/newsroom/mauritius-e-export-directory", "https://ppo.govmu.org/Pages/ICTCompany.aspx", "https://cooperatives.govmu.org/pages/directory/product-category.aspx", "https://mdpa.govmu.org/mdpa/index.php/ict-directory/", "https://www.mcci.org/en/membership/members-directory/", "https://insolvency.govmu.org/", "https://gpo.govmu.org/", "https://www.icta.mu/", "https://www.gra.govmu.org/", "https://www.cebmauritius.com/", "https://labour.govmu.org/", "https://ncss.govmu.org/", "https://health.govmu.org/", "https://business.govmu.org/", "https://industry.govmu.org/", "https://www.sme.mu/", "https://www.smemu.mu/", "https://www.eprocurement.govmu.org/", "https://eproc.publicprocurement.govmu.org/", "https://attorneygeneral.govmu.org/", "https://www.freeport.mu/"):
-        page(P, R, u, 45)
+    for u in ("2026/12/Reg_Fees_2027_DOM.pdf", "2026/12/Reg_Fees_2027_GBC_GBCF.pdf", "2026/12/Reg_Fees_2027_GLB_GLBF.pdf", "2026/12/Reg_Fees_2027_AUTH.pdf", "2025/12/List-of-Companies-with-Registration-Fees-Due-2026-as-at-16-December-2025.pdf", "2025/12/List-of-Compounding-fees-due-as-at-15.12.2025-website.pdf",
+              "2025/08/List-of-Companies-with-respective-registration-fee-for-year-2025.pdf", "2025/08/List-of-companies-with-NO-yearly-registration-fees-2025.pdf", "2025/09/Trade-Fees-Payable-for-Installment-July-2023-to-Dec-2023-Due-By-20.01.2024.pdf", "2025/09/Trade-Fees-Payable-for-Installment-July-2023-to-Dec-2023-Due-By-20.01.2024-part-2.pdf",
+              "2025/09/Trade-Fees-Payable-for-Installment-January-2023-to-June-2023-Due-By-30.06.2023.pdf", "2026/07/CBRD-Payment-of-Trade-Fees-2026-2027_-1.pdf", "2025/09/NOTICE-UNDER-SECTION-311.-G-GAZ-20-oct.pdf", "2025/09/NOTICE-UNDER-SECTION-311.-G-GAZ-05-oct.pdf", "2025/09/NOTICE-UNDER-SECTION-311-dated-02-03-2020.pdf",
+              "2025/09/NOTICE-UNDER-SECTION-311-1-CA.pdf", "2025/09/NOTICE-march-21.pdf", "2025/09/notice-jan-2021.pdf", "2025/09/GN766.pdf", "2025/09/GENERAL-NOTICE-N1.pdf", "2025/09/GENERAL-NOTICE-N2.pdf", "2025/09/GENERAL-NOTICE-N3.pdf", "2025/09/Main_061021_pg-4260.pdf"):
+        t = voir(P, R, B + u, 8); print("    numéros", len(set(re.findall(r"(?m)^\s*(\S*\d\S*)", t))), "pages sans texte", sum(len(p.strip()) < 20 for p in t.split(chr(12))) - 1, flush=True)
+    for u in ("2026/05/updated-2026-Statistical-Highlights-April-2026.pdf", "2025/09/STATS-AS-AT-29.01.2023.pdf"):
+        print(voir(P, R, B + u, 1)[:3500], flush=True)
