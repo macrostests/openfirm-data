@@ -44,25 +44,33 @@ def base(R, cc):
 
 def sonde(R):
     import json
-    P = R.Poli(); U = {}
-    for q in ("compan", "dissol", "inactive", "registrar", "deregist", "sole", "partnership", "cooperative", "business", "trademark"):
-        for u in ("https://trade.gov.mv/wp-json/wp/v2/media?search=" + q + "&per_page=100&_fields=source_url,date,title",):
+    P = R.Poli()
+    t = voir(P, R, "https://trade.gov.mv/en/registrars-gazette/", n=1, mots="nope") or ""
+    x = net(re.sub(r"(?is)<(script|style).*?</\1>", " ", t)); i = x.find("Registrar’s Gazette Trade"); print(x[len(x) // 3:len(x) // 3 + 2500], flush=True)
+    for m in list(re.finditer(r"(?i)dissol|inactive|struck", t))[:12]:
+        print("   @", t[max(0, m.start() - 200):m.start() + 250].replace("\n", " "), flush=True)
+    print(sorted(set(h for h in re.findall(r"href=[\"']([^\"']+)", t) if "trade.gov.mv" in h and not re.search(r"wp-includes|themes|plugins|\.css|\.js", h)))[:150], flush=True)
+    for q in ("dissolved", "inactive companies", "registrar gazette", "246"):
+        for ty in ("posts", "pages"):
             try:
-                c, e, b = P.lire(u)
-                for x in json.loads(b):
-                    if re.search(r"(?i)\.(pdf|xlsx?|csv)$", x["source_url"]):
-                        U[x["source_url"]] = x["date"][:10]
+                c, e, b = P.lire(f"https://trade.gov.mv/wp-json/wp/v2/{ty}?search={urllib.parse.quote(q)}&per_page=30&_fields=link,date,title,content")
+                for p in json.loads(b):
+                    print(q, ty, p["date"][:10], p["link"][-90:], "|", p["title"]["rendered"][:120], "|", re.findall(r"https?://[^\"' <>]+?\.(?:pdf|xlsx?)", p["content"]["rendered"])[:6], "|", net(p["content"]["rendered"])[:200], flush=True)
             except Exception as z:
-                print(q, type(z).__name__, z, flush=True)
-    for u, d in sorted(U.items()):
-        print(d, u.split("uploads/")[-1], flush=True)
-    for u in sorted(U):
-        if re.search(r"(?i)(dissolved-compan|inactive|list-)", u) and not re.search(r"(?i)closed|registration-form", u):
-            t = voir(P, R, u, n=12)
-            if t:
-                print("   numéros", len(set(re.findall(r"\b[A-Z]{1,4}-?\d{2,6}/\d{4}", t))), __import__("collections").Counter(re.match("[A-Z]+", x).group() for x in re.findall(r"\b[A-Z]{1,4}-?\d{2,6}/\d{4}", t)), flush=True)
-    for v in ("registrars-gazette-dv", "en/registrars-gazette"):
-        t = voir(P, R, f"https://trade.gov.mv/{v}/", n=1, mots=r"nope") or ""
-        print(len(t), sorted(set(re.findall(r"https?:[^\s\"'<>]*?(?:\.pdf|\.xlsx?|\.csv|sheets|drive\.google)[^\s\"'<>]*", t.replace("\\/", "/"))))[:120], flush=True)
-        i = t.find("<main"); print(net(re.sub(r"(?is)<(script|style).*?</\1>", " ", t))[-2500:], flush=True)
-    c, e, b = P.lire("https://trade.gov.mv/wp-json/wp/v2/types"); print(list(json.loads(b)), flush=True)
+                print(q, ty, type(z).__name__, z, flush=True)
+    for u in ("https://trade.gov.mv/wp-content/uploads/List-of-Inactive-Companies.pdf", "https://trade.gov.mv/wp-content/uploads/list-dissolved-companies-by-roc.pdf"):
+        t = textes(P.lire(u)[2]); K = __import__("collections").Counter()
+        for l in t.splitlines():
+            if l.strip():
+                K[re.sub(r"\s+", " ", re.sub(r"9+", "9", re.sub(r"\d", "9", re.sub(r"(?i)(\d+\s+[A-Z]{1,3}[-\s]?[\d/]+)\s.*", r"\1 …", l.strip()))))[:60]] += 1
+        print(u[-40:], K.most_common(25), flush=True); print([l for l in t.splitlines() if l.strip() and not re.match(r"\s*\d+\s+C-?\d{4}/?\d{4}\s", l)][:40], t[-700:], flush=True)
+        print(__import__("collections").Counter(re.split(r"\s{2,}", l.strip())[-1][:60] for l in t.splitlines() if l.strip()).most_common(12), flush=True)
+    for u in ("212-20062019-winding-up-of-companies", "233-11072019-winding-up-of-companies", "101-br-1-2019-337-winding-up-companies-by-roc", "iul-101-br-1-2019-314-winding-up-of-companies", "iul-101-br-1-2019-352-winding-up-companies"):
+        voir(P, R, f"https://trade.gov.mv/wp-content/uploads/{u}.pdf", n=8)
+    t = textes(P.lire("https://trade.gov.mv/wp-content/uploads/FI-Registry-September-2025-1.pdf")[2]); print(t[9000:13000], flush=True)
+    voir(P, R, "https://www.customs.gov.mv/d/Customs%20Broker%20List%20-%20Active.pdf", n=8)
+    for a in ("x",):
+        t = P.lire("https://www.tourism.gov.mv/en/registered/facilities")[2].decode("utf-8", "replace"); u = re.search(r"href=[\"']([^\"']+\.csv)", t).group(1); d = R.pd.read_csv(__import__("io").BytesIO(P.lire(urllib.parse.urljoin("https://www.tourism.gov.mv/", u))[2]), dtype=str)
+        print(len(d), {c: (int(d[c].notna().sum()), d[c].nunique()) for c in d.columns}, d.iloc[:, 1].value_counts().to_dict(), flush=True)
+        for c in ("Operator", "Owner/Lesse", "Management"):
+            p = d[c].fillna("").str.split("\n").str[0].str.strip(); print(c, int((p != "").sum()), int(p.str.contains(r"(?i)\b(?:ltd|limited|llp|l\.l\.p)").sum()), int(p.str.contains(r"(?i)\bSP\b").sum()), p[p.str.contains(r"(?i)\b(?:ltd|limited|llp)")].nunique(), [q[:60] for q in p[~p.str.contains(r"(?i)\b(?:ltd|limited|llp)") & (p != "")].head(10)], flush=True)
