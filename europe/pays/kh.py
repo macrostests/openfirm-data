@@ -8,6 +8,7 @@ from collections import Counter
 IP = "https://www.cambodiaip.gov.kh/"
 ODC = "https://data.opendevelopmentcambodia.net/"
 S_IP = "Ministry of Commerce du Cambodge, Department of Intellectual Property, DIP Weekly Official Gazette"
+USINES = "https://betterwork.org/wp-content/uploads/BFC-Active-factory-list-16Jul2026.pdf"
 S_BFC = "Better Factories Cambodia (OIT et IFC), usines actives enregistrées"
 SOC = re.compile(r"(?i)\b(co|company|ltd|limited|lt|ltc|pte|pty|plc|llc|inc|corporation|corp|group|enterprises?|cooperative|co-operative|trading|industr\w+|import|export|bank|factory|hotel|restaurant|association|organization|institute|university|school|hospital|clinic|pharmacy|holdings?|investments?|services?|developments?|international|manufactur\w+|laborator\w+|agency|consult\w+|solutions?|technolog\w+|products?|logistics|construction|garment|apparel|ministry|department|partners(?:hip)?|centre|center|foundation|microfinance|insurance|media|studio|hypermarket|supermarket|mart)\b|\bG\.?I\.?E\b")
 PERS = re.compile(r"(?i)^\W*(mr|mrs|ms|miss|mister|madame|dr|oknha|lok|neak oknha|h\.?e)\b[. ]")
@@ -80,11 +81,32 @@ def jour(v):
     m = re.fullmatch(r"\s*(\d{1,2})/(\d{1,2})/(\d{4})\s*", v or ""); return f"{m.group(3)}-{int(m.group(2)):02d}-{int(m.group(1)):02d}" if m and int(m.group(2)) < 13 and 0 < int(m.group(1)) < 32 else None
 
 
+def colonnes(t):   # changements et cessions : ancienne fiche à gauche, nouvelle à droite ; on les remet l'une sous l'autre
+    out = []; g = []; d = []; x = None
+    def vider():
+        out.extend(g); out.extend(d); g.clear(); d.clear()
+    for l in t.split("\n"):
+        m = re.match(r"^(\s{0,6}1\s?-\s.*?\S\s{4,})(1\s?-\s.*)$", l)
+        if m:
+            vider(); x = len(m.group(1))
+        elif re.match(r"^\s{0,6}1\s?-\s|^\s*_{5,}", l):
+            vider(); x = None
+        if x is None:
+            out.append(l); continue
+        k = next((y for y in (x, x - 1, x + 1, x - 2, x + 2) if 0 < y <= len(l) and l[y - 1] == " "), None) if len(l) > x - 3 else len(l)
+        if k is None:   # la colonne ne se coupe pas nettement : fiche double abandonnée
+            g.clear(); d.clear(); x = None; continue
+        g.append(l[:k]); d.append(l[k:])
+    vider(); return "\n".join(out)
+
+
 def fiches(t):   # une fiche du bulletin : lignes numérotées de 1 à 14
-    t = re.sub(r"(?m)^.*DIP Weekly Official Gazette.*$|^\s*\d{1,4}\s*$|^\s*_+\s*$|\f", "", t); out = []; f = None; k = None
+    t = re.sub(r"(?m)^.*DIP Weekly Official Gazette.*$|^\s*\d{1,4}\s*$|\f", "", t); t = re.sub(r"[“\"][^“”\"\n]{0,60}[”\"]", " ", colonnes(t)); out = []; f = None; k = None
     for l in t.split("\n"):
         m = re.match(r"^\s{0,6}(\d{1,2})\s?-\s*(.*)$", l)
-        if m and 1 <= int(m.group(1)) <= 14 and (int(m.group(1)) == 1 or f is not None and int(m.group(1)) > (k or 0)):
+        if re.match(r"^\s*_{5,}", l):
+            f = None
+        elif m and 1 <= int(m.group(1)) <= 14 and (int(m.group(1)) == 1 or f is not None and int(m.group(1)) > (k or 0)):
             k = int(m.group(1))
             if k == 1:
                 f = {}; out.append(f)
@@ -104,12 +126,14 @@ def bulletin(t):
     for f in fiches(t):
         c["fiches"] += 1
         for n, a, p, role in ((f[3], f.get(4, ""), f.get(5, ""), "titulaire"), (f.get(6, ""), f.get(7, ""), "", "agent")):
-            n, a = net(n), net(a)
+            n, a = net(re.sub(r"(?i)(ltd\.?|plc\.?)\s+cambodia$", r"\1", net(n))), net(a)
             kh = re.search(r"(?i)cambodia", p) if role == "titulaire" else re.search(r"(?i)cambodia\W*$", a)
             if not n or not kh:
                 c[role + " hors pays"] += 1; continue
             if re.search(r"(?i)cambodia", p) and not re.search(r"(?i)cambodia|phnom\s*penh|province", a):
                 c["adresse étrangère"] += 1; continue
+            if re.search(r"\b\d{1,2}- |(?i:\bministry\b)", n) or re.search(r"\b[3-9]- ", a):
+                c["forme douteuse ou ministère"] += 1; continue
             if not societe(n) or len(n) > 130 or not re.search(r"[A-Za-z]{2}", n):
                 c[role + " personne ou nom sans marque de société"] += 1; continue
             out.append((n, a, jour(f.get(9)), role))
@@ -124,15 +148,11 @@ def usines(t):   # deux colonnes par page, nom parfois sur deux lignes (la premi
             sec = m.group(1).title(); reste = []; continue
         if re.search(r"(?i)factory name|updated on", l):
             reste = []; continue
-        nv = []; pos = [(x.start(), x.group(0)) for x in re.finditer(r"\S+(?: {1,2}\S+)*", re.sub(r"(?<![^ ])(\d{1,4}) +(?=\S)", lambda y: y.group(1) + " " * max(3, len(y.group(0)) - len(y.group(1))) if y.start() == 0 or l[max(0, y.start() - 3):y.start()].strip() == "" else y.group(0), l))]
-        num = None
-        for x, c in pos:
-            if re.fullmatch(r"\d{1,4}", c):
-                num = c; continue
-            if num:
-                av = " ".join(c0 for x0, c0 in reste if abs(x0 - x) < 9); out.append((sec, net(av + " " + c))); num = None
-            else:
-                nv.append((x, c))
+        nv = []; lus = []
+        for m in re.finditer(r"(?:(?<=\s\s\s)|^)(\d{1,4})\s+(\S+(?: {1,2}\S+)*)", l):
+            av = " ".join(c0 for x0, c0 in reste if abs(x0 - m.start(2)) < 9); out.append((sec, net(av + " " + m.group(2)))); lus.append(m.span())
+        pos = lus; v = "".join(" " if any(i <= k < j for i, j in lus) else c for k, c in enumerate(l))
+        nv = [(m.start(), m.group(0)) for m in re.finditer(r"\S+(?: {1,2}\S+)*", v)]
         reste = nv if nv else ([] if pos else reste)
     return out
 
@@ -191,16 +211,74 @@ def q(u):
 
 
 def sonde(R):
-    P = R.Poli(); L = bulletins(P); U = list(L); print(len(U))
-    for u in (U[0], U[len(U) // 4], U[len(U) // 2], U[3 * len(U) // 4], U[-2]):
-        c, e, b = P.lire(q(u), timeout=300); t = pdf(b); S, n = bulletin(t); print("##", u[-60:], c, len(b), len(t), dict(n), len(S), len({cle(s[0]) for s in S}))
-        for s in list({cle(x[0]): x for x in S}.values())[:25]:
-            print("   ", s, region(s[1]), "|", ville(s[1], region(s[1])))
-        i = t.find("CANCELLATION", 9000); k = [m.start() for m in re.finditer(r"(?i)assign|change of|merger|cancell", t)][6:9]
-        for x in k:
-            print("   == ", t[max(0, x - 300):x + 500])
-    F = usines(pdf(P.lire("https://betterwork.org/wp-content/uploads/BFC-Active-factory-list-16Jul2026.pdf")[2])); print("BFC", len(F), Counter(f[0] for f in F), len({cle(f[1]) for f in F})); print(F[:16], F[-20:]); print("sans ltd", [f for f in F if not DUR.search(f[1])][:30])
-    O = libres(P, R); print(len(O), O[:2], O[-2:], Counter(o["x_region"] for o in O))
-    b = P.lire("https://cambodiatrade.com/")[2].decode("utf-8", "replace"); d = json.loads(H.unescape(re.search(r'data-page="([^"]+)"', b).group(1)))["props"]["data"]
-    print("CT", {k: (len(v) if hasattr(v, "__len__") else v) for k, v in d.items()}); print(str(d.get("listSupplier"))[:1500])
-    x = P.lire("https://cambodiatrade.com/build/assets/app-16d495ab.js")[2].decode("utf-8", "replace"); print(sorted(set(re.findall(r"Pages/(?:Supplier|Store|Shop|Site)[A-Za-z/]*", x))), [x[max(0, m.start() - 120):m.end() + 120] for m in re.finditer(r'"suppliers"|client\.suppl', x)][:5])
+    P = R.Poli(); L = bulletins(P); U = list(L)
+    for u in (U[0], U[-3]):
+        t = pdf(P.lire(q(u), timeout=300)[2]); S, n = bulletin(t); print("##", u[-60:], dict(n), len(S), len({cle(s[0]) for s in S}))
+        k = t.find("Assignment”"); print("DEUX", [(f.get(3), f.get(5), f.get(8)) for f in fiches(t[max(0, k - 3000):k + 9000])][:14]); print([s[0] for s in S if not DUR.search(s[0])][:40])
+    F = usines(pdf(P.lire("https://betterwork.org/wp-content/uploads/BFC-Active-factory-list-16Jul2026.pdf")[2])); print("BFC", len(F), Counter(f[0] for f in F), len({cle(f[1]) for f in F})); print(F[:4], [f for f in F if "ormerly" in f[1]])
+    for u in ("https://cambodiatrade.com/supplier", "https://cambodiatrade.com/suppliers"):
+        c, e, b = P.lire(u); b = b.decode("utf-8", "replace"); m = re.search(r'data-page="([^"]+)"', b); print("CT", u, c, len(b))
+        if c == 200 and m:
+            j = json.loads(H.unescape(m.group(1))); d = j["props"]["data"]; print(j["component"], {k: (type(v).__name__, len(v) if hasattr(v, "__len__") else v) for k, v in d.items()})
+            for k, v in d.items():
+                if re.search("(?i)suppl", k):
+                    print(k, str(v if not isinstance(v, dict) else {a: (b if not isinstance(b, (list, dict)) else len(b)) for a, b in v.items()})[:700])
+            break
+    try:
+        R.r2().download_file("openfirm-site", "_state/europe/kh/entreprises.parquet", "/tmp/anc.parquet"); a = R.pd.read_parquet("/tmp/anc.parquet"); print("ANCIENNE", len(a), a["source"].value_counts().to_dict(), a["id"].head(3).tolist())
+    except Exception as x:
+        print("ANCIENNE", x)
+    c, e, b = P.lire("https://betterwork.org/cambodia/"); print("BW", c, [l for l in liens(b, "https://betterwork.org/") if re.search("(?i)factory-list|factory list|active", l[0] + l[1])][:10])
+
+
+def recolte(R):
+    P = R.Poli(); L = bulletins(P); V = {}; C = Counter()
+    if len(L) < 100:
+        raise RuntimeError(f"kh : {len(L)} bulletins seulement")
+    for i, u in enumerate(L):
+        for k in (0, 1, 2):
+            try:
+                c, e, b = P.lire(q(u), timeout=400)
+                if c == 200 and b[:4] == b"%PDF":
+                    break
+            except R.Refus:
+                raise
+            except OSError:
+                c = 0
+        else:
+            print(f"[kh] bulletin n° {i} illisible (HTTP {c})", flush=True); C["bulletins illisibles"] += 1; continue
+        S, n = bulletin(pdf(b)); C.update(n); n0 = len(V)
+        for x, a, d, role in S:
+            k = cle(x); r = region(a); o = V.setdefault(k, {"nom": x, "statut": "autre", "source": S_IP, "licence": "licence non précisée", "_d": "", "x_marques_publiees": 0})
+            o["x_marques_publiees"] += role == "titulaire"
+            if (L[u], d or "") >= (o.get("_a", 0), o["_d"]) or not o.get("x_region"):
+                o.update(x_adresse=a or o.get("x_adresse"), x_region=r or o.get("x_region"), ville=ville(a, r) or o.get("ville"), _a=L[u])
+            if role == "titulaire" and d and d > o["_d"]:
+                o["_d"] = d; o["x_derniere_marque"] = d
+        if i % 10 == 0 or not S:
+            print(f"[kh] bulletin n° {i} ({L[u]}) : {n['fiches']} fiches, {len(S)} gardées, {len(V) - n0} nouvelles, total {len(V)}", flush=True)
+    print(f"[kh] bulletins : {len(V)} sociétés ; {dict(C)}", flush=True)
+    if len(V) < 1500:
+        raise RuntimeError("kh : trop peu de sociétés dans les bulletins")
+    c, e, b = P.lire(USINES); n = 0
+    if c != 200:
+        raise RuntimeError(f"kh : liste des usines, HTTP {c}")
+    for sec, x in usines(pdf(b)):
+        m = re.search(r"\((?:formerly|previously)\s*(.*?)\)?$", x, re.I); anc = m and net(m.group(1)); x = net(x[:m.start()]) if m else x; k = cle(x); n += k not in V
+        o = V.setdefault(k, {"nom": x, "source": S_BFC, "licence": "licence non précisée"}); o.update(statut="actif", activite_brute=f"Usine, {sec}"); anc and o.update(x_ancien_nom=anc)
+    print(f"[kh] usines : {n} nouvelles, total {len(V)}", flush=True)
+    for o in libres(P, R):
+        k = cle(o["nom"])
+        if k not in V:
+            V[k] = o
+        else:
+            V[k].update({c: v for c, v in o.items() if v and not V[k].get(c)})
+    d = R.pd.DataFrame([{**{c: v for c, v in o.items() if c[0] != "_"}, "numero": k, "id": "kh:" + k, "pays": "kh", "forme_brute": forme(o["nom"]), "individuelle": False if DUR.search(o["nom"]) or o["source"] != S_IP and "moyennes" not in o["source"] else None} for k, o in V.items()])
+    d["x_marques_publiees"] = d["x_marques_publiees"].where(d["x_marques_publiees"] > 0).astype("Int64").astype("string")
+    for c in R.COLS:
+        if c not in d:
+            d[c] = None
+    d = R.avec_ancienne("kh", d)
+    print(f"[kh] {len(d)} sociétés ; statut {d['statut'].value_counts().to_dict()} ; sources {d['source'].value_counts().to_dict()} ; remplissage " + str({c: round(float(d[c].notna().mean()), 2) for c in d.columns}), flush=True)
+    R.ecrire("kh", d, {"source": "Bulletin officiel des marques (ministère du Commerce du Cambodge), Better Factories Cambodia, Open Development Cambodia", "licence": "licence non précisée ; Open Development Cambodia : CC BY 4.0 et CC BY-SA 4.0", "lu_le": __import__("datetime").date.today().isoformat(), "registre": False, "partiel": True,
+                       "note": "sociétés domiciliées au Cambodge citées au bulletin des marques depuis 2022, usines textiles actives et jeux ouverts ; statut connu pour les seules usines"})
