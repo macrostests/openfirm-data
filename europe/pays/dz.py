@@ -50,25 +50,30 @@ def sonde(R):
     import subprocess
     subprocess.run([sys.executable, "-m", "pip", "install", "-q", "pdfplumber"], check=True); import pdfplumber
     P = R.Poli()
-    st = R.r2_json("dz/stats.json") or {}; print("base actuelle", {k: v for k, v in st.items() if k != "journal"})
     def html_de(u):
         b = voir(R, P, u, False); return (b or b"").decode("utf-8", "replace")
-    for u in ("Liste_Affiliation", "Promoteur_defaillants", "Resultat_Projet?Promoteur=&intitule=&Wilaya=&type="):
-        s = html_de("https://www.fgcmpi.org.dz/" + u); champs(s.encode())
-        for r in re.findall(r"(?is)<tr\b.*?</tr>", s)[:6]:
-            print("    ligne", [propre(x)[:45] for x in re.findall(r"(?is)<t[dh]\b[^>]*>(.*?)</t[dh]>", r)])
-        m = re.search(r"(?is)</nav>(.*)", s); print("    texte", propre(m.group(1) if m else s)[:1200])
-    for p in ("fai", "audiotex", "call", "gmpcs", "agr", "voip", "vsat", "cloud", "crypt"):
-        s = html_de("https://www.arpce.dz/fr/service/" + p); print("    ", s.count("<li"), "texte", propre(s)[1000:2200]); print("    ", sorted(set(re.findall(r'href="([^"]*(?:/file|/doc|pdf|xls)[^"]*)"', s)))[:10])
-    for u in ("https://cosob.dz/emetteurs/", "https://cosob.dz/entreprises-et-professionnels-du-marche/"):
-        s = html_de(u); print("    texte", propre(s)[-5000:-2500]); print("    ", sorted(set(re.findall(r'href="(https://cosob.dz/[^"#]*(?:emet|inter|societ|liste|capital|titre)[^"#]*)"', s)))[:40])
-    for nom, u in (("exportateurs", "https://www.ambassade-algerie.ch/economie/algerie-exportateurs.pdf"), ("groupes", "https://www.mcepe.gov.dz/assets/img/doc/Consolide%20potentiel%20d%20exportation%20IATF2025.pdf")):
-        try:
-            c, e, b = P.lire(u, timeout=600); print("PDF", nom, c, len(b), e.get("Last-Modified"))
-            with pdfplumber.open(io.BytesIO(b)) as d:
-                n = len(d.pages); print("  pages", n, d.metadata.get("CreationDate"))
-                for k in sorted({0, 1, 2, 5, 10, n // 3, n // 2, n - 2}):
-                    if 0 <= k < n:
-                        t = d.pages[k].extract_text() or ""; print("  --- page", k, len(t), "tableaux", len(d.pages[k].find_tables()), "images", len(d.pages[k].images)); print(t[:1100])
-        except Exception as x:
-            print("PDF", nom, type(x).__name__, str(x)[:200])
+    for p in ("fai", "audiotex", "call", "voip", "vsat", "cloud", "gmpcs", "agr"):
+        s = html_de("https://www.arpce.dz/fr/service/" + p)
+        for r in re.findall(r"(?is)<tr\b.*?</tr>", s)[:5]:
+            print("    ligne", [propre(x)[:60] for x in re.findall(r"(?is)<t[dh]\b[^>]*>(.*?)</t[dh]>", r)])
+    s = html_de("https://www.arpce.dz/fr"); print(sorted(set(re.findall(r'href="(/fr/service/[^"#]+)"', s))))
+    s = html_de("https://cosob.dz/emetteurs/liste-des-emetteurs/"); t = propre(s); print(len(t), t[:3000]); print(len(re.findall(r"<h[2-5]", s)))
+    c, e, b = P.lire("https://www.fgcmpi.org.dz/Liste_Affiliation", timeout=600); s = b.decode("utf-8", "replace"); print("FGCMPI", c, len(b), e.get("Last-Modified"))
+    L = [[propre(x) for x in re.findall(r"(?is)<td\b[^>]*>(.*?)</td>", r)] for r in re.findall(r"(?is)<tr\b.*?</tr>", s)]
+    print(collections.Counter(map(len, L))); L = [x for x in L if len(x) == 8]; d = R.pd.DataFrame(L, columns=["aff", "agr", "tnpi", "nom", "dir", "siege", "tel", "wilaya"])
+    print("vides", {c: int(d[c].eq("").sum()) for c in d}, "uniques", d.nunique().to_dict())
+    lettre = d["tnpi"].str.extract(r"-([A-Z]+)\d*$")[0]; print(lettre.value_counts(dropna=False).head(12).to_dict()); print(d["agr"].str.replace(r"\d+", "9", regex=True).value_counts().head(15).to_dict())
+    print("nom = dirigeant", d["nom"].eq(d["dir"]).groupby(lettre).agg(["sum", "size"]).to_dict()); print("formes", d["nom"].str.extract(r"(?i)\b(SARL|EURL|SPA|SNC|EPIC|SCI|ETS|ENTREPRISE|COOPERATIVE|OPGI)\b")[0].str.upper().value_counts(dropna=False).to_dict())
+    print(d["wilaya"].value_counts().to_dict()); M = d[lettre.str.startswith("M", na=False)]; print(M["nom"].sample(25, random_state=1).tolist()); print(M["siege"].sample(15, random_state=1).tolist())
+    with_cne = d["siege"].str.contains(r"Cne", case=False); print("avec commune", int(with_cne.sum())); print("doublons", d[d.duplicated("aff", keep=False)].shape, int(M["nom"].duplicated().sum()))
+    c, e, b = P.lire("https://www.ambassade-algerie.ch/economie/algerie-exportateurs.pdf", timeout=600)
+    with pdfplumber.open(io.BytesIO(b)) as D:
+        for k, p in enumerate(D.pages):
+            t = p.extract_text() or ""
+            if re.search(r"(?i)copyright|©|[ée]dit[ée] par|[ée]diteur|published|droits? r[ée]serv|reproduction|r[ée]alisation", t):
+                print("  éditeur page", k, [x[:200] for x in t.splitlines() if re.search(r"(?i)copyright|©|[ée]dit|publish|droits?|reproduc|r[ée]alis", x)][:6])
+        print("longueurs", [(k, len(p.extract_text() or "")) for k, p in enumerate(D.pages)])
+        for k in (3, 4, 6, 20, 97, 140, 150):
+            p = D.pages[k]; print("  --- page", k, p.width, p.height)
+            for w in p.extract_words(extra_attrs=["fontname", "size"], keep_blank_chars=True)[:45]:
+                print("   ", round(w["x0"]), round(w["top"]), round(w["size"], 1), w["fontname"][-22:], w["text"][:70])
