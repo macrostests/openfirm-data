@@ -45,19 +45,14 @@ def journal(R):   # cause exacte d'un robots.txt illisible : code ou erreur, san
 
 
 def sonde(R):
-    P = R.Poli(); txt = lambda b: re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", re.sub(r"(?s)<(script|style)[ >].*?</\1>", "", b.decode("utf8", "replace"))))
-    for u in ("https://fiu.gov.tt/about-us/publications/list-of-registrants/", "https://fiu.gov.tt/about-us/publications/list-of-de-registrants/", "https://mtti.gov.tt/registered-dealers-tnt/", "https://www.energy.gov.tt/services/license-registers/", "https://oprtt.org/contracts-awarded-4/", "https://mtti.gov.tt/terms-of-use/", "https://www.energy.gov.tt/terms-of-use/", "https://fiu.gov.tt/terms-of-use/"):
-        c, b = lire(R, P, u); x = b.decode("utf8", "replace")
-        if c != 200:
-            continue
-        l = [y for y in dict.fromkeys(liens(u, b)) if re.search(r"(?i)\.pdf|\.xls|\.csv|term|disclaim|regist|page|licen", y[0] + y[1])]; t = txt(b); print("  ", len(l), "tr", x.count("<tr"), l[-22:])
-        i = max(0, len(t) // 2 - 500); print("   txt", t[i:i + 1100])
-        if "terms" in u:
-            i = max(0, t.lower().find("copyright")); print("   TERMES", t[i:i + 1100])
-        r = [[re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", q))).strip()[:60] for q in re.findall(r"(?s)<t[dh][^>]*>(.*?)</t[dh]>", z)] for z in re.findall(r"(?s)<tr[^>]*>(.*?)</tr>", x)]; print("   lignes", r[:4])
-        n = 0
-        for y, _ in l:
-            if re.search(r"(?i)\.pdf", y) and n < 2 and "terms" not in u:
-                n += 1; c, q = lire(R, P, y)
-                if q[:4] == b"%PDF":
-                    z = [p.get_text() for p in pdf(q)]; print("   pages", len(z), "car.", sum(map(len, z)), "ltd", len(re.findall(r"(?i)\b(?:limited|ltd)\b", " ".join(z)))); print(z[0][:600])
+    P = R.Poli(); D = "https://fiu.gov.tt/wp-content/uploads/2026/11/LIST-OF-"
+    for u in (D + "REGISTRANTS-AS-AT-SEPTEMBER-30-2026.pdf", D + "DE-REGISTRANTS-AS-AT-SEPTEMBER-30-2026.pdf", "https://mtti.gov.tt/wp-content/uploads/2026/01/Official_List_Registered_Dealers2026.pdf", "https://oprtt.org/wp-content/uploads/2026/10/Contracts-Awarded-1.pdf", "https://oprtt.org/wp-content/uploads/2024/10/Purchase-Orders-Issued.pdf"):
+        c, q = lire(R, P, u)
+        if q[:4] == b"%PDF":
+            d = pdf(q); z = [p.get_text() for p in d]; print("   pages", len(z), "car.", sum(map(len, z)), "ltd", len(re.findall(r"(?i)\b(?:limited|ltd)\b", " ".join(z)))); print(repr(z[0][:500])); print(repr(z[len(z) // 2][:1000]))
+            for k in (0, len(z) // 2):
+                t = d[k].find_tables().tables; print("   tableaux", [(len(y.extract()), y.extract()[:4]) for y in t][:2])
+    for u in ("https://fiu.gov.tt/wp-content/uploads/2026/11/LIST-OF-REGISTRANTS-AS-AT-SEPTEMBER-30-2026.pdf", ):
+        pass
+    c, b = lire(R, P, "https://www.energy.gov.tt/terms-of-use"); t = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", b.decode("utf8", "replace"))); i = t.find("opyright"); print(len(t), t[i:i + 1000])
+    c, b = lire(R, P, "https://mtti.gov.tt/terms-of-use/"); t = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", b.decode("utf8", "replace"))); i = t.find("opyright"); print(c, len(t), t[i:i + 1000])
