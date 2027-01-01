@@ -26,20 +26,42 @@ def voir(P, R, u, n=60, mot=None):
 
 
 def sonde(R):
-    P = R.Poli()
-    for q in ("company", "companies", "factories", "enterprise", "list of", "directory"):
+    import io
+    P = R.Poli(); vus = set()
+    for start in range(0, 1700, 100):
         try:
-            c, e, b = P.lire("https://data.opendevelopmentcambodia.net/api/3/action/package_search?" + urllib.parse.urlencode({"q": q, "rows": 100}), timeout=60)
-            j = json.loads(b)["result"]; print("## ODC", q, j["count"])
-            for d in j["results"]:
-                f = [(r.get("format"), r.get("url", "")[-70:]) for r in d["resources"] if re.search(r"(?i)csv|xls|geojson|json", str(r.get("format")))]
-                if f:
-                    print("  ", d["name"][:80], "|", d.get("license_id"), "|", d.get("metadata_modified", "")[:10], f[:2])
+            c, e, b = P.lire("https://data.opendevelopmentcambodia.net/api/3/action/package_search?" + urllib.parse.urlencode({"q": "company", "rows": 100, "start": start, "sort": "name asc"}), timeout=90)
+            for d in json.loads(b)["result"]["results"]:
+                f = [(r.get("format"), r.get("url", "")[-60:]) for r in d["resources"] if re.search(r"(?i)csv|xls|geojson", str(r.get("format")))]
+                k = str(d.get("extras", "")) + d["name"] + str(d.get("notes", "")) + str(d.get("odm_spatial_range", ""))
+                if f and re.search(r"(?i)cambod|khm|'kh'", k):
+                    print("  odc", d["name"][:80], "|", d.get("license_id"), "|", d.get("metadata_modified", "")[:10], f[:1])
         except Exception as x:
-            print("ODC", q, type(x).__name__, str(x)[:150])
-    for u in ("https://www.moc.gov.kh/", "https://mocwebsite.production.moc.gov.kh/", "https://www.tax.gov.kh/en/gdtnotification", "https://www.tax.gov.kh/en/announcement", "https://data.mef.gov.kh/", "https://data.mef.gov.kh/datasets",
-              "https://sd2.cdc.gov.kh/", "https://cdc.gov.kh/", "https://www.taftac-cambodia.org/", "https://www.misti.gov.kh/", "https://csx.com.kh/", "https://www.nbc.gov.kh/", "https://www.serc.gov.kh/", "https://www.nbfsa.gov.kh/",
-              "https://www.tourismcambodia.org/", "https://mot.gov.kh/", "https://www.acar.gov.kh/", "https://www.mpwt.gov.kh/", "https://camdx.gov.kh/", "https://www.registrationservices.gov.kh/", "https://www.ccc.org.kh/", "https://www.ccc.gov.kh/",
-              "https://www.gdpp.gov.kh/", "https://trc.gov.kh/", "https://www.mlvt.gov.kh/", "https://www.cambodiaip.gov.kh/", "https://cambodiantr.gov.kh/", "https://www.mme.gov.kh/", "https://www.customs.gov.kh/", "https://eurocham-cambodia.org/members", "https://www.gs1cambodia.org.kh/"):
-        voir(P, R, u, 45)
-    voir(P, R, "https://betterwork.org/wp-content/uploads/BFC-Active-factory-list-16Jul2026.pdf")
+            print("ODC", start, type(x).__name__, str(x)[:150]); break
+    for u in ("https://data.opendevelopmentcambodia.net/api/3/action/package_show?id=business-garment-factories-in-cambodia", "https://data.opendevelopmentcambodia.net/api/3/action/package_show?id=sme-dataset",
+              "https://data.opendevelopmentcambodia.net/api/3/action/package_show?id=list-of-corporate-social-responsibility-csr-companies-in-cambodia", "https://data.opendevelopmentcambodia.net/api/3/action/package_show?id=regis",
+              "https://data.opendevelopmentcambodia.net/api/3/action/package_show?id=yeac-directory-book-2023"):
+        try:
+            j = json.loads(P.lire(u)[2])["result"]; print("##", j["name"], j.get("license_id"), str(j.get("notes"))[:400])
+            for r in j["resources"]:
+                print("  res", r.get("name"), r.get("format"), r["url"], r.get("size"))
+                if re.search(r"(?i)csv|xls", r["format"]):
+                    b = P.lire(r["url"])[2]
+                    d = R.pd.read_excel(io.BytesIO(b), dtype=str, header=None) if b[:2] == b"PK" else R.pd.read_csv(io.BytesIO(b), dtype=str, encoding_errors="replace", header=None)
+                    print("   ", d.shape); print(d.head(4).to_string()[:900])
+        except Exception as x:
+            print("ODC", u[-40:], type(x).__name__, str(x)[:200])
+
+    for u, m in (("https://www.ccc.org.kh/en/member-directory", "(?i)member|page"), ("https://members.ccc.org.kh/", None), ("https://sd2.cdc.gov.kh/supplier", "(?i)supplier"), ("https://afid.cib-cdc.gov.kh", None), ("https://www.tax.gov.kh/en", None),
+                 ("https://ecommercelicensing.moc.gov.kh", None), ("https://www.moc.gov.kh/kh/document-category/official-document?page=1&select=notice", "(?i)document|pdf|page"), ("https://ipm.cdc.gov.kh/", None), ("https://co.moc.gov.kh", None),
+                 ("https://cambodiatrade.com/", None), ("https://cdc.gov.kh/sez-smart-search/", None), ("https://cdc.gov.kh/documents/", None), ("https://gs1cambodia.org", None), ("https://cccbic.org", None), ("https://www.taftac-cambodia.org/about-us/", None),
+                 ("https://www.mme.gov.kh/", "(?i)compan|licen|list"), ("https://trc.gov.kh/en/", "(?i)licen|operator"), ("https://eurocham-cambodia.org/members", "(?i)member"), ("https://owp.tax.gov.kh/", None), ("https://camdx.gov.kh/docs/open-api/ekyb", None)):
+        b = voir(P, R, u, 50, m)
+    b = P.lire("https://www.ccc.org.kh/en/member-directory")[2].decode("utf-8", "replace"); i = b.lower().find("<body"); t = txt(b)
+    print("CCC", len(t), t[600:2500]); print(re.findall(r"(?i)<(?:form|select|input)[^>]*>", b)[:20]); print(re.findall(r"""(?i)(?:url|fetch|ajax)[^\n]{0,150}""", b)[:15])
+    b = P.lire("https://betterwork.org/wp-content/uploads/BFC-Active-factory-list-16Jul2026.pdf")[2]; open("/tmp/bfc.pdf", "wb").write(b)
+    import subprocess
+    try:
+        t = subprocess.run(["pdftotext", "-layout", "/tmp/bfc.pdf", "-"], capture_output=True, text=True).stdout; print("BFC", len(t), t.count("\f")); print(t[:3000])
+    except Exception as x:
+        print("pdftotext", x)
