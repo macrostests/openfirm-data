@@ -132,6 +132,13 @@ def _licences(R):
     return G
 
 
+def sonde(R):
+    for cc in ("sz", "bw"):
+        e = R.r2_json(f"{cc}-avance/etat.json"); s = R.r2_json(f"{cc}/stats.json"); print(cc, s and {k: s.get(k) for k in ("total", "actives", "radiees", "lu_le", "partiel")})
+        if e:
+            g = e.get("gain", []); print(len(e["vus"]), "lignes", len({k.split("|")[0] for k in e["vus"]}), "noms ; requêtes", e["req"], "restent", len(e["file"]), e["file"][:5], "tours", e.get("tours"), "sautées", len(e.get("trop", [])), e.get("trop", [])[:20]); print([(sum(x[0] for x in g[i:i + 25]), sum(x[1] for x in g[i:i + 25])) for i in range(0, len(g), 25)])
+
+
 def recolte(R):
     pd = R.pd; L, V = _registre(R); d = pd.DataFrame(V, columns=["nom", "s", "j"])
     d["date_debut"] = pd.to_datetime(d["j"], format="%m/%d/%Y", errors="coerce").dt.strftime("%Y-%m-%d"); print("[sz] états", d["s"].value_counts().to_dict(), "; sans date", int(d["date_debut"].isna().sum()), "; dernière date", d["date_debut"].max(), flush=True)
@@ -150,7 +157,7 @@ def recolte(R):
     print(f"[sz] registre {reg} sociétés ; licences rapprochées {m}, ajoutées {len(A)}", flush=True)
     d = pd.concat([d, pd.DataFrame(list(A.values()))], ignore_index=True); d["id"] = "sz:" + d["numero"]; d["pays"] = "sz"; d["licence"] = LIC; d = d.drop_duplicates("id").reset_index(drop=True)
     try:   # ce que la base d'avant savait déjà (LEI, ville) passe sur la société de même nom
-        R.r2().download_file("openfirm-site", "_state/europe/sz/entreprises.parquet", "/tmp/sz_a.parquet"); a = pd.read_parquet("/tmp/sz_a.parquet"); a = a[~a["source"].isin({S_REG, S_FSRA, S_ESC})]; Z = {k: i for i, k in d["nom"].map(_cle).items()}; n = 0
+        R.r2().download_file("openfirm-site", "_state/europe/sz/entreprises.parquet", "/tmp/sz_a.parquet"); a = pd.read_parquet("/tmp/sz_a.parquet"); vieux = a["source"].isin({S_REG, S_FSRA, S_ESC}); Z = {k: i for i, k in d["nom"].map(_cle).items()}; n = 0
         for r in a.to_dict("records"):
             i = Z.get(_cle(r["nom"]))
             if i is not None:
@@ -161,9 +168,9 @@ def recolte(R):
                             d[c] = None
                         if not isinstance(d.at[i, c], str):
                             d.at[i, c] = r[c]
-                if r["statut"] == "actif":
+                if r["statut"] == "actif" and r["source"] not in (S_REG, S_FSRA, S_ESC):   # une licence se relit à chaque passage
                     d.at[i, "statut"] = "actif"
-        b = a[~a["nom"].map(_cle).isin(Z)]; print(f"[sz] base d'avant : {n} rapprochées, {len(b)} gardées", flush=True); d = pd.concat([d, b], ignore_index=True)
+        b = a[~a["nom"].map(_cle).isin(Z) & ~vieux]; print(f"[sz] base d'avant : {n} rapprochées, {len(b)} gardées", flush=True); d = pd.concat([d, b], ignore_index=True)
     except Exception as x:
         if "404" not in str(x) and "NoSuchKey" not in str(x):
             raise
