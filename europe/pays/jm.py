@@ -35,24 +35,17 @@ def sonde(R):
     P = R.Poli(); texte = lambda b: re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", re.sub(r"(?s)<(script|style)[ >].*?</\1>", "", b.decode("utf8", "replace"))))).strip()
     c, b = lire(R, P, "https://data.gov.jm/data.json"); J = json.loads(b)["dataset"]
     for d in J:
-        if re.search("Contracts|KSAC|Quarr", d["title"]):
+        if re.search("Contracts", d["title"]):
             for x in d["distribution"]:
-                u = x.get("downloadURL"); c, b = lire(R, P, u)
-                if u.endswith(".csv") and c == 200:
-                    try:
-                        t = R.pd.read_csv(io.BytesIO(b), dtype=str, encoding="latin-1", on_bad_lines="skip"); print(len(t), {k: int(t[k].nunique()) for k in t.columns}); print(t.head(3).to_dict("records"))
-                    except Exception as e:
-                        print(type(e).__name__, b[:300])
-                elif b[:4] == b"%PDF":
-                    p = pdf(b); print(len(p), p[0].get_text("text", sort=True)[:700])
-    for u in ("reports/prepareEoListingReport.do", "viewCaNotices.do", "ncc/listNccCategoryApprovedSuppliers.do?categoryType=gs", "ncc/listNccCategoryApprovedSuppliers.do?categoryType=w5", "reports/viewBiReports.do", "viewInfo.do?section=statistics"):
-        c, b = lire(R, P, G + u); x = b.decode("utf8", "replace"); print(texte(b)[:1500]); print(re.findall(r"[\d,]+\s+results in total", texte(b)))
-        print("  form", re.findall(r"<form[^>]+>", x)[:4], "champs", re.findall(r"<(?:input|select)[^>]+name=.([^ \"']+)", x)[:40]); print("  liens", [l for l in liens(G, b) if re.search(r"(?i)report|export|ca.?notice|supplier|d-\d+|listing|eo", l[0])][:50])
-    for u in ("https://www.mof.gov.jm/wp-json/wp/v2/media?search=%s&per_page=100&page=%d&_fields=source_url" % (q, n) for q, n in (("waivers", 2), ("waivers", 3), ("contract", 1), ("list", 1))):
-        c, b = lire(R, P, u); print([v["source_url"].split("/")[-1] for v in json.loads(b)] if c == 200 else b[:200])
-    for u in ("https://our.org.jm/wp-content/uploads/2024/09/Telecommunications-Licensees-updated-2025-April.pdf", "https://www.miic.gov.jm/sites/default/files/List_of_Authorized_Licensees_Registrants.pdf", "https://www.mot.gov.jm/sites/default/files/2026-07/APPROVED%20TRAVEL%20AGENCY%20LIST_Updated%20July%2013%2C%202026_0.pdf",
-              "https://www.mlss.gov.jm/wp-content/uploads/2026/09/EAUs-Approved-Agencies-for-Local-Job-Placement-September-2026.pdf", "https://nepa.gov.jm/sites/default/files/2026-05/Board_Decision_19_May_2026.pdf", "https://jca.gov.jm/wp-content/uploads/2026/10/Gazette-Customs-Broker-List-2026-27.pdf"):
-        c, b = lire(R, P, u)
-        if b[:4] == b"%PDF":
-            d = pdf(b); print("  pages", len(d), "car.", sum(len(p.get_text()) for p in d)); print(re.sub(r" {3,}", "  | ", d[0].get_text("text", sort=True))[:600])
-    c, b = lire(R, P, "https://nepa.gov.jm/"); print([l for l in liens("https://nepa.gov.jm/", b) if re.search("(?i)decision|permit|licen|applic", l[0] + l[1])][:25])
+                u = x.get("downloadURL"); c, b = lire(R, P, u); t = R.pd.read_csv(io.BytesIO(b), dtype=str, encoding="utf8", encoding_errors="replace", on_bad_lines="skip"); n = t["Contractor"].fillna("").str.strip(); k = n.str.upper().str.replace(r"\W+", " ", regex=True).str.strip()
+                so = n.str.contains(r"(?i)\b(?:limited|ltd|company|inc|incorporated|corporation|corp|llc|plc)\b"); print("noms", k.nunique(), "sociétés", k[so].nunique()); print("sans forme", n[~so].value_counts().iloc[::400].to_dict()); print("avec forme", n[so].drop_duplicates().sample(60, random_state=1).tolist())
+                print("virgules", int(n[so].str.contains(",").sum()), int(n.str.contains("�").sum()), "longueur", n.str.len().describe().to_dict())
+                if "Contractor ID" in t:
+                    i = t["Contractor ID"]; print("ID remplis", i.notna().mean(), i.dropna().str.len().value_counts().to_dict()); g = t.assign(k=k)[i.notna()].groupby("Contractor ID")["k"].nunique(); print("noms par ID", g.describe().to_dict()); h = t.assign(k=k, so=so)[i.notna() & so].groupby("k")["Contractor ID"].nunique(); print("ID par nom", h.describe().to_dict())
+                    v = t.assign(k=k)[i.notna()].groupby("Contractor ID")["k"].unique(); print(v[v.map(len) > 3].head(5).map(lambda z: list(z)[:5]).to_dict())
+    for u in ("viewCaNotices.do?T01_ps=100&d-16531-p=2", "ncc/listNccCategoryApprovedSuppliers.do?categoryType=gs&T01_ps=100&d-16564-p=2", "reports/viewBiReports.do?mode=view&reportResourceKey=prompt.bi.report.car", "reports/viewBiReports.do?mode=view&reportResourceKey=prompt.bi.report.eo.top10.car.by.cn"):
+        c, b = lire(R, P, G + u); x = b.decode("utf8", "replace"); print(texte(b)[400:1500]); l = re.findall(r"(?s)<tr[^>]*>(.*?)</tr>", x); print("  lignes", len(l), (l[3] if len(l) > 3 else "")[:1800]); print("  form", re.findall(r"<form[^>]+>", x)[:4], "champs", re.findall(r"<(?:input|select)[^>]+name=.([^ \"']+)", x)[:40], "cadres", re.findall(r"<(?:iframe|script)[^>]+src=.([^\"']+)", x)[-12:]); print("  options", re.findall(r"<option[^>]*>([^<]*)", x)[:30])
+        if "CaNot" in u:
+            m = [a for a in liens(G, b) if re.search(r"(?i)notice|pdf|download", a[0])]; print(m[:12]); m = [v for v, _ in m if re.search(r"(?i)resourceId|noticeId|formId|download|pdf", v)]
+            for v in m[:3]:
+                c, z = lire(R, P, v); print(pdf(z)[0].get_text("text", sort=True)[:2500] if z[:4] == b"%PDF" else texte(z)[:1500])
