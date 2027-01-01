@@ -1,7 +1,7 @@
 """Uruguay : entreprises vues par l'État (RUT, dénomination), catalogue ouvert catalogodatos.gub.uy.
 Registre des fournisseurs (RUPE) : dernier fichier de chaque année depuis 2018 ; achats publics (OCDS) 2002 à aujourd'hui ; organismes conventionnés de l'INAU.
 PARTIEL : le registre du commerce (DGR) n'a pas de liste ouverte. Les particuliers (nom sans aucun mot de société) sont écartés, comme avant."""
-import collections, html, io, json, re, urllib.parse, zipfile
+import html, http.client, io, json, re, time, urllib.parse, zipfile
 
 B = "https://catalogodatos.gub.uy"
 M = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "se[pt]*iembre", "octubre", "noviembre", "diciembre"]
@@ -17,8 +17,18 @@ def texte(b):
         return b.decode("cp1252", "replace")
 
 
+def lire(P, u, timeout=900):
+    """le serveur coupe parfois un gros fichier : trois essais au plus (jamais après un refus)"""
+    for n in range(3):
+        try:
+            return P.lire(u, timeout=timeout)
+        except (http.client.IncompleteRead, TimeoutError, ConnectionError) as x:
+            print(f"[uy] lecture coupée ({type(x).__name__}), essai {n + 1}", flush=True); err = x; time.sleep(30)
+    raise err
+
+
 def fichiers(P, jeu):
-    c, e, b = P.lire(f"{B}/dataset/{jeu}", timeout=90); t = b.decode("utf-8", "replace")
+    c, e, b = lire(P, f"{B}/dataset/{jeu}", timeout=90); t = b.decode("utf-8", "replace")
     if c != 200:
         print(f"[uy] {jeu} : code {c}", flush=True); return []
     return [urllib.parse.urljoin(B, html.unescape(x)) for x in dict.fromkeys(re.findall(r'href="([^"]+/download/[^"]+)"', t))]
@@ -35,9 +45,8 @@ def rupe(R, P):
                 n = u.split("/")[-1].lower(); i = next((k + 1 for k, m in enumerate(M) if re.search(rf"rupe-{m}", n)), 0)
                 if i and ".csv" in n:
                     F.append((i, u))
-        # premier et dernier fichier de la première année (les fiches anciennes), puis le dernier de chaque année
         for i, u in sorted(F)[-1:]:
-            c, e, b = P.lire(u, timeout=600); t = texte(b)
+            c, e, b = lire(P, u); t = texte(b)
             d = R.pd.read_csv(io.StringIO(t), sep=max(";,|\t", key=t[:2000].count), dtype=str, on_bad_lines="skip"); d.columns = [x.strip().lower() for x in d.columns]
             if c != 200 or not {"identificacion_prov", "denominacion_social_prov", "estado_prov"} <= set(d.columns) or len(d) < 20000:
                 raise RuntimeError(f"uy : RUPE {an}-{i:02d} illisible (code {c}, {len(d)} lignes, colonnes {list(d.columns)[:8]})")
@@ -50,11 +59,11 @@ def rupe(R, P):
 def achats(R, P):
     """fournisseurs des marchés publics (OCDS, un fichier par an) : {rut: (nom, dernière année)}"""
     S = {}
-    for u in sorted(fichiers(P, "arce-datos-historicos-de-compras")):
+    for u in sorted(fichiers(P, "arce-datos-historicos-de-compras"), key=lambda u: u.split("/")[-1]):
         m = re.search(r"ocds-(20\d\d)\.zip", u)
         if not m:
             continue
-        c, e, b = P.lire(u, timeout=900)
+        c, e, b = lire(P, u)
         if c != 200 or b[:2] != b"PK":
             print(f"[uy] achats {m.group(1)} : code {c}, {len(b)} octets, non lu", flush=True); continue
         z = zipfile.ZipFile(io.BytesIO(b)); n = nv = 0
@@ -83,21 +92,45 @@ def inau(R, P):
     return d
 
 
-def sonde(R):
-    P = R.Poli(pause=10.5)
-    for u in ("https://consulta-dei.miem.gub.uy/", "https://consulta-dei.miem.gub.uy/robots.txt"):
+def creations(R, P):
+    """Empresa en el Día : entreprises créées au guichet unique (RUT, nom, type, parfois date), un fichier par mois et par département depuis 2017"""
+    pd = R.pd; T = []; C = {}; rate = 0
+    for u in fichiers(P, "agesic-creacion-de-empresas-a-traves-de-empresa-en-el-dia"):
+        if not re.search(r"(?i)\.csv$", u):
+            continue
         try:
-            c, e, b = P.lire(u, timeout=60); print("==", c, u, b.decode("utf-8", "replace")[:14000])
-        except Exception as x:
-            print("!!", u, x)
-    F = [u for u in fichiers(P, "agesic-creacion-de-empresas-a-traves-de-empresa-en-el-dia") if "montevideo" in u.lower()]
-    for u in F[:1] + F[-1:]:
-        print(u[-60:], texte(P.lire(u)[2])[:700])
+            c, e, b = lire(P, u); t = texte(b); d = pd.read_csv(io.StringIO(t), sep=max(";,|\t", key=t[:1500].count), dtype=str, on_bad_lines="skip")
+        except R.Refus:
+            raise
+        except Exception:
+            rate += 1; continue
+        k = {}
+        for x in d.columns:
+            n = str(x).strip().lower()
+            q = "rut" if re.search(r"\brut\b", n) else "fecha" if "fecha" in n else "tipo" if "tipo" in n or "naturaleza" in n else "dep" if "depart" in n else "nom" if re.search(r"raz|nombre|denom", n) else None
+            if q and q not in k:
+                k[q] = x
+        C[tuple(str(x).strip()[:30] for x in d.columns)[:8]] = C.get(tuple(str(x).strip()[:30] for x in d.columns)[:8], 0) + 1
+        if c != 200 or not {"rut", "nom"} <= set(k):
+            rate += 1; continue
+        T.append(pd.DataFrame({q: d[x] for q, x in k.items()}))
+    print(f"[uy] créations : {len(T)} fichiers lus, {rate} non lus ; colonnes {list(C.items())[:12]}", flush=True)
+    d = pd.concat(T, ignore_index=True).reindex(columns=["rut", "nom", "tipo", "fecha", "dep"]); d["rut"] = d["rut"].fillna("").str.replace(r"\D", "", regex=True); n = len(d)
+    d = d[d["rut"].str.len().eq(12) & d["nom"].fillna("").str.strip().ne("")].copy(); f = d["fecha"].fillna("").str.strip().str[:10]
+    d["date"] = pd.to_datetime(f, format="%d/%m/%Y", errors="coerce").fillna(pd.to_datetime(f, format="%Y-%m-%d", errors="coerce")).dt.strftime("%Y-%m-%d"); d["tipo"] = d["tipo"].fillna("").str.strip()
+    d = d.sort_values("date", na_position="last", kind="stable").drop_duplicates("rut")
+    d["perso"] = d["tipo"].str.contains(r"(?i)unipersonal|monotribut|f[ií]sica|profesional|dom[eé]stic") | (d["tipo"].eq("") & ~d["nom"].map(lambda n: bool(R.SOCIETE.search(n) or AUTRES.search(n))))
+    print(f"[uy] créations : {n} lignes, {len(d)} RUT, particuliers {int(d['perso'].sum())}, avec date {int(d['date'].notna().sum())} ; types de société {d.loc[~d['perso'], 'tipo'].str.upper().value_counts().head(20).to_dict()}", flush=True)
+    return d.set_index("rut")
+
+
+def sonde(R):
+    P = R.Poli(pause=10.5); creations(R, P)
 
 
 def recolte(R):
     P = R.Poli(pause=10.5); pd = R.pd   # robots.txt : Crawl-Delay 10
-    d, mois = rupe(R, P); S = achats(R, P)
+    d, mois = rupe(R, P); S = achats(R, P); E = creations(R, P)
     try:
         I = inau(R, P)
     except R.Refus:
@@ -111,17 +144,23 @@ def recolte(R):
     a["source"] = [f"Uruguay, ARCE, Registro Único de Proveedores del Estado ({etat if k else 'archives'}), catalogodatos.gub.uy" for k in d["actuel"]]
     b = pd.DataFrame([(k, n, an) for k, (n, an) in S.items()], columns=["numero", "nom", "an"]); an = b.set_index("numero")["an"]; b = b[~b["numero"].isin(set(a["numero"]))].drop(columns="an"); b["statut"] = "autre"; b["source"] = "Uruguay, ARCE, Datos Históricos de Compras (OCDS), catalogodatos.gub.uy"
     c = pd.DataFrame({"numero": I["rut"], "nom": I["ENTIDAD_NOMBRE"], "ville": I["CIU_NOM"], "x_region": I["DEPTO_NOM"]}); c = c[~c["numero"].isin(set(a["numero"]) | set(b["numero"]))].copy(); c["statut"] = "autre"; c["source"] = "Uruguay, INAU, Entidades, catalogodatos.gub.uy"; c["orga"] = True
-    o = pd.concat([a, b, c], ignore_index=True); o = o[o["nom"].fillna("").ne("")]; o["x_dernier_marche_public"] = o["numero"].map(an)
-    soc = o["nom"].map(lambda n: bool(R.SOCIETE.search(n) or AUTRES.search(n))) | o["orga"].eq(True)
-    print(f"[uy] RUPE {len(a)}, achats seuls {len(b)}, INAU seuls {len(c)} ; sociétés ou organismes {int(soc.sum())}, noms sans mot de société écartés {int((~soc).sum())}", flush=True)
+    deja = set(a["numero"]) | set(b["numero"]) | set(c["numero"]); g = E[~E["perso"] & ~E.index.isin(deja)]
+    g = pd.DataFrame({"numero": g.index, "nom": g["nom"].str.replace(r"\s+", " ", regex=True).str.strip(), "x_region": g["dep"], "statut": "autre", "source": "Uruguay, AGESIC, Empresa en el Día (créations), catalogodatos.gub.uy", "orga": True})
+    o = pd.concat([a, b, c, g], ignore_index=True); o = o[o["nom"].fillna("").ne("")]; o["x_dernier_marche_public"] = o["numero"].map(an)
+    soc = o["nom"].map(lambda n: bool(R.SOCIETE.search(n) or AUTRES.search(n))) | o["orga"].eq(True) | o["numero"].isin(set(E.index[~E["perso"]]))
+    soc &= ~o["numero"].isin(set(E.index[E["perso"]]))
+    print(f"[uy] RUPE {len(a)}, achats seuls {len(b)}, INAU seuls {len(c)}, créations seules {len(g)} ; sociétés ou organismes {int(soc.sum())}, noms sans mot de société écartés {int((~soc).sum())}", flush=True)
     o = o[soc].drop(columns="orga").reset_index(drop=True)
     if len(o) < 35000:
         raise RuntimeError(f"uy : {len(o)} sociétés, trop peu")
     o["forme_brute"] = "(entreprise, forme non précisée)"
     for r, k in FORMES:
         o.loc[o["nom"].str.contains(r), "forme_brute"] = k
+    o["date_debut"] = o["numero"].map(E["date"]); t = o["numero"].map(E["tipo"]).fillna("").str.upper().str.replace(r"[. ]", "", regex=True); nf = o["forme_brute"].str.startswith("(")
+    for r, k in ((r"^SRL|RESPONSABILIDADLIMITADA|^LTDA", "Sociedad de responsabilidad limitada (SRL)"), (r"^SAS|SIMPLIFICADA", "Sociedad por acciones simplificada (SAS)"), (r"^SA(?!S)|AN[OÓ]NIMA", "Sociedad anónima (SA)"), (r"HECHO|^SH", "Sociedad de hecho (SH)"), (r"COOPERATIVA", "Cooperativa"), (r"ASOCIACI", "Asociación"), (r"FUNDACI", "Fundación")):
+        o.loc[nf & t.str.contains(r), "forme_brute"] = k
     o["pays"] = "uy"; o["id"] = "uy:" + o["numero"]; o["numero_registre"] = "RUT " + o["numero"]; o["individuelle"] = False; o["licence"] = "Licencia de Datos Abiertos Gubernamentales (DAG) de Uruguay"
     o = R.avec_ancienne("uy", R.avec_gleif("uy", o))
     print(f"[uy] sources {o['source'].value_counts().to_dict()} ; sans ville {int(o['ville'].isna().sum())} ; identifiants en double {int(o['id'].duplicated().sum())} ; formes {o['forme_brute'].value_counts().head(9).to_dict()}", flush=True)
-    R.ecrire("uy", o, {"source": "Uruguay : fournisseurs de l'État (RUPE) 2018 à aujourd'hui, achats publics depuis 2002, organismes INAU (catalogodatos.gub.uy)", "licence": "Licencia de Datos Abiertos Gubernamentales (DAG) de Uruguay", "etat": etat, "partiel": True,
-                       "note": "entreprises en relation avec l'État seulement ; actif : inscription active au registre des fournisseurs ; radié : fermé auprès des impôts (DGI) ; particuliers écartés"})
+    R.ecrire("uy", o, {"source": "Uruguay : fournisseurs de l'État (RUPE) 2018 à aujourd'hui, achats publics depuis 2002, créations Empresa en el Día depuis 2017, organismes INAU (catalogodatos.gub.uy)", "licence": "Licencia de Datos Abiertos Gubernamentales (DAG) de Uruguay", "etat": etat, "partiel": True,
+                       "note": "entreprises en relation avec l'État ou créées au guichet unique (Montevideo et quelques départements) seulement ; actif : inscription active au registre des fournisseurs ; radié : fermé auprès des impôts (DGI) ; particuliers écartés"})
