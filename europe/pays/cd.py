@@ -32,18 +32,31 @@ def voir(P, u, tous=False, n=25, t=150):
     return b
 
 
+def js(P, u, motif, borne=12):
+    """Adresses de données citées dans les scripts d'une page (les scripts ne sont que lus)."""
+    try:
+        c, e, b = P.lire(u, timeout=40)
+    except Exception as x:
+        print("##", u, type(x).__name__, str(x)[:150]); return
+    t = b.decode("utf-8", "replace"); S = list(dict.fromkeys(re.findall(r'(?:src|href)="(/[^"]+\.js[^"]*)"', t) + re.findall(r'"(/assets/[^"]+\.js)"', t)))[:45]
+    print("##", u, c, len(t), "| scripts", len(S))
+    for q in S:
+        try:
+            j = P.lire(urllib.parse.urljoin(u, q), timeout=60)[2].decode("utf-8", "replace")
+        except Exception as x:
+            print("  ", q, type(x).__name__, str(x)[:100]); continue
+        v = [j[max(0, m.start() - 130):m.end() + 200].replace("\n", " ") for m in re.finditer(motif, j)][:borne]
+        if v:
+            print("  ", q, len(j))
+            for x in v:
+                print("      >", x)
+
+
 def sonde(R):
     P = R.Poli()
-    for u in ("https://guichetunique.cd/robots.txt", "https://guichetunique.cd/repertoire", "https://guichetunique.cd/retrouver-entreprise", "https://arsp.cd/robots.txt", "https://arsp.cd/registre-des-entreprises-enregistrees", "https://journalofficiel.cd/robots.txt", "https://journalofficiel.cd/"):
-        b = voir(P, u, True, 60, 3500)
-        if b:
-            t = b.decode("utf-8", "replace")
-            if u.endswith("robots.txt"):
-                print(t[:1500]); continue
-            print("FORM", re.findall(r"(?is)<(?:form|input|select|button)\b[^>]*>", t)[:40]); print("SCRIPT", re.findall(r'<script[^>]+src="([^"]+)"', t)[:25])
-            print("ANTIROBOT", sorted(set(re.findall(r"(?i)captcha|turnstile|challenge|hcaptcha|livewire|inertia|__NEXT_DATA__|csrf", t)))); print("API", sorted(set(re.findall(r"""["'](/?(?:api|wp-json|ajax)[^"'\s]{0,100})["']""", t)))[:20])
-            for x in re.findall(r"(?is)<script(?![^>]+src=)[^>]*>(.*?)</script>", t):
-                print("JS", len(x), re.sub(r"\s+", " ", x)[:700])
-            m = re.search(r"(?is)<table.*?</table>", t); print("TABLE", m and re.sub(r"\s+", " ", m.group(0))[:2500])
-    for u in ("https://marche.armp-rdc.cd/categorie-poste/attributions-definitives/", "https://marche.armp-rdc.cd/wp-json/wp/v2/types", "https://www.armp-rdc.org/index_php/fr/attributions-travaux", "https://douane.gouv.cd/entreprises/commissionnaires-en-douane/liste-des-commissionaires-en-douane-agrees/", "https://congomines.org/", "https://economie.gouv.cd/entreprises", "https://www.itierdc.net/", "https://cami.cd/", "https://anapi.cd/listes-publications", "https://marche.armp-rdc.cd/categorie-poste/attributions-provisoires/"):
-        voir(P, u, True, 70, 900)
+    for u in ("https://rccm.cd/robots.txt", "https://rccm.cd/", "https://www.rccm.cd/", "https://guichetunique.cd/journal-annonces", "https://guichetunique.cd/investisseurs", "https://eguce.net/sitemap.xml", "https://arsp.cd/sitemap.xml", "https://api.arsp.cd/robots.txt", "https://arsp.cd/terms"):
+        b = voir(P, u, True, 40, 2500)
+        if b and u.startswith("https://rccm.cd/") or b and "sitemap" in u:
+            print(b.decode("utf-8", "replace")[:5000])
+    js(P, "https://arsp.cd/registre-des-entreprises-enregistrees", r"(?i)fetch\(|axios|https?://[a-z0-9.-]*arsp[^\"']*|/api/|NEXT_PUBLIC")
+    js(P, "https://rccm.cd/", r"(?i)fetch\(|axios\.|/api/|captcha|turnstile", 8)
