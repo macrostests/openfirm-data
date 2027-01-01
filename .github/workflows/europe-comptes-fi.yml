@@ -15,8 +15,8 @@ jobs:
   comptes:
     runs-on: ubuntu-latest
     timeout-minutes: 350
-    # Un premier passage court pour mesurer le rythme, puis trois longs ; chacun reprend où le précédent s'est arrêté
-    strategy: { fail-fast: false, max-parallel: 1, matrix: { minutes: [1, 300, 299, 298, 297] } }
+    # Quatre passages à la suite ; chacun reprend où le précédent s’est arrêté (01.01.2027 : toutes les sociétés sont lues, restent les anciens exercices)
+    strategy: { fail-fast: false, max-parallel: 1, matrix: { minutes: [300, 299, 298, 297] } }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
