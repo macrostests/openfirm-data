@@ -5,30 +5,37 @@ import html as H, io, json, re, urllib.parse
 def sonde(R):
     P = R.Poli()
     T = "https://transparencia.gob.sv"
-    def page(u, n=0, motif=None):
+    def page(u, n=0, motif=None, data=None, h=None, brut=0):
         try:
-            c, e, b = P.lire(u, timeout=60)
+            c, e, b = P.lire(u, timeout=60, data=data, entetes=h)
         except R.Refus as x:
-            print("REFUS", u[:120], x); return b""
+            print("REFUS", u[:120], x); return ""
         except Exception as x:
-            print("ERR", u[:120], type(x).__name__, str(x)[:120]); return b""
+            print("ERR", u[:120], type(x).__name__, str(x)[:120]); return ""
         t = b.decode("utf8", "replace")
         ti = re.search(r"<title[^>]*>(.*?)</title>", t, re.S)
-        print("==", c, len(b), str(e.get("Content-Type"))[:50], str(e.get("Content-Disposition"))[:120], u[:150], "|", H.unescape(ti.group(1)).strip()[:80] if ti else "")
-        if n:
-            for a, x in re.findall(r'<a[^>]+href="([^"#]+)"[^>]*>(.*?)</a>', t, re.S)[:n]:
-                x = H.unescape(re.sub(r"<[^>]+>|\s+", " ", x)).strip()
-                if motif is None or re.search(motif, a + " " + x, re.I):
-                    print("   ", a[:140], "|", x[:100])
-        return b
-    page(T + "/", 60)
-    page(T + "/institutions/cnr", 120)
-    page(T + "/institutions/minec", 120)
-    for d in ("minec/documents/449367", "minec/documents/308886", "minec/documents/296677", "minec/documents/307235", "minec/documents/433826", "minec/documents/425292", "minec/documents/440066", "conamype/documents/398805", "cnr/documents/299622", "cnr/documents/446190", "cnr/documents/366464", "cnr/documents/575412", "cnr/documents/299659"):
-        b = page(f"{T}/institutions/{d}/download")
-        if b[:4] == b"%PDF":
-            import subprocess
-            open("/tmp/a.pdf", "wb").write(b); s = subprocess.run(["pdftotext", "-l", "2", "-layout", "/tmp/a.pdf", "-"], capture_output=True, text=True)
-            print("    ", re.sub(r"\s+", " ", s.stdout)[:500])
-    for u in ("https://www.cnr.gob.sv/", "https://www.e.cnr.gob.sv/", "https://www.mh.gob.sv/", "https://transparencia.mh.gob.sv/", "https://onec.bcr.gob.sv/", "https://www.digestyc.gob.sv/", "https://www.comprasal.gob.sv/", "https://dinac.gob.sv/", "https://www.siget.gob.sv/", "https://www.ssf.gob.sv/", "https://www.srs.gob.sv/", "https://exporta.gob.sv/", "https://www.bcr.gob.sv/", "https://www.defensoria.gob.sv/", "https://www.medicamentos.gob.sv/", "https://datos.gob.sv/", "https://www.diariooficial.gob.sv/", "https://dgehm.gob.sv/", "https://www.insafocoop.gob.sv/", "https://www.conamype.gob.sv/"):
-        page(u, 150, r"directori|listad|registr|empresa|sociedad|estableci|proveed|datos|contribuy|padr|agente|consult|matr")
+        print("==", c, len(b), str(e.get("Content-Type"))[:50], u[:150], "|", H.unescape(ti.group(1)).strip()[:80] if ti else "")
+        vus = set()
+        for a, x in re.findall(r'<a[^>]+href="([^"#]+)"[^>]*>(.*?)</a>', t, re.S):
+            x = H.unescape(re.sub(r"<[^>]+>|\s+", " ", x)).strip()
+            if n and a not in vus and (motif is None or re.search(motif, a + " " + x, re.I)):
+                vus.add(a); print("   ", a[:200], "|", x[:100])
+                if len(vus) >= n: break
+        if brut:
+            print("   TXT", re.sub(r"\s+", " ", H.unescape(re.sub(r"<(script|style).*?</\1>|<[^>]+>", " ", t, flags=re.S)))[:brut])
+        return t
+    page("https://onec.bcr.gob.sv/directorio-de-unidades-economicas-2011-2012/", 80, r"uploads|directorio|xls|pdf|zip|drive|econom", brut=1500)
+    page("https://onec.bcr.gob.sv/", 200, r"^(?!.*(facebook|twitter))")
+    page("https://www.srs.gob.sv/?p=1829", 120, brut=1500)
+    page("https://ssf.gob.sv/servicios/inf-publico/", 120, r"ssf", brut=800)
+    page("https://transparencia.mh.gob.sv/es/Temas/Ley_de_Acceso_a_la_Informacion_Publica/Marco_Presupuestario/Registro_de_ofertantes_y_contratistas.html", 60, r"download|xls|pdf", brut=1500)
+    t = page("https://www.comprasal.gob.sv/", 60)
+    print("   SCR", re.findall(r'<script[^>]+src="([^"]+)"', t))
+    print("   URL", sorted(set(re.findall(r'https?://[\w./-]+', t)))[:60])
+    t = page("https://dinac.gob.sv/", 60); print(t[:1300])
+    t = page(T + "/documentos/39-45", 0)
+    for s in re.findall(r"<script(?![^>]+src)[^>]*>(.*?)</script>", t, re.S):
+        if re.search(r"fetch|ajax|file_url", s): print("   JS", re.sub(r"\s+", " ", s)[:7000])
+    t = page(T + "/", 0)
+    for s in re.findall(r"<script(?![^>]+src)[^>]*>(.*?)</script>", t, re.S):
+        if re.search(r"fetch|ajax|categoria", s): print("   JS0", re.sub(r"\s+", " ", s)[:5000])
