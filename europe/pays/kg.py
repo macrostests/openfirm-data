@@ -276,6 +276,15 @@ def recolte(R):
 
 
 def sonde(R):
-    """Registre unifié des licences du sous-sol."""
-    P = R.Poli()
-    b = _essai(R, P, "https://mnr.gov.kg/ru/page/edinyi-reestr-licenzii"); y = b.decode("utf-8", "replace"); print("    cadres :", re.findall(r'(?i)<(?:iframe|embed|object)[^>]+>', y)[:5], "tableaux", y.count("<table"), "rangs", y.count("<tr"), flush=True); _liens(b, r"xls|pdf|doc|google|storage|reest")
+    """Registre unifié des licences du sous-sol et reprise du registre de l'UEEA."""
+    import io, time
+    P = R.Poli(); pd = R.pd
+    b = _essai(R, P, "https://mnr.gov.kg/ru/page/edinyi-reestr-licenzii")
+    for u in [x for x in sorted(set(re.findall(r'href="([^"]+\.xlsx)"', b.decode("utf-8", "replace")))) if "2026" in x]:
+        c, e, f = P.lire("https://mnr.gov.kg" + urllib.parse.quote(urllib.parse.unquote(u))); print("   ", c, len(f), urllib.parse.unquote(u)[-70:], flush=True)
+        if c == 200:
+            for n, d in pd.read_excel(io.BytesIO(f), sheet_name=None, header=None, dtype=str).items():
+                print("    feuille", n, d.shape, flush=True)
+                for r in d.head(6).fillna("").values.tolist():
+                    print("       ", [str(v)[:45] for v in r][:24], flush=True)
+    t = time.time(); r = _dem(R, P, f"/aggregate?collection={COL}", [{"$match": {"unifiedCountryCode.value": "KG"}}, {"$sort": {"_id": 1}}, {"$limit": 500}, {"$project": {"docStartDate": 1, "applicantDetails.businessEntityName": 1}}], t=120); print("    UEEA 500 :", None if r is None else len(r), f"{time.time() - t:.0f} s", flush=True)
