@@ -17,18 +17,15 @@ def sonde(R):
     tx = lambda b: re.sub(r"\s+", " ", H.unescape(re.sub(r"(?s)<(script|style).*?</\1>|<[^>]+>", " ", b.decode("utf-8", "replace"))))
     L = lambda b, u: list(dict.fromkeys((urllib.parse.urljoin(u, h)[:170], re.sub(r"<[^>]+>|\s+", " ", x).strip()[:40]) for h, x in re.findall(r'(?is)<a[^>]+href=["\']([^"\']+)["\'][^>]*>(.*?)</a>', b.decode("utf-8", "replace"))))
     y = lis("https://data.gov.mo/index.js?v=3.31", 0).decode("utf-8", "replace"); vu = set()
-    for m in re.finditer(r'(?<![a-zA-Z])api[,+)][^;]{0,110}', y):
-        if m.group(0)[:45] not in vu and "/" in m.group(0):
-            vu.add(m.group(0)[:45]); print("   >", m.group(0)[:125])
-    for u in ("https://api.data.gov.mo/platform/clause/user",):
+    for m in re.finditer(r'abrupt\("return",(.{0,230})', y):
+        t = re.split(r";case|\)\);", m.group(1))[0]
+        if "default)(" in t and re.search(r'"[^"]*/', t) and t not in vu:
+            vu.add(t); print("   >", t[:210])
+    c, e, b = P.lire("https://api.data.gov.mo/platform/clause/user"); t = re.sub(r"<[^>]+>|\\s+|&nbsp;", " ", json.loads(b)["data"]["content"])
+    for w in ("下載", "授權", "登入", "商業", "引用", "複製"):
+        print(w, [t[max(0, m.start() - 120):m.start() + 180] for m in list(re.finditer(w, t))[:2]])
+    for x in ("a031f588-692e-4067-9db2-c218e98f2eb7",):
         try:
-            c, e, b = P.lire(u); print(c, len(b), re.sub(r"<[^>]+>|\\s+", " ", b.decode("utf-8", "replace"))[:5000])
-        except Exception as x:
-            print(type(x).__name__, x)
-    T = []
-    for k in (1, 2):
-        q = {"page": k, "rows": 1000, "sortBy": "name", "orderBy": "asc", "file": False, "api": False, "url": False, "categoryId": "", "deptId": "", "fileType": "", "key": ""}
-        T += json.loads(P.lire("https://api.data.gov.mo/datadir/search", data=json.dumps(q).encode(), entetes={"Content-Type": "application/json", "Accept": "application/json"}, timeout=90)[2])["data"]["items"]
-    for v in T:
-        if v["id"][:8] in ("a031f588", "9725f212", "8b759bf6", "090c30c9"):
-            print(v["id"], json.dumps({a: str(w)[:700] for a, w in v.items() if a not in ("telePhone", "email")}, ensure_ascii=False))
+            c, e, b = P.lire(f"https://api.data.gov.mo/document/download/{x}?token=&isNeedFile=0&lang=TC"); print(c, e.get("Content-Type"), len(b), b[:3000].decode("utf-8", "replace"))
+        except Exception as z:
+            print(type(z).__name__, z)
