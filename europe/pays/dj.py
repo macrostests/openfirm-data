@@ -1,76 +1,39 @@
-"""Djibouti : recherche de listes officielles d'entreprises."""
-import json, re, urllib.parse
+"""Djibouti : établissements agréés par la Banque centrale, réunis à la base d'avant. Le registre (ODPIC) n'est pas en ligne, l'annuaire de la chambre de commerce demande un compte."""
+import hashlib, importlib.util, os, re
 
-MOTS = ["liste entreprises", "annuaire", "immatricul", "attributaire", "agrement", "fournisseurs", "societes", "repertoire"]
-
-
-def explore(R, P, base, mots):
-    try:
-        c, e, b = P.lire(base, timeout=40)
-    except R.Refus as x:
-        print("REFUS", x); return
-    except Exception as x:
-        print("ECHEC", base, type(x).__name__, str(x)[:120]); return
-    t = b.decode("utf-8", "replace"); ti = re.search(r"(?is)<title[^>]*>(.*?)</title>", t)
-    L = sorted({urllib.parse.urljoin(base, x) for x in re.findall(r"""href=["']([^"'#]+)""", t)})
-    L = [x for x in L if not re.search(r"\.(css|js|png|jpe?g|svg|ico|woff2?)(\?|$)|wp-json|xmlrpc|feed|^mailto|^tel|^java", x)]
-    print("==", base, c, len(b), (ti.group(1).strip()[:90] if ti else ""), len(L), "liens"); print("  ", " | ".join(x.replace(base, "/") for x in L[:110])[:4500])
-    if "wp-content" not in t:
-        return
-    vu = set()
-    for genre in ("media", "posts", "pages"):
-        for m in mots:
-            try:
-                c, e, b = P.lire(f"{base}wp-json/wp/v2/{genre}?per_page=60&_fields=date,link,source_url,title&search=" + urllib.parse.quote(m), timeout=60)
-                j = json.loads(b)
-            except R.Refus as x:
-                print("REFUS", x); return
-            except Exception as x:
-                print("  wp", genre, m, type(x).__name__); return
-            if not isinstance(j, list):
-                print("  wp", genre, c, str(j)[:120]); return
-            for q in j:
-                u = q.get("source_url") or q.get("link")
-                if u in vu or re.search(r"\.(png|jpe?g|webp|svg|mp4)$", u):
-                    continue
-                vu.add(u); print("  ", genre, e.get("X-WP-Total"), q["date"][:10], u.replace(base, "/")[:170])
+U = "https://banque-centrale.dj/les-etablissements-agrees/"
+GENRES = [("sigle", r"sigle"), ("cree", r"date de cr|agr[ée]ment"), ("capital", r"capital"), ("adresse", r"adresse|si[èe]ge"), ("nom", r"^nom$|raison")]
 
 
-def page(R, P, u, n=3500, tous=False):
-    try:
-        c, e, b = P.lire(u, timeout=90)
-    except R.Refus as x:
-        print("REFUS", x); return ""
-    except Exception as x:
-        print("ECHEC", u, type(x).__name__, str(x)[:120]); return ""
-    t = b.decode("utf-8", "replace"); L = sorted({urllib.parse.urljoin(u, x) for x in re.findall(r"""(?:href|src|action)=["']([^"'#]+)""", t)})
-    x = re.sub(r"(?is)<(script|style|svg|header|footer|nav)[^>]*>.*?</\1>", " ", t); x = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", x))
-    print("==", u, c, e.get("Content-Type"), len(b), "tables", t.count("<table"), "tr", t.count("<tr"), "ajax", sorted(set(re.findall(r"[\w/.:-]*(?:ajax|api/|directory|listing|airtable|forms)[\w/.?=-]*", t)))[:15])
-    L = [y for y in L if re.search(r"(?i)\.(pdf|xlsx?|csv|docx?)|annu|entrepr|list|electo|repert|membre|annonce|soci|directory|iframe|embed|google|ressort|btp", y) and not re.search(r"fonts\.g|\.css|\.js", y)] if not tous else L
-    print("  LIENS", " | ".join(L)[:3500]); print("  TEXTE", x[:n]); return t
+def voisin(n):
+    s = importlib.util.spec_from_file_location("pays_" + n, os.path.join(os.path.dirname(os.path.abspath(__file__)), n + ".py")); o = importlib.util.module_from_spec(s); s.loader.exec_module(o); return o
 
 
-def pdf(b, f="/tmp/dj.pdf"):
-    import subprocess
-    subprocess.run("which pdftotext >/dev/null || sudo apt-get install -y -qq poppler-utils", shell=True, check=True, stdout=subprocess.DEVNULL)
-    open(f, "wb").write(b); return subprocess.run(["pdftotext", "-layout", f, "-"], capture_output=True).stdout.decode("utf-8", "replace")
+def lignes(R, K):
+    c, e, b = R.Poli().lire(U); t = b.decode("utf-8", "replace"); O = []; T = re.findall(r"(?is)<table.*?</table>", t); print(f"[dj] Banque centrale : HTTP {c}, {len(T)} tableaux", flush=True)
+    for x in T:
+        L = [[K.net(y) for y in re.findall(r"(?is)<t[dh][^>]*>(.*?)</t[dh]>", r)] for r in re.findall(r"(?is)<tr.*?</tr>", x)]; L = [l for l in L if any(l)]
+        if not L:
+            continue
+        h = [next((g for g, r in GENRES if re.search(r, y, re.I)), None) for y in L[0]]; agrement = any(re.search(r"(?i)agr[ée]ment", y) for y in L[0]); print("[dj] tableau", h, len(L) - 1, "lignes", flush=True)
+        for l in L[1:]:
+            q = {g: v for g, v in zip(h, l) if g and v}; n = q.get("nom")
+            if not n or re.search(r"(?i)^western union", n):   # service d'un établissement déjà listé
+                continue
+            a = q.get("adresse"); an = (re.search(r"\b(19|20)\d\d\b", q.get("cree") or "") or [None])[0]
+            O.append(dict(numero="BCD-" + hashlib.sha1(re.sub(r"[^A-Z0-9]", "", n.upper()).encode()).hexdigest()[:10], nom=n, x_sigle=q.get("sigle"), x_annee_agrement=an if agrement else None, x_annee_creation=None if agrement else an, x_capital=(q["capital"] + " millions DJF") if q.get("capital") else None, x_adresse=a,
+                          ville=next((v for v in ("Tadjourah", "Ali Sabieh", "Balbala") if v in (a or "")), "Djibouti"), forme_brute=K.forme(n), individuelle=False if K.SOC.search(n) or not agrement or "pargne" in n else None))
+    return O
 
 
-def etat(R, cc):
-    import io
-    try:
-        o = R.r2().get_object(Bucket="openfirm-site", Key=f"_state/europe/{cc}/entreprises.parquet")["Body"].read(); d = R.pd.read_parquet(io.BytesIO(o)); print("BASE", cc, len(d), d["statut"].value_counts().to_dict(), d["source"].value_counts().head(15).to_dict(), d["licence"].value_counts().head(8).to_dict()); return d
-    except Exception as x:
-        print("BASE", cc, type(x).__name__, str(x)[:120])
+def recolte(R):
+    K = voisin("km"); d = R.pd.DataFrame(lignes(R, K)).drop_duplicates("numero")
+    if len(d) < 25:
+        raise RuntimeError(f"{len(d)} établissements seulement, page changée")
+    d["id"] = "dj:" + d["numero"]; d["pays"] = "dj"; d["statut"] = "actif"; d["activite_brute"] = "Établissement financier agréé"; d["source"] = "Banque centrale de Djibouti, établissements agréés"; d["licence"] = "licence non précisée"
+    print(f"[dj] {len(d)} établissements agréés", flush=True); d = K.garder_lei(R, "dj", d)
+    R.ecrire("dj", R.avec_ancienne("dj", d), {"source": "Banque centrale de Djibouti ; Banque mondiale ; GLEIF", "licence": "licence non précisée (Banque centrale) ; CC BY 4.0 ; CC0 1.0", "lu_le": "2027-01-01", "partiel": True, "note": "ce n'est pas le registre du commerce"})
 
 
 def sonde(R):
-    P = R.Poli()
-    for u, a, z in [("https://banque-centrale.dj/les-etablissements-agrees/", "", 14000), ("https://banque-comores.km/page/show/etablissements-de-credit", "", 9000), ("https://banque-comores.km/page/show/intermediaires-financiers", "", 9000)]:
-        try:
-            c, e, b = P.lire(u); t = b.decode("utf-8", "replace"); x = re.sub(r"(?is)<(script|style)[^>]*>.*?</\1>", " ", t); x = re.sub(r"<[^>]+>", "|", x); x = re.sub(r"[\s|]*\|[\s|]*", " | ", x)
-            print("==", u, c, len(x), [y for y in re.findall(r"""href=["']([^"'#]+)""", t) if re.search(r"(?i)\.(pdf|xlsx?|docx?)", y)][:20]); h = x.rfind("agréés") if "dj/" in u else 2000
-            for j in range(1500, min(len(x), z), 1000):
-                print(x[j:j + 1000])
-        except Exception as y:
-            print(type(y).__name__, str(y)[:200])
+    print(lignes(R, voisin("km")))
