@@ -102,6 +102,8 @@ def bulletin(P, a, n):
         x = b.decode("utf-8", "replace"); y = txt(x); lus += 1; r = bool(re.search(r"(?i)reactivació de la societat", y[:600])); liq = bool(re.search(r"(?i)societats que es troben", y[:600]))
         for p, nrt, l in tableaux(x):
             ajoute(p, nrt, l or liq, r, "t")
+        for q in re.findall(r"(?s)<p[^>]*>(.*?)</p>", re.sub(r"(?s)<table.*?</table>", "", x)) if liq else []:   # liste sans tableau : le début du paragraphe est la société
+            m = re.match(r"^[\s\-–•“\"«]*(?:Societat:? )?" + NOM + r"[”\"»]?\s?,? ?" + FO + r"\.?(?=\W|$)", txt(q)); p = m and propre(m.group(1), m.group(2)); p and ajoute(p, liq=True, mode="t")
         for m in PHRASE.finditer(y):
             p = propre(m.group(1), m.group(2)); p and ajoute(p, rea=r)
     return O, lus, len(L) == len(Z), len(L)
@@ -119,7 +121,14 @@ def numeros(P):   # dernier numéro de chaque année, liste publique du site
 
 def sonde(R):
     outils(); P = R.Poli(); N = numeros(P); print(N, sum(N.values()))
-    for a, n in ((38, 145), (38, 149), (37, 60), (36, 30), (33, 20), (30, 50), (28, 30), (26, 40), (20, 50), (10, 20)):
+    for i, d in (("038145", "GS"), ("028030", "GS")):
+        b = P.lire(f"{D}sumaris/{i[:3]}/{i}.pdf")[2]; import pypdf
+        L = list(dict.fromkeys(g for q in pypdf.PdfReader(io.BytesIO(b)).pages for x in (q.get("/Annots") or []) for g in re.findall(r"(?:doc=|Pagines/)(G[\w\-]+)", str(x.get_object().get("/A", {}).get("/URI")))))
+        for g in [g for g in L if g.startswith(d)][:30]:
+            c, e, h = P.lire(f"{D}{i}/html/{g}.html"); x = h.decode("utf-8", "replace")
+            if c == 200 and "es troben" in txt(x)[:400]:
+                print(i, g, len(x), re.sub(r"\s+", " ", x[x.find("liquidadors"):])[:1500])
+    for a, n in ((38, 145), (28, 30), (37, 100), (34, 60)):
         r = bulletin(P, a, n)
         if r is None:
             print(a, n, "absent"); continue
