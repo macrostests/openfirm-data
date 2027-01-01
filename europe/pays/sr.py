@@ -67,11 +67,10 @@ def sonde(R):
         i = g.locator("input:visible, select:visible, button:visible, a:visible"); print("##", t, g.url, "| tr", g.locator("tr").count(), "| champs", [(i.nth(k).evaluate("e => e.tagName + ' ' + (e.id || e.name || '')"), (i.nth(k).get_attribute("placeholder") or i.nth(k).inner_text() or "")[:40]) for k in range(min(40, i.count()))])
         print("texte", re.sub(r"\s+", " ", g.inner_text("body"))[:1000])
         while vu:
-            m, u, d, h = vu.pop(0); c, ct, b = rep.pop(0); print("  >", m, u[:250], str(d)[:500], {k: v[:60] for k, v in h.items()}); print("  <", c, ct, len(b), b[:900])
+            m, u, d, h = vu.pop(0); c, ct, b = rep.pop(0); print("  >", m, u[:250], str(d)[:500], {k: v[:60] for k, v in h.items()}); print("  <", c, ct, len(b), b[:1100] if b'dynamicschema' not in b[:900] else b'...' + b[-3500:])
     try:
-        g.goto(U, wait_until="domcontentloaded", timeout=120000); g.wait_for_timeout(30000); etat("page")
-        b = g.locator("button:visible").filter(has_text=re.compile("(?i)zoek|search|toon"))
-        if b.count():
-            b.first.click(); g.wait_for_timeout(12000); etat("recherche vide")
+        g.goto(U, wait_until="domcontentloaded", timeout=120000); g.wait_for_timeout(25000); vu.clear(); rep.clear()
+        for champ, v in (("Belastingplichtige", "bouw"), ("Belastingplichtige", "a"), ("Belastingplichtige", "N.V.")):
+            i = g.locator(f'input[name="BTW~{champ}"]:visible, input[id="BTW~{champ}"]:visible').first; i.fill(v); g.locator("button:visible", has_text="Filter toepassen").first.click(); g.wait_for_timeout(9000); etat(f"{champ}={v}")
     finally:
         n.close(); p.stop()
