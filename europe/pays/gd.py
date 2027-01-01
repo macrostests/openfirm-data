@@ -69,19 +69,28 @@ def voir(R, P, u, pages=(0, 1, 2), n=900):
 
 
 SUF = re.compile(r"(?i)\b(?:ltd|limited|inc|incorporated|llc|corp|corporation)\b")
+G = "https://gazettes.gov.gd/index.php/publications"
 
 
-def sonde(R):
-    P = R.Poli(); G = "https://gazettes.gov.gd/index.php/publications"; V = {}
-    for a in range(2015, 2027):
+def numeros(R, P):
+    V = {}
+    for a in range(2015, 2028):
         s = 0
         while True:
             c, b = lire(R, P, f"{G}/{a}" + (f"?start={s}" if s else "")); n = len(V); V.update({x[0]: a for x in liens(G, b) if "viewdocument" in x[0]})
             if c != 200 or len(V) == n or s > 200:
                 break
             s += len(V) - n
-    print("numéros", len(V), collections.Counter(V.values())); mots = collections.Counter(); k = 0
-    for u, a in list(V.items())[::9]:
+    return V
+
+
+def sonde(R):
+    import contextlib
+    P = R.Poli(); c, b = lire(R, P, "https://procurement.gov.gd/contract-award/"); t = texte(b); print(len(re.findall("Awarded to:", t)), [x[:70] for x in re.findall(r"Awarded to: (.{3,90}?) Amount", t)][:60]); s = b.decode("utf8", "replace"); i = s.find("Awarded to"); print(re.sub(r"\s+", " ", s[i - 900:i + 900]), [x for x in liens(G, b) if "page" in x[0] or "award" in x[0]][:12])
+    with contextlib.redirect_stdout(io.StringIO()):
+        V = numeros(R, P)
+    k = 0
+    for u, a in V.items():
         try:
             c, e, b = P.lire(u)
         except R.Refus as x:
@@ -90,7 +99,7 @@ def sonde(R):
             print(type(x).__name__); continue
         if b[:4] != b"%PDF":
             continue
-        t = "\n".join(p.get_text() for p in pdf(b)); k += 1; n = len(SUF.findall(t)); print(a, len(t), "suffixes", n, collections.Counter(x.upper() for x in re.findall(r"(?i)companies act|struck off|registrar of companies|amalgamat|alien|trade ?mark|dissol|winding.up|name of company", t)))
-        if n > 25:
-            i = SUF.search(t).start(); print("   >>", re.sub(r"\s+", " ", t[max(0, i - 600):i + 500]))
-    c, b = lire(R, P, "https://procurement.gov.gd/contract-award/"); print(texte(b)[800:3500])
+        t = re.sub(r"\s+", " ", "\n".join(p.get_text() for p in pdf(b))); fin = 0
+        for m in re.finditer(r"(?i)struck off the|registrar of companies|INSURANCE COMPANIES Name|has been granted the licen[sc]e", t):
+            if m.start() > fin:
+                n = len(SUF.findall(t[m.start():m.start() + 6000])); print(a, u[-60:], m[0], "suffixes après", n, "|", t[max(0, m.start() - 250):m.start() + 350] if k < 70 else ""); fin = m.start() + 3000; k += 1
