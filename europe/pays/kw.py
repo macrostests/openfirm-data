@@ -17,12 +17,12 @@ def morceaux(l):   # partie latine d'une ligne, coupée aux grands blancs
     return [re.sub(r"\s+", " ", c).strip(" -:") for c in re.split(r"\s{2,}", l.strip()) if c.strip(" -:")]
 
 
-CERT = (("x_certificat_qualite_koweit", r"Kuwait Quality Certi\w*"), ("x_usine_exportatrice", r"Exporting Factory"), ("x_certificat_qualite_international", r"International Qua\w+ Certi\w*"))
+CERT = (("x_certificat_qualite_koweit", r"(?i:Kuwait Quality Certi\w*)"), ("x_usine_exportatrice", r"(?i:Exporting Factory)"), ("x_certificat_qualite_international", r"(?i:International (?:Qua\w+ )?Certi\w*)"))
 paren = lambda s: re.sub(r"(^|\s)\)(?=\w)", r"\1(", s)
 
 
 def ville(v):
-    v = re.sub(r"(?i)\W*\b(bloc|block|scheme|plot)$", "", paren(v)); v = re.sub(r"(?i)\s*\(?\b(kabd|ship repair)\)?$", "", v) if "(" in v or ")" in v else v
+    v = re.sub(r"^(\w+)\((West|East)ern$", r"\2ern \1", v); v = re.sub(r"(?i)\W*\b(bloc|block|scheme|plot)$", "", paren(v)); v = re.sub(r"(?i)\s*\(?\b(kabd|ship repair)\)?$", "", v) if "(" in v or ")" in v else v
     for a, b in ((r"(?i)\bam[gh]+a?rah?\b", "Amghara"), (r"(?i)\bsh(?:uai|uia|uaib|uie)ba\b|\bShuiaba\b", "Shuaiba"), (r"(?i)\bsubhan\b", "Sabhan"), (r"(?i)\bsulaibia\b|\bsulabia\b", "Sulaibiya"), (r"(?i)\b(east|west)r?[er]+n\b", lambda m: m.group(1).title() + "ern"), (r"(?i)\bal[ -]?rai\b", "Al Rai"), (r"(?i)\bextention\b", "Extension"), (r"(?i)\bindustr?ial\b", "Industrial")):
         v = re.sub(a, b, v)
     return v[:1].upper() + v[1:] if 2 < len(v) < 40 else None
@@ -59,13 +59,13 @@ def lire_pai(R, P):
                     elif re.search(r"[A-Za-z]{2}", c):
                         nom.append(c)
                 deb = i + (lab + 1 if lab is not None else len(bloc))
-                if len(nom) > 1 and nom[0][0].islower():   # fin du titre de section
+                if len(nom) > 1 and re.match("[a-z]", nom[0]):   # fin du titre de section
                     nom = nom[1:]
                 nom = " ".join(nom); ce = {}
                 for c, x in CERT:
                     if re.search(x, nom):
                         ce[c] = "oui"; nom = re.sub(r"[^A-Za-z]*" + x, " ", nom)
-                nom = re.sub(r"^[^A-Za-z0-9(]+", "", paren(nom))
+                nom = re.sub(r"^.*(?:Primary Forms|and Mastics)\s+(?=\w)", "", re.sub(r"^[^A-Za-z0-9(]+", "", paren(nom)))
                 if not num:
                     continue
                 c1 = next((j for j, l in enumerate(bloc) if j and re.search(r"(?i)P\.? ?O\.? ?Box|Website|Tel\b|www|فتاه|سكاف|Products", l)), len(bloc))
@@ -153,7 +153,7 @@ def assembler(R):
             a = q; S.append(q)
         vus[q["numero"]] = a; vus.setdefault(k, a)
     d = R.pd.DataFrame(S); d["pays"] = "kw"; d["id"] = "kw:" + d["numero"]; d["statut"] = d["statut"].fillna("autre"); d["licence"] = "licence non précisée"
-    d["individuelle"] = R.pd.Series([False if re.search(r"(?i)\bco\b|compan|corporation|W\.?L\.?L|K\.?S\.?C|group|شركة|مجموعة", n) else None for n in d["nom"]], index=d.index, dtype=object)
+    d["individuelle"] = R.pd.Series([True if re.search(r"(?i)law(yer)? office|^law firm of|the lawyers|eisa alarbash", n) else False if re.search(r"(?i)\bco\b|compan|corporation|W\.?L\.?L|K\.?S\.?C|group|شركة|مجموعة", n) else None for n in d["nom"]], index=d.index, dtype=object)
     d["ville"] = d["ville"].where(~d["ville"].fillna("").str.contains(r"(?i)address|factory"))
     print("[kw] réunion :", len(T), "lignes lues,", len(d), "entreprises", d["source"].value_counts().to_dict(), "| part remplie", {c: int(d[c].notna().sum()) for c in d.columns}, "| numéros doubles", int(d["numero"].duplicated().sum()), flush=True)
     return d
@@ -161,11 +161,7 @@ def assembler(R):
 
 def sonde(R):
     d = assembler(R); g = d[d["numero"].str.match(r"PAI-")]; print("VILLES", g["ville"].value_counts(dropna=False).head(50).to_dict())
-    for q in list(g.iloc[5::30].itertuples()) + list(g[g["x_usine_exportatrice"].notna()].iloc[::12].itertuples()) + list(g[(g["nom"].str.len() > 75) | ~g["nom"].str.match("[A-Z0-9]")].head(40).itertuples()):
-        print(q.numero, "|", q.nom, "|", str(q.activite_brute)[:50], "|", q.ville, "|", q.x_adresse, "|", q.x_edition_guide)
-    for s, h in d[~d["numero"].str.match(r"PAI-")].groupby("source"):
-        if "Env" in s or "Invest" in s:
-            print(s); [print(a[:50], "|", str(b)[:50], "|", c) for a, b, c in zip(h["nom"], h["activite_brute"], h["x_adresse"])][:30]
+    print({c: int(d[c].notna().sum()) for c in d.columns if c.startswith("x_")}, [n for n in g["nom"] if re.search("(?i)certi|exporting|primary|mastic", n) or not re.match("[A-Z]", n)][:40])
 
 
 def recolte(R):
