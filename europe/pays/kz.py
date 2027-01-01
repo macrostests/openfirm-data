@@ -184,7 +184,10 @@ def recolte(R):
     print("[kz] formes", d["forme_brute"].value_counts().to_dict(), "; individuelles", int(d["individuelle"].sum()), "; noms vides", int(d["nom"].fillna("").eq("").sum()))
     R.r2().download_file("openfirm-site", "_state/europe/kz/entreprises.parquet", "/tmp/kz0.parquet"); a = pd.read_parquet("/tmp/kz0.parquet"); print("[kz] base d'avant", len(a), "actives", int((a["statut"] == "actif").sum()))
     a = a[~a["source"].isin([SRC_SBR, SRC_GZ])]   # centre financier d'Astana et LEI : gardés ; à numéro égal, leur ligne (statut connu) prime
-    par_num = a[a["lei"].notna() & ~a["id"].isin(set(d["id"])) & a["numero_registre"].isin(set(d["numero"]))]; d["lei"] = d["numero"].map(dict(zip(par_num["numero_registre"], par_num["lei"])))
+    R.r2().download_file("openfirm-site", "_state/europe/monde/lei.parquet", "/tmp/lei.parquet"); g = pd.read_parquet("/tmp/lei.parquet"); g = g[g["Entity.LegalAddress.Country"].fillna("").str.upper().eq("KZ")]   # LEI et statut relus à la source à chaque passage
+    g = g.assign(bin=g["Entity.RegistrationAuthority.RegistrationAuthorityEntityID"].fillna("").astype(str).str.replace(r"\D", "", regex=True)); g = g[g["bin"].isin(set(d["numero"]))].drop_duplicates("bin").set_index("bin")
+    d["lei"] = d["numero"].map(g["LEI"]); d["statut"] = d["numero"].map(g["Entity.EntityStatus"].map({"ACTIVE": "actif", "INACTIVE": "radie"})).fillna("autre"); par_num = a[a["source"].fillna("").str.startswith("GLEIF") & a["lei"].isin(set(g["LEI"]))]
+    print(f"[kz] reliées à un LEI par le numéro {len(g)}, statuts {d['statut'].value_counts().to_dict()}")
     a = a[~a["id"].isin(set(par_num["id"]))]; x = d.set_index("id"); m = a["id"].isin(set(d["id"])); a = a.copy()
     for c in [c for c in d.columns if c.startswith("x_")]:
         a[c] = a["id"].map(x[c])
