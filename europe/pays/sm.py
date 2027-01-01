@@ -97,3 +97,11 @@ def recolte(R):
     d = R.avec_ancienne("sm", d)
     R.ecrire("sm", d, {"source": SRC, "licence": LIC, "lu_le": R.time.strftime("%Y-%m-%d"), "partiel": True, "note": "annuaire officiel des opérateurs économiques en activité (sociétés et individuels), sans les radiés ; « individuelle » déduit de la forme juridique dans le nom"})
     L.fini()
+
+
+def sonde(R):
+    P = R.Poli()
+    for a, n in (("sm0", 2), ("sm0", 3), ("sm0", 48), ("sm2", 2), ("sm0", 1)):
+        c, e, b = P.lire(f"{B}/annuario-imprese/ricerca/?text-coe={a}&your-page={n}&your-per_page=20"); x = b.decode("utf-8", "replace"); k = x.find('id="ts-camcom-card-list"')
+        print(a, n, c, len(b), k, len(re.findall(r"/annuario-imprese/scheda/", x)), len(re.findall('info-box-title', x)), txt(x[k:k + 9000])[:300] if k > 0 else txt(x[x.find("<main"):])[:600])
+    print(sorted((R.r2_json("sm-avance/etat.json") or {}).get("file", []))[:3], (R.r2_json("sm-avance/etat.json") or {}).get("file", [])[:3])
