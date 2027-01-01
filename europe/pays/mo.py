@@ -16,13 +16,10 @@ def sonde(R):
         return b
     tx = lambda b: re.sub(r"\s+", " ", H.unescape(re.sub(r"(?s)<(script|style).*?</\1>|<[^>]+>", " ", b.decode("utf-8", "replace"))))
     L = lambda b, u: list(dict.fromkeys((urllib.parse.urljoin(u, h)[:170], re.sub(r"<[^>]+>|\s+", " ", x).strip()[:40]) for h, x in re.findall(r'(?is)<a[^>]+href=["\']([^"\']+)["\'][^>]*>(.*?)</a>', b.decode("utf-8", "replace"))))
-    x = lis("https://data.gov.mo/", 0).decode("utf-8", "replace"); print(x[1800:])
-    for j in re.findall(r'src=["\']?([^"\' >]+[.]js[^"\' >]*)', x):
-        j = urllib.parse.urljoin("https://data.gov.mo/", j)
-        if "webmap" not in j:
-            y = lis(j, 0).decode("utf-8", "replace"); print(sorted(set(re.findall(r'["\'`]((?:https?://[a-zA-Z.]*gov\.mo[^"\'`]{0,80})|/?[a-zA-Z0-9_./-]*(?:api|dataset|Dataset|search|download)[a-zA-Z0-9_./?=-]*)["\'`]', y)))[:150])
-            print([y[max(0, m.start() - 150):m.start() + 200] for m in re.finditer("登入|授權|使用條款", y)][:6])
-    for u in ("https://www.macaotourism.gov.mo/zh-hant/terms-and-conditions", "https://www.ihm.gov.mo/zh/terms-of-use", "https://www.ihm.gov.mo/zh/copyright"):
-        print(tx(lis(u, 0))[-2500:])
-    for u in ("https://www.macaotourism.gov.mo/zh-hant/dining/restaurant", "https://www.ihm.gov.mo/zh/node-207", "https://www.dsal.gov.mo/zh_tw/standard/index.html", "https://www.ipim.gov.mo/en", "https://www.dsedt.gov.mo/zh_MO/web/public/pg_lct_qe?_refresh=true", "https://www.dsedt.gov.mo/zh_MO/web/public/pg_ead_e?_refresh=true"):
-        b = lis(u, 0); print(tx(b)[-700:]); print([q for q in L(b, u) if re.search(r"(?i)名單|名錄|清單|查詢|准照|牌照|職業介紹|中介|page=|director|member|list|xls|pdf|/restaurant/", q[1] + q[0])][:45])
+    y = lis("https://data.gov.mo/index.js?v=3.31", 0).decode("utf-8", "replace")
+    for w in ("searchDataList", "/datadir/downloadSingleFile", "/datadir/search", "fetchCategoryData", "\\\\u767b\\\\u5165|登入", "\\\\u6388\\\\u6b0a|授權|使用條款", "https?://[a-z.]*data[.]gov[.]mo", "isLogin|needLogin|noLogin"):
+        k = list(re.finditer(w, y)); print("==", w, len(k)); [print("   ", y[max(0, m.start() - 350):m.start() + 450]) for m in k[:3]]
+    print(sorted(set(re.findall(r'concat\([^()]{0,60}["\']([^"\']*/[^"\']+)["\']', y)))[:80])
+    print(sorted(set(re.findall(r'["\'](/?(?:datadir|document|data|api|search|menu|user|category|resource|dictionary)/[a-zA-Z0-9_/?=&.-]+)["\']', y)))[:120])
+    for u in ("https://www.ihm.gov.mo/zh/terms-of-use", "https://www.iam.gov.mo/c/copyright", "https://www.dsscu.gov.mo/zh-hant/disclaimer"):
+        t = tx(lis(u, 0)); i = t.find("再發佈、複製"); print(t[i:i + 900])
