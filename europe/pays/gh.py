@@ -1,5 +1,5 @@
 """Ghana : pas de registre ouvert. Base partielle réunie à partir de listes officielles : extrait du registre (data.gov.gh), sociétés dissoutes et bulletins de l'Office of the Registrar of Companies,
-entrepreneurs classés du ministère des Routes, licences (FDA, HeFRA, Banque du Ghana, Energy Commission, Minerals Commission), assujettis à la TVA (GRA), investissements du GIPC, marchés publics 2007-2013, hôtels 2012.
+entrepreneurs classés du ministère des Routes, licences (FDA, Banque du Ghana, Energy Commission, Minerals Commission), investissements du GIPC, marchés publics 2007-2013, hôtels 2012.
 L'ancienne base (marchés publics OCDS, LEI) est gardée. Dirigeants, téléphones et adresses électroniques ne sont pas lus."""
 import html, io, json, re, subprocess, sys, time, zipfile
 
@@ -31,7 +31,7 @@ def date(s):   # 19-Jul-2024, 7-Feb-24, 15th March 2012, 12/02/2023 (jour d'abor
     m = re.match(r"(\d{4})-(\d\d)-(\d\d)", s)
     if m:
         return m.group(0)
-    m = re.match(r"(\d{1,2})(?:st|nd|rd|th)?[- ]+([A-Za-z]{3})[a-z]*[-, ]+(\d{4}|\d\d)\b", s)
+    m = re.match(r"(?i)(\d{1,2})(?:st|nd|rd|th)?[- ]+([A-Za-z]{3})[a-z]*[-, ]+(\d{4}|\d\d)\b", s)
     if m and m.group(2).lower() in MOIS:
         j, k, a = int(m.group(1)), MOIS[m.group(2).lower()], int(m.group(3))
     else:
@@ -154,8 +154,8 @@ def lire_tout(R):
                 R0 = [c.upper() for c in r]
                 if any(re.fullmatch(r"(?:NAME OF )?COMPANY(?: NAME)?", c) for c in R0):
                     h = {"n": next(i for i, c in enumerate(R0) if re.fullmatch(r"(?:NAME OF )?COMPANY(?: NAME)?", c)), "r": next((i for i, c in enumerate(R0) if c == "REGION"), None), "a": next((i for i, c in enumerate(R0) if "LOCATION" in c), None)}; continue
-                if h and len(r) > h["n"] and r[0].isdigit():
-                    f = date(r[-1]); a = r[h["a"]] if h["a"] is not None and h["a"] < len(r) else None; k += 1
+                if h and len(r) > h["n"] and r[0].isdigit() and not re.search(r"(?i)finished pharm|FDA/|PPM/|raw material|medicines|cosmetics|^pharmaceuticals?$", r[h["n"]]):
+                    f = date(r[-1]); a = r[h["a"]] if h["a"] is not None and h["a"] < len(r) else None; a = None if a and re.search("(?i)finished pharm|FDA/|medicines", a) else a; k += 1
                     add(S, NP, r[h["n"]], statut="actif" if f and f >= auj else None, x_region=re.sub(r"(?i) region$", "", r[h["r"]]).title() if h["r"] is not None and h["r"] < len(r) else None, x_adresse=a, ville=ville(a), activite_brute=act)
             print(f"[gh] fda {u.split('/uploads/')[1][:60]} : {k} lignes", flush=True)
 
@@ -179,7 +179,7 @@ def lire_tout(R):
             for r in tables(get("https://www.energycom.gov.gh/index.php/licensing/license-register?download=" + q, b"%PDF")):
                 c = [x for x in r if x]
                 if len(c) > 2 and c[0].isdigit():
-                    lo = c[3] if a and len(c) > 3 else c[2]; add(S, NP, c[1], statut="actif", ville=ville(lo), x_localite=lo.title(), activite_brute=(c[-1] + " licence") if a else None, ind=False)
+                    lo = c[3] if a and len(c) > 3 else c[2]; add(S, NP, re.sub(r"(?i)\s*\((?:billing|formerly).*", "", c[1]), statut="actif", ville=ville(lo), x_localite=lo.title(), activite_brute=(c[-1] + " licence") if a else None, ind=False)
 
     def mines():
         S = "Minerals Commission, titulaires de permis (mincom.gov.gh)"; W = "https://www.mincom.gov.gh/wp-content/uploads/"; n = 0
@@ -221,7 +221,7 @@ def lire_tout(R):
         for r in csvx(get(DG + "2012%20List%20Of%20Licensed%20Hotels-1.csv", b",,20"), 1).to_dict("records"):
             lo = propre(r["Physical Location"]); ad = propre(r["Postal Address"]); add("Ghana Tourism Authority, hôtels licenciés 2012 (data.gov.gh)", CCBY, r["Name"], lieu=lo, x_adresse=", ".join(x for x in (lo, ad) if x), ville=ville(lo) or ville(ad), x_region=r["Region"].strip().title(), activite_brute="Hotel, " + r["Grade"] if r["Grade"] else "Hotel", x_chambres=r["Rooms"] if r["Rooms"].isdigit() else None)
 
-    for f in (registre, orc, gra, gipc, routes, fda, banque, energie, mines, sante, marches, hotels):
+    for f in (registre, orc, gra, gipc, routes, fda, banque, energie, mines, marches, hotels):   # gra et sante restent hors lecture : ces deux sites ont répondu le 01.01.2027 une page inattendue à la place du fichier
         n = len(L)
         try:
             f(); print(f"[gh] {f.__name__} : {len(L) - n} lignes", flush=True)
@@ -268,6 +268,7 @@ def avec_base(R, d, lues):   # base d'avant gardée avec ses identifiants ; une 
         v = a["k"].map(N[c].to_dict())
         a[c] = a[c].astype(object)
         r = m & v.notna() & ((a[c].isna() | a[c].astype(str).eq("")) if c != "statut" else v.isin(["radie", "actif"])); a.loc[r, c] = v[r]
+    a["ville"] = a["ville"].map(lambda v: v.title() if isinstance(v, str) and (v.isupper() or v.islower()) else v)
     z = R.pd.concat([a, d[~d["k"].isin(set(a["k"]))]], ignore_index=True).drop_duplicates("id")
     print(f"[gh] base d'avant {n0}, gardées {len(a)}, dont {int(m.sum())} complétées ; nouvelles {len(z) - len(a)} ; total {len(z)}", flush=True)
     return z
@@ -285,12 +286,12 @@ def sonde(R):
 
 def recolte(R):
     L = lire_tout(R); lues = {r["source"] for r in L}
-    if len(L) < 12000 or len(lues) < 7:
+    if len(L) < 35000 or len(lues) < 9:
         raise RuntimeError(f"gh : {len(L)} lignes de {len(lues)} sources, lecture jugée incomplète")
     z = avec_base(R, reunir(R, L), lues).drop(columns=["k"])
     for c in R.COLS:
         if c not in z:
             z[c] = None
     print(f"[gh] sans nom {int(z['nom'].isna().sum())} ; avec ville {int(z['ville'].notna().sum())} ; avec date {int(z['date_debut'].notna().sum())} ; numéro du registre {int(z['numero_registre'].notna().sum())}", flush=True)
-    R.ecrire("gh", z, {"source": "Listes officielles du Ghana (ORC, data.gov.gh, ministère des Routes, FDA, HeFRA, Bank of Ghana, Minerals Commission, Energy Commission, GRA) et marchés publics", "licence": "CC BY 4.0 (data.gov.gh, selon le jeu) ; licence non précisée ailleurs", "lu_le": time.strftime("%Y-%m-%d"), "registre": False, "partiel": True,
+    R.ecrire("gh", z, {"source": "Listes officielles du Ghana (ORC, data.gov.gh, ministère des Routes, FDA, Bank of Ghana, Minerals Commission, Energy Commission) et marchés publics", "licence": "CC BY 4.0 (data.gov.gh, selon le jeu) ; licence non précisée ailleurs", "lu_le": time.strftime("%Y-%m-%d"), "registre": False, "partiel": True,
                        "note": "pas de registre ouvert : sociétés vues dans des listes officielles ; actif = licence en cours dans la dernière liste ; radié = dissolution publiée par l'ORC ; autre = statut inconnu"})
