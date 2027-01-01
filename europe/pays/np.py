@@ -72,38 +72,55 @@ def pdf(P, u, montre=0):
     return t
 
 
+LAT = re.compile(r"[A-Za-z]{3}")
+DEV = re.compile(r"[\u0900-\u097f]")
+net = lambda v: re.sub(r"\s+", " ", str(v or "")).strip()
+
+
+def grilles(b):
+    """Lignes [n°, nom, lieu, capital...] des tableaux d'industries d'un PDF ; les pages tournées (texte à l'envers) sont redressées."""
+    import io, pdfplumber
+    with pdfplumber.open(io.BytesIO(b)) as d:
+        for i, p in enumerate(d.pages):
+            for T in p.extract_tables():
+                if sum(net(c)[::-1].startswith(("No. of Emp", "Fixed Cap", "Working Cap")) for l in T for c in l) >= 2:
+                    T = [[net(c)[::-1] for c in r] for r in zip(*T)]; T = [l[::-1] for l in T]
+                for l in T:
+                    o = []
+                    for c in map(net, l):
+                        if not c: continue
+                        if o and (o[-1].startswith(c) or c.startswith(o[-1])) and not re.fullmatch(r"[\d,.]+", c): o[-1] = max(o[-1], c, key=len)
+                        elif not (o and o[-1] == c): o.append(c)
+                    yield i + 1, o
+            p.flush_cache()
+
+
+def industries(b):
+    for i, o in grilles(b):
+        if len(o) >= 5 and re.fullmatch(r"\d{1,4}\.?", o[0]) and LAT.search(o[1]) and re.fullmatch(r"[A-Za-z .,()-]{4,40}", o[2]) and re.search(r"^[\d,.]{4,}$", o[3].replace(" ", "")):
+            yield i, o
+
+
 def sonde(R):
-    import subprocess, io, urllib.request, collections
+    import subprocess, io, collections
     subprocess.run("which pdftotext || sudo apt-get install -y -qq poppler-utils >/dev/null 2>&1; pip install -q pdfplumber", shell=True)
-    import pdfplumber
     P = R.Poli()
-    for h in ("www.nrb.org.np", "nrb.org.np"):
-        try:
-            with urllib.request.urlopen(urllib.request.Request(f"https://{h}/robots.txt", headers=R.UA), timeout=40) as r: print("robots", h, r.status, r.headers.get("Content-Type"), r.read(400))
-        except Exception as x: print("robots", h, type(x).__name__, str(x)[:200])
     try:
-        for u in ("https://foreignjob.dofe.gov.np/Home/GetStatus?flag=1", "https://foreignjob.dofe.gov.np/Home/Get_RecruitmentAgency?PermissionNo=&Name=&StatusID="):
-            c, e, b = P.lire(u); j = json.loads(b); print("dofe", c, len(b), len(j), list(j[0]), collections.Counter(str(q.get("statusName")) for q in j)); print({k: (v if k in ("permissionNo", "name", "address", "statusName", "id") else R.masque(v)) for k, v in j[0].items()})
-    except Exception as x: print("dofe", type(x).__name__, x)
-    try:
-        t = P.lire("https://blacklist.ppmo.gov.np/assets/index-CzPRxb9j.js")[2].decode("utf-8", "replace"); print("ppmo", sorted(set(re.findall(r"\$\{\w+\}(/[\w/?=&${}.-]+)", t)))[:40])
-    except Exception as x: print("ppmo", x)
-    for q in ("ocr nepal company", "nepal company registrar", "nepal company names dataset", "nepal pan number dataset", "nepal registered companies scraper", "camis ocr nepal"):
-        try:
-            j = json.loads(P.lire("https://api.github.com/search/repositories?per_page=15&q=" + urllib.parse.quote(q))[2]); print("gh", q, j["total_count"], [(z["full_name"], z["size"], (z["license"] or {}).get("spdx_id"), (z["description"] or "")[:70]) for z in j["items"]])
-        except Exception as x: print("gh", q, x)
-    try:
-        t = P.lire("https://doind.gov.np/")[2].decode("utf-8", "replace"); print("stat", [(re.sub(r"\s+", " ", re.sub("<[^>]+>", " ", q)).strip()[:80], l) for l, q in re.findall(r'(?s)<a\b[^>]*href="([^"]+)"[^>]*>(.*?)</a>', t) if re.search("(?i)statistic|तथ्याङ्क|archiving", l + q)])
-        t = P.lire("https://doind.gov.np/archiving?cat_id=16")[2].decode("utf-8", "replace"); print("arch", [(re.sub(r"\s+", " ", re.sub("<[^>]+>", " ", q)).strip()[:80], l) for l, q in re.findall(r'(?s)<a\b[^>]*href="([^"]+)"[^>]*>(.*?)</a>', t) if re.search("(?i)statis|pdf|page", l + q)][:80])
+        t = P.lire("https://www.doind.gov.np/industrial-statistics")[2].decode("utf-8", "replace"); print("stat", len(t), [(net(re.sub("<[^>]+>", " ", q))[:60], l) for l, q in re.findall(r'(?s)<a\b[^>]*href="([^"]+)"[^>]*>(.*?)</a>', t) if re.search(r"(?i)statist|uploads/notices|page=", l + q)])
+        for v in ("25008252-098f-4f8a-b335-d49c12158862", "60dc6190-a139-49ec-a84d-9cce8ab55ddc"):
+            t = P.lire("https://doind.gov.np/detail/" + v)[2].decode("utf-8", "replace"); print(v, re.findall(r'["\']([^"\']+\.(?:pdf|xlsx?|docx?))["\']', t)[:6])
     except Exception as x: print("stat", x)
-    for n in ("2025020420250239", "20260225122533930", "20240107171617414", "20210424190332609", "20210424175309817", "20210424172552267"):
+    for u in ("/info/company-list", "/status-counts", "/info/corruption-list"):
         try:
-            c, e, b = P.lire("https://doind.gov.np/uploads/notices/Notices-" + n + ".pdf", timeout=300); d = pdfplumber.open(io.BytesIO(b)); H = {}
-            for i, p in enumerate(d.pages):
-                for T in p.extract_tables():
-                    if len(T) > 4 and len(T[0]) > 4:
-                        k = len(T[0]); H.setdefault(k, []).append((i + 1, len(T)))
-                        if len(H[k]) in (1, 4): print(n, "p", i + 1, k, "col", len(T), "l", [[re.sub(r"\s+", " ", str(z or ""))[:28] for z in l] for l in T[:3]])
-                p.flush_cache()
-            print(n, {k: (len(v), sum(q[1] for q in v), v[0][0], v[-1][0]) for k, v in H.items()}, flush=True)
+            c, e, b = P.lire("https://blacklist.ppmo.gov.np/api" + u); j = json.loads(b); d = j.get("data", j); d = d.get("data") or d.get("items") or d if isinstance(d, dict) else d; print("ppmo", u, c, len(b), {k: str(v)[:80] for k, v in j.items() if k != "data"}, len(d), list(d[0]) if isinstance(d, list) and d else str(d)[:300], collections.Counter(str(q.get("status")) for q in d) if isinstance(d, list) else "")
+        except Exception as x: print("ppmo", u, type(x).__name__, x)
+    for u in ("https://www.nrb.org.np/contents/uploads/2026/11/List-of-FX-Licensed-Entities-Ashoj-2083.pdf", "https://www.nrb.org.np/fiu/goaml-member-list-mangshir-2081", "https://www.nrb.org.np/contents/uploads/2025/04/Additions-to-Standing-List-for-2081.82.pdf"):
+        pdf(P, u, 14)
+    voir(R, P, "https://www.nrb.org.np/gsd/standing-list-2083-84-nepal-rastra-bank/", 300, r"(?i)\.pdf|\.xls")
+    for n in "2025020420250239 20260225122533930 20211126104354967 20210424190332609 20210424175309817 202104241751527 20210424175040797 2021042417484791 20210424174705980 2021042417452673 20210424174026606 20210424172552267".split():
+        try:
+            b = P.lire("https://doind.gov.np/uploads/notices/Notices-" + n + ".pdf", timeout=300)[2]; L = list(industries(b)); G = list(grilles(b)) if not L or n.startswith("2026") else []
+            print(n, "industries", len(L), "p", L[0][0] if L else "", L[-1][0] if L else "", "forme société", sum(bool(re.search(r"(?i)\bltd|limited|pvt", q[1][1])) for q in L), [q[1][:5] for q in L[:3] + L[len(L) // 2:len(L) // 2 + 3]], flush=True)
+            if G: print("   grille", [o[:7] for i, o in G if o and re.match(r"\d", o[0])][20:24])
+        except R.Refus as x: print(x); break
         except Exception as x: print(n, type(x).__name__, x)
