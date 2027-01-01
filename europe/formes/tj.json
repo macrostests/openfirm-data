@@ -1,11 +1,35 @@
 [
 {
+"forme": "ООО",
+"libelle": "ООО",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 2946,
+"actives": 45
+},
+{
 "forme": "(entreprise, forme non précisée)",
 "libelle": "(entreprise, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
 "total": 427,
 "actives": 0
+},
+{
+"forme": "ЗАО",
+"libelle": "ЗАО",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 242,
+"actives": 21
+},
+{
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 146,
+"actives": 13
 },
 {
 "forme": "Limited Liability Company",
@@ -16,6 +40,14 @@
 "actives": 0
 },
 {
+"forme": "ГУП",
+"libelle": "ГУП",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 45,
+"actives": 3
+},
+{
 "forme": "Limited Company",
 "libelle": "Limited Company",
 "categorie": "LIMITEE",
@@ -24,12 +56,36 @@
 "actives": 0
 },
 {
-"forme": "(société, forme non précisée)",
-"libelle": "(société, forme non précisée)",
+"forme": "Филиал",
+"libelle": "Филиал",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 27,
+"actives": 1
+},
+{
+"forme": "МКФ",
+"libelle": "МКФ",
+"categorie": "FONDATION",
+"elf": null,
+"total": 24,
+"actives": 21
+},
+{
+"forme": "ОАО",
+"libelle": "ОАО",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 9,
+"actives": 5
+},
+{
+"forme": "Представительство",
+"libelle": "Представительство",
 "categorie": "AUTRE",
 "elf": null,
-"total": 12,
-"actives": 12
+"total": 3,
+"actives": 0
 },
 {
 "forme": "Limited Liability Partnership",

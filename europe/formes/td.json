@@ -20,7 +20,7 @@
 "libelle": "SARL",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 680,
+"total": 724,
 "actives": 485
 },
 {
@@ -28,7 +28,7 @@
 "libelle": "SA",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 88,
+"total": 98,
 "actives": 52
 },
 {
@@ -40,17 +40,33 @@
 "actives": 37
 },
 {
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 30,
+"actives": 6
+},
+{
 "forme": "SAS",
 "libelle": "SAS",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 21,
+"total": 23,
 "actives": 19
+},
+{
+"forme": "Établissement",
+"libelle": "Établissement",
+"categorie": "AUTRE",
+"elf": null,
+"total": 18,
+"actives": 0
 },
 {
 "forme": "GIE",
 "libelle": "GIE",
-"categorie": "AUTRE",
+"categorie": "PERSONNES",
 "elf": null,
 "total": 12,
 "actives": 11
@@ -64,12 +80,12 @@
 "actives": 10
 },
 {
-"forme": "(société, forme non précisée)",
-"libelle": "(société, forme non précisée)",
-"categorie": "AUTRE",
+"forme": "(entreprise individuelle)",
+"libelle": "(entreprise individuelle)",
+"categorie": "INDIVIDUELLE",
 "elf": null,
 "total": 6,
-"actives": 6
+"actives": 0
 },
 {
 "forme": "SASU",

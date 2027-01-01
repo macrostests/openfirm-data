@@ -1,18 +1,42 @@
 [
 {
-"forme": "(entreprise, forme non précisée)",
-"libelle": "(entreprise, forme non précisée)",
-"categorie": "AUTRE",
-"elf": null,
-"total": 14453,
-"actives": 0
-},
-{
 "forme": "Sociedad de Responsabilidad Limitada",
 "libelle": "Sociedad de Responsabilidad Limitada",
 "categorie": "LIMITEE",
 "elf": "XE7O",
-"total": 10368,
+"total": 6286,
+"actives": 0
+},
+{
+"forme": "(entreprise, forme non précisée)",
+"libelle": "(entreprise, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 5437,
+"actives": 0
+},
+{
+"forme": "Comerciante individual",
+"libelle": "Comerciante individual",
+"categorie": "INDIVIDUELLE",
+"elf": "E7JZ",
+"total": 3992,
+"actives": 0
+},
+{
+"forme": "Sociedad de Responsabilidad Limitada de Capital Variable",
+"libelle": "Sociedad de Responsabilidad Limitada de Capital Variable",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 3207,
+"actives": 0
+},
+{
+"forme": "Sociedad Anónima de Capital Variable",
+"libelle": "Sociedad Anónima de Capital Variable",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 3063,
 "actives": 0
 },
 {
@@ -20,7 +44,55 @@
 "libelle": "Sociedad Anónima",
 "categorie": "ACTIONS",
 "elf": "JUDZ",
-"total": 5849,
+"total": 2284,
+"actives": 0
+},
+{
+"forme": "Asociación",
+"libelle": "Asociación",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 586,
+"actives": 0
+},
+{
+"forme": "Fundación",
+"libelle": "Fundación",
+"categorie": "FONDATION",
+"elf": null,
+"total": 396,
+"actives": 0
+},
+{
+"forme": "Cooperativa",
+"libelle": "Cooperativa",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 298,
+"actives": 0
+},
+{
+"forme": "Corporation",
+"libelle": "Corporation",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 113,
+"actives": 0
+},
+{
+"forme": "Organismo público",
+"libelle": "Organismo público",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 79,
+"actives": 0
+},
+{
+"forme": "Limited",
+"libelle": "Limited",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 41,
 "actives": 0
 },
 {
@@ -28,39 +100,47 @@
 "libelle": "Sociedad Anónima",
 "categorie": "ACTIONS",
 "elf": "JUDZ",
-"total": 35,
-"actives": 27
+"total": 29,
+"actives": 29
+},
+{
+"forme": "Sucursal",
+"libelle": "Sucursal",
+"categorie": "AUTRE",
+"elf": null,
+"total": 22,
+"actives": 0
 },
 {
 "forme": "(société, forme non précisée)",
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 25,
-"actives": 24
+"total": 20,
+"actives": 19
 },
 {
 "forme": "12F9",
 "libelle": "Sociedades de Capital Variable",
 "categorie": "AUTRE",
 "elf": "12F9",
-"total": 12,
-"actives": 9
-},
-{
-"forme": "Sociedad por Acciones Simplificada",
-"libelle": "Sociedad por Acciones Simplificada",
-"categorie": "ACTIONS",
-"elf": null,
-"total": 9,
-"actives": 0
+"total": 8,
+"actives": 8
 },
 {
 "forme": "XE7O",
 "libelle": "Sociedad de Responsabilidad Limitada",
 "categorie": "LIMITEE",
 "elf": "XE7O",
-"total": 7,
-"actives": 6
+"total": 4,
+"actives": 4
+},
+{
+"forme": "Sociedad por Acciones Simplificada",
+"libelle": "Sociedad por Acciones Simplificada",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 2,
+"actives": 0
 }
 ]

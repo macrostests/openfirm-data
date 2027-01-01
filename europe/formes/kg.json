@@ -1,5 +1,45 @@
 [
 {
+"forme": "ИП",
+"libelle": "ИП",
+"categorie": "INDIVIDUELLE",
+"elf": null,
+"total": 24349,
+"actives": 0
+},
+{
+"forme": "ОсОО",
+"libelle": "ОсОО",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 21369,
+"actives": 0
+},
+{
+"forme": "Учреждение – республиканский бюджет",
+"libelle": "Учреждение – республиканский бюджет",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 2680,
+"actives": 0
+},
+{
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1073,
+"actives": 90
+},
+{
+"forme": "Учреждение - местные бюджеты",
+"libelle": "Учреждение - местные бюджеты",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 888,
+"actives": 0
+},
+{
 "forme": "(entreprise, forme non précisée)",
 "libelle": "(entreprise, forme non précisée)",
 "categorie": "AUTRE",
@@ -8,20 +48,100 @@
 "actives": 0
 },
 {
+"forme": "МП",
+"libelle": "МП",
+"categorie": "AUTRE",
+"elf": null,
+"total": 278,
+"actives": 0
+},
+{
+"forme": "ОАО",
+"libelle": "ОАО",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 242,
+"actives": 0
+},
+{
+"forme": "Учреждение - бюджет Фонда обязательного медицинского страхования",
+"libelle": "Учреждение - бюджет Фонда обязательного медицинского страхования",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 239,
+"actives": 0
+},
+{
+"forme": "Учреждения - финансируемые за счет собственных средств",
+"libelle": "Учреждения - финансируемые за счет собственных средств",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 235,
+"actives": 0
+},
+{
 "forme": "Limited Company",
 "libelle": "Limited Company",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 202,
+"total": 221,
 "actives": 0
 },
 {
-"forme": "(société, forme non précisée)",
-"libelle": "(société, forme non précisée)",
+"forme": "ОО",
+"libelle": "ОО",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 219,
+"actives": 0
+},
+{
+"forme": "ЗАО",
+"libelle": "ЗАО",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 186,
+"actives": 0
+},
+{
+"forme": "ОФ",
+"libelle": "ОФ",
+"categorie": "FONDATION",
+"elf": null,
+"total": 154,
+"actives": 0
+},
+{
+"forme": "КХ",
+"libelle": "КХ",
 "categorie": "AUTRE",
 "elf": null,
-"total": 91,
-"actives": 91
+"total": 131,
+"actives": 0
+},
+{
+"forme": "ГП",
+"libelle": "ГП",
+"categorie": "AUTRE",
+"elf": null,
+"total": 127,
+"actives": 0
+},
+{
+"forme": "Гос. (муниципальные) предприятия финансируемые за счет собственных средств",
+"libelle": "Гос. (муниципальные) предприятия финансируемые за счет собственных средств",
+"categorie": "AUTRE",
+"elf": null,
+"total": 105,
+"actives": 0
+},
+{
+"forme": "АО",
+"libelle": "АО",
+"categorie": "AUTRE",
+"elf": null,
+"total": 104,
+"actives": 0
 },
 {
 "forme": "Limited Liability Company",
@@ -32,11 +152,171 @@
 "actives": 0
 },
 {
+"forme": "СК",
+"libelle": "СК",
+"categorie": "AUTRE",
+"elf": null,
+"total": 52,
+"actives": 0
+},
+{
+"forme": "Государственные предприятия финансируемые за счет собственных средств",
+"libelle": "Государственные предприятия финансируемые за счет собственных средств",
+"categorie": "AUTRE",
+"elf": null,
+"total": 36,
+"actives": 0
+},
+{
+"forme": "Акционерное общество с долей государства в более 50%",
+"libelle": "Акционерное общество с долей государства в более 50%",
+"categorie": "AUTRE",
+"elf": null,
+"total": 31,
+"actives": 0
+},
+{
+"forme": "Учреждение - бюджет Социального фонда",
+"libelle": "Учреждение - бюджет Социального фонда",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 28,
+"actives": 0
+},
+{
+"forme": "Общественное объединение – местные бюджеты",
+"libelle": "Общественное объединение – местные бюджеты",
+"categorie": "AUTRE",
+"elf": null,
+"total": 18,
+"actives": 0
+},
+{
+"forme": "Проект, финансируемый Всемирным банком",
+"libelle": "Проект, финансируемый Всемирным банком",
+"categorie": "AUTRE",
+"elf": null,
+"total": 8,
+"actives": 0
+},
+{
+"forme": "Муниципальные предприятия финансируемые за счет собственных средств",
+"libelle": "Муниципальные предприятия финансируемые за счет собственных средств",
+"categorie": "AUTRE",
+"elf": null,
+"total": 8,
+"actives": 0
+},
+{
 "forme": "Limited Liability Partnership",
 "libelle": "Limited Liability Partnership",
 "categorie": "PERSONNES",
 "elf": null,
 "total": 5,
+"actives": 0
+},
+{
+"forme": "Общественный фонд",
+"libelle": "Общественный фонд",
+"categorie": "AUTRE",
+"elf": null,
+"total": 5,
+"actives": 0
+},
+{
+"forme": "Профессиональный союз",
+"libelle": "Профессиональный союз",
+"categorie": "AUTRE",
+"elf": null,
+"total": 3,
+"actives": 0
+},
+{
+"forme": "ТСЖ",
+"libelle": "ТСЖ",
+"categorie": "AUTRE",
+"elf": null,
+"total": 3,
+"actives": 0
+},
+{
+"forme": "ОсДО",
+"libelle": "ОсДО",
+"categorie": "AUTRE",
+"elf": null,
+"total": 3,
+"actives": 0
+},
+{
+"forme": "Общественное объединение - республиканский бюджет",
+"libelle": "Общественное объединение - республиканский бюджет",
+"categorie": "AUTRE",
+"elf": null,
+"total": 3,
+"actives": 0
+},
+{
+"forme": "Филиал – местные бюджеты",
+"libelle": "Филиал – местные бюджеты",
+"categorie": "AUTRE",
+"elf": null,
+"total": 3,
+"actives": 0
+},
+{
+"forme": "Силовые структуры – республиканский бюджет",
+"libelle": "Силовые структуры – республиканский бюджет",
+"categorie": "AUTRE",
+"elf": null,
+"total": 3,
+"actives": 0
+},
+{
+"forme": "Силовые структуры",
+"libelle": "Силовые структуры",
+"categorie": "AUTRE",
+"elf": null,
+"total": 2,
+"actives": 0
+},
+{
+"forme": "Иные государственные учреждения",
+"libelle": "Иные государственные учреждения",
+"categorie": "AUTRE",
+"elf": null,
+"total": 2,
+"actives": 0
+},
+{
+"forme": "Филиал - республиканский бюджет",
+"libelle": "Филиал - республиканский бюджет",
+"categorie": "AUTRE",
+"elf": null,
+"total": 2,
+"actives": 0
+},
+{
+"forme": "Другие хозяйственные товарищества и общества",
+"libelle": "Другие хозяйственные товарищества и общества",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Представительство",
+"libelle": "Представительство",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Проект «финансируемый Азиатским банком»",
+"libelle": "Проект «финансируемый Азиатским банком»",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
 "actives": 0
 }
 ]

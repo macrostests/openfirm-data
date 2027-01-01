@@ -1,0 +1,42 @@
+[
+{
+"forme": "شركة ذات مسؤولية محدودة",
+"libelle": "شركة ذات مسؤولية محدودة",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 463,
+"actives": 0
+},
+{
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 200,
+"actives": 0
+},
+{
+"forme": "شركة مساهمة",
+"libelle": "شركة مساهمة",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 45,
+"actives": 0
+},
+{
+"forme": "9999",
+"libelle": "nan",
+"categorie": "AUTRE",
+"elf": "9999",
+"total": 14,
+"actives": 14
+},
+{
+"forme": "8888",
+"libelle": "nan",
+"categorie": "AUTRE",
+"elf": "8888",
+"total": 1,
+"actives": 1
+}
+]

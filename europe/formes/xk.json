@@ -1,10 +1,66 @@
 [
 {
+"forme": "SH.P.K. (Shoqëri me përgjegjësi të kufizuar)",
+"libelle": "SH.P.K. (Shoqëri me përgjegjësi të kufizuar)",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 5828,
+"actives": 0
+},
+{
+"forme": "B.I. (Biznes individual)",
+"libelle": "B.I. (Biznes individual)",
+"categorie": "INDIVIDUELLE",
+"elf": null,
+"total": 1481,
+"actives": 0
+},
+{
+"forme": "N.T.P. / N.SH. / N.P.T. (mention commerciale)",
+"libelle": "N.T.P. / N.SH. / N.P.T. (mention commerciale)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1377,
+"actives": 0
+},
+{
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 512,
+"actives": 4
+},
+{
+"forme": "SH.A. (Shoqëri aksionare)",
+"libelle": "SH.A. (Shoqëri aksionare)",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 110,
+"actives": 0
+},
+{
+"forme": "Dega (succursale d'une société étrangère)",
+"libelle": "Dega (succursale d'une société étrangère)",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 102,
+"actives": 0
+},
+{
 "forme": "(entreprise, forme non précisée)",
 "libelle": "(entreprise, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 95,
+"total": 79,
+"actives": 0
+},
+{
+"forme": "O.P. (Ortakëri e përgjithshme)",
+"libelle": "O.P. (Ortakëri e përgjithshme)",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 31,
 "actives": 0
 },
 {
@@ -12,22 +68,22 @@
 "libelle": "Shoqëri me Përgjegjësi të Kufizuar",
 "categorie": "AUTRE",
 "elf": "D37H",
-"total": 24,
-"actives": 24
+"total": 19,
+"actives": 19
+},
+{
+"forme": "O.J.Q. (Organizatë joqeveritare)",
+"libelle": "O.J.Q. (Organizatë joqeveritare)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 18,
+"actives": 0
 },
 {
 "forme": "Q22D",
 "libelle": "Shoqëri aksionare",
 "categorie": "AUTRE",
 "elf": "Q22D",
-"total": 15,
-"actives": 14
-},
-{
-"forme": "(société, forme non précisée)",
-"libelle": "(société, forme non précisée)",
-"categorie": "AUTRE",
-"elf": null,
 "total": 6,
 "actives": 5
 },

@@ -1,26 +1,34 @@
 [
 {
-"forme": "(entreprise, forme non précisée)",
-"libelle": "(entreprise, forme non précisée)",
-"categorie": "AUTRE",
-"elf": null,
-"total": 290,
-"actives": 0
-},
-{
 "forme": "(société, forme non précisée)",
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 287,
-"actives": 279
+"total": 22814,
+"actives": 271
+},
+{
+"forme": "Proprietorship",
+"libelle": "Proprietorship",
+"categorie": "INDIVIDUELLE",
+"elf": null,
+"total": 5181,
+"actives": 0
+},
+{
+"forme": "Limited Liability Company",
+"libelle": "Limited Liability Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 660,
+"actives": 0
 },
 {
 "forme": "SARL",
 "libelle": "SARL",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 45,
+"total": 579,
 "actives": 0
 },
 {
@@ -28,7 +36,71 @@
 "libelle": "SAL",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 32,
+"total": 382,
+"actives": 0
+},
+{
+"forme": "Limited partnership",
+"libelle": "Limited partnership",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 331,
+"actives": 0
+},
+{
+"forme": "(entreprise, forme non précisée)",
+"libelle": "(entreprise, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 283,
+"actives": 0
+},
+{
+"forme": "Joint Co.",
+"libelle": "Joint Co.",
+"categorie": "AUTRE",
+"elf": null,
+"total": 211,
+"actives": 0
+},
+{
+"forme": "Joint Stock Company",
+"libelle": "Joint Stock Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 84,
+"actives": 0
+},
+{
+"forme": "Anonymous Co. (S.A.)",
+"libelle": "Anonymous Co. (S.A.)",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 21,
+"actives": 0
+},
+{
+"forme": "Cooperative Co.",
+"libelle": "Cooperative Co.",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 10,
+"actives": 0
+},
+{
+"forme": "Partnership",
+"libelle": "Partnership",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 9,
+"actives": 0
+},
+{
+"forme": "Personal Cooperative",
+"libelle": "Personal Cooperative",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 2,
 "actives": 0
 }
 ]

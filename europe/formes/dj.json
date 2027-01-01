@@ -12,16 +12,24 @@
 "libelle": "SARL",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 49,
-"actives": 0
+"total": 54,
+"actives": 5
 },
 {
 "forme": "(société, forme non précisée)",
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 14,
-"actives": 14
+"total": 39,
+"actives": 39
+},
+{
+"forme": "SA",
+"libelle": "SA",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 3,
+"actives": 3
 },
 {
 "forme": "SAS",
@@ -36,6 +44,14 @@
 "libelle": "Kommanditgesellschaft",
 "categorie": "PERSONNES",
 "elf": "8Z6G",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "EURL",
+"libelle": "EURL",
+"categorie": "LIMITEE",
+"elf": null,
 "total": 1,
 "actives": 1
 }

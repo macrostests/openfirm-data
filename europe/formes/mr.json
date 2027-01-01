@@ -12,15 +12,7 @@
 "libelle": "SARL",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 91,
-"actives": 0
-},
-{
-"forme": "SA",
-"libelle": "SA",
-"categorie": "ACTIONS",
-"elf": null,
-"total": 25,
+"total": 152,
 "actives": 0
 },
 {
@@ -28,13 +20,37 @@
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 17,
+"total": 94,
 "actives": 17
+},
+{
+"forme": "SA",
+"libelle": "SA",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 40,
+"actives": 0
 },
 {
 "forme": "SAS",
 "libelle": "SAS",
 "categorie": "ACTIONS",
+"elf": null,
+"total": 2,
+"actives": 0
+},
+{
+"forme": "GIE",
+"libelle": "GIE",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "SARL unipersonnelle",
+"libelle": "SARL unipersonnelle",
+"categorie": "LIMITEE",
 "elf": null,
 "total": 1,
 "actives": 0

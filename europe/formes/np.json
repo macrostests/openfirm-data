@@ -1,18 +1,18 @@
 [
 {
+"forme": "Private Limited",
+"libelle": "Private Limited",
+"categorie": "LIMITEE",
+"elf": "MTLX",
+"total": 7913,
+"actives": 3261
+},
+{
 "forme": "Limited Company",
 "libelle": "Limited Company",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 865,
-"actives": 0
-},
-{
-"forme": "(entreprise, forme non précisée)",
-"libelle": "(entreprise, forme non précisée)",
-"categorie": "AUTRE",
-"elf": null,
-"total": 660,
+"total": 859,
 "actives": 0
 },
 {
@@ -20,16 +20,32 @@
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 21,
-"actives": 19
+"total": 738,
+"actives": 298
+},
+{
+"forme": "(entreprise, forme non précisée)",
+"libelle": "(entreprise, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 659,
+"actives": 0
+},
+{
+"forme": "Limited",
+"libelle": "Limited",
+"categorie": "LIMITEE",
+"elf": "7PC4",
+"total": 218,
+"actives": 120
 },
 {
 "forme": "7PC4",
 "libelle": "Public Company",
 "categorie": "PUBLIC",
 "elf": "7PC4",
-"total": 17,
-"actives": 16
+"total": 15,
+"actives": 14
 },
 {
 "forme": "MTLX",

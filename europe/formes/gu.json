@@ -1,0 +1,234 @@
+[
+{
+"forme": "Corporation",
+"libelle": "Corporation",
+"categorie": "ACTIONS",
+"elf": "KJ1Y",
+"total": 1703,
+"actives": 410
+},
+{
+"forme": "Tax-exempt organization",
+"libelle": "Tax-exempt organization",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 1507,
+"actives": 568
+},
+{
+"forme": "Limited Liability Company(LLC)",
+"libelle": "Limited Liability Company(LLC)",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 539,
+"actives": 0
+},
+{
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 389,
+"actives": 0
+},
+{
+"forme": "LLC",
+"libelle": "LLC",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 193,
+"actives": 193
+},
+{
+"forme": "CORPORATION",
+"libelle": "CORPORATION",
+"categorie": "ACTIONS",
+"elf": "KJ1Y",
+"total": 190,
+"actives": 0
+},
+{
+"forme": "Sole Proprietor",
+"libelle": "Sole Proprietor",
+"categorie": "INDIVIDUELLE",
+"elf": null,
+"total": 177,
+"actives": 177
+},
+{
+"forme": "Subchapter S Corporation",
+"libelle": "Subchapter S Corporation",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 121,
+"actives": 0
+},
+{
+"forme": "Exempt organization",
+"libelle": "Exempt organization",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 54,
+"actives": 54
+},
+{
+"forme": "Non-Profit Organization",
+"libelle": "Non-Profit Organization",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 38,
+"actives": 0
+},
+{
+"forme": "Professional Corporation",
+"libelle": "Professional Corporation",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 35,
+"actives": 0
+},
+{
+"forme": "Sole w/RME",
+"libelle": "Sole w/RME",
+"categorie": "INDIVIDUELLE",
+"elf": null,
+"total": 29,
+"actives": 29
+},
+{
+"forme": "Partnership",
+"libelle": "Partnership",
+"categorie": "PERSONNES",
+"elf": "U5RF",
+"total": 29,
+"actives": 1
+},
+{
+"forme": "PARTNERSHIP",
+"libelle": "PARTNERSHIP",
+"categorie": "PERSONNES",
+"elf": "U5RF",
+"total": 17,
+"actives": 0
+},
+{
+"forme": "Limited Liability Partnership",
+"libelle": "Limited Liability Partnership",
+"categorie": "PERSONNES",
+"elf": "YB1Q",
+"total": 15,
+"actives": 0
+},
+{
+"forme": "Sole W/RME",
+"libelle": "Sole W/RME",
+"categorie": "INDIVIDUELLE",
+"elf": null,
+"total": 14,
+"actives": 14
+},
+{
+"forme": "9999",
+"libelle": "nan",
+"categorie": "AUTRE",
+"elf": "9999",
+"total": 12,
+"actives": 12
+},
+{
+"forme": "Sole w/rme",
+"libelle": "Sole w/rme",
+"categorie": "INDIVIDUELLE",
+"elf": null,
+"total": 7,
+"actives": 7
+},
+{
+"forme": "5I7B",
+"libelle": "limited liability company",
+"categorie": "LIMITEE",
+"elf": "5I7B",
+"total": 4,
+"actives": 4
+},
+{
+"forme": "KJ1Y",
+"libelle": "corporation",
+"categorie": "ACTIONS",
+"elf": "KJ1Y",
+"total": 3,
+"actives": 2
+},
+{
+"forme": "8888",
+"libelle": "nan",
+"categorie": "AUTRE",
+"elf": "8888",
+"total": 2,
+"actives": 2
+},
+{
+"forme": "Sole Proprietorship",
+"libelle": "Sole Proprietorship",
+"categorie": "INDIVIDUELLE",
+"elf": "GNYB",
+"total": 2,
+"actives": 2
+},
+{
+"forme": "Professional Association",
+"libelle": "Professional Association",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 2,
+"actives": 0
+},
+{
+"forme": "Joint Venture",
+"libelle": "Joint Venture",
+"categorie": "AUTRE",
+"elf": null,
+"total": 2,
+"actives": 2
+},
+{
+"forme": "JV, LLC",
+"libelle": "JV, LLC",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 1
+},
+{
+"forme": "Cooperative",
+"libelle": "Cooperative",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Non-Profit Childcare Center",
+"libelle": "Non-Profit Childcare Center",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Single Member LLC",
+"libelle": "Single Member LLC",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Sole",
+"libelle": "Sole",
+"categorie": "INDIVIDUELLE",
+"elf": null,
+"total": 1,
+"actives": 1
+}
+]

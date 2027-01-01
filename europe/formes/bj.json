@@ -4,7 +4,7 @@
 "libelle": "(entreprise, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 561,
+"total": 553,
 "actives": 0
 },
 {
@@ -12,7 +12,23 @@
 "libelle": "SARL",
 "categorie": "LIMITEE",
 "elf": "KUHK",
-"total": 213,
+"total": 296,
+"actives": 0
+},
+{
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 218,
+"actives": 3
+},
+{
+"forme": "(entreprise individuelle)",
+"libelle": "(entreprise individuelle)",
+"categorie": "INDIVIDUELLE",
+"elf": "B2N4",
+"total": 64,
 "actives": 0
 },
 {
@@ -20,7 +36,15 @@
 "libelle": "SA",
 "categorie": "ACTIONS",
 "elf": "CSUT",
-"total": 27,
+"total": 49,
+"actives": 0
+},
+{
+"forme": "SAS",
+"libelle": "SAS",
+"categorie": "ACTIONS",
+"elf": "T3IW",
+"total": 7,
 "actives": 0
 },
 {
@@ -30,22 +54,6 @@
 "elf": "CSUT",
 "total": 4,
 "actives": 4
-},
-{
-"forme": "(société, forme non précisée)",
-"libelle": "(société, forme non précisée)",
-"categorie": "AUTRE",
-"elf": null,
-"total": 4,
-"actives": 3
-},
-{
-"forme": "SAS",
-"libelle": "SAS",
-"categorie": "ACTIONS",
-"elf": "T3IW",
-"total": 2,
-"actives": 0
 },
 {
 "forme": "GIE",

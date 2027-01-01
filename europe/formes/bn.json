@@ -1,0 +1,58 @@
+[
+{
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 989,
+"actives": 802
+},
+{
+"forme": "Sendirian Berhad",
+"libelle": "Sendirian Berhad",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 927,
+"actives": 745
+},
+{
+"forme": "8888",
+"libelle": "nan",
+"categorie": "AUTRE",
+"elf": "8888",
+"total": 16,
+"actives": 16
+},
+{
+"forme": "EULU",
+"libelle": "Private Limited Company",
+"categorie": "LIMITEE",
+"elf": "EULU",
+"total": 11,
+"actives": 10
+},
+{
+"forme": "2DGO",
+"libelle": "Public Company",
+"categorie": "PUBLIC",
+"elf": "2DGO",
+"total": 6,
+"actives": 5
+},
+{
+"forme": "9999",
+"libelle": "nan",
+"categorie": "AUTRE",
+"elf": "9999",
+"total": 3,
+"actives": 3
+},
+{
+"forme": "6EH6",
+"libelle": "company limited by shares",
+"categorie": "LIMITEE",
+"elf": "6EH6",
+"total": 1,
+"actives": 1
+}
+]

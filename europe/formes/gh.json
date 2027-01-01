@@ -4,8 +4,16 @@
 "libelle": "Limited Company",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 1653,
-"actives": 0
+"total": 13276,
+"actives": 3367
+},
+{
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 7428,
+"actives": 1417
 },
 {
 "forme": "(entreprise, forme non précisée)",
@@ -13,6 +21,22 @@
 "categorie": "AUTRE",
 "elf": null,
 "total": 1112,
+"actives": 34
+},
+{
+"forme": "Company limited by shares",
+"libelle": "Company limited by shares",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 406,
+"actives": 4
+},
+{
+"forme": "Company limited by guarantee",
+"libelle": "Company limited by guarantee",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 158,
 "actives": 0
 },
 {
@@ -24,20 +48,28 @@
 "actives": 80
 },
 {
-"forme": "(société, forme non précisée)",
-"libelle": "(société, forme non précisée)",
-"categorie": "AUTRE",
-"elf": null,
-"total": 34,
-"actives": 32
-},
-{
 "forme": "VBJW",
 "libelle": "Public Limited Company",
 "categorie": "ACTIONS",
 "elf": "VBJW",
 "total": 17,
 "actives": 17
+},
+{
+"forme": "Public Limited Company",
+"libelle": "Public Limited Company",
+"categorie": "ACTIONS",
+"elf": "VBJW",
+"total": 8,
+"actives": 4
+},
+{
+"forme": "Limited Liability Company",
+"libelle": "Limited Liability Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 6,
+"actives": 0
 },
 {
 "forme": "J5RC",
@@ -54,14 +86,6 @@
 "elf": "4HD1",
 "total": 3,
 "actives": 3
-},
-{
-"forme": "Public Limited Company",
-"libelle": "Public Limited Company",
-"categorie": "ACTIONS",
-"elf": "VBJW",
-"total": 2,
-"actives": 0
 },
 {
 "forme": "I0X7",

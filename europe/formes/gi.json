@@ -1,0 +1,514 @@
+[
+{
+"forme": "WBKH",
+"libelle": "Private Limited Company",
+"categorie": "LIMITEE",
+"elf": "WBKH",
+"total": 1820,
+"actives": 1740
+},
+{
+"forme": "8888",
+"libelle": "nan",
+"categorie": "AUTRE",
+"elf": "8888",
+"total": 614,
+"actives": 582
+},
+{
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 608,
+"actives": 0
+},
+{
+"forme": "Overseas Entity",
+"libelle": "Overseas Entity",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 561,
+"actives": 0
+},
+{
+"forme": "Limited Company",
+"libelle": "Limited Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 199,
+"actives": 0
+},
+{
+"forme": "Other company type",
+"libelle": "Other company type",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 87,
+"actives": 0
+},
+{
+"forme": "Private Company Limited By Shares",
+"libelle": "Private Company Limited By Shares",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 53,
+"actives": 0
+},
+{
+"forme": "Y8CL",
+"libelle": "Limited Partnerships",
+"categorie": "PERSONNES",
+"elf": "Y8CL",
+"total": 35,
+"actives": 35
+},
+{
+"forme": "Limited",
+"libelle": "Limited",
+"categorie": "LIMITEE",
+"elf": "QFLH",
+"total": 34,
+"actives": 0
+},
+{
+"forme": "Private Limited Company",
+"libelle": "Private Limited Company",
+"categorie": "LIMITEE",
+"elf": "WBKH",
+"total": 32,
+"actives": 0
+},
+{
+"forme": "UUYB",
+"libelle": "Public Limited Company ",
+"categorie": "ACTIONS",
+"elf": "UUYB",
+"total": 25,
+"actives": 24
+},
+{
+"forme": "QFLH",
+"libelle": "Private Limited by Guarantee",
+"categorie": "LIMITEE",
+"elf": "QFLH",
+"total": 23,
+"actives": 22
+},
+{
+"forme": "TKPE",
+"libelle": "Private Trust Company",
+"categorie": "FIDUCIE",
+"elf": "TKPE",
+"total": 20,
+"actives": 20
+},
+{
+"forme": "Limited Liability Company",
+"libelle": "Limited Liability Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 18,
+"actives": 0
+},
+{
+"forme": "Corporate",
+"libelle": "Corporate",
+"categorie": "AUTRE",
+"elf": null,
+"total": 12,
+"actives": 0
+},
+{
+"forme": "Company",
+"libelle": "Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 10,
+"actives": 0
+},
+{
+"forme": "Company Limited By Shares",
+"libelle": "Company Limited By Shares",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 9,
+"actives": 0
+},
+{
+"forme": "CB98",
+"libelle": "Foundations",
+"categorie": "FONDATION",
+"elf": "CB98",
+"total": 7,
+"actives": 7
+},
+{
+"forme": "9999",
+"libelle": "nan",
+"categorie": "AUTRE",
+"elf": "9999",
+"total": 7,
+"actives": 5
+},
+{
+"forme": "Gibraltar",
+"libelle": "Gibraltar",
+"categorie": "AUTRE",
+"elf": null,
+"total": 5,
+"actives": 0
+},
+{
+"forme": "Limited Partnership",
+"libelle": "Limited Partnership",
+"categorie": "PERSONNES",
+"elf": "Y8CL",
+"total": 5,
+"actives": 0
+},
+{
+"forme": "Limited By Shares",
+"libelle": "Limited By Shares",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 4,
+"actives": 0
+},
+{
+"forme": "Limited Liability",
+"libelle": "Limited Liability",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 3,
+"actives": 0
+},
+{
+"forme": "VJRL",
+"libelle": "Private Unlimited Company",
+"categorie": "ACTIONS",
+"elf": "VJRL",
+"total": 3,
+"actives": 3
+},
+{
+"forme": "Private Company Limited By Shares.",
+"libelle": "Private Company Limited By Shares.",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 2,
+"actives": 0
+},
+{
+"forme": "Private Company Limited By  Shares",
+"libelle": "Private Company Limited By  Shares",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 2,
+"actives": 0
+},
+{
+"forme": "Ltd Company",
+"libelle": "Ltd Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 2,
+"actives": 0
+},
+{
+"forme": "Private Company",
+"libelle": "Private Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 2,
+"actives": 0
+},
+{
+"forme": "Private Limited Company With Share Capital",
+"libelle": "Private Limited Company With Share Capital",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 2,
+"actives": 0
+},
+{
+"forme": "Limited  Company",
+"libelle": "Limited  Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 2,
+"actives": 0
+},
+{
+"forme": "6EH6",
+"libelle": "company limited by shares",
+"categorie": "LIMITEE",
+"elf": "6EH6",
+"total": 2,
+"actives": 2
+},
+{
+"forme": "Private Limited Company By Shares",
+"libelle": "Private Limited Company By Shares",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 2,
+"actives": 0
+},
+{
+"forme": "Private Trust Company",
+"libelle": "Private Trust Company",
+"categorie": "FIDUCIE",
+"elf": "TKPE",
+"total": 2,
+"actives": 0
+},
+{
+"forme": "Limited Libaility Company",
+"libelle": "Limited Libaility Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Limited Comany",
+"libelle": "Limited Comany",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Gibraltan Limited Company",
+"libelle": "Gibraltan Limited Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Gibraltar Private Company",
+"libelle": "Gibraltar Private Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "H0PO",
+"libelle": "Private Limited Company",
+"categorie": "LIMITEE",
+"elf": "H0PO",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "Incorporated Company",
+"libelle": "Incorporated Company",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Incorporated Limited Company",
+"libelle": "Incorporated Limited Company",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Gibraltar Company",
+"libelle": "Gibraltar Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "54M6",
+"libelle": "besloten vennootschap met beperkte aansprakelijkheid",
+"categorie": "LIMITEE",
+"elf": "54M6",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "0000",
+"libelle": "0000",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Company Ltd By Shares",
+"libelle": "Company Ltd By Shares",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Corporate Entity",
+"libelle": "Corporate Entity",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Corporation",
+"libelle": "Corporation",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Discretionary Trust",
+"libelle": "Discretionary Trust",
+"categorie": "FIDUCIE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Foundation",
+"libelle": "Foundation",
+"categorie": "FONDATION",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "7U4R",
+"libelle": "European Economic Interest Groupings",
+"categorie": "PERSONNES",
+"elf": "7U4R",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "Limited Liabilty",
+"libelle": "Limited Liabilty",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Limited Ompany",
+"libelle": "Limited Ompany",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Limited Ltd",
+"libelle": "Limited Ltd",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Limted Company",
+"libelle": "Limted Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Llp",
+"libelle": "Llp",
+"categorie": "PERSONNES",
+"elf": "GCCT",
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Ltd",
+"libelle": "Ltd",
+"categorie": "LIMITEE",
+"elf": "QFLH",
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Ltd In Gibraltar",
+"libelle": "Ltd In Gibraltar",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Private Companylimited",
+"libelle": "Private Companylimited",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "M4TI",
+"libelle": "Societe Europeas",
+"categorie": "AUTRE",
+"elf": "M4TI",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "Private Limited",
+"libelle": "Private Limited",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Private Limited Liability Company",
+"libelle": "Private Limited Liability Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Public Limited Company",
+"libelle": "Public Limited Company",
+"categorie": "ACTIONS",
+"elf": "UUYB",
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Shaw Corporation (Gibraltar) Limited",
+"libelle": "Shaw Corporation (Gibraltar) Limited",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "The Gibraltar Companies Act",
+"libelle": "The Gibraltar Companies Act",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Yes",
+"libelle": "Yes",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 0
+}
+]

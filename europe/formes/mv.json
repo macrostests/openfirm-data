@@ -1,11 +1,35 @@
 [
 {
+"forme": "Private Limited Company",
+"libelle": "Private Limited Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 13759,
+"actives": 1396
+},
+{
+"forme": "(entreprise individuelle)",
+"libelle": "(entreprise individuelle)",
+"categorie": "INDIVIDUELLE",
+"elf": null,
+"total": 464,
+"actives": 464
+},
+{
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 308,
+"actives": 300
+},
+{
 "forme": "Limited Company",
 "libelle": "Limited Company",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 119,
-"actives": 0
+"total": 211,
+"actives": 32
 },
 {
 "forme": "(entreprise, forme non précisée)",
@@ -16,27 +40,19 @@
 "actives": 0
 },
 {
-"forme": "(société, forme non précisée)",
-"libelle": "(société, forme non précisée)",
-"categorie": "AUTRE",
-"elf": null,
-"total": 44,
-"actives": 43
-},
-{
 "forme": "Limited Liability Partnership",
 "libelle": "Limited Liability Partnership",
 "categorie": "PERSONNES",
 "elf": null,
-"total": 5,
-"actives": 0
+"total": 25,
+"actives": 18
 },
 {
 "forme": "Public Limited Company",
 "libelle": "Public Limited Company",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 2,
-"actives": 0
+"total": 8,
+"actives": 2
 }
 ]

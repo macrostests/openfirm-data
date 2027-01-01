@@ -1,0 +1,138 @@
+[
+{
+"forme": "Domestic Corporation",
+"libelle": "Domestic Corporation",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 1471,
+"actives": 1471
+},
+{
+"forme": "Domestic Limited Liability Company (LLC)",
+"libelle": "Domestic Limited Liability Company (LLC)",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 904,
+"actives": 904
+},
+{
+"forme": "Corporation",
+"libelle": "Corporation",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 437,
+"actives": 0
+},
+{
+"forme": "Domestic Non-Profit",
+"libelle": "Domestic Non-Profit",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 324,
+"actives": 324
+},
+{
+"forme": "Foreign Corporation",
+"libelle": "Foreign Corporation",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 258,
+"actives": 258
+},
+{
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 178,
+"actives": 0
+},
+{
+"forme": "Limited Liability Company(LLC)",
+"libelle": "Limited Liability Company(LLC)",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 145,
+"actives": 0
+},
+{
+"forme": "Foreign Limited Liability Company (LLC)",
+"libelle": "Foreign Limited Liability Company (LLC)",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 117,
+"actives": 117
+},
+{
+"forme": "Exempt organization",
+"libelle": "Exempt organization",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 51,
+"actives": 51
+},
+{
+"forme": "Domestic Partnership",
+"libelle": "Domestic Partnership",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 16,
+"actives": 16
+},
+{
+"forme": "CORPORATION",
+"libelle": "CORPORATION",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 12,
+"actives": 0
+},
+{
+"forme": "Foreign Non-Profit",
+"libelle": "Foreign Non-Profit",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 12,
+"actives": 12
+},
+{
+"forme": "Subchapter S Corporation",
+"libelle": "Subchapter S Corporation",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 7,
+"actives": 0
+},
+{
+"forme": "Non-Profit Organization",
+"libelle": "Non-Profit Organization",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 4,
+"actives": 0
+},
+{
+"forme": "9999",
+"libelle": "nan",
+"categorie": "AUTRE",
+"elf": "9999",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "Professional Corporation",
+"libelle": "Professional Corporation",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Single Member LLC",
+"libelle": "Single Member LLC",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 0
+}
+]

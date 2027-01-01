@@ -1,0 +1,90 @@
+[
+{
+"forme": "S.R.L.",
+"libelle": "S.R.L.",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 2954,
+"actives": 2954
+},
+{
+"forme": "(entreprise individuelle)",
+"libelle": "(entreprise individuelle)",
+"categorie": "INDIVIDUELLE",
+"elf": null,
+"total": 1555,
+"actives": 1555
+},
+{
+"forme": "S.P.A.",
+"libelle": "S.P.A.",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 264,
+"actives": 264
+},
+{
+"forme": "9999",
+"libelle": "nan",
+"categorie": "AUTRE",
+"elf": "9999",
+"total": 20,
+"actives": 19
+},
+{
+"forme": "8888",
+"libelle": "nan",
+"categorie": "AUTRE",
+"elf": "8888",
+"total": 17,
+"actives": 17
+},
+{
+"forme": "COOPERATIVA",
+"libelle": "COOPERATIVA",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 16,
+"actives": 16
+},
+{
+"forme": "6JS5",
+"libelle": "Società a responsabilità limitata",
+"categorie": "LIMITEE",
+"elf": "6JS5",
+"total": 12,
+"actives": 11
+},
+{
+"forme": "AZ8V",
+"libelle": "Società per azioni",
+"categorie": "ACTIONS",
+"elf": "AZ8V",
+"total": 11,
+"actives": 11
+},
+{
+"forme": "S.N.C.",
+"libelle": "S.N.C.",
+"categorie": "AUTRE",
+"elf": null,
+"total": 3,
+"actives": 3
+},
+{
+"forme": "CONSORZIO",
+"libelle": "CONSORZIO",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 1
+},
+{
+"forme": "OV32",
+"libelle": "Società A Responsabilità Limitata",
+"categorie": "LIMITEE",
+"elf": "OV32",
+"total": 1,
+"actives": 1
+}
+]

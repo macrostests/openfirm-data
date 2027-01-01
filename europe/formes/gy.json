@@ -1,26 +1,50 @@
 [
 {
-"forme": "(entreprise, forme non précisée)",
-"libelle": "(entreprise, forme non précisée)",
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 99,
-"actives": 0
+"total": 2269,
+"actives": 15
+},
+{
+"forme": "Sole Proprietor",
+"libelle": "Sole Proprietor",
+"categorie": "INDIVIDUELLE",
+"elf": null,
+"total": 598,
+"actives": 598
+},
+{
+"forme": "Company or Public Company",
+"libelle": "Company or Public Company",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 404,
+"actives": 404
 },
 {
 "forme": "Limited Company",
 "libelle": "Limited Company",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 38,
+"total": 100,
 "actives": 0
 },
 {
-"forme": "(société, forme non précisée)",
-"libelle": "(société, forme non précisée)",
+"forme": "(entreprise, forme non précisée)",
+"libelle": "(entreprise, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 16,
-"actives": 16
+"total": 68,
+"actives": 0
+},
+{
+"forme": "Limited Liability Company",
+"libelle": "Limited Liability Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 3,
+"actives": 0
 }
 ]

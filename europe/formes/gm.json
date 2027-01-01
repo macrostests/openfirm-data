@@ -1,10 +1,26 @@
 [
 {
+"forme": "Sole proprietorship",
+"libelle": "Sole proprietorship",
+"categorie": "INDIVIDUELLE",
+"elf": null,
+"total": 2415,
+"actives": 0
+},
+{
+"forme": "Limited liability company",
+"libelle": "Limited liability company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 685,
+"actives": 0
+},
+{
 "forme": "(entreprise, forme non précisée)",
 "libelle": "(entreprise, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 220,
+"total": 164,
 "actives": 0
 },
 {
@@ -12,7 +28,15 @@
 "libelle": "Limited Company",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 57,
+"total": 46,
+"actives": 0
+},
+{
+"forme": "Partnership",
+"libelle": "Partnership",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 25,
 "actives": 0
 },
 {
@@ -20,7 +44,7 @@
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 7,
+"total": 15,
 "actives": 7
 },
 {

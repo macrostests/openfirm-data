@@ -1,0 +1,90 @@
+[
+{
+"forme": "9999",
+"libelle": "nan",
+"categorie": "AUTRE",
+"elf": "9999",
+"total": 76,
+"actives": 71
+},
+{
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 50,
+"actives": 0
+},
+{
+"forme": "ApS",
+"libelle": "ApS",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 35,
+"actives": 0
+},
+{
+"forme": "H8VP",
+"libelle": "Anpartsselskab",
+"categorie": "LIMITEE",
+"elf": "H8VP",
+"total": 18,
+"actives": 16
+},
+{
+"forme": "I/S",
+"libelle": "I/S",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 7,
+"actives": 0
+},
+{
+"forme": "ZRPO",
+"libelle": "Aktieselskab",
+"categorie": "ACTIONS",
+"elf": "ZRPO",
+"total": 7,
+"actives": 6
+},
+{
+"forme": "A/S",
+"libelle": "A/S",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 6,
+"actives": 0
+},
+{
+"forme": "(entreprise individuelle)",
+"libelle": "(entreprise individuelle)",
+"categorie": "INDIVIDUELLE",
+"elf": null,
+"total": 4,
+"actives": 0
+},
+{
+"forme": "40R4",
+"libelle": "Forening",
+"categorie": "ASSOCIATION",
+"elf": "40R4",
+"total": 2,
+"actives": 2
+},
+{
+"forme": "8888",
+"libelle": "nan",
+"categorie": "AUTRE",
+"elf": "8888",
+"total": 2,
+"actives": 1
+},
+{
+"forme": "599X",
+"libelle": "Fonde og andre selvejende institutioner",
+"categorie": "FONDATION",
+"elf": "599X",
+"total": 1,
+"actives": 1
+}
+]

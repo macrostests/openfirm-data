@@ -1,19 +1,27 @@
 [
 {
-"forme": "84DD",
-"libelle": "International Business Company",
+"forme": "Limited Company",
+"libelle": "Limited Company",
 "categorie": "LIMITEE",
-"elf": "84DD",
-"total": 728,
-"actives": 722
+"elf": null,
+"total": 25304,
+"actives": 3
 },
 {
 "forme": "(société, forme non précisée)",
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 536,
-"actives": 493
+"total": 10715,
+"actives": 382
+},
+{
+"forme": "84DD",
+"libelle": "International Business Company",
+"categorie": "LIMITEE",
+"elf": "84DD",
+"total": 728,
+"actives": 499
 },
 {
 "forme": "EAD0",
@@ -21,7 +29,15 @@
 "categorie": "LIMITEE",
 "elf": "EAD0",
 "total": 257,
-"actives": 249
+"actives": 181
+},
+{
+"forme": "Limited Liability Company",
+"libelle": "Limited Liability Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 58,
+"actives": 0
 },
 {
 "forme": "(entreprise, forme non précisée)",
@@ -32,20 +48,12 @@
 "actives": 0
 },
 {
-"forme": "Limited Company",
-"libelle": "Limited Company",
-"categorie": "LIMITEE",
-"elf": null,
-"total": 43,
-"actives": 0
-},
-{
 "forme": "ZHT0",
 "libelle": "Company Limited by Guarantee",
 "categorie": "LIMITEE",
 "elf": "ZHT0",
 "total": 6,
-"actives": 6
+"actives": 3
 },
 {
 "forme": "D1SL",
@@ -53,7 +61,7 @@
 "categorie": "PERSONNES",
 "elf": "D1SL",
 "total": 2,
-"actives": 2
+"actives": 0
 },
 {
 "forme": "53QF",
@@ -66,6 +74,14 @@
 {
 "forme": "Limited Liability Partnership",
 "libelle": "Limited Liability Partnership",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Limited Partnership",
+"libelle": "Limited Partnership",
 "categorie": "PERSONNES",
 "elf": null,
 "total": 1,

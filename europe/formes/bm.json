@@ -1,0 +1,482 @@
+[
+{
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 3249,
+"actives": 0
+},
+{
+"forme": "Company",
+"libelle": "Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 2954,
+"actives": 0
+},
+{
+"forme": "7AS7",
+"libelle": "Exempted Companies Limited by Shares",
+"categorie": "LIMITEE",
+"elf": "7AS7",
+"total": 1885,
+"actives": 1784
+},
+{
+"forme": "8888",
+"libelle": "nan",
+"categorie": "AUTRE",
+"elf": "8888",
+"total": 1112,
+"actives": 1046
+},
+{
+"forme": "NAQG",
+"libelle": "Local Company Limited by Shares",
+"categorie": "LIMITEE",
+"elf": "NAQG",
+"total": 562,
+"actives": 503
+},
+{
+"forme": "7MGJ",
+"libelle": "Exempted Limited Partnership",
+"categorie": "PERSONNES",
+"elf": "7MGJ",
+"total": 267,
+"actives": 257
+},
+{
+"forme": "9999",
+"libelle": "nan",
+"categorie": "AUTRE",
+"elf": "9999",
+"total": 97,
+"actives": 35
+},
+{
+"forme": "Overseas Entity",
+"libelle": "Overseas Entity",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 85,
+"actives": 0
+},
+{
+"forme": "VFXJ",
+"libelle": "Mutual Fund Company",
+"categorie": "COOPERATIVE",
+"elf": "VFXJ",
+"total": 85,
+"actives": 77
+},
+{
+"forme": "Other company type",
+"libelle": "Other company type",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 80,
+"actives": 0
+},
+{
+"forme": "Limited Company",
+"libelle": "Limited Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 60,
+"actives": 0
+},
+{
+"forme": "LLC",
+"libelle": "LLC",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 55,
+"actives": 0
+},
+{
+"forme": "7HCE",
+"libelle": "Exempted LLC",
+"categorie": "LIMITEE",
+"elf": "7HCE",
+"total": 24,
+"actives": 22
+},
+{
+"forme": "LC2L",
+"libelle": "Exempted Company Limited by Guarantee",
+"categorie": "LIMITEE",
+"elf": "LC2L",
+"total": 20,
+"actives": 20
+},
+{
+"forme": "Exempted Company Limited By Shares",
+"libelle": "Exempted Company Limited By Shares",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 16,
+"actives": 0
+},
+{
+"forme": "Private Limited Company",
+"libelle": "Private Limited Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 11,
+"actives": 0
+},
+{
+"forme": "Exempted Company",
+"libelle": "Exempted Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 11,
+"actives": 0
+},
+{
+"forme": "Company Limited By Shares",
+"libelle": "Company Limited By Shares",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 9,
+"actives": 0
+},
+{
+"forme": "Corporate",
+"libelle": "Corporate",
+"categorie": "AUTRE",
+"elf": null,
+"total": 8,
+"actives": 0
+},
+{
+"forme": "Limited Liability Company",
+"libelle": "Limited Liability Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 7,
+"actives": 0
+},
+{
+"forme": "Limited",
+"libelle": "Limited",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 7,
+"actives": 0
+},
+{
+"forme": "Private Company Limited By Shares",
+"libelle": "Private Company Limited By Shares",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 6,
+"actives": 0
+},
+{
+"forme": "UZWE",
+"libelle": "Local LLC",
+"categorie": "LIMITEE",
+"elf": "UZWE",
+"total": 6,
+"actives": 5
+},
+{
+"forme": "Corporation",
+"libelle": "Corporation",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 5,
+"actives": 0
+},
+{
+"forme": "ASR5",
+"libelle": "Exempted Partnership",
+"categorie": "PERSONNES",
+"elf": "ASR5",
+"total": 5,
+"actives": 5
+},
+{
+"forme": "CW38",
+"libelle": "Local Company Limited by Guarantee",
+"categorie": "LIMITEE",
+"elf": "CW38",
+"total": 5,
+"actives": 5
+},
+{
+"forme": "Limited By Shares",
+"libelle": "Limited By Shares",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 4,
+"actives": 0
+},
+{
+"forme": "Ltd",
+"libelle": "Ltd",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 4,
+"actives": 0
+},
+{
+"forme": "MBVS",
+"libelle": "Exempted Unlimited Company",
+"categorie": "ACTIONS",
+"elf": "MBVS",
+"total": 3,
+"actives": 3
+},
+{
+"forme": "Limited Partnership",
+"libelle": "Limited Partnership",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 3,
+"actives": 0
+},
+{
+"forme": "Partnership",
+"libelle": "Partnership",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 3,
+"actives": 0
+},
+{
+"forme": "6EH6",
+"libelle": "company limited by shares",
+"categorie": "LIMITEE",
+"elf": "6EH6",
+"total": 2,
+"actives": 1
+},
+{
+"forme": "Private Company",
+"libelle": "Private Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 2,
+"actives": 0
+},
+{
+"forme": "Foundation",
+"libelle": "Foundation",
+"categorie": "FONDATION",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Exempted Limited Partnership",
+"libelle": "Exempted Limited Partnership",
+"categorie": "PERSONNES",
+"elf": "7MGJ",
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Ibc",
+"libelle": "Ibc",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Corporation (Non-Us)",
+"libelle": "Corporation (Non-Us)",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "EURM",
+"libelle": "Local Unlimited Company",
+"categorie": "ACTIONS",
+"elf": "EURM",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "Bermuda Exempted Company Limited By Shares",
+"libelle": "Bermuda Exempted Company Limited By Shares",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Exempted Partnership",
+"libelle": "Exempted Partnership",
+"categorie": "PERSONNES",
+"elf": "ASR5",
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Exempted Limited Liability Company",
+"libelle": "Exempted Limited Liability Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Exempted Limited Liability",
+"libelle": "Exempted Limited Liability",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Excempted Company Limited By Shares",
+"libelle": "Excempted Company Limited By Shares",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Exempted Company Limited By  Shares",
+"libelle": "Exempted Company Limited By  Shares",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Overseas Partnership",
+"libelle": "Overseas Partnership",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "MNQ7",
+"libelle": "Private Company Limited by Shares",
+"categorie": "LIMITEE",
+"elf": "MNQ7",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "Local Bermuda Company",
+"libelle": "Local Bermuda Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Limited Liability Corporation",
+"libelle": "Limited Liability Corporation",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Limited Liability By Shares",
+"libelle": "Limited Liability By Shares",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Limited By Share",
+"libelle": "Limited By Share",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Private Company (Corporation)",
+"libelle": "Private Company (Corporation)",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Private Limitd Company",
+"libelle": "Private Limitd Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Public Company",
+"libelle": "Public Company",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Private Limited",
+"libelle": "Private Limited",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Public Company Limited By Shares",
+"libelle": "Public Company Limited By Shares",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Public Limited Company",
+"libelle": "Public Limited Company",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "TPNT",
+"libelle": "Société européenne",
+"categorie": "AUTRE",
+"elf": "TPNT",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "R85P",
+"libelle": "Naamloze vennootschap",
+"categorie": "ACTIONS",
+"elf": "R85P",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "Trebuchet Investments Limited",
+"libelle": "Trebuchet Investments Limited",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "ZLTD",
+"libelle": "Overseas (Permit) Partnership",
+"categorie": "SUCCURSALE",
+"elf": "ZLTD",
+"total": 1,
+"actives": 1
+}
+]

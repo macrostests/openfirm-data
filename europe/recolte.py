@@ -664,7 +664,8 @@ def gleif():
     NATIONAUX = {"ma", "pa", "gt", "ir", "az", "by", "bd", "ve", "et", "sa", "mm", "bo", "qa", "za", "vn", "tr", "pk", "rs", "bg", "ke", "eg", "mh", "ru", "nz", "zm", "ph", "nl", "it", "ae", "my", "om", "tz", "tn", "vu", "cg", "ga", "td", "ch", "gb", "fr", "no", "ie", "ee", "lv", "fi", "cz", "sk", "se", "si", "au", "br", "ca", "sg", "jp", "ar", "pe", "ec",
                  "py", "il", "tw", "cl", "md", "cy", "mt", "mx", "co", "es", "pl", "us", "do",
                  "de", "lt", "ua", "is", "ro", "mn", "ba", "lu", "al", "hk", "tg", "li", "cm", "gn", "so", "am", "ws", "sb", "uz", "pf", "ne", "cu", "kr", "be", "ge", "bs", "pr", "mk", "nu", "ai", "na", "iq", "bb", "la", "cw", "vi", "lc", "dm", "vc", "gp", "mq", "gf", "re", "pm", "yt", "bl", "mf", "ax", "sj", "nf", "cx", "cc", "mu", "ml",
-                 "lk", "fk", "uy", "fj", "ao", "bt", "jm", "gh", "ng", "lr", "gr", "pt", "dk", "hu", "hr", "id", "th", "in", "ug", "to", "cr", "kz", "aw", "fo", "me", "mc", "gg", "ls", "at", "bf", "ci"}   # 21.12 : sans eux, la mise à jour GLEIF du samedi écrasait leur registre national
+                 "lk", "fk", "uy", "fj", "ao", "bt", "jm", "gh", "ng", "lr", "gr", "pt", "dk", "hu", "hr", "id", "th", "in", "ug", "to", "cr", "kz", "aw", "fo", "me", "mc", "gg", "ls", "at", "bf", "ci",
+                 "ad", "af", "ag", "as", "bi", "bj", "bm", "bn", "bq", "bw", "bz", "cd", "cf", "ck", "cv", "dj", "dz", "er", "fm", "gd", "gi", "gl", "gm", "gu", "gw", "gy", "hn", "im", "je", "jo", "kg", "kh", "km", "kn", "kw", "ky", "lb", "ly", "mg", "mo", "mp", "mr", "mv", "mw", "mz", "ni", "np", "nr", "pg", "ps", "rw", "sc", "sd", "sm", "sn", "sr", "ss", "sv", "sy", "sz", "tc", "tj", "tm", "tt", "vg", "xk", "ye", "zw"}   # 21.12 : sans eux, la mise à jour GLEIF du samedi écrasait leur registre national
     socle = {}; proteges = []
     for cc, g in d.groupby(d["Entity.LegalAddress.Country"].fillna("").str.lower()):
         if len(cc) != 2 or cc in NATIONAUX:

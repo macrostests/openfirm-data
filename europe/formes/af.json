@@ -8,6 +8,14 @@
 "actives": 0
 },
 {
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 457,
+"actives": 10
+},
+{
 "forme": "Limited Company",
 "libelle": "Limited Company",
 "categorie": "LIMITEE",
@@ -16,19 +24,19 @@
 "actives": 0
 },
 {
-"forme": "(société, forme non précisée)",
-"libelle": "(société, forme non précisée)",
-"categorie": "AUTRE",
+"forme": "Limited",
+"libelle": "Limited",
+"categorie": "LIMITEE",
 "elf": null,
-"total": 10,
-"actives": 10
+"total": 93,
+"actives": 0
 },
 {
 "forme": "Limited Liability Company",
 "libelle": "Limited Liability Company",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 4,
+"total": 7,
 "actives": 0
 },
 {

@@ -4,72 +4,80 @@
 "libelle": "Sociedad de responsabilidad limitada (SRL)",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 14060,
-"actives": 7203
+"total": 14404,
+"actives": 7243
 },
 {
 "forme": "Sociedad anónima (SA)",
 "libelle": "Sociedad anónima (SA)",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 12788,
-"actives": 7291
+"total": 13043,
+"actives": 7295
 },
 {
 "forme": "Sociedad por acciones simplificada (SAS)",
 "libelle": "Sociedad por acciones simplificada (SAS)",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 5398,
-"actives": 3651
+"total": 5299,
+"actives": 3627
 },
 {
 "forme": "(entreprise, forme non précisée)",
 "libelle": "(entreprise, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 2122,
-"actives": 1301
+"total": 3235,
+"actives": 1495
 },
 {
 "forme": "Cooperativa",
 "libelle": "Cooperativa",
 "categorie": "COOPERATIVE",
 "elf": "QO9Q",
-"total": 1997,
-"actives": 1085
+"total": 1972,
+"actives": 1064
 },
 {
 "forme": "Asociación",
 "libelle": "Asociación",
 "categorie": "ASSOCIATION",
 "elf": "TMHL",
-"total": 778,
-"actives": 502
+"total": 777,
+"actives": 499
 },
 {
 "forme": "YRMK",
 "libelle": "Sociedad Anónima",
 "categorie": "ACTIONS",
 "elf": "YRMK",
-"total": 285,
-"actives": 284
+"total": 286,
+"actives": 285
 },
 {
 "forme": "(société, forme non précisée)",
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 265,
-"actives": 257
+"total": 264,
+"actives": 256
 },
 {
 "forme": "Fundación",
 "libelle": "Fundación",
 "categorie": "FONDATION",
 "elf": "1QNZ",
-"total": 201,
-"actives": 155
+"total": 200,
+"actives": 154
+},
+{
+"forme": "Sociedad de hecho (SH)",
+"libelle": "Sociedad de hecho (SH)",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 107,
+"actives": 6
 },
 {
 "forme": "32J9",
@@ -104,18 +112,18 @@
 "actives": 2
 },
 {
-"forme": "5GGB",
-"libelle": "Société anonyme",
-"categorie": "ACTIONS",
-"elf": "5GGB",
-"total": 1,
-"actives": 1
-},
-{
 "forme": "54M6",
 "libelle": "besloten vennootschap met beperkte aansprakelijkheid",
 "categorie": "LIMITEE",
 "elf": "54M6",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "5GGB",
+"libelle": "Société anonyme",
+"categorie": "ACTIONS",
+"elf": "5GGB",
 "total": 1,
 "actives": 1
 },

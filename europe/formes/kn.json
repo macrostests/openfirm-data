@@ -4,8 +4,16 @@
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 552,
-"actives": 535
+"total": 1011,
+"actives": 536
+},
+{
+"forme": "Limited Company",
+"libelle": "Limited Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 419,
+"actives": 62
 },
 {
 "forme": "2F0A",
@@ -38,6 +46,14 @@
 "elf": "H64R",
 "total": 80,
 "actives": 79
+},
+{
+"forme": "Corporation",
+"libelle": "Corporation",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 76,
+"actives": 4
 },
 {
 "forme": "29OB",
@@ -80,14 +96,6 @@
 "actives": 0
 },
 {
-"forme": "Limited Company",
-"libelle": "Limited Company",
-"categorie": "LIMITEE",
-"elf": null,
-"total": 5,
-"actives": 0
-},
-{
 "forme": "7Z3M",
 "libelle": "public company",
 "categorie": "PUBLIC",
@@ -112,18 +120,18 @@
 "actives": 3
 },
 {
-"forme": "FG2L",
-"libelle": "company",
+"forme": "Limited Liability Company",
+"libelle": "Limited Liability Company",
 "categorie": "LIMITEE",
-"elf": "FG2L",
-"total": 1,
-"actives": 1
+"elf": "2F0A",
+"total": 2,
+"actives": 0
 },
 {
-"forme": "Corporation",
-"libelle": "Corporation",
-"categorie": "ACTIONS",
-"elf": null,
+"forme": "54M6",
+"libelle": "besloten vennootschap met beperkte aansprakelijkheid",
+"categorie": "LIMITEE",
+"elf": "54M6",
 "total": 1,
 "actives": 0
 },
@@ -136,18 +144,18 @@
 "actives": 1
 },
 {
-"forme": "54M6",
-"libelle": "besloten vennootschap met beperkte aansprakelijkheid",
-"categorie": "LIMITEE",
-"elf": "54M6",
-"total": 1,
-"actives": 0
-},
-{
 "forme": "EF4Y",
 "libelle": "foundation",
 "categorie": "FONDATION",
 "elf": "EF4Y",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "FG2L",
+"libelle": "company",
+"categorie": "LIMITEE",
+"elf": "FG2L",
 "total": 1,
 "actives": 1
 },
