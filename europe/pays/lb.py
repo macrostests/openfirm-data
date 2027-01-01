@@ -44,7 +44,19 @@ def sonde(R):
             c, e, b = P.lire(u, timeout=90); return b.decode("utf-8", "replace")
         except Exception as z:
             print(u, type(z).__name__, str(z)[:140]); return ""
-    x = l("https://www.ppa.gov.lb/ar/suppliers"); q = re.findall(r"(?is)<tr>(.*?)</tr>", x); print("PPA", len(q), "lignes"); print([txt(c)[:30] for c in re.findall(r"(?is)<td>(.*?)</td>", q[len(q) // 2])][2:6] if q else ""); print(x[x.rfind("</table>"):][:1500])
-    x = l("https://www.ccias.org.lb/directory"); i = x.find('id="search_form"'); print("\nCCIAS", len(x), re.sub(r"\s+", " ", x[i - 200:i + 6000])); i = x.find('id="search_result"'); print("\nRESULT", re.sub(r"\s+", " ", x[i:i + 5000])); print("FIN", re.sub(r"\s+", " ", x[-6000:-2500]))
-    x = l("https://www.industry.gov.lb/en/knowledge-repository/industries-directory/"); print("\nINDUSTRIE", len(x), main(x, 9000)); print([q[:1200] for q in re.findall(r"(?is)<script[^>]*>(.*?)</script>", x) if re.search("ajax|director|industr", q)][:8]); print(re.findall(r'<script[^>]+src="([^"]+)', x)[-15:])
-    x = l("https://ali.org.lb/find-a-member/"); i = x.find("<select"); print("\nALI", main(x[i:], 2500))
+    def fiche(x):
+        x = re.sub(r"(?is)<svg.*?</svg>", "", x); return re.sub(r"\s+", " ", x)
+    for h in ("www.ccias.org.lb", "www.ppa.gov.lb", "www.industry.gov.lb", "www.moph.gov.lb"):
+        print(h, re.sub(r"\s+", " ", l(f"https://{h}/robots.txt"))[:500])
+    x = l("https://www.ccias.org.lb/directory"); y = fiche(x); i = y.find("Member Number"); print(len(re.findall("Member Number", y)), y[i - 100:i + 3500]); i = y.find("data-count"); print("COMPTE", txt(y[i - 1500:i + 200]))
+    for q in ("company_name=a", "company_name=" + urllib.parse.quote("شركة"), "company_name=a&page=2", "page=2", "works_in=" + urllib.parse.quote("صيدا"), "member_number=100", "work_type=a"):
+        y = fiche(l("https://www.ccias.org.lb/directory?" + q)); n = re.findall(r"Member Number </th> <td>\s*(\d+)", y); print(q, len(y), len(n), n[:3], n[-3:], re.findall(r'id="search_result_title"[^>]*>([^<]+)', y), re.findall(r"[?&]page=\d+", y)[-3:])
+    for t in ("?per_page=3", ""):
+        try:
+            c, e, b = P.lire("https://www.industry.gov.lb/wp-json/wp/v2/industrial_permits" + (t or "?per_page=1&page=5000")); print("PERMIS", c, e.get("X-WP-Total"), b.decode("utf-8", "replace")[:3500])
+        except Exception as z:
+            print(type(z).__name__, str(z)[:150])
+    for p in (2, 172):
+        x = l(f"https://www.ppa.gov.lb/ar/suppliers?page={p}"); q = re.findall(r"(?is)<tr>(.*?)</tr>", x); print("PPA", p, len(q)); L = [[txt(c) for c in re.findall(r"(?is)<td>(.*?)</td>", r)] for r in q]; print([sum(bool(r[k]) for r in L if len(r) > k) for k in range(11)]); print([[c[:35] for c in r[:6]] for r in L[:60:6]])
+    print(fiche(l("https://www.ppa.gov.lb/en/suppliers/details/1271"))[-6000:-3000])
+    x = l("https://www.ccias.org.lb/membership/membership_guide"); print("GUIDE", txt(x)[:2500])
