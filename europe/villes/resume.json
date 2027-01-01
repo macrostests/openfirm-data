@@ -12,8 +12,8 @@
   "placees": 11
  },
  "ag": {
-  "actives": 109,
-  "placees": 79
+  "actives": 15252,
+  "placees": 38
  },
  "ai": {
   "actives": 1792,
@@ -440,8 +440,8 @@
   "placees": 11836
  },
  "jm": {
-  "actives": 1343,
-  "placees": 46
+  "actives": 5827,
+  "placees": 293
  },
  "jo": {
   "actives": 8133,
@@ -832,7 +832,7 @@
   "placees": 1
  },
  "sz": {
-  "actives": 167,
+  "actives": 51573,
   "placees": 6
  },
  "tc": {
