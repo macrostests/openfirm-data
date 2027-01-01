@@ -23,35 +23,41 @@ def _champs(h):
     return {n: H.unescape(v) for n, v in re.findall(r"""(?is)<input[^>]*type="hidden"[^>]*name="([^"]+)"[^>]*value="([^"]*)\"""", h)}
 
 
+U = "https://online.gov.sz/e-companysearch.aspx"
+
+
+def _cherche(P, q, h):
+    d = _champs(h); d.update({"ctl00$MainContent$txtreserve": q, "ctl00$MainContent$Button1": re.search(r"""(?is)name="ctl00\$MainContent\$Button1"[^>]*value="([^"]*)""", h).group(1)})
+    c, e, b = P.lire(U, data=urllib.parse.urlencode(d).encode(), entetes={"Content-Type": "application/x-www-form-urlencoded", "Referer": U}, timeout=600)
+    if c != 200:
+        raise RuntimeError(f"HTTP {c}, {len(b)} octets")
+    f = lambda k: re.sub(r"\s+", " ", H.unescape(re.sub(r"<[^>]+>", " ", k))).strip(); x = b.decode("utf-8", "replace")
+    L = [[f(k) for k in re.findall(r"(?is)<t[dh].*?</t[dh]>", t)] for t in re.findall(r"(?is)<tr(?:(?!<tr).)*?</tr>", x)]
+    return [l for l in L if len(l) == 3 and re.fullmatch(r"(?:\d+/\d+/\d{4})?", l[2]) and l[1]], len(b)
+
+
 def sonde(R):
     P = R.Poli(); f = lambda k: re.sub(r"\s+", " ", H.unescape(re.sub(r"<[^>]+>", " ", k))).strip()
-    U = "https://online.gov.sz/e-companysearch.aspx"
     try:
-        c, e, b = P.lire("https://online.gov.sz/"); print("accueil", f(re.sub(r"(?is)<(script|style).*?</\\1>", " ", b.decode("utf-8", "replace")))[:900])
-        c, e, b = P.lire(U); h = b.decode("utf-8", "replace")
-        for q in ("trading", "zu"):
-            d = _champs(h); d.update({"ctl00$MainContent$txtreserve": q, "ctl00$MainContent$Button1": re.search(r"""(?is)name="ctl00\$MainContent\$Button1"[^>]*value="([^"]*)""", h).group(1)})
-            c, e, b = P.lire(U, data=urllib.parse.urlencode(d).encode(), entetes={"Content-Type": "application/x-www-form-urlencoded", "Referer": U}); h = b.decode("utf-8", "replace")
-            T = re.findall(r"(?is)<tr.*?</tr>", h); print("== recherche", q, c, len(b), "tr", len(T), "pages", len(re.findall(r"Page\$", h)), "captcha" if "aptcha" in h else "")
-            for t in T[:16] + T[-3:]:
-                print("   ", [f(k)[:60] for k in re.findall(r"(?is)<t[dh].*?</t[dh]>", t)][:8])
-            print("   ", f(re.sub(r"(?is)<(script|style).*?</\\1>", " ", h))[:700])
+        c, e, b = P.lire(U); h = b.decode("utf-8", "replace"); V = {}
+        for q in ("zu", "qh", "trading", "investments", "limited", "associat", "co-op", "pty"):
+            try:
+                L, n = _cherche(P, q, h)
+            except R.Refus:
+                raise
+            except Exception as x:
+                print("==", q, type(x).__name__, str(x)[:150]); continue
+            a = len(V)
+            for l in L:
+                V[tuple(l)] = 1
+            d = R.pd.DataFrame(L, columns=["n", "s", "d"]); print("==", q, n, "octets", len(d), "lignes, nouvelles", len(V) - a, "statuts", d["s"].value_counts().head(25).to_dict(), "années", d["d"].str[-4:].value_counts().sort_index().to_dict()); print(d[d["d"].str[-4:] == d["d"].str[-4:].max()].tail(3).values.tolist(), d["d"].head(2).tolist())
+        d = R.pd.DataFrame(list(V), columns=["n", "s", "d"]); print("TOTAL", len(d), "noms", d["n"].nunique(), d["s"].value_counts().to_dict(), "sans date", (d["d"] == "").sum()); print(d.groupby("s").sample(3, replace=True, random_state=1).values.tolist())
+        g = d[~d["n"].str.contains(r"(?i)limited|ltd", regex=True)]; print("sans limited", len(g), g.sample(min(25, len(g)), random_state=2).values.tolist())
+        t = R.pd.to_datetime(d["d"], format="%m/%d/%Y", errors="coerce"); print("plus récente", t.max(), "plus ancienne", t.min(), "non lues", (t.isna() & (d["d"] != "")).sum())
     except Exception as x:
         print("registre", type(x).__name__, str(x)[:200])
-    for u, d in (("https://esppra.co.sz/api/suspendedSupplier_list.php", None), ("https://esppra.co.sz/api/get_intentions.php", None), ("https://esppra.co.sz/documents/intentions/entity-34/ita_20261224_153513_ebc5eb496a9bd9f7b6ec7132.pdf", None),
-                 ("https://esppra.co.sz/documents/intentions/entity-29/ita_20261214_125850_7a4ab57b2e9fcdbc3209f682.pdf", None), ("https://esccom.org.sz/wp-content/uploads/2026/02/LIST_OF_ALL_ESCCOM_LICENSEES.pdf", None),
-                 ("https://www.fsra.co.sz/credit-savings-institutions-licensed/list.php?ldsbhgy=Credit+Providers", None), ("https://www.fsra.co.sz/insurance-licensed/list.php?ldsbhgy=Insurance+Brokers", None), ("https://esppra.co.sz/award_intention.php", None), ("https://esppra.co.sz/", None)):
+    for u in ("https://www.fsra.co.sz/credit-savings-institutions-licensed/list.php?ldsbhgy=Credit+Providers", "https://www.fsra.co.sz/insurance-licensed/list.php?ldsbhgy=Insurance+Brokers"):
         try:
-            c, e, b = P.lire(u)
-            if b[:4] == b"%PDF":
-                t = [l for l in _pdf(b).split("\n") if l.strip()]; print("== PDF", u, len(b), len(t)); print("\n".join("    " + l[:170] for l in t[:45])); continue
-            h = b.decode("utf-8", "replace"); print("==", u, c, len(b)); x = re.sub(r"(?is)<(script|style|nav|header|footer)[ >].*?</\\1>", " ", h)
-            if "award_intention" in u:
-                for m in re.finditer(r"get_intentions", h):
-                    print(h[max(0, m.start() - 900):m.start() + 900])
-            elif "fsra" in u:
-                x = f(x); k = x.find("Licensed Entities"); print("   ", x[k:k + 1500])
-            else:
-                print("   ", x[:1200] if "api/" in u else f(x)[:1500])
+            c, e, b = P.lire(u); h = b.decode("utf-8", "replace"); k = [m.start() for m in re.finditer(r"(?i)(?:limited|ltd|pty)", h)]; print("==", u, len(k)); print(re.sub(r"\s+", " ", h[k[len(k) // 2] - 900:k[len(k) // 2] + 900]) if k else h[30000:31500])
         except Exception as x:
             print("==", u, type(x).__name__, str(x)[:110])
