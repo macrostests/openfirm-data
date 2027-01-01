@@ -11,7 +11,7 @@ def chercher(P, m):
     c, e, b = P.lire(T + "institucionesBuscar.php", data=urllib.parse.urlencode({"dataBusqueda": m, "tipoBusqueda": "2"}).encode(), entetes=AJ, timeout=180); o = []
     for x in re.findall(r"<tr id=\"fila-(\d+)\"[^>]*>(.*?)</tr>", b.decode("utf8", "replace"), re.S):
         td = [txt(y) for y in re.findall(r"<td[^>]*>(.*?)</td>", x[1], re.S)]
-        o.append((x[0], td[1], td[3], td[4], td[6], re.findall(r'href="([^"]*descarga_archivo[^"]*)"', x[1])))
+        o.append((x[0], td[1], td[3], td[4], td[6], re.findall(r'href="(https://transparencia\.gob\.sv/descarga_archivo[^"]*)"', x[1])))
     return o
 
 
