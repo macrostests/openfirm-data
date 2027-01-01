@@ -104,6 +104,7 @@ IMT = [("Transporte de mercadorias", "https://www.imt-ip.pt/wp-content/uploads/2
        ("Transporte particular de passageiros", "https://www.imt-ip.pt/wp-content/uploads/2026/11/Empresas_PESPAS_Particular_30-09-2026_OrdEmp.pdf")]
 
 
+IMT_X = ("x_imt_adresse", "x_imt_code_postal", "x_imt_ville", "x_imt_activites", "x_imt_licence")   # apport de l'IMT aux sociétés connues : lecture privée, à part pour pouvoir le retirer avant un affichage
 CLE_IMT = "_state/europe/pt-imt/lignes.json"
 
 
@@ -147,8 +148,9 @@ ORG = re.compile(r"(?i)\b(lda|limitada|unipessoal|s\.?\s?a|sgps|crl|cooperativa|
 def ajouter_imt(R, o):
     """Transporteurs de l'IMT (listes sans NIPC) : rattachés par le nom complet, sinon ajoutés avec le numéro de licence. Sans mot de société : sans doute une personne, écarté."""
     import hashlib
-    pd = R.pd; L = imt_lignes(R); S = "IMT, transporteurs licenciés"; o = o.reset_index(drop=True).copy(); idx = {}
-    for c in ("x_adresse", "x_activites", "x_region"):
+    pd = R.pd; L = imt_lignes(R); S = "IMT, transporteurs licenciés"; idx = {}
+    o = o[~o["numero"].fillna("").str.startswith("IMT-")].reset_index(drop=True).copy()   # recréées plus bas
+    for c in ("x_adresse", "x_activites", "x_region", *IMT_X):
         o[c] = o[c].astype(object) if c in o else None
     for i, x in enumerate(o["nom"]):
         idx.setdefault(cle_nom(x), []).append(i)
@@ -160,7 +162,7 @@ def ajouter_imt(R, o):
         g = G.setdefault(k, {**x, "typs": []}); [g["typs"].append(y) for y in [x["typ"]] if y not in g["typs"]]
         for c in ("rue", "cp", "ville", "alv"):
             g[c] = g[c] or x[c]
-    lies = flous = 0; N = {}; vide = lambda v: v is None or v != v or v == ""
+    lies = flous = 0; N = {}; ote = {}; vide = lambda v: v is None or v != v or v == ""
     for k, g in G.items():
         h = idx.get(k) or []; act = " ; ".join(g["typs"])
         if len(h) > 1 and g["cp"]:
@@ -168,16 +170,21 @@ def ajouter_imt(R, o):
         if len(h) > 1:   # même nom plusieurs fois : la ligne à NIPC, si elle est seule
             m = [i for i in h if re.fullmatch(r"\d{9}", str(o.iat[i, cl["numero"]]))]; h = m if len(m) == 1 else h
         if len(h) == 1:
-            i = h[0]; lies += 1
-            for c, v in (("code_postal", g["cp"]), ("ville", g["ville"]), ("x_adresse", g["rue"])):
-                if v and vide(o.iat[i, cl[c]]):
-                    o.iat[i, cl[c]] = v
-            for c in ("activite_brute", "x_activites"):
-                v = o.iat[i, cl[c]]; o.iat[i, cl[c]] = act if vide(v) else v if act in str(v) else f"{v} ; {act}"
-            if S not in str(o.iat[i, cl["source"]]):
-                o.iat[i, cl["source"]] = f"{o.iat[i, cl['source']]} + {S}"
-            if g["alv"] and o.iat[i, cl["statut"]] == "autre":
-                o.iat[i, cl["statut"]] = "actif"
+            i = h[0]; lies += 1; src = str(o.iat[i, cl["source"]])
+            if S in src:   # ancienne façon : l'apport de l'IMT était mêlé aux champs communs, on l'en retire
+                for c, v in (("code_postal", g["cp"]), ("ville", g["ville"]), ("x_adresse", g["rue"])):
+                    if v and o.iat[i, cl[c]] == v:
+                        o.iat[i, cl[c]] = None; ote[c] = ote.get(c, 0) + 1
+                for c in ("activite_brute", "x_activites"):
+                    v = o.iat[i, cl[c]]
+                    if not vide(v) and act in str(v):
+                        o.iat[i, cl[c]] = " ; ".join(y for y in str(v).split(" ; ") if y not in g["typs"]) or None; ote[c] = ote.get(c, 0) + 1
+                if g["alv"] and o.iat[i, cl["statut"]] == "actif" and not re.search("GLEIF|IMPIC, ", src):   # seules ces deux sources disent « actif »
+                    o.iat[i, cl["statut"]] = "autre"; ote["statut"] = ote.get("statut", 0) + 1
+            else:
+                o.iat[i, cl["source"]] = f"{src} + {S}"
+            for c, v in zip(IMT_X, (g["rue"], g["cp"], g["ville"], act, g["alv"])):
+                o.iat[i, cl[c]] = v or None
         elif h:
             flous += 1
         elif not ORG.search(g["nom"]):
@@ -185,7 +192,7 @@ def ajouter_imt(R, o):
         else:
             n = "IMT-" + (g["alv"] or "P" + hashlib.sha1(k.encode()).hexdigest()[:12])
             N.setdefault(n, {"id": "pt:" + n, "pays": "pt", "numero": n, "nom": g["nom"], "statut": "actif" if g["alv"] else "autre", "code_postal": g["cp"] or None, "ville": g["ville"] or None, "activite_brute": act, "source": S, "licence": "licence non précisée (publication officielle)", "individuelle": False, "x_adresse": g["rue"] or None, "x_activites": act})
-    print(f"[pt] IMT : {len(L)} lignes, {len(G)} noms ; {lies} rattachés, {flous} ambigus laissés de côté, {pers} sans mot de société écartés, {len(N)} ajoutés", flush=True)
+    print(f"[pt] IMT : {len(L)} lignes, {len(G)} noms ; {lies} rattachés, {flous} ambigus laissés de côté, {pers} sans mot de société écartés, {len(N)} ajoutés ; retirés des champs communs {ote}", flush=True)
     return pd.concat([o, pd.DataFrame(list(N.values()))], ignore_index=True)
 
 
@@ -427,6 +434,9 @@ def recolte(R):
     av = base_connue(R); vu = av["source"].fillna("")
     if vu.str.contains("IMPIC, ").sum() > 10000 and not vu.str.contains("IMT, ").any():   # ajout des transporteurs seuls : rien d'autre n'est relu
         R.ecrire("pt", ajouter_imt(R, avec_details(R, av)), {**EXTRA, "lu_le": time.strftime("%Y-%m-%d")}); return
+    x = avec_details(R, av)
+    if vu.str.contains("IMT, ").any() and "x_imt_activites" not in x:   # une seule fois : sépare l'apport de l'IMT
+        R.ecrire("pt", ajouter_imt(R, x), {**EXTRA, "lu_le": time.strftime("%Y-%m-%d")}); return
     C = Cumul(); LAT = "Autoridade Tributária, listes publiées"
     marches(R, C)
     for a, L in sorted(fichiers_at(R).items()):

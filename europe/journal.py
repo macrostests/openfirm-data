@@ -32,8 +32,9 @@ else:
            a AS (SELECT DISTINCT ON (numero) numero, nom, statut FROM '/tmp/ancien.parquet' WHERE numero IS NOT NULL)
       SELECT coalesce(n.numero, a.numero) AS numero,
         CASE WHEN a.numero IS NULL THEN 'nouvelle' WHEN n.numero IS NULL THEN 'disparue'
-             WHEN a.statut = 'actif' AND n.statut <> 'actif' THEN 'radiee'
-             WHEN a.statut <> 'actif' AND n.statut = 'actif' THEN 'reactivee'
+             WHEN a.statut = 'actif' AND n.statut = 'radie' THEN 'radiee'
+             WHEN a.statut = 'radie' AND n.statut = 'actif' THEN 'reactivee'
+             WHEN a.statut <> n.statut THEN 'situation_changee'   -- 1.01.2027 : « actif » devenu « autre » (situation inconnue) n'est pas une radiation
              WHEN coalesce(a.nom, '') <> coalesce(n.nom, '') THEN 'renommee' END AS changement
       FROM n FULL OUTER JOIN a USING (numero)""")
     con.execute("DELETE FROM ch WHERE changement IS NULL")
