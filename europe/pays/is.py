@@ -67,6 +67,11 @@ def recolte(R):
     d["lei"] = d["numero"].map(lei0).fillna(d["numero"].map(l1)).fillna(cle(d["nom"]).where(vivants).map(l2))
     a = a[~par_num & ~par_nom]; print(f"[is] base d'avant {n0} : {len(a)} gardées telles quelles, {int(par_num.sum())} réunies par le numéro, {int(par_nom.sum())} par le nom ; LEI {int(d['lei'].notna().sum())}", flush=True)
     d = pd.concat([d, a.reindex(columns=[c for c in a.columns if c in R.COLS])], ignore_index=True).drop_duplicates("id")
+    R.r2().download_file("openfirm-site", "_state/europe/monde/lei.parquet", "/tmp/lei.parquet"); g = pd.read_parquet("/tmp/lei.parquet").drop_duplicates("LEI").set_index("LEI"); g = g[g["Entity.LegalAddress.Country"] == "IS"]
+    m = d["statut"].eq("autre") & d["lei"].isin(g.index); d.loc[m, "statut"] = d.loc[m, "lei"].map(g["Entity.EntityStatus"]).map({"ACTIVE": "actif", "INACTIVE": "radie"}).fillna("autre")   # situation inconnue de la source : celle du fichier LEI
+    for c, e in (("code_postal", "Entity.LegalAddress.PostalCode"), ("ville", "Entity.LegalAddress.City")):
+        d[c] = d[c].fillna(d["lei"].map(g[e]))
+    print(f"[is] situation reprise du fichier LEI : {int(m.sum())} ; statuts {d['statut'].value_counts().to_dict()}", flush=True)
     R.ecrire("is", d, {"source": "Fyrirtækjaskrá (lecture partielle), fournisseurs de l'État, Peppol, GLEIF", "licence": "licence non précisée (registre) ; Peppol et GLEIF selon leurs conditions", "lu_le": __import__("time").strftime("%Y-%m-%d"), "partiel": True, "provisoire": True, "note": NOTE})
 
 
@@ -75,5 +80,3 @@ def recolte(R):
 def sonde(R):
     R.r2().download_file("openfirm-site", "_state/europe/is/entreprises.parquet", "/tmp/a.parquet"); a = R.pd.read_parquet("/tmp/a.parquet"); print(len(a), "numéros uniques", a["numero"].nunique(), "noms vides", a["nom"].isna().sum())
     print(a.assign(l=a["lei"].notna()).groupby(["source", "statut", "l"]).size().to_string())
-    for x in R.r2().get_paginator("list_objects_v2").paginate(Bucket="openfirm-site", Prefix="_state/europe/", Delimiter="/"):
-        print([q["Prefix"][14:] for q in x.get("CommonPrefixes", []) if re.search("gleif|lei|monde|is", q["Prefix"][14:])], [q["Key"] for q in x.get("Contents", []) if re.search("gleif|lei", q["Key"])])
