@@ -33,13 +33,17 @@ def voir(P, u, tous=False, n=25, t=150):
 
 
 def sonde(R):
-    from concurrent.futures import ThreadPoolExecutor
-    import contextlib
     P = R.Poli()
-    try:
-        R.r2().download_file("openfirm-site", "_state/europe/cd/entreprises.parquet", "/tmp/a.parquet"); a = R.pd.read_parquet("/tmp/a.parquet")
-        print("base", len(a), a["source"].value_counts().to_dict(), a["numero"].str[:6].value_counts().head(8).to_dict(), a["nom"].tail(3).tolist())
-    except Exception as x:
-        print("base", type(x).__name__, str(x)[:100])
-    for u in SITES:
-        voir(P, u)
+    for u in ("https://guichetunique.cd/robots.txt", "https://guichetunique.cd/repertoire", "https://guichetunique.cd/retrouver-entreprise", "https://arsp.cd/robots.txt", "https://arsp.cd/registre-des-entreprises-enregistrees", "https://journalofficiel.cd/robots.txt", "https://journalofficiel.cd/"):
+        b = voir(P, u, True, 60, 3500)
+        if b:
+            t = b.decode("utf-8", "replace")
+            if u.endswith("robots.txt"):
+                print(t[:1500]); continue
+            print("FORM", re.findall(r"(?is)<(?:form|input|select|button)\b[^>]*>", t)[:40]); print("SCRIPT", re.findall(r'<script[^>]+src="([^"]+)"', t)[:25])
+            print("ANTIROBOT", sorted(set(re.findall(r"(?i)captcha|turnstile|challenge|hcaptcha|livewire|inertia|__NEXT_DATA__|csrf", t)))); print("API", sorted(set(re.findall(r"""["'](/?(?:api|wp-json|ajax)[^"'\s]{0,100})["']""", t)))[:20])
+            for x in re.findall(r"(?is)<script(?![^>]+src=)[^>]*>(.*?)</script>", t):
+                print("JS", len(x), re.sub(r"\s+", " ", x)[:700])
+            m = re.search(r"(?is)<table.*?</table>", t); print("TABLE", m and re.sub(r"\s+", " ", m.group(0))[:2500])
+    for u in ("https://marche.armp-rdc.cd/categorie-poste/attributions-definitives/", "https://marche.armp-rdc.cd/wp-json/wp/v2/types", "https://www.armp-rdc.org/index_php/fr/attributions-travaux", "https://douane.gouv.cd/entreprises/commissionnaires-en-douane/liste-des-commissionaires-en-douane-agrees/", "https://congomines.org/", "https://economie.gouv.cd/entreprises", "https://www.itierdc.net/", "https://cami.cd/", "https://anapi.cd/listes-publications", "https://marche.armp-rdc.cd/categorie-poste/attributions-provisoires/"):
+        voir(P, u, True, 70, 900)
