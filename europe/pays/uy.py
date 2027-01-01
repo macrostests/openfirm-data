@@ -18,24 +18,36 @@ def sonde(R):
             print("   ", t[:n])
         return t
     B = "https://catalogodatos.gub.uy"
-    print("api permise", R.permis(B + "/api/3/action/package_search?q=a"), R.permis(B + "/dataset/a"))
+    b = P.lire(B + "/robots.txt")[2].decode("utf-8", "replace"); print(b[:1500])
     vus = {}
-    for q in ("empresas", "empresa RUT", "razon social", "proveedores", "RUPE", "compras adjudicaciones", "registro empresas", "contribuyentes", "sociedades", "operadores turisticos", "establecimientos", "habilitaciones comerciales", "importadores", "exportadores", "industrias", "transporte empresas", "farmacias", "cooperativas", "telecomunicaciones licencias", "DGI", "BPS empresas", "certificado pyme", "asociaciones civiles", "padron comercios", "prestadores"):
+    for q in ("empresas", "RUT", "razon social", "proveedores", "RUPE", "adjudicaciones", "contribuyentes", "sociedades", "operadores turisticos", "establecimientos", "habilitaciones", "importadores", "exportadores", "industrias", "transporte", "farmacias", "cooperativas", "licencias", "impositiva", "certificado pyme", "asociaciones civiles", "comercios", "prestadores"):
+        for pg in (1, 2, 3):
+            u = B + "/dataset?" + urllib.parse.urlencode({"q": q, "page": pg})
+            try:
+                t = P.lire(u, timeout=60)[2].decode("utf-8", "replace")
+            except Exception as x:
+                print("!!", q, type(x).__name__, str(x)[:150]); break
+            k = re.findall(r'(?s)<h\d class="[^"]*heading[^"]*">.*?<a href="(/[^"]*dataset/[^"]+)"[^>]*>(.*?)</a>', t) or re.findall(r'<a href="(/dataset/[^"/]+)"[^>]*>([^<]+)</a>', t)
+            if pg == 1: print("##", q, len(t), re.findall(r"(?i)[\d.]+ (?:conjuntos? de datos|datasets?)[^<]{0,30}", t)[:1])
+            for a, n in k:
+                if a not in vus: vus[a] = 1; print("-", a[:80], "|", txt(n)[:90])
+            if len(k) < 15: break
+        if B[8:] in P.morts: break
+    Q = R.Poli(pause=10.5)   # robots.txt : Crawl-Delay 10
+    for a in ("2026/12/15/avisos.pdf", "2026/12/15/indice.pdf", "2012/05/23/avisos.pdf"):
+        u = "https://www.impo.com.uy/diariooficial/" + a
         try:
-            c, e, b = P.lire(B + "/api/3/action/package_search?" + urllib.parse.urlencode({"q": q, "rows": 60}), timeout=60)
-            j = json.loads(b)["result"]
+            c, e, b = Q.lire(u, timeout=90)
         except Exception as x:
-            print("!!", q, type(x).__name__, str(x)[:150])
-            if type(x).__name__ == "Refus": break
-            continue
-        nv = [p for p in j["results"] if p["id"] not in vus]
-        print("##", q, j["count"])
-        for p in nv:
-            vus[p["id"]] = 1; rs = p["resources"]
-            print(f"- {p['name'][:70]} | {(p.get('organization') or {}).get('name')} | {p.get('license_id')} | {p['metadata_modified'][:10]} | {len(rs)} " + ",".join(sorted({str(r.get('format')) for r in rs})))
-    voir("https://www.efactura.dgi.gub.uy/"); voir("https://www.efactura.dgi.gub.uy/principal/ampliacion-de-contenido/empresas-en-regimen?es")
-    voir("https://www.gub.uy/direccion-general-impositiva/comunicacion/publicaciones/nomina-entidades-desafiliadas-del-regimen-comprobantes-fiscales")
-    voir("https://www.gub.uy/direccion-general-impositiva/datos-y-estadisticas/datos")
-    voir("https://www.impo.com.uy/"); voir("https://www.impo.com.uy/robots.txt"); voir("https://www.impo.com.uy/diariooficial/2026/12/15"); voir("https://www.impo.com.uy/avisos/")
-    voir("https://www.gub.uy/ministerio-industria-energia-mineria/politicas-y-gestion/directorio-empresas-industriales-dei-0")
-    voir("https://www.gub.uy/ministerio-interior/comunicacion/publicaciones/listado-empresas-registradas")
+            print("!!", a, type(x).__name__, str(x)[:150]); continue
+        print("==", c, len(b), e.get("Content-Type"), a)
+        if b[:4] == b"%PDF":
+            import subprocess; open("/tmp/a.pdf", "wb").write(b)
+            try:
+                import fitz; d = fitz.open("/tmp/a.pdf"); t = "\n".join(p.get_text() for p in d); print("fitz", len(d))
+            except ImportError:
+                try: t = subprocess.run(["pdftotext", "/tmp/a.pdf", "-"], capture_output=True).stdout.decode("utf-8", "replace")
+                except FileNotFoundError: t = ""; print("pas de lecteur pdf")
+            print(len(t)); L = [l.strip() for l in t.splitlines()]
+            print([l for l in L if re.fullmatch(r"[A-ZÁÉÍÓÚÑ ,.Y]{8,60}", l)][:60])
+            for m in list(re.finditer(r"(?i)sociedades de responsabilidad|estatutos|disoluci|S\.?A\.?S\b", t))[:12]: print("   ~", re.sub(r"\s+", " ", t[max(0, m.start() - 60):m.start() + 130]))
