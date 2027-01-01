@@ -26,42 +26,27 @@ def voir(P, R, u, n=60, mot=None):
 
 
 def sonde(R):
-    import io
-    P = R.Poli(); vus = set()
-    for start in range(0, 1700, 100):
-        try:
-            c, e, b = P.lire("https://data.opendevelopmentcambodia.net/api/3/action/package_search?" + urllib.parse.urlencode({"q": "company", "rows": 100, "start": start, "sort": "name asc"}), timeout=90)
-            for d in json.loads(b)["result"]["results"]:
-                f = [(r.get("format"), r.get("url", "")[-60:]) for r in d["resources"] if re.search(r"(?i)csv|xls|geojson", str(r.get("format")))]
-                k = str(d.get("extras", "")) + d["name"] + str(d.get("notes", "")) + str(d.get("odm_spatial_range", ""))
-                if f and re.search(r"(?i)cambod|khm|'kh'", k):
-                    print("  odc", d["name"][:80], "|", d.get("license_id"), "|", d.get("metadata_modified", "")[:10], f[:1])
-        except Exception as x:
-            print("ODC", start, type(x).__name__, str(x)[:150]); break
-    for u in ("https://data.opendevelopmentcambodia.net/api/3/action/package_show?id=business-garment-factories-in-cambodia", "https://data.opendevelopmentcambodia.net/api/3/action/package_show?id=sme-dataset",
-              "https://data.opendevelopmentcambodia.net/api/3/action/package_show?id=list-of-corporate-social-responsibility-csr-companies-in-cambodia", "https://data.opendevelopmentcambodia.net/api/3/action/package_show?id=regis",
-              "https://data.opendevelopmentcambodia.net/api/3/action/package_show?id=yeac-directory-book-2023"):
-        try:
-            j = json.loads(P.lire(u)[2])["result"]; print("##", j["name"], j.get("license_id"), str(j.get("notes"))[:400])
-            for r in j["resources"]:
-                print("  res", r.get("name"), r.get("format"), r["url"], r.get("size"))
-                if re.search(r"(?i)csv|xls", r["format"]):
-                    b = P.lire(r["url"])[2]
-                    d = R.pd.read_excel(io.BytesIO(b), dtype=str, header=None) if b[:2] == b"PK" else R.pd.read_csv(io.BytesIO(b), dtype=str, encoding_errors="replace", header=None)
-                    print("   ", d.shape); print(d.head(4).to_string()[:900])
-        except Exception as x:
-            print("ODC", u[-40:], type(x).__name__, str(x)[:200])
-
-    for u, m in (("https://www.ccc.org.kh/en/member-directory", "(?i)member|page"), ("https://members.ccc.org.kh/", None), ("https://sd2.cdc.gov.kh/supplier", "(?i)supplier"), ("https://afid.cib-cdc.gov.kh", None), ("https://www.tax.gov.kh/en", None),
-                 ("https://ecommercelicensing.moc.gov.kh", None), ("https://www.moc.gov.kh/kh/document-category/official-document?page=1&select=notice", "(?i)document|pdf|page"), ("https://ipm.cdc.gov.kh/", None), ("https://co.moc.gov.kh", None),
-                 ("https://cambodiatrade.com/", None), ("https://cdc.gov.kh/sez-smart-search/", None), ("https://cdc.gov.kh/documents/", None), ("https://gs1cambodia.org", None), ("https://cccbic.org", None), ("https://www.taftac-cambodia.org/about-us/", None),
-                 ("https://www.mme.gov.kh/", "(?i)compan|licen|list"), ("https://trc.gov.kh/en/", "(?i)licen|operator"), ("https://eurocham-cambodia.org/members", "(?i)member"), ("https://owp.tax.gov.kh/", None), ("https://camdx.gov.kh/docs/open-api/ekyb", None)):
-        b = voir(P, R, u, 50, m)
-    b = P.lire("https://www.ccc.org.kh/en/member-directory")[2].decode("utf-8", "replace"); i = b.lower().find("<body"); t = txt(b)
-    print("CCC", len(t), t[600:2500]); print(re.findall(r"(?i)<(?:form|select|input)[^>]*>", b)[:20]); print(re.findall(r"""(?i)(?:url|fetch|ajax)[^\n]{0,150}""", b)[:15])
-    b = P.lire("https://betterwork.org/wp-content/uploads/BFC-Active-factory-list-16Jul2026.pdf")[2]; open("/tmp/bfc.pdf", "wb").write(b)
     import subprocess
+    P = R.Poli()
+    for u in ("https://cccbic.org/directory-listing", "https://cccbic.org/business/1020/droppii-cambodia"):
+        b = voir(P, R, u, 25, "business/|page=|cid=")
+        if b:
+            t = txt(b.decode("utf-8", "replace")); print("TXT", len(t), t[1200:3200])
+    for u in ("https://www.cambodiaip.gov.kh/en/official-gazettes/", "https://www.cambodiaip.gov.kh/en/official-gazette-2026/", "https://www.cambodiaip.gov.kh/en/official-gazette-2025/", "https://www.cambodiaip.gov.kh/en/official-gazette-2022/"):
+        voir(P, R, u, 70, r"(?i)gazette|\.pdf|week")
+    for u in ("https://www.tax.gov.kh/en/tax-payer", "https://www.tax.gov.kh/en/public-service", "https://www.tax.gov.kh/en/e-service", "https://www.tax.gov.kh/en/notice", "https://www.tax.gov.kh/en/document-form"):
+        voir(P, R, u, 60, r"(?i)list|search|check|enterprise|vat|taxpayer|stream|បញ្ជី|ស្វែង")
+    b = voir(P, R, "https://cambodiatrade.com/", 5)
+    x = H.unescape(b.decode("utf-8", "replace")) if b else ""; i = x.find("data-page="); print("CT", x[i:i + 800]); print(sorted(set(re.findall(r"https://cambodiatrade\.com/[a-z/-]+", x.replace("\\/", "/"))))[:80]); print(set(re.findall(r'"([a-zA-Z_]+)":', x)))
+    b = voir(P, R, "https://www.taftac-cambodia.org/", 5); x = b.decode("utf-8", "replace") if b else ""
+    i = x.lower().find("check out our map"); print("TAF", x[i - 500:i + 1500]); print(re.findall(r"(?i)(?:lat|longitude)[^<]{0,200}", x)[:5])
+    for u in ("https://ecommercelicensing.moc.gov.kh/main.c9139b9d493daa95.js", "https://mot.gov.kh/main-RPQXMWWR.js"):
+        try:
+            x = P.lire(u)[2].decode("utf-8", "replace"); print("JS", u, len(x), sorted(set(re.findall(r"""["'`](https?://[^"'`\s]{5,120}|/?(?:api|v1|public|website)/[^"'`\s]{2,80})""", x)))[:80])
+        except Exception as e:
+            print("JS", u, e)
     try:
-        t = subprocess.run(["pdftotext", "-layout", "/tmp/bfc.pdf", "-"], capture_output=True, text=True).stdout; print("BFC", len(t), t.count("\f")); print(t[:3000])
+        b = P.lire("https://betterwork.org/wp-content/uploads/BFC-Active-factory-list-16Jul2026.pdf")[2]; open("/tmp/bfc.pdf", "wb").write(b)
+        t = subprocess.run(["pdftotext", "-layout", "/tmp/bfc.pdf", "-"], capture_output=True, text=True).stdout; print("BFC", len(t), t.count("\f")); print(t[:2500])
     except Exception as x:
         print("pdftotext", x)
