@@ -260,6 +260,7 @@ def finir(R, d):
     d["source"] = d["source"].where(f.isna(), f + " + " + d["source"]); d["licence"] = d["licence"].where(f.isna(), l + " ; " + d["licence"])
     d["id"] = "ke:" + d["numero"].astype(str); d = d.drop_duplicates("id"); reste = a[~a["id"].isin(set(d["id"])) & ~a["_n"].isin(set(d["_n"]))]
     d = P.concat([d.drop(columns=["_k", "_n"]), reste.reindex(columns=[c for c in a.columns if c in R.COLS])], ignore_index=True)
+    d = d[d["nom"].notna() & ~d["nom"].fillna("").str.strip().str.lower().isin(["", "nan", "none"])].reset_index(drop=True)
     try:   # champs détaillés déjà connus (région, adresse) : repris quand la lecture du jour ne les donne pas
         R.r2().download_file("openfirm-site", "_state/europe/ke/details.parquet", "/tmp/d.parquet"); v = P.read_parquet("/tmp/d.parquet").drop_duplicates("id").set_index("id"); n = 0
         for c in v.columns:
