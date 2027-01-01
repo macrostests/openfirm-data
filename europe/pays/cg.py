@@ -34,19 +34,13 @@ def explorer(R, P, depart, maxi=7):   # page d'accueil, puis les pages dont le l
 
 
 def sonde(R):
-    P = R.Poli(); import collections
-    try:
-        R.r2().download_file("openfirm-site", "_state/europe/cg/entreprises.parquet", "/tmp/a.parquet"); a = R.pd.read_parquet("/tmp/a.parquet"); print("base", len(a), a["source"].value_counts().head(12).to_dict(), a["statut"].value_counts().to_dict(), list(a.columns), a["numero"].head(5).tolist())
-    except Exception as q: print('base', q)
-    c, e, b = P.lire("https://acpce.cg/fichier-des-entreprises/"); x = b.decode("utf8", "replace")
-    for u in sorted(set(re.findall(r"https://acpce.cg/wp-content/uploads/[^ \"']+[.]xlsx", x))):
-        c, e, b = P.lire(u)
-        print(u[-20:], c, e.get("Content-Type"), e.get("Last-Modified"), len(b), b[:24])
-        if b[:2] != b"PK": print(txt(b.decode("utf8", "replace"))[:300]); continue
-        for f, t in R.pd.read_excel(io.BytesIO(b), sheet_name=None, dtype=str, header=None).items():
-            print(u[-20:], e.get("Last-Modified"), f, t.shape); print(t.head(6).to_string()[:2500] if t.shape[0] > 3 else "")
-    c, e, b = P.lire("https://acpce.cg/liste-des-entreprises/"); x = b.decode("utf8", "replace"); L = [[txt(q) for q in re.findall(r"(?s)<t[dh][^>]*>(.*?)</t[dh]>", l)] for l in re.findall(r"(?s)<tr[^>]*>(.*?)</tr>", x)]
-    print(len(L), L[:3], L[-2:]); print(collections.Counter(len(l) for l in L)); i = x.find("<table"); print(txt(x[:i])[-900:])
-    c, e, b = P.lire("https://www.armp.cg/services-companies.php?lang=fr"); x = b.decode("utf8", "replace"); t = txt(x); i = t.find("Entreprises", 1500); print(len(x), t[1200:5000]); print(collections.Counter(re.findall(r'class="([^"]+)"', x)).most_common(40))
-    k = len(x) // 2; print(re.sub(r"(?s)data:image[^\"']+", "IMG", x)[40000:46000]); print([h for h in re.findall(r'href="([^"]+)"', x) if "compan" in h or "page" in h][:30])
-    c, e, b = P.lire("https://liziba.cg/repertoire-des-entreprises/"); x = b.decode("utf8", "replace"); print(txt(x)[1200:4000]); print(re.findall(r'href="([^"]+)"', x)[-60:])
+    import json, collections
+    P = R.Poli()
+    R.r2().download_file("openfirm-site", "_state/europe/cg/entreprises.parquet", "/tmp/a.parquet"); a = R.pd.read_parquet("/tmp/a.parquet"); o = a[a["source"].str.contains("OHADA")]
+    print(o[["numero", "numero_registre", "forme_brute", "date_debut", "ville"]].sample(12, random_state=1).to_string()); print(o["forme_brute"].value_counts().head(20).to_dict())
+    c, e, b = P.lire("https://acpce.cg/liste-des-entreprises/"); x = b.decode("utf8", "replace"); L = [[txt(q) for q in re.findall(r"(?s)<t[dh][^>]*>(.*?)</t[dh]>", l)] for l in re.findall(r"(?s)<tr[^>]*>(.*?)</tr>", x)]; d = R.pd.DataFrame(L[1:], columns=L[0])
+    print(d["Forme juridique"].value_counts().to_dict()); print(d["RCCM"].map(R.masque).value_counts().head(25).to_dict()); print(d["Date d'établissement du RCCM"].map(R.masque).value_counts().head(8).to_dict(), d["Date de création"].map(R.masque).value_counts().head(12).to_dict()); print(d.iloc[:, 0].nunique(), d["RCCM"].nunique(), d["Dénomination"].eq("").sum(), d["Dénomination"].nunique())
+    cle = lambda s: re.sub(r"[^A-Z0-9]", "", str(s).upper()); print("noms communs", len(set(d["Dénomination"].map(cle)) & set(a["nom"].map(cle))), "numéros communs", len(set(d["RCCM"].map(cle)) & set(a["numero_registre"].map(cle)) | set(d["RCCM"].map(cle)) & set(a["numero"].map(cle))))
+    print(d["Adresse"].head(25).tolist())
+    c, e, b = P.lire("https://www.armp.cg/services-companies.php?lang=fr"); x = b.decode("utf8", "replace"); C = [json.loads(html.unescape(q)) for q in re.findall(r"data-company='([^']*)'", x)]; c = R.pd.DataFrame(C); print(len(c), c.notna().sum().to_dict()); print(c["status"].value_counts().to_dict(), c["category_name_fr"].value_counts().to_dict(), c["legal_form"].value_counts().head().to_dict(), c["registration_number"].head(300).dropna().head(5).tolist(), c["name"].nunique(), c["address"].head(12).tolist())
+    print("noms communs", len(set(c["name"].map(cle)) & (set(a["nom"].map(cle)) | set(d["Dénomination"].map(cle))))); c, e, b = P.lire("https://www.armp.cg/disputes-excluded.php?lang=fr"); print(txt(b.decode("utf8", "replace"))[1300:3000])
