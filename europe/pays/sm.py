@@ -51,7 +51,7 @@ def recolte(R):
                 if x is None or "ts-camcom-card-list" not in x:
                     L.stop("page de liste inattendue")
                 F = re.findall(r'(?s)<h4 class="info-box-title[^>]*>(.*?)</h4>.*?<p>(.*?)(?:<br|</p>).*?href="/annuario-imprese/scheda/([^"/]+)/"', x); m = max([int(i) for i in re.findall(r"your-page=(\d+)", x)] or [0])
-                if not F and (n > 1 or m):
+                if not F and (n > 1 or m > 1):
                     L.stop("page de liste sans fiche")
                 if n == 1:
                     E[a] = m; L.e["file"] += [f"L|{a}|{i}" for i in range(2, m + 1)]
