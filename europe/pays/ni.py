@@ -153,17 +153,12 @@ def sonde(R):
     import traceback
     P = R.Poli()
     def q1():
-        for u in ("https://cnzf.gob.ni/Directorio-Zonas-Francas.html", "https://cnzf.gob.ni/ver-directorio/"):
-            b = essai(P, u, 2500); print(re.findall(r"(?i)[\w./:-]+\.(?:json|csv|xlsx?|pdf|js)\b", b.decode("utf-8", "replace"))[:60])
+        t = P.lire("https://cnzf.gob.ni/Directorio-Zonas-Francas.html")[2].decode("utf-8", "replace"); t = re.sub(r"data:[\w/+.-]+;base64,[A-Za-z0-9+/=]+", "B64", t); print("zf", len(t))
+        for s in re.findall(r"(?s)<script[^>]*>(.*?)</script>", t):
+            print("script", len(s), s[:1800], "....", s[len(s) // 2:len(s) // 2 + 600])
     def q2():
-        for u in ("EstacionesServicio.aspx", "Hidrocarburos.aspx", "Minas.aspx"):
-            b = essai(P, "https://energiayminas.mem.gob.ni/" + u, 1500)
-        print(sorted({x for x in liens(P.lire("https://www.mem.gob.ni/")[2], "https://www.mem.gob.ni/") if "page_id" in x or ".pdf" in x}))
-    def q3():
-        x = pdf(P, "https://www.mem.gob.ni/wp-content/uploads/2024/03/LISTA-CONCESIONES-MINERAS-Marzo-2024.pdf")
-        n = [m[1].strip() for m in re.finditer(r"(?m)^ *\d+ +\d+ +\S+(?: \S+)* +\d+ {2,}(\S+(?: \S+)*) {2,}", x)]; s = {a for a in n if re.search(r"(?i)s\. ?a|cooperativa|ltda|r\. ?l|c[ií]a|compa", a)}; print("titulaires", len(n), len(set(n)), "sociétés", len(s))
-        x = pdf(P, "https://nicaraguaexporta.mific.gob.ni/2026/CatalogoExpositoresEsp2026.pdf"); print("catalogue", len(x), R.masque(x[:60]), x[:1500])
-    for q in (q1, q2, q3):
+        x = pdf(P, "https://www.minsa.gob.ni/sites/default/files/publicaciones/Listado%20de%20Licencias%20de%20Establecimientos%20Reconocidos..pdf"); print("minsa", len(x), x.count("\f"), x[:2500]); print(x[len(x) // 2:][:1500])
+    for q in (q1, q2):
         try:
             q()
         except Exception:
