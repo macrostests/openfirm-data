@@ -38,8 +38,11 @@ propre = lambda s: re.sub(r"\s+", " ", str(s or "")).strip(" ,;") or None
 
 
 def ville(s):
-    s = propre(re.sub(r"(?i)\b(?:JE|IM)\d\w?\s*\d\w\w\b|,.*$", "", s or "")); s = re.sub(r"(?i)^st\.? ", "St ", s or "").strip(" .")
-    return None if not s or re.fullmatch(r"(?i)(?:jersey|isle of man|iom|channel islands|\W*)", s) else (s.title() if s.isupper() or s.islower() else s)
+    s = propre(re.sub(r"(?i)\b(?:JE|IM)\d\w?\s*\d\w\w\b|,.*$", "", s or "")); s = re.sub(r"(?i)^(?:st\b\.?|saint\b) ?", "St ", s or "").strip(" .")
+    s = re.sub(r"(?i) city$", "", s)
+    if not s or re.fullmatch(r"(?i)(?:jersey|isle of man|iom|channel islands|not applicable|n/?a|\W*)", s):
+        return None
+    return " ".join(m if re.search("[a-z]", m) and not m.islower() else m.capitalize() for m in s.split(" "))
 
 
 def psc(R, P, cc):   # seules les lignes de sociétés sont décodées
@@ -171,7 +174,7 @@ def assembler(R, cc):
                     r["numero_registre"] = n
             inscrire(r, n, autres)
         print(f"[{cc}] {lire.__name__} : {len(S)} lues, {pn} déjà connues par le numéro, {pm} par le nom ou le LEI, {nv} ajoutées ; base {len(B)}", flush=True)
-    d = pd.DataFrame(B); d = d.drop_duplicates("id"); X = [c for c in d.columns if c.startswith("x_")]; d = d[R.COLS + X]
+    d = pd.DataFrame(B); d = d.drop_duplicates("id"); d["ville"] = d["ville"].map(ville); X = [c for c in d.columns if c.startswith("x_")]; d = d[R.COLS + X]
     print(f"[{cc}] total {len(d)}, avec numéro de registre {int(d['numero_registre'].notna().sum())}, sans nom {int(d['nom'].isna().sum())}, ville {int(d['ville'].notna().sum())}, statuts {d['statut'].value_counts().to_dict()} ; remplissage {({c: int(d[c].notna().sum()) for c in X})}", flush=True)
     return d
 
