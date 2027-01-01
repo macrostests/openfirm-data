@@ -45,26 +45,17 @@ def sonde(R):
         else:
             print("  B:", b[:n])
         return b
-    b = v("https://www.ahilido.bj/assets/index-1HCttPgC.js", 50); x = b.decode("utf8", "replace")
-    for m in list(re.finditer(r"partnership-search|api/organization-types|api/chamberOfCommerces", x))[:8]: print("  API..", x[max(0, m.start() - 500):m.end() + 400].replace("\n", " "))
-    for m in list(re.finditer(r"(?i)reproduction|extraction|propriété intellectuelle|réutilis|robots? |aspir|scrap", x))[:25]: print("  CGU..", re.sub(r"<[^>]+>", " ", x[max(0, m.start() - 200):m.end() + 300]).replace("\n", " "))
-    A = "https://api-portal.businessconnect.bj/"
-    v(A + "robots.txt"); print(sorted(set(re.findall(r'"(assets/[\w-]+\.js)"', x)))[:150])
-    b = v("https://www.marches-publics.bj/main-es2015.9bbe3114a6751391ade5.js", 50); x = b.decode("utf8", "replace")
-    for m in list(re.finditer(r"api\.marches-publics\.bj", x)): print("  MP..", x[max(0, m.start() - 300):m.end() + 300])
-    print(sorted(set(re.findall(r'(?:http|_http|httpClient)\.(?:get|post)\([^)]{3,160}', x)))[:80])
-    print(sorted(set(re.findall(r'path:"([^"]{3,80})"', x)))[:80])
-    b = v("https://www.marches-publics.bj/runtime-es2015.67dd11cf2c85286400a5.js", 3000)
-    v("https://api.marches-publics.bj/robots.txt")
-    v("https://armp.bj/robots.txt"); b = v("https://armp.bj/", 800, 90)
-    v("http://siege.oapi.int/robots.txt"); v("http://siege.oapi.int/oapibopi/", 1500, 60)
-    N = []
-    for q in ("NC2026", "NC2025", "NC2024", "NC2023", "NC 2022", "NC2021", "NC", "Noms commerciaux"):
-        b = v("https://oapi.int/wp-json/wp/v2/media?per_page=100&_fields=source_url,date,mime_type&search=" + urllib.parse.quote(q), 10)
-        try: N += [(z["date"][:10], z["source_url"]) for z in json.loads(b) if "pdf" in z["mime_type"]]
-        except Exception as e: print(e)
-    N = sorted(set(N)); print(len(N)); print("\n".join(d + " " + u for d, u in N if "NC" in u or "omm" in u))
-    import collections
-    for u in [u for d, u in N if re.search(r"NC.{0,3}20", u)][-4:]:
-        b = v(u, 10); t = R._pdf_texte(b); print("  pays", collections.Counter(re.findall(r"\(\s*([A-Z]{2})\s*\)", t)).most_common(20)); print("  n°", len(re.findall(r"N° d.enregistrement", t)))
-    b = v("https://oapi.int/category/bopi/noms-commerciaux/", 300, 120, "nom|nc")
+    for n, h in {1: "28aef1a1c9645bc63cc0", 2: "b35c9e8c0062469f1bc3", 3: "50d4420622625e34ec66", 8: "2496a905ad48fb1e02d9", 9: "788d634c3633ee9a230c", 10: "f61fe5e3eaa15633b5fd"}.items():
+        b = v(f"https://www.marches-publics.bj/{n}-es2015.{h}.js", 10); x = b.decode("utf8", "replace")
+        print("  API", sorted(set(re.findall(r'.{0,60}\.URL(?:_OLD|_MEDIA)?\+.{0,110}', x)))[:60]); print("  CH", sorted(set(re.findall(r'path:"([^"]{3,80})"', x)))[:60], "decrypt" in x)
+    b = v("http://siege.oapi.int/oapibopi/", 10); x = b.decode("utf8", "replace")
+    L = list(dict.fromkeys(re.findall(r'href="(publication/[^"]+)"', x))); import collections
+    print(collections.Counter("/".join(l.split("/")[1:3]) for l in L)); print([l for l in L if "brevet" not in l and "marque" not in l and "dmi" not in l][:400:5])
+    N = [l for l in L if re.search(r"/(nc|nom)", l)]; print(len(N), N[:3], N[-3:])
+    for l in N[::max(1, len(N) // 9)]:
+        u = "http://siege.oapi.int/oapibopi/" + l; b = v(u, 300, 12)
+        for h in re.findall(r'(?:href|src|data)="([^"]+\.pdf[^"]*)"', b.decode("utf8", "replace") if b[:4] != b"%PDF" else "")[:1]: b = v(urllib.parse.urljoin(u + "/", h), 10)
+        if b[:4] == b"%PDF":
+            t = R._pdf_texte(b); print("  ##", l, len(t), collections.Counter(re.findall(r"\(\s*([A-Z]{2})\s*\)", t)).most_common(18), "n°", len(re.findall(r"(?i)N° d.enregistrement|\(111\)", t))); j = t.find("(BJ)"); print(t[max(0, j - 700):j + 500] if j > 0 else t[len(t) // 2:len(t) // 2 + 500])
+    for u in ("https://oapi.int/wp-content/uploads/2026/12/BOPI_12NC2026.pdf",):
+        b = v(u, 10); t = R._pdf_texte(b); j = t.find("(BJ)"); print(t[max(0, j - 2500):j + 2500])
