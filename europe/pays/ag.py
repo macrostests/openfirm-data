@@ -68,23 +68,30 @@ def voir(R, P, u, pages=(0, 1, 2), n=900):
     return T
 
 
+G = "http://gazette.laws.gov.ag"
+
+
 def sonde(R):
-    P = R.Poli(); G = "http://gazette.laws.gov.ag"
-    for q in ("gazette", "struck", "compan"):
-        c, b = lire(R, P, f"{G}/wp-json/wp/v2/media?search={q}&per_page=100&_fields=source_url,date")
-        if c == 200:
-            J = json.loads(b); print(q, len(J), [x["source_url"][-80:] for x in J][:8])
-        else:
+    import time
+    P = R.Poli(); V = []; t0 = time.time()
+    for p in range(1, 11):
+        c, b = lire(R, P, f"{G}/wp-json/wp/v2/media?per_page=100&page={p}&_fields=source_url,date"); V += [(x["date"][:10], x["source_url"]) for x in json.loads(b)] if c == 200 else []
+    V = [v for v in V if v[1].lower().endswith(".pdf")]; print(len(V), collections.Counter(d[:4] for d, _ in V)); k = 0; vu = 0
+    for d, u in V:
+        if time.time() - t0 > 900:
             break
-    c, e, b = P.lire(f"{G}/wp-json/wp/v2/media?per_page=100&_fields=source_url,date"); print(c, e.get("X-WP-Total"), e.get("X-WP-TotalPages"))
-    c, b = lire(R, P, G + "/"); L = [x for x in liens(G, b)]; print(L); k = 0
-    for u, _ in L:
-        if ".pdf" in u and k < 5:
-            T = voir(R, P, u, (0,), 1300) or []; k += 1
-            for t in T:
-                for m in list(re.finditer(r"(?i)struck off|companies act|incorporated|vat|ABST", t))[:2]:
-                    print("   >>", re.sub(r"\s+", " ", t[max(0, m.start() - 200):m.end() + 300]))
-    for u in ("https://cip.gov.ag/how-to-apply/licensed-agents/",):
-        c, b = lire(R, P, u); s = b.decode("utf8", "replace"); i = s.find("<table"); print(s.count("<tr"), re.sub(r"\s+", " ", s[i:i + 1200]))
-    c, b = lire(R, P, "https://abipco.gov.ag/wp-content/uploads/2025/03/No.-79-Official-Gazette-26th-December-2024-1.pdf"); print(pdf(b)[32].get_text("text", sort=True)[:3000], len(pdf(b)[32].get_images()))
-    c, b = lire(R, P, "https://abipco.gov.ag/statistics/"); print(texte(b)[1900:5300])
+        try:
+            c, e, b = P.lire(urllib.parse.quote(u, safe=":/%"))
+        except R.Refus as x:
+            print("REFUS", x); break
+        except Exception as x:
+            print(type(x).__name__, u[-50:]); continue
+        if b[:4] != b"%PDF":
+            continue
+        vu += 1; D = pdf(b); T = [p.get_text("text", sort=True) for p in D]; s = re.sub(r"\s+", " ", " ".join(T[:2]))
+        for m in re.finditer(r"(?i)[^|_]{0,40}(?:strike|struck|dissol|international business corp|restor)[^|_]{0,60}", s):
+            print(d, len(D), u[-60:], "|", m[0])
+        for i, x in enumerate(T[2:], 2):
+            if re.search(r"(?i)strike|struck", x) and k < 14:
+                print("   p", i, re.sub(r"[ \t]{3,}", " | ", x)[:1500].replace("\n", " // ")); k += 1
+    print("lus", vu, "sur", len(V), "dernier", d)
