@@ -38,24 +38,31 @@ def bloc(R, P, u, motif, n=1500, data=None, k=1):
     return b
 
 
+def pdf(P, u, mode="-layout"):
+    import subprocess
+    c, e, b = P.lire(u, timeout=120); open("/tmp/x.pdf", "wb").write(b)
+    t = subprocess.run(["pdftotext", mode, "/tmp/x.pdf", "-"], capture_output=True).stdout.decode("utf-8", "replace"); print(f"## {u} HTTP {c} {len(b)} o {b[:5]} ; {t.count(chr(12))} pages, {len(t)} caractères"); return t
+
+
+def conditions(P, u):
+    try:
+        t = P.lire(u, timeout=60)[2].decode("utf-8", "replace")
+    except Exception as x:
+        print("ERREUR", u, type(x).__name__, str(x)[:90]); return
+    print("   conditions de", u, ":", [(h[:120], re.sub(r"<[^>]+>|\s+", " ", x).strip()[:60]) for h, x in re.findall(r'(?is)<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>', t) if re.search("(?i)terms|privacy|condition|copyright|شروط|خصوصية|حقوق|إخلاء", urllib.parse.unquote(h) + x)], "|", [net(t.encode())[m.start() - 80:m.start() + 150] for m in list(re.finditer("(?i)copyright|©|حقوق", net(t.encode())))[:2]])
+
+
 def sonde(R):
     P = R.Poli()
-    b = bloc(R, P, "https://www.aleppochamber.sy/directory", "<main", 200)
-    if b:
-        t = b.decode("utf-8", "replace"); js = sorted(set(re.findall(r'/_next/static/[^"\\ ]+?\.js', t))); print("   js", len(js))
-        for j in js:
-            try:
-                c, e, x = P.lire("https://www.aleppochamber.sy" + j, timeout=60)
-            except Exception as z:
-                print("   ", type(z).__name__, str(z)[:90]); break
-            x = x.decode("utf-8", "replace"); r = sorted(set(re.findall(r'["`](/?api/[^"`]{2,80}|https://[\w.-]*(?:supabase|aleppo|api)[^"`]{0,80})', x)))
-            if r or "directory" in x:
-                print("   ", j[-60:], len(x), r[:40])
-            for m in list(re.finditer(r"directory", x))[:3] if "directory" in j else []:
-                print("      ", x[max(0, m.start() - 200):m.start() + 300])
-    bloc(R, P, "https://www.aleppochamber.sy/terms", "آخر تحديث", 6000)
-    for u in ("https://cb.gov.sy/pages/1372", "https://cb.gov.sy/pages/1373", "https://cb.gov.sy/pages/1374"):
-        bloc(R, P, u, "(?i)<h1", 3500)
-    bloc(R, P, "https://cb.gov.sy/publications/2", "(?i)<h1", 2500)
-    bloc(R, P, "https://dse.sy/issuer-company/index", "issuer-company/view/\\d+[^>]*>(?! ?<table)", 1200); bloc(R, P, "https://dse.sy/company/index", "(?i)company/view", 800)
-    bloc(R, P, "https://tarweej.sia.gov.sy/", "(?i)<main|<body", 1500); bloc(R, P, "https://mei.gov.sy/terms", "(?i)<h1", 1500)
+    for u in ("https://cb.gov.sy/", "https://dse.sy/index", "https://mei.gov.sy/terms", "https://sia.gov.sy/"):
+        conditions(P, u)
+    b = P.lire("https://cb.gov.sy/publications/2")[2].decode("utf-8", "replace"); L = re.findall(r'(?is)<tr data-date="([^"]+)"><td>(.*?)</td>.*?href="(/media[^"]+)"', b)
+    for d, t, h in L:
+        print(d, t)
+        try:
+            x = pdf(P, "https://cb.gov.sy" + h); print(x[:2500] if "دليل" in t else x[:1200])
+        except Exception as z:
+            print("   ", type(z).__name__, str(z)[:100])
+    b = P.lire("https://dse.sy/issuer-company/index")[2].decode("utf-8", "replace"); print("DSE", len(set(re.findall(r"issuer-company/view/(\d+)", b))), [re.sub(r"\s+", " ", x).strip() for x in re.findall(r'(?s)CompanyName">(.*?)</div>', b)][:60])
+    for u in ("https://dse.sy/company/index", "https://tarweej.sia.gov.sy/", "https://sisc.sy/", "https://www.sisc.sy/", "https://sisc.gov.sy/", "https://mot.gov.sy/", "https://www.moh.gov.sy/", "https://moh.gov.sy/", "https://www.mopwh.gov.sy/", "https://www.mot.gov.sy/", "https://www.mtourism.gov.sy/", "https://syriantourism.org/", "https://www.syriainvest.sy/", "https://sjc.gov.sy/", "https://www.aci.sy/", "https://aci.org.sy/", "https://aleppo-industry.org/", "https://hamachamber.com/", "https://tartouschamber.org/", "https://lattakiachamber.sy/", "https://lcci.sy/", "https://syrianexport.sy/", "https://www.syrian-expo.com/", "https://mofaex.gov.sy/", "https://syriantax.gov.sy/", "https://smart.gov.sy/", "https://pacp.gov.sy/", "https://tenders.gov.sy/"):
+        voir(R, P, u, 25)
