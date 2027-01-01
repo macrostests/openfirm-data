@@ -26,28 +26,32 @@ def liens(u, b):
     return [(urllib.parse.urljoin(u, html.unescape(l)), re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", t)).strip()) for l, t in re.findall(r'(?s)<a[^>]+href=["\']([^"\']+)["\'][^>]*>(.*?)</a>', b.decode("utf8", "replace"))]
 
 
-def journal(R):   # cause exacte d'un robots.txt illisible : code ou erreur, sans autre demande
+H = "register.belastingdienst.sr"; U = f"https://{H}/REG/btw-register/btw"
+
+
+def chaine(R):   # le serveur n'envoie pas son certificat intermédiaire : il est pris à l'adresse écrite dans le certificat, la vérification reste entière
     import urllib.request
-    o = urllib.request.urlopen
+    ctx = R.contexte_chaine(H); o = urllib.request.urlopen
 
     def f(q, *a, **k):
         u = q if isinstance(q, str) else q.full_url
-        try:
-            r = o(q, *a, **k)
-            if u.endswith("/robots.txt"):
-                print("   robots", u, r.status, r.headers.get("Content-Type"))
-            return r
-        except Exception as e:
-            if u.endswith("/robots.txt"):
-                print("   robots", u, type(e).__name__, str(e)[:200])
-            raise
+        if urllib.parse.urlsplit(u).netloc == H:
+            k["context"] = ctx
+        return o(q, *a, **k)
     urllib.request.urlopen = f
 
 
 def sonde(R):
-    journal(R)
-    P = R.Poli(); txt = lambda b: re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", re.sub(r"(?s)<(script|style)[ >].*?</\1>", "", b.decode("utf8", "replace"))))
-    u = "https://register.belastingdienst.sr/REG/btw-register/btw"; c, b = lire(R, P, u); x = b.decode("utf8", "replace")
-    print(txt(b)[:2500]); print(re.findall(r"(?s)<(?:form|input|select|button|script)\b[^>]*>", x)[:60]); print([l for l in liens(u, b)][:40]); print(x[:200], x.count("<tr")); print(re.sub(r"\s+", " ", x[x.find("<form"):])[:3500])
-    for m in re.findall(r"(?s)<script(?![^>]*src)[^>]*>(.*?)</script>", x)[:8]:
-        print("JS", re.sub(r"\s+", " ", m)[:1800])
+    try:
+        R.r2().download_file("openfirm-site", "_state/europe/sr/entreprises.parquet", "/tmp/a.parquet"); a = R.pd.read_parquet("/tmp/a.parquet"); print("base d'avant", len(a), a["source"].value_counts().to_dict(), a["statut"].value_counts().to_dict())
+    except Exception as e:
+        print("base d'avant :", type(e).__name__, str(e)[:120])
+    chaine(R); P = R.Poli(); txt = lambda b: re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", re.sub(r"(?s)<(script|style)[ >].*?</\1>", "", b.decode("utf8", "replace"))))
+    c, b = lire(R, P, U); x = b.decode("utf8", "replace")
+    try:
+        print("robots", R.urllib.request.urlopen(R.urllib.request.Request(f"https://{H}/robots.txt", headers=R.UA), timeout=60).read(600))
+    except Exception as e:
+        print("robots", str(e)[:100])
+    print(txt(b)[:1100]); print("tr", x.count("<tr"), re.findall(r"(?s)<(?:form|input|select|button)\b[^>]*>", x)[:40]); print("liens", [l for l in liens(U, b)][:40]); print(re.findall(r'<script[^>]+src="([^"]+)', x))
+    for k in range(0, min(len(x), 9000), 1100):
+        print("SRC", re.sub(r"\s+", " ", x[-9000:])[k:k + 1100])
