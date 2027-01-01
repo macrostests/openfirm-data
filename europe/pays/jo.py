@@ -17,20 +17,17 @@ def sonde(R):
                 print("   ", q)
             print("   scripts", sorted(set(re.findall(r'src="([^"]+\.js[^"]*)"', x)))[:6], "api", sorted(set(re.findall(r'["\'](/?(?:api|wp-json|ajax)[^"\']{2,80})["\']', x)))[:10])
         return x
-    page("https://jci.org.jo/", 0, motif=r".", k=90)
-    page("https://www.zci.org.jo/", 0, motif=r"(?i)دليل|مصانع|directory|sector|قطاع|\.pdf|xls", k=40)
-    page("https://ici.org.jo/", 0, motif=r".", k=60)
-    page("https://www.jiec.com/", 0, motif=r".", k=40)
-    page("https://www.jfdz.jo/", 0, motif=r".", k=40)
-    page("https://jba.com.jo/دليل-الأعضاء/", 300, motif=r"(?i)page|member|عضو", k=10)
-    page("https://www.cbj.gov.jo/AR/List/دليل_قطاع_التمويل-1", 300, motif=r"(?i)شرك|pdf|xls", k=20)
-    x = page("https://www.jeagate.org/officesinq", 300, motif=r".", k=20); print(re.findall(r"(?s)<script[^>]*>(.*?)</script>", x)[-3:] and [s[:1500] for s in re.findall(r"(?s)<script[^>]*>(.*?)</script>", x)[-3:]])
-    for h in ("https://jitoa.org/", "https://www.jitoa.org/", "https://jordanhotels.org/", "https://www.johotels.org/", "https://www.jra.jo/", "https://jordanexporters.org/", "https://www.jea.org.jo/", "https://www.jif.jo/", "https://www.jordanimporters.com/", "https://www.mol.gov.jo/", "https://www.moh.gov.jo/", "https://www.memr.gov.jo/", "https://emrc.gov.jo/", "https://www.ltrc.gov.jo/", "https://www.jcc.org.jo/", "https://jordanchamber.com/", "https://www.zarqachamber.com/", "https://www.aqabacci.org/", "https://aqabacc.com/", "https://www.visitjordan.com/", "https://www.jtcc.org.jo/", "https://jif.org.jo/", "https://www.jogate.org/", "https://www.jordanyp.com/", "https://www.moe.gov.jo/", "https://www.moa.gov.jo/", "https://www.mma.gov.jo/", "https://www.carc.gov.jo/", "https://www.jma.gov.jo/", "https://www.jvc.gov.jo/", "https://www.jsmo.gov.jo/", "https://www.dos.gov.jo/"):
-        page(h, 0, motif=r"(?i)compan|director|members|شركات|أعضاء|اعضاء|منشآت|مكاتب|مرخص|منتسب", k=8)
-    try:
-        import subprocess
-        open("/tmp/m.pdf", "wb").write(P.lire("https://www.jocc.org.jo/Docs/MDEEN.pdf")[2])
-        import pypdf
-        r = pypdf.PdfReader("/tmp/m.pdf"); print("MDEEN pages", len(r.pages), [r.pages[i].extract_text()[:300] for i in (0, 1, 2)])
-    except Exception as x:
-        print("MDEEN", type(x).__name__, x)
+    page("https://jci.org.jo/الدليل-الصناعي/", 1500, motif=r"(?i)page|دليل|search|pdf|sector", k=40)
+    x = page("https://jci.org.jo/الهيئة-العامة/", 800, motif=r"(?i)pdf|xls|دليل", k=20)
+    x = page("https://www.zci.org.jo/ar/members/أ", 1500, motif=r"(?i)members", k=60)
+    page("https://www.jitoa.org/en/Members", 1000, motif=r"(?i)member", k=12)
+    page("https://johotels.org/members-2/", 800, motif=r"(?i)member|hotel", k=15)
+    page("https://www.jra.jo/", 0, motif=r".", k=60)
+    for s, u in (("jeagate", "https://www.jeagate.org/officesinq"), ("jiec", "https://www.jiec.com/"), ("jfdz", "https://www.jfdz.jo/")):
+        x = page(u, 0)
+        if s == "jeagate": print(x[-5000:])
+        for j in re.findall(r'src="([^"]+/(?:app|index)-[^"]+\.js)"', x)[:1]:
+            try:
+                b = P.lire(urllib.parse.urljoin(u, j))[2].decode("utf8", "replace"); print(s, len(b), sorted(set(re.findall(r'["\'`]((?:https?://[^"\'`]*|/)(?:api|v1|backend)[^"\'`]{0,100})["\'`]', b)))[:80]); print(sorted(set(re.findall(r'["\'`]([^"\'`\s]{0,60}(?:compan|investor|tenant|factor)[^"\'`\s]{0,60})["\'`]', b)))[:60])
+            except Exception as e:
+                print(s, e)
