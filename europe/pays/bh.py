@@ -1,35 +1,29 @@
 """Bahreïn : recherche de listes officielles d'entreprises."""
-import json, re, subprocess, urllib.parse
+import json, re, subprocess, unicodedata, urllib.parse
+
+
+def texte(b, mode="-layout"):
+    open("/tmp/a.pdf", "wb").write(b); t = subprocess.run(["pdftotext", mode, "/tmp/a.pdf", "-"], capture_output=True).stdout.decode("utf-8", "replace")
+    return re.sub("[\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]", "", unicodedata.normalize("NFKC", t))
 
 
 def sonde(R):
     subprocess.run("which pdftotext || sudo apt-get install -y -qq poppler-utils", shell=True, stdout=subprocess.DEVNULL)
     P = R.Poli()
     T = lambda t: re.sub(r"\s+", " ", re.sub(r"(?s)<[^>]+>", " ", re.sub(r"(?s)<(script|style).*?</\1>", "", t)))
-    def voir(u, **k):
+    B = "https://www.lloc.gov.bh"
+    for p in ("الشروط والاحكام", "إخلاء المسؤولية"):
+        c, e, b = P.lire(B + "/page/" + urllib.parse.quote(p)); x = T(b.decode("utf-8", "replace")); i = x.rfind(p[:5], 0, len(x) // 2 + 1); print("##", p, c, len(x)); print(x[1800:6500])
+    for n in (3930, 3920, 3910, 3895, 3870, 3845, 3820, 3800, 3770, 3740, 3700, 3650, 3601, 3550, 3500, 3450, 3400, 3350, 3299, 3250, 3200, 3100, 3000, 2900, 2800):
         try:
-            c, e, b = P.lire(u, **k); t = b.decode("utf-8", "replace")
-            print("##", u[:160], c, e.get("Content-Type"), len(b), b[:8], flush=True)
-            return t
+            c, e, b = P.lire(f"{B}/OG/{n}.pdf", timeout=300)
+        except R.Refus as x:
+            print(n, x); break
         except Exception as x:
-            print("##", u[:160], type(x).__name__, str(x)[:160], flush=True)
-    B = "https://www.tenderboard.gov.bh"
-    for u in ("/Terms/", "/PrivacyPolicy/"):
-        x = T(voir(B + u) or ""); i = x.find("The moderation") if u == "/Terms/" else 3000; print(x[max(i, 0):max(i, 0) + 4500]); print("   mots", [x[max(0, m.start() - 150):m.start() + 200] for m in re.finditer(r"(?i)commercial|reproduc|copyright|intellectual|permission|scrap|automat", x)][:8])
-    t = voir(B + "/Tenders/OpenedBids/") or ""
-    i = t.find("All Sections"); print([m.group(0)[:250] for m in re.finditer(r"<(?:form|input|button)\b[^>]*>", t)][:30])
-    L = list(dict.fromkeys(re.findall(r'href="([^"#]*(?:Opened|Tender|Bid)[^"#]*)"', t))); print(len(L), L[-40:])
-    for m in list(re.finditer(r"(?i)view detail|more details|page=|pagination", t))[:4]:
-        print(repr(t[max(0, m.start() - 900):m.start() + 400]))
-    D = [l for l in L if re.search(r"(?i)detail|\?|/\d+", l)]
-    for l in D[:2] + D[-1:]:
-        x = voir(urllib.parse.urljoin(B + "/Tenders/OpenedBids/", l.replace("&amp;", "&"))) or ""; i = x.find("<table"); print(T(x)[1200:4200]); print(x[i:i + 2500])
-    h = voir(B + "/") or ""; print(re.findall(r'href="([^"]*(?:rchiv|Live|lan)[^"]*)"', h)[:10])
-    for l in list(dict.fromkeys(re.findall(r'href="(/[^"]*rchiv[^"]*)"', h)))[:1]:
-        x = voir(B + l) or ""; print(T(x)[1000:2500]); print(list(dict.fromkeys(re.findall(r'href="([^"#]+)"', x)))[-40:])
-    t = voir(B + "/Tenders/AwardedTenders/") or ""; L = list(dict.fromkeys(re.findall(r'href="([^"]*Awarded/[^"]+)"', t)))
-    for i in (0, 90):
-        c, e, b = P.lire(B + urllib.parse.quote(L[i])); open("/tmp/a.pdf", "wb").write(b)
-        for a in ([], ["-bbox-layout"], ["-raw"]):
-            x = subprocess.run(["pdftotext", *a, "/tmp/a.pdf", "-"], capture_output=True).stdout.decode("utf-8", "replace"); k = x.find("SAMHAAN"); k = k if k > 0 else 3000
-            print("=====", i, a); print(x[max(0, k - 900):k + 1100])
+            print(n, type(x).__name__, str(x)[:100]); continue
+        if b[:4] != b"%PDF":
+            print("==", n, c, len(b), b[:60]); continue
+        t = texte(b); k = lambda r: len(re.findall(r, t))
+        print("==", n, c, len(b), t.count("\f"), "pages", len(t), "caractères ; وكيل", k("اسم الوكيل"), "; قيد", k("رقم قيد الوكالة"), "; سجل", k("السجل التجاري"), "; القيد", k("القيد رقم|رقم القيد"), "; تحويل", k("تحويل"), "; تصفية", k("تصفية"), "; ذمم", k("ذ\s?\.\s?م\s?\.\s?م"), "CR", k(r"\bCR\b"))
+        print("   ", [re.sub(r"[\s.]+", " ", l)[:110] for l in t[:12000].split("\n") if re.search("إعالن|إعلان|�إعالن|شرك|وكاالت|وكالات", l)][:12])
+        L = [l for l in t.split("\n") if "اسم الوكيل" in l]; print("   ", [re.sub(r"\s{2,}", "|", l) for l in L[:6]])
