@@ -4,25 +4,33 @@ import re, html as H, urllib.parse
 txt = lambda c: re.sub(r"\s+", " ", H.unescape(re.sub(r"<[^>]+>", " ", re.sub(r"(?s)<(script|style)[ >].*?</\1>", "", c)))).strip()
 
 
-def sonde(R):   # cause exacte de chaque « illisible » : robots.txt seul, une demande par hôte
-    import urllib.request, urllib.error, socket, ssl, subprocess
-    for h in ("registry.andoz.tj", "eprocurement.gov.tj", "ijozat.tj", "tpp.tj"):
-        try:
-            print("==", h, socket.gethostbyname(h))
-            with urllib.request.urlopen(urllib.request.Request(f"https://{h}/robots.txt", headers=R.UA), timeout=45) as r:
-                print("  ", r.status, r.headers.get("Content-Type"), r.read(3000).decode("utf-8", "replace"))
-        except urllib.error.HTTPError as x:
-            print("   HTTP", x.code, x.headers.get("Server"), x.read(300))
-        except Exception as x:
-            print("  ", type(x).__name__, str(x)[:300])
-            if "CERT" in str(x).upper():
-                s = subprocess.run(f"echo | timeout 40 openssl s_client -connect {h}:443 -servername {h} -showcerts 2>/dev/null | grep -E '^ *[0-9]+ s:|^ *i:|NotAfter|Verif'", shell=True, capture_output=True, text=True).stdout; print(s)
+def sonde(R):
+    import json, socket
     P = R.Poli()
-    for u in ("https://nbt.tj/en/banking_system/banks.php", "https://nbt.tj/en/banking_system/non_bank.php", "https://nbt.tj/en/banking_system/fondhoi_karzii_khurd.php", "https://nbt.tj/en/banking_system/audit_list.php"):
+    for h in ("registry.andoz.tj", "andoz.tj", "ijozat.tj", "ijozat.gov.tj", "eprocurement.gov.tj", "zakupki.gov.tj", "opendata.tj", "data.gov.tj", "adliya.tj", "gumruk.tj", "export.tj", "medt.tj", "investcom.tj", "agroinform.tj"):
         try:
-            c, e, b = P.lire(u, timeout=60); x = b.decode("utf-8", "replace"); L = [[txt(t) for t in re.findall(r"(?s)<t[dh][^>]*>(.*?)</t[dh]>", r)] for r in re.findall(r"(?s)<tr[^>]*>(.*?)</tr>", x)]
-            print(u, c, len(b), "lignes", len(L), L[:3])
+            c, e, b = P.lire(f"https://dns.google/resolve?name={h}&type=A"); j = json.loads(b); d = [j.get("Status"), [a["data"] for a in j.get("Answer", [])], j.get("Comment")]
         except Exception as z:
-            print(u, type(z).__name__, str(z)[:200])
-    for u in ("https://tajtrade.tj/?l=ru", "https://tajtrade.tj/menu/46?l=ru"):
-        c, e, b = P.lire(u); x = b.decode("utf-8", "replace"); print(u, [(a, txt(t)[:80]) for a, t in re.findall(r'(?s)<a[^>]*href="([^"#]+)"[^>]*>(.*?)</a>', x) if re.search(r"(?i)реестр|список|экспорт[её]р|предприяти|компани|брокер|каталог|menu", a + txt(t))][:50])
+            d = str(z)[:100]
+        try:
+            s = socket.gethostbyname(h)
+        except Exception as z:
+            s = type(z).__name__
+        print("dns", h, d, "| local", s)
+    try:
+        R.r2().download_file("openfirm-site", "_state/europe/tj/entreprises.parquet", "/tmp/a.parquet"); a = R.pd.read_parquet("/tmp/a.parquet"); print("base actuelle", len(a), a["source"].value_counts().to_dict(), a["statut"].value_counts().to_dict(), a["numero"].head(5).tolist())
+    except Exception as z:
+        print("base actuelle", type(z).__name__, str(z)[:200])
+    for u in ("https://tajtrade.tj/menu/40?l=ru", "https://tajtrade.tj/menu/28?l=ru", "https://gumruk.tj/", "https://medt.tj/", "https://sanoat.tj/", "https://export.tj/", "https://agroinform.tj/", "https://dif.tj/", "https://ctd.tj/", "https://opendata.tj/", "https://adliya.tj/", "https://mmk.tj/", "https://fez.tj/", "https://www.eprocurement.gov.tj/en/register/contract", "https://wto.tj/", "https://trade.tj/", "https://khovar.tj/"):
+        try:
+            c, e, b = P.lire(u, timeout=45); x = b.decode("utf-8", "replace"); print(f"== {u} : {c} {len(b)} ; {txt(x)[:250]} ... {len(txt(x))}"); A = [(a, txt(t)[:70]) for a, t in re.findall(r'(?s)<a[^>]*href="([^"#]+)"[^>]*>(.*?)</a>', x)]
+            print("  ", [q for q in A if re.search(r"(?i)реестр|список|перечень|экспорт[её]р|предприяти|компани|брокер|каталог|феҳрист|рӯйхат|корхона|ширкат|иҷозат|лиценз|производител|\.xlsx?|\.pdf|\.docx?", q[0] + q[1])][:40])
+            if "tajtrade" in u:
+                print("  texte", txt(x)[1500:5000])
+        except Exception as z:
+            print(f"== {u} : {type(z).__name__} {str(z)[:150]}")
+    for u in ("https://search.worldbank.org/api/contdata?format=json&fl=*&rows=3&countryshortname_exact=Tajikistan", "https://search.worldbank.org/api/v2/contractdata?format=json&rows=3&countryshortname=Tajikistan", "https://datacatalogapi.worldbank.org/dexapps/fone/api/apiservice?datasetId=DS00028&resourceId=RS00025&top=3&type=json&filter=borrower_country%3D%27Tajikistan%27", "https://datacatalogapi.worldbank.org/dexapps/fone/api/apiservice?datasetId=DS00005&resourceId=RS00005&top=3&type=json&filter=borrower_country%3D%27Tajikistan%27"):
+        try:
+            c, e, b = P.lire(u); print("==", u[:150], c, len(b), b[:900])
+        except Exception as z:
+            print("==", u[:150], type(z).__name__, str(z)[:150])
