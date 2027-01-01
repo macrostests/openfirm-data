@@ -149,8 +149,8 @@ def usines(t):   # deux colonnes par page, nom parfois sur deux lignes (la premi
         if re.search(r"(?i)factory name|updated on", l):
             reste = []; continue
         nv = []; lus = []
-        for m in re.finditer(r"(?:(?<=\s\s\s)|^)(\d{1,4})\s+(\S+(?: {1,2}\S+)*)", l):
-            av = " ".join(c0 for x0, c0 in reste if abs(x0 - m.start(2)) < 9); out.append((sec, net(av + " " + m.group(2)))); lus.append(m.span())
+        for m in re.finditer(r"(?:(?<=\s\s\s)|^|(?<=\s)(?=\d{1,4} {3}))(\d{1,4})\s+(\S+(?: {1,2}(?!\d{1,4} {3})\S+)*)", l):
+            av = " ".join(c0 for x0, c0 in reste if abs(x0 - m.start(2)) < 9); out.append((sec, net(av + " " + m.group(2)), int(m.group(1)))); lus.append(m.span())
         pos = lus; v = "".join(" " if any(i <= k < j for i, j in lus) else c for k, c in enumerate(l))
         nv = [(m.start(), m.group(0)) for m in re.finditer(r"\S+(?: {1,2}\S+)*", v)]
         reste = nv if nv else ([] if pos else reste)
@@ -190,6 +190,22 @@ def libres(P, R):
     return out
 
 
+def vitrine(P):   # CambodiaTrade, place de marché du ministère du Commerce : fournisseurs approuvés (jamais la personne, le téléphone ni le courriel)
+    out = []; p = fin = 1; vus = 0
+    while p <= fin:
+        c, e, b = P.lire(f"https://cambodiatrade.com/supplier?page={p}"); m = re.search(r'data-page="([^"]+)"', b.decode("utf-8", "replace"))
+        if c != 200 or not m:
+            raise RuntimeError(f"vitrine, page {p} : HTTP {c}")
+        L = json.loads(H.unescape(m.group(1)))["props"]["data"]["listSupplier"]; fin = L["last_page"]; p += 1
+        for o in L["data"]:
+            x = net(o.get("name")); vus += 1
+            if len(x) < 3 or x.lower() == net(o.get("fullname")).lower() or not societe(x) or o.get("deleted_at"):
+                continue
+            a = net(o.get("full_address")) or None; r = region(f"{o.get('city') or ''}") or region(a)
+            out.append({"nom": x, "x_adresse": a, "x_region": r, "ville": ville(a, r), "code_postal": net(o.get("postcode")) or None, "x_annee_creation": net(o.get("establishment_year")) or None, "source": "CambodiaTrade (ministère du Commerce du Cambodge), fournisseurs", "licence": "licence non précisée", "statut": "autre"})
+    print(f"[kh] vitrine : {vus} fournisseurs, {len(out)} gardés", flush=True); return out
+
+
 def bulletins(P):
     L = {}
     for an in range(2022, 2036):
@@ -211,24 +227,11 @@ def q(u):
 
 
 def sonde(R):
-    P = R.Poli(); L = bulletins(P); U = list(L)
-    for u in (U[0], U[-3]):
-        t = pdf(P.lire(q(u), timeout=300)[2]); S, n = bulletin(t); print("##", u[-60:], dict(n), len(S), len({cle(s[0]) for s in S}))
-        k = t.find("Assignment”"); print("DEUX", [(f.get(3), f.get(5), f.get(8)) for f in fiches(t[max(0, k - 3000):k + 9000])][:14]); print([s[0] for s in S if not DUR.search(s[0])][:40])
-    F = usines(pdf(P.lire("https://betterwork.org/wp-content/uploads/BFC-Active-factory-list-16Jul2026.pdf")[2])); print("BFC", len(F), Counter(f[0] for f in F), len({cle(f[1]) for f in F})); print(F[:4], [f for f in F if "ormerly" in f[1]])
-    for u in ("https://cambodiatrade.com/supplier", "https://cambodiatrade.com/suppliers"):
-        c, e, b = P.lire(u); b = b.decode("utf-8", "replace"); m = re.search(r'data-page="([^"]+)"', b); print("CT", u, c, len(b))
-        if c == 200 and m:
-            j = json.loads(H.unescape(m.group(1))); d = j["props"]["data"]; print(j["component"], {k: (type(v).__name__, len(v) if hasattr(v, "__len__") else v) for k, v in d.items()})
-            for k, v in d.items():
-                if re.search("(?i)suppl", k):
-                    print(k, str(v if not isinstance(v, dict) else {a: (b if not isinstance(b, (list, dict)) else len(b)) for a, b in v.items()})[:700])
-            break
-    try:
-        R.r2().download_file("openfirm-site", "_state/europe/kh/entreprises.parquet", "/tmp/anc.parquet"); a = R.pd.read_parquet("/tmp/anc.parquet"); print("ANCIENNE", len(a), a["source"].value_counts().to_dict(), a["id"].head(3).tolist())
-    except Exception as x:
-        print("ANCIENNE", x)
-    c, e, b = P.lire("https://betterwork.org/cambodia/"); print("BW", c, [l for l in liens(b, "https://betterwork.org/") if re.search("(?i)factory-list|factory list|active", l[0] + l[1])][:10])
+    P = R.Poli(); t = pdf(P.lire(USINES)[2]); F = usines(t); print("BFC", len(F), Counter(f[0] for f in F), len({cle(f[1]) for f in F}))
+    for k in {f[0] for f in F}:
+        N = Counter(f[2] for f in F if f[0] == k); print(k, max(N), "manquent", [x for x in range(1, max(N) + 1) if x not in N][:60], "doubles", [x for x in N if N[x] > 1][:30])
+    print([l for l in t.split("\n") if re.search(r"(?i)factor\w* list|total", l)][:20]); print(t[9000:11500]); print([f for f in F if len(f[1]) < 8 or len(f[1]) > 95])
+    V = vitrine(P); print(V[:3], V[-2:])
 
 
 def recolte(R):
@@ -260,14 +263,13 @@ def recolte(R):
     print(f"[kh] bulletins : {len(V)} sociétés ; {dict(C)}", flush=True)
     if len(V) < 1500:
         raise RuntimeError("kh : trop peu de sociétés dans les bulletins")
-    c, e, b = P.lire(USINES); n = 0
-    if c != 200:
-        raise RuntimeError(f"kh : liste des usines, HTTP {c}")
-    for sec, x in usines(pdf(b)):
+    c, e, b = P.lire(USINES); n = 0; F = usines(pdf(b)) if c == 200 else []   # l'adresse du fichier porte sa date : à changer quand la liste est renouvelée
+    print(f"[kh] liste des usines : HTTP {c}, {len(F)} lignes ; plus grand numéro par partie { {k: max(f[2] for f in F if f[0] == k) for k in {f[0] for f in F}} }", flush=True)
+    for sec, x, _ in F:
         m = re.search(r"\((?:formerly|previously)\s*(.*?)\)?$", x, re.I); anc = m and net(m.group(1)); x = net(x[:m.start()]) if m else x; k = cle(x); n += k not in V
         o = V.setdefault(k, {"nom": x, "source": S_BFC, "licence": "licence non précisée"}); o.update(statut="actif", activite_brute=f"Usine, {sec}"); anc and o.update(x_ancien_nom=anc)
     print(f"[kh] usines : {n} nouvelles, total {len(V)}", flush=True)
-    for o in libres(P, R):
+    for o in vitrine(P) + libres(P, R):
         k = cle(o["nom"])
         if k not in V:
             V[k] = o
