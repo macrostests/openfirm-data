@@ -83,6 +83,11 @@ def cle(v):
     return re.sub(r"[^\w]", "", str(v or "").upper())
 
 
+def serrer(v):
+    """« S u n s h i n e I n t e r » (lettres écartées dans le fichier) redevient « Sunshine Inter »."""
+    return re.sub(r"(?:(?<=\s)|^)(?:[^\W\d_]{1,2} ){5,}[^\W\d_]{1,2}(?=\s|$)", lambda m: re.sub(r"(?<=[a-z])(?=[A-Z])", " ", m[0].replace(" ", "")), v)
+
+
 def lignes_page(p, serie):
     """(numéro, ancien numéro, nom, date de radiation) d'une page : colonnes de numéros repérées par leur alignement, nom à leur droite, suite du nom aux lignes d'après."""
     M = []
@@ -120,7 +125,7 @@ def lignes_page(p, serie):
                     anc = v[4]
                 else:
                     j = re.search(r"(\d\d)/(\d\d)/(\d{4})$", v[4]); n.append(v[4][:j.start()] if j else v[4]); dt = f"{j[3]}-{j[2]}-{j[1]}" if j else dt
-            out.append((w[4].replace(",", ""), anc, re.sub(r"\s+", " ", " ".join(n)).strip(), dt)); perdus += not n
+            out.append((w[4].replace(",", ""), anc, serrer(re.sub(r"\s+", " ", " ".join(n)).strip()), dt)); perdus += not n
     return out, perdus
 
 
@@ -133,7 +138,7 @@ def listes(R, P):
             raise RuntimeError(f"fichier absent : {f}")
         D = pdf(b)
         for p in D:
-            L, q = lignes_page(p, serie); n += len(L); v += q; T += [(serie, a, b_, nom, d, nature, jour) for a, b_, nom, d in L if nom and not re.match(r"(?:BELIZE )?GAZETTE\b|[\d ]+$", nom)]
+            L, q = lignes_page(p, serie); n += len(L); v += q; T += [(serie, a, b_, nom, d, nature, jour) for a, b_, nom, d in L if nom and not re.match(r"(?:BELIZE )?GAZETTE\b|the Belize Companies Act|[\d ]+$", nom)]
         print(f"[bz] {f} : {len(D)} pages, {n} numéros, {v} sans nom", flush=True)
     return R.pd.DataFrame(T, columns=["serie", "num", "ancien", "nom", "fin", "nature", "avis"])
 
