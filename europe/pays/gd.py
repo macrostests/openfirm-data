@@ -1,3 +1,4 @@
+"""Grenade : avis de la Gazette officielle (sociétés radiées) et marchés publics attribués. Le registre lui-même n'est pas lu."""
 import re, html, json, io, collections, urllib.parse
 
 
@@ -86,7 +87,12 @@ def numeros(R, P):
 
 def sonde(R):
     import contextlib
-    P = R.Poli(); c, b = lire(R, P, "https://procurement.gov.gd/contract-award/"); t = texte(b); print(len(re.findall("Awarded to:", t)), [x[:70] for x in re.findall(r"Awarded to: (.{3,90}?) Amount", t)][:60]); s = b.decode("utf8", "replace"); i = s.find("Awarded to"); print(re.sub(r"\s+", " ", s[i - 900:i + 900]), [x for x in liens(G, b) if "page" in x[0] or "award" in x[0]][:12])
+    P = R.Poli(); u = "https://procurement.gov.gd/contract-award/"; c, b = lire(R, P, u); s = b.decode("utf8", "replace")
+    for m in list(re.finditer(r"(?i)pagination|page-numbers|load[- ]?more|next", s))[:6]:
+        print("page", re.sub(r"\s+", " ", s[m.start() - 150:m.start() + 350]))
+    print(len(re.findall('notice-title">', s)), re.findall(r"<form[^>]*>", s)[:4], re.findall(r'<(?:input|select)[^>]+name="[^"]+"', s)[:12])
+    for v in ("https://procurement.gov.gd/wp-json/wp/v2/types", "https://procurement.gov.gd/robots.txt"):
+        c, b = lire(R, P, v); print(re.findall(r'"rest_base":"([^"]+)"', b.decode("utf8", "replace")) or b[:600])
     with contextlib.redirect_stdout(io.StringIO()):
         V = numeros(R, P)
     k = 0
@@ -96,10 +102,13 @@ def sonde(R):
         except R.Refus as x:
             print("REFUS", x); break
         except Exception as x:
-            print(type(x).__name__); continue
+            continue
         if b[:4] != b"%PDF":
             continue
-        t = re.sub(r"\s+", " ", "\n".join(p.get_text() for p in pdf(b))); fin = 0
-        for m in re.finditer(r"(?i)struck off the|registrar of companies|INSURANCE COMPANIES Name|has been granted the licen[sc]e", t):
-            if m.start() > fin:
-                n = len(SUF.findall(t[m.start():m.start() + 6000])); print(a, u[-60:], m[0], "suffixes après", n, "|", t[max(0, m.start() - 250):m.start() + 350] if k < 70 else ""); fin = m.start() + 3000; k += 1
+        try:
+            t = re.sub(r"\s+", " ", "\n".join(p.get_text() for p in pdf(b)))
+        except Exception:
+            continue
+        for m in re.finditer(r"(?i)(?:have|has) been struck off|will be struck off|be struck off the|company number|register of international companies", t):
+            if k < 45 and (m.start() > (fin := locals().get("fin", 0) if locals().get("fu") == u else 0)):
+                print(a, "|", t[max(0, m.start() - 100):m.start() + 700]); fin = m.start() + 900; fu = u; k += 1
