@@ -39,7 +39,7 @@ def bloc(R, P, u, motif, n=1500, data=None, k=1):
 
 
 def pdf(P, u, mode="-layout"):
-    import subprocess
+    import subprocess; subprocess.run("which pdftotext >/dev/null || (sudo apt-get -qq update && sudo apt-get -qq install -y poppler-utils) >/dev/null 2>&1", shell=True)
     c, e, b = P.lire(u, timeout=120); open("/tmp/x.pdf", "wb").write(b)
     t = subprocess.run(["pdftotext", mode, "/tmp/x.pdf", "-"], capture_output=True).stdout.decode("utf-8", "replace"); print(f"## {u} HTTP {c} {len(b)} o {b[:5]} ; {t.count(chr(12))} pages, {len(t)} caractères"); return t
 
@@ -54,13 +54,21 @@ def conditions(P, u):
 
 def sonde(R):
     P = R.Poli()
-    for u in ("https://fycci-ye.org/", "https://cby-ye.com/"):
-        conditions(P, u)
-    b = P.lire("https://fycci-ye.org/?act=dalil&feaa=" + urllib.parse.quote("صناعي"))[2].decode("utf-8", "replace"); t = net(b.encode()); i = t.find("أضف"); print("LIENS", [urllib.parse.unquote(h) for h in re.findall(r"""href=["']([^"']*(?:page|dalil)[^"']*)""", b)][:40]); m = [x.start() for x in re.finditer("صناعي", t)]; print(m[:20]); print(t[-16000:-6000])
+    b = P.lire("https://fycci-ye.org/?act=dalil&feaa=" + urllib.parse.quote("صناعي"))[2].decode("utf-8", "replace"); S = re.findall(r'<script[^>]+src="([^"]+)"', b); print("scripts", S)
+    for s in re.findall(r"(?is)<script[^>]*>(.*?)</script>", b):
+        if "showMore" in s or "lastId" in s:
+            print("   INLINE", s[:2500])
+    for u in S:
+        if "fycci" in urllib.parse.urljoin("https://fycci-ye.org/", u) and "vendor" not in u:
+            x = P.lire(urllib.parse.urljoin("https://fycci-ye.org/", u))[2].decode("utf-8", "replace")
+            for m in list(re.finditer("showMore|lastId", x))[:2]:
+                print("   JS", u, x[max(0, m.start() - 300):m.start() + 1200])
+    b = P.lire("https://fycci-ye.org/?act=dalil&dsearch=" + urllib.parse.quote("شركة") + "&dfeaa=&gov=")[2].decode("utf-8", "replace"); print("recherche", re.findall(r"""href=["']([^"']*page[^"']*)""", b)[:5], len(re.findall("dalil&did=", b)))
+    bloc(R, P, "https://fycci-ye.org/?act=dalil&did=5166", "(?i)<table|<h2", 2500)
     for h in ("6ab391c11043b", "6b1e963cc6b68", "615d6aedbf960", "615d6b5e11ba1"):
         try:
-            x = pdf(P, f"https://cby-ye.com/files/{h}.pdf"); print(x[:3500]); print("   ...", x[len(x) // 2:len(x) // 2 + 1200])
+            x = pdf(P, f"https://cby-ye.com/files/{h}.pdf"); print(x[:3000]); print("   ...", x[len(x) // 2:len(x) // 2 + 1000])
         except Exception as z:
             print("   ", type(z).__name__, str(z)[:100])
-    for u in ("https://www.sbdma.gov.ye/", "https://sbdma-ye.com/", "https://mtit.gov.ye/", "https://moph.gov.ye/", "https://moh.gov.ye/", "https://www.mom.gov.ye/", "https://mom-ye.com/", "https://motye.com/", "https://adencham.com/", "https://www.adencci.org/", "https://tcci-ye.com/", "https://hcci-ye.com/", "https://hadramoutchamber.com/", "https://ysmo.org/", "https://www.ysmo.gov.ye/", "https://yemen-nic.info/", "https://www.yemenexport.org/", "https://yseb.gov.ye/", "https://gosi.gov.ye/", "https://customs.gov.ye/", "https://tax.gov.ye/", "https://www.moit-aden.gov.ye/", "https://moitye.com/", "https://ypa.gov.ye/", "https://sfd-yemen.org/", "https://pwpyemen.org/"):
-        voir(R, P, u, 25)
+    for u in ("https://sfd-yemen.org/section/contractors", "https://pwpyemen.org/"):
+        voir(R, P, u, 60, True)
