@@ -45,12 +45,19 @@ def journal(R):   # cause exacte d'un robots.txt illisible : code ou erreur, san
 
 
 def sonde(R):
-    try:
-        R.r2().download_file("openfirm-site", "_state/europe/tt/entreprises.parquet", "/tmp/a.parquet"); a = R.pd.read_parquet("/tmp/a.parquet"); print("base d'avant", len(a), a["source"].value_counts().to_dict(), a["statut"].value_counts().to_dict())
-    except Exception as e:
-        print("base d'avant :", type(e).__name__, str(e)[:120])
     P = R.Poli(); txt = lambda b: re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", re.sub(r"(?s)<(script|style)[ >].*?</\1>", "", b.decode("utf8", "replace"))))
-    for u in ("https://www.ttsec.org.tt/industry/registration/list-of-registered-and-or-authorized-companies-and-individuals/", "https://oprtt.org/procurement-depository/", "https://oprtt.org/public-notices/", "https://www.ird.gov.tt/VAT", "https://www.central-bank.org.tt/", "https://tradeind.gov.tt/", "https://www.energy.gov.tt/", "https://www.finance.gov.tt/", "https://fiu.gov.tt/", "https://www.tntairports.com/", "https://data.gov.tt/"):
-        c, b = lire(R, P, u)
-        if c == 200:
-            l = list(dict.fromkeys(liens(u, b))); print("  ", len(l), "tr", b.count(b"<tr"), txt(b)[-300:], [y for y in l if re.search(r"(?i)award|regist|list|suppl|compan|contract|licen|\.xls|\.csv|dealer", y[0] + y[1])][:40])
+    for u in ("https://fiu.gov.tt/about-us/publications/list-of-registrants/", "https://fiu.gov.tt/about-us/publications/list-of-de-registrants/", "https://mtti.gov.tt/registered-dealers-tnt/", "https://www.energy.gov.tt/services/license-registers/", "https://oprtt.org/contracts-awarded-4/", "https://mtti.gov.tt/terms-of-use/", "https://www.energy.gov.tt/terms-of-use/", "https://fiu.gov.tt/terms-of-use/"):
+        c, b = lire(R, P, u); x = b.decode("utf8", "replace")
+        if c != 200:
+            continue
+        l = [y for y in dict.fromkeys(liens(u, b)) if re.search(r"(?i)\.pdf|\.xls|\.csv|term|disclaim|regist|page|licen", y[0] + y[1])]; t = txt(b); print("  ", len(l), "tr", x.count("<tr"), l[-22:])
+        i = max(0, len(t) // 2 - 500); print("   txt", t[i:i + 1100])
+        if "terms" in u:
+            i = max(0, t.lower().find("copyright")); print("   TERMES", t[i:i + 1100])
+        r = [[re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", q))).strip()[:60] for q in re.findall(r"(?s)<t[dh][^>]*>(.*?)</t[dh]>", z)] for z in re.findall(r"(?s)<tr[^>]*>(.*?)</tr>", x)]; print("   lignes", r[:4])
+        n = 0
+        for y, _ in l:
+            if re.search(r"(?i)\.pdf", y) and n < 2 and "terms" not in u:
+                n += 1; c, q = lire(R, P, y)
+                if q[:4] == b"%PDF":
+                    z = [p.get_text() for p in pdf(q)]; print("   pages", len(z), "car.", sum(map(len, z)), "ltd", len(re.findall(r"(?i)\b(?:limited|ltd)\b", " ".join(z)))); print(z[0][:600])
