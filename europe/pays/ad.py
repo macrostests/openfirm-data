@@ -106,10 +106,13 @@ def bulletin(P, a, n):
             m = re.match(r"^[\s\-–•“\"«]*(?:Societat:? )?" + NOM + r"[”\"»]?\s?,? ?" + FO + r"\.?(?=\W|$)", txt(q)); p = m and propre(m.group(1), m.group(2)); p and ajoute(p, liq=True, mode="t")
         for m in PHRASE.finditer(y):
             p = propre(m.group(1), m.group(2)); p and ajoute(p, rea=r)
+        if VOIR:
+            print('   DOC', d, len(x), 'table' in x, re.sub(r'\s+', ' ', x[x.find('Titol-3'):])[:200], '...', re.sub(r'\s+', ' ', x[max(0, x.find('liquidadors') - 100):])[:1300])
     return O, lus, len(L) == len(Z), len(L)
 
 
 R_ERR = Exception
+VOIR = []
 
 
 def numeros(P):   # dernier numéro de chaque année, liste publique du site
@@ -120,14 +123,8 @@ def numeros(P):   # dernier numéro de chaque année, liste publique du site
 
 
 def sonde(R):
+    VOIR.append(1)
     outils(); P = R.Poli(); N = numeros(P); print(N, sum(N.values()))
-    for i, d in (("038145", "GS"), ("028030", "GS")):
-        b = P.lire(f"{D}sumaris/{i[:3]}/{i}.pdf")[2]; import pypdf
-        L = list(dict.fromkeys(g for q in pypdf.PdfReader(io.BytesIO(b)).pages for x in (q.get("/Annots") or []) for g in re.findall(r"(?:doc=|Pagines/)(G[\w\-]+)", str(x.get_object().get("/A", {}).get("/URI")))))
-        for g in [g for g in L if g.startswith(d)][:30]:
-            c, e, h = P.lire(f"{D}{i}/html/{g}.html"); x = h.decode("utf-8", "replace")
-            if c == 200 and "es troben" in txt(x)[:400]:
-                print(i, g, len(x), re.sub(r"\s+", " ", x[x.find("liquidadors"):])[:1500])
     for a, n in ((38, 145), (28, 30), (37, 100), (34, 60)):
         r = bulletin(P, a, n)
         if r is None:
