@@ -37,12 +37,12 @@ def corps(b, n=2500):
 
 
 def sonde(R):
-    P = R.Poli(); print("ancienne", {k: v for k, v in (R.r2_json("sl/stats.json") or {}).items() if k in ("total", "source", "actives", "note", "partiel")})
-    B = "https://sierraleone.revenuedev.org/"; c, e, b = P.lire(B + "main.64d526db8c246c8c.js"); x = b.decode("utf-8", "replace")
-    for m in list(re.finditer(r"api/(?:owners|licenses|license-type|data-export)", x))[:12]:
-        print("   ctx", x[max(0, m.start() - 500):m.start() + 700].replace("\n", " ")); print()
-    for m in list(re.finditer(r"(?i)terms (?:of|and)|disclaimer|copyright|reproduc", x))[:12]:
-        print("   cond", x[max(0, m.start() - 150):m.start() + 400].replace("\n", " "))
-    c, e, b = P.lire("https://datacatalogapi.worldbank.org/dexapps/fone/api/apiservice?datasetId=DS00005&resourceId=RS00005&top=2&skip=0&type=json&filter=supplier_country%3D%27Sierra%20Leone%27"); print("WB", list(json.loads(b)["data"][0]))
-    for u in ("https://eiti.org/api/v2.0/", "https://eiti.org/api/v2.0/organisation?filter[country]=SL", "https://eiti.org/open-data"):
-        b = voir(R, P, u, "(?i)api|data|compan", 15)
+    P = R.Poli(); B = "https://sierraleone.revenuedev.org/"; c, e, b = P.lire(B + "main.64d526db8c246c8c.js"); x = b.decode("utf-8", "replace")
+    for q, n in ((r"apiUrl\([A-Za-z,=!0-9 ]+\)\{", 2), (r"getCurrectWSId\(\)\{", 2), (r"https://repo-prod[.]revenuedev", 2), (r"/api/ws|api/ws", 4), (r"[?]from=|&size=", 8)):
+        for m in list(re.finditer(q, x))[:n]:
+            print("   ctx", q, x[max(0, m.start() - 350):m.start() + 600].replace("\n", " ")); print()
+    for u in ("https://sierraleone.revenuedev.org/api/ws", "https://sierraleone.revenuedev.org/api/settingsp", "https://sierraleone.revenuedev.org/api/ws/public"):
+        try:
+            c, e, b = P.lire(u); print("##", u, c, e.get("Content-Type"), len(b), b[:900])
+        except Exception as z:
+            print("##", u, type(z).__name__, str(z)[:200]); break
