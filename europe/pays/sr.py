@@ -27,14 +27,10 @@ def liens(u, b):
 
 
 def sonde(R):
-    P = R.Poli()
-    for u in ("https://eitisuriname.gov.sr/", "https://www.cbvs.sr/", "https://ssb.sr/", "https://vsbsuriname.com/", "https://www.vsbstia.org/", "https://asfasuriname.com/", "https://gmd.gov.sr/", "https://www.staatsolie.com/", "https://advertentieblad.sr/", "https://gov.sr/?s=advertentieblad", "https://mas.sr/", "https://www.sris.sr/", "https://www.surinametourism.sr/", "https://belastingdienst.sr/", "https://businessdataguide.com/robots.txt"):
-        c, b = lire(R, P, u)
-        if c:
-            l = list(dict.fromkeys(liens(u, b))); print("  ", len(l), [x for x in l if re.search(r"(?i)advert|regist|lijst|list|bedrij|compan|vergun|licen|leden|member|aannem|contract|concess|annex|bijlag", x[0] + x[1])][:40])
-    for u in ("https://eitisuriname.gov.sr/wp-content/uploads/2025/12/Annexes-Part-1.pdf", "https://eitisuriname.gov.sr/wp-content/uploads/2026/01/Vertaling-Annexen-part-2A.pdf", "https://eitisuriname.gov.sr/wp-content/uploads/2019/04/appendices_SEITI_2016.pdf", "https://mas.sr/wp-content/uploads/2024/04/SA-SB-SC-vaartuigen.pdf"):
-        c, q = lire(R, P, u)
-        if q[:4] == b"%PDF":
-            d = pdf(q); x = [p.get_text() for p in d]; nv = [len(re.findall(r"N\.\s?V\b", y)) for y in x]; print("   pages", len(x), "car.", sum(map(len, x)), "NV", sum(nv), [(i, v) for i, v in enumerate(nv) if v > 5][:40])
-            for i in sorted(range(len(x)), key=lambda i: -nv[i])[:2]:
-                print(f"--- p{i}\n" + x[i][:900])
+    P = R.Poli(); txt = lambda b: re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", re.sub(r"(?s)<(script|style)[ >].*?</\1>", "", b.decode("utf8", "replace"))))
+    u = "https://register.belastingdienst.sr/REG/btw-register/btw"; c, b = lire(R, P, u); x = b.decode("utf8", "replace")
+    print(txt(b)[:2500]); print(re.findall(r"(?s)<(?:form|input|select|button|script)\b[^>]*>", x)[:60]); print([l for l in liens(u, b)][:40]); print(x[:200], x.count("<tr")); print(re.sub(r"\s+", " ", x[x.find("<form"):])[:3500])
+    for m in re.findall(r"(?s)<script(?![^>]*src)[^>]*>(.*?)</script>", x)[:8]:
+        print("JS", re.sub(r"\s+", " ", m)[:1800])
+    for u in ("https://belastingdienst.sr/", "https://vsbstia.org/vsb-leden-per-sector/", "https://gov.sr/ministeries/ministerie-van-binnenlandse-zaken/staats-en-advertentiebladen/", "https://ssb.sr/nationale-iso-register/iso-geregistreerde-organisaties/"):
+        c, b = lire(R, P, u); l = list(dict.fromkeys(liens(u, b))); print(len(l), [y for y in l if re.search(r"(?i)btw|voorwaard|disclaim|lijst|advert|\.pdf|leden|privacy", y[0] + y[1])][:25]); print(txt(b)[1500:3500])
