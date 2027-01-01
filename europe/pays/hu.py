@@ -125,34 +125,29 @@ def ok_choix(P, x, ck, fonction):
 
 
 def sonde(R):
-    P = R.Poli(pause=2, accord=(OK_HOTE,)); B = f"https://{OK_HOTE}"
+    P = R.Poli(pause=2, accord=(OK_HOTE,)); B = f"https://{OK_HOTE}"; pd = R.pd
     for nom in OK_LISTES:
         try:
-            x, url, ck = ok_page(P, nom); F = ok_champs(x); print("==", nom, "filtres", {k: v[:9] for k, v in F.items()}, flush=True)
-            if nom == "Uzlet":
-                print("   fonction", re.sub(r"\s+", " ", re.sub(r"[0-9A-F]{40,}", "#", x[x.find("addOrRemoveFilter:"):][:1800])), flush=True)
-            M = ok_choix(P, x, ck, "ddm"); print("   départements", len(M), M[:25], flush=True)
-            print("   listes", re.findall(r'"read":\{"url":"[^"]+"(?:,"data":([\w.]+))?', x), flush=True)
-            somme = 0
-            for cle in [k for k in ("ddm", "kddm", "uddm") if k in F and (k == "ddm" or nom in ("Kereskedo", "Uzlet"))]:
-                for z, (kod, lib) in enumerate(M if nom in ("Uzlet", "Kereskedo") and cle == "ddm" else M[1:3]):
-                    fi = (f"{F['1']}~eq~'1'~and~" if "1" in F else "") + f"{F[cle]}~eq~'{kod}'"; t0 = time.time(); c, e, b = ok_liste(P, url, ck, 1, 200, fi); d = time.time() - t0
-                    try:
-                        j = json.loads(b)
-                    except Exception:
-                        print("   ", cle, kod, c, len(b), R.masque(b[:60]), flush=True); break
-                    l = j.get("Data") or []; somme += j.get("Total") or 0
-                    print("   ", cle, kod, c, len(b), f"{d:.1f} s Total {j.get('Total')} rendus {len(l)}", H.unescape(e.get("x-oknyir-hiba") or ""), H.unescape(str(j.get("Message")))[:200], str(j.get("Errors"))[:200], flush=True)
-                    if z == 0 and l:
-                        print("   champs", {k: (sum(r.get(k) not in (None, "") for r in l), R.masque(next((r[k] for r in l if r.get(k) not in (None, "")), ""))) for k in l[0]}, flush=True)
-                        for k in l[0]:
-                            if re.search(r"(?i)tipus|status|st.tus|kod$|eltilt", k):
-                                print("      ", k, R.pd.Series([str(r.get(k)) for r in l]).value_counts().head(8).to_dict(), flush=True)
-                        if nom in ("Uzlet", "Kereskedo"):
-                            for r in [r for r in l if re.search(r"(?i)\bkft\b|\bzrt\b|korl.tolt", " ".join(str(v) for v in r.values()))][:2]:
-                                c, e, b = P.lire(B + f"/{nom}/Reszletek?" + str(r["ProtectedLinkParameter"]), entetes={"Cookie": ck}, timeout=60); y = b.decode("utf-8", "replace"); print("   fiche", c, len(b), txt(y)[:3000], flush=True)
-                            c, e, b = ok_liste(P, url, ck, 3, 200, fi); print("   page 3", c, len(b), len(json.loads(b).get("Data") or []), flush=True)
-            print("   somme", somme, flush=True)
+            x, url, ck = ok_page(P, nom); F = ok_champs(x); g = re.sub(r"\s+", " ", x[x.find("Kereses: function"):][:1800]); g = re.sub(r"([0-9A-F]{8})[0-9A-F]{40,}", r"\1#", g); print("==", nom, g[g.find("filters = Kereso"):][:800], flush=True)
+            cs = re.findall(r'"(k[0-9A-F]{20,})",\s*operators\.getByValue\(8\)\.Op,\s*\$\("#([0-9A-F]+)"\)', x); lab = {}
+            for k, i in cs:
+                m = re.search(r'(?s)<label[^>]*for="%s"[^>]*>(.*?)</label>' % i, x); lab[k] = txt(m.group(1)) if m else re.sub(r"\s+", " ", txt(x[max(0, x.find(f'id="{i}"') - 900):x.find(f'id="{i}"')]))[-60:]
+            print("   textes", {k[:9]: v for k, v in lab.items()}, "grille paginée", '"pageable"' in x, flush=True)
+            n = next((k for k, v in lab.items() if "yilv" in v and "sz" in v), None)
+            if not n:
+                continue
+            fixe = f"{F['1']}~eq~'1'~and~" if "1" in F else ""; tot = {}
+            for suf in [f"{d}/" for d in range(10)] + ["00/", "37/", "99/", "037/", "537/", "837/", "4537/"]:
+                c, e, b = ok_liste(P, url, ck, 1, 200, fixe + f"{n}~contains~'{suf}'"); j = json.loads(b); l = j.get("Data") or []; tot[suf] = j.get("Total")
+                if suf == "7/" and l:
+                    d = pd.DataFrame(l); print("   formes", d["NyilvantartasiSzam"].map(R.masque).value_counts().to_dict(), "fin", d["NyilvantartasiSzam"].str.replace(r"^\d+", "", regex=True).value_counts().head(12).to_dict(), "bon suffixe", float(d["NyilvantartasiSzam"].str.contains("7/", regex=False).mean()), list(d.columns), flush=True)
+                    t = next((k for k in d if k.endswith("TipusNev")), None); t and print("   types", d[t].value_counts().to_dict(), flush=True)
+                    s = d[d[t].eq("Gazdálkodó szervezet")] if t else d
+                    for r in s.head(2 if nom == "Uzlet" else 1).to_dict("records"):
+                        c, e, b = P.lire(f"{B}/{nom}/Reszletek?{r['ProtectedLinkParameter']}", entetes={"Cookie": ck}, timeout=60); y = b.decode("utf-8", "replace"); y = re.sub(r"(?s)<script.*?</script>", "", y)
+                        print("   fiche", c, len(b), [(txt(l_)[:50], R.masque(H.unescape(v))) for l_, v in re.findall(r'(?s)<label[^>]*>(.*?)</label>(?:(?!<label).)*?value="([^"]*)"', y) if v][:60], flush=True)
+                        k = y.find("Cégjegyzék"); print("   html", re.sub(r"\d", "9", re.sub(r"[0-9A-F]{40,}", "#", re.sub(r"\s+", " ", y[max(0, k - 1500):k + 900]))), flush=True)
+            print("   totaux", tot, "somme des dix", sum(tot[f"{d}/"] or 0 for d in range(10)), flush=True)
         except R.Refus as x:
             print("REFUS", x, flush=True); raise
         except Exception as x:
