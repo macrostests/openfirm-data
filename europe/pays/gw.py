@@ -1,42 +1,59 @@
-"""Guinée-Bissau : listes officielles des établissements agréés (BCEAO, Commission bancaire)."""
-import re, html, subprocess, urllib.parse
+"""Guinée-Bissau : établissements agréés par la Commission bancaire de l'UMOA (liste BCEAO au 29 juin 2026). Liste PARTIELLE : banques, succursales, paiement, monnaie électronique.
+Aucun registre du commerce en ligne trouvé. Clé : numéro d'inscription de l'établissement."""
+import io, re, subprocess, sys
+
+U = "https://www.bceao.int/sites/default/files/inline-files/4%20-%20Liste%20Guin%C3%A9e-Bissau_2026.pdf"
+S = "BCEAO, Commission bancaire de l'UMOA, établissements agréés en Guinée-Bissau"
 
 
-def txt(b):
-    b = re.sub(r"(?is)<(script|style).*?</\1>", " ", b); return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", b))).strip()
+def reunir(R, cc, d):
+    """Réunit avec la base d'avant : aucune ligne connue ne disparaît, et une société déjà connue sous le même nom garde son identifiant (LEI, statut, source) en recevant les détails nouveaux."""
+    pd = R.pd; R.r2().download_file("openfirm-site", f"_state/europe/{cc}/entreprises.parquet", "/tmp/anc.parquet"); a = pd.read_parquet("/tmp/anc.parquet")
+    k = lambda s: s.fillna("").str.upper().str.replace(r"[^\w]", "", regex=True); d = d.copy(); v = a[~a["id"].isin(set(d["id"]))].assign(k=lambda t: k(t["nom"])); v = v[v["k"].ne("") & v["source"].ne(S)].drop_duplicates("k").set_index("k"); n = 0
+    for c in a.columns:
+        if c not in d.columns:
+            d[c] = None
+    for i, q in k(d["nom"]).items():
+        if q in v.index:
+            n += 1
+            for c in a.columns:
+                if c == "statut" and v.at[q, c] == "autre" or pd.isna(v.at[q, c]):
+                    continue
+                d.at[i, c] = v.at[q, c]
+    r = a[~a["id"].isin(set(d["id"]))]; o = pd.concat([d, r], ignore_index=True); manque = len(set(a["id"]) - set(o["id"])); forme = o["id"].duplicated().sum()
+    print(f"[{cc}] base d'avant {len(a)}, dont {n} retrouvées par le nom, {len(r)} autres gardées, {manque} perdues ; total {len(o)}, numéros en double {int(forme)}, noms vides {int(o['nom'].isna().sum())} ; statuts {o['statut'].value_counts().to_dict()} ; LEI {int(o['lei'].notna().sum())}", flush=True)
+    if manque or forme:
+        raise RuntimeError(f"{cc} : réunion incohérente, rien n'est écrit")
+    return o
 
 
-def voir(P, u, motif=None, n=60, lignes=40):
-    """Essai : type, taille, début du texte, liens utiles ; rend le contenu."""
-    try:
-        c, e, b = P.lire(u, timeout=90)
-    except Exception as x:
-        print("\n==", u[:160], type(x).__name__, str(x)[:160]); return b""
-    print("\n==", u[:160], c, e.get("Content-Type"), len(b))
-    if b[:4] == b"%PDF":
-        open("/tmp/a.pdf", "wb").write(b); subprocess.run("pip install -q pdfplumber", shell=True, capture_output=True); import pdfplumber
-        with pdfplumber.open("/tmp/a.pdf") as d:
-            t = [p.extract_text() or "" for p in d.pages[:400]]
-        print(len(t), "pages"); l = "\n".join(t).split("\n"); print(len(l), "lignes")
-        print("\n".join(l[:lignes]))
-    else:
-        x = b.decode("utf-8", "replace"); print(txt(x)[:600]); L = []
-        for h, a in re.findall(r'(?s)<a\b[^>]*href="([^"#]+)"[^>]*>(.*?)</a>', x):
-            z = (urllib.parse.urljoin(u, html.unescape(h)), txt(a)[:60])
-            if z not in L and (not motif or re.search(motif, z[0] + " " + z[1], re.I)):
-                L.append(z)
-        print(len(L), L[:n])
-    return b
+def assembler(R):
+    c, e, b = R.Poli().lire(U, timeout=120)
+    if c != 200 or b[:4] != b"%PDF":
+        raise RuntimeError(f"gw : fichier inattendu, HTTP {c}, {len(b)} octets")
+    subprocess.run([sys.executable, "-m", "pip", "install", "-q", "pdfplumber"], check=True, stdout=subprocess.DEVNULL); import pdfplumber
+    with pdfplumber.open(io.BytesIO(b)) as d:
+        l = "\n".join(p.extract_text() or "" for p in d.pages).split("\n")
+    o = []; t = None; annonce = 0
+    for x in l:
+        m = re.match(r"(BANQUES|ETABLISSEMENTS .+?)\s*\((\d+)\)\s*$", x)
+        if m:
+            t = m.group(1).capitalize(); annonce += int(m.group(2)); continue
+        m = re.match(r"\d+\s+(.+?)\s+(S \d{4} [A-Z]|(?:EP|EME)\.GB\.\d+/\d{4})$", x)
+        if m:
+            n = re.sub(r"\)[a-z]$", ")", m.group(1)).strip(); q = m.group(2); o.append([("BCEAO-" + re.sub(r"[^A-Z0-9]", "", q)), q, n, "Succursale" if "SUCCURSALE" in n else "(entreprise, forme non précisée)", t])
+    print(f"[gw] {len(o)} établissements lus, {annonce} annoncés", flush=True)
+    if not o or len(o) != annonce:
+        raise RuntimeError("gw : lecture incomplète")
+    d = R.pd.DataFrame(o, columns=["numero", "numero_registre", "nom", "forme_brute", "activite_brute"]); d["id"] = "gw:" + d["numero"]; d["pays"] = "gw"; d["statut"] = "actif"; d["individuelle"] = False
+    d["source"] = S; d["licence"] = "publication officielle, licence non précisée"; d["x_situation"] = "agréé"
+    return reunir(R, "gw", d)
 
 
 def sonde(R):
-    P = R.Poli(); I = "https://www.bceao.int/sites/default/files/inline-files/"
-    voir(P, I + "4%20-%20Liste%20Guin%C3%A9e-Bissau_2026.pdf", lignes=90)
-    voir(P, "https://www.cb-umoa.org/sites/default/files/Liste%20des%20EME%20GB_2025.pdf")
-    voir(P, "https://www.bceao.int/sites/default/files/2026-04/LISTE%20DES%20%C3%89TABLISSEMENTS%20DE%20CR%C3%89DIT%20AGR%C3%89%C3%89S%20DANS%20L%27UMOA%20au%2031%20d%C3%A9cembre%202025.pdf", lignes=15)
-    voir(P, "https://www.bceao.int/fr/content/paysage-bancaire", "list|pdf|agr")
-    voir(P, "https://www.cb-umoa.org/", "list|agr")
-    voir(P, "https://kontaktu.mef.gw/downloads", "public_files|list|contribuinte")
-    voir(P, "https://kontaktu.mef.gw/institutional", "public_files|list|contribuinte")
-    voir(P, "https://alfandegas.mef.gw/", "list|empresa|despachante|operador|export")
-    voir(P, "https://www.mef.gw/", "list|empresa|fornecedor|contrat")
+    assembler(R)
+
+
+def recolte(R):
+    R.ecrire("gw", assembler(R), {"partiel": True, "source": S + " ; Banque mondiale ; GLEIF", "licence": "publication officielle, licence non précisée", "lu_le": "2027-01-01",
+                                  "note": "établissements financiers agréés et titulaires de contrats seulement ; aucun registre en ligne trouvé"})
