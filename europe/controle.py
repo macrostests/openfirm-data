@@ -69,6 +69,12 @@ def main(i, n):
                     count_if(chiffre_affaires > 5e11), count_if(effectif > 1e6), count_if(chiffre_affaires IS NULL AND resultat_net IS NULL AND total_actif IS NULL AND capitaux_propres IS NULL AND effectif IS NULL) FROM f""")
                 r["mediane_ventes"], r["max_ventes"] = un("SELECT median(chiffre_affaires), max(chiffre_affaires) FROM f")
                 r["annees"] = dict(c.execute("SELECT year(fin)::VARCHAR, count(*) FROM f GROUP BY 1 ORDER BY 1 DESC LIMIT 6").fetchall())
+                if "devise" in noms and cc == "monde":
+                    r["devises"] = c.execute("SELECT devise, count(*), median(total_actif), max(total_actif), max(chiffre_affaires) FROM f GROUP BY 1 ORDER BY 5 DESC NULLS LAST LIMIT 12").fetchall()
+                    r["sauts"] = c.execute('''WITH m AS (SELECT lei, median(total_actif) m, median(chiffre_affaires) v, count(*) n FROM f GROUP BY 1) SELECT f.devise, count(*), count(DISTINCT lei),
+                        count_if(total_actif > 100 * m), count_if(total_actif < m / 100 AND total_actif > 0), count_if(chiffre_affaires > 200 * total_actif) FROM f JOIN m USING (lei)
+                        WHERE (n >= 3 AND (total_actif > 100 * m OR (total_actif < m / 100 AND total_actif > 0))) OR chiffre_affaires > 200 * total_actif GROUP BY 1 ORDER BY 2 DESC LIMIT 12''').fetchall()
+                    r["plus_grands"] = c.execute("SELECT lei, devise, fin::VARCHAR, chiffre_affaires, total_actif FROM f WHERE chiffre_affaires > 5e11 OR (devise = 'EUR' AND total_actif > 3e12) ORDER BY (devise = 'EUR') DESC, 4 DESC LIMIT 45").fetchall()
                 if cc in TEMOINS and "numero" in noms:
                     r["temoin"] = [(str(a), b, x, d, e) for a, b, x, d, e in c.execute(f"SELECT fin, consolide, chiffre_affaires, resultat_net, total_actif FROM f WHERE numero = '{TEMOINS[cc]}' ORDER BY fin DESC LIMIT 4").fetchall()]
                 if r.get("individuelles"):
