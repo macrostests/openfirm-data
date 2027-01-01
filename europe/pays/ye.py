@@ -38,15 +38,29 @@ def bloc(R, P, u, motif, n=1500, data=None, k=1):
     return b
 
 
+def pdf(P, u, mode="-layout"):
+    import subprocess
+    c, e, b = P.lire(u, timeout=120); open("/tmp/x.pdf", "wb").write(b)
+    t = subprocess.run(["pdftotext", mode, "/tmp/x.pdf", "-"], capture_output=True).stdout.decode("utf-8", "replace"); print(f"## {u} HTTP {c} {len(b)} o {b[:5]} ; {t.count(chr(12))} pages, {len(t)} caractères"); return t
+
+
+def conditions(P, u):
+    try:
+        t = P.lire(u, timeout=60)[2].decode("utf-8", "replace")
+    except Exception as x:
+        print("ERREUR", u, type(x).__name__, str(x)[:90]); return
+    print("   conditions de", u, ":", [(h[:120], re.sub(r"<[^>]+>|\s+", " ", x).strip()[:60]) for h, x in re.findall(r'(?is)<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>', t) if re.search("(?i)terms|privacy|condition|copyright|شروط|خصوصية|حقوق|إخلاء", urllib.parse.unquote(h) + x)], "|", [net(t.encode())[m.start() - 80:m.start() + 150] for m in list(re.finditer("(?i)copyright|©|حقوق", net(t.encode())))[:2]])
+
+
 def sonde(R):
     P = R.Poli()
-    q = urllib.parse.quote
-    F = "https://fycci-ye.org/?act=dalil"
-    for f in ("استيراد", "تصدير", "صناعي", "جملة", "تجزئة", "خدمات", "مهني", "استيراد-وتصدير"):
-        bloc(R, P, F + "&feaa=" + q(f), r'(?i)<ol>', 3500 if f in ("استيراد", "خدمات") else 300)
-    bloc(R, P, F + "&dsearch=" + q("شركة") + "&dfeaa=&gov=", r'(?i)<ol>', 2500)
-    for u in ("https://cby-ye.com/pages/14", "https://cby-ye.com/pages/15", "https://cby-ye.com/news/996"):
-        b = bloc(R, P, u, r'(?i)<h[1-4]', 1800)
-        if b:
-            print("   fichiers", [(urllib.parse.unquote(h)[-90:], re.sub(r"<[^>]+>|\s+", " ", x).strip()[:80]) for h, x in re.findall(r'(?is)<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>', b.decode("utf-8", "replace")) if re.search(r"(?i)pdf|xls|file|upload|storage|pages/", h)][:60])
-    bloc(R, P, "https://app.cby-ye.com/", "(?i)<body", 800)
+    for u in ("https://fycci-ye.org/", "https://cby-ye.com/"):
+        conditions(P, u)
+    b = P.lire("https://fycci-ye.org/?act=dalil&feaa=" + urllib.parse.quote("صناعي"))[2].decode("utf-8", "replace"); t = net(b.encode()); i = t.find("أضف"); print("LIENS", [urllib.parse.unquote(h) for h in re.findall(r"""href=["']([^"']*(?:page|dalil)[^"']*)""", b)][:40]); m = [x.start() for x in re.finditer("صناعي", t)]; print(m[:20]); print(t[-16000:-6000])
+    for h in ("6ab391c11043b", "6b1e963cc6b68", "615d6aedbf960", "615d6b5e11ba1"):
+        try:
+            x = pdf(P, f"https://cby-ye.com/files/{h}.pdf"); print(x[:3500]); print("   ...", x[len(x) // 2:len(x) // 2 + 1200])
+        except Exception as z:
+            print("   ", type(z).__name__, str(z)[:100])
+    for u in ("https://www.sbdma.gov.ye/", "https://sbdma-ye.com/", "https://mtit.gov.ye/", "https://moph.gov.ye/", "https://moh.gov.ye/", "https://www.mom.gov.ye/", "https://mom-ye.com/", "https://motye.com/", "https://adencham.com/", "https://www.adencci.org/", "https://tcci-ye.com/", "https://hcci-ye.com/", "https://hadramoutchamber.com/", "https://ysmo.org/", "https://www.ysmo.gov.ye/", "https://yemen-nic.info/", "https://www.yemenexport.org/", "https://yseb.gov.ye/", "https://gosi.gov.ye/", "https://customs.gov.ye/", "https://tax.gov.ye/", "https://www.moit-aden.gov.ye/", "https://moitye.com/", "https://ypa.gov.ye/", "https://sfd-yemen.org/", "https://pwpyemen.org/"):
+        voir(R, P, u, 25)
