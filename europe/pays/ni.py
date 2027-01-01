@@ -81,20 +81,40 @@ def page(P, t, h, quoi):   # quoi : suffixe du lien de pagination (idx2, next, l
     return poster(P, u, v, h)[2]
 
 
+def pdf(P, u):
+    import subprocess
+    subprocess.run("which pdftotext || (sudo apt-get update -qq && sudo apt-get install -yqq poppler-utils)", shell=True, stdout=subprocess.DEVNULL)
+    c, e, b = P.lire(u, timeout=600); open("/tmp/ni.pdf", "wb").write(b)
+    return subprocess.run(["pdftotext", "-layout", "/tmp/ni.pdf", "-"], capture_output=True).stdout.decode("utf-8", "replace")
+
+
 def sonde(R):
-    P = R.Poli(); pers = "inicioRegForm:personaId"
-    t, h = chercher(P, "", {pers: "JURIDICA"})
-    liens_ = lambda t: [(a, re.sub("<.*?>", "", b)) for a, b in re.findall(r'(?s)id="' + LF + r':paginador([^"]*)"[^>]*>(.*?)</a>', t)]
-    L = lignes(t); print(len(L), liens_(t), titre(t[t.rfind("grid-par"):].encode())[-500:])
-    act = re.findall(r'<a [^>]*?id="([^"]*listadoProveedores_2:[^"]*)"', t); print("actions", act, re.findall(r"(?s)listadoProveedores_2:.{0,40}__id1[67].{0,900}", t)[:2])
-    t2 = page(P, t, h, "idx2"); print("p2", len(lignes(t2)), liens_(t2), lignes(t2)[:3])
-    f = [a for a, b in liens_(t) if a in ("last", "ultimo", "lst")] or [a for a, b in liens_(t) if not a.startswith("idx")][-1:]
-    if f:
-        t3 = page(P, t2, h, f[0]); print("fin", f, len(lignes(t3)), liens_(t3), lignes(t3)[-2:])
-    for k in ("ENTIDADPUBLICA",):
-        t4, h4 = chercher(P, "", {pers: k}); print(k, len(lignes(t4)), liens_(t4), lignes(t4)[:3])
-    t, h = chercher(P, "", {pers: "JURIDICA", "inicioRegForm:estadoProveedorPublicaId": "2"}); print("vigentes", len(lignes(t)), liens_(t), lignes(t)[:2])
-    if act:
-        u, v, bt, li = formulaire(t, LF); v[LF + ":_link_hidden_"] = act[0]; d = poster(P, u, v, h)[2]; x = titre(d.encode()); print("détail", len(d), re.sub(r"\d", "9", x)[400:3500])
-    for u in ("https://nicaraguaexporta.mific.gob.ni/", "https://pml.mific.gob.ni/", "https://www.dgi.gob.ni/Enlaces", "https://www.mem.gob.ni/wp-content/uploads/2024/03/LISTA-CONCESIONES-MINERAS-Marzo-2024.pdf", "https://rpi.mific.gob.ni", "https://www.minsa.gob.ni/", "https://cnzf.gob.ni/", "https://www.ipsa.gob.ni/", "https://www.lagaceta.gob.ni/", "https://www.inss.gob.ni/"):
-        essai(P, u, 500)
+    import time, traceback
+    P = R.Poli(); pers = "inicioRegForm:personaId"; es = "inicioRegForm:estadoProveedorPublicaId"
+    def q1():
+        t, h = chercher(P, "", {pers: "JURIDICA", es: "2"}); act = re.findall(r'<a [^>]*?id="([^"]*listadoProveedores_2:[^"]*)"', t)
+        u, v, bt, li = formulaire(t, LF); v[LF + ":_link_hidden_"] = act[0]; d = poster(P, u, v, h)[2]
+        x = re.sub(r"(?s)<(script|style).*?</\1>", "", d); print("libellés", [re.sub("<.*?>", "", a) + " => " + R.masque(re.sub("<.*?>", "", b).strip())[:40] for a, b in re.findall(r"(?s)<label[^>]*>(.*?)</label>(.*?)</t[dr]>", x)])
+        print("liens détail", [re.sub("<.*?>", "", a) for a in re.findall(r"(?s)<a [^>]*>(.*?)</a>", x)][-15:])
+    def q2():
+        for k in ("8", "1", "2", "3", "4", "5", "9"):
+            t0 = time.time(); t, h = chercher(P, "", {pers: "JURIDICA", es: k}); n = len(lignes(t)); f = "last" if f'{LF}:paginadorlast"' in t else None
+            if f: t = page(P, t, h, "last")
+            print("état", k, n, "dernière", re.findall(LF + r':paginadoridx(\d+)"', t)[-1:], len(lignes(t)), {R.masque(l[0]) for l in lignes(t) if l[0]}, round(time.time() - t0, 1), "s", re.findall(r'(?s)<td[^>]*>\s*<a[^>]*id="' + LF + r':paginadoridx\d+"[^>]*>', t)[-1:][0][:30] if f else "")
+    def q3():
+        u0 = S + "proveedores-gestion/registrooferenteme/busquedapub?accion=init"; c, e, b = P.lire(u0); h = {"Cookie": "; ".join(x.split(";")[0] for x in e.get_all("Set-Cookie") or [])}
+        u, v, bt, li = formulaire(b.decode("iso-8859-1"), "inicioRegForm"); print(bt); v[bt[0][0]] = bt[0][1]; c, e, r = poster(P, u, v, h); i = r.find("textPanelData"); print("oferentes", c, len(r), titre(r.encode())[350:1500]); print([m[:90] for m in re.findall(r'id="[^"]*paginador[^"]*"', r)][-5:])
+        for g in re.findall(r"<form[^>]*>", r): print(g[:400])
+        print(re.sub(r"\d", "9", r[r.find('<tbody id'):][:3000]))
+    def q4():
+        for u in ("http://karplus.minsa.net.ni/kp-public/consultapublica/registroestablecimiento/indexConsultaLicencia.xhtml", "https://nicaraguaexporta.mific.gob.ni/Participantes.aspx", "https://energiayminas.mem.gob.ni/"):
+            essai(P, u, 900)
+        b = P.lire("https://cnzf.gob.ni/")[2]; print("cnzf", [x for x in liens(b, "https://cnzf.gob.ni/") if re.search("(?i)direct|empres|parque|usuari|oper", x)][:30])
+    def q5():
+        x = pdf(P, "https://www.mem.gob.ni/wp-content/uploads/2024/03/LISTA-CONCESIONES-MINERAS-Marzo-2024.pdf"); print("mem", len(x), x[:2500])
+        x = pdf(P, "https://nicaraguaexporta.mific.gob.ni/2026/EspOfertaExportable.pdf"); print("offre", len(x), x[:1500])
+    for q in (q1, q2, q3, q4, q5):
+        try:
+            q()
+        except Exception:
+            traceback.print_exc()
