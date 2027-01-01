@@ -33,29 +33,42 @@ def _voir(P, R, u, motif=None, n=400, liens=40):
     return b
 
 
+def _pdf(R, P, u):
+    import subprocess
+    c, e, b = P.lire(u, timeout=180); f = "/tmp/af_" + re.sub(r"\W", "", u)[-40:] + ".pdf"; open(f, "wb").write(b)
+    t = subprocess.run(["pdftotext", "-layout", f, "-"], capture_output=True).stdout.decode("utf-8", "replace")
+    print("PDF", c, len(b), len(t), u); return t
+
+
 def sonde(R):
-    P = R.Poli(); J = {"Content-Type": "application/json"}
-    for u in ("https://afghanistan.revenuedev.org/", "https://ageops.net/", "https://atra.gov.af/"):
-        b = _voir(P, R, u, "."); h = b.decode("utf-8", "replace"); S = re.findall(r"<script[^>]+src=[\"']?([^\"' >]+)", h); print("SCRIPTS", S, h[:300] if len(h) < 300 else "")
-        if "revenuedev" in u:
-            for s in S[:12]:
-                v = urllib.parse.urljoin(u, s)
-                if urllib.parse.urlsplit(v).netloc == "afghanistan.revenuedev.org":
-                    try:
-                        c, e, b = P.lire(v); t = b.decode("utf-8", "replace"); print("JS", c, len(b), v, sorted(set(re.findall(r"https?://[^\"'` )]{6,90}|[\"'`]/?(?:api|data|static|owner|license|dashboard)[/\w.-]{2,80}", t)))[:80])
-                    except Exception as x:
-                        print("JS", v, type(x).__name__, x)
-    f = lambda g, pl, p=1: json.dumps({"filters": {"time_period": [{"start_date": "2007-10-01", "end_date": "2026-09-30"}], "award_type_codes": g, pl: [{"country": "AFG"}]}, "category": "recipient", "limit": 100, "page": p}).encode()
-    for g in (["A", "B", "C", "D"], ["02", "03", "04", "05"]):
-        for pl in ("recipient_locations", "place_of_performance_locations"):
-            for p in (1, 30, 60):
-                try:
-                    c, e, b = P.lire("https://api.usaspending.gov/api/v2/search/spending_by_category/recipient/", data=f(g, pl, p), entetes=J); j = json.loads(b)
-                    print("USA", g, pl, p, c, len(j.get("results", [])), j.get("page_metadata"), j.get("results", [])[:3], j.get("messages"), str(j)[:200] if c != 200 else "")
-                except Exception as x:
-                    print("USA", g, pl, p, type(x).__name__, x)
-    for u in ("https://api.usaspending.gov/api/v2/recipient/count/", ):
+    import shutil
+    P = R.Poli(); print("pdftotext", shutil.which("pdftotext"))
+    B = "https://afghanistan.revenuedev.org/"
+    try:
+        t = P.lire(B + "main.df279da6851e795a.js")[2].decode("utf-8", "replace")
+        for k in ('"api/owners', '"api/licenses', '"api/data-export', '"api/map/geojson', "terms", "apiUrl", "environment"):
+            for m in list(re.finditer(re.escape(k), t))[:7]:
+                print("JS", k, "|", t[max(0, m.start() - 130):m.end() + 170].replace("\n", " "))
+    except Exception as x:
+        print("JS", x)
+    for u in ("https://atra.gov.af/main-SEKJKOHO.js",):
         try:
-            c, e, b = P.lire(u, data=json.dumps({"keyword": "AFGHAN"}).encode(), entetes=J); print(u, c, b[:200])
+            t = P.lire(u)[2].decode("utf-8", "replace"); print("ATRA", len(t), sorted(set(re.findall(r"https?://[^\"'` )]{6,90}|[\"'`]/?(?:api|data|static|assets|license|en|ps)/[/\w.-]{2,80}", t)))[:150])
+            for m in list(re.finditer(r"(?i)licen[cs]e(?:e|d|s)", t))[:25]:
+                print("   ", t[max(0, m.start() - 60):m.end() + 60].replace("\n", " "))
         except Exception as x:
-            print(u, x)
+            print("ATRA", x)
+    _voir(P, R, "https://ard.gov.af/", ".", 200, 120)
+    _voir(P, R, "https://eiti.org/terms-use", None, 2500)
+    _voir(P, R, "https://eiti.org/countries/afghanistan", r"pdf|xls|open|annex|append", 300, 80)
+    E = "https://api.eiti.org/sites/default/files/attachments/"
+    for u in (E + "appendix_final_for_addendum_2020_13.pdf", E + "2014-2015_afghanistan_eiti_report_appendices.pdf", E + "7th_aeiti_report_1397-1398.pdf", E + "aeitireport1395-1396_2015-2017.pdf", E + "6th_aeiti_addendum_report_20200515.pdf",
+              E.replace("api.", "") + "5threconciliationfinalreport_1393-1394_2105201744057225553325325.pdf"):
+        try:
+            t = _pdf(R, P, u); print("   pages", t.count("\f"), "LTD/Company", len(re.findall(r"(?i)\b(?:ltd|limited|compan(?:y|ies)|co\.)", t)), "TIN", len(re.findall(r"\b\d{10}\b", t)))
+            G = t.split("\f"); N = sorted(range(len(G)), key=lambda k: -len(re.findall(r"(?i)compan|ltd|\b\d{10}\b", G[k])))[:6]
+            print("   pages riches", [(k + 1, len(re.findall(r"(?i)compan|ltd|\b\d{10}\b", G[k]))) for k in N])
+            for k in N[:2]:
+                print("\n".join(x[:190] for x in G[k].splitlines() if x.strip())[:1800])
+        except Exception as x:
+            print("PDF", u, type(x).__name__, x)
