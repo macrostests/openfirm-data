@@ -13214,6 +13214,16 @@ class Poli:
 
     def __init__(self, pause=1.1, accord=()):   # accord : sites dont Louis a autorisé la lecture malgré leur robots.txt (carte, date notée dans le fichier du pays)
         self.pause, self.accord, self.vu, self.morts = pause, set(accord), {}, {}
+        P = self
+
+        class Renvoi(urllib.request.HTTPRedirectHandler):   # 1.01 : un renvoi vers un autre site (ou un dossier interdit) est contrôlé comme une demande directe
+            def redirect_request(self, req, fp, code, msg, headers, newurl):
+                h = urllib.parse.urlsplit(newurl).netloc
+                if h in P.morts or (h not in P.accord and not permis(newurl)):
+                    raise Refus(f"{h} : renvoi non suivi, robots.txt interdit ou illisible")
+                P.vu[h] = time.time()
+                return super().redirect_request(req, fp, code, msg, headers, newurl)
+        self.ouvre = urllib.request.build_opener(Renvoi)
 
     def lire(self, url, data=None, entetes=None, timeout=120, maxi=None):
         h = urllib.parse.urlsplit(url).netloc
@@ -13223,7 +13233,7 @@ class Poli:
             raise Refus(f"{h} : robots.txt interdit ou illisible")
         time.sleep(max(0, max(self.pause, 0 if h in self.accord else min(robots(url).delai, 30)) - (time.time() - self.vu.get(h, 0)))); self.vu[h] = time.time()
         try:
-            with urllib.request.urlopen(urllib.request.Request(url, data=data, headers={**UA, **(entetes or {})}), timeout=timeout) as r:
+            with self.ouvre.open(urllib.request.Request(url, data=data, headers={**UA, **(entetes or {})}), timeout=timeout) as r:
                 b = r.read(maxi) if maxi else r.read(); c, e = r.status, r.headers
         except urllib.error.HTTPError as x:
             c, e, b = x.code, x.headers, x.read(20000)
