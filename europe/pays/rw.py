@@ -87,7 +87,8 @@ def rca(P):
     S = {}
     for f, act, forme in (("ubuhinziok.pdf", "ubuhinzi", "Cooperative"), ("ubworozi.pdf", "ubworozi", "Cooperative"), ("saccos.pdf", "Savings and credit cooperative (SACCO)", "Savings and credit cooperative"),
                           ("unionsbon-2.pdf", None, "Cooperative union"), ("federationsok.pdf", None, "Cooperative federation")):
-        d = lire_pdf(P, RCA + f); n = vu = 0; motif = re.compile(r"^(\d{1,4})([A-Z]{3,4}U?\d{3,4})?(.+?)(mvk|east|west|north|south)(" + "|".join(DIST) + r")(.*?)(\d{4}-\d{1,2}-\d{1,2}|0)(?!\d)(.*)$", re.S)
+        d = lire_pdf(P, RCA + f); n = vu = 0; motif = re.compile(r"^(\d{1,4})([A-Z]{3,4}U?\d{3,4})?(.+?)(mvk|east|west|north|south)(" + "|".join(DIST) + r")(.*?)(\d{4}-\d{1,2}-\d{1,2}|\d{1,2}-\d{1,2}-\d{4}|0)(?!\d)(.*)$", re.S)
+        secours = re.compile(r"^(\d{1,4})()(.+?)(mvk|east|west|north|south)()([a-z ]*)(\d{4}-\d{1,2}-\d{1,2}|\d{1,2}-\d{1,2}-\d{4}|0)(?!\d)(.*)$", re.S)   # district absent ou mal écrit
         rate = collections.Counter()
         for p in d.pages:
             for t in p.find_tables():
@@ -100,16 +101,18 @@ def rca(P):
                     s = s.strip()
                     if not re.match(r"\d", s):
                         continue
-                    vu += 1; m = motif.match(re.sub(r"\s*(mvk|east|west|north|south)\s*(" + "|".join(DIST) + r")\s*", r"\1\2", s))
+                    vu += 1; m = motif.match(re.sub(r"\s*(mvk|east|west|north|south)\s*(" + "|".join(DIST) + r")\s*", r"\1\2", s)) or secours.match(s)
                     if not m:
                         rate[R_masque(s)] += 1; continue
                     _, code, nom, pr, di, se, da, ac = m.groups(); nom, se = propre(nom), propre(se)
                     if len(cle(nom)) < 2:
                         continue
                     k = f"{cle(nom)}|{di}|{cle(se)}"; j = [int(v) for v in da.split("-")] if "-" in da else [0, 0, 0]
+                    if j[2] > 1900:
+                        j = [j[2], j[0], j[1]]
                     dd = "%04d-%02d-%02d" % tuple(j) if 1950 < j[0] < 2027 and 1 <= j[1] <= 12 and 1 <= j[2] <= 31 else None
                     ac = propre(re.sub(r"[!&]", " ; ", re.sub(r"@", " : ", ac))) or act
-                    n += 1; S.setdefault(k, dict(numero="RCA-" + hashlib.sha1(k.encode()).hexdigest()[:12], nom=nom, ville=di.capitalize(), date_debut=dd, activite_brute=ac, forme_brute=forme, source=S_RCA, individuelle=False, x_region=PROV[pr], x_secteur=se.capitalize() or None))
+                    n += 1; S.setdefault(k, dict(numero="RCA-" + hashlib.sha1(k.encode()).hexdigest()[:12], nom=nom, ville=di.capitalize() or None, date_debut=dd, activite_brute=ac, forme_brute=forme, source=S_RCA, individuelle=False, x_region=PROV[pr], x_secteur=(se.capitalize() or None) if di else None))
         print(f"[rw] RCA : {len(d.pages)} pages, {vu} lignes numérotées, {n} lues ; {len(S)} coopératives ; formes non lues {len(rate)}", flush=True); ESSAI and print(rate.most_common(8))
     return list(S.values())
 
