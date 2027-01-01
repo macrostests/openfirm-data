@@ -10,6 +10,7 @@ S1 = "ACPCE (Agence congolaise pour la création des entreprises), liste des ent
 S2 = "ARMP Congo (Autorité de régulation des marchés publics), entreprises certifiées"
 LIC = "publication officielle, licence non précisée"
 VILLES = ["Pointe-Noire", "Brazzaville", "Dolisie", "Nkayi", "Ouesso", "Owando", "Oyo", "Impfondo", "Sibiti", "Djambala", "Madingou", "Kinkala", "Kintélé", "Ewo", "Mossendjo", "Makoua", "Gamboma", "Loango"]
+SOCIETE = r"(?i)\b(?:soci[eé]t[eé]|ste|sarlu?|s\.a\.r\.l|sasu?|sau?|s\.a|sci|ltd|limited|company|compagnie|corporation|group|groupe|telecom|succursale|coop[eé]rative)\b"
 GREFFE = {"BZV": "Brazzaville", "PNR": "Pointe-Noire", "DOL": "Dolisie", "OUE": "Ouesso", "OWA": "Owando"}
 
 
@@ -53,7 +54,7 @@ def lire_armp(R, P):
     if c != 200 or len(L) < 200:
         raise RuntimeError(f"cg : ARMP HTTP {c}, {len(L)} entreprises, forme inattendue")
     d = R.pd.DataFrame([{k: q.get(k) for k in ("name", "address", "registration_number", "status")} for q in L]); d = d[d["status"].eq("active")]; d["nom"] = d["name"].map(txt); d["k"] = d["nom"].map(cle); d = d[d["k"].str.len() > 1].drop_duplicates("k")
-    return R.pd.DataFrame({"numero": d["k"].map(lambda q: "ARMP-" + hashlib.sha1(q.encode()).hexdigest()[:12]), "nom": d["nom"], "ville": d["address"].map(ville), "individuelle": [False if R.SOCIETE.search(q) else None for q in d["nom"]], "source": S2, "x_adresse": d["address"].map(lambda q: txt(q or "") or None), "x_certificat_armp": d["registration_number"]})
+    return R.pd.DataFrame({"numero": d["k"].map(lambda q: "ARMP-" + hashlib.sha1(q.encode()).hexdigest()[:12]), "nom": d["nom"], "ville": d["address"].map(ville), "individuelle": [False if re.search(SOCIETE, q) else None for q in d["nom"]], "source": S2, "x_adresse": d["address"].map(lambda q: txt(q or "") or None), "x_certificat_armp": d["registration_number"]})
 
 
 def sonde(R):
