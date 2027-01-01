@@ -8,5 +8,6 @@ def voisin(n):
 
 def sonde(R):
     D = voisin("dj"); P = R.Poli()
-    for s in ["https://www.anpi-comores.org/", "https://anpi-comores.km/", "https://investcomoros.com/", "https://www.inseed.km/", "https://inseed.km/", "https://uccia.km/", "https://www.uccia.km/", "https://www.uccia.com.km/", "https://banque-comores.km/", "https://finances.gouv.km/", "https://douane.gov.km/", "https://ftp.douane.gov.km/", "https://impots.gov.km/", "https://agid.gov.km/", "https://armp.km/", "https://economie.gouv.km/", "https://justice.gouv.km/", "https://anrtic.km/", "https://modec.km/", "https://opendata.km/"]:
-        D.explore(R, P, s, D.MOTS)
+    D.page(R, P, "https://uccia.km/fr/", 1500, True); D.page(R, P, "https://uccia.km/fr/articles/", 1500)
+    for u in ["https://uccia.km/sitemap.xml", "https://uccia.km/fr/annuaire", "https://uccia.km/fr/annuaire-des-entreprises", "https://banque-comores.km/", "https://douane.gov.km/douane-comorienne/", "https://finances.gouv.km/", "https://anrtic.km/"]:
+        D.page(R, P, u, 1200, "sitemap" in u or "banque" in u or "douane" in u)
