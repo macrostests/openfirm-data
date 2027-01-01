@@ -3,7 +3,7 @@ CIDB (def malaisie de recolte.py, gardée telle quelle), Suruhanjaya Tenaga ECOS
 TEDUH (promoteurs immobiliers), ministère de la Santé (pharmacie, restauration certifiée). PARTIEL. Ni téléphone, ni adresse électronique, ni personne compétente."""
 # MOTAC (www.motac.gov.my, agences de voyage et hôtels) : lecture privée acceptée par Louis le 31.12.2026 à 18 h 02 (carte « Oui, ces cinq listes »), pour ce seul site. PAS LU : le 01.01.2027, connexion refusée à la
 # quatrième demande d'un essai ; pas de nouvel essai sans décision. Listes : POST /wp-admin/admin-ajax.php (action motac_semakan_filter ; kategori agensi-pelancongan-tobtab, agensi-pelancongan-umrah, hotel-berdaftar, penggredan-hotel).
-# Son robots.txt interdit /wp-admin/ mais autorise nommément /wp-admin/admin-ajax.php (R.permis rend False : il applique la première règle).
+# Son robots.txt interdit /wp-admin/ mais autorise nommément /wp-admin/admin-ajax.php : d'après la RFC 9309, cette adresse est donc permise.
 import collections, hashlib, html, io, json, re, time, urllib.error, urllib.parse, urllib.request
 
 ECOS = "https://ecos.st.gov.my/ReportAdmin-portlet/html/reportcustom/ajax/getSenaraiKontraktorBerdaftar.jsp"
@@ -283,6 +283,7 @@ def listes(R, avec_marches):
 
 def sonde(R):
     """Essai de individuelles() sur la base en place ; rien n'est écrit."""
+    E = R.r2_json("my-marches/etat.json") or {}; print("[my] marchés", len(E.get("noms", {})), E.get("page"), E.get("jusqua"))
     R.r2().download_file("openfirm-site", "_state/europe/my/entreprises.parquet", "/tmp/a.parquet"); a = R.pd.read_parquet("/tmp/a.parquet"); d = individuelles(R, a); print(R.pd.crosstab(d["source"].str[:60], d["individuelle"].isna()).to_string())
     d.to_parquet("/tmp/b.parquet", index=False); print(R.pd.read_parquet("/tmp/b.parquet")["individuelle"].value_counts(dropna=False).to_dict())
 
