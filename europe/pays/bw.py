@@ -75,7 +75,7 @@ def _lire(R):
                 if re.search(r"(?i)reac no", " ".join(l)):
                     c = t[0] if t else 3; continue
                 if c is not None and re.match(r"(?i)\s*reac", l[0]) and (R.SOCIETE.search(l[c]) or IMMO.search(l[c])) and _cle(l[c]) != _cle(l[1]):
-                    une(l[c], "Real Estate Advisory Council, professionnels inscrits 2026-2027 (société d'exercice)", "Immobilier")
+                    une(re.sub(r"(?i)\s*\((?:EA|PV|PM|self)\b.*", "", l[c]), "Real Estate Advisory Council, professionnels inscrits 2026-2027 (société d'exercice)", "Immobilier")
     def exportateurs():
         t = _pdf(texte(BITC)); act = None
         for l in t.split("\n"):
@@ -112,3 +112,25 @@ def sonde(R):
     A = _reunir(_lire(R)); d = R.pd.DataFrame(A.values()); print(len(d), d["source"].value_counts().to_dict())
     for s, g in d.groupby("source"):
         print("==", s); print(g["nom"].sample(min(25, len(g)), random_state=3).tolist()); print("   villes", g["ville"].value_counts().head(20).to_dict())
+
+
+def recolte(R):
+    pd = R.pd; A = _reunir(_lire(R)); d = pd.DataFrame(list(A.values())); d["numero"] = [hashlib.sha1(k.encode()).hexdigest()[:12] for k in A]
+    if len(d) < 600:
+        raise RuntimeError(f"{len(d)} noms seulement, une liste manque : rien n'est écrit")
+    d["id"] = "bw:" + d["numero"]; d["pays"] = "bw"; d["licence"] = LIC; d["individuelle"] = None; d["lei"] = None; d["date_debut"] = None; d["code_postal"] = None
+    d["individuelle"] = [False if R.SOCIETE.search(n) else None for n in d["nom"]]; d["forme_brute"] = ["Proprietary Limited" if re.search(r"(?i)\bpty\b|proprietary", n) else None for n in d["nom"]]
+    R.r2().download_file("openfirm-site", "_state/europe/bw/entreprises.parquet", "/tmp/bw_a.parquet"); a = pd.read_parquet("/tmp/bw_a.parquet"); a = a[~a["source"].isin(set(d["source"]))]
+    Z = {k: i for i, k in enumerate(A)}; n = 0
+    for r in a.to_dict("records"):   # ce que la base d'avant savait déjà (LEI, date, ville) passe sur la société de même nom
+        i = Z.get(_cle(r["nom"]))
+        if i is not None:
+            n += 1
+            for c in ("lei", "date_debut", "ville", "code_postal"):
+                if isinstance(r.get(c), str) and r[c] and not isinstance(d.at[i, c], str):
+                    d.at[i, c] = r[c]
+            if r["statut"] in ("actif", "radie") and d.at[i, "statut"] == "autre":
+                d.at[i, "statut"] = r["statut"]
+    b = a[~a["nom"].map(_cle).isin(Z)]; print(f"[bw] {len(d)} noms lus ; base d'avant : {n} rapprochées, {len(b)} gardées", flush=True); d = pd.concat([d, b], ignore_index=True)
+    R.ecrire("bw", d, {"source": "BOCRA, Botswana Stock Exchange, Botswana Tourism Organisation, Real Estate Advisory Council, BITC ; GLEIF ; Banque mondiale", "licence": LIC + " (listes officielles) ; GLEIF et Banque mondiale : licences d'origine", "lu_le": time.strftime("%Y-%m-%d"), "registre": False, "partiel": True,
+                       "note": "petite partie des entreprises : titulaires de licences, sociétés cotées, tourisme, immobilier, exportateurs ; plusieurs noms sont des noms commerciaux ; numéro tiré du nom ; le registre (CIPA) refuse l'accès"})
