@@ -41,26 +41,15 @@ def robot(R, *sites):
 def sonde(R):
     P = R.Poli()
     import json
-    def api(u, n=900):
+    for u in ("members?limit=5&offset=0&region=-1&category=-1", "members?limit=5&offset=0"):
         try:
-            c, e, b = P.lire(u, timeout=90, entetes={"Accept": "application/json"})
+            c, e, b = P.lire("https://tstb.gov.tm/api/" + u, timeout=100); print("##", u, c, len(b), b.decode("utf-8", "replace")[:3000])
         except Exception as x:
-            print("##", u, type(x).__name__, str(x)[:100]); return None
-        t = b.decode("utf-8", "replace"); print("##", u, c, len(b), e.get("Content-Type"), t[:n])
-        try:
-            return json.loads(t)
-        except Exception:
-            return None
-    t = js(P, R, "https://tstb.gov.tm/assets/index-DFJBIxM1.js", "zzz")
-    for m in re.finditer(r"/companies|/sppt_members|/members|/industry/front|getMembership|getProvince|getCompan|/menu/|url:`", t):
-        print("  ..", t[max(0, m.start() - 120):m.end() + 220].replace("\n", " "))
-    for u in ("industry/front?limit=5&offset=0", "province/getProvince", "menu/getMembership", "menu/getLicenseHeader", "menu/getStatistika", "companies/all", "sppt_members/getAll?limit=3&offset=0"):
-        api("https://tstb.gov.tm/api/" + u)
-    t = js(P, R, "https://exchange.gov.tm/assets/index.943ac487.js", "zzz")
-    for m in list(re.finditer(r"axios|baseURL|/api|fetch\(", t))[:60]:
-        print("  ..", t[max(0, m.start() - 60):m.end() + 160].replace("\n", " "))
-    for u in ("https://cci.gov.tm/biz-info/tm-offers", "https://cci.gov.tm/biz-info/local-brands", "https://cci.gov.tm/biz-info/partners", "https://cci.gov.tm/web-sites", "https://cbt.tm/tm/banklar.html", "https://sbr.stat.gov.tm/"):
-        voir(P, R, u, 50, mot="offer|brand|page|http(?!s://(www.)?cci)|login", texte=900)
+            print("##", u, type(x).__name__, str(x)[:100])
+    for u in ("https://cci.gov.tm/biz-info/local-brands?page=2", "https://cci.gov.tm/biz-info/partners", "https://cci.gov.tm/biz-info/brands/207", "https://cci.gov.tm/biz-info/tm-offers/40"):
+        b = voir(P, R, u, 30, mot="brands/|offers/|partners/").decode("utf-8", "replace"); i = b.find("brands/2") if "local" in u else b.find("container", b.find("breadcrumb")); x = re.sub(r"(?s)<(script|style|nav|header|footer)[ >].*?</\1>", "", b); print(re.sub(r"\s+", " ", x[len(x) // 2:len(x) // 2 + 3500]))
+    voir(P, R, "https://cbt.tm/tm/banklar.html", 30, mot="zz", texte=6000)
     voir(P, R, "https://turkmenportal.com/directory", 90, mot="directory|catalog")
     voir(P, R, "https://business.com.tm/information/3/terms", 1, texte=3500, mot="zz")
-    voir(P, R, "https://natco.tm/", 20)
+    for u in ("https://textile.gov.tm/", "https://turkmenhali.gov.tm/", "https://natco.tm/", "https://shahsyotag.exchange.gov.tm/"):
+        voir(P, R, u, 50, texte=300)
