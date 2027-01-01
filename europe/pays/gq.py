@@ -34,7 +34,6 @@ def explorer(R, P, depart, maxi=7):   # page d'accueil, puis les pages dont le l
 
 
 def sonde(R):
-    R.r2().download_file("openfirm-site", "_state/europe/gq/entreprises.parquet", "/tmp/a.parquet"); a = R.pd.read_parquet("/tmp/a.parquet"); print("base", len(a), a["source"].value_counts().head(12).to_dict(), a["statut"].value_counts().to_dict(), list(a.columns), a["numero"].head(5).tolist())
     P = R.Poli()
-    for u in ("https://minhacienda-gob.com/beneficiarios-finales-covid-7m", "https://minhacienda-gob.com/archivos", "https://minhacienda-gob.com/doing-bussines-en-eg", "https://www.guineaecuatorialpress.com/legal"):
-        c, e, b = P.lire(u); x = b.decode("utf8", "replace"); print("==", u, c, len(b), x.count("<tr"), txt(x)[900:6000]); print([(txt(t)[:80], h) for h, t in re.findall(r'(?s)<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>', x)][40:90])
+    for d in (["https://www.ventanillaempresarialge.com/"], ["https://ventanillaempresarialge.com/"], ["https://minhacienda-gob.com/tablas", "https://minhacienda-gob.com/documentos"], ["https://www.cobac-izf.int/"], ["https://www.sgcobac.org/"], ["https://www.beac.int/"]):
+        explorer(R, P, d, 4)
