@@ -20,23 +20,11 @@ def sonde(R):
         if liens:
             print("   liens", sorted({h for h in re.findall(r"(?:href|src)=[\"']([^\"']+)", b.decode("utf8", "replace")) if re.search(liens, h, re.I)})[:70])
         return b if c == 200 else None
-    lit("https://arbk.rks-gov.net/robots.txt", 300)
-    b = lit("https://arbk.rks-gov.net/OpenData", 1500, ".")
-    if b:
-        t = b.decode("utf8", "replace")
-        print("   captcha", re.findall(r"(?i).{60}captcha.{60}", t)[:5], "scripts", re.findall(r"(?is)<script(?![^>]*src)[^>]*>(.{0,1500})", t)[:6])
-    lit("https://lejelicenca.rks-gov.net/", 800, ".")
-    b = lit("https://www.atk-ks.org/open-data/", 0)
-    if b:
-        print(sorted({urllib.parse.unquote(h.split("/")[-1]) for h in re.findall(r"href=[\"']([^\"']+(?:xlsx?|csv|zip|pdf))", b.decode("utf8", "replace"))}))
-        print([(h, x) for h, x in re.findall(r"<a[^>]+href=[\"']([^\"']+)[\"'][^>]*>([^<]{3,60})", b.decode("utf8", "replace")) if re.search("icencuar|aktiv|regjist|Lista", x)][:20])
-    for r in ("opendatakosovo/open-arbk", "burbuqebeqiraj/ARBKScraper", "opendatakosovo/csv-server", "opendatakosovo/arbk-data-mapper"):
-        b = lit(f"https://api.github.com/repos/{r}", 0)
-        if not b:
-            continue
-        b = lit(f"https://api.github.com/repos/{r}/git/trees/{json.loads(b)['default_branch']}?recursive=1", 0)
-        if b:
-            T = [(t["path"], t.get("size")) for t in json.loads(b)["tree"] if t["type"] == "blob"]; print("   ", len(T), sorted(T, key=lambda q: -q[1])[:25])
-        b = lit(f"https://api.github.com/repos/{r}/readme", 0, entetes={"Accept": "application/vnd.github.raw"})
-        if b:
-            print("   ", b.decode("utf8", "replace")[:900])
+    for h in ("arbk", "opendata", "lejelicenca", "krpp", "me", "kiesa"):   # cause exacte de l'échec de robots.txt, une fois
+        R.permis_chaine(f"https://{h}.rks-gov.net/")
+    for u in ("https://www.atk-ks.org/portfolio/kompanite-e-licencuara/", "https://www.atk-ks.org/portfolio/tatimpaguesit-jo-aktiv/"):
+        lit(u, 2500, r"xls|pdf|csv|sheet|uploads/.*(?:list|komp)")
+    lit("https://bqk-kos.org/", 200, "regjist|lista|register|institucion")
+    lit("https://data.open-contracting.org/en/publication/115", 2500, "download|licen")
+    c, e, b = P.lire("https://www.atk-ks.org/wp-content/uploads/2023/07/Nr_punto_ID-2018.xlsx")
+    open("/tmp/n.xlsx", "wb").write(b); d = R.pd.read_excel("/tmp/n.xlsx", dtype=str, nrows=5); print(len(b), list(d.columns), d.map(R.masque).values.tolist())
