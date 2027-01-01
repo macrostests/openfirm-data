@@ -40,21 +40,24 @@ def robot(R, *sites):
 
 def sonde(R):
     P = R.Poli()
-    import json
-    def page(u):
-        c, e, b = P.lire(u, timeout=90); m = re.search(r'data-page="([^"]+)"', b.decode("utf-8", "replace")); j = json.loads(H.unescape(m.group(1))) if m else {}
-        p = {k: v for k, v in (j.get("props") or {}).items() if k not in ("ziggy", "errors", "auth")}; return c, len(b), j.get("component"), p
-    c, n, k, p = page("https://services.bhutan.travel/search/dashboard"); print(k, json.dumps(p)[:1500])
-    for s in ("tour-operator", "hotel", "homestay", "restaurant", "handicraft", "other"):
+    for essai in range(2):
         try:
-            c, n, k, p = page("https://services.bhutan.travel/search/" + s); print("##", s, c, n, k, {a: (type(v).__name__, len(v) if hasattr(v, "__len__") else v) for a, v in p.items()})
-            for a, v in p.items():
-                if isinstance(v, dict) and "data" in v:
-                    q = v["data"]; print("  ", a, {x: y for x, y in v.items() if x not in ("data", "links")}); print("  cles", list(q[0]) if q else None); print("  ", {x: (R.masque(y) if re.search("name|phone|mobile|mail|cid|owner|contact", x) else str(y)[:60]) for x, y in (q[0] if q else {}).items()})
+            for pg, n in ((1, 50), (2, 50), (1, 1000)):
+                d = urllib.parse.urlencode({"keyword": "", "pageNo": pg, "size": n}).encode(); c, e, b = P.lire("https://www.egp.gov.bt/SearchNoaServlet", d, {"Referer": "https://www.egp.gov.bt/resources/common/ContractListing.jsp"}, timeout=250); t = b.decode("utf-8", "replace")
+                l = re.findall(r"(?is)<tr[^>]*>(.*?)</tr>", t); print("## NOA", pg, n, c, len(b), len(l), re.findall(r"(?i)<input[^>]*>", t)[-3:]); print([[txt(x)[:160] for x in re.findall(r"(?is)<td[^>]*>(.*?)</td>", q)] for q in l[:3]])
+            break
+        except R.Refus as x:
+            print(x); break
         except Exception as x:
-            print("##", s, type(x).__name__, str(x)[:200])
-    for pg in (1, 2):
-        d = urllib.parse.urlencode({"keyword": "", "pageNo": pg, "size": 50}).encode(); c, e, b = P.lire("https://www.egp.gov.bt/SearchNoaServlet", d, {"Referer": "https://www.egp.gov.bt/resources/common/ContractListing.jsp"}); t = b.decode("utf-8", "replace")
-        l = re.findall(r"(?is)<tr[^>]*>(.*?)</tr>", t); print("## NOA", pg, c, len(b), len(l), re.findall(r"(?i)<input[^>]*>", t)[-3:]); print([[txt(x)[:160] for x in re.findall(r"(?is)<td[^>]*>(.*?)</td>", q)] for q in l[:3]])
-    b = voir(P, R, "https://www.egp.gov.bt/resources/common/ContractListing.jsp", 0).decode("utf-8", "replace"); i = b.find("resultTable"); print(txt(b[b.rfind("<table", 0, b.rfind('id="resultTable"')):][:3000])[:600])
-    c, e, b = P.lire("https://www.egp.gov.bt/Terms.jsp"); t = txt(b.decode("utf-8", "replace")); i = t.find("Terms and Conditions for e-GP System User Agreement"); print("CONDITIONS", [t[max(0, m.start() - 200):m.end() + 300] for m in re.finditer(r"(?i)copyright|reproduc|scrap|robot|copied|download", t[i:])][:8])
+            print(type(x).__name__, str(x)[:100])
+    try:
+        c, e, b = P.lire("https://www.egp.gov.bt/Terms.jsp"); t = txt(b.decode("utf-8", "replace")); i = t.find("Terms and Conditions for e-GP System User Agreement"); print("CONDITIONS", [t[max(i, m.start() - 200):m.end() + 300] for m in re.finditer(r"(?i)copyright|reproduc|scrap|robot|copied|download", t) if m.start() > i][:8])
+        d = urllib.parse.urlencode({"procurementCategory": "", "type": "", "workCategory": "", "registrationYear": "", "bidderType": "", "dzongkhag": "", "generate": "Generate"}).encode()
+        c, e, b = P.lire("https://www.egp.gov.bt/BidderListPublic.jsp", d, {"Referer": "https://www.egp.gov.bt/BidderListPublic.jsp"}, timeout=280); t = b.decode("utf-8", "replace"); l = re.findall(r"(?is)<tr[^>]*>(.*?)</tr>", t); print("INSCRITS", c, len(b), len(l)); print([R.masque(txt(x)) for q in l[-2:] for x in re.findall(r"(?is)<td[^>]*>(.*?)</td>", q)]); print([txt(x) for q in l for x in re.findall(r"(?is)<th[^>]*>(.*?)</th>", q)][:20])
+        print([f[:200] for f in re.findall(r"(?is)<(?:select|option)\b[^>]*>[^<]*", t)][:90])
+    except Exception as x:
+        print(type(x).__name__, str(x)[:200])
+    for u in ("https://services.bhutan.travel/search/tour-operator/bhutan-thim-dorji-tours", "https://services.bhutan.travel/search/hotel/hotel-druk"):
+        import json
+        c, e, b = P.lire(u); m = re.search(r'data-page="([^"]+)"', b.decode("utf-8", "replace")); p = json.loads(H.unescape(m.group(1)))["props"]; p.pop("ziggy", 0); print("##", u, {k: (list(v) if isinstance(v, dict) else v) for k, v in p.items()})
+    voir(P, R, "https://bhutan.travel/terms", 1, texte=200, mot="zz"); c, e, b = P.lire("https://bhutan.travel/terms"); print(txt(b.decode("utf-8", "replace"))[:5000])
