@@ -1,67 +1,37 @@
-"""Malawi : essais de sources officielles (fournisseurs, entrepreneurs de la construction, journal officiel, licences)."""
-import re, html as H, urllib.parse
+"""Malawi : le registre (mbrs.gov.mw) n'a pas de liste ouverte. Base PARTIELLE : deux listes officielles des fournisseurs inscrits auprès de l'État (PPDA, PDF de juillet et de novembre 2024).
+Noms sans mot d'entreprise écartés ; adresse, téléphone et représentants jamais gardés."""
+import re, hashlib, time
 
-txt = lambda c: re.sub(r"\s+", " ", H.unescape(re.sub(r"<[^>]+>", " ", re.sub(r"(?s)<(script|style)[ >].*?</\1>", "", c)))).strip()
-
-
-def voir(P, R, u, n=60, mot=None, texte=0):
-    try:
-        c, e, b = P.lire(u, timeout=50)
-    except R.Refus as x:
-        print("##", u, "REFUS", x); return b""
-    except Exception as x:
-        print("##", u, type(x).__name__, str(x)[:100]); return b""
-    t = b.decode("utf-8", "replace") if b[:4] != b"%PDF" else ""; m = re.search(r"(?is)<title[^>]*>(.*?)</title>", t)
-    L = list(dict.fromkeys((urllib.parse.urljoin(u, H.unescape(a).strip()), txt(s)[:80]) for a, s in re.findall(r"""(?is)<a\b[^>]*?href=["']([^"']+)["'][^>]*>(.*?)</a>""", t)))
-    L = [l for l in L if not mot or re.search(mot, l[0] + " " + l[1])]
-    print("##", u, c, len(b), e.get("Content-Type"), "|", (m.group(1).strip()[:90] if m else ""), "|", len(L), "liens")
-    if texte or len(L) < 4:
-        print("  texte", txt(t)[:texte or 400], "scripts", re.findall(r'src="([^"]+\.js[^"]*)"', t)[:6])
-    for l in L[:n]:
-        print("  ", l[0][:170], "|", l[1])
-    return b
+B = "https://ppda.mw/storage/documents/resources/"
+LISTES = (("List%20of%20Registered%20Suppliers.pdf", "juillet 2024"), ("List%20of%20Registered%20Suppliers-October.pdf", "novembre 2024"))
+V = "Lilongwe|Blantyre|Mzuzu|Zomba|Limbe|Mangochi|Kasungu|Salima|Karonga|Balaka|Dedza|Mchinji|Ntcheu|Liwonde|Nkhotakota|Mulanje|Thyolo|Rumphi|Mzimba|Chikwawa|Nsanje|Dowa|Ntchisi|Machinga|Phalombe|Chiradzulu|Mwanza|Neno|Luchenza|Nkhata Bay|Chitipa|Likoma"
+MOT = re.compile(r"(?i)\b(?:builders?|works|shop|house|furniture|products?|distributors?|dealers?|centre|center|workshop|electrical\w*|electronics?|hardware|agro\w*|farm\w*|studios?|press|print\w*|designs?|architects?|tours|travels?|media|mart|sales|hire|machinery|bakery|restaurant|catering|lodge|civil|plumb\w*|garage|auto\w*|motors?|computers?|digital|tech\w*|network\w*|academy|institute|school|college|foods?|medicals?|equipments?|books\w*|stationer\w*|garments?|tailor\w*|textiles?|clean\w*|security|energy|solar|water|drilling|events?|graphics|commodities|merch\w*|general|cars?|spares|fashions?|wear|creations?|properties|estates?|logistics|vision|global|africa|malawi)\b")
 
 
-def js(P, R, u, mot=r"api|list|search|regis|tax|contract|compan|member"):   # chemins cités dans un script de site
-    try:
-        c, e, b = P.lire(u, timeout=90)
-    except Exception as x:
-        print("##", u, type(x).__name__, str(x)[:120]); return ""
-    t = b.decode("utf-8", "replace"); print("## JS", u, c, len(b))
-    S = list(dict.fromkeys(re.findall(r"""["'`]((?:https?://|/)[^"'`\s<>]{2,140})["'`]""", t))); print("  chemins", len(S), [s for s in S if re.search(mot, s, re.I)][:120])
-    print("  base", re.findall(r"(?i)base_?url[\"']?\s*[:=]\s*[^,;}]{3,90}", t)[:8])
-    return t
-
-
-def robot(R, *sites):
-    for s in sites:
-        r = R.robots(s + "/"); print("robots", s, {k: str(v)[:700] for k, v in vars(r).items()})
+def construire(R):
+    pd = R.pd; T = []
+    for f, quand in LISTES:
+        L, _ = R.pdf_tables(B + f, "/tmp/mw.pdf"); time.sleep(2)
+        l = [(re.sub(r"\s+", " ", q[0]).strip(), re.sub(r"\s+", " ", q[1] or ""), re.search(r"\d+/\d+/20\d\d", q[2] or "").group(0), quand) for q in L if len(q) >= 3 and q[0] and re.search(r"\d+/\d+/20\d\d", q[2] or "")]
+        l = [q for q in l if len(q[0]) > 2]; print(f"[mw] {quand} : {len(L)} lignes de tableau, {len(l)} fournisseurs", flush=True)
+        if len(l) < 3000:
+            raise RuntimeError(f"mw : liste de {quand} jugée incomplète")
+        T += l
+    d = pd.DataFrame(T, columns=["nom", "lieu", "fin", "liste"]); d["numero"] = d["nom"].map(lambda n: "PPDA-" + hashlib.sha1(re.sub(r"\W+", "", n.upper()).encode()).hexdigest()[:12])
+    mot = d["nom"].map(lambda n: bool(R.SOCIETE.search(n) or MOT.search(n))); print(f"[mw] noms sans mot d'entreprise écartés : {d.loc[~mot, 'numero'].nunique()}", flush=True)
+    d = d[mot].copy(); d["ville"] = d["lieu"].str.extract(f"(?i)({V})", expand=False).str.title(); d["ville"] = d.groupby("numero")["ville"].transform("last")   # la liste la plus récente est lue en dernier
+    d = d.drop_duplicates("numero", keep="last"); print(f"[mw] par liste : {d['liste'].value_counts().to_dict()}", flush=True)
+    o = pd.DataFrame({"numero": d["numero"], "numero_registre": None, "nom": d["nom"], "forme_brute": "(entreprise, forme non précisée)", "statut": "autre", "ville": d["ville"], "individuelle": None, "pays": "mw"})
+    lim = o["nom"].str.contains(r"(?i)\b(?:limited|ltd)\b"); o.loc[lim, "forme_brute"] = "Limited company"; o.loc[lim, "individuelle"] = False
+    o["id"] = "mw:" + o["numero"]; o["source"] = "Malawi, PPDA, List of Registered Suppliers (" + d["liste"] + ")"; o["licence"] = "publication officielle, aucune licence écrite"
+    return o.reset_index(drop=True)
 
 
 def sonde(R):
-    P = R.Poli()
-    import subprocess
-    t = ""
-    for k in ("2692.005ade1e",):
-        s = js(P, R, f"https://www.mra.mw/static/js/{k}.chunk.js", "."); print(s[:4000])
-    b = P.lire("https://www.maneps.mw/")[2].decode("utf-8", "replace"); S = re.findall(r'(?:src|href)="(/_next/static/chunks/[^"]+\.js[^"]*)"', b); print(len(S), "scripts"); print("liens", sorted(set(re.findall(r'\\?"(?:href|url|link)\\?":\\?"([^"\\]{1,120})', b)))[:80])
-    i = b.find("Registered Vendors"); print(re.sub(r"\s+", " ", b[i - 1500:i + 600]))
-    vus = set()
-    for s in dict.fromkeys(S):
-        try:
-            c, e, x = P.lire("https://www.maneps.mw" + s, timeout=60)
-        except Exception as q:
-            print(s, type(q).__name__); continue
-        x = x.decode("utf-8", "replace")
-        for m in re.finditer(r"(?i)vendors?[/\"`?]|registered-?vendor|supplier-?(?:list|director)|NEXT_PUBLIC|https?://[\w.-]*(?:maneps|ppda|perago)[\w./:-]*|terms", x):
-            z = x[max(0, m.start() - 100):m.end() + 160].replace("\n", " ")
-            if z[:60] not in vus and len(vus) < 60:
-                vus.add(z[:60]); print(s[-22:], "..", z)
-    for u in ("https://www.maneps.mw/robots.txt", "https://www.maneps.mw/about-us"):
-        voir(P, R, u, 20, texte=1500)
-    voir(P, R, "https://ppda.mw/general-resources?page=2", 30, mot="storage", texte=200)
-    def pdf(u):
-        c, e, b = P.lire(u.replace(" ", "%20")); open("/tmp/a.pdf", "wb").write(b); subprocess.run("which pdftotext >/dev/null || (sudo apt-get update -qq && sudo apt-get install -yqq poppler-utils)", shell=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        t = subprocess.run(["pdftotext", "-layout", "/tmp/a.pdf", "-"], capture_output=True).stdout.decode("utf-8", "replace"); print("##", u, c, len(b), e.get("Last-Modified"), "pages", t.count("\f"), "lignes", t.count("\n")); return t
-    for u in ("List of Registered Suppliers-October.pdf", "PPDA Training-List of MSMEs.pdf"):
-        t = pdf("https://ppda.mw/storage/documents/resources/" + u); print("\n".join(l[:200] for l in t.split("\n")[:25]))
+    o = construire(R); print(len(o), o.notna().mean().round(2).to_dict(), o["nom"].str.len().describe().to_dict()); print(o["nom"].sample(25, random_state=3).tolist())
+
+
+def recolte(R):
+    o = R.avec_ancienne("mw", R.avec_gleif("mw", construire(R)))
+    R.ecrire("mw", o, {"source": "Malawi, PPDA (autorité des marchés publics), listes des fournisseurs inscrits", "licence": "publication officielle, aucune licence écrite", "lu_le": "2027-01-01", "etat": "2024-11", "partiel": True,
+                       "note": "fournisseurs de l'État inscrits en 2024 seulement ; situation actuelle et numéro au registre non connus"})
