@@ -17,15 +17,15 @@ FORMES = [
     ("N.T.P. / N.SH. / N.P.T. (mention commerciale)", None, _p("ntp", "nsh", "npt", "ntsh", "nnt", "np", "nt", "npsh", "ntsh", "dpt", "dptsh", "dpz", "nn", "npn", "nntp", "nph", "pt", "ptp", "kng", "dtp", "nti"))]
 FORMES = [(a, b, re.compile("(?i)" + c)) for a, b, c in FORMES]
 NTP = FORMES[-1][2]
-HORS = re.compile("(?i)" + _p("gmbh", "srl", "spa", "ead", "eood", "dooel", "kft", "sro", "oyj?", "gbr") + r"|gmbh|anonim [şs]irketi|\b(?:d\.d|a\.d|a\.ş)\b|\b(?:beograd|skopje|shkup|tuzla|sarajevo|zagreb|ljubljana|podgorica|tiran[aë])\b")
-MOTS = re.compile(r"(?i)\b(?:kompani|nd[ëe]rt|nd[ëe]rmarrj|inxhin|inxhenier|projekt|sh[ëe]rbim|tregt|prodh|transport|farmac|barnator|hotel|restor|petrol|auto|elektro|termo|hidro|mobil|design|dizajn|print|graf|shtyp|media|radio|tv\b|studio|klinik|spital|poliklinik|laborator|qend[ër]|institut|universit|kolegj|shkoll|agro|ferm|bujq|kopsht|market|center|commerc|komerc|kons|group|grup|construct|invest|tech|tek|net\b|soft|sistem|system|security|sigur|euro|kos|impex|import|eksport|export|biro|arkitekt|ark\b|ing\b|bau\b|beton|asfalt|metal|alu|glass|dru|wood|plast|color|ngjyr|clean|past|eko\b|eco|med|dent|optik|book|libr|botu|press|travel|tour|agjenci|agenc|bank|energy|energ|solar|gas\b|oil\b|water|uj[ëe]|lab\b|servis|service|shop|dyqan|salon|foto|video|event|catering|food|ushqim|buk|furr|mish|bar\b|pro\b|com\b|plus|world|global|inter|trade|trading|company|corpor)\w*|\d|&|[\"“”„]")
+HORS = re.compile("(?i)" + _p("gmbh", "srl", "spa", "ead", "eood", "dooel", "kft", "sro", "oyj?", "gbr") + r"|gmbh|anonim [şs]irketi|[şs]irket|\bltd\.? ?[şs]ti\b|\bsanay[iı]\b|\bticaret\b|\b(?:d\.d|a\.d|a\.ş)\b|\b(?:beograd|skopje|shkup|tuzla|sarajevo|zagreb|ljubljana|podgorica|tiran[aë])\b")
+MOTS = re.compile(r"(?i)\b(?:kompani|nd[ëe]rt|nd[ëe]rmarrj|inxhin|inxhenier|projekt|sh[ëe]rbim|tregt|prodh|transport|farmac|barnator|hotel|restor|petrol|auto|elektro|termo|hidro|mobil|design|dizajn|print|graf|shtyp|media|radio|tv\b|studio|klinik|spital|poliklinik|laborator|qendra|qendër|institut|universit|kolegj|shkoll|agro|ferm|bujq|kopsht|market|center|commerc|komerc|konst|konsult|group|grup|construct|invest|tech|tek\b|teknik|tekno|net\b|soft|sistem|system|security|sigur|euro|kos\b|impex|import|eksport|export|biro|arkitekt|ark\b|ing\b|bau\b|beton|asfalt|metal|alumin|glass|wood|plast|color|ngjyr|clean|pastr|eko\b|eco|medic|medik|dental|dentist|optik|book|libr|botu|press|travel|tour|agjenci|agenc|bank|energy|energ|solar|gas\b|oil\b|water|uj[ëe]|lab\b|servis|service|shop|dyqan|salon|foto|video|event|catering|food|ushqim|furr|bar\b|pro\b|com\b|plus|world|global|inter|trade|trading|company|corpor)\w*|\d|&|[\"“”„]")
 
 
 GROUPE = re.compile(r"(?i)^.{0,8}?(?:grup(?:i)? i operator[ëe]ve ekonomik[ëe]?|zajednica ponu[dđ]i(?:telja|[ćc]a)|group of (?:economic )?operators|consortium|konsorcium\w*)\s*[:,-]?\s*")
 
 
 def propre(n):   # sans guillemets ni ponctuation aux bords
-    n = re.sub(r"[\"“”„«»]|''+|,,+|[‘’´`]{2}", " ", n); return re.sub(r"\s+([.,])", r"\1", re.sub(r"\s+", " ", n)).strip(" ,;:-'’‘")
+    n = re.sub(r"^\s*\d\.\s?(?=[^\W\d_])|\s+me emrin treg[ëe]tar.*", "", n); n = re.sub(r"[\"“”„«»]|''+|,,+|[‘’´`]{2}", " ", n); return re.sub(r"\s+([.,])", r"\1", re.sub(r"\s+", " ", n)).strip(" ,;:-'’‘")
 
 
 def forme(n):
@@ -64,6 +64,7 @@ def lire_marches(R):
 
 def base(R):
     E = lire_marches(R); D = {}; C = collections.Counter()
+    PRE = {k for k, v in collections.Counter(propre(x).split()[0].upper() for v in E.values() for x in v[0] if ";" not in x and FORMES[4][2].search(x) and propre(x)).items() if v > 1}   # prénoms vus en tête des noms d'entreprises d'une personne
     for noms, offres, gagnes, der in E.values():
         for brut in list(noms)[:1]:
             q = GROUPE.sub("", brut); seul = ";" not in brut and q == brut
@@ -73,6 +74,8 @@ def base(R):
                     C["vides"] += 1; continue
                 if HORS.search(n) and i != 0 and not re.search("(?i)" + _p("shpk", "bi"), n):
                     C["étrangères"] += 1; continue
+                if i is None and not re.search(r"\d|&", n) and 1 < len(n.split()) < 4 and n.split()[0].upper() in PRE and not R.SOCIETE.search(n):
+                    C["prénom connu, peut-être un particulier"] += 1; continue
                 if i is None and not R.SOCIETE.search(n) and not MOTS.search(n):
                     C["sans mot d'entreprise, peut-être un particulier"] += 1; continue
                 if i == len(FORMES) - 1:   # ancienne mention suivie d'un simple nom : comptée comme entreprise d'une personne, par prudence
@@ -114,13 +117,18 @@ def banque(R):
             if re.match(r"\s*\d+\.\s", z):
                 break
             v = v or re.search(r"\b([1-7]\d{4})\b,?\s+([^\W\d_][^,\d(]{2,30})", z)
-        f = forme(n); o.append((cle(n), n, f[1], False if f[0] is None or f[0] < 4 else f[2], v.group(1) if v else None, v.group(2).strip(" .") if v else None, t))
+        f = forme(n); o.append((cle(n), n, f[1], False if f[0] is None or f[0] < 4 else f[2], v.group(1) if v else None, re.sub(r"\s*(?:[–-]|Republika|Kosov[ëe]).*", "", v.group(2)).strip(" .") or None if v else None, t))
     return R.pd.DataFrame(o, columns=["cle", "nom", "forme_brute", "individuelle", "code_postal", "ville", "x_licence"]).drop_duplicates("cle")
 
 
+def recolte(R):
+    d = base(R)
+    if len(d) < 8000:
+        raise RuntimeError(f"xk : {len(d)} entreprises, lecture incomplète")
+    lu = str(d["x_derniere_offre"].max()); d = R.avec_ancienne("xk", d)
+    R.ecrire("xk", d, {"source": "Kosovo, marchés publics (KRPP/PPRC, OCDS) ; banque centrale (BQK)", "licence": "publications officielles, licence non précisée", "etat": lu, "lu_le": __import__("time").strftime("%Y-%m-%d"), "partiel": True,
+                       "note": "entreprises vues dans un marché public ou autorisées par la banque centrale seulement ; numéro interne ; situation au registre (ARBK) non connue"})
+
+
 def sonde(R):
-    d = base(R); print(len(d), d["forme_brute"].fillna("-").value_counts().to_dict(), d["individuelle"].map(str).value_counts().to_dict(), d["ville"].value_counts().head(20).to_dict(), d["x_licence"].value_counts().to_dict(), d["x_derniere_offre"].max(), d.notna().mean().round(3).to_dict())
-    s = d[d["individuelle"].map(lambda v: v is not True and v != True)]
-    for f, g in s.groupby(s["forme_brute"].fillna("-")):
-        print(f, "|", g["nom"].sample(min(16, len(g)), random_state=1).tolist())
-    k = d["nom"].str.upper().str.replace(r"\\W", "", regex=True); print("noms longs", d.loc[d["nom"].str.len() > 70, "nom"].tolist()[:12], "courts", d.loc[d["nom"].str.len() < 6, "nom"].tolist()[:20], "groupes restants", int(d["nom"].str.contains("(?i)operator|ponudi|konsor|consort").sum()), d.loc[d["nom"].str.contains("(?i)operator|ponudi|konsor|consort"), "nom"].head(12).tolist())
+    d = base(R); f = d["forme_brute"].isna(); print(len(d), int(f.sum()), d["ville"].value_counts().to_dict()); print(d.loc[f & d["x_licence"].isna(), "nom"].sample(200, random_state=2).tolist()); print(sorted(d.columns), R.COLS)
