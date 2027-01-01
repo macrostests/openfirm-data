@@ -56,25 +56,22 @@ def pdf(b, f="/tmp/dj.pdf"):
     open(f, "wb").write(b); return subprocess.run(["pdftotext", "-layout", f, "-"], capture_output=True).stdout.decode("utf-8", "replace")
 
 
+def etat(R, cc):
+    import io
+    try:
+        o = R.r2().get_object(Bucket="openfirm-site", Key=f"_state/europe/{cc}/entreprises.parquet")["Body"].read(); d = R.pd.read_parquet(io.BytesIO(o)); print("BASE", cc, len(d), d["statut"].value_counts().to_dict(), d["source"].value_counts().head(15).to_dict(), d["licence"].value_counts().head(8).to_dict()); return d
+    except Exception as x:
+        print("BASE", cc, type(x).__name__, str(x)[:120])
+
+
 def sonde(R):
-    P = R.Poli(); t = page(R, P, "https://www.journalofficiel.dj/mentions-legales", 100)
-    x = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", re.sub(r"(?is)<(script|style|svg)[^>]*>.*?</\1>", " ", t)))
-    for m in re.finditer(r"(?i)r[ée]utilis|extraction|automatis|robot|aspir", x):
-        print("  CGU ...", x[max(0, m.start() - 150):m.start() + 350])
-    for u in ["https://www.journalofficiel.dj/wp-content/uploads/2025/04/Rapport_Annuel_CNMP_2024_FINAL.pdf", "https://ccd.dj/wp-content/uploads/2022/06/Annuaire_Statistique_2021.pdf", "https://ccd.dj/wp-content/uploads/2022/06/prestataires-de-services.pdf", "https://ccd.dj/wp-content/uploads/2022/06/Panorama_du_secteur_prive_2021.pdf"]:
-        try:
-            c, e, b = P.lire(u); print("==", u, c, e.get("Content-Type"), len(b))
-            if b[:4] == b"%PDF":
-                y = pdf(b); L = y.splitlines(); print("  lignes", len(L)); print("\n".join(L[:12]))
-                k = [n for n, l in enumerate(L) if re.search(r"(?i)attributaire|titulaire|entreprises? retenue|raison sociale|nombre d.entreprises|immatricul", l)]; print("  occurrences", len(k))
-                for n in k[:12]:
-                    print("   --", n, " / ".join(re.sub(r"\s{2,}", "  ", l) for l in L[n:n + 5])[:420])
-        except Exception as z:
-            print(type(z).__name__, str(z)[:200])
-    for u in ["https://e-guichet.net/", "https://www.instad.dj/"]:
-        try:
-            c, e, b = P.lire(u); t = b.decode("utf-8", "replace")
-            for j in re.findall(r"""<script[^>]*src=["']([^"']+)""", t)[:6]:
-                c, e, b = P.lire(urllib.parse.urljoin(u, j)); z = b.decode("utf-8", "replace"); print("JS", j, len(z)); print("  ", sorted(set(re.findall(r"""["'`](/?(?:api|public|search|recherche|annuaire|entrepr|verif|societ|data|publication|recensement)[\w/${}.?=&-]*)["'`]""", z)))[:80], sorted(set(re.findall(r"https?://[\w.:/-]+", z)))[:40], sorted(set(re.findall(r"""path:\s*["']([^"']+)""", z)))[:80])
-        except Exception as z:
-            print(type(z).__name__, str(z)[:200])
+    for cc in ("dj", "km", "er"):
+        etat(R, cc)
+    P = R.Poli()
+    page(R, P, "https://banque-centrale.dj/plan-du-site/", 3000, True)
+    try:
+        for m in ("etablissements", "agrees", "transfert", "banques", "auxiliaires", "change"):
+            c, e, b = P.lire(f"https://banque-centrale.dj/wp-json/wp/v2/pages?per_page=50&_fields=link,title&search={m}"); print(m, c, [q["link"] for q in json.loads(b)][:30])
+    except Exception as x:
+        print(type(x).__name__, str(x)[:150])
+    page(R, P, "https://dpfza.gov.dj/fr/guides-pas-a-pas/agrement-transport-maritime/", 1500)
