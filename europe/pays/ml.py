@@ -21,7 +21,7 @@ class Tri:   # un contribuable inscrit « NOM, PRENOM » est un particulier ; le
         self.T = Counter(w for n in noms if "," in n for w in set(re.findall(r"[^\W\d_]{2,}", n.upper())))
 
     def societe(self, n):
-        if not n:
+        if not isinstance(n, str) or not n:
             return False
         if forme(n) or (re.search(MOT, n.upper().replace(".", "")) and "," not in n):
             return True
@@ -122,7 +122,7 @@ def noms_commerciaux(P, R, cc, T, muet=True):
             if len(g) > 1 and re.fullmatch(r"(?i)s\.?a\.?(?:r\.?l\.?|s\.?)?u?\.?", g[1].strip()):
                 n = net(g[0] + " " + g[1]); g.pop(1)
             a = re.search(r"(?is)genre\s+d.activit[ée]s\s*:?\s*(.+?)(?:\n\s*\n|$)", s); ville = re.sub(r"\(.*|\d+", "", g[-1]).strip().title() if len(g) > 1 else None
-            soc = bool(n and T(n)); nom = n if soc else ens
+            soc = T(n); nom = n if soc else ens
             if nom:
                 o.append({"numero": "NC" + re.sub(r"\D", "", m.group(4)), "nom": nom, "ville": ville, "individuelle": False if soc or forme(nom) else None, "activite_brute": re.sub(r"\s+", " ", a.group(1)).strip()[:300] if a else None, "x_adresse": ", ".join(g[1:]) or None, "x_enseigne": ens if soc and ens and ens.upper() != nom.upper() else None,
                           "x_depot_nom": f"{m.group(3)}-{m.group(2)}-{m.group(1)}", "source": "OAPI, bulletins officiels des noms commerciaux"})
