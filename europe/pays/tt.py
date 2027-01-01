@@ -45,14 +45,9 @@ def journal(R):   # cause exacte d'un robots.txt illisible : code ou erreur, san
 
 
 def sonde(R):
-    P = R.Poli(); D = "https://fiu.gov.tt/wp-content/uploads/2026/11/LIST-OF-"
-    for u in (D + "REGISTRANTS-AS-AT-SEPTEMBER-30-2026.pdf", D + "DE-REGISTRANTS-AS-AT-SEPTEMBER-30-2026.pdf", "https://mtti.gov.tt/wp-content/uploads/2026/01/Official_List_Registered_Dealers2026.pdf", "https://oprtt.org/wp-content/uploads/2026/10/Contracts-Awarded-1.pdf", "https://oprtt.org/wp-content/uploads/2024/10/Purchase-Orders-Issued.pdf"):
-        c, q = lire(R, P, u)
-        if q[:4] == b"%PDF":
-            d = pdf(q); z = [p.get_text() for p in d]; print("   pages", len(z), "car.", sum(map(len, z)), "ltd", len(re.findall(r"(?i)\b(?:limited|ltd)\b", " ".join(z)))); print(repr(z[0][:500])); print(repr(z[len(z) // 2][:1000]))
-            for k in (0, len(z) // 2):
-                t = d[k].find_tables().tables; print("   tableaux", [(len(y.extract()), y.extract()[:4]) for y in t][:2])
-    for u in ("https://fiu.gov.tt/wp-content/uploads/2026/11/LIST-OF-REGISTRANTS-AS-AT-SEPTEMBER-30-2026.pdf", ):
-        pass
-    c, b = lire(R, P, "https://www.energy.gov.tt/terms-of-use"); t = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", b.decode("utf8", "replace"))); i = t.find("opyright"); print(len(t), t[i:i + 1000])
-    c, b = lire(R, P, "https://mtti.gov.tt/terms-of-use/"); t = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", b.decode("utf8", "replace"))); i = t.find("opyright"); print(c, len(t), t[i:i + 1000])
+    P = R.Poli(); c, b = lire(R, P, "https://mtti.gov.tt/registered-dealers-tnt/"); x = b.decode("utf8", "replace"); t = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", re.sub(r"(?s)<(script|style)[ >].*?</\1>", "", x)))
+    for m in re.finditer(r"(?i)terms of use|copyright|disclaimer|reproduc", t):
+        print(m.start(), t[max(0, m.start() - 100):m.start() + 900])
+    for m in re.finditer(r"(?i)terms of use", x):
+        print("SRC", re.sub(r"\s+", " ", x[max(0, m.start() - 400):m.start() + 100]))
+    r = [[net for net in (re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", q))).strip() for q in re.findall(r"(?s)<td[^>]*>(.*?)</td>", z))] for z in re.findall(r"(?s)<tr[^>]*>(.*?)</tr>", x)]; r = [q for q in r if len(q) == 4]; print(len(r), len({q[3] for q in r}), sum(bool(re.search(r"(?i)\b(?:ltd|limited)\b", q[0])) for q in r), sum(not q[3].isdigit() for q in r))
