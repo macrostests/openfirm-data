@@ -1,5 +1,5 @@
 """Zimbabwe : listes officielles publiées (Banque de réserve, gazette, PRAZ)."""
-import re, subprocess, urllib.parse
+import hashlib, html as H, re, subprocess, time, urllib.parse
 
 
 def _pdf(b, k="x"):
@@ -49,8 +49,8 @@ def _table(R, h):
     return [[f(k) for k in re.findall(r"(?s)<t[dh].*?</t[dh]>", y)] for x in re.findall(r"(?s)<table.*?</table>", h) for y in re.findall(r"(?s)<tr.*?</tr>", x)]
 
 
-import hashlib, html as H
 RE = "https://www.zera.co.zw/recommended-solar-companies/"
+ETRANGER = re.compile(r"(?i)\b(?:south africa|zambia|botswana|mozambique|malawi|kenya|china|india|dubai|gmbh|s\.?r\.?l|pty|fze|fzco|uab|b\.v|a/s|s\.p\.a|inc)\b(?!.*zimbabwe)")
 SANS_NOM = re.compile(r"(?i)^(?:(?:the|new|dental|medical|private|general|eye|family|health|optical|physiotherapy|maternity|practice|surgery|clinic|pharmacy|laboratory|rooms?|consulting|practitioner|centre|hospital|nursing|home|and|&|n/?a|nil|none|test)\W*)+$")
 
 
@@ -88,10 +88,12 @@ def _solaire(t):
     return [" ".join(x) for x in S]
 
 
-def lire_listes(R):
+def lire_listes(R, villes):
     P = R.Poli(); O = []
     def une(nom, src, lic="licence non précisée", **k):
         n, c = _nom(nom)
+        if "@" in n or re.search(r"\d{6,}", n) or re.fullmatch(r"(?i)(forwarding|complete|logistics|services|n/?a)", n):
+            return
         if len(n) > 2 and re.search(r"[A-Za-z]{2}", n) and len(n) < 160:
             O.append({"nom": n, "x_nom_commercial": c, "source": src, "licence": lic, **k})
     def bloc(f):
@@ -108,7 +110,9 @@ def lire_listes(R):
         return b
     def gazette():
         for r in _gazette(texte(GAZETTE)):
-            une(r["nom"], "Zimbabwe, Government Gazette no 66 du 04.09.2026, fournisseurs agréés par la PRAZ", ville=_ville(r["ville"]), activite_brute=r["lib"] or None, x_categories_praz=r["cat"] or None, societe=True)
+            if ETRANGER.search(r["nom"]) or (_ville(r["ville"]) and _ville(r["ville"]) not in villes):   # fournisseurs établis hors du Zimbabwe
+                continue
+            une(r["nom"], "Zimbabwe, Government Gazette no 66 du 04.09.2026, fournisseurs agréés par la PRAZ", ville=_ville(r["ville"]), activite_brute=r["lib"] or None, x_categories_praz=r["cat"] or None, societe=bool(R.SOCIETE.search(r["nom"])), perso=not R.SOCIETE.search(r["nom"]))
     def carburants():
         for u in ("https://www.zera.co.zw/liquid-fuels-licensees/", "https://www.zera.co.zw/lpg-licensees/"):
             T = [t for t in _table(R, texte(u).decode("utf-8", "replace")) if len(t) > 5 and t[0] and t[0].lower() != "registered name"]
@@ -119,6 +123,7 @@ def lire_listes(R):
     def solaire():
         h = texte(RE).decode("utf-8", "replace"); u = re.findall(r'href="([^"]+REGISTERED-RE-SERVICE-PROVIDERS[^"]+\.pdf)"', h)
         for n in _solaire(_pdf(texte(u[0]), "re")):
+          for n in re.split(r"\s*\b\d{2,3}\.\s?(?=[A-Za-z])", n):
             une(n, "Zimbabwe, ZERA, entreprises d'énergie renouvelable inscrites", activite_brute="renewable energy services", societe=True)
     def douane():
         h = texte("https://www.zimra.co.zw/").decode("utf-8", "replace"); u = H.unescape(re.findall(r'href="([^"]+)"[^>]*>\s*(?:<[^>]+>\s*)*List of Registered Clearing Agents', h)[0])
@@ -141,7 +146,9 @@ def lire_listes(R):
         for t in T:   # le nom du praticien ne sert qu'à reconnaître un cabinet personnel ; il n'est pas gardé
             if SANS_NOM.match(t[0]) or len(t[0]) < 4:
                 continue
+            t[0] = re.sub(r"(?i)\s*[-–,(]\s*dr[_.\s].*$", "", t[0]).strip()
             p = [w for w in re.split(r"[\s-]+", t[3] + " " + t[4]) if len(w) > 2]; perso = bool(re.search(r"(?i)^dr\b|\b(?:dr|mr|mrs|ms|sr)\.?\s", t[0])) or any(re.search(r"(?i)\b" + re.escape(w) + r"\b", t[0]) for w in p)
+            perso = perso or (bool(re.search(r"(?i)surgery|practice|rooms?\b|physio|practitioner|counsel", t[0])) and not R.SOCIETE.search(t[0]))
             une(t[0], "Zimbabwe, Health Professions Authority, établissements de santé inscrits", ville=_ville(t[2]), activite_brute="health facility", perso=perso)
     for f in (gazette, carburants, solaire, douane, tva, assurances, sante):
         bloc(f)
@@ -150,7 +157,16 @@ def lire_listes(R):
 
 def construire(R):
     pd = R.pd; R.r2().download_file("openfirm-site", "_state/europe/zw/entreprises.parquet", "/tmp/a.parquet"); a = pd.read_parquet("/tmp/a.parquet").reset_index(drop=True)
-    d = lire_listes(R); d["k"] = d["nom"].map(_cle); d = d[d["k"].str.len().gt(2)]; n0 = len(d)
+    st = R.r2_json("zw/stats.json") or {}; st["praz_lu_le"] = st.get("praz_lu_le") or st.get("lu_le") or ""
+    if (pd.Timestamp.now() - pd.Timestamp(st["praz_lu_le"] or "2020-01-01")).days > 25:   # registre en ligne de la PRAZ : relu une fois par mois
+        pris = []; garde = R.ecrire; R.ecrire = lambda cc, df, extra=None: pris.append(df)
+        try:
+            R.zimbabwe(); p = pris[0].reset_index(drop=True); a = pd.concat([p, a[~a["id"].isin(set(p["id"]))]], ignore_index=True); st["praz_lu_le"] = time.strftime("%Y-%m-%d")
+        except Exception as x:
+            print(f"[zw] PRAZ non relue : {type(x).__name__} {str(x)[:120]}", flush=True)
+        finally:
+            R.ecrire = garde
+    d = lire_listes(R, set(a["ville"].dropna())); d["k"] = d["nom"].map(_cle); d = d[d["k"].str.len().gt(2)]; n0 = len(d)
     uni = lambda s: " ; ".join(dict.fromkeys(v for v in s if isinstance(v, str) and v)) or None
     prem = lambda s: next((v for v in s if isinstance(v, str) and v), None)
     g = d.groupby("k", sort=False).agg({"nom": "first", "x_nom_commercial": uni, "ville": prem, "activite_brute": uni, "x_categories_praz": uni, "x_licence": uni, "source": "first", "licence": "first", "societe": lambda s: s.eq(True).any(), "perso": lambda s: s.eq(True).any()})
@@ -164,17 +180,17 @@ def construire(R):
     o["forme_brute"] = "(entreprise, forme non précisée)"; o.loc[f.str.contains(r"(?i)\b(?:pvt|private|p/l|limited|ltd)\b"), "forme_brute"] = "Private limited company (Pvt Ltd)"; o.loc[f.str.contains(r"(?i)\bpbc\b|private\)? business corp"), "forme_brute"] = "Private business corporation (PBC)"
     d = pd.concat([a.drop(columns="_k"), o.drop(columns=["k", "societe", "perso"])], ignore_index=True).drop_duplicates("id")
     print(f"[zw] base d'avant {len(a)}, ajoutés {len(o)} ; ajoutés par source {o['source'].value_counts().to_dict()} ; individuelle {o['individuelle'].map(str).value_counts().to_dict()} ; remplis " + ", ".join(f"{c} {int(d[c].notna().sum())}" for c in d.columns), flush=True)
-    return d, o
+    return d, o, st["praz_lu_le"]
 
 
 def sonde(R):
-    d, o = construire(R); import collections
+    d, o, _ = construire(R)
     for s, q in o.groupby("source"):
         print("--", s, len(q), q["nom"].sample(min(28, len(q)), random_state=3).tolist(), q["ville"].value_counts().head(25).to_dict(), flush=True)
     print("longs", o[o["nom"].str.len() > 65]["nom"].head(15).tolist(), "courts", o[o["nom"].str.len() < 6]["nom"].head(30).tolist())
-    P = R.Poli()
-    for u in ("https://ama.co.zw/", "https://www.mcaz.co.zw/", "https://www.eac.co.zw/", "https://www.zncc.co.zw/index.php/membership.html", "https://tradezimbabwe.com/trade-directories/", "https://zimbabwetourism.net/registration-of-tourism-facilities-with-the-zimbabwe-tourism-authority-zta/", "https://www.ema.co.zw/"):
-        try:
-            c, e, b = P.lire(u); h = b.decode("utf-8", "replace"); print("==", u, c, len(b), list(dict.fromkeys((re.sub(r"<[^>]+>|\s+", " ", v).strip()[:45], k[:130]) for k, v in re.findall(r'(?s)<a[^>]+href="([^"#]+)"[^>]*>(.*?)</a>', h) if re.search(r"(?i)buyer|trader|broker|approved reg|premis|merchant|director(y|ies)|\.pdf|xls|operators|exporter|estate|firms", k + v)))[:30], flush=True)
-        except Exception as x:
-            print("==", u, type(x).__name__, str(x)[:100], flush=True)
+
+
+def recolte(R):
+    d, o, praz = construire(R); listes = " ; ".join(sorted(d["source"].dropna().unique()))
+    R.ecrire("zw", d, {"source": listes, "licence": "publications officielles, licence non précisée ; GLEIF : CC0", "lu_le": time.strftime("%Y-%m-%d"), "praz_lu_le": praz, "registre": False, "partiel": True,
+                       "note": "réunion de listes officielles : fournisseurs de l'État (PRAZ), gazette du 04.09.2026, licences de carburants, établissements de santé, déclarants en douane, assurances ; pas le registre des sociétés, numéros internes, situation au registre non connue"})
