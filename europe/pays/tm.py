@@ -40,12 +40,27 @@ def robot(R, *sites):
 
 def sonde(R):
     P = R.Poli()
-    robot(R, "https://exchange.gov.tm", "https://tstb.gov.tm", "https://tpatent.gov.tm", "https://e.gov.tm", "https://trade.gov.tm", "https://yellowpages.com.tm", "https://tourism.gov.tm", "https://cbt.tm", "https://e.fineconomic.gov.tm", "https://business.com.tm", "https://turkmenportal.com")
-    js(P, R, "https://exchange.gov.tm/assets/index.943ac487.js", ".")
-    js(P, R, "https://tstb.gov.tm/assets/index-DFJBIxM1.js", ".")
-    b = voir(P, R, "https://e.fineconomic.gov.tm/", 20, texte=500).decode("utf-8", "replace")
-    for s in re.findall(r'src="?([^" >]+\.js[^" >]*)"?', b)[:5]:
-        js(P, R, urllib.parse.urljoin("https://e.fineconomic.gov.tm/", s), ".")
-    for u in ("https://cbt.tm/", "https://stat.gov.tm/", "https://tax.gov.tm/", "https://business.com.tm/", "https://cci.gov.tm/"):
-        voir(P, R, u, 130, mot="^(?!.*(/post/|/info/\\d|/news/)).*$")
-    voir(P, R, "https://turkmenportal.com/", 60, mot="catalog|compan|spravoch|предпр|компан|advert")
+    import json
+    def api(u, n=900):
+        try:
+            c, e, b = P.lire(u, timeout=90, entetes={"Accept": "application/json"})
+        except Exception as x:
+            print("##", u, type(x).__name__, str(x)[:100]); return None
+        t = b.decode("utf-8", "replace"); print("##", u, c, len(b), e.get("Content-Type"), t[:n])
+        try:
+            return json.loads(t)
+        except Exception:
+            return None
+    t = js(P, R, "https://tstb.gov.tm/assets/index-DFJBIxM1.js", "zzz")
+    for m in re.finditer(r"/companies|/sppt_members|/members|/industry/front|getMembership|getProvince|getCompan|/menu/|url:`", t):
+        print("  ..", t[max(0, m.start() - 120):m.end() + 220].replace("\n", " "))
+    for u in ("industry/front?limit=5&offset=0", "province/getProvince", "menu/getMembership", "menu/getLicenseHeader", "menu/getStatistika", "companies/all", "sppt_members/getAll?limit=3&offset=0"):
+        api("https://tstb.gov.tm/api/" + u)
+    t = js(P, R, "https://exchange.gov.tm/assets/index.943ac487.js", "zzz")
+    for m in list(re.finditer(r"axios|baseURL|/api|fetch\(", t))[:60]:
+        print("  ..", t[max(0, m.start() - 60):m.end() + 160].replace("\n", " "))
+    for u in ("https://cci.gov.tm/biz-info/tm-offers", "https://cci.gov.tm/biz-info/local-brands", "https://cci.gov.tm/biz-info/partners", "https://cci.gov.tm/web-sites", "https://cbt.tm/tm/banklar.html", "https://sbr.stat.gov.tm/"):
+        voir(P, R, u, 50, mot="offer|brand|page|http(?!s://(www.)?cci)|login", texte=900)
+    voir(P, R, "https://turkmenportal.com/directory", 90, mot="directory|catalog")
+    voir(P, R, "https://business.com.tm/information/3/terms", 1, texte=3500, mot="zz")
+    voir(P, R, "https://natco.tm/", 20)
