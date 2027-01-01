@@ -174,7 +174,7 @@ def tableaux(L):   # lignes « rang, nom, numéro, date, adresse »
 def radiations(S):
     t = re.sub(r"\s+", " ", " ".join(joint(l) for _, l in S)); R = []
     for x in re.split(r"(?i)(?=\bstrike\s+off\s+the\s+name)", t)[1:]:
-        m = re.search(r"(?i)strike\s+off\s+the\s+name(?:\s+of)?\s*[“\"'‘’”]*\s*(.{3,120}?)\s*[”\"’'‘“]*\s*(?:whereas|there\b)", x); d = re.search(r"(?i)incorporated\s+on\s*[“\"'‘]*(.{6,30})", x)
+        m = re.match(r"(?i)strike\s+off\s+the\s+name(?:\s+of)?\s*[“\"]\s*([^”\"]{3,120}?)\s*[”\"]", x) or re.search(r"(?i)strike\s+off\s+the\s+name(?:\s+of)?\s*[“\"'‘’”]*\s*(.{3,120}?)\s*[”\"’'‘“]*\s*(?:whereas|there\b)", x); d = re.search(r"(?i)incorporated\s+on\s*[“\"'‘]*(.{6,30})", x)
         av = t[max(0, t.find(x) - 260):t.find(x)]; n = list(NUM.finditer(av))
         if m and n:
             R.append({"nom": m.group(1), "num": n[-1].group(0), "date": d.group(1) if d else "", "rad": 1})
@@ -187,7 +187,7 @@ def phrases(S):   # « X (Private) Limited was incorporated on … under the Com
         q = t[m.end():m.end() + 18]; av = t[max(0, m.start() - 130):m.start()]; g = re.search(r"((?:[(“\"]?[A-Z0-9&][\w.’'&()/-]*,?\s+|(?:and|of|for|de)\s+|[a-z]{6,}\s+(?=[A-Z(])){1,12})[”\"]?\s*$", av.replace("”", " ").rstrip(" ,”\"") + " ")
         a = re.search(r"(?i)^.{0,40}?(?:registered\s+(?:office|address))(?:\s+is)?(?:\s+(?:at|in))?\s*[:,]?\s*(.{8,110}?)(?:\.\s|\s*“|$)", t[m.end():m.end() + 190])
         if g and NUM.match(q):
-            R.append({"nom": BRUIT.sub("", re.split(r"(?:Limited|Ltd)\.?[.”,]?\s+(?=\S.*(?:Limited|Ltd))|\d\.\s|\swith\s", g.group(1))[-1]), "num": q, "date": m.group(1), "adr": a.group(1) if a else ""})
+            R.append({"nom": BRUIT.sub("", re.split(r"(?:Limited|Ltd)\.?[.”,]?\s+(?=\S.*(?:Limited|Ltd))|(?<=[a-z\d]{3})\.\s|\d\.\s|\swith\s", g.group(1))[-1]), "num": q, "date": m.group(1), "adr": a.group(1) if a else ""})
     return R
 
 
@@ -207,7 +207,7 @@ def avis(pdf, stat=None):
     out = {}
     def met(r, src):
         no, n = numero(r.get("num")), propre(r.get("nom"))
-        if not no or len(re.sub(r"[^A-Za-z]", "", n)) < 2 or len(n) > 130 or re.search(r"(?i)\b(?:section|hereby|whereas|registrar|notice is|resolutions?|a\.m|p\.m|in which|ompany n|appointment of|companies act|plan no|deed|scrutineer)\b|^\(|\s:|:\s", n):
+        if not no or len(re.sub(r"[^A-Za-z]", "", n)) < 2 or len(n) > 130 or re.search(r"(?i)\b(?:section|hereby|whereas|registrar|notice is|resolutions?|a\.m|p\.m|in which|ompany n|appointment of|companies act|plan no|deed|scrutineer|attorney|nic no|mr|mrs|messrs|notary|incorrectly)\b|^\(|\s:|:\s", n):
             if stat is not None: stat["rejet " + src + (" sans numéro" if not no else " nom")] += 1
             return
         o = out.setdefault(no, {"n": n}); d = date(r.get("date")) or (date(r.get("num")) if src == "étiquettes" else None)
