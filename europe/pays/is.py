@@ -33,26 +33,27 @@ def recolte(R):
     R.ecrire("is", d, {"source": "Fyrirtækjaskrá (lecture partielle), Peppol, GLEIF", "licence": "licence non précisée (registre) ; Peppol et GLEIF selon leurs conditions", "lu_le": "2027-01-01", "partiel": True, "provisoire": True, "note": NOTE})
 
 
+API = "https://island.is/api/graphql"
+Q_FOUR = """query IcelandicGovernmentInstitutionsSuppliers($after: String, $limit: Int) { icelandicGovernmentInstitutionsSuppliers(input: { after: $after, limit: $limit }) { data { id name } totalCount pageInfo { hasNextPage endCursor } } }"""
+
+
+def demande(P, nom, q, v):
+    k, en, b = P.lire(API, data=json.dumps({"operationName": nom, "variables": v, "query": q}).encode(), entetes={"Content-Type": "application/json", "Accept": "application/json"}, timeout=90)
+    j = json.loads(b)
+    if k != 200 or not j.get("data"):
+        raise RuntimeError(f"island.is : HTTP {k}, {str(j.get('errors'))[:200]}")
+    return j["data"]
+
+
 def sonde(R):
-    P = R.Poli(); B = "https://raw.githubusercontent.com/island-is/island.is/main/"; H = {"Content-Type": "application/json", "Accept": "application/json"}
-    def l(u, **k):
+    P = R.Poli(); B = "https://raw.githubusercontent.com/island-is/island.is/main/"
+    for f in ("libs/clients/government-invoices/src/lib/dtos/supplier.dto.ts", "libs/clients/government-invoices/src/lib/government-invoices.service.ts", "apps/web/screens/OpenInvoices/hooks/asyncFilterSources.ts", "apps/web/screens/OpenInvoices/constants.ts"):
+        k, en, b = P.lire(B + f); print("==", f, k); print("\n".join(x[:140] for x in b.decode().splitlines() if x.strip() and not x.startswith("import"))[:2500])
+    ap = None; L = []
+    for lim in (10, 100, 1000):
         try:
-            c, en, b = P.lire(u, timeout=90, **k); return c, b.decode("utf-8", "replace")
+            j = demande(P, "IcelandicGovernmentInstitutionsSuppliers", Q_FOUR, {"after": ap, "limit": lim})["icelandicGovernmentInstitutionsSuppliers"]
+            x = j["data"]; L += x; ap = j["pageInfo"]["endCursor"]; print("limite", lim, "reçus", len(x), "total", j["totalCount"], "suite", j["pageInfo"]["hasNextPage"], R.masque(ap), collections.Counter(R.masque(q["id"]) for q in x).most_common(4), "premier chiffre", sorted(collections.Counter(str(q["id"])[0] for q in x).items()), "sociétés", sum(bool(re.fullmatch(r"[4-7]\d{9}", str(q["id"]))) for q in x))
         except Exception as x:
-            return type(x).__name__, str(x)[:150]
-    txt = lambda t: re.sub(r"\s+", " ", re.sub(r"(?s)<(script|style).*?</\1>|<[^>]+>", " ", t))
-    for u in ("https://island.is/s/stafraent-island/notendaskilmalar-islandis-terms-and-conditions-stefnur-og-skilmalar-1/notendaskilmalar-island-is", "https://island.is/s/fjarsyslan/um-opna-reikninga-rikisins"):
-        k, t = l(u); t = txt(t); j = t.rfind("Hlusta"); print("==", u[-50:], k); [print("  ", t[j:j + 5500][a:a + 1100]) for a in range(0, 5500, 1100)]
-    k, t = l("https://api.github.com/repos/island-is/island.is/git/trees/main?recursive=1"); F = [x["path"] for x in json.loads(t)["tree"]] if k == 200 else []
-    G = [f for f in F if re.search(r"(?i)(?:api/domains|apps/web|libs/clients).*(?:invoice|open-?inv|financial-management)|apps/web.*(?:passenger|TransportAuth|exporter|operatorLic)|clients/.*(?:elfur|transport-authority)", f) and not re.search(r"(?i)test|stories|spec|\.svg|messages|index|jest|eslint|tsconfig|project\.json|README|babel", f) and re.search(r"\.(?:tsx?|json|ya?ml)$", f)]
-    for a in range(0, min(len(G), 90), 9): print(G[a:a + 9])
-    for f in [f for f in G if re.search(r"(?i)invoice", f) and re.search(r"(?i)queries|resolver|input|apps/web.*graphql", f) and "payment" not in f.lower()][:9]:
-        k, t = l(B + f); print("==", f, k, len(t)); print("\n".join(x[:150] for x in t.splitlines() if x.strip() and not x.startswith("import"))[:3000])
-    k, t = l("https://island.is/api/graphql", data=json.dumps({"operationName": "GetOperatingLicensesCSV", "variables": {}, "query": "query GetOperatingLicensesCSV { getOperatingLicensesCSV { value } }"}).encode(), entetes=H); print("csv", k, len(t))
-    try:
-        v = json.loads(t)["data"]["getOperatingLicensesCSV"]["value"]; x = v.splitlines(); print(len(x), x[0][:900], "kennitala", len(set(KT.findall(v)))); print(R.masque(x[1]), R.masque(x[1][60:]))
-    except Exception as e:
-        print(type(e).__name__, t[:300])
-    k, t = l("https://island.is/listi-farthegaflutningar"); m = re.search(r'<script id="__NEXT_DATA__"[^>]*>(.*?)</script>', t, re.S)
-    if m:
-        x = m.group(1); j = x.find("farþegaflutninga"); g = [(a.start(), len(a.group(0))) for a in re.finditer(r'"(?:[^"\\\\]|\\\\.){20000,}"', x)]; print("grands textes", g[:5], collections.Counter(re.findall(r'"nodeType":"([a-z0-9-]+)"', x)).most_common(8)); z = [re.sub(r"\s+", " ", q) for q in re.findall(r'"value":"([^"]{2,60})"', x)]; print(len(z), z[40:60])
+            print(lim, type(x).__name__, str(x)[:300]); break
+    print([q["name"] for q in L if re.search(r"(?i)\b(?:ehf|hf|ltd|gmbh)\b", q["name"] or "")][:12])
