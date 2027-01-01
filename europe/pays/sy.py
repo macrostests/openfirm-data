@@ -23,32 +23,19 @@ def voir(R, P, u, n=45, tout=False):
     return b
 
 
+def corps(b, d=0, n=1800):
+    t = re.sub(r"(?is)<(script|style|svg)[ >].*?</\1>", "", b.decode("utf-8", "replace")); t = re.sub(r"\s+", " ", t); print("   HTML", t[d:d + n])
+
+
 def sonde(R):
     P = R.Poli()
-    for u in (
-        "https://moe.gov.sy/",
-        "https://www.moe.gov.sy/",
-        "http://www.syrecon.gov.sy/",
-        "https://moct.gov.sy/",
-        "http://www.moct.gov.sy/",
+    for u in ("https://www.aleppochamber.sy/directory",
+        "https://www.aleppochamber.sy/directory?page=2",
+        "https://www.aleppochamber.sy/terms",
         "https://mei.gov.sy/",
-        "https://www.aleppochamber.sy/",
-        "https://www.aleppochamber.com/",
-        "https://www.dcc-sy.com/",
-        "https://dcc-sy.com/",
-        "http://www.dci-syria.org/",
-        "https://www.aleppo-coi.org/",
-        "https://scfms.sy/",
-        "https://www.scfms.sy/",
-        "http://www.dse.gov.sy/",
-        "https://dse.sy/",
-        "https://syc.gov.sy/",
-        "https://cb.gov.sy/",
-        "https://homschamber.org.sy/",
-        "https://www.fedcommsyr.org/",
         "https://sia.gov.sy/",
-        "https://www.syrianbusiness.sy/",
-        "https://www.data.gov.sy/",
-        "http://www.sycontractors.org/",
-        "https://www.egov.sy/"):
-        voir(R, P, u)
+        "https://dse.sy/reports/company_guide",
+        "https://cb.gov.sy/publications/2"):
+        b = voir(R, P, u, 60, True)
+        if b:
+            t = re.sub(r"(?is)<(script|style|svg)[ >].*?</\1>", "", b.decode("utf-8", "replace")); print("   FORMULAIRES", re.findall(r"(?is)<(?:form|select|input|option)[^>]*>", t)[:30]); m = re.search(r"(?i)<(?:main|table|article)", t); corps(t.encode(), m.start() if m else len(t) // 3)
