@@ -38,20 +38,35 @@ def bloc(R, P, u, motif, n=1500, data=None, k=1):
     return b
 
 
+def pdf(P, u, mode="-layout"):
+    import subprocess
+    c, e, b = P.lire(u, timeout=120); open("/tmp/x.pdf", "wb").write(b)
+    t = subprocess.run(["pdftotext", mode, "/tmp/x.pdf", "-"], capture_output=True).stdout.decode("utf-8", "replace"); print(f"## {u} HTTP {c} {len(b)} o {b[:5]} ; {t.count(chr(12))} pages, {len(t)} caractères"); return t
+
+
+def conditions(P, u):
+    try:
+        t = P.lire(u, timeout=60)[2].decode("utf-8", "replace")
+    except Exception as x:
+        print("ERREUR", u, type(x).__name__, str(x)[:90]); return
+    print("   conditions de", u, ":", [(h[:120], re.sub(r"<[^>]+>|\s+", " ", x).strip()[:60]) for h, x in re.findall(r'(?is)<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>', t) if re.search("(?i)terms|privacy|condition|copyright|شروط|خصوصية|حقوق|إخلاء", urllib.parse.unquote(h) + x)], "|", [net(t.encode())[m.start() - 80:m.start() + 150] for m in list(re.finditer("(?i)copyright|©|حقوق", net(t.encode())))[:2]])
+
+
 def sonde(R):
     P = R.Poli()
     q = urllib.parse.quote
-    G = "https://www.gazacham.ps/MembersDirectory"
-    b = bloc(R, P, G + "?typeCompany=" + q("شركة_مساهمة_عامة"), r'(?i)<form class="searchSide', 9000)
+    for u in ("https://www.gazacham.ps/", "https://www.bethlehem-chamber.org/", "https://www.pita.ps/ar/", "https://paltrade.org/en", "https://www.nablus-chamber.org/"):
+        conditions(P, u)
+    for p in (1, 70, 71):
+        b = P.lire(f"https://www.gazacham.ps/MembersDirectory/index?page={p}&typeCompany=" + q("شركة_مساهمة_عامة"))[2].decode("utf-8", "replace"); L = [[html.unescape(re.sub(r"<[^>]+>", "", x)).strip() for x in re.findall(r"(?is)<td[^>]*>(.*?)</td>", r)] for r in re.findall(r"(?is)<tr>(.*?)</tr>", b)]
+        print("Gaza page", p, len(L), [len(x) for x in L][:3], "numéros 56:", sum(x[0].startswith("56") for x in L if x), L[1][:7] if len(L) > 1 else None)
+    bloc(R, P, "https://www.bethlehem-chamber.org/members-directory/commercial", r'(?i)الأحدث|class="[^"]*(?:item|card|member|blocks?)[^"]*"[^>]*>(?=.{0,400}members-directory/)', 2500)
+    b = bloc(R, P, "https://www.bethlehem-chamber.org/members-directory/construction", r'members-directory/[^" ]*\d+\.html', 1500)
     if b:
-        t = b.decode("utf-8", "replace"); print("   types", sorted(set(urllib.parse.unquote(x) for x in re.findall(r"typeCompany=([^\"'&]+)", t)))); print("   pagination", re.findall(r'<a[^>]+page=\d+[^>]*>', t)[:6])
-    bloc(R, P, G + "/index?page=2&typeCompany=" + q("شركة_مساهمة_عامة"), r"(?i)MembersDirectory/Details|class=.card", 1200)
-    B = "https://www.bethlehem-chamber.org/members-directory/"
-    bloc(R, P, B + "commercial", r'(?i)</form>', 5000); bloc(R, P, B + "construction?page=2", r'(?i)</form>', 2500)
-    N = "https://www.nablus-chamber.org/member.php"
-    b = bloc(R, P, N + "?lang=0", r'(?i)<form class="volunteer', 2500)
-    if b:
-        t = b.decode("utf-8", "replace"); print("   activités", len(re.findall(r"<option", t)), re.findall(r"(?i)<(?:input|select|button)[^>]*>", t))
-    bloc(R, P, N, r"(?i)<table|volunteer", 3000, urllib.parse.urlencode({"searchm": "شركة", "activ": "-1"}).encode())
-    bloc(R, P, "https://www.pita.ps/ar/Company/List", r"Company/Details/", 1500); bloc(R, P, "https://www.pita.ps/ar/Company/List?page=2", r"Company/Details/", 300); bloc(R, P, "https://www.pita.ps/ar/Company/Details/15535", r"(?i)<h1|<h2", 2500)
-    bloc(R, P, "https://paltrade.org/paltrade-members/en", "paltrade_members_box", 500); bloc(R, P, "https://paltrade.org/exhibitor/en", "(?i)<h1|<h2|listing_item", 1500)
+        L = sorted(set(re.findall(r'href="([^"]*members-directory/[^"]+)"', b.decode("utf-8", "replace")))); print("   liens", L[:40])
+    bloc(R, P, "https://www.nablus-chamber.org/member.php?lang=0", r"(?i)<table|نتائج|عدد", 2500, urllib.parse.urlencode({"searchm": "شركة", "activ": "-1", "JOB": "-1", "c_type": "-1", "class_can": "-1", "submit": ""}).encode())
+    t = P.lire("https://www.nablus-chamber.org/member.php?lang=0")[2].decode("utf-8", "replace"); print("   options", [re.findall(r'(?is)<select name="%s".*?</select>' % n, t)[0][:500] for n in ("JOB", "c_type", "class_can")], re.findall(r"(?is)function formValidation.*?</script>", t)[:1])
+    for u in ("https://infobank.bethlehem.ps/", "https://www.qalqiliachamber.org/", "https://www.salfeetchamber.org/", "https://www.jericho-chamber.org/", "https://www.jerusalemchamber.org/", "https://www.tubaschamber.org/", "https://www.rafahchamber.ps/", "https://www.khanyounis-chamber.ps/", "https://www.ngcham.ps/", "https://www.hebronsouthchamber.ps/", "https://www.pif.ps/", "https://www.moh.gov.ps/", "https://www.mot.gov.ps/", "https://www.mopwh.ps/", "https://www.palgbc.org/", "https://www.pcc.org.ps/", "https://www.pal-am.com/"):
+        voir(R, P, u, 20)
+    bloc(R, P, "https://www.pma.ps/", "(?i)<body", 3000)
+    t = P.lire("https://www.pcma.ps/")[2].decode("utf-8", "replace"); print("PCMA", [(urllib.parse.unquote(h)[-90:], re.sub(r"<[^>]+>", "", x).strip()[:60]) for h, x in re.findall(r'(?is)<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>', t) if re.search("الشركات|شركات|المرخص|الوسطاء|الوكلاء", x)][:60])
