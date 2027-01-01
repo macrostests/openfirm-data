@@ -47,7 +47,7 @@ def _regles(R, url=GZ, essais=4):
                 return True
             if k == essais - 1 or not coupe[-1:] or not coupe[-1]:
                 return False
-            time.sleep((120, 300, 600)[min(k, 2)]); R.permis.__defaults__[0].pop("https://" + urllib.parse.urlsplit(url).netloc, None)
+            time.sleep((120, 300, 600)[min(k, 2)]); R.robots.__defaults__[0].pop("https://" + urllib.parse.urlsplit(url).netloc, None)
     finally:
         R.urllib.request.urlopen = o
 

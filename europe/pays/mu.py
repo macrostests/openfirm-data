@@ -69,8 +69,8 @@ def medias(P, R, b, pages=40, mots=None):
 
 
 def regle(R, h, u="/"):   # pourquoi un site est écarté : règle écrite ou fichier illisible (aucune demande en plus)
-    ok = R.permis(f"https://{h}{u}"); r = R.permis.__defaults__[0].get(f"https://{h}")
-    print(f"ROBOTS {h} : permis {ok} ; illisible {getattr(r, 'disallow_all', None)} ; règles {str(r)[:500]!r}", flush=True)
+    ok = R.permis(f"https://{h}{u}"); r = R.robots.__defaults__[0].get(f"https://{h}")
+    print(f"ROBOTS {h} : permis {ok} ; illisible {getattr(r, 'refus', None)} ; règles {[(ok, x.pattern) for _, ok, x in getattr(r, 'regles', [])][:12]}", flush=True)
 
 
 B = "https://companies.govmu.org/cbrd/wp-content/uploads/"

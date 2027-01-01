@@ -137,7 +137,7 @@ def sources(R):   # (octets, nom, source, licence, statut, détail, région)
     for _ in range(4):   # le robots.txt du portail répond une fois sur deux
         if R.permis(u):
             break
-        R.permis.__defaults__[0].pop(TN, None); time.sleep(20)
+        R.robots.__defaults__[0].pop(TN, None); time.sleep(20)
     c = (lire(R, u) or b"").decode("utf-8", "replace"); F = sorted(set(re.findall(r"/dataset/[\w-]+/resource/[0-9a-f-]{36}/download/[^\"?]+", c)), key=lambda f: (0 if "giaithe" in f else 1 if "tamngung" in f else 2, f))
     print("[vn] Long An :", len(F), "fichiers", flush=True)
     for f in F:

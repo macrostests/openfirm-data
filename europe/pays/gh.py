@@ -221,7 +221,7 @@ def lire_tout(R):
         for r in csvx(get(DG + "2012%20List%20Of%20Licensed%20Hotels-1.csv", b",,20"), 1).to_dict("records"):
             lo = propre(r["Physical Location"]); ad = propre(r["Postal Address"]); add("Ghana Tourism Authority, hôtels licenciés 2012 (data.gov.gh)", CCBY, r["Name"], lieu=lo, x_adresse=", ".join(x for x in (lo, ad) if x), ville=ville(lo) or ville(ad), x_region=r["Region"].strip().title(), activite_brute="Hotel, " + r["Grade"] if r["Grade"] else "Hotel", x_chambres=r["Rooms"] if r["Rooms"].isdigit() else None)
 
-    for f in (registre, orc, gra, gipc, routes, fda, banque, energie, mines, marches, hotels):   # gra et sante restent hors lecture : ces deux sites ont répondu le 01.01.2027 une page inattendue à la place du fichier
+    for f in (registre, orc, gipc, routes, fda, banque, energie, mines, marches, hotels):   # gra et sante restent hors lecture : ces deux sites ont répondu le 01.01.2027 une page inattendue à la place du fichier
         n = len(L)
         try:
             f(); print(f"[gh] {f.__name__} : {len(L) - n} lignes", flush=True)
