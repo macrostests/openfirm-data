@@ -3,8 +3,12 @@ import json, re, subprocess, unicodedata, urllib.parse
 
 
 def texte(b, mode="-layout"):
-    open("/tmp/a.pdf", "wb").write(b); t = subprocess.run(["pdftotext", mode, "/tmp/a.pdf", "-"], capture_output=True).stdout.decode("utf-8", "replace")
-    return re.sub("[\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]", "", unicodedata.normalize("NFKC", t))
+    open("/tmp/a.pdf", "wb").write(b); t = subprocess.run(["pdftotext", *([mode] if mode else []), "/tmp/a.pdf", "-"], capture_output=True).stdout.decode("utf-8", "replace")
+    return re.sub("[\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff\ufffd\u0640\x08\xad]", "", unicodedata.normalize("NFKC", t))
+
+
+def cache(t):   # noms de personnes masqués avant tout affichage
+    return re.sub(r"((?:ا?ل?سي?د(?:ة|ات|ه|ين)?|سادة|اسم المالك|الشيخ)\s*/?\s*:?)(.{2,160}?)(?=بصفت|مال[كك]|نياب|أصحاب|اصحاب|ا ?لشرك|مفو|$)", r"\1 ### ", t)
 
 
 def sonde(R):
@@ -13,17 +17,12 @@ def sonde(R):
     T = lambda t: re.sub(r"\s+", " ", re.sub(r"(?s)<[^>]+>", " ", re.sub(r"(?s)<(script|style).*?</\1>", "", t)))
     B = "https://www.lloc.gov.bh"
     for p in ("الشروط والاحكام", "إخلاء المسؤولية"):
-        c, e, b = P.lire(B + "/page/" + urllib.parse.quote(p)); x = T(b.decode("utf-8", "replace")); i = x.rfind(p[:5], 0, len(x) // 2 + 1); print("##", p, c, len(x)); print(x[1800:6500])
-    for n in (3930, 3920, 3910, 3895, 3870, 3845, 3820, 3800, 3770, 3740, 3700, 3650, 3601, 3550, 3500, 3450, 3400, 3350, 3299, 3250, 3200, 3100, 3000, 2900, 2800):
-        try:
-            c, e, b = P.lire(f"{B}/OG/{n}.pdf", timeout=300)
-        except R.Refus as x:
-            print(n, x); break
-        except Exception as x:
-            print(n, type(x).__name__, str(x)[:100]); continue
-        if b[:4] != b"%PDF":
-            print("==", n, c, len(b), b[:60]); continue
-        t = texte(b); k = lambda r: len(re.findall(r, t))
-        print("==", n, c, len(b), t.count("\f"), "pages", len(t), "caractères ; وكيل", k("اسم الوكيل"), "; قيد", k("رقم قيد الوكالة"), "; سجل", k("السجل التجاري"), "; القيد", k("القيد رقم|رقم القيد"), "; تحويل", k("تحويل"), "; تصفية", k("تصفية"), "; ذمم", k("ذ\s?\.\s?م\s?\.\s?م"), "CR", k(r"\bCR\b"))
-        print("   ", [re.sub(r"[\s.]+", " ", l)[:110] for l in t[:12000].split("\n") if re.search("إعالن|إعلان|�إعالن|شرك|وكاالت|وكالات", l)][:12])
-        L = [l for l in t.split("\n") if "اسم الوكيل" in l]; print("   ", [re.sub(r"\s{2,}", "|", l) for l in L[:6]])
+        c, e, b = P.lire(B + "/page/" + urllib.parse.quote(p)); print("##", T(b.decode("utf-8", "replace"))[700:2100])
+    for n in (3920, 3845, 3700, 3550, 3450, 3299, 3200, 3100, 3000):
+        b = P.lire(f"{B}/OG/{n}.pdf", timeout=300)[2]
+        for m in ("", "-layout"):
+            t = texte(b, m); L = [i for i, x in enumerate(t.split("\f")) if re.search(r"القيد رقم|رقم القيد|قيد رقم", x)]; p = t.split("\f")
+            print("=====", n, m or "simple", "pages avec القيد", L[:30])
+            if L:
+                q = re.sub(r"[ \t]+", " ", p[L[len(L) // 2]] if n > 3000 else p[L[-1]]); q = re.sub(r"\n+", " / ", q) if not m else q
+                print(cache(q)[:2300 if not m else 1300])
