@@ -39,7 +39,7 @@ def bloc(R, P, u, motif, n=1500, data=None, k=1):
 
 
 def pdf(P, u, mode="-layout"):
-    import subprocess
+    import subprocess; subprocess.run("which pdftotext >/dev/null || (sudo apt-get -qq update && sudo apt-get -qq install -y poppler-utils) >/dev/null 2>&1", shell=True)
     c, e, b = P.lire(u, timeout=120); open("/tmp/x.pdf", "wb").write(b)
     t = subprocess.run(["pdftotext", mode, "/tmp/x.pdf", "-"], capture_output=True).stdout.decode("utf-8", "replace"); print(f"## {u} HTTP {c} {len(b)} o {b[:5]} ; {t.count(chr(12))} pages, {len(t)} caractères"); return t
 
@@ -54,19 +54,16 @@ def conditions(P, u):
 
 def sonde(R):
     P = R.Poli()
-    q = urllib.parse.quote
-    for u in ("https://www.gazacham.ps/", "https://www.bethlehem-chamber.org/", "https://www.pita.ps/ar/", "https://paltrade.org/en", "https://www.nablus-chamber.org/"):
-        conditions(P, u)
-    for p in (1, 70, 71):
-        b = P.lire(f"https://www.gazacham.ps/MembersDirectory/index?page={p}&typeCompany=" + q("شركة_مساهمة_عامة"))[2].decode("utf-8", "replace"); L = [[html.unescape(re.sub(r"<[^>]+>", "", x)).strip() for x in re.findall(r"(?is)<td[^>]*>(.*?)</td>", r)] for r in re.findall(r"(?is)<tr>(.*?)</tr>", b)]
-        print("Gaza page", p, len(L), [len(x) for x in L][:3], "numéros 56:", sum(x[0].startswith("56") for x in L if x), L[1][:7] if len(L) > 1 else None)
-    bloc(R, P, "https://www.bethlehem-chamber.org/members-directory/commercial", r'(?i)الأحدث|class="[^"]*(?:item|card|member|blocks?)[^"]*"[^>]*>(?=.{0,400}members-directory/)', 2500)
-    b = bloc(R, P, "https://www.bethlehem-chamber.org/members-directory/construction", r'members-directory/[^" ]*\d+\.html', 1500)
+    def post(**k):
+        b = P.lire("https://www.nablus-chamber.org/member.php?lang=0", data=urllib.parse.urlencode({"searchm": "", "activ": "-1", "JOB": "-1", "c_type": "-1", "class_can": "-1", "submit": "", **k}).encode())[2].decode("utf-8", "replace"); i = b.find("الأسم التجاري")
+        L = [[html.unescape(re.sub(r"<[^>]+>", "", x)).strip() for x in re.findall(r"(?is)<td[^>]*>(.*?)</td>", r)] for r in re.split(r"(?i)<tr", b[i:])[1:]]; L = [x for x in L if len(x) == 7]; print("Naplouse", k, len(b), len(L), L[0][:3] if L else None, L[-1][:3] if L else None, "préfixe société", sum(bool(re.match("شرك|الشرك", x[1])) for x in L)); return L
+    post(searchm="شركة"); post(searchm="شركه"); post(searchm="مؤسسة"); post(class_can="صناعي"); post(class_can="مقاولات")
+    b = bloc(R, P, "https://www.mopwh.ps/Constructions.aspx", r"(?i)<table|<form", 5000)
     if b:
-        L = sorted(set(re.findall(r'href="([^"]*members-directory/[^"]+)"', b.decode("utf-8", "replace")))); print("   liens", L[:40])
-    bloc(R, P, "https://www.nablus-chamber.org/member.php?lang=0", r"(?i)<table|نتائج|عدد", 2500, urllib.parse.urlencode({"searchm": "شركة", "activ": "-1", "JOB": "-1", "c_type": "-1", "class_can": "-1", "submit": ""}).encode())
-    t = P.lire("https://www.nablus-chamber.org/member.php?lang=0")[2].decode("utf-8", "replace"); print("   options", [re.findall(r'(?is)<select name="%s".*?</select>' % n, t)[0][:500] for n in ("JOB", "c_type", "class_can")], re.findall(r"(?is)function formValidation.*?</script>", t)[:1])
-    for u in ("https://infobank.bethlehem.ps/", "https://www.qalqiliachamber.org/", "https://www.salfeetchamber.org/", "https://www.jericho-chamber.org/", "https://www.jerusalemchamber.org/", "https://www.tubaschamber.org/", "https://www.rafahchamber.ps/", "https://www.khanyounis-chamber.ps/", "https://www.ngcham.ps/", "https://www.hebronsouthchamber.ps/", "https://www.pif.ps/", "https://www.moh.gov.ps/", "https://www.mot.gov.ps/", "https://www.mopwh.ps/", "https://www.palgbc.org/", "https://www.pcc.org.ps/", "https://www.pal-am.com/"):
-        voir(R, P, u, 20)
-    bloc(R, P, "https://www.pma.ps/", "(?i)<body", 3000)
-    t = P.lire("https://www.pcma.ps/")[2].decode("utf-8", "replace"); print("PCMA", [(urllib.parse.unquote(h)[-90:], re.sub(r"<[^>]+>", "", x).strip()[:60]) for h, x in re.findall(r'(?is)<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>', t) if re.search("الشركات|شركات|المرخص|الوسطاء|الوكلاء", x)][:60])
+        t = b.decode("utf-8", "replace"); print("   champs", re.findall(r'(?i)<(?:select|input|option|a)[^>]*(?:name|value|doPostBack)[^>]*>', t)[:60]); print("   tr", len(re.findall("(?i)<tr", t)))
+    b = bloc(R, P, "https://paltrade.org/exhibitor/en", "(?i)listing_item|class=.[a-z_]*exhib", 1500)
+    b = P.lire("https://paltrade.org/paltrade-members/en")[2].decode("utf-8", "replace"); print("PalTrade", b.count('paltrade_members_box'))
+    for k in range(2, 60):
+        b = P.lire(f"https://www.pita.ps/ar/Company/List?page={k}")[2].decode("utf-8", "replace"); n = len(set(re.findall(r"Company/Details/(\d+)", b)))
+        if n < 12:
+            print("PITA dernière page", k, n); break
