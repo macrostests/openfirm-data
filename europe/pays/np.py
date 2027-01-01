@@ -4,7 +4,7 @@ sociétés exclues des marchés (PPMO), industries enregistrées (Department of 
 import re, json, io, hashlib, collections, subprocess, urllib.parse
 
 net = lambda v: re.sub(r"\s+", " ", str(v or "")).strip()
-FORME = re.compile(r"(?i)\b(?:pvt|p\.?\s*v\.?\s*t|private|p\.?\s*ltd|ltd|limited|company|corporation|inc)\b")
+FORME = re.compile(r"(?i)\b(?:pvt|p\.?\s*v\.?\s*t|private|p\.?\s*ltd|ltd|limited|company|corporation|inc)\b|प्रा\.?\s*लि|प्रा\.?\s*ली|लिमिटेड|कम्पनी")
 LICENCE = "non précisée (publication officielle népalaise)"
 S_DOFE, S_NRB, S_PPMO, S_DOI = ("Department of Foreign Employment, agences de recrutement", "Nepal Rastra Bank, titulaires d'une licence de change",
                                 "Public Procurement Monitoring Office, entreprises exclues des marchés", "Department of Industry, Industrial Statistics")
@@ -31,6 +31,8 @@ def ville(a):
     if m: return m.group(1).strip()
     for d in DISTRICTS:
         if re.search(r"(?i)\b" + d + r"\b", a): return d
+    for d, v in (("Tanahu", "Tanahun"), ("Bardia", "Bardiya"), ("Kavre", "Kavrepalanchok"), ("Dhanusa", "Dhanusha"), ("Chitawan", "Chitwan"), ("Sindhupalchowk", "Sindhupalchok"), ("Illam", "Ilam"), ("Pokhara", "Pokhara"), ("Birgunj", "Birgunj"), ("Biratnagar", "Biratnagar")):
+        if re.search(r"(?i)\b" + d + r"\b", a): return v
     return None
 
 
@@ -80,8 +82,8 @@ def nrb(P):
 def ppmo(P):
     j = json.loads(P.lire("https://blacklist.ppmo.gov.np/api/info/company-list")[2])["data"]; print(f"[np] PPMO : {len(j)} lignes", flush=True)
     for q in j:
-        n = net(q.get("company_name"))
-        if len(n) < 4 or re.search(r"(?i)\bJ\.?V\b|joint venture|/", n): continue
+        n = re.sub(r"^श्री\s+", "", net(q.get("company_name")))
+        if len(n) < 4 or re.search(r"(?i)\bJ\.?V\b|joint venture|/|जे\.?\s*भी|जे\.?\s*वी|संयुक्त उपक्रम", n): continue
         soc = bool(FORME.search(n)); a = net(q.get("address")); v = re.sub(r"\D", "", str(q.get("vat_pan_no") or ""))
         yield {"nom": n, "statut": "autre", "ville": ville(a), "activite_brute": net(q.get("procurement_category")) or None, "source": S_PPMO, "x_adresse": a or None, "x_pan": v if soc and len(v) == 9 else None}
 
@@ -95,11 +97,12 @@ def doi(P):
                 for l in tb:
                     o = serre(l)
                     if len(o) < 5 or not re.fullmatch(r"\d{1,4}\.?", o[0]): continue
-                    for r in (1, 2):   # certaines années donnent le propriétaire d'abord : la colonne de la société est celle qui porte la forme
+                    deux = bool(re.search(r"(?i)(?:ltd|limited)\.?$", o[2]))   # certaines années donnent le propriétaire d'abord, parfois une société : la seconde colonne est alors la bonne
+                    for r in ((2,) if deux else (1, 2)):
                         nom = re.sub(r"(?i)((?:pvt|p)\.?\s*\.?\s*ltd\.?).*$", r"\1", o[r])
                         if re.search(r"[\u0900-\u097f]|\(cid|\d{4}|[^\x00-\x7f]|(?i:\b(?:mr|ms|mrs|dr|incl)\b)", nom) or not re.search(r"[A-Za-z]{3}", nom): continue
                         if not re.search(r"(?i)(?:ltd|limited)\.?$", nom) or len(cle(nom)) < 6: continue
-                        a = o[r + 1] if re.fullmatch(r"[A-Za-z .,()/0-9-]{4,60}", o[r + 1]) else None
+                        a = o[r + 1] if re.fullmatch(r"[A-Za-z .,()/0-9-]{4,60}", o[r + 1]) and re.search(r"[A-Za-z]{3}", o[r + 1]) and not FORME.search(o[r + 1]) else None
                         k += 1; yield {"nom": nom, "statut": "autre", "ville": ville(re.sub(r"-\s", "", a or "")), "activite_brute": None, "source": S_DOI, "individuelle": False, "x_adresse": a}
                         break
         print(f"[np] DOI {n} : {k} sociétés", flush=True)
@@ -135,7 +138,13 @@ def construit(R, P):
 
 def sonde(R):
     outils(); P = R.Poli(); d = construit(R, P)
-    for s, g in d.groupby("source"): print("\n##", s); print(g[["numero", "nom", "statut", "ville", "x_adresse"]].sample(min(22, len(g)), random_state=1).to_string())
-    c, e, b = P.lire(FX[0])
-    import pdfplumber
-    with pdfplumber.open(io.BytesIO(b)) as z: print(z.pages[0].extract_text()[:2500])
+    for s, g in d.groupby("source"): print("\n##", s); print(g[["numero", "nom", "statut", "ville", "x_adresse"]].sample(min(15, len(g)), random_state=2).to_string())
+
+
+def recolte(R):
+    outils(); d = construit(R, R.Poli())
+    if len(d) < 6000 or d["source"].nunique() < 4:
+        raise RuntimeError("np : listes incomplètes, rien n'est écrit")
+    d = R.avec_ancienne("np", d)
+    R.ecrire("np", d, {"source": "Listes officielles népalaises (DoFE, Nepal Rastra Bank, PPMO, Department of Industry)", "licence": LICENCE, "lu_le": "2027-01-01", "partiel": True,
+                       "note": "Base partielle : le registre (Office of the Company Registrar) a fermé sa recherche publique. Statut inconnu pour les industries et les entreprises exclues des marchés ; « actif » = licence en cours. Avec les titulaires de contrats de la Banque mondiale et les LEI de la base d'avant."})
