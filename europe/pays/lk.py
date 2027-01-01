@@ -20,26 +20,14 @@ def sonde(R):
             print("##", type(x).__name__, str(x)[:100], u[:120], flush=True)
         return b""
     D = "https://documents.gov.lk"
-    b = v(D + "/"); t = b.decode("utf-8", "replace")
-    print(re.sub(r"\s+", " ", re.sub(r"(?s)<svg.*?</svg>|class=\"[^\"]*\"", " ", t))[1500:6500])
-    for j in sorted(set(re.findall(r"/_next/static/[\w./~-]+\.js", t))):
-        x = v(D + j).decode("utf-8", "replace")
-        for m in list(re.finditer(r"""(?:push|replace|href|fetch|get|post|assign|url)\s*[(:=]\s*[`"']/[^`"'\s]{1,120}|createServerReference\)?\([^)]{10,140}\)|.{60}file-proxy.{60}|.{60}[Gg]azette.{80}""", x))[:25]:
-            print("      ", m.group(0)[:200])
-    for u in (D + "/en", D + "/home", D + "/gazettes"):
-        b = v(u); print("   ", txt(b.decode("utf-8", "replace"))[:400], [x for x in liens(b, u) if "_next" not in x and "file-proxy" not in x][:40])
-    b = v("https://raw.githubusercontent.com/lanka-data-layer/archive-gazettes/main/metadata/documents/2026.jsonl", 400000); L = b.decode("utf-8", "replace").split("\n")
-    print("   archive", L[0][:900] if L else None, collections.Counter(urllib.parse.urlsplit(x).netloc + re.sub(r"\d+", "9", urllib.parse.urlsplit(x).path)[:60] for x in re.findall(r'"(https?://[^"]+)"', b.decode("utf-8", "replace"))).most_common(8))
-    u = "https://www.srilankabusiness.com/exporters-directory/"; b = v(u); C = sorted(set(x for x in liens(b, u) if re.search(r"/exporters-directory/[\w-]+/?$", x))); print("   edb rubriques", len(C), C[:60])
-    for u in C[:2]:
-        b = v(u); t = b.decode("utf-8", "replace"); L = [x for x in liens(b, u) if "company-profiles" in x]; print("    ", len(L), len(set(L)), [x for x in liens(b, u) if "page" in x.lower()][:8]); i = t.find("company-profiles"); print(re.sub(r"\s+", " ", t[max(0, i - 900):i + 900]))
-        q = (L or [None])[0]
-    if q:
-        t = v(q).decode("utf-8", "replace"); i = t.find("<h1"); print("   fiche", MAIL.sub("(x)", txt(t[i:]))[:2500])
-    b = v("https://cdn.prod.website-files.com/666d0695ca3ba7fa496a5068/68b7c064ac304cf140769e97_Retail%20Pharmacy%20Licences%20Valid%20from%20Sep%202025%20(1).xlsx")
-    if b:
-        for n, d in R.pd.read_excel(io.BytesIO(b), sheet_name=None, header=None, dtype=str).items():
-            print("   nmra", n, d.shape); print(d.head(6).to_string()[:1800])
+    subprocess.run("which pdftotext || (sudo apt-get update -qq && sudo apt-get install -yqq poppler-utils)", shell=True, stdout=subprocess.DEVNULL)
+    u = D + "/web/gazettes"; b = v(u); t = b.decode("utf-8", "replace"); print("   texte", txt(t)[:1500]); print("   ", [x for x in liens(b, u) if "_next" not in x and "/web/" not in x][:30])
+    for x in re.findall(r"(?s)<script>self\.__next_f\.push\((.*?)\)</script>", t)[-12:]:
+        print("   rsc", len(x), x[:1500])
+    for k in sorted(set(re.findall(r"/_next/static/[\w./~-]+\.js", t))):
+        x = v(D + k).decode("utf-8", "replace")
+        for m in list(re.finditer(r"""/api/[\w/${}.?=&-]{2,120}|createServerReference\)?\([^)]{10,200}\)|.{80}content-file-proxy.{120}""", x))[:25]:
+            print("      ", m.group(0)[:260])
     for u in ("https://rda.gov.lk/images/publications/registered_suppliers_2026/Goods_Services/2026_05_13_Goods_and_Services.pdf", "https://rda.gov.lk/images/publications/registered_suppliers_2025/Province_Vise/Western_Province.pdf"):
         b = v(u, 60000000)
         if b[:4] == b"%PDF":
