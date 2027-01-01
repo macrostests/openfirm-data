@@ -30,10 +30,8 @@ def voir(P, u, motif=None, n=60, lignes=40):
 
 
 def sonde(R):
-    P = R.Poli()
-    voir(P, "https://www.ine.st/phocadownload/userupload/Documentos/Informacoes_Estatisticas/Economia/" + urllib.parse.quote("Estatísticas de Empresa/Estatisticas das Empresas_2007.pdf"), lignes=60)
-    voir(P, "https://www.ine.st/phocadownload/userupload/Documentos/Noticias/Relatorio%20%20RE2020_final_v06_Final_decinel_25-10-2021_revisadoFinal.pdf", lignes=60)
-    voir(P, "https://www.ine.st/", "empres|econom|document|public")
-    voir(P, "https://www.anp-stp.gov.st/", "contrat|bloc|operad|empres|regist|licen|public")
-    for u in ("https://www.bcstp.st/", "https://www.cciastp.st/", "https://ccias.st/", "https://rstp.st/", "https://financas.gov.st/", "https://www.apci.gov.st/", "https://apci.st/", "https://eiti.st/", "https://www.ager-stp.org/", "https://ager.st/", "https://justica.gov.st/", "https://www.governo.st/"):
-        voir(P, u, "empres|regist|list|supervis|contrat|adjudic|instituic|operador|licen|associad", 40)
+    P = R.Poli(); B = "https://www.bcstp.st/"
+    for u in ("Instituicoes-Financeiras-Detalhes?cod=BAN", "Instituicoes-Financeiras-Detalhes?cod=SEG", "Banco-Central?x=SwLgBoNpb/7IcYkZfC6Zcg==&&z=e7pHX56moyeeYqrLxTGFBQ==", "Banco-Central?x=SwLgBoNpb/7IcYkZfC6Zcg==&&z=Ft6aHkJxxl7VxDTedDmr2Q=="):
+        b = voir(P, B + u, "Detalhes|pdf|Instituic", 40).decode("utf-8", "replace"); t = txt(b); print("CORPS", len(t), t[1500:5500])
+    for u in ("https://www.anp-stp.gov.st/publicacoes/", "https://www.ine.st/index.php/informacoes-estatisticas/economia", "https://www.ine.st/index.php/publicacao/documentos", "https://ager.st/"):
+        voir(P, u, "empres|contrat|list|pdf|category|registo|operador", 60)
