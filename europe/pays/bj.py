@@ -1,65 +1,97 @@
-"""Bénin : sources officielles (DGI, marchés publics, ministères)."""
-import json, re, urllib.parse
+"""Bénin : noms commerciaux publiés par l'OAPI (BOPI NC, déposants au Bénin) et attributions du portail des marchés publics. Le registre (monentreprise.bj) reste fermé."""
+import json, re, time, unicodedata, urllib.parse
+
+OAPI, MP = "OAPI, Bulletin officiel de la propriété industrielle (noms commerciaux)", "Portail des marchés publics du Bénin (attributions)"
+MOT = r"(?i)\b(s\.?\s?a\.?\s?r\.?\s?l|s\.?u\.?a\.?r\.?l|suarl|s\.?a\.?s?\.?u?|g\.?i\.?e|sci|snc|gmbh|ltd|limited|inc|llc|corp|soci[ée]t[ée]s?|soc|ste|sté|ets?|[ée]ts|[ée]tablissements?|entreprises?|group|groupe|groupement|cabinet|bureau|agence|compagnie|company|cie|consult\w*|services?|b[ée]nin\w*|africa\w*|africain\w*|afrique|afric|international\w*|btp|construct\w*|technolog\w*|tech|solutions?|industr\w*|trading|global|general\w*|général\w*|assurances?|banque|bank|association|ong|fondation|[ée]glise|minist[èe]re|[ée]cole|institut\w*|universit[ée]\w*|facult[ée]|centre|center|coop[ée]rati\w*|f[ée]d[ée]ration|union|mutuelle|clinique|pharmacie|laboratoire\w*|h[ôo]tel|restaurant|imprimerie|librairie|boulangerie|garage|ferme|energ\w*|[ée]nergie\w*|agro\w*|distribution|transport\w*|logisti\w*|import\w*|export\w*|media|digital|design|studio|academy|acad[ée]mie|multi\w*|holding|invest\w*|immobili\w*|engineering|ing[ée]nierie|g[ée]nie|travaux|[ée]quipements?|securit[ey]|s[ée]curit[ée]|food|fils|fr[èe]res)\b"
 
 
-def texte(b):
+def cle(s):
+    s = unicodedata.normalize("NFD", s or "").encode("ascii", "ignore").decode().upper()
+    return re.sub(r"[^A-Z0-9]", "", re.sub(r"\b(S\.?A\.?R\.?L\.?U?|S\.?U\.?A\.?R\.?L|S\.?A\.?S?U?)\.?$", "", s.strip()))
+
+
+def net(s):
+    return re.sub(r"\s+", " ", s or "").strip(" \"'«»“”,;:-")
+
+
+def lignes(t):   # une entrée : titre (nom commercial), « Dép. le … sous le n° … par déposant, adresse (pays) », lieu et genre d'activités
+    R = []; avant = 0
+    for m in re.finditer(r"Dép\.?\s+le\s+(\d\d/\d\d/\d{4})\s+sous\s+le\s+n°\s*(\d{8,12})\s+par\s+(.{3,500}?)Lieu\s+d['’]activités\s*:\s*(.{0,80}?)\s*Genre\s+d['’]activités\s*:\s*(.{0,600}?)(?=N°\s+d.enregistrement|\n\s*\n|Dép\.?\s+le|$)", t, re.S):
+        x = net(m.group(3))
+        if re.search(r"\(\s*BJ\s*\)|\bb[ée]nin\)?\s*$", x, re.I) or re.fullmatch(r"(?i)(r[ée]publique du )?b[ée]nin.?", net(m.group(4))) and not re.search(r"\(\s*[A-Z]{2}\s*\)", x):
+            d = t[max(avant, m.start() - 260):m.start()]; d = re.split(r"N°\s+d.enregistrement\s*:?\s*\d+|BOPI\s+\d+\s*NC/\d{4}|NOMS COMMERCIAUX|(?<=[.;])\s*\n", d)[-1]; d = re.split(r"\n\s*\n", d.strip())[-1]
+            R.append((m.group(2), m.group(1), net(d), x, net(m.group(5))))
+        avant = m.end()
+    return R
+
+
+def texte_page(b):
     import html as H
-    x = b.decode("utf-8", "replace"); x = re.sub(r"(?s)<(script|style)\b.*?</\1>", " ", x)
-    return re.sub(r"\s+", " ", H.unescape(re.sub(r"<[^>]+>", " ", x))).strip()
+    x = b.decode("utf-8", "replace"); i = x.find("<body"); x = re.sub(r"(?s)<(script|style|nav|title)\b.*?</\1>", " ", x[max(i, 0):])
+    return H.unescape(re.sub(r"[ \t]+", " ", re.sub(r"<[^>]+>", " ", re.sub(r"(?i)<br[^>]*>|</(?:p|div|h\d|li)>", "\n", x))))
 
 
-def chaines(R, H):   # serveurs qui n'envoient pas leur certificat intermédiaire : vérification entière, intermédiaire pris à l'adresse écrite dans le certificat
-    import urllib.request
-    C = {}
-    for h in H:
-        try:
-            C[h] = R.contexte_chaine(h)
-        except Exception as x:
-            print("chaîne", h, type(x).__name__, str(x)[:150])
-    vrai = urllib.request.urlopen
-    def ouvrir(q, *a, **k):
-        u = q.full_url if hasattr(q, "full_url") else q; h = urllib.parse.urlsplit(u).netloc
-        if h in C: k["context"] = C[h]
-        return vrai(q, *a, **k)
-    urllib.request.urlopen = ouvrir
+def oapi(P, R, essai=False):
+    import subprocess
+    T = []; vus = set()
+    for a in ("2025", "2026", "2027"):
+        c, e, b = P.lire(f"https://oapi.int/wp-json/wp/v2/media?per_page=100&_fields=source_url,mime_type&search=NC{a}")
+        vus |= {z["source_url"] for z in json.loads(b) if re.search(r"/(?:BOPI_)?\d\dNC20\d\d[^/]*\.pdf$", z["source_url"])}
+    U = sorted(vus); print("BOPI en PDF :", len(U))
+    for u in U[-1:] if essai else U:
+        c, e, b = P.lire(u, timeout=300)
+        if c != 200 or b[:4] != b"%PDF":
+            print("  sans PDF", c, u[-20:]); continue
+        open("/tmp/oapi.pdf", "wb").write(b); R._pdf_texte(b)   # installe pdftotext au besoin
+        t = subprocess.run(["pdftotext", "/tmp/oapi.pdf", "-"], capture_output=True, check=True).stdout.decode("utf-8", "replace"); L = lignes(t); T += [(*l, u) for l in L]; print("  ", u[-16:], len(re.findall(r"sous\s+le\s+n°", t)), "noms,", len(L), "au Bénin")
+    B = "http://siege.oapi.int/oapibopi/"; c, e, b = P.lire(B); N = list(dict.fromkeys(re.findall(r'href="(publication/nc/[^"]+)"', b.decode("utf-8", "replace")))); print("BOPI en pages :", len(N))
+    for l in N[8:9] if essai else N:
+        u = B + l.strip("/") + "/"; c, e, b = P.lire(u); s = b.decode("utf-8", "replace"); n = max([int(q) for q in re.findall(r'href="\./(\d+)/"', s)] + [0]); t = ""
+        c, e, b = P.lire(u + f"{min(n, 2)}/") if n else (0, 0, b""); n = max([n] + [int(q) for q in re.findall(r'href="\.\./(\d+)/"', b.decode("utf-8", "replace"))]); k = 0
+        for i in range(2, (12 if essai else n + 1)):
+            c, e, b = P.lire(u + f"{i}/")
+            if c == 200: k += 1; t += texte_page(b) + "\n"
+        t = re.sub(r"(?m)^.*(?:Table of Contents|Bulletin Officiel de la Propri|BOPI \d+\s*NC).*$", "", t)
+        L = lignes(t); T += [(*q, u) for q in L]; print("  ", l, k, "pages sur", n, ";", len(re.findall(r"sous\s+le\s+n°", t)), "noms,", len(L), "au Bénin", flush=True)
+        if essai: print(t[2500:4500])
+    return T
+
+
+def marches(P):
+    L = []
+    for t in ("provisoire", "definitive"):
+        p = 0
+        while True:
+            c, e, b = P.lire(f"https://api.marches-publics.bj/v2/api/portail/avisattributions?page={p}&size=100&search=&type={t}&startedAt=1230768000000&endedAt={int(time.time() * 1000)}")
+            j = json.loads(b); L += [(z.get("attriRaisonsocial"), z.get("attriDatepub")) for z in j["content"]]; p += 1
+            if j["last"] or p > 200:
+                break
+        print("attributions", t, j["totalElements"])
+    return L
+
+
+def tout(P, R, essai=False):
+    S = {}
+    for n, d, titre, x, act, u in oapi(P, R, essai):
+        q = net(re.split(r",", x)[0]); org = bool(re.search(MOT, q)) or cle(q) == cle(titre)
+        if not org and (not titre or len(titre) > 120 or set(cle(w) for w in titre.split()) <= set(cle(w) for w in q.split())):
+            continue   # le nom commercial n'est que le nom d'une personne : écarté
+        nom = q if org else titre; v = re.search(r"([A-ZÉÈÀÔÎÇa-zéèàôîç' -]{3,40})\s*\(\s*BJ\s*\)", x); v = net(re.sub(r"(?i)\bB\.?P\.?\b.*", "", v.group(1))) if v else None
+        S.setdefault(cle(nom), dict(numero="NC-" + n, nom=nom, ville=v.title() if v else None, activite_brute=act[:300] or None, source=OAPI, licence="licence non précisée (« All rights reserved by OAPI »)", individuelle=not org, x_nom_commercial=titre if org and titre and len(titre) < 120 and cle(titre) != cle(nom) else None, x_date_depot_nom="-".join(d.split("/")[::-1])))
+    for nom, d in marches(P):
+        nom = net(nom)
+        if not 2 < len(nom) < 90 or not re.search(MOT, nom) or re.search(r"(?i)infructueu|sans suite|n[ée]ant|\blots?\b|attribu", nom):
+            continue
+        import hashlib
+        S.setdefault(cle(nom), dict(numero="MP-" + hashlib.sha1(cle(nom).encode()).hexdigest()[:12], nom=nom, ville=None, source=MP, licence="licence non précisée", individuelle=False))
+    S.pop("", None); d = R.pd.DataFrame(list(S.values()))
+    d["pays"] = "bj"; d["id"] = "bj:" + d["numero"]; d["statut"] = "autre"
+    for c in ("date_debut", "date_fin", "code_postal"): d[c] = None
+    f = d["nom"].str.extract(r"(?i)\b(S\.?A\.?R\.?L\.?U?|S\.?A\.?S\.?U?|S\.?A|G\.?I\.?E|S\.?C\.?I|ONG)\.?\s*$")[0]; d["forme_brute"] = f.str.replace(".", "", regex=False).str.upper().replace({"SARL": "SARL", "SARLU": "SARL unipersonnelle"})
+    d = d.drop_duplicates("id"); print(len(d), "sociétés ;", d["source"].value_counts().to_dict(), d["individuelle"].value_counts(dropna=False).to_dict(), "villes", int(d["ville"].notna().sum()))
+    return d
 
 
 def sonde(R):
-    chaines(R, ["www.impots.finances.gouv.bj", "impots.finances.gouv.bj", "jnmp.marches-publics.bj", "www.marches-publics.bj"])
-    P = R.Poli()
-    def v(u, n=400, l=40, motif="."):
-        try:
-            c, e, b = P.lire(u, timeout=60)
-        except R.Refus as x:
-            print("REFUS", u, x); return b""
-        except Exception as x:
-            print("ERR", u, type(x).__name__, str(x)[:150]); return b""
-        print("==", c, u, len(b), e.get("Content-Type"), e.get("Last-Modified"))
-        if "html" in (e.get("Content-Type") or ""):
-            x = b.decode("utf-8", "replace"); print("  T:", texte(b)[:n])
-            L = list(dict.fromkeys(re.findall(r'(?:href|action|src|data)=["\']([^"\']+)["\']', x))); print("  L:", len(L), [q[:130] for q in L if re.search(motif, q, re.I) and not re.search(r"\.(css|png|jpg|svg|ico|woff2?)", q)][:l])
-        elif b[:4] == b"%PDF":
-            try:
-                t = R._pdf_texte(b); print("  PDF:", t.count("\f"), "pages", len(t), "car ; IFU", len(re.findall(r"\b[0-9]{13}\b", t)), "SARL", len(re.findall(r"SARL|S\.A", t))); print(t[:n])
-            except Exception as x: print("  PDF ERR", x)
-        else:
-            print("  B:", b[:n])
-        return b
-    A = "https://api.marches-publics.bj/v2/api/"; O = "https://api.marches-publics.bj/api/"
-    def j(u, n=2500):
-        b = v(u, 10)
-        try:
-            z = json.loads(b); print("   ", {k: w for k, w in z.items() if k not in ("content",)} if isinstance(z, dict) else len(z)); c = z.get("content") or z if isinstance(z, dict) else z; print("   ", json.dumps(c[0] if isinstance(c, list) and c else c, ensure_ascii=False)[:n])
-        except Exception as e: print("   ?", e, b[:200])
-    import time
-    M = lambda a: int(time.mktime((a, 1, 1, 0, 0, 0, 0, 0, 0)) * 1000)
-    for t in ("provisoire", "definitive"):
-        j(A + f"portail/avisattributions?page=0&size=2&search=&type={t}&startedAt={M(2018)}&endedAt={M(2027)}"); j(A + f"portail/avisattributions?page=0&size=2&search=&type={t}&startedAt=-1&endedAt=-1", 300); j(A + f"portail/avisattributions/stat?search=&type={t}", 500)
-    for u in ("portail/journaux?page=0&size=600&search=",):
-        b = v(A + u, 10); J = json.loads(b)["content"]; F = [(z["title"], (z.get("attachedFile") or {}).get("size"), (z.get("attachedFile") or {}).get("url"), (z.get("publishedAt") or "")[:10]) for z in J]
-        print(len(F), "Mo total", sum(f[1] or 0 for f in F) // 10**6, [(f[0][-8:], (f[1] or 0) // 10**6, f[3]) for f in F][::12])
-        for f in [F[0], F[len(F) // 4], F[len(F) // 2], F[-5]]:
-            b = v("https://api.marches-publics.bj/v2/" + f[2], 100)
-            if b[:4] == b"%PDF":
-                t = R._pdf_texte(b); print("  ##", f, len(b), len(t), "attributaire", len(re.findall(r"(?i)attributaire", t)), "IFU", len(re.findall(r"\b[0-9]{13}\b", t)), "pages", t.count("\f"))
-                for m in list(re.finditer(r"(?i)attributaire", t))[2:12:4]: print("  ..", t[max(0, m.start() - 300):m.end() + 600])
+    d = tout(R.Poli(), R, True)
+    for q, g in d[d.individuelle == False].groupby("source"): print(q, g.drop(columns=["id", "pays", "statut", "licence"]).head(25).to_dict("records"))
