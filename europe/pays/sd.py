@@ -13,17 +13,8 @@ def corps(b, motif=None, n=3000):   # texte utile d'une page, après le menu
 
 
 def sonde(R):
-    T = _td(); P = R.Poli(); v = lambda *a: T.voir(R, P, *a)
-    import subprocess, collections
-    for i in (153, 134, 127, 18, 19, 20):
-        try:
-            c, e, b = P.lire(f"https://moj.gov.sd/files/download/{i}", timeout=300)
-        except Exception as x:
-            print("ERR", i, str(x)[:120]); continue
-        print("==", i, c, len(b), e.get("Content-Type"), e.get("Content-Disposition"), b[:8])
-        if b[:4] == b"%PDF":
-            t = R._pdf_texte(b); open("/tmp/x.pdf", "wb").write(b); print("pages", t.count("\f"), "car", len(t), "شركة", t.count("شركة"), "ltd", len(re.findall(r"(?i)\bltd|limited", t)))
-            print(t[2000:4500]); print("...", t[len(t) // 2:len(t) // 2 + 2000])
-            print(subprocess.run(["pdfimages", "-list", "/tmp/x.pdf"], capture_output=True, text=True).stdout[:600])
-    for u in ("content/authorized-exchange-bureaus", "content/operating-banks-sudan", "commercial-bank-locator"):
-        b = v("https://cbos.gov.sd/en/" + u, 50, 10, "page=|upload|files"); x = b.decode("utf8", "replace"); print(x.count("<tr"), x.count("views-row")); i = x.find("<table"); print(corps(b[i if i > 0 else 0:] if i > 0 else b, None, 3000)); print(corps(b, "Operating Banks", 2500))
+    T = _td(); P = R.Poli()
+    for u in ("en/content/authorized-exchange-bureaus", "en/content/operating-banks-sudan", "en/commercial-bank-locator", "ar/commercial-bank-locator", "en/branch-locator"):
+        c, e, b = P.lire("https://cbos.gov.sd/" + u); x = b.decode("utf8", "replace"); i = x.find("region-content"); print("=====", u, c, len(x), i); print(corps(x[i:].encode(), None, 2500)[1]); print(re.sub(r"\s+", " ", x[i:i + 2500]))
+        print([(h, re.sub("<[^>]+>", "", t).strip()) for h, t in re.findall(r'(?s)<a [^>]*href="([^"]+)"[^>]*>(.*?)</a>', x[i:])][:30])
+    x = P.lire("https://cbos.gov.sd/en")[2].decode("utf8", "replace"); print([(h, re.sub("<[^>]+>", "", t).strip()[:60]) for h, t in re.findall(r'(?s)<a [^>]*href="([^"]+)"[^>]*>(.*?)</a>', x) if re.search("(?i)financ|institution|compan|copy", t)])
