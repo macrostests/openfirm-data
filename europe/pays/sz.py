@@ -174,6 +174,6 @@ def recolte(R):
     except Exception as x:
         if "404" not in str(x) and "NoSuchKey" not in str(x):
             raise
-    R.ecrire("sz", d, {"source": S_REG + " ; FSRA ; ESCCOM", "licence": LIC, "lu_le": time.strftime("%Y-%m-%d"), "registre": True, "partiel": False,
+    R.ecrire("sz", d, {"source": S_REG + " ; FSRA ; ESCCOM", "licence": LIC, "lu_le": time.strftime("%Y-%m-%d"), "registre": True, "partiel": True,
                        "note": f"noms, états et dates du registre tels que publiés ; la dernière inscription publiée est du {derniere} : rien de plus récent. Le registre en ligne ne donne ni numéro ni radiation : état « autre » sauf licence en cours ; numéro tiré du nom ; les noms seulement réservés sont écartés"})
     L.fini()
