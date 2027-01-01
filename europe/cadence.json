@@ -1877,5 +1877,12 @@
   "donne": [
    "es"
   ]
+ },
+ "de-details": {
+  "freq": "jamais",
+  "registre": "Allemagne : adresse, tribunal et registre (copie OffeneRegister, état fin 2018) ; à refaire seulement si la source change",
+  "donne": [
+   "de"
+  ]
  }
 }
