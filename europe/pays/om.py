@@ -33,14 +33,17 @@ class Navigateur:   # liste « Sociétés inscrites », ouverte par le bouton pu
     def __init__(self, R, langue):
         assert all(R.permis("https://etendering.tenderboard.gov.om/product/" + x) for x in ("publicDash", "ReportAction")), "robots.txt"
         self.R = R; self.p, self.n, self.g = R._chrome(); g = self.g; g.set_default_timeout(90000)
-        g.goto(TB, wait_until="domcontentloaded"); g.wait_for_timeout(3000)
-        if langue == "LTR":
+        try:
+            g.goto(TB, wait_until="domcontentloaded"); g.wait_for_timeout(3000)
+            if langue == "LTR":
+                with g.expect_navigation(wait_until="domcontentloaded"):
+                    g.locator("[onclick*=\"homePageLang('LTR')\"]:visible").first.click()
+                g.wait_for_timeout(3000)
             with g.expect_navigation(wait_until="domcontentloaded"):
-                g.locator("[onclick*=\"switchLangauge('LTR')\"]:visible").first.click()
-            g.wait_for_timeout(3000)
-        with g.expect_navigation(wait_until="domcontentloaded"):
-            g.locator("[onclick*='getRegVendors']").first.click()
-        self.controle()
+                g.locator("[onclick*='getRegVendors']").first.click()
+            self.controle()
+        except Exception:
+            self.fin(); raise
 
     def controle(self):
         g = self.g
@@ -50,7 +53,7 @@ class Navigateur:   # liste « Sociétés inscrites », ouverte par le bouton pu
                 break
             g.wait_for_timeout(1000)
         if mal or "getProcActivities(" not in t:
-            self.fin(); raise RuntimeError(f"page inattendue, {len(t)} signes, {mal[:3]}, {g.url.split('?')[0] if not g.is_closed() else ''} : arrêt")
+            raise RuntimeError(f"page inattendue, {len(t)} signes, {mal[:3]}, {g.url.split('?')[0] if not g.is_closed() else ''} : arrêt")
         self.t = t
 
     def page(self, k):
@@ -62,7 +65,11 @@ class Navigateur:   # liste « Sociétés inscrites », ouverte par le bouton pu
         self.controle(); return lignes_tb(self.t)
 
     def fin(self):
-        self.n.close(); self.p.stop()
+        for f in (self.n.close, self.p.stop):
+            try:
+                f()
+            except Exception:
+                pass
 
 
 PERSONNES = {"عقود المركبات", "صاحب العقار", "صاحب أعمال حرة", "Vehicle Contracts", "Vehicle Contract", "Property Owner", "Freelancer"}
@@ -223,16 +230,11 @@ def assembler(R, pages=None, fiches=None):
 
 
 def sonde(R):
-    N = Navigateur(R, "RTL"); g = N.g
-    for tour in ("liste", "accueil"):
-        if tour == "accueil":
-            g.goto(TB, wait_until="load"); g.wait_for_timeout(3000)
-        print(tour, g.evaluate("()=>[typeof switchLangauge, typeof switchLanguage, [...document.querySelectorAll('a')].filter(a=>/LTR|nglish|ENGLISH/.test(a.outerHTML)).map(a=>a.outerHTML.replace(/\\s+/g,' ').slice(0,330)+' VISIBLE '+(a.offsetParent!==null))]"))
-        t = g.content()
-        for m in re.finditer(r"(?i)function\s+\w*lang\w*\s*\(|CTRL_STRDIRECTION", t):
-            print("  ", re.sub(r"\s+", " ", t[max(0, m.start() - 80):m.start() + 420]))
-        print("  scripts", re.findall(r'<script[^>]+src="([^"]+)"', t))
-    N.fin()
+    try:
+        L = lire_tb(R, "LTR", 2); print(list(L.values())[:6])
+    except Exception as x:
+        print("LTR", type(x).__name__, str(x)[:300])
+    S = lire_madayn(R, R.Poli(), 1, 30); d = R.pd.DataFrame(list(S.values())); print(d.notna().sum().to_dict()); print(d[[c for c in d if c != "source"]].head(12).to_string(max_colwidth=28)); print(d["x_zone"].value_counts().to_dict())
 
 
 def recolte(R):
