@@ -17,7 +17,11 @@ def voir(P, u, n=700, motif="", m=60):
 
 
 def sonde(R):
-    P = R.Poli(); B = "https://pristineparadisepalau.com"; voir(P, B + "/website-terms-use/", 9000, "zzz")
-    t = P.lire(B + "/directory/")[2].decode("utf8", "replace"); i = t.find("7-Eat"); print(t[i - 1500:i + 1500])
-    for u in ["https://mfed.gov.ki/node/129", "https://mfed.gov.ki/node/139"]:
-        voir(P, u, -2500, r"files/.*\.(pdf|xls|doc)")
+    import subprocess
+    P = R.Poli(); t = P.lire("https://pristineparadisepalau.com/website-terms-use/")[2].decode("utf8", "replace")
+    x = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", re.sub(r"(?is)<(script|style|header|nav|svg).*?</\1>", " ", t)))
+    for k in range(0, min(len(x), 12000), 1000):
+        print(x[k:k + 1000])
+    for u in ["https://mfed.gov.ki/sites/default/files/2025-07/Annual%20procurement%20report%202024%20signed%20ver6.pdf", "https://mfed.gov.ki/sites/default/files/2025-06/2023%20Government%20procurement%20report.pdf"]:
+        c, e, b = P.lire(u); open("/tmp/x.pdf", "wb").write(b); t = subprocess.run(["pdftotext", "-layout", "/tmp/x.pdf", "-"], capture_output=True).stdout.decode("utf8", "replace")
+        L = [l for l in t.split("\n") if re.search(r"(?i)\b(ltd|limited|company|supplier|contractor|awarded|bidder|enterprise|construction)\b", l)]; print(u[-40:], c, len(b), len(t), t.count("\f"), len(L)); print("\n".join(re.sub(r"\s{3,}", "   ", l)[:170] for l in L[::max(1, len(L) // 30)]))
