@@ -16,16 +16,46 @@ def montre(P, R, u, motif=None, n=40, maxi=3_000_000, data=None, entetes=None, t
     return b
 
 
+def wp(P, base, types=("pages", "posts", "media"), q=None, pages=6):
+    for t in types:
+        n = 0; L = []
+        for p in range(1, pages + 1):
+            u = f"{base}/wp-json/wp/v2/{t}?per_page=100&page={p}&_fields=slug,link,source_url,title,date" + (f"&search={urllib.parse.quote(q)}" if q else "")
+            try:
+                c, e, b = P.lire(u, timeout=60); j = json.loads(b)
+            except Exception as x:
+                print(f"   wp {base} {t} p{p} : {type(x).__name__} {str(x)[:100]}"); break
+            if not isinstance(j, list) or not j:
+                break
+            L += j; n = e.get("X-WP-Total")
+            if len(j) < 100:
+                break
+        print(f"## wp {base} {t} q={q} : total {n}, lus {len(L)}", flush=True)
+        yield t, L
+
+
 def sonde(R):
     P = R.Poli()
-    for c in ("ml", "mr"):
-        try:
-            R.r2().download_file("openfirm-site", f"_state/europe/{c}/entreprises.parquet", "/tmp/a.parquet"); d = R.pd.read_parquet("/tmp/a.parquet")
-            print(c, len(d), d["source"].value_counts().head(12).to_dict(), d["statut"].value_counts().to_dict(), flush=True)
-        except Exception as e:
-            print(c, type(e).__name__, str(e)[:100])
-    for u in ("https://www.dgi.gouv.ml/", "https://apimali.gov.ml/", "https://www.instat-mali.org/", "https://instat-mali.org/", "https://www.dgmp.gouv.ml/", "https://dgmp.gouv.ml/", "https://www.armds.gouv.ml/", "https://armds.ml/", "https://sgg-mali.ml/", "https://www.ccim.ml/", "https://www.ccimmali.org/", "https://amrtp.ml/", "https://data.gouv.ml/",
-              "https://mali.revenuedev.org/", "https://portals.landfolio.com/mali/", "https://itie.ml/", "https://www.ohada.com/", "https://www.fichiernationalrccm.ml/",
-              "https://creationentreprise.mr/", "https://www.guichetunique.mr/", "https://impots.gov.mr/", "https://www.impots.gov.mr/", "https://armp.mr/", "https://www.armp.mr/", "https://cncmp.mr/", "https://cnmp.mr/", "https://marchespublics.gov.mr/", "https://portals.landfolio.com/mauritania/", "https://itie.mr/", "https://ansade.mr/", "https://www.cciam.mr/", "https://chambredecommerce.mr/", "https://www.bcm.mr/", "https://are.mr/", "https://apim.gov.mr/", "https://www.investmauritania.gov.mr/", "https://commerce.gov.mr/", "https://registrecommerce.mr/", "https://msgg.gov.mr/", "https://justice.gov.mr/",
-              "https://www.oapi.int/", "https://oapi.int/bopi/"):
-        montre(P, R, u, n=45)
+    M = re.compile(r"(?i)list|annonc|contribuab|entrepr|societ|soci[eé]t|regist|r[eé]pert|immatric|nif|agr[eé]|adher|membre|attribut|fourniss|synth|reel|simplifi|csi|annuaire|شرك|لائحة|سجل|\.xlsx?|\.csv")
+    for b in ("https://www.dgi.gouv.ml", "https://apimali.gov.ml", "https://www.armds.ml", "https://itie.ml", "https://www.cciam.mr", "https://apim.gov.mr"):
+        for t, L in wp(P, b):
+            for j in L:
+                v = (j.get("source_url") or j.get("link") or "")
+                if t == "pages" or M.search(urllib.parse.unquote(v) + str((j.get("title") or {}).get("rendered"))):
+                    if not re.search(r"(?i)\.(png|jpe?g|webp|svg|mp4)$", v):
+                        print("  ", t[:2], j.get("date", "")[:10], urllib.parse.unquote(v).replace(b, "")[:130], flush=True)
+    for t, L in wp(P, "https://oapi.int", ("media",), "NC", 10):
+        for j in L:
+            if re.search(r"(?i)nc", str(j.get("source_url")).rsplit("/", 1)[-1]):
+                print("  ", j["date"][:10], j["source_url"][-60:], flush=True)
+    b = P.lire("https://impots.gov.mr/")[2]; print(b.decode("utf-8", "replace")[:1100])
+    for u in ("https://cncmp.mr/", "https://ansade.mr/"):
+        x = P.lire(u)[2].decode("utf-8", "replace")
+        for s in re.findall(r'src="([^"]+\.js)"', x):
+            try:
+                y = P.lire(urllib.parse.urljoin(u, s))[2].decode("utf-8", "replace")
+            except Exception as e:
+                print(s, str(e)[:80]); continue
+            print("##", u, s, len(y), sorted(set(re.findall(r'https?://[\w.:/-]+', y)))[:40], sorted(set(re.findall(r'["`](/?(?:api|public)[\w/${}.?=-]+)["`]', y)))[:80], sorted(set(re.findall(r'path:"([^"]+)"', y)))[:80], flush=True)
+    for u in ("https://armp.mr/annonces", "https://armp.mr/rapports", "https://armp.mr/liste-rouge", "https://commerce.gov.mr/?q=node/1229", "https://itie.ml/liste-licences-miniers/", "https://itie.ml/sicam-cadastre-minier/", "https://apimali.sackone.com/fr/investment/map/search", "https://are.mr/index.php/telecommunications-fr/autorisations-generales", "https://instat-mali.org/fr/recherche", "https://sgg-mali.ml/fr/le-sgg/abonnements-au-journal-officiel.html", "https://cnss.mr/", "https://www.cnss.mr/", "https://www.inps.ml/", "https://inps.ml/", "https://www.malipages.com/", "https://www.treichville.org/", "https://www.tresor.mr/", "https://tresor.gov.mr/", "https://www.marchespublics.ml/", "https://marchespublics.ml/"):
+        montre(P, R, u, n=25, txt=500)
