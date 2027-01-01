@@ -118,10 +118,10 @@ def lire_tout(R, P, persona):
         try:
             if t is None:
                 t, h = chercher(P, "", c)
-            t = aller(P, t, h, n); x = [l for l in lignes(t) if l[0] or l[1]]
-            if not x or (n < fin and len(x) < 15):
+            t = aller(P, t, h, n); x = lignes(t)
+            if not x or (n < fin and len(x) != 20):
                 raise RuntimeError(f"page {n} : {len(x)} lignes")
-            L[n] = x; n += 1
+            L[n] = [l for l in x if l[0] or l[1]]; n += 1
             if n % 50 == 0:
                 print(f"[ni] page {n}/{fin}, {sum(map(len, L.values()))} lignes", flush=True)
         except R.Refus:
@@ -137,7 +137,9 @@ def lire_tout(R, P, persona):
 def repare(s):   # page des zones franches : le huitième bit des octets UTF-8 est perdu (« ó » devenu « C3 »), remis quand le contexte ne laisse pas de doute
     s = re.sub(r"b[\x00-\x1f][\x00-\x3f]", " ", s or "")
     s = re.sub(r"C([\x00-\x1f])", lambda m: bytes([0xC3, ord(m[1]) | 0x80]).decode(), s)
-    return re.sub(r"\s+", " ", re.sub(r"(?<=[a-z])C([!)\-31:<])(?=[a-z]|\b|$)", lambda m: bytes([0xC3, ord(m[1]) | 0x80]).decode(), s)).strip(" -:\n")
+    for _ in range(3):
+        s = re.sub(r"(?<=[a-zß-ÿ])C([!)\-31:<])|(?<=[A-Z])C([!)\-31:<])(?=[a-z])", lambda m: bytes([0xC3, ord(m[1] or m[2]) | 0x80]).decode(), s)
+    return re.sub(r"\s+", " ", s).strip(" -:\n")
 
 
 def zones_franches(R, P):   # annuaire officiel des zones franches (CNZF) : ni gérants, ni contacts, ni téléphones
@@ -173,5 +175,8 @@ def recolte(R):
 
 
 def sonde(R):
-    P = R.Poli(); t = P.lire("https://cnzf.gob.ni/Directorio-Zonas-Francas.html")[2].decode("utf-8", "replace"); print(len(t), [repr(t[m.start() - 20:m.end() + 30]) for m in re.finditer("EMPRESAS", t)][:4])
-    Z = zones_franches(R, P); print(len(Z), Z["nombre"].head(25).tolist(), Z["municipio"].value_counts().head(25).to_dict(), Z["clasificacion"].value_counts().head(20).to_dict(), Z["direccion"].head(4).tolist())
+    P = R.Poli(); t, h = chercher(P, "", {"inicioRegForm:personaId": "JURIDICA"}); t = page(P, t, h, "idx2")
+    for l in re.split(r'<tr class="grid-(?:impar|par)">', t)[1:]:
+        if "nombreRazonV" not in l:
+            print(l[:3000])
+    t = aller(P, t, h, 93); x = lignes(t); print(courante(t), len(x), [a[0] is None for a in x])
