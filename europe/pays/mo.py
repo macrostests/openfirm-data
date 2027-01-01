@@ -16,16 +16,16 @@ def sonde(R):
         return b
     tx = lambda b: re.sub(r"\s+", " ", H.unescape(re.sub(r"(?s)<(script|style).*?</\1>|<[^>]+>", " ", b.decode("utf-8", "replace"))))
     L = lambda b, u: list(dict.fromkeys((urllib.parse.urljoin(u, h)[:170], re.sub(r"<[^>]+>|\s+", " ", x).strip()[:40]) for h, x in re.findall(r'(?is)<a[^>]+href=["\']([^"\']+)["\'][^>]*>(.*?)</a>', b.decode("utf-8", "replace"))))
-    y = lis("https://data.gov.mo/index.js?v=3.31", 0).decode("utf-8", "replace"); vu = set()
-    for m in re.finditer(r'abrupt\("return",(.{0,230})', y):
-        t = re.split(r";case|\)\);", m.group(1))[0]
-        if "default)(" in t and re.search(r'"[^"]*/', t) and t not in vu:
-            vu.add(t); print("   >", t[:210])
-    c, e, b = P.lire("https://api.data.gov.mo/platform/clause/user"); t = re.sub(r"<[^>]+>|\\s+|&nbsp;", " ", json.loads(b)["data"]["content"])
-    for w in ("下載", "授權", "登入", "商業", "引用", "複製"):
-        print(w, [t[max(0, m.start() - 120):m.start() + 180] for m in list(re.finditer(w, t))[:2]])
-    for x in ("a031f588-692e-4067-9db2-c218e98f2eb7",):
-        try:
-            c, e, b = P.lire(f"https://api.data.gov.mo/document/download/{x}?token=&isNeedFile=0&lang=TC"); print(c, e.get("Content-Type"), len(b), b[:3000].decode("utf-8", "replace"))
-        except Exception as z:
-            print(type(z).__name__, z)
+    y = lis("https://data.gov.mo/index.js?v=3.31", 0).decode("utf-8", "replace")
+    if not y:   # règles du portail illisibles ou refus : ni le portail ni son interface
+        print("arrêt data.gov.mo"); return
+    for w in ("fetchExpandApiInfo", "detail/fetch", "fetchDetail", "downloadSingleFile"):
+        for m in list(re.finditer(w, y))[-2:]:
+            print("   >", w, y[max(0, m.start() - 100):m.start() + 420])
+    A = "https://api.data.gov.mo"; T = []; G = {"Content-Type": "application/json", "Accept": "application/json"}
+    for k in (1, 2):
+        T += json.loads(P.lire(A + "/datadir/search", data=json.dumps({"page": k, "rows": 1000, "sortBy": "name", "orderBy": "asc", "file": False, "api": False, "url": False, "categoryId": "", "deptId": "", "fileType": "", "key": ""}).encode(), entetes=G, timeout=90)[2])["data"]["items"]
+    for v in T:
+        n = v["name"].split("☯")[0]
+        if v["openType"] == 0 and v["isFile"] and re.search("^餐廳資料|分層建築物管理商業業務准照|^旅行社資料|^公共資本企業—企業|外賣食品活動場所的登記|零售鮮活食品場所的登記|科技企業認證計劃|^酒店/經濟型", n):
+            c, e, b = P.lire(f"{A}/document/download/{v['id']}?token=&isNeedFile=0&lang=TC"); print("##", n, c, len(b), b[:900].decode("utf-8", "replace").replace("\n", " "))
