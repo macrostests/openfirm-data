@@ -27,6 +27,7 @@ def voir(P, R, u, n=60, mot=None):
 
 def sonde(R):
     import subprocess
+    subprocess.run('which pdftotext || (sudo apt-get update -qq; sudo apt-get install -y -qq poppler-utils)', shell=True, capture_output=True)
     P = R.Poli()
     def pdf(u, n=2500, saut=0):
         try:
@@ -45,3 +46,14 @@ def sonde(R):
         voir(P, R, u, 12, r"(?i)\.pdf|distrib|exclusive|agent|search")
     for u in ("https://www.tax.gov.kh/en/tax-payer-large", "https://www.tax.gov.kh/en/tax-payer-medium", "https://www.tax.gov.kh/en/notice"):
         b = P.lire(u)[2].decode("utf-8", "replace"); t = txt(b); i = t.find("Notice") ; print("GDT", u, len(t), t[600:3500])
+    try:
+        x = P.lire("https://ecommercelicensing.moc.gov.kh/main.c9139b9d493daa95.js")[2].decode("utf-8", "replace")
+        for m in re.finditer(r"apiUrl|baseUrl|\.get\(|\.post\(|ec-api", x):
+            print("EC", x[max(0, m.start() - 60):m.end() + 140].replace("\n", " "))
+    except Exception as e:
+        print("EC", e)
+    b = P.lire("https://cambodiatrade.com/")[2].decode("utf-8", "replace"); m = re.search(r'data-page="([^"]+)"', b); j = json.loads(H.unescape(m.group(1)))["props"]
+    for k, v in j.items():
+        if isinstance(v, list) and v:
+            print("CT", k, len(v), str(v[0])[:600])
+    print("CT menu", str(j.get("menu"))[:1500], str(j.get("headerMenu"))[:1500])
