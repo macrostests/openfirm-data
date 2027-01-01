@@ -29,7 +29,11 @@ SOC = re.compile(r"(?i)\b(limited|ltd|inc|incorporated|corporation|corp|company|
 
 
 def lignes(b):   # tableaux d'un avis : nom, titulaire, date d'expiration, district
-    import io, pdfplumber
+    import io, sys, subprocess
+    try:
+        import pdfplumber
+    except ImportError:
+        subprocess.run([sys.executable, "-m", "pip", "install", "-q", "pdfplumber"], check=True); import pdfplumber
     S, rejets = [], 0
     with pdfplumber.open(io.BytesIO(b)) as d:
         for p in d.pages:
