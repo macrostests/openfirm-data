@@ -28,14 +28,11 @@ def liens(u, b):
 
 def sonde(R):
     P = R.Poli(); txt = lambda b: re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", re.sub(r"(?s)<(script|style)[ >].*?</\1>", "", b.decode("utf8", "replace"))))
-    for u in ("https://localcontent.gov.gy/registry", "https://localcontent.gov.gy/terms", "https://officialgazette.gov.gy/publications", "https://officialgazette.gov.gy/about", "https://www.npta.gov.gy/news/debarred-companies/list-of-debarred-companies/", "https://npta.gov.gy/", "https://gcci.gy/members-by-industry/", "https://eiti.gy/contracts-licenses/", "https://guyanatourism.com/licensing-regulations/"):
-        c, b = lire(R, P, u); x = b.decode("utf8", "replace")
-        if not c: continue
-        l = list(dict.fromkeys(liens(u, b))); print("  ", len(l), "tr", x.count("<tr"), [y for y in l if re.search(r"(?i)\.pdf|\.xls|\.csv|page=|term|privacy|registry|publications/|contract|licen|industry", y[0] + y[1])][:30])
-        print("  txt", txt(b)[:1800]); print("  champs", re.findall(r"(?s)<(?:form|input|select)\b[^>]*>", x)[:12])
-        if "localcontent" in u:
-            print("  src", re.findall(r'<script[^>]+src="([^"]+)', x)[:20], sorted(set(re.findall(r'["\'](/?api/[^"\']+|https?://[^"\']*api[^"\']*)["\']', x)))[:20])
-    for u in ("https://guyanatourism.com/wp-content/uploads/2026/10/GTA_Licensed_Tourism_Service_Providers_2026-5.pdf",):
-        c, q = lire(R, P, u)
-        if q[:4] == b"%PDF":
-            y = [p.get_text() for p in pdf(q)]; print("pages", len(y), sum(map(len, y))); print(y[1][:1500] if len(y) > 1 else y[0][:1500])
+    c, b = lire(R, P, "https://localcontent.gov.gy/registry"); x = b.decode("utf8", "replace"); i = x.find("Related sector"); print(txt(b)[1800:3000]); k = x.find("result", i); print(re.sub(r"\s+", " ", x[x.rfind("</form>"):])[:5000]); print(txt(b)[-900:])
+    for v in ("company", ):
+        print(re.findall(r'(?s)<option[^>]*value="([^"]*)"[^>]*>', x)[:60])
+    c, b = lire(R, P, "https://officialgazette.gov.gy/privacy"); print(txt(b)[:3500])
+    c, b = lire(R, P, "https://npta.gov.gy/terms/"); print(txt(b)[1000:5000])
+    c, b = lire(R, P, "https://npta.gov.gy/"); l = list(dict.fromkeys(liens("https://npta.gov.gy/", b))); print([y for y in l if re.search(r"(?i)award|minutes|bidder", y[0] + y[1])])
+    for u in [y[0] for y in l if re.search(r"(?i)award", y[1]) and "#" not in y[0]][:1]:
+        c, b = lire(R, P, u); l = list(dict.fromkeys(liens(u, b))); print(len(l), l[20:60], b.count(b"<tr"))
