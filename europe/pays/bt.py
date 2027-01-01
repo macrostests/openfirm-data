@@ -22,7 +22,34 @@ def voir(P, R, u, n=60, mot=None, texte=0):
     return b
 
 
+def js(P, R, u, mot=r"api|list|search|regis|tax|contract|compan|member"):   # chemins cités dans un script de site
+    try:
+        c, e, b = P.lire(u, timeout=90)
+    except Exception as x:
+        print("##", u, type(x).__name__, str(x)[:120]); return ""
+    t = b.decode("utf-8", "replace"); print("## JS", u, c, len(b))
+    S = list(dict.fromkeys(re.findall(r"""["'`]((?:https?://|/)[^"'`\s<>]{2,140})["'`]""", t))); print("  chemins", len(S), [s for s in S if re.search(mot, s, re.I)][:120])
+    print("  base", re.findall(r"(?i)base_?url[\"']?\s*[:=]\s*[^,;}]{3,90}", t)[:8])
+    return t
+
+
+def robot(R, *sites):
+    for s in sites:
+        r = R.robots(s + "/"); print("robots", s, {k: str(v)[:700] for k, v in vars(r).items()})
+
+
 def sonde(R):
     P = R.Poli()
-    for u in ("https://bcta.gov.bt/", "https://www.moit.gov.bt/en/list-of-defaulting-contractors/", "https://www.moice.gov.bt/", "https://cra.gov.bt/", "https://www.industry.gov.bt/", "https://opendata.gov.bt/", "https://www.nsb.gov.bt/", "https://www.drc.gov.bt/", "https://www.rma.org.bt/", "https://www.dot.gov.bt/", "https://bhutan.travel/", "https://www.bcci.org.bt/", "https://www.egp.gov.bt/", "https://ipbhutan.gov.bt/", "https://businessdataguide.com/blog/jurisdictions/bhutan-company-search-guide", "https://docs.google.com/spreadsheets/d/1Cx5BA_d5cSScDLK8--T4QHAvR3JqFZzfZQ2rbFeyP_0/export?format=csv", "https://businessbhutan.bt/21-companies-struck-off-the-list-of-incorporated-companies/", "https://hra.gov.bt/", "https://rsebl.org.bt/", "https://ndi.bt/"):
-        voir(P, R, u, 90)
+    robot(R, "https://www.egp.gov.bt", "http://ezotin.bcta.gov.bt", "https://services.bhutan.travel", "https://www.cra.gov.bt", "https://cra.gov.bt", "https://www.moice.gov.bt", "https://members.bcci.org.bt", "https://www.dot.gov.bt", "https://www.rma.org.bt", "https://rsebl.org.bt", "https://opendata.gov.bt")
+    b = voir(P, R, "https://services.bhutan.travel/", 80, texte=1500).decode("utf-8", "replace"); print("  scripts", re.findall(r'src="([^"]+\.js[^"]*)"', b)[:20])
+    for s in re.findall(r'src="([^"]+\.js[^"]*)"', b)[:6]:
+        s = urllib.parse.urljoin("https://services.bhutan.travel/", s)
+        if "bhutan.travel" in s:
+            js(P, R, s)
+    b = voir(P, R, "http://ezotin.bcta.gov.bt/", 80, texte=1500).decode("utf-8", "replace")
+    voir(P, R, "https://members.bcci.org.bt/", 60, texte=1200)
+    voir(P, R, "https://www.cra.gov.bt/", 80, texte=800)
+    voir(P, R, "https://www.egp.gov.bt/", 90)
+    voir(P, R, "https://bcta.gov.bt/construction-statistics/", 50, mot="pdf|upload|xls|sheet", texte=800)
+    voir(P, R, "https://bcta.gov.bt/documents-resources/", 90, mot="pdf|upload|xls|sheet|drive")
+    voir(P, R, "https://mongar.gov.bt/trade-and-industries/", 50, mot="pdf|upload|xls|sheet|drive")
