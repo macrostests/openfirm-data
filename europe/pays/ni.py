@@ -143,7 +143,7 @@ def repare(s):   # page des zones franches : le huitième bit des octets UTF-8 e
 def zones_franches(R, P):   # annuaire officiel des zones franches (CNZF) : ni gérants, ni contacts, ni téléphones
     import json
     c, e, b = P.lire("https://cnzf.gob.ni/Directorio-Zonas-Francas.html"); t = b.decode("utf-8", "replace")
-    z, _ = json.JSONDecoder(strict=False).raw_decode(t[t.index("const EMPRESAS = ") + 17:]); pd = R.pd
+    z, _ = json.JSONDecoder(strict=False).raw_decode(t[re.search(r"EMPRESAS[^\w\[]{1,8}(?=\[\{)", t).end():]); pd = R.pd
     d = pd.DataFrame([{k: repare(str(x.get(k) or "")) or None for k in ("ruc", "nombre", "estatus", "tipo", "departamento", "municipio", "sector", "clasificacion", "pais", "fechaAprobacion", "direccion")} for x in z])
     d["ruc"] = d["ruc"].fillna("").str.upper().str.replace(r"[^0-9A-Z]", "", regex=True); print("[ni] zones franches", len(d), "états", d["estatus"].value_counts().to_dict(), "formes", d["ruc"].map(R.masque).value_counts().head(6).to_dict(), "restes", int(d["nombre"].fillna("").str.contains(r"[a-z]C[^\w\s]|[\x00-\x1f]").sum()), flush=True)
     return d[d["ruc"].str.fullmatch(r"J\d{13}") & d["nombre"].notna()].drop_duplicates("ruc")
@@ -173,4 +173,5 @@ def recolte(R):
 
 
 def sonde(R):
-    P = R.Poli(); Z = zones_franches(R, P); print(len(Z), Z["nombre"].head(25).tolist(), Z["municipio"].value_counts().head(25).to_dict(), Z["clasificacion"].value_counts().head(20).to_dict(), Z["direccion"].head(4).tolist())
+    P = R.Poli(); t = P.lire("https://cnzf.gob.ni/Directorio-Zonas-Francas.html")[2].decode("utf-8", "replace"); print(len(t), [repr(t[m.start() - 20:m.end() + 30]) for m in re.finditer("EMPRESAS", t)][:4])
+    Z = zones_franches(R, P); print(len(Z), Z["nombre"].head(25).tolist(), Z["municipio"].value_counts().head(25).to_dict(), Z["clasificacion"].value_counts().head(20).to_dict(), Z["direccion"].head(4).tolist())
