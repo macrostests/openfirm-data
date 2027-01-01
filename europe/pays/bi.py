@@ -34,6 +34,13 @@ def explorer(R, P, depart, maxi=7):   # page d'accueil, puis les pages dont le l
 
 
 def sonde(R):
-    P = R.Poli()
-    for d in DEPART:
-        explorer(R, P, d)
+    P = R.Poli(); import collections
+    c, e, b = P.lire("https://www.obm.bi/entreprises/"); x = b.decode("utf8", "replace"); L = [[txt(q) for q in re.findall(r"(?s)<t[dh][^>]*>(.*?)</t[dh]>", l)] for l in re.findall(r"(?s)<tr[^>]*>(.*?)</tr>", x)]; print(len(L), L[:8], L[30:33])
+    c, e, b = P.lire("https://www.obm.bi/publications/"); x = b.decode("utf8", "replace"); A = [(txt(t), h) for h, t in re.findall(r'(?s)<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>', x) if "uploads" in h]
+    print(len(A)); K = collections.Counter(re.sub(r"[-_%0-9].*", "", h.split("/")[-1])[:20] for t, h in A); print(K.most_common(40)); print(sorted(collections.Counter(re.search(r"uploads/(\d{4})", h).group(1) for t, h in A if re.search(r"uploads/(\d{4})", h)).items()))
+    for t, h in A[30:1400:32]: print("-", t[:420], "|", h.split("/")[-1][:110])
+    print([h for h in re.findall(r'href="([^"]+)"', x) if re.search("page/|publications", h)][:10])
+    for u in ("https://investburundi.bi/repertoires-des-exportateurs-burundais/", "https://www.obr.bi/index.php/fr/", "https://www.obr.bi/"):
+        try:
+            c, e, b = P.lire(u); x = b.decode("utf8", "replace"); print("==", u, c, len(b), txt(x)[1300:4000]); print(sorted(set(h for h in re.findall(r'href="([^"]+)"', x) if re.search(r"(?i)quitus|liste|[.]pdf|xls|contribuable", h)))[:60])
+        except Exception as q: print(u, type(q).__name__, str(q)[:100])
