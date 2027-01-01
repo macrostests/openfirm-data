@@ -69,13 +69,12 @@ def voir(R, P, u, pages=(0, 1, 2), n=900):
 
 
 def sonde(R):
-    P = R.Poli()
-    C = "https://cnmp.gouv.ht/"
-    for u in ("list_beneficiaire", "marches/marches-passes", "documents/type/avis_attr_definitive", "marches/liste-noire", "actualites/journal-des-marches-publics"):
-        c, b = lire(R, P, C + u); t = texte(b); i = t.find("Contact"); print("  ", len(t), t[1200:2600]); print([x for x in liens(C, b) if re.search(r"(?i)uploads|documents_|page=|\.pdf|benef", x[0])][:40])
-    c, b = lire(R, P, C); print([x for x in liens(C, b)][20:112])
-    voir(R, P, C + "public/marches/documents_beneficiaires/2025-06-18/marches-en-dessous-des-seuils-etat-durgence.pdf", (0, 1))
-    voir(R, P, C + "uploads/documents/1785943063_Rapport_Annuel_2023_2024.pdf", (40, 60), 600)
-    for u in ("https://adih.ht/members/", "https://www.mci.gouv.ht/"):
-        c, b = lire(R, P, u); t = texte(b); print("  ", len(t), t[600:1800]); print([x for x in liens(u, b) if x[0].startswith("https")][20:110])
-    wp(R, P, "https://conatel.gouv.ht", ["liste"])
+    P = R.Poli(); C = "https://cnmp.gouv.ht/"
+    for u in ("acteurs/operateurs_economiques", "marches/etat-urgence", "list_beneficiaire?page=2", "marches/marches-passes?page=2", "actualites/journal-des-marches-publics?marches_page=2", "acteurs/operateurs_economiques?page=2"):
+        c, b = lire(R, P, C + u); s = b.decode("utf8", "replace"); t = texte(b); i = t.find("Opérateurs préqualifiés"); print("  ", len(t), t[1000:2800]); print("   pages", sorted({int(x) for x in re.findall(r"page=(\d+)", s)})[-3:], "tableaux", s.count("<tr")); print("   ", [x for x in liens(C, b) if re.search(r"(?i)uploads|documents_|\.pdf", x[0])][:30])
+        m = re.search(r"(?s)<tr.*?</tr>\s*<tr.*?</tr>", s); print("   ligne", m and m[0][:900])
+    voir(R, P, C + "uploads/documents/1797525035_SEPTEMBRE_2026_March__s_valid__s_CNMP.pdf", (0, 1), 1100)
+    voir(R, P, C + "uploads/documents/1797525187_SEPTEMBRE_2026_Beneficiaire_effectifs.pdf", (0, 1), 1100)
+    c, b = lire(R, P, C); print([x for x in liens(C, b) if re.search(r"(?i)condition|utilisation|mention", " ".join(x))])
+    for u in ("conditions", "conditions-generales-utilisation"):
+        pass
