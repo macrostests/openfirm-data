@@ -26,13 +26,20 @@ def sonde(R):
             print("  B:", b[:n])
         return b
     chaines(R, ("e-ninea.ansd.sn", "annuaire.ansd.sn"))
-    x = P.lire("https://e-ninea.ansd.sn/")[2].decode("utf-8", "replace")
-    for m in re.finditer(r'(?s)<form action="/searchannuaire".*?</form>', x): print("FORM", re.sub(r"\s+", " ", re.sub(r'class="[^"]*"', "", m.group(0)))[:1500])
-    for m in re.finditer(r"Qg9rnus", x): print("LIEN", re.sub(r"\s+", " ", x[max(0, m.start() - 400):m.start() + 400]))
-    for m in re.finditer(r"(?s)<script(?![^>]*src)[^>]*>(.*?)</script>", x): print("SCRIPT", re.sub(r"\s+", " ", m.group(1))[:3000])
-    i = x.find('id="consultation"'); print("CONSULT", texte(x[i:i + 9000].encode())[:1500])
-    v("https://annuaire.ansd.sn/", 1500, 60)
-    v("https://e-ninea.ansd.sn/search_annuaire", 1500, 60)
+    ip = json.loads(P.lire("https://api.ipify.org?format=json")[2])["ip"]; print("adresse du serveur lue", len(ip))   # la page envoie l'adresse du visiteur : la nôtre, telle quelle
+    import time
+    for q in ("SNDKR2012B2983", "SN DKR 2012 B 2983", "SNDKR2012B29", "SN.DKR.2020.B.1234", "SAHEL BTP", "SENEGAL SARL"):
+        t = time.time()
+        try:
+            c, e, b = P.lire("https://e-ninea.ansd.sn/searchannuaire", urllib.parse.urlencode({"recherche": q, "data": ip}).encode(), {"Content-Type": "application/x-www-form-urlencoded"}, 90)
+        except R.Refus as x:
+            print("REFUS", x); break
+        except Exception as x:
+            print("ERR", q, type(x).__name__, x); continue
+        x = b.decode("utf-8", "replace"); m = re.search(r"(?s)<(main|body)\b.*", x); y = texte(m.group(0).encode() if m else b)
+        L = re.findall(r"(?s)<tr[^>]*>(.*?)</tr>", x); print("==", q, c, len(b), f"{time.time() - t:.1f}s", "lignes de tableau", len(L), "captcha", "captcha" in x.lower(), "liens", [u for u in dict.fromkeys(re.findall(r'(?:href|action)="([^"#]+)"', x)) if "http" not in u][:15])
+        for l in L[:3]: print("   ", [texte(k.encode())[:80] for k in re.findall(r"(?s)<t[hd][^>]*>(.*?)</t[hd]>", l)])
+        k = re.search(r"(?i)r[ée]sultat|aucun|trouv", y); print("   T", y[max(0, k.start() - 100) if k else 0:][:500])
 
 
 def chaines(R, H):   # serveurs qui n'envoient pas leur certificat intermédiaire : vérification entière, intermédiaire pris à l'adresse écrite dans le certificat
