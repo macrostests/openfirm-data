@@ -32,16 +32,15 @@ def banque(R, P, pays):
             voir(R, P, u)
 
 
+def corps(b, n=2500):
+    x = re.sub(r"(?s)<(script|style|svg)[ >].*?</\1>", " ", b.decode("utf-8", "replace")); return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", x)))[:n]
+
+
 def sonde(R):
     P = R.Poli()
-    for u in ("https://cac.gov.sl/", "https://www.cac.gov.sl/", "https://oarg.gov.sl/", "https://oarg.gov.sl/Name_SEARCH/search.php", "https://nppa.gov.sl/?p=106360", "https://nppa.gov.sl/?p=107322", "https://nppa.gov.sl/annual-assessment-report/", "https://nppa.gov.sl/", "https://www.nra.gov.sl/", "https://www.nra.gov.sl/notices", "https://nra.gov.sl/dtd/1",
-              "https://www.nma.gov.sl/", "https://nma.gov.sl/wp-content/uploads/2015/07/Small-scale-and-Large-scale-Mining-Licences.pdf", "https://sierraleone.revenuedev.org/dashboard", "https://sleiti.gov.sl/", "https://www.statistics.sl/", "https://slcaa.gov.sl/", "https://localcontent.gov.sl/", "https://slcia.sl/", "https://business-directory-ebon.vercel.app/businesses",
-              "https://opendata.gov.sl/", "https://opendatasl.gov.sl/", "https://www.egp.gov.sl/", "https://egp.nppa.gov.sl/", "https://api.github.com/search/repositories?q=sierra+leone+companies", "https://api.github.com/search/repositories?q=sierra+leone+business"):
-        voir(R, P, u)
-    for s in ("?search=award&per_page=100&_fields=title,source_url", "?search=contract&per_page=100&_fields=title,source_url", "?search=list&per_page=50&_fields=title,source_url", "?search=licen&per_page=50&_fields=title,source_url"):
-        for h in ("nppa.gov.sl", "www.nma.gov.sl", "cac.gov.sl"):
-            try:
-                c, e, b = P.lire(f"https://{h}/wp-json/wp/v2/media{s}"); print("## media", h, s[:20], c, e.get("X-WP-Total")); [print("   -", q["source_url"]) for q in json.loads(b)[:60]]
-            except Exception as x:
-                print("## media", h, type(x).__name__, str(x)[:120])
-    banque(R, P, "Sierra Leone")
+    print("robots egp", getattr(R.robots("https://egp.nppa.gov.sl/"), "__dict__", {}))
+    b = voir(R, P, "https://egp.nppa.gov.sl/vendors"); print(corps(b, 1800)); x = b.decode("utf-8", "replace")
+    i = x.find("<table"); print("TABLE", x[i:i + 2500] if i > 0 else None); print("SCRIPTS", re.findall(r'<script[^>]+src="([^"]+)"', x)[:25]); print("API", sorted(set(re.findall(r"[\"'](/?[\w/.-]*(?:api|vendor)[\w/.?=&-]*)[\"']", x)))[:40]); print("PAGES", sorted(set(re.findall(r"[?&]page=\d+", x)))[:10])
+    for u in ("https://egp.nppa.gov.sl/vendor/contracts", "https://nppa.gov.sl/contract-awards/", "https://www.statistics.sl/index.php/tenders/supplier-database.html", "https://www.statistics.sl/index.php/tenders/awarded-bids.html", "https://www.statistics.sl/index.php/open-license-agreement.html", "https://slbusinessconnect.com/", "https://slbconnect.localcontent.gov.sl", "https://search.localcontent.gov.sl/", "https://www.localcontent.gov.sl/index.php/industry-reports-research/", "https://sleiti.gov.sl/", "https://business-directory-ebon.vercel.app/about"):
+        b = voir(R, P, u, ".", 60 if "sleiti" in u or "connect" in u or "awards" in u else 12); print("   TEXTE", corps(b, 900))
+    b = voir(R, P, "https://sierraleone.revenuedev.org/dashboard"); print(b.decode("utf-8", "replace")[:3000])
