@@ -1,10 +1,26 @@
 [
 {
+"forme": "Companies",
+"libelle": "Companies",
+"categorie": "AUTRE",
+"elf": null,
+"total": 61663,
+"actives": 0
+},
+{
+"forme": "Overseas Companies",
+"libelle": "Overseas Companies",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 899,
+"actives": 0
+},
+{
 "forme": "(entreprise, forme non précisée)",
 "libelle": "(entreprise, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 206,
+"total": 200,
 "actives": 0
 },
 {

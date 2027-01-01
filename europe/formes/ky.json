@@ -1,0 +1,1234 @@
+[
+{
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 92008,
+"actives": 0
+},
+{
+"forme": "OSBR",
+"libelle": "company limited by shares",
+"categorie": "LIMITEE",
+"elf": "OSBR",
+"total": 11881,
+"actives": 10789
+},
+{
+"forme": "Exempt",
+"libelle": "Exempt",
+"categorie": "AUTRE",
+"elf": null,
+"total": 9517,
+"actives": 0
+},
+{
+"forme": "8888",
+"libelle": "nan",
+"categorie": "AUTRE",
+"elf": "8888",
+"total": 8946,
+"actives": 8345
+},
+{
+"forme": "9999",
+"libelle": "nan",
+"categorie": "AUTRE",
+"elf": "9999",
+"total": 8100,
+"actives": 6545
+},
+{
+"forme": "6XB7",
+"libelle": "exempted limited partnership",
+"categorie": "PERSONNES",
+"elf": "6XB7",
+"total": 6859,
+"actives": 6577
+},
+{
+"forme": "XAQA",
+"libelle": "limited partnership",
+"categorie": "PERSONNES",
+"elf": "XAQA",
+"total": 3808,
+"actives": 3461
+},
+{
+"forme": "Partnership",
+"libelle": "Partnership",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 3659,
+"actives": 0
+},
+{
+"forme": "MPUG",
+"libelle": "limited liability company",
+"categorie": "LIMITEE",
+"elf": "MPUG",
+"total": 3284,
+"actives": 3049
+},
+{
+"forme": "Exempted",
+"libelle": "Exempted",
+"categorie": "AUTRE",
+"elf": null,
+"total": 2961,
+"actives": 0
+},
+{
+"forme": "UE3G",
+"libelle": "exempt company",
+"categorie": "LIMITEE",
+"elf": "UE3G",
+"total": 2928,
+"actives": 2814
+},
+{
+"forme": "MP7S",
+"libelle": "segregated portfolio company",
+"categorie": "LIMITEE",
+"elf": "MP7S",
+"total": 1748,
+"actives": 1645
+},
+{
+"forme": "Resident",
+"libelle": "Resident",
+"categorie": "AUTRE",
+"elf": null,
+"total": 734,
+"actives": 0
+},
+{
+"forme": "4XP8",
+"libelle": "company limited by guarantee",
+"categorie": "LIMITEE",
+"elf": "4XP8",
+"total": 505,
+"actives": 452
+},
+{
+"forme": "T5UM",
+"libelle": "exempted limited duration company",
+"categorie": "LIMITEE",
+"elf": "T5UM",
+"total": 503,
+"actives": 447
+},
+{
+"forme": "Limited Liability Company",
+"libelle": "Limited Liability Company",
+"categorie": "LIMITEE",
+"elf": "MPUG",
+"total": 501,
+"actives": 0
+},
+{
+"forme": "Ex-Segregated Portfolio Company",
+"libelle": "Ex-Segregated Portfolio Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 316,
+"actives": 0
+},
+{
+"forme": "Overseas Entity",
+"libelle": "Overseas Entity",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 303,
+"actives": 0
+},
+{
+"forme": "Limited Liability",
+"libelle": "Limited Liability",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 227,
+"actives": 0
+},
+{
+"forme": "Nonresident",
+"libelle": "Nonresident",
+"categorie": "AUTRE",
+"elf": null,
+"total": 209,
+"actives": 0
+},
+{
+"forme": "Other company type",
+"libelle": "Other company type",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 197,
+"actives": 0
+},
+{
+"forme": "Exempted Limited Partnership",
+"libelle": "Exempted Limited Partnership",
+"categorie": "PERSONNES",
+"elf": "6XB7",
+"total": 156,
+"actives": 0
+},
+{
+"forme": "Ordinary Resident",
+"libelle": "Ordinary Resident",
+"categorie": "AUTRE",
+"elf": null,
+"total": 142,
+"actives": 0
+},
+{
+"forme": "Limited Company",
+"libelle": "Limited Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 140,
+"actives": 0
+},
+{
+"forme": "Ordinary Non Resident",
+"libelle": "Ordinary Non Resident",
+"categorie": "AUTRE",
+"elf": null,
+"total": 82,
+"actives": 0
+},
+{
+"forme": "K575",
+"libelle": "foundation company",
+"categorie": "FONDATION",
+"elf": "K575",
+"total": 78,
+"actives": 77
+},
+{
+"forme": "Ex-Special Economic Zone Company",
+"libelle": "Ex-Special Economic Zone Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 53,
+"actives": 0
+},
+{
+"forme": "Ex-Ltd Grntee Foundation",
+"libelle": "Ex-Ltd Grntee Foundation",
+"categorie": "FONDATION",
+"elf": null,
+"total": 50,
+"actives": 0
+},
+{
+"forme": "Segregated Portfolio Company",
+"libelle": "Segregated Portfolio Company",
+"categorie": "LIMITEE",
+"elf": "MP7S",
+"total": 47,
+"actives": 0
+},
+{
+"forme": "ID30",
+"libelle": "Limited Partnership",
+"categorie": "PERSONNES",
+"elf": "ID30",
+"total": 33,
+"actives": 32
+},
+{
+"forme": "JDX6",
+"libelle": "special economic zone company",
+"categorie": "LIMITEE",
+"elf": "JDX6",
+"total": 32,
+"actives": 29
+},
+{
+"forme": "Exempted Company",
+"libelle": "Exempted Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 29,
+"actives": 0
+},
+{
+"forme": "Ex-Reg By Way Of Cont",
+"libelle": "Ex-Reg By Way Of Cont",
+"categorie": "AUTRE",
+"elf": null,
+"total": 28,
+"actives": 0
+},
+{
+"forme": "Limited Partnership",
+"libelle": "Limited Partnership",
+"categorie": "PERSONNES",
+"elf": "XAQA",
+"total": 24,
+"actives": 0
+},
+{
+"forme": "Exempt Foundation",
+"libelle": "Exempt Foundation",
+"categorie": "FONDATION",
+"elf": null,
+"total": 23,
+"actives": 0
+},
+{
+"forme": "Company Limited By Shares",
+"libelle": "Company Limited By Shares",
+"categorie": "LIMITEE",
+"elf": "OSBR",
+"total": 21,
+"actives": 0
+},
+{
+"forme": "Private Limited Company",
+"libelle": "Private Limited Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 20,
+"actives": 0
+},
+{
+"forme": "Limited",
+"libelle": "Limited",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 19,
+"actives": 0
+},
+{
+"forme": "Res-Nonpft (Under Sec.80)",
+"libelle": "Res-Nonpft (Under Sec.80)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 16,
+"actives": 0
+},
+{
+"forme": "Exempted Company With Limited Liability",
+"libelle": "Exempted Company With Limited Liability",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 16,
+"actives": 0
+},
+{
+"forme": "Corporate",
+"libelle": "Corporate",
+"categorie": "AUTRE",
+"elf": null,
+"total": 15,
+"actives": 0
+},
+{
+"forme": "Ex-Limited Duration",
+"libelle": "Ex-Limited Duration",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 13,
+"actives": 0
+},
+{
+"forme": "Non Resident",
+"libelle": "Non Resident",
+"categorie": "AUTRE",
+"elf": null,
+"total": 11,
+"actives": 0
+},
+{
+"forme": "X0SD",
+"libelle": "Sociedade Anônima",
+"categorie": "ACTIONS",
+"elf": "X0SD",
+"total": 11,
+"actives": 11
+},
+{
+"forme": "Exempted Company Limited By Shares",
+"libelle": "Exempted Company Limited By Shares",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 11,
+"actives": 0
+},
+{
+"forme": "Exempted Limited Guarantee Foundation",
+"libelle": "Exempted Limited Guarantee Foundation",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 10,
+"actives": 0
+},
+{
+"forme": "Private Company Limited By Shares",
+"libelle": "Private Company Limited By Shares",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 9,
+"actives": 0
+},
+{
+"forme": "Corporation",
+"libelle": "Corporation",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 8,
+"actives": 0
+},
+{
+"forme": "Special Economic Zone",
+"libelle": "Special Economic Zone",
+"categorie": "AUTRE",
+"elf": null,
+"total": 8,
+"actives": 0
+},
+{
+"forme": "Company",
+"libelle": "Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 8,
+"actives": 0
+},
+{
+"forme": "RN4K",
+"libelle": "Alberta limited partnership",
+"categorie": "PERSONNES",
+"elf": "RN4K",
+"total": 7,
+"actives": 4
+},
+{
+"forme": "Resident-Ltd Grntee",
+"libelle": "Resident-Ltd Grntee",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 7,
+"actives": 0
+},
+{
+"forme": "Exempted Company Registered By Way Of Continuation",
+"libelle": "Exempted Company Registered By Way Of Continuation",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 7,
+"actives": 0
+},
+{
+"forme": "Foreign",
+"libelle": "Foreign",
+"categorie": "AUTRE",
+"elf": null,
+"total": 6,
+"actives": 0
+},
+{
+"forme": "8HR7",
+"libelle": "unlimited company",
+"categorie": "ACTIONS",
+"elf": "8HR7",
+"total": 5,
+"actives": 5
+},
+{
+"forme": "Limited By Shares",
+"libelle": "Limited By Shares",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 5,
+"actives": 0
+},
+{
+"forme": "Ex-Ltd Grntee",
+"libelle": "Ex-Ltd Grntee",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 4,
+"actives": 0
+},
+{
+"forme": "Exempted Limited Duration",
+"libelle": "Exempted Limited Duration",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 4,
+"actives": 0
+},
+{
+"forme": "Exempted Limited Company",
+"libelle": "Exempted Limited Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 4,
+"actives": 0
+},
+{
+"forme": "Incorporated Company",
+"libelle": "Incorporated Company",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 4,
+"actives": 0
+},
+{
+"forme": "Private Company",
+"libelle": "Private Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 4,
+"actives": 0
+},
+{
+"forme": "Limited Liability Exempted Company",
+"libelle": "Limited Liability Exempted Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 4,
+"actives": 0
+},
+{
+"forme": "Limited Liability By Way Of Continuation",
+"libelle": "Limited Liability By Way Of Continuation",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 4,
+"actives": 0
+},
+{
+"forme": "Llc - Reg. By Way Continuation",
+"libelle": "Llc - Reg. By Way Continuation",
+"categorie": "AUTRE",
+"elf": null,
+"total": 3,
+"actives": 0
+},
+{
+"forme": "Exempt Company",
+"libelle": "Exempt Company",
+"categorie": "LIMITEE",
+"elf": "UE3G",
+"total": 3,
+"actives": 0
+},
+{
+"forme": "Cayman Islands",
+"libelle": "Cayman Islands",
+"categorie": "AUTRE",
+"elf": null,
+"total": 3,
+"actives": 0
+},
+{
+"forme": "Trust",
+"libelle": "Trust",
+"categorie": "FIDUCIE",
+"elf": null,
+"total": 2,
+"actives": 0
+},
+{
+"forme": "Ptm Registered Agent",
+"libelle": "Ptm Registered Agent",
+"categorie": "AUTRE",
+"elf": null,
+"total": 2,
+"actives": 0
+},
+{
+"forme": "Plc",
+"libelle": "Plc",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 2,
+"actives": 0
+},
+{
+"forme": "Exempted Limited Liability Company",
+"libelle": "Exempted Limited Liability Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 2,
+"actives": 0
+},
+{
+"forme": "SNUK",
+"libelle": "association",
+"categorie": "ASSOCIATION",
+"elf": "SNUK",
+"total": 2,
+"actives": 2
+},
+{
+"forme": "Exempted Foundation",
+"libelle": "Exempted Foundation",
+"categorie": "FONDATION",
+"elf": null,
+"total": 2,
+"actives": 0
+},
+{
+"forme": "Public Limited Company",
+"libelle": "Public Limited Company",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 2,
+"actives": 0
+},
+{
+"forme": "Ordinary Resident Company",
+"libelle": "Ordinary Resident Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 2,
+"actives": 0
+},
+{
+"forme": "6EH6",
+"libelle": "company limited by shares",
+"categorie": "LIMITEE",
+"elf": "6EH6",
+"total": 2,
+"actives": 2
+},
+{
+"forme": "Cayman Islands Exempted Company",
+"libelle": "Cayman Islands Exempted Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 2,
+"actives": 0
+},
+{
+"forme": "Ltd",
+"libelle": "Ltd",
+"categorie": "LIMITEE",
+"elf": "4XP8",
+"total": 2,
+"actives": 0
+},
+{
+"forme": "1JGX",
+"libelle": "Limited Partnership",
+"categorie": "PERSONNES",
+"elf": "1JGX",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "Cayman Islands Limited Liability Company",
+"libelle": "Cayman Islands Limited Liability Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Cayman Islands General Registry, Cayman Islands",
+"libelle": "Cayman Islands General Registry, Cayman Islands",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Cayman Islands General Registry",
+"libelle": "Cayman Islands General Registry",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Cayman Islands Exempted With Limited Liability",
+"libelle": "Cayman Islands Exempted With Limited Liability",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Cayman Islands Exempted Limited Partnership",
+"libelle": "Cayman Islands Exempted Limited Partnership",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Cayman Islands Company",
+"libelle": "Cayman Islands Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Cayman Islands Companies Law Cap. 22",
+"libelle": "Cayman Islands Companies Law Cap. 22",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Cayman Incorporated Company",
+"libelle": "Cayman Incorporated Company",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "An Exempted Company Incorporated In The Cayman Islands With Limited Liability",
+"libelle": "An Exempted Company Incorporated In The Cayman Islands With Limited Liability",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Cayman Exempted Limited Liability Company",
+"libelle": "Cayman Exempted Limited Liability Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "254M",
+"libelle": "Si ren gu fen you xian gong si",
+"categorie": "LIMITEE",
+"elf": "254M",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "An Exempted  Company Limited By Shares",
+"libelle": "An Exempted  Company Limited By Shares",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Companies Law Cap, 22",
+"libelle": "Companies Law Cap, 22",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Companies Law 2013 Revision Of The Cayman Islands",
+"libelle": "Companies Law 2013 Revision Of The Cayman Islands",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Companies Law (2013 Revision)",
+"libelle": "Companies Law (2013 Revision)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Cayman Islands Limited Partnership",
+"libelle": "Cayman Islands Limited Partnership",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Limited Company)",
+"libelle": "Limited Company)",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Limited Company By Shares",
+"libelle": "Limited Company By Shares",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Limited Copany",
+"libelle": "Limited Copany",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Limited Entity",
+"libelle": "Limited Entity",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Incorporation",
+"libelle": "Incorporation",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Exempted Limited Guarantee",
+"libelle": "Exempted Limited Guarantee",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Fund",
+"libelle": "Fund",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Foreign Entity",
+"libelle": "Foreign Entity",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Holding Company",
+"libelle": "Holding Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "IOFN",
+"libelle": "Private Limited Company",
+"categorie": "LIMITEE",
+"elf": "IOFN",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "Liability Limited Partnership",
+"libelle": "Liability Limited Partnership",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Limited Company (By Shares)",
+"libelle": "Limited Company (By Shares)",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Exempted Segregated Portfolio Company Limited By Shares",
+"libelle": "Exempted Segregated Portfolio Company Limited By Shares",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Exempted Company Incorporated In The Cayman Island",
+"libelle": "Exempted Company Incorporated In The Cayman Island",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Exempted Company Incorporated",
+"libelle": "Exempted Company Incorporated",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Excempted Limited Liability Company",
+"libelle": "Excempted Limited Liability Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "EPG7",
+"libelle": "Gong zhong gu fen you xian gong si",
+"categorie": "ACTIONS",
+"elf": "EPG7",
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Ex-Unlimited Liability",
+"libelle": "Ex-Unlimited Liability",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Ex-Provis Reg By Way Of Cont",
+"libelle": "Ex-Provis Reg By Way Of Cont",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Daymer Group Limited",
+"libelle": "Daymer Group Limited",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Exempted Company Incorporated In The Cayman Islands",
+"libelle": "Exempted Company Incorporated In The Cayman Islands",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Exempted Company With Limited Liability (Inc.)",
+"libelle": "Exempted Company With Limited Liability (Inc.)",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Exempted Foundation Company",
+"libelle": "Exempted Foundation Company",
+"categorie": "FONDATION",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Exempt Company With Limited Liability",
+"libelle": "Exempt Company With Limited Liability",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Exempted Company Incorporated With Limited Liability",
+"libelle": "Exempted Company Incorporated With Limited Liability",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Exempted Limited By Shares",
+"libelle": "Exempted Limited By Shares",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Incorporated",
+"libelle": "Incorporated",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Incorporated Limited Liability Company",
+"libelle": "Incorporated Limited Liability Company",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Limited Incorporated Entity",
+"libelle": "Limited Incorporated Entity",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Limited Lability Company",
+"libelle": "Limited Lability Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Ordinary Company With Limited Liabilty",
+"libelle": "Ordinary Company With Limited Liabilty",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Other",
+"libelle": "Other",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Ordinary Company",
+"libelle": "Ordinary Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Ordinary Company With Limited Liability",
+"libelle": "Ordinary Company With Limited Liability",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Ordinary Non Resident Company",
+"libelle": "Ordinary Non Resident Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "OPRT",
+"libelle": "Limited Partnership",
+"categorie": "PERSONNES",
+"elf": "OPRT",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "Limited Partership",
+"libelle": "Limited Partership",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Limited Liablity",
+"libelle": "Limited Liablity",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Limited Liability Segregated Portfolio Company",
+"libelle": "Limited Liability Segregated Portfolio Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Limited Liability Corporation",
+"libelle": "Limited Liability Corporation",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Limited Liability Company (Exempted)",
+"libelle": "Limited Liability Company (Exempted)",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Llc",
+"libelle": "Llc",
+"categorie": "AUTRE",
+"elf": "MPUG",
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Lp",
+"libelle": "Lp",
+"categorie": "PERSONNES",
+"elf": "XAQA",
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Multistrategy Fund",
+"libelle": "Multistrategy Fund",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Overseas Company",
+"libelle": "Overseas Company",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Public Limited Liability Company",
+"libelle": "Public Limited Liability Company",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Public Listed Company (Listed On Nyse)",
+"libelle": "Public Listed Company (Listed On Nyse)",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Publicly Listed Corporation",
+"libelle": "Publicly Listed Corporation",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Private Limite Company",
+"libelle": "Private Limite Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Private Company Limited By Share",
+"libelle": "Private Company Limited By Share",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Private Limited By Shae",
+"libelle": "Private Limited By Shae",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Private Trust Company",
+"libelle": "Private Trust Company",
+"categorie": "FIDUCIE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Publicly Traded Company",
+"libelle": "Publicly Traded Company",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Spc",
+"libelle": "Spc",
+"categorie": "AUTRE",
+"elf": "MP7S",
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Segregated Portfolio",
+"libelle": "Segregated Portfolio",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Resident Company Limited By Shares",
+"libelle": "Resident Company Limited By Shares",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Resident Foundation",
+"libelle": "Resident Foundation",
+"categorie": "FONDATION",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Segregated Portfolio Investment Company",
+"libelle": "Segregated Portfolio Investment Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "T91T",
+"libelle": "Limited Partnership",
+"categorie": "PERSONNES",
+"elf": "T91T",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "Unlimited Liability",
+"libelle": "Unlimited Liability",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+}
+]

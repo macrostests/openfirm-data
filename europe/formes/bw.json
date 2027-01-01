@@ -1,26 +1,34 @@
 [
 {
-"forme": "Limited Company",
-"libelle": "Limited Company",
-"categorie": "LIMITEE",
-"elf": null,
-"total": 47,
-"actives": 0
-},
-{
 "forme": "(société, forme non précisée)",
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 44,
-"actives": 41
+"total": 772,
+"actives": 276
+},
+{
+"forme": "Proprietary Limited",
+"libelle": "Proprietary Limited",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 118,
+"actives": 114
+},
+{
+"forme": "Limited Company",
+"libelle": "Limited Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 74,
+"actives": 29
 },
 {
 "forme": "(entreprise, forme non précisée)",
 "libelle": "(entreprise, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 39,
+"total": 38,
 "actives": 0
 },
 {
@@ -38,6 +46,14 @@
 "elf": "QK1F",
 "total": 7,
 "actives": 7
+},
+{
+"forme": "Public Limited Company",
+"libelle": "Public Limited Company",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 2,
+"actives": 2
 },
 {
 "forme": "Y2L3",

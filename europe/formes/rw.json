@@ -1,18 +1,34 @@
 [
 {
+"forme": "Limited company",
+"libelle": "Limited company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 5030,
+"actives": 0
+},
+{
+"forme": "Cooperative",
+"libelle": "Cooperative",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 3119,
+"actives": 0
+},
+{
+"forme": "Savings and credit cooperative",
+"libelle": "Savings and credit cooperative",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 479,
+"actives": 0
+},
+{
 "forme": "Limited Company",
 "libelle": "Limited Company",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 633,
-"actives": 0
-},
-{
-"forme": "(entreprise, forme non précisée)",
-"libelle": "(entreprise, forme non précisée)",
-"categorie": "AUTRE",
-"elf": null,
-"total": 180,
+"total": 417,
 "actives": 0
 },
 {
@@ -20,15 +36,47 @@
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 28,
-"actives": 28
+"total": 182,
+"actives": 29
+},
+{
+"forme": "(entreprise, forme non précisée)",
+"libelle": "(entreprise, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 174,
+"actives": 0
+},
+{
+"forme": "Cooperative union",
+"libelle": "Cooperative union",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 106,
+"actives": 0
+},
+{
+"forme": "Cooperative federation",
+"libelle": "Cooperative federation",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 13,
+"actives": 0
 },
 {
 "forme": "Public Limited Company",
 "libelle": "Public Limited Company",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 3,
+"total": 5,
+"actives": 0
+},
+{
+"forme": "Limited Liability Company",
+"libelle": "Limited Liability Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
 "actives": 0
 }
 ]

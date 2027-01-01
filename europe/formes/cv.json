@@ -4,7 +4,31 @@
 "libelle": "(entreprise, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 148,
+"total": 151,
+"actives": 0
+},
+{
+"forme": "Sociedade anónima",
+"libelle": "Sociedade anónima",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 42,
+"actives": 20
+},
+{
+"forme": "Sociedade por quotas (Lda)",
+"libelle": "Sociedade por quotas (Lda)",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 25,
+"actives": 2
+},
+{
+"forme": "Sociedade unipessoal",
+"libelle": "Sociedade unipessoal",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 16,
 "actives": 0
 },
 {
@@ -12,7 +36,31 @@
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 16,
-"actives": 16
+"total": 11,
+"actives": 11
+},
+{
+"forme": "Cooperativa",
+"libelle": "Cooperativa",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 4,
+"actives": 0
+},
+{
+"forme": "Mutualidade",
+"libelle": "Mutualidade",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 2,
+"actives": 0
+},
+{
+"forme": "Sucursal",
+"libelle": "Sucursal",
+"categorie": "AUTRE",
+"elf": null,
+"total": 2,
+"actives": 0
 }
 ]

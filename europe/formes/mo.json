@@ -4,8 +4,8 @@
 "libelle": "Sociedade por quotas (有限公司)",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 55791,
-"actives": 0
+"total": 56052,
+"actives": 567
 },
 {
 "forme": "Empresário comercial, pessoa singular (自然人商業企業主)",
@@ -21,23 +21,23 @@
 "categorie": "AUTRE",
 "elf": null,
 "total": 11919,
-"actives": 110
+"actives": 147
 },
 {
 "forme": "Sociedade unipessoal por quotas (一人有限公司)",
 "libelle": "Sociedade unipessoal por quotas (一人有限公司)",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 10515,
-"actives": 0
+"total": 10582,
+"actives": 83
 },
 {
 "forme": "Sociedade anónima (股份有限公司)",
 "libelle": "Sociedade anónima (股份有限公司)",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 108,
-"actives": 0
+"total": 112,
+"actives": 7
 },
 {
 "forme": "ECAK",

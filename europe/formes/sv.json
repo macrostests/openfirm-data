@@ -1,34 +1,98 @@
 [
 {
+"forme": "(entreprise individuelle)",
+"libelle": "(entreprise individuelle)",
+"categorie": "INDIVIDUELLE",
+"elf": null,
+"total": 162211,
+"actives": 2604
+},
+{
 "forme": "Sociedad Anónima",
 "libelle": "Sociedad Anónima",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 434,
-"actives": 0
-},
-{
-"forme": "(entreprise, forme non précisée)",
-"libelle": "(entreprise, forme non précisée)",
-"categorie": "AUTRE",
-"elf": null,
-"total": 127,
-"actives": 0
+"total": 69868,
+"actives": 18504
 },
 {
 "forme": "(société, forme non précisée)",
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 112,
-"actives": 110
+"total": 41216,
+"actives": 18431
+},
+{
+"forme": "Asociación",
+"libelle": "Asociación",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 5828,
+"actives": 2
+},
+{
+"forme": "Fundación",
+"libelle": "Fundación",
+"categorie": "FONDATION",
+"elf": null,
+"total": 1486,
+"actives": 1
+},
+{
+"forme": "Asociación Cooperativa",
+"libelle": "Asociación Cooperativa",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 1431,
+"actives": 40
+},
+{
+"forme": "Unión de Personas",
+"libelle": "Unión de Personas",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 1172,
+"actives": 1
 },
 {
 "forme": "Sociedad de Responsabilidad Limitada",
 "libelle": "Sociedad de Responsabilidad Limitada",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 4,
+"total": 979,
+"actives": 275
+},
+{
+"forme": "Sociedad por Acciones Simplificada",
+"libelle": "Sociedad por Acciones Simplificada",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 515,
+"actives": 442
+},
+{
+"forme": "Extranjera",
+"libelle": "Extranjera",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 230,
 "actives": 0
+},
+{
+"forme": "Sociedad Cooperativa",
+"libelle": "Sociedad Cooperativa",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 104,
+"actives": 30
+},
+{
+"forme": "(entreprise, forme non précisée)",
+"libelle": "(entreprise, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 97,
+"actives": 2
 }
 ]

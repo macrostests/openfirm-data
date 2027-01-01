@@ -1,0 +1,962 @@
+[
+{
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 3818,
+"actives": 0
+},
+{
+"forme": "TQ3Z",
+"libelle": "Limited by Shares (2006 Act)",
+"categorie": "LIMITEE",
+"elf": "TQ3Z",
+"total": 1434,
+"actives": 1105
+},
+{
+"forme": "QZTT",
+"libelle": "Private Limited by shares (1931 Act)",
+"categorie": "LIMITEE",
+"elf": "QZTT",
+"total": 1365,
+"actives": 1089
+},
+{
+"forme": "8888",
+"libelle": "nan",
+"categorie": "AUTRE",
+"elf": "8888",
+"total": 1236,
+"actives": 1141
+},
+{
+"forme": "Limited Company",
+"libelle": "Limited Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 598,
+"actives": 0
+},
+{
+"forme": "Private Company Limited By Shares",
+"libelle": "Private Company Limited By Shares",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 79,
+"actives": 0
+},
+{
+"forme": "Private Limited Company",
+"libelle": "Private Limited Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 78,
+"actives": 0
+},
+{
+"forme": "Limited",
+"libelle": "Limited",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 74,
+"actives": 0
+},
+{
+"forme": "Limited By Shares",
+"libelle": "Limited By Shares",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 66,
+"actives": 0
+},
+{
+"forme": "Company Limited By Shares",
+"libelle": "Company Limited By Shares",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 54,
+"actives": 0
+},
+{
+"forme": "Limited Liability Company",
+"libelle": "Limited Liability Company",
+"categorie": "LIMITEE",
+"elf": "CDXK",
+"total": 36,
+"actives": 0
+},
+{
+"forme": "5ABK",
+"libelle": "Unlimited with Shares (2006 Act)",
+"categorie": "ACTIONS",
+"elf": "5ABK",
+"total": 33,
+"actives": 30
+},
+{
+"forme": "ZGPY",
+"libelle": "Public Limited by Shares (1931 Act)",
+"categorie": "LIMITEE",
+"elf": "ZGPY",
+"total": 31,
+"actives": 11
+},
+{
+"forme": "Private Limited By Shares",
+"libelle": "Private Limited By Shares",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 28,
+"actives": 0
+},
+{
+"forme": "CDXK",
+"libelle": "Limited Liability Company",
+"categorie": "LIMITEE",
+"elf": "CDXK",
+"total": 26,
+"actives": 19
+},
+{
+"forme": "Foundation",
+"libelle": "Foundation",
+"categorie": "FONDATION",
+"elf": "JHC4",
+"total": 22,
+"actives": 0
+},
+{
+"forme": "9999",
+"libelle": "nan",
+"categorie": "AUTRE",
+"elf": "9999",
+"total": 22,
+"actives": 15
+},
+{
+"forme": "Company",
+"libelle": "Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 20,
+"actives": 0
+},
+{
+"forme": "Private Ltd By Shares",
+"libelle": "Private Ltd By Shares",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 19,
+"actives": 0
+},
+{
+"forme": "Corporate",
+"libelle": "Corporate",
+"categorie": "AUTRE",
+"elf": null,
+"total": 17,
+"actives": 0
+},
+{
+"forme": "Ltd",
+"libelle": "Ltd",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 15,
+"actives": 0
+},
+{
+"forme": "Private Company",
+"libelle": "Private Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 14,
+"actives": 0
+},
+{
+"forme": "FMPL",
+"libelle": "Private Limited by Guarantee and not having a Share Capital (1931 Act)",
+"categorie": "LIMITEE",
+"elf": "FMPL",
+"total": 13,
+"actives": 8
+},
+{
+"forme": "SP9F",
+"libelle": "Limited by Guarantee (2006 Act)",
+"categorie": "LIMITEE",
+"elf": "SP9F",
+"total": 13,
+"actives": 9
+},
+{
+"forme": "Private Limited",
+"libelle": "Private Limited",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 13,
+"actives": 0
+},
+{
+"forme": "JHC4",
+"libelle": "Foundation",
+"categorie": "FONDATION",
+"elf": "JHC4",
+"total": 11,
+"actives": 11
+},
+{
+"forme": "VC3E",
+"libelle": "Private Limited by Guarantee and having a Share Capital (1931 Act)",
+"categorie": "LIMITEE",
+"elf": "VC3E",
+"total": 10,
+"actives": 8
+},
+{
+"forme": "M44Y",
+"libelle": "Limited by Shares and by Guarantee (2006 Act)",
+"categorie": "LIMITEE",
+"elf": "M44Y",
+"total": 8,
+"actives": 7
+},
+{
+"forme": "Isle Of Man",
+"libelle": "Isle Of Man",
+"categorie": "AUTRE",
+"elf": null,
+"total": 8,
+"actives": 0
+},
+{
+"forme": "Trust",
+"libelle": "Trust",
+"categorie": "FIDUCIE",
+"elf": null,
+"total": 7,
+"actives": 0
+},
+{
+"forme": "Limited Partnership",
+"libelle": "Limited Partnership",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 7,
+"actives": 0
+},
+{
+"forme": "Public Limited Company",
+"libelle": "Public Limited Company",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 5,
+"actives": 0
+},
+{
+"forme": "TE79",
+"libelle": "Limited Partnership - with Legal Personality",
+"categorie": "PERSONNES",
+"elf": "TE79",
+"total": 5,
+"actives": 5
+},
+{
+"forme": "Private Limited Company By Shares",
+"libelle": "Private Limited Company By Shares",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 5,
+"actives": 0
+},
+{
+"forme": "Corporation",
+"libelle": "Corporation",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 4,
+"actives": 0
+},
+{
+"forme": "1931 Act Limited Company",
+"libelle": "1931 Act Limited Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 4,
+"actives": 0
+},
+{
+"forme": "Limited Liability",
+"libelle": "Limited Liability",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 4,
+"actives": 0
+},
+{
+"forme": "1G26",
+"libelle": "Public Limited by Guarantee and not having a Share Capital (1931 Act)",
+"categorie": "LIMITEE",
+"elf": "1G26",
+"total": 3,
+"actives": 1
+},
+{
+"forme": "Companies Act 2006",
+"libelle": "Companies Act 2006",
+"categorie": "AUTRE",
+"elf": null,
+"total": 3,
+"actives": 0
+},
+{
+"forme": "Manx Law",
+"libelle": "Manx Law",
+"categorie": "AUTRE",
+"elf": null,
+"total": 3,
+"actives": 0
+},
+{
+"forme": "Limited Company (By Shares)",
+"libelle": "Limited Company (By Shares)",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 3,
+"actives": 0
+},
+{
+"forme": "Isle Of Man Limited Company",
+"libelle": "Isle Of Man Limited Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 3,
+"actives": 0
+},
+{
+"forme": "EMLA",
+"libelle": "Limited Partnership - without Legal Personality",
+"categorie": "PERSONNES",
+"elf": "EMLA",
+"total": 3,
+"actives": 2
+},
+{
+"forme": "Incorporated Company",
+"libelle": "Incorporated Company",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 3,
+"actives": 0
+},
+{
+"forme": "Limited Company (Overseas Entity)",
+"libelle": "Limited Company (Overseas Entity)",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 2,
+"actives": 0
+},
+{
+"forme": "Isle Of Man Company Limited By Shares",
+"libelle": "Isle Of Man Company Limited By Shares",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 2,
+"actives": 0
+},
+{
+"forme": "Holding Company",
+"libelle": "Holding Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 2,
+"actives": 0
+},
+{
+"forme": "Overseas Entity",
+"libelle": "Overseas Entity",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 2,
+"actives": 0
+},
+{
+"forme": "Trustees",
+"libelle": "Trustees",
+"categorie": "AUTRE",
+"elf": null,
+"total": 2,
+"actives": 0
+},
+{
+"forme": "Registered Private Company",
+"libelle": "Registered Private Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 2,
+"actives": 0
+},
+{
+"forme": "Private Company, Limited By Shares",
+"libelle": "Private Company, Limited By Shares",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 2,
+"actives": 0
+},
+{
+"forme": "N/A",
+"libelle": "N/A",
+"categorie": "AUTRE",
+"elf": null,
+"total": 2,
+"actives": 0
+},
+{
+"forme": "Private Company Limited By Shares Under The Laws Of The Isle Of Man",
+"libelle": "Private Company Limited By Shares Under The Laws Of The Isle Of Man",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 2,
+"actives": 0
+},
+{
+"forme": "Private Company Limited",
+"libelle": "Private Company Limited",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 2,
+"actives": 0
+},
+{
+"forme": "Plc",
+"libelle": "Plc",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 2,
+"actives": 0
+},
+{
+"forme": "1931 Act Company",
+"libelle": "1931 Act Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 2,
+"actives": 0
+},
+{
+"forme": "Limited Liability Partnership",
+"libelle": "Limited Liability Partnership",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 2,
+"actives": 0
+},
+{
+"forme": "Limited By Shares Company",
+"libelle": "Limited By Shares Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Limitd",
+"libelle": "Limitd",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Isle Of Man Company",
+"libelle": "Isle Of Man Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Isle Of Man Foundations Act 2011",
+"libelle": "Isle Of Man Foundations Act 2011",
+"categorie": "FONDATION",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Limited By Shares Companies Act 2006",
+"libelle": "Limited By Shares Companies Act 2006",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Langness H1 Ltd",
+"libelle": "Langness H1 Ltd",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Legal Company",
+"libelle": "Legal Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Government",
+"libelle": "Government",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Enpaas Group Ltd",
+"libelle": "Enpaas Group Ltd",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Isle Of Man 1931 Company Limited By Shares",
+"libelle": "Isle Of Man 1931 Company Limited By Shares",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Isle Of Man 2006 Act Company Limited By Shares",
+"libelle": "Isle Of Man 2006 Act Company Limited By Shares",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Isle Of Man 2006 Act Protected Cell Company Limited By Shares",
+"libelle": "Isle Of Man 2006 Act Protected Cell Company Limited By Shares",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Isle Of Man Protected Cell Company",
+"libelle": "Isle Of Man Protected Cell Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Isle Of Man Companies Act",
+"libelle": "Isle Of Man Companies Act",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Isle Of Man Companies Acts 1931-2004",
+"libelle": "Isle Of Man Companies Acts 1931-2004",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Corporate Company",
+"libelle": "Corporate Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Business Company",
+"libelle": "Business Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "A Private Company Limited By Shares",
+"libelle": "A Private Company Limited By Shares",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "2F0A",
+"libelle": "limited liability company",
+"categorie": "LIMITEE",
+"elf": "2F0A",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "2006 Act Company Limited By Shares",
+"libelle": "2006 Act Company Limited By Shares",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "1931 Companies Act",
+"libelle": "1931 Companies Act",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "1931 Act Private Limited Company",
+"libelle": "1931 Act Private Limited Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": ".",
+"libelle": ".",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Certificate Of Incorporation",
+"libelle": "Certificate Of Incorporation",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Company Having A Share Capital",
+"libelle": "Company Having A Share Capital",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Company Limited By Share Capital",
+"libelle": "Company Limited By Share Capital",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Corporate Body",
+"libelle": "Corporate Body",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Company Incorporated In Isle Of Man",
+"libelle": "Company Incorporated In Isle Of Man",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Isle Of Man 2006 Companies Act",
+"libelle": "Isle Of Man 2006 Companies Act",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Limited Compoany",
+"libelle": "Limited Compoany",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Limited Company- Company Limited By Shares",
+"libelle": "Limited Company- Company Limited By Shares",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Private Company Limited By Shares Incorporated Under The Isle Of Man Companies Act 1931",
+"libelle": "Private Company Limited By Shares Incorporated Under The Isle Of Man Companies Act 1931",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Ppj Ltd",
+"libelle": "Ppj Ltd",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Private Company And The Liability Of Its Members Are Limited",
+"libelle": "Private Company And The Liability Of Its Members Are Limited",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Private Company Limied By Shares",
+"libelle": "Private Company Limied By Shares",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Overseas",
+"libelle": "Overseas",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "OSBR",
+"libelle": "company limited by shares",
+"categorie": "LIMITEE",
+"elf": "OSBR",
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Parent Company",
+"libelle": "Parent Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Pcc",
+"libelle": "Pcc",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Limited Entitiy",
+"libelle": "Limited Entitiy",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Limited Companyu",
+"libelle": "Limited Companyu",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Limited Compnay",
+"libelle": "Limited Compnay",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Llc",
+"libelle": "Llc",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Llc Company",
+"libelle": "Llc Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Ltd Company",
+"libelle": "Ltd Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Ltd.",
+"libelle": "Ltd.",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "MPUG",
+"libelle": "limited liability company",
+"categorie": "LIMITEE",
+"elf": "MPUG",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "Public Limited Company By Shares",
+"libelle": "Public Limited Company By Shares",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Private Unlimited With Share Capital",
+"libelle": "Private Unlimited With Share Capital",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Private Unlimited Company",
+"libelle": "Private Unlimited Company",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Private Unlimited Company With A Share Capital",
+"libelle": "Private Unlimited Company With A Share Capital",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Private Trust Company",
+"libelle": "Private Trust Company",
+"categorie": "FIDUCIE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Private Limited Company Limited By Shares",
+"libelle": "Private Limited Company Limited By Shares",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Private Limited Liability Company",
+"libelle": "Private Limited Liability Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Private Ltd By Guarantee, With Share Capital",
+"libelle": "Private Ltd By Guarantee, With Share Capital",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "The Isle Of Man Companies Act 2006",
+"libelle": "The Isle Of Man Companies Act 2006",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Sa",
+"libelle": "Sa",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "SAI8",
+"libelle": "Private Unlimited and having a Share Capital (1931 Act)",
+"categorie": "ACTIONS",
+"elf": "SAI8",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "Trust Company",
+"libelle": "Trust Company",
+"categorie": "FIDUCIE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Unlimited Company",
+"libelle": "Unlimited Company",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Unlimited",
+"libelle": "Unlimited",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Unlimited With Share Capital",
+"libelle": "Unlimited With Share Capital",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "XE4Z",
+"libelle": "Public Company",
+"categorie": "PUBLIC",
+"elf": "XE4Z",
+"total": 1,
+"actives": 1
+}
+]

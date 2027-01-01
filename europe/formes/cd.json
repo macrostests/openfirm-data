@@ -1,27 +1,195 @@
 [
 {
+"forme": "Personne physique commerçante",
+"libelle": "Personne physique commerçante",
+"categorie": "AUTRE",
+"elf": null,
+"total": 156401,
+"actives": 155340
+},
+{
+"forme": "Société à responsabilité limitée pluripersonnelle (SARL)",
+"libelle": "Société à responsabilité limitée pluripersonnelle (SARL)",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 52633,
+"actives": 52240
+},
+{
+"forme": "Société à responsabilité limitée unipersonnelle (SARL unipersonnelle)",
+"libelle": "Société à responsabilité limitée unipersonnelle (SARL unipersonnelle)",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 14164,
+"actives": 14070
+},
+{
+"forme": "Société à responsabilité limitée unipersonnelle (SARL U)",
+"libelle": "Société à responsabilité limitée unipersonnelle (SARL U)",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 2534,
+"actives": 2484
+},
+{
+"forme": "Société par actions simplifiée pluripersonnelle (SAS)",
+"libelle": "Société par actions simplifiée pluripersonnelle (SAS)",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 2327,
+"actives": 2302
+},
+{
+"forme": "Société commerciale (succursale)",
+"libelle": "Société commerciale (succursale)",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 1515,
+"actives": 1498
+},
+{
+"forme": "Société par actions simplifiée unipersonnelle (SASU)",
+"libelle": "Société par actions simplifiée unipersonnelle (SASU)",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 1100,
+"actives": 1077
+},
+{
+"forme": "Société anonyme pluripersonnelle (SA)",
+"libelle": "Société anonyme pluripersonnelle (SA)",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 883,
+"actives": 866
+},
+{
 "forme": "(entreprise, forme non précisée)",
 "libelle": "(entreprise, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 955,
+"total": 856,
 "actives": 0
+},
+{
+"forme": "Personne physique commerçante (succursale)",
+"libelle": "Personne physique commerçante (succursale)",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 672,
+"actives": 672
+},
+{
+"forme": "Établissement secondaire ou succursale",
+"libelle": "Établissement secondaire ou succursale",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 517,
+"actives": 516
+},
+{
+"forme": "Personne physique commerçante (établissement secondaire)",
+"libelle": "Personne physique commerçante (établissement secondaire)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 453,
+"actives": 453
 },
 {
 "forme": "SARL",
 "libelle": "SARL",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 419,
+"total": 414,
 "actives": 0
+},
+{
+"forme": "Succursale (Société commerciale)",
+"libelle": "Succursale (Société commerciale)",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 386,
+"actives": 374
+},
+{
+"forme": "Groupement d’Intérêt Economique",
+"libelle": "Groupement d’Intérêt Economique",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 259,
+"actives": 259
+},
+{
+"forme": "Société anonyme unipersonnelle (SA unipersonnelle)",
+"libelle": "Société anonyme unipersonnelle (SA unipersonnelle)",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 189,
+"actives": 186
+},
+{
+"forme": "Société commerciale (établissement secondaire)",
+"libelle": "Société commerciale (établissement secondaire)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 189,
+"actives": 188
+},
+{
+"forme": "Groupement d'Intérêt Economique",
+"libelle": "Groupement d'Intérêt Economique",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 105,
+"actives": 105
+},
+{
+"forme": "GIE sans capital",
+"libelle": "GIE sans capital",
+"categorie": "AUTRE",
+"elf": null,
+"total": 61,
+"actives": 61
+},
+{
+"forme": "Société commerciale (bureau de représentation et de liaison)",
+"libelle": "Société commerciale (bureau de représentation et de liaison)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 37,
+"actives": 36
+},
+{
+"forme": "Etablissement secondaire (Société commerciale)",
+"libelle": "Etablissement secondaire (Société commerciale)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 33,
+"actives": 33
 },
 {
 "forme": "(société, forme non précisée)",
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 36,
-"actives": 34
+"total": 30,
+"actives": 28
+},
+{
+"forme": "Société en nom collectif (SNC)",
+"libelle": "Société en nom collectif (SNC)",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 21,
+"actives": 21
+},
+{
+"forme": "GIE avec capital",
+"libelle": "GIE avec capital",
+"categorie": "AUTRE",
+"elf": null,
+"total": 16,
+"actives": 16
 },
 {
 "forme": "SA",
@@ -32,11 +200,107 @@
 "actives": 0
 },
 {
+"forme": "Bureau de représentation et de liaison (Société commerciale)",
+"libelle": "Bureau de représentation et de liaison (Société commerciale)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 11,
+"actives": 11
+},
+{
+"forme": "Société en commandite simple (SCS)",
+"libelle": "Société en commandite simple (SCS)",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 9,
+"actives": 9
+},
+{
+"forme": "Société civile professionnelle (SCP)",
+"libelle": "Société civile professionnelle (SCP)",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 9,
+"actives": 9
+},
+{
 "forme": "SAS",
 "libelle": "SAS",
 "categorie": "ACTIONS",
 "elf": null,
 "total": 5,
 "actives": 0
+},
+{
+"forme": "Sociétés civiles par leur forme et commerciales par leur objet",
+"libelle": "Sociétés civiles par leur forme et commerciales par leur objet",
+"categorie": "AUTRE",
+"elf": null,
+"total": 4,
+"actives": 4
+},
+{
+"forme": "Établissement secondaire (Société commerciale)",
+"libelle": "Établissement secondaire (Société commerciale)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 3,
+"actives": 3
+},
+{
+"forme": "Société civile professionnelle",
+"libelle": "Société civile professionnelle",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 3,
+"actives": 3
+},
+{
+"forme": "Agent commercial",
+"libelle": "Agent commercial",
+"categorie": "AUTRE",
+"elf": null,
+"total": 2,
+"actives": 2
+},
+{
+"forme": "Société civile immobilière",
+"libelle": "Société civile immobilière",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 2,
+"actives": 2
+},
+{
+"forme": "Courtier",
+"libelle": "Courtier",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 1
+},
+{
+"forme": "(entreprise individuelle)",
+"libelle": "(entreprise individuelle)",
+"categorie": "INDIVIDUELLE",
+"elf": null,
+"total": 1,
+"actives": 1
+},
+{
+"forme": "Société civile par sa forme et commerciale par son objet",
+"libelle": "Société civile par sa forme et commerciale par son objet",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 1,
+"actives": 1
+},
+{
+"forme": "Société par actions simplifiée unipersonnelle (SASU",
+"libelle": "Société par actions simplifiée unipersonnelle (SASU",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 1,
+"actives": 1
 }
 ]

@@ -1,0 +1,58 @@
+[
+{
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 361,
+"actives": 51
+},
+{
+"forme": "YCQM",
+"libelle": "International Trust",
+"categorie": "FIDUCIE",
+"elf": "YCQM",
+"total": 190,
+"actives": 187
+},
+{
+"forme": "70NZ",
+"libelle": "International Company",
+"categorie": "LIMITEE",
+"elf": "70NZ",
+"total": 73,
+"actives": 72
+},
+{
+"forme": "A7G6",
+"libelle": "Limited Liability Company",
+"categorie": "LIMITEE",
+"elf": "A7G6",
+"total": 58,
+"actives": 58
+},
+{
+"forme": "8888",
+"libelle": "nan",
+"categorie": "AUTRE",
+"elf": "8888",
+"total": 16,
+"actives": 16
+},
+{
+"forme": "N00R",
+"libelle": "Foundation",
+"categorie": "FONDATION",
+"elf": "N00R",
+"total": 6,
+"actives": 6
+},
+{
+"forme": "9999",
+"libelle": "nan",
+"categorie": "AUTRE",
+"elf": "9999",
+"total": 2,
+"actives": 1
+}
+]

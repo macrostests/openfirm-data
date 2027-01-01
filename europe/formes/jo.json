@@ -4,7 +4,7 @@
 "libelle": "(entreprise, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 3038,
+"total": 4685,
 "actives": 0
 },
 {
@@ -12,7 +12,7 @@
 "libelle": "مؤسسة فردية",
 "categorie": "INDIVIDUELLE",
 "elf": null,
-"total": 1599,
+"total": 1656,
 "actives": 0
 },
 {
@@ -20,7 +20,15 @@
 "libelle": "شركة ذات مسؤولية محدودة",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 1359,
+"total": 1395,
+"actives": 0
+},
+{
+"forme": "شركة مساهمة عامة",
+"libelle": "شركة مساهمة عامة",
+"categorie": "AUTRE",
+"elf": null,
+"total": 221,
 "actives": 0
 },
 {
@@ -36,16 +44,16 @@
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 63,
-"actives": 62
+"total": 62,
+"actives": 61
 },
 {
 "forme": "BL60",
 "libelle": "alsharika almusahama aleama",
 "categorie": "ACTIONS",
 "elf": "BL60",
-"total": 17,
-"actives": 17
+"total": 13,
+"actives": 13
 },
 {
 "forme": "FZAC",

@@ -4,7 +4,7 @@
 "libelle": "Sociedade por quotas (Lda)",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 9235,
+"total": 9262,
 "actives": 0
 },
 {
@@ -12,7 +12,7 @@
 "libelle": "Sociedade unipessoal",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 3683,
+"total": 4335,
 "actives": 0
 },
 {
@@ -20,7 +20,7 @@
 "libelle": "(entreprise, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 887,
+"total": 1119,
 "actives": 0
 },
 {
@@ -28,7 +28,7 @@
 "libelle": "Sociedade anónima (SA)",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 568,
+"total": 579,
 "actives": 0
 },
 {
@@ -36,7 +36,7 @@
 "libelle": "Empresa Individual",
 "categorie": "INDIVIDUELLE",
 "elf": null,
-"total": 171,
+"total": 213,
 "actives": 0
 },
 {

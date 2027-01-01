@@ -1,34 +1,66 @@
 [
 {
-"forme": "Einkahlutafélag",
-"libelle": "Einkahlutafélag",
-"categorie": "LIMITEE",
+"forme": "ehf.",
+"libelle": "ehf.",
+"categorie": "AUTRE",
 "elf": "M8SS",
-"total": 6493,
-"actives": 0
-},
-{
-"forme": "M8SS",
-"libelle": "Einkahlutafélag",
-"categorie": "LIMITEE",
-"elf": "M8SS",
-"total": 4792,
-"actives": 4665
+"total": 20181,
+"actives": 11840
 },
 {
 "forme": "(société, forme non précisée)",
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 2720,
-"actives": 0
+"total": 13992,
+"actives": 7020
+},
+{
+"forme": "Einkahlutafélag",
+"libelle": "Einkahlutafélag",
+"categorie": "LIMITEE",
+"elf": "M8SS",
+"total": 4825,
+"actives": 2
+},
+{
+"forme": "M8SS",
+"libelle": "Einkahlutafélag",
+"categorie": "LIMITEE",
+"elf": "M8SS",
+"total": 3407,
+"actives": 3312
+},
+{
+"forme": "sf.",
+"libelle": "sf.",
+"categorie": "AUTRE",
+"elf": null,
+"total": 2057,
+"actives": 445
+},
+{
+"forme": "hf.",
+"libelle": "hf.",
+"categorie": "AUTRE",
+"elf": "E4KB",
+"total": 1572,
+"actives": 205
+},
+{
+"forme": "slf.",
+"libelle": "slf.",
+"categorie": "AUTRE",
+"elf": "8T79",
+"total": 1525,
+"actives": 1038
 },
 {
 "forme": "Sameignarfélag",
 "libelle": "Sameignarfélag",
 "categorie": "PERSONNES",
 "elf": null,
-"total": 450,
+"total": 332,
 "actives": 0
 },
 {
@@ -36,64 +68,104 @@
 "libelle": "nan",
 "categorie": "AUTRE",
 "elf": "8888",
-"total": 305,
-"actives": 282
+"total": 229,
+"actives": 209
 },
 {
 "forme": "9999",
 "libelle": "nan",
 "categorie": "AUTRE",
 "elf": "9999",
-"total": 238,
-"actives": 233
+"total": 173,
+"actives": 170
 },
 {
 "forme": "E4KB",
 "libelle": "Hlutafélag",
 "categorie": "ACTIONS",
 "elf": "E4KB",
-"total": 226,
-"actives": 207
+"total": 136,
+"actives": 120
 },
 {
 "forme": "Hlutafélag",
 "libelle": "Hlutafélag",
 "categorie": "ACTIONS",
 "elf": "E4KB",
-"total": 142,
+"total": 101,
 "actives": 0
-},
-{
-"forme": "8T79",
-"libelle": "Samlagsfélag",
-"categorie": "AUTRE",
-"elf": "8T79",
-"total": 89,
-"actives": 87
 },
 {
 "forme": "2OJP",
 "libelle": "Samlagshlutafélag",
 "categorie": "AUTRE",
 "elf": "2OJP",
-"total": 76,
-"actives": 69
+"total": 63,
+"actives": 57
+},
+{
+"forme": "8T79",
+"libelle": "Samlagsfélag",
+"categorie": "AUTRE",
+"elf": "8T79",
+"total": 57,
+"actives": 56
+},
+{
+"forme": "ses.",
+"libelle": "ses.",
+"categorie": "AUTRE",
+"elf": null,
+"total": 54,
+"actives": 30
+},
+{
+"forme": "svf.",
+"libelle": "svf.",
+"categorie": "AUTRE",
+"elf": null,
+"total": 31,
+"actives": 7
+},
+{
+"forme": "slhf.",
+"libelle": "slhf.",
+"categorie": "AUTRE",
+"elf": "2OJP",
+"total": 28,
+"actives": 16
 },
 {
 "forme": "Sjálfseignarstofnun",
 "libelle": "Sjálfseignarstofnun",
 "categorie": "FONDATION",
 "elf": null,
-"total": 38,
+"total": 24,
 "actives": 0
+},
+{
+"forme": "bs.",
+"libelle": "bs.",
+"categorie": "AUTRE",
+"elf": null,
+"total": 9,
+"actives": 7
 },
 {
 "forme": "Samvinnufélag",
 "libelle": "Samvinnufélag",
 "categorie": "COOPERATIVE",
 "elf": null,
-"total": 7,
-"actives": 0
+"total": 4,
+"actives": 1
+},
+{
+"forme": "ohf.",
+"libelle": "ohf.",
+"categorie": "AUTRE",
+"elf": null,
+"total": 4,
+"actives": 3
 },
 {
 "forme": "CMHQ",

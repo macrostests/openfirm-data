@@ -1,27 +1,83 @@
 [
 {
+"forme": "Naamloze Vennootschap",
+"libelle": "Naamloze Vennootschap",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 3325,
+"actives": 3231
+},
+{
+"forme": "Eenmanszaak",
+"libelle": "Eenmanszaak",
+"categorie": "INDIVIDUELLE",
+"elf": "R6BI",
+"total": 3104,
+"actives": 3019
+},
+{
+"forme": "Andersoortig Lichaam",
+"libelle": "Andersoortig Lichaam",
+"categorie": "AUTRE",
+"elf": null,
+"total": 169,
+"actives": 161
+},
+{
+"forme": "Stichting",
+"libelle": "Stichting",
+"categorie": "FONDATION",
+"elf": "8MS6",
+"total": 64,
+"actives": 59
+},
+{
 "forme": "(entreprise, forme non précisée)",
 "libelle": "(entreprise, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 23,
+"total": 19,
 "actives": 0
+},
+{
+"forme": "Vennootschap Onder Firma",
+"libelle": "Vennootschap Onder Firma",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 18,
+"actives": 17
+},
+{
+"forme": "Bij Wet Opgericht Rechtspersoon",
+"libelle": "Bij Wet Opgericht Rechtspersoon",
+"categorie": "AUTRE",
+"elf": null,
+"total": 15,
+"actives": 9
 },
 {
 "forme": "TCVB",
 "libelle": "Naamloze Vennootschap / Limited Company by Shares",
 "categorie": "ACTIONS",
 "elf": "TCVB",
-"total": 15,
-"actives": 15
+"total": 9,
+"actives": 9
+},
+{
+"forme": "Maatschap",
+"libelle": "Maatschap",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 5,
+"actives": 4
 },
 {
 "forme": "(société, forme non précisée)",
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 5,
-"actives": 4
+"total": 4,
+"actives": 3
 },
 {
 "forme": "8MS6",
@@ -30,6 +86,30 @@
 "elf": "8MS6",
 "total": 4,
 "actives": 4
+},
+{
+"forme": "Vereniging",
+"libelle": "Vereniging",
+"categorie": "ASSOCIATION",
+"elf": "QPC9",
+"total": 4,
+"actives": 4
+},
+{
+"forme": "Commanditaire Vennootschap Op Aandelen",
+"libelle": "Commanditaire Vennootschap Op Aandelen",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 3,
+"actives": 3
+},
+{
+"forme": "Commanditaire Vennootschap",
+"libelle": "Commanditaire Vennootschap",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 1,
+"actives": 1
 },
 {
 "forme": "7QKB",

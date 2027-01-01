@@ -4,7 +4,7 @@
 "libelle": "(entreprise, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 1234,
+"total": 1233,
 "actives": 0
 },
 {
@@ -12,7 +12,7 @@
 "libelle": "SARL",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 75,
+"total": 293,
 "actives": 0
 },
 {
@@ -20,15 +20,55 @@
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 17,
+"total": 140,
 "actives": 17
+},
+{
+"forme": "SARLU",
+"libelle": "SARLU",
+"categorie": "AUTRE",
+"elf": null,
+"total": 65,
+"actives": 0
 },
 {
 "forme": "SA",
 "libelle": "SA",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 13,
+"total": 50,
+"actives": 0
+},
+{
+"forme": "SAU",
+"libelle": "SAU",
+"categorie": "AUTRE",
+"elf": null,
+"total": 9,
+"actives": 0
+},
+{
+"forme": "LTD",
+"libelle": "LTD",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 7,
+"actives": 0
+},
+{
+"forme": "LIMITED",
+"libelle": "LIMITED",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 2,
+"actives": 0
+},
+{
+"forme": "EURL",
+"libelle": "EURL",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
 "actives": 0
 },
 {

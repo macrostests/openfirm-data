@@ -1,5 +1,29 @@
 [
 {
+"forme": "ТОО",
+"libelle": "ТОО",
+"categorie": "AUTRE",
+"elf": null,
+"total": 175393,
+"actives": 27
+},
+{
+"forme": "ГУ",
+"libelle": "ГУ",
+"categorie": "AUTRE",
+"elf": null,
+"total": 16906,
+"actives": 2
+},
+{
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 13170,
+"actives": 158
+},
+{
 "forme": "Private Company",
 "libelle": "Private Company",
 "categorie": "LIMITEE",
@@ -8,12 +32,84 @@
 "actives": 6228
 },
 {
-"forme": "(société, forme non précisée)",
-"libelle": "(société, forme non précisée)",
+"forme": "КГП",
+"libelle": "КГП",
 "categorie": "AUTRE",
 "elf": null,
-"total": 262,
-"actives": 254
+"total": 4981,
+"actives": 0
+},
+{
+"forme": "Общественное объединение",
+"libelle": "Общественное объединение",
+"categorie": "AUTRE",
+"elf": null,
+"total": 4222,
+"actives": 0
+},
+{
+"forme": "Филиал",
+"libelle": "Филиал",
+"categorie": "AUTRE",
+"elf": null,
+"total": 3572,
+"actives": 0
+},
+{
+"forme": "Производственный кооператив",
+"libelle": "Производственный кооператив",
+"categorie": "AUTRE",
+"elf": null,
+"total": 2838,
+"actives": 0
+},
+{
+"forme": "Общественный фонд",
+"libelle": "Общественный фонд",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1446,
+"actives": 0
+},
+{
+"forme": "Учреждение",
+"libelle": "Учреждение",
+"categorie": "AUTRE",
+"elf": null,
+"total": 879,
+"actives": 0
+},
+{
+"forme": "АО",
+"libelle": "АО",
+"categorie": "AUTRE",
+"elf": null,
+"total": 677,
+"actives": 66
+},
+{
+"forme": "КСК",
+"libelle": "КСК",
+"categorie": "AUTRE",
+"elf": null,
+"total": 537,
+"actives": 0
+},
+{
+"forme": "Крестьянское хозяйство",
+"libelle": "Крестьянское хозяйство",
+"categorie": "AUTRE",
+"elf": null,
+"total": 361,
+"actives": 0
+},
+{
+"forme": "Фонд",
+"libelle": "Фонд",
+"categorie": "AUTRE",
+"elf": null,
+"total": 272,
+"actives": 0
 },
 {
 "forme": "Private Investment Company",
@@ -22,6 +118,22 @@
 "elf": null,
 "total": 211,
 "actives": 206
+},
+{
+"forme": "Представительство",
+"libelle": "Представительство",
+"categorie": "AUTRE",
+"elf": null,
+"total": 197,
+"actives": 0
+},
+{
+"forme": "ОИПиЮЛ",
+"libelle": "ОИПиЮЛ",
+"categorie": "AUTRE",
+"elf": null,
+"total": 182,
+"actives": 1
 },
 {
 "forme": "Recognised Company",
@@ -48,12 +160,28 @@
 "actives": 85
 },
 {
+"forme": "ТДО",
+"libelle": "ТДО",
+"categorie": "AUTRE",
+"elf": null,
+"total": 36,
+"actives": 0
+},
+{
 "forme": "Foundation",
 "libelle": "Foundation",
 "categorie": "FONDATION",
 "elf": null,
 "total": 31,
 "actives": 31
+},
+{
+"forme": "Религиозное объединение",
+"libelle": "Религиозное объединение",
+"categorie": "AUTRE",
+"elf": null,
+"total": 27,
+"actives": 0
 },
 {
 "forme": "Limited Partnership",
@@ -96,18 +224,26 @@
 "actives": 5
 },
 {
-"forme": "ECAK",
-"libelle": "qi ye",
+"forme": "ИП",
+"libelle": "ИП",
 "categorie": "AUTRE",
-"elf": "ECAK",
-"total": 1,
-"actives": 1
+"elf": null,
+"total": 3,
+"actives": 0
 },
 {
 "forme": "Recognised General Partnership",
 "libelle": "Recognised General Partnership",
 "categorie": "SUCCURSALE",
 "elf": null,
+"total": 1,
+"actives": 1
+},
+{
+"forme": "ECAK",
+"libelle": "qi ye",
+"categorie": "AUTRE",
+"elf": "ECAK",
 "total": 1,
 "actives": 1
 }

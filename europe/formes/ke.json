@@ -4,7 +4,7 @@
 "libelle": "Limited Company",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 20124,
+"total": 20232,
 "actives": 0
 },
 {
@@ -12,7 +12,7 @@
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 11301,
+"total": 11909,
 "actives": 286
 },
 {
@@ -20,7 +20,7 @@
 "libelle": "Company",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 4559,
+"total": 4558,
 "actives": 14
 },
 {
@@ -52,7 +52,7 @@
 "libelle": "(entreprise individuelle)",
 "categorie": "INDIVIDUELLE",
 "elf": null,
-"total": 43,
+"total": 32,
 "actives": 0
 },
 {

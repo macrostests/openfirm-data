@@ -12,7 +12,23 @@
 "libelle": "(entreprise, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 33,
+"total": 38,
+"actives": 5
+},
+{
+"forme": "Succursale",
+"libelle": "Succursale",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 3,
+"actives": 3
+},
+{
+"forme": "SA",
+"libelle": "SA",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 2,
 "actives": 0
 },
 {
@@ -22,13 +38,5 @@
 "elf": null,
 "total": 2,
 "actives": 2
-},
-{
-"forme": "SA",
-"libelle": "SA",
-"categorie": "ACTIONS",
-"elf": null,
-"total": 2,
-"actives": 0
 }
 ]

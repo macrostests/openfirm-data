@@ -4,7 +4,7 @@
 "libelle": "(entreprise, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 17376,
+"total": 21933,
 "actives": 0
 },
 {
@@ -12,7 +12,7 @@
 "libelle": "Private limited company (Pvt Ltd)",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 14528,
+"total": 15400,
 "actives": 0
 },
 {
@@ -20,7 +20,7 @@
 "libelle": "Private business corporation (PBC)",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 336,
+"total": 434,
 "actives": 0
 },
 {

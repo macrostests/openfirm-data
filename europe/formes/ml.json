@@ -4,7 +4,7 @@
 "libelle": "SARL",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 10614,
+"total": 11309,
 "actives": 0
 },
 {
@@ -12,15 +12,15 @@
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 2804,
-"actives": 14
+"total": 7040,
+"actives": 12
 },
 {
 "forme": "GIE",
 "libelle": "GIE",
 "categorie": "AUTRE",
 "elf": null,
-"total": 1085,
+"total": 1233,
 "actives": 0
 },
 {
@@ -28,7 +28,7 @@
 "libelle": "SA",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 610,
+"total": 657,
 "actives": 0
 },
 {
@@ -36,7 +36,7 @@
 "libelle": "SARL unipersonnelle",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 476,
+"total": 642,
 "actives": 0
 },
 {
@@ -44,7 +44,7 @@
 "libelle": "SAS",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 146,
+"total": 176,
 "actives": 0
 },
 {
@@ -52,7 +52,7 @@
 "libelle": "Association",
 "categorie": "ASSOCIATION",
 "elf": null,
-"total": 74,
+"total": 97,
 "actives": 0
 },
 {
@@ -60,7 +60,7 @@
 "libelle": "Coopérative",
 "categorie": "COOPERATIVE",
 "elf": null,
-"total": 20,
+"total": 36,
 "actives": 0
 },
 {
@@ -68,7 +68,7 @@
 "libelle": "SCI",
 "categorie": "PERSONNES",
 "elf": null,
-"total": 9,
+"total": 10,
 "actives": 0
 },
 {

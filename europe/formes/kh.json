@@ -1,10 +1,26 @@
 [
 {
+"forme": "Private Limited Company",
+"libelle": "Private Limited Company",
+"categorie": "LIMITEE",
+"elf": "15BP",
+"total": 3262,
+"actives": 799
+},
+{
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 447,
+"actives": 18
+},
+{
 "forme": "Limited Company",
 "libelle": "Limited Company",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 433,
+"total": 409,
 "actives": 0
 },
 {
@@ -14,6 +30,14 @@
 "elf": null,
 "total": 143,
 "actives": 0
+},
+{
+"forme": "Public Limited Company",
+"libelle": "Public Limited Company",
+"categorie": "ACTIONS",
+"elf": "BQ0P",
+"total": 106,
+"actives": 2
 },
 {
 "forme": "15BP",
@@ -30,21 +54,5 @@
 "elf": "BQ0P",
 "total": 16,
 "actives": 16
-},
-{
-"forme": "(société, forme non précisée)",
-"libelle": "(société, forme non précisée)",
-"categorie": "AUTRE",
-"elf": null,
-"total": 3,
-"actives": 3
-},
-{
-"forme": "Public Limited Company",
-"libelle": "Public Limited Company",
-"categorie": "ACTIONS",
-"elf": "BQ0P",
-"total": 3,
-"actives": 0
 }
 ]

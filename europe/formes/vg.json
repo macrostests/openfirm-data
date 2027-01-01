@@ -1,0 +1,1306 @@
+[
+{
+"forme": "6EH6",
+"libelle": "company limited by shares",
+"categorie": "LIMITEE",
+"elf": "6EH6",
+"total": 30068,
+"actives": 29204
+},
+{
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 17601,
+"actives": 0
+},
+{
+"forme": "Overseas Entity",
+"libelle": "Overseas Entity",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 7406,
+"actives": 0
+},
+{
+"forme": "8888",
+"libelle": "nan",
+"categorie": "AUTRE",
+"elf": "8888",
+"total": 3954,
+"actives": 3695
+},
+{
+"forme": "9999",
+"libelle": "nan",
+"categorie": "AUTRE",
+"elf": "9999",
+"total": 955,
+"actives": 779
+},
+{
+"forme": "Limited Company",
+"libelle": "Limited Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 787,
+"actives": 0
+},
+{
+"forme": "Other company type",
+"libelle": "Other company type",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 159,
+"actives": 0
+},
+{
+"forme": "KORB",
+"libelle": "Limited Partnership",
+"categorie": "PERSONNES",
+"elf": "KORB",
+"total": 151,
+"actives": 150
+},
+{
+"forme": "Private Limited Company",
+"libelle": "Private Limited Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 141,
+"actives": 0
+},
+{
+"forme": "Limited",
+"libelle": "Limited",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 119,
+"actives": 0
+},
+{
+"forme": "ZHED",
+"libelle": "company limited by guarantee that is authorised to issue shares",
+"categorie": "LIMITEE",
+"elf": "ZHED",
+"total": 98,
+"actives": 97
+},
+{
+"forme": "Limited Liability Company",
+"libelle": "Limited Liability Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 82,
+"actives": 0
+},
+{
+"forme": "BST2",
+"libelle": "company limited by guarantee that is not authorised to issue shares",
+"categorie": "LIMITEE",
+"elf": "BST2",
+"total": 78,
+"actives": 75
+},
+{
+"forme": "Bvi Business Company",
+"libelle": "Bvi Business Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 74,
+"actives": 0
+},
+{
+"forme": "Company Limited By Shares",
+"libelle": "Company Limited By Shares",
+"categorie": "LIMITEE",
+"elf": "6EH6",
+"total": 73,
+"actives": 0
+},
+{
+"forme": "YOP9",
+"libelle": "segregated portfolio company",
+"categorie": "LIMITEE",
+"elf": "YOP9",
+"total": 63,
+"actives": 61
+},
+{
+"forme": "Private Company Limited By Shares",
+"libelle": "Private Company Limited By Shares",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 44,
+"actives": 0
+},
+{
+"forme": "Company",
+"libelle": "Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 41,
+"actives": 0
+},
+{
+"forme": "Limited By Shares",
+"libelle": "Limited By Shares",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 40,
+"actives": 0
+},
+{
+"forme": "Ltd",
+"libelle": "Ltd",
+"categorie": "LIMITEE",
+"elf": "6EH6",
+"total": 35,
+"actives": 0
+},
+{
+"forme": "International Business Company",
+"libelle": "International Business Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 27,
+"actives": 0
+},
+{
+"forme": "1GR6",
+"libelle": "Partnership",
+"categorie": "PERSONNES",
+"elf": "1GR6",
+"total": 23,
+"actives": 23
+},
+{
+"forme": "Corporation",
+"libelle": "Corporation",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 20,
+"actives": 0
+},
+{
+"forme": "Q62B",
+"libelle": "unlimited company that is authorised to issue shares",
+"categorie": "ACTIONS",
+"elf": "Q62B",
+"total": 18,
+"actives": 18
+},
+{
+"forme": "Corporate",
+"libelle": "Corporate",
+"categorie": "AUTRE",
+"elf": null,
+"total": 16,
+"actives": 0
+},
+{
+"forme": "British Virgin Islands",
+"libelle": "British Virgin Islands",
+"categorie": "AUTRE",
+"elf": null,
+"total": 14,
+"actives": 0
+},
+{
+"forme": "Business Company",
+"libelle": "Business Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 12,
+"actives": 0
+},
+{
+"forme": "Limited Liability",
+"libelle": "Limited Liability",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 12,
+"actives": 0
+},
+{
+"forme": "A Company Limited By Shares",
+"libelle": "A Company Limited By Shares",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 11,
+"actives": 0
+},
+{
+"forme": "GLCI",
+"libelle": "restricted purposes company",
+"categorie": "LIMITEE",
+"elf": "GLCI",
+"total": 8,
+"actives": 8
+},
+{
+"forme": "Private Company",
+"libelle": "Private Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 8,
+"actives": 0
+},
+{
+"forme": "Ltd Company",
+"libelle": "Ltd Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 8,
+"actives": 0
+},
+{
+"forme": "Limited Partnership",
+"libelle": "Limited Partnership",
+"categorie": "PERSONNES",
+"elf": "KORB",
+"total": 7,
+"actives": 0
+},
+{
+"forme": "Incorporated",
+"libelle": "Incorporated",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 7,
+"actives": 0
+},
+{
+"forme": "Incorporated Company",
+"libelle": "Incorporated Company",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 7,
+"actives": 0
+},
+{
+"forme": "Inc",
+"libelle": "Inc",
+"categorie": "ACTIONS",
+"elf": "6EH6",
+"total": 6,
+"actives": 0
+},
+{
+"forme": "Bvi",
+"libelle": "Bvi",
+"categorie": "AUTRE",
+"elf": null,
+"total": 5,
+"actives": 0
+},
+{
+"forme": "Ibc",
+"libelle": "Ibc",
+"categorie": "AUTRE",
+"elf": null,
+"total": 5,
+"actives": 0
+},
+{
+"forme": "JS65",
+"libelle": "unlimited company that is not authorised to issue shares",
+"categorie": "ACTIONS",
+"elf": "JS65",
+"total": 5,
+"actives": 5
+},
+{
+"forme": "Limited Company By Shares",
+"libelle": "Limited Company By Shares",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 4,
+"actives": 0
+},
+{
+"forme": "4XP8",
+"libelle": "company limited by guarantee",
+"categorie": "LIMITEE",
+"elf": "4XP8",
+"total": 4,
+"actives": 0
+},
+{
+"forme": "Bvi Limited Company",
+"libelle": "Bvi Limited Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 3,
+"actives": 0
+},
+{
+"forme": "Corporation Limited By Shares",
+"libelle": "Corporation Limited By Shares",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 3,
+"actives": 0
+},
+{
+"forme": "Virgin Islands, British",
+"libelle": "Virgin Islands, British",
+"categorie": "AUTRE",
+"elf": null,
+"total": 3,
+"actives": 0
+},
+{
+"forme": "Bvi Company",
+"libelle": "Bvi Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 3,
+"actives": 0
+},
+{
+"forme": "Trust",
+"libelle": "Trust",
+"categorie": "FIDUCIE",
+"elf": null,
+"total": 3,
+"actives": 0
+},
+{
+"forme": "Bvi Business Company Limited By Shares",
+"libelle": "Bvi Business Company Limited By Shares",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 3,
+"actives": 0
+},
+{
+"forme": "Investment Company",
+"libelle": "Investment Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 2,
+"actives": 0
+},
+{
+"forme": "Limited Liablity Company",
+"libelle": "Limited Liablity Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 2,
+"actives": 0
+},
+{
+"forme": "Limited Company Limited By Shares",
+"libelle": "Limited Company Limited By Shares",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 2,
+"actives": 0
+},
+{
+"forme": "Incorporation",
+"libelle": "Incorporation",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 2,
+"actives": 0
+},
+{
+"forme": "Limited Liability Corporation",
+"libelle": "Limited Liability Corporation",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 2,
+"actives": 0
+},
+{
+"forme": "Public Limited Company",
+"libelle": "Public Limited Company",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 2,
+"actives": 0
+},
+{
+"forme": "Uk",
+"libelle": "Uk",
+"categorie": "AUTRE",
+"elf": null,
+"total": 2,
+"actives": 0
+},
+{
+"forme": "FJG4",
+"libelle": "Trust",
+"categorie": "FIDUCIE",
+"elf": "FJG4",
+"total": 2,
+"actives": 2
+},
+{
+"forme": "Bvi Business Companies Act 2004",
+"libelle": "Bvi Business Companies Act 2004",
+"categorie": "AUTRE",
+"elf": null,
+"total": 2,
+"actives": 0
+},
+{
+"forme": ".Inc",
+"libelle": ".Inc",
+"categorie": "ACTIONS",
+"elf": "6EH6",
+"total": 1,
+"actives": 0
+},
+{
+"forme": ".",
+"libelle": ".",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "1IWK",
+"libelle": "wai guo chang zhu xin wen ji gou",
+"categorie": "AUTRE",
+"elf": "1IWK",
+"total": 1,
+"actives": 0
+},
+{
+"forme": "A Limited Company",
+"libelle": "A Limited Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "B V I Limited Company",
+"libelle": "B V I Limited Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "53QF",
+"libelle": "Treuhänderschaft",
+"categorie": "AUTRE",
+"elf": "53QF",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "Business Company (Company Limited By Shares)",
+"libelle": "Business Company (Company Limited By Shares)",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Bca Company",
+"libelle": "Bca Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "British Virgin Island",
+"libelle": "British Virgin Island",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "British Virgin Island Company Limited By Shares",
+"libelle": "British Virgin Island Company Limited By Shares",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "British Virgin Island Registered Company",
+"libelle": "British Virgin Island Registered Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Bvi Business Company (Private Limited)",
+"libelle": "Bvi Business Company (Private Limited)",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Bvi Business Company (Limited)",
+"libelle": "Bvi Business Company (Limited)",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Bvi Business Company (Bc)",
+"libelle": "Bvi Business Company (Bc)",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Bvi Business Companies Act, 2004",
+"libelle": "Bvi Business Companies Act, 2004",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Bvi Business Companies (Amendment) Act, 2016",
+"libelle": "Bvi Business Companies (Amendment) Act, 2016",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Bvi Business Companies Act (No 16 Of 2004)",
+"libelle": "Bvi Business Companies Act (No 16 Of 2004)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Bvi Bc",
+"libelle": "Bvi Bc",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Bvi Business Companies (Amendment) Act, 2015",
+"libelle": "Bvi Business Companies (Amendment) Act, 2015",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Bul Limited Company",
+"libelle": "Bul Limited Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Business  Company",
+"libelle": "Business  Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Business Entity",
+"libelle": "Business Entity",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Company Limited By Shared",
+"libelle": "Company Limited By Shared",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Company Law",
+"libelle": "Company Law",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Company Organised Under The Laws Of The British Virgin Islands",
+"libelle": "Company Organised Under The Laws Of The British Virgin Islands",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Company Registered Under Bvi Law",
+"libelle": "Company Registered Under Bvi Law",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Company With Limited Liability",
+"libelle": "Company With Limited Liability",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Evelom Limited",
+"libelle": "Evelom Limited",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Corporate Entity",
+"libelle": "Corporate Entity",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Core Software And Data Science Limited",
+"libelle": "Core Software And Data Science Limited",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Company Limited By Shares (Bvi Bc)",
+"libelle": "Company Limited By Shares (Bvi Bc)",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Company Limited By Shares (Ltd)",
+"libelle": "Company Limited By Shares (Ltd)",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Bvico",
+"libelle": "Bvico",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Companies Act 2006",
+"libelle": "Companies Act 2006",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Companies Act",
+"libelle": "Companies Act",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Company Incorporated In British Virgin Islands",
+"libelle": "Company Incorporated In British Virgin Islands",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Company Act",
+"libelle": "Company Act",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Bvi Limited",
+"libelle": "Bvi Limited",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Bvi Private Company Limited By Shares",
+"libelle": "Bvi Private Company Limited By Shares",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Bvi Companies Registry",
+"libelle": "Bvi Companies Registry",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Bvi Corporation",
+"libelle": "Bvi Corporation",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Bvi Holding Company",
+"libelle": "Bvi Holding Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Bvi Business Company - Company Limited By Shares",
+"libelle": "Bvi Business Company - Company Limited By Shares",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Limited Co.",
+"libelle": "Limited Co.",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Limited Co",
+"libelle": "Limited Co",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Limited By Share",
+"libelle": "Limited By Share",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Limited By Guarantee",
+"libelle": "Limited By Guarantee",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Limited Bvi",
+"libelle": "Limited Bvi",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Limited Bvi Company",
+"libelle": "Limited Bvi Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Limited (Bvi)",
+"libelle": "Limited (Bvi)",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Limied Company",
+"libelle": "Limied Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Isla Capital Ltd",
+"libelle": "Isla Capital Ltd",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Laws Of British Virgin Islands",
+"libelle": "Laws Of British Virgin Islands",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "LWXI",
+"libelle": "Company (Local)",
+"categorie": "LIMITEE",
+"elf": "LWXI",
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Kimited Company",
+"libelle": "Kimited Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "International Business Company - Limited By Shares",
+"libelle": "International Business Company - Limited By Shares",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "International Business Company Limited",
+"libelle": "International Business Company Limited",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "International Business Entity",
+"libelle": "International Business Entity",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Investment",
+"libelle": "Investment",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Holding Company Limited By Shares",
+"libelle": "Holding Company Limited By Shares",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "International Business Companies Act Cap 291",
+"libelle": "International Business Companies Act Cap 291",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Holding Company",
+"libelle": "Holding Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Incorporated Group",
+"libelle": "Incorporated Group",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "International Business Companies Act",
+"libelle": "International Business Companies Act",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Celer Investments Limited",
+"libelle": "Celer Investments Limited",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Limited Compnay",
+"libelle": "Limited Compnay",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Limited Entity",
+"libelle": "Limited Entity",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Limited Liability Partnership",
+"libelle": "Limited Liability Partnership",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Limited Liability Companl",
+"libelle": "Limited Liability Companl",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Limited Corporation",
+"libelle": "Limited Corporation",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Limited Companuy",
+"libelle": "Limited Companuy",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Limited Company (Ltd)",
+"libelle": "Limited Company (Ltd)",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Limited Company British Virgin Islands",
+"libelle": "Limited Company British Virgin Islands",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Limited Company (Bvi)",
+"libelle": "Limited Company (Bvi)",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Limited Compaany",
+"libelle": "Limited Compaany",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Overseas Company",
+"libelle": "Overseas Company",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "OSBR",
+"libelle": "company limited by shares",
+"categorie": "LIMITEE",
+"elf": "OSBR",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "Nobleon Group Limited",
+"libelle": "Nobleon Group Limited",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Na",
+"libelle": "Na",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Ltd.",
+"libelle": "Ltd.",
+"categorie": "LIMITEE",
+"elf": "6EH6",
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Managed Bvi Company",
+"libelle": "Managed Bvi Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Ltd Liability Company",
+"libelle": "Ltd Liability Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Ltd Co",
+"libelle": "Ltd Co",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Limted Company",
+"libelle": "Limted Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Llp",
+"libelle": "Llp",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Llc",
+"libelle": "Llc",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Private Company Limited By Share",
+"libelle": "Private Company Limited By Share",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Private Compsany",
+"libelle": "Private Compsany",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Private Company Registered In The British Virgin Islands",
+"libelle": "Private Company Registered In The British Virgin Islands",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Parent Company",
+"libelle": "Parent Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Palace Holdings Ltd",
+"libelle": "Palace Holdings Ltd",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Private Trust Company",
+"libelle": "Private Trust Company",
+"categorie": "FIDUCIE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Public Company",
+"libelle": "Public Company",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Private Limited By Shares",
+"libelle": "Private Limited By Shares",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Private Limited Compnay",
+"libelle": "Private Limited Compnay",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Private Limited",
+"libelle": "Private Limited",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Registered Company",
+"libelle": "Registered Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Rise Smart (Hk) Limited",
+"libelle": "Rise Smart (Hk) Limited",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Registered In Bvi",
+"libelle": "Registered In Bvi",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Trading Inc",
+"libelle": "Trading Inc",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "The Bvi Business Companies Act (2004)",
+"libelle": "The Bvi Business Companies Act (2004)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Societe Anonmyne",
+"libelle": "Societe Anonmyne",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Sa",
+"libelle": "Sa",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "SQXV",
+"libelle": "Private Limited Company",
+"categorie": "LIMITEE",
+"elf": "SQXV",
+"total": 1,
+"actives": 0
+},
+{
+"forme": "UNCO",
+"libelle": "Fundación de Interés Privado",
+"categorie": "FONDATION",
+"elf": "UNCO",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "YG5M",
+"libelle": "Company (includes community contribution company and unlimited liability company)",
+"categorie": "LIMITEE",
+"elf": "YG5M",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "XPE5",
+"libelle": "you xian ze ren he huo",
+"categorie": "AUTRE",
+"elf": "XPE5",
+"total": 1,
+"actives": 1
+}
+]

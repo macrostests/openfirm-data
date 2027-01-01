@@ -8,27 +8,59 @@
 "actives": 0
 },
 {
-"forme": "SARL",
-"libelle": "SARL",
-"categorie": "LIMITEE",
-"elf": null,
-"total": 53,
-"actives": 0
-},
-{
 "forme": "(société, forme non précisée)",
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 4,
+"total": 174,
 "actives": 4
+},
+{
+"forme": "Coopérative",
+"libelle": "Coopérative",
+"categorie": "COOPERATIVE",
+"elf": null,
+"total": 149,
+"actives": 0
+},
+{
+"forme": "SARL",
+"libelle": "SARL",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 97,
+"actives": 0
+},
+{
+"forme": "(entreprise individuelle)",
+"libelle": "(entreprise individuelle)",
+"categorie": "INDIVIDUELLE",
+"elf": null,
+"total": 35,
+"actives": 0
+},
+{
+"forme": "Établissement",
+"libelle": "Établissement",
+"categorie": "AUTRE",
+"elf": null,
+"total": 21,
+"actives": 0
 },
 {
 "forme": "SA",
 "libelle": "SA",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 4,
+"total": 14,
+"actives": 0
+},
+{
+"forme": "SAS",
+"libelle": "SAS",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 1,
 "actives": 0
 }
 ]

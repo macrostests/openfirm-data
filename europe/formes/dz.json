@@ -1,11 +1,59 @@
 [
 {
+"forme": "(entreprise individuelle)",
+"libelle": "(entreprise individuelle)",
+"categorie": "INDIVIDUELLE",
+"elf": null,
+"total": 5322,
+"actives": 0
+},
+{
+"forme": "SARL",
+"libelle": "SARL",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 4136,
+"actives": 0
+},
+{
+"forme": "EURL",
+"libelle": "EURL",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 2424,
+"actives": 0
+},
+{
 "forme": "(société, forme non précisée)",
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 23,
-"actives": 23
+"total": 292,
+"actives": 22
+},
+{
+"forme": "SPA",
+"libelle": "SPA",
+"categorie": "AUTRE",
+"elf": null,
+"total": 255,
+"actives": 0
+},
+{
+"forme": "SNC",
+"libelle": "SNC",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 151,
+"actives": 0
+},
+{
+"forme": "OPGI",
+"libelle": "OPGI",
+"categorie": "AUTRE",
+"elf": null,
+"total": 55,
+"actives": 0
 },
 {
 "forme": "(entreprise, forme non précisée)",
@@ -16,9 +64,33 @@
 "actives": 0
 },
 {
-"forme": "SARL",
-"libelle": "SARL",
-"categorie": "LIMITEE",
+"forme": "EPIC",
+"libelle": "EPIC",
+"categorie": "AUTRE",
+"elf": null,
+"total": 6,
+"actives": 0
+},
+{
+"forme": "EPE",
+"libelle": "EPE",
+"categorie": "AUTRE",
+"elf": null,
+"total": 2,
+"actives": 0
+},
+{
+"forme": "SCS",
+"libelle": "SCS",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "SAS",
+"libelle": "SAS",
+"categorie": "ACTIONS",
 "elf": null,
 "total": 1,
 "actives": 0

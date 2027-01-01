@@ -1,0 +1,90 @@
+[
+{
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 27,
+"actives": 2
+},
+{
+"forme": "N.V.",
+"libelle": "N.V.",
+"categorie": "AUTRE",
+"elf": null,
+"total": 24,
+"actives": 20
+},
+{
+"forme": "1A0A",
+"libelle": "Besloten vennootschap",
+"categorie": "LIMITEE",
+"elf": "1A0A",
+"total": 9,
+"actives": 9
+},
+{
+"forme": "54M6",
+"libelle": "besloten vennootschap met beperkte aansprakelijkheid",
+"categorie": "LIMITEE",
+"elf": "54M6",
+"total": 5,
+"actives": 4
+},
+{
+"forme": "DQMJ",
+"libelle": "Naamloze vennootschap",
+"categorie": "ACTIONS",
+"elf": "DQMJ",
+"total": 4,
+"actives": 4
+},
+{
+"forme": "B.V.",
+"libelle": "B.V.",
+"categorie": "AUTRE",
+"elf": null,
+"total": 3,
+"actives": 2
+},
+{
+"forme": "92JZ",
+"libelle": "Stichting",
+"categorie": "FONDATION",
+"elf": "92JZ",
+"total": 2,
+"actives": 2
+},
+{
+"forme": "ADF8",
+"libelle": "Coöperatie",
+"categorie": "COOPERATIVE",
+"elf": "ADF8",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "8888",
+"libelle": "nan",
+"categorie": "AUTRE",
+"elf": "8888",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "SXX9",
+"libelle": "naamloze vennootschap",
+"categorie": "ACTIONS",
+"elf": "SXX9",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "VHIY",
+"libelle": "Cooperatie",
+"categorie": "COOPERATIVE",
+"elf": "VHIY",
+"total": 1,
+"actives": 1
+}
+]

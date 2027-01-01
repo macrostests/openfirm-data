@@ -4,31 +4,31 @@
 "libelle": "Sociedad Anónima",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 367,
-"actives": 0
-},
-{
-"forme": "(entreprise, forme non précisée)",
-"libelle": "(entreprise, forme non précisée)",
-"categorie": "AUTRE",
-"elf": null,
-"total": 283,
-"actives": 0
+"total": 9506,
+"actives": 1832
 },
 {
 "forme": "(société, forme non précisée)",
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 33,
-"actives": 33
+"total": 2069,
+"actives": 294
 },
 {
 "forme": "Sociedad de Responsabilidad Limitada",
 "libelle": "Sociedad de Responsabilidad Limitada",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 30,
+"total": 1157,
+"actives": 150
+},
+{
+"forme": "(entreprise, forme non précisée)",
+"libelle": "(entreprise, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 269,
 "actives": 0
 }
 ]

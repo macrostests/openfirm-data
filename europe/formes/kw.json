@@ -4,16 +4,16 @@
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 115,
-"actives": 113
+"total": 1343,
+"actives": 307
 },
 {
 "forme": "QZCG",
 "libelle": "Sharika That Almasuliah Almahduda",
 "categorie": "AUTRE",
 "elf": "QZCG",
-"total": 65,
-"actives": 65
+"total": 64,
+"actives": 64
 },
 {
 "forme": "5OKA",
@@ -40,6 +40,14 @@
 "actives": 15
 },
 {
+"forme": "(entreprise individuelle)",
+"libelle": "(entreprise individuelle)",
+"categorie": "INDIVIDUELLE",
+"elf": null,
+"total": 6,
+"actives": 0
+},
+{
 "forme": "3GQ5",
 "libelle": "Milkiat fardia",
 "categorie": "AUTRE",
@@ -54,6 +62,22 @@
 "elf": "8CIC",
 "total": 5,
 "actives": 5
+},
+{
+"forme": "Limited Company",
+"libelle": "Limited Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 4,
+"actives": 0
+},
+{
+"forme": "Limited Liability Company",
+"libelle": "Limited Liability Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 2,
+"actives": 0
 },
 {
 "forme": "78VH",

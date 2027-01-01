@@ -4,31 +4,63 @@
 "libelle": "Private limited company (Pvt Ltd)",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 4058,
+"total": 69567,
+"actives": 42
+},
+{
+"forme": "Company limited by guarantee",
+"libelle": "Company limited by guarantee",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1392,
 "actives": 0
 },
 {
-"forme": "Limited company",
-"libelle": "Limited company",
-"categorie": "LIMITEE",
+"forme": "Public limited company",
+"libelle": "Public limited company",
+"categorie": "ACTIONS",
 "elf": null,
-"total": 358,
-"actives": 0
+"total": 1322,
+"actives": 14
 },
 {
 "forme": "(société, forme non précisée)",
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 310,
-"actives": 190
+"total": 1244,
+"actives": 59
+},
+{
+"forme": "Limited company",
+"libelle": "Limited company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 446,
+"actives": 0
 },
 {
 "forme": "Public limited company (PLC)",
 "libelle": "Public limited company (PLC)",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 119,
+"total": 277,
+"actives": 7
+},
+{
+"forme": "Overseas company",
+"libelle": "Overseas company",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 31,
+"actives": 0
+},
+{
+"forme": "Offshore company",
+"libelle": "Offshore company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 5,
 "actives": 0
 },
 {

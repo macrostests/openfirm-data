@@ -1,0 +1,42 @@
+[
+{
+"forme": "Hojalyk jemgyýeti",
+"libelle": "Hojalyk jemgyýeti",
+"categorie": "AUTRE",
+"elf": null,
+"total": 73,
+"actives": 0
+},
+{
+"forme": "Hususy kärhana",
+"libelle": "Hususy kärhana",
+"categorie": "AUTRE",
+"elf": null,
+"total": 51,
+"actives": 0
+},
+{
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 32,
+"actives": 7
+},
+{
+"forme": "Paýdarlar jemgyýeti",
+"libelle": "Paýdarlar jemgyýeti",
+"categorie": "AUTRE",
+"elf": null,
+"total": 7,
+"actives": 5
+},
+{
+"forme": "R5UT",
+"libelle": "limited şirket",
+"categorie": "LIMITEE",
+"elf": "R5UT",
+"total": 1,
+"actives": 1
+}
+]
