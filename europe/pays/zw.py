@@ -184,13 +184,12 @@ def construire(R):
 
 
 def sonde(R):
-    d, o, _ = construire(R)
-    for s, q in o.groupby("source"):
-        print("--", s, len(q), q["nom"].sample(min(28, len(q)), random_state=3).tolist(), q["ville"].value_counts().head(25).to_dict(), flush=True)
-    print("longs", o[o["nom"].str.len() > 65]["nom"].head(15).tolist(), "courts", o[o["nom"].str.len() < 6]["nom"].head(30).tolist())
-
-
-def recolte(R):
-    d, o, praz = construire(R); listes = " ; ".join(sorted(d["source"].dropna().unique()))
-    R.ecrire("zw", d, {"source": listes, "licence": "publications officielles, licence non précisée ; GLEIF : CC0", "lu_le": time.strftime("%Y-%m-%d"), "praz_lu_le": praz, "registre": False, "partiel": True,
-                       "note": "réunion de listes officielles : fournisseurs de l'État (PRAZ), gazette du 04.09.2026, licences de carburants, établissements de santé, déclarants en douane, assurances ; pas le registre des sociétés, numéros internes, situation au registre non connue"})
+    import urllib.request, urllib.error
+    for h in ("www.zera.co.zw", "hpa.co.zw", "zilslib.co.zw"):   # une seule vérification : réponse exacte de robots.txt
+        try:
+            with urllib.request.urlopen(urllib.request.Request(f"https://{h}/robots.txt", headers=R.UA), timeout=60) as r:
+                b = r.read(20000); print(h, r.status, r.headers.get("Content-Type"), r.headers.get("Server"), len(b), b[:500], flush=True)
+        except urllib.error.HTTPError as x:
+            b = x.read(3000); print(h, "HTTP", x.code, x.headers.get("Server"), x.headers.get("cf-mitigated"), re.sub(rb"<[^>]+>|\s+", b" ", b)[:400], flush=True)
+        except Exception as x:
+            print(h, type(x).__name__, str(x)[:200], flush=True)
