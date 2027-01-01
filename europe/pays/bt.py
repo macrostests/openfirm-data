@@ -40,16 +40,33 @@ def robot(R, *sites):
 
 def sonde(R):
     P = R.Poli()
-    robot(R, "https://www.egp.gov.bt", "http://ezotin.bcta.gov.bt", "https://services.bhutan.travel", "https://www.cra.gov.bt", "https://cra.gov.bt", "https://www.moice.gov.bt", "https://members.bcci.org.bt", "https://www.dot.gov.bt", "https://www.rma.org.bt", "https://rsebl.org.bt", "https://opendata.gov.bt")
-    b = voir(P, R, "https://services.bhutan.travel/", 80, texte=1500).decode("utf-8", "replace"); print("  scripts", re.findall(r'src="([^"]+\.js[^"]*)"', b)[:20])
-    for s in re.findall(r'src="([^"]+\.js[^"]*)"', b)[:6]:
-        s = urllib.parse.urljoin("https://services.bhutan.travel/", s)
-        if "bhutan.travel" in s:
-            js(P, R, s)
-    b = voir(P, R, "http://ezotin.bcta.gov.bt/", 80, texte=1500).decode("utf-8", "replace")
-    voir(P, R, "https://members.bcci.org.bt/", 60, texte=1200)
-    voir(P, R, "https://www.cra.gov.bt/", 80, texte=800)
-    voir(P, R, "https://www.egp.gov.bt/", 90)
-    voir(P, R, "https://bcta.gov.bt/construction-statistics/", 50, mot="pdf|upload|xls|sheet", texte=800)
-    voir(P, R, "https://bcta.gov.bt/documents-resources/", 90, mot="pdf|upload|xls|sheet|drive")
-    voir(P, R, "https://mongar.gov.bt/trade-and-industries/", 50, mot="pdf|upload|xls|sheet|drive")
+    def inertia(u):
+        try:
+            c, e, b = P.lire(u, timeout=90)
+        except Exception as x:
+            print("##", u, type(x).__name__, str(x)[:100]); return None
+        t = b.decode("utf-8", "replace"); m = re.search(r'data-page="([^"]+)"', t); print("##", u, c, len(b), bool(m))
+        if m:
+            import json
+            j = json.loads(H.unescape(m.group(1))); print("  ", j.get("component"), json.dumps(j.get("props"))[:2500]); return j
+        print(txt(t)[:600])
+    inertia("https://services.bhutan.travel/search/dashboard")
+    import subprocess
+    for u in ("Defunct-List-Final.pdf", "Public-Notice-for-Defunct-Companies-May-9th-2025-1.pdf", "Updated-Public-Notice-for-Defunct-Companies-18th-April2025.pdf", "Public-Notice-for-Defunct-Companies-4th-April2025-3.pdf"):
+        try:
+            c, e, b = P.lire("https://www.cra.gov.bt/wp-content/uploads/2026/04/" + u)
+            subprocess.run("which pdftotext >/dev/null || (sudo apt-get update -qq && sudo apt-get install -yqq poppler-utils)", shell=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); open("/tmp/a.pdf", "wb").write(b)
+            t = subprocess.run(["pdftotext", "-layout", "/tmp/a.pdf", "-"], capture_output=True).stdout.decode("utf-8", "replace"); print("##", u, c, len(b), len(t), t.count("\n"), t.count("\f")); print(t[:1800]); print("...", t[-500:])
+        except Exception as x:
+            print(u, type(x).__name__, x)
+    voir(P, R, "https://www.cra.gov.bt/announcements/", 60, mot="upload|page")
+    voir(P, R, "https://www.egp.gov.bt/Terms.jsp", 5, texte=2500)
+    b = voir(P, R, "https://www.egp.gov.bt/resources/common/ContractListing.jsp", 5, texte=1500).decode("utf-8", "replace")
+    for f in re.findall(r"(?is)<(?:form|input|select)\b[^>]*>", b)[:60]:
+        print("  F", f[:220])
+    print("  ajax", re.findall(r"""(?is)\$\.(?:post|ajax|get)\(.{0,500}""", b)[:4])
+    for h, l in (("http://ezotin.bcta.gov.bt/", None), ("https://members.bcci.org.bt/", None), ("https://system.cra.gov.bt/", None), ("https://ibls.systems.gov.bt/", None)):
+        b = voir(P, R, h, 30, texte=500).decode("utf-8", "replace")
+        for s in re.findall(r'src="([^"]+\.js[^"]*)"', b):
+            if not s.startswith("http") and re.search("main|index|app", s):
+                js(P, R, urllib.parse.urljoin(h, s), "api|list|public|contract|dashb|verif|member|http")
