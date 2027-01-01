@@ -11730,33 +11730,39 @@ def us_federal():   # 28.12 : États américains sans registre gratuit. Trois li
     # 1. IRS : quatre fichiers par région
     for k in range(1, 5):
         telecharger(f"https://www.irs.gov/pub/irs-soi/eo{k}.csv", "/tmp/eo.csv")
-        d = pd.read_csv("/tmp/eo.csv", dtype=str, usecols=["EIN", "NAME", "CITY", "STATE", "ZIP"], encoding_errors="replace")
-        garder(pd.DataFrame({"numero": "EIN-" + d["EIN"], "nom": d["NAME"], "ville": d["CITY"], "etat": d["STATE"], "code_postal": d["ZIP"].str[:5], "forme_brute": "Exempt organization", "statut": "actif"}), "IRS, Exempt Organizations Business Master File", False)
+        d = pd.read_csv("/tmp/eo.csv", dtype=str, usecols=["EIN", "NAME", "STREET", "CITY", "STATE", "ZIP", "RULING", "NTEE_CD"], encoding_errors="replace")   # jamais « ICO » (aux bons soins de : une personne)
+        garder(pd.DataFrame({"x_adresse": d["STREET"], "x_activite_code": ("NTEE " + d["NTEE_CD"]).where(d["NTEE_CD"].notna()), "x_reconnue_depuis": (d["RULING"].str[:4] + "-" + d["RULING"].str[4:6]).where(d["RULING"].fillna("").str.match(r"(19|20)\d{4}$")), "numero": "EIN-" + d["EIN"], "nom": d["NAME"], "ville": d["CITY"], "etat": d["STATE"], "code_postal": d["ZIP"].str[:5], "forme_brute": "Exempt organization", "statut": "actif"}), "IRS, Exempt Organizations Business Master File", False)
     # 2. FMCSA (le jeu az4n-8mr2 répond 429 ou 503 : remplacé le 30.12) : recensement des transporteurs publié avec les notes de sécurité (autre jeu ouvert du ministère, renouvelé chaque mois ; 30.12). Un seul appel, sans téléphone ni e-mail
     try:
-        telecharger("https://datahub.transportation.gov/resource/kjg3-diqy.csv?" + urllib.parse.urlencode({"$select": "dot_number,legal_name,phy_city,phy_state,phy_zip", "$limit": 5000000}), "/tmp/fm2.csv")
+        for plus in (",phy_street", ""):   # 1.01.2027 : adresse en plus ; sans elle si la colonne change
+            try:
+                telecharger("https://datahub.transportation.gov/resource/kjg3-diqy.csv?" + urllib.parse.urlencode({"$select": "dot_number,legal_name,phy_city,phy_state,phy_zip" + plus, "$limit": 5000000}), "/tmp/fm2.csv"); break
+            except Exception as e:
+                if not plus or re.search(r"40[13]|429|503", str(e)):
+                    raise
+                time.sleep(5)
         d = pd.read_csv("/tmp/fm2.csv", dtype=str, on_bad_lines="skip", encoding_errors="replace"); os.remove("/tmp/fm2.csv")
-        garder(pd.DataFrame({"numero": "DOT-" + d["dot_number"], "nom": d["legal_name"], "ville": d["phy_city"], "etat": d["phy_state"], "code_postal": d["phy_zip"].str[:5], "forme_brute": None, "statut": "autre"}), "FMCSA, Motor Carrier Census", True)
+        garder(pd.DataFrame({"x_adresse": d.get("phy_street"), "numero": "DOT-" + d["dot_number"], "nom": d["legal_name"], "ville": d["phy_city"], "etat": d["phy_state"], "code_postal": d["phy_zip"].str[:5], "forme_brute": None, "statut": "autre"}), "FMCSA, Motor Carrier Census", True)
     except Exception as e:
         print(f"[us] FMCSA (recensement) non lu : {type(e).__name__} {str(e)[:200]}", flush=True)
     # 3. SBA : prêts PPP
     B = "https://data.sba.gov/sites/default/files/distribution/SBA-OCA-2022-07-001/"; exclus = r"sole|self.?employed|independent|individual|trust|tenant"
     for n in ["public_150k_plus_240930"] + [f"public_up_to_150k_{k}_240930" for k in range(1, 13)]:
         telecharger(B + n + ".csv", "/tmp/ppp.csv")
-        d = pd.read_csv("/tmp/ppp.csv", dtype=str, usecols=["LoanNumber", "BorrowerName", "BorrowerCity", "BorrowerState", "BorrowerZip", "BusinessType", "NAICSCode"], encoding_errors="replace", on_bad_lines="skip"); os.remove("/tmp/ppp.csv")
+        d = pd.read_csv("/tmp/ppp.csv", dtype=str, usecols=["LoanNumber", "BorrowerName", "BorrowerCity", "BorrowerState", "BorrowerZip", "BusinessType", "NAICSCode", "BorrowerAddress", "JobsReported"], encoding_errors="replace", on_bad_lines="skip"); os.remove("/tmp/ppp.csv")
         d = d[d["BusinessType"].notna() & ~d["BusinessType"].fillna("").str.contains(exclus, case=False)]
-        garder(pd.DataFrame({"numero": "PPP-" + d["LoanNumber"], "nom": d["BorrowerName"], "ville": d["BorrowerCity"], "etat": d["BorrowerState"], "code_postal": d["BorrowerZip"].str[:5], "forme_brute": d["BusinessType"].str.replace(r"\s+", " ", regex=True), "activite_brute": d["NAICSCode"], "statut": "autre"}), "SBA, PPP loan data (2020-2021)", True)
+        garder(pd.DataFrame({"x_adresse": d["BorrowerAddress"].where(d["BorrowerAddress"].ne("N/A")), "x_activite_code": ("NAICS " + d["NAICSCode"]).where(d["NAICSCode"].notna()), "x_effectif_2020": d["JobsReported"].str.replace(r"\.0+$", "", regex=True), "numero": "PPP-" + d["LoanNumber"], "nom": d["BorrowerName"], "ville": d["BorrowerCity"], "etat": d["BorrowerState"], "code_postal": d["BorrowerZip"].str[:5], "forme_brute": d["BusinessType"].str.replace(r"\s+", " ", regex=True), "activite_brute": d["NAICSCode"], "statut": "autre"}), "SBA, PPP loan data (2020-2021)", True)
     # 4. CMS : organisations de santé (NPI de type 2 seulement, jamais les praticiens)
     try:
         h = get("https://download.cms.gov/nppes/NPI_Files.html", 120).decode("utf-8", "replace")
         u = (re.findall(r"""href=["']?([^"' >]*NPPES_Data_Dissemination_[A-Za-z]+_[0-9]{4}[^"' >]*[.]zip)""", h, re.I) or [print("[us] NPPES liens", re.findall(r"[^\s<>]*[.]zip", h)[:8], flush=True)])[0]; telecharger(urllib.parse.urljoin("https://download.cms.gov/nppes/NPI_Files.html", u), "/tmp/npi.zip")
         import zipfile
         z = zipfile.ZipFile("/tmp/npi.zip"); n = max((i for i in z.infolist() if re.search(r"npidata_pfile.*\.csv$", i.filename) and "header" not in i.filename.lower()), key=lambda i: i.file_size).filename
-        P = "Provider Business Practice Location Address "; c = ["NPI", "Entity Type Code", "Provider Organization Name (Legal Business Name)", P + "City Name", P + "State Name", P + "Postal Code", "NPI Deactivation Date"]
+        P = "Provider Business Practice Location Address "; c = ["NPI", "Entity Type Code", "Provider Organization Name (Legal Business Name)", P + "City Name", P + "State Name", P + "Postal Code", "NPI Deactivation Date", "Provider First Line Business Practice Location Address", "Healthcare Provider Taxonomy Code_1"]
         with z.open(n) as f:
             for d in pd.read_csv(f, dtype=str, usecols=c, chunksize=1000000):
                 d = d[d[c[1]].eq("2") & d[c[6]].isna()]
-                garder(pd.DataFrame({"numero": "NPI-" + d["NPI"], "nom": d[c[2]], "ville": d[c[3]], "etat": d[c[4]], "code_postal": d[c[5]].str[:5], "forme_brute": None, "statut": "autre"}), "CMS, NPPES (organisations)", True)
+                garder(pd.DataFrame({"x_adresse": d[c[7]], "x_activite_code": ("NUCC " + d[c[8]]).where(d[c[8]].notna()), "numero": "NPI-" + d["NPI"], "nom": d[c[2]], "ville": d[c[3]], "etat": d[c[4]], "code_postal": d[c[5]].str[:5], "forme_brute": None, "statut": "autre"}), "CMS, NPPES (organisations)", True)
         z.close(); os.remove("/tmp/npi.zip")
     except Exception as e:
         print(f"[us] NPPES non lu : {type(e).__name__} {str(e)[:200]}", flush=True)
@@ -11768,7 +11774,7 @@ def us_federal():   # 28.12 : États américains sans registre gratuit. Trois li
                 telecharger(f"https://askebsa.dol.gov/FOIA%20Files/{an}/Latest/{t}_{an}_Latest.zip", "/tmp/dol.zip"); z = zipfile.ZipFile("/tmp/dol.zip"); n = next(x for x in z.namelist() if x.lower().endswith(".csv"))
                 with z.open(n) as f:
                     d = pd.read_csv(f, dtype=str, encoding_errors="replace", on_bad_lines="skip", low_memory=False)
-                col = lambda r: next((x for x in d.columns if re.search(r, x)), None); k = {"nom": col(r"^" + pre + r"OR_(?:DFE_)?NAME$") or col(pre + r".*_NAME$"), "ville": col(pre + r".*(US|MAIL).*CITY"), "etat": col(pre + r".*(US|MAIL).*STATE"), "code_postal": col(pre + r".*(US|MAIL).*ZIP"), "numero": col(pre + r".*EIN$")}
+                col = lambda r: next((x for x in d.columns if re.search(r, x)), None); k = {"nom": col(r"^" + pre + r"OR_(?:DFE_)?NAME$") or col(pre + r".*_NAME$"), "ville": col(pre + r".*(US|MAIL).*CITY"), "etat": col(pre + r".*(US|MAIL).*STATE"), "code_postal": col(pre + r".*(US|MAIL).*ZIP"), "numero": col(pre + r".*EIN$"), "x_adresse": col(pre + r".*(US|MAIL).*ADDRESS_?1"), "x_activite_code": col(r"^(SF_)?BUSINESS_CODE$")}; k = {x: v for x, v in k.items() if v or not x.startswith("x_")}
                 print(f"[us] {t} {an} : colonnes {k}", flush=True)
                 garder(pd.DataFrame({x: d[v] for x, v in k.items()}).assign(numero=lambda x: "EIN-" + x["numero"], code_postal=lambda x: x["code_postal"].str[:5], forme_brute=None, statut="autre"), "U.S. Department of Labor, Form 5500", True)
                 z.close(); os.remove("/tmp/dol.zip")
@@ -11782,7 +11788,7 @@ def us_federal():   # 28.12 : États américains sans registre gratuit. Trois li
         try:
             telecharger(f"https://{dom}/resource/{i}.csv?$limit=5000000", "/tmp/v.csv"); d = pd.read_csv("/tmp/v.csv", dtype=str, on_bad_lines="skip", encoding_errors="replace", low_memory=False); d.columns = [x.lower() for x in d.columns]
             col = lambda *r: next((x for q in r for x in d.columns if re.search(q, x)), None)
-            k = {"nom": col(r"^legal_name$", r"^ownership_name$", r"^.?legalname$|^.?accountname$|accountname", r"business_legal", r"legal_name", r"^business_name$", r"^accountname$", r"taxpayer|company|business_?name"), "ville": col(r"^city$", r"business_city|physical.*city|city"), "code_postal": col(r"^zip_?(code)?$", r"business_zip|zip"), "etat": col(r"^state$", r"business_state|_state$"), "numero": col(r"^location_account$", r"^certificate_number$", r"^license_id$", r"account|number|_id$")}
+            k = {"nom": col(r"^legal_name$", r"^ownership_name$", r"^.?legalname$|^.?accountname$|accountname", r"business_legal", r"legal_name", r"^business_name$", r"^accountname$", r"taxpayer|company|business_?name"), "ville": col(r"^city$", r"business_city|physical.*city|city"), "code_postal": col(r"^zip_?(code)?$", r"business_zip|zip"), "x_adresse": col(r"^street_address$|^full_business_address$|^business_address|^(location_|physical_|street_)?address(_?1|_?line_?1)?$"), "etat": col(r"^state$", r"business_state|_state$"), "numero": col(r"^location_account$", r"^certificate_number$", r"^license_id$", r"account|number|_id$")}
             print(f"[us] {src} : colonnes {k}", flush=True); o = pd.DataFrame({x: d[v] if v else None for x, v in k.items()}); et = o["etat"].fillna("").str.strip()
             o["etat"] = e; o = o[et.str.lower().isin(["", e])]; o = o.assign(numero=re.sub(r"\W+", "", src.replace("City of ", ""))[:12].upper() + "-" + o["numero"].where(o["numero"].notna(), o["nom"].fillna("").map(lambda x: "n" + hashlib.sha1(re.sub(r"\W+", "", x.upper()).encode()).hexdigest()[:12])).astype(str), code_postal=o["code_postal"].astype(str).str.extract(r"(\d{5})")[0], forme_brute=None, statut="autre")
             if e == "ca":   # Los Angeles liste aussi des entreprises d'autres États, sans donner l'État : le code postal tranche
