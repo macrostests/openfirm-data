@@ -36,18 +36,27 @@ def liens(P, an):
     return c, t, list(dict.fromkeys((urllib.parse.urljoin(G % an, html.unescape(u)), re.sub(r"\s+", " ", re.sub("<[^>]+>", " ", html.unescape(x))).strip()) for u, x in re.findall(r'(?is)<a [^>]*href="([^"#]+)"[^>]*>(.*?)</a>', t) if re.search(r"(?i)\.(pdf|docx?)|/media/", u)))
 
 
+GEN = set("""business name names proprietor licensee licence licences license item dated expiring expiry date district no number registration registered registrar corporation corporations company companies limited ltd inc incorporated trading enterprise enterprises services store shop the of for and to act notice public gazette under section new renewal renewed cancelled cancellation struck strike off dissolved dissolution deregistered deregistration register trust partnership association associations type address yaren boe aiwo meneng denigomodu nibok uaboe baitsi baiti ewa anetan anabar ijuw anibare buada location list following has have been is are that by pursuant hereby given approved granted holding holdings group pty status active foreign international nauru naoero renew late fee department justice secretary january february march april may june july august september october november december""".split())
+
+
+def voile(l):   # journal d'essai : les mots hors du vocabulaire général sont remplacés par leur forme
+    return re.sub(r"[^\W\d_]+", lambda m: m[0] if m[0].lower() in GEN else "x" * len(m[0]), l)
+
+
 def sonde(R):
-    import urllib.parse
-    outil(); P = R.Poli(); T = []
-    for an in (2024, 2025, 2026):
-        c, t, L = liens(P, an); print("==", an, c, len(t), len(L), L[:12], L[-4:]); T += L[:3] + L[len(L) // 2:len(L) // 2 + 2]
-    for u, x in T:
-        u = urllib.parse.quote(u, safe=":/%?=&(),'")
+    import urllib.parse, collections
+    outil(); P = R.Poli(); T = [(2026, x) for x in liens(P, 2026)[2]] + [(2024, x) for x in liens(P, 2024)[2][60:90]]; C = collections.Counter(); vus = 0
+    for an, (u, nom) in T:
         try:
-            c, e, b = P.lire(u, timeout=200); t = texte(b) if b[:4] == b"%PDF" else ""
-            print("--", u[-90:], c, len(b), "texte", len(t), "pages", t.count("\f"), "| avis licence", len(re.findall(r"(?i)business licen", t)), len(re.findall(r"(?i)corporation", t)), repr(re.sub(r"\s+", " ", t[:300])))
+            c, e, b = P.lire(urllib.parse.quote(u, safe=":/%?=&(),'"), timeout=200)
         except R.Refus as x:
             print("REFUS", x); break
-    for q in ["https://www.nauru.gov.nr/government/departments/department-of-justice-and-border-control/business-registration,-business-licensing,-security-licensing,-import-licensing-and-beneficial-ownership-division.aspx", "https://www.nauru.gov.nr/government/departments/department-of-justice-and-border-control/corporations,-partnership,-associations-and-trust-registration-division.aspx"]:
-        voir(P, q, 2500, True, 130)
-    voir(P, "https://cookislands.travel/where-to-stay", 1500, True, 120); voir(P, "https://mtcic.gov.ki/publication/", 1500)
+        except Exception as x:
+            print("panne", nom, type(x).__name__); continue
+        t = texte(b) if b[:4] == b"%PDF" else ""; C["lus"] += 1; C["vides"] += len(t.strip()) < 200
+        A = re.findall(r"(?im)^.*(?:business licen[cs]|business name|corporations act|registrar of corp|registration of corp|partnership act|trusts act|associations act|beneficial).*$", t)
+        if A:
+            C["avis"] += 1; print("--", nom, len(t), [voile(re.sub(r"\s+", " ", a).strip())[:110] for a in A[:3]])
+            if len(t) > 2500 and re.search(r"(?i)expir|proprietor|licensee|struck|registered", t) and vus < 14:
+                vus += 1; print("\n".join(voile(l)[:190] for l in t.split("\n") if l.strip())[:3500])
+    print(C)
