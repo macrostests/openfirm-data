@@ -1465,13 +1465,13 @@
  },
  "pt": {
   "formes": 55,
-  "classees_pct": 86.64,
+  "classees_pct": 86.69,
   "elf_trouves": 53,
   "actives_par_categorie": {
-   "LIMITEE": 77249,
-   "AUTRE": 1387,
-   "ACTIONS": 4642,
-   "COOPERATIVE": 39,
+   "LIMITEE": 80257,
+   "AUTRE": 1403,
+   "ACTIONS": 4705,
+   "COOPERATIVE": 41,
    "FIDUCIE": 649,
    "ASSOCIATION": 143,
    "FONDATION": 112,

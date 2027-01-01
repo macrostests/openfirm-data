@@ -4,24 +4,24 @@
 "libelle": "Sociedade por Quotas",
 "categorie": "LIMITEE",
 "elf": "USOG",
-"total": 335410,
-"actives": 66802
+"total": 338441,
+"actives": 69810
 },
 {
 "forme": "(société, forme non précisée)",
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 53846,
-"actives": 1382
+"total": 54095,
+"actives": 1398
 },
 {
 "forme": "Sociedade Anónima",
 "libelle": "Sociedade Anónima",
 "categorie": "ACTIONS",
 "elf": "DFE5",
-"total": 18367,
-"actives": 1478
+"total": 18436,
+"actives": 1541
 },
 {
 "forme": "USOG",
@@ -52,8 +52,8 @@
 "libelle": "Cooperativa",
 "categorie": "COOPERATIVE",
 "elf": "1HGD",
-"total": 1689,
-"actives": 14
+"total": 1707,
+"actives": 16
 },
 {
 "forme": "6L6P",
