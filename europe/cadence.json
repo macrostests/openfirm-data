@@ -99,7 +99,7 @@
  "us-nj": {
   "freq": "quotidien",
   "paquets_jour": 6,
-  "registre": "New Jersey, Division of Revenue (recherche publique par début de nom, 2 s entre deux demandes) ; plusieurs jours de lecture, puis un parcours tous les deux mois"
+  "registre": "New Jersey, Division of Revenue (recherche publique par début de nom, 2 s entre deux demandes) ; premier parcours complet le 1.01.2027, puis un tous les deux mois"
  },
  "us-id": {
   "freq": "quotidien",
@@ -792,12 +792,11 @@
  "provisoires": {
   "freq": "hebdo",
   "jour": 3,
-  "registre": "Bases provisoires des récoltes lentes (Costa Rica, Porto Rico, Idaho, New Jersey), refaites chaque semaine avec ce qui est déjà lu ; à retirer quand elles sont finies",
+  "registre": "Bases provisoires des récoltes lentes (Costa Rica, Porto Rico, Idaho), refaites chaque semaine avec ce qui est déjà lu ; à retirer quand elles sont finies",
   "donne": [
    "cr",
    "pr",
-   "us-id",
-   "us-nj"
+   "us-id"
   ]
  },
  "pl-details": {
