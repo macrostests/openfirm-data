@@ -53,32 +53,19 @@ def js(P, u, motif, borne=12):
 
 
 def sonde(R):
-    B = "https://economie.gouv.cd"
-    if not R.permis(B + "/entreprises"):
-        print("interdit"); return
-    p, n, g = R._chrome(); V = []
-    def note(r):
-        q = r.request
-        if "economie.gouv.cd" in r.url and q.resource_type in ("xhr", "fetch", "document") or r.status in (403, 429):
-            try:
-                x = r.text()
-            except Exception:
-                x = ""
-            V.append((q.method, r.status, r.url[:400], {k: v for k, v in q.headers.items() if k.lower() in ("accept", "content-type", "rsc", "next-action", "authorization", "x-api-key")}, (q.post_data or "")[:500], len(x), x[:2500]))
-    g.on("response", note)
-    def dit(t):
-        print("==", t, g.url)
-        for v in V:
-            print("  ", v[:6]); print("      ", v[6] if "document" not in t else "")
-        V.clear()
-    g.goto(B + "/entreprises", wait_until="domcontentloaded", timeout=90000); g.wait_for_timeout(6000); dit("document")
-    print("boutons", g.evaluate("()=>[...document.querySelectorAll('main button, main nav a, main section a')].map(a=>[a.tagName,a.textContent.trim().slice(0,40),a.getAttribute('aria-label'),a.getAttribute('href')]).slice(0,60)"))
-    print("tri", g.evaluate("()=>[...document.querySelectorAll('main section select')].map(s=>[...s.options].map(o=>[o.value,o.textContent]))"))
-    for sel in ("main section nav button:has-text('2')", "main section button[aria-label*=uivant]", "main section a[aria-label*=uivant]", "main section button:has-text('plus')"):
-        b = g.locator(sel)
-        if b.count():
-            g.wait_for_timeout(1500); b.first.click(); g.wait_for_timeout(5000); dit(sel); break
-    s = g.locator("main section select")
-    for k in range(min(3, s.count())):
-        v = s.nth(k).evaluate("s=>[...s.options].map(o=>o.value).slice(-1)[0]"); g.wait_for_timeout(1500); s.nth(k).select_option(v); g.wait_for_timeout(5000); dit(f"liste {k} = {v}")
-    n.close(); p.stop()
+    import json, time
+    P = R.Poli(); A = "https://economie.gouv.cd/api/annuaire/entreprises?"
+    def api(q):
+        t0 = time.time()
+        try:
+            c, e, b = P.lire(A + q, entetes={"Accept": "application/json"}); j = json.loads(b); D = j.get("data") or []
+            print(q, c, f"{time.time() - t0:.2f}s", len(b), len(D), {k: v for k, v in j.items() if k != "data"}, [D[k]["dateImmatriculation"] for k in (0, -1)] if D else "", [D[k]["slug"][-22:] for k in (0, -1)] if D else ""); return D
+        except R.Refus:
+            raise
+        except Exception as x:
+            print(q, type(x).__name__, str(x)[:200])
+    for q in ("page=1", "page=2&tri=immatriculation", "page=500&tri=immatriculation", "page=11733&tri=immatriculation", "page=11734&tri=immatriculation", "page=6000", "page=1&parPage=100&tri=immatriculation", "page=1&etat=RADIE"):
+        D = api(q)
+    print(json.dumps((D or [None])[0], ensure_ascii=False)[:1500])
+    js(P, "https://economie.gouv.cd/entreprises", r"annuaire/entreprises", 6)
+    voir(P, "https://economie.gouv.cd/politique-de-confidentialite", False, 2, 7000)
