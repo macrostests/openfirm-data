@@ -69,15 +69,11 @@ def voir(R, P, u, pages=(0, 1, 2), n=900):
 
 
 def sonde(R):
-    P = R.Poli()
-    S = "https://www.sknird.com/wp-content/uploads/"
-    for f in ("2026/08/DVRD-August-2026-Approved-Businesses-StKitts.pdf", "2026/08/DVRD-August-2026-Approved-Businesses-Nevis.pdf", "2024/08/AUG2024-DVRD-Approved-Businesses-TIN.pdf", "2024/04/APR2024-DVRD-Approved-Businesses.pdf", "2022/08/St.-Kitts-and-Nevis-Approved-List-August-2022.pdf", "2020/12/List-of-Approved-DVRD-2020-Participants.pdf"):
-        voir(R, P, S + f, (0,))
-    c, b = lire(R, P, S + "2026/04/DVRD-April-2026-Approved-Businesses.xlsx")
-    if b[:2] == b"PK":
-        for n, d in R.pd.read_excel(io.BytesIO(b), sheet_name=None, header=None, dtype=str).items():
-            print(n, d.shape, d.head(6).values.tolist())
-    for q in ("DVRD", "approved", "vat"):
+    P = R.Poli(); S = "https://www.sknird.com/wp-content/uploads/"
+    for f in ("2025/12/DVRD-December-2025-Approved-Businesses-StKitts.pdf", "2025/08/DVRD-August-2025-Approved-Businesses-Nevis.pdf", "2023/08/AUG2023-DVRD-Approved-Businesses-StKitts.pdf", "2021/08/VAT-REGISTRY-AUGUST-01-2021.pdf", "2023/04/VAT-REG-APRIL-01_2023.pdf", "2022/12/VAT-REG-NOVEMBER-01_2022.pdf", "2022/04/VAT-REG-APRIL-01_2022.pdf"):
+        voir(R, P, S + f, (0, 1))
+    for q in ("registry", "vat-reg", "taxpayer", "hotel", "delinquent"):
         wp(R, P, "https://www.sknird.com", [q])
-    for u in ("https://fsrc.kn/regulated-entities", "https://fsrc.kn/service-providers", "https://fsrc.kn/2015-11-19-14-16-32", "https://fsrc.kn/companies"):
-        c, b = lire(R, P, u); t = texte(b); print("  ", t[700:2600]); print([x for x in liens(u, b)][38:110])
+    for u in ("https://fsrc.kn/regulated-entities", "https://fsrc.kn/service-providers"):
+        c, b = lire(R, P, u); t = texte(b); i = t.rfind("Regulated Entities"); j = t.rfind("Service Providers"); print("  ", len(t), t[2600:5200]); s = b.decode("utf8", "replace"); print("   tr", s.count("<tr"), [x for x in liens(u, b) if re.search(r"(?i)pdf|provider|regulated|entit", " ".join(x))][:40])
+    accueil(R, P, ["https://ciu.gov.kn/authorized-agents/", "https://www.gov.kn/"], 60)
