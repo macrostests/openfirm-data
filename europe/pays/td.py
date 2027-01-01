@@ -45,16 +45,24 @@ def fichiers(R, P):   # bulletins « Noms commerciaux » de l'OAPI
     return {u: d for u, d in M.items() if re.search(r"(?i)NC", u.rsplit("/", 1)[1]) and re.search(r"(?i)bopi|\d+_?NC", u.rsplit("/", 1)[1])}
 
 
+def brut(b):   # texte dans l'ordre de lecture (pages en deux colonnes)
+    import subprocess
+    open("/tmp/o.pdf", "wb").write(b); return subprocess.run(["pdftotext", "-enc", "UTF-8", "/tmp/o.pdf", "-"], capture_output=True, check=True).stdout.decode("utf-8", "replace")
+
+
 def sonde(R):
+    P = R.Poli(); R._pdf_texte(P.lire("https://oapi.int/wp-content/uploads/2026/08/BOPI_08NC2026.pdf")[2])
+    for f in ("2025/02/BOPI_01NC2025", "2025/07/BOPI_05NC2025", "2025/09/BOPI_08NC2025", "2026/04/BOPI_04NC2026", "2026/05/BOPI_05NC2026", "2026/10/BOPI_09NC2026", "2026/12/BOPI_12NC2026"):
+        t = brut(P.lire(f"https://oapi.int/wp-content/uploads/{f}.pdf", timeout=300)[2]); L = [m.start() for m in re.finditer(r"\((?:TD|CF)\)", t)] or [len(t) // 2]
+        print("=====", f, len(t), len(L), "Dép", len(re.findall(r"D[ée]p\.", t)), "enr", len(re.findall(r"(?i)d.enregistrement\s*:?\s*\d+", t))); k = L[len(L) // 2]; print(t[max(0, k - 700):k + 500]); print("----- FIN", t[-900:])
     import collections
-    P = R.Poli(); F = fichiers(R, P); print(len(F), sorted(u.split("uploads/")[1] for u in F)); T = collections.Counter()
-    for u in sorted(F):
+    for u in ("https://eiti.org/sites/default/files/Rapport-ITIE-Tchad-2023-version-finale-301225.pdf", "https://eiti.org/sites/default/files/2024-02/Rapport-ITIE-Tchad-2021_Version-Finale-23-02-2024.pdf"):
         try:
-            c, e, b = P.lire(u, timeout=300); t = R._pdf_texte(b) if b[:4] == b"%PDF" else ""
-        except R.Refus as x:
-            print(x); break
+            b = P.lire(u, timeout=300)[2]; t = R._pdf_texte(b)
         except Exception as x:
-            print("ERR", u, str(x)[:100]); continue
-        k = collections.Counter(re.findall(r"\((TD|CF|BJ|BF|CM|CG|CI|GA|GN|GW|GQ|ML|MR|NE|SN|TG|KM)\)", t)); T.update(k); n = len(re.findall(r"(?i)N. d.enregistrement", t))
-        print(u.split("uploads/")[1], len(b), "car", len(t), "enr", n, "lieu Tchad", len(re.findall(r"activités\s*:\s*Tchad", t)), "lieu RCA", len(re.findall(r"activités\s*:\s*(?:République\s+)?centrafri", t, re.I)), dict(k.most_common(4)), [re.sub(r"\s+", " ", q) for q in re.findall(r"De\s+\d+\s+à\s+\d+", t)][:1])
-    print(T)
+            print(u, x); continue
+        print("=====", u[-40:], len(t), {k: len(re.findall(k, t)) for k in ("NIF", "SARL", "SA\\b", "RCCM", "sous-traitant", "carrière", "Annexe")})
+        for m in list(re.finditer(r"(?i)liste des (?:entreprises|soci[ée]t[ée]s|sous|permis|titres|autoris|d[ée]tent)[^\n]{0,80}", t))[:40]:
+            print(m.start(), m.group(0))
+        for m in list(re.finditer("NIF", t))[:6:2]:
+            print(">>", t[m.start() - 200:m.start() + 900])
