@@ -3,7 +3,14 @@ Registre du commerce (lbr.gov.lr) : certificat autosigné, non lu. Ni propriéta
 import hashlib, io, json, re, urllib.parse
 
 SOC = re.compile(r"(?i)\b(?:mining|minerals?|mines?|resources?|gold|diamonds?|ltd|limited|inc|incorporated|llc|corp|corporation|compan(?:y|ies)|comp|co|plc|group|enterprises?|investments?|cooperative|co-operative|coop|association|holdings?|ventures?|logging|timber|plantation|petroleum|exploration|construction|trading|services?|international|industr\w+)\b")
-net = lambda s: re.sub(r"\s+", " ", str(s)).strip(" .,;:-*")
+GARDE = re.compile(r"(?i)liberia|\blib\b|bvi|sierra|africa|china|ghana|guinea|^\W*\w{2,4}\W*$")
+
+
+def net(s):   # une parenthèse porte souvent le nom du propriétaire : gardée seulement si elle nomme un pays, une société ou un sigle
+    s = re.sub(r"\(([^()]*)(?:\)|$)", lambda m: m.group(0) if GARDE.search(m.group(1)) or SOC.search(m.group(1)) else " ", str(s))
+    return re.sub(r"\s+", " ", re.sub(r"(?i)\b(?:represented by|c/o|owned by|attn)\b.*$", "", s)).strip(" .,;:-*")
+
+
 cle = lambda n: re.sub(r"[^\w]", "", str(n).upper())
 
 
@@ -99,3 +106,9 @@ def construire(R):
 
 def sonde(R):
     d = construire(R); print(d.groupby("source").size().to_dict()); x = d[d["numero"].astype(str).str.startswith(("LEITI", "BM"))]; print(x.sample(min(40, len(x)), random_state=1)["nom"].tolist())
+
+
+def recolte(R):
+    d = construire(R)
+    R.ecrire("lr", d, {"source": "marchés publics (OCDS), LEITI, Banque mondiale, LEI", "licence": "voir chaque ligne", "lu_le": R.pd.Timestamp.now().strftime("%Y-%m-%d"), "partiel": True,
+                       "note": "partiel : entreprises vues dans des marchés publics, titres miniers et paiements du secteur extractif, contrats de la Banque mondiale, et LEI ; numéro interne ; registre non lu"})
