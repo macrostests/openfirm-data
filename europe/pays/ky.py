@@ -60,7 +60,7 @@ def numero(cc, n):   # numéro de registre écrit à la main dans les dépôts b
     if cc == "ky":
         m = re.fullmatch(r"([A-Z]{2})?-?(\d{3,6})", n); return (f"{m[1]}-{m[2]}" if m[1] else m[2]) if m else None
     if cc == "tc":
-        m = re.fullmatch(r"(?:TC|E)?[.-]?0*(\d{3,6})", n); return f"TC.{int(m[1]):06d}" if m else None
+        m = re.fullmatch(r"(TC|E)[.-]?(\d{3,6})", n); return f"{m[1]}.{m[2]}" if m else None
     return n.lstrip("0") if re.fullmatch(r"\d{2,6}", n) else None
 
 
@@ -226,7 +226,7 @@ def tables_ky(R, P, voirplus=False):
             if voirplus:
                 print(k, t, x, [(c.get("origHeader"), c.get("name")) for c in col], bool(no))
             deb, tot = 0, None
-            while x and no and (tot is None or deb < tot):
+            while x and no and deb < 60000:
                 q = {"draw": 1, "start": deb, "length": 500, "search[value]": "", "search[regex]": "false", "order[0][column]": 0, "order[0][dir]": "asc", "wdtNonce": no[1]}
                 for i, c in enumerate(col):
                     q.update({f"columns[{i}][data]": i, f"columns[{i}][name]": c.get("name") or "", f"columns[{i}][searchable]": "true", f"columns[{i}][orderable]": "true", f"columns[{i}][search][value]": "", f"columns[{i}][search][regex]": "false"})
@@ -238,7 +238,7 @@ def tables_ky(R, P, voirplus=False):
                 for w in r:
                     w = [net(y) for y in w]; ligne(w[1], f0 or (w[2].title() if len(w) > 3 else None), date_iso(w[-1]), "radie")
                 deb += 500
-                if not r or voirplus:
+                if len(r) < 500 or voirplus:
                     break
             print(k, "total", tot, "lues", len(L), flush=True)
     h = P.lire("https://www.ciregistry.ky/pending-company-strike-offs/")[2].decode("utf-8", "replace")
@@ -251,23 +251,14 @@ def tables_ky(R, P, voirplus=False):
 
 def sonde(R):
     P = R.Poli(); v = lambda *a, **k: voir(P, *a, **k)
-    L = tables_ky(R, P, True); print(len(L), sum(1 for x in L if x["date_fin"]))
-    v("https://www.dci.gov.ky/terms-conditions", 200)
-    b = v("https://www.dci.gov.ky/search-reports", 1500, r"(?i)report|document")
-    b = v("https://www.dci.gov.ky/licensing/trade-business-licensing/reports", 0).decode("utf-8", "replace"); i = b.find("Report", 60000); print(re.findall(r'href="([^"]+)"', b)[-90:])
-    b = v("https://www.sec.gov/foia-services/frequently-requested-documents/form-adv-data", 1500, r"(?i)zip")
-    for u in ("https://www.tcifsc.tc/notice", "https://www.tcifsc.tc/business-name-notices", "https://www.tcifsc.tc/fsc-notices", "https://www.tcifsc.tc/list-of-approved-dnfbps", "https://www.tcifsc.tc/list-of-approved-non-profit-organizations", "https://www.tcifsc.tc/trust-companies-licensed-trust-companies"):
-        b = v(u, 0, r"(?i)\.pdf"); print(len(re.findall("<tr", b.decode("utf-8", "replace"))), texte(b)[3500:5000])
     import urllib.parse
     b = P.lire("https://busreg.gov.tc/busreg/SearchBusinessLicence.aspx")[2].decode("utf-8", "replace")
     q = {k: re.search(rf'id="{k}" value="([^"]*)"', b)[1] for k in ("__VIEWSTATE", "__VIEWSTATEGENERATOR", "__EVENTVALIDATION")}
     try:
         b = P.lire("https://busreg.gov.tc/busreg/SearchBusinessLicence.aspx", data=urllib.parse.urlencode({**q, "TextBoxSearch": "ltd", "ButtonSearch": "Search"}).encode())[2].decode("utf-8", "replace")
-        r = re.findall(r"(?s)<tr.*?</tr>", b); print("busreg", len(b), len(r), [re.sub(r"\s+", " ", re.sub("<[^>]+>", "|", x))[:250] for x in r[:3] + r[-2:]])
+        print(len(b), re.findall(r"__doPostBack[^)]*[)]", b)[-15:], texte(b)[-900:])
     except Exception as x:
         print(type(x).__name__, x)
-    v("https://www.gov.bm/roc/services/data", 2500, r"(?i)data|csv|xls|pdf"); v("https://www.gov.bm/roc/news-notices", 800, r"(?i)notice|pdf")
-    d = communs(R, True); print(d.groupby(["pays", "source"]).size(), d.groupby("source")["numero_registre"].count())
 
 
 def recolte(R):
