@@ -23,29 +23,16 @@ def voir(R, P, u, n=45, tout=False):
     return b
 
 
+def corps(b, d=0, n=1800):
+    t = re.sub(r"(?is)<(script|style|svg)[ >].*?</\1>", "", b.decode("utf-8", "replace")); t = re.sub(r"\s+", " ", t); print("   HTML", t[d:d + n])
+
+
 def sonde(R):
     P = R.Poli()
-    for u in (
-        "https://moit.gov.ye/",
-        "https://www.moit.gov.ye/",
-        "https://moit-ye.com/",
-        "https://www.moit-gov.ye/",
-        "https://www.yemenchamber.com/",
-        "https://fycci-ye.org/",
-        "https://www.fycci.org/",
-        "https://sanaacci.org/",
-        "https://chambersana.org/",
-        "https://www.adenchamber.org/",
-        "https://aden-chamber.com/",
-        "https://investinyemen.org/",
-        "https://www.gia.gov.ye/",
-        "https://www.htb.gov.ye/",
-        "https://htb.gov.ye/",
-        "https://smeps.org.ye/",
+    for u in ("https://fycci-ye.org/?act=dalil",
         "https://cby-ye.com/",
-        "https://www.centralbank.gov.ye/",
-        "https://www.taxpedia.gov.ye/",
-        "https://www.tax.gov.ye/",
-        "https://sbd.gov.ye/",
-        "https://data.humdata.org/api/3/action/package_search?q=yemen+companies&rows=20"):
-        voir(R, P, u)
+        "https://investinyemen.org/",
+        "https://fycci-ye.org/"):
+        b = voir(R, P, u, 60, True)
+        if b:
+            t = re.sub(r"(?is)<(script|style|svg)[ >].*?</\1>", "", b.decode("utf-8", "replace")); print("   FORMULAIRES", re.findall(r"(?is)<(?:form|select|input|option)[^>]*>", t)[:30]); m = re.search(r"(?i)<(?:main|table|article)", t); corps(t.encode(), m.start() if m else len(t) // 3)
