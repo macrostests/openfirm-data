@@ -142,6 +142,9 @@ def ecrire(R, cc, M, source, note, individuelle=None, licence=None):
     if "individuelle" not in d:
         d["individuelle"] = None
     d["individuelle"] = d["individuelle"].astype(object).where(d["individuelle"].notna(), S.map({True: False, False: None}).astype(object)); d["ville"] = propre(d["ville"]).str.replace(r"[,.]*\s*(?:GU|GUAM|MP|CNMI|AS|FM)?[.,]?\s*\d*$", "", regex=True).str.strip().replace("", None).str.title()
+    for c in ("x_adresse", "x_adresse_postale"):   # adresse gardée pour les sociétés certaines seulement
+        if c in d:
+            d[c] = d[c].astype(object).where(d["individuelle"].eq(False), None)
     vide = d["forme_brute"].isna(); N = d["nom"].str.upper().str.replace(".", "", regex=False).str.strip(" ,"); d["forme_brute"] = d["forme_brute"].astype(object)
     for motif, forme in ((r"\b(?:LLC|L L C|PLLC)$", "Limited Liability Company(LLC)"), (r"\bL?LLP$", "Limited Liability Partnership"), (r"\b(?:PC|PROFESSIONAL CORPORATION)$", "Professional Corporation"), (r"\b(?:INC|INCORPORATED|CORP|CORPORATION)$", "Corporation")):
         o = vide & N.str.contains(motif, regex=True); d.loc[o, "forme_brute"] = forme; vide &= ~o
