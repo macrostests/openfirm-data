@@ -95,7 +95,7 @@ def bce(P, R):
     d = R.pd.DataFrame(L); print(f"[sn] BCE : {len(d)} lignes lues, {rate} illisibles", flush=True)
     d = d[d["nom"].str.contains(r"[^\W\d_]", regex=True)]; d["forme_brute"] = [forme(n, f) or (f or None) for n, f in zip(d["nom"], d.pop("x_forme"))]
     d["ville"] = [next((V[k] for k in sorted(V, key=len, reverse=True) if plat(a or "").startswith(k)), None) for a in d["x_adresse"]]
-    d["individuelle"] = [True if re.search(r"^SN[A-Z]+\d{4}A", n or "") or re.search("(?i)individu", f or "") else False if f else None for n, f in zip(d["numero_registre"], d["forme_brute"])]
+    d["individuelle"] = [True if re.search(r"^SN[A-Z]+\d{4}A", n or "") or re.search("(?i)individu", f or "") else False if f else None for n, f in zip(d["numero_registre"].fillna(""), d["forme_brute"].fillna(""))]
     d["numero"] = d["numero_registre"].fillna("BCE-" + d["lien"].str.rstrip("/").str.rsplit("/", n=1).str[-1].str.upper()); d = d.drop(columns="lien").drop_duplicates(["numero", "nom"])
     k = d.groupby("numero").cumcount(); d.loc[k > 0, "numero"] = d["numero"] + "-" + d["nom"].map(plat).str[:40]   # même RCCM saisi pour deux sociétés : les deux restent
     d = d.drop_duplicates("numero"); d["source"] = "BCE Sénégal (guichet unique de création), jeu bce-data (GitHub)"; d["licence"] = "PDDL 1.0"
