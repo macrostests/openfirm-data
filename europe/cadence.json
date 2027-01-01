@@ -1862,5 +1862,12 @@
   "donne": [
    "gd"
   ]
+ },
+ "fr-sieges": {
+  "freq": "jamais",
+  "registre": "France : villes et adresses des sièges, sociétés seulement (fait par « fr » chaque mois ; cette clé sert à le refaire seul)",
+  "donne": [
+   "fr"
+  ]
  }
 }
