@@ -2,7 +2,14 @@
 import hashlib, io, json, re, urllib.parse
 
 SOC = re.compile(r"(?i)\b(?:mining|minerals?|mines?|resources?|gold|diamonds?|ltd|limited|inc|incorporated|llc|corp|corporation|compan(?:y|ies)|comp|co|plc|group|enterprises?|investments?|cooperative|co-operative|coop|association|holdings?|ventures?|logging|timber|plantation|petroleum|exploration|construction|trading|services?|international|industr\w+)\b")
-net = lambda s: re.sub(r"\s+", " ", str(s)).strip(" .,;:-*")
+GARDE = re.compile(r"(?i)liberia|\blib\b|bvi|sierra|africa|china|ghana|guinea|^\W*\w{2,4}\W*$")
+
+
+def net(s):   # une parenthèse porte souvent le nom du propriétaire : gardée seulement si elle nomme un pays, une société ou un sigle
+    s = re.sub(r"\(([^()]*)(?:\)|$)", lambda m: m.group(0) if GARDE.search(m.group(1)) or SOC.search(m.group(1)) else " ", str(s))
+    return re.sub(r"\s+", " ", re.sub(r"(?i)\b(?:represented by|c/o|owned by|attn)\b.*$", "", s)).strip(" .,;:-*")
+
+
 cle = lambda n: re.sub(r"[^\w]", "", str(n).upper())
 
 
@@ -39,16 +46,9 @@ def assembler(R, cc, nouveaux, infos):
     print("après", len(d), "; noms vides", int(d["nom"].isna().sum()), "; colonnes", {c: int(d[c].notna().sum()) for c in d.columns}, flush=True); return d
 
 
+def construire(R):
+    return assembler(R, "sl", [("Banque mondiale, contrats des projets financés", "Creative Commons Attribution 4.0 (à citer : The World Bank)", "BM", banque_mondiale(R, R.Poli(), "Sierra Leone"))], {})
+
+
 def sonde(R):
-    P = R.Poli(); H = "https://repo-prod.revenuedev.org/api/"; print("robots", R.robots(H).__dict__)
-    a = R.avec_ancienne("sl", R.pd.DataFrame({"id": [], "nom": [], "source": []})); print("ancienne", a.groupby(["source", "licence"]).size().to_dict())
-    N = banque_mondiale(R, P, "Sierra Leone"); print("nouveaux BM", len(set(N) - set(a["nom"].map(cle))))
-    try:
-        c, e, b = P.lire(H + "ws/SL/active/en"); print("ws", c, e.get("Content-Type"), b[:700]); j = json.loads(b); i = [w["id"] for w in (j if isinstance(j, list) else j.get("results") or j.get("list") or [])]
-        def forme(v, n=0):
-            return {k: forme(w, n + 1) for k, w in v.items()} if isinstance(v, dict) and n < 3 else [forme(v[0], n + 1)] if isinstance(v, list) and v else R.masque(v)[:25]
-        for w in i[:4]:
-            for q in ("owners", "licenses"):
-                c, e, b = P.lire(f"{H}{q}/SL/ws/{w}?from=0&size=2"); print("##", q, w, c, len(b)); j = json.loads(b); print(str(forme(j))[:2500] if c == 200 else b[:300])
-    except Exception as x:
-        print(type(x).__name__, str(x)[:300])
+    d = construire(R); print(d.groupby("source").size().to_dict()); x = d[d["numero"].astype(str).str.startswith("BM-")]; print(x.sample(min(40, len(x)), random_state=1)["nom"].tolist())
