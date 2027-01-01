@@ -1,4 +1,4 @@
-import re, html, json, subprocess, urllib.parse
+import re, html, json, hashlib, subprocess, urllib.parse
 from collections import Counter
 
 FORME = [(r"\bSARL\s?U\b|\bSARLU\b|\bSURL\b|\bSARL UNIP", "SARL unipersonnelle"), (r"\bSARL\b", "SARL"), (r"\bSASU?\b", "SAS"), (r"\bSA\b", "SA"), (r"\bGIE\b|INTERET ECONOMIQUE", "GIE"), (r"\bSCI\b", "SCI"), (r"\bSNC\b", "SNC"), (r"\bCOOPERATIVE|\bCOOP\b|\bSCOOPS?\b", "Coopérative"), (r"\bASSOCIATION\b|\bASSO\b|\bONG\b", "Association")]
@@ -95,18 +95,21 @@ def permis_miniers(P, R):   # rapport ITIE 2019, annexe 2 : titulaires des permi
     return list(o.values())
 
 
-def sonde(R):
-    P = R.Poli(); B = "https://cncmp.mr/cncmp-b/"; T = Tri([])
-    f = json.loads(P.lire(B + "api/files/proces-verbaux/1", entetes={"Accept": "application/json"})[2])["files"]
-    L = [q for q in f if str(q.get("ext")).lower() == "pdf" and q.get("link")]; print(len(f), len(L), sorted({str(q["created_at"])[:4] for q in L}), sum(float(q.get("size") or 0) for q in L) / 1e6, flush=True)
-    for q in L[::75]:
-        try:
-            b = P.lire(B + "storage/documents/" + urllib.parse.quote(q["link"]), timeout=180)[2]; t = R._pdf_texte(b)
-            k = [m.start() for m in re.finditer(r"(?i)attributaire|attribu", t)]
-            print("PV", q["namefr"], len(b), "pages", t.count("\f"), "texte", len(t), "attrib", len(k), "formes", len(re.findall(r"(?i)\b(?:sarl|s\.a|ets|sa)\b", t)), flush=True)
-            for z in k[2:5]:
-                print("     ", re.sub(r"\s+", " ", t[max(0, z - 200):z + 250]))
-        except Exception as e:
-            print(type(e).__name__, str(e)[:100], flush=True)
-    d = permis_miniers(P, R); print("permis", len(d), d[:10])
-    d = noms_commerciaux(P, R, "mr", T.societe); print(d["source"].size, d["nom"].tolist()[:12] if (d["individuelle"] == False).all() else int((d["individuelle"] == False).sum()))
+def recolte(R):
+    P = R.Poli(); pd = R.pd; nu = lambda n: re.sub(r"(?:SARLU?|SAS?U?|SUARL|LTD|LIMITED)$", "", re.sub(r"[^\w]", "", n.upper()))
+    L = {}
+    for n in permis_miniers(P, R):
+        if nu(n):
+            L.setdefault(nu(n), n)
+    if len(L) < 90:
+        raise RuntimeError(f"mr : {len(L)} titulaires de permis, lecture incomplète")
+    d = pd.DataFrame([{"numero": "PM-" + hashlib.md5(k.encode()).hexdigest()[:10], "nom": n, "activite_brute": "Titulaire d'un permis minier (31.12.2019)", "individuelle": False if sure(n) else None, "source": "ITIE Mauritanie, rapport 2019, permis miniers en vigueur", "licence": "publication officielle, licence non précisée"} for k, n in L.items()])
+    try:
+        q = noms_commerciaux(P, R, "mr", sure); q = q[~q["nom"].map(nu).isin(set(L))]; q = q[~q["nom"].map(nu).duplicated()]; q["licence"] = "publication officielle, licence non précisée"; d = pd.concat([d, q], ignore_index=True)
+    except R.Refus as e:
+        print("[mr]", e, flush=True)
+    d["pays"] = "mr"; d["id"] = "mr:" + d["numero"]; d["statut"] = "autre"; d["forme_brute"] = d["nom"].map(forme)
+    R.r2().download_file("openfirm-site", "_state/europe/mr/entreprises.parquet", "/tmp/mr0.parquet"); a = pd.read_parquet("/tmp/mr0.parquet", columns=["id", "nom"]); deja = set(a.loc[~a["id"].isin(set(d["id"])), "nom"].dropna().map(nu))
+    n0 = len(d); d = d[~d["nom"].map(nu).isin(deja)]; print("[mr] lus", n0, "; déjà connus sous le même nom", n0 - len(d), flush=True)
+    o = R.avec_ancienne("mr", d.reset_index(drop=True)).drop_duplicates("id").reset_index(drop=True); print("[mr] base d'avant", len(a), "; total", len(o), "; vides", int(o["nom"].isna().sum()), "; identifiants perdus", len(set(a["id"]) - set(o["id"])), flush=True)
+    R.ecrire("mr", o, {"source": "Banque mondiale (contrats), ITIE Mauritanie (permis miniers 2019), noms commerciaux OAPI, GLEIF", "licence": "selon la ligne", "lu_le": "2027-01-01", "partiel": True, "note": "aucune liste publique du registre du commerce ; réunion de petites sources, situation actuelle non connue"})
