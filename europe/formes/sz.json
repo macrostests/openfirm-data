@@ -1,10 +1,34 @@
 [
 {
-"forme": "(entreprise, forme non précisée)",
-"libelle": "(entreprise, forme non précisée)",
+"forme": "Proprietary Limited",
+"libelle": "Proprietary Limited",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 46735,
+"actives": 100
+},
+{
+"forme": "Limited",
+"libelle": "Limited",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 2441,
+"actives": 20
+},
+{
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 119,
+"total": 1959,
+"actives": 134
+},
+{
+"forme": "Association",
+"libelle": "Association",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 214,
 "actives": 0
 },
 {
@@ -12,15 +36,23 @@
 "libelle": "Limited Company",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 42,
+"total": 145,
+"actives": 119
+},
+{
+"forme": "(entreprise, forme non précisée)",
+"libelle": "(entreprise, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 78,
 "actives": 0
 },
 {
-"forme": "(société, forme non précisée)",
-"libelle": "(société, forme non précisée)",
-"categorie": "AUTRE",
+"forme": "Limited Liability Company",
+"libelle": "Limited Liability Company",
+"categorie": "LIMITEE",
 "elf": null,
-"total": 6,
-"actives": 6
+"total": 1,
+"actives": 0
 }
 ]

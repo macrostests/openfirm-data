@@ -1,0 +1,42 @@
+[
+{
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 15173,
+"actives": 264
+},
+{
+"forme": "CDOV",
+"libelle": "International Business Corporation",
+"categorie": "ACTIONS",
+"elf": "CDOV",
+"total": 53,
+"actives": 34
+},
+{
+"forme": "8888",
+"libelle": "nan",
+"categorie": "AUTRE",
+"elf": "8888",
+"total": 24,
+"actives": 24
+},
+{
+"forme": "9999",
+"libelle": "nan",
+"categorie": "AUTRE",
+"elf": "9999",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "SXX9",
+"libelle": "naamloze vennootschap",
+"categorie": "ACTIONS",
+"elf": "SXX9",
+"total": 1,
+"actives": 1
+}
+]

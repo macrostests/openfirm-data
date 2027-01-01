@@ -1273,7 +1273,7 @@
  },
  "jm": {
   "formes": 7,
-  "classees_pct": 96.8,
+  "classees_pct": 99.26,
   "elf_trouves": 3,
   "actives_par_categorie": {
    "LIMITEE": 30,
@@ -2381,12 +2381,13 @@
   }
  },
  "sz": {
-  "formes": 3,
-  "classees_pct": 25.15,
+  "formes": 7,
+  "classees_pct": 96.05,
   "elf_trouves": 0,
   "actives_par_categorie": {
-   "AUTRE": 6,
-   "LIMITEE": 0
+   "LIMITEE": 239,
+   "AUTRE": 134,
+   "ASSOCIATION": 0
   }
  },
  "tj": {
@@ -3743,6 +3744,15 @@
    "LIMITEE": 49,
    "ACTIONS": 3,
    "AUTRE": 457
+  }
+ },
+ "ag": {
+  "formes": 5,
+  "classees_pct": 0.35,
+  "elf_trouves": 4,
+  "actives_par_categorie": {
+   "AUTRE": 289,
+   "ACTIONS": 35
   }
  }
 }
