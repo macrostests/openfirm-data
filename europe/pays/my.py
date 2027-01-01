@@ -283,7 +283,7 @@ def listes(R, avec_marches):
 
 def sonde(R):
     """Essai de individuelles() sur la base en place ; rien n'est écrit."""
-    E = R.r2_json("my-marches/etat.json") or {}; print("[my] marchés", len(E.get("noms", {})), E.get("page"), E.get("jusqua"))
+    E = R.r2_json("my-marches/etat.json") or {}; print("[my] marchés", len(E.get("noms", {})), E.get("page"), E.get("jusqua"), "délai demandé", R.robots("https://myprocurement.treasury.gov.my/").delai)
     R.r2().download_file("openfirm-site", "_state/europe/my/entreprises.parquet", "/tmp/a.parquet"); a = R.pd.read_parquet("/tmp/a.parquet"); d = individuelles(R, a); print(R.pd.crosstab(d["source"].str[:60], d["individuelle"].isna()).to_string())
     d.to_parquet("/tmp/b.parquet", index=False); print(R.pd.read_parquet("/tmp/b.parquet")["individuelle"].value_counts(dropna=False).to_dict())
 
