@@ -23,16 +23,30 @@ def voir(R, P, u, n=45, tout=False):
     return b
 
 
-def corps(b, d=0, n=1800):
-    t = re.sub(r"(?is)<(script|style|svg)[ >].*?</\1>", "", b.decode("utf-8", "replace")); t = re.sub(r"\s+", " ", t); print("   HTML", t[d:d + n])
+def net(b):
+    return re.sub(r"\s+", " ", re.sub(r"(?is)<(script|style|svg)[ >].*?</\1>|<option.*?</option>", "", b.decode("utf-8", "replace")))
+
+
+def bloc(R, P, u, motif, n=1500, data=None, k=1):
+    try:
+        c, e, b = P.lire(u, data=data, timeout=60)
+    except Exception as x:
+        print("ERREUR", u[:120], type(x).__name__, str(x)[:120]); return None
+    t = net(b); m = list(re.finditer(motif, t)); print(f"## {urllib.parse.unquote(u)[:140]} HTTP {c} {len(b)} o ; motif {len(m)} fois ; page= {sorted(set(re.findall(r'page[=/](\d+)', t)), key=int)[-4:]}")
+    for q in m[:k]:
+        print("   >", t[q.start():q.start() + n])
+    return b
 
 
 def sonde(R):
     P = R.Poli()
-    for u in ("https://fycci-ye.org/?act=dalil",
-        "https://cby-ye.com/",
-        "https://investinyemen.org/",
-        "https://fycci-ye.org/"):
-        b = voir(R, P, u, 60, True)
+    q = urllib.parse.quote
+    F = "https://fycci-ye.org/?act=dalil"
+    for f in ("استيراد", "تصدير", "صناعي", "جملة", "تجزئة", "خدمات", "مهني", "استيراد-وتصدير"):
+        bloc(R, P, F + "&feaa=" + q(f), r'(?i)<ol>', 3500 if f in ("استيراد", "خدمات") else 300)
+    bloc(R, P, F + "&dsearch=" + q("شركة") + "&dfeaa=&gov=", r'(?i)<ol>', 2500)
+    for u in ("https://cby-ye.com/pages/14", "https://cby-ye.com/pages/15", "https://cby-ye.com/news/996"):
+        b = bloc(R, P, u, r'(?i)<h[1-4]', 1800)
         if b:
-            t = re.sub(r"(?is)<(script|style|svg)[ >].*?</\1>", "", b.decode("utf-8", "replace")); print("   FORMULAIRES", re.findall(r"(?is)<(?:form|select|input|option)[^>]*>", t)[:30]); m = re.search(r"(?i)<(?:main|table|article)", t); corps(t.encode(), m.start() if m else len(t) // 3)
+            print("   fichiers", [(urllib.parse.unquote(h)[-90:], re.sub(r"<[^>]+>|\s+", " ", x).strip()[:80]) for h, x in re.findall(r'(?is)<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>', b.decode("utf-8", "replace")) if re.search(r"(?i)pdf|xls|file|upload|storage|pages/", h)][:60])
+    bloc(R, P, "https://app.cby-ye.com/", "(?i)<body", 800)
