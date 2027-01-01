@@ -30,9 +30,41 @@ def essai(P, u, n=600, **k):
     return b
 
 
+def champs(f):   # champs d'un formulaire JSF : cachés et texte avec leur valeur ; listes et boutons à part
+    a = lambda x, n: html.unescape((re.search(rf'\b{n}="([^"]*)"', x) or [0, ""])[1])
+    v, boutons, listes = {}, [], {}
+    for x in re.findall(r"<input[^>]*>", f):
+        if a(x, "type") in ("submit", "button", "image", "reset"):
+            boutons.append((a(x, "name"), a(x, "value"), a(x, "type"), a(x, "onclick")[:200]))
+        elif a(x, "name"):
+            v[a(x, "name")] = a(x, "value")
+    for n, c in re.findall(r'(?s)<select[^>]*name="([^"]+)"[^>]*>(.*?)</select>', f):
+        o = re.findall(r'<option value="([^"]*)"([^>]*)>([^<]*)', c); listes[n] = [(k, l) for k, s, l in o]; v[n] = next((k for k, s, l in o if "selected" in s), o[0][0] if o else "")
+    return v, boutons, listes
+
+
+def formulaire(t, ident):
+    m = re.search(rf'(?s)<form id="{re.escape(ident)}".*?</form>', t)
+    return (html.unescape(re.search(r'action="([^"]+)"', m[0])[1]), *champs(m[0])) if m else None
+
+
+def ouvrir(P):
+    c, e, b = P.lire(S + "proveedores-gestion/busqueda?accion=init")
+    ck = "; ".join(x.split(";")[0] for x in e.get_all("Set-Cookie") or [])
+    return b.decode("iso-8859-1"), {"Cookie": ck} if ck else {}
+
+
+def poster(P, url, v, h):
+    c, e, b = P.lire(url, data=urllib.parse.urlencode(v, encoding="iso-8859-1").encode(), entetes={**h, "Content-Type": "application/x-www-form-urlencoded"}, timeout=300)
+    return c, e, b.decode("iso-8859-1")
+
+
 def sonde(R):
     P = R.Poli()
-    for r in ("proveedores-gestion/busqueda?accion=init", "proveedores-gestion/busquedaPorProveedor", "difusion/nuevosProveedores", "difusion/nuevosProveedoresMunic", "proveedores-gestion/registrooferenteme/busquedapub?accion=init"):
-        essai(P, S + r, 1500)
-    for u in ("https://web.vucen.gob.ni/", "https://web.vucen.gob.ni/directorio-de-exportadores/", "https://www.dgi.gob.ni/", "https://www.registropublico.gob.ni/", "https://www.bcn.gob.ni/", "https://www.mem.gob.ni/", "https://www.intur.gob.ni/", "https://www.telcor.gob.ni/", "https://www.siboif.gob.ni/", "https://www.mific.gob.ni/", "https://www.managua.gob.ni/", "https://www.lagaceta.gob.ni/", "https://www.minsa.gob.ni/", "https://cnzf.gob.ni/", "https://www.ipsa.gob.ni/"):
-        essai(P, u, 300)
+    t, h = ouvrir(P); u, v, bt, li = formulaire(t, "inicioRegForm")
+    print("cookies", [x.split("=")[0] for x in h.get("Cookie", "").split("; ")], "\nchamps", v, "\nboutons", bt, "\nlistes", li)
+    k = next(n for n in li if "persona" in n); v[k] = next(a for a, l in li[k] if "Jur" in l)
+    b = next(x for x in bt if re.search("(?i)buscar|consult", x[1]) and x[2] != "reset"); v[b[0]] = b[1]
+    c, e, r = poster(P, u, v, h); print("POST", c, len(r), e.get_all("Set-Cookie"))
+    i = r.find("Criterios"); print(titre(r.encode())[500:3500]); print("=====", r[max(0, i - 200):i + 9000])
+    j = r.rfind("listadoProvForm_SUBMIT"); print("===== fin", r[j - 7000:j + 800])
