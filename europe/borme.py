@@ -68,9 +68,18 @@ def lire_pdf(u, strict=False):
     return p.stdout.decode("utf-8", "replace")
 
 
+def autorise(u):
+    m = sys.modules["__main__"]
+    if not hasattr(m, "permis"):
+        import recolte as m
+    return m.permis(u)
+
+
 def lire_jour(j, strict=False, pause=0.0):
     lignes, its = [], items_du_jour(j, strict)
     for prov, u in its:
+        if not autorise(u):   # 1.01.2027 : bulletin retiré par le BOE dans son robots.txt
+            continue
         time.sleep(pause)
         for m in ENTREE.finditer(lire_pdf(u, strict)):
             corps = m.group(3)
@@ -246,6 +255,8 @@ def details(R, budget_s=4.2 * 3600, essai=False):
                                 U.append(u)
             J = []
             for u in U[:6] if essai else U:
+                if not R.permis(u):   # le BOE retire des bulletins précis (robots.txt) : jamais lus, le reste du jour l'est
+                    stat["retires"] = stat.get("retires", 0) + 1; continue
                 c, _, b = P.lire(u, timeout=180)
                 if c != 200 or b[:4] != b"%PDF":
                     raise RuntimeError(f"bulletin : HTTP {c}")

@@ -5974,7 +5974,7 @@ def robots(u, regles={}):   # Robots du site de u, lu une fois ; absent (4xx) = 
         try:
             time.sleep(1)
             with urllib.request.urlopen(urllib.request.Request(b + "/robots.txt", headers=UA), timeout=60) as x:
-                t = x.read(200000).decode("utf-8-sig", "replace"); regles[b] = Robots("" if "html" in (x.headers.get("Content-Type") or "") else t)
+                t = x.read(3000000).decode("utf-8-sig", "replace"); regles[b] = Robots("" if "html" in (x.headers.get("Content-Type") or "") else t)
         except urllib.error.HTTPError as e:
             regles[b] = Robots(refus=not (400 <= e.code < 500 and e.code not in (401, 403, 429)))
         except Exception:
