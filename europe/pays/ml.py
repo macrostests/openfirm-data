@@ -35,27 +35,39 @@ def wp(P, base, types=("pages", "posts", "media"), q=None, pages=6):
 
 
 def sonde(R):
-    P = R.Poli()
-    M = re.compile(r"(?i)list|annonc|contribuab|entrepr|societ|soci[eé]t|regist|r[eé]pert|immatric|nif|agr[eé]|adher|membre|attribut|fourniss|synth|reel|simplifi|csi|annuaire|شرك|لائحة|سجل|\.xlsx?|\.csv")
-    for b in ("https://www.dgi.gouv.ml", "https://apimali.gov.ml", "https://www.armds.ml", "https://itie.ml", "https://www.cciam.mr", "https://apim.gov.mr"):
-        for t, L in wp(P, b):
-            for j in L:
-                v = (j.get("source_url") or j.get("link") or "")
-                if t == "pages" or M.search(urllib.parse.unquote(v) + str((j.get("title") or {}).get("rendered"))):
-                    if not re.search(r"(?i)\.(png|jpe?g|webp|svg|mp4)$", v):
-                        print("  ", t[:2], j.get("date", "")[:10], urllib.parse.unquote(v).replace(b, "")[:130], flush=True)
-    for t, L in wp(P, "https://oapi.int", ("media",), "NC", 10):
-        for j in L:
-            if re.search(r"(?i)nc", str(j.get("source_url")).rsplit("/", 1)[-1]):
-                print("  ", j["date"][:10], j["source_url"][-60:], flush=True)
-    b = P.lire("https://impots.gov.mr/")[2]; print(b.decode("utf-8", "replace")[:1100])
-    for u in ("https://cncmp.mr/", "https://ansade.mr/"):
-        x = P.lire(u)[2].decode("utf-8", "replace")
-        for s in re.findall(r'src="([^"]+\.js)"', x):
-            try:
-                y = P.lire(urllib.parse.urljoin(u, s))[2].decode("utf-8", "replace")
-            except Exception as e:
-                print(s, str(e)[:80]); continue
-            print("##", u, s, len(y), sorted(set(re.findall(r'https?://[\w.:/-]+', y)))[:40], sorted(set(re.findall(r'["`](/?(?:api|public)[\w/${}.?=-]+)["`]', y)))[:80], sorted(set(re.findall(r'path:"([^"]+)"', y)))[:80], flush=True)
-    for u in ("https://armp.mr/annonces", "https://armp.mr/rapports", "https://armp.mr/liste-rouge", "https://commerce.gov.mr/?q=node/1229", "https://itie.ml/liste-licences-miniers/", "https://itie.ml/sicam-cadastre-minier/", "https://apimali.sackone.com/fr/investment/map/search", "https://are.mr/index.php/telecommunications-fr/autorisations-generales", "https://instat-mali.org/fr/recherche", "https://sgg-mali.ml/fr/le-sgg/abonnements-au-journal-officiel.html", "https://cnss.mr/", "https://www.cnss.mr/", "https://www.inps.ml/", "https://inps.ml/", "https://www.malipages.com/", "https://www.treichville.org/", "https://www.tresor.mr/", "https://tresor.gov.mr/", "https://www.marchespublics.ml/", "https://marchespublics.ml/"):
-        montre(P, R, u, n=25, txt=500)
+    P = R.Poli(); pd = R.pd
+    for p in ("reel", "s2", "s2_2", "synth_1", "synt_2", "synth_3", "synthe2", "listesynthetique2", "affichage-de-la-liste-file", "file", "liste-des-contribuables-actifs", "entreprise-nouvelle", "information-aux-contribuables-de-la-dge", "la-liste-des-contribuables-actifs-est-en-ligne"):
+        try:
+            c, e, b = P.lire(f"https://www.dgi.gouv.ml/{p}/", timeout=300); x = b.decode("utf-8", "replace"); L = R._lignes_html(x)
+        except Exception as z:
+            print("##", p, type(z).__name__, str(z)[:120], flush=True); continue
+        D = [l for l in L if len(l) >= 3 and re.fullmatch(r"\d{6,10}[A-Z]?", l[0])]
+        print("##", p, c, len(b), "lignes", len(L), "avec NIF", len(D), "distincts", len({l[0] for l in D}), "dernier mod", re.findall(r'dateModified":"(\d{4}-\d\d-\d\d)|modified_time" content="(\d{4}-\d\d-\d\d)', x)[:2], "tables", re.findall(r'(?i)wpdatatable[\w-]*|ninja_table[\w-]*|tablepress-id-\d+|admin-ajax[^"]{0,80}|<iframe[^>]{0,200}', x)[:6], flush=True)
+        print("   têtes", [l for l in L if l not in D][:2], flush=True)
+        for k in range(1, 7):
+            if D and len(D[0]) > k:
+                v = pd.Series([l[k] if len(l) > k else None for l in D]); print("   col", k, v.nunique(), v.value_counts().head(6).to_dict() if v.nunique() < 60 else "", flush=True)
+        n = pd.Series([l[1] for l in D], dtype=str).str.upper()
+        if len(n):
+            print("   avec forme", int(n.str.replace(".", "", regex=False).str.contains(r"\b(?:SARL|SARLU|SURL|SA|SAS|SASU|GIE|SCI|SNC|COOP|SCOOPS?|ONG|ETS|ETABLISSEMENTS?|ENTREPRISE|SOCIETE|STE)\b").sum()), flush=True)
+        if not D:
+            t = re.sub(r"\s+", " ", re.sub(r"(?s)<script.*?</script>|<style.*?</style>|<[^>]+>", " ", x)); k = t.find("contribuable"); print("   texte", t[1500:2300], [h for h in re.findall(r'href="([^"]+\.(?:pdf|xlsx?|csv))"', x)][:20], flush=True)
+    for f in ("2021/01/CONTRIBUABLES-RIVE-DROITE-.pdf", "2021/01/CONTRIBUABLES-RIVE-GAUCHE.pdf", "2020/06/ESE-NOUVELLES-IMPOT-SYNTHETIQUE-OK.pdf"):
+        try:
+            b = P.lire("https://www.dgi.gouv.ml/wp-content/uploads/" + f)[2]; t = R._pdf_texte(b); l = [q for q in t.split("\n") if q.strip()]
+            print("##", f, len(b), "pages", t.count("\f"), "lignes", len(l), "NIF", len(set(re.findall(r"\b\d{9}[A-Z]\b", t))), l[:3], [q[:150] for q in l[20:24]], flush=True)
+        except Exception as z:
+            print("##", f, type(z).__name__, str(z)[:100], flush=True)
+    montre(P, R, "https://impots.gov.mr/DGI", txt=1000)
+    montre(P, R, "https://impots.gov.mr/DGI/index.html", txt=1000)
+    y = P.lire("https://cncmp.mr/static/js/main.e5efbe1b.js")[2].decode("utf-8", "replace")
+    A = sorted(set(re.findall(r'\.(?:get|post)\(([^)]{3,110})', y)))
+    for k in range(0, min(len(A), 200), 8):
+        print("cncmp", A[k:k + 8], flush=True)
+    print("routes", sorted(set(re.findall(r'(?:path|to):"([^"]{2,60})"', y)))[:60], flush=True)
+    for u in ("2026/12/BOPI_12NC2026.pdf", "2025/09/BOPI_07NC2025.pdf"):
+        try:
+            b = P.lire("https://oapi.int/wp-content/uploads/" + u)[2]; t = R._pdf_texte(b)
+            print("##", u, len(b), "pages", t.count("\f"), "n°", len(re.findall(r"sous le n", t)), "ML", len(re.findall(r"\(\s*ML\s*\)", t)), "MR", len(re.findall(r"\(\s*MR\s*\)", t)), flush=True)
+        except Exception as z:
+            print(u, type(z).__name__, str(z)[:100], flush=True)
