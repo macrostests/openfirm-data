@@ -44,15 +44,16 @@ def base(R, cc):
 
 def sonde(R):
     P = R.Poli()
-    t = voir(P, R, "https://fsaseychelles.sc/regulated-entities", n=1, mots=r"(?i)regulated|struck|ibc|terms|disclaim|privacy", liens=80) or ""
-    L = sorted(set(re.findall(r"href=[\"']([^\"'#]*(?:regulated-entities/|struck)[^\"'#]*)", t))); print(L, flush=True)
-    for h in L[:30]:
-        u = urllib.parse.urljoin("https://fsaseychelles.sc/", h); x = voir(P, R, u, n=3, mots=r"(?i)page=|start=|limit|export|csv|xls") or ""
-        T = re.findall(r"(?is)<tr\b.*?</tr>", x); print("   TR", len(T), [net(q)[:200] for q in T[:3]], "FORM", re.findall(r"(?is)<form[^>]*>", x)[:4], re.findall(r"(?is)<(?:input|select)[^>]*>", x)[:12], flush=True)
-    for h in ("terms-of-use", "disclaimer", "terms-and-conditions", "privacy-policy"):
-        voir(P, R, "https://fsaseychelles.sc/" + h, n=60, mots="nope")
-    t = voir(P, R, "https://www.pou.gov.sc/", n=1, mots=r"(?i)award|vendor|stat|archiv", liens=40) or ""
-    for h in sorted(set(re.findall(r"href=[\"']([^\"'#]*(?i:award|vendor)[^\"'#]*)", t)))[:6]:
-        voir(P, R, urllib.parse.urljoin("https://www.pou.gov.sc/", h), n=25, mots=r"(?i)award|pdf|xls|page", liens=40)
-    for u in ("https://www.egov.sc/", "https://www.nbs.gov.sc/", "https://www.seylii.org/gazettes/", "https://seylii.org/gazettes/2025", "https://tourism.gov.sc/?post_type=ova_doc", "https://www.employment.gov.sc/", "https://www.health.gov.sc/", "https://www.puc.sc/"):
-        voir(P, R, u, n=8)
+    for u in ("https://fsaseychelles.sc/terms-conditions", "https://fsaseychelles.sc/disclaimer"):
+        try:
+            t = P.lire(u)[2].decode("utf-8", "replace"); t = net(re.sub(r"(?is)<(script|style).*?</\1>", " ", t)); i = t.rfind("Report Suspected"); print("COND", u, t[i:i + 6000], flush=True)
+        except Exception as z:
+            print(z)
+    t = voir(P, R, "https://ibcsearch.fsaseychelles.sc/", n=40, mots=".", liens=40) or ""
+    print("IBC", re.findall(r"(?is)<form.*?</form>", t)[:3], re.findall(r"(?is)<script[^>]*>", t)[:20], t[-3500:], flush=True)
+    for h in ("capital-markets", "fiduciary", "international-trade-zone"):
+        t = P.lire("https://fsaseychelles.sc/regulated-entities/" + h)[2].decode("utf-8", "replace"); i = t.find("fsa-dt-select"); print("FSA", h, t[i - 1500:i + 5000], flush=True)
+    t = P.lire("https://www.pou.gov.sc/tenders/awarded")[2].decode("utf-8", "replace"); t2 = re.sub(r"(?is)<(script|style).*?</\1>", " ", t); i = t2.find("<h1"); print("POU", net(t2)[-2000:], flush=True)
+    voir(P, R, "https://tourism.gov.sc/?ova_doc=safe-certified-tour-operators-and-travel-agencies", n=30)
+    voir(P, R, "https://tourism.gov.sc/?post_type=ova_doc&paged=2", mots="ova_doc=", liens=60, n=1)
+    voir(P, R, "https://tourism.gov.sc/?post_type=ova_doc&paged=3", mots="ova_doc=", liens=60, n=1)
