@@ -79,7 +79,13 @@ class Navigateur:   # liste « Sociétés inscrites », ouverte par le bouton pu
 
 
 def sonde(R):
-    import time, collections
+    import time, collections, urllib.request
+    try:
+        with urllib.request.urlopen(urllib.request.Request("https://etendering.tenderboard.gov.om/robots.txt", headers=R.UA), timeout=60) as r:
+            b = r.read(3000); print("ROBOTS", r.status, r.headers.get("Content-Type"), b[:1500])
+    except Exception as x:
+        print("ROBOTS", type(x).__name__, str(x)[:300], getattr(x, "code", None))
+    time.sleep(1.2)
     for langue in ("RTL", "LTR"):
         try:
             N = Navigateur(R, langue); t = N.t; L = lignes_tb(t); print("TB", langue, len(L), L[1:3], L[-3:])
@@ -89,20 +95,10 @@ def sonde(R):
             N.fin()
         except Exception as x:
             print("TB", langue, type(x).__name__, str(x)[:300])
-    P = R.Poli(); U = "https://ems.madayn.om/newDir/directory.aspx"
+    P = R.Poli()
     try:
-        c, e, b = P.lire(U); t = b.decode("utf8", "replace"); G = "ctl00$MainContent$RadGrid_tenants"; k = t.find("PageSizeComboBox_DropDown"); print("tailles", texte(t[k - 20:k + 900])[:200])
-        for a in ("PageSize;50", "Page;2"):
-            q = champs(t); q.update({"__EVENTTARGET": G, "__EVENTARGUMENT": f"FireCommand:{G}$ctl00;{a}"})
-            c, e, b = P.lire(U, data=urllib.parse.urlencode(q).encode(), entetes={"Content-Type": "application/x-www-form-urlencoded", "Referer": U}, timeout=240); t = b.decode("utf8", "replace")
-            r = re.findall(r'(?is)<tr class="rg(?:Alt)?Row"(.*?)</tr>', t); print("MAD", a, c, len(b), len(r), re.findall(r"rgInfoPart.*?</div>", t, re.S)[:1], [texte(z)[:120] for z in r[:2]])
+        c, e, b = P.lire("https://fsa.gov.om/Home/AuthorizedAndAccredited?companyType=1"); t = b.decode("utf8", "replace")
+        for m in re.finditer(r"tblCompaniesList|fa-file-excel", t):
+            print("FSA", re.sub(r"\s+", " ", t[max(0, m.start() - 400):m.start() + 1500])); print()
     except Exception as x:
-        print("MAD", type(x).__name__, x)
-    for u in ("https://fsa.gov.om/Home/AuthorizedAndAccredited?companyType=1", "https://www.msx.om/companies.aspx"):
-        try:
-            c, e, b = P.lire(u); t = b.decode("utf8", "replace"); print("@@", u, c, len(b))
-            for m in re.finditer(r"(?i)\$\.(?:ajax|get|post|getJSON)|fetch\(", t):
-                print("  ", re.sub(r"\s+", " ", t[max(0, m.start() - 150):m.start() + 420]))
-            i = t.find("CompaniesTypesList"); print("  LISTE", re.sub(r"\s+", " ", t[i - 300:i + 3500]) if i > 0 else "")
-        except Exception as x:
-            print("@@", u, type(x).__name__, x)
+        print("FSA", type(x).__name__, x)
