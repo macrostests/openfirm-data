@@ -65,13 +65,12 @@ def etat(R, cc):
 
 
 def sonde(R):
-    for cc in ("dj", "km", "er"):
-        etat(R, cc)
     P = R.Poli()
-    page(R, P, "https://banque-centrale.dj/plan-du-site/", 3000, True)
-    try:
-        for m in ("etablissements", "agrees", "transfert", "banques", "auxiliaires", "change"):
-            c, e, b = P.lire(f"https://banque-centrale.dj/wp-json/wp/v2/pages?per_page=50&_fields=link,title&search={m}"); print(m, c, [q["link"] for q in json.loads(b)][:30])
-    except Exception as x:
-        print(type(x).__name__, str(x)[:150])
-    page(R, P, "https://dpfza.gov.dj/fr/guides-pas-a-pas/agrement-transport-maritime/", 1500)
+    for u, a, z in [("https://banque-centrale.dj/les-etablissements-agrees/", "", 14000), ("https://banque-comores.km/page/show/etablissements-de-credit", "", 9000), ("https://banque-comores.km/page/show/intermediaires-financiers", "", 9000)]:
+        try:
+            c, e, b = P.lire(u); t = b.decode("utf-8", "replace"); x = re.sub(r"(?is)<(script|style)[^>]*>.*?</\1>", " ", t); x = re.sub(r"<[^>]+>", "|", x); x = re.sub(r"[\s|]*\|[\s|]*", " | ", x)
+            print("==", u, c, len(x), [y for y in re.findall(r"""href=["']([^"'#]+)""", t) if re.search(r"(?i)\.(pdf|xlsx?|docx?)", y)][:20]); h = x.rfind("agréés") if "dj/" in u else 2000
+            for j in range(1500, min(len(x), z), 1000):
+                print(x[j:j + 1000])
+        except Exception as y:
+            print(type(y).__name__, str(y)[:200])
