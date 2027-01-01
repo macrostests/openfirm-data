@@ -7,11 +7,16 @@ def voisin(n):
 
 
 def sonde(R):
-    import re, urllib.parse
-    D = voisin("dj"); P = R.Poli()
-    D.page(R, P, "https://uccia.km/fr/services-aux-entreprises/services-annuaire-des-entreprises", 3000, True)
-    t = D.page(R, P, "https://banque-comores.km/", 50); L = sorted({urllib.parse.urljoin("https://banque-comores.km/", x) for x in re.findall(r"""href=["']([^"'#]+)""", t)}); print([x for x in L if "article/show" not in x])
-    for u in [x for x in L if re.search(r"(?i)credit|financier|intermed", x)][:4]:
-        D.page(R, P, u, 2500)
-    for u in ["https://finances.gouv.km/wp-content/uploads/2026/12/Liste-des-marches-et-beneficiaires-effectifs-2025-2026.pdf", "https://finances.gouv.km/wp-content/uploads/2025/11/MARCHES_BENEFICIAIRES-EFFECTIFS.pdf"]:
-        c, e, b = P.lire(u); y = D.pdf(b); L = y.splitlines(); print("==", u, c, len(b), "lignes", len(L)); print("\n".join(l[:190] for l in (L[45:] if "2026" in u.split("/")[-1] else L)[:190]))
+    import re
+    D = voisin("dj"); P = R.Poli(); A = "https://uccia.km/fr/services-aux-entreprises/services-annuaire-des-entreprises"
+    r = R.robots(A); print("delai", r.delai); c, e, b = P.lire("https://uccia.km/robots.txt"); print("robots", c, b[:600])
+    c, e, b = P.lire(A); t = b.decode("utf-8", "replace"); i = t.find("/fr/directory/"); print(len(t), t.count("/fr/directory/"))
+    f = t.rfind("<form", 0, i); print(t[f:f + 3500]); print("-----CARTE"); print(t[i - 3500:i + 700]); j = t.rfind("/fr/directory/"); print("-----FIN"); print(t[j:j + 7000])
+    print([x for x in re.findall(r"""href=["']([^"'#]+)""", t) if re.search(r"(?i)page=|mention|condition|legal|confiden|cgu", x)][:30])
+    u = "https://uccia.km" + re.findall(r"/fr/directory/[\w-]+", t)[0]; c, e, b = P.lire(u); z = b.decode("utf-8", "replace"); m = z.find("<main"); print("-----FICHE", c, len(z)); print(z[m:m + 9000] if m > 0 else z[-9000:])
+    for q in ("?page=2",):
+        c, e, b = P.lire(A + q); w = b.decode("utf-8", "replace"); F = lambda s: re.findall(r"/fr/directory/[\w-]+", s); print(q, c, len(w), len(F(w)), "communs", len(set(F(w)) & set(F(t))))
+    try:
+        c, e, b = P.lire("https://banque-centrale.dj/les-etablissements-agrees/"); x = re.sub(r"(?is)<(script|style)[^>]*>.*?</\1>", " ", b.decode("utf-8", "replace")); x = re.sub(r"<[^>]+>", "|", x); x = re.sub(r"[\s|]*\|[\s|]*", " | ", x); print("BCD", x[x.find("agréés"):][:5000])
+    except Exception as z:
+        print(type(z).__name__, z)
