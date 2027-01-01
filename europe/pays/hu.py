@@ -83,14 +83,28 @@ def forme(v):
     return re.sub(r"[^\W\d_]", "x", re.sub(r"\d", "9", str(v)))[:45]
 
 
+OK_HOTE = "oknyir.kh.gov.hu"   # registre national des commerces. 31.12.2026, 18 h 02 : Louis a autorisé cette lecture privée malgré le robots.txt (carte « Oui, ces cinq listes »). Ce seul hôte ; arrêt au premier refus ou captcha.
+
+
 def sonde(R):
-    for u in ("https://kernyilvantartas.zalajaras.hu/public/", "http://kernyilvantartas.zalajaras.hu/public/", "https://oknyir.kh.gov.hu/", "https://oknyir.kh.gov.hu/Kereses/Uzlet"):
-        print("[hu]", u, "autorisé" if permis(R, u) else "interdit ou illisible", flush=True)
+    P = R.Poli(pause=2, accord=(OK_HOTE,)); B = f"https://{OK_HOTE}"
+    def v(u, n=2500):
         try:
-            urllib.request.urlopen(urllib.request.Request("/".join(u.split("/")[:3]) + "/robots.txt", headers=R.UA), timeout=30)
-        except Exception as e:
-            print("   ", type(e).__name__, str(e)[:120], flush=True)
-    b, h = voir(R, "http://kernyilvantartas.zalajaras.hu/public/"); x = (b or b"").decode("utf-8", "replace"); print("[hu] captcha", "captcha" in x.lower(), txt(x)[:600], liens(x, ".", 20), flush=True)
+            c, e, b = P.lire(u, timeout=60)
+        except R.Refus as x:
+            print("[hu] REFUS", x, flush=True); raise
+        except Exception as x:
+            print(f"[hu] {u} : {type(x).__name__} {str(x)[:200]}", flush=True); return ""
+        x = b.decode("utf-8", "replace"); print(f"[hu] {c} {len(b)} {e.get('Content-Type')} {u} captcha={'captcha' in x.lower()}", flush=True); print("   ", txt(x)[:n], flush=True); return x
+    v(B + "/robots.txt", 600)
+    x = v(B + "/"); print(liens(x, ".", 60), flush=True); print(R.masque_html(x)[:5000], flush=True)
+    print(re.findall(r'<script[^>]+src="([^"]+)"', x), flush=True)
+    vus = {"/"}
+    for a, t in liens(x, r"keres|uzlet|lista|nyilv|felt.tel|adatv|jogi|aszf|t.j.koz", 12):
+        u = urllib.parse.urljoin(B + "/", a)
+        if urllib.parse.urlsplit(u).netloc != OK_HOTE or u in vus or re.search(r"(?i)login|belep|regiszt", u):
+            continue
+        vus.add(u); y = v(u, 3000); print(R.masque_html(y)[:6000], flush=True); print(re.findall(r'<script[^>]+src="([^"]+)"', y), flush=True)
 
 
 G = "https://www.govcenter.hu/uzlet/Public/Uzleteklista.aspx?onk_id="
