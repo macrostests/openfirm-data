@@ -40,41 +40,50 @@ def js(R, P, base, motif):
         print(len(t), u, [z for z in q if not re.search("w3.org|reactjs|angular|github", z)][:220]); print("captcha", re.findall(r'.{60}captcha.{60}', t, re.I)[:5])
 
 
+def ctx(t, motif, n=250, k=12):
+    for m in list(re.finditer(motif, t))[:k]:
+        print("  ..", t[max(0, m.start() - n):m.end() + n].replace("\n", " "))
+
+
+def pdf(P, u):
+    import subprocess
+    try:
+        c, e, b = P.lire(u, timeout=300)
+    except Exception as x:
+        print("ERR", u, type(x).__name__, str(x)[:120]); return ""
+    open("/tmp/x.pdf", "wb").write(b); t = ""
+    if b[:4] == b"%PDF":
+        subprocess.run(["pdftotext", "-layout", "/tmp/x.pdf", "/tmp/x.txt"]); t = open("/tmp/x.txt", encoding="utf8", errors="replace").read()
+    print(c, len(b), b[:4], u, "pages", t.count("\f"), "9 chiffres", len(set(re.findall(r"\b\d{9}\b", t))), re.sub(r"\s+", " ", t)[:200], flush=True)
+    return t
+
+
 def sonde(R):
     P = R.Poli()
-    js(R, P, "https://camis.ocr.gov.np/", "search|compan|public|verif|api")
-    js(R, P, "https://company.ocr.gov.np/", "search|compan|public|verif|api")
-    js(R, P, "https://www.bolpatra.gov.np/egp/", "search|public|bidder|supplier|contract|award|api|vendor")
-    js(R, P, "https://imis.doind.gov.np/", "search|public|industr|api|verif")
-    js(R, P, "https://blacklist.ppmo.gov.np/", "search|public|black|api")
-    for u in """https://application.ocr.gov.np/faces/CompanyDetails.jsp
-https://ird.gov.np/pan-search/
-https://swc.org.np/pages/391
-https://www.taan.org.np/member
-https://nta.gov.np/page/licensee-list
-https://doind.gov.np/category/industrial-statistics
-https://tourismdepartment.gov.np/category/report/
-https://tourismdepartment.gov.np/category/downloads/
-https://hrms.tourismdepartment.gov.np/
-https://dofe.gov.np/category/downloads/
-https://feims.dofe.gov.np/
-https://copomis.gov.np/
-https://www.copomis.gov.np/
-https://api.opendatanepal.com/api/3/action/package_search?q=company&rows=40
-https://kathmandupost.com/money/2020/10/12/tax-authority-tells-nearly-30-000-taxpayers-to-submit-tax-details-or-face-de-registration
-https://kathmandupost.com/money/2017/11/16/well-known-firms-on-tax-defaulters-list""".split():
-        voir(R, P, u, 1200, r"(?i)compan|कम्पनी|list|सूची|industr|उद्योग|agenc|pan|ird\.gov|pdf|xls|csv|member|hotel")
-    for u in ("https://ocr.gov.np/", "https://ird.gov.np/", "https://www.fncci.org/", "https://tourismdepartment.gov.np/", "https://www.deoc.gov.np/", "https://doind.gov.np/"):   # tous les menus
+    for u, m in (("https://camis.ocr.gov.np/assets/index-0238c0ae.js", r"check-company-registration|[\"']/search-company[\"']|enableCaptcha"), ("https://camis.ocr.gov.np/assets/SearchCompany-5bb4b233.js", r"api|url"),
+                 ("https://www.bolpatra.gov.np/assets/index-BeY6-V6c.js", r"/api/v1/(?:tenders|presentation|pages)"), ("https://blacklist.ppmo.gov.np/assets/index-CzPRxb9j.js", r"/blacklisted")):
         try:
-            t = P.lire(u)[2].decode("utf-8", "replace"); print("\n@@", u, sorted(set(q.strip() for q in re.findall(r'href=["\']([^"\']+)', t) if re.search(r"categ|http|member|list|director|page", q) and not re.search(r"\.css|facebook|google|cdn", q)))[:110])
-        except Exception as x: print(u, x)
-    try:
-        for r in json.loads(P.lire("https://data.humdata.org/api/3/action/package_search?q=nepal+manufacturing+companies&rows=5")[2])["result"]["results"]: print(r["title"], r.get("license_title"), [(q["name"], q["format"], q["url"]) for q in r["resources"]])
-    except Exception as x: print(x)
-    import subprocess
-    for u in """https://ird.gov.np/public/pdf/1896651301.pdf https://ird.gov.np/public/pdf/810703284.pdf https://ird.gov.np/public/pdf/2064323966.pdf https://ird.gov.np/public/pdf/1788382863.pdf https://ird.gov.np/public/pdf/1770905334.pdf https://ird.gov.np/public/pdf/843316251.pdf https://ird.gov.np/public/pdf/2134552748.pdf https://ird.gov.np/public/pdf/45438501.pdf https://ird.gov.np/public/pdf/519013919.pdf https://ird.gov.np/public/pdf/2059158893.pdf https://ird.gov.np/public/pdf/16265341.pdf https://ird.gov.np/public/pdf/227216368.pdf https://ird.gov.np/public/pdf/637288139.pdf https://ird.gov.np/public/pdf/861943123.pdf https://ird.gov.np/public/pdf/171834033.pdf https://ird.gov.np/public/pdf/1227564380.pdf""".split():
-        try:
-            c, e, b = P.lire(u)
-            open("/tmp/x.pdf", "wb").write(b); t = subprocess.run(["pdftotext", "-layout", "/tmp/x.pdf", "-"], capture_output=True).stdout.decode("utf-8", "replace") if b[:4] == b"%PDF" else ""
-            print(c, len(b), b[:4], u, "pages", t.count("\f"), "9 chiffres", len(set(re.findall(r"\b\d{9}\b", t))), re.sub(r"\s+", " ", t)[:250])
-        except Exception as x: print("ERR", u, type(x).__name__, x)
+            c, e, b = P.lire(u); t = b.decode("utf-8", "replace"); print("\n##", c, len(t), u); ctx(t, m, 400 if "SearchC" not in u else 200, 7)
+        except Exception as x: print("ERR", u, x)
+    for u in """https://blacklist.ppmo.gov.np/api/blacklisted
+https://www.bolpatra.gov.np/api/v1/tenders?page=1
+https://www.bolpatra.gov.np/api/v1/tenders/summary
+https://old.ird.gov.np/
+https://hotel.dot.gov.np/
+https://foreignjob.dofe.gov.np/Home/RecruitmentAgency
+https://data.fncci.org/
+https://fncci.org/member/amOrgAll.php
+https://www.taan.org.np/member?letter=B
+https://www.deoc.gov.np/category/statistics/
+https://ocr.gov.np/category/notices
+https://ocr.gov.np/category/other-downloads
+https://ocr.gov.np/category/publication/
+https://ird.gov.np/category/pan/
+https://ird.gov.np/category/vat-2/
+https://ird.gov.np/category/miscellaneous/""".split():
+        voir(R, P, u, 1500, r"(?i)compan|कम्पनी|list|सूची|नामावली|खारेज|agenc|pdf|xls|csv|member|hotel|vat|मु.?अ")
+    t = pdf(P, "https://old.ird.gov.np/public/pdf/1776768569.pdf"); print(t[:1500])
+    for n in "1896651301 810703284 2064323966 1788382863 1770905334 843316251 2134552748 45438501 519013919 2059158893 16265341 227216368 637288139 861943123 171834033 1227564380".split():
+        pdf(P, f"https://old.ird.gov.np/public/pdf/{n}.pdf")
+    for u in ("https://www.swc.org.np/sites/default/files/19/NGOs-affiliated-with-SWC-%20upto%20F.Y.%202075_76.pdf", "https://doind.gov.np/uploads/notices/Notices-20210424174705980.pdf", "https://doind.gov.np/uploads/notices/Notices-20240107171617414.pdf", "https://doind.gov.np/uploads/notices/Notices-20210424190332609.pdf"):
+        t = pdf(P, u); print(t[3000:4000])
