@@ -142,8 +142,10 @@ def sonde(R):
             c, e, b = P.lire(u, data=data, timeout=90); x = b.decode("utf-8", "replace"); print("\n==", u[:150], c, len(b)); return x
         except Exception as z:
             print("\n==", u[:150], type(z).__name__, str(z)[:150]); return ""
-    x = voir(Z); i = x.find("<form", x.find("Member Search", 3000)); print([m.start() for m in re.finditer("<form", x)], re.findall(r"(?i)<form[^>]+>", x)); j = x.rfind("<form"); print(re.sub(r"\s+", " ", x[j:j + 6000])); print("captcha" in x.lower())
-    M = re.compile(r"(?i)tva|vat|list|compan|taxpayer|search|شرك|لائح|لوائح|مكلف|ضريبة|استعلام")
-    for u in ("https://www.finance.gov.lb/", "https://www.finance.gov.lb/en-us", "https://www.finance.gov.lb/ar-lb", "http://www.bse.com.lb/", "https://www.abl.org.lb/english/about-abl/members", "https://www.abl.org.lb/arabic/about-abl/members"):
-        x = voir(u); print(txt(re.sub(r"(?is)<(script|style).*?</\1>", " ", x))[:300])
-        print(list({urllib.parse.unquote(h)[:120]: txt(l)[:50] for h, l in re.findall(r"(?is)<a[^>]+href=[\"']([^\"']+)[^>]*>(.*?)</a>", x) if M.search(urllib.parse.unquote(h) + txt(l))}.items())[:40])
+    B = "https://www.cciaz.org.lb/english/membersearch.php?search=1&menu=127-local&parent=&lname=&ln_comm=%s&lkind=%s"; Q = urllib.parse.quote_plus
+    for a, k in (("", "بنوك تجارية"), ("شركة", ""), ("ا", ""), ("", "")):
+        x = voir(B % (Q(a), Q(k))); j = x.rfind("</select>"); y = re.sub(r"\s+", " ", x[j:]); print(a, k, "captcha" in x.lower(), "lignes", len(re.findall("<tr", y)), "pages", re.findall(r"(?:page|start|offset)\w*=\d+", y)[-4:]); print(y[:2500 if k or a == "ا" else 600]); print("FIN", txt(y[-3000:])[:500])
+    M = re.compile(r"(?i)tva|vat|list|compan|taxpayer|search|شرك|لائح|لوائح|مكلف|استعلام|xls|pdf")
+    for u in ("https://www.finance.gov.lb/ar-lb/Taxation/Companies/VAT", "https://eservices.finance.gov.lb/Tax_SearchEngine.aspx", "https://eservices.finance.gov.lb/"):
+        x = voir(u); y = txt(re.sub(r"(?is)<(script|style).*?</\1>", " ", x)); print(len(y), y[-1500:] if "VAT" in u else y[:1500], re.findall(r"(?i)<(?:input|select)[^>]+>", x)[-12:] if "VAT" not in u else "")
+        print(list({urllib.parse.unquote(h)[:120]: txt(l)[:50] for h, l in re.findall(r"(?is)<a[^>]+href=[\"']([^\"']+)[^>]*>(.*?)</a>", x) if M.search(urllib.parse.unquote(h) + txt(l))}.items())[-30:])
