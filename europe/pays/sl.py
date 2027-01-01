@@ -38,14 +38,10 @@ def corps(b, n=2500):
 
 def sonde(R):
     P = R.Poli()
-    c, e, b = P.lire("https://egp.nppa.gov.sl/vendors"); x = b.decode("utf-8", "replace").replace('\\"', '"')
-    print("egp", len(x), "clés", sorted(set(re.findall(r'"([A-Za-z_]{3,30})":', x)))[:150]); print("dépendances", sorted(set(re.findall(r"https?://[\w./-]+", x)))[:20])
-    for m in re.finditer(r"(?i)vendorlist|initialData|totalCount|totalPages|pageSize", x):
-        print("   ctx", x[max(0, m.start() - 150):m.start() + 250])
-    c, e, b = P.lire("https://nppa.gov.sl/contract-awards/"); R.pd.set_option("display.width", 250)
-    import io
-    for t in R.pd.read_html(io.BytesIO(b)):
-        print("TABLE", t.shape, [str(q)[:30] for q in t.columns], [R.masque(v) for v in t.iloc[min(2, len(t) - 1)].tolist()])
+    c, e, b = P.lire("https://nppa.gov.sl/contract-awards/"); x = b.decode("utf-8", "replace")
+    for t in re.findall(r"(?s)<table.*?</table>", x):
+        L = [[corps(q.encode(), 60).strip() for q in re.findall(r"(?s)<t[dh][^>]*>(.*?)</t[dh]>", r)] for r in re.findall(r"(?s)<tr[^>]*>(.*?)</tr>", t)]; print("TABLE", len(L), L[0], [R.masque(v) for v in L[min(2, len(L) - 1)]])
+    print("h", [corps(q.encode(), 80) for q in re.findall(r"(?s)<h[2-5][^>]*>(.*?)</h[2-5]>", x)][:40])
     for u in ("https://citizenportal.nppa.gov.sl/nppa-rws/frmCitizenDashBoard.php", "https://data.open-contracting.org/en/search/?countries=Sierra+Leone", "https://data.open-contracting.org/en/search/?q=sierra", "https://data.open-contracting.org/en/search/?countries=Liberia"):
         b = voir(R, P, u, ".", 80); print("   TEXTE", corps(b, 1500)); print("   APPELS", sorted(set(re.findall(r"[\"']([\w/.-]+[.](?:php|json|csv|xlsx|zip)[^\"']{0,80})[\"']", b.decode("utf-8", "replace"))))[:40])
     B = "https://sierraleone.revenuedev.org/"; print("robots rdf", R.robots(B).__dict__); c, e, b = P.lire(B + "dashboard"); x = b.decode("utf-8", "replace"); J = re.findall(r'<script[^>]+src="([^"]+[.]js)"', x); print("js", J)
