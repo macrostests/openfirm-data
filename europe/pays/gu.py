@@ -25,12 +25,12 @@ def propre(s):
 
 def assembler(R, M):   # une ligne par société ; la première source l'emporte
     d = R.pd.concat(M, ignore_index=True); d["nom"] = propre(d["nom"]); d = d[d["nom"].str.len().gt(2)]; d["cle"] = cle(d["nom"]); d = d[d["cle"].str.len().gt(1)].drop_duplicates("cle").drop_duplicates("numero")
-    return d
+    return d.astype(object).where(d.notna(), None).reset_index(drop=True)
 
 
 def federal(R):
     """Extrait des cinq codes en une seule lecture, gardé 25 jours dans R2 pour les autres territoires."""
-    K = "_state/europe/gu-avance/federal.parquet"
+    K = "_state/europe/gu-avance/federal2.parquet"
     try:
         o = R.r2().get_object(Bucket="openfirm-site", Key=K)
         if time.time() - o["LastModified"].timestamp() < 25 * 86400:
@@ -99,8 +99,9 @@ def federal(R):
         B = "https://www.dol.gov/agencies/eta/foreign-labor/performance"; h = P.lire(B)[2].decode("utf-8", "replace")
         for u in sorted(set(re.findall(r'href="([^"]*CW-?1_Disclosure[^"]*\.xlsx)"', h)), reverse=True):
             c, e, b = P.lire(urllib.parse.urljoin(B, u.replace(" ", "%20")), timeout=300); d = pd.read_excel(io.BytesIO(b), dtype=str); d.columns = [x.upper() for x in d.columns]
-            col = lambda *r: next((d[x] for q in r for x in d.columns if re.fullmatch(q, x)), None)
-            garder(pd.DataFrame({"nom": col("LEGAL_BUSINESS_NAME", "EMPLOYER_NAME", ".*LEGAL.*NAME"), "numero": "EIN-" + col("EMPLOYER_FEIN", ".*FEIN").str.replace(r"\D", "", regex=True), "ville": col("EMPLOYER_CITY"), "etat": col("EMPLOYER_STATE"), "code_postal": col("EMPLOYER_POSTAL_CODE", "EMPLOYER_ZIP.*").str[:5], "activite_brute": col("NAICS_CODE", "NAIC.*"), "x_adresse": col("EMPLOYER_ADDRESS_?1", "EMPLOYER_ADDRESS.*")}).replace({"etat": {"NORTHERN MARIANA ISLANDS": "MP"}}).assign(statut="autre"), "U.S. Department of Labor, CW-1 disclosure data")
+            col = lambda *r: next((d[x] for q in r for x in d.columns if re.fullmatch(q, x)), pd.Series(pd.NA, index=d.index, dtype="string"))
+            fein = col("EMPLOYER_FEIN", ".*FEIN").str.replace(r"\D", "", regex=True); noms = col("LEGAL_BUSINESS_NAME", "EMPLOYER_NAME", ".*LEGAL.*NAME", "EMPLOYER.*NAME")
+            garder(pd.DataFrame({"nom": noms, "numero": ("EIN-" + fein).where(fein.fillna("").str.len().eq(9), empreinte("CW1-", cle(noms))), "ville": col("EMPLOYER_CITY"), "etat": col("EMPLOYER_STATE"), "code_postal": col("EMPLOYER_POSTAL_CODE", "EMPLOYER_ZIP.*").str[:5], "activite_brute": col("NAICS_CODE", "NAIC.*"), "x_adresse": col("EMPLOYER_ADDRESS_?1", "EMPLOYER_ADDRESS.*")}).replace({"etat": {"NORTHERN MARIANA ISLANDS": "MP"}}).assign(statut="autre"), "U.S. Department of Labor, CW-1 disclosure data")
 
     def frs():
         for e in ("gu", "mp", "as"):
@@ -116,10 +117,10 @@ def federal(R):
                 c, _, b = P.lire(U, data=json.dumps(q).encode(), entetes={"Content-Type": "application/json"}); j = json.loads(b)
                 if c != 200:
                     print(f"[gu] USAspending {e} page {p} : HTTP {c}", flush=True); break
-                S += [(x["name"], x["uei"]) for x in j["results"] if x.get("uei") and x.get("recipient_id")]
+                S += [(x["name"], x.get("uei")) for x in j["results"] if x.get("name") and not re.search(r"MULTIPLE|MISCELLANEOUS|REDACTED", x["name"])]
                 if not j["page_metadata"]["hasNext"]:
                     break
-            d = pd.DataFrame(S, columns=["nom", "uei"]); garder(d.assign(numero="UEI-" + d["uei"], etat=e, statut="autre", x_uei=d["uei"]), "USAspending (bénéficiaires de contrats, subventions et prêts fédéraux)")
+            d = pd.DataFrame(S, columns=["nom", "uei"]); d = d[d["uei"].notna() | propre(d["nom"]).str.upper().str.contains(SUFFIXE, regex=True)]; u = d["uei"].astype("string"); garder(d.assign(numero=("UEI-" + u).where(u.notna(), empreinte("USA-", cle(d["nom"]))), etat=e, statut="autre", x_uei=d["uei"]), "USAspending (bénéficiaires de contrats, subventions et prêts fédéraux)")
 
     def fmcsa():   # fichier déjà gardé dans R2 par le fil des compléments
         R.r2().download_file("openfirm-site", "_state/europe/us/complements/us-transport.parquet", "/tmp/fm.parquet"); d = pd.read_parquet("/tmp/fm.parquet", columns=["numero", "nom", "etat"])
