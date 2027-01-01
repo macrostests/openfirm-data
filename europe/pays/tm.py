@@ -22,7 +22,30 @@ def voir(P, R, u, n=60, mot=None, texte=0):
     return b
 
 
+def js(P, R, u, mot=r"api|list|search|regis|tax|contract|compan|member"):   # chemins cités dans un script de site
+    try:
+        c, e, b = P.lire(u, timeout=90)
+    except Exception as x:
+        print("##", u, type(x).__name__, str(x)[:120]); return ""
+    t = b.decode("utf-8", "replace"); print("## JS", u, c, len(b))
+    S = list(dict.fromkeys(re.findall(r"""["'`]((?:https?://|/)[^"'`\s<>]{2,140})["'`]""", t))); print("  chemins", len(S), [s for s in S if re.search(mot, s, re.I)][:120])
+    print("  base", re.findall(r"(?i)base_?url[\"']?\s*[:=]\s*[^,;}]{3,90}", t)[:8])
+    return t
+
+
+def robot(R, *sites):
+    for s in sites:
+        r = R.robots(s + "/"); print("robots", s, {k: str(v)[:700] for k, v in vars(r).items()})
+
+
 def sonde(R):
     P = R.Poli()
-    for u in ("https://stat.gov.tm/", "https://cci.gov.tm/", "https://www.exchange.gov.tm/", "https://exchange.gov.tm/", "https://fineconomic.gov.tm/", "https://tpatent.gov.tm/", "https://patent.gov.tm/", "https://tax.gov.tm/", "https://minjust.gov.tm/", "https://www.customs.gov.tm/", "https://tct.gov.tm/", "https://syyahat.gov.tm/", "https://tourism.gov.tm/", "https://tst.gov.tm/", "https://tdh.gov.tm/", "https://business.com.tm/", "https://tstb.gov.tm/", "https://e.gov.tm/", "https://trade.gov.tm/", "https://cbt.tm/", "https://yellowpages.com.tm/", "https://turkmenportal.com/"):
-        voir(P, R, u, 70)
+    robot(R, "https://exchange.gov.tm", "https://tstb.gov.tm", "https://tpatent.gov.tm", "https://e.gov.tm", "https://trade.gov.tm", "https://yellowpages.com.tm", "https://tourism.gov.tm", "https://cbt.tm", "https://e.fineconomic.gov.tm", "https://business.com.tm", "https://turkmenportal.com")
+    js(P, R, "https://exchange.gov.tm/assets/index.943ac487.js", ".")
+    js(P, R, "https://tstb.gov.tm/assets/index-DFJBIxM1.js", ".")
+    b = voir(P, R, "https://e.fineconomic.gov.tm/", 20, texte=500).decode("utf-8", "replace")
+    for s in re.findall(r'src="?([^" >]+\.js[^" >]*)"?', b)[:5]:
+        js(P, R, urllib.parse.urljoin("https://e.fineconomic.gov.tm/", s), ".")
+    for u in ("https://cbt.tm/", "https://stat.gov.tm/", "https://tax.gov.tm/", "https://business.com.tm/", "https://cci.gov.tm/"):
+        voir(P, R, u, 130, mot="^(?!.*(/post/|/info/\\d|/news/)).*$")
+    voir(P, R, "https://turkmenportal.com/", 60, mot="catalog|compan|spravoch|предпр|компан|advert")
