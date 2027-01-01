@@ -17,15 +17,13 @@ def sonde(R):
                 print("   ", q)
             print("   scripts", sorted(set(re.findall(r'src="([^"]+\.js[^"]*)"', x)))[:6], "api", sorted(set(re.findall(r'["\'](/?(?:api|wp-json|ajax)[^"\']{2,80})["\']', x)))[:10])
         return x
-    def brut(u, motif, av=200, ap=3500):
-        u = urllib.parse.quote(u, safe=":/?&=%#+,;@")
-        try:
-            c, e, b = P.lire(u); x = b.decode("utf8", "replace"); m = re.search(motif, x); print("==", u[:120], c, len(b)); print(x[max(0, m.start() - av):m.start() + ap] if m else "motif absent"); return x
-        except Exception as x:
-            print("==", u, type(x).__name__, x); return ""
-    x = brut("https://jci.org.jo/الدليل-الصناعي/?paged=2", r"(?i)<form(?=[^>]*>(?:(?!</form>).)*paged|)", 0, 10)
-    i = x.find("paged=74"); print(x[max(0, i - 9000):i + 100])
-    x = brut("https://www.zci.org.jo/ar/members/ا", r"\( 1 \)", 400, 2500); print("n", len(re.findall(r"اسم المنشأة", x)), re.findall(r'\?page=\d+', x)[-3:])
-    brut("https://www.jeagate.org/scripts.js", r".", 0, 4000)
-    x = brut("https://www.sdc.com.jo/ar/publicShareholdingCompanies?member_cat=900&member_sub_cat=1", r"(?i)<table|ISIN", 200, 4000); print(re.findall(r'publicShareholdingCompanies[^"\']*', x)[:20])
-    brut("https://www.sdc.com.jo/ar/members-info", r"(?i)member_cat", 200, 3000)
+    Q = lambda u: urllib.parse.quote(u, safe=":/?&=%#+,;@")
+    x = P.lire(Q("https://jci.org.jo/الدليل-الصناعي/?paged=2"))[2].decode("utf8", "replace")
+    C = x.split('<div class="company-card">')[1:]; print("cartes", len(C)); print("\n".join(re.sub(r'%[0-9a-f]{2}', '%', C[0][:3000]).split(">")))
+    print(re.findall(r"<select.*?</select>", x, re.S)[:3])
+    l = re.search(r'href="(https://jci.org.jo/company/[^"]+)"', C[0]).group(1); y = P.lire(l)[2].decode("utf8", "replace")
+    i = y.find("<h1"); print("DETAIL", i, re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " | ", y[i:i + 9000]))[:2500])
+    for s in ("status=active", "status=inactive"):
+        x = P.lire("https://www.sdc.com.jo/ar/isinList?cat=900&sub_cat=1&" + s)[2].decode("utf8", "replace"); L = re.findall(r"(?s)<tr.*?</tr>", x); print("ISIN", s, len(x), len(L), [re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "|", t)) for t in L[:4]], sorted(set(re.findall(r'isinList\?[^"]*', x)))[:30], sorted(set(re.findall(r'[?&;]page=\d+', x)))[-3:])
+    x = P.lire(Q("https://www.zci.org.jo/ar/members/ا?page=1"))[2].decode("utf8", "replace"); i = x.find("views-row-1 "); print("ZCI", len(re.findall("اسم المنشأة", x))); print("\n".join(re.sub(r'%[0-9A-F]{2}', '%', x[i:i + 2500]).split("</div>")))
+    r = P.lire("https://jci.org.jo/wp-json/")[2]; print("wp", sorted(set(re.findall(rb'"(/wp/v2/[a-z_-]+)"', r.replace(b"\\/", b"/"))))[:60])
