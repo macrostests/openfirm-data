@@ -47,6 +47,9 @@ def nom_societe(v):
     a = v[:m.end()].strip(" -–,;:*\"'"); suite = v[m.end():]
     if "/" in a or "�" in a or a.count(",") > 1 or re.search(r"(?i)\bt\s?[/.-]?\s?a\b|trading as|\bvia\b|\bthrough\b|\bc/o\b|\bJV\b|joint venture|\bon behalf\b|^(?:re|for|to|mr|mrs|ms|dr|attn)\b|[$@=?]", a) or ETRANGER.search(v[:m.end() + 25]):
         return None
+    a = re.sub(r"^[A-Z][a-z]+ [A-Z][a-z]+, (?=\w+ )", "", a)   # un particulier cité devant sa société
+    if re.match(r"[&a-z(]", a):
+        return None
     if re.match(r"(?i)\s*\(\s*(?:jamaica|ja\.?)\s*\)", suite):
         a += " (Jamaica)"
     return a if 8 <= len(a) <= 110 and len(cle(a)) >= 3 and not re.fullmatch(GENERIQUE, cle(a)) else None
@@ -56,7 +59,7 @@ GENERIQUE = r"(?:CONSTRUCTION|ENGINEERING|SERVICES?|SECURITY|TRADING|ENTERPRISES
 
 
 def cle(v):
-    v = unicodedata.normalize("NFD", str(v or "").upper().replace("&", " AND ").replace("INT'L", "INTERNATIONAL")); v = "".join(c for c in v if not unicodedata.combining(c)); v = re.sub(r"['’.]", "", v)
+    v = unicodedata.normalize("NFD", str(v or "").upper().replace("&", " AND ").replace("INT'L", "INTERNATIONAL")); v = "".join(c for c in v if not unicodedata.combining(c)); v = re.sub(r"\bJA\b", "JAMAICA", re.sub(r"['’]", "", v).replace(".", " "))
     return "".join(m for m in re.split(r"[^A-Z0-9]+", v) if m not in ("LIMITED", "LTD", "LIMTED", "LIMTIED", "LIMITD", "COMPANY", "CO", "THE"))
 
 
