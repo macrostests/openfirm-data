@@ -46,14 +46,21 @@ SELECT DISTINCT ?i ?n ?cl WHERE {{ ?i wdt:P17 wd:{q} . ?i wdt:P31 ?c . ?c wdt:P2
 
 def sonde(R):
     P = R.Poli()
-    b = _voir(R, P, "https://www.afm.nl/~/profmedia/files/doelgroepen/caribisch-nederland/register-caribisch-nederland.pdf")
-    if b[:4] == b"%PDF":
-        _pdf(b, 9000)
-    for u in ("https://www.afm.nl/en/sector/registers/vergunningenregisters/caribisch-nederland", "https://www.afm.nl/en/sector/caribisch-nederland/register-caribisch-nederland"):
-        s = _voir(R, P, u, r"(?i)pdf|csv|xls|xml|carib", 30).decode("utf-8", "replace"); print(len(re.findall("<tr", s)), _txt(s)[-3500:])
-    s = _voir(R, P, "https://www.dnb.nl/openbare-registers-caribisch-nederland/", r"(?i)openbaar-register-", 40).decode("utf-8", "replace")
-    for l in sorted(set(re.findall(r'href="(/openbare-registers-caribisch-nederland/openbaar-register[^"#?]+)', s))):
-        s = _voir(R, P, "https://www.dnb.nl" + l, r"(?i)csv|xls|xml|download|detail|relatie", 30, 10).decode("utf-8", "replace"); t = _txt(s); k = t.rfind("Ga verder naar hoofdinhoud"); print("TR", len(re.findall("<tr", s)), t[k + 400:k + 3400])
-    _qlever(R, P, "Q25227"); _qlever(R, P, "Q25279") if False else None
-    for u in ("https://data.overheid.nl/robots.txt", "https://data.overheid.nl/datasets?search=rijksbegroting%20ontvangers", "https://opendata.rijksbegroting.nl/", "https://www.rijksfinancien.nl/open-data", "https://www.rijksfinancien.nl/financiele-instrumenten", "https://data.rijksfinancien.nl/", "https://www.tenderned.nl/cms/nl/aanbesteden-in-cijfers/datasets-aanbestedingen", "https://www.rvo.nl/open-data", "https://zoek.officielebekendmakingen.nl/"):
-        _voir(R, P, u, r"(?i)csv|xls|json|dataset|ontvanger|instrument|api", 40, 400)
+    for k in ("WFMBESKI", "WFMBESGTK", "WFMBESPNF", "WFMBESTK", "WFMBESVZ", "WFMBESVERZ"):
+        try:
+            c, e, b = P.lire("https://www.dnb.nl/nl-NL/registerdownload/csv/" + k); s = b.decode("utf-8-sig", "replace"); print("DNB", k, c, e.get("Content-Type"), len(s), s.count("\n")); print(s[:1800] if "<html" not in s[:500] else "html")
+        except Exception as x:
+            print(k, type(x).__name__, str(x)[:100])
+    _voir(R, P, "https://www.dnb.nl/openbare-registers-caribisch-nederland/openbaar-register-verzekeraars-caribisch-nederland/", r"registerdownload", 9, 10)
+    for u in ("https://www.rijksfinancien.nl/open-data/Financi%C3%ABle%20Instrumenten", "https://www.rijksfinancien.nl/open-data/overzicht-datasets", "https://www.rijksfinancien.nl/open-data/api-documentatie"):
+        _voir(R, P, u, r"(?i)csv|xls|json|instrument|ontvanger", 40, 1500)
+    s = _voir(R, P, "https://www.tenderned.nl/cms/nl/aanbesteden-in-cijfers/datasets-aanbestedingen", r"(?i)xlsx|json|csv", 40, 10).decode("utf-8", "replace")
+    import subprocess, sys; subprocess.run([sys.executable, "-m", "pip", "install", "-q", "pdfplumber"], check=True); import pdfplumber
+    c, e, b = P.lire("https://www.afm.nl/~/profmedia/files/doelgroepen/caribisch-nederland/register-caribisch-nederland.pdf")
+    with pdfplumber.open(io.BytesIO(b)) as p:
+        n = 0
+        for g in p.pages:
+            for T in g.extract_tables():
+                for l in T:
+                    n += 1; print("L", [re.sub(r"\s+", " ", str(z or ""))[:70] for i, z in enumerate(l) if i != 5])
+        print("lignes", n, len(p.pages))
