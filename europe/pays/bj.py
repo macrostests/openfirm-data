@@ -20,7 +20,7 @@ def lignes(t):   # une entrée : titre (nom commercial), « Dép. le … sous le
         x = net(m.group(3))
         if re.search(r"\(\s*BJ\s*\)|\bb[ée]nin\)?\s*$", x, re.I) or re.fullmatch(r"(?i)(r[ée]publique du )?b[ée]nin.?", net(m.group(4))) and not re.search(r"\(\s*[A-Z]{2}\s*\)", x):
             d = t[max(avant, m.start() - 260):m.start()]; d = re.split(r"N°\s+d.enregistrement\s*:?\s*\d+|BOPI\s+\d+\s*NC/\d{4}|NOMS COMMERCIAUX|(?<=[.;])\s*\n", d)[-1]; d = re.split(r"\n\s*\n", d.strip())[-1]
-            R.append((m.group(2), m.group(1), net(d), x, net(m.group(5))))
+            R.append((m.group(2), m.group(1), net(d), x, net(re.sub(r"(?s)(.*[.])[^.]*$", r"\1", m.group(5)))))
         avant = m.end()
     return R
 
@@ -48,12 +48,12 @@ def oapi(P, R, essai=False):
     for l in N[8:9] if essai else N:
         u = B + l.strip("/") + "/"; c, e, b = P.lire(u); s = b.decode("utf-8", "replace"); n = max([int(q) for q in re.findall(r'href="\./(\d+)/"', s)] + [0]); t = ""
         c, e, b = P.lire(u + f"{min(n, 2)}/") if n else (0, 0, b""); n = max([n] + [int(q) for q in re.findall(r'href="\.\./(\d+)/"', b.decode("utf-8", "replace"))]); k = 0
-        for i in range(2, (12 if essai else n + 1)):
+        for i in range(40 if essai else 2, 60 if essai else n + 1):
             c, e, b = P.lire(u + f"{i}/")
             if c == 200: k += 1; t += texte_page(b) + "\n"
-        t = re.sub(r"(?m)^.*(?:Table of Contents|Bulletin Officiel de la Propri|BOPI \d+\s*NC).*$", "", t)
+        t = re.sub(r"Table of Contents|Bulletin Officiel de la Propri[ée]t[ée] Industrielle \(BOPI\) des Noms commerciaux|BOPI\s+\d+\s*NC/\d{4}\s+(?:DEMANDES DES )?NOMS COMMERCIAUX(?:\s+\d{1,3}\b)?", "\n", t)
         L = lignes(t); T += [(*q, u) for q in L]; print("  ", l, k, "pages sur", n, ";", len(re.findall(r"sous\s+le\s+n°", t)), "noms,", len(L), "au Bénin", flush=True)
-        if essai: print(t[2500:4500])
+        if essai: print(repr(t[2500:5500])); print([(q[0], q[2]) for q in L if re.search(MOT, q[3].split(',')[0])][:25])
     return T
 
 
@@ -94,4 +94,4 @@ def tout(P, R, essai=False):
 
 def sonde(R):
     d = tout(R.Poli(), R, True)
-    for q, g in d[d.individuelle == False].groupby("source"): print(q, g.drop(columns=["id", "pays", "statut", "licence"]).head(25).to_dict("records"))
+    for q, g in d[d.individuelle == False].groupby("source"): print(q, g[["nom", "x_nom_commercial", "ville", "activite_brute"]].tail(110).values.tolist())
