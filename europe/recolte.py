@@ -459,7 +459,12 @@ def provisoires():
             print(f"[{cc}] pas de base provisoire : {type(e).__name__} {str(e)[:200]}", flush=True)
 
 
+MODULE = None   # code du pays dont le fichier est en cours (europe/pays/<cc>.py)
+
+
 def ecrire(cc, df, extra=None):
+    if cc[:3] in ("us-", "ca-") and par_pays(cc) and MODULE != cc:   # 2.01.2027 : un État ou une province qui a son fichier n'est plus réécrit par les listes groupées
+        print(f"[{cc}] a son propre fichier : liste groupée non écrite", flush=True); return
     if PROV:
         df = avec_ancienne(cc, df); extra = {**(extra or {}), "partiel": True, "provisoire": True, "note": "lecture du registre en cours, base provisoire ; " + str((extra or {}).get("note") or "")}
     df = complement_ouvert(cc, complement_peppol(cc, complement_ohada(cc, df))); garde_fou(cc, len(df))
@@ -13614,6 +13619,7 @@ def module_pays(code):   # 31.12 : un fichier par pays, europe/pays/<cc>.py : «
     if not m or not os.path.exists(f):
         raise KeyError(code)
     sp = importlib.util.spec_from_file_location("pays_" + m.group(2).replace("-", "_"), f); o = importlib.util.module_from_spec(sp); sp.loader.exec_module(o); sys.stdout = SortieMasquee(sys.stdout)
+    global MODULE; MODULE = m.group(2)
     sonde_privee(o.sonde) if m.group(1) == "s" else o.recolte(sys.modules[__name__])
 
 
