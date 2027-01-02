@@ -729,18 +729,51 @@ def tchequie():
 
 
 # ---------------------------------------------------------------- Monde : GLEIF (identifiants LEI, CC0) + liens mère-fille
+def lei_details(z, nom):
+    """2.01.2027 : champs en plus du fichier mondial des LEI (GLEIF, CC0), pour tous les pays, dans monde/lei_details.parquet : se joint par la colonne « lei ».
+    Entreprises individuelles exclues ; une ligne d'adresse « c/o », « attn » (souvent une personne) n'est pas gardée."""
+    import pyarrow as pa, pyarrow.parquet as pq
+    LA, HQ, AN = "Entity.LegalAddress.", "Entity.HeadquartersAddress.", "Entity.OtherEntityNames.OtherEntityName."
+    C = {"LEI": "lei", LA + "FirstAddressLine": "adresse", LA + "Region": "region", HQ + "FirstAddressLine": "direction_adresse", HQ + "City": "direction_ville", HQ + "PostalCode": "direction_code_postal", HQ + "Region": "direction_region", HQ + "Country": "direction_pays",
+         "Entity.EntityCreationDate": "creation", "Entity.EntityCategory": "categorie", "Entity.EntitySubCategory": "sous_categorie", "Entity.EntityExpirationDate": "fin", "Entity.EntityExpirationReason": "fin_motif", "Entity.LegalJurisdiction": "droit", "Entity.LegalForm.OtherLegalForm": "forme_texte",
+         "Registration.LastUpdateDate": "lei_maj", "Registration.NextRenewalDate": "lei_renouvellement", "Registration.RegistrationStatus": "lei_etat", AN + "1": "autre_nom_1", AN + "1.type": "autre_nom_1_type", AN + "2": "autre_nom_2", AN + "2.type": "autre_nom_2_type"}
+    with zipfile.ZipFile(z) as zf:
+        t = list(pd.read_csv(zf.open(nom), dtype=str, nrows=0).columns); C = {k: v for k, v in C.items() if k in t}; print(f"[monde] {len(t)} colonnes ; lues {len(C)} ; noms {[c for c in t if 'OtherEntityName.1' in c]}", flush=True)
+        if len(C) < 15:
+            raise RuntimeError("colonnes attendues absentes")
+        V = [v for v in C.values()]; w = pq.ParquetWriter(f"{SORTIE}/monde/lei_details.parquet", pa.schema([(v, pa.string()) for v in V]), compression="zstd"); n = 0; rempli = {v: 0 for v in V}
+        for b in pd.read_csv(zf.open(nom), dtype=str, usecols=list(C), chunksize=200000):
+            b = b.rename(columns=C)[V]; b = b[b["categorie"].ne("SOLE_PROPRIETOR")].reset_index(drop=True)
+            for c in ("adresse", "direction_adresse"):
+                b[c] = b[c].where(~b[c].fillna("").str.contains(r"(?i)(?:^|\b)(?:c\s*/\s*o|c/-|attn|attention|care of|p\.?\s?/?a\.? )"))
+            for c in ("creation", "fin", "lei_maj", "lei_renouvellement"):
+                if c in b:
+                    b[c] = b[c].str[:10]
+            b = b.replace("", None); n += len(b)
+            for v in V:
+                rempli[v] += int(b[v].notna().sum())
+            w.write_table(pa.Table.from_pandas(b.astype("string"), schema=w.schema, preserve_index=False))
+        w.close()
+    print(f"[monde] détails : {n} entités ; remplis { {k: str(round(100 * v / n)) + ' %' for k, v in rempli.items()} }", flush=True)
+
+
 def gleif():
     base = "https://goldencopy.gleif.org/api/v2/golden-copies/publishes"
     z = "/tmp/lei.zip"; telecharger(f"{base}/lei2/latest.csv", z)
     garder = ["LEI", "Entity.LegalName", "Entity.LegalAddress.Country", "Entity.LegalAddress.City", "Entity.LegalAddress.PostalCode",
               "Entity.LegalJurisdiction", "Entity.LegalForm.EntityLegalFormCode", "Entity.EntityStatus", "Entity.EntityCategory",
               "Entity.RegistrationAuthority.RegistrationAuthorityID", "Entity.RegistrationAuthority.RegistrationAuthorityEntityID",
-              "Registration.InitialRegistrationDate", "Registration.RegistrationStatus"]
+              "Registration.InitialRegistrationDate", "Registration.RegistrationStatus", "Entity.EntityCreationDate"]
     with zipfile.ZipFile(z) as zf:
         nom = max(zf.namelist(), key=lambda n: zf.getinfo(n).file_size)
         d = pd.read_csv(zf.open(nom), dtype=str, usecols=lambda c: c in garder, low_memory=False)
-    os.remove(z)
     os.makedirs(f"{SORTIE}/monde", exist_ok=True)
+    try:
+        lei_details(z, nom)
+    except Exception as e:   # le socle reste valable sans les détails
+        print(f"[monde] détails non écrits : {type(e).__name__} {str(e)[:150]}", flush=True); (os.path.exists(f"{SORTIE}/monde/lei_details.parquet") and os.remove(f"{SORTIE}/monde/lei_details.parquet"))
+    os.remove(z); d["_cree"] = d.pop("Entity.EntityCreationDate").str[:10] if "Entity.EntityCreationDate" in d else None
+    d["Entity.EntityCreationDate"] = d.pop("_cree"); print(f"[monde] date de création connue : {int(d['Entity.EntityCreationDate'].notna().sum())} sur {len(d)}", flush=True)
     d.to_parquet(f"{SORTIE}/monde/lei.parquet", index=False, compression="zstd")
     pays = d["Entity.LegalAddress.Country"].value_counts()
     actifs = d[d["Entity.EntityStatus"] == "ACTIVE"]["Entity.LegalAddress.Country"].value_counts()
@@ -760,7 +793,7 @@ def gleif():
             proteges.append(cc); continue
         out = pd.DataFrame({"pays": cc, "numero": g["LEI"], "nom": g["Entity.LegalName"], "forme_brute": g["Entity.LegalForm.EntityLegalFormCode"],
                             "statut": g["Entity.EntityStatus"].map({"ACTIVE": "actif", "INACTIVE": "radie"}).fillna("autre"),
-                            "date_debut": g["Registration.InitialRegistrationDate"].str[:10], "date_fin": None,
+                            "date_debut": g["Entity.EntityCreationDate"], "date_fin": None,   # 2.01.2027 : la date de création ; avant, c'était celle du numéro LEI
                             "code_postal": g["Entity.LegalAddress.PostalCode"], "ville": g["Entity.LegalAddress.City"], "activite_brute": None,
                             "source": "GLEIF, Golden Copy (identifiants LEI)", "licence": "CC0 1.0", "individuelle": None,
                             "lei": g["LEI"], "numero_registre": g["Entity.RegistrationAuthority.RegistrationAuthorityEntityID"]})
@@ -3450,7 +3483,7 @@ def avec_gleif(cc, d):
     cle = lambda s: s.fillna("").str.upper().str.replace(r"[^\w]", "", regex=True)
     g["cle"] = cle(g["Entity.LegalName"]); g = g[g["cle"].ne("")].drop_duplicates("cle"); k = cle(d["nom"]); d = d.copy()
     d["lei"] = k.map(g.set_index("cle")["LEI"]).where(~k.duplicated(keep=False)); n = g[~g["cle"].isin(set(k))]
-    a = pd.DataFrame({"pays": cc, "id": cc + ":" + n["LEI"], "numero": n["LEI"], "nom": n["Entity.LegalName"], "lei": n["LEI"], "code_postal": n["Entity.LegalAddress.PostalCode"], "ville": n["Entity.LegalAddress.City"],
+    a = pd.DataFrame({"pays": cc, "id": cc + ":" + n["LEI"], "numero": n["LEI"], "nom": n["Entity.LegalName"], "lei": n["LEI"], "date_debut": n["Entity.EntityCreationDate"] if "Entity.EntityCreationDate" in n else None, "code_postal": n["Entity.LegalAddress.PostalCode"], "ville": n["Entity.LegalAddress.City"],
                       "numero_registre": n["Entity.RegistrationAuthority.RegistrationAuthorityEntityID"], "statut": n["Entity.EntityStatus"].map({"ACTIVE": "actif", "INACTIVE": "radie"}).fillna("autre"), "source": "GLEIF, Golden Copy (identifiants LEI)", "licence": "CC0 1.0",
                       "forme_brute": n["Entity.LegalForm.EntityLegalFormCode"].where(~n["Entity.LegalForm.EntityLegalFormCode"].isin(["8888", "9999"]))})   # 23.12 : la forme (code ELF) était perdue
     print(f"[{cc}] GLEIF : {len(g)} entités, {int(d['lei'].notna().sum())} reliées par le nom, {len(a)} ajoutées", flush=True)
