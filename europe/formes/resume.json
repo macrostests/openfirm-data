@@ -1823,18 +1823,18 @@
   }
  },
  "cn": {
-  "formes": 54,
-  "classees_pct": 4.64,
-  "elf_trouves": 46,
+  "formes": 42,
+  "classees_pct": 93.75,
+  "elf_trouves": 32,
   "actives_par_categorie": {
-   "AUTRE": 98413,
-   "LIMITEE": 205,
-   "ACTIONS": 22,
-   "INDIVIDUELLE": 273,
+   "LIMITEE": 85036,
+   "ACTIONS": 8766,
+   "AUTRE": 4428,
+   "PERSONNES": 447,
+   "INDIVIDUELLE": 245,
    "PUBLIC": 60,
    "COOPERATIVE": 46,
-   "ASSOCIATION": 8,
-   "PERSONNES": 2
+   "ASSOCIATION": 1
   }
  },
  "cv": {
