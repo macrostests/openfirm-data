@@ -1,0 +1,20 @@
+name: Sonde faillites et sanctions
+on:
+  push:
+    branches: [claude/project-thread-nrm8wl]
+    paths: ["sonde/faillites.py", ".github/workflows/sonde-faillites.yml"]
+permissions: { contents: read }
+jobs:
+  sonde:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix: { etape: ["1", "2"] }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -q duckdb boto3
+      - run: python sonde/faillites.py ${{ matrix.etape }}
