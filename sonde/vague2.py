@@ -1,17 +1,26 @@
-"""Sonde : registre mondial des données de marchés publics (OCDS)."""
-import re, json, urllib.request
+"""Sonde : registre mondial des données de marchés publics (OCDS), licences et numéros des fournisseurs."""
+import re, json, gzip, urllib.request, collections, concurrent.futures as cf
 UA = {"User-Agent": "Mozilla/5.0 (compatible; open-data-reader)"}
-def g(u, n=None):
-    with urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=60) as r: return r.status, dict(r.headers), r.read(n) if n else r.read()
 B = "https://data.open-contracting.org"
-for u in (B + "/robots.txt", B + "/en/search/", B + "/en/publications.json"):
-    try:
-        s, h, b = g(u); t = b.decode("utf-8", "replace"); print("##", u, s, len(t), re.sub(r"\s+", " ", t[:400] if "json" in u or "robots" in u else ""))
-        if "json" in u:
-            for x in json.loads(t): print("##", {k: (v if len(str(v)) < 90 else str(v)[:90]) for k, v in x.items()})
-        elif "search" in u: 
-            L = re.findall(r'href="(/en/publication/\d+)"[^>]*>\s*([^<]{3,90})', t); print("##", len(L), L[:80])
-    except Exception as e: print("##", u, type(e).__name__, str(e)[:120])
-try:
-    s, h, b = g(B + "/en/publication/51"); t = b.decode(); print("##", re.findall(r'href="([^"]*download[^"]*)"', t)[:12], re.sub(r"<[^>]+>|\s+", " ", t)[2000:5000])
-except Exception as e: print("##", type(e).__name__, str(e)[:120])
+def o(u): return urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=60)
+P = json.loads(o(B + "/en/publications.json").read()); print("##", sorted(P[0]))
+t = o(B + "/en/publication/145").read().decode(); print("##", re.findall(r'href="([^"]*(?:download|jsonl|csv)[^"]*)"', t)[:8])
+def un(p):
+    r = [p["id"], p["country"][:16], p["source_id"][:30], p["date_to"], p.get("license") or p.get("data_license")]
+    if "digiwhist" in p["source_id"] or not p["date_to"] or p["date_to"] < "2025-06" : return None
+    for an in (2026, 2025):
+        try:
+            x = o(f"{B}/en/publication/{p['id']}/download?name={an}.jsonl.gz"); r.append(int(x.headers.get("Content-Length") or 0) // 1_000_000)
+            z = gzip.GzipFile(fileobj=x); n = m = 0; S = collections.Counter(); ex = None; suppl = 0
+            for l in z:
+                d = json.loads(l); n += 1
+                for q in d.get("parties") or []:
+                    if "supplier" in (q.get("roles") or []):
+                        suppl += 1; i = q.get("identifier") or {}; S[f"{i.get('scheme')}|{re.sub('[0-9]', '9', re.sub('[A-Za-z]', 'A', str(i.get('id') or '')))[:22]}"] += 1
+                if suppl > 400 or n > 15000: break
+            r += [n, suppl, S.most_common(4)]; break
+        except Exception as e: r.append(f"{type(e).__name__} {getattr(e, 'code', '')}")
+    return r
+with cf.ThreadPoolExecutor(6) as ex:
+    for r in ex.map(un, sorted(P, key=lambda p: p["country"])):
+        if r: print("##", r, flush=True)
