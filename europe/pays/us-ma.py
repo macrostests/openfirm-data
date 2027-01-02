@@ -10,20 +10,19 @@ def sonde(R):
             return b
         except Exception as x:
             print("##", u[:150], type(x).__name__, str(x)[:150])
-    for u in ("https://www.mass.gov/robots.txt", "https://www.mass.gov/info-details/the-corporations-book"):
-        b = j(u)
-        if b and "robots" in u: print(b[:1500].decode("utf-8", "replace"))
-        elif b:
-            for m in re.findall(r'href="([^"]*(?:doc/|download|xls|csv|zip)[^"]*)"', b.decode("utf-8", "replace")): print("  ", m)
-    for d in ("cthru.data.socrata.com", "data.cambridgema.gov", "data.somervillema.gov", "educationtocareer.data.mass.gov", "data.mass.gov"):
-        b = j(f"https://{d}/api/catalog/v1?domains={d}&search_context={d}&limit=100&only=datasets")
-        try:
-            for r in json.loads(b)["results"]:
-                n = r["resource"]
-                if re.search(r"(?i)vendor|business|licen|payment|contract|spend|certif|establish|permit", n["name"]): print("  ", n["id"], n["name"][:70], n["updatedAt"][:10], ",".join(n["columns_field_name"])[:250])
-        except Exception as x: print("  ", type(x).__name__)
-    for q in ("business", "license", "vendor", "certificate"):
-        b = j(f"https://data.boston.gov/api/3/action/package_search?q={q}&rows=40")
-        try:
-            for r in json.loads(b)["result"]["results"]: print("  ", r["name"], r.get("license_title"), r["metadata_modified"][:10], [(x["format"], x["id"]) for x in r["resources"]][:3])
-        except Exception as x: print("  ", type(x).__name__)
+    r = R.robots("https://dls-gw.dor.state.ma.us/robots.txt"); print("robots refus", r.refus, "délai", r.delai, "règles", [(m.pattern, ok) for _, ok, m in r.regles][:20])
+    b = j("https://dls-gw.dor.state.ma.us/gateway/dlspublic/corpbooksearch/")
+    if b:
+        t = b.decode("utf-8", "replace")
+        print(re.sub(r"\s+", " ", re.sub(r"(?s)<script.*?</script>|<style.*?</style>|<[^>]+>", " ", t))[:2500])
+        for m in re.findall(r"(?s)<(?:form|input|select|button|a|script)\b[^>]*>", t)[:90]: print("  ", re.sub(r"\s+", " ", m)[:260])
+        for m in re.findall(r"(?s)<script[^>]*>(.{20,}?)</script>", t): print("JS", re.sub(r"\s+", " ", m)[:2500])
+    q = urllib.parse.quote
+    for d in ("pegc-naaa", "kv7m-35wn"):
+        for s in ("count(*),count(distinct vendor),count(distinct vendor_id),max(date),min(date)",):
+            b = j(f"https://cthru.data.socrata.com/resource/{d}.json?$select={q(s)}"); print(b and b[:400])
+    b = j("https://cthru.data.socrata.com/api/views/pegc-naaa.json")
+    if b:
+        v = json.loads(b); print(v.get("license"), v.get("licenseId"), v.get("attribution"), str(v.get("description"))[:800])
+    b = j(f"https://cthru.data.socrata.com/resource/pegc-naaa.json?$select={q('object_class,count(distinct vendor) as n')}&$group=object_class&$order={q('n desc')}&$limit=40"); print(b and b[:3000].decode())
+    b = j(f"https://cthru.data.socrata.com/resource/pegc-naaa.json?$select={q('state,count(distinct vendor) as n')}&$group=state&$order={q('n desc')}&$limit=8"); print(b and b[:800].decode())
