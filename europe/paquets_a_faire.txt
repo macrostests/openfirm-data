@@ -1,1 +1,1 @@
-hu,sh
+cr,pr,us-id
