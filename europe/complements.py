@@ -882,17 +882,17 @@ def base(c, f):
 
 # Registre mondial des marchés publics (data.open-contracting.org) : publications dont la licence permet la réutilisation, et forme du numéro d'une société (les particuliers sont écartés dès la lecture)
 OCDS = {"br": (157, "CC BY 4.0", r"[0-9]{14}"), "bg": (162, "CC0", r"[0-9]{9}([0-9]{4})?"), "cl": (144, "CC0", r"[5-9][0-9]{7}[0-9K]"), "ec": (110, "CC BY 3.0 EC", r"[0-9]{2}[69][0-9]{7}001"),
-        "gr": (161, "CC BY 4.0", r"(EL)?[0-9]{9}"), "it": (117, "CC BY 4.0", r"(IT)?[0-9]{11}"), "md": (34, "ouverte, à confirmer", r"1[0-9]{12}"), "py": (63, "CC BY 4.0", r"80[0-9]{6}-?[0-9]"), "pe": (135, "CC BY 4.0", r"20[0-9]{9}"),
-        "gt": (142, "CC BY 4.0", r"[0-9]{5,9}K?"), "hn": (122, "CC BY 4.0", r"[0-9]{14}"), "uy": (43, "données ouvertes Uruguay", r"R?2[0-9]{11}"), "zm": (3, "CC BY 4.0", r"[0-9]{5,12}")}
+        "gr": (161, "CC BY 4.0", r"(EL)?(09|8[0-9]|9[4-9])[0-9]{7}"), "it": (117, "CC BY 4.0", r"(IT)?[0-9]{11}"), "md": (34, "ouverte, à confirmer", r"1[0-9]{12}"), "py": (63, "CC BY 4.0", r"80[0-9]{6}-?[0-9]"), "pe": (135, "CC BY 4.0", r"20[0-9]{9}"),
+        "hn": (122, "CC BY 4.0", r"[0-9]{14}"), "uy": (43, "données ouvertes Uruguay", r"R?2[0-9]{11}"), "zm": (3, "CC BY 4.0", r"[0-9]{5,12}")}
 
 
 def marches_monde(c, cc):
-    """Marchés publics gagnés depuis le début de l'an dernier, par société, par an et par monnaie. Ni nom, ni contact, ni adresse gardés."""
-    import csv, datetime as D, gzip
-    pub, licence, forme = OCDS[cc]; n = gardes = ecartes = 0
+    """Marchés publics gagnés depuis deux ans, par société, par an et par monnaie. Ni nom, ni contact, ni adresse gardés."""
+    import collections, csv, datetime as D, gzip
+    details = collections.Counter(); pub, licence, forme = OCDS[cc]; n = gardes = ecartes = 0
     with open("/tmp/b.csv", "w", newline="") as g:
         w = csv.writer(g, quoting=csv.QUOTE_ALL)
-        for an in (D.date.today().year - 1, D.date.today().year):
+        for an in range(D.date.today().year - 2, D.date.today().year + 1):
             try:
                 telecharger(f"https://data.open-contracting.org/en/publication/{pub}/download?name={an}.jsonl.gz", "/tmp/o.gz")
             except urllib.error.HTTPError as e:
@@ -905,21 +905,28 @@ def marches_monde(c, cc):
                     ids = {}
                     for p in r.get("parties") or []:
                         for i in [p.get("identifier") or {}, *(p.get("additionalIdentifiers") or []), {"id": p.get("id")}]:
-                            x = re.sub(r"[^0-9A-Z-]", "", str(i.get("id") or "").upper()); x = re.sub(r"^[A-Z]{2}-[A-Z]+-", "", x)
+                            x = re.sub(r"[^0-9A-Z-]", "", str(i.get("id") or "").upper()); x = re.sub(r"^[A-Z]{2}-[A-Z]+-", "", x); x = re.sub(r"(?<=[0-9]{13})-[0-9]+$", "", x) if cc == "ec" else x
                             x = x if re.fullmatch(forme, x) else x.replace("-", "")
                             if re.fullmatch(forme, x) and "PERSON" not in str(i.get("scheme")):
-                                ids[p.get("id")] = re.sub("^(EL|IT|R)", "", x) if cc in ("gr", "it", "uy") else x; break
+                                ids[p.get("id")] = re.sub("^(EL|IT|R)", "", x) if cc in ("gr", "it", "uy") else x[:8] if cc == "py" else x; break    # Paraguay : notre base n'a pas le chiffre de contrôle
                     a = (r.get("buyer") or {}).get("id") or (r.get("tender") or {}).get("procuringEntity", {}).get("id") or ""
-                    k = {x.get("id"): x for x in r.get("contracts") or []}
+                    k = {}    # certains pays ne donnent le montant que sur le contrat
+                    for x in r.get("contracts") or []:
+                        if (x.get("value") or {}).get("amount") is not None:
+                            k.setdefault(str(x.get("awardID")), []).append(x["value"])
                     for x in r.get("awards") or []:
+                        if cc == "md" and x.get("statusDetails"):    # Moldavie : la décision est dans statusDetails, « status » reste en attente
+                            details[x["statusDetails"]] += 1; x["status"] = "active" if x["statusDetails"] == "active" else "pending"
                         if str(x.get("status") or "").lower() in ("cancelled", "unsuccessful", "pending"):
                             continue
-                        S = {y.get("id") for y in x.get("suppliers") or []}; v = x.get("value") or {}
+                        S = {y.get("id") for y in x.get("suppliers") or []}; v = x.get("value") or {}; q = k.get(str(x.get("id"))) or ([y for z in k.values() for y in z] if len(r["awards"]) == 1 else None)
+                        if v.get("amount") is None and q and len({y.get("currency") for y in q}) == 1:
+                            v = {"amount": sum(float(y["amount"]) for y in q), "currency": q[0].get("currency")}
                         for y in S:
                             if y not in ids:
                                 ecartes += 1; continue
                             gardes += 1; w.writerow([ids[y], r.get("ocid"), x.get("id"), str(x.get("date") or r.get("date") or "")[:10], v.get("amount") if len(S) == 1 else "", v.get("currency") or "", a])
-            os.remove("/tmp/o.gz"); print(an, "procédures", n, ": lots gardés", gardes, ", écartés (particulier ou sans numéro)", ecartes, flush=True)
+            os.remove("/tmp/o.gz"); print(an, "procédures", n, ": lots gardés", gardes, ", écartés (particulier ou sans numéro)", ecartes, dict(details), flush=True)
     num = "left(numero, 8)" if cc == "br" else "numero"
     c.execute(f"""CREATE TABLE t AS SELECT {num} numero, year(TRY_CAST(le AS DATE)) annee, nullif(devise, '') devise, count(DISTINCT ocid) marches, sum(x) FILTER (x > 0 AND x < 1e13) valeur, count(DISTINCT acheteur) acheteurs, max(TRY_CAST(le AS DATE)) dernier, '{licence}' licence
         FROM (SELECT DISTINCT * EXCLUDE (v), TRY_CAST(v AS DOUBLE) x FROM read_csv('/tmp/b.csv', header=false, all_varchar=true, names=['numero', 'ocid', 'lot', 'le', 'v', 'devise', 'acheteur']))
@@ -931,7 +938,7 @@ for _cc in OCDS:
     globals()[f"{_cc}_marches"] = (lambda x: lambda c: marches_monde(c, x))(_cc)
 
 
-SANS_LIEN = {"pl-impots"}
+SANS_LIEN = {"pl-impots", "gr-marches"}    # Grèce : numéro fiscal, notre base n'a que le numéro GEMI
 SANS_BASE = {"monde", "us", "ca"}    # numéro d’une autre famille que nos fiches : rangé tel quel
 
 GARDER_TOUT = {"ru": ("numero",), "nz": ("numero", "numero_registre")}    # tout est gardé, avec le numéro de notre fiche quand elle existe (dissoutes, associations hors registre)
