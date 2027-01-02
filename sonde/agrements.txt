@@ -1,0 +1,127 @@
+# Europe
+T https://registers.esma.europa.eu/solr/esma_registers_upreg/select?q=*:*&rows=2&wt=json
+T https://registers.esma.europa.eu/solr/esma_registers_upreg/select?q=*:*&rows=0&wt=json&facet=true&facet.field=ae_entityTypeCode
+T https://registers.esma.europa.eu/solr/esma_registers_funds_cbdif/select?q=*:*&rows=2&wt=json
+T https://registers.esma.europa.eu/solr/esma_registers_priii_documents/select?q=*:*&rows=2&wt=json
+L https://www.esma.europa.eu/esmas-activities/digital-finance-and-innovation/markets-crypto-assets-regulation-mica
+M https://www.esma.europa.eu/legal-notice (?i)reproduc|re-?use
+L https://www.eba.europa.eu/risk-and-data-analysis/data/registers/payment-institutions-register (?i)euclid|download|\.zip|\.json
+T https://euclid.eba.europa.eu/register/downloads/metadata.json
+T https://euclid.eba.europa.eu/register/pir/disclaimer
+T https://euclid.eba.europa.eu/register/api/filemetadata?t=1
+M https://www.eba.europa.eu/legal-notice (?i)reproduc|re-?use
+L https://register.eiopa.europa.eu/registers/register-of-insurance-undertakings .
+L https://www.eiopa.europa.eu/tools-and-data/registers-lists-and-databases_en (?i)register
+L https://www.ecb.europa.eu/stats/financial_corporations/list_of_financial_institutions/html/index.en.html (?i)csv|xls|zip|mfi
+L https://www.ecb.europa.eu/stats/financial_corporations/list_of_financial_institutions/html/daily_list-MID.en.html (?i)csv|xls|zip
+# Royaume-Uni
+C https://ckan.publishing.service.gov.uk traffic commissioners goods and public service vehicle operator licence records
+L https://www.cqc.org.uk/about-us/transparency/using-cqc-data
+L https://www.gov.uk/government/publications/register-of-licensed-sponsors-workers
+L https://www.gamblingcommission.gov.uk/public-register/businesses/download (?i)csv|download
+L https://www.ofgem.gov.uk/publications/list-all-electricity-licensees-including-suppliers
+L https://www.ofgem.gov.uk/publications/list-all-gas-licensees-including-suppliers-and-shippers
+L https://www.bankofengland.co.uk/prudential-regulation/authorisations/which-firms-does-the-pra-regulate (?i)csv|xls|list
+D https://ico.org.uk/media/about-the-ico/documents/register/data-protection-register.zip
+L https://ico.org.uk/about-the-ico/what-we-do/register-of-fee-payers/download-the-register/ (?i)csv|zip|xml|download
+L https://www.food.gov.uk/business-guidance/approved-food-establishments (?i)csv|xls|data\.
+L https://www.careinspectorate.com/index.php/publications-statistics/93-public/datastore
+L https://www.ofcom.org.uk/spectrum/information/spectrum-information-system-sis/spectrum-information-portal (?i)csv|zip|xls
+D https://static.ofcom.org.uk/static/radiolicensing/html/register/WTR.csv
+D https://ea-edubase-api-prod.azurewebsites.net/edubase/downloads/public/allgroupsdata20270101.csv
+# États-Unis
+T https://ncua.gov/files/publications/analysis/call-report-data-2026-09.zip
+T https://ncua.gov/files/publications/analysis/call-report-data-2026-06.zip
+L https://ncua.gov/analysis/credit-union-corporate-call-report-data/quarterly-data (?i)\.zip
+T https://data.cms.gov/provider-data/api/1/metastore/schemas/dataset/items/4pq5-n9py
+T https://data.cms.gov/provider-data/api/1/metastore/schemas/dataset/items/y2hd-n93e
+L https://ffiec.cfpb.gov/data-publication/snapshot-national-loan-level-dataset/2024 .
+T https://ffiec.cfpb.gov/v2/reporting/filers/2024
+D https://files.ffiec.cfpb.gov/static-data/snapshot/2024/2024_public_panel_csv.zip
+D https://data.fcc.gov/download/pub/uls/complete/l_market.zip
+T https://data.fcc.gov/download/pub/uls/complete/l_market.zip
+T https://www.eia.gov/electricity/data/eia861/zip/f8612024.zip
+L https://www.eia.gov/electricity/data/eia861/ (?i)\.zip
+L https://www.fincen.gov/msb-state-selector (?i)xls|csv|msb
+S data.wa.gov contractor license
+S data.oregon.gov contractor license CCB
+S data.texas.gov TDLR licenses
+S data.ct.gov licenses credentials
+S data.illinois.gov professional licensing
+S data.delaware.gov business licenses
+S data.colorado.gov professional occupational licenses
+S data.iowa.gov contractor registration
+S data.ny.gov license contractor registry
+S data.transportation.gov carrier authority
+D https://www2.myfloridalicense.com/sto/file_download/extracts/cilb_certified.csv
+L https://roc.az.gov/posting-list (?i)csv|xls
+L https://www.cslb.ca.gov/onlineservices/dataportal/ContractorList .
+T https://www.accessdata.fda.gov/cder/drls_reg.zip
+L https://www.fsis.usda.gov/inspection/establishments/meat-poultry-and-egg-product-inspection-directory (?i)csv|xls
+L https://www.ttb.gov/foia/frl (?i)csv|xls|txt
+# Canada
+C https://www.donneesquebec.ca/recherche licences actives RBQ
+L https://www.osfi-bsif.gc.ca/en/supervision/who-we-regulate (?i)csv|xls
+C https://open.canada.ca/data telecommunications service providers list CRTC
+C https://open.canada.ca/data importers database
+C https://open.canada.ca/data money services businesses
+D https://www.ic.gc.ca/engineering/SMS_TAFL_Files/TAFL_LTAF.zip
+# France
+F finess extraction entités juridiques
+F registre des entreprises de transport par route
+F liste publique des organismes de formation
+F opérateurs déclarés ARCEP
+F entreprises RGE
+F annuaire de l'éducation
+F établissements bancaires agréés ACPR REGAFI
+F agences de voyages immatriculées
+L https://www.regafi.fr/spip.php?rubrique3 .
+# Brésil
+T https://olinda.bcb.gov.br/olinda/servico/Instituicoes_em_funcionamento/versao/v2/odata/$metadata
+T https://dados.cvm.gov.br/dados/INTERMED/CAD/DADOS/cad_intermed.zip
+L https://dados.cvm.gov.br/dados/ .
+L https://balanca.economia.gov.br/balanca/bd/ .
+L https://www.gov.br/mdic/pt-br/assuntos/comercio-exterior/estatisticas/empresas-brasileiras-exportadoras-e-importadoras
+D https://dadosabertos.ans.gov.br/FTP/PDA/operadoras_de_plano_de_saude_ativas/Relatorio_cadop.csv
+C https://dados.antt.gov.br RNTRC transportadores
+L https://dados.anvisa.gov.br/dados/ (?i)csv
+L https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/dados-cadastrais-dos-revendedores-varejistas-de-combustiveis-automotivos
+D https://dados.anvisa.gov.br/dados/DADOS_ABERTOS_EMPRESAS_AFE.csv
+# Asie, Océanie
+C https://data.gov.au/data ASIC AFS licensee
+C https://data.gov.au/data credit licensee
+L https://www.apra.gov.au/register-of-authorised-deposit-taking-institutions (?i)csv|xls
+L https://web.acma.gov.au/rrl-updates/ .
+D https://web.acma.gov.au/rrl-updates/spectra_rrl.zip
+C https://www.data.qld.gov.au QBCC licensed contractors register
+L https://www.fsa.go.jp/menkyo/menkyo.html
+L https://info.gbiz.go.jp/hojin/DownloadTop .
+T https://api.hkma.gov.hk/public/bank-svf-info/bank-branch-locator?pagesize=1
+T https://api-production.data.gov.sg/v2/public/api/datasets?page=1
+C https://data.gov.il קבלנים רשומים
+C https://data.gov.il רישיון עסק חברות
+T https://data.gov.tw/api/v2/rest/dataset/18419
+L https://www.finma.ch/en/finma-public/authorised-institutions-individuals-and-products/
+M https://www.finma.ch/en/legal-notice/ (?i)copyright|reproduc|use of
+# Registres d'activité ailleurs en Europe
+T https://api.finanstilsynet.no/registry/v1/legal-entities?pageSize=2
+T https://sgregister.dibk.no/api/enterprises.json?page=1
+C https://data.gov.lv/dati licenc reģistrs
+C https://data.gov.lv/dati ārstniecības iestāžu reģistrs
+C https://data.gov.ua ліцензійний реєстр
+C https://data.gov.ua ліцензіати НКРЕКП
+C https://data.gov.ie licensed operators register
+C https://data.gov.ro licente transport operatori
+L https://searchentities.apps.cssf.lu/search-entities/search .
+L https://portal.mvp.bafin.de/database/InstInfo/ .
+M https://www.bafin.de/EN/Service/TopNavigation/Impressum/imprint_node_en.html (?i)copyright|reproduc
+L https://www.marktstammdatenregister.de/MaStR/Datendownload (?i)zip|xlsx
+T https://datanzis.uzis.cz/data/NR-01-06/NR-01-06.csv
+L https://eru.gov.cz/seznam-drzitelu-licenci
+L https://www.dnb.nl/en/public-register/ (?i)csv|xml|download
+L https://www.afm.nl/en/sector/registers (?i)csv|xml|export
+L https://www.fsma.be/en/data-portal (?i)csv|xls|json
+T https://opendata.rdw.nl/resource/5k74-3jha.json?$limit=1
+T https://api.dane.gov.pl/1.4/datasets?q=rejestr%20przedsi%C4%99biorc%C3%B3w%20telekomunikacyjnych&per_page=5
+L https://www.hiqa.ie/areas-we-work/find-a-centre (?i)csv|xls|export
+L http://registers.centralbank.ie/DownloadsPage.aspx (?i)download|csv|pdf
