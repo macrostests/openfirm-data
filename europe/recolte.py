@@ -250,6 +250,7 @@ def avec_ancienne(cc, d):   # 31.12 : base provisoire : aucune société de la b
         if "404" in str(e) or "NoSuchKey" in str(e):
             return d
         raise
+    a.loc[a["source"].fillna("").str.startswith("GLEIF"), "date_debut"] = None   # 2.01.2027 : l'ancien socle y mettait la date du numéro LEI
     cle = lambda s: s.fillna("").str.upper().str.replace(r"[^\w]", "", regex=True)
     a = a[~a["source"].isin(set(d["source"].dropna())) & ~a["id"].isin(set(d["id"])) & ~cle(a["nom"]).isin(set(cle(d["nom"])))]; print(f"[{cc}] base d'avant : {len(a)} sociétés absentes de la lecture, gardées ; sources {a['source'].value_counts().head(6).to_dict()}", flush=True)
     return pd.concat([d, a.reindex(columns=[c for c in a.columns if c in COLS])], ignore_index=True)
