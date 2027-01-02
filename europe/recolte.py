@@ -299,7 +299,12 @@ def borne(k, v, n):
 def relues():
     """2.01.2027 : Côte d'Ivoire et Tanzanie : champs en plus tirés des lectures déjà gardées dans R2, sans relire les sites. Sociétés seulement ; n'écrit que details.parquet."""
     for cc, cols, garde in (("ci", ["numero", "nom", "sigle", "etat", "secteur", "adresse"], ["sigle", "secteur", "adresse", "situation"]), ("tz", ["numero", "nom", "etat", "forme", "adresse"], ["adresse", "situation"])):
-        V = json.loads(r2().get_object(Bucket="openfirm-site", Key=f"_state/europe/{cc}-avance/dernier.json")["Body"].read()); d = pd.DataFrame([borne(k, v, len(cols)) for k, v in V.items()], columns=cols); d["situation"] = d["etat"]; d["id"] = cc + ":" + d["numero"]
+        cles = [(o["Key"], o["Size"] // 1000) for p in (f"_state/europe/{cc}-", f"_state/europe/{cc}/") for o in r2().list_objects_v2(Bucket="openfirm-site", Prefix=p).get("Contents", [])]; print(f"[{cc}] fichiers gardés (ko) : {cles[:15]}", flush=True)
+        try:
+            V = json.loads(r2().get_object(Bucket="openfirm-site", Key=f"_state/europe/{cc}-avance/dernier.json")["Body"].read())
+        except Exception as e:
+            print(f"[{cc}] lecture gardée absente ({type(e).__name__})", flush=True); continue
+        d = pd.DataFrame([borne(k, v, len(cols)) for k, v in V.items()], columns=cols); d["situation"] = d["etat"]; d["id"] = cc + ":" + d["numero"]
         r2().download_file("openfirm-site", f"_state/europe/{cc}/entreprises.parquet", "/tmp/rb.parquet"); b = pd.read_parquet("/tmp/rb.parquet", columns=["id", "individuelle"]); ok = set(b["id"][~b["individuelle"].fillna(False).astype(bool)]); n = len(d); d = d[d["id"].isin(ok)][["id", *garde]]
         for c in garde:
             v = d[c].fillna("").astype(str).str.replace(r"\s+", " ", regex=True).str.strip(" -,."); d[c] = v.where(v.ne("") & ~v.str.upper().isin(["NEANT", "NÉANT", "NONE", "N/A"]))
