@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        jeu: ${{ fromJSON(github.event_name == 'push' && '["nz-associations"]' || '["fr-sirene","fr-annuaire","fr-egapro","fr-marches","no-unites","co-grandes","co-niif","lv-impots","fi-impots","ee-impots","cl-sii","ie-depots","gb-egalite","tw-bourse","monde-isin","monde-lei","monde-groupes","monde-wikidata","monde-cordis","monde-sanctions","monde-ted","us-effectifs","us-plans","us-associations","us-banques","us-transport","gb-associations","fr-cessions","us-prets","ca-associations","ru-comptes","mx-effectifs","cz-effectifs","nz-associations","gb-paiements","gb-devoir","fr-emissions","co-marches","br-dettes","us-marches","sk-marches","br-sanctions","gb-marches","au-marches","pl-impots"]') }}
+        jeu: ${{ fromJSON(github.event_name == 'push' && '["nz-associations","ru-comptes"]' || '["fr-sirene","fr-annuaire","fr-egapro","fr-marches","no-unites","co-grandes","co-niif","lv-impots","fi-impots","ee-impots","cl-sii","ie-depots","gb-egalite","tw-bourse","monde-isin","monde-lei","monde-groupes","monde-wikidata","monde-cordis","monde-sanctions","monde-ted","us-effectifs","us-plans","us-associations","us-banques","us-transport","gb-associations","fr-cessions","us-prets","ca-associations","ru-comptes","mx-effectifs","cz-effectifs","nz-associations","gb-paiements","gb-devoir","fr-emissions","co-marches","br-dettes","us-marches","sk-marches","br-sanctions","gb-marches","au-marches","pl-impots"]') }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

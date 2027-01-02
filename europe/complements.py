@@ -881,7 +881,9 @@ def base(c, f):
 
 
 SANS_LIEN = {"pl-impots"}
-SANS_BASE = {"monde", "us", "ca", "ru", "nz"}    # numéro d’une autre famille que nos fiches : rangé tel quel
+SANS_BASE = {"monde", "us", "ca"}    # numéro d’une autre famille que nos fiches : rangé tel quel
+
+GARDER_TOUT = {"ru": ("numero",), "nz": ("numero", "numero_registre")}    # tout est gardé, avec le numéro de notre fiche quand elle existe (dissoutes, associations hors registre)
 
 
 def finir(c, jeu):
@@ -890,6 +892,15 @@ def finir(c, jeu):
     st = {"jeu": jeu, "lu_le": time.strftime("%Y-%m-%d"), "lignes_lues": un("SELECT count(*) FROM t")[0], "numeros_lus": un("SELECT count(DISTINCT numero) FROM t")[0]}
     if cc in SANS_BASE or jeu in SANS_LIEN:
         c.execute("CREATE TABLE f AS SELECT * FROM t WHERE numero IS NOT NULL")
+    elif cc in GARDER_TOUT:
+        s3.download_file(SEAU, f"{RACINE}{cc}/entreprises.parquet", "/tmp/b.parquet"); base(c, "/tmp/b.parquet")
+        c.execute("CREATE TABLE l (numero VARCHAR, numero_fiche VARCHAR, ind BOOLEAN)")
+        for x in GARDER_TOUT[cc]:
+            c.execute(f"""INSERT INTO l SELECT t.numero, min(b.numero), bool_or(b.ind) FROM t JOIN b ON b.k = {norm('t.' + x)} WHERE t.numero NOT IN (SELECT numero FROM l) GROUP BY 1 HAVING count(DISTINCT b.numero) = 1""")
+            print("reliées après", x, ":", un("SELECT count(*) FROM l")[0], flush=True)
+        c.execute("CREATE TABLE f AS SELECT t.*, l.numero_fiche FROM t LEFT JOIN l USING (numero) WHERE t.numero IS NOT NULL AND NOT coalesce(l.ind, false)")
+        st["reliees_a_une_fiche"] = un("SELECT count(DISTINCT numero) FROM f WHERE numero_fiche IS NOT NULL")[0]
+        st["longueurs_de_numeros"] = c.execute("SELECT length(numero), count(*) FROM b GROUP BY 1 ORDER BY 2 DESC LIMIT 4").fetchall()
     else:
         s3.download_file(SEAU, f"{RACINE}{cc}/entreprises.parquet", "/tmp/b.parquet"); base(c, "/tmp/b.parquet")
         c.execute(f"""CREATE TABLE f AS SELECT '{cc}:' || b.numero AS id, b.numero, t.* EXCLUDE (numero) FROM t JOIN b ON b.k = {norm('t.numero')} WHERE NOT b.ind""")
