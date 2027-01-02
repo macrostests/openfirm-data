@@ -930,8 +930,8 @@ def marches_monde(c, cc):
                             gardes += 1; w.writerow([ids[y], r.get("ocid"), x.get("id"), str(x.get("date") or r.get("date") or "")[:10], v.get("amount") if len(S) == 1 else "", v.get("currency") or "", a])
             os.remove("/tmp/o.gz"); print(an, "procédures", n, ": lots gardés", gardes, ", écartés (particulier ou sans numéro)", ecartes, dict(details), flush=True)
     num = "left(numero, 8)" if cc == "br" else "numero"
-    c.execute(f"""CREATE TABLE t AS SELECT {num} numero, year(TRY_CAST(le AS DATE)) annee, nullif(devise, '') devise, count(DISTINCT ocid) marches, sum(x) FILTER (x > 0 AND x < 1e13) valeur, count(DISTINCT acheteur) acheteurs, max(TRY_CAST(le AS DATE)) dernier, coalesce(bool_or(x > 200 * haut), false) suspect, '{licence}' licence
-        FROM (SELECT *, quantile_cont(x, 0.999) OVER (PARTITION BY devise) haut FROM (SELECT DISTINCT * EXCLUDE (v), TRY_CAST(v AS DOUBLE) x FROM read_csv('/tmp/b.csv', header=false, all_varchar=true, names=['numero', 'ocid', 'lot', 'le', 'v', 'devise', 'acheteur'])))
+    c.execute(f"""CREATE TABLE t AS SELECT {num} numero, year(TRY_CAST(le AS DATE)) annee, nullif(devise, '') devise, count(DISTINCT ocid) marches, sum(x) FILTER (x > 0 AND x < 1e13) valeur, count(DISTINCT acheteur) acheteurs, max(TRY_CAST(le AS DATE)) dernier, coalesce(bool_or(x > 200 * haut OR x > 1000 * haut99), false) suspect, '{licence}' licence
+        FROM (SELECT *, quantile_cont(x, 0.999) OVER (PARTITION BY devise) haut, quantile_cont(x, 0.99) OVER (PARTITION BY devise) haut99 FROM (SELECT DISTINCT * EXCLUDE (v), TRY_CAST(v AS DOUBLE) x FROM read_csv('/tmp/b.csv', header=false, all_varchar=true, names=['numero', 'ocid', 'lot', 'le', 'v', 'devise', 'acheteur'])))
         WHERE TRY_CAST(le AS DATE) BETWEEN DATE '2000-01-01' AND current_date GROUP BY ALL""")
     print("montants :", c.execute("SELECT annee, devise, count(*), median(valeur), max(valeur) FROM t WHERE NOT suspect GROUP BY 1, 2 ORDER BY 3 DESC LIMIT 6").fetchall(), "; suspects :", c.execute("SELECT count(*) FROM t WHERE suspect").fetchone()[0], flush=True)
 
