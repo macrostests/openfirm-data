@@ -13513,7 +13513,40 @@ def recent(cc, jours):
     return ok
 
 
-PAYS = {"peppol-pays": peppol_pays, "sondes240": sondes240, "sondes239": sondes239, "sondes238": sondes238, "sondes237": sondes237, "sondes236": sondes236, "peppol": peppol, 
+def s2_fraicheur():   # 2.01.2027 : source et date de chaque base complète (lecture seule)
+    c = r2()
+    for cc in "ai al ar aw ax ba be bs ca ca-bc cc cl co cx cy cz do ec es fk fo ge gg gr hk hr ie il in jp kr lc li ls lt lu lv mc md me mh mk mn mt mx na nc nf no nu nz pe pf pl py ro sb se sg si sk so tn tw tz ua us-de us-ia us-ky us-ms us-pa vc vi ws".split():
+        s = r2_json(f"{cc}/stats.json") or {}; m = c.head_object(Bucket="openfirm-site", Key=f"_state/europe/{cc}/entreprises.parquet")["LastModified"].strftime("%Y-%m-%d")
+        print(f"[fr] {cc} écrit {m} | " + json.dumps({k: v for k, v in s.items() if k not in ("licence", "pays", "radiees")}, ensure_ascii=False)[:700], flush=True)
+
+
+def s2_lei():   # 2.01.2027 : pourquoi certains LEI ne sont pas reliés (comptes et formes masquées seulement)
+    import duckdb
+    c = r2(); D = "/tmp/s2lei"; os.makedirs(D, exist_ok=True); k = duckdb.connect()
+    for a, b in (("monde/lei.parquet", "lei"), ("monde/lei_rattachement.parquet", "ratt")):
+        c.download_file("openfirm-site", f"_state/europe/{a}", f"{D}/{b}.parquet")
+    M = lambda x: f"regexp_replace(regexp_replace(CAST({x} AS VARCHAR), '[0-9]', '9', 'g'), '[A-Za-z]', 'A', 'g')"
+    print("[s2] colonnes", [x[0] for x in k.execute(f"DESCRIBE SELECT * FROM '{D}/lei.parquet'").fetchall()], flush=True)
+    for cc in ("gb", "ie", "es", "jp"):
+        k.execute(f"""CREATE OR REPLACE TEMP TABLE h AS SELECT l.*, r.methode FROM '{D}/lei.parquet' l LEFT JOIN (SELECT lei, methode FROM '{D}/ratt.parquet' WHERE pays = '{cc}') r ON r.lei = l."LEI" WHERE lower("Entity.LegalAddress.Country") = '{cc}' AND coalesce("Entity.EntityCategory", '') <> 'SOLE_PROPRIETOR'""")
+        T = {x[0] for x in k.execute("DESCRIBE h").fetchall()}
+        def q(t, cols, n=25, ou=""):
+            cols = [x for x in cols if x in T or "(" in x]
+            e = ", ".join(x if "(" in x else f'"{x}"' for x in cols)
+            for x in k.execute(f"SELECT {e}, count(*) AS n, count(methode) AS relies FROM h {ou} GROUP BY ALL ORDER BY n DESC LIMIT {n}").fetchall():
+                print(f"[s2] {cc} {t} : {x}", flush=True)
+        q("autorité", ["Entity.RegistrationAuthority.RegistrationAuthorityID", "Entity.EntityStatus"]); q("catégorie", ["Entity.EntityCategory", "Entity.EntityStatus"])
+        q("forme", ["Entity.LegalForm.EntityLegalFormCode", "Entity.LegalForm.OtherLegalForm"], 15)
+        q("numéro non relié", ["Entity.RegistrationAuthority.RegistrationAuthorityID", M('"Entity.RegistrationAuthority.RegistrationAuthorityEntityID"')], 30, "WHERE methode IS NULL")
+        q("dates non relié", ['left(CAST("Registration.LastUpdateDate" AS VARCHAR), 4)', "Entity.EntityStatus"], 15, "WHERE methode IS NULL")
+        f = f"{D}/{cc}.parquet"; c.download_file("openfirm-site", f"_state/europe/{cc}/entreprises.parquet", f); B = [x[0] for x in k.execute(f"DESCRIBE SELECT * FROM '{f}'").fetchall()]; print(f"[s2] {cc} base colonnes {B}", flush=True)
+        for n in ("id", "numero", "numero_registre"):
+            if n in B:
+                print(f"[s2] {cc} base {n} :", k.execute(f"SELECT {M(n)}, count(*) FROM '{f}' GROUP BY 1 ORDER BY 2 DESC LIMIT 20").fetchall(), flush=True)
+        os.remove(f)
+
+
+PAYS = {"s2-fraicheur": s2_fraicheur, "s2-lei": s2_lei, "peppol-pays": peppol_pays, "sondes240": sondes240, "sondes239": sondes239, "sondes238": sondes238, "sondes237": sondes237, "sondes236": sondes236, "peppol": peppol, 
     "za": afrique_du_sud, "jo": jordanie,
     "sondes134": sondes134,
     "my": malaisie, "ted-hr": lambda: ted("hr"),
