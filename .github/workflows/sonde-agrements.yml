@@ -1,0 +1,31 @@
+name: Sonde (agréments)
+on:
+  push:
+    branches: [claude/project-thread-nrm8wl]
+    paths: ["sonde/agrements.py", "sonde/agrements.txt", ".github/workflows/sonde-agrements.yml"]
+permissions: { contents: read }
+jobs:
+  sonde:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    concurrency: { group: "sonde-agrements", cancel-in-progress: false }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -q openpyxl xlrd
+      - run: python sonde/agrements.py sources
+  bases:
+    if: contains(github.event.head_commit.message, 'bases') || contains(toJSON(github.event.commits.*.message), 'bases')
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -q duckdb boto3
+      - env:
+          R2_ACCOUNT_ID: ff81216e3bb191aa13a379e2f9244ab1
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: python sonde/agrements.py bases
