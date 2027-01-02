@@ -1,0 +1,66 @@
+[
+{
+"forme": "SL",
+"libelle": "SL",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 5066,
+"actives": 17
+},
+{
+"forme": "SLU",
+"libelle": "SLU",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 2907,
+"actives": 30
+},
+{
+"forme": "SA",
+"libelle": "SA",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 1674,
+"actives": 1
+},
+{
+"forme": "9999",
+"libelle": "nan",
+"categorie": "AUTRE",
+"elf": "9999",
+"total": 485,
+"actives": 452
+},
+{
+"forme": "SAU",
+"libelle": "SAU",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 197,
+"actives": 2
+},
+{
+"forme": "8888",
+"libelle": "nan",
+"categorie": "AUTRE",
+"elf": "8888",
+"total": 6,
+"actives": 5
+},
+{
+"forme": "54M6",
+"libelle": "besloten vennootschap met beperkte aansprakelijkheid",
+"categorie": "LIMITEE",
+"elf": "54M6",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "6EH6",
+"libelle": "company limited by shares",
+"categorie": "LIMITEE",
+"elf": "6EH6",
+"total": 1,
+"actives": 1
+}
+]

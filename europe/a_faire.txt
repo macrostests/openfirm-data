@@ -1,1 +1,1 @@
-us-nj,pr,cr,us-id,pl-details
+cr,us-id,pl-details,es-details

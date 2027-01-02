@@ -1862,5 +1862,34 @@
   "donne": [
    "gd"
   ]
+ },
+ "fr-sieges": {
+  "freq": "jamais",
+  "registre": "France : villes et adresses des sièges, sociétés seulement (fait par « fr » chaque mois ; cette clé sert à le refaire seul)",
+  "donne": [
+   "fr"
+  ]
+ },
+ "es-details": {
+  "freq": "quotidien",
+  "paquets_jour": 9,
+  "registre": "Espagne, BORME : domicile, objet et capital des sociétés (API ouverte du BOE, une demande par seconde), du plus récent au plus ancien, une quinzaine de passages",
+  "donne": [
+   "es"
+  ]
+ },
+ "de-details": {
+  "freq": "jamais",
+  "registre": "Allemagne : adresse, tribunal et registre (copie OffeneRegister, état fin 2018) ; à refaire seulement si la source change",
+  "donne": [
+   "de"
+  ]
+ },
+ "al-details": {
+  "freq": "jamais",
+  "registre": "Albanie : secteur et nom commercial des personnes morales (QKB, 2 s entre deux demandes) ; à relancer jusqu'à la fin, puis une fois par an",
+  "donne": [
+   "al"
+  ]
  }
 }
