@@ -8988,7 +8988,7 @@ def mozambique():
     for p in P:
         n = lit(p, ""); print(f"[mz] {p} : {n} lignes ; cumul {len(R)}", flush=True)
         if n >= 9990:   # la recherche s'arrête à 10 000 réponses : on coupe par début de NUIT, d'année, puis par morceau de nom
-            for q in [str(a) for a in range(2016, 2027)] + [f"40{k}" for k in range(10)] + [f"40{k}{j}" for k in (0, 1, 2) for j in range(10)] + ["1", "UNIPESSOAL", "COMERCIAL", "CONSTRU", "SERVI", "CONSULT", "TRANSPORT", "TRADING", "GROUP", "LIMITADA", "SA", "ZA", "VI", "TE", "MO", "XI", "WA", "UN", "SO", "PRO", "RA", "NA", "MA", "TA", "TO"]:
+            for q in [str(a) for a in range(2016, time.gmtime().tm_year + 1)] + [f"40{k}" for k in range(10)] + [f"40{k}{j}" for k in (0, 1, 2) for j in range(10)] + ["1", "UNIPESSOAL", "COMERCIAL", "CONSTRU", "SERVI", "CONSULT", "TRANSPORT", "TRADING", "GROUP", "LIMITADA", "SA", "ZA", "VI", "TE", "MO", "XI", "WA", "UN", "SO", "PRO", "RA", "NA", "MA", "TA", "TO"]:
                 av = len(R); k = lit(p, q); plein += [q] if k >= 9990 else []
                 if len(R) != av or k:
                     print(f"[mz] {p} + « {q} » : {k} réponses, {len(R) - av} nouvelles", flush=True)

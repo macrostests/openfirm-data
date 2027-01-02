@@ -269,7 +269,7 @@ def recolte(R):
     for x in jt or []:
         d = pd.to_datetime(x.get("dbh"), errors="coerce", dayfirst=not re.match(r"\d{4}-", x.get("dbh") or "")) if x.get("dbh") and x.get("f") == "Koperasi" else None
         mettre(x["nom"], x.get("f"), x.get("kab"), x.get("kec"), S_JT, x_adresse=", ".join(z for z in (x.get("adr"), x.get("desa"), x.get("kec")) if z), x_region=x.get("prov") or "Jawa Tengah", x_code_activite=x.get("kbli"), activite_brute=x.get("act"), x_taille=x.get("ech"), x_effectif=x.get("eff"), x_nib=x.get("nib"), x_acte=x.get("bh"), statut="actif" if x.get("ok") else None,
-               date_debut=d.strftime("%Y-%m-%d") if d is not None and not pd.isna(d) and 1900 < d.year <= 2026 else None, x_annee_liste=str(x["an"]) if x.get("an") else None, ent=x.get("ent"))
+               date_debut=d.strftime("%Y-%m-%d") if d is not None and not pd.isna(d) and 1900 < d.year <= time.gmtime().tm_year else None, x_annee_liste=str(x["an"]) if x.get("an") else None, ent=x.get("ent"))
     for x in (hal or {}).get("d", {}).values():
         mettre(x["nom"], forme(x["nom"]), x.get("ville"), "", S_HAL, x_adresse=x.get("adr"), x_region=x.get("prov"), code_postal=x.get("cp") if re.fullmatch(r"\d{5}", x.get("cp") or "") else None, activite_brute=x.get("act"), x_nib=x.get("nib"))
     for x in (pom or {}).get("d", {}).values():

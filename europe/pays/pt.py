@@ -49,7 +49,7 @@ LST = AT + "Area_Beneficios_Fiscais/Listas_de_contribuintes_com_beneficios_fisca
 def fichiers_at(R):
     """Listes annuelles des contribuables ayant des avantages fiscaux (art. 15-A EBF) : adresses des classeurs."""
     F = {}; P = []
-    for a in range(2010, 2027):
+    for a in range(2010, time.gmtime().tm_year + 1):
         P += [LST + f"contribuintes_com_beneficios_fiscais_{a}.aspx", LST + f"contribuintes-com-beneficios-fiscais-{a}.aspx"] + ([AT + f"estatisticas/Pages/contribuintes-com-beneficios-fiscais-{a}.aspx"] if a < 2015 else [])
     for u in P:
         a = int(re.search(r"(20\d\d)[.]aspx", u).group(1))

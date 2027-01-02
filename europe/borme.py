@@ -15,6 +15,7 @@ SORTIE = "sortie"
 
 def get(url, timeout=120, essais=4, strict=False):
     """strict (22.12) : une panne lève une erreur au lieu de passer pour un jour sans publication (404)."""
+    der = None
     for i in range(essais):
         try:
             with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=timeout) as r:
@@ -22,11 +23,12 @@ def get(url, timeout=120, essais=4, strict=False):
         except urllib.error.HTTPError as e:
             if e.code == 404:
                 return None
-            time.sleep(3 * (i + 1))
-        except Exception:
+            der = e.code; time.sleep(3 * (i + 1))
+        except Exception as e:
+            der = type(e).__name__
             time.sleep(3 * (i + 1))
     if strict:
-        raise RuntimeError(f"BOE sans réponse : {url}")
+        raise RuntimeError(f"BOE sans réponse ({der}) : {url}")
     return None
 
 
@@ -123,7 +125,7 @@ def lire_actes(cli):
     parts = []
     for k in sorted(cles):
         cli.download_file("openfirm-site", k, "/tmp/a.parquet"); parts.append(pd.read_parquet("/tmp/a.parquet"))
-    manque = [a for a in range(2009, 2027) if not any(f"/{a}" in k for k in cles)]
+    manque = [a for a in range(2009, datetime.date.today().year) if not any(f"/{a}" in k for k in cles)]
     if manque:
         raise RuntimeError(f"BORME : années absentes de R2 {manque}, rien n'est écrit")
     return pd.concat(parts, ignore_index=True)
@@ -148,7 +150,12 @@ def maj(budget_s=3 * 3600):
         if time.time() - t0 > budget_s:
             print("[es] budget de temps atteint, suite au prochain passage", flush=True); break
         time.sleep(1)
-        n, l = lire_jour(j, strict=True, pause=1.0)
+        try:
+            n, l = lire_jour(j, strict=True, pause=1.0)
+        except RuntimeError as e:   # 2.01.2027 : un jour tout récent qui ne répond pas est repris la nuit suivante, les autres sont lus quand même
+            if (auj - j).days > 5:
+                raise
+            print(f"[es] {j} : {e} ; repris au prochain passage", flush=True); continue
         if n == 0 and (auj - j).days > 3:   # férié confirmé ; un jour récent peut encore paraître
             vides.add(j.isoformat())
         if l:
