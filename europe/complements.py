@@ -910,6 +910,8 @@ def marches_monde(c, cc):
                             if re.fullmatch(forme, x) and "PERSON" not in str(i.get("scheme")):
                                 ids[p.get("id")] = re.sub("^(EL|IT|R)", "", x) if cc in ("gr", "it", "uy") else x[:8] if cc == "py" else x; break    # Paraguay : notre base n'a pas le chiffre de contrôle
                     a = (r.get("buyer") or {}).get("id") or ((r.get("tender") or {}).get("procuringEntity") or {}).get("id") or ""
+                    for z in ("contracts", "awards"):    # l'Équateur laisse parfois une entrée vide dans la liste
+                        r[z] = [x for x in r.get(z) or [] if isinstance(x, dict)]
                     k = {}    # certains pays ne donnent le montant que sur le contrat
                     for x in r.get("contracts") or []:
                         if isinstance(x.get("value"), dict) and x["value"].get("amount") is not None:
