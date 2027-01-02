@@ -4,8 +4,8 @@
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 989,
-"actives": 802
+"total": 977,
+"actives": 792
 },
 {
 "forme": "Sendirian Berhad",
@@ -20,8 +20,8 @@
 "libelle": "nan",
 "categorie": "AUTRE",
 "elf": "8888",
-"total": 16,
-"actives": 16
+"total": 11,
+"actives": 11
 },
 {
 "forme": "EULU",
@@ -32,6 +32,22 @@
 "actives": 10
 },
 {
+"forme": "Limited Company",
+"libelle": "Limited Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 10,
+"actives": 9
+},
+{
+"forme": "Berhad (Bhd.)",
+"libelle": "Berhad (Bhd.)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 7,
+"actives": 6
+},
+{
 "forme": "2DGO",
 "libelle": "Public Company",
 "categorie": "PUBLIC",
@@ -40,10 +56,10 @@
 "actives": 5
 },
 {
-"forme": "9999",
-"libelle": "nan",
-"categorie": "AUTRE",
-"elf": "9999",
+"forme": "Sendirian Berhad (Sdn. Bhd.)",
+"libelle": "Sendirian Berhad (Sdn. Bhd.)",
+"categorie": "LIMITEE",
+"elf": null,
 "total": 3,
 "actives": 3
 },

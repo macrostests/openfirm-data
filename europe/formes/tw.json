@@ -4,55 +4,55 @@
 "libelle": "獨資",
 "categorie": "INDIVIDUELLE",
 "elf": null,
-"total": 852444,
-"actives": 852444
+"total": 2172520,
+"actives": 852454
 },
 {
 "forme": "有限公司",
 "libelle": "有限公司",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 540309,
-"actives": 540309
+"total": 1104102,
+"actives": 540234
 },
 {
 "forme": "股份有限公司",
 "libelle": "股份有限公司",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 180471,
-"actives": 180471
+"total": 334085,
+"actives": 180551
 },
 {
 "forme": "其他",
 "libelle": "其他",
 "categorie": "AUTRE",
 "elf": null,
-"total": 54334,
-"actives": 54334
+"total": 113625,
+"actives": 54463
 },
 {
 "forme": "合夥",
 "libelle": "合夥",
 "categorie": "PERSONNES",
 "elf": null,
-"total": 42319,
-"actives": 42319
+"total": 95887,
+"actives": 42340
 },
 {
 "forme": "本國公司設立之分公司",
 "libelle": "本國公司設立之分公司",
 "categorie": "SUCCURSALE",
 "elf": null,
-"total": 39896,
-"actives": 39896
+"total": 82667,
+"actives": 39914
 },
 {
 "forme": "外國公司在台之分公司",
 "libelle": "外國公司在台之分公司",
 "categorie": "SUCCURSALE",
 "elf": null,
-"total": 5318,
+"total": 12812,
 "actives": 5318
 },
 {
@@ -60,31 +60,31 @@
 "libelle": "合作社",
 "categorie": "COOPERATIVE",
 "elf": null,
-"total": 1867,
+"total": 2567,
 "actives": 1867
-},
-{
-"forme": "有限合夥",
-"libelle": "有限合夥",
-"categorie": "PERSONNES",
-"elf": null,
-"total": 225,
-"actives": 225
 },
 {
 "forme": "外國公司在台之辦事處",
 "libelle": "外國公司在台之辦事處",
 "categorie": "SUCCURSALE",
 "elf": null,
-"total": 21,
+"total": 283,
 "actives": 21
+},
+{
+"forme": "有限合夥",
+"libelle": "有限合夥",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 280,
+"actives": 224
 },
 {
 "forme": "無限公司",
 "libelle": "無限公司",
 "categorie": "PERSONNES",
 "elf": null,
-"total": 14,
+"total": 160,
 "actives": 14
 },
 {
@@ -92,7 +92,7 @@
 "libelle": "兩合公司",
 "categorie": "PERSONNES",
 "elf": null,
-"total": 3,
+"total": 27,
 "actives": 3
 },
 {
@@ -100,7 +100,7 @@
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 1,
+"total": 3,
 "actives": 1
 }
 ]

@@ -1,11 +1,27 @@
 [
 {
+"forme": "Corporation",
+"libelle": "Corporation",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 15611,
+"actives": 67
+},
+{
 "forme": "..",
 "libelle": "..",
 "categorie": "AUTRE",
 "elf": null,
-"total": 32796,
-"actives": 99
+"total": 8669,
+"actives": 13
+},
+{
+"forme": "Limited Company",
+"libelle": "Limited Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 8335,
+"actives": 19
 },
 {
 "forme": "Eating Establishment",
@@ -32,9 +48,25 @@
 "actives": 0
 },
 {
+"forme": "Limited Liability Partnership",
+"libelle": "Limited Liability Partnership",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 136,
+"actives": 0
+},
+{
 "forme": "Residential Care Facility (11 Or More )",
 "libelle": "Residential Care Facility (11 Or More )",
 "categorie": "AUTRE",
+"elf": null,
+"total": 44,
+"actives": 0
+},
+{
+"forme": "Limited Partnership",
+"libelle": "Limited Partnership",
+"categorie": "PERSONNES",
 "elf": null,
 "total": 44,
 "actives": 0
@@ -93,6 +125,14 @@
 "categorie": "AUTRE",
 "elf": null,
 "total": 2,
+"actives": 0
+},
+{
+"forme": "Limited Liability Company",
+"libelle": "Limited Liability Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
 "actives": 0
 }
 ]

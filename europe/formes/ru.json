@@ -10,7 +10,7 @@
 {
 "forme": "НПАО",
 "libelle": "НПАО",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": null,
 "total": 45121,
 "actives": 42197
@@ -18,7 +18,7 @@
 {
 "forme": "ПАО",
 "libelle": "ПАО",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": null,
 "total": 4477,
 "actives": 4051

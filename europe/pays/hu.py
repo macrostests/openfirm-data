@@ -422,7 +422,7 @@ def autres(R):
         lignes.append({"numero": num, "nom": c[2].strip(), "forme_brute": f or ("Egyéni vállalkozó" if ind else None), "statut": "autre", "code_postal": cp, "ville": ville, "activite_brute": ("TEÁOR " + st.group(2)) if st and st.group(2) != "0000" else None, "source": S1, "licence": "licence non précisée (registre public communal)",
                        "individuelle": bool(ind), "numero_registre": cj, "x_adresse": None if ind else rue, "x_enseigne": c[6].strip(" -") or None})
     N = NAV + "/ado/szja1_1/kimutatasok_elszamolasok/civil-szervezetek/"; vus = set()
-    for a in range(2026, 2019, -1):
+    for a in range(time.gmtime().tm_year, 2019, -1):
         fs = []
         for p in (f"egyszaz_kiut_{a}", f"felajanlasban-reszesult-szervezetek-{a}"):
             b, h = voir(R, N + p); x = (b or b"").decode("utf-8", "replace"); fs += [H.unescape(v) for v in re.findall(r'href="([^"]*/pfile/file[^"]*regisztralt_civil[^"]*)"', x) if not v.lower().endswith(".pdf")]

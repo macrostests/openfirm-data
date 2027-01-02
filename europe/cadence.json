@@ -327,8 +327,8 @@
   "registre": "Géorgie, Geostat, Business Register (API publique, mise à jour mensuelle, réutilisation libre)"
  },
  "pr": {
-  "freq": "quotidien",
-  "registre": "Porto Rico, Department of State, registre complet des sociétés (recherche publique par numéro, 200 s entre deux demandes, limite du site respectée) ; un parcours par mois",
+  "freq": "jamais",
+  "registre": "Porto Rico, Department of State, recherche publique par numéro : arrêtée le 2.01.2027, le site demande un contrôle anti-robot ; 510 343 entités lues, ne pas relancer sans Louis",
   "paquets_jour": 4
  },
  "bs": {
@@ -1891,5 +1891,14 @@
   "donne": [
    "al"
   ]
+ },
+ "lei-liens": {
+  "freq": "hebdo",
+  "jour": 6,
+  "registre": "Liens entre le fichier mondial des LEI et nos bases (calcul, aucun site lu), le lendemain de « monde »",
+  "donne": [
+   "monde"
+  ],
+  "paquets_jour": 9
  }
 }

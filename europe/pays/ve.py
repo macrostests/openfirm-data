@@ -153,7 +153,7 @@ def telecoms(R, P):
     for q in ("PARA-LA-WEB", "Operadores-EERT"):
         b = lire(R, P, f"https://conatel.gob.ve/wp-json/wp/v2/media?per_page=100&search={q}&_fields=source_url")
         U += [x["source_url"] for x in json.loads(b or b"[]") if x["source_url"].endswith(".pdf")]
-    U = sorted(dict.fromkeys(U), reverse=True); rec = {"2026"}; vus = set()
+    U = sorted(dict.fromkeys(U), reverse=True); rec = {max([re.search(r"/uploads/(\d{4})/", u).group(1) for u in U if "/uploads/" in u] or ["2026"])}; vus = set()
     for u in U:
         b = lire(R, P, u)
         if b[:4] != b"%PDF":

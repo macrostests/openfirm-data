@@ -82,7 +82,7 @@
 {
 "forme": "Nezisková organizácia poskytujúca všeobecne prospešné služby",
 "libelle": "Nezisková organizácia poskytujúca všeobecne prospešné služby",
-"categorie": "FONDATION",
+"categorie": "ASSOCIATION",
 "elf": "VRJP",
 "total": 4427,
 "actives": 3684
@@ -130,7 +130,7 @@
 {
 "forme": "Pozemkové spoločenstvo",
 "libelle": "Pozemkové spoločenstvo",
-"categorie": "AUTRE",
+"categorie": "ASSOCIATION",
 "elf": null,
 "total": 2896,
 "actives": 2854
@@ -146,7 +146,7 @@
 {
 "forme": "Verejná obchodná spoločnosť",
 "libelle": "Verejná obchodná spoločnosť",
-"categorie": "AUTRE",
+"categorie": "PERSONNES",
 "elf": "5J5Y",
 "total": 2157,
 "actives": 769
@@ -178,7 +178,7 @@
 {
 "forme": "Nezisková organizácia",
 "libelle": "Nezisková organizácia",
-"categorie": "AUTRE",
+"categorie": "ASSOCIATION",
 "elf": "YRIU",
 "total": 1305,
 "actives": 998
@@ -186,7 +186,7 @@
 {
 "forme": "Podnik zahraničnej osoby (organizačná zložka podniku zahraničnej osoby)",
 "libelle": "Podnik zahraničnej osoby (organizačná zložka podniku zahraničnej osoby)",
-"categorie": "AUTRE",
+"categorie": "SUCCURSALE",
 "elf": "J8DW",
 "total": 1157,
 "actives": 10
@@ -226,7 +226,7 @@
 {
 "forme": "Jednoduchá spoločnosť na akcie",
 "libelle": "Jednoduchá spoločnosť na akcie",
-"categorie": "AUTRE",
+"categorie": "ACTIONS",
 "elf": "D18J",
 "total": 725,
 "actives": 691
@@ -234,7 +234,7 @@
 {
 "forme": "Organizačná zložka podniku",
 "libelle": "Organizačná zložka podniku",
-"categorie": "AUTRE",
+"categorie": "SUCCURSALE",
 "elf": "YGN4",
 "total": 580,
 "actives": 8

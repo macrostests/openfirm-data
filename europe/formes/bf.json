@@ -12,7 +12,7 @@
 "libelle": "Personne Morale",
 "categorie": "AUTRE",
 "elf": null,
-"total": 58757,
+"total": 58034,
 "actives": 0
 },
 {
@@ -20,7 +20,7 @@
 "libelle": "SARL",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 941,
+"total": 1624,
 "actives": 0
 },
 {
@@ -28,7 +28,7 @@
 "libelle": "SA",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 63,
+"total": 93,
 "actives": 0
 },
 {
@@ -44,7 +44,15 @@
 "libelle": "SAS",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 4,
+"total": 12,
+"actives": 0
+},
+{
+"forme": "GIE",
+"libelle": "GIE",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 3,
 "actives": 0
 },
 {
@@ -53,14 +61,6 @@
 "categorie": "ACTIONS",
 "elf": null,
 "total": 2,
-"actives": 0
-},
-{
-"forme": "GIE",
-"libelle": "GIE",
-"categorie": "PERSONNES",
-"elf": null,
-"total": 1,
 "actives": 0
 },
 {

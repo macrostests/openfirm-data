@@ -1,11 +1,27 @@
 [
 {
+"forme": "Limited Company",
+"libelle": "Limited Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 9741,
+"actives": 233
+},
+{
+"forme": "Corporation",
+"libelle": "Corporation",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 4844,
+"actives": 25
+},
+{
 "forme": "(société, forme non précisée)",
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 15173,
-"actives": 264
+"total": 587,
+"actives": 21
 },
 {
 "forme": "CDOV",
@@ -16,19 +32,27 @@
 "actives": 34
 },
 {
+"forme": "Limited Liability Company",
+"libelle": "Limited Liability Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 19,
+"actives": 4
+},
+{
 "forme": "8888",
 "libelle": "nan",
 "categorie": "AUTRE",
 "elf": "8888",
-"total": 24,
-"actives": 24
+"total": 5,
+"actives": 5
 },
 {
-"forme": "9999",
-"libelle": "nan",
-"categorie": "AUTRE",
-"elf": "9999",
-"total": 1,
+"forme": "Public Limited Company",
+"libelle": "Public Limited Company",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 2,
 "actives": 1
 },
 {

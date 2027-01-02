@@ -200,8 +200,8 @@
   "placees": 3079496
  },
  "cr": {
-  "actives": 490479,
-  "placees": 164
+  "actives": 555136,
+  "placees": 142
  },
  "cu": {
   "actives": 23650,
@@ -393,7 +393,7 @@
  },
  "hu": {
   "actives": 57164,
-  "placees": 57129
+  "placees": 57119
  },
  "id": {
   "actives": 513585,
@@ -708,8 +708,8 @@
   "placees": 1359
  },
  "pr": {
-  "actives": 130616,
-  "placees": 132
+  "actives": 159882,
+  "placees": 118
  },
  "ps": {
   "actives": 2196,
@@ -888,8 +888,8 @@
   "placees": 0
  },
  "tw": {
-  "actives": 1717222,
-  "placees": 1651963
+  "actives": 1717404,
+  "placees": 1652163
  },
  "tz": {
   "actives": 356944,
@@ -960,7 +960,7 @@
   "placees": 341771
  },
  "us-id": {
-  "actives": 125968,
+  "actives": 151021,
   "placees": 0
  },
  "us-il": {

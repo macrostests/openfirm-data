@@ -4,8 +4,8 @@
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 1148244,
-"actives": 1099447
+"total": 1148240,
+"actives": 1099444
 },
 {
 "forme": "(entreprise individuelle)",
@@ -20,48 +20,48 @@
 "libelle": "Besloten Vennootschap",
 "categorie": "LIMITEE",
 "elf": "3W7E",
-"total": 30891,
-"actives": 29988
+"total": 30905,
+"actives": 30002
 },
 {
 "forme": "Besloten Vennootschap",
 "libelle": "Besloten Vennootschap",
 "categorie": "LIMITEE",
 "elf": "3W7E",
-"total": 29437,
-"actives": 27277
+"total": 29562,
+"actives": 27358
 },
 {
 "forme": "R85P",
 "libelle": "Naamloze vennootschap",
 "categorie": "ACTIONS",
 "elf": "R85P",
-"total": 13711,
-"actives": 12757
+"total": 13712,
+"actives": 12758
 },
 {
 "forme": "N5NT",
 "libelle": "Besloten vennootschap met beperkte aansprakelijkheid",
 "categorie": "LIMITEE",
 "elf": "N5NT",
-"total": 9725,
-"actives": 8599
+"total": 9715,
+"actives": 8589
 },
 {
 "forme": "Vereniging Zonder Winstoogmerk",
 "libelle": "Vereniging Zonder Winstoogmerk",
 "categorie": "ASSOCIATION",
 "elf": "W3WH",
-"total": 6859,
-"actives": 6730
+"total": 6869,
+"actives": 6737
 },
 {
 "forme": "Naamloze Vennootschap",
 "libelle": "Naamloze Vennootschap",
 "categorie": "ACTIONS",
 "elf": "R85P",
-"total": 5648,
-"actives": 5303
+"total": 5686,
+"actives": 5333
 },
 {
 "forme": "W3WH",
@@ -84,8 +84,8 @@
 "libelle": "Commanditaire vennootschap",
 "categorie": "PERSONNES",
 "elf": "MQH3",
-"total": 2307,
-"actives": 2244
+"total": 2306,
+"actives": 2243
 },
 {
 "forme": "Commanditaire vennootschap",
@@ -96,28 +96,28 @@
 "actives": 1590
 },
 {
-"forme": "8888",
-"libelle": "nan",
-"categorie": "AUTRE",
-"elf": "8888",
-"total": 1573,
-"actives": 1127
-},
-{
 "forme": "Vennootschap Onder Firma",
 "libelle": "Vennootschap Onder Firma",
 "categorie": "PERSONNES",
 "elf": "UW1Y",
-"total": 1432,
-"actives": 1309
+"total": 1433,
+"actives": 1310
+},
+{
+"forme": "8888",
+"libelle": "nan",
+"categorie": "AUTRE",
+"elf": "8888",
+"total": 1400,
+"actives": 1004
 },
 {
 "forme": "Commanditaire Vennootschap",
 "libelle": "Commanditaire Vennootschap",
 "categorie": "PERSONNES",
 "elf": "MQH3",
-"total": 969,
-"actives": 684
+"total": 971,
+"actives": 686
 },
 {
 "forme": "LWV6",
@@ -132,8 +132,8 @@
 "libelle": "Vennootschap onder firma",
 "categorie": "PERSONNES",
 "elf": "UW1Y",
-"total": 775,
-"actives": 727
+"total": 774,
+"actives": 726
 },
 {
 "forme": "Vereniging zonder winstoogmerk",
@@ -164,8 +164,8 @@
 "libelle": "Coöperatieve Vennootschap",
 "categorie": "COOPERATIVE",
 "elf": "28FE",
-"total": 348,
-"actives": 324
+"total": 350,
+"actives": 326
 },
 {
 "forme": "Y1Q4",
@@ -272,20 +272,20 @@
 "actives": 49
 },
 {
-"forme": "9999",
-"libelle": "nan",
-"categorie": "AUTRE",
-"elf": "9999",
-"total": 41,
-"actives": 30
-},
-{
 "forme": "C609",
 "libelle": "Eenpersoons besloten vennootschap met beperkte aansprakelijkheid",
 "categorie": "LIMITEE",
 "elf": "C609",
 "total": 39,
 "actives": 31
+},
+{
+"forme": "9999",
+"libelle": "nan",
+"categorie": "AUTRE",
+"elf": "9999",
+"total": 37,
+"actives": 30
 },
 {
 "forme": "KM6O",

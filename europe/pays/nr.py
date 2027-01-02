@@ -75,11 +75,13 @@ def lignes(t):   # tableaux sans traits : colonnes lues par leur position ; les 
 
 
 def lire(R, P, annees, maxi=None, choix=None):
-    import urllib.parse, collections
+    import urllib.parse, collections, time
     outil(); C = collections.Counter(); S = []
     for an in annees:
         c, t, L = liens(P, an)
-        if c != 200 or len(L) < (200 if an < 2027 else 0):
+        if c != 200 and an == max(annees) > 2026:   # page de l'année nouvelle pas encore ouverte
+            continue
+        if c != 200 or len(L) < (200 if an < time.gmtime().tm_year else 0):
             raise RuntimeError(f"page {an} : HTTP {c}, {len(L)} liens")
         for u, nom in L[:maxi]:
             if choix and not re.search(choix, nom):
@@ -118,7 +120,7 @@ def sonde(R):
 
 def recolte(R):
     import datetime
-    P = R.Poli(); S = lire(R, P, range(2024, 2027)); d, lu = table(R, S)
+    P = R.Poli(); S = lire(R, P, range(2024, datetime.date.today().year + 1)); d, lu = table(R, S)
     if len(d) < 300:
         raise RuntimeError("trop peu d'entreprises")
     R.ecrire("nr", R.avec_ancienne("nr", d), {"source": "Republic of Nauru, Government Gazette (nauru.gov.nr)", "licence": "licence non précisée (publication officielle)", "lu_le": lu, "registre": False, "partiel": True,

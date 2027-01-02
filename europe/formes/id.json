@@ -4,15 +4,15 @@
 "libelle": "(sans forme juridique dans la liste)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 354352,
-"actives": 23725
+"total": 356043,
+"actives": 23710
 },
 {
 "forme": "Persekutuan Komanditer (CV)",
 "libelle": "Persekutuan Komanditer (CV)",
 "categorie": "PERSONNES",
 "elf": null,
-"total": 60410,
+"total": 60345,
 "actives": 0
 },
 {
@@ -20,7 +20,7 @@
 "libelle": "Koperasi",
 "categorie": "COOPERATIVE",
 "elf": "72I6",
-"total": 26907,
+"total": 26936,
 "actives": 108
 },
 {
@@ -28,7 +28,7 @@
 "libelle": "Perseroan Terbatas",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 23993,
+"total": 23988,
 "actives": 0
 },
 {
@@ -36,7 +36,7 @@
 "libelle": "(entreprise, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 18173,
+"total": 18149,
 "actives": 0
 },
 {
@@ -44,15 +44,15 @@
 "libelle": "PT",
 "categorie": "LIMITEE",
 "elf": "UD1V",
-"total": 16794,
-"actives": 4530
+"total": 18093,
+"actives": 4545
 },
 {
 "forme": "CV",
 "libelle": "CV",
 "categorie": "PERSONNES",
 "elf": "B8VT",
-"total": 7174,
+"total": 7744,
 "actives": 1643
 },
 {
@@ -60,7 +60,7 @@
 "libelle": "UD",
 "categorie": "INDIVIDUELLE",
 "elf": null,
-"total": 3595,
+"total": 3866,
 "actives": 71
 },
 {
@@ -68,23 +68,23 @@
 "libelle": "Perseroan Terbatas Penanaman Modal Dalam Negeri",
 "categorie": "LIMITEE",
 "elf": "UD1V",
-"total": 853,
-"actives": 815
+"total": 849,
+"actives": 811
 },
 {
 "forme": "(société, forme non précisée)",
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 476,
-"actives": 464
+"total": 473,
+"actives": 461
 },
 {
 "forme": "Yayasan",
 "libelle": "Yayasan",
 "categorie": "FONDATION",
 "elf": "HELT",
-"total": 234,
+"total": 236,
 "actives": 24
 },
 {
@@ -92,7 +92,7 @@
 "libelle": "PD",
 "categorie": "INDIVIDUELLE",
 "elf": null,
-"total": 196,
+"total": 231,
 "actives": 33
 },
 {
@@ -100,15 +100,15 @@
 "libelle": "Perseroan Terbatas Penanaman Modal Asing",
 "categorie": "LIMITEE",
 "elf": "JAJS",
-"total": 178,
-"actives": 175
+"total": 179,
+"actives": 176
 },
 {
 "forme": "BUMDes",
 "libelle": "BUMDes",
 "categorie": "PUBLIC",
 "elf": null,
-"total": 115,
+"total": 124,
 "actives": 6
 },
 {
@@ -124,7 +124,7 @@
 "libelle": "Firma",
 "categorie": "PERSONNES",
 "elf": "BJT3",
-"total": 29,
+"total": 36,
 "actives": 9
 },
 {
