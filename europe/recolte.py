@@ -13562,9 +13562,83 @@ PAYS = {"s2-fraicheur": s2_fraicheur, "s2-lei": s2_lei, "peppol-pays": peppol_pa
         "pe": perou, "ar": argentine, "il": israel, "cl": chili,
         "tw": taiwan, "ec": equateur, "jp": japon, "cy": chypre,
         "py": paraguay, "mx": mexique, "in": inde,
-        "co": colombie, "us-ia": us_ia, "ca-bc": lambda: recent("ca-bc", 25) or ca_bc(), "do": rep_dominicaine, "mt": malte, "md": moldavie2, "jo": jordanie, "sondes": sondes_monde, "th": thailande, "de": allemagne_lei, "de-socle": allemagne, "es": espagne, "pl": pologne, "sondes5": sondes5, "sondes2": sondes2, "sondes3": sondes3, "is": islande, "sondes4": sondes4}
+        "s2-be": lambda: s2_be(), "s2-gr": lambda: s2_gr(), "s2-kr": lambda: s2_kr(), "s2-do": lambda: s2_do(), "co": colombie, "us-ia": us_ia, "ca-bc": lambda: recent("ca-bc", 25) or ca_bc(), "do": rep_dominicaine, "mt": malte, "md": moldavie2, "jo": jordanie, "sondes": sondes_monde, "th": thailande, "de": allemagne_lei, "de-socle": allemagne, "es": espagne, "pl": pologne, "sondes5": sondes5, "sondes2": sondes2, "sondes3": sondes3, "is": islande, "sondes4": sondes4}
 
 _URLOPEN = urllib.request.urlopen   # un fichier de pays peut le remplacer (certificat intermédiaire manquant) : Poli suit alors son choix
+
+
+def s2_base(cc):   # lot « formes » du 2.01.2027 : lecture seule
+    import duckdb
+    r2().download_file("openfirm-site", f"_state/europe/{cc}/entreprises.parquet", f"/tmp/s2-{cc}.parquet"); con = duckdb.connect()
+    con.execute(f"CREATE VIEW b AS SELECT *, trim(regexp_replace(replace(upper(nfc_normalize(CAST(nom AS VARCHAR))), '.', ''), '[^\\p{{L}}\\p{{N}}]+', ' ', 'g')) AS n FROM '/tmp/s2-{cc}.parquet'")
+    return lambda x: con.execute(x).fetchall()
+
+
+def s2_be():
+    P = Poli(1.5); H = "https://huggingface.co"
+    for d in ("companies-directory/belgium-companies-official",):
+        print("[be] fichiers", [(x["path"], x.get("size")) for x in json.loads(get(f"{H}/api/datasets/{d}/tree/main?recursive=true"))], flush=True)
+        t = get(f"{H}/datasets/{d}/raw/main/README.md").decode("utf-8", "replace"); print("[be] README", re.sub(r"\s+", " ", t)[:7000], flush=True)
+    d = ouvert_lire("be"); print("[be]", len(d), {c: (round(float(d[c].ne("").mean()), 3), d[c].nunique()) for c in d.columns}, flush=True)
+    for c in d.columns:
+        if d[c].nunique() < 60:
+            print("[be]", c, d[c].value_counts().head(30).to_dict(), flush=True)
+    q = s2_base("be"); print("[be] base", q("SELECT source, forme_brute IS NULL, coalesce(individuelle, false), count(*), count(date_debut), count(ville), count(activite_brute) FROM b GROUP BY 1, 2, 3 ORDER BY 4 DESC LIMIT 20"), flush=True)
+    print("[be] codes postaux sans forme", q("SELECT left(code_postal, 1), count(*), count(forme_brute) FROM b WHERE NOT coalesce(individuelle, false) GROUP BY 1 ORDER BY 1"), flush=True)
+    print("[be] débuts", q("SELECT split_part(n, ' ', 1), count(*) c FROM b WHERE forme_brute IS NULL AND NOT coalesce(individuelle, false) GROUP BY 1 HAVING count(*) > 400 ORDER BY 2 DESC LIMIT 60"), flush=True)
+    print("[be] fins", q("SELECT regexp_extract(n, '[^ ]+$'), count(*) c FROM b WHERE forme_brute IS NULL AND NOT coalesce(individuelle, false) GROUP BY 1 HAVING count(*) > 400 ORDER BY 2 DESC LIMIT 60"), flush=True)
+    for s in ("kbo", "bce belgium", "belgian companies", "belgium enterprise", "crossroads bank", "belgian company", "staatsblad", "moniteur belge"):
+        try:
+            print("[be] hf", s, [(x["id"], [g for g in x.get("tags", []) if g.startswith(("license", "size"))]) for x in json.loads(get(f"{H}/api/datasets?limit=30&full=true&search={urllib.parse.quote(s)}"))], flush=True)
+        except Exception as e:
+            print("[be] hf", s, type(e).__name__, flush=True)
+        time.sleep(1)
+    for u in ("https://kbopub.economie.fgov.be/robots.txt", "https://www.ejustice.just.fgov.be/robots.txt", "https://kbopub.economie.fgov.be/kbopub/zoeknummerform.html?lang=fr", "https://www.ejustice.just.fgov.be/cgi_tsv/welcome.pl?language=fr", "https://www.ejustice.just.fgov.be/cgi_tsv/list.pl?language=fr&sum_date=2026-12-15&page=1",
+              "https://www.odwb.be/api/explore/v2.1/catalog/datasets?limit=40&where=search(%22bce%20entreprises%22)", "https://opendata.brussels.be/api/explore/v2.1/catalog/datasets?limit=40&where=search(%22entreprises%22)", "https://data.gov.be/fr/search/content?keys=banque-carrefour%20entreprises", "https://data.gov.be/fr/datasets?f%5B0%5D=&search=kbo"):
+        try:
+            c, e, b = P.lire(u); t = b.decode("utf-8", "replace")
+            if t[:1] == "{":
+                print("[be]", u[:80], c, [(x["dataset_id"], (x["metas"]["default"].get("title") or "")[:90], x["metas"]["default"].get("records_count"), x["metas"]["default"].get("license")) for x in json.loads(t).get("results", [])], flush=True)
+            else:
+                print("[be]", u, c, len(t), re.sub(r"\s+", " ", re.sub(r"<script.*?</script>|<style.*?</style>", " ", t, flags=re.S) if "robots" in u else re.sub(r"<script.*?</script>|<style.*?</style>|<[^>]+>", " ", t, flags=re.S))[:900], flush=True)
+        except Exception as e:
+            print("[be]", u[:90], type(e).__name__, str(e)[:120], flush=True)
+
+
+def s2_gr():
+    d = ouvert_lire("gr"); print("[gr]", len(d), {c: (round(float(d[c].ne("").mean()), 3), d[c].nunique()) for c in d.columns}, flush=True)
+    t = get("https://huggingface.co/datasets/companies-directory/greece-companies-official/raw/main/README.md").decode("utf-8", "replace"); print("[gr] README", re.sub(r"\s+", " ", t)[:6000], flush=True)
+    for c in d.columns:
+        if d[c].nunique() < 60:
+            print("[gr]", c, d[c].value_counts().head(30).to_dict(), flush=True)
+    q = s2_base("gr"); S = "forme_brute IS NULL AND lei IS NULL"
+    print("[gr] base", q("SELECT source, forme_brute IS NULL, statut, count(*) FROM b GROUP BY 1, 2, 3 ORDER BY 4 DESC LIMIT 15"), flush=True)
+    print("[gr] mots", q(f"SELECT {S} s, least(len(string_split(n, ' ')), 9), count(*) FROM b GROUP BY 1, 2 ORDER BY 1, 2"), flush=True)
+    print("[gr] numéro : fin", q(f"SELECT right(numero, 3), {S}, count(*) FROM b GROUP BY 1, 2 ORDER BY 3 DESC LIMIT 12"), flush=True)
+    print("[gr] numéro : début", q("SELECT left(numero, 3), count(*), count(forme_brute) FROM b GROUP BY 1 ORDER BY 2 DESC LIMIT 40"), flush=True)
+    for k in range(1, 5):
+        print(f"[gr] mot {k}", q(f"SELECT string_split(n, ' ')[{k}] m, count(*) c FROM b WHERE {S} GROUP BY 1 HAVING c > 900 ORDER BY 2 DESC LIMIT 90"), flush=True)
+    print("[gr] dernier", q(f"SELECT regexp_extract(n, '[^ ]+$') m, count(*) c FROM b WHERE {S} GROUP BY 1 HAVING c > 500 ORDER BY 2 DESC LIMIT 120"), flush=True)
+    print("[gr] mots, 5 et plus", q(f"SELECT m, count(*) c FROM (SELECT unnest(string_split(n, ' ')) m FROM b WHERE {S} AND len(string_split(n, ' ')) > 4) GROUP BY 1 HAVING c > 400 ORDER BY 2 DESC LIMIT 150"), flush=True)
+    print("[gr] signes", q(f"SELECT count(*) FILTER (regexp_matches(nom, '[&\"«]')), count(*) FILTER (regexp_matches(nom, '[0-9]')), count(*) FILTER (regexp_matches(nom, '[A-Za-z]')), count(*) FILTER (regexp_matches(nom, ' [Κκ]αι | - |, ')), count(*) FROM b WHERE {S}"), flush=True)
+
+
+def s2_kr():
+    q = s2_base("kr"); print("[kr] deux chiffres du numéro (4e et 5e)", q("SELECT substr(numero, 4, 2) k, count(*) c, count(*) FILTER (forme_brute = '법인'), count(*) FILTER (forme_brute = '주식회사'), count(*) FILTER (forme_brute = '유한회사'), count(*) FILTER (forme_brute = '개인'), count(*) FILTER (forme_brute NOT IN ('법인', '주식회사', '유한회사', '개인')) FROM b WHERE lei IS NULL AND source NOT LIKE 'GLEIF%' GROUP BY 1 HAVING c > 60 ORDER BY 2 DESC LIMIT 70"), flush=True)
+    for e in ("right(trim(nom), 1)", "right(trim(nom), 2)", "right(trim(nom), 3)", "right(trim(nom), 4)", "left(trim(nom), 1)", "left(trim(nom), 2)", "left(trim(nom), 3)", "left(trim(nom), 4)", "regexp_extract(trim(nom), '[(（][^)）]{1,8}[)）]')"):
+        print("[kr]", e, q(f"SELECT {e} k, count(*) c FROM b WHERE forme_brute = '법인' GROUP BY 1 HAVING c >= 60 ORDER BY 2 DESC LIMIT 70"), flush=True)
+    print("[kr] activités", q("SELECT activite_brute, count(*) c FROM b WHERE forme_brute = '법인' GROUP BY 1 ORDER BY 2 DESC LIMIT 40"), flush=True)
+    print("[kr] longueur", q("SELECT least(length(nom), 25), count(*) c, count(*) FILTER (forme_brute = '법인') FROM b GROUP BY 1 ORDER BY 1"), flush=True)
+
+
+def s2_do():
+    q = s2_base("do"); F = "forme_brute = 'PERSONA JURIDICA'"
+    print("[do] numéro", q(f"SELECT left(numero, 1) k, length(numero), forme_brute, count(*) c FROM b GROUP BY 1, 2, 3 HAVING c > 20 ORDER BY 1, 4 DESC"), flush=True)
+    print("[do] numéro 3", q(f"SELECT left(numero, 3) k, count(*) c, count(*) FILTER ({F}), count(*) FILTER (forme_brute IN ('SRL', 'SA', 'EIRL', 'SAS')), count(*) FILTER (forme_brute IN ('ASOCIACION', 'FUNDACION O IGLESIA', 'COOPERATIVA')), count(*) FILTER (forme_brute = 'ENTIDAD PUBLICA') FROM b GROUP BY 1 HAVING c > 300 ORDER BY 1"), flush=True)
+    print("[do] activités", q(f"SELECT left(numero, 1), activite_brute, count(*) c FROM b WHERE {F} GROUP BY 1, 2 ORDER BY 3 DESC LIMIT 60"), flush=True)
+    for p in ("1", "4", "5"):
+        for e in ("split_part(n, ' ', 1)", "array_to_string(string_split(n, ' ')[:2], ' ')", "regexp_extract(n, '[^ ]+$')", "regexp_extract(n, '[^ ]+ [^ ]+$')"):
+            print("[do]", p, e, q(f"SELECT {e} k, count(*) c FROM b WHERE {F} AND left(numero, 1) = '{p}' GROUP BY 1 HAVING c >= 40 ORDER BY 2 DESC LIMIT 60"), flush=True)
 
 
 class Refus(Exception):
