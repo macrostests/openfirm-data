@@ -13546,7 +13546,34 @@ def s2_lei():   # 2.01.2027 : pourquoi certains LEI ne sont pas reliés (comptes
         os.remove(f)
 
 
-PAYS = {"s2-fraicheur": s2_fraicheur, "s2-lei": s2_lei, "peppol-pays": peppol_pays, "sondes240": sondes240, "sondes239": sondes239, "sondes238": sondes238, "sondes237": sondes237, "sondes236": sondes236, "peppol": peppol, 
+def s2_roumanie():
+    """2.01.2027 : Roumanie, Lituanie, Paraguay, Floride : fichiers gardés dans R2 et sources ouvertes (clés, formes et comptes seulement, rien n'est écrit)."""
+    import duckdb
+    for p in ("ro/", "ro-", "lt/", "lt-", "py/", "py-", "us-fl/", "us-fl-", "relais"):
+        for pg in r2().get_paginator("list_objects_v2").paginate(Bucket="openfirm-site", Prefix="_state/europe/" + p):
+            for o in pg.get("Contents", [])[:60]:
+                print(f"[r2] {o['Key'][14:]} {o['Size'] // 1000} ko {o['LastModified']:%Y-%m-%d}", flush=True)
+    for cc in ("ro", "lt", "py", "us-fl"):
+        print(f"[{cc}] {r2_json(cc + '/stats.json')}", flush=True)
+        try:
+            f = f"/tmp/b-{cc}.parquet"; r2().download_file("openfirm-site", f"_state/europe/{cc}/entreprises.parquet", f); C = [c[0] for c in duckdb.sql(f"DESCRIBE SELECT * FROM '{f}'").fetchall()]
+            print(f"[{cc}] remplis", dict(zip(C, duckdb.sql("SELECT " + ", ".join(f'round(100.0*count("{c}")/count(*),1)' for c in C) + f" FROM '{f}'").fetchone())), flush=True)
+            print(f"[{cc}]", duckdb.sql(f"SELECT coalesce(individuelle,false) i, statut, count(*) n FROM '{f}' GROUP BY ALL ORDER BY n DESC").fetchall(), flush=True)
+        except Exception as e:
+            print(f"[{cc}] {type(e).__name__} {str(e)[:150]}", flush=True)
+    for nom, q in (("eu-ro", "onrc firme"), ("eu-ro2", "Registrul Comertului"), ("eu-ro3", "situatii financiare"), ("eu-lt", "Juridinių asmenų registras"), ("eu-lt2", "draudėjai")):
+        b, h, d = voir(nom, "https://data.europa.eu/api/hub/search/search?" + urllib.parse.urlencode({"q": q, "limit": 12, "filter": "dataset", "facets": json.dumps({"country": [nom[3:5]]})}))
+        for x in (json.loads(b)["result"]["results"] if b else []):
+            t = x.get("title") or {}; print(f"[{nom}] {str(t.get('en') or list(t.values())[:1])[:110]} ; {str(x.get('modified'))[:10]} ; {[(str((y.get('download_url') or y.get('access_url') or [''])[0])[:170]) for y in x.get('distributions', [])[:5]]}", flush=True)
+    grouper([("ro-portail", ["https://data.gov.ro/api/3/action/package_search?q=onrc&rows=5"]), ("ro-onrc", ["https://www.onrc.ro/index.php/ro/statistici"]),
+             ("ro-anaf", ["https://static.anaf.ro/static/10/Anaf/Informatii_R/Servicii_web/servicii_sincron.html"]), ("ro-mf", ["https://mfinante.gov.ro/apps/infocodfiscal.html"]),
+             ("lt-sodra", ["https://atvira.sodra.lt/imones/rinkiniai/index.html"]), ("lt-portail", ["https://data.gov.lt/"]), ("lt-get", ["https://get.data.gov.lt/"]), ("lt-rc", ["https://www.registrucentras.lt/p/1094"]),
+             ("lt-vmi", ["https://www.vmi.lt/evmi/atviri-duomenys"]), ("lt-stat", ["https://open-data-ls-osp-sdg.hub.arcgis.com/"]),
+             ("py-datos", ["https://www.datos.gov.py/", "https://www.contrataciones.gov.py/datos/"]), ("fl-page", ["https://dos.fl.gov/sunbiz/other-services/data-downloads/quarterly-data/"])])
+    b, h, d = voir("ro-tva", "https://webservicesp.anaf.ro/robots.txt"); print("[ro-tva] robots", (b or b"")[:300], flush=True)
+
+
+PAYS = {"s2-ro": s2_roumanie, "s2-fraicheur": s2_fraicheur, "s2-lei": s2_lei, "peppol-pays": peppol_pays, "sondes240": sondes240, "sondes239": sondes239, "sondes238": sondes238, "sondes237": sondes237, "sondes236": sondes236, "peppol": peppol, 
     "za": afrique_du_sud, "jo": jordanie,
     "sondes134": sondes134,
     "my": malaisie, "ted-hr": lambda: ted("hr"),
