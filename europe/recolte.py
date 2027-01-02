@@ -13385,6 +13385,58 @@ def sondes239():   # 30.12 : Bénin, où mènent l'annuaire et les tableaux de b
             print(f"[bj] {u} {type(e).__name__} {str(e)[:100]}", flush=True)
 
 
+def s2_ar():   # 2.01 : Argentine, situation : fichier public de l'ARCA (condición tributaria, un CUIT par ligne) et entités de l'IGJ (bajas). Comptes seulement
+    import collections
+    P = Poli(1.5); r2().download_file("openfirm-site", "_state/europe/ar/entreprises.parquet", "/tmp/ar.parquet"); b = pd.read_parquet("/tmp/ar.parquet"); c = b["numero"].fillna("").astype(str).str.replace(r"\D", "", regex=True)
+    print(f"[ar] base {len(b)} ; numéros {b['numero'].astype(str).str.replace(r'[0-9]', '9', regex=True).value_counts().head(5).to_dict()} ; débuts {c.str[:2].value_counts().head(8).to_dict()} ; formes {b['forme_brute'].value_counts().head(20).to_dict()}", flush=True); S = set(c)
+    try:
+        U = "https://www.afip.gob.ar/genericos/cInscripcion/archivos/SINapellidoNombreDenominacion.zip"; k, h, x = P.lire(U, timeout=900); print(f"[ar] ARCA {k} {len(x)} o ; {h.get('Last-Modified')}", flush=True)
+        with zipfile.ZipFile(io.BytesIO(x)) as q:
+            for i in q.infolist():
+                print(f"[ar] {i.filename} {i.file_size} o ; {i.date_time}", flush=True); n = 0; L = collections.Counter(); T = collections.Counter(); V = collections.Counter(); D = collections.Counter(); vus = set()
+                for l in q.open(i):
+                    l = l.decode("latin-1").rstrip("\r\n"); n += 1; L[len(l)] += 1
+                    if l[:2] in ("30", "33", "34"):
+                        D[l[:2]] += 1; T[l[11:].strip()] += 1
+                        if l[:11] in S:
+                            vus.add(l[:11]); V[l[11:].strip()] += 1
+                print(f"[ar] {n} lignes ; longueurs {L.most_common(4)} ; personnes morales {dict(D)} ; dans la base {len(vus)} ; codes de toutes {T.most_common(25)} ; codes de la base {V.most_common(40)}", flush=True)
+                v = c.isin(vus); a = b["date_debut"].fillna("").str[:3]; print(f"[ar] trouvées par décennie {pd.crosstab(a, v).to_dict('index')}", flush=True); print(f"[ar] trouvées par forme {pd.crosstab(b['forme_brute'], v).sort_values(False, ascending=False).head(20).to_dict('index')}", flush=True)
+    except Exception as e:
+        print(f"[ar] ARCA : {type(e).__name__} {str(e)[:200]}", flush=True)
+    try:
+        for m in ("igj", "sociedades", "baja", "personas juridicas"):
+            j = json.loads(P.lire("https://datos.jus.gob.ar/api/3/action/package_search?rows=20&q=" + urllib.parse.quote(m))[2])["result"]
+            for p in j["results"]:
+                print(f"[ar] {m} : {p['name']} | {p.get('license_title')} | {[(r.get('name'), r.get('format'), (r.get('last_modified') or r.get('created') or '')[:10], r.get('url')) for r in p['resources'][:4]]}", flush=True)
+    except Exception as e:
+        print(f"[ar] IGJ : {type(e).__name__} {str(e)[:200]}", flush=True)
+
+
+def s2_sit():   # 2.01 : situation : Albanie, Philippines, New Jersey, Zambie : catalogues officiels et listes publiques. Liens et comptes seulement
+    import html as H
+    P = Poli(2.0)
+    def page(nom, u, mot):
+        try:
+            k, h, x = P.lire(u, timeout=60); t = x.decode("utf-8", "replace"); l = sorted({(urllib.parse.urljoin(u, H.unescape(a)), re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", b)).strip()[:90]) for a, b in re.findall(r'(?s)<a[^>]+href=["\']([^"\']+)["\'][^>]*>(.*?)</a>', t)}); print(f"[{nom}] {u} {k} {len(x)} o, {h.get('Content-Type')} ; {len(l)} liens ; {[z for z in l if re.search(mot, z[0] + z[1], re.I)][:60]}", flush=True)
+        except Exception as e:
+            print(f"[{nom}] {u} : {type(e).__name__} {str(e)[:150]}", flush=True)
+    M = "regjist|aktiv|pasiv|tatimpagues|lista|open|te-dhena|csv|xls"
+    for u in ("https://qkb.gov.al/", "https://www.qkb.gov.al/", "https://www.tatime.gov.al/", "https://opendata.gov.al/", "https://www.instat.gov.al/al/temat/industria-tregtia-dhe-sherbimet/regjistri-statistikor-i-ndermarrjeve/"):
+        page("al", u, M)
+    for u in ("https://pacra.org.zm/notices", "https://pacra.org.zm/publications", "https://pacra.org.zm/archives", "https://www.pacra.org.zm/"):
+        page("zm", u, "dereg|strik|struck|compan|notice|list|journal")
+    for u in ("https://www.sec.gov.ph/", "https://sec.gov.ph/?p=121362", "https://www.sec.gov.ph/?p=26917", "https://sec.gov.ph/?p=124727", "https://sec.gov.ph/?p=125408", "https://sec.gov.ph/?p=125404"):
+        page("ph", u, "revo|suspen|delinq|list|registered")
+    for d in ("data.nj.gov", "data.nj.gov&search_context=data.nj.gov"):
+        for m in ("business entity", "revoked", "corporation", "business registration", "contractor"):
+            try:
+                j = json.loads(P.lire(f"https://api.us.socrata.com/api/catalog/v1?limit=25&domains={d}&q=" + urllib.parse.quote(m))[2]); print(f"[us-nj] {m} : {[(r['resource']['name'][:80], r['resource']['id'], r['resource']['updatedAt'][:10]) for r in j['results']]}", flush=True)
+            except Exception as e:
+                print(f"[us-nj] {type(e).__name__} {str(e)[:150]}", flush=True)
+        break
+
+
 def sondes240():   # 30.12 : Peppol face à nos bases partielles : formes des numéros (chiffres remplacés par 9) et recouvrement ; Bénin : interface de l'annuaire
     import collections
     r2().download_file("openfirm-site", "_state/europe/relais/peppol.parquet", "/tmp/pp.parquet"); q = pd.read_parquet("/tmp/pp.parquet"); F = lambda s: collections.Counter(s.fillna("").astype(str).str.replace(r"[0-9]", "9", regex=True).str.replace(r"[A-Za-z]", "a", regex=True).str[:24]).most_common(5)
@@ -13586,7 +13638,7 @@ PAYS = {"s2-ro": s2_roumanie, "s2-fraicheur": s2_fraicheur, "s2-lei": s2_lei, "p
         "sg": singapour, "ca": canada, "lts": lituanie_sonde,
         "brs": bresil_sonde, "aus": australie_sonde, "au": australie, "br": bresil,
         "us-ny": us_ny_tout, "us-co": us_co, "us-or": us_or, "us-ct": us_ct,
-        "pe": perou, "ar": argentine, "il": israel, "cl": chili,
+        "pe": perou, "ar": argentine, "s2-ar": s2_ar, "s2-sit": s2_sit, "il": israel, "cl": chili,
         "tw": taiwan, "ec": equateur, "jp": japon, "cy": chypre,
         "py": paraguay, "mx": mexique, "in": inde,
         "s2-be": lambda: s2_be(), "s2-gr": lambda: s2_gr(), "s2-kr": lambda: s2_kr(), "s2-do": lambda: s2_do(), "co": colombie, "us-ia": us_ia, "ca-bc": lambda: recent("ca-bc", 25) or ca_bc(), "do": rep_dominicaine, "mt": malte, "md": moldavie2, "jo": jordanie, "sondes": sondes_monde, "th": thailande, "de": allemagne_lei, "de-socle": allemagne, "es": espagne, "pl": pologne, "sondes5": sondes5, "sondes2": sondes2, "sondes3": sondes3, "is": islande, "sondes4": sondes4}
