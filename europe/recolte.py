@@ -178,6 +178,7 @@ def marquer_individuelles(cc, df):
 # 30.12 (Louis : « On doit avoir toutes les informations extractables et après on choisit ce qu'on met ») : champs utiles que la base commune ne garde pas, dans <pays>/details.parquet.
 # Sociétés seulement : jamais une entreprise individuelle, ni dirigeant, agent, téléphone ou adresse électronique. Plusieurs colonnes pour un champ : réunies dans l'ordre.
 CHAMPS = {
+    "us-ak": {"adresse": ["entityphysaddress1"], "region": ["entityphysstateprovince"], "pays_adresse": ["entityphyscountry"], "juridiction": ["homestate"], "pays_origine": ["homecountry"], "duree_jusqu_au": ["durationexpiration"], "rapport_attendu": ["nextbrduedate"], "nom_commercial": ["assumedname"]},
     "us-de": {"adresse": ["address 1", "address 2"], "region": ["state"], "nom_commercial": ["trade name"]},
     "ar": {"adresse": ["dom legal calle", "dom legal numero", "dom legal piso", "dom legal departamento"], "region": ["dom legal provincia"], "adresse_fiscale": ["dom fiscal calle", "dom fiscal numero", "dom fiscal cp", "dom fiscal localidad", "dom fiscal provincia"], "activite_libelle": ["actividad descripcion"], "numero_inscription": ["numero inscripcion"], "maj": ["fecha hora actualizacion"]},
     "do": {"nom_commercial": ["comercial"], "regime": ["regimen"]},
@@ -2543,7 +2544,7 @@ def us_pa():   # 22.12 : Pennsylvania Department of State ; une ligne par dirige
 def us_ak():   # 22.12 : Alaska, fichier quotidien des sociétés (commerce.alaska.gov)
     z = "/tmp/ak.csv"; telecharger("https://www.commerce.alaska.gov/cbp/DBDownloads/CorporationsDownload.CSV", z)
     d = pd.read_csv(z, dtype=str, encoding="utf-8", encoding_errors="replace", on_bad_lines="skip",
-                    usecols=["CORPTYPE", "ENTITYNUMBER", "LEGALNAME", "STATUS", "AKFORMEDDATE", "ENTITYPHYSCITY", "ENTITYPHYSZIP", "ENTITYMAILINGCITY", "ENTITYMAILINGZIP"]); os.remove(z)
+                    usecols=lambda c: c in ("CORPTYPE", "ENTITYNUMBER", "LEGALNAME", "STATUS", "AKFORMEDDATE", "ENTITYPHYSCITY", "ENTITYPHYSZIP", "ENTITYMAILINGCITY", "ENTITYMAILINGZIP", "ENTITYPHYSADDRESS1", "ENTITYPHYSSTATEPROVINCE", "ENTITYPHYSCOUNTRY", "HOMESTATE", "HOMECOUNTRY", "DURATIONEXPIRATION", "NEXTBRDUEDATE", "ASSUMEDNAME")); os.remove(z)
     d["ville"] = d["ENTITYPHYSCITY"].fillna(d["ENTITYMAILINGCITY"]); d["cpost"] = d["ENTITYPHYSZIP"].fillna(d["ENTITYMAILINGZIP"])
     d = d.drop_duplicates("ENTITYNUMBER")
     generique("us-ak", d, source="Alaska Division of Corporations (Corporations Download)", licence="données publiques de l'État de l'Alaska",
@@ -12576,6 +12577,8 @@ def illinois():   # 28.12 : Illinois, accord de Louis (carte du 28.12, 21 h 16).
         telecharger(f"https://github.com/fgregg/il-corporate-filings/releases/download/nightly/{n}.zip", "/tmp/il.zip"); z = zipfile.ZipFile("/tmp/il.zip"); llc = n == "llc"
         lire = lambda f, c: pd.read_csv(z.open(f), dtype=str, usecols=c, on_bad_lines="skip", encoding_errors="replace").drop_duplicates("file_number")
         a = lire(mst, ["file_number", "status_code", "organized_date", "status_date", "records_off_city", "records_off_zip"] if llc else ["file_number", "incorp_date", "status"])
+        ent = list(pd.read_csv(z.open(mst), dtype=str, nrows=0).columns); print(f"[il] {n} : colonnes {ent} ; fichiers {[(i.filename, i.file_size // 1000000) for i in z.infolist()]}", flush=True)   # 2.01.2027 : champs en plus ; jamais ceux d'un président, d'un secrétaire, d'un gérant ou d'un agent
+        XC = {k: v for k, v in {"records_off_street": "x_adresse", "records_off_juris": "x_region", "juris_organized": "x_juridiction", "state_code": "x_juridiction", "purpose_code": "x_code_but", "corp_intent": "x_code_but", "type_corp": "x_code_type", "status_date": "x_situation_du", "trans_date": "x_situation_du"}.items() if k in ent}; xd = lire(mst, ["file_number", *XC]).rename(columns=XC)
         d = lire(nam, ["file_number", "name"]).merge(a, on="file_number", how="left").merge(lire(arp, ["file_number", an]), on="file_number", how="left"); z.close(); os.remove("/tmp/il.zip")
         d["code"] = d["status_code" if llc else "status"].fillna("?"); rec = d[an].fillna("").isin(["2022", "2023", "2024"])
         t = pd.DataFrame({"c": d["code"], "r": rec}).groupby("c").agg(n=("r", "size"), recent=("r", "mean")).round(3)
@@ -12584,8 +12587,10 @@ def illinois():   # 28.12 : Illinois, accord de Louis (carte du 28.12, 21 h 16).
         o = pd.DataFrame({"numero": ("LLC-" if llc else "CORP-") + d["file_number"], "numero_registre": d["file_number"], "nom": d["name"].str.strip(), "forme_brute": "Limited liability company" if llc else "Corporation", "statut": d["code"].map(lambda c: "actif" if c in vifs else ("radie" if c in morts else "autre")), "date_debut": d["organized_date" if llc else "incorp_date"], "date_fin": None})
         if llc:
             o["date_fin"] = d["status_date"].where(o["statut"].eq("radie")); o["ville"] = d["records_off_city"].str.strip(); o["code_postal"] = d["records_off_zip"].str[:5]
-        M.append(o)
+        o["x_code_situation"] = d["code"].values; o = o.merge(xd.rename(columns={"file_number": "numero_registre"}), on="numero_registre", how="left"); M.append(o)
     d = pd.concat(M, ignore_index=True); d = d[d["nom"].fillna("").str.len().gt(1)].copy()
+    for c in [c for c in d if c.startswith("x_")]:
+        print(f"[il] {c} : {100 * d[c].notna().mean():.0f} % ; {d[c].value_counts().head(8).to_dict() if c != 'x_adresse' else ''}", flush=True)
     for c in ("date_debut", "date_fin"):
         d[c] = d[c].where(d[c].fillna("").str.match(r"(?:1[6-9]|20)[0-9]{2}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])$"))
     d["pays"] = "us-il"; d["id"] = "us-il:" + d["numero"]; d["date_fin"] = d["date_fin"].where(d["date_fin"].fillna("") <= "2023-11-15"); d["source"] = "Illinois Secretary of State, fichiers publics du 15.11.2023 (copie du projet il-corporate-filings)"; d["licence"] = "registre public de l'État, licence de la copie non précisée"
