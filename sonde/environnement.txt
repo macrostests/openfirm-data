@@ -1,0 +1,64 @@
+L https://union-registry-data.ec.europa.eu/report/welcome .
+X https://climate.ec.europa.eu/document/download/f7de3320-ca3d-43d1-afd4-bf0b5d3d355f_en?filename=compliance_2025_code_en.xlsx
+X https://climate.ec.europa.eu/document/download/53018483-62b3-499e-9ab9-b4a831cc44f4_en?filename=verified_emissions_2025_en.xlsx
+X https://climate.ec.europa.eu/document/download/ab2c1214-decb-40bc-bb0d-d37f080bdebd_en?filename=policy_ets_registry_operators_ets_en.xlsx
+L https://sdi.eea.europa.eu/catalogue/srv/api/records/9405f714-8015-4b5b-a63c-280b82861b3d (?i)datashare|download|licen|creative|attachments
+T https://sdi.eea.europa.eu/catalogue/srv/api/records/9405f714-8015-4b5b-a63c-280b82861b3d
+L https://industry.eea.europa.eu/industrial-emissions/download (?i)csv|zip|datashare|download
+L https://echo.epa.gov/tools/data-downloads (?i)zip|summary
+H https://echo.epa.gov/files/echodownloads/echo_exporter.zip
+L https://www.epa.gov/ghgreporting/data-sets (?i)xls|zip|csv
+L https://www.epa.gov/frs/epa-state-combined-csv-download-files (?i)zip|csv
+H https://data.epa.gov/efservice/downloads/tri/mv_tri_basic_download/2024_US/csv
+L https://www.osha.gov/Establishment-Specific-Injury-and-Illness-Data (?i)zip|csv|xls|pdf
+L https://cer.gov.au/document/greenhouse-and-energy-information-registered-corporation-2024-25-0 (?i)csv|asset|download
+H https://cer.gov.au/document/greenhouse-and-energy-information-registered-corporation-2024-25-0
+T https://cer.gov.au/copyright
+L https://cer.gov.au/markets/reports-and-data/safeguard-data/2024-25-baselines-and-emissions-data (?i)document
+L https://cer.gov.au/markets/reports-and-data/nger-reporting-data-and-registers (?i)corporate|highlights|20\d\d
+C https://data.gov.au/data/api/3/action/package_search?q=title:%22National%20Pollutant%20Inventory%22&rows=5
+H https://publicstorage.data.env.service.ec.europa.eu/ecolabel/exports/most-recent-export.csv
+L https://environmental-data.ec.europa.eu/ecolabel/index.html (?i)legal|licen|data\.europa|export|csv
+L https://webgate.ec.europa.eu/emas2/public/registration/list (?i).
+L https://green-forum.ec.europa.eu/green-business/emas/emas-register_en (?i)emas2|xls|csv|export
+T https://commission.europa.eu/legal-notice_en
+L https://www.marktstammdatenregister.de/MaStR/Datendownload (?i)zip|lizenz|pdf
+T https://www.marktstammdatenregister.de/MaStR/Datendownload
+L https://reports.view-emissions-trading-registry.service.gov.uk/ets-reports.html (?i).
+C https://open.canada.ca/data/api/3/action/package_show?id=a8ba14b7-7f23-462a-bdbb-83b0ef629823
+C https://open.canada.ca/data/api/3/action/package_show?id=40e01423-7728-429c-ac9d-2954385ccdfb
+C https://open.canada.ca/data/api/3/action/package_show?id=1fb7d8d4-7713-4ec6-b957-4a882a84fed3
+J https://datosretc.mma.gob.cl/api/3/action/package_list
+C https://datosretc.mma.gob.cl/api/3/action/package_search?rows=60
+J https://dadosabertos.ibama.gov.br/api/3/action/package_list
+C https://dadosabertos.ibama.gov.br/api/3/action/package_search?rows=80
+L https://policies.env.go.jp/earth/ghg-santeikohyo/result.html (?i)xls|zip|csv|result
+L https://ghg-santeikohyo.env.go.jp/result (?i)xls|zip|csv|result
+L https://eegs.env.go.jp/ghg-santeikohyo-result/ .
+C https://www.datos.gob.mx/api/3/action/package_search?q=RETC&rows=10
+L https://www.gob.mx/semarnat/acciones-y-programas/registro-de-emisiones-y-transferencia-de-contaminantes-retc (?i)csv|xls|zip|retc
+J https://www.saferproducts.gov/RestWebServices/Recall?format=json&RecallDateStart=2026-11-01
+J https://api.fda.gov/download.json
+L https://www.nhtsa.gov/nhtsa-datasets-and-apis (?i)zip|txt
+H https://static.nhtsa.gov/odi/ffdd/rcl/RCL.txt
+H https://static.nhtsa.gov/odi/ffdd/rcl/FLAT_RCL_POST_2010.zip
+J https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/rappelconso-v2-gtin-espaces/records?limit=1
+X https://www.ema.europa.eu/en/documents/report/medicines-output-medicines-report_en.xlsx
+T https://www.ema.europa.eu/en/about-us/about-website/legal-notice
+L https://www.faa.gov/licenses_certificates/aircraft_certification/aircraft_registry/releasable_aircraft_download (?i)zip|pdf
+H https://registry.faa.gov/database/ReleasableAircraft.zip
+L https://www.eia.gov/electricity/data/eia860/ (?i)zip
+H https://fichiers-publics.agriculture.gouv.fr/dgal/ListesOfficielles/SSA1_ACTIV_GEN.txt
+J https://www.data.gouv.fr/api/1/datasets/?q=installations+class%C3%A9es+ICPE+siret&page_size=8
+J https://www.data.gouv.fr/api/1/datasets/?q=registre+des+emissions+polluantes&page_size=8
+L https://www.georisques.gouv.fr/donnees/bases-de-donnees/registre-des-emissions-polluantes (?i)zip|csv|irep
+L https://www.georisques.gouv.fr/donnees/bases-de-donnees/installations-industrielles (?i)zip|csv|icpe
+H https://files.georisques.fr/irep/2023.zip
+C https://dadosabertos.aneel.gov.br/api/3/action/package_search?q=CNPJ&rows=40
+C https://data.food.gov.uk/catalog/api/3/action/package_show?id=approved-establishments
+J https://environment.data.gov.uk/public-register/api/search?name-search=water&_limit=1
+L https://environment.data.gov.uk/public-register/view/index (?i)download|api|csv
+L https://mrv.emsa.europa.eu/ .
+L https://www.caa.co.uk/data-and-analysis/ (?i)airline|csv
+L https://www.fsis.usda.gov/inspection/establishments/meat-poultry-and-egg-product-inspection-directory (?i)csv|xls|zip
+L https://www.norskeutslipp.no/en/Frontpage/ (?i)download|csv|xls|list
