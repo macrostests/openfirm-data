@@ -32,12 +32,20 @@
 "actives": 21358
 },
 {
+"forme": "GmbH",
+"libelle": "GmbH",
+"categorie": "LIMITEE",
+"elf": "AXSB",
+"total": 9590,
+"actives": 9590
+},
+{
 "forme": "(société, forme non précisée)",
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 16072,
-"actives": 14297
+"total": 6369,
+"actives": 4594
 },
 {
 "forme": "AXSB",
@@ -176,12 +184,44 @@
 "actives": 33
 },
 {
+"forme": "PartG",
+"libelle": "PartG",
+"categorie": "AUTRE",
+"elf": null,
+"total": 34,
+"actives": 34
+},
+{
+"forme": "OHG",
+"libelle": "OHG",
+"categorie": "AUTRE",
+"elf": "GVPD",
+"total": 29,
+"actives": 29
+},
+{
+"forme": "KG",
+"libelle": "KG",
+"categorie": "AUTRE",
+"elf": "ONF1",
+"total": 24,
+"actives": 24
+},
+{
 "forme": "JQOI",
 "libelle": "Sparkasse",
 "categorie": "AUTRE",
 "elf": "JQOI",
 "total": 19,
 "actives": 18
+},
+{
+"forme": "eG",
+"libelle": "eG",
+"categorie": "AUTRE",
+"elf": null,
+"total": 17,
+"actives": 17
 },
 {
 "forme": "O65B",
@@ -216,6 +256,22 @@
 "actives": 6
 },
 {
+"forme": "e.K.",
+"libelle": "e.K.",
+"categorie": "AUTRE",
+"elf": null,
+"total": 5,
+"actives": 5
+},
+{
+"forme": "UG",
+"libelle": "UG",
+"categorie": "AUTRE",
+"elf": null,
+"total": 4,
+"actives": 4
+},
+{
 "forme": "H0PO",
 "libelle": "Private Limited Company",
 "categorie": "LIMITEE",
@@ -230,6 +286,14 @@
 "elf": "SGST",
 "total": 2,
 "actives": 2
+},
+{
+"forme": "GVPD",
+"libelle": "Offene Handelsgesellschaft",
+"categorie": "AUTRE",
+"elf": "GVPD",
+"total": 2,
+"actives": 0
 },
 {
 "forme": "2HBR",
@@ -248,14 +312,6 @@
 "actives": 2
 },
 {
-"forme": "GVPD",
-"libelle": "Offene Handelsgesellschaft",
-"categorie": "AUTRE",
-"elf": "GVPD",
-"total": 2,
-"actives": 0
-},
-{
 "forme": "K65D",
 "libelle": "SA à conseil d'administration (s.a.i.)",
 "categorie": "ACTIONS",
@@ -264,26 +320,18 @@
 "actives": 2
 },
 {
+"forme": "BCSV",
+"libelle": "Flexible Kapitalgesellschaft",
+"categorie": "AUTRE",
+"elf": "BCSV",
+"total": 1,
+"actives": 1
+},
+{
 "forme": "DM88",
 "libelle": "Europäische wirtschaftliche Interessenvereinigung",
 "categorie": "AUTRE",
 "elf": "DM88",
-"total": 1,
-"actives": 1
-},
-{
-"forme": "BPLS",
-"libelle": "Uždarosios akcinės bendrovės",
-"categorie": "AUTRE",
-"elf": "BPLS",
-"total": 1,
-"actives": 1
-},
-{
-"forme": "69H1",
-"libelle": "Europäische Genossenschaft (SCE)",
-"categorie": "COOPERATIVE",
-"elf": "69H1",
 "total": 1,
 "actives": 1
 },
@@ -296,14 +344,6 @@
 "actives": 1
 },
 {
-"forme": "BCSV",
-"libelle": "Flexible Kapitalgesellschaft",
-"categorie": "AUTRE",
-"elf": "BCSV",
-"total": 1,
-"actives": 1
-},
-{
 "forme": "B5PM",
 "libelle": "naamloze vennootschap",
 "categorie": "ACTIONS",
@@ -312,10 +352,18 @@
 "actives": 1
 },
 {
-"forme": "JUHG",
-"libelle": "Offene Erwerbsgesellschaft",
+"forme": "69H1",
+"libelle": "Europäische Genossenschaft (SCE)",
+"categorie": "COOPERATIVE",
+"elf": "69H1",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "BPLS",
+"libelle": "Uždarosios akcinės bendrovės",
 "categorie": "AUTRE",
-"elf": "JUHG",
+"elf": "BPLS",
 "total": 1,
 "actives": 1
 },
@@ -324,6 +372,14 @@
 "libelle": "Sociedad de Responsabilidad Limitada",
 "categorie": "LIMITEE",
 "elf": "DP3Q",
+"total": 1,
+"actives": 1
+},
+{
+"forme": "JUHG",
+"libelle": "Offene Erwerbsgesellschaft",
+"categorie": "AUTRE",
+"elf": "JUHG",
 "total": 1,
 "actives": 1
 },
@@ -360,19 +416,19 @@
 "actives": 1
 },
 {
-"forme": "V44D",
-"libelle": "stichting",
-"categorie": "FONDATION",
-"elf": "V44D",
-"total": 1,
-"actives": 1
-},
-{
 "forme": "W2NK",
 "libelle": "Anónimi Etería",
 "categorie": "ACTIONS",
 "elf": "W2NK",
 "total": 1,
 "actives": 0
+},
+{
+"forme": "V44D",
+"libelle": "stichting",
+"categorie": "FONDATION",
+"elf": "V44D",
+"total": 1,
+"actives": 1
 }
 ]

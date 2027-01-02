@@ -12,7 +12,7 @@
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 55948,
+"total": 55938,
 "actives": 44
 },
 {
@@ -28,7 +28,7 @@
 "libelle": "Stichting",
 "categorie": "FONDATION",
 "elf": "1T06",
-"total": 16184,
+"total": 16185,
 "actives": 0
 },
 {
@@ -96,20 +96,20 @@
 "actives": 13
 },
 {
+"forme": "Naamloze Vennootschap",
+"libelle": "Naamloze Vennootschap",
+"categorie": "ACTIONS",
+"elf": "36AO",
+"total": 6,
+"actives": 0
+},
+{
 "forme": "1T06",
 "libelle": "Stichting",
 "categorie": "FONDATION",
 "elf": "1T06",
 "total": 6,
 "actives": 2
-},
-{
-"forme": "ZKTC",
-"libelle": "Trust",
-"categorie": "FIDUCIE",
-"elf": "ZKTC",
-"total": 4,
-"actives": 1
 },
 {
 "forme": "2J66",
@@ -126,6 +126,22 @@
 "elf": "54M6",
 "total": 4,
 "actives": 4
+},
+{
+"forme": "ZKTC",
+"libelle": "Trust",
+"categorie": "FIDUCIE",
+"elf": "ZKTC",
+"total": 4,
+"actives": 1
+},
+{
+"forme": "Besloten Vennootschap",
+"libelle": "Besloten Vennootschap",
+"categorie": "LIMITEE",
+"elf": "MZB1",
+"total": 2,
+"actives": 0
 },
 {
 "forme": "2HBR",
@@ -150,5 +166,13 @@
 "elf": "SXX9",
 "total": 1,
 "actives": 1
+},
+{
+"forme": "Vennootschap Onder Firma",
+"libelle": "Vennootschap Onder Firma",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 1,
+"actives": 0
 }
 ]

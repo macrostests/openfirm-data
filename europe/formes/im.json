@@ -1,11 +1,11 @@
 [
 {
-"forme": "(société, forme non précisée)",
-"libelle": "(société, forme non précisée)",
-"categorie": "AUTRE",
+"forme": "Limited Company",
+"libelle": "Limited Company",
+"categorie": "LIMITEE",
 "elf": null,
-"total": 3818,
-"actives": 0
+"total": 4352,
+"actives": 35
 },
 {
 "forme": "TQ3Z",
@@ -28,16 +28,8 @@
 "libelle": "nan",
 "categorie": "AUTRE",
 "elf": "8888",
-"total": 1236,
-"actives": 1141
-},
-{
-"forme": "Limited Company",
-"libelle": "Limited Company",
-"categorie": "LIMITEE",
-"elf": null,
-"total": 598,
-"actives": 0
+"total": 1166,
+"actives": 1105
 },
 {
 "forme": "Private Company Limited By Shares",
@@ -72,6 +64,14 @@
 "actives": 0
 },
 {
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 63,
+"actives": 0
+},
+{
 "forme": "Company Limited By Shares",
 "libelle": "Company Limited By Shares",
 "categorie": "LIMITEE",
@@ -84,8 +84,16 @@
 "libelle": "Limited Liability Company",
 "categorie": "LIMITEE",
 "elf": "CDXK",
-"total": 36,
+"total": 48,
 "actives": 0
+},
+{
+"forme": "Public Limited Company",
+"libelle": "Public Limited Company",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 42,
+"actives": 1
 },
 {
 "forme": "5ABK",
@@ -96,12 +104,28 @@
 "actives": 30
 },
 {
+"forme": "Corporation",
+"libelle": "Corporation",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 32,
+"actives": 3
+},
+{
 "forme": "ZGPY",
 "libelle": "Public Limited by Shares (1931 Act)",
 "categorie": "LIMITEE",
 "elf": "ZGPY",
 "total": 31,
 "actives": 11
+},
+{
+"forme": "Limited Partnership",
+"libelle": "Limited Partnership",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 30,
+"actives": 2
 },
 {
 "forme": "Private Limited By Shares",
@@ -128,14 +152,6 @@
 "actives": 0
 },
 {
-"forme": "9999",
-"libelle": "nan",
-"categorie": "AUTRE",
-"elf": "9999",
-"total": 22,
-"actives": 15
-},
-{
 "forme": "Company",
 "libelle": "Company",
 "categorie": "LIMITEE",
@@ -149,14 +165,6 @@
 "categorie": "ACTIONS",
 "elf": null,
 "total": 19,
-"actives": 0
-},
-{
-"forme": "Corporate",
-"libelle": "Corporate",
-"categorie": "AUTRE",
-"elf": null,
-"total": 17,
 "actives": 0
 },
 {
@@ -184,14 +192,6 @@
 "actives": 8
 },
 {
-"forme": "SP9F",
-"libelle": "Limited by Guarantee (2006 Act)",
-"categorie": "LIMITEE",
-"elf": "SP9F",
-"total": 13,
-"actives": 9
-},
-{
 "forme": "Private Limited",
 "libelle": "Private Limited",
 "categorie": "LIMITEE",
@@ -200,12 +200,28 @@
 "actives": 0
 },
 {
+"forme": "SP9F",
+"libelle": "Limited by Guarantee (2006 Act)",
+"categorie": "LIMITEE",
+"elf": "SP9F",
+"total": 13,
+"actives": 9
+},
+{
 "forme": "JHC4",
 "libelle": "Foundation",
 "categorie": "FONDATION",
 "elf": "JHC4",
 "total": 11,
 "actives": 11
+},
+{
+"forme": "9999",
+"libelle": "nan",
+"categorie": "AUTRE",
+"elf": "9999",
+"total": 10,
+"actives": 10
 },
 {
 "forme": "VC3E",
@@ -240,22 +256,6 @@
 "actives": 0
 },
 {
-"forme": "Limited Partnership",
-"libelle": "Limited Partnership",
-"categorie": "PERSONNES",
-"elf": null,
-"total": 7,
-"actives": 0
-},
-{
-"forme": "Public Limited Company",
-"libelle": "Public Limited Company",
-"categorie": "ACTIONS",
-"elf": null,
-"total": 5,
-"actives": 0
-},
-{
 "forme": "TE79",
 "libelle": "Limited Partnership - with Legal Personality",
 "categorie": "PERSONNES",
@@ -269,14 +269,6 @@
 "categorie": "ACTIONS",
 "elf": null,
 "total": 5,
-"actives": 0
-},
-{
-"forme": "Corporation",
-"libelle": "Corporation",
-"categorie": "ACTIONS",
-"elf": null,
-"total": 4,
 "actives": 0
 },
 {
@@ -584,14 +576,6 @@
 "actives": 0
 },
 {
-"forme": "Business Company",
-"libelle": "Business Company",
-"categorie": "LIMITEE",
-"elf": null,
-"total": 1,
-"actives": 0
-},
-{
 "forme": "A Private Company Limited By Shares",
 "libelle": "A Private Company Limited By Shares",
 "categorie": "LIMITEE",
@@ -608,9 +592,9 @@
 "actives": 1
 },
 {
-"forme": "2006 Act Company Limited By Shares",
-"libelle": "2006 Act Company Limited By Shares",
-"categorie": "LIMITEE",
+"forme": "Certificate Of Incorporation",
+"libelle": "Certificate Of Incorporation",
+"categorie": "ACTIONS",
 "elf": null,
 "total": 1,
 "actives": 0
@@ -640,16 +624,24 @@
 "actives": 0
 },
 {
-"forme": "Certificate Of Incorporation",
-"libelle": "Certificate Of Incorporation",
-"categorie": "ACTIONS",
+"forme": "2006 Act Company Limited By Shares",
+"libelle": "2006 Act Company Limited By Shares",
+"categorie": "LIMITEE",
 "elf": null,
 "total": 1,
 "actives": 0
 },
 {
-"forme": "Company Having A Share Capital",
-"libelle": "Company Having A Share Capital",
+"forme": "Business Company",
+"libelle": "Business Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Company Incorporated In Isle Of Man",
+"libelle": "Company Incorporated In Isle Of Man",
 "categorie": "ACTIONS",
 "elf": null,
 "total": 1,
@@ -672,8 +664,8 @@
 "actives": 0
 },
 {
-"forme": "Company Incorporated In Isle Of Man",
-"libelle": "Company Incorporated In Isle Of Man",
+"forme": "Company Having A Share Capital",
+"libelle": "Company Having A Share Capital",
 "categorie": "ACTIONS",
 "elf": null,
 "total": 1,

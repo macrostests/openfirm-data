@@ -1,10 +1,10 @@
 [
 {
-"forme": "Companies",
-"libelle": "Companies",
-"categorie": "AUTRE",
+"forme": "Limited Company",
+"libelle": "Limited Company",
+"categorie": "LIMITEE",
 "elf": null,
-"total": 61663,
+"total": 61793,
 "actives": 0
 },
 {
@@ -20,7 +20,7 @@
 "libelle": "(entreprise, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 200,
+"total": 69,
 "actives": 0
 },
 {
@@ -46,6 +46,14 @@
 "elf": "6TPA",
 "total": 1,
 "actives": 1
+},
+{
+"forme": "Corporation",
+"libelle": "Corporation",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 1,
+"actives": 0
 },
 {
 "forme": "ZE1G",

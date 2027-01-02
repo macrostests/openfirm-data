@@ -40,11 +40,11 @@
 "actives": 18333
 },
 {
-"forme": "Unknown",
-"libelle": "Unknown",
-"categorie": "AUTRE",
-"elf": null,
-"total": 15290,
+"forme": "Limited Company",
+"libelle": "Limited Company",
+"categorie": "LIMITEE",
+"elf": "LMIM",
+"total": 11909,
 "actives": 0
 },
 {
@@ -86,6 +86,14 @@
 "elf": null,
 "total": 6867,
 "actives": 10
+},
+{
+"forme": "Unknown",
+"libelle": "Unknown",
+"categorie": "AUTRE",
+"elf": null,
+"total": 3381,
+"actives": 0
 },
 {
 "forme": "Private unlimited",

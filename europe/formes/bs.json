@@ -12,8 +12,8 @@
 "libelle": "(société, forme non précisée)",
 "categorie": "AUTRE",
 "elf": null,
-"total": 8102,
-"actives": 7910
+"total": 7550,
+"actives": 7358
 },
 {
 "forme": "Inc.",
@@ -28,8 +28,8 @@
 "libelle": "Corporation",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 1912,
-"actives": 1912
+"total": 2423,
+"actives": 2423
 },
 {
 "forme": "A9N4",
@@ -88,6 +88,14 @@
 "actives": 39
 },
 {
+"forme": "Limited Company",
+"libelle": "Limited Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 38,
+"actives": 38
+},
+{
 "forme": "VVOW",
 "libelle": "Foundation",
 "categorie": "FONDATION",
@@ -136,12 +144,28 @@
 "actives": 2
 },
 {
+"forme": "Limited Liability Company",
+"libelle": "Limited Liability Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 2,
+"actives": 2
+},
+{
 "forme": "X0SD",
 "libelle": "Sociedade Anônima",
 "categorie": "ACTIONS",
 "elf": "X0SD",
 "total": 2,
 "actives": 2
+},
+{
+"forme": "Public Limited Company",
+"libelle": "Public Limited Company",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 1,
+"actives": 1
 },
 {
 "forme": "PB7W",

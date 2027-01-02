@@ -8,20 +8,12 @@
 "actives": 1740
 },
 {
-"forme": "8888",
-"libelle": "nan",
-"categorie": "AUTRE",
-"elf": "8888",
-"total": 614,
-"actives": 582
-},
-{
-"forme": "(société, forme non précisée)",
-"libelle": "(société, forme non précisée)",
-"categorie": "AUTRE",
+"forme": "Limited Company",
+"libelle": "Limited Company",
+"categorie": "LIMITEE",
 "elf": null,
-"total": 608,
-"actives": 0
+"total": 890,
+"actives": 192
 },
 {
 "forme": "Overseas Entity",
@@ -32,12 +24,12 @@
 "actives": 0
 },
 {
-"forme": "Limited Company",
-"libelle": "Limited Company",
-"categorie": "LIMITEE",
-"elf": null,
-"total": 199,
-"actives": 0
+"forme": "8888",
+"libelle": "nan",
+"categorie": "AUTRE",
+"elf": "8888",
+"total": 405,
+"actives": 392
 },
 {
 "forme": "Other company type",
@@ -48,11 +40,27 @@
 "actives": 0
 },
 {
+"forme": "Corporation",
+"libelle": "Corporation",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 70,
+"actives": 1
+},
+{
 "forme": "Private Company Limited By Shares",
 "libelle": "Private Company Limited By Shares",
 "categorie": "LIMITEE",
 "elf": null,
 "total": 53,
+"actives": 0
+},
+{
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 44,
 "actives": 0
 },
 {
@@ -77,6 +85,14 @@
 "categorie": "LIMITEE",
 "elf": "WBKH",
 "total": 32,
+"actives": 0
+},
+{
+"forme": "Limited Partnership",
+"libelle": "Limited Partnership",
+"categorie": "PERSONNES",
+"elf": "Y8CL",
+"total": 27,
 "actives": 0
 },
 {
@@ -108,15 +124,7 @@
 "libelle": "Limited Liability Company",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 18,
-"actives": 0
-},
-{
-"forme": "Corporate",
-"libelle": "Corporate",
-"categorie": "AUTRE",
-"elf": null,
-"total": 12,
+"total": 19,
 "actives": 0
 },
 {
@@ -136,6 +144,14 @@
 "actives": 0
 },
 {
+"forme": "Public Limited Company",
+"libelle": "Public Limited Company",
+"categorie": "ACTIONS",
+"elf": "UUYB",
+"total": 9,
+"actives": 1
+},
+{
 "forme": "CB98",
 "libelle": "Foundations",
 "categorie": "FONDATION",
@@ -144,26 +160,10 @@
 "actives": 7
 },
 {
-"forme": "9999",
-"libelle": "nan",
-"categorie": "AUTRE",
-"elf": "9999",
-"total": 7,
-"actives": 5
-},
-{
 "forme": "Gibraltar",
 "libelle": "Gibraltar",
 "categorie": "AUTRE",
 "elf": null,
-"total": 5,
-"actives": 0
-},
-{
-"forme": "Limited Partnership",
-"libelle": "Limited Partnership",
-"categorie": "PERSONNES",
-"elf": "Y8CL",
 "total": 5,
 "actives": 0
 },
@@ -176,14 +176,6 @@
 "actives": 0
 },
 {
-"forme": "Limited Liability",
-"libelle": "Limited Liability",
-"categorie": "LIMITEE",
-"elf": null,
-"total": 3,
-"actives": 0
-},
-{
 "forme": "VJRL",
 "libelle": "Private Unlimited Company",
 "categorie": "ACTIONS",
@@ -192,11 +184,11 @@
 "actives": 3
 },
 {
-"forme": "Private Company Limited By Shares.",
-"libelle": "Private Company Limited By Shares.",
+"forme": "Limited Liability",
+"libelle": "Limited Liability",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 2,
+"total": 3,
 "actives": 0
 },
 {
@@ -224,9 +216,9 @@
 "actives": 0
 },
 {
-"forme": "Private Limited Company With Share Capital",
-"libelle": "Private Limited Company With Share Capital",
-"categorie": "ACTIONS",
+"forme": "Private Company Limited By Shares.",
+"libelle": "Private Company Limited By Shares.",
+"categorie": "LIMITEE",
 "elf": null,
 "total": 2,
 "actives": 0
@@ -256,6 +248,14 @@
 "actives": 0
 },
 {
+"forme": "Private Limited Company With Share Capital",
+"libelle": "Private Limited Company With Share Capital",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 2,
+"actives": 0
+},
+{
 "forme": "Private Trust Company",
 "libelle": "Private Trust Company",
 "categorie": "FIDUCIE",
@@ -266,14 +266,6 @@
 {
 "forme": "Limited Libaility Company",
 "libelle": "Limited Libaility Company",
-"categorie": "LIMITEE",
-"elf": null,
-"total": 1,
-"actives": 0
-},
-{
-"forme": "Limited Comany",
-"libelle": "Limited Comany",
 "categorie": "LIMITEE",
 "elf": null,
 "total": 1,
@@ -328,10 +320,10 @@
 "actives": 0
 },
 {
-"forme": "54M6",
-"libelle": "besloten vennootschap met beperkte aansprakelijkheid",
-"categorie": "LIMITEE",
-"elf": "54M6",
+"forme": "7U4R",
+"libelle": "European Economic Interest Groupings",
+"categorie": "PERSONNES",
+"elf": "7U4R",
 "total": 1,
 "actives": 1
 },
@@ -342,6 +334,14 @@
 "elf": null,
 "total": 1,
 "actives": 0
+},
+{
+"forme": "54M6",
+"libelle": "besloten vennootschap met beperkte aansprakelijkheid",
+"categorie": "LIMITEE",
+"elf": "54M6",
+"total": 1,
+"actives": 1
 },
 {
 "forme": "Company Ltd By Shares",
@@ -355,14 +355,6 @@
 "forme": "Corporate Entity",
 "libelle": "Corporate Entity",
 "categorie": "AUTRE",
-"elf": null,
-"total": 1,
-"actives": 0
-},
-{
-"forme": "Corporation",
-"libelle": "Corporation",
-"categorie": "ACTIONS",
 "elf": null,
 "total": 1,
 "actives": 0
@@ -384,10 +376,10 @@
 "actives": 0
 },
 {
-"forme": "7U4R",
-"libelle": "European Economic Interest Groupings",
-"categorie": "PERSONNES",
-"elf": "7U4R",
+"forme": "9999",
+"libelle": "nan",
+"categorie": "AUTRE",
+"elf": "9999",
 "total": 1,
 "actives": 1
 },
@@ -400,8 +392,8 @@
 "actives": 0
 },
 {
-"forme": "Limited Ompany",
-"libelle": "Limited Ompany",
+"forme": "Limited Comany",
+"libelle": "Limited Comany",
 "categorie": "LIMITEE",
 "elf": null,
 "total": 1,
@@ -464,6 +456,14 @@
 "actives": 1
 },
 {
+"forme": "Limited Ompany",
+"libelle": "Limited Ompany",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
 "forme": "Private Limited",
 "libelle": "Private Limited",
 "categorie": "LIMITEE",
@@ -476,14 +476,6 @@
 "libelle": "Private Limited Liability Company",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 1,
-"actives": 0
-},
-{
-"forme": "Public Limited Company",
-"libelle": "Public Limited Company",
-"categorie": "ACTIONS",
-"elf": "UUYB",
 "total": 1,
 "actives": 0
 },

@@ -12,8 +12,8 @@
 "libelle": "SOCIEDAD",
 "categorie": "AUTRE",
 "elf": null,
-"total": 161043,
-"actives": 56773
+"total": 154076,
+"actives": 56218
 },
 {
 "forme": "SOCIEDAD POR ACCIONES SIMPLIFICADA",
@@ -80,6 +80,14 @@
 "actives": 3300
 },
 {
+"forme": "Sociedad Anónima",
+"libelle": "Sociedad Anónima",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 6526,
+"actives": 459
+},
+{
 "forme": "PUBLIC",
 "libelle": "PUBLIC",
 "categorie": "PUBLIC",
@@ -102,6 +110,22 @@
 "elf": null,
 "total": 576,
 "actives": 414
+},
+{
+"forme": "Sociedad por Acciones Simplificada",
+"libelle": "Sociedad por Acciones Simplificada",
+"categorie": "ACTIONS",
+"elf": "GKUL",
+"total": 248,
+"actives": 80
+},
+{
+"forme": "Sociedad de Responsabilidad Limitada",
+"libelle": "Sociedad de Responsabilidad Limitada",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 193,
+"actives": 16
 },
 {
 "forme": "ASOCIACIÓN O CONSORCIO",

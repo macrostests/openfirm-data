@@ -1,19 +1,19 @@
 [
 {
-"forme": "(société, forme non précisée)",
-"libelle": "(société, forme non précisée)",
-"categorie": "AUTRE",
-"elf": null,
-"total": 3249,
-"actives": 0
-},
-{
 "forme": "Company",
 "libelle": "Company",
 "categorie": "LIMITEE",
 "elf": null,
 "total": 2954,
 "actives": 0
+},
+{
+"forme": "Limited Company",
+"libelle": "Limited Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 2033,
+"actives": 192
 },
 {
 "forme": "7AS7",
@@ -24,12 +24,20 @@
 "actives": 1784
 },
 {
+"forme": "Limited Partnership",
+"libelle": "Limited Partnership",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 1031,
+"actives": 36
+},
+{
 "forme": "8888",
 "libelle": "nan",
 "categorie": "AUTRE",
 "elf": "8888",
-"total": 1112,
-"actives": 1046
+"total": 870,
+"actives": 838
 },
 {
 "forme": "NAQG",
@@ -40,6 +48,14 @@
 "actives": 503
 },
 {
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 398,
+"actives": 0
+},
+{
 "forme": "7MGJ",
 "libelle": "Exempted Limited Partnership",
 "categorie": "PERSONNES",
@@ -48,19 +64,11 @@
 "actives": 257
 },
 {
-"forme": "9999",
-"libelle": "nan",
-"categorie": "AUTRE",
-"elf": "9999",
-"total": 97,
-"actives": 35
-},
-{
-"forme": "Overseas Entity",
-"libelle": "Overseas Entity",
-"categorie": "SUCCURSALE",
+"forme": "Limited Liability Company",
+"libelle": "Limited Liability Company",
+"categorie": "LIMITEE",
 "elf": null,
-"total": 85,
+"total": 170,
 "actives": 0
 },
 {
@@ -72,19 +80,19 @@
 "actives": 77
 },
 {
+"forme": "Overseas Entity",
+"libelle": "Overseas Entity",
+"categorie": "SUCCURSALE",
+"elf": null,
+"total": 85,
+"actives": 0
+},
+{
 "forme": "Other company type",
 "libelle": "Other company type",
 "categorie": "LIMITEE",
 "elf": null,
 "total": 80,
-"actives": 0
-},
-{
-"forme": "Limited Company",
-"libelle": "Limited Company",
-"categorie": "LIMITEE",
-"elf": null,
-"total": 60,
 "actives": 0
 },
 {
@@ -104,12 +112,28 @@
 "actives": 22
 },
 {
+"forme": "9999",
+"libelle": "nan",
+"categorie": "AUTRE",
+"elf": "9999",
+"total": 21,
+"actives": 13
+},
+{
 "forme": "LC2L",
 "libelle": "Exempted Company Limited by Guarantee",
 "categorie": "LIMITEE",
 "elf": "LC2L",
 "total": 20,
 "actives": 20
+},
+{
+"forme": "Corporation",
+"libelle": "Corporation",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 18,
+"actives": 2
 },
 {
 "forme": "Exempted Company Limited By Shares",
@@ -120,16 +144,16 @@
 "actives": 0
 },
 {
-"forme": "Private Limited Company",
-"libelle": "Private Limited Company",
+"forme": "Exempted Company",
+"libelle": "Exempted Company",
 "categorie": "LIMITEE",
 "elf": null,
 "total": 11,
 "actives": 0
 },
 {
-"forme": "Exempted Company",
-"libelle": "Exempted Company",
+"forme": "Private Limited Company",
+"libelle": "Private Limited Company",
 "categorie": "LIMITEE",
 "elf": null,
 "total": 11,
@@ -144,35 +168,11 @@
 "actives": 0
 },
 {
-"forme": "Corporate",
-"libelle": "Corporate",
-"categorie": "AUTRE",
-"elf": null,
-"total": 8,
-"actives": 0
-},
-{
-"forme": "Limited Liability Company",
-"libelle": "Limited Liability Company",
-"categorie": "LIMITEE",
-"elf": null,
-"total": 7,
-"actives": 0
-},
-{
 "forme": "Limited",
 "libelle": "Limited",
 "categorie": "LIMITEE",
 "elf": null,
 "total": 7,
-"actives": 0
-},
-{
-"forme": "Private Company Limited By Shares",
-"libelle": "Private Company Limited By Shares",
-"categorie": "LIMITEE",
-"elf": null,
-"total": 6,
 "actives": 0
 },
 {
@@ -184,11 +184,11 @@
 "actives": 5
 },
 {
-"forme": "Corporation",
-"libelle": "Corporation",
-"categorie": "ACTIONS",
+"forme": "Private Company Limited By Shares",
+"libelle": "Private Company Limited By Shares",
+"categorie": "LIMITEE",
 "elf": null,
-"total": 5,
+"total": 6,
 "actives": 0
 },
 {
@@ -230,14 +230,6 @@
 "elf": "MBVS",
 "total": 3,
 "actives": 3
-},
-{
-"forme": "Limited Partnership",
-"libelle": "Limited Partnership",
-"categorie": "PERSONNES",
-"elf": null,
-"total": 3,
-"actives": 0
 },
 {
 "forme": "Partnership",

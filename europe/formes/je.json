@@ -1,11 +1,11 @@
 [
 {
-"forme": "(société, forme non précisée)",
-"libelle": "(société, forme non précisée)",
-"categorie": "AUTRE",
+"forme": "Limited Company",
+"libelle": "Limited Company",
+"categorie": "LIMITEE",
 "elf": null,
-"total": 12952,
-"actives": 0
+"total": 10590,
+"actives": 256
 },
 {
 "forme": "SQXV",
@@ -20,16 +20,16 @@
 "libelle": "nan",
 "categorie": "AUTRE",
 "elf": "8888",
-"total": 5897,
-"actives": 5433
+"total": 5532,
+"actives": 5166
 },
 {
-"forme": "Limited Company",
-"libelle": "Limited Company",
-"categorie": "LIMITEE",
-"elf": null,
-"total": 782,
-"actives": 0
+"forme": "Limited Partnership",
+"libelle": "Limited Partnership",
+"categorie": "PERSONNES",
+"elf": "UBWU",
+"total": 2731,
+"actives": 8
 },
 {
 "forme": "UBWU",
@@ -38,6 +38,14 @@
 "elf": "UBWU",
 "total": 749,
 "actives": 675
+},
+{
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 719,
+"actives": 0
 },
 {
 "forme": "JOX1",
@@ -64,14 +72,6 @@
 "actives": 0
 },
 {
-"forme": "9999",
-"libelle": "nan",
-"categorie": "AUTRE",
-"elf": "9999",
-"total": 108,
-"actives": 83
-},
-{
 "forme": "Private Company Limited By Shares",
 "libelle": "Private Company Limited By Shares",
 "categorie": "LIMITEE",
@@ -80,11 +80,35 @@
 "actives": 0
 },
 {
+"forme": "9999",
+"libelle": "nan",
+"categorie": "AUTRE",
+"elf": "9999",
+"total": 92,
+"actives": 75
+},
+{
 "forme": "Registered Company Private",
 "libelle": "Registered Company Private",
 "categorie": "LIMITEE",
 "elf": null,
 "total": 86,
+"actives": 0
+},
+{
+"forme": "Limited Liability Company",
+"libelle": "Limited Liability Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 82,
+"actives": 3
+},
+{
+"forme": "Limited Liability Partnership",
+"libelle": "Limited Liability Partnership",
+"categorie": "PERSONNES",
+"elf": "7RZH",
+"total": 76,
 "actives": 0
 },
 {
@@ -96,14 +120,6 @@
 "actives": 0
 },
 {
-"forme": "Corporate",
-"libelle": "Corporate",
-"categorie": "AUTRE",
-"elf": null,
-"total": 69,
-"actives": 0
-},
-{
 "forme": "Limited",
 "libelle": "Limited",
 "categorie": "LIMITEE",
@@ -112,12 +128,12 @@
 "actives": 0
 },
 {
-"forme": "Limited Liability Company",
-"libelle": "Limited Liability Company",
-"categorie": "LIMITEE",
+"forme": "Corporation",
+"libelle": "Corporation",
+"categorie": "ACTIONS",
 "elf": null,
-"total": 55,
-"actives": 0
+"total": 42,
+"actives": 7
 },
 {
 "forme": "40A7",
@@ -136,6 +152,14 @@
 "actives": 0
 },
 {
+"forme": "Public Limited Company",
+"libelle": "Public Limited Company",
+"categorie": "ACTIONS",
+"elf": "JOX1",
+"total": 29,
+"actives": 1
+},
+{
 "forme": "Company",
 "libelle": "Company",
 "categorie": "LIMITEE",
@@ -150,14 +174,6 @@
 "elf": "ID30",
 "total": 26,
 "actives": 22
-},
-{
-"forme": "Limited Partnership",
-"libelle": "Limited Partnership",
-"categorie": "PERSONNES",
-"elf": "UBWU",
-"total": 24,
-"actives": 0
 },
 {
 "forme": "Company Limited By Shares",
@@ -176,20 +192,20 @@
 "actives": 0
 },
 {
-"forme": "LO9A",
-"libelle": "Private Limited by Guarantee",
-"categorie": "LIMITEE",
-"elf": "LO9A",
-"total": 14,
-"actives": 12
-},
-{
 "forme": "21F4",
 "libelle": "Separate Limited Partnerships",
 "categorie": "PERSONNES",
 "elf": "21F4",
 "total": 14,
 "actives": 13
+},
+{
+"forme": "LO9A",
+"libelle": "Private Limited by Guarantee",
+"categorie": "LIMITEE",
+"elf": "LO9A",
+"total": 14,
+"actives": 12
 },
 {
 "forme": "Jersey",
@@ -216,14 +232,6 @@
 "actives": 10
 },
 {
-"forme": "Limited Liability",
-"libelle": "Limited Liability",
-"categorie": "LIMITEE",
-"elf": null,
-"total": 10,
-"actives": 0
-},
-{
 "forme": "Rc - Registered Private Company",
 "libelle": "Rc - Registered Private Company",
 "categorie": "LIMITEE",
@@ -232,11 +240,11 @@
 "actives": 0
 },
 {
-"forme": "Limited Liability Partnership",
-"libelle": "Limited Liability Partnership",
-"categorie": "PERSONNES",
-"elf": "7RZH",
-"total": 7,
+"forme": "Limited Liability",
+"libelle": "Limited Liability",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 10,
 "actives": 0
 },
 {
@@ -256,16 +264,24 @@
 "actives": 0
 },
 {
-"forme": "Private Registered Company",
-"libelle": "Private Registered Company",
+"forme": "Jersey Limited Company",
+"libelle": "Jersey Limited Company",
 "categorie": "LIMITEE",
 "elf": null,
 "total": 5,
 "actives": 0
 },
 {
-"forme": "Jersey Limited Company",
-"libelle": "Jersey Limited Company",
+"forme": "Corporate",
+"libelle": "Corporate",
+"categorie": "AUTRE",
+"elf": null,
+"total": 5,
+"actives": 0
+},
+{
+"forme": "Private Registered Company",
+"libelle": "Private Registered Company",
 "categorie": "LIMITEE",
 "elf": null,
 "total": 5,
@@ -276,14 +292,6 @@
 "libelle": "Body Corporate",
 "categorie": "AUTRE",
 "elf": null,
-"total": 4,
-"actives": 0
-},
-{
-"forme": "Public Limited Company",
-"libelle": "Public Limited Company",
-"categorie": "ACTIONS",
-"elf": "JOX1",
 "total": 4,
 "actives": 0
 },
@@ -344,12 +352,12 @@
 "actives": 0
 },
 {
-"forme": "A Company Limited By Shares",
-"libelle": "A Company Limited By Shares",
-"categorie": "LIMITEE",
-"elf": null,
+"forme": "2QMJ",
+"libelle": "Trust",
+"categorie": "FIDUCIE",
+"elf": "2QMJ",
 "total": 2,
-"actives": 0
+"actives": 2
 },
 {
 "forme": "Private Limited Comapny",
@@ -440,12 +448,12 @@
 "actives": 0
 },
 {
-"forme": "2QMJ",
-"libelle": "Trust",
-"categorie": "FIDUCIE",
-"elf": "2QMJ",
+"forme": "A Company Limited By Shares",
+"libelle": "A Company Limited By Shares",
+"categorie": "LIMITEE",
+"elf": null,
 "total": 2,
-"actives": 2
+"actives": 0
 },
 {
 "forme": "Jersey, Channel Islands",
@@ -560,14 +568,6 @@
 "actives": 0
 },
 {
-"forme": "A9N4",
-"libelle": "International Business Company",
-"categorie": "LIMITEE",
-"elf": "A9N4",
-"total": 1,
-"actives": 1
-},
-{
 "forme": "100% Shareholder",
 "libelle": "100% Shareholder",
 "categorie": "ACTIONS",
@@ -576,9 +576,9 @@
 "actives": 0
 },
 {
-"forme": "Cell",
-"libelle": "Cell",
-"categorie": "AUTRE",
+"forme": "A Private Company Limited By Shares",
+"libelle": "A Private Company Limited By Shares",
+"categorie": "LIMITEE",
 "elf": null,
 "total": 1,
 "actives": 0
@@ -587,6 +587,14 @@
 "forme": "Charitable Foundation",
 "libelle": "Charitable Foundation",
 "categorie": "FONDATION",
+"elf": null,
+"total": 1,
+"actives": 0
+},
+{
+"forme": "Cell",
+"libelle": "Cell",
+"categorie": "AUTRE",
 "elf": null,
 "total": 1,
 "actives": 0
@@ -608,16 +616,16 @@
 "actives": 0
 },
 {
-"forme": "Corporate Trustee Of A Trust",
-"libelle": "Corporate Trustee Of A Trust",
+"forme": "Discretionary Trust",
+"libelle": "Discretionary Trust",
 "categorie": "FIDUCIE",
 "elf": null,
 "total": 1,
 "actives": 0
 },
 {
-"forme": "Discretionary Trust",
-"libelle": "Discretionary Trust",
+"forme": "Corporate Trustee Of A Trust",
+"libelle": "Corporate Trustee Of A Trust",
 "categorie": "FIDUCIE",
 "elf": null,
 "total": 1,
@@ -632,12 +640,12 @@
 "actives": 0
 },
 {
-"forme": "A Private Company Limited By Shares",
-"libelle": "A Private Company Limited By Shares",
+"forme": "A9N4",
+"libelle": "International Business Company",
 "categorie": "LIMITEE",
-"elf": null,
+"elf": "A9N4",
 "total": 1,
-"actives": 0
+"actives": 1
 },
 {
 "forme": "Jersey Limited Liability Company",

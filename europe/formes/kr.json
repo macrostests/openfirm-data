@@ -4,16 +4,16 @@
 "libelle": "주식회사",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 417707,
-"actives": 400042
+"total": 418282,
+"actives": 400584
 },
 {
 "forme": "법인",
 "libelle": "법인",
 "categorie": "AUTRE",
 "elf": null,
-"total": 77631,
-"actives": 75198
+"total": 77056,
+"actives": 74656
 },
 {
 "forme": "개인",

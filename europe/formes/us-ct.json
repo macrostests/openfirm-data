@@ -28,16 +28,16 @@
 "libelle": "Limited Partnership",
 "categorie": "PERSONNES",
 "elf": null,
-"total": 19073,
+"total": 19426,
 "actives": 3021
 },
 {
-"forme": "(société, forme non précisée)",
-"libelle": "(société, forme non précisée)",
-"categorie": "AUTRE",
+"forme": "Limited Liability Company",
+"libelle": "Limited Liability Company",
+"categorie": "LIMITEE",
 "elf": null,
-"total": 15751,
-"actives": 2
+"total": 9993,
+"actives": 0
 },
 {
 "forme": "Religious",
@@ -56,12 +56,28 @@
 "actives": 1145
 },
 {
+"forme": "Corporation",
+"libelle": "Corporation",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 3885,
+"actives": 10
+},
+{
 "forme": "Statutory Trust",
 "libelle": "Statutory Trust",
 "categorie": "FIDUCIE",
 "elf": null,
 "total": 2292,
 "actives": 1111
+},
+{
+"forme": "(société, forme non précisée)",
+"libelle": "(société, forme non précisée)",
+"categorie": "AUTRE",
+"elf": null,
+"total": 1925,
+"actives": 1
 },
 {
 "forme": "Special Chartered",
@@ -76,8 +92,8 @@
 "libelle": "Unknown",
 "categorie": "AUTRE",
 "elf": null,
-"total": 982,
-"actives": 43
+"total": 460,
+"actives": 34
 },
 {
 "forme": "General Partnerships",
@@ -128,12 +144,28 @@
 "actives": 28
 },
 {
+"forme": "Limited Company",
+"libelle": "Limited Company",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 72,
+"actives": 0
+},
+{
 "forme": "Credit Union Non-Stock",
 "libelle": "Credit Union Non-Stock",
 "categorie": "COOPERATIVE",
 "elf": null,
 "total": 71,
 "actives": 32
+},
+{
+"forme": "Limited Liability Partnership",
+"libelle": "Limited Liability Partnership",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 45,
+"actives": 0
 },
 {
 "forme": "Unauthorized",

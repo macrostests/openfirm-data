@@ -20,8 +20,8 @@
 "libelle": "PERSONA JURIDICA",
 "categorie": "AUTRE",
 "elf": null,
-"total": 43025,
-"actives": 16753
+"total": 42955,
+"actives": 16729
 },
 {
 "forme": "EIRL",
@@ -78,5 +78,21 @@
 "elf": null,
 "total": 1758,
 "actives": 1261
+},
+{
+"forme": "Sociedad de Responsabilidad Limitada",
+"libelle": "Sociedad de Responsabilidad Limitada",
+"categorie": "LIMITEE",
+"elf": null,
+"total": 55,
+"actives": 24
+},
+{
+"forme": "Sociedad Anónima",
+"libelle": "Sociedad Anónima",
+"categorie": "ACTIONS",
+"elf": "3ZBR",
+"total": 11,
+"actives": 0
 }
 ]
