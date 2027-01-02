@@ -1,13 +1,18 @@
 """OpenFirm Europe — comptes déposés en iXBRL : Royaume-Uni et Suède (30.12.2026).
 
-Royaume-Uni : Companies House, fichiers de comptes du jour (gardés 7 jours seulement en ligne depuis le 08.12.2026) et du mois.
-Suède : Bolagsverket, årsredovisningar, une archive par semaine (jeux de données de forte valeur, règlement UE 2023/138).
+Royaume-Uni : Companies House, fichiers de comptes du jour (gardés 7 jours seulement en ligne depuis le 08.12.2026) et du mois précédent
+(mis en ligne pendant les 8 premiers jours du mois, gardé 7 jours). Les archives plus anciennes ne sont plus proposées (constaté le 02.01.2027) :
+ce qui n'est pas lu à temps est perdu. Passer au moins deux fois par semaine.
+Suède : Bolagsverket, årsredovisningar, une archive par semaine (règlement UE 2023/138) ; le serveur refuse les lectures automatiques (30.12.2026 et 02.01.2027).
 Seuls les montants sont lus : aucun nom (dirigeant, signataire, réviseur) n'est ni lu ni gardé.
 Sortie R2 : _state/europe/<cc>/comptes_brut/<archive>.parquet, puis comptes.parquet par finir(). Une archive déjà lue n'est pas reprise.
+Lecture 2 (02.01.2027) : les dépôts au nom prolongé (_CIC, _GROUP_UK, _revised_…) sont lus aussi ; son fichier s'ajoute (~2) à celui de la lecture 1.
+Un dépôt en paquet peut contenir les comptes de la société mère : seul un document au numéro de la société elle-même est lu.
 Usage : python europe/comptes_ixbrl.py gb|se lire <tranche> <tranches>   puis   gb|se assembler
 """
-import datetime, io, json, multiprocessing as mp, os, re, sys, time, urllib.parse, urllib.request, zipfile
+import calendar, datetime, http.client, io, json, multiprocessing as mp, os, re, sys, time, urllib.parse, urllib.request, zipfile
 import duckdb
+from botocore.exceptions import ClientError
 from lxml import etree
 from comptes import RACINE, SEAU, UA, finir, r2
 
@@ -42,10 +47,14 @@ def nombre(e):
     return -v if e.get("sign") == "-" else v
 
 
-def extraire(b, cc, numero, document):
+def extraire(b, cc, numero, document, exiger=False):
     racine = etree.fromstring(b, etree.XMLParser(recover=True, huge_tree=True, resolve_entities=False, no_network=True))
     if racine is None:
         return []
+    if exiger:
+        ids = {re.sub(r"\W", "", x.text or "").upper().zfill(8) for x in racine.iter("{*}identifier")}
+        if ids != {numero}:
+            return []
     ctx, unites, faits = {}, {}, {}
     for e in racine.iter("{*}context"):
         t = {}
@@ -94,6 +103,7 @@ def extraire(b, cc, numero, document):
     return r
 
 
+VERSION = "~2"    # lecture 2 : voir en tête
 _z = {}
 
 
@@ -105,16 +115,16 @@ def un(a):
             _z.clear(); _z[chemin] = zipfile.ZipFile(chemin)
         b, numero = _z[chemin].read(nom), None
         if cc == "gb":
-            m = re.search(r"_([0-9A-Z]{8})_(\d{8})\.\w+$", nom)
+            m = re.search(r"_([0-9A-Z]{8})_(\d{8})(?:_\w+)?\.\w+$", nom)
             numero = m.group(1) if m else None
             if not numero:
                 return [], 1
-        docs = [b]
-        if nom.lower().endswith(".zip"):
+        docs, paquet = [b], nom.lower().endswith(".zip")
+        if paquet:
             with zipfile.ZipFile(io.BytesIO(b)) as z:
                 docs = [z.read(n) for n in z.namelist() if n.lower().endswith((".xhtml", ".html", ".htm"))]
         # Plusieurs documents dans un dépôt (comptes, rapport du réviseur) : celui qui porte le plus de montants
-        r = max((extraire(d, cc, numero, os.path.basename(chemin)) for d in docs), key=len, default=[])
+        r = max((extraire(d, cc, numero, os.path.basename(chemin) + ("~revise" if "_revised" in nom else ""), paquet and cc == "gb") for d in docs), key=len, default=[])
         return [x for x in r if x[0]], 0
     except Exception:
         return [], 1
@@ -131,20 +141,33 @@ def ouvrir(u, essais=5):
 
 
 def telecharger(u, chemin):
-    for i in range(4):
-        with ouvrir(u) as r, open(chemin, "wb") as f:
-            while b := r.read(1 << 22):
-                f.write(b)
-        if zipfile.is_zipfile(chemin):
-            return
-        time.sleep(15 * 2 ** i)
-    raise RuntimeError("archive illisible après quatre essais")
+    """Une coupure reprend là où elle s'est arrêtée (Range) ; l'archive doit être complète et lisible."""
+    if os.path.exists(chemin):
+        os.remove(chemin)
+    for i in range(8):
+        deja = os.path.getsize(chemin) if os.path.exists(chemin) else 0
+        try:
+            with urllib.request.urlopen(urllib.request.Request(u, headers=UA | ({"Range": f"bytes={deja}-"} if deja else {})), timeout=300) as r, \
+                    open(chemin, "ab" if r.status == 206 else "wb") as f:
+                while b := r.read(1 << 22):
+                    f.write(b)
+            if zipfile.is_zipfile(chemin):
+                return
+        except (OSError, http.client.HTTPException) as e:
+            code = getattr(e, "code", None)
+            print(f"téléchargement {i + 1} : {type(e).__name__} {code or ''}", flush=True)
+            if code in (403, 404, 429):
+                raise
+            if code == 416:
+                os.remove(chemin)
+        time.sleep(min(15 * 2 ** i, 300))
+    raise RuntimeError("archive illisible après huit essais")
 
 
 def archives(cc):
     if cc == "gb":
         noms = set()
-        for p in ("en_accountsdata.html", "en_monthlyaccountsdata.html"):
+        for p in ("en_accountsdata.html", "en_monthlyaccountsdata.html", "historicmonthlyaccountsdata.html"):
             noms |= set(re.findall(r'href="([^"]*Accounts_[\w-]+\.zip)"', ouvrir(GB + p).read().decode("utf-8", "replace")))
         return [(n.split("/")[-1], n if n.startswith("http") else GB + n) for n in sorted(noms)]
     r, marque = [], ""
@@ -162,12 +185,19 @@ def lire(cc, tranche, tranches):
     debut, s3, brut = time.time(), r2(), f"{RACINE}{cc}/comptes_brut/"
     faits = {o["Key"][len(brut):-8] for p in s3.get_paginator("list_objects_v2").paginate(Bucket=SEAU, Prefix=brut) for o in p.get("Contents", [])}
     toutes = archives(cc)
-    suite = [x for i, x in enumerate(toutes) if i % tranches == tranche and x[0] not in faits]
-    print(f"archives : {len(toutes)}, déjà lues {len(faits)}, à lire ici {len(suite)}", flush=True)
+    suite = [x for i, x in enumerate(toutes) if i % tranches == tranche and x[0] + VERSION not in faits]
+    echecs = []
+    print(f"archives : {len(toutes)}, {toutes[0][0] if toutes else ''} à {toutes[-1][0] if toutes else ''}, déjà lues {len(faits)}, à lire ici {len(suite)}", flush=True)
     for nom, url in suite:
         if time.time() - debut > 300 * 60:
             print("temps écoulé, le reste au prochain passage"); break
-        telecharger(url, "/tmp/a.zip")
+        try:
+            telecharger(url, "/tmp/a.zip")
+        except (OSError, RuntimeError) as e:
+            echecs.append(nom)
+            if getattr(e, "code", None) in (403, 429):
+                print("le serveur refuse : on s'arrête"); break
+            continue
         with zipfile.ZipFile("/tmp/a.zip") as z:
             membres = [n for n in z.namelist() if n.lower().endswith((".html", ".xhtml", ".htm", ".zip"))]
             autres = len(z.namelist()) - len(membres)
@@ -179,13 +209,21 @@ def lire(cc, tranche, tranches):
         os.remove(f"/tmp/{nom}")
         print(f"{nom} : {len(membres)} dépôts, {autres} autres fichiers, {rates} illisibles, {len({x[0] for x in lignes})} sociétés avec montants", flush=True)
         if membres and (rates > 0.2 * len(membres) or not lignes):
-            raise RuntimeError(f"{nom} : lecture incomplète, rien n'est écrit")
+            print(f"{nom} : lecture incomplète, rien n'est écrit", flush=True); echecs.append(nom)
+            continue
         with open("/tmp/l.jsonl", "w") as f:
             noms = [x.split()[0] for x in COLS.split(", ")]
             f.writelines(json.dumps(dict(zip(noms, x))) + "\n" for x in lignes)
         types = "{" + ", ".join(f"'{x.split()[0]}': '{x.split()[1]}'" for x in COLS.split(", ")) + "}"
         duckdb.sql(f"COPY (SELECT * FROM read_json('/tmp/l.jsonl', format='newline_delimited', columns={types}, ignore_errors=true)) TO '/tmp/l.parquet' (FORMAT parquet, COMPRESSION zstd)")
-        s3.upload_file("/tmp/l.parquet", SEAU, f"{brut}{nom}.parquet")
+        s3.upload_file("/tmp/l.parquet", SEAU, f"{brut}{nom}{VERSION}.parquet")
+    if echecs:
+        raise RuntimeError(f"archives non lues : {echecs}")
+
+
+def premier_du_mois(document):
+    m = re.search(r"-([A-Z][a-z]+)(20\d\d)", document or "")
+    return datetime.date(int(m.group(2)), list(calendar.month_name).index(m.group(1)), 1) if m and m.group(1) in calendar.month_name else None
 
 
 def assembler(cc):
@@ -196,11 +234,29 @@ def assembler(cc):
             s3.download_file(SEAU, o["Key"], "/tmp/brut/" + o["Key"].split("/")[-1])
     source, licence, defaut = {"gb": ("Companies House, comptes déposés (iXBRL)", "registre public, réutilisation libre", "GBP"),
                                "se": ("Bolagsverket, årsredovisningar (iXBRL)", "données de forte valeur (UE 2023/138)", "SEK")}[cc]
+    c.create_function("premier_du_mois", premier_du_mois, ["VARCHAR"], "DATE", null_handling="special")
+    c.execute("""CREATE TABLE brut AS SELECT *, coalesce(TRY_CAST(regexp_extract(document, '[0-9]{4}-[0-9]{2}-[0-9]{2}') AS DATE), premier_du_mois(document)) rang,
+        document LIKE '%~revise' revise, filename LIKE '%~2.parquet' lecture FROM read_parquet('/tmp/brut/*.parquet', filename=true)""")
+    print("par archive (fichier, sociétés) :", c.execute("SELECT parse_filename(filename), count(DISTINCT numero) FROM brut GROUP BY 1 ORDER BY 1").fetchall(), flush=True)
+    # Contrôle de la lecture 2 : sociétés que la lecture 1 de la même archive avait et qu'elle n'a plus (comptes de la société mère écartés)
+    print("lecture 1 sans lecture 2, même archive :", c.execute("""WITH a AS (SELECT DISTINCT numero, split_part(document, '~', 1) d, lecture FROM brut)
+        SELECT count(*) FROM a WHERE NOT lecture AND d IN (SELECT d FROM a WHERE lecture) AND (numero, d) NOT IN (SELECT (numero, d) FROM a WHERE lecture)""").fetchone()[0], flush=True)
+    # Fichier du mois : pas de date de dépôt connue ; il passe après les fichiers du jour du même mois et devant les mois précédents
     # Date de dépôt : celle du nom de l'archive ; elle sert à garder le dernier dépôt
     c.execute(f"""CREATE TABLE t AS SELECT '{cc}' pays, numero, debut, fin, NULL::BOOLEAN consolide, coalesce(devise, '{defaut}') devise, chiffre_affaires, resultat_net,
         NULL::DOUBLE ebitda, ebit, total_actif, capitaux_propres, tresorerie, effectif, NULL::DOUBLE endettement_pct, false resultat_confidentiel,
         TRY_CAST(regexp_extract(document, '[0-9]{{4}}-[0-9]{{2}}-[0-9]{{2}}') AS DATE) depose_le, '{source}' AS source, '{licence}' licence
-        FROM read_parquet('/tmp/brut/*.parquet')""")
+        FROM brut QUALIFY row_number() OVER (PARTITION BY numero, fin ORDER BY rang DESC, revise DESC, lecture DESC, chiffre_affaires IS NULL) = 1""")
+    # Aucune société déjà gardée ne doit disparaître
+    try:
+        s3.download_file(SEAU, f"{RACINE}{cc}/comptes.parquet", "/tmp/avant.parquet")
+        avant, perdues = c.execute("SELECT count(DISTINCT numero), count(DISTINCT CASE WHEN numero NOT IN (SELECT numero FROM t) THEN numero END) FROM read_parquet('/tmp/avant.parquet')").fetchone()
+        print(f"sociétés déjà gardées : {avant}, absentes du nouvel assemblage : {perdues}", flush=True)
+        if perdues:
+            raise RuntimeError("des sociétés déjà lues manquent ; rien n'est écrit")
+    except ClientError as e:
+        if e.response["Error"]["Code"] not in ("NoSuchKey", "404"):
+            raise
     finir(c, cc)
 
 
