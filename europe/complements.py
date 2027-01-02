@@ -880,6 +880,57 @@ def base(c, f):
         FROM '{f}' WHERE numero IS NOT NULL GROUP BY 1 HAVING count(DISTINCT numero) = 1""")
 
 
+# Registre mondial des marchés publics (data.open-contracting.org) : publications dont la licence permet la réutilisation, et forme du numéro d'une société (les particuliers sont écartés dès la lecture)
+OCDS = {"br": (157, "CC BY 4.0", r"[0-9]{14}"), "bg": (162, "CC0", r"[0-9]{9}([0-9]{4})?"), "cl": (144, "CC0", r"[5-9][0-9]{7}[0-9K]"), "ec": (110, "CC BY 3.0 EC", r"[0-9]{2}[69][0-9]{7}001"),
+        "gr": (161, "CC BY 4.0", r"(EL)?[0-9]{9}"), "it": (117, "CC BY 4.0", r"(IT)?[0-9]{11}"), "md": (34, "ouverte, à confirmer", r"1[0-9]{12}"), "py": (63, "CC BY 4.0", r"80[0-9]{6}-?[0-9]"), "pe": (135, "CC BY 4.0", r"20[0-9]{9}"),
+        "gt": (142, "CC BY 4.0", r"[0-9]{5,9}K?"), "hn": (122, "CC BY 4.0", r"[0-9]{14}"), "uy": (43, "données ouvertes Uruguay", r"R?2[0-9]{11}"), "zm": (3, "CC BY 4.0", r"[0-9]{5,12}")}
+
+
+def marches_monde(c, cc):
+    """Marchés publics gagnés depuis le début de l'an dernier, par société, par an et par monnaie. Ni nom, ni contact, ni adresse gardés."""
+    import csv, datetime as D, gzip
+    pub, licence, forme = OCDS[cc]; n = gardes = ecartes = 0
+    with open("/tmp/b.csv", "w", newline="") as g:
+        w = csv.writer(g, quoting=csv.QUOTE_ALL)
+        for an in (D.date.today().year - 1, D.date.today().year):
+            try:
+                telecharger(f"https://data.open-contracting.org/en/publication/{pub}/download?name={an}.jsonl.gz", "/tmp/o.gz")
+            except urllib.error.HTTPError as e:
+                if e.code != 404:
+                    raise
+                print(an, "pas de fichier", flush=True); continue
+            with gzip.open("/tmp/o.gz", "rt", encoding="utf-8") as f:
+                for l in f:
+                    r = json.loads(l); r = r.get("compiledRelease") or r; n += 1
+                    ids = {}
+                    for p in r.get("parties") or []:
+                        for i in [p.get("identifier") or {}, *(p.get("additionalIdentifiers") or []), {"id": p.get("id")}]:
+                            x = re.sub(r"[^0-9A-Z-]", "", str(i.get("id") or "").upper()); x = re.sub(r"^[A-Z]{2}-[A-Z]+-", "", x)
+                            x = x if re.fullmatch(forme, x) else x.replace("-", "")
+                            if re.fullmatch(forme, x) and "PERSON" not in str(i.get("scheme")):
+                                ids[p.get("id")] = re.sub("^(EL|IT|R)", "", x) if cc in ("gr", "it", "uy") else x; break
+                    a = (r.get("buyer") or {}).get("id") or (r.get("tender") or {}).get("procuringEntity", {}).get("id") or ""
+                    k = {x.get("id"): x for x in r.get("contracts") or []}
+                    for x in r.get("awards") or []:
+                        if str(x.get("status") or "").lower() in ("cancelled", "unsuccessful", "pending"):
+                            continue
+                        S = {y.get("id") for y in x.get("suppliers") or []}; v = x.get("value") or {}
+                        for y in S:
+                            if y not in ids:
+                                ecartes += 1; continue
+                            gardes += 1; w.writerow([ids[y], r.get("ocid"), x.get("id"), str(x.get("date") or r.get("date") or "")[:10], v.get("amount") if len(S) == 1 else "", v.get("currency") or "", a])
+            os.remove("/tmp/o.gz"); print(an, "procédures", n, ": lots gardés", gardes, ", écartés (particulier ou sans numéro)", ecartes, flush=True)
+    num = "left(numero, 8)" if cc == "br" else "numero"
+    c.execute(f"""CREATE TABLE t AS SELECT {num} numero, year(TRY_CAST(le AS DATE)) annee, nullif(devise, '') devise, count(DISTINCT ocid) marches, sum(x) FILTER (x > 0 AND x < 1e13) valeur, count(DISTINCT acheteur) acheteurs, max(TRY_CAST(le AS DATE)) dernier, '{licence}' licence
+        FROM (SELECT DISTINCT * EXCLUDE (v), TRY_CAST(v AS DOUBLE) x FROM read_csv('/tmp/b.csv', header=false, all_varchar=true, names=['numero', 'ocid', 'lot', 'le', 'v', 'devise', 'acheteur']))
+        WHERE TRY_CAST(le AS DATE) BETWEEN DATE '2000-01-01' AND current_date GROUP BY ALL""")
+    print("montants :", c.execute("SELECT annee, devise, count(*), median(valeur), max(valeur) FROM t GROUP BY 1, 2 ORDER BY 3 DESC LIMIT 6").fetchall(), flush=True)
+
+
+for _cc in OCDS:
+    globals()[f"{_cc}_marches"] = (lambda x: lambda c: marches_monde(c, x))(_cc)
+
+
 SANS_LIEN = {"pl-impots"}
 SANS_BASE = {"monde", "us", "ca"}    # numéro d’une autre famille que nos fiches : rangé tel quel
 
@@ -915,6 +966,8 @@ def finir(c, jeu):
     except s3.exceptions.NoSuchKey:
         avant = 0
     if not st["lignes"] or st["lignes"] < 0.7 * avant or (cc not in SANS_BASE and jeu not in SANS_LIEN and st["societes"] < 0.3 * st["numeros_lus"]):
+        if cc not in SANS_BASE and jeu not in SANS_LIEN:
+            print("longueurs, base :", c.execute("SELECT length(k), count(*) FROM b GROUP BY 1 ORDER BY 2 DESC LIMIT 6").fetchall(), "; fichier :", c.execute(f"SELECT length({norm('numero')}), count(DISTINCT numero) FROM t GROUP BY 1 ORDER BY 2 DESC LIMIT 6").fetchall(), "; colonnes de la base :", colonnes(c, "SELECT * FROM '/tmp/b.parquet'"), flush=True)
         raise RuntimeError(f"{jeu} : {st['societes']} sociétés reliées sur {st['numeros_lus']} ; rien n'est écrit")
     c.execute("COPY (SELECT * FROM f ORDER BY numero) TO '/tmp/f.parquet' (FORMAT parquet, COMPRESSION zstd)")
     s3.upload_file("/tmp/f.parquet", SEAU, f"{RACINE}{cc}/complements/{jeu}.parquet")
