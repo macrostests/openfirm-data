@@ -4,64 +4,64 @@
 "libelle": "Corporation",
 "categorie": "ACTIONS",
 "elf": "INDH",
-"total": 253006,
-"actives": 35138
-},
-{
-"forme": "Non-Profit Corporation",
-"libelle": "Non-Profit Corporation",
-"categorie": "ASSOCIATION",
-"elf": null,
-"total": 96225,
-"actives": 29971
+"total": 257406,
+"actives": 39068
 },
 {
 "forme": "L.L.C.",
 "libelle": "L.L.C.",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 86078,
-"actives": 52792
+"total": 109998,
+"actives": 74299
+},
+{
+"forme": "Non-Profit Corporation",
+"libelle": "Non-Profit Corporation",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 99931,
+"actives": 33310
 },
 {
 "forme": "Close Corp.",
 "libelle": "Close Corp.",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 27766,
-"actives": 6479
+"total": 28023,
+"actives": 6716
 },
 {
 "forme": "Professional Corp.",
 "libelle": "Professional Corp.",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 10452,
-"actives": 4053
+"total": 10646,
+"actives": 4225
 },
 {
 "forme": "L.L.P.",
 "libelle": "L.L.P.",
 "categorie": "PERSONNES",
 "elf": null,
-"total": 878,
-"actives": 45
+"total": 927,
+"actives": 56
 },
 {
 "forme": "Youth Co-op",
 "libelle": "Youth Co-op",
 "categorie": "COOPERATIVE",
 "elf": null,
-"total": 589,
-"actives": 584
+"total": 613,
+"actives": 608
 },
 {
 "forme": "Insurance",
 "libelle": "Insurance",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 583,
-"actives": 431
+"total": 589,
+"actives": 436
 },
 {
 "forme": "Savings & Credit",
@@ -76,88 +76,88 @@
 "libelle": "Consumer Co-op",
 "categorie": "COOPERATIVE",
 "elf": null,
-"total": 469,
-"actives": 189
+"total": 474,
+"actives": 194
 },
 {
 "forme": "Low Profit LLC",
 "libelle": "Low Profit LLC",
 "categorie": "AUTRE",
 "elf": "1TG4",
-"total": 282,
-"actives": 122
+"total": 308,
+"actives": 143
 },
 {
 "forme": "Employee Owned",
 "libelle": "Employee Owned",
 "categorie": "AUTRE",
 "elf": null,
-"total": 167,
-"actives": 13
-},
-{
-"forme": "Sponsored Municipal",
-"libelle": "Sponsored Municipal",
-"categorie": "PUBLIC",
-"elf": null,
-"total": 84,
-"actives": 31
-},
-{
-"forme": "Bank",
-"libelle": "Bank",
-"categorie": "ACTIONS",
-"elf": null,
-"total": 82,
-"actives": 9
+"total": 170,
+"actives": 15
 },
 {
 "forme": "P.B.C.",
 "libelle": "P.B.C.",
 "categorie": "AUTRE",
 "elf": null,
-"total": 79,
-"actives": 16
+"total": 87,
+"actives": 22
+},
+{
+"forme": "Sponsored Municipal",
+"libelle": "Sponsored Municipal",
+"categorie": "PUBLIC",
+"elf": null,
+"total": 85,
+"actives": 32
+},
+{
+"forme": "Bank",
+"libelle": "Bank",
+"categorie": "ACTIONS",
+"elf": null,
+"total": 85,
+"actives": 12
 },
 {
 "forme": "Municipal Enterprise",
 "libelle": "Municipal Enterprise",
 "categorie": "PUBLIC",
 "elf": "D8XQ",
-"total": 79,
-"actives": 24
+"total": 80,
+"actives": 25
 },
 {
 "forme": "Municipal Dev.",
 "libelle": "Municipal Dev.",
 "categorie": "PUBLIC",
 "elf": null,
-"total": 78,
-"actives": 9
+"total": 79,
+"actives": 10
 },
 {
 "forme": "Int. Banking",
 "libelle": "Int. Banking",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 73,
-"actives": 52
-},
-{
-"forme": "Intl Financial Entity",
-"libelle": "Intl Financial Entity",
-"categorie": "AUTRE",
-"elf": null,
-"total": 59,
-"actives": 42
+"total": 74,
+"actives": 53
 },
 {
 "forme": "Workers Co-op",
 "libelle": "Workers Co-op",
 "categorie": "AUTRE",
 "elf": null,
-"total": 57,
-"actives": 48
+"total": 62,
+"actives": 53
+},
+{
+"forme": "Intl Financial Entity",
+"libelle": "Intl Financial Entity",
+"categorie": "AUTRE",
+"elf": null,
+"total": 60,
+"actives": 43
 },
 {
 "forme": "Unknown",
@@ -166,14 +166,6 @@
 "elf": null,
 "total": 55,
 "actives": 55
-},
-{
-"forme": "35RF",
-"libelle": "Limited Liability Company",
-"categorie": "LIMITEE",
-"elf": "35RF",
-"total": 44,
-"actives": 42
 },
 {
 "forme": "(société, forme non précisée)",
@@ -188,8 +180,16 @@
 "libelle": "Trust",
 "categorie": "FIDUCIE",
 "elf": "4XY9",
-"total": 27,
-"actives": 14
+"total": 34,
+"actives": 21
+},
+{
+"forme": "35RF",
+"libelle": "Limited Liability Company",
+"categorie": "LIMITEE",
+"elf": "35RF",
+"total": 30,
+"actives": 28
 },
 {
 "forme": "YS16",
@@ -228,8 +228,8 @@
 "libelle": "Hybrid Co-op",
 "categorie": "AUTRE",
 "elf": null,
-"total": 2,
-"actives": 1
+"total": 3,
+"actives": 2
 },
 {
 "forme": "GCP3",

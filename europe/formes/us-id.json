@@ -4,112 +4,120 @@
 "libelle": "Limited Liability Company (D)",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 88670,
-"actives": 42833
+"total": 107986,
+"actives": 52208
 },
 {
 "forme": "Assumed Business Name",
 "libelle": "Assumed Business Name",
 "categorie": "AUTRE",
 "elf": null,
-"total": 66421,
-"actives": 59697
+"total": 79406,
+"actives": 71471
 },
 {
 "forme": "General Business Corporation (D)",
 "libelle": "General Business Corporation (D)",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 27849,
-"actives": 4930
+"total": 33397,
+"actives": 6016
 },
 {
 "forme": "Foreign Business Corporation",
 "libelle": "Foreign Business Corporation",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 18830,
-"actives": 5219
+"total": 21759,
+"actives": 6070
 },
 {
 "forme": "Foreign Limited Liability Company",
 "libelle": "Foreign Limited Liability Company",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 12644,
-"actives": 6244
+"total": 14619,
+"actives": 7194
 },
 {
 "forme": "Non-Profit Corporation (D)",
 "libelle": "Non-Profit Corporation (D)",
 "categorie": "ASSOCIATION",
 "elf": null,
-"total": 8964,
-"actives": 3764
-},
-{
-"forme": "Unincorporated Nonprofit Association (D)",
-"libelle": "Unincorporated Nonprofit Association (D)",
-"categorie": "ASSOCIATION",
-"elf": null,
-"total": 1619,
-"actives": 1473
+"total": 9838,
+"actives": 4145
 },
 {
 "forme": "Professional Service Corporation (D)",
 "libelle": "Professional Service Corporation (D)",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 1614,
-"actives": 543
+"total": 2496,
+"actives": 752
+},
+{
+"forme": "Unincorporated Nonprofit Association (D)",
+"libelle": "Unincorporated Nonprofit Association (D)",
+"categorie": "ASSOCIATION",
+"elf": null,
+"total": 1859,
+"actives": 1688
 },
 {
 "forme": "Limited Partnership (D)",
 "libelle": "Limited Partnership (D)",
 "categorie": "PERSONNES",
 "elf": null,
-"total": 1224,
-"actives": 373
+"total": 1606,
+"actives": 458
 },
 {
 "forme": "Foreign Nonprofit Corporation",
 "libelle": "Foreign Nonprofit Corporation",
 "categorie": "ASSOCIATION",
 "elf": null,
-"total": 932,
-"actives": 373
+"total": 1038,
+"actives": 409
 },
 {
 "forme": "Limited Liability Partnership (D)",
 "libelle": "Limited Liability Partnership (D)",
 "categorie": "PERSONNES",
 "elf": null,
-"total": 656,
-"actives": 134
+"total": 795,
+"actives": 164
 },
 {
 "forme": "Foreign Limited Partnership",
 "libelle": "Foreign Limited Partnership",
 "categorie": "PERSONNES",
 "elf": null,
-"total": 499,
-"actives": 118
+"total": 586,
+"actives": 137
 },
 {
 "forme": "General Partnership (D)",
 "libelle": "General Partnership (D)",
 "categorie": "PERSONNES",
 "elf": null,
-"total": 397,
-"actives": 107
+"total": 500,
+"actives": 133
 },
 {
 "forme": "Foreign Name Registration",
 "libelle": "Foreign Name Registration",
 "categorie": "AUTRE",
 "elf": null,
-"total": 364,
-"actives": 18
+"total": 412,
+"actives": 19
+},
+{
+"forme": "Foreign Limited Liability Partnership",
+"libelle": "Foreign Limited Liability Partnership",
+"categorie": "PERSONNES",
+"elf": null,
+"total": 89,
+"actives": 52
 },
 {
 "forme": "Municipal Corporation (D)",
@@ -120,19 +128,11 @@
 "actives": 86
 },
 {
-"forme": "Foreign Limited Liability Partnership",
-"libelle": "Foreign Limited Liability Partnership",
-"categorie": "PERSONNES",
-"elf": null,
-"total": 67,
-"actives": 41
-},
-{
 "forme": "Foreign General Cooperative Association",
 "libelle": "Foreign General Cooperative Association",
 "categorie": "COOPERATIVE",
 "elf": null,
-"total": 14,
+"total": 16,
 "actives": 4
 },
 {
@@ -140,23 +140,23 @@
 "libelle": "Professional Limited Liability Company (D)",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 14,
-"actives": 7
+"total": 16,
+"actives": 9
 },
 {
 "forme": "Foreign General Partnership",
 "libelle": "Foreign General Partnership",
 "categorie": "PERSONNES",
 "elf": null,
-"total": 6,
-"actives": 2
+"total": 8,
+"actives": 4
 },
 {
 "forme": "Foreign Statutory Trust or Common-law Business Trust",
 "libelle": "Foreign Statutory Trust or Common-law Business Trust",
 "categorie": "FIDUCIE",
 "elf": null,
-"total": 6,
+"total": 8,
 "actives": 2
 },
 {
@@ -164,7 +164,7 @@
 "libelle": "Nonregistered Entity Designation of Registered Agent",
 "categorie": "AUTRE",
 "elf": null,
-"total": 1,
+"total": 2,
 "actives": 0
 }
 ]

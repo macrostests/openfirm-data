@@ -4,15 +4,15 @@
 "libelle": "3-101",
 "categorie": "ACTIONS",
 "elf": null,
-"total": 539570,
-"actives": 490315
+"total": 611019,
+"actives": 554994
 },
 {
 "forme": "Sociedad Anónima",
 "libelle": "Sociedad Anónima",
 "categorie": "ACTIONS",
 "elf": "YOIW",
-"total": 1456,
+"total": 1388,
 "actives": 0
 },
 {
@@ -20,7 +20,7 @@
 "libelle": "Sociedad de Responsabilidad Limitada",
 "categorie": "LIMITEE",
 "elf": null,
-"total": 155,
+"total": 154,
 "actives": 0
 },
 {
@@ -28,8 +28,8 @@
 "libelle": "Sociedad Anónima",
 "categorie": "ACTIONS",
 "elf": "YOIW",
-"total": 88,
-"actives": 84
+"total": 66,
+"actives": 62
 },
 {
 "forme": "(entreprise, forme non précisée)",
