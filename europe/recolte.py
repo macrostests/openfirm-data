@@ -6449,6 +6449,8 @@ def porto_rico():
             except RuntimeError:
                 raise
             except Exception as e:
+                if S and "challenge.estado.pr.gov" in S["g"].url:   # 2.01.2027 : le site renvoie vers un contrôle anti-robot : on s'arrête là, sans le passer
+                    L.e["limite"] = time.time(); L.stop("contrôle anti-robot du site, arrêt ; à voir avec Louis")
                 if S and "msg=429" in S["g"].url:
                     L.e["limite"] = time.time(); L.stop("limite de recherches du site (429), arrêt")
                 try:   # 22.12 : pourquoi la page ne répond pas ? (appels, états et messages seulement)
