@@ -13618,6 +13618,67 @@ class SortieMasquee:   # journaux publics : dans les fichiers par pays, ni numé
         return getattr(self.f, n)
 
 
+def sonde_pacifique():   # 2.01.2027 : Australie (fichiers officiels), New Jersey (jeux ouverts), et ce que R2 garde déjà pour hk, na, mh, mk, us-nj, us-ms, us-ky. Comptes et formes masquées seulement
+    def tete(u, m="HEAD", h=None):
+        time.sleep(3)
+        try:
+            with urllib.request.urlopen(urllib.request.Request(u, headers={**UA, **(h or {})}, method=m), timeout=90) as r:
+                return r.status, r.headers.get("Content-Length"), r.headers.get("Last-Modified"), r.read(3000) if m == "GET" else b""
+        except urllib.error.HTTPError as e:
+            return e.code, e.headers.get("Server"), e.headers.get("Retry-After"), e.read(300)
+        except Exception as e:
+            return type(e).__name__, str(e)[:120], None, b""
+    a = tete("https://data.gov.au/robots.txt", "GET"); print("[au] robots", a[0], a[1:3], a[3][:800], flush=True)
+    for q in ("abn-bulk-extract", "asic-companies", "acnc-register"):
+        if a[0] in (403, 429):
+            break
+        u = "https://data.gov.au/data/api/3/action/package_show?id=" + q
+        try:
+            if not permis(u):
+                print("[au] interdit par robots.txt", u, flush=True); continue
+            time.sleep(3); p = json.loads(get(u, 90))["result"]; print(f"[au] {q} : {p.get('title')} ; licence {p.get('license_id')} ; modifié {p.get('metadata_modified')}", flush=True)
+            for r in p["resources"][:12]:
+                print(f"[au]   {r.get('format')} {(r.get('name') or '')[:60]} {r.get('url')} {r.get('last_modified')} ; {tete(r['url'])[:3] if (r.get('format') or '').lower() in ('csv', 'zip', 'xml') else ''}", flush=True)
+        except Exception as e:
+            print(f"[au] {q} : {type(e).__name__} {getattr(e, 'code', '')} {str(e)[:150]}", flush=True)
+            if getattr(e, "code", 0) in (403, 429):
+                break
+    try:
+        for dom in ("data.nj.gov",):
+            vu = set()
+            for q in ("business entity", "corporation", "registered business", "revoked", "annual report", "business registration", "limited liability company", "contractor registration"):
+                time.sleep(2); j = json.loads(get(f"https://api.us.socrata.com/api/catalog/v1?domains={dom}&search_context={dom}&q={urllib.parse.quote(q)}&limit=25", 60))
+                for r in j["results"]:
+                    x = r["resource"]
+                    if x["id"] not in vu:
+                        vu.add(x["id"]); print(f"[nj] {x['id']} {x['name'][:80]} | {x['type']} | {(x.get('data_updated_at') or '')[:10]} | {x.get('columns_field_name', [])[:14]}", flush=True)
+    except Exception as e:
+        print("[nj]", type(e).__name__, str(e)[:150], flush=True)
+    s3 = r2(); m = masque
+    for p in ("hk", "hk-avance", "na", "na-avance", "mh", "mh-avance", "mk", "mk-avance", "mk-tp-avance", "us-nj", "us-ms", "us-ky", "us-ky-avance", "us-ky-manques-avance", "au", "relais", "us-nj-avance"):
+        r = s3.list_objects_v2(Bucket="openfirm-site", Prefix=f"_state/europe/{p}/", MaxKeys=400); C = r.get("Contents", []); print(f"[r2] {p} : {len(C)} objets ; {[(c['Key'].split('/')[-1], c['Size'], str(c['LastModified'])[:16]) for c in (C if len(C) < 45 else C[:2] + C[-2:])]}", flush=True)
+    def montrer(k, d):
+        print(f"[{k}] {len(d)} lignes", flush=True)
+        for c in d.columns:
+            s = d[c].dropna(); s = s[s.astype(str).str.strip().ne("")]; n = s.astype(str).nunique(); print(f"[{k}]   {c} : {100 * len(s) / max(1, len(d)):.1f} % ; {n} valeurs ; {s.astype(str).value_counts().head(30).to_dict() if n < 400 else [m(v) for v in s.head(3)]}", flush=True)
+    for k, f in (("us-ms", "us-ms.csv.gz"), ("mh", "mh.csv.gz")):
+        s3.download_file("openfirm-site", "_state/europe/relais/" + f, "/tmp/x.gz"); montrer(k + " fichier", pd.read_csv("/tmp/x.gz", dtype=str, keep_default_na=False))
+    for k in ("hk", "na", "mk", "us-ky", "us-nj", "mh", "us-ms"):
+        s3.download_file("openfirm-site", f"_state/europe/{k}/entreprises.parquet", "/tmp/x.parquet"); montrer(k + " base", pd.read_parquet("/tmp/x.parquet").drop(columns=["id", "pays"]))
+        st = r2_json(k + "/stats.json") or {}; print(f"[{k}] stats {({a: b for a, b in st.items() if not isinstance(b, (dict, list))})}", flush=True)
+    for k in ("hk-avance/listes2.parquet", "hk-avance/vus.parquet", "us-nj-avance/lot-0000.parquet"):
+        try:
+            s3.download_file("openfirm-site", "_state/europe/" + k, "/tmp/x.parquet"); montrer(k, pd.read_parquet("/tmp/x.parquet"))
+        except Exception as e:
+            print(f"[r2] {k} : {type(e).__name__} {str(e)[:80]}", flush=True)
+    for k in ("na", "mk", "mk-tp", "us-ky", "us-ky-manques", "us-nj"):
+        e = r2_json(f"{k}-avance/etat.json")
+        print(f"[{k}] avancement : {({a: (len(b) if hasattr(b, '__len__') else b) for a, b in e.items()}) if e else None} ; exemple {[[m(x) for x in v] if isinstance(v, list) else m(v) for v in list(e['vus'].values())[:2]] if e and e.get('vus') else ''}", flush=True)
+
+
+PAYS["s2-pacifique"] = lambda: sonde_pacifique()
+
+
 def masque(v):   # forme d'une valeur, sans la valeur : « Aaaa 999 »
     return re.sub(r"[^\W\d_]", "a", re.sub(r"\d", "9", str(v)))[:60]
 
