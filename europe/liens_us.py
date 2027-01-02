@@ -29,10 +29,14 @@ def charger(c, jeux):
 
 def relier(c, etat, f):
     cols = {x[0] for x in c.execute(f"DESCRIBE SELECT * FROM '{f}'").fetchall()}
-    actif = "statut = 'actif'" if "statut" in cols else "true"
+    actif = "coalesce(statut, '') <> 'radie'" if "statut" in cols else "true"
     c.execute(f"""INSERT INTO liens SELECT r.jeu, r.numero, r.etat, 'us-{etat.lower()}:' || u.numero FROM r JOIN
         (SELECT {propre('nom')} k, any_value(CAST(numero AS VARCHAR)) numero FROM '{f}' WHERE {actif} AND nom IS NOT NULL AND {propre('nom')} IN (SELECT k FROM r WHERE etat = '{etat}') GROUP BY 1 HAVING count(DISTINCT numero) = 1) u
         USING (k) WHERE r.etat = '{etat}'""")
+    if "forme" in cols and etat in ("NY", "TX", "PA", "CO", "IL", "NJ"):    # contrôle : une association doit tomber sur une forme sans but lucratif
+        print(etat, "formes des associations reliées :", c.execute(f"SELECT forme, count(*) FROM '{f}' WHERE 'us-{etat.lower()}:' || CAST(numero AS VARCHAR) IN (SELECT fiche FROM liens WHERE jeu = 'us-associations') GROUP BY 1 ORDER BY 2 DESC LIMIT 8").fetchall(), flush=True)
+    if etat == "NJ":
+        print("NJ statuts :", c.execute(f"SELECT statut, count(*) FROM '{f}' GROUP BY 1 LIMIT 6").fetchall() if "statut" in cols else "sans statut", flush=True)
     return c.execute(f"SELECT count(*) FROM '{f}' WHERE {actif}").fetchone()[0]
 
 
