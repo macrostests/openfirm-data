@@ -909,17 +909,17 @@ def marches_monde(c, cc):
                             x = x if re.fullmatch(forme, x) else x.replace("-", "")
                             if re.fullmatch(forme, x) and "PERSON" not in str(i.get("scheme")):
                                 ids[p.get("id")] = re.sub("^(EL|IT|R)", "", x) if cc in ("gr", "it", "uy") else x[:8] if cc == "py" else x; break    # Paraguay : notre base n'a pas le chiffre de contrôle
-                    a = (r.get("buyer") or {}).get("id") or (r.get("tender") or {}).get("procuringEntity", {}).get("id") or ""
+                    a = (r.get("buyer") or {}).get("id") or ((r.get("tender") or {}).get("procuringEntity") or {}).get("id") or ""
                     k = {}    # certains pays ne donnent le montant que sur le contrat
                     for x in r.get("contracts") or []:
-                        if (x.get("value") or {}).get("amount") is not None:
+                        if isinstance(x.get("value"), dict) and x["value"].get("amount") is not None:
                             k.setdefault(str(x.get("awardID")), []).append(x["value"])
                     for x in r.get("awards") or []:
                         if cc == "md" and x.get("statusDetails"):    # Moldavie : la décision est dans statusDetails, « status » reste en attente
                             details[x["statusDetails"]] += 1; x["status"] = "active" if x["statusDetails"] == "active" else "pending"
                         if str(x.get("status") or "").lower() in ("cancelled", "unsuccessful", "pending"):
                             continue
-                        S = {y.get("id") for y in x.get("suppliers") or []}; v = x.get("value") or {}; q = k.get(str(x.get("id"))) or ([y for z in k.values() for y in z] if len(r["awards"]) == 1 else None)
+                        S = {y.get("id") for y in x.get("suppliers") or []}; v = x["value"] if isinstance(x.get("value"), dict) else {}; q = k.get(str(x.get("id"))) or ([y for z in k.values() for y in z] if len(r["awards"]) == 1 else None)
                         if v.get("amount") is None and q and len({y.get("currency") for y in q}) == 1:
                             v = {"amount": sum(float(y["amount"]) for y in q), "currency": q[0].get("currency")}
                         for y in S:
