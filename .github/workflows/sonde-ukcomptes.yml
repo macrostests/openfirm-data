@@ -1,0 +1,13 @@
+name: Sonde (comptes britanniques)
+on:
+  push:
+    branches: [claude/project-thread-nrm8wl]
+    paths: ["sonde/ukcomptes.py", ".github/workflows/sonde-ukcomptes.yml"]
+permissions: { contents: read }
+jobs:
+  sonde:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 sonde/ukcomptes.py

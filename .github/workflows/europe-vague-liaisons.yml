@@ -1,0 +1,27 @@
+name: Europe (liaisons et calculs sur les fichiers rangés, stockage privé)
+# 02.01.2027 : correspondances, arbres de groupes et ratios tirés des fichiers déjà dans R2. Aucune collecte. Rien n'est servi par le site ; le journal ne montre que des totaux.
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/project-thread-nrm8wl]
+    paths: ["europe/vague_liaisons.py", ".github/workflows/europe-vague-liaisons.yml"]
+permissions: { contents: read }
+jobs:
+  calcul:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        tache: ["sonde_lei", "inventaire 0 1"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -q duckdb boto3
+      - env:
+          R2_ACCOUNT_ID: ff81216e3bb191aa13a379e2f9244ab1
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: python europe/vague_liaisons.py ${{ matrix.tache }}
