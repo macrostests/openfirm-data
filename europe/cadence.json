@@ -1891,5 +1891,14 @@
   "donne": [
    "al"
   ]
+ },
+ "lei-liens": {
+  "freq": "hebdo",
+  "jour": 6,
+  "registre": "Liens entre le fichier mondial des LEI et nos bases (calcul, aucun site lu), le lendemain de « monde »",
+  "donne": [
+   "monde"
+  ],
+  "paquets_jour": 9
  }
 }
