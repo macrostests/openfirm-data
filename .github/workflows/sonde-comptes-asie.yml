@@ -1,0 +1,16 @@
+name: Sonde (comptes, Asie et Océanie)
+on:
+  push:
+    branches: [claude/project-thread-nrm8wl]
+    paths: ["sonde/comptes-asie.py", ".github/workflows/sonde-comptes-asie.yml"]
+permissions: { contents: read }
+jobs:
+  sonde:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -q openpyxl xlrd pypdf pdfplumber
+      - run: python sonde/comptes-asie.py

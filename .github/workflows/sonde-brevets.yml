@@ -1,0 +1,15 @@
+name: Sonde (brevets et marques)
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/project-thread-nrm8wl]
+    paths: ["sonde/brevets.py", ".github/workflows/sonde-brevets.yml"]
+permissions: { contents: read }
+jobs:
+  sonde:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    concurrency: { group: "sonde-brevets", cancel-in-progress: false }
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 sonde/brevets.py
