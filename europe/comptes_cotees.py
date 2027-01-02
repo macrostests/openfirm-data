@@ -146,7 +146,12 @@ def bresil():
     p = "https://dados.cvm.gov.br/dados/CIA_ABERTA/DOC/DFP/DADOS/"
     c.execute("CREATE TABLE s (cnpj VARCHAR, versao INT, moeda VARCHAR, escala VARCHAR, ordem VARCHAR, debut DATE, fin DATE, conta VARCHAR, ds VARCHAR, v DOUBLE, con BOOLEAN)")
     for an in range(2010, datetime.date.today().year + 1):
-        telecharger(f"{p}dfp_cia_aberta_{an}.zip", "/tmp/a.zip")
+        try:
+            telecharger(f"{p}dfp_cia_aberta_{an}.zip", "/tmp/a.zip")
+        except OSError as e:    # en début d'année, le fichier de l'année n'existe pas encore
+            if getattr(e, "code", 0) == 404 and an == datetime.date.today().year:
+                print("pas encore de fichier", an, flush=True); continue
+            raise
         with zipfile.ZipFile("/tmp/a.zip") as z:
             for m in z.namelist():
                 g = re.search(r"_(BPA|BPP|DRE)_(con|ind)_", m)
