@@ -192,6 +192,48 @@ OK_LUES = {"Kereskedo": ("ddt", "Kereskedők nyilvántartása"), "IngatlanKezelo
 EV_FIN = re.compile(r"(?i)[ ,(]+(?:e[.]? ?v[.]?|egy.ni v.llalkoz.)\)?\s*$")
 
 
+def base_et_details(R):
+    for f in ("entreprises", "details"):
+        R.r2().download_file("openfirm-site", f"_state/europe/hu/{f}.parquet", f"/tmp/hu-{f}.parquet")
+    a = R.pd.read_parquet("/tmp/hu-entreprises.parquet"); x = R.pd.read_parquet("/tmp/hu-details.parquet")
+    return a.merge(x.rename(columns=lambda c: c if c == "id" else "x_" + c), on="id", how="left")
+
+
+def rattacher(R, a, V):
+    """Relie les exploitants d'OKNYIR à la base. Lecture privée : pour une entreprise déjà connue, rien n'entre dans les champs communs, tout va dans x_oknyir_ville et
+    x_oknyir_activite, à retirer avant un affichage. Les exploitants inconnus sont des lignes « ok- »."""
+    pd = R.pd; n0 = len(a); a = a[a["source"] != S4].drop(columns=["x_registres", "x_oknyir_ville", "x_oknyir_activite"], errors="ignore").reset_index(drop=True)
+    noms = {b for _, b in OK_LUES.values()}; m = a["activite_brute"].fillna("").map(lambda v: bool(v) and set(v.split(" | ")) <= noms); a.loc[m, "activite_brute"] = None; otes = int(m.sum())   # ancien mélange
+    ind = a["individuelle"].fillna(False).astype(bool); ks = a["nom"].fillna("").map(cle_nom); kp = a["nom"].fillna("").map(lambda n: cle_nom(EV_FIN.sub("", n))) + "|" + a["ville"].fillna("").str.upper()
+    soc = dict(zip(ks[~ind], a.index[~ind])); per = dict(zip(kp[ind], a.index[ind])); lig, deja = [], {}
+    for k, (e, t, v, j, nb, ls) in V.items():
+        p = k[0] == "p"; i = per.get(k[1:]) if p else soc.get(k[1:].split("|")[0]) if forme_nom(e) else None; reg = " | ".join(OK_LUES[n][1] for n in ls)
+        if i is not None:
+            deja[i] = (reg, v); continue
+        h = "ok-" + hashlib.sha1(k.encode()).hexdigest()[:14]
+        lig.append({"id": "hu:" + h, "pays": "hu", "numero": h, "nom": e, "forme_brute": t if p else forme_nom(e) or (t if t == "Költségvetési szerv" else None), "statut": "autre", "ville": v or None, "activite_brute": reg,
+                    "source": S4, "licence": "licence non précisée (registre public officiel, lecture privée)", "individuelle": p, "x_commerces": str(nb) if nb and not p else None, "x_inscrit_depuis": None if p else j or None})
+    a["x_oknyir_activite"] = a.index.map(lambda i: deja[i][0] if i in deja else None); a["x_oknyir_ville"] = a.index.map(lambda i: deja[i][1] or None if i in deja else None)
+    d = pd.concat([a, pd.DataFrame(lig)], ignore_index=True).drop_duplicates("id")
+    print(f"[hu] base d'avant {n0} ; exploitants déjà connus {len(deja)} ; activités retirées des champs communs {otes} ; ajoutés {len(lig)} dont individuels {sum(q['individuelle'] for q in lig)} ; total {len(d)} ; noms vides {d['nom'].isna().mean():.4f}", flush=True)
+    return d
+
+
+def villes_melees(R, d):
+    """Une seule fois : villes d'OKNYIR entrées dans le champ commun avant le 2.01. OKNYIR ne donne jamais de code postal, les registres communaux et le fisc toujours ;
+    les villes des aides européennes sont relues dans leur fichier ouvert."""
+    pd = R.pd; m = d["source"].ne(S4) & d["ville"].notna() & d["code_postal"].isna() & d["ville"].eq(d["x_oknyir_ville"]) & ~d["individuelle"].fillna(False).astype(bool)
+    print("[hu] villes venues sans doute d'OKNYIR", int(m.sum()), d.loc[m, "source"].value_counts().to_dict(), "; autres villes sans code postal", d.loc[~m & d["source"].ne(S4) & d["ville"].notna() & d["code_postal"].isna(), "source"].value_counts().to_dict(), flush=True)
+    cle = lambda x: re.sub(r"[^\w]", "", str(x).upper()); b, h = voir(R, "https://raw.githubusercontent.com/atlatszo/data/master/eu-kereso/eu.csv", 80000000)
+    if not b:
+        raise RuntimeError("fichier des aides illisible, rien n'est écrit")
+    e = pd.read_csv(io.BytesIO(b), dtype=str).dropna(subset=["nyertes", "varos"]); va = {}
+    for n, v in zip(e["nyertes"], e["varos"]):
+        va.setdefault(cle(n), v)
+    d.loc[m, "ville"] = None; q = m & d["source"].eq(S3); d.loc[q, "ville"] = d.loc[q, "nom"].map(lambda n: va.get(cle(n))); print("[hu] villes des aides remises", int(d.loc[q, "ville"].notna().sum()), "sur", int(q.sum()), flush=True)
+    return d
+
+
 def oknyir(R):
     """Lecture d'OKNYIR en plusieurs passages ; chaque passage ajoute à la base ce qui est lu (repère stable tiré du nom). Le numéro fiscal n'est que dans les fiches, une par une : non lu."""
     L = R.Lente("hu", [], 0); E = L.e; V = E["vus"]; t0 = time.time(); budget = 1500 if not E["req"] else 4.2 * 3600; O = Oknyir(R)   # premier passage court : la base écrite se contrôle tout de suite
@@ -220,30 +262,17 @@ def oknyir(R):
     L.garder(); print("[hu] OKNYIR : demandes", E["req"], "; annoncées", E["annonce"], "; lues", E["lu"], "; particuliers écartés", E["ecartes"], "; exploitants", len(V), "; recherches restantes", len(E["file"]), flush=True)
     if not V:
         raise RuntimeError("OKNYIR : rien lu, base non touchée")
-    pd = R.pd
-    for f in ("entreprises", "details"):
-        R.r2().download_file("openfirm-site", f"_state/europe/hu/{f}.parquet", f"/tmp/hu-{f}.parquet")
-    a = pd.read_parquet("/tmp/hu-entreprises.parquet"); x = pd.read_parquet("/tmp/hu-details.parquet"); a = a.merge(x.rename(columns=lambda c: c if c == "id" else "x_" + c), on="id", how="left"); n0 = len(a)
-    a = a[a["source"] != S4]; ind = a["individuelle"].fillna(False).astype(bool); ks = a["nom"].fillna("").map(cle_nom); kp = a["nom"].fillna("").map(lambda n: cle_nom(EV_FIN.sub("", n))) + "|" + a["ville"].fillna("").str.upper()
-    soc = dict(zip(ks[~ind], a.index[~ind])); per = dict(zip(kp[ind], a.index[ind])); lig, deja = [], {}
-    for k, (e, t, v, j, nb, ls) in V.items():
-        p = k[0] == "p"; i = per.get(k[1:]) if p else soc.get(k[1:].split("|")[0]) if forme_nom(e) else None; reg = " | ".join(OK_LUES[n][1] for n in ls)
-        if i is not None:   # déjà dans la base : on complète seulement
-            deja[i] = (reg, str(nb) if nb else None, v); continue
-        lig.append({"id": "hu:ok-" + hashlib.sha1(k.encode()).hexdigest()[:14], "pays": "hu", "numero": "ok-" + hashlib.sha1(k.encode()).hexdigest()[:14], "nom": e, "forme_brute": t if p else forme_nom(e) or (t if t == "Költségvetési szerv" else None), "statut": "autre", "ville": v or None, "activite_brute": reg,
-                    "source": S4, "licence": "licence non précisée (registre public officiel, lecture privée)", "individuelle": p, "x_registres": None if p else reg, "x_commerces": str(nb) if nb and not p else None, "x_inscrit_depuis": None if p else j or None})
-    i = list(deja); a.loc[i, "x_registres"] = [deja[q][0] for q in i]; m = a["ville"].isna() & a.index.isin(i); a.loc[m, "ville"] = [deja[q][2] or None for q in a.index[m]]
-    m = a["activite_brute"].isna() & a.index.isin(i); a.loc[m, "activite_brute"] = [deja[q][0] for q in a.index[m]]
-    d = pd.concat([a, pd.DataFrame(lig)], ignore_index=True).drop_duplicates("id"); print(f"[hu] base d'avant {n0} ; exploitants déjà connus {len(deja)} ; ajoutés {len(lig)} dont individuels {sum(q['individuelle'] for q in lig)} ; total {len(d)} ; noms vides {d['nom'].isna().mean():.4f} ; formes ajoutées", pd.Series([q["forme_brute"] for q in lig]).value_counts(dropna=False).head(10).to_dict(), flush=True)
+    a = base_et_details(R); n0 = len(a); d = rattacher(R, a, V)
     if len(d) < n0 * 0.99:
         raise RuntimeError("base plus petite qu'avant, rien n'est écrit")
-    R.ecrire("hu", d, {**INFOS, "source": INFOS["source"] + " ; " + S4, "lu_le": time.strftime("%Y-%m-%d"), "oknyir": time.strftime("%Y-%m-%d") if not E["file"] else None, "oknyir_reste": len(E["file"])})
+    R.ecrire("hu", d, {**INFOS, "source": INFOS["source"] + " ; " + S4, "lu_le": time.strftime("%Y-%m-%d"), "oknyir": time.strftime("%Y-%m-%d") if not E["file"] else None, "oknyir_reste": len(E["file"]), "oknyir_a_part": True})
     if E.get("arret"):
         print("[hu] OKNYIR arrêté : ne pas relancer sans décision", flush=True)
 
 
 def sonde(R):
     E = R.r2_json("hu-avance/etat.json") or {}; print("[hu] avancement", {k: v for k, v in E.items() if k not in ("file", "vus")}, "reste", len(E.get("file", [])), "exploitants", len(E.get("vus", {})), flush=True)
+    a = base_et_details(R); d = villes_melees(R, rattacher(R, a, E["vus"])); print("[hu] essai de séparation, rien n'est écrit", len(a), "->", len(d), {c: int(d[c].notna().sum()) for c in d.columns}, flush=True)
 
 
 G = "https://www.govcenter.hu/uzlet/Public/Uzleteklista.aspx?onk_id="
@@ -359,16 +388,22 @@ def recolte(R):
     e = R.r2_json("hu-avance/etat.json") or {}
     if not e.get("arret") and (not e.get("pret") or e.get("file")):
         oknyir(R); return
+    st = R.r2_json("hu/stats.json") or {}
+    if not st.get("oknyir_a_part") and e.get("vus"):   # une seule fois : sépare ce qui vient d'OKNYIR, sans relire le site
+        a = base_et_details(R); d = villes_melees(R, rattacher(R, a, e["vus"]))
+        if len(d) < len(a) * 0.99:
+            raise RuntimeError("base plus petite qu'avant, rien n'est écrit")
+        R.ecrire("hu", d, {**{k: v for k, v in st.items() if k not in ("pays", "total", "actives", "radiees")}, "oknyir_a_part": True}); return
     autres(R)
 
 
 def autres(R):
-    pd = R.pd; lignes = []; st = R.r2_json("hu/stats.json") or {}; INFOS.update({k: st[k] for k in ("oknyir", "oknyir_reste") if k in st}); INFOS["source"] += " ; " + S4
+    pd = R.pd; lignes = []; st = R.r2_json("hu/stats.json") or {}; INFOS.update({k: st[k] for k in ("oknyir", "oknyir_reste", "oknyir_a_part") if k in st}); INFOS["source"] += " ; " + S4
     if st.get("lu_le") == time.strftime("%Y-%m-%d") and st.get("total", 0) > 200000:   # base déjà lue aujourd'hui : remise au net seulement, les sites ne sont pas relus
         for f in ("entreprises", "details"):
             R.r2().download_file("openfirm-site", f"_state/europe/hu/{f}.parquet", f"/tmp/hu-{f}.parquet")
         d = pd.read_parquet("/tmp/hu-entreprises.parquet"); x = pd.read_parquet("/tmp/hu-details.parquet"); print("[hu] reprise de la base du jour", len(d), list(x.columns), flush=True)
-        d = finir(R, d.merge(x.rename(columns=lambda c: c if c == "id" else "x_" + c), on="id", how="left")); R.ecrire("hu", d, {**INFOS, "lu_le": st["lu_le"]}); return
+        d = d.merge(x.rename(columns=lambda c: c if c == "id" else "x_" + c), on="id", how="left"); z = d["source"].eq(S4); d = pd.concat([finir(R, d[~z]), d[z]], ignore_index=True); R.ecrire("hu", d, {**INFOS, "lu_le": st["lu_le"]}); return
     if not permis(R, G + "1"):
         raise RuntimeError("govcenter.hu : robots.txt")
     par_cj = {}; brut = []; K = {"stat": 0, "fiscal": 0, "cj": 0, "autre": 0}
@@ -432,4 +467,7 @@ def autres(R):
         print("[hu] aides : ajoutées", len(eu), flush=True)
     d = pd.concat([d, pd.DataFrame(eu.values())], ignore_index=True); d["pays"] = "hu"; d["id"] = "hu:" + d["numero"]; d = R.avec_ancienne("hu", d); d = d.drop_duplicates("id")
     print("[hu] total", len(d), "noms vides", float(d["nom"].isna().mean()), "formes", d["forme_brute"].value_counts().head(14).to_dict(), "remplissage", {c: round(float(d[c].notna().mean()), 2) for c in d.columns}, flush=True)
-    R.ecrire("hu", finir(R, d), {**INFOS, "lu_le": time.strftime("%Y-%m-%d")})
+    d = finir(R, d[d["source"].ne(S4)]); V = (R.r2_json("hu-avance/etat.json") or {}).get("vus")   # les lignes d'OKNYIR restent hors du regroupement
+    if not V:
+        raise RuntimeError("OKNYIR : lecture gardée introuvable, rien n'est écrit")
+    R.ecrire("hu", rattacher(R, d, V), {**INFOS, "lu_le": time.strftime("%Y-%m-%d")})
