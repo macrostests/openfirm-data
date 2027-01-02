@@ -1,19 +1,17 @@
-"""Sonde : vitesse et limites de l'interface finlandaise."""
-import json, time, urllib.request
-UA = {"User-Agent": "Mozilla/5.0 (compatible; open-data-reader)"}; B = "https://avoindata.prh.fi/opendata-xbrl-api/v3/"
-d = json.loads(urllib.request.urlopen(urllib.request.Request(B + "all_financial_statements?registeredDateStart=2026-12-01&registeredDateEnd=2026-12-15&page=1", headers=UA), timeout=60).read())["financials"]
-for i, x in enumerate(d[:14]):
-    t = time.time()
+"""Sonde : registre mondial des données de marchés publics (OCDS)."""
+import re, json, urllib.request
+UA = {"User-Agent": "Mozilla/5.0 (compatible; open-data-reader)"}
+def g(u, n=None):
+    with urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=60) as r: return r.status, dict(r.headers), r.read(n) if n else r.read()
+B = "https://data.open-contracting.org"
+for u in (B + "/robots.txt", B + "/en/search/", B + "/en/publications.json"):
     try:
-        r = urllib.request.urlopen(urllib.request.Request(B + f"financial?businessId={x['businessId']}&financialDate={x['financialDate']}", headers={**UA, "Accept-Encoding": "gzip"}), timeout=40); b = r.read(); m = (r.status, len(b), {k: v for k, v in r.headers.items() if "limit" in k.lower() or "retry" in k.lower()})
-    except Exception as e: m = (type(e).__name__, getattr(e, "code", ""), {k: v for k, v in (getattr(e, "headers", None) or {}).items() if "retry" in k.lower() or "limit" in k.lower()})
-    print("##", i, m, round(time.time() - t, 1), "s", flush=True)
-    if time.time() - t < 1 and i > 8: time.sleep(1)
-import concurrent.futures as cf, collections
-def un(x):
-    try: return urllib.request.urlopen(urllib.request.Request(B + f"financial?businessId={x['businessId']}&financialDate={x['financialDate']}", headers=UA), timeout=30).status
-    except Exception as e: return f"{type(e).__name__} {getattr(e, 'code', '')} {str(e)[:60]} {(getattr(e, 'headers', None) or {}).get('Retry-After')}"
-for w in (2, 4):
-    for k in range(3):
-        t = time.time()
-        with cf.ThreadPoolExecutor(w) as p: print("## fils", w, collections.Counter(p.map(un, d[:40])).most_common(4), round(time.time() - t), "s", flush=True)
+        s, h, b = g(u); t = b.decode("utf-8", "replace"); print("##", u, s, len(t), re.sub(r"\s+", " ", t[:400] if "json" in u or "robots" in u else ""))
+        if "json" in u:
+            for x in json.loads(t): print("##", {k: (v if len(str(v)) < 90 else str(v)[:90]) for k, v in x.items()})
+        elif "search" in u: 
+            L = re.findall(r'href="(/en/publication/\d+)"[^>]*>\s*([^<]{3,90})', t); print("##", len(L), L[:80])
+    except Exception as e: print("##", u, type(e).__name__, str(e)[:120])
+try:
+    s, h, b = g(B + "/en/publication/51"); t = b.decode(); print("##", re.findall(r'href="([^"]*download[^"]*)"', t)[:12], re.sub(r"<[^>]+>|\s+", " ", t)[2000:5000])
+except Exception as e: print("##", type(e).__name__, str(e)[:120])
